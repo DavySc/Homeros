@@ -175,6 +175,13 @@ core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TES
 core: an empty line's end-of-line cell drawn CurSearch (test_core_search)~test TESTS=core_search~~src/core/draw.c~z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;~z->bg = mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH;
 core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			loop_watch(b->watch, on_watch, e);~			(void)on_watch;
 core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && area~syn && w->conceal && (hide || 1) && area
+core: the cursor line is concealed in Insert mode (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~e->mode == MODE_INSERT ? 'i' : e->mode~e->mode == MODE_INSERT ? 'n' : e->mode
+core: the cursor line is not concealed in Normal mode ('concealcursor' ignored) (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && cm && strchr
+core: an Org buffer's 'concealcursor' is empty (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~b->concealcursor = "n";~b->concealcursor = NULL;
+core: the cursor stays at its unconcealed column on a concealed line (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0 && cur && nc;
+core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);~w->frame->s.wcol = c;
+core: a hidden cell does not reach the column after it (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v >= vcur)
+core: the cursor on a Tab is its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v0 : v0;
 core: the Visual area is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~ && area != FACE_VISUAL ? syntax_conceal~ ? syntax_conceal
 core: a span's character is not drawn (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (i == cc->a && !j && *cc->s) put_cell~if (0 && i == cc->a && !j && *cc->s) put_cell
 core: freed cells carry over to the next row (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != orow) orow = row, off = 0;~if (row != orow) orow = row;

@@ -566,6 +566,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
+	/* Org's 'concealcursor' "n": Davy's choice, entities stay drawn under
+	   the cursor as Emacs's org-pretty-entities shows them */
+	const char *ft = path ? syntax_filetype(path, b->text) : NULL;
+	if (ft && !strcmp(ft, "org")) b->concealcursor = "n";
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
 	undo_hook(u, undo_seen, b);
