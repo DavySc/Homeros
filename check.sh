@@ -133,6 +133,15 @@ for l in open(sys.argv[1] + "/tests/plants.txt"):
       [ $p = recur_clang ] && sed -n 's/ n away$/ n /p' "$b/our.loc" | grep -v -F -f - "$b/vs.loc" > "$b/vs.loc2" && mv "$b/vs.loc2" "$b/vs.loc"
       [ -z "$(comm -23 "$b/vs.loc" "$b/our.loc")" ] || { echo "$p: variables differ from Visual Studio's Locals window (stop, name, its value)"; comm -23 "$b/vs.loc" "$b/our.loc" | head -5; return 1; }
     done
+    # and after a step over: what each call of the line returned, in turn, and at its closing brace the function itself ("f returned" among the LOCALS of
+    # traces-vs/*.overs.txt, sixty steps over from main; ours by Visual Studio's names $ReturnValue1 on). A number where it shows a whole number,
+    # something where another value, and anything at a stop where its recorder got no variables at all
+    for f in traces-vs/*.overs.txt; do
+      local p=$(basename "$f" .overs.txt) want=$(tr -d '\r' < "$f" | awk -F'\t' '/^LOCALS/{r = ""; for (k = 2; k + 2 <= NF; k += 3) if ($k ~ / returned$/) r = r " " ($(k+2) ~ /^-?[0-9]+$/ ? $(k+2) : "some"); print $2 == "" ? "any" : r == "" ? "-" : substr(r, 2)}')
+      local got=$( { printf 'c\nb main\nc\n'; for w in $(echo "$want" | tr ' ' _); do printf 'n\np $ReturnValue1\np $ReturnValue2\np $ReturnValue3\np $ReturnValue4\np $ReturnValue5\np $ReturnValue6\np $ReturnValue7\np $ReturnValue8\np $ReturnValue9\np 424242\n'; done; } | (cd "$b" && cp "$OLDPWD"/rdi/$p.exe "$OLDPWD"/rdi/$p.pdb . && WINEDEBUG=-all timeout 300 "${WINE:-wine}" ./hdbg.exe $p.exe 2>/dev/null) | tr -d '\r' |
+        awk '/^\$ReturnValue[1-9] = /{ if ($0 ~ /no such name/) next; v = $0; sub(/^[^=]*= /, "", v); sub(/  \(.*\)$/, "", v); r = r " " (v ~ /^-?[0-9]+$/ ? v : "some") } /^424242 = /{ print r == "" ? "-" : substr(r, 2); r = "" }')
+      [ -z "$(paste <(echo "$want") <(echo "$got") | awk -F'\t' '$1 != "any" && $1 != $2')" ] || { echo "$p: what a step over says the line's calls returned differs from Visual Studio"; paste <(echo "$want") <(echo "$got") | awk -F'\t' '$1 != "any" && $1 != $2' | head -3; return 1; }
+    done
     # a struct that fits no register comes back as its address: Visual Studio shows only "{...}" for it; subjects/frames.c says what shift(t, 2) is ({1, 2, 3} two more)
     (cd "$b" && printf 'c\nb shift\nc\no\np $ReturnValue\nq\n' | WINEDEBUG=-all timeout 120 "${WINE:-wine}" ./hdbg.exe frames.exe 2>/dev/null | tr -d '\r' | grep -q -x '\$ReturnValue = {3, 4, 5}  (Triple)') || return 1
     # a program that runs already (tests/stay.c says its process id): the debugger comes, stops it twice (the system's own breakpoint for a debugger that attaches, then a halt), and goes; the program runs on to its own end

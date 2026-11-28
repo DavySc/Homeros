@@ -13,7 +13,10 @@ enum { IGNORE_SP = 1,     /* any depth */
        SAVE_AFTER = 4,    /* the depth to keep is the one after that instruction */
        LINES = 8,         /* with END: only where that instruction, a call, leads to code a step goes into */
        END = 16,          /* the step is done */
-       HELPER = 32 };     /* in the "just my code" helper: first run out of it */
+       HELPER = 32,       /* in the "just my code" helper: first run out of it */
+       CALL = 64,         /* a call: where it leads is the function whose return the trap behind it waits for */
+       RETURNS = 128,     /* behind a call: what the function returned is in rax now, and no later */
+       LEAVES = 256 };    /* a return: behind it the same holds for the function it is in */
 
 static void *room(void *p, uint32_t *cap, uint32_t n, size_t size)
 {
@@ -77,7 +80,7 @@ void engine_close(Engine *e)
 {
   target_close(e->target);
   for (uint32_t i = 0; i < e->module_count; i += 1) module_free(&e->modules[i]);
-  free(e->modules), free(e->threads), free(e->net), free(e->traps), free(e->ranges), free(e->code);
+  free(e->modules), free(e->threads), free(e->net), free(e->returns), free(e->traps), free(e->ranges), free(e->code);
 }
 
 uint64_t engine_function(const EngineModule *m, const char *name, uint64_t n)
@@ -243,7 +246,8 @@ static void line_net(Engine *e, uint64_t rip, bool into)
       if (!x.size) break;
       at += x.size;
       uint64_t to = x.known ? x.target : 0;
-      if (x.flow == X64_CALL && !into) net_add(e, addr, STEP_AFTER);   /* into the call, and on: the trap behind the call waits at this depth */
+      if (x.flow == X64_CALL) net_add(e, base + lo + at, RETURNS);
+      if (x.flow == X64_CALL && !into) net_add(e, addr, STEP_AFTER | CALL);   /* into the call, and on: the trap behind the call waits at this depth */
       else if (x.flow != X64_OTHER) {
         /* A jump, branch or return: the step ends where it goes, when that is known, else after the instruction has
            run; not when it lands in the line. Stepping into, a call: it is run, and the step ends where it led if a
@@ -251,7 +255,7 @@ static void line_net(Engine *e, uint64_t rip, bool into)
            03, "The reference that decides"). */
         bool call = x.flow == X64_CALL;
         if (call) to = 0;   /* a trap where the function begins would also end the step when another call's code came there */
-        if (!in_ranges(e, count, to - base)) net_add(e, to ? to : addr, END | (to ? 0 : STEP_AFTER) | (call ? LINES : 0));
+        if (!in_ranges(e, count, to - base)) net_add(e, to ? to : addr, END | (to ? 0 : STEP_AFTER) | (call ? LINES | CALL : x.flow == X64_RETURN ? LEAVES : 0));
       } else if (x.moves_sp) net_add(e, addr, STEP_AFTER | SAVE_AFTER);
     }
     net_add(e, base + hi, END);   /* running off the end of the piece (the converter made one piece of pieces that touch) */
@@ -284,7 +288,13 @@ static void out_net(Engine *e, TargetRegs regs)
     if (!in_ranges(e, count, hi)) net_add(e, base + hi, END | IGNORE_SP);
   }
   uint64_t in = regs.rip;
-  if (unwind_step(target_read, e->target, m ? &m->image : 0, &regs)) net_add(e, regs.rip, END | IGNORE_SP), e->returned = in, e->returned_sp = regs.gp[4];
+  if (unwind_step(target_read, e->target, m ? &m->image : 0, &regs)) net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
+}
+
+static void returned(Engine *e, uint64_t from, const TargetRegs *regs)
+{
+  ROOM(e, returns, return_cap, e->return_count + 1);
+  e->returns[e->return_count++] = (EngineReturn){from, regs->gp[0]}, e->returned_sp = regs->gp[4];
 }
 
 /* RAD: d_ctrl_thread__run. */
@@ -293,7 +303,7 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
   TargetRegs regs = {0};
   TargetEvent ev = {0};
   uint64_t start = 0;   /* where the stepping thread stands, when the net has a trap there */
-  e->net_count = 0, e->returned = 0;
+  e->net_count = 0, e->return_count = 0, e->called = 0;
   if (how != ENGINE_RUN) {
     if (!target_regs(e->target, thread, &regs)) return ev;   /* no such thread: nothing runs */
     if (how == ENGINE_STEP_OVER_INST) inst_net(e, regs.rip);
@@ -326,6 +336,7 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
     ev = run_on(e, count + e->net_count, 0);
     if (ev.kind != TARGET_TRAP) return ev;
     uint32_t flags = 0;
+    uint64_t on = ev.addr;
     bool passed = false;
     if (ev.thread == thread && ev.addr == start) start = 0;   /* the step's own first trap, not the breakpoint at the same place */
     else for (uint32_t i = 0; i < count && !passed; i += 1)
@@ -333,9 +344,12 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
     for (uint32_t i = 0; i < e->net_count; i += 1) if (e->net[i].addr == ev.addr) flags |= e->net[i].flags;
     /* another thread in the net, or this one at another depth: over the trap, alone, and on */
     bool reached = ev.thread == thread && target_regs(e->target, thread, &regs) && (flags & IGNORE_SP || regs.gp[4] == depth);
-    /* over a breakpoint passed, too, unless the step ends on it */
-    if ((!reached || flags & STEP_AFTER || (passed && !(flags & END))) && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
+    if (reached && flags & RETURNS && e->called) returned(e, e->called, &regs), e->called = 0;   /* (a jump to behind a call comes here without one) */
+    /* over a breakpoint passed, too, unless the step ends on it; and off the trap behind a call */
+    if ((!reached || flags & STEP_AFTER || ((passed || flags & RETURNS) && !(flags & END))) && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
     if (!reached) continue;
+    if (flags & CALL) e->called = ev.addr;
+    if (flags & LEAVES && target_regs(e->target, thread, &regs)) returned(e, on, &regs);
     if (flags & SAVE_AFTER && target_regs(e->target, thread, &regs)) depth = regs.gp[4];
     if (flags & HELPER) {   /* to the function that called it, and there off what the compiler put behind the call under the same made-up line (a nop, in SQLite's sqlite3MemoryBarrier) */
       do ev = step_one(e, thread), m = engine_module(e, ev.addr);

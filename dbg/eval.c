@@ -367,11 +367,24 @@ static bool name(Parse *P, RdiSpan id, EvalValue *v)
     if (same(id, is.p, is.n)) return *v = settle(P, P->entry && y->flags & 1 && (y->location >> 56 == 3 || y->location >> 56 == 4) ? arrives(P, y->type, before) : place(P->e, m, y->type, y->location, P->voff, P->frame)), true;
     before += y->flags & 1;   /* every compiler seen lists the parameters first: no check tells this from a plain count */
   }
-  const EngineModule *left = P->e->returned && P->frame->gp[4] == P->e->returned_sp ? engine_module(P->e, P->e->returned) : NULL;
-  if (left && same(id, "$ReturnValue", 12)) {   /* Visual Studio's name for what the function a step out left returned: by its type, from the caller's registers */
+  /* Visual Studio's names for what the functions returned that the last step ran to their end: $ReturnValue the last, $ReturnValue1 on
+     each in turn. By the function's type, from what rax was then. */
+  if (id.n >= 12 && same((RdiSpan){id.p, 12}, "$ReturnValue", 12) && P->frame->gp[4] == P->e->returned_sp) {
+    uint64_t k = id.n == 12 ? P->e->return_count : 0;
+    for (uint64_t i = 12; i < id.n; i += 1) {
+      char c = ((const char *)id.p)[i];
+      if (c < '0' || c > '9' || k > P->e->return_count) return false;
+      k = k * 10 + (uint64_t)(c - '0');
+    }
+    if (k == 0 || k > P->e->return_count) return false;
+    EngineReturn back = P->e->returns[k - 1];
+    const EngineModule *left = engine_module(P->e, back.from);
+    if (!left) return false;
     const Rdi *r = &left->rdi;
-    uint32_t type = rdi_at(r, RDI_PROCEDURES, RdiSymbol, rdi_at(r, RDI_SCOPES, RdiScope, rdi_vmap(r, RDI_SCOPE_VMAP, P->e->returned - left->image.base))->proc)->type;
-    return *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 0, P->frame), v->kind != EVAL_NONE;
+    uint32_t type = rdi_at(r, RDI_PROCEDURES, RdiSymbol, rdi_at(r, RDI_SCOPES, RdiScope, rdi_vmap(r, RDI_SCOPE_VMAP, back.from - left->image.base))->proc)->type;
+    *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 0, &(TargetRegs){.gp = {back.value}});
+    if (v->kind == EVAL_REGISTER) v->kind = EVAL_VALUE, v->at = back.value;
+    return v->kind != EVAL_NONE;
   }
   for (uint32_t i = 0; i < 2 * (P->e->module_count + 1); i += 1) {   /* in each module: globals, then constants */
     const EngineModule *g = nth(P, i / 2);

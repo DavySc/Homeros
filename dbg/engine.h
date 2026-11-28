@@ -13,6 +13,7 @@
 /* A module of the target: where it is mapped, its file. Without debug info rdi is empty: every lookup in it finds nothing. */
 typedef struct { UnwindModule image; char *path; Rdi rdi; void *rdi_bytes; } EngineModule;
 typedef struct { uint64_t addr; uint32_t flags; } EngineTrap;
+typedef struct { uint64_t from, value; } EngineReturn;   /* a function, by an address in it, and what was in rax when it returned */
 /* told: where the thread stood when a stop of its own was last reported, until it runs (specs/Hit.tla). */
 typedef struct { uint32_t id; uint64_t told; } EngineThread;
 typedef struct {
@@ -29,11 +30,12 @@ typedef struct {
   /* asked when a thread comes to a breakpoint: true to let it pass (the breakpoint's condition says no). Null: none passes. */
   bool (*pass)(void *arg, const void *engine, uint32_t thread, uint64_t addr);
   void *pass_arg;
-  /* after a step out: where in the function it began (else 0), and the stack pointer the caller has when the function has returned
-     to it: a thread that stands there came back by the return (out of a block or an inlined call, or stopped on the way, it stands
-     lower), and what the function returned is asked there (eval.c, $ReturnValue) */
-  uint64_t returned, returned_sp;
-  uint32_t module_count, module_cap, thread_count, thread_cap, net_count, net_cap, trap_cap, range_cap, code_cap;
+  /* what the functions returned that came back to the stepping thread's frame during the last step, in turn (a step out: the one it
+     left; a step over or into a line: each call of the line that was run), and the stack pointer the frame had then: a thread that
+     stands there has run nothing of another frame since (eval.c, $ReturnValue). called: the function such a call is in now. */
+  EngineReturn *returns;
+  uint64_t returned_sp, called;
+  uint32_t module_count, module_cap, thread_count, thread_cap, net_count, net_cap, return_count, return_cap, trap_cap, range_cap, code_cap;
 } Engine;
 
 enum { ENGINE_RUN, ENGINE_STEP_INTO_INST, ENGINE_STEP_OVER_INST, ENGINE_STEP_INTO_LINE, ENGINE_STEP_OVER_LINE, ENGINE_STEP_OUT };

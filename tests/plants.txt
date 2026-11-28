@@ -641,11 +641,11 @@ engine | dbg/engine.c | return !(name.n == 8 && !memcmp(name.p, "__chkstk", 8)) 
 engine | dbg/engine.c |  && !(name.n == 23 && !memcmp(name.p, "__security_check_cookie", 23)); | ;
 engine | dbg/engine.c | if (call) to = 0; | 
 engine | dbg/engine.c | if (!(flags & LINES && !goes_into(e, ev.addr)) && | if (!(flags & LINES && !goes_into(e, ev.addr) && false) &&
-engine | dbg/engine.c | END \p (to ? 0 : STEP_AFTER) \p (call ? LINES : 0)); | END \p (to ? 0 : STEP_AFTER) \p LINES);
+engine | dbg/engine.c | END \p (to ? 0 : STEP_AFTER) \p (call ? LINES \p CALL : x.flow == X64_RETURN ? LEAVES : 0)); | END \p (to ? 0 : STEP_AFTER) \p LINES \p (call ? CALL : x.flow == X64_RETURN ? LEAVES : 0));
 engine | dbg/engine.c | if (x.flow == X64_CALL && !into) net_add( | if (x.flow == X64_CALL && into) net_add(
 # OWED: a line step begun in code between two blocks of lines (reached by instruction steps), where a jump inside that code must not end it: no script does that since line steps no longer end there
 # engine | dbg/engine.c | if (!in_ranges(e, count, row.first)) e->ranges[2 * count] | if (false) e->ranges[2 * count]
-engine | dbg/engine.c | END \p (to ? 0 : STEP_AFTER) \p (call ? LINES : 0)); | END \p (call ? LINES : 0));
+engine | dbg/engine.c | END \p (to ? 0 : STEP_AFTER) \p (call ? LINES \p CALL : x.flow == X64_RETURN ? LEAVES : 0)); | END \p (call ? LINES \p CALL : x.flow == X64_RETURN ? LEAVES : 0));
 engine | dbg/engine.c | if (!in_ranges(e, count, to - base)) net_add(e, to ? to : addr, | if (!in_ranges(e, count, to - base)) net_add(e, addr,
 engine | dbg/engine.c | } else if (x.moves_sp) net_add(e, addr, STEP_AFTER \p SAVE_AFTER); | } else if (x.moves_sp && false) net_add(e, addr, STEP_AFTER \p SAVE_AFTER);
 engine | dbg/engine.c | uint32_t count = bounds.n ? (uint32_t)bounds.n - 1 : 0; | uint32_t count = bounds.n ? 1 : 0;
@@ -654,7 +654,7 @@ engine | dbg/engine.c | if (!in_ranges(e, count, hi)) net_add(e, base + hi, END 
 # OWED, caught by nothing (so not run): the trap behind a range that another range of the scope follows. Only an inlined
 # call has several ranges, and the traces that step out of one are compared up to the step before (tests/trace_known.txt).
 # engine | dbg/engine.c | if (!in_ranges(e, count, hi)) net_add(e, base + hi, END \p IGNORE_SP); | net_add(e, base + hi, END \p IGNORE_SP);
-engine | dbg/engine.c | net_add(e, regs.rip, END \p IGNORE_SP), e->returned = in | net_add(e, regs.rip, END), e->returned = in
+engine | dbg/engine.c | net_add(e, regs.rip, END \p IGNORE_SP \p RETURNS), e->called = in; | net_add(e, regs.rip, END \p RETURNS), e->called = in;
 engine | dbg/engine.c | if (unwind_step(target_read, e->target, m ? &m->image : 0, &regs)) | if (false && unwind_step(target_read, e->target, m ? &m->image : 0, &regs))
 engine | dbg/engine.c | if (!e->net_count) return step_one(e, thread); | if (false) return step_one(e, thread);
 engine | dbg/engine.c | && (steps \p\p r.rip == e->threads[i].told); k += 1) | ; k += 1)
@@ -665,8 +665,8 @@ engine | dbg/engine.c | if (breakpoints[i] == ev.addr && !(passed = e->pass && e
 engine | dbg/engine.c | bool reached = ev.thread == thread && | bool reached =
 engine | dbg/engine.c | (flags & IGNORE_SP \p\p regs.gp[4] == depth); | (flags & IGNORE_SP \p\p regs.gp[4] <= depth \p\p regs.gp[4] > depth);
 engine | dbg/engine.c | (flags & IGNORE_SP \p\p regs.gp[4] == depth); | (regs.gp[4] == depth);
-engine | dbg/engine.c | if ((!reached \p\p flags & STEP_AFTER \p\p (passed | if ((!reached \p\p (passed
-engine | dbg/engine.c | if ((!reached \p\p flags & STEP_AFTER \p\p (passed | if ((flags & STEP_AFTER \p\p (passed
+engine | dbg/engine.c | if ((!reached \p\p flags & STEP_AFTER \p\p ((passed | if ((!reached \p\p ((passed
+engine | dbg/engine.c | if ((!reached \p\p flags & STEP_AFTER \p\p ((passed | if ((flags & STEP_AFTER \p\p ((passed
 engine | dbg/engine.c | if (!reached) continue; | 
 engine | dbg/engine.c | if (flags & SAVE_AFTER && target_regs(e->target, thread, &regs)) depth = regs.gp[4]; | 
 engine | dbg/engine.c | if (!(flags & END)) continue; |
@@ -677,7 +677,7 @@ test | dbg/session.c | (n = queue_pop(&s->commands, s->command, sizeof s->comman
 test | dbg/session.c | continue;\n    }\n    queue_push(&s->events, &ev, sizeof ev, true); | }\n    queue_push(&s->events, &ev, sizeof ev, true);
 test | dbg/session.c | if (ev.stop.kind == TARGET_EXIT) engine_close(&e), open = false; | if (ev.stop.kind == TARGET_EXIT) engine_close(&e);
 test | dbg/session.c | if (ev.stop.kind == TARGET_EXIT) engine_close(&e), open = false; | 
-test | dbg/session.c | if (c.kind == SESSION_OPEN && !open && n > sizeof c) { | if (c.kind == SESSION_OPEN && n > sizeof c) {
+test | dbg/session.c | if (c.kind == SESSION_OPEN && !open) { | if (c.kind == SESSION_OPEN) {
 test | dbg/session.c | } else if (c.kind == SESSION_RUN && open && c.count <= (n - sizeof c) / 8) { | } else if (c.kind == SESSION_RUN && c.count <= (n - sizeof c) / 8) {
 test | dbg/session.c | queue_push(&s->events, &(SessionEvent){.gone = true}, sizeof(SessionEvent), true); | queue_push(&s->events, &(SessionEvent){.gone = false}, sizeof(SessionEvent), true);
 test | dbg/session.c | if (open) engine_close(&e);\n  queue_push | queue_push
@@ -1161,8 +1161,8 @@ test | dbg/session.c | i += 1, text = next + 1) | i += 1)
 test | dbg/engine.c | !(passed = e->pass && e->pass( | !(passed = !e->pass && e->pass(
 front | dbg/ask.c | not, &error).at == 1; | not, &error).at == 0;
 front | cmd/hdbg.c | if (condition) *condition = 0, condition += 4; | if (condition) *condition = 0, condition = 0;
-front | dbg/engine.c | (passed && !(flags & END)) | (0)
-front | dbg/engine.c | (passed && !(flags & END)) | (passed && (flags & END))
+front | dbg/engine.c | ((passed \p\p flags & RETURNS) && !(flags & END)) | (flags & RETURNS && !(flags & END))
+front | dbg/engine.c | ((passed \p\p flags & RETURNS) && !(flags & END)) | ((passed && flags & END) \p\p (flags & RETURNS && !(flags & END)))
 # writing a value (ASK_SET in dbg/ask.c, eval_as; tests/zoo_check.c writes every number and address the zoo shows in memory, tests/hdbg.txt)
 eval | dbg/ask.c | return to.kind == EVAL_MEMORY && !s.count && v.kind && | return to.kind == EVAL_MEMORY && v.kind &&
 eval | dbg/ask.c | target_write(e->target, to.at, &v.at, s.size); | target_write(e->target, to.at, &v.at, 8);
@@ -1194,12 +1194,11 @@ eval | dbg/eval.c | before += y->flags & 1; | before += 2;
 engine | dbg/engine.c | (theirs(e, ev.addr) \p\p (m && rdi_row(&m->rdi, ev.addr - m->image.base).line.line == 0xf00f00))); | theirs(e, ev.addr));
 front | cmd/hdbg.c | { return which == CTRL_C_EVENT; } | { return which != CTRL_C_EVENT; }
 front | dbg/engine.c | {0x40010005 /* control-C */,  | {
-front | dbg/engine.c | , e->returned = in, e->returned_sp = regs.gp[4]; | , e->returned = in, e->returned_sp = regs.gp[4] + 8;
-front | dbg/engine.c | e->net_count = 0, e->returned = 0; | e->net_count = 0;
-front | dbg/eval.c | const EngineModule *left = P->e->returned && P->frame->gp[4] == P->e->returned_sp ? | const EngineModule *left = P->e->returned ?
+front | dbg/engine.c | e->returned_sp = regs->gp[4]; | e->returned_sp = regs->gp[4] + 8;
+front | dbg/eval.c | same((RdiSpan){id.p, 12}, "$ReturnValue", 12) && P->frame->gp[4] == P->e->returned_sp) { | same((RdiSpan){id.p, 12}, "$ReturnValue", 12)) {
 front | dbg/eval.c | return s.size ? (EvalValue){EVAL_MEMORY, p.type, frame->gp[reg]} : (EvalValue){0}; | return (EvalValue){EVAL_MEMORY, p.type, frame->gp[reg]};
-front | dbg/eval.c | return *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 0, P->frame), v->kind != EVAL_NONE; | return *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 1, P->frame), v->kind != EVAL_NONE;
-front | dbg/eval.c | return *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 0, P->frame), v->kind != EVAL_NONE; | return *v = passed(left, rdi_at(r, RDI_TYPE_NODES, RdiType, type)->a, 0, P->frame), true;
+front | dbg/eval.c | ->a, 0, &(TargetRegs){.gp = {back.value}}); | ->a, 1, &(TargetRegs){.gp = {back.value}});
+front | dbg/eval.c | v->at = back.value;\n    return v->kind != EVAL_NONE; | v->at = back.value;\n    return true;
 front | dbg/eval.c | if (s.size == 1 \p\p s.size == 2 \p\p s.size == 4 \p\p s.size == 8) return s.form == EVAL_REAL ? (EvalValue){0} : p; | if (s.size) return s.form == EVAL_REAL ? (EvalValue){0} : p;
 
 front | dbg/win/target.c | bool end = t->pid && !t->attached; | bool end = t->pid;
@@ -1208,3 +1207,8 @@ front | dbg/win/target.c | else for (uint32_t i = 0; i < t->thread_count; i += 1
 front | dbg/session.c | open = engine_open(&e, n > sizeof c ? more : NULL, c.count, &ev.stop.thread); | open = engine_open(&e, more, c.count, &ev.stop.thread);
 front | dbg/conv.c | {0x30, 0x18, 1, "bool", "Bool"} | {0x30, 0x11, 1, "bool", "S8"}
 front | dbg/eval.c | if (c->first <= voff && voff < c->opl) l = c->location; | if (c->first <= voff) l = c->location;
+front | dbg/engine.c | if (flags & CALL) e->called = ev.addr; |
+front | dbg/engine.c | (call ? LINES \p CALL : x.flow == X64_RETURN ? LEAVES : 0) | (call ? LINES \p CALL : 0)
+front | dbg/engine.c | e->net_count = 0, e->return_count = 0, e->called = 0; | e->net_count = 0, e->called = 0;
+front | dbg/eval.c | EngineReturn back = P->e->returns[k - 1]; | EngineReturn back = P->e->returns[0];
+front | dbg/eval.c | if (v->kind == EVAL_REGISTER) v->kind = EVAL_VALUE, v->at = back.value; |
