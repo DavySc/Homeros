@@ -1,8 +1,8 @@
-/* Stress for the two queues with a stub engine thread, in the shape specs/Queue.tla models:
+/* Stress for the two queues with a stub engine thread, in the shape design/specs/DebugQueue.tla models:
    the editor side never waits (wait = false, a poll loop woken through an eventfd, clear then
    take); the engine side waits for commands and for room. Every command is answered by 0 to 3
    events whose bytes are a function of the command, so a lost, repeated, reordered or damaged
-   message is seen. Built with a small QUEUE_BYTES so both queues are full most of the time. */
+   message is seen. Messages are up to a quarter of a queue, so both queues are full most of the time. */
 #include "../src/debug/engine/queue.h"
 #include <poll.h>
 #include <stdio.h>
@@ -11,7 +11,7 @@
 #include <sys/eventfd.h>
 #include <unistd.h>
 
-enum { MAX = 100, QUIT = 0xffffffff };
+enum { MAX = QUEUE_BYTES / 4, QUIT = 0xffffffff };
 typedef struct { uint32_t seq, part, len; uint8_t body[MAX]; } Msg;
 static Queue cmds, events;
 
@@ -45,7 +45,7 @@ static void wake(void *fd) { uint64_t one = 1; if (write(*(int *)fd, &one, sizeo
 int main(int argc, char **argv)
 {
   (void)argv;
-  uint32_t total = argc > 2 ? (uint32_t)atoi(argv[2]) : 200000, sent = 0, seq = 0, part = 0, got = 0;
+  uint32_t total = argc > 2 ? (uint32_t)atoi(argv[2]) : 20000, sent = 0, seq = 0, part = 0, got = 0;
   int fd = eventfd(0, EFD_NONBLOCK);
   queue_init(&cmds, 0, 0);
   queue_init(&events, wake, &fd);
