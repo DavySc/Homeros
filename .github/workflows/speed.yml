@@ -1,0 +1,52 @@
+# How fast ours is beside cdb, RAD's converter and Visual Studio on the same work (tests/speed.sh): numbers in the log, no pass or fail.
+name: speed
+on:
+  push:
+    branches: [claude/project-thread-l4spyq]
+    paths: ['tests/speed.sh', 'vs/speed.ps1', '.github/workflows/speed.yml']
+concurrency: {group: speed, cancel-in-progress: true}
+jobs:
+  time:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      RAD_COMMIT: 5b0d5f67a46af5fffa52322e95a116dabf393103
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: rad
+        with:
+          path: rad\build\raddbg.exe
+          key: raddbg-5b0d5f67
+      - name: Build RAD at the pinned commit (its converter is one of the sides)
+        if: steps.rad.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          git init rad && cd rad && git remote add origin https://github.com/EpicGamesExt/raddebugger
+          git fetch --depth 1 origin %RAD_COMMIT% && git checkout FETCH_HEAD || exit /b 1
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          call build raddbg release || exit /b 1
+      # PostgreSQL's debug information, if pg-bench has built it (it is not built here)
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}\pg
+          key: pg-17.2-debug-1
+      - name: Find cdb, or install the Windows SDK's debuggers
+        shell: pwsh
+        run: |
+          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
+          if (-not (Test-Path $cdb)) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/?linkid=2272610' -OutFile "$env:RUNNER_TEMP\winsdksetup.exe"
+            Start-Process "$env:RUNNER_TEMP\winsdksetup.exe" -ArgumentList '/features', 'OptionId.WindowsDesktopDebuggers', '/quiet', '/norestart' -Wait
+          }
+          & $cdb -version
+      - name: Time
+        shell: bash
+        env:
+          WINE: env
+        run: |
+          lib=$(ls dbg/*.c | grep -v '/engine\.c$\|/session\.c$\|/eval\.c$\|/view\.c$\|/ask\.c$')
+          gcc -std=c17 -O2 -Wall -Wextra -Werror -static -pthread $lib dbg/engine.c dbg/session.c dbg/eval.c dbg/view.c dbg/ask.c dbg/win/target.c cmd/hdbg.c -o "$RUNNER_TEMP/hdbg.exe"
+          gcc -std=c17 -O2 -Wall -Wextra -Werror -static -pthread $lib cmd/pdb2rdi.c -o "$RUNNER_TEMP/pdb2rdi.exe"
+          pg=$(ls "$(cygpath "$RUNNER_TEMP")"/pg/bin/postgres.pdb 2>/dev/null || true)
+          tests/speed.sh "$RUNNER_TEMP/hdbg.exe" "$RUNNER_TEMP/pdb2rdi.exe" "/c/Program Files (x86)/Windows Kits/10/Debuggers/x64/cdb.exe" "$PWD/rad/build/raddbg.exe" "$pg"
