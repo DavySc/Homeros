@@ -325,3 +325,4 @@ keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map)~test TESTS
 keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }~int normal_pending(void) { return npend > 0; }
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
+keys: :Debug is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~dbg = k == 5 && !strncmp(p, "Debug", 5)~dbg = 0

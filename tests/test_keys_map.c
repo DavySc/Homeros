@@ -116,6 +116,8 @@ int main(void)
 	e.msg[0] = 0;
 	feed(&e, ":Declare\r");
 	CHECK(!strncmp(e.msg, "sql: ", 5));
+	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
+	CHECK(!strncmp(e.msg, "debug: ", 7));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect dev\r");
 	CHECK(!strncmp(e.msg, "sql: no connections file", 24));
