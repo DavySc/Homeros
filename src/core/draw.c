@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core_int.h"
+#include "debug.h"
 #include "git.h"
 #include "sql.h"
 #include "lsp.h"
@@ -127,6 +128,15 @@ static void diag_span(const Text *t, const LspDiag *d, size_t *a, size_t *z)
 /* 0 error .. 3 hint, for the FACE_DIAG_* of each kind */
 static int sev(const LspDiag *d) { return d->sev < 4 ? d->sev - 1 : 3; }
 
+/* a sign (one cell, UTF-8 s) and the blank after it, both in face */
+static void put_sign(Grid *g, const Win *w, int r, const char *s, unsigned char face)
+{
+	wput(g, w, r, 0, (const unsigned char *)s, strlen(s), 1);
+	Cell *z = wcell(g, w, r, 0);
+	if (z) z->face = face;
+	wputs(g, w, r, 1, " ", face);
+}
+
 /* The number column of line l (get_line_number_str()): relative to the
    cursor line, which shows its own number left-aligned, in CursorLineNr
    ('cursorline', get_line_number_attr()).  Returns the column the "<<<"
@@ -142,14 +152,19 @@ static int put_number(Grid *g, const Win *w, int r, size_t l, int top_skipped)
 		snprintf(b, sizeof b, rel ? "%*zu " : "%-*zu ", nw, rel ? rel : l + 1);
 		wputs(g, w, r, sg, b, face);
 	}
-	/* the sign column: the last diagnostic's sign of those that start on
-	   the line (equal priorities: the newest extmark; measured) */
-	int lo, hi;
-	const LspDiag *v = sg ? diags_on(w, l, &lo, &hi) : NULL;
-	if (v && hi > lo) {
-		char sign[3] = { "EWIH"[sev(&v[hi - 1])], ' ', 0 };
-		wputs(g, w, r, 0, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
-	}
+	/* the sign column ('signcolumn' auto: one sign): the highest priority's,
+	   nvim-dap's DapStopped (22) and DapBreakpoint (21) with Visual
+	   Studio's dot, then vim.diagnostic's (10): the last of those that
+	   start on the line (equal priorities: the newest extmark; measured),
+	   then gitsigns' (6) */
+	int lo, hi, k = sg ? debug_sign(w->buf, l) : 0;
+	const LspDiag *v = sg && !k ? diags_on(w, l, &lo, &hi) : NULL;
+	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
+	else if (v && hi > lo) {
+		char sign[2] = { "EWIH"[sev(&v[hi - 1])], 0 };
+		put_sign(g, w, r, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
+	} else if (sg && (k = git_sign(w->buf, l)))
+		put_sign(g, w, r, k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83", k == '+' ? FACE_GIT_ADD : k == '~' ? FACE_GIT_CHANGE : FACE_GIT_DELETE);
 	if (!top_skipped) return 0;
 	/* skipcol hides the line's start: "  5" becomes "--5" and three '<'
 	   follow the digits, over the text's first cells when the digits fill

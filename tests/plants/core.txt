@@ -244,3 +244,7 @@ core: a cursor inside a character takes the next one's screen column~test TESTS=
 core: tab ids reused, so a third frame takes a closed one's window id (test_frames_main)~test TESTS=frames_main~~src/core/win.c~	t->id = tab_ids++;~	t->id = tab_ids;
 core: a buffer without a path ignores its Buf.status (test_core_status)~test TESTS=core_status~~src/core/draw.c~	const char *name = b->status ? b->status : "[No Name]";~	const char *name = "[No Name]";
 core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)~test TESTS=keys_map~~src/core/win.c~"abcdeghijklpqrstuvwxyz"~"abcdefghijklpqrstuvwxyz"
+core: 'signcolumn' auto ignores git signs (test_core_signs)~test TESTS=core_signs~~src/core/move.c~	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;~	return n || debug_signs(w->buf) ? 2 : 0;
+core: the sign column draws no git sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	} else if (sg && (k = git_sign(w->buf, l)))~	} else if (0 && (k = git_sign(w->buf, l)))
+core: a git deletion shows the change's sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83"~k == '~' ? "\xe2\x96\x81" : "\xe2\x94\x83"
+core: a sign's blank is not in its face (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	wputs(g, w, r, 1, " ", face);¶}~	wputs(g, w, r, 1, " ", 0);¶}
