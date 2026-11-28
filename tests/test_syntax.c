@@ -1,8 +1,8 @@
 /* Syntax colours against Neovim 0.12 (nvim --headless on PATH, running
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'
-   writers), CMake (its modules), SystemVerilog (Verilator's tests) and C++
-   (fmt's tests) files, then random
+   writers), CMake (its modules), SystemVerilog (Verilator's tests), C++
+   (fmt's tests) and C# (Pinta's effects) files, then random
    edits applied incrementally with parses in between.  Neovim replays the same edits and parses, and its highlighter's captures, with
    its predicates, injections and #set! priority, must give the same face
    for every byte (per byte the highest priority wins, the later capture on
@@ -30,8 +30,8 @@
 #include "../src/syntax/lmatch.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-enum { NL = 9, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
-static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc" };
+enum { NL = 10, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
+static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs" };
 static int CASES = 40;   /* per language; CASES and SEED in the environment */
 
 static char dir[] = "/tmp/test_syntax_XXXXXX";
@@ -93,6 +93,7 @@ static const char *const snip[NL][16] = {
 	{ "\n", "#", "#[[", "]]", "\"", "${", "}", "(", ")", "x", " ", "\xc3\xa9", "set(", "if(ON)", "endif()", "[=[" },
 	{ "\n", "//", "/*", "*/", "\"", "(", ")", ";", "x", " ", "\xc3\xa9", "module m;", "endmodule", "always_ff @(posedge clk)", "`define A 1\n", "logic [7:0] " },
 	{ "\n", "//", "/*", "*/", "\"", "<", ">", "{", "}", "x", "\xc3\xa9", "template <typename T> ", "std::vector<int> v;", "R\"(", ")\"", "#define A 1\n" },
+	{ "\n", "//", "/*", "*/", "\"", "{", "}", "x", "\xc3\xa9", "$\"{x}\"", "@\"", "\"\"\"", "#region A\n", "#endregion\n", "record R(int X);", "x switch { _ => 1 }" },
 };
 
 static int stops_left;
@@ -691,6 +692,11 @@ static void filetypes(void)
 	colour("a.cpp", cc, fcpp);
 	colour("a.c", cc, fc);
 	CHECK(memcmp(fcpp, fc, sizeof cc - 1));
+	/* and a .cs by C#'s, not as plain text */
+	static const char cs[] = "record R(int X) { }\n";
+	unsigned char fcs[sizeof cs];
+	colour("a.cs", cs, fcs);
+	CHECK(fcs[0] != 0);
 	FILE *p = popen(cmd, "r");
 	CHECK(p);
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
@@ -709,6 +715,8 @@ static void filetypes(void)
 		size_t n = strlen(names[i]);
 		while (v->ext && !(n >= strlen(v->ext) && !strcmp(names[i] + n - strlen(v->ext), v->ext))) v++;
 		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want)));
+		/* and csharp-ls Neovim's cs, as languageId csharp (its get_language_id) */
+		CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp")));
 	}
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
@@ -794,6 +802,7 @@ int main(void)
 	add_dir(6, "build/syntax/src/corpus/cmake", ".cmake");      /* the first 64 by name */
 	add_dir(7, "build/syntax/src/corpus/systemverilog", ".v");  /* SystemVerilog, read as .sv */
 	add_dir(8, "build/syntax/src/corpus/cpp", ".cc");
+	add_dir(9, "build/syntax/src/corpus/c_sharp", ".cs");
 	for (int l = 0; l < NL; l++) CHECK(ncorpus[l]);
 	v_files(dir);
 

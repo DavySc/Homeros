@@ -135,6 +135,7 @@ const TSLanguage *tree_sitter_nix(void);
 const TSLanguage *tree_sitter_cmake(void);
 const TSLanguage *tree_sitter_systemverilog(void);
 const TSLanguage *tree_sitter_cpp(void);
+const TSLanguage *tree_sitter_c_sharp(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -149,6 +150,7 @@ static const struct Lang {
 	{ "cmake", tree_sitter_cmake },
 	{ "systemverilog", tree_sitter_systemverilog },
 	{ "cpp", tree_sitter_cpp },
+	{ "c_sharp", tree_sitter_c_sharp },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
@@ -170,7 +172,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".glsl", "glsl", 5 }, { ".vert", "glsl", 5 }, { ".frag", "glsl", 5 },
 	{ ".comp", "glsl", 5 }, { ".geom", "glsl", 5 }, { ".tesc", "glsl", 5 },
 	{ ".tese", "glsl", 5 }, { ".sv", "systemverilog", 8 }, { ".svh", "systemverilog", 8 },
-	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", BY_NONE },
+	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG },
 };

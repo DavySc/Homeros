@@ -138,3 +138,5 @@ lsp: a drive's URI keeps the slash before it (/C:/x)~test TESTS=lsp~~src/lsp/lsp
 lsp: a URI's drive is any character before ':', not a letter (/1:/x)~test TESTS=lsp~~src/lsp/lsp.c~isalpha((unsigned char)f[1]) && f[2]~f[1] && f[2]
 lsp: a .h file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".h", "cpp", clangd_argv~{ ".h", "c", clangd_argv
 lsp: a .cxx file has no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ ".cxx", "cpp", clangd_argv, clangd_roots, 0 },¶~
+lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".csx", "csharp", csls_argv
+lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".cs", "cs", csls_argv

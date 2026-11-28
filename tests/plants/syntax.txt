@@ -158,3 +158,5 @@ syntax: the Zig member before an "expected ';'" keeps its tree's colours (test_s
 syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim's colours)~test TESTS=syntax_zig~~src/syntax/zig.zig~        comments(a.source, gap, s, out);¶~
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
+syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
+syntax: C#'s queries left out, so its captures are C++'s (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp; do for f~systemverilog cpp; do for f
