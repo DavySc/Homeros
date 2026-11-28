@@ -18,11 +18,11 @@
 typedef struct LspDoc LspDoc;
 struct Buf;
 
-/* A file type's server: lang is LSP's languageId; argv runs in the
-   nearest directory above the file holding one of roots (else the file's
-   own); lean adds Lean's options.  The table ends with ext NULL; tests
-   point lsp_servers at a fake server. */
-typedef struct { const char *ext, *lang; const char *const *argv, *const *roots; int lean; } LspServer;
+/* A file type's server: ft is Neovim's file type (syntax_filetype), lang
+   LSP's languageId; argv runs in the nearest directory above the file
+   holding one of roots (else the file's own); lean adds Lean's options.
+   The table ends with ft NULL; tests point lsp_servers at a fake server. */
+typedef struct { const char *ft, *lang; const char *const *argv, *const *roots; int lean; } LspServer;
 extern const LspServer *lsp_servers;
 
 /* What the server said, as bytes [a, z) of the current text.  Its ends
