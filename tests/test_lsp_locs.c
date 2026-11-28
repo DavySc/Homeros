@@ -176,6 +176,15 @@ static void keyed_case(Editor *e)
 	core_goto(e, 0, 5);
 	type(e, "\x1d", 0);
 	CHECK(!strcmp(e->msg, "E426: Tag not found: bar"));
+	/* SPC m a is a map in a C++ file too (no server here: it asks none);
+	   unmapped, Space would move right */
+	t = fopen("t.cc", "w");
+	CHECK(t && fputs("x = bar(1);\n", t) >= 0 && !fclose(t) && !core_edit_file(e, "t.cc", 0));
+	core_goto(e, 0, 0);
+	type(e, " ma", 0);
+	CHECK(e->win->col == 0);
+	CHECK(!core_edit_file(e, "t.txt", 0));
+	core_goto(e, 0, 5);
 	/* a place in a modified buffer's own file: the jump, not :e's E37 */
 	type(e, "A;\x1b", 0);
 	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2 }, 1, 0);

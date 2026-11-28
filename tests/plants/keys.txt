@@ -282,7 +282,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || is_ft(".c") ||~(strncmp(m, " m", 2) ||
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam() && 0))
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -325,3 +325,4 @@ keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map)~test TESTS
 keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }~int normal_pending(void) { return npend > 0; }
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
+keys: SPC m a not mapped in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(!strcmp(f, "c") || !strcmp(f, "cpp"))~!strcmp(f, "c")

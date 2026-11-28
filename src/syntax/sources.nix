@@ -16,6 +16,7 @@ let
   nix = keep ts.builtGrammars.nix;
   cmake = keep ts.builtGrammars.cmake;
   systemverilog = keep ts.builtGrammars.systemverilog;
+  cpp = keep ts.builtGrammars.cpp;
 in
 pkgs.runCommandLocal "homeros-syntax-src" { } ''
   mkdir -p $out/c $out/lua $out/markdown
@@ -25,7 +26,7 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   tar xzf ${p.markdown.src} -C $out/markdown --strip-components=1
   mkdir -p $out/queries
   for l in c lua markdown markdown_inline; do ln -s ${nv}/share/nvim/runtime/queries/$l $out/queries/$l; done
-  for l in rust glsl nix cmake systemverilog; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
+  for l in rust glsl nix cmake systemverilog cpp; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
   # Neovim bundles no JSON grammar: tests/test_json.c checks JSON's colours
   # against tree-sitter-json and nvim-treesitter's colours for it
   ln -s ${pkgs.tree-sitter-grammars.tree-sitter-json}/parser $out/json.so
@@ -35,13 +36,15 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${nix}/src $out/nix
   ln -s ${cmake}/src $out/cmake
   ln -s ${systemverilog}/src $out/systemverilog
+  ln -s ${cpp}/src $out/cpp
   mkdir -p $out/nvim/parser $out/nvim/queries $out/corpus
   ln -s ${rust}/parser $out/nvim/parser/rust.so
   ln -s ${glsl}/parser $out/nvim/parser/glsl.so
   ln -s ${nix}/parser $out/nvim/parser/nix.so
   ln -s ${cmake}/parser $out/nvim/parser/cmake.so
   ln -s ${systemverilog}/parser $out/nvim/parser/systemverilog.so
-  for l in rust glsl nix cmake systemverilog; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
+  ln -s ${cpp}/parser $out/nvim/parser/cpp.so
+  for l in rust glsl nix cmake systemverilog cpp; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
   # Zig is coloured by Zig's own parser (zig.zig); Neovim's side of
   # tests/test_syntax_zig.c is nvim-treesitter's Zig grammar and queries,
   # and the corpus the std of the Zig release nixpkgs builds
@@ -57,4 +60,6 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   mkdir $out/corpus/cmake
   tar xzf ${pkgs.cmake.src} -C $out/corpus/cmake --strip-components=2 --wildcards '*/Modules/*.cmake'
   ln -s ${pkgs.verilator.src}/test_regress/t $out/corpus/systemverilog
+  # fmt's tests: C++ of today's kinds (templates, lambdas, constexpr)
+  ln -s ${pkgs.fmt.src}/test $out/corpus/cpp
 ''
