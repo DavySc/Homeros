@@ -30,14 +30,19 @@ pg_rad() { "$rad" --bin --rdi pg.pdb --out:rad.rdi; }
 # each side once in the open, so that the log shows it did the work it is timed for
 for side in stop_ours stop_cdb lines_ours lines_cdb insts_ours insts_cdb look_ours look_cdb; do echo "== $side"; $side 2>&1 | tr -d '\r' | tail -n 4 | cut -c1-200; done
 ls -l sql.pdb pg.pdb 2>/dev/null
+# The console finds a stop's line of the source by reading the file from its top (14 ms a stop in SQLite's 9 MB, measured), which the
+# editor never does: the timed runs go without the file, so that they time the debugger. Visual Studio needs it back.
+source="$here/subjects/sqlite/sqlite3.c"
 ms() { local a=$(date +%s%N); "$@" > /dev/null 2>&1; echo $(( ($(date +%s%N) - a) / 1000000 )); }
 turns() { local what=$1; shift; for round in 1 2 3 4 5; do for side in "$@"; do echo "$what ${side#*_} $(ms ${what}_$side)"; done; done; }
+mv "$source" "$source.away"
 {
   turns stop ours cdb; turns base ours cdb; turns lines ours cdb; turns insts ours cdb; turns look ours cdb
   [ -n "$rad" ] && turns sql ours rad
   [ -n "$rad" ] && [ -n "$pg" ] && turns pg ours rad
   [ -z "$rad" ] && turns sql ours
   # Visual Studio through its automation, which costs time of its own at every call: stop, lines
+  mv "$source.away" "$source"
   powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$here/vs/speed.ps1")" "$(cygpath -w "$work/sql.exe")" | tr -d '\r' | grep '^[a-z]* vs [0-9]*$'
 } > times.txt
 echo "what side median min max (ms, 5 runs)"
