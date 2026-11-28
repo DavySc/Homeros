@@ -82,6 +82,7 @@ struct LspDoc {
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
 	Set tok;                /* semantic tokens, sev their face */
 	long tokid, tokver;     /* the tokens asked for at tokver; id 0: none pending */
+	long hovid;             /* the hover pending (lsp_locs), cancelled by the next */
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
 	long floor;             /* the oldest version the log can map from */
@@ -836,7 +837,7 @@ int lsp_send(const char *u, const char *method, const char *params, size_t n, Ls
 
 /* --- places (lsp_locs) ------------------------------------------------------- */
 
-typedef struct { LspLocFn fn; void *ctx; char *uri; long ver; int sort, one, hover; } Want;
+typedef struct { LspLocFn fn; void *ctx; char *uri; long ver, id; int sort, one, hover; } Want;
 typedef struct { char *uri, *text; Pos p; } Hit;
 static Hit *hits;
 static int nhits, caphits;
@@ -950,12 +951,14 @@ static void mdlines(Str *o, const char *m, int c)
 }
 
 /* vim.lsp.buf.hover()'s answer in v: -2 none once the text changed
-   (ctx_is_valid()), -1 none ("No information available"), 0 empty ("Empty
+   (ctx_is_valid()) or a later hover cancelled it, -1 none ("No information available"), 0 empty ("Empty
    hover response"), 1 its lines (Markdown, or plain text) */
 static int hover(const Want *w, const char *m, int r, LspLoc *v)
 {
-	const LspDoc *d = doc_of(w->uri);
-	if (!d || !current(d, w->ver)) return -2;
+	LspDoc *d = doc_of(w->uri);
+	if (!d || d->hovid != w->id) return -2;
+	d->hovid = 0;
+	if (!current(d, w->ver)) return -2;
 	int c = r >= 0 ? json_get(m, tk, r, "contents") : -1, e = c >= 0 && tk[c].type == 'a' ? json_at(tk, c, 0) : -1;
 	if (c < 0) return -1;
 	/* valid: the first value (MarkupContent's, MarkedString[]'s) not empty */
@@ -1077,7 +1080,12 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 		if (!strcmp(method, "textDocument/references")) str_lit(&q, ",\"context\":{\"includeDeclaration\":true}");
 		str_lit(&q, "}");
 	}
-	if (!lsp_send(d->uri, method, q.s, q.n, located, w)) return 0;
+	/* DESIGN.md: a new hover cancels the last, whose reply is dropped */
+	if (w->hover) cancel(d, &d->hovid);
+	if (!lsp_send(d->uri, method, q.s, q.n, located, w)) {
+		if (w->hover) d->hovid = w->id = d->s->next - 1;
+		return 0;
+	}
 	free(w->uri); free(w);
 	return -1;
 }

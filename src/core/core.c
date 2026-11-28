@@ -108,7 +108,9 @@ static int isbreak(unsigned char c) { return c && strchr(" \t!@*-+;:,./?", c); }
 
 int lbr_cellw(const Win *w, Lbr *b, const LineIt *it, const unsigned char *s, size_t k, size_t v, int *head)
 {
-	int size = core_cellw(w, s, k, 0, v), W = w->w - win_numw(w);
+	int size = core_cellw(w, s, k, 0, v), W;
+	*head = 0;
+	if (!w->lbr || !w->wrap || (W = w->w - win_numw(w)) <= 0) return size;
 	unsigned char nx = it->i < it->n ? it->b[it->i] : 0;
 	/* get_breakindent_win(): the indent ('breakindentopt' min:20); the
 	   line's whole indent where the line breaks after it, else as much of
@@ -117,12 +119,10 @@ int lbr_cellw(const Win *w, Lbr *b, const LineIt *it, const unsigned char *s, si
 	b->ind += b->white ? size : 0;
 	int bri = b->ind < W - 20 ? b->ind : W - 20 > 0 ? W - 20 : 0, seen = b->seen;
 	b->seen = seen || !isbreak(*s);
-	*head = 0;
-	if (!w->lbr || !w->wrap || W <= 0) return size;
 	if (bri > 0) {
 		long wc = (long)v, added = 0;
 		if (wc >= W) {
-			wc = (wc - W) % W;
+			wc %= W;
 			if (wc < bri) added = bri - wc, wc = bri;
 		}
 		if (wc + size > W) added += (size - (W - wc) + (W - bri) - 1) / (W - bri) * bri;
@@ -328,7 +328,6 @@ void core_visual(Editor *e, size_t *a, size_t *z)
 /* ---- the LSP float (lsp/util.lua open_floating_preview()) ---- */
 
 struct PopAt core_popat;
-static int rm_attached;   /* render-markdown has attached to a buffer (state.attach()) */
 
 static int blank_line(const char *s, size_t n)   /* is_blank_line(): ^%s*$ */
 {
@@ -347,27 +346,6 @@ static int separator(const char *s, size_t n)
 		if (s[i] == d) k++;
 		else if (s[i] != ' ' && s[i] != '\t') return 0;
 	return k >= 3;
-}
-
-/* an opening code fence at line l of t: up to 3 blanks, 3 or more ` or
-   ~, and for ` no ` after them (CommonMark's info string: "```x``` y" is
-   a paragraph with inline code, measured in test_lsp_locs) */
-static int fence(const Text *t, size_t l)
-{
-	char s[64], c = 0;
-	size_t a = text_line_start(t, l), z = text_line_start(t, l + 1), lead = 0, run = 0;
-	int past = 0;
-	for (size_t n; a < z; a += n) {
-		text_read(t, a, s, n = z - a < sizeof s ? z - a : sizeof s);
-		for (size_t j = 0; j < n; j++)
-			if (!c && s[j] == ' ' && lead < 3) lead++;
-			else if (!c && (s[j] == '`' || s[j] == '~')) c = s[j], run = 1;
-			else if (!c) return 0;
-			else if (!past && s[j] == c) run++;
-			else if (run < 3) return 0;
-			else if ((past = 1) && c == '`' && s[j] == '`') return 0;
-	}
-	return run >= 3;
 }
 
 /* _make_floating_popup_size(): the widest line, at most the current
@@ -473,29 +451,24 @@ void core_float(Editor *e, const char *s, size_t n, int md)
 	p->h = height < room ? height : room;
 	p->w = width;
 	p->lbr = 1;
-	/* then (Markdown) fewer rows if the text takes fewer
-	   (nvim_win_text_height(), 'linebreak' and 'breakindent' on), twice:
-	   open_floating_preview() without the fence lines the TS highlighter's
-	   conceal_lines hides (also of the blocks render-markdown skips, which
-	   syntax_md() does not give; win_text_height()'s max_height stops
-	   at the rows the window holds, which changes nothing here: a height
-	   that reaches p->h keeps it), but only before render-markdown first attached (ts.init() turns them off
-	   for good); then render-markdown's fix_lsp_window() without those
-	   code.lua hides (border "hide": a closing fence, an opening one
-	   without a language) of the blocks starting in its view (env.range():
-	   the window's lines and 20 more) */
-	SyntaxMd d;
-	for (int pass = rm_attached; md && pass < 2; pass++) {
+	/* then (Markdown) render-markdown's fix_lsp_window(): fewer rows if
+	   the text takes fewer ('linebreak' and 'breakindent' on) without the
+	   fence lines code.lua hides (border "hide": a closing fence, an
+	   opening one without a language) of the blocks starting in its view
+	   (env.range(): the window's lines and 20 more).  open_floating_preview()'s
+	   own pass hides no more: the float's FileType attached render-markdown,
+	   whose ts.init() turned the TS highlighter's conceal_lines off */
+	if (md) {
+		SyntaxMd d;
 		height = 0;
 		for (size_t l = 0, o = 0, v = (size_t)p->h + 20; l < buf_lines(b); l++) {
 			int c = syntax_md(b->syn, b->text, l, &d) ? d.code : 0;
 			o = c == 1 ? l : o;
-			if (!(pass ? (c == 3 && o < v) || (c == 1 && !d.nlang && l < v) : (c == 1 || c == 3 || (!c && fence(b->text, l)))))
+			if (!((c == 3 && o < v) || (c == 1 && !d.nlang && l < v)))
 				height += pop_rows(win_vcol_end(p, l), width);
 		}
 		if (height < p->h) p->h = height;
 	}
-	rm_attached |= md;
 	p->wrap = !(md && fits);   /* and 'wrap' off when no line is wider than the window */
 	p->y = below ? w->y + wrow + 1 : w->y + wrow - p->h;
 	p->x = wcol + 1 + width <= e->cols ? w->x + wcol : w->x + wcol + 1 - width;
@@ -504,7 +477,7 @@ void core_float(Editor *e, const char *s, size_t n, int md)
 	if (p->y < 0) p->y = 0;
 	if (p->x < 0) p->x = 0;
 	e->pop = p;
-	core_popat = (struct PopAt){ w, w->line, w->col };
+	core_popat = (struct PopAt){ w, w->buf, w->line, w->col };
 	core_changed = 1;
 }
 
@@ -583,8 +556,6 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
-	const char *ft = syntax_filetype(path);
-	rm_attached |= ft && !strcmp(ft, "markdown");
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
 	undo_hook(u, undo_seen, b);
@@ -787,7 +758,6 @@ int core_open(Editor *e, const char *path)
 void core_free(Editor *e)
 {
 	core_float(e, NULL, 0, 0);
-	rm_attached = 0;   /* (Neovim's process ends) */
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
 	unlisted = NULL;

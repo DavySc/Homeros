@@ -169,7 +169,7 @@ static int usable(const char *m)
    and symbols; an error answer is none (vim.lsp.buf's get_locations()
    reads only results), but for symbols (the default handler's); K's
    hover to the float, while the cursor is where K was typed
-   (ctx_is_valid()) */
+   (ctx_is_valid(); lsp_locs drops a hover the next K cancelled) */
 static const char *const what[] = { "locations", "references", "document symbols", "locations", "hover" };
 static char tagname[256];
 static struct { Buf *b; size_t line, col; } asked;
@@ -217,7 +217,7 @@ void lsp_go(const char *method, const char *tag)
 {
 	int k = tag ? 3 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
 	      : !strcmp(method, "textDocument/hover") ? 4 : 0;
-	asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	if (k == 4) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
 	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
 	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
 		if (tag) found((void *)(what + 3), NULL, 0);

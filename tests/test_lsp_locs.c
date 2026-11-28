@@ -252,10 +252,15 @@ int main(int argc, char **argv)
 			else { char *t = str(line, json_get(line, tk, 0, "msg")); str_addz(&want, t); free(t); }
 			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
 			e.msg[0] = 0;
-			keys_input(&e, 'K', 0);
-			int mv = json_get(line, tk, 0, "move");   /* moved before the answer: dropped */
+			int mv = json_get(line, tk, 0, "move"), ed = json_get(line, tk, 0, "edit"), ks = json_get(line, tk, 0, "keys");
+			char *s = ks >= 0 ? str(line, ks) : strdup("K");
+			type(&e, s, 0);
+			free(s);
+			/* moved, or another file, before the answer: dropped */
 			if (mv >= 0) core_goto(&e, (size_t)json_int(line, tk, json_at(tk, mv, 0)), (size_t)json_int(line, tk, json_at(tk, mv, 1)));
-			for (int t = 0; t < (mv >= 0 ? 100 : 1000) && !e.pop && !e.msg[0]; t++) loop_once(10);
+			if (ed >= 0) { s = str(line, ed); snprintf(file, sizeof file, "%s%s", sub, s); CHECK(!core_edit_file(&e, file, 0)); free(s); e.msg[0] = 0; }   /* (Neovim's silent) */
+			if (json_get(line, tk, 0, "again") >= 0) keys_input(&e, 'K', 0);   /* before the first answer */
+			for (int t = 0; t < (mv >= 0 || ed >= 0 || ks >= 0 ? 100 : 1000) && !e.pop && !e.msg[0]; t++) loop_once(10);
 			got.n = 0;
 			str_add(&got, "", 0);
 			if (e.pop) {

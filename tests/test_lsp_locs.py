@@ -98,9 +98,12 @@ for line in io.lines(IN) do
     vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
     vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
     vim.cmd('messages clear')
-    vim.lsp.buf.hover()
-    -- moved before the answer: ctx_is_valid() drops it
+    if c.keys then vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(c.keys, true, false, true), 'x', false)
+    else vim.lsp.buf.hover() end
+    -- moved or in another file before the answer: ctx_is_valid() drops it
     if c.move then vim.api.nvim_win_set_cursor(0, {c.move[1] + 1, c.move[2]}) end
+    if c.edit then vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/' .. c.edit)) end
+    if c.again then vim.lsp.buf.hover() end
     local fw
     vim.wait(5000, function()
       for _, w in ipairs(vim.api.nvim_list_wins()) do
@@ -290,7 +293,7 @@ def run_nvim(cases):
     # on an 80 x 24 screen: without a UI the compositor never places a float
     # (nvim_win_get_position() is not where it shows)
     tm = lambda *a: subprocess.run(['tmux', '-L', 'locs%d' % os.getpid(), *a], cwd=d, capture_output=True)
-    tm('new-session', '-d', '-x', '80', '-y', '24', '-c', d, 'nvim --clean -c "luafile %s" -c "set hidden nomore" -c "luafile %s/t.lua"'
+    tm('new-session', '-d', '-x', '80', '-y', '24', '-c', d, 'nvim -u %s -c "set hidden nomore" -c "luafile %s/t.lua"'
        % (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_core_markdown.lua'), d))
     for _ in range(6000):
         if tm('has-session').returncode: break
@@ -344,6 +347,7 @@ def serve(path, log):
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
             # clangd's: the other file, a URI
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
+                c['by_line'][p['position']['line']] if 'by_line' in c else \
                 json.loads(json.dumps(c.get('result')).replace('ROOT/', root))
             send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c else
                  {'jsonrpc': '2.0', 'id': m['id'], 'result': res})
@@ -377,11 +381,17 @@ def main():
     cases += edges(n)
     r = random.Random(seed + 1)
     cases += [gen_hover(r, k) for k in range(len(cases), len(cases) + n // 2)]
-    # an unclosed fence (a block render-markdown skips, its fence hidden
-    # by conceal_lines), a paragraph starting with inline ``` (no fence),
-    # and K's answer after the cursor moved
+    # an unclosed fence (a block render-markdown skips), a paragraph
+    # starting with inline ``` (no fence), K's answer after the cursor
+    # moved, and after K again there (each answer for its own line: the
+    # first, line 0's, is not shown at line 1), after another file opened
+    # (the cursor where it was), K with an operator pending (beeps), and
+    # split_lines()'s blank lines after an @param but before indented code
     h = lambda v, **o: dict({'kind': 'hover', 'files': {'m.c': 'int x;\nint y;\n'}, 'cur': [0, 4], 'result': {'contents': {'kind': 'markdown', 'value': v}}}, **o)
-    cases += [dict(c, k=len(cases) + i) for i, c in enumerate([h('x\n```'), h('x\n```c'), h('```x``` y\nz'), h('x', move=[1, 4])])]
+    cases += [dict(c, k=len(cases) + i) for i, c in enumerate([h('x\n```'), h('x\n```c'), h('```x``` y\nz'), h('x', move=[1, 4]),
+        h('x', move=[1, 4], again=1, by_line=[{'contents': 'line 0'}, None]),
+        h('x', cur=[0, 0], edit='o.c', files={'m.c': 'int x;\n', 'o.c': 'int z;\n'}), h('x', keys='dK'),
+        h('d\n\n@param a x\n\n\nmore\n@return r\n\n    code\nz\n\n\nw')])]
     out = run_nvim(cases)
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):

@@ -74,7 +74,7 @@ int  lbr_cellw(const Win *w, Lbr *b, const LineIt *it, const unsigned char *s, s
 size_t buf_lines(const Buf *b);
 /* where the current window's cursor was when core_float opened e->pop:
    it closes once that changes (draw.c) */
-extern struct PopAt { const Win *w; size_t line, col; } core_popat;
+extern struct PopAt { const Win *w; const Buf *b; size_t line, col; } core_popat;
 size_t win_vcol_end(const Win *w, size_t l);  /* screen width of line l in w (linetabsize) */
 /* The cursor's screen column in window w (getvvcol(): on a tab in normal
    mode, its last cell) and the start and end of the character. */

@@ -12,8 +12,8 @@
    - CatchUp: once editing stops, the diagnostics for the current version
      are shown within 2 s;
    and the server checks the protocol: versions +1, nothing before the
-   initialize reply, every change applies, a reply for each of its
-   requests.  The test binary is also the fake
+   initialize reply, every change applies, a new request cancels the last,
+   a reply for each of its requests.  The test binary is also the fake
    server (run with --fake). */
 #include <stdarg.h>
 #include <stdint.h>
@@ -659,6 +659,9 @@ static void fhandle(const char *m, size_t n)
 		if (npark == 64) wrong("64 requests parked");
 		park[npark].id = json_int(m, ft, id);
 		park[npark].cancelled = 0;
+		/* the design: a new request cancels the last of its kind */
+		for (int k = 0; k < npark; k++)
+			if (!park[k].cancelled) wrong("%s without cancelling %ld", meth, park[k].id);
 		park[npark].l = json_int(m, ft, json_get(m, ft, q, "line"));
 		park[npark].c = json_int(m, ft, json_get(m, ft, q, "character"));
 		fbyte(park[npark].l, park[npark].c);       /* must be a position in the text */

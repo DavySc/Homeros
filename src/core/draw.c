@@ -818,14 +818,15 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	}
 }
 
-/* core_float's window, once the cursor is where it was when it opened
-   (close_preview_autocmd()'s events), over the others: NormalFloat where
-   nothing gives a background ('winhighlight', style minimal) */
+/* core_float's window while the cursor is where it was when it opened,
+   in the same buffer (close_preview_autocmd()'s events, BufLeave among
+   them), over the others: NormalFloat where nothing gives a background
+   ('winhighlight', style minimal) */
 static void draw_pop(Editor *e, Grid *g)
 {
 	Win *p = e->pop;
 	if (!p) return;
-	if (e->win != core_popat.w || e->win->line != core_popat.line || e->win->col != core_popat.col) {
+	if (e->win != core_popat.w || e->win->buf != core_popat.b || e->win->line != core_popat.line || e->win->col != core_popat.col) {
 		core_float(e, NULL, 0, 0);
 		return;
 	}
