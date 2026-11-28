@@ -42,3 +42,4 @@ tty: Shift-Tab dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.
 tty: F5 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ "15~{ "16
 tty: Shift+F11 taken for F11~test TESTS=tty_input~~src/tty/tty.c~KEY_S_F5, KEY_S_F11 };~KEY_S_F5, KEY_F11 };
 tty: F10 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~"21~"22
+tty: DapStopped red, not maroon, in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped~{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped
