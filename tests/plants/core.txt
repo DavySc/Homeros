@@ -258,3 +258,4 @@ core: the LSP float stays when the cursor moves (test_core_markdown)~test TESTS=
 core: the LSP float stays over another buffer (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->buf != core_popat.b~
 core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ & FACE_BG)) z->bg = FACE_NORMAL_FLOAT;~ & FACE_BG)) z->bg = 0;
 core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
+core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~

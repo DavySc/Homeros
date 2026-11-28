@@ -328,3 +328,5 @@ keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/ke
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 4 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~n < 0 ? core_msg(E, "No information available")~n < 0 ? core_msg(E, "Empty hover response")
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
+keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
+keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
