@@ -1,0 +1,16 @@
+STEP start main : 5368714144
+STEP overs main : 5368714150
+LOCALS	o		Variable is optimized away and not available.
+STEP overs main : 5368714176
+LOCALS	o		Variable is optimized away and not available.
+STEP overs main : 5368714184
+LOCALS	o	Odd	{v=0 }
+STEP overs main : 5368714231
+LOCALS	Odd::many returned	int	1	o	Odd	{v=0 }
+STEP overs __scrt_common_main_seh : 5368714847
+LOCALS	main returned	int	121	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714849
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	121	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714943
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	121	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

@@ -7,7 +7,7 @@ STEP outs main : 5368713333 FROM lined RET True int=3
 LOCALS	lined returned	int	3	m	volatile int	0	n	volatile int	2
 STEP outs main : 5368713431 FROM lined RET True int=78
 LOCALS	lined returned	int	78	m	volatile int	0	n	volatile int	77
-STEP outs main : 5368713446 FROM lined RET True int=79
+STEP outs main : 5368713446 FROM lined RET  =
 LOCALS	lined returned	int	79	m	volatile int	0	n	volatile int	77
 STEP outs main : 5368713482 FROM lined RET True int=235
 LOCALS	lined returned	int	235	m	volatile int	0	n	volatile int	234

@@ -1,0 +1,16 @@
+STEP start main : 5368714048
+STEP overs main : 5368714055
+LOCALS	alias	int	0	b	Box	{v=0 vp=0x0210080000a00f11 {???} }	bottom	Bottom	{bottom=0 }	empty	Empty	0	l	Later	{x=0 next=0x0000000000000001 {x=??? next=??? } }	o	Odd	{v=0 }	rich	Rich	{inner={in=1074189056 } }	sg	Signed	0	uwide	UWide	0	wide	Wide	0
+STEP overs main : 5368714130
+LOCALS	Rich::over returned	int	97	alias	int	97	b	Box	{v=0 vp=0x0210080000a00f11 {???} }	bottom	Bottom	{bottom=0 }	empty	Empty	0	l	Later	{x=1 next=0x0000000000000000 <NULL> }	o	Odd	{v=0 }	rich	Rich	{inner={in=1074189056 } }	sg	Signed	0	uwide	UWide	0	wide	Wide	0
+STEP overs main : 5368714164
+LOCALS	alias	int	97	b	Box	{v=0 vp=0x0210080000a00f11 {???} }	bottom	Bottom	{bottom=0 }	empty	Empty	0	l	Later	{x=1 next=0x0000000000000000 <NULL> }	o	Odd	{v=0 }	rich	Rich	{inner={in=1074189056 } }	sg	Signed	minus_one (-1)	uwide	UWide	all	wide	Wide	tiny (-1)
+STEP overs main : 5368714457
+LOCALS	first returned	int	1	second returned	int	2	Box::get returned	int	0	odd returned	int	1	Left::pure returned	int	2	Rich::over returned	int	1	Rich::over returned	int	3	Rich::intro returned	int	3	main will return	int	121	alias	int	97	b	Box	{v=0 vp=0x0210080000a00f11 {???} }	bottom	Bottom	{bottom=0 }	empty	Empty	0	l	Later	{x=1 next=0x0000000000000000 <NULL> }	o	Odd	{v=0 }	rich	Rich	{inner={in=1074189056 } }	sg	Signed	minus_one (-1)	uwide	UWide	all	wide	Wide	tiny (-1)
+STEP overs __scrt_common_main_seh : 5368715775
+LOCALS	main returned	int	121	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368715777
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	121	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368715871
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	121	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

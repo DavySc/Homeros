@@ -1,0 +1,10 @@
+STEP start main : 5368713216
+STEP overs main : 5368713220
+LOCALS	
+STEP overs main : 5368713264
+LOCALS	shift returned	Triple &	{a=3 b=4 c=5 }
+STEP overs main : 5368713309
+LOCALS	sum returned	int	10
+STEP overs main : 5368713320
+LOCALS	wide_frame returned	int	7
+STEP overs ended

@@ -1,0 +1,26 @@
+STEP start main : 5368713344
+STEP overs main : 5368713348
+LOCALS	a	int	0	b	int	0	t	void *	0x000000014006d358 {threads.exe!int(* __xi_z[1])()}
+STEP overs main : 5368713390
+LOCALS	a	int	0	b	int	0	t	void *	0x00000000000000b4
+STEP overs main : 5368713404
+LOCALS	work returned	int	3	a	int	3	b	int	0	t	void *	0x00000000000000b4
+STEP overs main : 5368713418
+LOCALS	work returned	int	6	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs main : 5368713436
+LOCALS	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs main : 5368713446
+LOCALS	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs main : 5368713462
+LOCALS	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs main : 5368713473
+LOCALS	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs main : 5368713475
+LOCALS	a	int	3	b	int	6	t	void *	0x00000000000000b4
+STEP overs __scrt_common_main_seh : 5368714031
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714033
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714127
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

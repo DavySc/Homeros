@@ -1,0 +1,16 @@
+STEP start main : 5369790320
+STEP overs main : 5369790336
+LOCALS	db	sqlite3 *	0x00000001401794d0 {sql_jmc.exe!int(* __xi_z[1])()} {pVfs=0x0000000000000000 <NULL> pVdbe=0x0000000000000000 <NULL> ...}	sum	int	0
+STEP overs main : 5369790344
+LOCALS	db	sqlite3 *	0x00000001401794d0 {sql_jmc.exe!int(* __xi_z[1])()} {pVfs=0x0000000000000000 <NULL> pVdbe=0x0000000000000000 <NULL> ...}	sum	int	0
+STEP overs main : 5369790372
+LOCALS	sqlite3_open returned	int	0	db	sqlite3 *	0x00000000006c59a0 {pVfs=0x000000014019ded0 {sql_jmc.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 ...} ...}	sum	int	0
+STEP overs main : 5369790404
+LOCALS	sqlite3_exec returned	int	0	db	sqlite3 *	0x00000000006c59a0 {pVfs=0x000000014019ded0 {sql_jmc.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 ...} ...}	sum	int	0
+STEP overs main : 5369790442
+LOCALS	sqlite3_exec returned	int	0	db	sqlite3 *	0x00000000006c59a0 {pVfs=0x000000014019ded0 {sql_jmc.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 ...} ...}	sum	int	10
+STEP overs main : 5369790452
+LOCALS	sqlite3_close returned	int	0	db	sqlite3 *	0x00000000006c59a0 {pVfs=0x00000000006d8330 {iVersion=7126928 szOsFile=0 mxPathname=7100832 ...} pVdbe=...}	sum	int	10
+STEP overs main : 5369790469
+LOCALS	main will return	int	0	db	sqlite3 *	0x00000000006c59a0 {pVfs=0x00000000006d8330 {iVersion=7126928 szOsFile=0 mxPathname=7100832 ...} pVdbe=...}	sum	int	10
+STEP overs ended

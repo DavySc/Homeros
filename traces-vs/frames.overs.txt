@@ -1,0 +1,22 @@
+STEP start main : 5368713552
+STEP overs main : 5368713562
+LOCALS	small	Three	{a=0 '\0' b=0 '\0' c=0 '\0' }	t	Triple	{a=0 b=1 c=5369156360 }
+STEP overs main : 5368713589
+LOCALS	small	Three	{a=0 '\0' b=0 '\0' c=0 '\0' }	t	Triple	{a=1 b=2 c=3 }
+STEP overs main : 5368713604
+LOCALS	small	Three	{a=1 '\x1' b=2 '\x2' c=3 '\x3' }	t	Triple	{a=1 b=2 c=3 }
+STEP overs main : 5368713669
+LOCALS	shift returned	Triple &	{a=3 b=4 c=5 }	small	Three	{a=1 '\x1' b=2 '\x2' c=3 '\x3' }	t	Triple	{a=3 b=4 c=5 }
+STEP overs main : 5368713721
+LOCALS			
+STEP overs main : 5368713737
+LOCALS	wide_frame returned	int	7	small	Three	{a=1 '\x1' b=2 '\x2' c=3 '\x3' }	t	Triple	{a=3 b=4 c=5 }
+STEP overs main : 5368713739
+LOCALS	small	Three	{a=1 '\x1' b=2 '\x2' c=3 '\x3' }	t	Triple	{a=3 b=4 c=5 }
+STEP overs __scrt_common_main_seh : 5368714399
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714401
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714495
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

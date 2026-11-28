@@ -1,0 +1,26 @@
+STEP start main : 5368713248
+STEP overs main : 5368713252
+LOCALS	
+STEP overs main : 5368713264
+LOCALS	down returned	int	2
+STEP overs main : 5368713269
+LOCALS	
+STEP overs main : 5368713275
+LOCALS			
+STEP overs  : 5368713280
+LOCALS	down returned	int	299
+STEP overs main : 5368713285
+LOCALS	
+STEP overs main : 5368713298
+LOCALS	
+STEP overs main : 5368713311
+LOCALS	down returned	int	1
+STEP overs main : 5368713313
+LOCALS	
+STEP overs __scrt_common_main_seh : 5368713919
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368713921
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714015
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

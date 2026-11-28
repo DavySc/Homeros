@@ -1,0 +1,22 @@
+STEP start main : 5369756896
+STEP overs main : 5369756900
+LOCALS	db	sqlite3 *	0x00000001401714d0 {sql.exe!int(* __xi_z[1])()} {pVfs=0x0000000000000000 <NULL> pVdbe=0x0000000000000000 <NULL> ...}	sum	int	0
+STEP overs main : 5369756908
+LOCALS	db	sqlite3 *	0x00000001401714d0 {sql.exe!int(* __xi_z[1])()} {pVfs=0x0000000000000000 <NULL> pVdbe=0x0000000000000000 <NULL> ...}	sum	int	0
+STEP overs main : 5369756936
+LOCALS	sqlite3_open returned	int	0	db	sqlite3 *	0x00000000005c5990 {pVfs=0x0000000140195ed0 {sql.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 mxPathname=...} ...}	sum	int	0
+STEP overs main : 5369756968
+LOCALS	sqlite3_exec returned	int	0	db	sqlite3 *	0x00000000005c5990 {pVfs=0x0000000140195ed0 {sql.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 mxPathname=...} ...}	sum	int	0
+STEP overs main : 5369757006
+LOCALS	sqlite3_exec returned	int	0	db	sqlite3 *	0x00000000005c5990 {pVfs=0x0000000140195ed0 {sql.exe!sqlite3_vfs winVfs} {iVersion=3 szOsFile=96 mxPathname=...} ...}	sum	int	10
+STEP overs main : 5369757016
+LOCALS	sqlite3_close returned	int	0	db	sqlite3 *	0x00000000005c5990 {pVfs=0x00000000005d8320 {iVersion=6078336 szOsFile=0 mxPathname=6052240 ...} pVdbe=...}	sum	int	10
+STEP overs main : 5369757033
+LOCALS	db	sqlite3 *	0x00000000005c5990 {pVfs=0x00000000005d8320 {iVersion=6078336 szOsFile=0 mxPathname=6052240 ...} pVdbe=...}	sum	int	10
+STEP overs __scrt_common_main_seh : 5369757727
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5369757729
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5369757823
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

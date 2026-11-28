@@ -1,0 +1,104 @@
+STEP start main : 5368713664
+STEP overs main : 5368713668
+LOCALS	k	int	0	p	Pair	{a=0 b=0 }	total	int	7
+STEP overs main : 5368713676
+LOCALS	k	int	0	p	Pair	{a=0 b=0 }	total	int	0
+STEP overs main : 5368713703
+LOCALS	add returned	int	3	k	int	0	p	Pair	{a=0 b=0 }	total	int	3
+STEP overs main : 5368713730
+LOCALS	mul returned	int	12	k	int	0	p	Pair	{a=0 b=0 }	total	int	15
+STEP overs main : 5368713752
+LOCALS	fact returned	int	120	i	int	0	k	int	0	p	Pair	{a=0 b=0 }	total	int	135
+STEP overs main : 5368713779
+LOCALS	i	int	0	k	int	0	p	Pair	{a=0 b=0 }	total	int	135
+STEP overs main : 5368713800
+LOCALS	classify returned	int	10	i	int	0	k	int	0	p	Pair	{a=0 b=0 }	total	int	145
+STEP overs main : 5368713762
+LOCALS	i	int	0	k	int	0	p	Pair	{a=0 b=0 }	total	int	145
+STEP overs main : 5368713779
+LOCALS	i	int	1	k	int	0	p	Pair	{a=0 b=0 }	total	int	145
+STEP overs main : 5368713800
+LOCALS	classify returned	int	11	i	int	1	k	int	0	p	Pair	{a=0 b=0 }	total	int	156
+STEP overs main : 5368713762
+LOCALS	i	int	1	k	int	0	p	Pair	{a=0 b=0 }	total	int	156
+STEP overs main : 5368713779
+LOCALS	i	int	2	k	int	0	p	Pair	{a=0 b=0 }	total	int	156
+STEP overs main : 5368713800
+LOCALS	classify returned	int	12	i	int	2	k	int	0	p	Pair	{a=0 b=0 }	total	int	168
+STEP overs main : 5368713762
+LOCALS	i	int	2	k	int	0	p	Pair	{a=0 b=0 }	total	int	168
+STEP overs main : 5368713779
+LOCALS	i	int	3	k	int	0	p	Pair	{a=0 b=0 }	total	int	168
+STEP overs main : 5368713800
+LOCALS	classify returned	int	13	i	int	3	k	int	0	p	Pair	{a=0 b=0 }	total	int	181
+STEP overs main : 5368713762
+LOCALS	i	int	3	k	int	0	p	Pair	{a=0 b=0 }	total	int	181
+STEP overs main : 5368713779
+LOCALS	i	int	4	k	int	0	p	Pair	{a=0 b=0 }	total	int	181
+STEP overs main : 5368713800
+LOCALS	classify returned	int	10	i	int	4	k	int	0	p	Pair	{a=0 b=0 }	total	int	191
+STEP overs main : 5368713762
+LOCALS	i	int	4	k	int	0	p	Pair	{a=0 b=0 }	total	int	191
+STEP overs main : 5368713779
+LOCALS	i	int	5	k	int	0	p	Pair	{a=0 b=0 }	total	int	191
+STEP overs main : 5368713800
+LOCALS	classify returned	int	11	i	int	5	k	int	0	p	Pair	{a=0 b=0 }	total	int	202
+STEP overs main : 5368713762
+LOCALS	i	int	5	k	int	0	p	Pair	{a=0 b=0 }	total	int	202
+STEP overs main : 5368713802
+LOCALS	k	int	0	p	Pair	{a=0 b=0 }	total	int	202
+STEP overs main : 5368713818
+LOCALS	k	int	0	p	Pair	{a=1 b=2 }	total	int	202
+STEP overs main : 5368713833
+LOCALS	swap returned	Pair	{a=2 b=1 }	k	int	0	p	Pair	{a=2 b=1 }	total	int	202
+STEP overs main : 5368713849
+LOCALS	k	int	0	p	Pair	{a=2 b=1 }	total	int	204
+STEP overs main : 5368713884
+LOCALS	apply returned	int	15	k	int	0	p	Pair	{a=2 b=1 }	total	int	219
+STEP overs main : 5368713919
+LOCALS	apply returned	int	6	k	int	0	p	Pair	{a=2 b=1 }	total	int	225
+STEP overs main : 5368713941
+LOCALS	nested returned	int	14	k	int	0	p	Pair	{a=2 b=1 }	total	int	239
+STEP overs main : 5368713949
+LOCALS	k	int	0	p	Pair	{a=2 b=1 }	total	int	239
+STEP overs main : 5368713956
+LOCALS	k	int	0	p	Pair	{a=2 b=1 }	total	int	239
+STEP overs main : 5368713966
+LOCALS	k	int	1	p	Pair	{a=2 b=1 }	total	int	239
+STEP overs main : 5368713975
+LOCALS	k	int	1	p	Pair	{a=2 b=1 }	total	int	239
+STEP overs main : 5368713991
+LOCALS	k	int	1	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713949
+LOCALS	k	int	1	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713956
+LOCALS	k	int	1	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713966
+LOCALS	k	int	2	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713949
+LOCALS	k	int	2	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713956
+LOCALS	k	int	2	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713966
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713975
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	240
+STEP overs main : 5368713991
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	243
+STEP overs main : 5368713949
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	243
+STEP overs main : 5368713993
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	243
+STEP overs main : 5368714056
+LOCALS	add returned	int	2	k	int	3	p	Pair	{a=2 b=1 }	total	int	245
+STEP overs main : 5368714066
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	245
+STEP overs main : 5368714068
+LOCALS	k	int	3	p	Pair	{a=2 b=1 }	total	int	245
+STEP overs __scrt_common_main_seh : 5368714623
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714625
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714719
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended

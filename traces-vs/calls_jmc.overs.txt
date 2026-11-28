@@ -1,0 +1,30 @@
+STEP start main : 5368713264
+STEP overs main : 5368713280
+LOCALS	m	volatile int	0	n	volatile int	7
+STEP overs main : 5368713296
+LOCALS	m	volatile int	0	n	volatile int	0
+STEP overs main : 5368713324
+LOCALS	lined returned	int	2	m	volatile int	0	n	volatile int	2
+STEP overs main : 5368713352
+LOCALS	lined returned	int	3	m	volatile int	0	n	volatile int	6
+STEP overs main : 5368713394
+LOCALS	m	volatile int	0	n	volatile int	25
+STEP overs main : 5368713422
+LOCALS	m	volatile int	0	n	volatile int	77
+STEP overs main : 5368713466
+LOCALS	lined returned	int	78	lined returned	int	79	m	volatile int	0	n	volatile int	234
+STEP overs main : 5368713494
+LOCALS	m	volatile int	0	n	volatile int	469
+STEP overs main : 5368713529
+LOCALS	lined returned	int	471	m	volatile int	0	n	volatile int	940
+STEP overs main : 5368713592
+LOCALS	lined returned	int	3	m	volatile int	947	n	volatile int	944
+STEP overs main : 5368713623
+LOCALS	lined returned	int	946	i	int	0	m	volatile int	1893	n	volatile int	945
+STEP overs main : 5368713673
+LOCALS	lined returned	int	1	lined returned	int	2	lined returned	int	3	m	volatile int	1893	n	volatile int	951
+STEP overs main : 5368713704
+LOCALS	lined returned	int	953	m	volatile int	2846	n	volatile int	952
+STEP overs main : 5368713717
+LOCALS	main will return	int	0	m	volatile int	2846	n	volatile int	952
+STEP overs ended

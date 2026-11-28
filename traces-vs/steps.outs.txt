@@ -12,7 +12,7 @@ LOCALS	add returned	int	9	i	int	2	r	int	6	x	int	3	y	int	4
 STEP outs mul : 5368713311 FROM add RET True int=12
 LOCALS	add returned	int	12	i	int	3	r	int	9	x	int	3	y	int	4
 STEP outs apply : 5368713582 FROM add RET True int=15
-LOCALS	add returned	int	15	apply will return	int	15	op	int(*)(int, int)	0x0000000140001000 {steps.exe!add(int, int)}	x	int	7	y	int	8
+LOCALS	add returned	int	15	op	int(*)(int, int)	0x0000000140001000 {steps.exe!add(int, int)}	x	int	7	y	int	8
 STEP outs mul : 5368713311 FROM add RET True int=2
 LOCALS	add returned	int	2	i	int	0	r	int	0	x	int	2	y	int	3
 STEP outs mul : 5368713311 FROM add RET True int=4

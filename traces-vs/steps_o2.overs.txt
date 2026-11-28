@@ -1,0 +1,48 @@
+STEP start main : 5368713360
+STEP overs main : 5368713364
+LOCALS	i		Variable is optimized away and not available.	k		Variable is optimized away and not available.	total		Variable is optimized away and not available.
+STEP overs main : 5368713374
+LOCALS	fact returned	int	24	i		Variable is optimized away and not available.	k		Variable is optimized away and not available.	total		Variable is optimized away and not available.
+STEP overs main : 5368713392
+LOCALS	i	int	0	k		Variable is optimized away and not available.	total	int	135
+STEP overs main : 5368713462
+LOCALS	i	int	0	k		Variable is optimized away and not available.	total	int	135
+STEP overs main : 5368713392
+LOCALS	i	int	1	k		Variable is optimized away and not available.	total	int	145
+STEP overs main : 5368713462
+LOCALS	i	int	1	k		Variable is optimized away and not available.	total	int	145
+STEP overs main : 5368713392
+LOCALS	i	int	2	k		Variable is optimized away and not available.	total	int	156
+STEP overs main : 5368713462
+LOCALS	i	int	2	k		Variable is optimized away and not available.	total	int	156
+STEP overs main : 5368713392
+LOCALS	i	int	3	k		Variable is optimized away and not available.	total	int	168
+STEP overs main : 5368713462
+LOCALS	i	int	3	k		Variable is optimized away and not available.	total	int	168
+STEP overs main : 5368713392
+LOCALS	i	int	4	k		Variable is optimized away and not available.	total	int	181
+STEP overs main : 5368713462
+LOCALS	i	int	4	k		Variable is optimized away and not available.	total	int	181
+STEP overs main : 5368713392
+LOCALS	i	int	5	k		Variable is optimized away and not available.	total	int	191
+STEP overs main : 5368713462
+LOCALS	i	int	5	k		Variable is optimized away and not available.	total	int	191
+STEP overs main : 5368713472
+LOCALS	i	int	6	k		Variable is optimized away and not available.	total	int	202
+STEP overs main : 5368713504
+LOCALS	fact returned	int	2	i		Variable is optimized away and not available.	k	int	0	total	int	239
+STEP overs main : 5368713522
+LOCALS	i		Variable is optimized away and not available.	k	int	3	total	int	243
+STEP overs main : 5368713534
+LOCALS	i		Variable is optimized away and not available.	k		Variable is optimized away and not available.	total	int	245
+STEP overs main : 5368713540
+LOCALS	i		Variable is optimized away and not available.	k		Variable is optimized away and not available.	total	int	245
+STEP overs main : 5368713542
+LOCALS	i		Variable is optimized away and not available.	k		Variable is optimized away and not available.	total		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714159
+LOCALS	main returned	int	0	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result		Variable is optimized away and not available.	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714161
+LOCALS	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs __scrt_common_main_seh : 5368714255
+LOCALS	__scrt_is_managed_app returned	bool	false	has_cctor	bool	false	is_nested		Variable is optimized away and not available.	main_result	const int	0	tls_dtor_callback		Variable is optimized away and not available.	tls_init_callback		Variable is optimized away and not available.
+STEP overs ended
