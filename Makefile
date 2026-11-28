@@ -17,7 +17,9 @@ override export XDG_STATE_HOME := $(CURDIR)/build/state
 BASE = text undo uni core keys grid tty loop file syntax theme tools git lsp infoview kitten debug
 # src/win/ (package 9) is the Windows build's, cross-compiled on its own
 MODULES = $(BASE) $(filter-out $(BASE) win,$(patsubst src/%/,%,$(wildcard src/*/)))
-pick = $(if $(wildcard src/$(1)/*.c),$(wildcard src/$(1)/*.c),ref/$(1).c)
+# the debugger's engine thread has its own directory (DESIGN.md "The one
+# exception", rule 4; debug-dirs below)
+pick = $(if $(wildcard src/$(1)/*.c),$(wildcard src/$(1)/*.c),ref/$(1).c) $(wildcard src/$(1)/engine/*.c)
 SRCS := $(foreach m,$(MODULES),$(call pick,$(m)))
 
 # A package that needs a library or code outside our warnings (FreeType,
@@ -58,11 +60,13 @@ compilers: $(OBJS) | build/gcc build/clang
 
 # unit tests and the recorded Neovim traces, under ASan and UBSan
 TESTS = $(patsubst tests/test_%.c,%,$(wildcard tests/test_*.c))
+# $(call tests,names,sanitizer flags,build directory)
+tests = @for t in $(1); do \
+	  gcc $(WARN) $(CPPFLAGS) $(2) -o build/$(3)/test_$$t tests/test_$$t.c $(SRCS) $(OBJS) $(LIBS) || exit 1; \
+	  ./build/$(3)/test_$$t || { echo "FAIL test_$$t"; exit 1; }; done
 test: $(OBJS) | build/san
 	@rm -rf build/state
-	@for t in $(TESTS); do \
-	  gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/test_$$t tests/test_$$t.c $(SRCS) $(OBJS) $(LIBS) || exit 1; \
-	  ./build/san/test_$$t || { echo "FAIL test_$$t"; exit 1; }; done
+	$(call tests,$(TESTS),$(SAN),san)
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(LIB_SRCS) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/homeros $(SRCS) src/main.c $(OBJS) $(LIBS)
@@ -127,6 +131,20 @@ ifneq ($(wildcard tools/undo_conform.py),)
 	  $(UNDO_CONFORM) $(UNDO_N) 60 3 $$seed && $(UNDO_CONFORM) 10 4000 1000 $$seed
 endif
 
+# the debugger's tests again under ThreadSanitizer (DESIGN.md "The one
+# exception", rule 6); a race report fails the run (exit status 66)
+tsan: $(OBJS) | build/tsan
+	$(call tests,$(filter debug%,$(TESTS)),-O1 -g -fsanitize=thread -fno-omit-frame-pointer,tsan)
+
+# rule 4: the engine thread's code includes nothing from outside its own
+# directory, and the editor's side reaches it only through the queue and
+# the two message headers (types only)
+debug-dirs:
+	@bad=$$( (grep -Ho '#include "[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
+	  [ -e src/debug/engine/$$h ] || echo "$$f$$h"; done; \
+	  grep -Ho '#include "engine/[^"]*"' src/debug/*.[ch] | grep -v -E '"engine/(queue|session|ask)\.h"') 2>/dev/null); \
+	[ -z "$$bad" ] || { echo "FAIL debug-dirs: across the engine thread's wall: $$bad"; exit 1; }
+
 # every TLA+ configuration; each .cfg's first line says pass or fail
 specs:
 	bash design/specs/check.sh
@@ -175,7 +193,7 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test win fuzz conform org-conform undo-diff lean frama specs dupes
+check: compilers test tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
@@ -202,4 +220,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: dupes index compilers test fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: dupes index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
