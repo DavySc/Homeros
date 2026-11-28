@@ -282,7 +282,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam() && 0))
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || (fmt_kind() == 4 && 0))
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -326,3 +326,8 @@ keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
 keys: SPC m a not mapped in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(!strcmp(f, "c") || !strcmp(f, "cpp"))~!strcmp(f, "c")
+keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "." : ".slang"
+keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
+keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
+keys: C++ has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "c") ? 4
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || fmt_kind() >= 0)

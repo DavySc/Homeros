@@ -18,7 +18,6 @@
 #include "loop.h"
 #include "snip.h"
 #include "sql.h"
-#include "syntax.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -155,18 +154,11 @@ static int frame;            /* SPC 5 m or n typed: the next key is a frame's le
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
-/* a C or C++ file (Neovim's file type), which clangd serves */
-static int cfam(void)
-{
-	const char *f = E->buf->path ? syntax_filetype(E->buf->path) : NULL;
-	return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));
-}
-
 /* m is a map of this buffer and mode: in Visual mode only SPC i s, a
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || cfam())
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4)
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -541,7 +533,7 @@ void keys_write_pre(Editor *e, Buf *b)
 	size_t n = 0;
 	E = e;
 	int k = b == e->buf ? fmt_kind() : 0;
-	const char *mark = k == 1 ? "sqldiff.toml" : ".slang";
+	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
 	/* Davy, 2026-11-23: "zig should format on every :w" */
 	if (k == 3) buf_format(0, text_len(B->text));
 	else if (k) {

@@ -183,7 +183,11 @@ static void keyed_case(Editor *e)
 	core_goto(e, 0, 0);
 	type(e, " ma", 0);
 	CHECK(e->win->col == 0);
+	/* and none in another file: Space moves right, m a sets a mark */
 	CHECK(!core_edit_file(e, "t.txt", 0));
+	core_goto(e, 0, 0);
+	type(e, " ma", 0);
+	CHECK(e->win->col == 1 && e->buf->mark[0].set);
 	core_goto(e, 0, 5);
 	/* a place in a modified buffer's own file: the jump, not :e's E37 */
 	type(e, "A;\x1b", 0);
