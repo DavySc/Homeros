@@ -807,7 +807,7 @@ static void handle(Srv *s, const char *m, size_t n)
 		send(s);
 		/* Lean answers with what it has elaborated, then asks again, in
 		   bursts when we read slowly: one request 200 ms after the last
-		   (Neovim's semantic_tokens: _refresh, mark_dirty, debounce_request) */
+		   (Neovim's semantic_tokens: _refresh, debounce_request) */
 		if (is(m, meth, "workspace/semanticTokens/refresh")) loop_timer(retoken, s, 200);
 		return;
 	}
