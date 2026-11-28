@@ -248,3 +248,18 @@ core: 'signcolumn' auto ignores git signs (test_core_signs)~test TESTS=core_sign
 core: the sign column draws no git sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	} else if (sg && (k = git_sign(w->buf, l)))~	} else if (0 && (k = git_sign(w->buf, l)))
 core: a git deletion shows the change's sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83"~k == '~' ? "\xe2\x96\x81" : "\xe2\x94\x83"
 core: a sign's blank is not in its face (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	wputs(g, w, r, 1, " ", face);¶}~	wputs(g, w, r, 1, " ", 0);¶}
+core: the LSP float without 'breakindent' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (bri > 0) {~	if (0) {
+core: the LSP float without 'linebreak' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (isbreak(*s) && !isbreak(nx) && seen) {~	if (0 && isbreak(*s) && !isbreak(nx) && seen) {
+core: 'linebreak' in a line's leading break characters (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~!isbreak(nx) && seen) {~!isbreak(nx)) {
+core: 'breakindent' without its min:20 (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~int bri = b->ind < W - 20 ? b->ind : W - 20 > 0 ? W - 20 : 0,~int bri = b->ind,
+core: breakindent's blanks drawn as the character (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~lead = gt + hd,~lead = gt,
+core: the float keeps the rows of a fence with a language (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 1 && !d.nlang && l < v)~(c == 1 && l < v)
+core: the float keeps the rows of closing fences (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 3 && o < v) ||~(c == 3 && o < v && 0) ||
+core: the float wraps lines that fit (render-markdown's nowrap) (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~p->wrap = !(md && fits);~p->wrap = !(md && fits && 0);
+core: 'linebreak' without 'wrap' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (!w->lbr || !w->wrap || (W~	if (!w->lbr || (W
+core: render-markdown's view without its 20 lines past the window (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~v = (size_t)p->h + 20;~v = (size_t)p->h;
+core: the LSP float stays when the cursor moves (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->line != core_popat.line || e->win->col != core_popat.col) {~) {
+core: the LSP float stays over another buffer (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->buf != core_popat.b~
+core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ & FACE_BG)) z->bg = FACE_NORMAL_FLOAT;~ & FACE_BG)) z->bg = 0;
+core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
+core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~
