@@ -13,3 +13,5 @@ int debug_start(Editor *e, const char *cmdline)
 int debug_key(Editor *e, int key) { (void)e; (void)key; return 0; }
 
 int debug_sign(const Buf *b, size_t l) { (void)b; (void)l; return 0; }
+
+int debug_signs(const Buf *b) { (void)b; return 0; }

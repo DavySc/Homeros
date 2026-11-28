@@ -1491,22 +1491,33 @@ int git_leader(Editor *e, int prefix, int key)
 }
 
 /* gitsigns' signs from the unstaged diff (block_at) */
-/* git_sign's cache: buffer (scnr), repository, build, file section */
+/* git_sign's cache: buffer (scnr), repository, build, file section, and
+   whether the section has a hunk (a mode change alone has none) */
 static Repo *scr;
 static unsigned long scgen;
-static int scfs = -1;
-int git_sign(const Buf *b, size_t l)
+static int scfs = -1, sch;
+/* b's file section in its repository's unstaged diff, or -1 */
+static int sfile(const Buf *b)
 {
 	if (b->nr != scnr || !scr || scr->gen != scgen) {
 		Of *o = find(b);
-		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1;
-		if (!scr || !o->rel) return 0;
+		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1; sch = 0;
+		if (!scr || !o->rel) return -1;
 		scgen = scr->gen;
-		scfs = file_in(&scr->st, top(&scr->st, T_UNSTAGED), o->rel);
+		const View *v = &scr->st;
+		scfs = file_in(v, top(v, T_UNSTAGED), o->rel);
+		for (int h = scfs + 1; scfs >= 0 && h < v->sec[scfs].after; h = v->sec[h].after) sch |= line_is(v, v->sec[h].start, '@');
 	}
-	Blk bk;
-	return scfs < 0 ? 0 : block_at(&scr->st, scfs, (long)l + 1, &bk);
+	return scfs;
 }
+
+int git_sign(const Buf *b, size_t l)
+{
+	Blk bk;
+	return sfile(b) < 0 ? 0 : block_at(&scr->st, scfs, (long)l + 1, &bk);
+}
+
+int git_signs(const Buf *b) { sfile(b); return sch; }
 
 /* lualine's branch component (branch/git_branch.lua): the ref name, else
    HEAD's first 6 characters; from the status's # branch lines */

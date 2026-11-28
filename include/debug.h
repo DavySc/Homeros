@@ -22,5 +22,8 @@ int debug_key(struct Editor *e, int key);
    none, 1 a breakpoint, 2 the line the program stopped at (with or
    without one).  No I/O, no allocation. */
 int debug_sign(const struct Buf *b, size_t l);
+/* Nonzero when b has any debug sign, in O(1): 'signcolumn' auto asks it
+   at every width query. */
+int debug_signs(const struct Buf *b);
 
 #endif
