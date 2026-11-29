@@ -1,0 +1,7 @@
+caught        eol: every CR dropped in a dos file, not only the one before a LF: tests/test_file_eol.c:118: CHECK(na == nb && !memcmp(a, b, na)) failed FAIL test_file_eol 
+caught        eol: file_crlf drops every CR, not only the one before a LF: tests/test_file.c:131: CHECK(file_crlf(m, sizeof m - 1) == 9 && !memcmp(m, "a\nb\nc\rd\n\r", 9)) failed FAIL test_file 
+caught        keys: dotnet format's CRs reach the buffer (test_keys_gq): tests/test_keys_gq.c:247: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        keys: dotnet format given a CR LF copy (test_keys_gq): tests/test_keys_gq.c:270: CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !strcmp(disk(cs), FD)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's copy named by the path as typed (test_keys_gq): tests/test_keys_gq.c:276: CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !chdir(cwd)) failed FAIL test_keys_gq 
+caught        keys: dotnet format runs on an unwritten copy (test_keys_gq): tests/test_keys_gq.c:282: CHECK(!strcmp(text(&e), C) && strstr(e.msg, "Cannot write") && access(args, F_OK) && !rmdir(tmp)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's stdout kept before the file (test_keys_gq): tests/test_keys_gq.c:247: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
