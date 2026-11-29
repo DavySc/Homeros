@@ -284,7 +284,7 @@ static void csharp(void)
 	/* failing and missing: nothing changes, the copy is gone */
 	CHECK((f = fopen(fake, "w")) && fputs("#!/bin/sh\nexit 1\n", f) >= 0 && !fclose(f));
 	for (int i = 0; i < 2; i++) {
-		if (i) unlink(fake);
+		if (i) unlink(fake), setenv("PATH", bin, 1);
 		CHECK(!core_open(&e, cs));
 		keys(&e, ":Format\n");
 		CHECK(!strcmp(text(&e), C) && strstr(e.msg, "dotnet") && access(tmp, F_OK));
