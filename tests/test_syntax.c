@@ -86,7 +86,7 @@ static void add_dir(int lang, const char *d, const char *e)
 static const char *const snip[NL][16] = {
 	{ "\n", "/*", "*/", "\"", "'", "{", "}", "(", ")", "x", "  ", "\xc3\xa9", "#define A 1\n", "int", "FOO_BAR", ";" },
 	{ "\n", "--", "[[", "]]", "\"", "'", "(", ")", "x", "  ", "\xc3\xa9", "local", "function", "end", "--- @param", "vim.cmd" },
-	{ "\n", "#", "```", "```c\n", "```lua\n", "*", "_", "`", "[", "](", ")", "- ", "| a |", "\n\n", "\xc3\xa9", "> " },
+	{ "\n", "#", "```", "```c\n", "```lua\n", "*", "```cs\n", "`", "[", "](", ")", "- ", "| a |", "```csharp\n", "\xc3\xa9", "> " },
 	{ "\n", "//", "/*", "*/", "\"", "'", "{", "}", "(", ")", "!", "x", "\xc3\xa9", "println!(\"{}\", a);", "fn f<T>(", "r#\"" },
 	{ "\n", "//", "/*", "*/", "{", "}", "(", ")", ".", "x", "\xc3\xa9", "#version 450\n", "uniform vec4 c;", "layout(location = 0) ", "gl_FragColor", "#define A 1\n" },
 	{ "\n", "#", "/*", "*/", "''", "\"", "{", "}", "=", ";", "x", "${", "let ", "# lua\n", "/* lua */ ''", "pkgs.writeRust \"a\" {} ''" },
@@ -715,8 +715,10 @@ static void filetypes(void)
 		size_t n = strlen(names[i]);
 		while (v->ext && !(n >= strlen(v->ext) && !strcmp(names[i] + n - strlen(v->ext), v->ext))) v++;
 		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want)));
-		/* and csharp-ls Neovim's cs, as languageId csharp (its get_language_id) */
-		CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp")));
+		/* and csharp-ls Neovim's cs, as languageId csharp (its get_language_id),
+		   rooted at the repository */
+		CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp")
+		                             && !strcmp(v->roots[0], ".git") && !v->roots[1] && !v->lean));
 	}
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
@@ -825,13 +827,14 @@ int main(void)
 		   (#gsub!) in two strings parsed as one tree, and writeRust's;
 		   case 6, Vim's match? in CMake's query: words ignoring case, a
 		   suffix after ".*", one word alone (set's variable);
-		   case 8, 24 nested C blocks, past 'foldnestmax' (20);
-		   case 10, Markdown's folds: setext headings (not under an empty
+		   case NL, 24 nested C blocks, past 'foldnestmax' (20);
+		   case NL + 2, Markdown's folds: setext headings (not under an empty
 		   line), and a '#' line in a code block, which MarkdownFold()
 		   folds with tree-sitter on;
-		   case 13, a Nix string Neovim does not inject, as its injection
+		   case NL + 5, a Nix string Neovim does not inject, as its injection
 		   query's patterns of languages we lack still count toward the 256
-		   in-progress matches.
+		   in-progress matches;
+		   case 2 NL + 2, C# fences named csharp (csharp-ls's hover) and cs.
 		   The others: up to 80 lines of the corpus from a random line */
 		static char deep[300];
 		if (!deep[0]) {
@@ -845,9 +848,10 @@ int main(void)
 		               : c == 5 ? "{\n  a = /* lua */ ''\n    local t = {\n  '';\n  b = /* lua */ ''\n    }\n  '';\n"
 		                          "  c = pkgs.writeRust \"r\" {} ''\n    fn main() { let x = 1; }\n  '';\n}\n"
 		               : c == 6 ? "if(A-NOTFOUND AND x-notfound)\n  SET(v ON)\nendif()\nreturn()\n"
-		               : c == 8 ? deep
-		               : c == 10 ? "\n===\nTitle\n=====\ntext\nSub\n---\n# h\n```\n# not\n```\n## b\n"
-		               : c == 13 ? "  m (a // { i = \"${l.e p.b}\"; }) na/* lua */ ''  else\n    L b the ${f l is a s t b\n"
+		               : c == NL ? deep
+		               : c == NL + 2 ? "\n===\nTitle\n=====\ntext\nSub\n---\n# h\n```\n# not\n```\n## b\n"
+		               : c == 2 * NL + 2 ? "```csharp\nclass A { int x; }\n```\n\n```cs\nrecord R(int X);\n```\n"
+		               : c == NL + 5 ? "  m (a // { i = \"${l.e p.b}\"; }) na/* lua */ ''  else\n    L b the ${f l is a s t b\n"
 		                           "    C b c w${ or w e a.\n:::{.example}\n    }\n    ''\n" : NULL;
 		const char *src = fx ? fx : corpus[lang][rnd((unsigned)ncorpus[lang])];
 		size_t sn = strlen(src), a = fx ? 0 : rnd((unsigned)sn), z;

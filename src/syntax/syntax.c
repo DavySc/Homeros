@@ -172,7 +172,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".glsl", "glsl", 5 }, { ".vert", "glsl", 5 }, { ".frag", "glsl", 5 },
 	{ ".comp", "glsl", 5 }, { ".geom", "glsl", 5 }, { ".tesc", "glsl", 5 },
 	{ ".tese", "glsl", 5 }, { ".sv", "systemverilog", 8 }, { ".svh", "systemverilog", 8 },
-	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
+	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 }, { ".csx", "cs", 10 }, { ".cake", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG },
 };
@@ -856,8 +856,12 @@ static int resolve(Src *src, const char *s, uint32_t a, uint32_t z)
 	for (int i = 0; i < NLANGS; i++)
 		if (strlen(langs[i].name) == n && !memcmp(langs[i].name, b, n)) return i;
 	/* nvim-treesitter's plugin/filetypes.lua: systemverilog = { 'verilog' }
-	   (SystemVerilog's `define bodies, a verilog fence) */
-	return n == 7 && !memcmp(b, "verilog", 7) ? 8 : -1;
+	   (SystemVerilog's `define bodies, a verilog fence), c_sharp = { 'cs',
+	   'csharp' } (csharp-ls's hover, a cs fence) */
+	static const struct { const char *name; int lang; } alias[] = { { "verilog", 8 }, { "cs", 10 }, { "csharp", 10 } };
+	for (size_t i = 0; i < sizeof alias / sizeof *alias; i++)
+		if (strlen(alias[i].name) == n && !memcmp(alias[i].name, b, n)) return alias[i].lang;
+	return -1;
 }
 
 static TSRange mkrange(uint32_t a, TSPoint pa, uint32_t z, TSPoint pz)

@@ -143,3 +143,5 @@ lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~
 lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".cs", "cs", csls_argv
 lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		desc &= !ann;~		desc &= 1;
 lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~if (desc || !noblank || !blank || code)~if (desc || !noblank || !blank || (code && 0))
+lsp: csharp-ls rooted at the nearest .sln (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }
+lsp: csharp-ls given Lean's options (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_argv, csls_roots, 0 }~csls_argv, csls_roots, 1 }

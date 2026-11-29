@@ -37,7 +37,9 @@ static const char *const slang_roots[] = { ".git", ".slang", NULL };
    the root's .sln, else every .csproj below it.  The repository is the
    root, not lspconfig's nearest *.sln, *.slnx or *.csproj (no globs
    here): Pinta's solution moved down a directory gave the same answers
-   (measured, 1 run).  Chosen over Microsoft's Roslyn server, which needs
+   (measured, 1 run); outside a repository it runs in the file's directory
+   and finds no project above it (no definitions, 3 of 3 runs in PR 182's
+   review), as lspconfig does without a project file there.  Chosen over Microsoft's Roslyn server, which needs
    pull diagnostics and workspaceFolders that lsp.c lacks, on Pinta (67k
    lines, 5 alternating runs each, medians): diagnostics 240 ms after a
    key against 592, references 44 ms against 510, the same 293

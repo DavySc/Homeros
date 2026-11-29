@@ -159,4 +159,6 @@ syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim'
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
 syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
-syntax: C#'s queries left out, so its captures are C++'s (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp; do for f~systemverilog cpp; do for f
+syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp; do for f~systemverilog cpp; do for f
+syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
+syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
