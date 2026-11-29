@@ -157,7 +157,8 @@ enum { NLANGS = sizeof langs / sizeof *langs };
 /* File name endings, or whole names, Neovim's 'filetype' for each (nvim
    0.12 --clean, vim.filetype.match: a .h is cpp unless g:c_syntax_for_h;
    a .v is Verilog, Coq or V by its content, as verilog() reads it, and
-   has no 'filetype' here; Neovim also
+   has no 'filetype' here; Neovim's .csx and .cake are cs too, which
+   Davy does not use; Neovim also
    strips backup endings such as ~ and .bak, which these do not; it knows no
    .dl, which is souffle as the Soufflé plugins for Vim name it), and what
    colours it: a langs[] index, T-SQL's, JSON's, Soufflé's or Lean's lexer
@@ -172,7 +173,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".glsl", "glsl", 5 }, { ".vert", "glsl", 5 }, { ".frag", "glsl", 5 },
 	{ ".comp", "glsl", 5 }, { ".geom", "glsl", 5 }, { ".tesc", "glsl", 5 },
 	{ ".tese", "glsl", 5 }, { ".sv", "systemverilog", 8 }, { ".svh", "systemverilog", 8 },
-	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 }, { ".csx", "cs", 10 }, { ".cake", "cs", 10 },
+	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG },
 };
