@@ -6,6 +6,8 @@
 -- the rest of FEATURES.md's settings as
 -- test_core_screens.py.  RM_RTP: the two plugins' directories, ':'-separated.
 for d in vim.gsplit(os.getenv('RM_RTP'), ':') do vim.opt.rtp:prepend(d) end
+-- our tree-sitter parsers (as test_syntax.lua), so a float's ```cpp fence is C++ as in Homeros
+vim.opt.rtp:prepend(vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(debug.getinfo(1, 'S').source:sub(2)))) .. '/build/syntax/src/nvim')
 vim.g.loaded_matchparen = 1
 vim.g.markdown_recommended_style = 0   -- the ftplugin's tabstop=4
 vim.o.termguicolors = true
