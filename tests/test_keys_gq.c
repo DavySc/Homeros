@@ -222,9 +222,10 @@ static void clang(void)
 	unlink(cf); unlink(args); unlink(mark); rmdir(bin);
 }
 
-/* a fake dotnet: "  " at a line's start becomes a tab in the file it is
-   given, after 1.5 s (a real run takes about 2: past the others' 1 s
-   wait); records its arguments */
+/* a fake dotnet: "  " at a line's start becomes a tab and the line ends
+   CR LF (mixed ends, as dotnet format answers) in the file it is given,
+   after 1.5 s (a real run takes about 2: past the others' 1 s wait);
+   records its arguments and a CR it was given, and talks on stdout */
 static void csharp(void)
 {
 	static const char C[] = "class A\n{\n  int a;\n}\n", F[] = "class A\n{\n\tint a;\n}\n";
@@ -237,7 +238,8 @@ static void csharp(void)
 	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH"));
 	CHECK(!mkdir(bin, 0700) && !setenv("PATH", path, 1));
 	FILE *f = fopen(fake, "w");
-	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\nsleep 1.5\nsed -i 's/^  /\t/' \"$6\"\n", args) > 0 && !fclose(f));
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ngrep -q \"$(printf '\\r')\" \"$6\" && echo CR >> %s\n"
+	                     "echo Formatted\nsleep 1.5\nsed -i 's/^  \\(.*\\)$/\t\\1\\r/' \"$6\"\n", args, args) > 0 && !fclose(f));
 	CHECK(!chmod(fake, 0700) && (f = fopen(cs, "w")) && fputs(C, f) >= 0 && !fclose(f));
 	/* :Format: the copy's directory and full name; the copy is gone after */
 	CHECK(!core_open(&e, cs));
@@ -259,6 +261,25 @@ static void csharp(void)
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(cs), C));
 	rmdir(slang);
+	core_free(&e);
+	/* a CR LF file: the copy has LF ends, no CR of the answer reaches the
+	   buffer, and :w writes CR LF once */
+	static const char CD[] = "class A\r\n{\r\n  int a;\r\n}\r\n", FD[] = "class A\r\n{\r\n\tint a;\r\n}\r\n";
+	CHECK((f = fopen(cs, "w")) && fputs(CD, f) >= 0 && !fclose(f) && !core_open(&e, cs));
+	keys(&e, ":Format\n:w\n");
+	CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !strcmp(disk(cs), FD));
+	core_free(&e);
+	/* a relative name: the copy still goes by its full one */
+	char cwd[4096];
+	CHECK(getcwd(cwd, sizeof cwd) && !chdir(sub) && (f = fopen(cs, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, "a.cs"));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !chdir(cwd));
+	core_free(&e);
+	/* the copy cannot be written: nothing runs, the message says so */
+	unlink(args);
+	CHECK(!mkdir(tmp, 0700) && !core_open(&e, cs));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), C) && strstr(e.msg, "Cannot write") && access(args, F_OK) && !rmdir(tmp));
 	core_free(&e);
 	/* failing and missing: nothing changes, the copy is gone */
 	CHECK((f = fopen(fake, "w")) && fputs("#!/bin/sh\nexit 1\n", f) >= 0 && !fclose(f));

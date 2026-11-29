@@ -1779,15 +1779,19 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   tmpfile_format for a formatter without stdin, named by its full path
 	   (relative ones match nothing); about 2 s a run on Pinta (1.9 to 2.2,
 	   4 warm runs through :Format); a cold first run took over 10 s twice
-	   (17 s once), hence the 30 s wait */
+	   (17 s once), hence the 30 s wait.  The copy has LF ends: given CR LF,
+	   dotnet format 10 wrote LF on the lines it changed (measured), and the
+	   CR before each LF in its answer goes whatever the buffer's ends (a
+	   Windows one may write CR LF on changed lines, hypothesis).  It leaves
+	   generated files (*.Designer.cs) as they are (measured in review). */
 	FileId fid = { 0 };
 	if (k == 5) {
-		const char *f = B->full ? B->full : B->path, *b = f + strlen(f);
+		const char *f = B->full, *b = f + strlen(f);
 		while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
 		snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 		snprintf(name, sizeof name, "%s.homeros.%s", dir, b);
 		char kept[8];
-		if (file_save(name, B->text, len, B->dos, &fid, 1, kept, sizeof kept) != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }
+		if (file_save(name, B->text, len, 0, &fid, 1, kept, sizeof kept) != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
@@ -1803,7 +1807,7 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		size_t on;
 		if (id >= 0 && !bad) {
 			bad = file_load(name, &out, &on, &fid) != 0;
-			if (!bad) file_eol(out, &on), vout.n = 0, bad = str_add(&vout, out, on), free(out);
+			if (!bad) on = file_crlf(out, on), vout.n = 0, bad = str_add(&vout, out, on), free(out);
 		}
 		file_remove(name);
 	}
