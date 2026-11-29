@@ -137,12 +137,22 @@ tsan: $(OBJS) | build/tsan
 	$(call tests,$(filter debug%,$(TESTS)),-O1 -g -fsanitize=thread -fno-omit-frame-pointer,tsan)
 
 # rule 4: the engine thread's code includes nothing from outside its own
-# directory, and the editor's side reaches it only through the queue and
-# the two message headers (types only)
-debug-dirs:
+# directory (a name with no path), and the editor's side reaches it only
+# through the queue and the two message headers (types only).  Includes
+# alone miss a prototype written by hand (PR 183's review, S1), so each
+# file is compiled ($(CC), into build/debug-dirs) and nm -u lists what it
+# calls: the engine's readers (all but the files that drive a target) call
+# no target_, engine_, eval_, view_ or ask_ function, and debug.c none of
+# those and no reader (rdi_, pdb_, ...): it has queue_* and session_start
+DEBUG_TARGETERS = $(patsubst %,src/debug/engine/%.c,engine session eval view ask target)
+debug-dirs: | build/debug-dirs
 	@bad=$$( (grep -Ho '#include "[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
-	  [ -e src/debug/engine/$$h ] || echo "$$f$$h"; done; \
-	  grep -Ho '#include "engine/[^"]*"' src/debug/*.[ch] | grep -v -E '"engine/(queue|session|ask)\.h"') 2>/dev/null); \
+	  case $$h in */*) echo "$$f$$h";; *) [ -e src/debug/engine/$$h ] || echo "$$f$$h";; esac; done; \
+	  grep -Ho '#include "engine/[^"]*"' src/debug/*.[ch] | grep -v -E '"engine/(queue|session|ask)\.h"'; \
+	  for f in $(filter-out $(DEBUG_TARGETERS),$(wildcard src/debug/engine/*.c)) src/debug/debug.c; do \
+	    p='target|engine|eval|view|ask'; [ $$f = src/debug/debug.c ] && p="$$p|rdi|pdb|msf|conv|unwind|x64|load"; \
+	    $(CC) $(WARN) $(CPPFLAGS) -c -o build/debug-dirs/o.o $$f || echo "$$f: does not compile"; \
+	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done) 2>/dev/null); \
 	[ -z "$$bad" ] || { echo "FAIL debug-dirs: across the engine thread's wall: $$bad"; exit 1; }
 
 # every TLA+ configuration; each .cfg's first line says pass or fail
