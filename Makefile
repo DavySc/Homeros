@@ -55,13 +55,13 @@ define objects
 build/$(1)/o/%.o: %.c
 	@mkdir -p $$(@D)
 	$(2) $$(WARN) $$(CPPFLAGS) $$($(3)) -MMD -MP -c -o $$@ $$<
--include $$(call o,$(1),$$(SRCS:.c=.d))
+-include $$(wildcard $$(patsubst %.c,build/$(1)/o/%.d,$$(SRCS)))
 endef
 $(eval $(call objects,san,gcc,SAN))
 $(eval $(call objects,fuzz,clang,FUZZ))
 # in parallel, as they are independent; the checks that use them stay in order
 J ?= $(shell nproc)
-san-objs fuzz-objs: ; @$(MAKE) -s -j$(J) $(call o,$(@:-objs=),$(SRCS))
+san-objs fuzz-objs: $(OBJS) ; @$(MAKE) -s -j$(J) $(call o,$(@:-objs=),$(SRCS))
 
 build:
 	@mkdir -p $@
