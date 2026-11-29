@@ -33,6 +33,10 @@ int file_id(const char *path, FileId *id);
    no LF takes the first entry (dos on Windows, unix elsewhere).  For dos it
    drops the CR before each LF in place and shrinks *n.  1 dos, 0 unix. */
 int file_eol(char *data, size_t *n);
+/* drops the CR before each LF in place, whatever the other lines end with
+   (file_eol's dos case; a formatter's answer, whose changed lines may end
+   otherwise than the rest); the new length */
+size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
