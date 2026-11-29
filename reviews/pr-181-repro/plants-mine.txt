@@ -1,0 +1,11 @@
+mine: cfam without the path guard (syntax_filetype takes NULL)~test TESTS=lsp_locs~~src/keys/keys.c~E->buf->path ? syntax_filetype(E->buf->path) : NULL;~syntax_filetype(E->buf->path);
+mine: SPC m maps usable in any file with a file type~test TESTS=lsp_locs~~src/keys/keys.c~return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));~return f != NULL;
+mine: SPC m maps usable in every buffer~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || 1)
+mine: SPC m maps usable in every buffer (keys_map)~test TESTS=keys_map~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || 1)
+mine: SPC m a not mapped in a .c file only~test TESTS=lsp_locs~~src/keys/keys.c~return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));~return f && !strcmp(f, "cpp");
+mine: a .hxx file coloured by C's grammar~test TESTS=syntax~~src/syntax/syntax.c~{ ".hxx", "cpp", 9 }~{ ".hxx", "cpp", 0 }
+mine: a .hpp file's file type c~test TESTS=syntax~~src/syntax/syntax.c~{ ".hpp", "cpp", 9 }~{ ".hpp", "c", 9 }
+mine: a .hh file's languageId c~test TESTS=syntax~~src/lsp/lsp.c~{ ".hh", "cpp", clangd_argv~{ ".hh", "c", clangd_argv
+mine: a .cc file has no clangd~test TESTS=syntax~~src/lsp/lsp.c~	{ ".cc", "cpp", clangd_argv, clangd_roots, 0 },¶~
+mine: a .c file's languageId cpp~test TESTS=syntax~~src/lsp/lsp.c~{ ".c", "c", clangd_argv~{ ".c", "cpp", clangd_argv
+mine: a .c file coloured by C++'s grammar~test TESTS=syntax~~src/syntax/syntax.c~{ ".c", "c", 0 }~{ ".c", "c", 9 }

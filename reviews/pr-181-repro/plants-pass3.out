@@ -1,0 +1,2 @@
+CAUGHT  syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)  [test_core_markdown: 1348 render-markdown screens: 35 differ (29 known, not compared)]
+CAUGHT  mine: a fence's language cpp read as c (test_core_markdown)  [test_core_markdown: 1348 render-markdown screens: 35 differ (29 known, not compared)]

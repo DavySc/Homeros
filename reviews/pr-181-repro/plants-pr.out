@@ -1,0 +1,11 @@
+CAUGHT  keys: SPC m a not mapped in a C file  [tests/test_lsp_locs.c:148: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->pat]
+CAUGHT  keys: SPC m a not mapped in a C++ file (test_lsp_locs)  [tests/test_lsp_locs.c:185: CHECK(e->win->col == 0) failed]
+CAUGHT  lsp: a .h file's languageId c, not Neovim's file type cpp (test_syntax)  [tests/test_syntax.c:711: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !s]
+CAUGHT  lsp: a .cxx file has no clangd (test_syntax)  [tests/test_syntax.c:711: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !s]
+CAUGHT  syntax: a .h file is C, not Neovim's cpp (test_syntax, filetypes)  [tests/test_syntax.c:701: CHECK(!strcmp(ft ? ft : "-", want)) failed]
+CAUGHT  syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)  [tests/test_syntax.c:704: CHECK(!memcmp(f, fcpp, sizeof cc - 1)) failed]
+CAUGHT  syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)  [tests/test_syntax.c:704: CHECK(!memcmp(f, fcpp, sizeof cc - 1)) failed]
+
+real	0m52.516s
+user	0m35.310s
+sys	0m4.790s

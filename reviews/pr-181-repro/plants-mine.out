@@ -1,0 +1,19 @@
+NOT CAUGHT  mine: cfam without the path guard (syntax_filetype takes NULL)
+NOT CAUGHT  mine: SPC m maps usable in any file with a file type
+BROKEN (gcc: /tmp/tmp.YqHBYHZLyJ/p.c:159:12: error: 'cfam' defined but not used [-Werror=unused-function])  mine: SPC m maps usable in every buffer
+BROKEN (gcc: /tmp/tmp.wAhMtiKblI/p.c:159:12: error: 'cfam' defined but not used [-Werror=unused-function])  mine: SPC m maps usable in every buffer (keys_map)
+CAUGHT  mine: SPC m a not mapped in a .c file only  [tests/test_lsp_locs.c:148: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->pat]
+CAUGHT  mine: a .hxx file coloured by C's grammar  [tests/test_syntax.c:704: CHECK(!memcmp(f, fcpp, sizeof cc - 1)) failed]
+CAUGHT  mine: a .hpp file's file type c  [tests/test_syntax.c:701: CHECK(!strcmp(ft ? ft : "-", want)) failed]
+CAUGHT  mine: a .hh file's languageId c  [tests/test_syntax.c:711: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !s]
+CAUGHT  mine: a .cc file has no clangd  [tests/test_syntax.c:711: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !s]
+CAUGHT  mine: a .c file's languageId cpp  [tests/test_syntax.c:711: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !s]
+CAUGHT  mine: a .c file coloured by C++'s grammar  [tests/test_syntax.c:693: CHECK(memcmp(fcpp, fc, sizeof cc - 1)) failed]
+
+real	1m28.734s
+user	1m15.075s
+sys	0m11.904s
+NOT CAUGHT  mine: SPC m maps usable in every buffer
+CAUGHT  mine: SPC m maps usable in every buffer (keys_map)  [tests/test_keys_map.c:161: CHECK(!row_has(&g, 16, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe]
+BROKEN (does not apply once)  mine: SPC m maps usable in any file with a file type (keys_map)
+NOT CAUGHT  mine: SPC m maps usable in any file with a file type (keys_map)
