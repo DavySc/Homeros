@@ -1,0 +1,2 @@
+src/syntax/syntax.c:469:53: runtime error: null pointer passed as argument 1, which is declared to never be null
+exit 1
