@@ -21,7 +21,7 @@ void syntax_faces(void) {}
 int syntax_zig_fmt(void) { return -2; }
 int syntax_md(void) { return 0; }
 int syntax_conceal(void) { return 0; }
-const char *syntax_filetype(const char *p) { (void)p; return 0; }
+const char *syntax_filetype(void) { return 0; }
 #else
 #define TMP "/tmp"
 #endif

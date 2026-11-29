@@ -34,20 +34,12 @@ static const char *const ra_roots[] = { "Cargo.toml", NULL };
 static const char *const slang_argv[] = { "slang-server", NULL };
 static const char *const slang_roots[] = { ".git", ".slang", NULL };
 static const LspServer table[] = {
-	{ ".lean", "lean4", lean_argv, lean_roots, 1 },
-	{ ".c", "c", clangd_argv, clangd_roots, 0 },
-	{ ".h", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".cpp", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".hpp", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".cc", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".hh", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".cxx", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".hxx", "cpp", clangd_argv, clangd_roots, 0 },
-	{ ".rs", "rust", ra_argv, ra_roots, 0 },
-	{ ".sv", "systemverilog", slang_argv, slang_roots, 0 },
-	{ ".svh", "systemverilog", slang_argv, slang_roots, 0 },
-	{ ".v", "verilog", slang_argv, slang_roots, 0 },
-	{ ".vh", "verilog", slang_argv, slang_roots, 0 },
+	{ "lean", "lean4", lean_argv, lean_roots, 1 },
+	{ "c", "c", clangd_argv, clangd_roots, 0 },
+	{ "cpp", "cpp", clangd_argv, clangd_roots, 0 },
+	{ "rust", "rust", ra_argv, ra_roots, 0 },
+	{ "systemverilog", "systemverilog", slang_argv, slang_roots, 0 },
+	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -366,10 +358,10 @@ static char *project(const char *abs, const char *const *roots)
 
 LspDoc *lsp_open(const char *path, const Text *t)
 {
-	const char *dot = strrchr(path, '.');
+	const char *ft = syntax_filetype(path, t);
 	const LspServer *def = lsp_servers;
-	while (def->ext && (!dot || strcmp(def->ext, dot))) def++;
-	if (!def->ext) return NULL;
+	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;
+	if (!def->ft) return NULL;
 	char abs[PATH_MAX];
 	int ok = !file_full(path, abs);
 #ifdef _WIN32

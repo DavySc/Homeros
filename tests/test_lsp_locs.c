@@ -205,7 +205,7 @@ int main(int argc, char **argv)
 	static const char *const roots[] = { "lsproot", NULL };
 	snprintf(logf, sizeof logf, "%s/log", dir);
 	const char *sargv[] = { "python3", py, "--serve", txt, logf, NULL };
-	LspServer table[2] = { { ".c", "c", sargv, roots, 0 }, { 0 } };
+	LspServer table[2] = { { "c", "c", sargv, roots, 0 }, { 0 } };
 	lsp_servers = table;
 	snprintf(file, sizeof file, "%s/lsproot", dir);
 	FILE *o = fopen(file, "w");

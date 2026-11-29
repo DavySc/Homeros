@@ -182,9 +182,9 @@ int main(void)
 	   after it does not close it again (ASan; review of PR 111) */
 	{
 		static const char *const cat[] = { "sh", "-c", "cat >/dev/null", NULL }, *const none[] = { NULL };
-		const LspServer srv[] = { { ".lspt", "lspt", cat, none, 0 }, { 0 } }, *was = lsp_servers;
+		const LspServer srv[] = { { "text", "lspt", cat, none, 0 }, { 0 } }, *was = lsp_servers;
 		char f[128];
-		snprintf(f, sizeof f, "%s.lspt", path);
+		snprintf(f, sizeof f, "%s.txt", path);
 		FILE *h = fopen(f, "w");
 		CHECK(h && fputs("x\n", h) >= 0 && !fclose(h));
 		lsp_servers = srv;

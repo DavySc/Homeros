@@ -733,7 +733,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not
 	   (measured); encoding hides an empty one */
-	const char *ft = cur && b->path ? syntax_filetype(b->path) : NULL;
+	const char *ft = cur ? syntax_filetype(b->path, b->text) : NULL;
 	if (ft) {
 		stl_add(&t, " ", c, 0);
 		stl_add(&t, ft, c, 0);

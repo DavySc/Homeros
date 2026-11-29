@@ -20,7 +20,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t n)
 	static int set;
 	static const char *const roots[] = { "lean-toolchain", NULL };
 	static const char *const argv[] = { "sleep", "1000000", NULL };
-	static const LspServer table[] = { { ".lean", "lean4", argv, roots, 1 }, { NULL, NULL, NULL, NULL, 0 } };
+	static const LspServer table[] = { { "lean", "lean4", argv, roots, 1 }, { NULL, NULL, NULL, NULL, 0 } };
 	static char dir[64], path[128];
 	if (!set) {
 		char p[128];

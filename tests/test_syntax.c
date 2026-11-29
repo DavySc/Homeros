@@ -674,6 +674,31 @@ static void colour(const char *name, const char *s, unsigned char *f)
 
 /* syntax_filetype against Neovim's vim.filetype.match, for each ending
    it knows and some it does not: 0 differ, or the test fails */
+/* the server lsp_open starts for name, its languageId in *lang; NULL for
+   none: each row of lsp.c's table alone, with a server that only reads,
+   until lsp_open opens name with it (name's directory need not exist:
+   the file type is the last name's; t NULL: an empty text).  The last
+   file opened stays open, so the server is the one before, not a new
+   process each time (nothing runs the loop that reaps closed ones) */
+static const char *server(const char *name, const Text *t, const char **lang)
+{
+	static const char *const cat[] = { "sh", "-c", "cat >/dev/null", NULL }, *const none[] = { NULL };
+	static Text *e;                          /* the text when t is NULL */
+	static LspDoc *held;
+	const char *b = strrchr(name, '/');
+	const LspServer *was = lsp_servers, *v = was;
+	if (!e) e = text_new("", 0);
+	for (LspDoc *d = NULL; v->ft && !d; v += !d) {
+		static LspServer one[2];             /* a closing server keeps its row */
+		one[0] = (LspServer){ v->ft, v->lang, cat, none, 0 };
+		lsp_servers = one;
+		if ((d = lsp_open(b ? b + 1 : name, t ? t : e))) lsp_close(held), held = d;
+		lsp_servers = was;
+	}
+	*lang = v->lang;
+	return v->ft ? v->argv[0] : NULL;
+}
+
 static void filetypes(void)
 {
 	static const char *const names[] = {
@@ -681,6 +706,7 @@ static void filetypes(void)
 		".sql", "a\\b.sql", "CMakeLists.txt", "x/CMakeLists.txt", "a\\CMakeLists.txt", "fooCMakeLists.txt", "a.rs", "a.nix",
 		"a.glsl", "a.vert", "a.frag", "a.comp", "a.geom", "a.tesc", "a.tese", "a.sv", "a.svh", "a.cmake", "a.lean", "a.cs", "a.org", "a.SQL",
 		"a.cpp", "a.hpp", "a.cc", "a.hh", "a.cxx", "a.hxx",
+		"a.c++", "a.ipp", "a.tcc", "a.inl", "a.moc", "a.C", "a.H", "a.ccm", "a.cppm", "a.cxxm", "a.c++m", "a.mpp", "a.ixx", "a.tlh",
 	};
 	char cmd[2048] = "nvim --headless --clean -l /dev/stdin <<'E'\nfor _, n in ipairs({", want[64];
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "[[%s]],", names[i]);
@@ -696,7 +722,7 @@ static void filetypes(void)
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
 		CHECK(fgets(want, sizeof want, p));
 		want[strcspn(want, "\n")] = 0;
-		const char *ft = syntax_filetype(names[i]);
+		const char *ft = syntax_filetype(names[i], NULL);
 		if (strcmp(ft ? ft : "-", want)) fprintf(stderr, "%s: filetype %s, Neovim %s\n", names[i], ft ? ft : "-", want);
 		CHECK(!strcmp(ft ? ft : "-", want));
 		if (!strcmp(want, "cpp")) {
@@ -705,16 +731,24 @@ static void filetypes(void)
 		}
 		/* clangd serves Neovim's c and cpp, the file type its languageId
 		   (nvim-lspconfig's clangd) */
-		const LspServer *v = lsp_servers;
-		size_t n = strlen(names[i]);
-		while (v->ext && !(n >= strlen(v->ext) && !strcmp(names[i] + n - strlen(v->ext), v->ext))) v++;
-		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want)));
+		const char *lang, *s = server(names[i], NULL, &lang);
+		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (s && !strcmp(s, "clangd") && !strcmp(lang, want)));
+	}
+	/* every ending lsp.c's table had when it was keyed by endings, and its
+	   server now: the same, but .vh, which Neovim gives no file type (and a
+	   .v by its content, v_files()) */
+	static const char *const old[][2] = { { "a.lean", "lake" }, { "a.c", "clangd" }, { "a.h", "clangd" }, { "a.cpp", "clangd" },
+		{ "a.hpp", "clangd" }, { "a.cc", "clangd" }, { "a.hh", "clangd" }, { "a.cxx", "clangd" }, { "a.hxx", "clangd" },
+		{ "a.rs", "rust-analyzer" }, { "a.sv", "slang-server" }, { "a.svh", "slang-server" }, { "a.vh", NULL } };
+	for (size_t i = 0; i < sizeof old / sizeof *old; i++) {
+		const char *s = server(old[i][0], NULL, &(const char *){ NULL });
+		CHECK(old[i][1] ? s && !strcmp(s, old[i][1]) : !s);
 	}
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
-	CHECK(!syntax_filetype(NULL));
+	CHECK(!syntax_filetype(NULL, NULL));
 	/* Neovim knows no .dl */
-	CHECK(!strcmp(syntax_filetype("x/a.dl"), "souffle"));
+	CHECK(!strcmp(syntax_filetype("x/a.dl", NULL), "souffle"));
 	printf("test_syntax: %zu file names' filetypes as Neovim's\n", sizeof names / sizeof *names);
 }
 
@@ -752,13 +786,16 @@ static void v_files(const char *dir)
 		Syntax *s = syntax_open(path, t);
 		if (!s != !!strcmp(ft, "verilog\n")) fprintf(stderr, "%d.v: Neovim %s", i, ft);
 		CHECK(!s == !!strcmp(ft, "verilog\n"));
+		/* its file type (the status line's) and server: slang's for Verilog alone */
+		const char *g = syntax_filetype(path, t), *sv = server(path, t, &(const char *){ NULL });
+		CHECK(g ? !strcmp(ft, "verilog\n") && !strcmp(g, "verilog") && sv && !strcmp(sv, "slang-server") : strcmp(ft, "verilog\n") && !sv);
 		n += !!s;
 		syntax_free(s);
 		text_free(t);
 		free(c);
 	}
 	CHECK(!pclose(p));
-	CHECK(!syntax_filetype("a.v"));
+	CHECK(!syntax_filetype("a.v", NULL));
 	free(cmd);
 	printf("test_syntax: %d .v files, %d of them Verilog, as Neovim's\n", nv + 1, n);
 }

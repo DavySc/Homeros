@@ -136,5 +136,6 @@ lsp: a place in a file that cannot be read reads no file (undefined behaviour)~t
 lsp: a URI's #fragment kept in its file~test TESTS=lsp~~src/lsp/lsp.c~	for (; f && *u && *u != '#'; u++) {~	for (; f && *u; u++) {
 lsp: a drive's URI keeps the slash before it (/C:/x)~test TESTS=lsp~~src/lsp/lsp.c~	if (f && f[0] == '/' && isalpha((unsigned char)f[1]) && f[2] == ':') memmove(f, f + 1, strlen(f));~
 lsp: a URI's drive is any character before ':', not a letter (/1:/x)~test TESTS=lsp~~src/lsp/lsp.c~isalpha((unsigned char)f[1]) && f[2]~f[1] && f[2]
-lsp: a .h file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".h", "cpp", clangd_argv~{ ".h", "c", clangd_argv
-lsp: a .cxx file has no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ ".cxx", "cpp", clangd_argv, clangd_roots, 0 },¶~
+lsp: a C++ file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv~	{ "cpp", "c", clangd_argv
+lsp: the server of the first file type starting with the same letter, so C++ gets C's row (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;~	while (def->ft && (!ft || strncmp(def->ft, ft, 1))) def++;
+lsp: C++ files have no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv, clangd_roots, 0 },¶~

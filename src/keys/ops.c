@@ -1740,7 +1740,7 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and cpp (clang-format; also the files clangd serves), 0 none */
 int fmt_kind(void)
 {
-	const char *f = B->path ? syntax_filetype(B->path) : NULL;
+	const char *f = syntax_filetype(B->path, B->text);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
 	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : 0;
 }
