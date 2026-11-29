@@ -245,8 +245,11 @@ int main(void)
 	stop(TARGET_MODULE, 0);
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080), places("sub/g.c", 10, 0x1100), places(o, 2, 0x1180);
 	ran(ENGINE_RUN, 8, 0x1000);
-	CHECK(t_debug_key(&e, KEY_S_F5));
-	gone();
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT && t_debug_key(&e, KEY_F10) && command() == (uint32_t)-1);   /* stopped, then ending: F10 sends nothing */
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(state == NONE);
 	/* no file: no breakpoint; then 64 are the most */
 	CHECK(!core_edit_file(&e, "", 0) && t_debug_key(&e, KEY_F9) && strstr(e.msg, "needs a file") && !t_debug_sign(e.buf, 0));
 	CHECK(!core_edit_file(&e, "sub/g.c", 0));

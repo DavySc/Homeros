@@ -1186,3 +1186,10 @@ debug front: insert mode kept at a stop (test_debug_front)~test TESTS=debug_fron
 debug front: a breakpoint asked by its file's name alone (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;~		const char *f = strrchr(bp[i].path, '/') ? strrchr(bp[i].path, '/') + 1 : bp[i].path; n = strlen(f); (void)here;
 debug front: a step keeps the last stop's word (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		else e->msg[0] = 0;~		else (void)0;
 debug front: Linux says the program does not start (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~#define NO_START "debug: debugging is Windows only for now"~#define NO_START "debug: the program does not start"
+debug front: the engine thread never joined (PR 183's review, r1)~tsan~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			loop_unwatch(wakefd), shut();
+debug front: the wake's descriptor never closed (PR 183's review, r2)~test TESTS=debug_front~~src/debug/debug.c~	close(wakefd);~	(void)0;
+debug front: the wake stays watched after the end (PR 183's review, r3)~test TESTS=debug_front~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			pthread_join(s.thread, NULL), shut();
+debug front: a frame without a line opened as a file (PR 183's review, r11)~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && !stat(~	if (f && !stat(
+debug front: Shift+F5 leaves the keys live (PR 183's review, r15)~test TESTS=debug_front~~src/debug/debug.c~		state = BUSY;¶		core_msg(e, "debug: ended");~		core_msg(e, "debug: ended");
+debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~			state = NONE, core_changed = 1;~			state = NONE;
+debug front: a stop with no source says nothing (PR 183's review, r20)~test TESTS=debug_front~~src/debug/debug.c~%s%s, no source", said~%s%s", said
