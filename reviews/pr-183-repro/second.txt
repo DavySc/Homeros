@@ -1,0 +1,52 @@
+n1: Shift+F5 says nothing~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, "debug: ended");~		(void)0;
+n2: a stop kind without a word~test TESTS=debug_front~~src/debug/debug.c~why[t->kind] ? why[t->kind] : "stopped"~why[t->kind]
+n3: the wake leaks when it cannot be watched~test TESTS=debug_front~~src/debug/debug.c~		if (wakefd >= 0) shut();~
+n4: breakpoints always by their whole path~test TESTS=debug_front~~src/debug/debug.c~		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;~		const char *f = bp[i].path;
+n5: the editor's side calls the target~debug-dirs~~src/debug/debug.c~static void start_run(uint32_t h) { how = h, state = BUSY, go(); }~static void start_run(uint32_t h) { how = h, state = BUSY, go(); target_halt(NULL); }
+n6: an engine reader calls the editor through its own prototype~debug-dirs~~src/debug/engine/queue.c~void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{~void loop_unwatch(int);¶void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{¶	loop_unwatch(-1);
+n7: the engine's session calls the editor through its own prototype~debug-dirs~~src/debug/engine/session.c~	Session *s = arg;¶	Engine e;~	extern int core_changed;¶	Session *s = arg;¶	core_changed = 1;¶	Engine e;
+n7t: the same under tsan~tsan~~src/debug/engine/session.c~	Session *s = arg;¶	Engine e;~	extern int core_changed;¶	Session *s = arg;¶	core_changed = 1;¶	Engine e;
+n8: Visual ended only outside Normal mode, an operator kept (Esc not fed)~test TESTS=debug_front~~src/debug/debug.c~	keys_visual(e, 0, 0);¶	/* a file~	if (0) keys_visual(e, 0, 0);¶	/* a file
+debug test 369 (slice 2f): } else if (kind == S_LOCAL && d.n >= 6 && top) {~tsan~~src/debug/engine/conv.c~} else if (kind == S_LOCAL && d.n >= 6 && top) {~} else if (kind == S_LOCAL && d.n >= 5 && top) {
+debug test 657 (slice 5): #include "queue.h"~debug-dirs~~src/debug/engine/queue.c~#include "queue.h"~#include "queue.h"¶void target_halt(void *t); void queue_cross(void) { target_halt(0); }
+debug test 1027 (slice 6, second part): if (!n) return (RdiSpan){zero, 0}; /* a module wit~fuzz FUZZERS=debug_eval~~src/debug/engine/rdi.c~if (!n) return (RdiSpan){zero, 0};   /* a module without~/* a module without
+debug front: a program that does not start said to have ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? NO_START~loader > 2 ? NO_START
+debug editor: the Windows wake never set (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	SetEvent((HANDLE)(intptr_t)wakefd);~	(void)0;
+debug editor: a breakpoint asked by its file's name alone (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;~		const char *f = strrchr(bp[i].path, '/') ? strrchr(bp[i].path, '/') + 1 : bp[i].path; n = strlen(f); (void)here;
+debug editor: a stop opens a file that is not on disk (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (f && f->line && !stat(f->file, &st) && !core_edit_file(e, f->file, 0)) {~	if (f && f->line && (stat(f->file, &st) || 1) && !core_edit_file(e, f->file, 0)) {
+debug front: a stop opens a file that is not on disk (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && !stat(f->file, &st) && !core_edit_file(e, f->file, 0)) {~	if (f && f->line && (stat(f->file, &st) || 1) && !core_edit_file(e, f->file, 0)) {
+debug front: Visual mode kept at a stop (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	keys_visual(e, 0, 0);¶	/* a file~	/* a file
+debug front: insert mode kept at a stop (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);~	(void)0;
+debug front: a breakpoint asked by its file's name alone (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;~		const char *f = strrchr(bp[i].path, '/') ? strrchr(bp[i].path, '/') + 1 : bp[i].path; n = strlen(f); (void)here;
+debug front: a step keeps the last stop's word (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		else e->msg[0] = 0;~		else (void)0;
+debug front: Linux says the program does not start (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~#define NO_START "debug: debugging is Windows only for now"~#define NO_START "debug: the program does not start"
+debug front: the engine thread never joined (PR 183's review, r1)~tsan~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			loop_unwatch(wakefd), shut();
+debug front: the wake's descriptor never closed (PR 183's review, r2)~test TESTS=debug_front~~src/debug/debug.c~	close(wakefd);~	(void)0;
+debug front: the wake stays watched after the end (PR 183's review, r3)~test TESTS=debug_front~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			pthread_join(s.thread, NULL), shut();
+debug front: a frame without a line opened as a file (PR 183's review, r11)~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && !stat(~	if (f && !stat(
+debug front: Shift+F5 leaves the keys live (PR 183's review, r15)~test TESTS=debug_front~~src/debug/debug.c~		state = BUSY;¶		core_msg(e, "debug: ended");~		core_msg(e, "debug: ended");
+debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~			state = NONE, core_changed = 1;~			state = NONE;
+debug front: a stop with no source says nothing (PR 183's review, r20)~test TESTS=debug_front~~src/debug/debug.c~%s%s, no source", said~%s%s", said
+debug-dirs: the engine includes an editor header by a path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
+debug-dirs: an engine reader calls a target function through a prototype of its own~debug-dirs~~src/debug/engine/queue.c~void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{~int target_stop(void);¶void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{¶  (void)target_stop();
+debug-dirs: the editor's side calls a reader through a prototype of its own~debug-dirs~~src/debug/debug.c~int debug_signs(const Buf *b)¶{~int pdb_planted(void);¶int debug_signs(const Buf *b)¶{¶	(void)pdb_planted();
+debug test 275 (slice 2f): v == 0x8001 || v == 0x8003)~test TESTS=debug_conv~~src/debug/engine/conv.c~v == 0x8001 || v == 0x8003)~v == 0x8003)
+debug test 243 (slice 2f): field == LF_NESTTYPE || field == LF_NESTTYPEEX) {~test TESTS=debug_conv~~src/debug/engine/conv.c~field == LF_NESTTYPE || field == LF_NESTTYPEEX) {~field == LF_NESTTYPEEX) {
+debug test 4 (engine): uint64_t above = lower_bound(keys, n, stride, 8, v~test TESTS=debug_rdi~~src/debug/engine/rdi.c~uint64_t above = lower_bound(keys, n, stride, 8, voff + 1);~uint64_t above = lower_bound(keys, n, stride, 8, voff) + 1;
+debug test 768 (slice 6, second part): if (P->dead) return value(compare ? S32 : type.idx~test TESTS=debug_eval~~src/debug/engine/eval.c~if (P->dead) return value(compare ? S32 : type.idx, 0);~if (P->dead) return value(type.idx, 0);
+debug test 687 (slice 6): p.kind = EVAL_REGISTER, p.at = (rest >> 48) - 1;~test TESTS=debug_eval~~src/debug/engine/eval.c~p.kind = EVAL_REGISTER, p.at = (rest >> 48) - 1;~p.kind = EVAL_REGISTER, p.at = rest >> 48;
+debug test 556 (slice 5): at += c[at] == 0xf2;~test TESTS=debug_unwind~~src/debug/engine/unwind.c~at += c[at] == 0xf2;~
+debug test 239 (slice 2f): (field == LF_MEMBER || field == LF_BCLASS) {~test TESTS=debug_conv~~src/debug/engine/conv.c~(field == LF_MEMBER || field == LF_BCLASS) {~(field == LF_MEMBER) {
+debug test 974 (slice 6, second part): if (s.form == EVAL_ROW) count = eval_shape(s.to).s~test TESTS=debug_eval~~src/debug/engine/view.c~if (s.form == EVAL_ROW) count = eval_shape(s.to).size ? s.size / eval_shape(s.to).size : 0;~if (s.form == EVAL_ROW) count = s.size;
+debug test 244 (slice 2f): field == LF_NESTTYPE || field == LF_NESTTYPEEX) {~test TESTS=debug_conv~~src/debug/engine/conv.c~field == LF_NESTTYPE || field == LF_NESTTYPEEX) {~field == LF_NESTTYPE) {
+debug test 16 (engine): q->used += sizeof n + n;~test TESTS=debug_queue~~src/debug/engine/queue.c~	q->used += sizeof n + n;~	q->used += sizeof n + n; if (0)
+debug test 108 (engine): else if (op == 5) file = x;~test TESTS=debug_conv~~src/debug/engine/conv.c~else if (op == 5) file = x;~else if (op == 5) file += x;
+debug test 216 (slice 2f): slot_bytes[8] = {0, 0, 0, 0, 4, 0, 4, 0};~test TESTS=debug_conv~~src/debug/engine/conv.c~slot_bytes[8] = {0, 0, 0, 0, 4, 0, 4, 0};~slot_bytes[8] = {0, 4, 0, 0, 4, 0, 4, 0};
+debug test 850 (slice 6, second part): (*P->p == '.' && isdigit((unsigned char)P->p[1])))~test TESTS=debug_eval~~src/debug/engine/eval.c~(*P->p == '.' && isdigit((unsigned char)P->p[1]))) v = literal(P);~0) v = literal(P);
+debug test 567 (slice 5): : to == le32(e) && !(flags & CHAINED);~test TESTS=debug_unwind~~src/debug/engine/unwind.c~: to == le32(e) && !(flags & CHAINED);~: to == le32(e) && !(flags & 0);
+debug test 1032 (slice 6, second part): to, QUEUE_BYTES - 8 - sizeof ev);~test TESTS=debug_session~~src/debug/engine/session.c~to, QUEUE_BYTES - 8 - sizeof ev);~to, QUEUE_BYTES - sizeof ev);
+debug test 54 (engine): for (uint64_t steps = r->s[RDI_FILE_PATH_NODES].n;~test TESTS=debug_rdi~~src/debug/engine/rdi.c~		for (uint64_t steps = r->s[RDI_FILE_PATH_NODES].n; k != 0 && steps > 0; steps -= 1) {~		for (uint64_t steps = 1; k != 0 && steps > 0; steps += 1) {
+debug test 876 (slice 6, second part): {"&&", 'A', 11}, {"||", 'O', 12},~test TESTS=debug_eval~~src/debug/engine/eval.c~{"&&", 'A', 11}, {"||", 'O', 12},~{"&&", 'A', 12}, {"||", 'O', 12},
+debug test 130 (slice 2f): {1, 2, 2, 4, 4, 0, 0, 0, 0, 8, 8}~test TESTS=debug_conv~~src/debug/engine/conv.c~{1, 2, 2, 4, 4, 0, 0, 0, 0, 8, 8}~{1, 2, 2, 4, 4, 0, 0, 0, 0, 4, 8}
+debug test 128 (slice 2f): *at += (uint32_t)n; return v;~test TESTS=debug_conv~~src/debug/engine/conv.c~*at += (uint32_t)n;¶	return v;~return v;
+debug test 832 (slice 6, second part): if (eat(P, "*")) type->stars += 1;~test TESTS=debug_eval~~src/debug/engine/eval.c~if (eat(P, "*")) type->stars += 1;~if (eat(P, "*")) type->stars = 1;

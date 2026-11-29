@@ -47,15 +47,21 @@ int main(int argc, char **argv)
 	event((SessionEvent){.stop = {.kind = TARGET_MODULE, .thread = 7}}, "", 0);   /* no breakpoints: the run goes at once */
 	event((SessionEvent){.stop = {.kind = TARGET_BREAK, .thread = 7}}, "", 0);    /* the loader's */
 	if (argv[1][0] == 'v') { keys_input(&e, 'G', 0); keys_input(&e, 'V', 0); keys_input(&e, 'k', 0); }
+	else if (argv[1][0] == 'c') { keys_input(&e, ':', 0); keys_input(&e, 's', 0); keys_input(&e, '/', 0); }   /* second pass: a command line being typed */
+	else if (argv[1][0] == 'o') { keys_input(&e, 'G', 0); keys_input(&e, 'd', 0); }   /* second pass: an operator waiting for its motion */
 	else { keys_input(&e, 'G', 0); keys_input(&e, 'A', 0); keys_input(&e, 'x', 0); }
 	show(&e, "before the stop");
+	printf("mode before the stop: %d\n", e.mode);
 	event((SessionEvent){.stop = {.kind = TARGET_EXCEPTION, .thread = 7, .code = 0xc0000005}}, "", 0);
 	AskFrame fr = {.addr = 0x1000, .line = 2};
 	snprintf(fr.file, sizeof fr.file, "small.c");
 	event((SessionEvent){.asked = true, .tag = FRAME}, &fr, sizeof fr);
 	show(&e, "after the stop");
 	core_draw(&e, NULL, &g);
-	if (argv[1][0] == 'v') { keys_input(&e, 'd', 0); show(&e, "after d"); }
+	printf("mode after the stop: %d msg=\"%s\"\n", e.mode, e.msg);
+	if (argv[1][0] == 'c') { keys_input(&e, 'o', 0); keys_input(&e, 'n', 0); keys_input(&e, 'e', 0); keys_input(&e, '/', 0); keys_input(&e, 'X', 0); keys_input(&e, '\r', 0); show(&e, "after one/X Enter"); }
+	else if (argv[1][0] == 'o') { keys_input(&e, 'j', 0); show(&e, "after j"); }
+	else if (argv[1][0] == 'v') { keys_input(&e, 'd', 0); show(&e, "after d"); }
 	else { keys_input(&e, 'y', 0); keys_input(&e, 27, 0); show(&e, "after y Esc"); keys_input(&e, 'u', 0); show(&e, "after u"); core_edit_file(&e, "big.c", 0); show(&e, "back in big.c"); }
 	core_draw(&e, NULL, &g);
 	printf("async: no crash; small.c is now %zu lines, modified=%d\n", text_lines(e.buf->text), core_modified(e.buf));
