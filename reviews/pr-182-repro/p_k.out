@@ -1,0 +1,6 @@
+float after 5591 ms: y 4 x 24 w 17 h 2
+  text |csharp███████████|
+  face |00 00 00 00 00 00 124 124 124 124 124 124 124 124 124 124 124 |
+  text |int Thing.Twice()|
+  face |80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 80 |
+"result":{"contents":{"kind":"markdown","value":"\u0060\u0060\u0060csharp\nint Thing.Twice()\n\u0060\u0060\u0060"}}}

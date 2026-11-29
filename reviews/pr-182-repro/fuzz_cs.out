@@ -1,0 +1,20 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 2509547766
+INFO: Loaded 1 modules   (50434 inline 8-bit counters): 50434 [0x563a3e161b40, 0x563a3e16e042), 
+INFO: Loaded 1 PC tables (50434 PCs): 50434 [0x563a3e16e048,0x563a3e233068), 
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 158 ft: 159 corp: 1/1b exec/s: 0 rss: 106Mb
+#3	NEW    cov: 170 ft: 176 corp: 2/3b lim: 4 exec/s: 0 rss: 106Mb L: 2/2 MS: 1 InsertByte-
+	NEW_FUNC[1/1]: 0x563a3b5a9438 in passes /home/claude/w182/src/syntax/syntax.c:805
+...
+"\000\006" # Uses: 63
+"\015\000" # Uses: 69
+"\371\377\377\377" # Uses: 55
+"\376\377\377\375" # Uses: 42
+"\001\000P@\000\0005w" # Uses: 39
+"\013\000" # Uses: 47
+"\004\000" # Uses: 37
+"\376\377\377\347" # Uses: 30
+"\362\377\377\377" # Uses: 16
+###### End of recommended dictionary. ######
+Done 537525 runs in 301 second(s)

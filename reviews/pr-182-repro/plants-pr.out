@@ -1,0 +1,3 @@
+CAUGHT  lsp: a .cs file has no csharp-ls (test_syntax)  [tests/test_syntax.c:719: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)  [tests/test_syntax.c:719: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  syntax: a .cs file has no colours (test_syntax, filetypes)  [tests/test_syntax.c:668: CHECK(y) failed]
