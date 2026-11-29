@@ -308,10 +308,16 @@ int state_sync_dir(const char *name)
 	return 0;
 }
 
-void state_close(int fd, const char *name)
+int file_remove(const char *path)
 {
 	wchar_t w[PATH_MAX];
-	if (!wide(name, w)) DeleteFileW(w);
+	if (wide(path, w)) return -1;
+	return DeleteFileW(w) ? 0 : fail();
+}
+
+void state_close(int fd, const char *name)
+{
+	file_remove(name);
 	close(fd);
 }
 

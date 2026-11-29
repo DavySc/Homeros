@@ -75,6 +75,11 @@ void file_stdpath(char *f, size_t n, int which, const char *name);
    0700; f is unchanged after.  A directory that cannot be made shows as the
    file's open failing. */
 void file_mkdirs(char *f);
+/* removes the file at path (UTF-8): 0, or -1 with errno set; unlink on POSIX,
+   DeleteFileW on Windows, where remove() takes the ANSI code page and so
+   misses a non-ASCII name.  src/file removes files only through it, but for
+   win.c's save, whose temp name is UTF-16 already. */
+int file_remove(const char *path);
 /* Neovim's full name of a buffer (fix_fname()) into out, PATH_MAX bytes: the
    directory resolved (symlinks too), the last part as typed, so a symlink or
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The
