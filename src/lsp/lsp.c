@@ -33,11 +33,25 @@ static const char *const ra_roots[] = { "Cargo.toml", NULL };
 /* nvim-lspconfig's slang_server: .git and .slang have equal priority */
 static const char *const slang_argv[] = { "slang-server", NULL };
 static const char *const slang_roots[] = { ".git", ".slang", NULL };
+/* nvim-lspconfig's csharp_ls, which runs it in the root: csharp-ls loads
+   the root's .sln, else every .csproj below it.  The repository is the
+   root, not lspconfig's nearest *.sln, *.slnx or *.csproj (no globs
+   here): Pinta's solution moved down a directory gave the same answers
+   (measured, 1 run); outside a repository it runs in the file's directory
+   and finds no project above it (no definitions, 3 of 3 runs in PR 182's
+   review).  Chosen over Microsoft's Roslyn server, which needs
+   pull diagnostics and workspaceFolders that lsp.c lacks, on Pinta (67k
+   lines, 5 alternating runs each, medians): diagnostics 240 ms after a
+   key against 592, references 44 ms against 510, the same 293
+   references, 425 MB against 519 (research/csharp.md) */
+static const char *const csls_argv[] = { "csharp-ls", NULL };
+static const char *const csls_roots[] = { ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
 	{ "cpp", "cpp", clangd_argv, clangd_roots, 0 },
 	{ "rust", "rust", ra_argv, ra_roots, 0 },
+	{ "cs", "csharp", csls_argv, csls_roots, 0 },
 	{ "systemverilog", "systemverilog", slang_argv, slang_roots, 0 },
 	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },

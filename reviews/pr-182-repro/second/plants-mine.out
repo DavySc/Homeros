@@ -1,0 +1,4 @@
+NOT CAUGHT  mine2: a .csx file has no colours and no file type
+NOT CAUGHT  mine2: a .cake file has no colours and no file type
+NOT CAUGHT  mine2: a fence's alias matched by its prefix (a csh fence is C#)
+CAUGHT  mine2: a verilog fence is not SystemVerilog (the alias the table took over)  [test_syntax: 13 of 400 cases (741147 bytes) differ from Neovim (folds in 0), and 59 of 164]

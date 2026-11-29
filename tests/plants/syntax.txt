@@ -85,7 +85,7 @@ syntax: patterns injecting a language we lack are dropped from the query, so few
 syntax: 'foldnestmax' is 21 (test_syntax, case 8)~test TESTS=syntax~~src/syntax/syntax.c~v > 20 ? 40 : 2 * v + (e > 0)~v > 21 ? 42 : 2 * v + (e > 0)
 syntax: a fold past 'foldnestmax' still starts (test_syntax, case 8)~test TESTS=syntax~~src/syntax/syntax.c~v > 20 ? 40 : 2 * v + (e > 0)~v > 20 ? 41 : 2 * v + (e > 0)
 syntax: a setext underline under an empty line is a heading (test_syntax, case 10)~test TESTS=syntax~~src/syntax/syntax.c~if (a < z && l + 1 < text_lines(t)~if (l + 1 < text_lines(t)
-syntax: an injection named verilog is not SystemVerilog (test_syntax, the corpus's `define bodies)~test TESTS=syntax~~src/syntax/syntax.c~n == 7 && !memcmp(b, "verilog", 7) ? 8 : -1~-1
+syntax: an injection named verilog is not SystemVerilog (test_syntax, the corpus's `define bodies)~test TESTS=syntax~~src/syntax/syntax.c~{ "verilog", 8 }~{ "verilog", -1 }
 syntax: an empty injected region in the tree's own language is parsed as the whole text, again and again (test_syntax, self injection)~test TESTS=syntax~~src/syntax/syntax.c~if (I.v[i].r.n || I.v[i].lang != L->lang) I.v[m++] = I.v[i];~if (1) I.v[m++] = I.v[i];
 syntax: a .org file conceals nothing (test_syntax_org)~test TESTS=syntax_org~~src/syntax/syntax.c~	return s->org ? orgfx_conceal(s->org, line, out, cap) : 0;~	return s->org && 0 ? orgfx_conceal(s->org, line, out, cap) : 0;
 syntax: the root's changed rows are not recomputed after a parse (test_syntax, folds after edits)~test TESTS=syntax~~src/syntax/syntax.c~	for (size_t k = 0; k < s->nchg; k++) {~	for (size_t k = 0; k < 0 * s->nchg; k++) {
@@ -159,4 +159,8 @@ syntax: the Zig member before an "expected ';'" keeps its tree's colours (test_s
 syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim's colours)~test TESTS=syntax_zig~~src/syntax/zig.zig~        comments(a.source, gap, s, out);¶~
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
+syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
+syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp; do for f~systemverilog cpp; do for f
+syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
+syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
 syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)

@@ -1,8 +1,8 @@
 /* Syntax colours against Neovim 0.12 (nvim --headless on PATH, running
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'
-   writers), CMake (its modules), SystemVerilog (Verilator's tests) and C++
-   (fmt's tests) files, then random
+   writers), CMake (its modules), SystemVerilog (Verilator's tests), C++
+   (fmt's tests) and C# (Pinta's effects) files, then random
    edits applied incrementally with parses in between.  Neovim replays the same edits and parses, and its highlighter's captures, with
    its predicates, injections and #set! priority, must give the same face
    for every byte (per byte the highest priority wins, the later capture on
@@ -30,8 +30,8 @@
 #include "../src/syntax/lmatch.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-enum { NL = 9, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
-static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc" };
+enum { NL = 10, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
+static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs" };
 static int CASES = 40;   /* per language; CASES and SEED in the environment */
 
 static char dir[] = "/tmp/test_syntax_XXXXXX";
@@ -93,6 +93,7 @@ static const char *const snip[NL][16] = {
 	{ "\n", "#", "#[[", "]]", "\"", "${", "}", "(", ")", "x", " ", "\xc3\xa9", "set(", "if(ON)", "endif()", "[=[" },
 	{ "\n", "//", "/*", "*/", "\"", "(", ")", ";", "x", " ", "\xc3\xa9", "module m;", "endmodule", "always_ff @(posedge clk)", "`define A 1\n", "logic [7:0] " },
 	{ "\n", "//", "/*", "*/", "\"", "<", ">", "{", "}", "x", "\xc3\xa9", "template <typename T> ", "std::vector<int> v;", "R\"(", ")\"", "#define A 1\n" },
+	{ "\n", "//", "/*", "*/", "\"", "{", "}", "x", "\xc3\xa9", "$\"{x}\"", "@\"", "\"\"\"", "#region A\n", "#endregion\n", "record R(int X);", "x switch { _ => 1 }" },
 };
 
 static int stops_left;
@@ -674,13 +675,13 @@ static void colour(const char *name, const char *s, unsigned char *f)
 
 /* syntax_filetype against Neovim's vim.filetype.match, for each ending
    it knows and some it does not: 0 differ, or the test fails */
-/* the server lsp_open starts for name, its languageId in *lang; NULL for
+/* the row of lsp.c's table whose server lsp_open starts for name; NULL for
    none: each row of lsp.c's table alone, with a server that only reads,
    until lsp_open opens name with it (name's directory need not exist:
    the file type is the last name's; t NULL: an empty text).  The last
    file opened stays open, so the server is the one before, not a new
    process each time (nothing runs the loop that reaps closed ones) */
-static const char *server(const char *name, const Text *t, const char **lang)
+static const LspServer *server(const char *name, const Text *t)
 {
 	static const char *const cat[] = { "sh", "-c", "cat >/dev/null", NULL }, *const none[] = { NULL };
 	static Text *e;                          /* the text when t is NULL */
@@ -695,8 +696,7 @@ static const char *server(const char *name, const Text *t, const char **lang)
 		if ((d = lsp_open(b ? b + 1 : name, t ? t : e))) lsp_close(held), held = d;
 		lsp_servers = was;
 	}
-	*lang = v->lang;
-	return v->ft ? v->argv[0] : NULL;
+	return v->ft ? v : NULL;
 }
 
 static void filetypes(void)
@@ -717,6 +717,11 @@ static void filetypes(void)
 	colour("a.cpp", cc, fcpp);
 	colour("a.c", cc, fc);
 	CHECK(memcmp(fcpp, fc, sizeof cc - 1));
+	/* and a .cs by C#'s, not as plain text */
+	static const char cs[] = "record R(int X) { }\n";
+	unsigned char fcs[sizeof cs];
+	colour("a.cs", cs, fcs);
+	CHECK(fcs[0] != 0);
 	FILE *p = popen(cmd, "r");
 	CHECK(p);
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
@@ -731,18 +736,22 @@ static void filetypes(void)
 		}
 		/* clangd serves Neovim's c and cpp, the file type its languageId
 		   (nvim-lspconfig's clangd) */
-		const char *lang, *s = server(names[i], NULL, &lang);
-		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (s && !strcmp(s, "clangd") && !strcmp(lang, want)));
+		const LspServer *v = server(names[i], NULL);
+		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want)));
+		/* and csharp-ls Neovim's cs, as languageId csharp (its get_language_id),
+		   rooted at the repository */
+		CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp")
+		                             && !strcmp(v->roots[0], ".git") && !v->roots[1] && !v->lean));
 	}
 	/* every ending lsp.c's table had when it was keyed by endings, and its
 	   server now: the same, but .vh, which Neovim gives no file type (and a
 	   .v by its content, v_files()) */
 	static const char *const old[][2] = { { "a.lean", "lake" }, { "a.c", "clangd" }, { "a.h", "clangd" }, { "a.cpp", "clangd" },
 		{ "a.hpp", "clangd" }, { "a.cc", "clangd" }, { "a.hh", "clangd" }, { "a.cxx", "clangd" }, { "a.hxx", "clangd" },
-		{ "a.rs", "rust-analyzer" }, { "a.sv", "slang-server" }, { "a.svh", "slang-server" }, { "a.vh", NULL } };
+		{ "a.rs", "rust-analyzer" }, { "a.cs", "csharp-ls" }, { "a.sv", "slang-server" }, { "a.svh", "slang-server" }, { "a.vh", NULL } };
 	for (size_t i = 0; i < sizeof old / sizeof *old; i++) {
-		const char *s = server(old[i][0], NULL, &(const char *){ NULL });
-		CHECK(old[i][1] ? s && !strcmp(s, old[i][1]) : !s);
+		const LspServer *v = server(old[i][0], NULL);
+		CHECK(old[i][1] ? v && !strcmp(v->argv[0], old[i][1]) : !v);
 	}
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
@@ -787,8 +796,9 @@ static void v_files(const char *dir)
 		if (!s != !!strcmp(ft, "verilog\n")) fprintf(stderr, "%d.v: Neovim %s", i, ft);
 		CHECK(!s == !!strcmp(ft, "verilog\n"));
 		/* its file type (the status line's) and server: slang's for Verilog alone */
-		const char *g = syntax_filetype(path, t), *sv = server(path, t, &(const char *){ NULL });
-		CHECK(g ? !strcmp(ft, "verilog\n") && !strcmp(g, "verilog") && sv && !strcmp(sv, "slang-server") : strcmp(ft, "verilog\n") && !sv);
+		const char *g = syntax_filetype(path, t);
+		const LspServer *sv = server(path, t);
+		CHECK(g ? !strcmp(ft, "verilog\n") && !strcmp(g, "verilog") && sv && !strcmp(sv->argv[0], "slang-server") : strcmp(ft, "verilog\n") && !sv);
 		n += !!s;
 		syntax_free(s);
 		text_free(t);
@@ -831,6 +841,7 @@ int main(void)
 	add_dir(6, "build/syntax/src/corpus/cmake", ".cmake");      /* the first 64 by name */
 	add_dir(7, "build/syntax/src/corpus/systemverilog", ".v");  /* SystemVerilog, read as .sv */
 	add_dir(8, "build/syntax/src/corpus/cpp", ".cc");
+	add_dir(9, "build/syntax/src/corpus/c_sharp", ".cs");
 	for (int l = 0; l < NL; l++) CHECK(ncorpus[l]);
 	v_files(dir);
 
@@ -853,13 +864,14 @@ int main(void)
 		   (#gsub!) in two strings parsed as one tree, and writeRust's;
 		   case 6, Vim's match? in CMake's query: words ignoring case, a
 		   suffix after ".*", one word alone (set's variable);
-		   case 8, 24 nested C blocks, past 'foldnestmax' (20);
-		   case 10, Markdown's folds: setext headings (not under an empty
+		   case NL, 24 nested C blocks, past 'foldnestmax' (20);
+		   case NL + 2, Markdown's folds: setext headings (not under an empty
 		   line), and a '#' line in a code block, which MarkdownFold()
 		   folds with tree-sitter on;
-		   case 13, a Nix string Neovim does not inject, as its injection
+		   case NL + 5, a Nix string Neovim does not inject, as its injection
 		   query's patterns of languages we lack still count toward the 256
-		   in-progress matches.
+		   in-progress matches;
+		   case 2 NL + 2, C# fences named csharp (csharp-ls's hover) and cs.
 		   The others: up to 80 lines of the corpus from a random line */
 		static char deep[300];
 		if (!deep[0]) {
@@ -875,6 +887,7 @@ int main(void)
 		               : c == 6 ? "if(A-NOTFOUND AND x-notfound)\n  SET(v ON)\nendif()\nreturn()\n"
 		               : c == NL ? deep
 		               : c == NL + 2 ? "\n===\nTitle\n=====\ntext\nSub\n---\n# h\n```\n# not\n```\n## b\n"
+		               : c == 2 * NL + 2 ? "```csharp\nclass A { int x; }\n```\n\n```cs\nrecord R(int X);\n```\n"
 		               : c == NL + 5 ? "  m (a // { i = \"${l.e p.b}\"; }) na/* lua */ ''  else\n    L b the ${f l is a s t b\n"
 		                           "    C b c w${ or w e a.\n:::{.example}\n    }\n    ''\n" : NULL;
 		const char *src = fx ? fx : corpus[lang][rnd((unsigned)ncorpus[lang])];

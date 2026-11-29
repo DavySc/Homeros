@@ -1,0 +1,60 @@
+== in git, App/Program.cs, gd on Twice, run 1
+server csharp-ls
+gd on Twice after 4826 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 269 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== in git, App/Program.cs, gd on Twice, run 2
+server csharp-ls
+gd on Twice after 4006 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 212 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== in git, App/Program.cs, gd on Twice, run 3
+server csharp-ls
+gd on Twice after 4058 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 185 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== in git, App/Program.cs, gd on Twice, run 4
+server csharp-ls
+gd on Twice after 4029 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 154 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== in git, App/Program.cs, gd on Twice, run 5
+server csharp-ls
+gd on Twice after 4183 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 278 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== no .git above, App/Program.cs (beside App.csproj), run 1
+server csharp-ls
+gd on Twice after 4082 ms: proj/nogit/App/Models/Thing.cs line 6
+diagnostic after 146 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== no .git above, App/Program.cs (beside App.csproj), run 2
+server csharp-ls
+gd on Twice after 4160 ms: proj/nogit/App/Models/Thing.cs line 6
+diagnostic after 299 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== no .git above, App/Program.cs (beside App.csproj), run 3
+server csharp-ls
+gd on Twice after 4541 ms: proj/nogit/App/Models/Thing.cs line 6
+diagnostic after 263 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
+== no .git above, App/Models/Thing.cs (a directory below App.csproj), gd on Size in Twice(), run 1
+server csharp-ls
+gd on Size * 2: nothing in 40 s, msg [vim.lsp: method "textDocument/definition" is not supported by any server activated for this buffer]
+no type-error diagnostic in 20 s (0 diagnostics)
+at the end the buffer is App/Models/Thing.cs, line 6
+== no .git above, App/Models/Thing.cs (a directory below App.csproj), gd on Size in Twice(), run 2
+server csharp-ls
+gd on Size * 2: nothing in 40 s, msg [vim.lsp: method "textDocument/definition" is not supported by any server activated for this buffer]
+no type-error diagnostic in 20 s (0 diagnostics)
+at the end the buffer is App/Models/Thing.cs, line 6
+== no .git above, App/Models/Thing.cs (a directory below App.csproj), gd on Size in Twice(), run 3
+server csharp-ls
+gd on Size * 2: nothing in 40 s, msg [vim.lsp: method "textDocument/definition" is not supported by any server activated for this buffer]
+no type-error diagnostic in 20 s (0 diagnostics)
+at the end the buffer is App/Models/Thing.cs, line 6
+== the same file with .git above (proj/app), run 1
+server csharp-ls
+gd on Size * 2 after 4319 ms: App/Models/Thing.cs line 5
+diagnostic after 308 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Models/Thing.cs, line 6

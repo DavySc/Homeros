@@ -140,5 +140,9 @@ lsp: a URI's drive is any character before ':', not a letter (/1:/x)~test TESTS=
 lsp: a C++ file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv~	{ "cpp", "c", clangd_argv
 lsp: the server of the first file type starting with the same letter, so C++ gets C's row (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;~	while (def->ft && (!ft || strncmp(def->ft, ft, 1))) def++;
 lsp: C++ files have no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv, clangd_roots, 0 },¶~
+lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "cs", "csharp", csls_argv~{ "csx", "csharp", csls_argv
+lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "cs", "csharp", csls_argv~{ "cs", "cs", csls_argv
 lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		desc &= !ann;~		desc &= 1;
 lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~if (desc || !noblank || !blank || code)~if (desc || !noblank || !blank || (code && 0))
+lsp: csharp-ls rooted at the nearest .sln (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }
+lsp: csharp-ls given Lean's options (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_argv, csls_roots, 0 }~csls_argv, csls_roots, 1 }
