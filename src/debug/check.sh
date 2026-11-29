@@ -89,7 +89,7 @@ if on engine; then
 	rm -f "$D/rdi/trace_$$.exe"; [ "$t" = 0 ] || fail "stepping differs from the recordings"
 	# and where the traces do not reach: threads in the same code, breakpoints, exceptions
 	# 5,000 stops, as the prototype ran on Windows (6 runs pass): in 300 the third thread once never came to the
-	# breakpoint on the 4-core runner (hypothesis: it got no time slice while two others ran; a lost hit fails the count per thread instead)
+	# breakpoint on the Windows runner (hypothesis: it got no time slice while two others ran; a lost hit fails the count per thread instead)
 	$CC $C/scene.c -o "$b/scene.exe" && $CC $win $C/stress_engine.c -o "$b/stress_engine.exe" || exit 2
 	at=$(for s in caller shared handled go; do nm "$b/scene.exe" | sed -n "s/^\([0-9a-f]*\) [TtBbCcDd] $s\$/\1/p"; done)
 	run 600 ./stress_engine.exe scene.exe "${ENGINE_ROUNDS:-5000}" $at | grep "^stress_engine" | tee "$b/engine.out"
