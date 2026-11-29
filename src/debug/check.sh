@@ -30,7 +30,8 @@ fi
 for t in python3 clang lld-link llvm-objdump llvm-pdbutil ${WINE:-wine} ${WINCC:-x86_64-w64-mingw32-gcc}; do
 	command -v $t >/dev/null || { echo "src/debug/check.sh: $t is not on PATH"; exit 2; }
 done
-export WINEDEBUG=-all WINEPREFIX=${WINEPREFIX:-$PWD/build/win/prefix-debug}
+export WINEDEBUG=-all WINEPREFIX=${WINEPREFIX:-$HOME/.cache/homeros/wine-debug}   # one for every copy planted.sh makes
+[ "${WINE:-wine}" = env ] || [ -d "$WINEPREFIX" ] || { mkdir -p "${WINEPREFIX%/*}"; wine wineboot -i >/dev/null 2>&1; wineserver -w; }   # a prefix of its own, made once
 # the readers: the engine files a program needs without a target (the
 # others are linked where a step names them)
 lib=$(ls $E/*.c | grep -v -E '/(engine|session|eval|view|ask|target|queue)\.c$')

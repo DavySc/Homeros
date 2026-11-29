@@ -85,6 +85,20 @@ static uint64_t others(const ViewRow *rows, uint64_t total, uint64_t but)
 	return h;
 }
 
+/* The names of the variables in scope at the frame, as texts and as the roots of a table; how many. */
+static uint32_t locals(const Engine *e, const EvalFrame *r, RdiSpan names[ROOTS], char texts[ROOTS][64], const char *roots[ROOTS])
+{
+	uint32_t count = eval_locals(e, r, names, ROOTS);
+	for (uint32_t i = 0; i < count; i += 1) snprintf(texts[i], sizeof texts[i], "%.*s", (int)names[i].n, (const char *)names[i].p), roots[i] = texts[i];
+	return count;
+}
+
+/* The program's text at an address, up to its 0 or n - 1 bytes (to is n bytes of 0). */
+static void text_at(const Engine *e, uint64_t at, char *to, uint32_t n)
+{
+	for (uint32_t i = 0; i < n - 1 && target_read(e->target, at + i, &to[i], 1) && to[i]; i += 1) {}
+}
+
 /* The table of the variables in scope at the frame; then a few rows more opened or closed. 0: it is as it must be.
    before: the function and variables of the stop before, and its rows as they were left. */
 static int table(const Engine *e, const EvalFrame *r, View *view, ViewRow *rows, uint64_t *seed, uint64_t looked[2], uint64_t before[2])
@@ -92,12 +106,12 @@ static int table(const Engine *e, const EvalFrame *r, View *view, ViewRow *rows,
 	RdiSpan names[ROOTS];
 	char texts[ROOTS][64];
 	const char *roots[ROOTS];
-	uint32_t count = eval_locals(e, r, names, ROOTS), shown = 0;
+	uint32_t count = locals(e, r, names, texts, roots), shown = 0;
 	const EngineModule *m = engine_module(e, r->regs.rip - 1);
 	uint32_t scope = m ? rdi_vmap(&m->rdi, RDI_SCOPE_VMAP, r->regs.rip - 1 - m->image.base) : 0;
 	for (uint32_t hops = 0; m && hops < 64 && rdi_at(&m->rdi, RDI_SCOPES, RdiScope, scope)->parent; hops += 1) scope = rdi_at(&m->rdi, RDI_SCOPES, RdiScope, scope)->parent;   /* the function's own scope */
 	uint64_t where = scope, all = 0;
-	for (uint32_t i = 0; i < count; i += 1) snprintf(texts[i], sizeof texts[i], "%.*s", (int)names[i].n, (const char *)names[i].p), roots[i] = texts[i], where = digest(where, texts[i]);
+	for (uint32_t i = 0; i < count; i += 1) where = digest(where, texts[i]);
 	uint64_t total = view_rows(view, e, r, roots, count, 0, rows, ROWS, &shown);
 	if (total > ROWS) return view->count = 0, before[0] = 0, 0;   /* too many are open to look at: begin again */
 	if (shown != total) FAIL("%u rows of %llu are given", shown, (unsigned long long)total);
@@ -177,8 +191,7 @@ static int asks(const Engine *e, uint32_t thread, const View *view, uint64_t pro
 		if (a->addr != f->at.regs.rip || a->line != f->line.line || strlen(a->name) != f->name.n || memcmp(a->name, f->name.p, f->name.n) || !*a->module != !f->module || strcmp(path + strlen(path) - strlen(a->module), a->module)
 				|| strlen(a->file) != (len < sizeof a->file ? len : sizeof a->file - 1) || memcmp(a->file, file + len - strlen(a->file), strlen(a->file))) FAIL("frame %u is answered as %s in %s at %s:%u", first + i, a->name, a->module, a->file, a->line);
 	}
-	count = eval_locals(e, &frames[1].at, names, ROOTS);
-	for (uint32_t i = 0; i < count; i += 1) snprintf(texts[i], sizeof texts[i], "%.*s", (int)names[i].n, (const char *)names[i].p), roots[i] = texts[i];
+	count = locals(e, &frames[1].at, names, texts, roots);
 	for (uint32_t what = ASK_TEXTS; what <= ASK_REGISTERS; what += 1) {
 		uint32_t n = what == ASK_LOCALS ? count : what == ASK_REGISTERS ? 18 : count < 2 ? count : 2, shown = 0, more = 0;
 		for (uint32_t i = 0; what == ASK_TEXTS && i < n; i += 1) more += (uint32_t)snprintf(m.texts + more, sizeof m.texts - more, "%s", texts[i]) + 1;
@@ -316,7 +329,7 @@ int main(int argc, char **argv)
 		if (!v.kind && !why && ++missing) continue;
 		if (addr == 5) {   /* no meaning, and why */
 			char want[64] = {0};
-			for (uint32_t i = 0; i < sizeof want - 1 && target_read(e.target, value + i, &want[i], 1) && want[i]; i += 1) {}
+			text_at(&e, value, want, sizeof want);
 			if (v.kind || strcmp(why, want)) FAIL("%s (at +0x%llx): %s, the program says: %s", text, voff, v.kind ? "it has a value" : why, want);
 			shown += 1;
 			continue;
@@ -324,7 +337,7 @@ int main(int argc, char **argv)
 		if (!v.kind) FAIL("%s (shown at +0x%llx): %s", text, voff, why);
 		if (addr == 2 || addr == 3) {   /* as a person is shown it, or its type */
 			char want[96] = {0}, got[128];
-			for (uint32_t i = 0; i < sizeof want - 1 && target_read(e.target, value + i, &want[i], 1) && want[i]; i += 1) {}
+			text_at(&e, value, want, sizeof want);
 			if (addr == 2) view_value(&e, &at, text, got, sizeof got); else view_type(v.type, got, sizeof got);
 			const char *part = want[0] == '"' && strchr(got, ' ') ? strchr(got, ' ') + 1 : got;
 			if (strcmp(part, want)) FAIL("%s (at +0x%llx) %s %s, the program says %s", text, voff, addr == 2 ? "is shown as" : "has the type", got, want);

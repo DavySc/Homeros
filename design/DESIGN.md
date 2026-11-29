@@ -133,8 +133,8 @@ The editor process never waits on a server, a file or the webview: it reacts to 
 
 1. One thread, for the debug engine only, alive only while a debug session is open. No pool, no thread for anything else.
 2. The two sides share no memory both can write: two queues, commands in and events out, are the only locked code.
-3. The engine wakes the editor through the event loop (a pipe or eventfd on Linux, a posted message on Windows, `LOOP_MSGQ`).
-4. Editor code never calls engine code and engine code never calls editor code: separate directories, enforced by a check in `make check` with a plant.
+3. The engine wakes the editor through the event loop: an eventfd on Linux, an auto-reset event on Windows, each watched with `loop_watch` (DebugQueue.tla's wake flag is that object: the editor clears it, then takes every event).
+4. Editor code never calls engine code and engine code never calls editor code: separate directories, enforced by a check in `make check` with a plant (`make debug-dirs`). Residual risk: it reads `#include` lines, so a prototype of an editor function written by hand inside the engine passes it; a link check with `nm` would close that.
 5. The engine owns what it touches (the target, its debug info, its caches); the editor gets copies in events, or read-only data never freed while a reader holds it.
 6. The queue protocol is modelled in TLA+ before it is written, and its tests run under ThreadSanitizer as well as ASan and UBSan.
 

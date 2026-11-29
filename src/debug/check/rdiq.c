@@ -72,6 +72,16 @@ static void place(const Rdi *r, uint64_t l, bool in_set)
 	else printf(kind ? "?%u" : "none", kind);
 }
 
+/* the bytes of a hex text from its second character on, written over its start; how many */
+static uint64_t unhex(char *hex)
+{
+	uint64_t len = 0;
+	for (; hex[1 + 2 * len]; len += 1) { unsigned c; sscanf(hex + 1 + 2 * len, "%2x", &c); hex[len] = (char)c; }
+	return len;
+}
+
+static void offsets(RdiSpan s) { for (uint64_t i = 0; i < s.n; i += 1) printf(" %llu", (unsigned long long)((const uint64_t *)s.p)[i]); }
+
 int main(int argc, char **argv)
 {
 	uint64_t size;
@@ -87,10 +97,9 @@ int main(int argc, char **argv)
 		else if (op == 'l') { RdiRow w = rdi_row(&r, a); printf("%u %u %llu %llu", w.line.file, w.line.line, (unsigned long long)w.first, (unsigned long long)w.opl); }
 		else if (op == 's' && scanf("%llu", &b) == 1) {
 			s = rdi_voffs_from_line(&r, (uint32_t)a, (uint32_t)b);
-			for (uint64_t i = 0; i < s.n; i += 1) printf(" %llu", (unsigned long long)((const uint64_t *)s.p)[i]);
+			offsets(s);
 		} else if (op == 'n' && scanf("%65535s", hex) == 1) {
-			uint64_t len = 0;
-			for (; hex[1 + 2 * len]; len += 1) { unsigned c; sscanf(hex + 1 + 2 * len, "%2x", &c); hex[len] = (char)c; }
+			uint64_t len = unhex(hex);
 			s = rdi_matches(&r, (uint32_t)a, hex, len);
 			for (uint64_t i = 0; i < s.n; i += 1) printf(" %u", ((const uint32_t *)s.p)[i]);
 		} else if (op == 'T') type(&r, (uint32_t)a);
@@ -135,14 +144,13 @@ int main(int argc, char **argv)
 			const RdiScope *c = rdi_at(&r, RDI_SCOPES, RdiScope, a);
 			printf("%u %u %u", c->proc, c->first_child, c->next_sibling);
 			s = rdi_run(&r, RDI_SCOPE_VOFFS, c->voff_first, c->voff_opl - c->voff_first);
-			for (uint64_t i = 0; i < s.n; i += 1) printf(" %llu", (unsigned long long)((const uint64_t *)s.p)[i]);
+			offsets(s);
 		} else if (op == 'L') {   /* the line at an offset, by meaning: the file's path, then the line */
 			RdiLine l = rdi_row(&r, a).line;
 			uint64_t len = rdi_path(&r, rdi_at(&r, RDI_SOURCE_FILES, RdiSourceFile, l.file)->path_node, hex, sizeof hex);
 			printf("%.*s %u", (int)len, hex, l.line);
 		} else if (op == 'S' && scanf("%65535s", hex) == 1) {   /* S <line> <hex normal path>: offsets of exactly that line */
-			uint64_t len = 0;
-			for (; hex[1 + 2 * len]; len += 1) { unsigned c; sscanf(hex + 1 + 2 * len, "%2x", &c); hex[len] = (char)c; }
+			uint64_t len = unhex(hex);
 			s = rdi_matches(&r, RDI_NAMES_SOURCE_PATHS, hex, len);
 			uint32_t file = s.n ? *(const uint32_t *)s.p : 0;
 			const RdiSourceLineMap *m = rdi_at(&r, RDI_SOURCE_LINE_MAPS, RdiSourceLineMap, rdi_at(&r, RDI_SOURCE_FILES, RdiSourceFile, file)->line_map);
@@ -150,7 +158,7 @@ int main(int argc, char **argv)
 			bool has = false;
 			for (uint64_t i = 0; i < nums.n; i += 1) has |= ((const uint32_t *)nums.p)[i] == a;
 			s = has ? rdi_voffs_from_line(&r, file, (uint32_t)a) : (RdiSpan){0, 0};
-			for (uint64_t i = 0; i < s.n; i += 1) printf(" %llu", (unsigned long long)((const uint64_t *)s.p)[i]);
+			offsets(s);
 		} else if (op == 'U') {   /* the name of the unit at an offset */
 			s = rdi_str(&r, rdi_at(&r, RDI_UNITS, RdiUnit, rdi_vmap(&r, RDI_UNIT_VMAP, a))->name);
 			fwrite(s.p, 1, s.n, stdout);
