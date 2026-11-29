@@ -1,0 +1,8 @@
+CAUGHT  lsp: a .cs file has no csharp-ls (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  lsp: csharp-ls rooted at the nearest .sln (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  lsp: csharp-ls given Lean's options (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  syntax: a .cs file has no colours (test_syntax, filetypes)  [tests/test_syntax.c:668: CHECK(y) failed]
+CAUGHT  syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)  [test_syntax: 1 of 400 cases (768302 bytes) differ from Neovim (folds in 0), and 0 of 1643 ]
+CAUGHT  syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)  [test_syntax: 1 of 400 cases (768302 bytes) differ from Neovim (folds in 0), and 0 of 1643 ]
+CAUGHT  syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)  [test_core_markdown: 1348 render-markdown screens: 35 differ (29 known, not compared)]

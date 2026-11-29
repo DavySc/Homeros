@@ -1,0 +1,3 @@
+gd on Twice after 4045 ms: proj/app/App/Models/Thing.cs line 6
+diagnostic after 158 ms: Cannot implicitly convert type 'string' to 'int'
+at the end the buffer is App/Program.cs, line 4
