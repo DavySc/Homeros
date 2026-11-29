@@ -1,0 +1,30 @@
+r1: the engine thread never joined~test TESTS=debug_front~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd);~			loop_unwatch(wakefd);
+r1t: the engine thread never joined (tsan)~tsan~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd);~			loop_unwatch(wakefd);
+r2: the wake's descriptor never closed~test TESTS=debug_front~~src/debug/debug.c~			close(wakefd);~			(void)0;
+r3: the wake stays watched after the end~test TESTS=debug_front~~src/debug/debug.c~pthread_join(s.thread, NULL), loop_unwatch(wakefd);~pthread_join(s.thread, NULL);
+r4: a halt's thread 0 becomes the thread stepped~test TESTS=debug_front~~src/debug/debug.c~	if (t->thread) thread = t->thread;~	thread = t->thread;
+r5: a frame's answer moves the cursor while the program runs~test TESTS=debug_front~~src/debug/debug.c~{ if (state == STOPPED) stood(~{ if (1) stood(
+r6: F9 in a buffer without a file~test TESTS=debug_front~~src/debug/debug.c~	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }~
+r7: a 65th breakpoint written past the table~test TESTS=debug_front~~src/debug/debug.c~else if (nbp == BREAKPOINTS) core_msg~else if (0) core_msg
+r8: more addresses than a run holds written past it~test TESTS=debug_front~~src/debug/debug.c~k = ev->answer / 8 < room ? ev->answer / 8 : room;~k = ev->answer / 8;
+r9: a breakpoint asked by its whole path, not the file's name~test TESTS=debug_front~~src/debug/debug.c~(other > name ? other : name ? name : bp[i].path - 1) + 1, bp[i].line + 1~bp[i].path, bp[i].line + 1
+r10: an exception said without its code~test TESTS=debug_front~~src/debug/debug.c~t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s"~"%s"
+r11: a frame without a line opened as a file~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && f->file[0] && !core_edit_file~	if (f && !core_edit_file
+r12: a command line of any length copied~test TESTS=debug_front~~src/debug/debug.c~	if (n > sizeof m.text) { core_msg(e, "debug: the command line is too long"); return -1; }~
+r13: :Debug with no command line starts~test TESTS=debug_front~~src/debug/debug.c~	if (!*cmdline) { core_msg(e, "E471: Argument required"); return -1; }~
+r14: the wake never cleared~test TESTS=debug_front~~src/debug/debug.c~	if (read(fd, &n, 8) < 0) return;~	(void)n;
+r15: Shift+F5 leaves the keys live~test TESTS=debug_front~~src/debug/debug.c~		state = BUSY;¶		return 1;~		return 1;
+r16: a stop asks no redraw~test TESTS=debug_front~~src/debug/debug.c~	core_changed = 1;¶}¶¶static void stopped~}¶¶static void stopped
+r17: F9 asks no redraw~test TESTS=debug_front~~src/debug/debug.c~	core_changed = 1;¶}¶¶int debug_key~}¶¶int debug_key
+r18: the end asks no redraw~test TESTS=debug_front~~src/debug/debug.c~wakefd = -1, state = NONE, core_changed = 1;~wakefd = -1, state = NONE;
+r19: F9 not taken~test TESTS=debug_front~~src/debug/debug.c~	if (key == KEY_F9) return toggle(e), 1;~	if (key == KEY_F9) return toggle(e), 0;
+r20: a stop in a file that cannot be opened says nothing~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, "debug: %s%sat 0x%llx in %s, no source"~		if (0) core_msg(e, "debug: %s%sat 0x%llx in %s, no source"
+r21: no frame says nothing~test TESTS=debug_front~~src/debug/debug.c~	else core_msg(e, "debug: %s%sno frame"~	else if (0) core_msg(e, "debug: %s%sno frame"
+r22: the old thread kept for a new session's steps~test TESTS=debug_front~~src/debug/debug.c~	state = BUSY, loader = 2;~	state = BUSY, loader = 2, thread = 0;
+r23: the stopped sign in every buffer~test TESTS=debug_front~~src/debug/debug.c~	if (at.path && at.line == l && same(at.path, b)) return 2;~	if (at.path && at.line == l) return 2;
+r24: breakpoints shown in every buffer~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].line == l && same(bp[i].path, b)) return 1;~if (bp[i].line == l) return 1;
+r25: the engine's wake sent before the message is in~test TESTS=debug_queue~~src/debug/engine/queue.c~	ring_copy(q, q->used, &n, sizeof n, true);~	if (q->wake) q->wake(q->wake_arg);¶	ring_copy(q, q->used, &n, sizeof n, true);
+r25t: the same under tsan~tsan~~src/debug/engine/queue.c~	ring_copy(q, q->used, &n, sizeof n, true);~	if (q->wake) q->wake(q->wake_arg);¶	ring_copy(q, q->used, &n, sizeof n, true);
+r26: the session thread writes the editor's memory~tsan~~src/debug/engine/session.c~	Session *s = arg;¶	Engine e;~	Session *s = arg;¶	s->commands.wake_arg = s;¶	Engine e;
+r27: the engine's side includes a header outside by a relative path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
+r28: the editor's side calls the engine~debug-dirs~~src/debug/debug.c~static void start_run(uint32_t h) { how = h, state = BUSY, go(); }~static void start_run(uint32_t h) { how = h, state = BUSY, go(); target_halt(NULL); }
