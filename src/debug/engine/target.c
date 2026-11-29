@@ -121,7 +121,7 @@ void target_resume(Target *t, const uint64_t *traps, uint32_t count, uint32_t st
 }
 
 /* The stop: the traps are out. A thread can have run a trap byte without its event having come yet (Windows
-   hands over one event of a process at a time, specs/Run.tla): it stands one byte behind the trap until its
+   hands over one event of a process at a time, design/specs/DebugRun.tla): it stands one byte behind the trap until its
    event comes in a later run (TARGET_LATE, or TARGET_TRAP when the trap is planted again), which puts it back.
    Not here: asked, the system says that such a thread is inside an exception (CONTEXT_EXCEPTION_REQUEST), but
    so is a thread that ran the program's own one-byte instruction there earlier and whose next instruction
@@ -170,7 +170,7 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *out)
 		if (out->code == EXCEPTION_BREAKPOINT) {
 			/* A trap of this run: the thread goes back onto it. Else the byte there says whose it was: a breakpoint
          of the program's own stays behind the thread (as RAD: win32_demon.c, "explicit trap"); anything else
-         was a trap of an earlier run whose event comes only now (specs/Run.tla), and the thread goes back to
+         was a trap of an earlier run whose event comes only now (design/specs/DebugRun.tla), and the thread goes back to
          run the instruction that is there. */
 			uint8_t own = 0;
 			out->kind = TARGET_LATE;

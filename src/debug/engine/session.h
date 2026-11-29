@@ -1,5 +1,5 @@
 /* The engine thread: the one thread that touches a debugged program, and its two queues, which are
-   all the editor shares with it (queue.h; knowledge base 09 and lessons L13, L14; specs/Halt.tla).
+   all the editor shares with it (queue.h; knowledge base 09 and lessons L13, L14; design/specs/DebugHalt.tla).
    The editor pushes commands (wait = false) and pops events when the events queue wakes it. */
 #ifndef DBG_SESSION_H
 #define DBG_SESSION_H

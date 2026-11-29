@@ -1,5 +1,5 @@
 /* Process control: the one place the debugger touches the operating system's debug interface
-   (specs/Run.tla). One target process; every call comes from the engine thread, the thread
+   (design/specs/DebugRun.tla). One target process; every call comes from the engine thread, the thread
    that opened the target (Windows gives a process's debug events only to that thread).
 
    The target is stopped or running. While it is stopped its memory holds the program's own

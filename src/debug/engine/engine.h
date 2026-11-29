@@ -14,7 +14,7 @@
 typedef struct { UnwindModule image; char *path; Rdi rdi; void *rdi_bytes; } EngineModule;
 typedef struct { uint64_t addr; uint32_t flags; } EngineTrap;
 typedef struct { uint64_t from, value; } EngineReturn;   /* a function, by an address in it, and what was in rax when it returned */
-/* told: where the thread stood when a stop of its own was last reported, until it runs (specs/Hit.tla). */
+/* told: where the thread stood when a stop of its own was last reported, until it runs (design/specs/DebugHit.tla). */
 typedef struct { uint32_t id; uint64_t told; } EngineThread;
 typedef struct {
 	Target *target;

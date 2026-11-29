@@ -315,7 +315,7 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 	/* A thread that stands on a breakpoint where its stop has been reported would hit it again at once: each such
      thread first runs the instruction there, alone. A thread nobody was told of stands there too (it ran the trap
      during another thread's stop and was put back, or was stopped just before the trap): it is left to hit it now.
-     RAD steps every thread that stands on a breakpoint; specs/Hit.tla shows the hit that loses.
+     RAD steps every thread that stands on a breakpoint; design/specs/DebugHit.tla shows the hit that loses.
      The stepping thread leaves its place whether told or not, and not by this step when the net has a trap there: that trap
      says what its instruction does to the step (it moves the stack pointer, or is the call to step over), so the thread
      is left to run into it (RAD: target_thread_is_on_user_bp_and_trap_net_trap). */
