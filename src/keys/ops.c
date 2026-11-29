@@ -1740,7 +1740,7 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and cpp (clang-format; also the files clangd serves), 0 none */
 int fmt_kind(void)
 {
-	const char *f = syntax_filetype(B->path, B->text);
+	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
 	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : 0;
 }
@@ -1927,11 +1927,11 @@ static void format_lines(long line_count)
 	W->line = (size_t)l;
 }
 
-/* OP_FORMAT: a buffer with a formatter has Davy's 'formatexpr'
+/* OP_FORMAT: a buffer whose formatter runs (fmt_on) has Davy's 'formatexpr'
    (op_formatexpr()) over the operator's lines; other buffers op_format() */
 void op_format(Oparg *oap)
 {
-	if (fmt_kind()) {
+	if (fmt_on(0)) {
 		buf_format(core_line_start(E, (size_t)oap->start.lnum), core_line_start(E, (size_t)oap->end.lnum + 1));
 		return;
 	}
