@@ -477,7 +477,7 @@ debug x64 473 (slice 5): || op == 0xb0 || op == 0xc0));~win WIN=debug STEP=x64~~
 debug x64 474 (slice 5): bool sp = rex || vex ||~win WIN=debug STEP=x64~~src/debug/engine/x64.c~bool sp = rex || vex ||~bool sp = rex ||
 debug x64 475 (slice 5): sp_rm = sp && mod == 3 && rm == 4 && !rex_b,~win WIN=debug STEP=x64~~src/debug/engine/x64.c~sp_rm = sp && mod == 3 && rm == 4 && !rex_b,~sp_rm = sp && rm == 4 && !rex_b,
 debug x64 476 (slice 5): sp_rm = sp && mod == 3 && rm == 4 && !rex_b,~win WIN=debug STEP=x64~~src/debug/engine/x64.c~sp_rm = sp && mod == 3 && rm == 4 && !rex_b,~sp_rm = sp && mod == 3 && rm == 4,
-debug x64 477 (slice 5): reg == 4 && !rex_r;~win WIN=debug STEP=x64~~src/debug/engine/x64.c~reg == 4 && !rex_r;~reg == 4 && !rex_b;
+debug x64 477 (slice 5): reg == 4 && !rex_r;~win WIN=debug STEP=x64~~src/debug/engine/x64.c~reg == 4 && !rex_r;~reg == 4 && !rex_b + 0 * rex_r;
 debug x64 478 (slice 5): (grp && (reg == 2 || reg == 3)) ? X64_CALL~win WIN=debug STEP=x64~~src/debug/engine/x64.c~(grp && (reg == 2 || reg == 3)) ? X64_CALL~(grp && reg == 2) ? X64_CALL
 debug x64 479 (slice 5): (grp && (reg == 4 || reg == 5)) ? X64_JUMP~win WIN=debug STEP=x64~~src/debug/engine/x64.c~(grp && (reg == 4 || reg == 5)) ? X64_JUMP~(grp && reg == 4) ? X64_JUMP
 debug x64 480 (slice 5): op == 0xe9 || op == 0xeb || (grp~win WIN=debug STEP=x64~~src/debug/engine/x64.c~op == 0xe9 || op == 0xeb || (grp~op == 0xe9 || (grp
@@ -1014,7 +1014,7 @@ debug eval 1010 (slice 6, second part): if (!i && !function) continue;~win WIN=d
 debug eval 1011 (slice 6, second part): if (at++ >= first)~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (at++ >= first)¶~if (at++ > first)¶
 debug eval 1012 (slice 6, second part): if (at++ >= first)~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (at++ >= first)¶~if (at++ + 1 >= first)¶
 debug eval 1013 (slice 6, second part): frames[n++] = (ViewFrame){{regs, called, inlined},~win WIN=debug STEP=eval~~src/debug/engine/view.c~frames[n++] = (ViewFrame){{regs, called, inlined}, m,~frames[n++] = (ViewFrame){{regs, false, inlined}, m,
-debug eval 1014 (slice 6, second part): frames[n++] = (ViewFrame){{regs, called, inlined},~win WIN=debug STEP=eval~~src/debug/engine/view.c~frames[n++] = (ViewFrame){{regs, called, inlined}, m,~frames[n++] = (ViewFrame){{regs, called, 0}, m,
+debug eval 1014 (slice 6, second part): frames[n++] = (ViewFrame){{regs, called, inlined},~win WIN=debug STEP=eval~~src/debug/engine/view.c~frames[n++] = (ViewFrame){{regs, called, inlined}, m,~frames[n++] = (ViewFrame){{regs, called, inlined * 0}, m,
 debug eval 1015 (slice 6, second part): inlined += 1; if (function) break;~win WIN=debug STEP=eval~~src/debug/engine/view.c~inlined += 1;¶			if (function) break;~if (function) break;
 debug eval 1016 (slice 6, second part): inlined += 1; if (function) break;~win WIN=debug STEP=eval~~src/debug/engine/view.c~inlined += 1;¶			if (function) break;~inlined += 1;¶			if (function || i) break;
 debug eval 1017 (slice 6, second part): : rdi_str(r, site->name),~win WIN=debug STEP=eval~~src/debug/engine/view.c~: rdi_str(r, site->name),¶~: rdi_str(r, rdi_at(r, RDI_PROCEDURES, RdiSymbol, rdi_at(r, RDI_SCOPES, RdiScope, innermost)->proc)->name),¶
@@ -1152,14 +1152,14 @@ debug front 1148 (slice 6, second part): (call ? LINES | CALL : x.flow == X64_RE
 debug front 1149 (slice 6, second part): e->net_count = 0, e->return_count = 0, e->called =~win WIN=debug STEP=front~~src/debug/engine/engine.c~e->net_count = 0, e->return_count = 0, e->called = 0;~e->net_count = 0, e->called = 0;
 debug front 1150 (slice 6, second part): EngineReturn back = P->e->returns[k - 1];~win WIN=debug STEP=front~~src/debug/engine/eval.c~EngineReturn back = P->e->returns[k - 1];~EngineReturn back = P->e->returns[0];
 debug front 1151 (slice 6, second part): if (v->kind == EVAL_REGISTER) v->kind = EVAL_VALUE~win WIN=debug STEP=front~~src/debug/engine/eval.c~if (v->kind == EVAL_REGISTER) v->kind = EVAL_VALUE, v->at = back.value;~
-debug test (no tilde 1): the vmap builder pops one ended range, not all~test TESTS=debug_conv~~src/debug/engine/conv.c~			while (top > 0 && ~			if (ended) top -= 1; if (0 && 
+debug test (no tilde 1): the vmap builder pops one ended range, not all~test TESTS=debug_conv~~src/debug/engine/conv.c~			while (top > 0 && ~			if (ended) top -= 1; else if (0 && 
 debug oracle (no tilde 2): a contribution names the module before its own~win WIN=debug STEP=oracle~~src/debug/engine/conv.c~c.size), (uint64_t)c.mod + 1, 0);~c.size), (uint64_t)c.mod, 0);
 debug test (no tilde 3): a global without a type covers a byte~test TESTS=debug_conv~~src/debug/engine/conv.c~off + y->byte_size), COUNT~off + (type ? y->byte_size : 1)), COUNT
 debug oracle (no tilde 4): a global without a type covers a byte~win WIN=debug STEP=oracle~~src/debug/engine/conv.c~off + y->byte_size), COUNT~off + (type ? y->byte_size : 1)), COUNT
 debug oracle (no tilde 5): a global map record names the next global~win WIN=debug STEP=oracle~~src/debug/engine/conv.c~COUNT(*to, RdiSymbol), 0);~COUNT(*to, RdiSymbol) + 1, 0);
 debug oracle (no tilde 6): a global covers a byte past its end~win WIN=debug STEP=oracle~~src/debug/engine/conv.c~off + y->byte_size), COUNT~off + y->byte_size + 1), COUNT
 debug fuzz (no tilde 7): a global moved a byte on~fuzz FUZZERS=debug_pdb~sed -i 's/off + y->byte_size), COUNT/off + y->byte_size + 1), COUNT/' src/debug/engine/conv.c~src/debug/engine/conv.c~if (data) rec(&o->globals, off, ~if (data) rec(&o->globals, off + 1, 
-debug test (no tilde 8): a signed bit field not extended~test TESTS=debug_eval~~src/debug/engine/eval.c~return sign && bits && ~return 0 && 
+debug test (no tilde 8): a signed bit field not extended~test TESTS=debug_eval~~src/debug/engine/eval.c~return sign && bits && ~return sign && 0 && bits && 
 debug test (no tilde 9): an unsigned bit field not masked~test TESTS=debug_eval~~src/debug/engine/eval.c~: v & low;~: v;
 debug test (no tilde 10): bitwise not of an int made unsigned~test TESTS=debug_eval~~src/debug/engine/eval.c~v = arith(P, '^', value(S32, (uint64_t)-1), load(P, unary(P)));~v = arith(P, '^', value(U32, 0xffffffff), load(P, unary(P)));
 debug front: the stopped line drawn as a breakpoint (test_debug_front)~test TESTS=debug_front~~src/core/draw.c~k == 2 ? "\xe2\x86\x92" : "\xe2\x97\x8f"~k == 1 ? "\xe2\x86\x92" : "\xe2\x97\x8f"

@@ -246,7 +246,7 @@ core: a buffer without a path ignores its Buf.status (test_core_status)~test TES
 core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)~test TESTS=keys_map~~src/core/win.c~"abcdeghijklpqrstuvwxyz"~"abcdefghijklpqrstuvwxyz"
 core: 'signcolumn' auto ignores git signs (test_core_signs)~test TESTS=core_signs~~src/core/move.c~	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;~	return n || debug_signs(w->buf) ? 2 : 0;
 core: the sign column draws no git sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	} else if (sg && (k = git_sign(w->buf, l)))~	} else if (0 && (k = git_sign(w->buf, l)))
-core: a git deletion shows the change's sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83"~k == '~' ? "\xe2\x96\x81" : "\xe2\x94\x83"
+core: a git deletion shows the change's sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83"~k == '!' ? "\xe2\x96\x81" : "\xe2\x94\x83"
 core: a sign's blank is not in its face (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	wputs(g, w, r, 1, " ", face);¶}~	wputs(g, w, r, 1, " ", 0);¶}
 core: the LSP float without 'breakindent' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (bri > 0) {~	if (0) {
 core: the LSP float without 'linebreak' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (isbreak(*s) && !isbreak(nx) && seen) {~	if (0 && isbreak(*s) && !isbreak(nx) && seen) {
