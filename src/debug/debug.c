@@ -10,16 +10,18 @@
 #include "core.h"
 #include "keys.h"
 #include "loop.h"
+#include "tools.h"
 #include "engine/ask.h"
 #include "engine/session.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
 #include <sys/eventfd.h>
-#include <unistd.h>
 #endif
 
 enum { BREAKPOINTS = 64, FRAME = BREAKPOINTS };   /* an ask's tag: a breakpoint's number, or the frame of a stop */
@@ -39,6 +41,12 @@ static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the 
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
                                   [TARGET_STEP] = "", [TARGET_HALT] = "halted", [TARGET_EXCEPTION] = "exception"};
 
+#ifdef _WIN32
+#define NO_START "debug: the program does not start"
+#else
+#define NO_START "debug: debugging is Windows only for now"   /* target.c has no target elsewhere yet */
+#endif
+
 /* Wakes the editor's loop: called on the engine thread after each event (queue.h); the one call that crosses back */
 static void wake(void *arg)
 {
@@ -56,9 +64,19 @@ static void push(const void *m, size_t n)
 	if (!queue_push(&s.commands, m, (uint32_t)n, false)) abort();
 }
 
+static void shut(void)
+{
+#ifdef _WIN32
+	CloseHandle((HANDLE)(intptr_t)wakefd);
+#else
+	close(wakefd);
+#endif
+	wakefd = -1;
+}
+
 static void ask(Ask a, const char *text)
 {
-	struct { SessionCommand c; Ask a; char text[300]; } m = {.c.kind = SESSION_ASK, .a = a};
+	struct { SessionCommand c; Ask a; char text[1100]; } m = {.c.kind = SESSION_ASK, .a = a};
 	size_t n = (size_t)snprintf(m.text, sizeof m.text, "%s", text) + 1;
 	push(&m, sizeof m - sizeof m.text + (n < sizeof m.text ? n : sizeof m.text));
 }
@@ -70,10 +88,14 @@ static void go(void)
 {
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread};
 	if (!(asks = nbp)) push(&run.m, sizeof run.m.c);
+	char cwd[1024], place[1100];
+	int here = getcwd(cwd, sizeof cwd) != NULL;
+	/* a file under the current directory by its path from there, else by its whole path: the engine matches the end of
+	   the debug information's path part by part, so Other/Tour.c is not Proj/Tour.c, and a tree built elsewhere is found */
 	for (int i = 0; i < nbp; i += 1) {
-		const char *name = strrchr(bp[i].path, '/'), *other = strrchr(bp[i].path, '\\');   /* the file by its name: the engine matches the end of its path */
-		char place[300];
-		snprintf(place, sizeof place, "%s:%zu", (other > name ? other : name ? name : bp[i].path - 1) + 1, bp[i].line + 1);
+		size_t n = strlen(bp[i].path);
+		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;
+		snprintf(place, sizeof place, "%.*s:%zu", (int)n, f, bp[i].line + 1);
 		ask((Ask){.kind = ASK_PLACES, .tag = (uint32_t)i}, place);
 	}
 	forget(&at.path);
@@ -84,12 +106,18 @@ static void start_run(uint32_t h) { how = h, state = BUSY, go(); }
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
 {
-	if (f && f->line && f->file[0] && !core_edit_file(e, f->file, 0)) {
+	struct stat st;
+	/* Visual mode and insert mode end first (git's views end Visual so): a key typed next acts in the stop's file */
+	if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);
+	keys_visual(e, 0, 0);
+	/* a file not on disk (built elsewhere, the C runtime's) is no source: :e would make it a new, empty file */
+	if (f && f->line && !stat(f->file, &st) && !core_edit_file(e, f->file, 0)) {
 		core_goto(e, f->line - 1, 0);
 		at.path = strdup(e->buf->path), at.line = f->line - 1;
 		if (*said) core_msg(e, "debug: %s", said);
+		else e->msg[0] = 0;   /* a step: the last stop's word goes */
 	} else if (f)
-		core_msg(e, "debug: %s%sat 0x%llx in %s, no source", said, *said ? " " : "", (unsigned long long)f->addr, f->name[0] ? f->name : f->module);
+		core_msg(e, "debug: %s%sat 0x%llx%s%s, no source", said, *said ? " " : "", (unsigned long long)f->addr, f->name[0] || f->module[0] ? " in " : "", f->name[0] ? f->name : f->module);
 	else core_msg(e, "debug: %s%sno frame", said, *said ? ", " : "");
 	core_changed = 1;
 }
@@ -97,7 +125,7 @@ static void stood(Editor *e, const AskFrame *f)
 static void stopped(Editor *e, const TargetEvent *t)
 {
 	if (t->kind == TARGET_EXIT) {
-		core_msg(e, loader > 1 ? "debug: the program does not start" : "debug: the program ended with code %llu", (unsigned long long)t->code);
+		core_msg(e, loader > 1 ? NO_START : "debug: the program ended with code %llu", (unsigned long long)t->code);
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
 		return;
 	}
@@ -109,7 +137,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 		return;
 	}
 	loader = 0, state = STOPPED;
-	snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind], (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
+	snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind] ? why[t->kind] : "stopped", (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
 	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = 1, .tag = FRAME}, "");
 }
 
@@ -125,13 +153,8 @@ static void woke(void *ctx, int fd)
 	while (queue_pop(&s.events, &in, sizeof in, false)) {
 		const SessionEvent *ev = &in.ev;
 		if (ev->gone) {
-			pthread_join(s.thread, NULL), loop_unwatch(wakefd);
-#ifdef _WIN32
-			CloseHandle((HANDLE)(intptr_t)wakefd);
-#else
-			close(wakefd);
-#endif
-			wakefd = -1, state = NONE, core_changed = 1;
+			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
+			state = NONE, core_changed = 1;
 			forget(&at.path);
 			return;
 		}
@@ -158,7 +181,11 @@ int debug_start(Editor *e, const char *cmdline)
 #else
 	wakefd = eventfd(0, EFD_CLOEXEC);
 #endif
-	if (wakefd < 0 || loop_watch(wakefd, woke, e)) { core_msg(e, "debug: cannot watch the engine thread"); return -1; }
+	if (wakefd < 0 || loop_watch(wakefd, woke, e)) {
+		if (wakefd >= 0) shut();
+		core_msg(e, "debug: cannot watch the engine thread");
+		return -1;
+	}
 	memcpy(m.text, cmdline, n);
 	state = BUSY, loader = 2;
 	session_start(&s, wake, NULL);
@@ -188,6 +215,7 @@ int debug_key(Editor *e, int key)
 	if (key == KEY_S_F5 && state != NONE) {
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
 		state = BUSY;
+		core_msg(e, "debug: ended");
 		return 1;
 	}
 	for (size_t i = 0; i < sizeof runs / sizeof *runs; i += 1)
