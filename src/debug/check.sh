@@ -9,6 +9,7 @@
 #           plants only real Windows catches, knowledge base lesson L43)
 #   engine  stepping against RAD's and Visual Studio's recordings; threads, breakpoints, exceptions
 #   eval    names and expressions on a program that says what each is
+#   editor  the editor's side (debug.c) with the real engine thread below the window (check/editor.c)
 #   front   the console debugger (check/hdbg.c, the editor's side as text) through a scripted
 #           session, and against Visual Studio's Locals window and returned values
 # The recorded programs (500 MB with their PDBs and RAD's conversions) and
@@ -118,6 +119,15 @@ if on eval; then
 		run 300 ./zoo_check.exe zoo_o2.exe 400 342 15 3000 4 $seed "np pp made" "$msvc;x;x n" | grep "^zoo_check" | tee "$b/zoo.out"
 		grep -q "what the program says" "$b/zoo.out" || fail "the evaluator on MSVC's optimised zoo, seed $seed"
 	done
+fi
+if on editor; then
+	# debug.c, its wake and the engine thread together, as a person drives them: built as the other checks that link the
+	# editor below the window (tools/winpass.sh), on tour.c in a directory that also holds another Tour.c
+	. tools/winpass.sh
+	winlink "$b/editor.exe" $C/editor.c || exit 2
+	mkdir -p "$b/Other" && cp $C/subjects/tour.c "$b/Tour.c" && sed 's/twice/thrice/g' $C/subjects/tour.c > "$b/Other/Tour.c" &&
+	  msvc "$b/Tour.c" -O0 tour
+	(cd "$b" && pass 300 ./editor.exe "${WINE:-wine}") || fail "the editor's side with the engine thread"
 fi
 if on front; then
 	# the whole of it as a person meets it: the console debugger taken through check/hdbg.txt on subjects/tour.c must
