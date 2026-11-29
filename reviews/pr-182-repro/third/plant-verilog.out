@@ -1,0 +1,1 @@
+CAUGHT  syntax: an injection named verilog is not SystemVerilog (test_syntax, the corpus's `define bodies)  [test_syntax: 8 of 400 cases (768302 bytes) differ from Neovim (folds in 0), and 23 of 1643]
