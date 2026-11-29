@@ -1,0 +1,6 @@
+mine 20: a cancelled hover's id never cleared, so the next answer is dropped too~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (w->hover) d->hovid = w->id = d->s->next - 1;~		if (w->hover) d->hovid = w->id = d->s->next;
+mine 21: the float opens with the window's buffer check against the float's own buffer~test TESTS=core_markdown~~src/core/core.c~core_popat = (struct PopAt){ w, w->buf, w->line, w->col };~core_popat = (struct PopAt){ w, b, w->line, w->col };
+mine 22: asked recorded for every request, not only K (a C-] between K and its answer hides nothing)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 4) asked.b = E->buf~	if (1) asked.b = E->buf
+mine 23: lbr's early return ignores wrap off (the float's nowrap lines)~test TESTS=core_markdown~~src/core/core.c~	if (!w->lbr || !w->wrap || (W = w->w - win_numw(w)) <= 0) return size;~	if (!w->lbr || (W = w->w - win_numw(w)) <= 0) return size;
+mine 24: the answer for a changed text shown when it is the pending hover~test TESTS=lsp~~src/lsp/lsp.c~	d->hovid = 0;¶	if (!current(d, w->ver)) return -2;~	d->hovid = 0;
+mine 20b (against test_lsp): a cancelled hover's id never cleared, so the next answer is dropped too~test TESTS=lsp~~src/lsp/lsp.c~		if (w->hover) d->hovid = w->id = d->s->next - 1;~		if (w->hover) d->hovid = w->id = d->s->next;

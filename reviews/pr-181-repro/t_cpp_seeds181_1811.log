@@ -1,0 +1,8 @@
+/home/claude/o181/t_cpp_181.log:test_syntax: 41 file names' filetypes as Neovim's
+/home/claude/o181/t_cpp_181.log:test_syntax: 81 .v files, 71 of them Verilog, as Neovim's
+/home/claude/o181/t_cpp_181.log:test_syntax: 0 of 2700 cases (5509882 bytes) differ from Neovim (folds in 0), and 0 of 11404 frames between an edit and its parse; sliced parses or other windows differ in 0 of 357 cases without syntax errors (and 11 of 2343 with; Markdown's history-dependent trees in 0 more); 0 of 4000 Lua patterns (find, gsub) differ from LuaJIT
+/home/claude/o181/t_cpp_181.log:seed 181 rc 0
+/home/claude/o181/t_cpp_1811.log:test_syntax: 41 file names' filetypes as Neovim's
+/home/claude/o181/t_cpp_1811.log:test_syntax: 81 .v files, 71 of them Verilog, as Neovim's
+/home/claude/o181/t_cpp_1811.log:test_syntax: 0 of 2700 cases (5358147 bytes) differ from Neovim (folds in 0), and 0 of 11418 frames between an edit and its parse; sliced parses or other windows differ in 0 of 338 cases without syntax errors (and 10 of 2362 with; Markdown's history-dependent trees in 0 more); 0 of 4000 Lua patterns (find, gsub) differ from LuaJIT
+/home/claude/o181/t_cpp_1811.log:seed 1811 rc 0

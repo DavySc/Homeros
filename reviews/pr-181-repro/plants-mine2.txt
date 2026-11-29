@@ -1,0 +1,2 @@
+mine: SPC m maps usable in every buffer~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam(), 1))
+mine: SPC m maps usable in every buffer (keys_map)~test TESTS=keys_map~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam(), 1))

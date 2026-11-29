@@ -129,25 +129,25 @@ static int save_in_place(const char *real, const Text *t, size_t n, int dos, Fil
 	int backed = b >= 0;
 	if (!backed && !force) goto err;
 	if (backed) {
-		if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); unlink(bak); close(fd); errno = e; return SAVE_ERR; }
+		if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 		close(b);
 		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */
-		if (fstat(fd, &st)) { int e = errno; unlink(bak); close(fd); errno = e; return SAVE_ERR; }
+		if (fstat(fd, &st)) { int e = errno; file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 		ident(&st, &after);
-		if (!force && !file_same(&after, &before)) { unlink(bak); close(fd); return SAVE_CHANGED; }
+		if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }
 	}
 	/* Trunc and Fill: write first, cut after, so the file is never empty */
 	if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
 		ident(&st, id);
 		close(fd);
-		if (backed) unlink(bak);
+		if (backed) file_remove(bak);
 		return SAVE_OK;
 	}
 	/* torn: put the original back from the backup; keep the backup if that fails too */
 	int e = errno;
 	if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
 	if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
-	    && ftruncate(fd, (off_t)before.size) == 0 && fsync(fd) == 0) unlink(bak);
+	    && ftruncate(fd, (off_t)before.size) == 0 && fsync(fd) == 0) file_remove(bak);
 	else if (backed) snprintf(kept, keptsz, "%s", bak);
 	if (b >= 0) close(b);
 	close(fd);
@@ -212,7 +212,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 		if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 		    && fchown(fd, st.st_uid, st.st_gid))) {
 			close(fd);
-			unlink(tmp);
+			file_remove(tmp);
 			return save_in_place(real, t, n, dos, id, force, kept, keptsz);
 		}
 	} else { mode_t m = umask(0); umask(m); fchmod(fd, 0666 & ~m); }   /* as open(O_CREAT, 0666) */
@@ -221,7 +221,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 	   identity is taken here, by descriptor: the swap changes none of inode,
 	   size or mtime, and a stat by path after the swap could see an outside
 	   write as ours (Save2's Rename sets seen in the same step). */
-	if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); unlink(tmp); errno = e; return SAVE_ERR; }
+	if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 	ident(&st, &mine);
 	close(fd);
 
@@ -229,18 +229,18 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 	if (now.exists) {
 		/* Rename, exchange variant: swap, then look at what came out */
 		if (renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_EXCHANGE)) {
-			if (errno != EINVAL && errno != ENOSYS) { int e = errno; unlink(tmp); errno = e; return SAVE_ERR; }
+			if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 			/* no exchange on this file system: Save.tla's check-then-rename */
-			if (rename(tmp, real)) { int e = errno; unlink(tmp); errno = e; return SAVE_ERR; }
+			if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 		} else {
 			FileId out = { 0 };
 			if (!lstat(tmp, &st)) ident(&st, &out);
-			if (file_same(&out, &now)) unlink(tmp);
+			if (file_same(&out, &now)) file_remove(tmp);
 			else { r = SAVE_KEPT; snprintf(kept, keptsz, "%s", tmp); }
 		}
 	} else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
 		int e = errno;
-		unlink(tmp);
+		file_remove(tmp);
 		errno = e;
 		return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 	}

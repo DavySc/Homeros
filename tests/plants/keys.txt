@@ -36,9 +36,9 @@ keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=key
 keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
 keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->end.lnum~ && oap->end.lnum
-keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~				if (n <= 1 || (n == 3 && d[1] == ':')) break;~				break;
-keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~		if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~		if (0) {
-keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_kind()) buf_format(0, text_len(B->text));~case 8: ;
+keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
+keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
+keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
 keys: gq breaks before the blank at textwidth, not at it (recorded traces)~test TESTS=~~src/keys/ops.c~				if (i > wantcol) {~				if (i >= wantcol) {
 keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)~test TESTS=~~src/keys/ops.c~	}¶	W->line = (size_t)l;¶}~	}¶}
 keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
@@ -216,12 +216,12 @@ keys: g; on an empty change list says nothing (test_keys_ex)~test TESTS=keys_ex~
 keys: drawing 'hlsearch' takes Ctrl-C from the search (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~(!re_deadline && loop_breakcheck())~(loop_breakcheck())
 keys: a mark past the last line is gone to (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (p->lnum >= nlines()) { core_msg(E, "E19: Mark has invalid line number"); return 0; }¶~
 keys: verible without Davy's 4-space indent (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"verible-verilog-format", "--indentation_spaces=4", "-"~"verible-verilog-format", "-", NULL
-keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (a || z < len) argv[2] = lines, argv[3] = "-";~
-keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (a || z < len) argv[2] = lines, argv[3] = "-";~	argv[2] = lines, argv[3] = "-";
+keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (0) snprintf(
+keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (k == 2) snprintf(
 keys: :w formats a .sv buffer with no .slang above it (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~: ".slang";~: ".";
 keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (id < 0 || bad) {~	if (id < 0) {
 keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;¶~
-keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, 1000)~proc_wait(id, 1 << 30)
+keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : 1000)~30000 : 1 << 30)
 keys: verible's stderr goes into the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (stream == 1 && b)~	if (stream && b)
 keys: a jump past the last line is gone to, with no E19 (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (m.line >= (size_t)nlines()) { core_msg(E, "E19: Mark has invalid line number"); clearop(cap->oap); }¶	else setcur(~	setcur(
 keys: '[ and '] go with the keys into another buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~	if (B != op_buf) opmarks(1);¶~
@@ -230,7 +230,7 @@ keys: .svh, .v and .vh buffers are not formatted with Verible (test_keys_gq)~tes
 keys: keys_visual(e, 0) leaves Visual mode on (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (!mode) { if (VIsual_active) end_visual_mode(); }~	if (!mode) { if (VIsual_active) (void)0; }
 keys: keys_visual() keeps the other end's column (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~VIsual = (Pos){ (long)line, 0, 0 };~VIsual.lnum = (long)line;
 keys: keys_visual() leaves e->ks as it was (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(Pos){ (long)line, 0, 0 };¶	visual_sync();~(Pos){ (long)line, 0, 0 };
-keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 3) buf_format(0, text_len(B->text));¶	else if (k) {~	if (k == 3) ;¶	else if (k) {
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (b == e->buf && fmt_on(1)) buf_format~if (b == e->buf && fmt_on(1) && fmt_kind() != 3) buf_format
 keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~			while (p < len && p < n && in[p] == res[p]) p++;¶~¶
 keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");¶~¶
 keys: gT goes forward (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	case 'T': if (!checkclearop(oap)) goto_tabpage(-cap->count1); break;~	case 'T': if (!checkclearop(oap)) goto_tabpage(cap->count1); break;
@@ -282,7 +282,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam() && 0))
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || (fmt_kind() == 4 && 0))
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -326,9 +326,24 @@ keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
 keys: :Debug is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~dbg = k == 5 && !strncmp(p, "Debug", 5)~dbg = 0
-keys: SPC m a not mapped in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(!strcmp(f, "c") || !strcmp(f, "cpp"))~!strcmp(f, "c")
+keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "c") ? 4
+keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "." : ".slang"
+keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
+keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || fmt_kind() >= 0)
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 4 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~n < 0 ? core_msg(E, "No information available")~n < 0 ? core_msg(E, "Empty hover response")
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
 keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 3 || !k || (!save && k != 4)) return k;~if (k == 3 || !k || !save) return k;
+keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : 0~0
+keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
+keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~
+keys: dotnet format's CRs reach the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), ~
+keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~file_save(name, B->text, len, 0, &fid~file_save(name, B->text, len, B->dos, &fid
+keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
+keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
+keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 

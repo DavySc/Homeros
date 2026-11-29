@@ -2,6 +2,7 @@
    op_yank_reg(), do_put(), op_change(), op_shift(), op_tilde(), do_join(),
    op_replace(), op_insert(), do_addsub()), with FEATURES.md's settings
    ('expandtab', 'shiftwidth' 4, 'nrformats' bin,hex, 'virtualedit' block). */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1735,46 +1736,88 @@ static void replace(size_t a, size_t z, const char *res, size_t n)
 static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
 
 /* Davy's conform.nvim formatters_by_ft: 1 sql (sqldiff), 2 systemverilog
-   and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 0 none */
+   and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
+   and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
+   format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
+   0 none */
 int fmt_kind(void)
 {
-	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3 : 0;
+	const char *f = syntax_filetype(B->path, NULL);
+	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : 0;
 }
 
-static Str vout;   /* verible's stdout */
-static void on_verible(void *ctx, int stream, const char *b, size_t n)
+static Str vout;   /* the formatter's stdout */
+static void on_fmt(void *ctx, int stream, const char *b, size_t n)
 {
 	if (stream == 1 && b) *(int *)ctx |= str_add(&vout, b, n);
 	if (!stream) *(int *)ctx |= n != 0;
 }
 
-/* conform.nvim's verible (its range_args, --lines), with Davy's 4-space
-   indent: the whole text goes through verible-verilog-format, as
-   'formatprg' through system() (proc_wait); the edit is where its output
-   differs.  0 ok, -1 with the message set. */
-static int verible(const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
+/* conform.nvim's verible and clang_format (their range_args, --lines;
+   verible with Davy's 4-space indent): the whole text goes through the
+   formatter, as 'formatprg' through system() (proc_wait); the edit is
+   where its output differs.  0 ok, -1 with the message set. */
+static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48];
-	snprintf(lines, sizeof lines, "--lines=%zu-%zu", text_line_of(B->text, a) + 1, text_line_of(B->text, z > a ? z - 1 : z) + 1);
+	char lines[48], name[PATH_MAX + 20], dir[PATH_MAX];
+	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL };
-	if (a || z < len) argv[2] = lines, argv[3] = "-";
-	int bad = 0, id = proc_spawn(argv, NULL, on_verible, &bad);
+	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
+	/* clang-format finds the .clang-format above the file it is told of */
+	if (k == 4) {
+		snprintf(name, sizeof name, "--assume-filename=%s", B->path);
+		snprintf(lines, sizeof lines, "--lines=%zu:%zu", l0, l1);
+		argv[0] = "clang-format", argv[1] = name, argv[2] = a || z < len ? lines : NULL;
+	}
+	/* dotnet format reads no stdin and applies a repository's .editorconfig
+	   only inside it (a copy in /tmp got spaces where Pinta's says tabs,
+	   measured): the text goes to a copy beside the file, as conform.nvim's
+	   tmpfile_format for a formatter without stdin, named by its full path
+	   (relative ones match nothing); about 2 s a run on Pinta (1.9 to 2.2,
+	   4 warm runs through :Format); a cold first run took over 10 s twice
+	   (17 s once), hence the 30 s wait.  The copy has LF ends: given CR LF,
+	   dotnet format 10 wrote LF on the lines it changed (measured), and the
+	   CR before each LF in its answer goes whatever the buffer's ends (a
+	   Windows one may write CR LF on changed lines, hypothesis).  It leaves
+	   generated files (*.Designer.cs) as they are (measured in review). */
+	FileId fid = { 0 };
+	if (k == 5) {
+		const char *f = B->full, *b = f + strlen(f);
+		while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
+		snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
+		snprintf(name, sizeof name, "%s.homeros.%s", dir, b);
+		char kept[8];
+		if (file_save(name, B->text, len, 0, &fid, 1, kept, sizeof kept) != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }
+		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
+		memcpy(argv, v, sizeof v);
+	}
+	int bad = 0, id = proc_spawn(argv, NULL, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
-		bad |= proc_write(id, in, len);
+		if (k != 5) bad |= proc_write(id, in, len);
 		proc_close(id);
-		bad |= proc_wait(id, 1000);
+		bad |= proc_wait(id, k == 5 ? 30000 : 1000);
 	}
-	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run verible-verilog-format" : "verible-verilog-format failed"); return -1; }
+	if (k == 5) {
+		char *out;
+		size_t on;
+		if (id >= 0 && !bad) {
+			bad = file_load(name, &out, &on, &fid) != 0;
+			if (!bad) on = file_crlf(out, on), vout.n = 0, bad = str_add(&vout, out, on), free(out);
+		}
+		file_remove(name);
+	}
+	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
 	*res = vout.s ? vout.s : "", *n = vout.n;
 	return 0;
 }
 
 /* The buffer's formatter over bytes [a, z) (sqlfmt's range; verible's
-   lines; zig fmt's whole text): only the changes are applied, so undo and
+   and clang-format's lines; zig fmt's whole text): only the changes are applied, so undo and
    the cursor keep the rest */
 int buf_format(size_t a, size_t z)
 {
@@ -1788,7 +1831,7 @@ int buf_format(size_t a, size_t z)
 		char *in = malloc(len + 1);
 		if (!in) return oom();
 		text_read(B->text, 0, in, len);
-		int r = k == 2 ? verible(in, len, a, z, &res, &n) : syntax_zig_fmt(B->syn, &res, &n);
+		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, in, len, a, z, &res, &n);
 		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");
 		/* a whole text: the bytes that differ from it */
 		if (!r) {
@@ -1917,11 +1960,11 @@ static void format_lines(long line_count)
 	W->line = (size_t)l;
 }
 
-/* OP_FORMAT: a buffer with a formatter has Davy's 'formatexpr'
+/* OP_FORMAT: a buffer whose formatter runs (fmt_on) has Davy's 'formatexpr'
    (op_formatexpr()) over the operator's lines; other buffers op_format() */
 void op_format(Oparg *oap)
 {
-	if (fmt_kind()) {
+	if (fmt_on(0)) {
 		buf_format(core_line_start(E, (size_t)oap->start.lnum), core_line_start(E, (size_t)oap->end.lnum + 1));
 		return;
 	}

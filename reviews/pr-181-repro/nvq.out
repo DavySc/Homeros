@@ -1,0 +1,15 @@
+c: language 2.3 ms, highlights query 13.1 ms
+c: language 2.8 ms, highlights query 15.9 ms
+c: language 2.9 ms, highlights query 16.7 ms
+c: language 3.3 ms, highlights query 16.5 ms
+c: language 4.6 ms, highlights query 22.7 ms
+cpp: language 2.2 ms, highlights query 164.6 ms
+cpp: language 2.2 ms, highlights query 165.7 ms
+cpp: language 2.9 ms, highlights query 211.2 ms
+cpp: language 3.4 ms, highlights query 202.2 ms
+cpp: language 4.5 ms, highlights query 248.5 ms
+systemverilog: language 2.3 ms, highlights query 337.2 ms
+systemverilog: language 2.5 ms, highlights query 342.0 ms
+systemverilog: language 2.8 ms, highlights query 434.7 ms
+systemverilog: language 2.9 ms, highlights query 433.0 ms
+systemverilog: language 3.1 ms, highlights query 366.4 ms

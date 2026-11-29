@@ -184,7 +184,11 @@ static void keyed_case(Editor *e)
 	core_goto(e, 0, 0);
 	type(e, " ma", 0);
 	CHECK(e->win->col == 0);
+	/* and none in another file: Space moves right, m a sets a mark */
 	CHECK(!core_edit_file(e, "t.txt", 0));
+	core_goto(e, 0, 0);
+	type(e, " ma", 0);
+	CHECK(e->win->col == 1 && e->buf->mark[0].set);
 	core_goto(e, 0, 5);
 	/* a place in a modified buffer's own file: the jump, not :e's E37 */
 	type(e, "A;\x1b", 0);
@@ -202,7 +206,7 @@ int main(int argc, char **argv)
 	static const char *const roots[] = { "lsproot", NULL };
 	snprintf(logf, sizeof logf, "%s/log", dir);
 	const char *sargv[] = { "python3", py, "--serve", txt, logf, NULL };
-	LspServer table[2] = { { ".c", "c", sargv, roots, 0 }, { 0 } };
+	LspServer table[2] = { { "c", "c", sargv, roots, 0 }, { 0 } };
 	lsp_servers = table;
 	snprintf(file, sizeof file, "%s/lsproot", dir);
 	FILE *o = fopen(file, "w");

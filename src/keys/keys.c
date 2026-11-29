@@ -19,7 +19,6 @@
 #include "loop.h"
 #include "snip.h"
 #include "sql.h"
-#include "syntax.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -156,18 +155,11 @@ static int frame;            /* SPC 5 m or n typed: the next key is a frame's le
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
-/* a C or C++ file (Neovim's file type), which clangd serves */
-static int cfam(void)
-{
-	const char *f = E->buf->path ? syntax_filetype(E->buf->path) : NULL;
-	return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));
-}
-
 /* m is a map of this buffer and mode: in Visual mode only SPC i s, a
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || cfam())
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4)
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -543,35 +535,44 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* ---- the command line: ranges, :w :q :wq :x :Format ---- */
 
-/* keys.h; only the current buffer, the one :w writes */
-void keys_write_pre(Editor *e, Buf *b)
+/* k.h: the formatter that runs now.  conform.nvim's conditions in
+   Davy's config: clang-format only under a .clang-format (gq, :Format and
+   :w alike), sqldiff and verible on :w only under their sqldiff.toml or
+   .slang, zig fmt always, dotnet format on gq and :Format only */
+int fmt_on(int save)
 {
 	char d[4096];
 	size_t n = 0;
-	E = e;
-	int k = b == e->buf ? fmt_kind() : 0;
-	const char *mark = k == 1 ? "sqldiff.toml" : ".slang";
-	/* Davy, 2026-11-23: "zig should format on every :w" */
-	if (k == 3) buf_format(0, text_len(B->text));
-	else if (k) {
-		if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
-			if (!getcwd(d, sizeof d - 1)) d[0] = 0;
-			n = strlen(d);
-			if (n) d[n++] = '/';
-		}
-		size_t p = strlen(B->path);
-		if (n + p + 13 < sizeof d) {
-			memcpy(d + n, B->path, p);
-			n += p;
-			for (struct stat st;;) {
-				while (n && d[n - 1] != '/' && d[n - 1] != '\\') n--;
-				memcpy(d + n, mark, strlen(mark) + 1);
-				if (!stat(d, &st)) { buf_format(0, text_len(B->text)); break; }
-				if (n <= 1 || (n == 3 && d[1] == ':')) break;
-				n--;
-			}
+	int k = fmt_kind();
+	if (k == 5 && save) return 0;
+	if (k == 3 || !k || (!save && k != 4)) return k;
+	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
+	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
+		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
+		n = strlen(d);
+		if (n) d[n++] = '/';
+	}
+	size_t p = strlen(B->path);
+	if (n + p + 13 < sizeof d) {
+		memcpy(d + n, B->path, p);
+		n += p;
+		for (struct stat st;;) {
+			while (n && d[n - 1] != '/' && d[n - 1] != '\\') n--;
+			memcpy(d + n, mark, strlen(mark) + 1);
+			if (!stat(d, &st)) return k;
+			if (n <= 1 || (n == 3 && d[1] == ':')) break;
+			n--;
 		}
 	}
+	return 0;
+}
+
+/* keys.h; only the current buffer, the one :w writes.  Davy, 2026-11-23:
+   "zig should format on every :w" */
+void keys_write_pre(Editor *e, Buf *b)
+{
+	E = e;
+	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));
 }
 
 /* one address and its offsets, 1-based, from line cur (Neovim's
@@ -670,7 +671,7 @@ static void ex(void)
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
 	case 7: if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
-	case 8: if (fmt_kind()) buf_format(0, text_len(B->text)); break;
+	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
 	case 9: kitten_paw(E); break;
 	case 10: sql_disconnect(E); break;
 	default: dashboard(E);

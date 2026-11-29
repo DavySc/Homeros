@@ -1,9 +1,10 @@
 /* file.h and the core's save path: bytes survive a load and save unchanged
    (no final newline, CRLF, a BOM, invalid UTF-8, an empty file); an outside
    change since load is never overwritten unasked (Save.tla Check); :w!
-   overwrites; the temp file never stays behind; mode and symlinks kept; a new
+   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_remove removes; mode and symlinks kept; a new
    file follows the umask; the empty buffer writes nothing. */
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -124,7 +125,14 @@ int main(void)
 	CHECK(!lstat(link, &st) && S_ISLNK(st.st_mode) && is(path, "smrenamed in\n", 13));
 	core_free(&e);
 
-	unlink(link);
+	/* file_crlf: every CR before a LF goes, mixed ends or not; a lone CR and
+	   a final CR stay */
+	char m[] = "a\r\nb\nc\rd\r\n\r";
+	CHECK(file_crlf(m, sizeof m - 1) == 9 && !memcmp(m, "a\nb\nc\rd\n\r", 9));
+
+	/* file_remove: gone after, and a missing file is ENOENT */
+	CHECK(!file_remove(link) && lstat(link, &st) && errno == ENOENT);
+	CHECK(file_remove(link) == -1 && errno == ENOENT);
 	unlink(path);
 	rmdir(dir);
 	puts("test_file: byte-exact round trips, outside changes refused, :w! overwrites, no temp left");

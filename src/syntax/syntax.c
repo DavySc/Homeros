@@ -167,7 +167,10 @@ enum { NLANGS = sizeof langs / sizeof *langs };
 enum { BY_NONE = -1, BY_SQL = -2, BY_JSON = -3, BY_DL = -4, BY_LEAN = -5, BY_ORG = -6, BY_V = -7, BY_ZIG = -8 };
 static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".c", "c", 0 }, { ".h", "cpp", 9 }, { ".cpp", "cpp", 9 }, { ".hpp", "cpp", 9 },
-	{ ".cc", "cpp", 9 }, { ".hh", "cpp", 9 }, { ".cxx", "cpp", 9 }, { ".hxx", "cpp", 9 }, { ".lua", "lua", 1 }, { ".md", "markdown", 2 },
+	{ ".cc", "cpp", 9 }, { ".hh", "cpp", 9 }, { ".cxx", "cpp", 9 }, { ".hxx", "cpp", 9 },
+	{ ".c++", "cpp", 9 }, { ".ipp", "cpp", 9 }, { ".tcc", "cpp", 9 }, { ".inl", "cpp", 9 }, { ".moc", "cpp", 9 },
+	{ ".C", "cpp", 9 }, { ".H", "cpp", 9 }, { ".ccm", "cpp", 9 }, { ".cppm", "cpp", 9 }, { ".cxxm", "cpp", 9 },
+	{ ".c++m", "cpp", 9 }, { ".mpp", "cpp", 9 }, { ".ixx", "cpp", 9 }, { ".tlh", "cpp", 9 }, { ".lua", "lua", 1 }, { ".md", "markdown", 2 },
 	{ ".sql", "sql", BY_SQL }, { ".json", "json", BY_JSON }, { "CMakeLists.txt", "cmake", 7 },
 	{ ".txt", "text", BY_NONE }, { ".rs", "rust", 4 }, { ".nix", "nix", 6 },
 	{ ".glsl", "glsl", 5 }, { ".vert", "glsl", 5 }, { ".frag", "glsl", 5 },
@@ -194,10 +197,12 @@ static int ft_of(const char *path)
 	return -1;
 }
 
-const char *syntax_filetype(const char *path)
+static int verilog(const Text *t);
+
+const char *syntax_filetype(const char *path, const Text *t)
 {
 	int i = path ? ft_of(path) : -1;
-	return i < 0 ? NULL : fts[i].ft;
+	return i < 0 ? NULL : fts[i].lang == BY_V ? t && verilog(t) ? "verilog" : NULL : fts[i].ft;
 }
 
 /* Neovim's highlights and injections queries per language, in langs' order
@@ -511,7 +516,6 @@ static void free_ltree(Syntax *s, LTree *L)
 	free(L);
 }
 
-static int verilog(const Text *t);
 
 /* Room for n bytes of text and faces (and the 0 after the text); 0 ok, -1
    out of memory.  Faces are kept, as edits move them. */
@@ -547,7 +551,7 @@ static ZigH *zig_parse(Syntax *s, const Text *t, int face)
 Syntax *syntax_open(const char *path, const Text *t)
 {
 	int i = ft_of(path), li = i < 0 ? BY_NONE : fts[i].lang;
-	if (li == BY_V) li = verilog(t) ? 8 : BY_NONE;
+	if (li == BY_V) li = syntax_filetype(path, t) ? 8 : BY_NONE;
 	if (li == BY_NONE) return NULL;
 	if (li == BY_ZIG) {
 		Syntax *s = calloc(1, sizeof *s);
