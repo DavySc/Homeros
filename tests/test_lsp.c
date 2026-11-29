@@ -1010,7 +1010,7 @@ static void scenario(int seed, const char *log)
 	snprintf(sseed, sizeof sseed, "%d", seed);
 	argv[0] = exe; argv[1] = "--fake"; argv[2] = sseed; argv[3] = log; argv[4] = NULL;
 	self(exe, sizeof exe);
-	fake_table[0] = (LspServer){ ".fake", "fake", argv, (const char *const *)roots, 1 };
+	fake_table[0] = (LspServer){ "text", "fake", argv, (const char *const *)roots, 1 };
 	lsp_servers = fake_table;
 	lsp_tap = tap;
 	/* every sixth file holds what is not UTF-8 (and gets no more), every
@@ -1030,7 +1030,7 @@ static void scenario(int seed, const char *log)
 	char path[1700];
 	snprintf(path, sizeof path, "%s/", tmp());
 	for (int i = 0; i < LONGDIRS; i++) { size_t k = strlen(path); memset(path + k, 'a', 200); path[k + 200] = 0; mkdir(path, 0700); strcat(path, "/"); }
-	strcat(path, "homeros-test.fake");
+	strcat(path, "homeros-test.txt");
 	LspDoc *d = lsp_open(path, t);
 	CHECK(d);
 	long latest = -1;
@@ -1084,7 +1084,7 @@ static void scenario(int seed, const char *log)
 				if (l == cur) break;
 			}
 			const char *u = lsp_uri(d);
-			CHECK(u && !strncmp(u, "file:///", 8) && strstr(u, "/homeros-test.fake"));
+			CHECK(u && !strncmp(u, "file:///", 8) && strstr(u, "/homeros-test.txt"));
 			size_t in;
 			const char *ini = lsp_init(d, &in);
 			CHECK(ini && in == ntapinit && !memcmp(ini, tapinit, in));
@@ -1325,11 +1325,11 @@ static void goals(const char *log)
 	static char got[1 << 15];
 	argv[3] = log;
 	self(exe, sizeof exe);
-	table[0] = (LspServer){ ".fake", "fake", argv, (const char *const *)roots, 1 };
+	table[0] = (LspServer){ "text", "fake", argv, (const char *const *)roots, 1 };
 	lsp_servers = table;
 	lsp_tap = NULL;
 	Editor e;
-	snprintf(path, sizeof path, "%s/sub/x.fake", groot);
+	snprintf(path, sizeof path, "%s/sub/x.txt", groot);
 	CHECK(!core_open(&e, path) && e.buf->lsp);
 	e.rows = 40; e.cols = 160;
 	const char *init = "one\n\n\xCE\xBB x \xF0\x9D\x93\x9D\ndone it!\nfin?\n%\n#\n&\n";
@@ -1490,7 +1490,7 @@ static void goals(const char *log)
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
 	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
-	snprintf(path, sizeof path, "%s/y.fake", gother);
+	snprintf(path, sizeof path, "%s/y.txt", gother);
 	CHECK(!core_edit_file(&e, path, 1) && e.buf->lsp);
 	lsp_goals(&e);
 	CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL));
@@ -1604,9 +1604,9 @@ static void semtok(const char *log)
 	static LspServer table[3];
 	argv[3] = log;
 	self(exe, sizeof exe);
-	table[0] = (LspServer){ ".c", "c", argv, (const char *const *)roots, 0 };
+	table[0] = (LspServer){ "c", "c", argv, (const char *const *)roots, 0 };
 	memcpy(argv2, argv, sizeof argv);         /* a server of its own */
-	table[1] = (LspServer){ ".tok", "tok", argv2, (const char *const *)roots, 0 };   /* no grammar */
+	table[1] = (LspServer){ "text", "tok", argv2, (const char *const *)roots, 0 };   /* no grammar */
 	lsp_servers = table;
 	char path[1200];
 	snprintf(path, sizeof path, "%s/homeros-tokens-%d.c", tmp(), (int)getpid());
@@ -1685,7 +1685,7 @@ static void semtok(const char *log)
 	   and one after: each is asked, and drawn in its tokens' faces */
 	char p[3][1200];
 	for (int i = 0; i < 3; i++) {
-		snprintf(p[i], sizeof p[i], "%s/homeros-tokens-%d-%d.tok", tmp(), (int)getpid(), i);
+		snprintf(p[i], sizeof p[i], "%s/homeros-tokens-%d-%d.txt", tmp(), (int)getpid(), i);
 		FILE *f = fopen(p[i], "w");
 		CHECK(f && fputs("kw x\nqa\n", f) >= 0 && !fclose(f));
 	}

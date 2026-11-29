@@ -10,8 +10,11 @@
    and Verilog go through verible-verilog-format the same way (Davy's
    4-space indent; --lines for gq, the whole text for :Format and :w,
    which formats under a .slang directory); a fake on PATH indents the
-   lines it is given and records its arguments.  A formatter that fails,
-   hangs or is missing changes nothing.  Zig goes through zig fmt in-process
+   lines it is given and records its arguments.  C and C++ go through
+   clang-format so too (--assume-filename, so it finds the .clang-format
+   above the file; --lines a:b for gq), and only under a .clang-format:
+   elsewhere gq is Neovim's own and :Format and :w leave the text.  A formatter that fails, hangs or is missing changes
+   nothing.  Zig goes through zig fmt in-process
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
    write's message is the one shown, so :Format says why). */
@@ -157,6 +160,77 @@ static void verilog(void)
 		core_free(&e);
 	}
 	unlink(sv); unlink(args); rmdir(slang); rmdir(bin);
+}
+
+/* a fake clang-format: "int  " becomes "int " in lines a:b (all without
+   --lines); records its arguments */
+static void clang(void)
+{
+	static const char C[] = "int  a;\nint  b;\nint  c;\n", F[] = "int a;\nint b;\nint c;\n";
+	char bin[160], cf[176], mark[160], path[4096], want[600];
+	Editor e;
+	snprintf(bin, sizeof bin, "%s/cbin", dir);
+	snprintf(fake, sizeof fake, "%s/clang-format", bin);
+	snprintf(cf, sizeof cf, "%s/m.c", sub);
+	snprintf(mark, sizeof mark, "%s/.clang-format", dir);
+	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH"));
+	CHECK(!mkdir(bin, 0700) && !setenv("PATH", path, 1));
+	FILE *f = fopen(fake, "w");
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\nr=${2#--lines=}; [ \"$r\" = \"$2\" ] && r=1:999999\n"
+	                     "awk -v a=${r%%%%:*} -v b=${r#*:} 'NR>=a&&NR<=b{sub(/^int  /,\"int \")}1'\n", args) > 0 && !fclose(f));
+	CHECK(!chmod(fake, 0700) && (f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f));
+	/* no .clang-format above: gq is Neovim's own (format_lines, which
+	   joins), :Format and :w do nothing, and clang-format never runs */
+	CHECK(!core_open(&e, cf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), C));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(cf), C));
+	keys(&e, "gqj");
+	CHECK(!strcmp(text(&e), "int  a; int  b;\nint  c;\n") && access(args, F_OK));
+	core_free(&e);
+	CHECK((f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && (f = fopen(mark, "w")) && !fclose(f));
+	/* under one: gq on line 2 is only it, --lines=2:2 */
+	CHECK(!core_open(&e, cf));
+	keys(&e, "jgqq");
+	CHECK(!strcmp(text(&e), "int  a;\nint b;\nint  c;\n"));
+	snprintf(want, sizeof want, "--assume-filename=%s --lines=2:2\n", cf);
+	CHECK(!strcmp(disk(args), want));
+	/* gq over lines 2 and 3: --lines=2:3 */
+	keys(&e, "ugg0jgqj");
+	CHECK(!strcmp(text(&e), "int  a;\nint b;\nint c;\n"));
+	snprintf(want, sizeof want, "--assume-filename=%s --lines=2:3\n", cf);
+	CHECK(!strcmp(disk(args), want));
+	/* :Format: the whole text */
+	keys(&e, "u:Format\n");
+	CHECK(!strcmp(text(&e), F));
+	snprintf(want, sizeof want, "--assume-filename=%s\n", cf);
+	CHECK(!strcmp(disk(args), want));
+	core_free(&e);
+	/* :w */
+	CHECK((f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(cf), F));
+	core_free(&e);
+	/* C++'s names, a sample of the 21 (test_syntax holds them all) */
+	const char *ext[] = { "h", "cpp", "hpp", "cc" };
+	char name[200];
+	for (int i = 0; i < 4; i++) {
+		snprintf(name, sizeof name, "%s/m.%s", sub, ext[i]);
+		CHECK((f = fopen(name, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, name));
+		keys(&e, ":Format\n");
+		CHECK(!strcmp(text(&e), F));
+		core_free(&e);
+		unlink(name);
+	}
+	/* none on PATH: nothing changes, and the message names it */
+	unlink(fake);
+	CHECK(!setenv("PATH", bin, 1) && (f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), C) && strstr(e.msg, "clang-format"));
+	core_free(&e);
+	CHECK(!setenv("PATH", strchr(path, ':') + 1, 1));
+	unlink(cf); unlink(args); unlink(mark); rmdir(bin);
 }
 
 static void zig(void)
@@ -326,6 +400,7 @@ int main(void)
 	core_free(&e);
 
 	verilog();
+	clang();
 	zig();
 	unlink(file); unlink(txt); unlink(toml); rmdir(sub); rmdir(dir);
 	puts("test_keys_gq: ok");

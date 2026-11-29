@@ -1,0 +1,2 @@
+syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)
+mine: a fence's language cpp read as c (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	{ "cpp", tree_sitter_cpp },~	{ "cpp", tree_sitter_c },

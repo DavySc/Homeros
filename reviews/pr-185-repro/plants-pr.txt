@@ -1,0 +1,15 @@
+keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (0) snprintf(
+keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (k == 2) snprintf(
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || (fmt_kind() == 4 && 0))
+keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "c") ? 4
+keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "." : ".slang"
+keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
+keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || fmt_kind() >= 0)
+lsp: a C++ file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv~	{ "cpp", "c", clangd_argv
+lsp: the server of the first file type starting with the same letter, so C++ gets C's row (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;~	while (def->ft && (!ft || strncmp(def->ft, ft, 1))) def++;
+lsp: C++ files have no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "cpp", "cpp", clangd_argv, clangd_roots, 0 },¶~
+lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "cs", "csharp", csls_argv~{ "csx", "csharp", csls_argv
+lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "cs", "csharp", csls_argv~{ "cs", "cs", csls_argv
+syntax: a .v gets no colours (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~	if (li == BY_V) li = syntax_filetype(path, t) ? 8 : BY_NONE;~	if (li == BY_V) li = BY_NONE;
+syntax: every .v is Verilog, Coq and V too (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~t && verilog(t) ? "verilog" : NULL~"verilog"

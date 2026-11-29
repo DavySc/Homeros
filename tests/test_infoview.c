@@ -295,8 +295,8 @@ int main(int argc, char **argv)
 	/* two servers: lsp shares one between types with the same argv */
 	char *const fargv[] = { exe, "--fake", logpath, NULL }, *const cargv[] = { exe, "--fake", logpath, NULL };
 	const LspServer table[] = {
-		{ ".lean", "lean4", (const char *const *)fargv, roots, 1 },
-		{ ".c", "c", (const char *const *)cargv, roots, 0 },
+		{ "lean", "lean4", (const char *const *)fargv, roots, 1 },
+		{ "c", "c", (const char *const *)cargv, roots, 0 },
 		{ NULL, NULL, NULL, NULL, 0 },
 	};
 	lsp_servers = table;

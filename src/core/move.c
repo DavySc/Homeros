@@ -368,7 +368,7 @@ static void scroll_cursor_bot(Editor *e, Win *w, int min_scroll, int set_topbot)
    elsewhere Neovim's default 0 */
 static int concealed(const Win *w)
 {
-	const char *ft = w->conceal >= 2 && w->buf->path ? syntax_filetype(w->buf->path) : NULL;
+	const char *ft = w->conceal >= 2 ? syntax_filetype(w->buf->path, NULL) : NULL;
 	return ft && !strcmp(ft, "org");
 }
 
