@@ -1,0 +1,4 @@
+test_syntax: 41 file names' filetypes as Neovim's
+test_syntax: 81 .v files, 71 of them Verilog, as Neovim's
+test_syntax: 0 of 400 cases (736323 bytes) differ from Neovim (folds in 0), and 0 of 1593 frames between an edit and its parse; sliced parses or other windows differ in 0 of 52 cases without syntax errors (and 3 of 348 with; Markdown's history-dependent trees in 0 more); 0 of 4000 Lua patterns (find, gsub) differ from LuaJIT
+exit 0
