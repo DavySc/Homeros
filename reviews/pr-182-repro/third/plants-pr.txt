@@ -1,0 +1,8 @@
+lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".csx", "csharp", csls_argv
+lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".cs", "cs", csls_argv
+lsp: csharp-ls rooted at the nearest .sln (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }
+lsp: csharp-ls given Lean's options (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_argv, csls_roots, 0 }~csls_argv, csls_roots, 1 }
+syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
+syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
+syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
+syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)

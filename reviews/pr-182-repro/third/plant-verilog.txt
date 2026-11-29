@@ -1,0 +1,1 @@
+syntax: an injection named verilog is not SystemVerilog (test_syntax, the corpus's `define bodies)~test TESTS=syntax~~src/syntax/syntax.c~{ "verilog", 8 }~{ "verilog", -1 }

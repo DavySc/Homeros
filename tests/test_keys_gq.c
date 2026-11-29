@@ -13,8 +13,11 @@
    lines it is given and records its arguments.  C and C++ go through
    clang-format so too (--assume-filename, so it finds the .clang-format
    above the file; --lines a:b for gq), and only under a .clang-format:
-   elsewhere gq is Neovim's own and :Format and :w leave the text.  A formatter that fails, hangs or is missing changes
-   nothing.  Zig goes through zig fmt in-process
+   elsewhere gq is Neovim's own and :Format and :w leave the text.  C#
+   goes through dotnet format, which reads no stdin: a copy beside the
+   file, named by its full path, formatted in place and read back, then
+   removed; the whole text (gq too, as zig fmt), never on :w.  A formatter
+   that fails, hangs or is missing changes nothing.  Zig goes through zig fmt in-process
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
    write's message is the one shown, so :Format says why). */
@@ -233,6 +236,78 @@ static void clang(void)
 	unlink(cf); unlink(args); unlink(mark); rmdir(bin);
 }
 
+/* a fake dotnet: "  " at a line's start becomes a tab and the line ends
+   CR LF (mixed ends, as dotnet format answers) in the file it is given,
+   after 1.5 s (a real run takes about 2: past the others' 1 s wait);
+   records its arguments and a CR it was given, and talks on stdout */
+static void csharp(void)
+{
+	static const char C[] = "class A\n{\n  int a;\n}\n", F[] = "class A\n{\n\tint a;\n}\n";
+	char bin[160], cs[176], tmp[200], path[4096], want[1200];
+	Editor e;
+	snprintf(bin, sizeof bin, "%s/dbin", dir);
+	snprintf(fake, sizeof fake, "%s/dotnet", bin);
+	snprintf(cs, sizeof cs, "%s/a.cs", sub);
+	snprintf(tmp, sizeof tmp, "%s/.homeros.a.cs", sub);
+	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH"));
+	CHECK(!mkdir(bin, 0700) && !setenv("PATH", path, 1));
+	FILE *f = fopen(fake, "w");
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ngrep -q \"$(printf '\\r')\" \"$6\" && echo CR >> %s\n"
+	                     "echo Formatted\nsleep 1.5\nsed -i 's/^  \\(.*\\)$/\t\\1\\r/' \"$6\"\n", args, args) > 0 && !fclose(f));
+	CHECK(!chmod(fake, 0700) && (f = fopen(cs, "w")) && fputs(C, f) >= 0 && !fclose(f));
+	/* :Format: the copy's directory and full name; the copy is gone after */
+	CHECK(!core_open(&e, cs));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F));
+	snprintf(want, sizeof want, "format whitespace %s/ --folder --include %s\n", sub, tmp);
+	CHECK(!strcmp(disk(args), want));
+	CHECK(access(tmp, F_OK));
+	/* gq on one line: the whole text; u gives it back */
+	keys(&e, "ugqq");
+	CHECK(!strcmp(text(&e), F));
+	keys(&e, "u");
+	CHECK(!strcmp(text(&e), C));
+	/* :w does not format (Davy: on a key), not even under the marks of
+	   others */
+	char slang[160];
+	snprintf(slang, sizeof slang, "%s/.slang", dir);
+	CHECK(!mkdir(slang, 0700));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(cs), C));
+	rmdir(slang);
+	core_free(&e);
+	/* a CR LF file: the copy has LF ends, no CR of the answer reaches the
+	   buffer, and :w writes CR LF once */
+	static const char CD[] = "class A\r\n{\r\n  int a;\r\n}\r\n", FD[] = "class A\r\n{\r\n\tint a;\r\n}\r\n";
+	CHECK((f = fopen(cs, "w")) && fputs(CD, f) >= 0 && !fclose(f) && !core_open(&e, cs));
+	keys(&e, ":Format\n:w\n");
+	CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !strcmp(disk(cs), FD));
+	core_free(&e);
+	/* a relative name: the copy still goes by its full one */
+	char cwd[4096];
+	CHECK(getcwd(cwd, sizeof cwd) && !chdir(sub) && (f = fopen(cs, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, "a.cs"));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !chdir(cwd));
+	core_free(&e);
+	/* the copy cannot be written: nothing runs, the message says so */
+	unlink(args);
+	CHECK(!mkdir(tmp, 0700) && !core_open(&e, cs));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), C) && strstr(e.msg, "Cannot write") && access(args, F_OK) && !rmdir(tmp));
+	core_free(&e);
+	/* failing and missing: nothing changes, the copy is gone */
+	CHECK((f = fopen(fake, "w")) && fputs("#!/bin/sh\nexit 1\n", f) >= 0 && !fclose(f));
+	for (int i = 0; i < 2; i++) {
+		if (i) unlink(fake), setenv("PATH", bin, 1);
+		CHECK(!core_open(&e, cs));
+		keys(&e, ":Format\n");
+		CHECK(!strcmp(text(&e), C) && strstr(e.msg, "dotnet") && access(tmp, F_OK));
+		core_free(&e);
+	}
+	CHECK(!setenv("PATH", strchr(path, ':') + 1, 1));
+	unlink(cs); unlink(args); rmdir(bin);
+}
+
 static void zig(void)
 {
 	static const char Z[] = "const a=1;\nfn f() void {\nreturn;\n}\n", F[] = "const a = 1;\nfn f() void {\n    return;\n}\n";
@@ -401,6 +476,7 @@ int main(void)
 
 	verilog();
 	clang();
+	csharp();
 	zig();
 	unlink(file); unlink(txt); unlink(toml); rmdir(sub); rmdir(dir);
 	puts("test_keys_gq: ok");

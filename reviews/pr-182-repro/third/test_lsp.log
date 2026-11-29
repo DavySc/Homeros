@@ -1,0 +1,3 @@
+test_lsp: 12 scenarios, SEED=1795920282
+test_lsp: ok: 335 diagnostics shown for the current version, 53 for an older one, 3974 checks after edits, 32 answers
+exit 0
