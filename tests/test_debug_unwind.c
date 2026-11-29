@@ -82,6 +82,7 @@ static const Case cases[] = {
 	{"epilogue: lea rsp from the frame register, offset in four bytes", {FRAMED}, .in = 0x40, {0x48, 0x8d, 0xa5, 0x08, 0, 0, 0, 0xc3}, .sp = 40, .rbp = 14, .ret = 19},
 	{"no epilogue: lea rsp from a register that is not the frame's", {FRAMED}, .in = 0x40, {0x48, 0x8d, 0x63, 0x08, 0xc3}, .sp = 40, .rbp = 14, .ret = 21, .rbx = 1 + 16},
 	{"no epilogue: lea rsp where there is no frame register", {PUSH_SUB}, .in = 0x40, {0x48, 0x8d, 0x60, 0x08, 0xc3}, .ret = 5, .rbx = 1 + 4},
+	{"frame register and no code that sets it: past the prologue saves count from it all the same", {1, 0, 2, RBP | 2 << 4, OP(0, SAVE, RBX), WORD(2)}, .in = 0x20, .sp = 40, .rbp = 14, .ret = 40, .rbx = 1 + 16},
 	{"epilogue: lea rsp from r13 as the frame register", {1, 0, 0, 13 | 2 << 4}, .in = 0x40, {0x49, 0x8d, 0x65, 0x08, 0xc3}, .sp = 40, .rbp = 14, .ret = 19},
 	{"epilogue: a prefix before the ret", {PUSH_SUB}, .in = 0x40, {0xf2, 0xc3}, .ret = 0},
 	{"epilogue: short jump out of the function", {PUSH_SUB}, .in = 0x40, {0xeb, 0x7f}, .ret = 0},
