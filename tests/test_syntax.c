@@ -1,7 +1,8 @@
 /* Syntax colours against Neovim 0.12 (nvim --headless on PATH, running
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'
-   writers), CMake (its modules) and SystemVerilog (Verilator's tests) files, then random
+   writers), CMake (its modules), SystemVerilog (Verilator's tests) and C++
+   (fmt's tests) files, then random
    edits applied incrementally with parses in between.  Neovim replays the same edits and parses, and its highlighter's captures, with
    its predicates, injections and #set! priority, must give the same face
    for every byte (per byte the highest priority wins, the later capture on
@@ -23,13 +24,14 @@
 #include <unistd.h>
 #include "check.h"
 #include "grid.h"
+#include "lsp.h"
 #include "syntax.h"
 #include "text.h"
 #include "../src/syntax/lmatch.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-enum { NL = 8, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
-static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv" };
+enum { NL = 9, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
+static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc" };
 static int CASES = 40;   /* per language; CASES and SEED in the environment */
 
 static char dir[] = "/tmp/test_syntax_XXXXXX";
@@ -90,6 +92,7 @@ static const char *const snip[NL][16] = {
 	{ "\n", "#", "/*", "*/", "''", "\"", "{", "}", "=", ";", "x", "${", "let ", "# lua\n", "/* lua */ ''", "pkgs.writeRust \"a\" {} ''" },
 	{ "\n", "#", "#[[", "]]", "\"", "${", "}", "(", ")", "x", " ", "\xc3\xa9", "set(", "if(ON)", "endif()", "[=[" },
 	{ "\n", "//", "/*", "*/", "\"", "(", ")", ";", "x", " ", "\xc3\xa9", "module m;", "endmodule", "always_ff @(posedge clk)", "`define A 1\n", "logic [7:0] " },
+	{ "\n", "//", "/*", "*/", "\"", "<", ">", "{", "}", "x", "\xc3\xa9", "template <typename T> ", "std::vector<int> v;", "R\"(", ")\"", "#define A 1\n" },
 };
 
 static int stops_left;
@@ -656,6 +659,19 @@ static void release_in_steps(const char *dir)
 	text_free(t);
 }
 
+/* the faces of s, a file named name, parsed to the end */
+static void colour(const char *name, const char *s, unsigned char *f)
+{
+	Text *t = text_new(s, strlen(s));
+	Syntax *y = t ? syntax_open(name, t) : NULL;
+	CHECK(y);
+	syntax_faces(y, 0, strlen(s), f);
+	while (syntax_update(y, t, NULL, &r1, &r2) == 2) ;
+	syntax_faces(y, 0, strlen(s), f);
+	syntax_free(y);
+	text_free(t);
+}
+
 /* syntax_filetype against Neovim's vim.filetype.match, for each ending
    it knows and some it does not: 0 differ, or the test fails */
 static void filetypes(void)
@@ -664,10 +680,17 @@ static void filetypes(void)
 		"d/a.c", "a.h", "a.lua", "a.md", "a.sql", "a.json", "a.txt", "a.xyz", "x.sql/b", "a.c.txt", "a.sql.md", "a.mdx", "Makefile.c",
 		".sql", "a\\b.sql", "CMakeLists.txt", "x/CMakeLists.txt", "a\\CMakeLists.txt", "fooCMakeLists.txt", "a.rs", "a.nix",
 		"a.glsl", "a.vert", "a.frag", "a.comp", "a.geom", "a.tesc", "a.tese", "a.sv", "a.svh", "a.cmake", "a.lean", "a.cs", "a.org", "a.SQL",
+		"a.cpp", "a.hpp", "a.cc", "a.hh", "a.cxx", "a.hxx",
 	};
 	char cmd[2048] = "nvim --headless --clean -l /dev/stdin <<'E'\nfor _, n in ipairs({", want[64];
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "[[%s]],", names[i]);
 	strcat(cmd, "}) do io.write((vim.filetype.match({filename = n}) or '-'), '\\n') end\nE");
+	/* a C++ name is coloured by C++'s grammar: as a.cpp, not as a.c */
+	static const char cc[] = "template <class T> class A { public: T x; };\n";
+	unsigned char fcpp[sizeof cc], fc[sizeof cc], f[sizeof cc];
+	colour("a.cpp", cc, fcpp);
+	colour("a.c", cc, fc);
+	CHECK(memcmp(fcpp, fc, sizeof cc - 1));
 	FILE *p = popen(cmd, "r");
 	CHECK(p);
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
@@ -676,6 +699,16 @@ static void filetypes(void)
 		const char *ft = syntax_filetype(names[i]);
 		if (strcmp(ft ? ft : "-", want)) fprintf(stderr, "%s: filetype %s, Neovim %s\n", names[i], ft ? ft : "-", want);
 		CHECK(!strcmp(ft ? ft : "-", want));
+		if (!strcmp(want, "cpp")) {
+			colour(names[i], cc, f);
+			CHECK(!memcmp(f, fcpp, sizeof cc - 1));
+		}
+		/* clangd serves Neovim's c and cpp, the file type its languageId
+		   (nvim-lspconfig's clangd) */
+		const LspServer *v = lsp_servers;
+		size_t n = strlen(names[i]);
+		while (v->ext && !(n >= strlen(v->ext) && !strcmp(names[i] + n - strlen(v->ext), v->ext))) v++;
+		CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v->ext && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want)));
 	}
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
@@ -760,6 +793,7 @@ int main(void)
 	add_dir(5, "build/syntax/src/corpus/nix", ".nix");
 	add_dir(6, "build/syntax/src/corpus/cmake", ".cmake");      /* the first 64 by name */
 	add_dir(7, "build/syntax/src/corpus/systemverilog", ".v");  /* SystemVerilog, read as .sv */
+	add_dir(8, "build/syntax/src/corpus/cpp", ".cc");
 	for (int l = 0; l < NL; l++) CHECK(ncorpus[l]);
 	v_files(dir);
 
@@ -802,9 +836,9 @@ int main(void)
 		               : c == 5 ? "{\n  a = /* lua */ ''\n    local t = {\n  '';\n  b = /* lua */ ''\n    }\n  '';\n"
 		                          "  c = pkgs.writeRust \"r\" {} ''\n    fn main() { let x = 1; }\n  '';\n}\n"
 		               : c == 6 ? "if(A-NOTFOUND AND x-notfound)\n  SET(v ON)\nendif()\nreturn()\n"
-		               : c == 8 ? deep
-		               : c == 10 ? "\n===\nTitle\n=====\ntext\nSub\n---\n# h\n```\n# not\n```\n## b\n"
-		               : c == 13 ? "  m (a // { i = \"${l.e p.b}\"; }) na/* lua */ ''  else\n    L b the ${f l is a s t b\n"
+		               : c == NL ? deep
+		               : c == NL + 2 ? "\n===\nTitle\n=====\ntext\nSub\n---\n# h\n```\n# not\n```\n## b\n"
+		               : c == NL + 5 ? "  m (a // { i = \"${l.e p.b}\"; }) na/* lua */ ''  else\n    L b the ${f l is a s t b\n"
 		                           "    C b c w${ or w e a.\n:::{.example}\n    }\n    ''\n" : NULL;
 		const char *src = fx ? fx : corpus[lang][rnd((unsigned)ncorpus[lang])];
 		size_t sn = strlen(src), a = fx ? 0 : rnd((unsigned)sn), z;
