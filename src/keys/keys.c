@@ -544,7 +544,7 @@ void keys_write_pre(Editor *e, Buf *b)
 	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
 	/* Davy, 2026-11-23: "zig should format on every :w" */
 	if (k == 3) buf_format(0, text_len(B->text));
-	else if (k) {
+	else if (k && k != 5) {
 		if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 			if (!getcwd(d, sizeof d - 1)) d[0] = 0;
 			n = strlen(d);
