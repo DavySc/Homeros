@@ -85,7 +85,7 @@ fi
 if on engine; then
 	# the engine's stepping against RAD's recorded traces (oracle/rad-trace.ps1 on the pin): every step of each must end where RAD's did
 	$CC $win $C/trace.c -o "$D/rdi/trace_$$.exe" || exit 2
-	python3 -I $C/oracle_trace.py ./trace_$$.exe "$D/traces" "$D/rdi" $([ "${WINE:-wine}" = env ] || echo "${WINE:-wine}") 2>/dev/null | tail -n 12; t=${PIPESTATUS[0]}
+	python3 -I $C/oracle_trace.py ./trace_$$.exe "$D/traces" "$D/rdi" $([ "${WINE:-wine}" = env ] || echo "${WINE:-wine}") 2>&1 | tail -n 12; t=${PIPESTATUS[0]}
 	rm -f "$D/rdi/trace_$$.exe"; [ "$t" = 0 ] || fail "stepping differs from the recordings"
 	# and where the traces do not reach: threads in the same code, breakpoints, exceptions
 	$CC $C/scene.c -o "$b/scene.exe" && $CC $win $C/stress_engine.c -o "$b/stress_engine.exe" || exit 2

@@ -184,7 +184,7 @@ core: 'conceallevel' 2 scrolls the fold way in every filetype (test_core_visual)
 core: a new window starts without conceal (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~	w->conceal = 2;   /* Davy's 'conceallevel' */~	w->conceal = 0;
 core: a split forgets 'conceallevel' (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->conceal = o->conceal;~	(void)0;
 core: buf_load watches no file, so an outside change while idle goes unseen (watch.py)~test TESTS=shada~~src/core/core.c~			loop_watch(b->watch, on_watch, e);~			(void)on_watch;
-core: no sign column for diagnostics (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return n ? 2 : 0;~	return 0;
+core: no sign column for diagnostics (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;~	return git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;
 core: the number column does not make room for signs (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return win_signw(w) + (w->buf->nonumber~	return (w->buf->nonumber
 core: the sign of the line's first diagnostic (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~"EWIH"[sev(&v[hi - 1])]~"EWIH"[sev(&v[lo])]
 core: skipcol's "<<<" stays right of the sign column (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (sg) d = -sg;~	if (0) d = -sg;

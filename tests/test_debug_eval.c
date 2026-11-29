@@ -1,9 +1,9 @@
-/* The evaluator (dbg/eval.c) without a program. Places from locations written out by hand: every kind of
+/* The evaluator (engine/eval.c) without a program. Places from locations written out by hand: every kind of
    location, the cases of a set, and the bytecode, operation by operation and broken in every way. Expressions
    of numbers: the compiler of this test is the oracle, each text is also compiled here and must give the same
    type and value (C(...)); what C leaves open, addresses, and what must be refused, by hand. Names, scopes and
-   members need real debug information: they are checked on a running program (tests/zoo_check.c), as are the rows of
-   dbg/view.c; what a value and a type look like as text is checked here. */
+   members need real debug information: they are checked on a running program (check/zoo_check.c), as are the rows of
+   engine/view.c; what a value and a type look like as text is checked here. */
 #include "debug_rename.h"
 #include "../src/debug/engine/eval.c"
 #include "../src/debug/engine/view.c"

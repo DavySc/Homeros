@@ -1,7 +1,7 @@
 /* libFuzzer: the input's last bytes (up to 96, after the last zero byte) as an expression, evaluated at a frame of a module whose debug information
    is the whole input (when it is a usable RDI file: else there is no module). The properties: no read outside
    the file or the text, an end for every text (the fuzzer's timeout), and the header's promise: no value exactly
-   when there is an error. Then what a person sees (dbg/view.c): the value and its type as text in a room too small or large enough,
+   when there is an error. Then what a person sees (engine/view.c): the value and its type as text in a room too small or large enough,
    and the rows of the text and of the variables in scope, opened one after another as far as they go. */
 #include "debug_rename.h"
 #include "../src/debug/engine/eval.c"

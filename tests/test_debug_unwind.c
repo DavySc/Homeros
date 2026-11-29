@@ -1,7 +1,7 @@
 /* The unwinder on functions written out by hand, in memory of the test's own: each unwind code, a
    prologue stopped at every stage, chained entries, the epilogue forms of both versions of the unwind
    info, and tables that make no sense. Every stack slot holds its own number, so the registers after a step say which slots
-   were read. The broad comparison, with the system's stack walker, is tests/stress_unwind.c. */
+   were read. The broad comparison, with the system's stack walker, is check/stress_unwind.c. */
 #include "../src/debug/engine/unwind.h"
 #include "../src/debug/engine/le.h"
 #include <stdio.h>

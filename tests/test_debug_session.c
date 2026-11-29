@@ -1,4 +1,4 @@
-/* The engine thread and its queues (dbg/session.c, specs/Halt.tla) on a made-up target, so that it runs here under
+/* The engine thread and its queues (engine/session.c, design/specs/DebugHalt.tla) on a made-up target, so that it runs here under
    the sanitizers: every run command is answered by one stop event, a halt stops the run it was sent during and no
    later one, a quit ends the thread, and only the engine thread ever touches the target (the made-up target
    aborts on a call from another thread, and on a call that makes no sense in its state).
