@@ -1,0 +1,3 @@
+NOT CAUGHT  compare: rust-analyzer's root marker changed (test_syntax)
+NOT CAUGHT  compare: rust-analyzer's root marker changed (test_lsp)
+NOT CAUGHT  mine: csharp-ls's root the nearest .sln, not .git (test_lsp)

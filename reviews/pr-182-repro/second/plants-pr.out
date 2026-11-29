@@ -1,0 +1,4 @@
+CAUGHT  lsp: csharp-ls rooted at the nearest .sln (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  lsp: csharp-ls given Lean's options (test_syntax)  [tests/test_syntax.c:720: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+CAUGHT  syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)  [test_syntax: 1 of 400 cases (736323 bytes) differ from Neovim (folds in 0), and 2 of 1593 ]
+CAUGHT  syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)  [test_syntax: 1 of 400 cases (736323 bytes) differ from Neovim (folds in 0), and 0 of 1593 ]

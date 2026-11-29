@@ -1,0 +1,3 @@
+compare: rust-analyzer's root marker changed (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~ra_roots[] = { "Cargo.toml", NULL }~ra_roots[] = { "Cargo.lock", NULL }
+compare: rust-analyzer's root marker changed (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~ra_roots[] = { "Cargo.toml", NULL }~ra_roots[] = { "Cargo.lock", NULL }
+mine: csharp-ls's root the nearest .sln, not .git (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }

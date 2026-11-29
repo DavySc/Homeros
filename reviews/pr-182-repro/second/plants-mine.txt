@@ -1,0 +1,4 @@
+mine2: a .csx file has no colours and no file type~test TESTS=syntax~~src/syntax/syntax.c~{ ".csx", "cs", 10 }, ~
+mine2: a .cake file has no colours and no file type~test TESTS=syntax~~src/syntax/syntax.c~, { ".cake", "cs", 10 }~
+mine2: a fence's alias matched by its prefix (a csh fence is C#)~test TESTS=syntax~~src/syntax/syntax.c~if (strlen(alias[i].name) == n && !memcmp(alias[i].name, b, n)) return alias[i].lang;~if (strlen(alias[i].name) >= n && !memcmp(alias[i].name, b, n)) return alias[i].lang;
+mine2: a verilog fence is not SystemVerilog (the alias the table took over)~test TESTS=syntax~~src/syntax/syntax.c~{ "verilog", 8 }~{ "verilog", -1 }

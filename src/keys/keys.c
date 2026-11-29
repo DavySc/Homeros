@@ -19,6 +19,7 @@
 #include "loop.h"
 #include "snip.h"
 #include "sql.h"
+#include "syntax.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -155,11 +156,18 @@ static int frame;            /* SPC 5 m or n typed: the next key is a frame's le
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
+/* a C or C++ file (Neovim's file type), which clangd serves */
+static int cfam(void)
+{
+	const char *f = E->buf->path ? syntax_filetype(E->buf->path) : NULL;
+	return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));
+}
+
 /* m is a map of this buffer and mode: in Visual mode only SPC i s, a
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || is_ft(".c") || is_ft(".h") || is_ft(".cpp") || is_ft(".hpp"))
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || cfam())
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
