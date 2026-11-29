@@ -1,0 +1,2 @@
+CAUGHT  mine: every .v is Verilog, Coq and V too (the PR's plant, made to compile)  [tests/test_syntax.c:797: CHECK(!s == !!strcmp(ft, "verilog\n")) failed]
+CAUGHT  mine: the lean row's file type is misspelt, so .lean has no server  [tests/test_syntax.c:754: CHECK(old[i][1] ? v && !strcmp(v->argv[0], old[i][1]) : !v) failed]

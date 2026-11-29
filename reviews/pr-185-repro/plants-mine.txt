@@ -1,0 +1,13 @@
+mine: :Format sends clang-format --lines~test TESTS=keys_gq~~src/keys/ops.c~argv[2] = a || z < len ? lines : NULL;~argv[2] = lines;
+mine: C files have no formatter (only C++)~test TESTS=keys_gq~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "cpp") ? 4
+mine: :w formats C under a sqldiff.toml, not a .clang-format~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "sqldiff.toml" : ".slang"
+mine: gq of several lines sends clang-format only the first (--lines=a:a)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1);~"--lines=%zu:%zu", l0, l0);
+mine: the status line never shows verilog for a .v (no text passed)~test TESTS=core_status~~src/core/draw.c~cur ? syntax_filetype(b->path, b->text) : NULL~cur ? syntax_filetype(b->path, NULL) : NULL
+mine: lsp_open decides the file type without the text, so a Verilog .v gets no slang~test TESTS=syntax~~src/lsp/lsp.c~const char *ft = syntax_filetype(path, t);~const char *ft = syntax_filetype(path, NULL);
+mine: .tlh is not C++~test TESTS=syntax~~src/syntax/syntax.c~{ ".tlh", "cpp", 9 }, ~
+mine: .C is C, not C++~test TESTS=syntax~~src/syntax/syntax.c~{ ".C", "cpp", 9 }~{ ".C", "c", 0 }
+mine: the lean row is gone, so .lean has no server~test TESTS=syntax~~src/lsp/lsp.c~	{ "lean", "lean4", lean_argv, lean_roots, 1 },¶~
+mine: SPC m maps in a C file but not a C++ one stay (formatter kind 4 only for c)~test TESTS=lsp_locs~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "cpp") ? 4
+mine: clang-format told only the file's base name~test TESTS=keys_gq~~src/keys/ops.c~"--assume-filename=%s", B->path);~"--assume-filename=%s", strrchr(B->path, '/') + 1);
+mine: a failed clang-format's message names verible~test TESTS=keys_gq~~src/keys/ops.c~id < 0 ? "Cannot run %s" : "%s failed", argv[0]);~id < 0 ? "Cannot run %s" : "%s failed", "verible-verilog-format");
+mine: a clang-format that fails has its output applied (exit status ignored for kind 4)~test TESTS=keys_gq~~src/keys/ops.c~	if (id < 0 || bad) {~	if (id < 0 || (bad && k != 4)) {

@@ -1,0 +1,25 @@
+a.c                                          c            0.02 us per call, heap in use +0
+.v, module on line 1                         verilog      2.66 us per call, heap in use +0
+.v, 400 comment lines then module            verilog   1952.52 us per call, heap in use +0
+.v, 600 lines that decide nothing            -          971.88 us per call, heap in use +0
+.v, 600 Coq-like lines no dot                -         1497.29 us per call, heap in use +0
+a.c                                          c            0.02 us per call, heap in use +0
+.v, module on line 1                         verilog      2.58 us per call, heap in use +0
+.v, 400 comment lines then module            verilog   1758.47 us per call, heap in use +0
+.v, 600 lines that decide nothing            -          972.14 us per call, heap in use +0
+.v, 600 Coq-like lines no dot                -         1679.68 us per call, heap in use +0
+a.c                                          c            0.02 us per call, heap in use +0
+.v, module on line 1                         verilog      2.61 us per call, heap in use +0
+.v, 400 comment lines then module            verilog   2242.69 us per call, heap in use +0
+.v, 600 lines that decide nothing            -         1005.32 us per call, heap in use +0
+.v, 600 Coq-like lines no dot                -         1569.12 us per call, heap in use +0
+a.c                                          c            0.02 us per call, heap in use +0
+.v, module on line 1                         verilog      3.23 us per call, heap in use +0
+.v, 400 comment lines then module            verilog   1983.69 us per call, heap in use +0
+.v, 600 lines that decide nothing            -         1189.61 us per call, heap in use +0
+.v, 600 Coq-like lines no dot                -         1674.01 us per call, heap in use +0
+a.c                                          c            0.02 us per call, heap in use +0
+.v, module on line 1                         verilog      3.11 us per call, heap in use +0
+.v, 400 comment lines then module            verilog   2173.90 us per call, heap in use +0
+.v, 600 lines that decide nothing            -         1095.78 us per call, heap in use +0
+.v, 600 Coq-like lines no dot                -         1621.30 us per call, heap in use +0
