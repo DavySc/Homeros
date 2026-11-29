@@ -159,3 +159,4 @@ syntax: the Zig member before an "expected ';'" keeps its tree's colours (test_s
 syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim's colours)~test TESTS=syntax_zig~~src/syntax/zig.zig~        comments(a.source, gap, s, out);¶~
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
+syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)
