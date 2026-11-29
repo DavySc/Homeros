@@ -80,7 +80,7 @@ syntax: a .v's line ending in '.' before a comment is Coq (test_syntax, .v files
 syntax: a .v's module header is not Verilog (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~if (f[7] || f[8] || f[9]) return 1;~if (f[7] || f[8]) return 1;
 syntax: a .v that ends a line in ';' is not Verilog (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~if (f[7] || f[8] || f[9]) return 1;~if (f[8] || f[9]) return 1;
 syntax: a .v gets no colours (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~	if (li == BY_V) li = syntax_filetype(path, t) ? 8 : BY_NONE;~	if (li == BY_V) li = BY_NONE;
-syntax: every .v is Verilog, Coq and V too (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~t && verilog(t) ? "verilog" : NULL~"verilog"
+syntax: every .v is Verilog, Coq and V too (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~t && verilog(t) ? "verilog" : NULL~t && verilog(t) ? "verilog" : "verilog"
 syntax: patterns injecting a language we lack are dropped from the query, so fewer in-progress matches hit Neovim's limit (test_syntax, case 13)~test TESTS=syntax~~src/syntax/syntax.c~			a = b + 1;¶		}¶	}¶	return 0;~			a = b + 1;¶		}¶		for (int j = 0; !hl && P->ilang && j <= NLANGS; j++)¶			if (j == NLANGS) ts_query_disable_pattern(Q->q, i);¶			else if (strlen(langs[j].name) == P->ilen && !memcmp(langs[j].name, P->ilang, P->ilen)) break;¶	}¶	return 0;
 syntax: 'foldnestmax' is 21 (test_syntax, case 8)~test TESTS=syntax~~src/syntax/syntax.c~v > 20 ? 40 : 2 * v + (e > 0)~v > 21 ? 42 : 2 * v + (e > 0)
 syntax: a fold past 'foldnestmax' still starts (test_syntax, case 8)~test TESTS=syntax~~src/syntax/syntax.c~v > 20 ? 40 : 2 * v + (e > 0)~v > 20 ? 41 : 2 * v + (e > 0)
