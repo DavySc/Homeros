@@ -7,21 +7,21 @@
 
 typedef struct { const uint8_t *p; uint32_t n; } PdbSpan;
 typedef struct {
-  Msf msf;
-  uint8_t *dbi, *sec, *names; /* the DBI stream, the image's section headers, the string table: owned */
-  PdbSpan strings;            /* the string table's bytes, in names */
-  PdbSpan mods, contribs;     /* parts of dbi: module records, section contributions */
-  uint32_t contrib_size;      /* bytes per contribution */
-  uint32_t sections;
-  uint16_t machine;           /* COFF machine type: 0x8664 x64, 0x14c x86 */
+	Msf msf;
+	uint8_t *dbi, *sec, *names; /* the DBI stream, the image's section headers, the string table: owned */
+	PdbSpan strings;            /* the string table's bytes, in names */
+	PdbSpan mods, contribs;     /* parts of dbi: module records, section contributions */
+	uint32_t contrib_size;      /* bytes per contribution */
+	uint32_t sections;
+	uint16_t machine;           /* COFF machine type: 0x8664 x64, 0x14c x86 */
 } Pdb;
 
 typedef struct { uint16_t sec, mod; uint32_t off, size; } PdbContrib;
 typedef struct {
-  PdbSpan name, obj;          /* the object file, and the library or object it came from */
-  PdbContrib first;           /* its first contribution */
-  uint16_t stream;            /* its symbols and lines; 0xffff when it has none */
-  uint32_t sym_size, c11_size, c13_size;
+	PdbSpan name, obj;          /* the object file, and the library or object it came from */
+	PdbContrib first;           /* its first contribution */
+	uint16_t stream;            /* its symbols and lines; 0xffff when it has none */
+	uint32_t sym_size, c11_size, c13_size;
 } PdbModule;
 typedef struct { PdbSpan name; uint32_t vsize, voff, fsize, foff, flags; } PdbSection;
 
@@ -54,11 +54,11 @@ PdbSpan pdb_string(PdbSpan s, uint32_t *at);
 /* A run of line records for one source file inside one contiguous piece of code. Record i is
    8 bytes: lines + 8*i holds the offset from `base`, then the line number in the low 24 bits. */
 typedef struct {
-  PdbSpan file, sum;          /* the source file's path; its checksum */
-  uint8_t sum_kind;           /* CV_C13ChecksumKind: 0 none, 1 MD5, 2 SHA1, 3 SHA256 */
-  uint64_t base, opl;         /* image offsets: where the piece of code starts and ends */
-  const uint8_t *lines;
-  uint32_t count;
+	PdbSpan file, sum;          /* the source file's path; its checksum */
+	uint8_t sum_kind;           /* CV_C13ChecksumKind: 0 none, 1 MD5, 2 SHA1, 3 SHA256 */
+	uint64_t base, opl;         /* image offsets: where the piece of code starts and ends */
+	const uint8_t *lines;
+	uint32_t count;
 } PdbLineBlock;
 typedef struct { PdbSpan sums; uint32_t next, at, sub_opl, item; uint64_t base, opl; bool started; } PdbLineCursor;
 /* the next block of c13; *c starts zeroed. False at the end. */

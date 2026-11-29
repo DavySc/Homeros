@@ -9,15 +9,15 @@
 
 /* section kinds, in the file's order (RDI_SectionKind_XList) */
 enum {
-  RDI_NULL, RDI_TOP_LEVEL_INFO, RDI_STRING_DATA, RDI_STRING_TABLE, RDI_INDEX_RUNS,
-  RDI_BINARY_SECTIONS, RDI_FILE_PATH_NODES, RDI_SOURCE_FILES, RDI_LINE_TABLES,
-  RDI_LINE_VOFFS, RDI_LINE_LINES, RDI_LINE_COLUMNS, RDI_SOURCE_LINE_MAPS,
-  RDI_SOURCE_LINE_NUMS, RDI_SOURCE_LINE_RANGES, RDI_SOURCE_LINE_VOFFS, RDI_UNITS, RDI_UNIT_VMAP,
-  RDI_NAMESPACES, RDI_TYPE_NODES, RDI_UDTS, RDI_MEMBERS, RDI_ENUM_MEMBERS, RDI_SCOPES,
-  RDI_SCOPE_VOFFS, RDI_SCOPE_VMAP, RDI_INLINE_SITES, RDI_GLOBALS, RDI_GLOBAL_VMAP,
-  RDI_THREAD_VARS, RDI_CONSTANTS, RDI_PROCEDURES, RDI_LOCALS, RDI_LOCATION_BYTECODE,
-  RDI_LOCATION_CONSTANTS, RDI_LOCATION_SETS, RDI_MD5, RDI_SHA1, RDI_SHA256, RDI_TIMESTAMPS,
-  RDI_NAME_MAPS, RDI_NAME_MAP_BUCKETS, RDI_NAME_MAP_NODES, RDI_SECTIONS
+	RDI_NULL, RDI_TOP_LEVEL_INFO, RDI_STRING_DATA, RDI_STRING_TABLE, RDI_INDEX_RUNS,
+	RDI_BINARY_SECTIONS, RDI_FILE_PATH_NODES, RDI_SOURCE_FILES, RDI_LINE_TABLES,
+	RDI_LINE_VOFFS, RDI_LINE_LINES, RDI_LINE_COLUMNS, RDI_SOURCE_LINE_MAPS,
+	RDI_SOURCE_LINE_NUMS, RDI_SOURCE_LINE_RANGES, RDI_SOURCE_LINE_VOFFS, RDI_UNITS, RDI_UNIT_VMAP,
+	RDI_NAMESPACES, RDI_TYPE_NODES, RDI_UDTS, RDI_MEMBERS, RDI_ENUM_MEMBERS, RDI_SCOPES,
+	RDI_SCOPE_VOFFS, RDI_SCOPE_VMAP, RDI_INLINE_SITES, RDI_GLOBALS, RDI_GLOBAL_VMAP,
+	RDI_THREAD_VARS, RDI_CONSTANTS, RDI_PROCEDURES, RDI_LOCALS, RDI_LOCATION_BYTECODE,
+	RDI_LOCATION_CONSTANTS, RDI_LOCATION_SETS, RDI_MD5, RDI_SHA1, RDI_SHA256, RDI_TIMESTAMPS,
+	RDI_NAME_MAPS, RDI_NAME_MAP_BUCKETS, RDI_NAME_MAP_NODES, RDI_SECTIONS
 };
 
 /* records, laid out as in the file; index 0 of every table is a zero record */
@@ -45,13 +45,13 @@ typedef struct { uint16_t kind, flags; uint32_t byte_size, a, b, c; } RdiType;
 /* A named type's record of members (RDI_UDT): its type, flags (1: the members are an enum's, in the
    enum members), the members' first index and count. The rest is NOT YET written. */
 typedef struct { uint32_t self_type; uint8_t flags, container_flags; uint16_t reserved;
-                 uint32_t member_first, member_count, file, line, col, container; } RdiUdt;
+								 uint32_t member_first, member_count, file, line, col, container; } RdiUdt;
 /* kind (RDI_MemberKind): 1 data, 2 static data, 0x100 method, 0x101 static method, 0x102 virtual
    method, 0x201 base, 0x202 virtual base, 0x300 nested type; off: a data member's or base's offset */
 typedef struct { uint16_t kind, pad; uint32_t name, type, off; } RdiMember;
 typedef struct { uint32_t name, pad; uint64_t val; } RdiEnumMember;
 typedef struct { uint32_t name; uint8_t flags, container_flags; uint16_t reserved; uint64_t location;
-                 uint32_t container, type, root_scope, link_name; } RdiSymbol;
+								 uint32_t container, type, root_scope, link_name; } RdiSymbol;
 /* One case of a location set (RDI_LocationSetElement): where the location holds. A location is 64 bits, its kind (RDI_LocationKind) in
    the top byte: 1 the address is what the bytecode at this offset computes; 3 at register (bits 48 to 55) + offset (16 bits, signed, from
    bit 32); 4 at the address stored there; 5 in the register; 6 at this offset in the image; 7 in the thread's block; 8 in the location

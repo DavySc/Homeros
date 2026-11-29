@@ -17,25 +17,25 @@ typedef struct { uint64_t from, value; } EngineReturn;   /* a function, by an ad
 /* told: where the thread stood when a stop of its own was last reported, until it runs (specs/Hit.tla). */
 typedef struct { uint32_t id; uint64_t told; } EngineThread;
 typedef struct {
-  Target *target;
-  EngineModule *modules;   /* the first is the program */
-  EngineThread *threads;
-  /* room that grows to the largest step and stays: the net, the addresses a run plants, a line's ranges, its code */
-  EngineTrap *net;
-  uint64_t *traps, *ranges;
-  uint8_t *code;
-  /* asked while the target runs, between the waits for it: true to stop it now (the engine thread looks at its command queue). Null: never. */
-  bool (*halt)(void *arg);
-  void *halt_arg;
-  /* asked when a thread comes to a breakpoint: true to let it pass (the breakpoint's condition says no). Null: none passes. */
-  bool (*pass)(void *arg, const void *engine, uint32_t thread, uint64_t addr);
-  void *pass_arg;
-  /* what the functions returned that came back to the stepping thread's frame during the last step, in turn (a step out: the one it
+	Target *target;
+	EngineModule *modules;   /* the first is the program */
+	EngineThread *threads;
+	/* room that grows to the largest step and stays: the net, the addresses a run plants, a line's ranges, its code */
+	EngineTrap *net;
+	uint64_t *traps, *ranges;
+	uint8_t *code;
+	/* asked while the target runs, between the waits for it: true to stop it now (the engine thread looks at its command queue). Null: never. */
+	bool (*halt)(void *arg);
+	void *halt_arg;
+	/* asked when a thread comes to a breakpoint: true to let it pass (the breakpoint's condition says no). Null: none passes. */
+	bool (*pass)(void *arg, const void *engine, uint32_t thread, uint64_t addr);
+	void *pass_arg;
+	/* what the functions returned that came back to the stepping thread's frame during the last step, in turn (a step out: the one it
      left; a step over or into a line: each call of the line that was run), and the stack pointer the frame had then: a thread that
      stands there has run nothing of another frame since (eval.c, $ReturnValue). called: the function such a call is in now. */
-  EngineReturn *returns;
-  uint64_t returned_sp, called;
-  uint32_t module_count, module_cap, thread_count, thread_cap, net_count, net_cap, return_count, return_cap, trap_cap, range_cap, code_cap;
+	EngineReturn *returns;
+	uint64_t returned_sp, called;
+	uint32_t module_count, module_cap, thread_count, thread_cap, net_count, net_cap, return_count, return_cap, trap_cap, range_cap, code_cap;
 } Engine;
 
 enum { ENGINE_RUN, ENGINE_STEP_INTO_INST, ENGINE_STEP_OVER_INST, ENGINE_STEP_INTO_LINE, ENGINE_STEP_OVER_LINE, ENGINE_STEP_OUT };

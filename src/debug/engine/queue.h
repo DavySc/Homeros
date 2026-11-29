@@ -14,12 +14,12 @@
 #endif
 
 typedef struct {
-  pthread_mutex_t lock;
-  pthread_cond_t changed;     /* at most one thread waits on a queue: the engine */
-  void (*wake)(void *);       /* called after each push, outside the lock: wakes the editor's loop */
-  void *wake_arg;
-  uint32_t head, used;
-  uint8_t bytes[QUEUE_BYTES];
+	pthread_mutex_t lock;
+	pthread_cond_t changed;     /* at most one thread waits on a queue: the engine */
+	void (*wake)(void *);       /* called after each push, outside the lock: wakes the editor's loop */
+	void *wake_arg;
+	uint32_t head, used;
+	uint8_t bytes[QUEUE_BYTES];
 } Queue;
 
 void queue_init(Queue *q, void (*wake)(void *), void *wake_arg);

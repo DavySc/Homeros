@@ -7,12 +7,12 @@
 #include <stdint.h>
 
 typedef struct {
-  const uint8_t *file;
-  uint64_t size;
-  uint32_t page, pages;   /* page size; whole pages in the file */
-  uint32_t streams;
-  uint8_t *dir;           /* the directory in one piece: count, size per stream, page numbers */
-  uint32_t dir_size;
+	const uint8_t *file;
+	uint64_t size;
+	uint32_t page, pages;   /* page size; whole pages in the file */
+	uint32_t streams;
+	uint8_t *dir;           /* the directory in one piece: count, size per stream, page numbers */
+	uint32_t dir_size;
 } Msf;
 
 bool msf_open(Msf *m, const void *data, uint64_t size);   /* false: not MSF 7.00, or damaged */

@@ -8,13 +8,13 @@
 
 enum { X64_OTHER, X64_CALL, X64_JUMP, X64_BRANCH, X64_RETURN };
 typedef struct {
-  uint8_t size;       /* 1 to 15; 0 when the bytes are no instruction or end inside one */
-  uint8_t flow;
-  bool known;         /* target is where the call, jump or branch goes (else a register or memory decides) */
-  bool moves_sp;      /* writes the stack pointer, a call and a return not counted (it may be true for one that
+	uint8_t size;       /* 1 to 15; 0 when the bytes are no instruction or end inside one */
+	uint8_t flow;
+	bool known;         /* target is where the call, jump or branch goes (else a register or memory decides) */
+	bool moves_sp;      /* writes the stack pointer, a call and a return not counted (it may be true for one that
                          only reads it; false for one that writes it would be a bug) */
-  bool repeats;       /* a string instruction under a repeat prefix */
-  uint64_t target;
+	bool repeats;       /* a string instruction under a repeat prefix */
+	uint64_t target;
 } X64Inst;
 
 /* The instruction in the n bytes at code, which stand at address addr. */
