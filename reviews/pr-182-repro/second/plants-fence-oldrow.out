@@ -1,0 +1,2 @@
+CAUGHT  syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)  [test_syntax: 1 of 400 cases (768302 bytes) differ from Neovim (folds in 0), and 0 of 1643 ]
+CAUGHT  syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)  [test_syntax: 1 of 400 cases (768302 bytes) differ from Neovim (folds in 0), and 0 of 1643 ]
