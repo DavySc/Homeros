@@ -154,6 +154,7 @@ int main(void)
 	CHECK(git_sign(e.buf, 1) == '~' && sign(&g, &e, 1)->len == 3 && !memcmp(grid_text(sign(&g, &e, 1)), "\xe2\x97\x8f", 3) && sign(&g, &e, 1)->face == FACE_DEBUG_BREAKPOINT);
 	CHECK(sign(&g, &e, 0)->ch[0] == ' ');
 	CHECK(cleared());
+	CHECK(!core_edit_file(&e, "sub/g.c", 0) && !t_debug_sign(e.buf, 3) && !t_debug_signs(e.buf) && !core_edit_file(&e, "f.c", 0) && e.win->line == 3);   /* another buffer has neither sign */
 
 	/* 3 */
 	static const struct { int key; uint32_t how, line; } steps[] = {{KEY_F10, ENGINE_STEP_OVER_LINE, 5}, {KEY_F11, ENGINE_STEP_INTO_LINE, 3}, {KEY_S_F11, ENGINE_STEP_OUT, 2}};
