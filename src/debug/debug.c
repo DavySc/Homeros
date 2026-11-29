@@ -163,6 +163,7 @@ int debug_start(Editor *e, const char *cmdline)
 	state = BUSY, loader = 2;
 	session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
+	core_msg(e, "debug: starting %s", cmdline);   /* said now: the first stop comes on a later turn of the loop */
 	return 0;
 }
 
