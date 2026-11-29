@@ -10,19 +10,26 @@ enum { FIRST = 0 };   /* "unix,dos" */
 #endif
 
 /* readfile() takes dos from the first LF that follows a CR and goes back to
-   unix at any LF that does not; so dos means every LF follows a CR.  Only a
-   CR right before a LF goes: a lone CR stays in the line, as in Neovim. */
+   unix at any LF that does not; so dos means every LF follows a CR. */
 int file_eol(char *data, size_t *n)
 {
-	size_t lf = 0, crlf = 0, j = 0;
+	size_t lf = 0, crlf = 0;
 	for (size_t i = 0; i < *n; i++)
 		if (data[i] == '\n') { lf++; if (i > 0 && data[i - 1] == '\r') crlf++; }
 	if (lf == 0) return FIRST;
 	if (crlf < lf) return 0;
-	for (size_t i = 0; i < *n; i++)
-		if (!(data[i] == '\r' && i + 1 < *n && data[i + 1] == '\n')) data[j++] = data[i];
-	*n = j;
+	*n = file_crlf(data, *n);
 	return 1;
+}
+
+/* only a CR right before a LF goes: a lone CR stays in the line, as in
+   Neovim */
+size_t file_crlf(char *data, size_t n)
+{
+	size_t j = 0;
+	for (size_t i = 0; i < n; i++)
+		if (!(data[i] == '\r' && i + 1 < n && data[i + 1] == '\n')) data[j++] = data[i];
+	return j;
 }
 
 size_t file_text_read(const Text *t, size_t *pos, size_t n, int dos, char *b, size_t cap)
