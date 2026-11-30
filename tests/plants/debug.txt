@@ -35,7 +35,7 @@ debug oracle 31 (engine): *at = (*at + 3) / 4 * 4;~win WIN=debug STEP=oracle~~sr
 debug oracle 32 (engine): ? 28 : version == 0xeffe0000u + 20140516u ? 32 : 1~win WIN=debug STEP=oracle~~src/debug/engine/pdb.c~? 28 : version == 0xeffe0000u + 20140516u ? 32 : 1;~? 32 : version == 0xeffe0000u + 20140516u ? 28 : 1;
 debug oracle 33 (engine): for (int i = 0; i < 6; i += 1) at += sizes[i];~win WIN=debug STEP=oracle~~src/debug/engine/pdb.c~for (int i = 0; i < 6; i += 1) at += sizes[i];~for (int i = 0; i < 5; i += 1) at += sizes[i];
 debug oracle 34 (engine): .stream = le16(h + 34),~win WIN=debug STEP=oracle~~src/debug/engine/pdb.c~.stream = le16(h + 34),~.stream = le16(h + 32),
-debug fuzz 35 (engine): if (c13.n - *next < 8) return false;~fuzz FUZZERS=debug_pdb~~src/debug/engine/pdb.c~	if (c13.n - *next < 8) return false;~	if (c13.n == *next) return false;
+debug fuzz 35 (engine): if (c13.n - *next < 8) return false;~test TESTS=debug_pdb~~src/debug/engine/pdb.c~	if (c13.n - *next < 8) return false;~	if (c13.n == *next) return false;
 debug fuzz 36 (engine): b->count = le32(file + 4) < most ? le32(file + 4) ~fuzz FUZZERS=debug_pdb~~src/debug/engine/pdb.c~b->count = le32(file + 4) < most ? le32(file + 4) : most;~b->count = le32(file + 4) < most + 1 ? le32(file + 4) : most + 1;
 debug test 37 (engine): if (sum.n == 6) {~test TESTS=debug_pdb~~src/debug/engine/pdb.c~	if (sum.n == 6) {~	if (sum.n > 0) {
 debug oracle 38 (engine): c->item = le16(data.p + 6) & 1 ? 12 : 8;~win WIN=debug STEP=oracle~~src/debug/engine/pdb.c~		c->item = le16(data.p + 6) & 1 ? 12 : 8;~		c->item = 8;

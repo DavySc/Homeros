@@ -1,5 +1,5 @@
 /* Line info by hand. A checksum record cut short at the very end of a module's line info: the block has no file,
-   and nothing past the end is read (the buffer is exactly as long as the data, for ASan). */
+   and line info shorter than a subsection's header gives no block; nothing past the end is read (the buffer is exactly as long as the data, for ASan). */
 #include "../src/debug/engine/pdb.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +31,11 @@ int main(void)
 	PdbLineCursor c = {0};
 	int ok = pdb_line_block(&p, lines, &c, &b) && b.count == 1 && b.base == 0x1000 && b.opl == 0x1010 && b.file.n == 0 && b.sum.n == 0
 	         && !pdb_line_block(&p, lines, &c, &b);
+	/* line info of 4 bytes, less than a subsection's header: no block, nothing past it read */
+	PdbLineCursor short_c = {0};
+	free(heap);
+	heap = memcpy(malloc(4), c13, 4);
+	ok = ok && !pdb_line_block(&p, (PdbSpan){heap, 4}, &short_c, &b);
 	free(heap);
 	/* Where inlined functions are written, in the form with more files per function: function 7 is
      listed after one with 2 more files; function 9 claims more files than there are bytes. */
