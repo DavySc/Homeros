@@ -116,3 +116,4 @@ picker: a project opens as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (p
 picker: git's NUL-ended names run together~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';~		for (size_t i = 0; i < k; i++) c[i] = b[i];
 picker: the current file's project not listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur))~strcmp(f, cur)
 picker: the last picker's preview left in an empty one~test TESTS=tools_pick~~src/tools/pick.c~	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */~	P.pvfor = -1;
+picker: SPC p p opens the file manager~test TESTS=tools_pick~~src/keys/keys.c~if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else~if (0) tools_pick(e, PICK_PROJECTS); else

@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "keys.h"
 #include "loop.h"
 #include "shada.h"
 #include "tools.h"
@@ -179,6 +180,10 @@ static void projects(void)
 	type("b.c");
 	CHECK(tools_key(&e, KEY_ENTER));
 	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	/* SPC p p opens the projects */
+	keys_input(&e, ' ', 1); keys_input(&e, 'p', 1); keys_input(&e, 'p', 0);
+	CHECK(drawn(" Projects "));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* an empty picker shows no preview left from the last one */
 	CHECK(!tools_pick(&e, PICK_RECENT) && drawn("int pick(void)"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
