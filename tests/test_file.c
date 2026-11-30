@@ -1,7 +1,7 @@
 /* file.h and the core's save path: bytes survive a load and save unchanged
    (no final newline, CRLF, a BOM, invalid UTF-8, an empty file); an outside
    change since load is never overwritten unasked (Save.tla Check); :w!
-   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_remove removes; mode and symlinks kept; a new
+   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_root finds the project; file_remove removes; mode and symlinks kept; a new
    file follows the umask; the empty buffer writes nothing. */
 #include <dirent.h>
 #include <errno.h>
@@ -129,6 +129,25 @@ int main(void)
 	   a final CR stay */
 	char m[] = "a\r\nb\nc\rd\r\n\r";
 	CHECK(file_crlf(m, sizeof m - 1) == 9 && !memcmp(m, "a\nb\nc\rd\n\r", 9));
+
+	/* file_root: the nearest directory above with a mark, else the file's
+	   own (-1) */
+	char d[300], r[PATH_MAX];
+	const char *const git[] = { ".git", NULL }, *const none[] = { ".none", NULL };
+	snprintf(d, sizeof d, "%s/p/.git/x", dir);
+	file_mkdirs(d);
+	snprintf(d, sizeof d, "%s/p/a/b/f.c", dir);
+	file_mkdirs(d);
+	CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "/p"));
+	CHECK(file_root(d, none, r) == -1 && !strcmp(r + strlen(dir), "/p/a/b"));
+	snprintf(d, sizeof d, "%s/p/.git", dir);
+	rmdir(d);
+	snprintf(d, sizeof d, "%s/p/a/b", dir);
+	rmdir(d);
+	snprintf(d, sizeof d, "%s/p/a", dir);
+	rmdir(d);
+	snprintf(d, sizeof d, "%s/p", dir);
+	rmdir(d);
 
 	/* file_remove: gone after, and a missing file is ENOENT */
 	CHECK(!file_remove(link) && lstat(link, &st) && errno == ENOENT);
