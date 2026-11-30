@@ -3,12 +3,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static int failed;
 #define CHECK(x) do { if (!(x)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #x); failed = 1; } } while (0)
 
 int main(int argc, char **argv)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	FILE *f = fopen(argc > 1 ? argv[1] : "tests/fuzz_debug_rdi/seed.rdi", "rb");   /* tests/debug/seed_rdi.py wrote it */
 	if (!f) return 2;
 	uint64_t *buf = malloc(1 << 16);

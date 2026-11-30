@@ -86,7 +86,7 @@ for exe in subjects(tmp.name):
     for addr, bs, _ in rows:
         feed.append(addr + " " + " ".join(data[at:at + 15]))
         at += len(bs)
-    got = subprocess.run([sys.argv[1]], input="\n".join(feed) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()
+    got = subprocess.run([sys.argv[1]], input="\n".join(feed) + "\n", timeout=600, capture_output=True, text=True, check=True).stdout.splitlines()
     assert len(got) == len(rows), exe
     for (addr, bs, text), g in zip(rows, got):
         f = g.split()

@@ -111,6 +111,7 @@ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	uint32_t seed = 1, round = 0, halted = 0, trapped = 0, races = 0, raced = 0, asks = 0, late = 0;
 	double worst = 0;
 	SessionEvent ev;

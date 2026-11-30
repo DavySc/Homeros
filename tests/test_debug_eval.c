@@ -9,6 +9,7 @@
 #include "../src/debug/engine/view.c"
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 static uint8_t memory[64];   /* the target's, at MEMORY */
 enum { MEMORY = 0x7000 };
@@ -209,6 +210,7 @@ static void expressions(void)
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	for (uint32_t i = 0; i < sizeof memory; i += 1) memory[i] = (uint8_t)(i + 1);
 	/* as the converter writes a far place: register, offset as 32 bits with its sign, add */
 	code("register + offset", CODE(REG(5), U32(40000), SIGNED(32), ADD, 0), MEMORY + 40000);

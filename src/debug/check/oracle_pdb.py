@@ -39,7 +39,7 @@ for pdb in sys.argv[2:]:
                 entries += [({'NSI': 0xf00f00, 'ASI': 0xfeefee}.get(l) or l, o) for l, o in re.findall(r'(\d+|NSI|ASI) ([0-9A-F]{8})', lines[j])]; j += 1
             want.append('lines %d %s %x-%x%s' % (mod, src, base + int(m[2], 16), base + int(m[3], 16), ''.join(' %s@%x' % (l, base + int(o, 16)) for l, o in entries)))
     want += sec
-    got = subprocess.run([pdbq, pdb], capture_output=True, text=True, errors='surrogateescape').stdout.split('\n')[:-1]
+    got = subprocess.run([pdbq, pdb], timeout=600, capture_output=True, text=True, errors='surrogateescape').stdout.split('\n')[:-1]
     if got != want:
         bad = [(g, w) for g, w in zip(got + [''] * len(want), want + [''] * len(got)) if g != w]
         print(f'oracle_pdb: {pdb}: {len(got)} records read, llvm-pdbutil has {len(want)}; first difference:\n  ours   {bad[0][0]!r}\n  theirs {bad[0][1]!r}')

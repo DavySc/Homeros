@@ -62,8 +62,8 @@ if on oracle; then
 	python3 -I $C/oracle_conv.py "$b/pdb2rdi" "$b/rdiq" "$b"/pdb/*.pdb "$D"/rdi/*.pdb || fail "the converter differs from llvm-pdbutil"
 	# two files llvm-pdbutil cannot read: a pointer to a later record is a pointer to no type, and type ids that do
 	# not start at 0x1000 are no types (what is left is "none", the `int` of the locals and the file's two typedefs, names on no type)
-	"$b/pdb2rdi" "$b/pdb/bad/later.pdb" "$b/odd.rdi" && [ "$(echo T 8 | "$b/rdiq" "$b/odd.rdi")" = "1001.0[0]:8 none" ] || fail "a pointer to a later record"
-	"$b/pdb2rdi" "$b/pdb/bad/firstid.pdb" "$b/odd.rdi" && [ "$(printf 'N 19 T 1 T 2 T 3 T 4' | "$b/rdiq" "$b/odd.rdi" | tr '\n' ' ')" = "5 S32:4 2004 int:4 on S32:4 2004 Pair:0 2004 Op:0 " ] || fail "type ids that do not start at 0x1000"
+	timeout 120 "$b/pdb2rdi" "$b/pdb/bad/later.pdb" "$b/odd.rdi" && [ "$(echo T 8 | timeout 60 "$b/rdiq" "$b/odd.rdi")" = "1001.0[0]:8 none" ] || fail "a pointer to a later record"
+	timeout 120 "$b/pdb2rdi" "$b/pdb/bad/firstid.pdb" "$b/odd.rdi" && [ "$(printf 'N 19 T 1 T 2 T 3 T 4' | timeout 60 "$b/rdiq" "$b/odd.rdi" | tr '\n' ' ')" = "5 S32:4 2004 int:4 on S32:4 2004 Pair:0 2004 Op:0 " ] || fail "type ids that do not start at 0x1000"
 fi
 if on x64; then
 	gcc $FLAGS $E/x64.c $C/x64q.c -o "$b/x64q" || exit 2

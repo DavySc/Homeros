@@ -10,7 +10,7 @@ scope that covers it (RAD's own vmap is not sorted, so it cannot be the referenc
 import collections, os, re, subprocess, sys, tempfile
 pdb2rdi, rdiq = sys.argv[1:3]
 def run(rdi, queries):
-    return subprocess.run([rdiq, rdi], input='\n'.join(queries) + '\n', capture_output=True, text=True, errors='surrogateescape').stdout.split('\n')[:-1]
+    return subprocess.run([rdiq, rdi], input='\n'.join(queries) + '\n', timeout=600, capture_output=True, text=True, errors='surrogateescape').stdout.split('\n')[:-1]
 def scopes(rdi):
     """per scope: parent, inline site, the offsets it covers (pieces without bytes left out), [thunk, container flags, is a root],
     name, link name, first child, next sibling, procedure, name of the procedure's unit ('' for a procedure made from a public

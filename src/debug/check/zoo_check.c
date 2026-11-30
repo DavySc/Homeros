@@ -229,7 +229,7 @@ int main(int argc, char **argv)
 {
 	const char *dropped = argc > 8 ? argv[8] : "", *other = argc > 9 ? argv[9] : "";
 	Engine e;
-	uint32_t thread, xs = 0, shown = 0, in_memory = 0, in_register = 0, by_value = 0, missing = 0, written = 0, locked = 0, bytes = 0, cut = 0;
+	uint32_t thread, xs = 0, shown = 0, in_memory = 0, in_register = 0, by_value = 0, missing = 0, written = 0, locked = 0, bytes = 0, cut = 0, edge = 0;
 	static View view;
 	ViewRow *rows = malloc(ROWS * sizeof *rows);
 	uint64_t seed = argc > 7 ? strtoull(argv[7], NULL, 10) : 1, looked[2] = {0}, before[2] = {0};
@@ -362,6 +362,15 @@ int main(int argc, char **argv)
 			for (uint32_t i = 0; i < n - 8; i += 1) if (!target_read(e.target, answer[0] + i, &is, 1) || is != got[i]) FAIL("%s (at +0x%llx): byte %u of the memory around it is another", text, voff, i);
 			if (n - 8 < least && target_read(e.target, answer[0] + n - 8, &is, 1)) FAIL("%s (at +0x%llx): the memory around it ends after %u bytes where there is more", text, voff, n - 8);
 			bytes += n - 8, cut += n - 8 < least;
+			/* once, where the random reads may never reach: the 100 bytes before the end of what is readable there, asked with
+			   100 more, come and no more (a read of a whole page across the end gives none) */
+			if (!edge++) {
+				uint64_t end = (v.at | 4095) + 1;
+				while (target_read(e.target, end, &is, 1)) end += 4096;
+				mem.a.first = end - 100 - v.at, mem.a.most = 200;
+				n = ask_answer(&e, &mem, (uint32_t)sizeof mem.a + (uint32_t)strlen(mem.text) + 1, answer, sizeof answer);
+				if (n != 108 || answer[0] != end - 100) FAIL("%s (at +0x%llx): the 100 bytes before the end of its memory at %llx, asked with 100 after, gave %u", text, voff, (unsigned long long)end, n - 8);
+			}
 			/* an expression without a value has no memory, whatever the offset (here one that leads to this place) */
 			mem.a.first = v.at, strcpy(mem.text, "nothing_there");
 			if (ask_answer(&e, &mem, (uint32_t)sizeof mem.a + 14, answer, room)) FAIL("memory is shown for an expression that has no value");

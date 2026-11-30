@@ -56,7 +56,7 @@ for unit, t in unit_table.items():
         if opl <= first or opl - first > 1 << 32: continue     # the table's end marker
         for voff in {first, opl - 1}:
             if unit_at(voff) == unit: ask(f'l {voff}', answer); lines += 1
-got = subprocess.run([rdiq, rdi], input='\n'.join(q) + '\n', capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout.split('\n')[:-1]
+got = subprocess.run([rdiq, rdi], input='\n'.join(q) + '\n', timeout=600, capture_output=True, text=True, encoding='utf-8', errors='surrogateescape').stdout.split('\n')[:-1]
 # The dump prints a procedure's name with its container in front; the reader has no qualified
 # names yet (slice 6 needs them), so a member's name is compared as the part after the last "::".
 def same(a, w, g): return w == g or (a[0] == 'p' and w.split(' ', 1)[0] == g.split(' ', 1)[0] and w.endswith('::' + g.split(' ', 1)[1]))

@@ -4,6 +4,7 @@
 #include "../src/debug/engine/x64.h"
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 typedef struct { const char *name; uint8_t code[16]; uint32_t n; X64Inst want; } Case;
 #define AT 0x140001000ull
@@ -65,6 +66,7 @@ static const Case cases[] = {
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	int bad = 0;
 	for (unsigned i = 0; i < sizeof cases / sizeof *cases; i += 1) {
 		const Case *c = &cases[i];

@@ -44,6 +44,7 @@ static void wake(void *fd) { uint64_t one = 1; if (write(*(int *)fd, &one, sizeo
 
 int main(int argc, char **argv)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	(void)argv;
 	uint32_t total = argc > 2 ? (uint32_t)atoi(argv[2]) : 20000, sent = 0, seq = 0, part = 0, got = 0;
 	int fd = eventfd(0, EFD_NONBLOCK);

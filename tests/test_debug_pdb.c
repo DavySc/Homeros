@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /* pdb_inlinee on the first n bytes, in a block of exactly n */
 static bool inlinee(const uint8_t *bytes, uint32_t n, uint32_t id, uint32_t *sum_at, uint32_t *line)
@@ -16,6 +17,7 @@ static bool inlinee(const uint8_t *bytes, uint32_t n, uint32_t id, uint32_t *sum
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	static const uint8_t c13[] = {
 		0xf2, 0, 0, 0, 32, 0, 0, 0,                   /* a lines subsection of 32 bytes */
 		0, 0, 0, 0, 1, 0, 0, 0, 16, 0, 0, 0,          /* offset 0 of section 1, no columns, 16 bytes of code */

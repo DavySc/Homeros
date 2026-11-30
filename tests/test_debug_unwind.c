@@ -6,6 +6,7 @@
 #include "../src/debug/engine/le.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 enum { SLOTS = 16384, PUSH = 0, LARGE = 1, SMALL = 2, FPREG = 3, SAVE = 4, SAVE_FAR = 5, EPI = 6, SPARE = 7, XMM = 8, XMM_FAR = 9, MACH = 10, RBX = 3, RBP = 5, R12 = 12 };
 #define BASE 0x140000000ull
@@ -144,6 +145,7 @@ static void put32(uint32_t at, uint32_t v) { memcpy(image + at, &v, 4); }
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	/* the image: headers, an exception table of three entries at 0x1000, their unwind info from 0x2000 */
 	memcpy(image, "MZ", 2), put32(0x3c, 0x80), memcpy(image + 0x80, "PE\0\0", 4), image[0x80 + 24] = 0x0b, image[0x80 + 25] = 2;
 	put32(0x80 + 24 + 56, 0x123000), put32(0x80 + 24 + 112 + 24, 0x1000), put32(0x80 + 24 + 112 + 28, 36);

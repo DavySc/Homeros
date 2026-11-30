@@ -5,7 +5,7 @@ set -u
 msfq=$1; shift; total=0
 for pdb in "$@"; do
   d=$(mktemp -d); mkdir "$d/ours"
-  "$msfq" "$pdb" "$d/ours" > "$d/list" || { echo "oracle_msf: cannot read $pdb"; exit 1; }
+  timeout 600 "$msfq" "$pdb" "$d/ours" > "$d/list" || { echo "oracle_msf: cannot read $pdb"; exit 1; }
   want=$(llvm-pdbutil dump --summary "$pdb" | sed -n 's/ *Number of streams: //p')
   [ "$(wc -l < "$d/list")" = "$want" ] || { echo "oracle_msf: $pdb has $want streams, reader says $(wc -l < "$d/list")"; exit 1; }
   while read -r i n; do

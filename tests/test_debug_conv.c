@@ -3,9 +3,11 @@
 #define rdi_from_pdb t_rdi_from_pdb   /* conv.c a second time, beside the linked copy (tests/test_text_rope.c's way) */
 #include "../src/debug/engine/conv.c"
 #include <stdio.h>
+#include <unistd.h>
 
 int main(void)
 {
+	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	setvbuf(stdout, 0, _IONBF, 0);   /* a failure returns without freeing, and the leak report must not swallow its message */
 	Out o = {0};
 	pair(&o.s[RDI_SCOPE_VOFFS], 0, 16), pair(&o.s[RDI_SCOPE_VOFFS], 16, 16), pair(&o.s[RDI_SCOPE_VOFFS], 16, 32), pair(&o.s[RDI_SCOPE_VOFFS], 40, 48);
