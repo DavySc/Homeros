@@ -17,6 +17,16 @@
 static uint32_t seed;
 static uint32_t rnd(uint32_t n) { seed = seed * 1664525u + 1013904223u; return (seed >> 8) % n; }
 
+/* a thread's suspend count (-1 when it is gone) */
+static long held(uint32_t id)
+{
+	HANDLE h = OpenThread(THREAD_SUSPEND_RESUME, FALSE, id);
+	DWORD n = h ? SuspendThread(h) : (DWORD)-1;
+	if (n != (DWORD)-1) ResumeThread(h);
+	if (h) CloseHandle(h);
+	return n == (DWORD)-1 ? -1 : (long)n;
+}
+
 #define FAIL(...) do { printf("stress_target: round %u: ", round), printf(__VA_ARGS__), printf("\n"); return 1; } while (0)
 
 int main(int argc, char **argv)
@@ -60,10 +70,12 @@ int main(int argc, char **argv)
 			if (e.kind == TARGET_MODULE && !strstr(e.text, ".dll") && !strstr(e.text, ".DLL")) FAIL("a module without its path: '%s'", e.text);
 			if (e.kind == TARGET_THREAD && lives < 64) live[lives++] = e.thread;
 			if (e.kind == TARGET_THREAD && step) {   /* it is held like the others (asked of the system: whether it would have run far enough to be seen is a matter of luck) */
-				HANDLE h = OpenThread(THREAD_SUSPEND_RESUME, FALSE, e.thread);
-				DWORD held = SuspendThread(h);
-				ResumeThread(h), CloseHandle(h), in_step += 1;
-				if (held == 0 || held == (DWORD)-1) FAIL("a thread begun during a step is not held");
+				/* held above the stepping thread, asked while that one's count stays put: Wine counts its own stop of the
+				   process in every thread's count, which let a thread the step did not hold pass on CI (train 45) */
+				long mine = -1, its = held(step), again = -2;
+				for (int i = 0; i < 100 && its != again; i += 1) again = its, mine = held(e.thread), its = held(step);
+				in_step += 1;
+				if (its != again || mine <= its) FAIL("a thread begun during a step is not held (count %ld, the stepping thread's %ld)", mine, its);
 			}
 			for (uint32_t i = 0; e.kind == TARGET_THREAD_GONE && i < lives; i += 1) if (live[i] == e.thread) live[i--] = live[--lives];
 			if (e.kind == TARGET_OUTPUT && !fn[0] && (e.code < 5 || sscanf(e.text, "spin %llx %llx %llx %llx %llx %llx", &fn[0], &fn[1], &fn[2], &counts, &quit, &handled) != 6)) FAIL("unexpected debug text");
