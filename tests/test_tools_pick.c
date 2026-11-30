@@ -90,13 +90,14 @@ static void expect(const char *prompt, const char *want) { expect_src(PICK_SMART
 
 static int by_str(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 
-/* Live grep: rows "path:line:col:text" cut to "path:line", sorted (rg
-   lists files in parallel, and so in no fixed order). */
-static void expect_grep(const char *prompt, const char *want)
+/* Rows sorted, a grep row "path:line:col:text" cut to "path:line" (rg
+   lists files in parallel, and so in no fixed order; git untracked files
+   after its index). */
+static void expect_set(int what, const char *prompt, const char *want)
 {
 	char got[4096], out[4096], *row[64];
 	int n = 0;
-	CHECK(!tools_pick(&e, PICK_GREP));
+	CHECK(!tools_pick(&e, what));
 	type(prompt);
 	rows(got, sizeof got);
 	for (char *s = got, *z; (z = strchr(s, '|')); s = z + 1) {
@@ -111,8 +112,57 @@ static void expect_grep(const char *prompt, const char *want)
 	out[0] = 0;
 	for (int i = 0; i < n; i++) k += (size_t)snprintf(out + k, sizeof out - k, "%s|", row[i]);
 	if (strcmp(out, want) && getenv("SHOW")) for (int r = 0; r < g.rows; r++) { for (int c = 0; c < g.cols; c++) { Cell *x = &g.c[r * g.cols + c]; fwrite(x->ch, 1, x->len, stderr); } fputc(10, stderr); }
-	if (strcmp(out, want)) { fprintf(stderr, "grep \"%s\"\n  snacks %s\n  ours   %s\n", prompt, want, out); exit(1); }
+	if (strcmp(out, want)) { fprintf(stderr, "picker %d \"%s\"\n  want %s\n  ours %s\n", what, prompt, want, out); exit(1); }
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+}
+
+static void expect_grep(const char *prompt, const char *want) { expect_set(PICK_GREP, prompt, want); }
+
+/* Opens the picker what, types prompt, then key (Enter, CTRL-S, -V, -T). */
+static void choose(int what, const char *prompt, int key)
+{
+	CHECK(!tools_pick(&e, what));
+	type(prompt);
+	CHECK(tools_key(&e, key));
+	settle();
+}
+
+static int count_wins(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; core_draw(&e, NULL, &g); return n; }
+static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n++; return n; }
+
+/* Davy, 2026-11-30: the pickers search the current file's git project,
+   whatever the cwd; git lists its files (tracked and untracked, its
+   ignores kept, dotfiles too, as projectile); SPC p p lists the projects
+   of the open and recent files and opens one's files. */
+static void projects(void)
+{
+	CHECK(!system("mkdir -p proj/sub proj/build proj/.github proj2 && cd proj && git init -q && printf 'build/\\n' > .gitignore"
+	              " && touch a.c sub/b.c build/x.o .github/ci.yml && git add a.c .gitignore && cd ../proj2 && git init -q && touch c.c"));
+	CHECK(!core_edit_file(&e, "proj2/c.c", 0) && !core_edit_file(&e, "proj/sub/b.c", 0));
+	expect_set(PICK_FILES, "", ".github/ci.yml|.gitignore|a.c|sub/b.c|");
+	/* a git that fails: rg lists them, hidden files left out as fd's */
+	setenv("GIT_DIR", "/nonexistent", 1);
+	expect_set(PICK_FILES, "", "a.c|sub/b.c|");
+	unsetenv("GIT_DIR");
+	/* Enter opens the project's a.c, not the cwd's */
+	choose(PICK_FILES, "a.c", KEY_ENTER);
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
+	/* CTRL-V: a vertical split; CTRL-S: a split */
+	int w = count_wins();
+	choose(PICK_FILES, "sub/b", 22);
+	CHECK(count_wins() == w + 1 && e.win->x > 0 && !e.win->y && !strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	choose(PICK_FILES, "a.c", 19);
+	CHECK(count_wins() == w + 2 && e.win->y > 0 && !strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
+	/* the projects, last used first; one in a new frame opens its files */
+	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|/tmp/hp/proj2|");
+	CHECK(!core_edit_file(&e, "proj2/c.c", 0));
+	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|");
+	int t = count_tabs();
+	choose(PICK_PROJECTS, "proj", 20);
+	CHECK(count_tabs() == t + 1);
+	type("b.c");
+	CHECK(tools_key(&e, KEY_ENTER));
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
 }
 
 int main(void)
@@ -167,6 +217,7 @@ int main(void)
 	CHECK(!core_edit_file(&e, "Makefile", 0) && !core_edit_file(&e, "picker.lua", 0) && !core_edit_file(&e, "src/core/core.c", 0));
 	for (Buf *b = e.bufs; b; b = b->next) b->lastused = b->path && !strcmp(b->path, "Makefile") ? 200 : 100;
 	expect_src(PICK_RECENT, "", "Makefile|picker.lua|README.md|src/tools/pick.c|tests/test_pick.c|");
+	projects();
 	char rm[160];
 	snprintf(rm, sizeof rm, "rm -rf %s %s", dir, data);
 	CHECK(!system(rm));

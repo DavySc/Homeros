@@ -44,8 +44,10 @@ static struct {
 	int g;                     /* a g typed in normal mode: gg */
 	char prompt[PROMPT];
 	size_t plen, pcur;
-	char cwd[PATH_MAX];
+	char cwd[PATH_MAX];        /* the project (SPC ff's), else the cwd */
 	size_t cwdlen;
+	int git;                   /* cwd holds .git: git lists its files */
+	int finder;                /* files()'s command running */
 	char *a; size_t an, acap;  /* the arena */
 	Item *it; size_t nit, itcap;
 	unsigned *shown; size_t nshown, shcap;
@@ -77,20 +79,23 @@ static int sep(char c)
 	return c == '/';
 }
 
-/* path made absolute against the cwd (fnamemodify ":p", without resolving);
-   returns its length, at most n - 1 */
+/* path made absolute against the picker's directory (fnamemodify ":p",
+   without resolving); returns its length, at most n - 1 */
 static size_t full(const char *path, char *out, size_t n)
 {
+	char j[2 * PATH_MAX];
+	if (!absolute(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;
 #ifdef _WIN32
 	/* GetFullPathNameW: '\' only, as v:oldfiles spells them */
 	if (n >= PATH_MAX && !file_full(path, out)) return strlen(out);
 #endif
-	int k = absolute(path) ? snprintf(out, n, "%s", path) : snprintf(out, n, "%s/%s", P.cwd, path);
+	int k = snprintf(out, n, "%s", path);
 	return k < 0 ? 0 : (size_t)k < n ? (size_t)k : n - 1;
 }
 
 static void layout(Editor *e, Box *outer, Box *list, Box *pv, int *wide);
 static void preview(void);
+static void files(int from);
 
 static int put(const char *s, size_t n, size_t *at)
 {
@@ -296,10 +301,20 @@ static void line(void *ctx, char *s, size_t n)
 static void on_out(void *ctx, int stream, const char *b, size_t n)
 {
 	if ((intptr_t)ctx != P.gen || !P.open) return;
-	if (stream == 0) { P.proc = -1; P.done = 1; core_changed = 1; return; }
+	if (stream == 0) {
+		P.proc = -1; P.done = 1; core_changed = 1;
+		if (P.what != PICK_GREP && !P.finder && n) files(1);
+		return;
+	}
 	if (stream != 1) return;
 	size_t before = P.nshown;
-	str_lines(&P.part, b, n, line, NULL);
+	if (P.what == PICK_GREP || P.finder) str_lines(&P.part, b, n, line, NULL);
+	else for (char c[4096]; n; ) {   /* git's -z: a NUL ends each name */
+		size_t k = n < sizeof c ? n : sizeof c;
+		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';
+		str_lines(&P.part, c, k, line, NULL);
+		b += k, n -= k;
+	}
 	if (P.nshown != before) {
 		if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 		preview();
@@ -316,10 +331,14 @@ static int spawn(char *const argv[])
 
 /* source/files.lua: the first of fd, fdfind, rg and find there is.  It
    means to skip find on Windows, where find.exe searches text, but tests
-   has("win-32"), which is never set; this skips it. */
-static void files(void)
+   has("win-32"), which is never set; this skips it.  In a git project git
+   lists its files first, as projectile's alien indexing does: it needs no
+   fd or rg (Windows has git, not them) and keeps git's own ignore rules;
+   when it fails (git refusing an unsafe directory) the others follow. */
+static void files(int from)
 {
 	static char *cmd[][12] = {
+		{ "git", "ls-files", "-z", "-co", "--exclude-standard", NULL },
 		{ "fd", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "fdfind", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "rg", "--files", "--no-messages", "--color", "never", "-g", "!.git", NULL },
@@ -327,7 +346,7 @@ static void files(void)
 		{ "find", ".", "-type", "f", "-not", "-path", "*/.git/*", "-not", "-path", "*/.*", NULL },
 #endif
 	};
-	for (size_t i = 0; i < sizeof cmd / sizeof *cmd; i++) if (spawn(cmd[i]) >= 0) return;
+	for (P.finder = from; (size_t)P.finder < sizeof cmd / sizeof *cmd; P.finder++) if (spawn(cmd[P.finder]) >= 0) return;
 	P.done = 1;
 #ifdef _WIN32
 	core_msg(P.e, "No supported finder found: `fd` `fdfind` `rg`");
@@ -403,10 +422,9 @@ const char *path_rel(const char *cwd, size_t k, const char *f, size_t *n)
 static void buffers(Editor *e)
 {
 	for (Buf *b = e->bufs; b; b = b->next) {
-		char t[3 * PATH_MAX], name[2 * PATH_MAX];
+		char t[3 * PATH_MAX];
 		/* Neovim's buffer name is the full path */
-		if (!b->path) strcpy(name, "[Scratch]");
-		else full(b->path, name, sizeof name);
+		const char *name = b->path ? b->full : "[Scratch]";
 		/* util.text(item, { "buf", "name", "filetype", "buftype" }), with no
 		   filetype known here */
 		int n = snprintf(t, sizeof t, "%d %s  ", b->nr, b->path ? name : "");
@@ -414,12 +432,17 @@ static void buffers(Editor *e)
 	}
 }
 
+static const char *const git_mark[] = { ".git", NULL };
+
 /* source/recent.lua: this session's buffers last used first, then
    v:oldfiles; each once, if it exists, not the current file and not in
-   stdpath data or state (the filter's paths; homeros has no cache) */
+   stdpath data or state (the filter's paths; homeros has no cache).
+   source/projects.lua takes the projects of the same files, each once:
+   here their git roots, SPC ff's. */
 static void recent(Editor *e)
 {
-	char cur[2 * PATH_MAX] = "", f[2 * PATH_MAX], skip[2][PATH_MAX];
+	const char *cur = e->buf->path ? e->buf->full : "";
+	char f[2 * PATH_MAX], skip[2][PATH_MAX];
 	enum { MAXB = 256 };
 	const Buf *bs[MAXB];
 	int nb = 0;
@@ -430,14 +453,13 @@ static void recent(Editor *e)
 		for (; j && bs[j - 1]->lastused < b->lastused; j--) bs[j] = bs[j - 1];
 		bs[j] = b;
 	}
-	if (e->buf->path) full(e->buf->path, cur, sizeof cur);
 	file_stdpath(skip[0], sizeof skip[0], 0, "");
 	file_stdpath(skip[1], sizeof skip[1], 1, "");
 	size_t first = P.nit;
 	for (size_t i = 0;; i++) {
 		const char *o = i < (size_t)nb ? NULL : shada_oldfile(i - (size_t)nb);
 		if (i >= (size_t)nb && !o) break;
-		size_t n = o ? (size_t)snprintf(f, sizeof f, "%s", o) : full(bs[i]->path, f, sizeof f);
+		size_t n = (size_t)snprintf(f, sizeof f, "%s", o ? o : bs[i]->full);
 		struct stat st;
 		int want = n < sizeof f && strcmp(f, cur) && stat(f, &st) == 0;
 		for (int k = 0; k < 2 && want; k++) {
@@ -445,7 +467,13 @@ static void recent(Editor *e)
 			want = !(!strncmp(f, skip[k], sn) && (!f[sn] || sep(f[sn])));
 		}
 		for (size_t k = first; k < P.nit && want; k++) want = !same(P.a + P.it[k].file, P.it[k].flen, f, n);
-		if (want) add(f, n, f, n, 0, 0, 0, 1);
+		if (want && P.what != PICK_PROJECTS) add(f, n, f, n, 0, 0, 0, 1);
+		char r[PATH_MAX];
+		if (want && P.what == PICK_PROJECTS && !file_root(f, git_mark, r)) {
+			n = strlen(r);
+			for (size_t k = first; k < P.nit && want; k++) want = !same(P.a + P.it[k].file, P.it[k].flen, r, n);
+			if (want) add(r, n, r, n, 0, 0, 0, 0);
+		}
 	}
 }
 
@@ -467,7 +495,8 @@ static void snippets(void)
 	       && (sql || (!put("", 1, &at) && !put(d, strlen(d) + 1, &at) && !put(b, strlen(b) + 1, &at)))) {}
 }
 
-int tools_pick(Editor *e, int what)
+/* the picker what over directory dir: a git project (git 1), else the cwd */
+static int pick(Editor *e, int what, const char *dir, int git)
 {
 	if (what == PICK_REGISTERS || what == PICK_EXPLORER) {
 		core_msg(e, "picker not built yet");
@@ -481,8 +510,9 @@ int tools_pick(Editor *e, int what)
 	P.sel = P.top = 0;
 	P.pvfor = -1;
 	P.done = 1;
-	if (!getcwd(P.cwd, sizeof P.cwd)) strcpy(P.cwd, "/");
+	snprintf(P.cwd, sizeof P.cwd, "%s", dir);
 	P.cwdlen = strlen(P.cwd);
+	P.git = git;
 	P.m.filename_bonus = 1;
 	match_init(&P.m, "", 0);
 	P.now = (double)time(NULL);
@@ -490,20 +520,27 @@ int tools_pick(Editor *e, int what)
 		/* M.setup: the store, and a visit to each buffer open now */
 		fr_load();
 		for (Buf *b = e->bufs; b; b = b->next) {
-			char f[2 * PATH_MAX];
 			struct stat st;
-			if (!b->path) continue;
-			size_t n = full(b->path, f, sizeof f);
-			if (!stat(f, &st)) fr_visit(f, n);
+			if (b->path && !stat(b->full, &st)) fr_visit(b->full, strlen(b->full));
 		}
 	}
 	if (what == PICK_GREP) return 0;
 	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();
 	if (what == PICK_SMART || what == PICK_BUFFERS) buffers(e);
-	if (what == PICK_SMART || what == PICK_RECENT) recent(e);
-	if (what == PICK_SMART || what == PICK_FILES) files();
+	if (what == PICK_SMART || what == PICK_RECENT || what == PICK_PROJECTS) recent(e);
+	if (what == PICK_SMART || what == PICK_FILES) files(!P.git);
 	preview();
 	return 0;
+}
+
+/* Davy, 2026-11-30: the current file's git project (projectile's root),
+   not the cwd snacks takes; the cwd outside a project */
+int tools_pick(Editor *e, int what)
+{
+	char d[PATH_MAX];
+	int git = e->buf->path && !file_root(e->buf->full, git_mark, d);
+	if (!git && !getcwd(d, sizeof d)) strcpy(d, "/");
+	return pick(e, what, d, git);
 }
 
 static void close_picker(void)
@@ -521,8 +558,11 @@ static void changed(void)
 	else rematch();
 }
 
-/* actions.lua's jump: open the item's file (or buffer) at its position */
-static void confirm(Editor *e)
+/* actions.lua's jump: open the item's file (or buffer) at its position;
+   with k CTRL-S, CTRL-V, CTRL-T first a split, a vertical split, a new
+   frame (edit_split, edit_vsplit, tab).  A project opens its files there
+   (projects.lua's picker "files"). */
+static void confirm(Editor *e, int k)
 {
 	if (!P.nshown) { close_picker(); return; }
 	Item it = P.it[P.shown[P.sel]];
@@ -538,16 +578,19 @@ static void confirm(Editor *e)
 		sql_connect(e, c);
 		return;
 	}
-	char f[PATH_MAX];
+	char f[PATH_MAX], abs[2 * PATH_MAX];
 	snprintf(f, sizeof f, "%.*s", (int)it.flen, P.a + it.file);
+	size_t n = full(f, abs, sizeof abs);
 	long line = it.line, col = it.col;
 	/* a file:line:col typed into the prompt (matcher.file) */
 	if (!line && P.m.line) { line = P.m.line; col = P.m.col; }
+	int projects = P.what == PICK_PROJECTS;
 	close_picker();
-	if (it.buf ? core_buf_goto(e, it.buf) : core_edit_file(e, f, 0)) return;
+	if (k == 19 || k == 22 ? core_split(e, k == 22, 0) : k == 20 ? core_tabnew(e, NULL) : 0) return;
+	if (projects) { pick(e, PICK_FILES, abs, 1); return; }
+	if (it.buf ? core_buf_goto(e, it.buf) : core_edit_file(e, abs, 0)) return;
 	/* BufWinEnter's visit (frecency.lua) */
-	char abs[2 * PATH_MAX];
-	fr_visit(abs, full(f, abs, sizeof abs));
+	fr_visit(abs, n);
 	if (line) {
 		core_goto(e, (size_t)line - 1, (size_t)col);
 		core_scroll_cursor(e, 'z');    /* norm! zzzv */
@@ -615,7 +658,10 @@ static int key(Editor *e, int k)
 	/* the key after g ends it, whatever it is (g<CR> is no command) */
 	if (P.g) { P.g = 0; if (k == 'g') P.sel = 0; return 1; }
 	switch (k) {
-	case KEY_ENTER: confirm(e); return 1;
+	case KEY_ENTER: confirm(e, k); return 1;
+	case 19: case 22: case 20:                              /* CTRL-S CTRL-V CTRL-T */
+		if (P.what != PICK_SNIPPETS && P.what != PICK_SQL) confirm(e, k);
+		return 1;
 	case KEY_DOWN: case 14: case 10: move(1); return 1;    /* Down CTRL-N CTRL-J */
 	case KEY_UP: case 16: case 11: move(-1); return 1;     /* Up CTRL-P CTRL-K */
 	case 4: move(h / 2); return 1;                          /* CTRL-D list_scroll_down */
@@ -735,9 +781,10 @@ static void preview(void)
 		}
 		return;
 	}
-	char f[PATH_MAX];
+	char f[PATH_MAX], abs[2 * PATH_MAX];
 	snprintf(f, sizeof f, "%.*s", (int)it->flen, P.a + it->file);
-	FILE *fp = fopen(f, "r");
+	full(f, abs, sizeof abs);
+	FILE *fp = fopen(abs, "r");
 	if (!fp) return;
 	long first = it->line > h / 2 ? it->line - h / 2 : 1, l = 1;
 	char s[4096];
@@ -755,7 +802,7 @@ static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", "",  " Files ", " Recent ", " Snippets ", " Connections " };
+	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", "",  " Files ", " Recent ", " Snippets ", " Connections ", " Projects " };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
