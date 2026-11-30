@@ -114,3 +114,5 @@ picker: the cwd, not the current file's project~test TESTS=tools_pick~~src/tools
 picker: CTRL-T opens no frame~test TESTS=tools_pick~~src/tools/pick.c~k == 20 ? core_tabnew(e, NULL) : 0~0
 picker: a project opens as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (projects) { pick(e, PICK_FILES, abs, 1); return; }~
 picker: git's NUL-ended names run together~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';~		for (size_t i = 0; i < k; i++) c[i] = b[i];
+picker: the current file's project not listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur))~strcmp(f, cur)
+picker: the last picker's preview left in an empty one~test TESTS=tools_pick~~src/tools/pick.c~	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */~	P.pvfor = -1;

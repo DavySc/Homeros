@@ -127,6 +127,21 @@ static void choose(int what, const char *prompt, int key)
 	settle();
 }
 
+/* Is s anywhere on the drawn screen? */
+static int drawn(const char *s)
+{
+	core_draw(&e, NULL, &g);
+	tools_draw(&e, &g);
+	for (int r = 0; r < g.rows; r++) {
+		char line[4096];
+		size_t k = 0;
+		for (int c = 0; c < g.cols && k + 4 < sizeof line; c++) { Cell *x = &g.c[r * g.cols + c]; memcpy(line + k, x->ch, x->len); k += x->len; }
+		line[k] = 0;
+		if (strstr(line, s)) return 1;
+	}
+	return 0;
+}
+
 static int count_wins(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; core_draw(&e, NULL, &g); return n; }
 static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n++; return n; }
 
@@ -153,16 +168,22 @@ static void projects(void)
 	CHECK(count_wins() == w + 1 && e.win->x > 0 && !e.win->y && !strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
 	choose(PICK_FILES, "a.c", 19);
 	CHECK(count_wins() == w + 2 && e.win->y > 0 && !strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
-	/* the projects, last used first; one in a new frame opens its files */
+	/* the projects, the current one too; one in a new frame opens its files */
 	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|/tmp/hp/proj2|");
+	/* proj2 has no file but the current one */
 	CHECK(!core_edit_file(&e, "proj2/c.c", 0));
-	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|");
+	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|/tmp/hp/proj2|");
 	int t = count_tabs();
 	choose(PICK_PROJECTS, "proj", 20);
 	CHECK(count_tabs() == t + 1);
 	type("b.c");
 	CHECK(tools_key(&e, KEY_ENTER));
 	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	/* an empty picker shows no preview left from the last one */
+	CHECK(!tools_pick(&e, PICK_RECENT) && drawn("int pick(void)"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	CHECK(!tools_pick(&e, PICK_GREP) && !drawn("int pick(void)"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 }
 
 int main(void)

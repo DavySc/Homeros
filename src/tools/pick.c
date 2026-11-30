@@ -437,8 +437,8 @@ static const char *const git_mark[] = { ".git", NULL };
 /* source/recent.lua: this session's buffers last used first, then
    v:oldfiles; each once, if it exists, not the current file and not in
    stdpath data or state (the filter's paths; homeros has no cache).
-   source/projects.lua takes the projects of the same files, each once:
-   here their git roots, SPC ff's. */
+   source/projects.lua takes the projects of the same files and the
+   current one, each once: here their git roots, SPC ff's. */
 static void recent(Editor *e)
 {
 	const char *cur = e->buf->path ? e->buf->full : "";
@@ -461,7 +461,7 @@ static void recent(Editor *e)
 		if (i >= (size_t)nb && !o) break;
 		size_t n = (size_t)snprintf(f, sizeof f, "%s", o ? o : bs[i]->full);
 		struct stat st;
-		int want = n < sizeof f && strcmp(f, cur) && stat(f, &st) == 0;
+		int want = n < sizeof f && (P.what == PICK_PROJECTS || strcmp(f, cur)) && stat(f, &st) == 0;
 		for (int k = 0; k < 2 && want; k++) {
 			size_t sn = strlen(skip[k]);
 			want = !(!strncmp(f, skip[k], sn) && (!f[sn] || sep(f[sn])));
@@ -508,7 +508,7 @@ static int pick(Editor *e, int what, const char *dir, int git)
 	P.plen = P.pcur = 0;
 	P.nit = P.nshown = P.an = 0;
 	P.sel = P.top = 0;
-	P.pvfor = -1;
+	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */
 	P.done = 1;
 	snprintf(P.cwd, sizeof P.cwd, "%s", dir);
 	P.cwdlen = strlen(P.cwd);
