@@ -52,7 +52,7 @@ jobs:
       # glibc than the system compiler links against (package 12, measured)
       - run: >
           sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev pkg-config libssl-dev
-          libfreetype-dev libharfbuzz-dev libstb-dev libfontconfig-dev ripgrep
+          libfreetype-dev libharfbuzz-dev libstb-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core
       # the SQL client's tests talk to real servers and fail without them
@@ -90,6 +90,14 @@ jobs:
       - if: steps.openssl.outputs.cache-hit == 'true'
         run: find build/openssl-win -type f -exec touch {} +
       - run: make build/openssl-win/lib/libssl.a
+      # the debugger's recorded programs (package 23, 500 MB) stay on the
+      # prototype branch at the commit src/debug/check.sh pins; fetched once
+      # per pin, outside the tree, so planted.sh's copies (no .git) find them
+      - id: debugdata
+        uses: actions/cache@v4
+        with: { path: ~/.cache/homeros, key: "debug-${{ hashFiles('src/debug/check.sh') }}" }
+      - if: steps.debugdata.outputs.cache-hit != 'true'
+        run: bash src/debug/check.sh data
       - run: make ${{ matrix.target }}
   # tests that link the whole editor below the window, built here for the
   # windows job (winlink, tools/winpass.sh): their tree-sitter sources and
@@ -155,3 +163,23 @@ jobs:
       # the infoview's child: sockets and overlapped pipes in one wait
       - run: bash src/infoview/check.sh
         shell: bash
+  # the debugger's engine on Windows itself (package 23): process control
+  # and the unwinder under stress, and the plants only it catches (lesson
+  # L43 of the debugger's knowledge base), stepping, names, the console
+  # debugger; what src/debug/check.sh runs under Wine in check
+  debug-windows:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    env: { WINE: env, WINCC: gcc, STRESS_ROUNDS: 10000 }
+    steps:
+      - uses: actions/checkout@v4
+      # check.sh calls python3, which the runner names python
+      - run: mkdir -p "$RUNNER_TEMP/shim" && printf '#!/bin/sh\nexec python "$@"\n' > "$RUNNER_TEMP/shim/python3" && echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+      - id: debugdata
+        uses: actions/cache@v4
+        with: { path: ~/.cache/homeros, key: "debug-win-${{ hashFiles('src/debug/check.sh') }}" }
+      - if: steps.debugdata.outputs.cache-hit != 'true'
+        run: bash src/debug/check.sh data
+      - run: for s in win engine eval front; do STEP=$s bash src/debug/check.sh || exit 1; done
