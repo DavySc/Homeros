@@ -132,6 +132,19 @@ int main(void)
 		if (**p == 'o' ? strcmp(got, "|sub\\onlygit.txt|") : !z || strstr(z + 1, "|sub\\zqc.txt|") || strstr(got, "sub/zqc.txt")) { fprintf(stderr, "git: %s: %s\n", *p, got); CHECK(0); }
 		tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	}
+	/* a git file opened is visited as GetFullPathNameW spells it, '\' only,
+	   as the buffers' visits are: one frecency entry per file */
+	CHECK(!tools_pick(&e, PICK_SMART));
+	for (const char *k = "onlygit"; *k; k++) CHECK(tools_key(&e, *k));
+	for (int i = 0; i < 30; i++) loop_once(100);
+	CHECK(tools_key(&e, KEY_ENTER) && strstr(e.buf->path, "onlygit"));
+	snprintf(st, sizeof st, "%s\\state\\homeros-data\\picker-frecency", d);
+	fp = fopen(st, "rb");
+	CHECK(fp);
+	n = fread(got, 1, sizeof got - 1, fp);
+	got[n] = 0;
+	fclose(fp);
+	if (!strstr(got, "\\proj\\sub\\onlygit.txt\n")) { fprintf(stderr, "git visit: %s\n", got); CHECK(0); }
 	CHECK(!_putenv("PATH=C:\\windows\\system32"));
 	/* :make through cmd.exe: dotnet's C:\...\file(line,col), its drive
 	   letter's colon part of the path */
