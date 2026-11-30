@@ -197,16 +197,26 @@ static void projects(void)
 	CHECK(!core_edit_file(&e, "outer/inner/i.c", 0));
 	expect_set(PICK_FILES, "", "i.c|");
 	/* no file (the start screen, :enew): the cwd's project, with git alone
-	   on PATH as in the Windows zip; its output past one read (git -z), and
-	   a file in a merge conflict (three index stages) listed once */
+	   on PATH as in the Windows zip; a file in a merge conflict (three
+	   index stages) listed once */
 	CHECK(!system("mkdir -p gitbin many && ln -sf \"$(command -v git)\" gitbin/git && cd many && git init -q && git config user.name t"
 	              " && git config user.email t@e && echo a > a.c && git add a.c && git commit -qm a && git checkout -qb b && echo b > a.c"
-	              " && git commit -qam b && git checkout -q - && echo c > a.c && git commit -qam c && { git merge -q b >/dev/null 2>&1; true; }"
-	              " && for i in $(seq 100 599); do : > long-name-$i.c; done"));
+	              " && git commit -qam b && git checkout -q - && echo c > a.c && git commit -qam c && { git merge -q b >/dev/null 2>&1; true; }"));
+	/* a list past one 4096-byte chunk of on_out's: a stand-in git writes
+	   it at once, and the loop reads it (64 KiB a read) only after the
+	   second below, so it comes in one read whatever the pipe's pace */
+	CHECK(!system("mkdir -p gitlong && printf '#!%s\\nimport os\\nos.write(1, bytes().join(b\"long-name-%%d.c\\\\0\" %% i for i in range(100, 600)))\\n'"
+	              " \"$(command -v python3)\" > gitlong/git && chmod +x gitlong/git"));
 	char *path = strdup(getenv("PATH"));
 	CHECK(path && !setenv("PATH", "/tmp/hp/gitbin", 1) && !chdir("many") && !core_edit_file(&e, "", 0));
 	expect_set(PICK_FILES, "^a.c", "a.c|");
-	expect_set(PICK_FILES, "599", "long-name-599.c|");
+	CHECK(!setenv("PATH", "/tmp/hp/gitlong", 1) && !tools_pick(&e, PICK_FILES));
+	sleep(1);
+	type("599");
+	char got[4096];
+	rows(got, sizeof got);
+	CHECK(!strcmp(got, "long-name-599.c|"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);
 	/* SPC p p opens the projects */

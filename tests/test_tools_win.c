@@ -126,8 +126,10 @@ int main(void)
 		CHECK(!tools_pick(&e, PICK_SMART));
 		for (const char *k = *p; *k; k++) CHECK(tools_key(&e, *k));
 		for (int i = 0; i < 30; i++) loop_once(100);
-		rows(got, sizeof got);
-		if (**p == 'o' ? strcmp(got, "sub\\onlygit.txt|") : !strstr(got, "sub\\zqc.txt|") || strstr(got, "sub/zqc.txt")) { fprintf(stderr, "git: %s: %s\n", *p, got); CHECK(0); }
+		got[0] = '|';   /* rows from got + 1: each row between two bars */
+		rows(got + 1, sizeof got - 1);
+		const char *z = strstr(got, "|sub\\zqc.txt|");
+		if (**p == 'o' ? strcmp(got, "|sub\\onlygit.txt|") : !z || strstr(z + 1, "|sub\\zqc.txt|") || strstr(got, "sub/zqc.txt")) { fprintf(stderr, "git: %s: %s\n", *p, got); CHECK(0); }
 		tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	}
 	CHECK(!_putenv("PATH=C:\\windows\\system32"));
