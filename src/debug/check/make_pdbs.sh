@@ -31,7 +31,9 @@ link "$out/obj/reversed.obj" /out:"$out/reversed.exe" /pdb:"$out/reversed.pdb"
 # Damaged copies of a good file. deleted.pdb: stream 0, which has no bytes anyway, marked deleted
 # (size 0xffffffff); the tools still read it. In bad/, as fuzz seeds only: longlast.pdb, whose
 # last stream claims one page more than the directory lists, and nocontribs.pdb, whose section contributions have an
-# unknown version, so it has public symbols and no unit map, noids.pdb, whose id stream is empty, and farid.pdb, whose first inlined call names
+# unknown version, so it has public symbols and no unit map, pubalone.pdb, nocontribs.pdb with its first public symbol
+# of code one byte on, where no procedure starts (the converter's stub procedure for it has no next contribution to
+# end at: found by a plant the fuzzer caught 0 of 3 times without it), noids.pdb, whose id stream is empty, and farid.pdb, whose first inlined call names
 # an id far past the last. unlisted.pdb is a good file for every tool: the line info no longer lists its first
 # inlined function, so calls of it have no lines.
 mkdir -p "$out/bad"
@@ -49,7 +51,14 @@ open(sys.argv[2] + "/bad/longlast.pdb", "wb").write(patched(at(4 * streams), u32
 sizes = [u32(good, at(4 + 4 * i)) for i in range(streams)]
 first = 4 + 4 * streams + 4 * sum(-(-n // page) for n in sizes[:3])            # the page list of stream 3, the DBI stream
 dbi = lambda k: u32(good, at(first + 4 * (k // page))) * page + k % page
-open(sys.argv[2] + "/bad/nocontribs.pdb", "wb").write(patched(dbi(64 + u32(good, dbi(24))), 0))' "$out/steps-O0.pdb" "$out"
+d = patched(dbi(64 + u32(good, dbi(24))), 0)
+open(sys.argv[2] + "/bad/nocontribs.pdb", "wb").write(d)
+syms = u32(good, dbi(20)) & 0xffff                                               # the symbol records stream
+start = 4 + 4 * streams + 4 * sum(-(-n // page) for n in sizes[:syms])
+pub = lambda k: u32(good, at(start + 4 * (k // page))) * page + k % page
+assert u32(good, pub(0)) >> 16 == 0x110e and u32(good, pub(4)) & 3              # its first record: S_PUB32, code
+struct.pack_into("<I", d, pub(8), u32(good, pub(8)) + 1)
+open(sys.argv[2] + "/bad/pubalone.pdb", "wb").write(d)' "$out/steps-O0.pdb" "$out"
 # Two more in bad/, with types no compiler writes, that check.sh also converts and looks at: in
 # later.pdb the first pointer record names the record two after it, which is a function that
 # takes that pointer (llvm-pdbutil 18 overflows its stack on it); firstid.pdb says its type ids
