@@ -42,7 +42,7 @@ jobs:
     # 24 then, about 88 each (120 min at that rate); the jobs past the
     # account's 20 wait for a free runner, which the limit does not count.
     # Train 44's 3,628 (the debugger's Wine plants are slow) cut 9 of 24 at
-    # 180 after 143 to 147: 32 then, about 113 each; its second run cut 3 of
+    # 180 after 143 to 147: 32 then, about 113 each; its second run cut 4 of
     # the 32 at 180 after 104 to 110 (about 1.6 min each): 240 now (about
     # 185 at that rate).  Not more shards: 33 jobs plus the other jobs are
     # two waves of the 20, and 40 shards would make a third, slower than
