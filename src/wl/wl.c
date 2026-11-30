@@ -154,6 +154,8 @@ static void arm(void)
 	timerfd_settime(rfd, TFD_TIMER_ABSTIME, &t, NULL);
 }
 
+static int held(const char *mod) { return xkb_state_mod_name_is_active(xst, mod, XKB_STATE_MODS_EFFECTIVE) > 0; }
+
 static int key_of(uint32_t key)
 {
 	xkb_keysym_t s = xkb_state_key_get_one_sym(xst, key + 8);
@@ -164,14 +166,17 @@ static int key_of(uint32_t key)
 	case XKB_KEY_Right: return KEY_RIGHT;
 	case XKB_KEY_BackSpace: return KEY_BS;     /* what a terminal sends */
 	case XKB_KEY_ISO_Left_Tab: return KEY_S_TAB;   /* Shift-Tab in most layouts */
-	case XKB_KEY_F5: return KEY_F5;
+	case XKB_KEY_F5: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F5 : KEY_F5;
+	case XKB_KEY_F9: return KEY_F9;
+	case XKB_KEY_F10: return KEY_F10;
+	case XKB_KEY_F11: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F11 : KEY_F11;
 	case XKB_KEY_Pause: case XKB_KEY_Break: return KEY_BREAK;   /* Break: Ctrl+Pause */
 	case XKB_KEY_Tab:   /* and in a keymap whose Tab has one level (wtype's) */
-		if (xkb_state_mod_name_is_active(xst, XKB_MOD_NAME_SHIFT, XKB_STATE_MODS_EFFECTIVE) > 0) return KEY_S_TAB;
+		if (held(XKB_MOD_NAME_SHIFT)) return KEY_S_TAB;
 		break;
 	/* Control leaves '.' as it is: no control character has a dot */
 	case XKB_KEY_period:
-		if (xkb_state_mod_name_is_active(xst, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0) return KEY_CTRL_DOT;
+		if (held(XKB_MOD_NAME_CTRL)) return KEY_CTRL_DOT;
 	}
 	/* includes the Control transformation, so Ctrl-R is 18 */
 	return (int)xkb_state_key_get_utf32(xst, key + 8);
