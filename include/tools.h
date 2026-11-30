@@ -1,6 +1,8 @@
 /* Daily tools (package 15, src/tools/): the pickers (snacks.picker in
    Davy's Neovim config: SPC ff smart, fg grep, "," buffers, fr registers,
-   e explorer; the dashboard's files and recent), the dashboard and the
+   e explorer; the dashboard's files and recent; SPC pp projects), over the
+   current file's git project (projectile's root), else the cwd; the
+   dashboard and the
    file manager (oil.nvim: -, SPC pv, :e of a directory); later the
    terminal, SQL, debugger and Claude.  A picker's
    list that changes between keys (rg output arriving) sets core_changed. */
@@ -11,7 +13,7 @@
 struct Editor;
 struct Buf;
 
-enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_EXPLORER, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL };
+enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_EXPLORER, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
 int  tools_pick(struct Editor *e, int what);        /* 0 ok, -1 msg set */
 /* Every key goes here first (main.c), except while a command is half typed
    (e->ks.pending): 1 if an open picker took it (or :make's buffer, Enter),

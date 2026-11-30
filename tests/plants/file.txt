@@ -73,3 +73,6 @@ file: win: a folder's second buffer is not counted~win WIN=git~~src/file/win.c~{
 win: file_remove through the narrow remove() (a non-ASCII name stays)~win WIN=file~~src/file/win.c~	if (wide(path, w)) return -1;¶	return DeleteFileW(w) ? 0 : fail();~	(void)w;¶	return remove(path);
 file: file_remove does not remove~test TESTS=file~~src/file/state.c~int file_remove(const char *path) { return unlink(path); }~int file_remove(const char *path) { (void)path; return 0; }
 eol: file_crlf drops every CR, not only the one before a LF~test TESTS=file~~src/file/eol.c~if (!(data[i] == '\r' && i + 1 < n && data[i + 1] == '\n')) data[j++] = data[i];~if (data[i] != '\r') data[j++] = data[i];
+file: file_root looks only in the file's own directory~test TESTS=file~~src/file/root.c~		*s = 0;¶~		*s = 0;¶		if (*out) break;¶
+win: file_root takes only '/' as a separator~win WIN=file~~src/file/root.c~		if (*s == '\\') r = s; else~		if (*s == '|') r = s; else
+win: file_id cannot open a directory (no FILE_FLAG_BACKUP_SEMANTICS), so file_root misses .git~win WIN=file~~src/file/win.c~OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);~OPEN_EXISTING, 0, NULL);

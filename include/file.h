@@ -89,6 +89,10 @@ int file_remove(const char *path);
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The
    directory must exist.  0 ok, -1 error. */
 int  file_full(const char *path, char *out);
+/* The project of file (absolute, PATH_MAX): into out the nearest directory
+   above it holding one of marks (".git": lspconfig's root_pattern,
+   projectile's root); 0, or -1 with out the file's own directory. */
+int  file_root(const char *file, const char *const *marks, char *out);
 
 /* Crash journal (Vim's swap file; Neovim's place for it): the buffer as it
    was when journalling started (its base: the bytes, the core's state flags
