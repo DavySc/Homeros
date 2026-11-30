@@ -42,8 +42,8 @@ dashboard: the picture ignores the 18 lines below it~test TESTS=tools_dash~~src/
 dashboard: the picture needs no spare columns~test TESTS=tools_dash~~src/tools/dash.c~e->cols >= ART_COLS + 6~e->cols >= ART_COLS
 dashboard: the cheeks in the frog's face~test TESTS=tools_dash~~src/tools/dash.c~case 'k': return FACE_DASHBOARD_FROG_CHEEK;~case 'k': return FACE_DASHBOARD_FROG;
 dashboard: the picture one column right~test TESTS=tools_dash~~src/tools/dash.c~int x0 = col + (WIDTH - ART_COLS) / 2;~int x0 = col + (WIDTH - ART_COLS) / 2 + 1;
-recent: the current file listed~test TESTS=tools_pick~~src/tools/pick.c~		int want = n < sizeof f && strcmp(f, cur) && stat(f, &st) == 0;~		int want = n < sizeof f && stat(f, &st) == 0;
-recent: a missing file listed~test TESTS=tools_pick~~src/tools/pick.c~		int want = n < sizeof f && strcmp(f, cur) && stat(f, &st) == 0;~		int want = n < sizeof f && strcmp(f, cur) && (stat(f, &st) == 0 || 1);
+recent: the current file listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur)) && stat~(P.what == PICK_PROJECTS || strcmp(f, cur) || 1) && stat
+recent: a missing file listed~test TESTS=tools_pick~~src/tools/pick.c~strcmp(f, cur)) && stat(f, &st) == 0;~strcmp(f, cur)) && (stat(f, &st) == 0 || 1);
 recent: a file listed twice~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t k = first; k < P.nit && want; k++) want = ~		for (size_t k = first; k < P.nit && 0; k++) want = 
 smart: a recent file listed again by rg~test TESTS=tools_pick~~src/tools/pick.c~P.nit && (P.it[k].buf || P.it[k].recent); k++)~P.nit && P.it[k].buf; k++)
 smart: a recent file's frecency not seeded from its mtime~test TESTS=tools_pick~~src/tools/pick.c~	if (i->recent) return stat(f, &st) ? 0 : exp(-LAMBDA * (now - (double)st.st_mtime));~	(void)st;
@@ -106,14 +106,21 @@ main: Ctrl+Z suspends the editor while the terminal is open (ctrlz.py)~test TEST
 tools: vim.trim keeps trailing blanks (picker prompt, oil names)~test TESTS=tools_match~~src/tools/match.c~	while (n && match_space((unsigned char)(*s)[n - 1])) n--;¶~¶
 tools: a tab is not a blank (Lua's %s)~test TESTS=tools_match~~src/tools/match.c~(c >= '\t' && c <= '\r')~(c > '\t' && c <= '\r')
 main: which-key's panel under the start screen (start.py)~test TESTS=shada~~src/main.c~tools_draw(&e, g), keys_draw(&e, g)~keys_draw(&e, g), tools_draw(&e, g)
-picker: git never lists a project's files~test TESTS=tools_pick~~src/tools/pick.c~	if (what == PICK_SMART || what == PICK_FILES) files(!P.git);~	if (what == PICK_SMART || what == PICK_FILES) files(1);
+picker: git never lists a project's files~test TESTS=tools_pick~~src/tools/pick.c~files(!git);~files(1 + 0 * git);
 picker: a failing git lists nothing~test TESTS=tools_pick~~src/tools/pick.c~		if (P.what != PICK_GREP && !P.finder && n) files(1);~		(void)0;
 picker: a project's file opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	if (!absolute(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;~	(void)j;
 picker: CTRL-S and CTRL-V split the other way~test TESTS=tools_pick~~src/tools/pick.c~core_split(e, k == 22, 0)~core_split(e, k == 19, 0)
-picker: the cwd, not the current file's project~test TESTS=tools_pick~~src/tools/pick.c~	int git = e->buf->path && !file_root(e->buf->full, git_mark, d);~	int git = 0;
+picker: the cwd, not the current file's project~test TESTS=tools_pick~~src/tools/pick.c~	int git = !file_root(e->buf->path ? e->buf->full : f, git_mark, r);~	int git = !file_root(f, git_mark, r);
 picker: CTRL-T opens no frame~test TESTS=tools_pick~~src/tools/pick.c~k == 20 ? core_tabnew(e, NULL) : 0~0
-picker: a project opens as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (projects) { pick(e, PICK_FILES, abs, 1); return; }~
+picker: a project opens as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (what == PICK_PROJECTS) { pick(e, PICK_FILES, abs, 1); return; }~	(void)what;
 picker: git's NUL-ended names run together~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';~		for (size_t i = 0; i < k; i++) c[i] = b[i];
 picker: the current file's project not listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur))~strcmp(f, cur)
 picker: the last picker's preview left in an empty one~test TESTS=tools_pick~~src/tools/pick.c~	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */~	P.pvfor = -1;
 picker: SPC p p opens the file manager~test TESTS=tools_pick~~src/keys/keys.c~if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else~if (0) tools_pick(e, PICK_PROJECTS); else
+picker: git output past the first read dropped~test TESTS=tools_pick~~src/tools/pick.c~		b += k, n -= k;~		b += k, n = 0;
+picker: file_root takes the outermost project, not the nearest~test TESTS=tools_pick~~src/file/root.c~				strcpy(out, d);¶				return 0;¶			}¶	}¶	return -1;~				strcpy(out, d); file = NULL;¶			}¶	}¶	return file ? -1 : 0;
+picker: the preview opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	FILE *fp = fopen(abs, "r");~	FILE *fp = fopen(f, "r");
+picker: grep searches the cwd, not the project~test TESTS=tools_pick~~src/tools/pick.c~	P.proc = proc_spawn(argv, P.cwd, on_out, (void *)(intptr_t)P.gen);~	P.proc = proc_spawn(argv, P.what == PICK_GREP ? "." : P.cwd, on_out, (void *)(intptr_t)P.gen);
+picker: no file open, the cwd's project not looked for~test TESTS=tools_pick~~src/tools/pick.c~e->buf->path ? e->buf->full : f, git_mark, r)~e->buf->path ? e->buf->full : "", git_mark, r)
+picker: a conflicted file listed once per index stage~test TESTS=tools_pick~~src/tools/pick.c~"--exclude-standard", "--deduplicate", NULL~"--exclude-standard", NULL
+picker: git's / names kept on Windows, a buffer's file listed twice~win WIN=tools~~src/tools/pick.c~if (c[i] == '/') c[i] = '\\';~if (c[i] == '/') c[i] = '/';

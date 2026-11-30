@@ -153,13 +153,20 @@ static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n
 static void projects(void)
 {
 	CHECK(!system("mkdir -p proj/sub proj/build proj/.github proj2 && cd proj && git init -q && printf 'build/\\n' > .gitignore"
-	              " && touch a.c sub/b.c build/x.o .github/ci.yml && git add a.c .gitignore && cd ../proj2 && git init -q && touch c.c"));
+	              " && touch a.c build/x.o .github/ci.yml && printf 'needle\\n' > sub/b.c && printf 'previewme\\n' > sub/p.c && git add a.c .gitignore"
+	              " && cd ../proj2 && git init -q && touch c.c"));
 	CHECK(!core_edit_file(&e, "proj2/c.c", 0) && !core_edit_file(&e, "proj/sub/b.c", 0));
-	expect_set(PICK_FILES, "", ".github/ci.yml|.gitignore|a.c|sub/b.c|");
+	expect_set(PICK_FILES, "", ".github/ci.yml|.gitignore|a.c|sub/b.c|sub/p.c|");
 	/* a git that fails: rg lists them, hidden files left out as fd's */
 	setenv("GIT_DIR", "/nonexistent", 1);
-	expect_set(PICK_FILES, "", "a.c|sub/b.c|");
+	expect_set(PICK_FILES, "", "a.c|sub/b.c|sub/p.c|");
 	unsetenv("GIT_DIR");
+	/* grep and the preview in the project too, not in the cwd */
+	expect_grep("needle", "sub/b.c:1|");
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("sub/p");
+	CHECK(drawn("previewme"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* Enter opens the project's a.c, not the cwd's */
 	choose(PICK_FILES, "a.c", KEY_ENTER);
 	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
@@ -180,6 +187,28 @@ static void projects(void)
 	type("b.c");
 	CHECK(tools_key(&e, KEY_ENTER));
 	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	/* Enter on a project opens its files */
+	choose(PICK_PROJECTS, "proj2", KEY_ENTER);
+	type("c.c");
+	CHECK(tools_key(&e, KEY_ENTER));
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj2/c.c"));
+	/* the nearest project, not the outermost */
+	CHECK(!system("mkdir -p outer/inner && cd outer && git init -q && touch o.c && cd inner && git init -q && touch i.c"));
+	CHECK(!core_edit_file(&e, "outer/inner/i.c", 0));
+	expect_set(PICK_FILES, "", "i.c|");
+	/* no file (the start screen, :enew): the cwd's project, with git alone
+	   on PATH as in the Windows zip; its output past one read (git -z), and
+	   a file in a merge conflict (three index stages) listed once */
+	CHECK(!system("mkdir -p gitbin many && ln -sf \"$(command -v git)\" gitbin/git && cd many && git init -q && git config user.name t"
+	              " && git config user.email t@e && echo a > a.c && git add a.c && git commit -qm a && git checkout -qb b && echo b > a.c"
+	              " && git commit -qam b && git checkout -q - && echo c > a.c && git commit -qam c && { git merge -q b >/dev/null 2>&1; true; }"
+	              " && for i in $(seq 100 599); do : > long-name-$i.c; done"));
+	char *path = strdup(getenv("PATH"));
+	CHECK(path && !setenv("PATH", "/tmp/hp/gitbin", 1) && !chdir("many") && !core_edit_file(&e, "", 0));
+	expect_set(PICK_FILES, "^a.c", "a.c|");
+	expect_set(PICK_FILES, "599", "long-name-599.c|");
+	CHECK(!chdir("..") && !setenv("PATH", path, 1));
+	free(path);
 	/* SPC p p opens the projects */
 	keys_input(&e, ' ', 1); keys_input(&e, 'p', 1); keys_input(&e, 'p', 0);
 	CHECK(drawn(" Projects "));

@@ -4,7 +4,8 @@
    v:oldfiles is listed once, the current buffer and homeros' own files are
    left out, and the frecency file is written and read back (the smart
    picker ranks a visited file first), the files picker never runs
-   find.exe, and :make's errors name C:\ paths.  The terminal (Ctrl+.)
+   find.exe, a git project's files come from git alone, in '\' spelling,
+   and :make's errors name C:\ paths.  The terminal (Ctrl+.)
    runs cmd.exe on a pseudo-console. */
 #ifdef _WIN32
 #include <windows.h>
@@ -112,6 +113,24 @@ int main(void)
 	rows(got, sizeof got);
 	if (got[0] || strcmp(e.msg, "No supported finder found: `fd` `fdfind` `rg`")) { fprintf(stderr, "files: %s / %s\n", got, e.msg); CHECK(0); }
 	tools_key(&e, KEY_ESC);
+	/* a git project with only git on PATH, as the Windows zip (git_win.c
+	   stands in for it): its names, printed with '/', spelled as the
+	   buffers' '\', so a file both open and listed shows once */
+	_mkdir("proj"); _mkdir("proj\\.git"); _mkdir("proj\\sub");
+	put("proj\\a.txt", "a\n"); put("proj\\sub\\zqc.txt", "c\n"); put("proj\\sub\\onlygit.txt", "g\n");
+	CHECK(getenv("GITBIN"));
+	snprintf(st, sizeof st, "PATH=%s;C:\\windows\\system32", getenv("GITBIN"));
+	CHECK(!_putenv(st));
+	CHECK(!core_edit_file(&e, "proj\\sub\\zqc.txt", 0) && !core_edit_file(&e, "proj\\a.txt", 0));
+	for (const char *const *p = (const char *const[]){ "onlygit", "zqc", NULL }; *p; p++) {
+		CHECK(!tools_pick(&e, PICK_SMART));
+		for (const char *k = *p; *k; k++) CHECK(tools_key(&e, *k));
+		for (int i = 0; i < 30; i++) loop_once(100);
+		rows(got, sizeof got);
+		if (**p == 'o' ? strcmp(got, "sub\\onlygit.txt|") : !strstr(got, "sub\\zqc.txt|") || strstr(got, "sub/zqc.txt")) { fprintf(stderr, "git: %s: %s\n", *p, got); CHECK(0); }
+		tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	}
+	CHECK(!_putenv("PATH=C:\\windows\\system32"));
 	/* :make through cmd.exe: dotnet's C:\...\file(line,col), its drive
 	   letter's colon part of the path */
 	snprintf(f, sizeof f, "echo %s\\sub\\zqc.txt(1,1): error CS1002: ; expected", d);
@@ -135,7 +154,7 @@ int main(void)
 	CHECK(!strstr(got, "zqWindows_NT|"));   /* its exit closed the float */
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe\n");
 	return 0;
 }
 #else
