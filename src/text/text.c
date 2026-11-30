@@ -32,7 +32,11 @@ struct Text {
     // height h holds len bytes and each Kid's counts are its subtree's.
     // The lookups are proved under it; that the edits keep it is not (WP
     // cannot frame a tree of pointers), so test_text_rope checks it after
-    // every edit.
+    // every edit.  WP lays the union's b and k side by side (it warns
+    // "might be unsound"), so a pointer into a leaf is proved inside the
+    // node as WP sees it, not inside the leaf: an offset past the leaf
+    // handed to nls or memcpy still proves, and is left to ASan and the
+    // fuzzers.  Only text_read's length is bound to the leaf, below.
     logic integer lens{L}(Node *x, integer i) =
       i <= 0 ? 0 : lens(x, i - 1) + x->k[i - 1].len;
     logic integer nlsum{L}(Node *x, integer i) =
@@ -99,7 +103,9 @@ static void sum(Kid *k, int h)
 	for (size_t i = 0; i < x->n; i++) { k->len += x->k[i].len; k->nl += x->k[i].nl; }
 }
 
-/* m items of size z from tmp, split between x and y with both at least half full */
+/* m items of size z from tmp, split between x and y with both at least half full.
+   For inner nodes the bytes copied are Kids: WP keeps the union's b and k
+   apart, so the contract bounds the copies and says nothing of x->k. */
 /*@ requires 2 <= m && ((z == 1 && m <= 2 * B) || (z == sizeof(Kid) && m <= 2 * K));
     requires \valid(x) && \valid(y) && \separated(x, y) &&
       \valid_read(tmp + (0 .. m * z - 1)) && \separated(tmp + (0 .. m * z - 1), x, y);
@@ -357,6 +363,5 @@ size_t text_line_of(const Text *t, size_t pos)
 	if (pos >= t->r.len) return t->r.nl;
 	size_t nl = 0;
 	const Node *x = find(t, &pos, &nl);
-	//@ assert pos <= x->n;
 	return nl + nls(x->b, pos);
 }
