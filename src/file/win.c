@@ -310,6 +310,29 @@ int state_sync_dir(const char *name)
 	return 0;
 }
 
+/* a symbolic link or junction to a directory is kind 2; other reparse
+   points (OneDrive's files on demand) are what they hold */
+int dir_read(const char *dir, FileEnts *e)
+{
+	wchar_t w[PATH_MAX + 2];
+	WIN32_FIND_DATAW f;
+	if (wide(dir, w)) return -1;
+	wcscat(w, L"\\*");
+	HANDLE h = FindFirstFileW(w, &f);
+	if (h == INVALID_HANDLE_VALUE) return fail();
+	int r = 0;
+	do {
+		char n[PATH_MAX];
+		if (!wcscmp(f.cFileName, L".") || !wcscmp(f.cFileName, L"..")) continue;
+		if (!WideCharToMultiByte(CP_UTF8, 0, f.cFileName, -1, n, sizeof n, NULL, NULL)) { r = fail(); break; }
+		DWORD a = f.dwFileAttributes;
+		int link = a & FILE_ATTRIBUTE_REPARSE_POINT && (f.dwReserved0 == IO_REPARSE_TAG_SYMLINK || f.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+		r = ents_add(e, n, !(a & FILE_ATTRIBUTE_DIRECTORY) ? 0 : link ? 2 : 1);
+	} while (!r && FindNextFileW(h, &f));
+	FindClose(h);
+	return r;
+}
+
 int file_remove(const char *path)
 {
 	wchar_t w[PATH_MAX];

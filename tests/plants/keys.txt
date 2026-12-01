@@ -347,3 +347,5 @@ keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/ke
 keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: a 4-key map overflows the typed keys~test TESTS=keys_map~~src/keys/keys.c~static int lead[4], nlead;~static int lead[3], nlead;
+keys: SPC o a m runs the agenda unprompted~test TESTS=keys_map~~src/keys/keys.c~			if (m[3] == 'm' || m[3] == 'M') cmdline~			if (0) cmdline

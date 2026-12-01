@@ -135,6 +135,8 @@ ifneq ($(wildcard src/org/*.c),)
 	python3 tools/org_conform.py -f build/san/org_drv $(ORG_N) $${SEED:-1}
 	python3 tools/org_conform.py -t build/san/org_drv $$(($(ORG_N) / 4)) $${SEED:-1}
 	python3 tools/org_conform.py -s build/san/org_drv $(ORG_N) $${SEED:-1}
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/org_agenda_drv tests/org_agenda_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
+	python3 tools/org_agenda.py build/san/org_agenda_drv $$(($(ORG_N) / 4)) $${SEED:-1}
 endif
 
 # Neovim's undo tree against UndoTree.tla's rules (package 2's oracle);
