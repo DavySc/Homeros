@@ -176,9 +176,7 @@ core: an empty line's end-of-line cell drawn CurSearch (test_core_search)~test T
 core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			loop_watch(b->watch, on_watch, e);~			(void)on_watch;
 core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && area~syn && w->conceal && (hide || 1) && area
 core: the cursor line is concealed in Insert mode (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~e->mode == MODE_INSERT ? 'i' : e->mode~e->mode == MODE_INSERT ? 'n' : e->mode
-core: the cursor line is not concealed in Normal mode ('concealcursor' ignored) (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && cm && strchr
 core: an Org buffer's 'concealcursor' is empty (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~b->concealcursor = "n";~b->concealcursor = NULL;
-core: the cursor stays at its unconcealed column on a concealed line (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0 && cur && nc;
 core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);~w->frame->s.wcol = c;
 core: a hidden cell does not reach the column after it (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v >= vcur)
 core: the cursor on a Tab is its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v0 : v0;
@@ -316,9 +314,10 @@ core: the LSP float not kept on the screen's right edge (test_core_markdown)~tes
 core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)
 core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
 core: core_buf_fill keeps the undo history of the text it replaced~test TESTS=tools_oilbuf~~src/core/core.c~	Undo *u = undo_new();¶	if (u) {~	Undo *u = NULL;¶	if (u) {
-core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~	        || (cm && strchr(~	        || (0 && strchr(
-core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~if (nc && !j && w == typing && l == w->line && i == w->col) w->frame->s.wcol = c;~(void)0;
+core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && strchr
+core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0;
 core: concealcursor's modes ignored, any set one conceals~test TESTS=tools_oilbuf~~src/core/draw.c~|| (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));~|| cm;
 core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {~	if (0) {
 core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
 core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/core.c~return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);~return tools_oil(e, b->path + 6);
+core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~

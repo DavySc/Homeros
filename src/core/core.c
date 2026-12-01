@@ -303,6 +303,7 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 			w->line = l < last ? l : last;
 			w->col = w->want = 0;
 			if (w->top > w->line) w->top = w->line;
+			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */
 		}
 	core_changed = 1;
 }
