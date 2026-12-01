@@ -64,7 +64,7 @@ static int seen(void *ctx, const char *name, int kind)
 static char *text_of(Editor *e, const char *path, size_t *n)
 {
 	char full[PATH_MAX];
-	int ok = 0 && !file_full(path, full);
+	int ok = !file_full(path, full);
 	for (Buf *b = e->bufs; ok && b; b = b->next)
 		if (b->full && !strcmp(b->full, full)) {
 			char *s = malloc(text_len(b->text) + 1);
@@ -123,7 +123,15 @@ int org_agenda_open(Editor *e, int key, const char *match)
 	A.nr = e->buf->nr;
 	e->buf->nomodifiable = e->buf->nonumber = 1;
 	e->buf->status = "*Org Agenda*";
-	return fill(e);
+	if (fill(e)) return -1;
+	/* org-agenda-list leaves point on today's date line: the day lines are
+	   the ones not indented after the first */
+	for (size_t l = 1, k = 0; A.key == 'a' && today >= A.day && today < A.day + A.span && l < core_lines(e); l++) {
+		size_t n;
+		const unsigned char *t = core_line(e, l, &n);
+		if (n && t[0] != ' ' && k++ == (size_t)(today - A.day)) { core_goto(e, l, 0); break; }
+	}
+	return 0;
 }
 
 /* RET and TAB: the entry's file at its marker */

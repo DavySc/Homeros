@@ -65,6 +65,7 @@ int main(void)
 
 	feed(&e, " oaa");
 	CHECK(e.buf->nomodifiable && shows(&e, f, 2, 'a', "", monday));
+	CHECK(e.win->line == 1 + (size_t)(today - monday));   /* on today's line, as Org leaves point; no entries before today here */
 	feed(&e, "vd");
 	CHECK(shows(&e, f, 2, 'd', "", today));
 	feed(&e, "f");

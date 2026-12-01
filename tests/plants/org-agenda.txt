@@ -20,3 +20,4 @@ org-agenda: a directory's own files before its subdirectories'~test TESTS=org_vi
 org-agenda: an open buffer's unsaved text not read~test TESTS=org_view~~src/org/view.c~	int ok = !file_full(path, full);~	int ok = 0 && !file_full(path, full);
 org-agenda: f moves one day in the week view~test TESTS=org_view~~src/org/view.c~A.day += key == 'f' ? A.span : -A.span;~A.day += key == 'f' ? 1 : -A.span;
 org-agenda: RET to the line's start, not the entry's marker~test TESTS=org_view~~src/org/view.c~	core_goto(e, ln, p - text_line_start(e->buf->text, ln));~	core_goto(e, ln, 0);
+org-agenda: the week opens on its first line, not today's~test TESTS=org_view~~src/org/view.c~k++ == (size_t)(today - A.day)~k++ == 0
