@@ -399,16 +399,17 @@ void adjust_cursor_eol(void)
 	}
 }
 
+void buf_changed(void) { gen++; }
 /* changed_common()'s check_visual_pos(): a change while Visual mode is on
    (a drag in Insert mode starts it) keeps its start on the text */
-void buf_changed(void)
+static int edited(int r)
 {
 	gen++;
-	if (!VIsual_active) return;
+	if (!VIsual_active) return r;
 	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };
 	else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
+	return r;
 }
-static int edited(int r) { buf_changed(); return r; }
 
 int replace_bytes(long l, long col, long ndel, const char *ins, long nins)
 {

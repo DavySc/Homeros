@@ -361,7 +361,7 @@ keys: "." after an operator with a click counts the repeated click as a second o
 keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
 keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
 keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();~		ins_esc(0);
-keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	if (!VIsual_active) return;~	return;
+keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	if (!VIsual_active) return r;~	return r;
 keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		if (dragwin) did_drag |= ~		if (0) did_drag |= 
 keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
 keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
