@@ -175,7 +175,7 @@ int main(void)
 	/* a directory copied into itself: said, nothing done */
 	at("sub/");
 	type("yy\rp:w\r");
-	CHECK(strstr(e.msg, "cycle") && !strstr(screen(), "[Y]es") && core_modified(e.buf));
+	CHECK(strstr(e.msg, "cycle") && !strstr(screen(), "[Y]es") && core_modified(e.buf) && e.win->line == 1);   /* the cursor stays on the pasted line */
 	type(":e!\r-");
 
 	/* a directory that cannot be read says why (one not there is empty,
