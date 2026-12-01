@@ -7,7 +7,6 @@
 
 volatile long long counts[5], handled;   /* one for each of the four threads that stay, one for the short-lived */
 volatile int quit;
-volatile DWORD let_go;   /* the last short-lived thread whose CreateThread has returned: it is no longer held by its maker */
 
 /* counts[i] += n, written out so that the first instruction torn by a trap byte does harm: without its first byte it
    leaves half of the address in rax, and a thread that went on behind a trap byte faults (stress_target.c, Whole). */
@@ -33,20 +32,24 @@ static LONG WINAPI handler(EXCEPTION_POINTERS *x)
 	return EXCEPTION_CONTINUE_EXECUTION;
 }
 
+/* CreateThread makes a thread suspended and lets it go on its way out: a step that holds its maker in between leaves the
+   new thread held by its maker, held or not by the debugger, and the debugger's hold cannot be seen (PR 193's review).
+   NtCreateThreadEx makes it running from the start. */
+typedef LONG WINAPI Create(HANDLE *, ACCESS_MASK, void *, HANDLE, void *, void *, ULONG, SIZE_T, SIZE_T, SIZE_T, void *);
+
 int main(void)
 {
+	Create *create = (Create *)(void (*)(void))GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtCreateThreadEx");
 	char text[200];
 	AddVectoredExceptionHandler(1, handler);
-	snprintf(text, sizeof text, "spin %p %p %p %p %p %p %p", (void *)first, (void *)second, (void *)third, (void *)counts, (void *)&quit, (void *)&handled, (void *)&let_go);
+	snprintf(text, sizeof text, "spin %p %p %p %p %p %p", (void *)first, (void *)second, (void *)third, (void *)counts, (void *)&quit, (void *)&handled);
 	for (INT_PTR i = 0; i < 3; i += 1) CreateThread(NULL, 0, worker, (void *)i, 0, NULL);
 	for (int n = 0; !quit; n += 1) {
 		OutputDebugStringA(text);
 		if (n % 8 == 7) RaiseException(0xe0000001, 0, 0, NULL);
 		for (int i = 0; i < 100000; i += 1) first(3), second(3);   /* this thread is busy too */
-		DWORD id;
-		let_go = 0;   /* a new thread may get the id of the last, which has ended */
-		HANDLE h = CreateThread(NULL, 0, brief, (void *)(INT_PTR)4, 0, &id);
-		let_go = id;
+		HANDLE h;
+		if (create(&h, THREAD_ALL_ACCESS, NULL, GetCurrentProcess(), (void *)brief, (void *)(INT_PTR)4, 0, 0, 0, 0, NULL)) return 1;
 		WaitForSingleObject(h, INFINITE);
 		CloseHandle(h);
 	}

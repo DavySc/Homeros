@@ -22,7 +22,7 @@ static uint32_t rnd(uint32_t n) { seed = seed * 1664525u + 1013904223u; return (
 int main(int argc, char **argv)
 {
 	if (argc < 4) return 2;
-	uint32_t rounds = (uint32_t)atoi(argv[2]), round = 0, seen[TARGET_EXIT + 1] = {0}, halts = 0, behind = 0, in_step = 0, checked = 0;
+	uint32_t rounds = (uint32_t)atoi(argv[2]), round = 0, seen[TARGET_EXIT + 1] = {0}, halts = 0, behind = 0, in_step = 0;
 	uint32_t live[64], lives = 0;
 	seed = (uint32_t)atoi(argv[3]);
 	Target *t;
@@ -37,7 +37,7 @@ int main(int argc, char **argv)
 	} else t = target_open(argv[1], 0, &image);
 	if (!t) FAIL("cannot open the target");
 	if (image.kind != TARGET_MODULE || !strstr(image.text, "spin.exe") || !target_read(t, image.addr, mz, 2) || memcmp(mz, "MZ", 2)) FAIL("the program is not where the first event says");
-	unsigned long long fn[3] = {0}, counts = 0, quit = 0, handled = 0, let_go = 0;
+	unsigned long long fn[3] = {0}, counts = 0, quit = 0, handled = 0;
 	uint32_t raised = 0;
 	uint64_t traps[4];
 	uint8_t own[3], now[3];
@@ -45,11 +45,11 @@ int main(int argc, char **argv)
 	TargetEvent e = {.kind = TARGET_RUNNING};
 	int mover = 0;
 	bool known = false;   /* the program has said where its functions are, and a stop without traps has shown their bytes */
-	/* Under Wine a thread begun during a step is held only now and then in a way the check can see (below): it runs on
-	   past its rounds until that has happened once. Windows begins one during a step about once in 10,000 rounds
-	   (CI's debug-windows job), so there it is not asked for. */
+	/* Under Wine it runs on past its rounds until a thread has begun during a step (4 to 22 in 2,000 rounds, measured), so
+	   that the check below has run. Windows begins one during a step about once in 10,000 rounds (CI's debug-windows
+	   job), so there it is not asked for. */
 	bool wine = GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_version") != NULL;
-	for (; round < rounds || (wine && !checked && round < 20 * rounds); round += 1) {
+	for (; round < rounds || (wine && !in_step && round < 20 * rounds); round += 1) {
 		/* a run: random traps, one of them sometimes twice; or one instruction of the thread that stopped last, now and then halted at once */
 		uint32_t trap_count = 0, step = (e.kind == TARGET_TRAP || e.kind == TARGET_STEP) && rnd(3) == 0 ? e.thread : 0;
 		bool rush = step && rnd(8) == 0;
@@ -63,19 +63,14 @@ int main(int argc, char **argv)
 			if (e.kind == TARGET_LATE && e.code == 0) FAIL("a late trap event found its thread already put back");
 			if (e.kind == TARGET_MODULE && !strstr(e.text, ".dll") && !strstr(e.text, ".DLL")) FAIL("a module without its path: '%s'", e.text);
 			if (e.kind == TARGET_THREAD && lives < 64) live[lives++] = e.thread;
-			/* it is held like the others. Its suspend count shows that only once its maker has let it go: CreateThread
-			   makes a thread suspended and resumes it on its way out, and a maker held by the step may not have got
-			   there (PR 193's review: 34 of 88 such threads read 1 with the step holding nothing). spin says which
-			   thread it last let go; that one, unheld, reads 0. */
-			DWORD last = 0;
-			if (e.kind == TARGET_THREAD && step && (in_step += 1, target_read(t, let_go, &last, sizeof last)) && last == e.thread) {
+			if (e.kind == TARGET_THREAD && step) {   /* it is held like the others (asked of the system: whether it would have run far enough to be seen is a matter of luck) */
 				HANDLE h = OpenThread(THREAD_SUSPEND_RESUME, FALSE, e.thread);
 				DWORD held = SuspendThread(h);
-				ResumeThread(h), CloseHandle(h), checked += 1;
+				ResumeThread(h), CloseHandle(h), in_step += 1;
 				if (held == 0 || held == (DWORD)-1) FAIL("a thread begun during a step is not held");
 			}
 			for (uint32_t i = 0; e.kind == TARGET_THREAD_GONE && i < lives; i += 1) if (live[i] == e.thread) live[i--] = live[--lives];
-			if (e.kind == TARGET_OUTPUT && !fn[0] && (e.code < 5 || sscanf(e.text, "spin %llx %llx %llx %llx %llx %llx %llx", &fn[0], &fn[1], &fn[2], &counts, &quit, &handled, &let_go) != 7)) FAIL("unexpected debug text");
+			if (e.kind == TARGET_OUTPUT && !fn[0] && (e.code < 5 || sscanf(e.text, "spin %llx %llx %llx %llx %llx %llx", &fn[0], &fn[1], &fn[2], &counts, &quit, &handled) != 6)) FAIL("unexpected debug text");
 			if (stopped || (step && !rush) || (!rush && GetTickCount() - start < halt_after)) {
 				if (GetTickCount() - start > 20000) FAIL("no stop in 20 s (step of thread %u)", step);
 				continue;
@@ -114,7 +109,7 @@ int main(int argc, char **argv)
 		if (!target_read(t, counts, after, sizeof after) || memcmp(before, after, sizeof after) != 0) FAIL("the target moves while stopped");
 	}
 	for (int i = 0; i < 5; i += 1) if (!known || after[i] <= first[i]) FAIL("thread %d of the target got nowhere", i);
-	if (!seen[TARGET_TRAP] || !seen[TARGET_STEP] || !halts || !seen[TARGET_MODULE] || !seen[TARGET_THREAD] || !seen[TARGET_THREAD_GONE] || !seen[TARGET_OUTPUT] || !raised || (wine && !checked)) FAIL("a kind of event never came");
+	if (!seen[TARGET_TRAP] || !seen[TARGET_STEP] || !halts || !seen[TARGET_MODULE] || !seen[TARGET_THREAD] || !seen[TARGET_THREAD_GONE] || !seen[TARGET_OUTPUT] || !raised || (wine && !in_step)) FAIL("a kind of event never came");
 	/* An exception the target stands on is still to be handled, and so is one whose thread has not run since it was
      reported (a stop came first, then steps of another thread): the program runs on until none is on its way.
      One that the program was never given stays missing. Then tell it to quit. */
@@ -134,7 +129,7 @@ int main(int argc, char **argv)
 	}
 	if (e.code != 7) FAIL("exit code %llu", (unsigned long long)e.code);
 	target_close(t);
-	printf("stress_target: %u rounds: %u trap stops, %u steps, %u halts, %u late events, %u times a thread stood behind a trap byte at a stop, %u threads begun (%u during a step, %u of them let go by their maker and seen held), %u debug strings, %u exceptions handled by the program\n",
-	       round, seen[TARGET_TRAP], seen[TARGET_STEP], halts, seen[TARGET_LATE], behind, seen[TARGET_THREAD], in_step, checked, seen[TARGET_OUTPUT], raised);
+	printf("stress_target: %u rounds: %u trap stops, %u steps, %u halts, %u late events, %u times a thread stood behind a trap byte at a stop, %u threads begun (%u during a step), %u debug strings, %u exceptions handled by the program\n",
+	       round, seen[TARGET_TRAP], seen[TARGET_STEP], halts, seen[TARGET_LATE], behind, seen[TARGET_THREAD], in_step, seen[TARGET_OUTPUT], raised);
 	return 0;
 }
