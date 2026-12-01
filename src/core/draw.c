@@ -479,7 +479,7 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	   line nor in the Visual area; off counts the cells they freed on row
 	   orow, which a Tab gives back (fix_for_boguscols()) */
 	Conceal cs[64];
-	size_t nc = syn && w->conceal && !(w == typing && l == w->line) && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
+	size_t nc = syn && w->conceal && !(w == typing && l == w->line && !w->buf->concealcursor) && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
 	       ci = 0, off = 0;
 	int orow = r;
 	/* the diagnostics' underline: [a, z) of those over the line
@@ -551,6 +551,9 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			if (!w->wrap && d - off >= (size_t)tw) { drawn = 2; break; }
 			if (row >= w->h) { drawn = 0; break; }
 			int c = nw + (int)(w->wrap ? d % (size_t)tw : d) - (int)off;
+			/* a concealed cursor line (concealcursor): the cursor where its
+			   character is drawn, as win_line() moves w_wcol */
+			if (nc && !j && w == typing && l == w->line && i == w->col) w->frame->s.wcol = c;
 			unsigned char face = faced ? fc[i - f0] : 0;
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */

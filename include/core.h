@@ -76,6 +76,8 @@ typedef struct Buf {
 	   goals window, lsp_faces for a buffer with a server); NULL: syntax_faces */
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
+	int concealcursor;         /* 'concealcursor' nvic (oil's buffer): its conceal on the
+	                              cursor's line too, in every mode; else "" */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
 	                              edits refuse with E21; text_insert still writes */
 	struct LspDoc *lsp;        /* lsp.h; NULL: no language server for this file */

@@ -132,7 +132,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
 	{ " c", "+compile" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
-	{ " e", "File Explorer" },
+	{ " e", "File manager (oil)" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
 	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
@@ -420,8 +420,7 @@ static int map(Editor *e, int k)
 		switch (m[0] == '-' ? 'p' : !strcmp(m, " is") ? 's' : m[1]) {
 		case 'f': tools_pick(e, m[2] == 'f' ? PICK_SMART : m[2] == 'g' ? PICK_GREP : PICK_REGISTERS); break;
 		case ',': tools_pick(e, PICK_BUFFERS); break;
-		case 'e': tools_pick(e, PICK_EXPLORER); break;
-		case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
+		case 'e': case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
 		case 'u': if (m[2] == 'k') kitten_toggle(e);
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;
@@ -635,11 +634,16 @@ static void ex(void)
 	   (debug.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
-	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5);
-	if (nohl || ((make || conn || decl || dbg) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
+	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
+	k += (size_t)force;
+	if (nohl || ((make || conn || decl || dbg || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
+		/* :e[dit][!] [file] (ex_edit()): the file, made when written if
+		   it is not there yet; none is :e, the buffer read again */
+		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
 		else if (decl) sql_declare(E, a);

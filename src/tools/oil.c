@@ -1,19 +1,24 @@
 /* oil.nvim's model, from its Lua (the comments name the file): the cache
-   of entries by id, a directory's lines, and the lines back to actions.
-   POSIX only so far: the Windows build leaves it out (the editor does not
-   call it yet; tools_oil refuses on both). */
+   of entries by id, a directory's lines, and the lines back to actions;
+   then its buffer, maps and save.  POSIX only so far: the Windows build
+   leaves it out and tools_oil refuses there (pick.c). */
 #ifndef _WIN32
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "core.h"
 #include "match.h"
 #include "oil.h"
+#include "syntax.h"
+#include "term.h"
+#include "tools.h"
 
 /* cache.lua: entries by id; dir NULL once forgotten.  old marks the
    entries of a directory being read again (tmp_url_directory). */
@@ -233,6 +238,29 @@ static void push_err(Out *o, const char *msg, int buf, long line)
 	o->err[o->nerr++] = (OilError){ msg, buf, line };
 }
 
+long oil_head(const char *l, size_t n, size_t *name)
+{
+	if (n < 2 || l[0] != '/' || l[1] < '0' || l[1] > '9') return -1;
+	/* parse_line: ^/(%d+) (.+)$, then the icon column ^(%S+)%s+(.*)$ */
+	/* Lua's tonumber of a long id is a float no entry has: saturate */
+	const char *d = l + 1;
+	long v = match_num(&d, l + n);
+	size_t i = (size_t)(d - l);
+	if (i + 1 >= n || l[i] != ' ') return -2;
+	size_t r = ++i;
+	while (r < n && match_space((unsigned char)l[r])) r++;
+	/* parse_col's empty column: "-" and blanks */
+	size_t q = r;
+	if (q < n && l[q] == '-' && q + 1 < n && match_space((unsigned char)l[q + 1])) q++;
+	else {
+		while (q < n && !match_space((unsigned char)l[q])) q++;
+		if (q == r || q == n) return -3;
+	}
+	while (q < n && match_space((unsigned char)l[q])) q++;
+	*name = q;
+	return v;
+}
+
 /* parser.lua's M.parse for one buffer */
 static int parse(Out *o, int buf, const char *dir, const char *text, size_t len)
 {
@@ -249,26 +277,10 @@ static int parse(Out *o, int buf, const char *dir, const char *text, size_t len)
 		p += n + (z != NULL);
 		char *name = NULL, *link = NULL;
 		int etype, id = -1, isdir;
-		if (n >= 2 && l[0] == '/' && l[1] >= '0' && l[1] <= '9') {
-			/* parse_line: ^/(%d+) (.+)$, then the icon column ^(%S+)%s+(.*)$ */
-			/* Lua's tonumber of a long id is a float no entry has: saturate */
-			const char *d = l + 1;
-			long v = match_num(&d, l + n);
-			size_t i = (size_t)(d - l);
-			if (i + 1 >= n || l[i] != ' ') { push_err(o, "Malformed ID at start of line", buf, ln); continue; }
-			i++;
-			size_t r = i;
-			while (r < n && match_space((unsigned char)l[r])) r++;
-			/* parse_col's empty column: "-" and blanks */
-			size_t q = r;
-			if (q < n && l[q] == '-' && q + 1 < n && match_space((unsigned char)l[q + 1])) {
-				q++;
-				while (q < n && match_space((unsigned char)l[q])) q++;
-			} else {
-				while (q < n && !match_space((unsigned char)l[q])) q++;
-				if (q == r || q == n) { push_err(o, "Parsing icon failed", buf, ln); continue; }
-				while (q < n && match_space((unsigned char)l[q])) q++;
-			}
+		size_t q;
+		long v = oil_head(l, n, &q);
+		if (v < -1) { push_err(o, v == -2 ? "Malformed ID at start of line" : "Parsing icon failed", buf, ln); continue; }
+		if (v >= 0) {
 			if (!(name = trim(l + q, n - q))) goto out;
 			isdir = parsedir(name);
 			int noname = !name[0];       /* "/" alone too: parsedir first */
@@ -809,5 +821,260 @@ int oil_follow(const OilAction *a, char *path, size_t cap)
 	snprintf(t, sizeof t, "%s%s", a->dst, path + n);
 	snprintf(path, cap, "%s", t);
 	return 1;
+}
+
+/* --- the buffer "oil:///abs/dir/" (view.lua), its maps (actions.lua,
+   my-nvim's q) and its save (init.lua's BufWriteCmd) --- */
+
+/* an oil buffer's directory, NULL for any other buffer */
+static const char *dir_of(const Buf *b) { return b->path && !strncmp(b->path, "oil://", 6) ? b->path + 6 : NULL; }
+
+/* constrain_cursor "editable": never left of the name */
+void tools_moved(Editor *e)
+{
+	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
+	static int was;
+	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
+	was = e->mode;
+	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
+	size_t n, q;
+	const char *l = (const char *)core_line(e, e->win->line, &n);
+	if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);
+}
+
+/* render_buffer: the directory from the cache (read again first if
+   fetch), the cursor on the entry called name if it is there (view.lua's
+   last_cursor_entry), else on the line it was on.  A fill drops the undo
+   history, as oil's undolevels -1 around it does. */
+static int render(Editor *e, Buf *b, const char *name, int fetch)
+{
+	const char *d = dir_of(b);
+	char *s;
+	size_t n, line = SIZE_MAX, q;
+	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
+	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
+	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
+		k = strcspn(s + p, "\n");
+		long v = oil_head(s + p, k, &q);
+		if (v > 0 && !strcmp(E[v].name, name)) line = l;
+	}
+	core_buf_fill(e, b, s, n, line);
+	free(s);
+	if (e->buf == b) tools_moved(e);
+	return 0;
+}
+
+/* w:oil_original_buffer, for q: what a window showed before oil */
+typedef struct { const Win *w; int nr; } Orig;
+static Orig orig[16];
+static int norig;
+
+/* this window's newest, if that buffer is still there */
+static Buf *orig_of(Editor *e)
+{
+	for (int k = 1; k <= 16 && k <= norig; k++) {
+		const Orig *o = &orig[(norig - k) % 16];
+		if (o->w == e->win) return core_buf_find(e, o->nr);
+	}
+	return NULL;
+}
+
+static int show(Editor *e, const char *d, const char *name)
+{
+	char url[PATH_MAX + 8];
+	snprintf(url, sizeof url, "oil://%s", d);
+	Buf *b = e->bufs;
+	while (b && !(b->path && !strcmp(b->path, url))) b = b->next;
+	if (!dir_of(e->buf)) orig[norig++ % 16] = (Orig){ e->win, e->buf->nr };
+	if (b ? core_buf_enter(e, b) : core_edit_file(e, "", 0)) return -1;
+	b = e->buf;
+	/* BufEnter: the alternate file is the buffer before oil */
+	Buf *o = orig_of(e);
+	if (o) e->win->alt = o;
+	if (!b->path) {
+		if (!(b->path = b->full = strdup(url))) { core_msg(e, "out of memory"); return -1; }
+		b->syn = syntax_open(url, b->text);
+		b->concealcursor = 1;
+	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */
+	return render(e, b, name, 1);
+}
+
+int tools_oil(Editor *e, const char *dir)
+{
+	char d[PATH_MAX + 1], name[PATH_MAX] = "";
+	const char *cur = dir_of(e->buf), *f = cur ? cur : e->buf->full, *s;
+	if (dir) snprintf(d, sizeof d - 1, "%s", dir);
+	else if (f && (s = strrchr(f, '/')) && (s[1] || s > f)) {
+		/* get_buffer_parent_url: above an oil buffer's directory, a file's
+		   own; the cursor goes to the name it came from */
+		size_t k = strlen(f) - (cur && f[1]);   /* "/a/b/": "/a/b" */
+		for (s = f + k; s > f && s[-1] != '/'; s--) {}
+		snprintf(name, sizeof name, "%.*s", (int)(f + k - s), s);
+		snprintf(d, sizeof d - 1, "%.*s", (int)(s - f), f);
+	} else if (!getcwd(d, sizeof d - 1)) { core_msg(e, "%s", oil_errname(errno)); return -1; }
+	size_t k = strlen(d);
+	if (!k || d[k - 1] != '/') d[k] = '/', d[k + 1] = 0;
+	return show(e, d, name);
+}
+
+/* the actions waiting for an answer in confirmation.lua's float, or a
+   changed buffer to drop on C-l (refresh's "Discard changes?") */
+static struct { OilAction *a; int n; Buf *discard; } C;
+
+/* fs.shorten_path: under the cwd relative, else under ~ as ~/, whichever is shorter */
+static void short_path(char *out, size_t cap, const char *p, int dir)
+{
+	char cwd[PATH_MAX];
+	const char *h = getenv("HOME"), *r = p;
+	size_t n = strlen(p), k;
+	if (getcwd(cwd, sizeof cwd) && (r = path_rel(cwd, strlen(cwd), p, &n)) == p) n = strlen(p);
+	if (!n) r = ".", n = 1;
+	if (h && (k = strlen(h)) && !strncmp(p, h, k) && (p[k] == '/' || !p[k]) && (r == p || strlen(p) - k + 1 < n))
+		snprintf(out, cap, "~%s%s", p + k, dir ? "/" : "");
+	else snprintf(out, cap, "%.*s%s", (int)n, r, dir ? "/" : "");
+}
+
+/* the float's lines (confirmation.lua): the actions as render_action
+   words them, made once when it opens */
+static char fl[64][2 * PATH_MAX + 32];
+static int nfl, wfl;
+
+static void float_lines(void)
+{
+	nfl = 0, wfl = 22;
+	if (C.discard) snprintf(fl[nfl++], sizeof fl[0], "Discard changes?");
+	for (int i = 0; i < C.n && nfl < 64; i++) {
+		const OilAction *a = &C.a[i];
+		char s[PATH_MAX + 2], t[PATH_MAX + 2];
+		static const char *const verb[] = { ['c'] = "CREATE", ['d'] = "DELETE", ['m'] = "  MOVE", ['y'] = "  COPY" };
+		short_path(s, sizeof s, a->src, a->etype == OIL_DIR);
+		if (a->dst) short_path(t, sizeof t, a->dst, a->etype == OIL_DIR);
+		snprintf(fl[nfl++], sizeof fl[0], "%s %s%s%s", verb[a->type], s, a->dst || a->link ? " -> " : "", a->dst ? t : a->link ? a->link : "");
+	}
+	for (int i = 0; i < nfl; i++) {
+		int w = grid_width(fl[i], strlen(fl[i])) + 2;
+		if (w > wfl) wfl = w;
+	}
+}
+
+/* try_write_changes: the actions of every changed oil buffer at once */
+int tools_write(Editor *e, Buf *b)
+{
+	(void)b;
+	int nb = 0, nerr = 0;
+	for (Buf *x = e->bufs; x; x = x->next) nb += dir_of(x) && core_modified(x);
+	Buf **bs = calloc((size_t)nb + 1, sizeof *bs);
+	const char **dirs = calloc((size_t)nb + 1, sizeof *dirs);
+	char **text = calloc((size_t)nb + 1, sizeof *text);
+	size_t *len = calloc((size_t)nb + 1, sizeof *len);
+	OilError *err = NULL;
+	int n = -1, i = 0;
+	if (bs && dirs && text && len) {
+		for (Buf *x = e->bufs; x; x = x->next)
+			if (dir_of(x) && core_modified(x)) {
+				bs[i] = x; dirs[i] = dir_of(x); len[i] = text_len(x->text);
+				if (!(text[i] = malloc(len[i] + 1))) break;
+				text_read(x->text, 0, text[i], len[i]);
+				i++;
+			}
+		if (i == nb) n = oil_actions(nb, dirs, (const char *const *)text, len, &C.a, &err, &nerr);
+	}
+	if (n < 0 && nerr) {
+		/* to the first error, in this buffer if it has one */
+		int k = 0;
+		while (k < nerr && bs[err[k].buf] != e->buf) k++;
+		if (k == nerr) k = 0;
+		if (!core_buf_enter(e, bs[err[k].buf])) core_goto(e, (size_t)err[k].line, 0);
+		core_msg(e, "%s", err[k].msg);
+	} else if (n < 0) core_msg(e, "out of memory");
+	else if (!n) for (int j = 0; j < nb; j++) render(e, bs[j], NULL, 0);
+	else C.n = n, float_lines(), core_changed = 1;
+	free(err);
+	while (i--) free(text[i]);
+	free(bs); free(dirs); free(text); free(len);
+	return n < 0 ? -1 : 0;
+}
+
+/* the answer: y runs the actions and shows every oil buffer from the
+   cache again (rerender_all_oil_buffers), n keeps the edits */
+static void answer(Editor *e, int yes)
+{
+	if (C.discard && yes) render(e, C.discard, NULL, 1);
+	if (C.n && yes) {
+		int done;
+		const char *err = oil_apply(C.a, C.n, &done);
+		for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);
+		if (err) core_msg(e, "%s", err);
+	}
+	oil_free(C.a, C.n);
+	C.a = NULL; C.n = 0; C.discard = NULL;
+	core_changed = 1;
+}
+
+/* select: Enter here, C-s in a vertical split, C-h a split, C-t a new
+   frame; a line not saved yet saves first (prompt_save_on_select_new_entry) */
+static void open_entry(Editor *e, int k)
+{
+	size_t n, q;
+	const char *l = (const char *)core_line(e, e->win->line, &n), *d = dir_of(e->buf);
+	long v = oil_head(l, n, &q);
+	char *name = v >= 0 ? trim(l + q, n - q) : NULL;
+	if (name) parsedir(name);
+	int same = v == 0 || (v > 0 && v < nE && E[v].dir && name && !strcmp(E[v].dir, d) && !strcmp(E[v].name, name));
+	if (!same) { free(name); if (v < -1 || n) tools_write(e, e->buf); return; }
+	char p[PATH_MAX + 1];
+	int isdir = !v || E[v].type == OIL_DIR || E[v].linkdir;
+	snprintf(p, sizeof p, "%s%s%s", d, v ? name : "", isdir ? "/" : "");
+	free(name);
+	if (k == 19 || k == 8 ? core_split(e, k == 19, 0) : k == 20 ? core_tabnew(e, NULL) : 0) return;
+	if (!v) tools_oil(e, NULL);
+	else if (isdir) show(e, p, NULL);
+	else core_edit_file(e, p, 0);
+}
+
+/* actions.close: back to the buffer before oil, else :bprev and the oil
+   buffer deleted */
+static void close_oil(Editor *e)
+{
+	int nr = e->buf->nr;
+	Buf *o = orig_of(e);
+	if (o) { core_buf_enter(e, o); return; }
+	if (!core_buf_next(e, -1) && e->buf->nr == nr) core_edit_file(e, "", 1);
+	core_buf_delete(e, nr, 1);
+}
+
+int tools_oil_key(Editor *e, int k)
+{
+	if (C.n || C.discard) {
+		int c = k > 0 && k < 128 ? k : 1;   /* strchr finds a NUL too */
+		if (strchr("yYoO", c)) answer(e, 1);
+		else if (strchr("nNcCq", c) || k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);
+		return 1;
+	}
+	char cwd[PATH_MAX];
+	if (!dir_of(e->buf) || e->mode != MODE_NORMAL || e->ks.visual) return 0;
+	switch (k) {
+	case KEY_ENTER: case 19: case 8: case 20: open_entry(e, k); return 1;
+	case 'q': case KEY_CTRL_C: close_oil(e); return 1;
+	case 12:   /* C-l refresh */
+		if (core_modified(e->buf)) C.discard = e->buf, float_lines(), core_changed = 1;
+		else render(e, e->buf, NULL, 1);
+		return 1;
+	case '_': return getcwd(cwd, sizeof cwd) ? tools_oil(e, cwd) : 0, 1;
+	}
+	return 0;
+}
+
+/* the float over the windows, its lines then [Y]es and [N]o, centred */
+void oil_draw(Editor *e, Grid *g)
+{
+	if (!C.n && !C.discard) return;
+	int w = wfl < e->cols - 2 ? wfl : e->cols - 2, h = nfl + 4 < e->rows - 1 ? nfl + 4 : e->rows - 1;
+	Box b = { (e->rows - 1 - h) / 2, (e->cols - w - 2) / 2, h, w + 2 };
+	grid_blank(g, b.y, b.x, b.h, b.w);
+	box_border(g, b, NULL);
+	for (int i = 0; i < nfl && i < h - 4; i++) grid_puts(g, b.y + 1 + i, b.x + 1, b.x + b.w - 1, fl[i], strlen(fl[i]), ATTR_NONE, FACE_NONE);
+	static const char yn[] = "[Y]es    [N]o";
+	grid_puts(g, b.y + h - 2, b.x + 1 + (w - (int)sizeof yn + 1) / 2, b.x + b.w - 1, yn, sizeof yn - 1, ATTR_NONE, FACE_NONE);
 }
 #endif
