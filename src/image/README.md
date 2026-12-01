@@ -7,7 +7,9 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
 
 ## How
 
-- **Decode once, draw by copying.** `image_load` decodes PNG or JPEG with stb_image, scales it
+- **Decode once, draw by copying.** `image_load` decodes PNG or JPEG with stb_image, or
+  rasterises an SVG with nanosvg at 7 dots per inch per pixel of cell height (TeX's 10-point
+  text about a cell high, Org's scale 1 at 140 dpi on 20-pixel cells), scales it
   down to fit the space asked for (stb_image_resize, sRGB, alpha-weighted), lays it over the
   background and pads it to whole cells. A window then shows an `ATTR_IMAGE` cell with one
   `memcpy` per pixel row (`image_draw`), allocating nothing.
@@ -18,13 +20,20 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
 - **Cache.** 255 slots keyed by path, mtime, size, box, cell and background (`file_id`, so
   Windows takes UTF-8 paths); least recently used reused first, at most 256 MB of pixels. A file
   that does not decode is remembered too, so it is not read at every frame.
-- **LaTeX** as Org's `dvipng` process: `latex`, then `dvipng -T tight -bg Transparent -fg <text
-  colour>`, through the loop (`proc_spawn`); the PNG is named by a hash of fragment, colour and
-  dpi, so it is never rendered twice nor shown stale, and a failed fragment is not retried.
-  Each job writes under its own names (with the pid) and renames its PNG into place last.
-  Every failed fragment is remembered for the session (a screen of them, with no latex
-  installed, would otherwise start one job after another for ever), and each tool is killed
-  after 10 s (a fragment TeX never finishes would hold its job and a core).
+- **LaTeX**, batched as AUCTeX's preview-latex: what the frame asks for goes into one `latex`
+  run when the loop next turns, each fragment in a `preview` environment (`preview.sty`,
+  `tightpage`) that makes it a page, in the text's colour (`xcolor`), under Org's packages and
+  the note's own `#+LATEX_HEADER` lines; then `dvisvgm --no-fonts=1 --exact-bbox` (Org's
+  `dvisvgm` process) writes a page per fragment, glyphs as paths, which `image_load` draws at
+  any cell size without running TeX again. An SVG is named by a hash of preamble, colour and
+  fragment, so it is never rendered twice nor shown stale. A batch writes under its own names
+  (with the pid) and renames each SVG into place last. A batch that fails, or makes more pages
+  than fragments (a fragment that ends its own preview would shift every one after it), is not
+  searched for its culprit: its fragments are tried again one at a time, and one that fails
+  alone is given up for the session (a screen of them, with no latex installed, would
+  otherwise start one run after another for ever). Each tool is killed after 10 s (a fragment
+  TeX never finishes would hold the batch and a core). One batch runs at a time; a fragment
+  for another directory or preamble waits for the next.
 - **Wallpaper** (Davy, 2026-11-23: "install a wallpaper just like in the wezterm foto"): the PNG
   or JPEG `wallpaper` in Homeros' config folder (`~/.config/homeros/wallpaper`,
   `%LOCALAPPDATA%\homeros\wallpaper`), shown behind the text as WezTerm's
@@ -62,8 +71,23 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   128x36 cells, a 53x18-cell diagram scrolled a row per frame, 5 alternating runs of 500
   frames): present() median 0.737 ms (0.713-0.753) with the image, 0.746 ms (0.709-0.756)
   with text only: no measurable difference.
-- LaTeX, **measured**: `$\forall x \in L,\ x \wedge (x \vee y) = x$` at 150 dpi, latex +
-  dvipng from TeX Live 2023, 5 runs: 147 ms median (131-222), off the frame (the loop runs it).
+- LaTeX, **measured** (TeX Live 2023, dvisvgm 3.2.1, 4 cores; `bench/latex.c`, linked against
+  the ASan objects, main's `latex.c` likewise; 5 alternating runs each, median and range), a screen of 20
+  fragments from lattice notes (inline and display math, `align*`, a `tikzcd` Hasse diagram),
+  asked as a frame asks, until each is drawn: batched with dvisvgm 478 ms (440-502), all 20;
+  main's one job per fragment (8 at a time) with dvipng 911 ms (842-948), 19 (the TikZ one
+  not, for want of `tikz-cd`; with it, dvipng draws the diagram blank but for one label, seen).
+  One fragment alone, the same preamble: 249 ms (214-257) against 162 ms (153-166), dvisvgm's
+  time and two more packages; with `\usepackage{tikz-cd}` as `#+LATEX_HEADER` 378 ms
+  (358-389). The same 20 fragments by hand (5 runs each): one `latex` run 275-335 ms against
+  7.4-8.1 s one after another; `dvisvgm` 150-189 ms for 19 pages, `dvipng` 26-34 ms.
+  Rasterising the 20 SVGs (nanosvg, -O2): 6-8 ms.
+- Not chosen, **measured**: a preamble dumped once as a format (`mylatexformat`, as Org's
+  development branch and AUCTeX's cached preamble do) makes a run of 20 163-176 ms and one
+  fragment with `tikz-cd` 135-150 ms (against 287-451), but costs a 0.6 s dump per preamble,
+  a 7 MB file, a format to rebuild when TeX is updated, and `mylatexformat` installed; left
+  until single-fragment latency is felt. In-process TeX (MicroTeX and the like) draws a subset
+  of math and no TikZ or packages, so it cannot be better in every case.
 - Render race, **proved** (TLC, `design/specs/LatexRender.tla`, 3 editors, 2 lookups each,
   7,327 states): with own names, rename last and one job per hash in an editor, the final PNG is
   always whole and never written again; writing the final name directly, a shared temporary
@@ -92,12 +116,12 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   picture's source rows from its bottom (**measured** there and under Wine: rows 1 to 3 of 4
   asked, rows 0 to 2 drawn).
 - Tests: `tests/test_image.c` (random PNGs against a model of what a window shows, the cache's
-  keys, slot reuse, no allocation in a frame, LaTeX jobs with stand-in tools), `tests/test_wl.c`
+  keys, slot reuse, no allocation in a frame, LaTeX batches with stand-in tools, SVGs at two cell sizes, dvisvgm's SVG of a TikZ Hasse
+  diagram with its edges drawn, `tests/test_image_hasse.svg`), `tests/test_wl.c`
   and `tests/test_win.c` (an image cell on screen; the wallpaper's pixels, text over it,
   reversed cells and the cursor as without it, the cover's cut, a changed cell's wallpaper
   copied again, moved rows (copied on Wayland, not on Win32), taken away), `tests/fuzz_image.c`;
-  68 plants in
-  `tests/plants/image.txt`, all caught.
+  79 plants in `tests/plants/image.txt`.
 
 ## Residual risk
 
@@ -108,7 +132,10 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
 - Decoding is on the loop: a 1200x900 noisy PNG takes about 55 ms once, on first sight; a 4K
   screenshot scaled into its box took 127-153 ms to decode plus 166-177 ms to resize (PR 102's
   review), again for each new box, since the box is part of the key.
-- A latex or dvipng still running when the editor exits is not killed (the timeout ends with
+- nanosvg is built outside the sanitizers (third-party code), so a read past an SVG's end
+  would go unseen: `decode` writes the NUL nsvgParse needs, and no test can see that line
+  fail.
+- A latex or dvisvgm still running when the editor exits is not killed (the timeout ends with
   the editor); one that never finishes then runs on.
 - Wallpaper, the compositor's time, **measured** under CPU renderers (PR 135's review, CPU
   ticks of the compositor over the same frames, 3 to 5 alternating runs): scrolling costs sway
