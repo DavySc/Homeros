@@ -991,3 +991,4 @@ src/undo/undo.c undo_write: not run: r = -1;
 src/undo/undo.c undo_write: not run: remove(tmp);
 src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
+src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);

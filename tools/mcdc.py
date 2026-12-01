@@ -8,7 +8,7 @@ tests/mcdc-known.txt, which only shrinks: a gap closed and still listed
 fails too.  Keys name the source text, not the line number, so an edit
 elsewhere leaves them alone.
 
-usage: mcdc.py [--proved file:fn,fn | file:*]... files"""
+usage: mcdc.py [--proved file:fn,fn]... files"""
 import collections, json, subprocess, sys
 
 proved, files, args = {}, [], sys.argv[1:]
@@ -30,7 +30,7 @@ for f in files:
             if not f.endswith(g['file']) and g['file'] != f: continue
             for l in g['lines']:
                 fn = l.get('function_name', '?')
-                if '*' in proved.get(f, ()) or fn in proved.get(f, ()): continue
+                if fn in proved.get(f, ()): continue
                 text = ' '.join(src[l['line_number'] - 1].split())
                 if l['count'] == 0: gaps[f'{f} {fn}: not run: {text}'] += 1
                 for c in l.get('conditions', []):

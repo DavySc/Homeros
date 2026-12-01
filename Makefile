@@ -187,7 +187,8 @@ lean: | build
 	lean design/proofs/Undo.lean 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
-# kernels with result contracts: every goal must prove (mcdc exempts them)
+# kernels with result contracts: every goal must prove.  mcdc exempts
+# PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
 PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of
 frama: | build
@@ -248,7 +249,9 @@ trace:
 # leaves out a decision with a nested one or over 6 conditions.  Not
 # test_sql: a live server's timing moved one gap in 6 runs (measured), and a
 # gap list that moves is a flaky check; the wire readers are measured on
-# their fuzz seeds.  Fixed seeds, so the same gaps each run
+# their fuzz seeds.  Fixed seeds, so the same gaps each run (the fuzz
+# inputs are unguided mutations: the objects carry gcov's counters, not
+# libFuzzer's)
 LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
 MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
 MCDC_FUZZ = text text_rope undo undo_read file_journal uni sql_tds sql_pg lsp_json
@@ -262,9 +265,11 @@ mcdc: $(OBJS) | build/mcdc
 	  clang $(WARN) $(CPPFLAGS) -fsanitize=fuzzer -o build/mcdc/fuzz_$$f tests/fuzz_$$f.c $(call o,mcdc,$(LIB_SRCS)) $(OBJS) $(LIBS) $$(gcc-14 -print-file-name=libgcov.a) || exit 1; \
 	  s=build/mcdc/$$f.seeds; rm -rf $$s; mkdir $$s; if [ -d tests/fuzz_$$f ]; then cp tests/fuzz_$$f/* $$s; fi; \
 	  ./build/mcdc/fuzz_$$f -seed=1 -runs=20000 -max_len=4096 $$s >/dev/null 2>&1 || { echo "FAIL fuzz_$$f"; exit 1; }; done
-	@python3 tools/mcdc.py --proved $(strip $(FRAMA_FILES)):'*' --proved src/text/text.c:$(PROVED_TEXT) $(LEVEL_A)
+	@python3 tools/mcdc.py --proved src/text/text.c:$(PROVED_TEXT) $(LEVEL_A)
 
-# the deepest stack from main, from gcc's call graph with frame sizes
+# the deepest stack from main and the engine thread, from gcc's call graph
+# with frame sizes, counting one call through a pointer a path (hypothesis
+# that it is close: tools/stack.py says what it misses)
 # (DO-178C's stack usage objective)
 stack: $(OBJS)
 	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS) src/main.c)
@@ -290,4 +295,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean

@@ -22,6 +22,6 @@ bad += [f'trace: FAIL {i} has no test' for i in ids if i not in cited and i not 
 bad += [f'trace: FAIL tests/trace-known.txt lists {i}, which design/FEATURES.md lacks' for i in sorted(known) if i not in ids]
 bad += [f'trace: FAIL {i} has a test now ({cited[i]}), so off tests/trace-known.txt' for i in sorted(known) if i in cited]
 need = [i for i in ids if i not in out]
-print(f'trace: {sum(i in cited for i in need)} of {len(need)} requirements have a test')
+print(f'trace: {sum(i in cited for i in need)} of {len(need)} requirements are named by a test')
 for b in bad: print(b)
 sys.exit(1 if bad else 0)

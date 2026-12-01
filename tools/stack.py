@@ -1,14 +1,21 @@
-"""The deepest stack each thread can reach, from gcc's -fcallgraph-info=su
-call graph (DO-178C's stack usage objective, Davy 2026-12-01).
+"""The deepest stack each thread reaches with one call through a pointer
+on a path, from gcc's -fcallgraph-info=su call graph (DO-178C's stack usage
+objective, Davy 2026-12-01).
 
-A path's cost is the sum of its frames.  A call through a pointer may reach
-any function, so it costs the deepest function there is.  Recursion must be
-listed in tests/stack-known.txt with its depth bound and why; each listed
-cycle counts its frames that many times, an "input" one (no bound but its
-input's) once, and is reported.  Fails on unlisted recursion, on a frame gcc
-cannot bound, and on a thread whose worst case passes LIMIT.
-Library frames (libc, FreeType, ...) are not counted (hypothesis: small
-next to the limit's margin).
+A path's cost is the sum of its frames.  A call through a pointer costs the
+deepest function there is, but that function's own calls through pointers
+cost nothing: the number is not a bound (hypothesis that it is close), as a
+real path nests them (main, loop_once, the LSP reader, located, keys.c's
+found, org's search: four, review of PR 194) and found reaches loop_once
+again through loop_breakcheck, a recursion through a pointer the graph
+cannot see; nor does it see library callbacks (qsort, Wayland listeners,
+tree-sitter's reader) or library frames.  Frames are gcc's at -O2 on Linux,
+the limit Windows', whose build is zig cc's (hypothesis that they are
+close).  Recursion must be listed in tests/stack-known.txt by gcc's title
+(src/text/text.c:del, an extern function by its bare name) with its depth
+bound and why; each listed cycle counts its frames that many times, an
+"input" one (no bound but its input's) once, and is reported.  Fails on
+unlisted recursion, on a frame gcc cannot bound, and on a thread past LIMIT.
 
 usage: stack.py <.ci files>"""
 import functools, re, sys
@@ -34,8 +41,9 @@ def resolve(t):
 graph = {f: sorted({r for c in cs if (r := resolve(c))}) for f, cs in calls.items() if f in frame}
 
 known, sized, unbounded = {}, {}, 0
-def base(v):   # gcc's clones (match.part.0, has_win.isra.0) by their source name
-    return v.split(':')[-1].split('.')[0]
+def base(v):   # gcc's clones (lmatch.c:match.part.0, has_win.isra.0) by their source title
+    f, _, n = v.rpartition(':')
+    return (f + ':' if f else '') + n.split('.')[0]
 for line in open('tests/stack-known.txt'):
     if line.strip() and not line.startswith('#'):
         name, depth = line.split()[:2]
@@ -81,30 +89,18 @@ for c in sccs:
     else: listed.update(n for n in names if n in known)
 bad += [f'tests/stack-known.txt lists {n}, which no longer recurses' for n in known if n not in listed]
 
-memo = {}
-def worst(i):   # the deepest stack from entering cycle i (or function), sccs come out callees first
-    if i in memo: return memo[i]
-    c = sccs[i]
-    names = [base(v) for v in c]
-    depth = next((known[n] for n in names if n in known), 1)
-    out = max([worst(scc_of[w]) for v in c for w in graph.get(v, []) if w != '__indirect_call' and scc_of[w] != i] + [0])
-    memo[i] = depth * sum(frame[v] for v in c) + out
-    return memo[i]
-for i in range(len(sccs)): worst(i)
-anyfn = max(memo.values())
 @functools.cache
-def total(i):   # with every indirect call costed as the deepest function
+def total(i, ind):   # the deepest stack from entering cycle i (or function), a call through a pointer costing ind
     c = sccs[i]
-    names = [base(v) for v in c]
-    depth = next((known[n] for n in names if n in known), 1)
-    ind = any('__indirect_call' in graph.get(v, []) for v in c)
-    out = max([total(scc_of[w]) for v in c for w in graph.get(v, []) if w != '__indirect_call' and scc_of[w] != i] + [anyfn if ind else 0])
-    return depth * sum(frame[v] for v in c) + out
+    depth = next((known[base(v)] for v in c if base(v) in known), 1)
+    out = [total(scc_of[w], ind) if w != '__indirect_call' else ind for v in c for w in graph.get(v, []) if scc_of.get(w) != i]
+    return depth * sum(frame[v] for v in c) + max(out + [0])
+anyfn = max(total(i, 0) for i in range(len(sccs)))
 for e, what in ENTRIES.items():
     t = resolve(e)
     if not t: bad.append(f'no {e} ({what})'); continue
-    n = total(scc_of[t])
-    print(f'stack: {what}: {n} bytes at most (limit {LIMIT}), past {unbounded} recursions bounded only by input')
+    n = total(scc_of[t], anyfn)
+    print(f'stack: {what}: {n} bytes counting one call through a pointer a path (limit {LIMIT}), past {unbounded} recursions bounded only by input')
     if n > LIMIT: bad.append(f'{what}: {n} bytes passes {LIMIT}')
 for b in bad: print('stack: FAIL ' + b)
 sys.exit(1 if bad else 0)
