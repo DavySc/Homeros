@@ -84,15 +84,16 @@ int main(int argc, char **argv)
 	CHECK(realpath("tests/test_core_diag.py", py) && realpath(path, txt) && mkdtemp(dir));
 	static const char *const roots[] = { NULL };
 	const char *sargv[] = { "python3", py, "--serve", txt, NULL };
-	/* .dbig: the frame-time case below, its own server */
+	/* the frame-time case below: its own server, the only row while it runs
+	   (a file type with no grammar, as the cases'); then an Org file's */
 	static char big[PATH_MAX + 32];
 	snprintf(big, sizeof big, "%s/big.txt", dir);
 	const char *bargv[] = { "python3", py, "--serve", big, NULL };
-	LspServer table[4] = { { ".diag", "diag", sargv, roots, 0 }, { ".dbig", "dbig", bargv, roots, 0 },
-	                      { ".org", "org", bargv, roots, 0 }, { 0 } };
+	LspServer table[2] = { { "text", "diag", sargv, roots, 0 }, { 0 } },
+	          btab[3] = { { "text", "dbig", bargv, roots, 0 }, { "org", "org", bargv, roots, 0 }, { 0 } };
 	lsp_servers = table;
 	/* one server for all cases: a file of none stays open */
-	snprintf(file, sizeof file, "%s/keep.diag", dir);
+	snprintf(file, sizeof file, "%s/keep.txt", dir);
 	FILE *o = fopen(file, "w");
 	CHECK(o && !fclose(o));
 	Text *kt = text_new("", 0);
@@ -111,7 +112,7 @@ int main(int argc, char **argv)
 		} else if (line[0] == 'D') nd++;
 		else if (line[0] == 'W') CHECK(sscanf(line, "W %zu %zu %zu %zu %zu", &top, &wleft, &skip, &pl, &pc) == 5);
 		else if (line[0] == 'F') {
-			snprintf(file, sizeof file, "%s/%d.diag", dir, ncase);
+			snprintf(file, sizeof file, "%s/%d.txt", dir, ncase);
 			FILE *o = fopen(file, "w");
 			CHECK(o);
 			hex(line + 2, o, NULL);
@@ -193,7 +194,8 @@ int main(int argc, char **argv)
 		CHECK((o = fopen(big, "a")));
 		for (int i = 0; i < 100; i++) fputs("e6bca2", o);
 		CHECK(fputs("0a790a\nE\n", o) >= 0 && !fclose(o));
-		snprintf(file, sizeof file, "%s/0.dbig", dir);
+		snprintf(file, sizeof file, "%s/0.txt", dir);
+		lsp_servers = btab;
 		static char text[3 * NL + 1];
 		for (int i = 0; i < NL; i++) memcpy(text + 3 * i, "ab\n", 3);
 		Grid g = { 0 };
@@ -220,7 +222,7 @@ int main(int argc, char **argv)
 	   window's cursor line, where the buffer's CursorMoved put it, as
 	   Neovim does (measured by the review of PR 120) */
 	{
-		snprintf(file, sizeof file, "%s/1.dbig", dir);
+		snprintf(file, sizeof file, "%s/1.txt", dir);
 		Grid g = { 0 };
 		open_diag(&e, &g, file, "ab\ncd\nef\n", 20, 40, 2);
 		CHECK(!core_split(&e, 0, 0));
@@ -277,7 +279,7 @@ int main(int argc, char **argv)
 	   20 columns, the cursor at the end of a line of a hundred: "<<<" covers
 	   the sign column and the first cell of a character) */
 	{
-		snprintf(file, sizeof file, "%s/3.dbig", dir);
+		snprintf(file, sizeof file, "%s/3.txt", dir);
 		char text[304] = "";
 		for (int i = 0; i < 100; i++) strcat(text, "\xe6\xbc\xa2");
 		strcat(text, "\ny\n");
@@ -291,10 +293,11 @@ int main(int argc, char **argv)
 		CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul && !x[2].ul);
 		close_diag(&e, &g, file);
 		unlink(big);
+		lsp_servers = table;
 	}
 	lsp_close(keep);
 	text_free(kt);
-	snprintf(file, sizeof file, "%s/keep.diag", dir);
+	snprintf(file, sizeof file, "%s/keep.txt", dir);
 	unlink(file);
 	rmdir(dir);
 	if (bad) { printf("test_core_diag: %d of %d cases differ from Neovim\n", bad, ncase); return 1; }

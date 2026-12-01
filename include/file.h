@@ -33,6 +33,10 @@ int file_id(const char *path, FileId *id);
    no LF takes the first entry (dos on Windows, unix elsewhere).  For dos it
    drops the CR before each LF in place and shrinks *n.  1 dos, 0 unix. */
 int file_eol(char *data, size_t *n);
+/* drops the CR before each LF in place, whatever the other lines end with
+   (file_eol's dos case; a formatter's answer, whose changed lines may end
+   otherwise than the rest); the new length */
+size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
@@ -75,11 +79,20 @@ void file_stdpath(char *f, size_t n, int which, const char *name);
    0700; f is unchanged after.  A directory that cannot be made shows as the
    file's open failing. */
 void file_mkdirs(char *f);
+/* removes the file at path (UTF-8): 0, or -1 with errno set; unlink on POSIX,
+   DeleteFileW on Windows, where remove() takes the ANSI code page and so
+   misses a non-ASCII name.  src/file removes files only through it, but for
+   win.c's save, whose temp name is UTF-16 already. */
+int file_remove(const char *path);
 /* Neovim's full name of a buffer (fix_fname()) into out, PATH_MAX bytes: the
    directory resolved (symlinks too), the last part as typed, so a symlink or
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The
    directory must exist.  0 ok, -1 error. */
 int  file_full(const char *path, char *out);
+/* The project of file (absolute, PATH_MAX): into out the nearest directory
+   above it holding one of marks (".git": lspconfig's root_pattern,
+   projectile's root); 0, or -1 with out the file's own directory. */
+int  file_root(const char *file, const char *const *marks, char *out);
 
 /* Crash journal (Vim's swap file; Neovim's place for it): the buffer as it
    was when journalling started (its base: the bytes, the core's state flags

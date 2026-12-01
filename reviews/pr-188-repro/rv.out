@@ -1,0 +1,10 @@
+$ rv nofile
+no file, cwd a git project, every finder on PATH: sub/b.c|a.c|  msg=
+no file, cwd a git project, only git on PATH (the Windows zip):   msg=No supported finder found: `fd` `fdfind` `rg` `find`
+a.c open, only git on PATH: a.c|gone.c|sub/b.c|  msg="a.c" 1L, 4B
+$ rv name
+picked sub/b.c from cwd /tmp/rv: path=/tmp/rv/sub/b.c full=/tmp/rv/sub/b.c msg="/tmp/rv/sub/b.c" 1L, 4B
+$ rv conflict
+a.c in a merge conflict, gone.c deleted from disk: a.c|a.c|a.c|sub/b.c|  msg="sub/b.c" 1L, 4B
+$ rv early
+src/tools/pick.c:225:17: runtime error: null pointer passed as argument 1, which is declared to never be null

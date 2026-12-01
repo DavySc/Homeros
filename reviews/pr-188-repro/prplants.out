@@ -1,0 +1,15 @@
+caught  file: file_root looks only in the file's own directory: tests/test_file.c:141: CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "/p")) failed FAIL test_file 
+caught  win: file_root takes only '/' as a separator: tests/test_file_win.c:426: CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "\\p")) failed FAIL test_file_win 
+caught  win: file_id cannot open a directory (no FILE_FLAG_BACKUP_SEMANTICS), so file_root misses .git: tests/test_file_win.c:426: CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "\\p")
+caught  lsp: the project root never searched for: tests/test_lsp.c:1294: CHECK(ok) failed FAIL test_lsp 
+caught  picker: git never lists a project's files:   want .github/ci.yml|.gitignore|a.c|sub/b.c|   ours a.c|sub/b.c| 
+caught  picker: a failing git lists nothing:   want a.c|sub/b.c|   ours  
+caught  picker: a project's file opened against the cwd: tests/test_tools_pick.c:165: CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/a.c")) failed FAIL test_tools_pick 
+caught  picker: CTRL-S and CTRL-V split the other way: tests/test_tools_pick.c:169: CHECK(count_wins() == w + 1 && e.win->x > 0 && !e.win->y && !strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c")) failed FAIL test_tools_pick 
+caught  picker: the cwd, not the current file's project:   want .github/ci.yml|.gitignore|a.c|sub/b.c|   ours Makefile|README.md|docs/READ.md|picker.lua|proj/a.c|proj/sub/b.c|proj2/c.c|src/core/core.c|src/core/coredd.hpp|src/tools
+caught  picker: CTRL-T opens no frame: tests/test_tools_pick.c:179: CHECK(count_tabs() == t + 1) failed FAIL test_tools_pick 
+caught  picker: a project opens as a file: src/tools/pick.c:587:13: error: unused variable 'projects' [-Werror=unused-variable] cc1: all warnings being treated as errors 
+caught  picker: git's NUL-ended names run together:   want .github/ci.yml|.gitignore|a.c|sub/b.c|   ours  
+caught  picker: the current file's project not listed:   want /tmp/hp/proj|/tmp/hp/proj2|   ours /tmp/hp/proj| 
+caught  picker: the last picker's preview left in an empty one: tests/test_tools_pick.c:190: CHECK(!tools_pick(&e, PICK_GREP) && !drawn("int pick(void)")) failed FAIL test_tools_pick 
+caught  picker: SPC p p opens the file manager: tests/test_tools_pick.c:185: CHECK(drawn(" Projects ")) failed FAIL test_tools_pick 

@@ -1,0 +1,7 @@
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || cfam())~(strncmp(m, " m", 2) || (cfam() && 0))
+keys: SPC m a not mapped in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(!strcmp(f, "c") || !strcmp(f, "cpp"))~!strcmp(f, "c")
+lsp: a .h file's languageId c, not Neovim's file type cpp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".h", "cpp", clangd_argv~{ ".h", "c", clangd_argv
+lsp: a .cxx file has no clangd (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ ".cxx", "cpp", clangd_argv, clangd_roots, 0 },¶~
+syntax: a .h file is C, not Neovim's cpp (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "c", 9 }
+syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
+syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }

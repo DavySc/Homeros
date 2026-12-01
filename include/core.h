@@ -55,6 +55,8 @@ typedef struct Buf {
 	Text *text;
 	Undo *undo;
 	char *path;                /* NULL for a buffer without a name */
+	const char *status;        /* shown in place of the file name for a buffer without a path; NULL:
+	                              [No Name].  Owned by whoever sets it */
 	char *full;                /* Neovim's b_ffname: path through file_full() (the path
 	                              as typed when that fails); buffers are found by it
 	                              (buflist_findname()); set and freed with path */
@@ -71,8 +73,8 @@ typedef struct Buf {
 	long lastused;             /* seconds when a window last entered it (b_last_used), for the buffers picker */
 	WinInfo *wi;
 	struct Syntax *syn;        /* syntax.h; NULL: no grammar for this file */
-	/* where syn is NULL: one FACE_* per byte of [a, z), as syntax_faces (git's
-	   diff and status buffers); NULL: none */
+	/* one FACE_* per byte of [a, z), drawn instead of syntax_faces (the
+	   goals window, lsp_faces for a buffer with a server); NULL: syntax_faces */
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
@@ -101,6 +103,7 @@ typedef struct Win {
 	size_t top, left, skipcol;
 	size_t scroll;             /* lines for CTRL-D and CTRL-U ('scroll'); 0 = half the height */
 	int wrap;                  /* 'wrap': off (FEATURES.md); set through core_set_wrap */
+	int lbr;                   /* 'linebreak' and 'breakindent': core_float's window only */
 	int conceal;               /* 'conceallevel': 2, or 0 (SPC u p, Davy's
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
@@ -131,6 +134,8 @@ typedef struct Tab {
 	struct Frame *layout;
 	int rows, cols;            /* its OS window's size in cells */
 	int id;                    /* the backend's handle for its OS window, from 0, never reused */
+	char key;                  /* SPC 5 {key} enters it: the first free letter but SPC 5's f, m, n
+	                              and o when made (0 past 22 tab pages); SPC 5 n {letter} changes it */
 	struct Tab *next;          /* tab page order (gt) */
 } Tab;
 
@@ -164,6 +169,7 @@ typedef struct Editor {
 	const PumItem *pum;        /* completion popup items (the caller's), or NULL */
 	int npum, pumsel;          /* how many, which is selected (-1 none) */
 	size_t pumcol;             /* byte in the cursor line where the completed word starts */
+	Win *pop;                  /* the float core_float shows, or NULL */
 	unsigned char *lb;         /* scratch copy of one line */
 	size_t lbcap;
 	/* the system clipboard, the backend's (backend.h); NULL: none, as
@@ -270,6 +276,9 @@ void core_goto(Editor *e, size_t line, size_t col);
    where it last was in that buffer.  0 ok, -1 not (msg set). */
 int  core_edit_file(Editor *e, const char *path, int force);
 int  core_buf_goto(Editor *e, int nr);        /* :b N */
+/* b current without a jump (buflist_getfile() without GETF_SETMARK): CTRL-O
+   and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
+int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer
@@ -363,6 +372,13 @@ int  core_screen_move(Editor *e, long n);
    none), the completed word starting at byte col of the cursor line.  The
    items stay the caller's until the next call; n 0 hides the popup. */
 void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
+
+/* Neovim's LSP float (vim.lsp.util.open_floating_preview(), focusable
+   false): the lines of s[0, n), Markdown when md (drawn as a Markdown
+   buffer is) or plain text, in a window next to the cursor, replacing the
+   last one.  It closes when the cursor moves or leaves its window
+   (close_events CursorMoved, CursorMovedI, BufLeave) or s is NULL. */
+void core_float(Editor *e, const char *s, size_t n, int md);
 
 /* Draw tab page t's windows (NULL: the current one's) with their status
    lines, the command line and the popup into g; the layout takes g's size.

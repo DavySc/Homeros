@@ -28,7 +28,7 @@ int main(void)
 	CHECK(t);
 	memcpy(model, "ab\ncd", 5); mn = 5;
 	same(t);
-	CHECK(text_insert(t, 6, "x", 1) == -1 && text_delete(t, 4, 2) == -1);   /* out of range */
+	CHECK(text_insert(t, 6, "x", 1) == -1 && text_delete(t, 4, 2) == -1 && text_delete(t, 6, 0) == -1);   /* out of range */
 	for (int i = 0; i < 200000; i++) {
 		size_t pos = rnd((unsigned)mn + 1);
 		if (rnd(2) && mn < sizeof model - 8) {

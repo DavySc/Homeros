@@ -60,7 +60,9 @@ static int ident(HANDLE h, FileId *id)
 static int stat_id(const wchar_t *w, FileId *id)
 {
 	memset(id, 0, sizeof *id);
-	HANDLE h = CreateFileW(w, FILE_READ_ATTRIBUTES, SHARE_ALL, NULL, OPEN_EXISTING, 0, NULL);
+	/* FILE_FLAG_BACKUP_SEMANTICS, or a directory (file_root's ".git") does
+	   not open (Microsoft, CreateFileW, "Directories") */
+	HANDLE h = CreateFileW(w, FILE_READ_ATTRIBUTES, SHARE_ALL, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
 	if (h == INVALID_HANDLE_VALUE) return fail() && errno == ENOENT ? 0 : -1;
 	int r = ident(h, id);
 	CloseHandle(h);
@@ -308,10 +310,16 @@ int state_sync_dir(const char *name)
 	return 0;
 }
 
-void state_close(int fd, const char *name)
+int file_remove(const char *path)
 {
 	wchar_t w[PATH_MAX];
-	if (!wide(name, w)) DeleteFileW(w);
+	if (wide(path, w)) return -1;
+	return DeleteFileW(w) ? 0 : fail();
+}
+
+void state_close(int fd, const char *name)
+{
+	file_remove(name);
 	close(fd);
 }
 

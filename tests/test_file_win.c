@@ -15,6 +15,8 @@
    5. Line ends: 'fileformats' is "dos,unix" here, so data with no LF is dos;
       a CR LF file loads as dos and saves byte for byte (several chunks of
       it), and its identity is the bytes written, so the next :w is allowed.
+   6. file_remove: a non-ASCII name is removed, a missing one is ENOENT;
+      file_root takes '\\' as a separator.
    Runs on Windows or under Wine (src/file/check.sh); elsewhere it says so. */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -411,6 +413,34 @@ static size_t written(int k, char *b, size_t n)
 	return slurp(jname, b, n);
 }
 
+/* file_root takes '\\' as a separator */
+static void roots(void)
+{
+	char d[MAX_PATH + 32], r[PATH_MAX];
+	const char *const git[] = { ".git", NULL };
+	snprintf(d, sizeof d, "%s\\p", dir);
+	CHECK(CreateDirectoryA(d, NULL));
+	snprintf(d, sizeof d, "%s\\p\\.git", dir);
+	CHECK(CreateDirectoryA(d, NULL));
+	snprintf(d, sizeof d, "%s\\p\\a\\f.c", dir);
+	CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "\\p"));
+}
+
+/* file_remove takes UTF-8: a non-ASCII name goes, which remove() (the ANSI
+   code page) would miss; a missing one is ENOENT */
+static void removes(void)
+{
+	char p[MAX_PATH + 16];
+	wchar_t w[MAX_PATH + 16];
+	snprintf(p, sizeof p, "%s\\tmp-\xc3\xa9.cs", dir);
+	CHECK(MultiByteToWideChar(CP_UTF8, 0, p, -1, w, MAX_PATH + 16));
+	HANDLE h = CreateFileW(w, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+	CHECK(h != INVALID_HANDLE_VALUE);
+	CloseHandle(h);
+	CHECK(!file_remove(p) && GetFileAttributesW(w) == INVALID_FILE_ATTRIBUTES);
+	CHECK(file_remove(p) == -1 && errno == ENOENT);
+}
+
 /* cut at every byte: whole records kept, the rest dropped */
 static void torn(void)
 {
@@ -477,7 +507,9 @@ int main(int argc, char **argv)
 	locks();
 	torn();
 	line_ends();
-	puts("test_file_win: saves refuse outside changes and are never torn; the watch and the journal work");
+	removes();
+	roots();
+	puts("test_file_win: saves refuse outside changes and are never torn; the watch and the journal work; file_remove takes UTF-8");
 	return 0;
 }
 #else

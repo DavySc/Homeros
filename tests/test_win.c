@@ -133,6 +133,9 @@ int main(void)
 	CHECK(!b->open() && !b->win_open(0));
 	win = FindWindowW(L"homeros", NULL);
 	CHECK(win && IsZoomed(win));   /* opens maximised */
+	wchar_t title[16];
+	b->title(0, "homeros [q]");    /* main.c's: the frame's letter */
+	CHECK(GetWindowTextW(win, title, 16) == 11 && !wcscmp(title, L"homeros [q]"));
 	ShowWindow(win, SW_RESTORE);   /* the tests below size it themselves */
 	CHECK(b->fds(fds) == 2 && fds[0] == LOOP_MSGQ && fds[1] != 0);
 	input(k, 1024);   /* whatever showing the window sent */
@@ -167,6 +170,17 @@ int main(void)
 	PostMessageW(win, WM_SYSKEYDOWN, VK_PAUSE, 0);   /* Alt+Break */
 	PostMessageW(win, WM_SYSKEYDOWN, VK_LEFT, 0);    /* Alt+Left: the system's */
 	CHECK(input(k, 4) == 3 && k[0] == KEY_F5 && k[1] == KEY_BREAK && k[2] == KEY_BREAK);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);   /* F10 comes as a system key */
+	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
+	CHECK(input(k, 4) == 3 && k[0] == KEY_F9 && k[1] == KEY_F10 && k[2] == KEY_F11);
+	ks[VK_SHIFT] = 0x80;
+	SetKeyboardState(ks);
+	PostMessageW(win, WM_KEYDOWN, VK_F5, 0);
+	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11);
+	ks[VK_SHIFT] = 0;
+	SetKeyboardState(ks);
 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);
 	CHECK(input(k, 7) == 600);
 

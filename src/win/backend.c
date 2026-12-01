@@ -172,8 +172,10 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		   Tab gives 9 with Shift too */
 		put(w == 8 && GetKeyState(VK_CONTROL) >= 0 ? KEY_BS : w == 9 && GetKeyState(VK_SHIFT) < 0 ? KEY_S_TAB : (int)w, x->id);
 		return 0;
-	case WM_SYSKEYDOWN:   /* Alt+Break; every other Alt key stays the system's (Alt+F4) */
-		if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }
+	/* Alt+Break, and F10, which Windows sends as a system key (the menu's);
+	   every other Alt key stays the system's (Alt+F4) */
+	case WM_SYSKEYDOWN:
+		if (w == VK_PAUSE || w == VK_F10) { put(w == VK_PAUSE ? KEY_BREAK : KEY_F10, x->id); return 0; }
 		break;
 	case WM_KEYDOWN:
 		switch (w) {
@@ -182,7 +184,9 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		case VK_UP: put(KEY_UP, x->id); return 0;
 		case VK_DOWN: put(KEY_DOWN, x->id); return 0;
 		case VK_DELETE: put(KEY_DEL, x->id); return 0;
-		case VK_F5: put(KEY_F5, x->id); return 0;
+		case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;
+		case VK_F9: put(KEY_F9, x->id); return 0;
+		case VK_F11: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11, x->id); return 0;
 		case VK_PAUSE: put(KEY_BREAK, x->id); return 0;
 		/* no WM_CHAR follows Ctrl+. (no control character has a dot) */
 		case VK_OEM_PERIOD: if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; } break;
@@ -487,8 +491,16 @@ static void win_cell(int id, int *w, int *h)   /* thread 0's, agreed */
 	*h = x ? x->ch : 0;
 }
 
+/* a title longer than 63 UTF-16 units is not set (none is: "homeros [a]") */
+static void win_title(int id, const char *s)
+{
+	struct win *w = win_of(id);
+	wchar_t u[64];
+	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 64)) SetWindowTextW(w->h, u);
+}
+
 const Backend backend_win = {
 	win_open, win_close, frame_open, win_frame_close, win_raise, win_fds, win_input, win_size, win_ready,
-	win_present, win_suspend, win_clip_set, win_clip_get, win_mouse, win_cell
+	win_present, win_suspend, win_clip_set, win_clip_get, win_mouse, win_cell, win_title
 };
 #endif

@@ -1,0 +1,70 @@
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 190.21  parse 0.00  key median 0.073 p99 0.108 max 0.178
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 205.38  parse 0.00  key median 0.042 p99 0.076 max 0.108
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 17.93  parse 0.00  key median 0.041 p99 0.074 max 0.157
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 190.62  parse 0.00  key median 4.295 p99 15.748 max 21.945
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 194.12  parse 0.00  key median 5.424 p99 11.779 max 12.288
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 31.72  parse 0.00  key median 7.655 p99 23.307 max 25.480
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 224.77  parse 0.00  key median 11.032 p99 24.896 max 226.432
+c_sharp 171.4 ms
+cpp 168.4 ms
+c 19.6 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 188.89  parse 0.00  key median 0.073 p99 0.104 max 0.105
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 206.06  parse 0.00  key median 0.041 p99 0.066 max 0.107
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 17.60  parse 0.00  key median 0.040 p99 0.066 max 0.143
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 193.67  parse 0.00  key median 4.924 p99 17.237 max 17.337
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 258.98  parse 0.00  key median 6.318 p99 15.095 max 16.287
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 45.72  parse 0.00  key median 7.586 p99 24.029 max 25.184
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 222.75  parse 0.00  key median 11.164 p99 22.295 max 23.151
+c_sharp 216.9 ms
+cpp 211.1 ms
+c 17.0 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 184.75  parse 0.00  key median 0.073 p99 0.101 max 0.108
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 230.36  parse 0.00  key median 0.042 p99 0.069 max 0.076
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 25.97  parse 0.00  key median 0.056 p99 0.102 max 0.113
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 217.50  parse 0.00  key median 4.932 p99 21.009 max 21.684
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 236.65  parse 0.00  key median 5.607 p99 11.169 max 12.121
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 32.28  parse 0.00  key median 7.223 p99 17.253 max 17.483
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 263.04  parse 0.00  key median 11.457 p99 25.747 max 31.836
+c_sharp 185.8 ms
+cpp 169.9 ms
+c 23.1 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 185.97  parse 0.00  key median 0.073 p99 0.113 max 0.479
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 205.85  parse 0.00  key median 0.042 p99 0.067 max 0.068
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 17.50  parse 0.00  key median 0.041 p99 0.069 max 0.096
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 217.37  parse 0.00  key median 4.309 p99 16.820 max 17.178
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 197.01  parse 0.00  key median 5.649 p99 11.615 max 12.994
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 44.79  parse 0.00  key median 7.862 p99 25.529 max 27.232
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 242.31  parse 0.00  key median 10.546 p99 21.723 max 24.478
+c_sharp 198.9 ms
+cpp 175.9 ms
+c 15.6 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 184.39  parse 0.00  key median 0.073 p99 0.102 max 0.107
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 204.28  parse 0.00  key median 0.041 p99 0.067 max 0.081
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 17.53  parse 0.00  key median 0.041 p99 0.063 max 0.090
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 193.06  parse 0.00  key median 4.366 p99 16.951 max 17.437
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 219.48  parse 0.00  key median 5.474 p99 11.186 max 14.054
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 41.34  parse 0.00  key median 7.561 p99 20.705 max 29.186
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 226.24  parse 0.00  key median 11.507 p99 23.713 max 24.999
+c_sharp 184.0 ms
+cpp 187.2 ms
+c 20.6 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 191.25  parse 0.00  key median 0.073 p99 0.100 max 0.108
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 251.73  parse 0.00  key median 0.055 p99 0.108 max 0.113
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 23.31  parse 0.00  key median 0.052 p99 0.108 max 0.139
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 246.86  parse 0.00  key median 4.246 p99 16.438 max 18.582
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 197.35  parse 0.00  key median 6.151 p99 14.584 max 15.736
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 32.34  parse 0.00  key median 7.357 p99 18.139 max 18.524
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 219.47  parse 0.00  key median 11.051 p99 23.333 max 25.981
+c_sharp 180.2 ms
+cpp 169.3 ms
+c 16.0 ms
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cs: first 192.02  parse 0.00  key median 0.082 p99 0.128 max 0.150
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.cc: first 216.44  parse 0.00  key median 0.041 p99 0.063 max 0.071
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/tiny.cs as x.c: first 23.07  parse 0.00  key median 0.054 p99 0.109 max 0.112
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/repro/modern.cs as x.cs: first 193.30  parse 0.00  key median 4.248 p99 14.316 max 15.166
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/big.cs as x.cs: first 197.53  parse 0.00  key median 5.694 p99 15.314 max 17.419
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.c: first 33.58  parse 0.00  key median 7.210 p99 17.511 max 19.050
+/tmp/claude-0/-home-claude/a499a8d0-a44a-5ab5-be8b-764937a2021a/scratchpad/normal.c as x.cc: first 238.90  parse 0.00  key median 11.127 p99 24.809 max 29.897
+c_sharp 167.2 ms
+cpp 169.3 ms
+c 15.7 ms

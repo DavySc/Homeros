@@ -1,0 +1,26 @@
+core: the LSP float without 'breakindent' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (bri > 0) {~	if (0) {
+core: the LSP float without 'linebreak' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (isbreak(*s) && !isbreak(nx) && seen) {~	if (0 && isbreak(*s) && !isbreak(nx) && seen) {
+core: 'linebreak' in a line's leading break characters (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~!isbreak(nx) && seen) {~!isbreak(nx)) {
+core: 'breakindent' without its min:20 (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~int bri = b->ind < W - 20 ? b->ind : W - 20 > 0 ? W - 20 : 0,~int bri = b->ind,
+core: breakindent's blanks drawn as the character (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~lead = gt + hd,~lead = gt,
+core: the float keeps the rows of a fence with a language (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 1 && !d.nlang && l < v)~(c == 1 && l < v)
+core: the float keeps the rows of closing fences (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 3 && o < v) ||~(c == 3 && o < v && 0) ||
+core: the float wraps lines that fit (render-markdown's nowrap) (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~p->wrap = !(md && fits);~p->wrap = !(md && fits && 0);
+core: 'linebreak' without 'wrap' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (!w->lbr || !w->wrap || (W~	if (!w->lbr || (W
+core: render-markdown's view without its 20 lines past the window (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~v = (size_t)p->h + 20;~v = (size_t)p->h;
+core: the LSP float stays when the cursor moves (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->line != core_popat.line || e->win->col != core_popat.col) {~) {
+core: the LSP float stays over another buffer (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->buf != core_popat.b~
+core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ & FACE_BG)) z->bg = FACE_NORMAL_FLOAT;~ & FACE_BG)) z->bg = 0;
+core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
+core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~
+keys: C-] with no definition says none found, not E426~test TESTS=lsp_locs~~src/keys/keys.c~else if (k == 3 && n <= 0) core_msg~else if (0) core_msg
+keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 4 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
+keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~n < 0 ? core_msg(E, "No information available")~n < 0 ? core_msg(E, "Empty hover response")
+keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
+keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
+keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
+lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)~test TESTS=lsp~~src/lsp/lsp.c~	if (!current(d, w->ver)) return -2;~	if (0) return -2;
+lsp: a new request does not cancel the last~test TESTS=lsp~~src/lsp/lsp.c~	if (w->hover) cancel(d, &d->hovid);¶~¶
+lsp: a hover's answer shown after the next K cancelled it~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->hovid != w->id) return -2;~	if (!d) return -2;
+lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		desc &= !ann;~		desc &= 1;
+lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~if (desc || !noblank || !blank || code)~if (desc || !noblank || !blank || (code && 0))

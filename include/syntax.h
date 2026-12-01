@@ -11,9 +11,12 @@ typedef struct Syntax Syntax;
 /* The grammar for path's file type, or NULL if there is none. */
 Syntax *syntax_open(const char *path, const Text *t);
 /* Neovim's 'filetype' for path ("sql", "cpp" for a .h), NULL when unknown
-   or path is NULL (an unnamed buffer); the status line shows it (thread
-   0's, agreed) */
-const char *syntax_filetype(const char *path);
+   or path is NULL (an unnamed buffer), as vim.filetype.match() with the
+   buffer's lines: a .v is "verilog" only when t's content is Verilog (its
+   v rule; Coq and V get NULL), and with t NULL no content rule applies.
+   The status line shows it, and it picks the grammar and the language
+   server (thread 0's, agreed) */
+const char *syntax_filetype(const char *path, const Text *t);
 void    syntax_free(Syntax *s);
 /* Called before every change to the text (the core's edits and undo's
    UndoHook), while t is still the old text: ts_tree_edit needs the old end
@@ -26,7 +29,9 @@ void    syntax_edit(Syntax *s, const Text *t, size_t pos, size_t ndel, const cha
    460 keys, reviews/pr-30.md: longest stretch per key median 0.29 to 0.41
    ms, p99 1.9 to 3.1, max 3.2 to 11.3 inside one parse step;
    the first update of a language also compiles its queries, 9 to 23 ms
-   without asking) and returns nonzero when input is waiting.  Once a parse is done it recomputes
+   without asking) and returns nonzero when input is waiting.  A Zig buffer parses whole, which
+   cannot be cut: it asks stop once before the parse and returns 2 if input
+   is waiting.  Once a parse is done it recomputes
    the fold levels of the rows the edits and the parse changed, as _fold.lua's
    on_bytes and on_changedtree do.  [*r1, *r2) are the rows whose
    syntax_foldexpr answers may have changed, for fold_update (r1 == r2: none;
@@ -58,6 +63,15 @@ size_t  syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap);
    foldinfo.levels.  A row an edit added answers -1 (Neovim's "-1":
    undefined, take a neighbour's level) until the next parse. */
 int     syntax_foldexpr(Syntax *s, size_t line, int *start);
+/* zig fmt of the whole text, in-process, by the parser and renderer of the
+   Zig release syntax_open picked for this buffer (the project's `zig
+   version`): 0 with the formatted text in *res, n bytes, valid until the
+   next call on s; -1 when the text does not parse (zig fmt refuses it too),
+   -2 out of memory or s is not a Zig buffer, -3 when the zig on PATH is of
+   a release with no formatter here, or none answers `zig version` within
+   1 s (another release's zig fmt changes code: 0.17's turns 0.16's
+   @intFromEnum into @backingInt) */
+int     syntax_zig_fmt(Syntax *s, const char **res, size_t *n);
 /* What render-markdown draws on line l, from the tree, without allocating:
    0 for a non-Markdown buffer or a line with none of these, else 1 */
 typedef struct {

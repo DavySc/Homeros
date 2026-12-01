@@ -55,3 +55,13 @@ CASES += [
  # double-width character)
  ('a filler on the cursor line', 6, 50, ['漢字' * 30 + 'x' * 60, 'end'], ['k:141|']),
 ]
+# With --float (name, rows, cols, [lines], [commands], [the float's lines]):
+# empty code blocks past the float's rows but within render-markdown's view
+# (its window's lines and 20 more): their fences hidden, the float one row
+FLOAT_CASES = [('blocks past the rows', 20, 50, ['x'] * 19, ['k:9G', 'pop'], ['x'] + ['```', '```'] * 10),
+               # closed by another buffer where the cursor was (BufLeave); kept
+               # on the screen at its right edge.  (CTRL-W w enters Neovim's,
+               # which Homeros does not yet: PR 180's known differences)
+               ('closed by :e', 20, 50, ['x', 'y'], ['k:gg', 'pop', 'e:g.md'], ['a']),
+               ('at the right edge', 20, 50, ['x' * 45], ['k:$', 'pop'], ['y' * 30]),
+               ('at the right edge of a right window', 20, 50, ['x' * 20], ['vs', 'k:$', 'pop'], ['y' * 10])]

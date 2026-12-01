@@ -97,6 +97,9 @@ enum {
 	FACE_DIAG_INFO, FACE_DIAG_HINT, FACE_DIAG_UNDER_ERROR, FACE_DIAG_UNDER_WARN,
 	FACE_DIAG_UNDER_INFO, FACE_DIAG_UNDER_HINT, FACE_DIAG_VT_ERROR, FACE_DIAG_VT_WARN,
 	FACE_DIAG_VT_INFO, FACE_DIAG_VT_HINT,
+	/* the debugger's signs (debug_sign): nvim-dap's DapBreakpoint and
+	   DapStopped */
+	FACE_DEBUG_BREAKPOINT, FACE_DEBUG_STOPPED,
 	/* indent guides (ATTR_GUIDE): every level, and the cursor's scope */
 	FACE_INDENT, FACE_INDENT_SCOPE,
 	/* the picker's match and prompt (snacks.picker), which-key's panel */

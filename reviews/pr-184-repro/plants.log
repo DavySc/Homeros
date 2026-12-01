@@ -1,0 +1,44 @@
+caught        core: marks move only in the current tab page's windows (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:402: CHECK(d.tabs->wins->line == 1) failed
+caught        org: show: Davy's \top missing (against Org with org-entities-user)   (make org-conform ORG_N=2000 SEED=1): 132 of 2000 differ (no answer from Org on 2)
+caught        paint: a guide drawn as the preedit   (make test TESTS=wl): tests/test_wl.c:388: CHECK(!ink(3 * cellw(), 0, cellw(), cellh(), 0)) failed
+caught        matcher: at most 16 terms   (make test TESTS=tools_match): tests/test_tools_match.c:58: CHECK(cases > 0 && !bad) failed
+caught        tsql: CONCAT_WS is not in the word list, so plain (test_tsql, lines)   (make test TESTS=tsql): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        core: a deleted line keeps its mark (recorded traces)   (make test TESTS=core_screens): test_core_screens: 13 of 4094 screens differ from Neovim (3 of 427 cases)
+caught        core: the location's column counts bytes (test_core_status)   (make test TESTS=core_status): tests/test_core_status.c:82: CHECK(!"status line") failed
+caught        core: the float keeps the rows of a fence with a language (test_core_markdown)   (make test TESTS=core_markdown): test_core_markdown: 1348 render-markdown screens: 43 differ (29 known, not compared)
+caught        git: unmerged files under Unstaged, not Staged (magit traces)   (make test TESTS=git): 3 differences from magit
+caught        image: the cache ignores bg   (make test TESTS=image): tests/test_image.c:132: CHECK(image_load(path, 4, 4, 2, 2, 1) == 0) failed
+caught        keys: CTRL-V then a special key inserts nothing, not its name (recorded traces)   (make test TESTS=): 1275 sequences: 3 differ from Neovim
+caught        keys: CTRL-L hides the matches in Visual mode (test_keys_ex)   (make test TESTS=keys_ex): 60 of 3000 differ; cases in /tmp/test_keys_exebOklD (| is Enter, ~ Esc)
+caught        keys: which-key's columns 10 wide, not its 20 (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:162: CHECK(row_has(&g, 17, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 18, "e \xe2\x9e\x9c File Explorer") && row_has(&g, 19, "r \xe2\x9e\x9c SQL results") && row_has(&g, 20, ", \xe2\x9e\x9c Buffers")) failed
+caught        loop: a new watch keeps the old slot's write wake   (make test TESTS=loop): tests/test_loop.c:526: CHECK(loop_once(0) == 0 && wakes == 2) failed
+caught        lsp: tokens: a file opened once the server is ready not asked   (make test TESTS=lsp): tests/test_lsp.c:1697: CHECK(!core_edit_file(&e, p[2], 0) && tsettle(&e)) failed
+caught        shada: the file's entries dropped at a write   (make test TESTS=shada): tests/test_shada.c:144: CHECK(0) failed
+caught        str: a long text formatted again at the room's length   (make test TESTS=str): tests/test_str.c:47: CHECK(!str_addf(&s, "%d", 42) && s.n == 2 && !strcmp(s.s, "42")) failed
+caught        syntax: a link definition's lone < is not given back to its URL (test_syntax_lean)   (make test TESTS=syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        keys: :Dashboard is not a command (start.py)   (make test TESTS=shada): FAIL start: :Dashboard on a file session showed no start screen
+caught        wl: ISO_Left_Tab sends nothing   (make test TESTS=wl): tests/test_wl.c:457: CHECK(nkeys - k0 == 15) failed
+caught        core: undo loses deleted text (fuzz_keys)   (make fuzz FUZZERS=keys FUZZ_SECONDS=60): ==31337== ERROR: libFuzzer: deadly signal
+caught        fold: a split window's copy forgets the line count (fuzz)   (make fuzz FUZZERS=fold FUZZ_SECONDS=30): ==32050== ERROR: libFuzzer: deadly signal
+caught        fold: a new 'foldlevel' says it changed nothing (fuzz)   (make fuzz FUZZERS=fold FUZZ_SECONDS=30): ==302== ERROR: libFuzzer: deadly signal
+caught        git: a section's subtree ends before its children (fuzz_git)   (make fuzz FUZZERS=git FUZZ_SECONDS=60): tests/fuzz_git.c:19: CHECK(s->parent < i && s->after <= p->after) failed
+caught        keys: the cursor steps one byte, into a character (fuzz_keys)   (make fuzz FUZZERS=keys FUZZ_SECONDS=60): ==1726== ERROR: libFuzzer: deadly signal
+caught        org: a headline ends only at a shallower one (fuzz)   (make fuzz FUZZERS=org FUZZ_SECONDS=30): ==2442== ERROR: libFuzzer: deadly signal
+caught        org: folds: levels read from the parse before the edits (fuzz)   (make fuzz FUZZERS=org FUZZ_SECONDS=30): ==3155== ERROR: libFuzzer: deadly signal
+caught        sql: any packet size the server names (fuzz)   (make fuzz FUZZERS=sql_tds FUZZ_SECONDS=60): ==3876== ERROR: libFuzzer: deadly signal
+caught        sql: a name over 128 bytes listed cut (fuzz_sql_vars)   (make fuzz FUZZERS=sql_vars FUZZ_SECONDS=120): ==4592== ERROR: libFuzzer: deadly signal
+caught        syntax: the rows reported changed start one late (fuzz_syntax)   (make fuzz FUZZERS=syntax FUZZ_SECONDS=60): ==5308== ERROR: libFuzzer: deadly signal
+caught        oil: a long id overflows (fuzz_tools_oil)   (make fuzz FUZZERS=tools_oil FUZZ_SECONDS=60): src/tools/match.c:202:53: runtime error: signed integer overflow: 1111111111111111111 * 10 cannot be represented in type 'long'
+caught        uni: uni_gprev starts on a continuation byte (fuzz_uni)   (make fuzz FUZZERS=uni FUZZ_SECONDS=60): ==6735== ERROR: libFuzzer: deadly signal
+caught        org: checkbox [x] not folded to [X] (against Org)   (make org-conform ORG_N=2000 SEED=1): 132 of 2000 differ (no answer from Org on 0)
+caught        org: colours: special keywords inside a word (against Org)   (make org-conform ORG_N=2000 SEED=1): 358 of 2000 differ (no answer from Org on 125)
+caught        org: show: after an entity the next one is looked for past its end (against Org)   (make org-conform ORG_N=2000 SEED=1): 82 of 2000 differ (no answer from Org on 2)
+caught        org: colours: a link over a paragraph boundary (against Org)   (make org-conform ORG_N=2000 SEED=1): 192 of 2000 differ (no answer from Org on 125)
+caught        org: colours: a $ fragment may end after a period (against Org)   (make org-conform ORG_N=2000 SEED=1): 15 of 2000 differ (no answer from Org on 125)
+caught        org: colours: the look ahead's link search from the reference's line, not the line below (against Org)   (make org-conform ORG_N=2000 SEED=1): 10 of 2000 differ (no answer from Org on 125)
+caught        conform: a known difference that Neovim now matches   (make conform CONFORM_N=50 SEED=1): 50 sequences (seed 1): 1 differ from Neovim
+caught        conform: a driver that fails on a live case under a known rule   (make conform CONFORM_N=200 SEED=1):   ours  None {'error': 3, 'stderr': ''}
+caught        conform: a known entry whose example makes the driver fail   (make conform CONFORM_N=50 SEED=1):   ours  None {'error': 3, 'stderr': ''}
+caught        warning (gcc and clang -Werror)   (make compilers): src/main.c:161:7: error: unused variable 'unused' [-Werror=unused-variable]
+caught        undo: a count held in long, 32 bits on Windows (the Windows compile check)   (make compilers): src/undo/undo.c:275:11: error: result of comparison of constant 1099511627776 with expression of type 'long' is always false [-Werror,-Wtautological-constant-out-of-range-compare]
+plants rc=0 3121 s
