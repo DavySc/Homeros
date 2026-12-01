@@ -41,10 +41,13 @@ jobs:
     # 2,100 plants cut one of 16 at 180 after 132 plants (1.36 min each):
     # 24 then, about 88 each (120 min at that rate); the jobs past the
     # account's 20 wait for a free runner, which the limit does not count.
-    # Train 44's 3,628 (the debugger's Wine plants are slow) cut 8 of 24 at
-    # 180 after 143 to 147 (1.24 min each): 32 now, about 113 each (140 min);
-    # 33 jobs plus the other three are two waves of the 20, as 24 already were
-    timeout-minutes: 180
+    # Train 44's 3,628 (the debugger's Wine plants are slow) cut 9 of 24 at
+    # 180 after 143 to 147: 32 then, about 113 each; its second run cut 4 of
+    # the 32 at 180 after 104 to 110 (about 1.6 min each): 240 now (about
+    # 185 at that rate).  Not more shards: 33 jobs plus the other jobs are
+    # two waves of the 20, and 40 shards would make a third, slower than
+    # longer jobs; GitHub's limit for a job is 360
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
