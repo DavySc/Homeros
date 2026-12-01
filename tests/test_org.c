@@ -1821,6 +1821,8 @@ int main(void)
 			{ "** https://x.org/a :tag:x: \n* head  onex  [fn:m: inline def]\n- [ ]  <<<Order theory>>> +s+\n#+CAPTION[[fn:n]]: order  theory<<<radio>>>\n#+end_comment\n* [[Order\n theory]]\nhttp://a(b [[Tgt]] [[*Lattice]] {{{\n#+name: name\n#+TITLE: [%] <2026-11-27 Fri>\n*b* see [[HT\xc3\xa9""TPS:://x]] $x$ <<<rradio>>>\n\\_ [[Task]] {{{m}}} https://x.org/a\n* head  one\n#+begin_src c\na (ref:ref)\n ", 26, ORG_OPEN_OFFER, 0, "" },   /* a title ends before its tags */
 			{ "# <http:\nd\nb\n# >\n[FN:x]\n#+m:", 13, ORG_OPEN_LINK, 0, "http db# " },   /* [FN: separates paragraphs too */
 			{ "=[[t]]\xe2\x80\x83""= ", 1, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: t" },   /* an em space before = closes no verbatim */
+			{ "# <URL:a@b> y\n", 5, ORG_OPEN_LINK, 0, "mailto a@b" },   /* a bare address */
+			{ "# <URL:ssh://h/\"x> y\n", 5, ORG_OPEN_ERROR, 0, "No valid link in \"ssh://h/\\\"x\"" },   /* %S escapes a quote */
 			/* what each part of the grammar decides, each answer Org's */
 			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
 			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },
