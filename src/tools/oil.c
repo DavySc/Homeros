@@ -30,10 +30,10 @@
 /* The calls below as libuv makes them on Windows, under the POSIX names
    the rest of this file uses, on oil's paths. */
 
-/* fs.posix_to_os_path: "/C/a" is C:\a, "/C" C:\, "//srv/s" \\srv\s */
+/* fs.posix_to_os_path: "/C/a" is C:\a, "//srv/s" \\srv\s */
 static void os_path(const char *p, char *out, size_t cap)
 {
-	if (p[0] == '/' && p[1] && p[1] != '/' && (!p[2] || p[2] == '/')) snprintf(out, cap, "%c:%s", p[1], p[2] ? p + 2 : "/");
+	if (p[0] == '/' && p[1] && p[1] != '/' && (!p[2] || p[2] == '/')) snprintf(out, cap, "%c:%s", p[1], p + 2);
 	else snprintf(out, cap, "%s", p);
 	for (char *c = out; *c; c++) if (*c == '/') *c = '\\';
 }
