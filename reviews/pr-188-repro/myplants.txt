@@ -1,0 +1,8 @@
+rv: git output past the first 4096 bytes dropped~test TESTS=tools_pick~~src/tools/pick.c~		b += k, n -= k;~		b += k, n = 0;
+rv: CTRL-S in the snippets picker opens a split~test TESTS=tools_pick~~src/tools/pick.c~		if (P.what != PICK_SNIPPETS && P.what != PICK_SQL) confirm(e, k);~		confirm(e, k);
+rv: file_root takes the outermost project, not the nearest~test TESTS="file lsp tools_pick"~~src/file/root.c~				strcpy(out, d);¶				return 0;¶			}¶	}¶	return -1;~				strcpy(out, d); file = NULL;¶			}¶	}¶	return file ? -1 : 0;
+rv: a project listed once per file~test TESTS=tools_pick~~src/tools/pick.c~			for (size_t k = first; k < P.nit && want; k++) want = !same(P.a + P.it[k].file, P.it[k].flen, r, n);~
+rv: the preview opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	FILE *fp = fopen(abs, "r");~	FILE *fp = fopen(f, "r");
+rv: the frecency visit of the cwd's file, not the project's~test TESTS=tools_pick~~src/tools/pick.c~	fr_visit(abs, n);~	fr_visit(f, strlen(f));
+rv: Enter on a project opens it as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (projects) { pick(e, PICK_FILES, abs, 1); return; }~	if (projects && k != KEY_ENTER) { pick(e, PICK_FILES, abs, 1); return; }
+rv: grep searches the cwd, not the project~test TESTS=tools_pick~~src/tools/pick.c~	P.proc = proc_spawn(argv, P.cwd, on_out, (void *)(intptr_t)P.gen);~	P.proc = proc_spawn(argv, P.what == PICK_GREP ? "." : P.cwd, on_out, (void *)(intptr_t)P.gen);

@@ -11,9 +11,12 @@ typedef struct Syntax Syntax;
 /* The grammar for path's file type, or NULL if there is none. */
 Syntax *syntax_open(const char *path, const Text *t);
 /* Neovim's 'filetype' for path ("sql", "cpp" for a .h), NULL when unknown
-   or path is NULL (an unnamed buffer); the status line shows it (thread
-   0's, agreed) */
-const char *syntax_filetype(const char *path);
+   or path is NULL (an unnamed buffer), as vim.filetype.match() with the
+   buffer's lines: a .v is "verilog" only when t's content is Verilog (its
+   v rule; Coq and V get NULL), and with t NULL no content rule applies.
+   The status line shows it, and it picks the grammar and the language
+   server (thread 0's, agreed) */
+const char *syntax_filetype(const char *path, const Text *t);
 void    syntax_free(Syntax *s);
 /* Called before every change to the text (the core's edits and undo's
    UndoHook), while t is still the old text: ts_tree_edit needs the old end

@@ -1,0 +1,70 @@
+c
+b main
+c
+n
+n
+b twice
+b main
+c
+bt
+t
+t 5
+t 0
+f 1
+p pair.a
+f 0
+n
+o
+p $ReturnValue
+f 1
+p $ReturnValue
+f 0
+b twice
+n
+p $ReturnValue
+n
+p pair
+x pair
+p pair.a + total * 2
+p nothing
+l
+b nowhere
+si
+what
+b twice
+b tour.c:17 if i == 1
+b twice
+s
+o
+p $ReturnValue
+n
+n
+o
+p $ReturnValue
+p i
+n
+p i
+o
+p $ReturnValue
+p i
+n
+m &spin
+m 0
+m pair
+w total = total + 100
+p total
+w pair.c = total / 8
+w pair.b = pair.b + 1
+p pair
+w &total = 1
+w pair = 1
+w nothing = 1
+c 50
+bt
+b six
+c
+l
+n
+p c.a + f->a
+p e - a
+c

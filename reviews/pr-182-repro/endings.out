@@ -1,0 +1,2 @@
+cs=cs csx=cs cake=cs csproj=xml razor=razor cshtml=razor sln=solution slnx=xml props=- xaml=- editorconfig=- resx=-
+cs endings: cake cs csx

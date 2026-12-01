@@ -184,7 +184,7 @@ core: 'conceallevel' 2 scrolls the fold way in every filetype (test_core_visual)
 core: a new window starts without conceal (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~	w->conceal = 2;   /* Davy's 'conceallevel' */~	w->conceal = 0;
 core: a split forgets 'conceallevel' (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->conceal = o->conceal;~	(void)0;
 core: buf_load watches no file, so an outside change while idle goes unseen (watch.py)~test TESTS=shada~~src/core/core.c~			loop_watch(b->watch, on_watch, e);~			(void)on_watch;
-core: no sign column for diagnostics (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return n ? 2 : 0;~	return 0;
+core: no sign column for diagnostics (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;~	return git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;
 core: the number column does not make room for signs (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return win_signw(w) + (w->buf->nonumber~	return (w->buf->nonumber
 core: the sign of the line's first diagnostic (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~"EWIH"[sev(&v[hi - 1])]~"EWIH"[sev(&v[lo])]
 core: skipcol's "<<<" stays right of the sign column (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (sg) d = -sg;~	if (0) d = -sg;
@@ -242,4 +242,25 @@ core: a refill clamps the current frame's windows only~test TESTS=keys_map~~src/
 core: :tabnew {file} after :bd keeps column 0 on a line of blanks~test TESTS=core_screens~~src/core/core.c~how == ENTER_E || (how != ENTER_B && line1_blank(e))~how == ENTER_E || (how == ENTER_ALT && line1_blank(e))
 core: a cursor inside a character takes the next one's screen column~test TESTS=core_screens~~src/core/core.c~		if (i + k > col) break;~		if (i >= col) break;
 core: tab ids reused, so a third frame takes a closed one's window id (test_frames_main)~test TESTS=frames_main~~src/core/win.c~	t->id = tab_ids++;~	t->id = tab_ids;
+core: a buffer without a path ignores its Buf.status (test_core_status)~test TESTS=core_status~~src/core/draw.c~	const char *name = b->status ? b->status : "[No Name]";~	const char *name = "[No Name]";
 core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)~test TESTS=keys_map~~src/core/win.c~"abcdeghijklpqrstuvwxyz"~"abcdefghijklpqrstuvwxyz"
+core: 'signcolumn' auto ignores git signs (test_core_signs)~test TESTS=core_signs~~src/core/move.c~	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;~	return n || debug_signs(w->buf) ? 2 : 0;
+core: the sign column draws no git sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	} else if (sg && (k = git_sign(w->buf, l)))~	} else if (0 && (k = git_sign(w->buf, l)))
+core: a git deletion shows the change's sign (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83"~k == '!' ? "\xe2\x96\x81" : "\xe2\x94\x83"
+core: a sign's blank is not in its face (test_core_signs)~test TESTS=core_signs~~src/core/draw.c~	wputs(g, w, r, 1, " ", face);¶}~	wputs(g, w, r, 1, " ", 0);¶}
+core: the LSP float without 'breakindent' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (bri > 0) {~	if (0) {
+core: the LSP float without 'linebreak' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (isbreak(*s) && !isbreak(nx) && seen) {~	if (0 && isbreak(*s) && !isbreak(nx) && seen) {
+core: 'linebreak' in a line's leading break characters (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~!isbreak(nx) && seen) {~!isbreak(nx)) {
+core: 'breakindent' without its min:20 (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~int bri = b->ind < W - 20 ? b->ind : W - 20 > 0 ? W - 20 : 0,~int bri = b->ind,
+core: breakindent's blanks drawn as the character (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~lead = gt + hd,~lead = gt,
+core: the float keeps the rows of a fence with a language (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 1 && !d.nlang && l < v)~(c == 1 && l < v)
+core: the float keeps the rows of closing fences (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~(c == 3 && o < v) ||~(c == 3 && o < v && 0) ||
+core: the float wraps lines that fit (render-markdown's nowrap) (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~p->wrap = !(md && fits);~p->wrap = !(md && fits && 0);
+core: 'linebreak' without 'wrap' (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (!w->lbr || !w->wrap || (W~	if (!w->lbr || (W
+core: render-markdown's view without its 20 lines past the window (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~v = (size_t)p->h + 20;~v = (size_t)p->h;
+core: the LSP float stays when the cursor moves (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->line != core_popat.line || e->win->col != core_popat.col) {~) {
+core: the LSP float stays over another buffer (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || e->win->buf != core_popat.b~
+core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ & FACE_BG)) z->bg = FACE_NORMAL_FLOAT;~ & FACE_BG)) z->bg = 0;
+core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
+core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~
+core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)

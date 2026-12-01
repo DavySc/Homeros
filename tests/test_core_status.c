@@ -93,6 +93,16 @@ static void draw(Editor *e, Grid *g, int cols, const char *tag)
 	status(g, e->win, tag);
 }
 
+/* the status line's text, drawn now */
+static const char *row(Editor *e, Grid *g)
+{
+	static char s[1024];
+	s[0] = 0;
+	core_draw(e, NULL, g);
+	for (int c = 0, r = e->win->y + e->win->h; c < g->cols; c++) strncat(s, (const char *)grid_text(&g->c[r * g->cols + c]), g->c[r * g->cols + c].len);
+	return s;
+}
+
 static void file(const char *name, const char *s)
 {
 	FILE *f = fopen(name, "w");
@@ -268,6 +278,14 @@ int main(void)
 		}
 	CHECK(thumb > 0 && sbar > 0);
 	core_pum(&e, NULL, 0, -1, 0);
+	/* Buf.status in place of [No Name] (the SQL results' summary) */
+	CHECK(!core_edit_file(&e, "", 0) && !e.buf->path);
+	e.buf->status = "\xe2\x9c\x93 7 rows";
+	CHECK(strstr(row(&e, &g), " \xe2\x9c\x93 7 rows ") && !strstr(row(&e, &g), "[No Name]"));
+	/* a .v's file type is in its content, up to 500 lines read: too slow
+	   for every frame (2 ms), so the status line names none */
+	file("m.v", "module m;\nendmodule\n");
+	CHECK(!core_edit_file(&e, "m.v", 0) && e.buf->syn && !grid_resize(&g, 10, 120) && !strstr(row(&e, &g), "ilog"));
 	core_free(&e);
 	grid_free(&g);
 	printf("test_core_status: ok\n");

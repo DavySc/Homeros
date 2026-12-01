@@ -1,0 +1,13 @@
+CAUGHT  mine: :Format sends clang-format --lines  [tests/test_keys_gq.c:192: CHECK(!strcmp(disk(args), want)) failed]
+CAUGHT  mine: C files have no formatter (only C++)  [tests/test_keys_gq.c:185: CHECK(!strcmp(text(&e), "int  a;\nint b;\n")) failed]
+CAUGHT  mine: :w formats C under a sqldiff.toml, not a .clang-format  [tests/test_keys_gq.c:197: CHECK(!strcmp(disk(cf), C)) failed]
+NOT CAUGHT  mine: gq of several lines sends clang-format only the first (--lines=a:a)
+NOT CAUGHT  mine: the status line never shows verilog for a .v (no text passed)
+CAUGHT  mine: lsp_open decides the file type without the text, so a Verilog .v gets no slang  [tests/test_syntax.c:801: CHECK(g ? !strcmp(ft, "verilog\n") && !strcmp(g, "verilog") && sv && !strcmp(sv->argv]
+CAUGHT  mine: .tlh is not C++  [tests/test_syntax.c:732: CHECK(!strcmp(ft ? ft : "-", want)) failed]
+CAUGHT  mine: .C is C, not C++  [tests/test_syntax.c:732: CHECK(!strcmp(ft ? ft : "-", want)) failed]
+BROKEN (clang: src/lsp/lsp.c:27:26: error: unused variable 'lean_argv' [-Werror,-Wunused-const-variable])  mine: the lean row is gone, so .lean has no server
+CAUGHT  mine: SPC m maps in a C file but not a C++ one stay (formatter kind 4 only for c)  [tests/test_lsp_locs.c:149: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) fai]
+CAUGHT  mine: clang-format told only the file's base name  [tests/test_keys_gq.c:187: CHECK(!strcmp(disk(args), want)) failed]
+CAUGHT  mine: a failed clang-format's message names verible  [tests/test_keys_gq.c:217: CHECK(!strcmp(text(&e), C) && strstr(e.msg, "clang-format")) failed]
+NOT CAUGHT  mine: a clang-format that fails has its output applied (exit status ignored for kind 4)

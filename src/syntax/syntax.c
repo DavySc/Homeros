@@ -134,6 +134,8 @@ const TSLanguage *tree_sitter_glsl(void);
 const TSLanguage *tree_sitter_nix(void);
 const TSLanguage *tree_sitter_cmake(void);
 const TSLanguage *tree_sitter_systemverilog(void);
+const TSLanguage *tree_sitter_cpp(void);
+const TSLanguage *tree_sitter_c_sharp(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -147,13 +149,16 @@ static const struct Lang {
 	{ "nix", tree_sitter_nix },
 	{ "cmake", tree_sitter_cmake },
 	{ "systemverilog", tree_sitter_systemverilog },
+	{ "cpp", tree_sitter_cpp },
+	{ "c_sharp", tree_sitter_c_sharp },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
 /* File name endings, or whole names, Neovim's 'filetype' for each (nvim
    0.12 --clean, vim.filetype.match: a .h is cpp unless g:c_syntax_for_h;
    a .v is Verilog, Coq or V by its content, as verilog() reads it, and
-   has no 'filetype' here; Neovim also
+   has no 'filetype' here; Neovim's .csx and .cake are cs too, which
+   Davy does not use; Neovim also
    strips backup endings such as ~ and .bak, which these do not; it knows no
    .dl, which is souffle as the Soufflé plugins for Vim name it), and what
    colours it: a langs[] index, T-SQL's, JSON's, Soufflé's or Lean's lexer
@@ -161,13 +166,17 @@ enum { NLANGS = sizeof langs / sizeof *langs };
    (Davy's other languages, FEATURES.md) */
 enum { BY_NONE = -1, BY_SQL = -2, BY_JSON = -3, BY_DL = -4, BY_LEAN = -5, BY_ORG = -6, BY_V = -7, BY_ZIG = -8 };
 static const struct { const char *ext, *ft; int lang; } fts[] = {
-	{ ".c", "c", 0 }, { ".h", "cpp", 0 }, { ".lua", "lua", 1 }, { ".md", "markdown", 2 },
+	{ ".c", "c", 0 }, { ".h", "cpp", 9 }, { ".cpp", "cpp", 9 }, { ".hpp", "cpp", 9 },
+	{ ".cc", "cpp", 9 }, { ".hh", "cpp", 9 }, { ".cxx", "cpp", 9 }, { ".hxx", "cpp", 9 },
+	{ ".c++", "cpp", 9 }, { ".ipp", "cpp", 9 }, { ".tcc", "cpp", 9 }, { ".inl", "cpp", 9 }, { ".moc", "cpp", 9 },
+	{ ".C", "cpp", 9 }, { ".H", "cpp", 9 }, { ".ccm", "cpp", 9 }, { ".cppm", "cpp", 9 }, { ".cxxm", "cpp", 9 },
+	{ ".c++m", "cpp", 9 }, { ".mpp", "cpp", 9 }, { ".ixx", "cpp", 9 }, { ".tlh", "cpp", 9 }, { ".lua", "lua", 1 }, { ".md", "markdown", 2 },
 	{ ".sql", "sql", BY_SQL }, { ".json", "json", BY_JSON }, { "CMakeLists.txt", "cmake", 7 },
 	{ ".txt", "text", BY_NONE }, { ".rs", "rust", 4 }, { ".nix", "nix", 6 },
 	{ ".glsl", "glsl", 5 }, { ".vert", "glsl", 5 }, { ".frag", "glsl", 5 },
 	{ ".comp", "glsl", 5 }, { ".geom", "glsl", 5 }, { ".tesc", "glsl", 5 },
 	{ ".tese", "glsl", 5 }, { ".sv", "systemverilog", 8 }, { ".svh", "systemverilog", 8 },
-	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", BY_NONE },
+	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG },
 };
@@ -188,10 +197,12 @@ static int ft_of(const char *path)
 	return -1;
 }
 
-const char *syntax_filetype(const char *path)
+static int verilog(const Text *t);
+
+const char *syntax_filetype(const char *path, const Text *t)
 {
 	int i = path ? ft_of(path) : -1;
-	return i < 0 ? NULL : fts[i].ft;
+	return i < 0 ? NULL : fts[i].lang == BY_V ? t && verilog(t) ? "verilog" : NULL : fts[i].ft;
 }
 
 /* Neovim's highlights and injections queries per language, in langs' order
@@ -505,7 +516,6 @@ static void free_ltree(Syntax *s, LTree *L)
 	free(L);
 }
 
-static int verilog(const Text *t);
 
 /* Room for n bytes of text and faces (and the 0 after the text); 0 ok, -1
    out of memory.  Faces are kept, as edits move them. */
@@ -541,7 +551,7 @@ static ZigH *zig_parse(Syntax *s, const Text *t, int face)
 Syntax *syntax_open(const char *path, const Text *t)
 {
 	int i = ft_of(path), li = i < 0 ? BY_NONE : fts[i].lang;
-	if (li == BY_V) li = verilog(t) ? 8 : BY_NONE;
+	if (li == BY_V) li = syntax_filetype(path, t) ? 8 : BY_NONE;
 	if (li == BY_NONE) return NULL;
 	if (li == BY_ZIG) {
 		Syntax *s = calloc(1, sizeof *s);
@@ -851,8 +861,12 @@ static int resolve(Src *src, const char *s, uint32_t a, uint32_t z)
 	for (int i = 0; i < NLANGS; i++)
 		if (strlen(langs[i].name) == n && !memcmp(langs[i].name, b, n)) return i;
 	/* nvim-treesitter's plugin/filetypes.lua: systemverilog = { 'verilog' }
-	   (SystemVerilog's `define bodies, a verilog fence) */
-	return n == 7 && !memcmp(b, "verilog", 7) ? 8 : -1;
+	   (SystemVerilog's `define bodies, a verilog fence), c_sharp = { 'cs',
+	   'csharp' } (csharp-ls's hover, a cs fence) */
+	static const struct { const char *name; int lang; } alias[] = { { "verilog", 8 }, { "cs", 10 }, { "csharp", 10 } };
+	for (size_t i = 0; i < sizeof alias / sizeof *alias; i++)
+		if (strlen(alias[i].name) == n && !memcmp(alias[i].name, b, n)) return alias[i].lang;
+	return -1;
 }
 
 static TSRange mkrange(uint32_t a, TSPoint pa, uint32_t z, TSPoint pz)

@@ -1333,6 +1333,14 @@ static Of *of(const Buf *b)
 	return find(b);
 }
 
+/* the current buffer's file, if it is in a repository; else says so */
+static Of *tracked(Editor *e)
+{
+	Of *o = e->buf ? of(e->buf) : NULL;
+	if (!o || !o->r) core_msg(e, "Not in a Git repository");
+	return o && o->r ? o : NULL;
+}
+
 /* gitsigns' hunks are the diff's blocks of changed lines, without context:
    walk the file's hunks for the block that marks line t (from 1).  A block
    of k removed and m added lines marks min(k, m) lines changed and the rest
@@ -1394,8 +1402,8 @@ static Str staged_last;            /* gitsigns' undo_stage_hunk: the last hunk s
 
 static int hunk_leader(Editor *e, int k)
 {
-	Of *o = e->buf ? of(e->buf) : NULL;
-	if (!o || !o->r) { core_msg(e, "Not in a Git repository"); return -1; }
+	Of *o = tracked(e);
+	if (!o) return -1;
 	Repo *r = o->r;
 	Foc f = { r, NULL, &r->st, 0 };
 	if (k == 'S') { wgit("add", "--", o->rel, NULL); wsend(r, NULL, NULL); return 0; }
@@ -1423,13 +1431,11 @@ static int hunk_leader(Editor *e, int k)
 	return 0;
 }
 
-static void opened(void *ctx, int stream, const char *b, size_t n) { (void)ctx; (void)stream; (void)b; (void)n; }
-
 /* SPC g B: the file on GitHub at the cursor's line, in the browser */
 static int browse(Editor *e)
 {
-	Of *o = e->buf ? of(e->buf) : NULL;
-	if (!o || !o->r) { core_msg(e, "Not in a Git repository"); return -1; }
+	Of *o = tracked(e);
+	if (!o) return -1;
 	char p[PATH_MAX], line[1024], url[2048] = "";
 	snprintf(p, sizeof p, "%s/config", o->r->common);
 	FILE *fp = fopen(p, "r");
@@ -1449,8 +1455,7 @@ static int browse(Editor *e)
 	char full[4096];
 	snprintf(full, sizeof full, "https://github.com/%s/blob/%s/%s#L%zu", h,
 	         o->r->br.head ? o->r->br.head : o->r->br.oid ? o->r->br.oid : "HEAD", o->rel, e->win->line + 1);
-	char *argv[] = { (char *)git_opener, full, NULL };
-	if (proc_spawn(argv, o->r->top, opened, NULL) < 0) { core_msg(e, "Cannot run %s", git_opener); return -1; }
+	if (proc_open(full)) { core_msg(e, "Cannot open %s", full); return -1; }
 	return 0;
 }
 
@@ -1486,22 +1491,33 @@ int git_leader(Editor *e, int prefix, int key)
 }
 
 /* gitsigns' signs from the unstaged diff (block_at) */
-/* git_sign's cache: buffer (scnr), repository, build, file section */
+/* git_sign's cache: buffer (scnr), repository, build, file section, and
+   whether the section has a hunk (a mode change alone has none) */
 static Repo *scr;
 static unsigned long scgen;
-static int scfs = -1;
-int git_sign(const Buf *b, size_t l)
+static int scfs = -1, sch;
+/* b's file section in its repository's unstaged diff, or -1 */
+static int sfile(const Buf *b)
 {
 	if (b->nr != scnr || !scr || scr->gen != scgen) {
 		Of *o = find(b);
-		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1;
-		if (!scr || !o->rel) return 0;
+		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1; sch = 0;
+		if (!scr || !o->rel) return -1;
 		scgen = scr->gen;
-		scfs = file_in(&scr->st, top(&scr->st, T_UNSTAGED), o->rel);
+		const View *v = &scr->st;
+		scfs = file_in(v, top(v, T_UNSTAGED), o->rel);
+		for (int h = scfs + 1; scfs >= 0 && h < v->sec[scfs].after; h = v->sec[h].after) sch |= line_is(v, v->sec[h].start, '@');
 	}
-	Blk bk;
-	return scfs < 0 ? 0 : block_at(&scr->st, scfs, (long)l + 1, &bk);
+	return scfs;
 }
+
+int git_sign(const Buf *b, size_t l)
+{
+	Blk bk;
+	return sfile(b) < 0 ? 0 : block_at(&scr->st, scfs, (long)l + 1, &bk);
+}
+
+int git_signs(const Buf *b) { sfile(b); return sch; }
 
 /* lualine's branch component (branch/git_branch.lua): the ref name, else
    HEAD's first 6 characters; from the status's # branch lines */

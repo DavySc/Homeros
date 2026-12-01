@@ -2,9 +2,10 @@
    editor.  A .sql buffer gets its connection from the connections file
    ($XDG_CONFIG_HOME/homeros/sql; src/sql/README.md): the longest "dir"
    line whose folder holds the file names it, and :Connect names another
-   (Davy, 2026-11-22).  Results and messages go, in the server's order, to
-   a buffer in a split below the query (Davy, 2026-11-23), which SPC r
-   opens and closes. */
+   (Davy, 2026-11-22).  Results go, as SSMS's grid (columns as wide as the
+   names and the first 500 rows, capped at 40 cells), to a buffer in a
+   split below the query (Davy, 2026-11-23), and the messages after them,
+   as SSMS's Messages tab; SPC r opens and closes it. */
 #ifndef SQL_H
 #define SQL_H
 struct Editor;
@@ -18,9 +19,25 @@ int  sql_key(struct Editor *e, int key);
 /* SPC r: the current SQL buffer's results split opens or closes.  0 ok,
    -1 msg set. */
 int  sql_results(struct Editor *e);
-/* :Connect name: the current buffer's connection is name's from the
-   connections file; no name shows which one it has.  0 ok, -1 msg set. */
+/* :Connect name, or name/db (that connection with database db): the
+   current buffer's connection; a connections-file line whose database is
+   - is the server alone, logged in to its default database (master;
+   Postgres's postgres).  No name opens the connections picker (tools_pick
+   PICK_SQL).  0 ok, -1 msg set. */
 int  sql_connect(struct Editor *e, const char *name);
+/* The connections picker's i-th item (0 first), NULL past the last.
+   First each connection in the connections file, then name/db for each
+   database of a server whose list was read (with its catalog, at a
+   login, in the background; picking a server alone logs in to read it,
+   and the picker opens again when it arrives).  A live one (a buffer's
+   session logged in on it) ends in its mark, " ✓".  Enter calls
+   sql_connect with the item, which cuts that mark (Davy, 2026-11-28: a
+   connection picker, which one is live, a server's databases). */
+const char *sql_pick(struct Editor *e, int i);
+/* b's connection for its status line, as name/db, marked as sql_pick's
+   while live; NULL for a buffer that is not SQL or has none yet.  No
+   allocation after b's first call, which reads the connections file once. */
+const char *sql_status(struct Editor *e, const struct Buf *b);
 /* :Disconnect: the current SQL buffer's session ends (the server drops its
    temp tables and rolls back an open transaction, as when an SSMS query
    window closes); the next F5 logs in again.  0 ok, -1 msg set. */
@@ -36,4 +53,14 @@ int  sql_disconnect(struct Editor *e);
    fn NULL drops it and reads it again (at once if b is logged in, else at
    its login: SSMS's Ctrl+Shift+R).  Returns how many fn got. */
 int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void (*fn)(void *ctx, const char *schema, const char *table, const char *column), void *ctx);
+/* :Declare @name type = value: the current SQL buffer's value for @name,
+   put as "DECLARE @name type = value;" before every run that uses @name
+   without declaring it (DataGrip's parameter prompt; Davy, 2026-11-27: a
+   selected SELECT that feeds an INSERT needs no DECLARE pasted above
+   it).  With no "type = value" it forgets @name, and with no argument it
+   lists the buffer's.  F5 on a run with an undeclared @name types
+   ":Declare @name " (with its type and value when the file declares it
+   elsewhere) through keys_feed, as the user would, and Enter runs the
+   waiting F5.  0 ok, -1 msg set. */
+int  sql_declare(struct Editor *e, const char *arg);
 #endif

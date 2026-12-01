@@ -1,0 +1,2 @@
+mine: every .v is Verilog, Coq and V too (the PR's plant, made to compile)~test TESTS=syntax~~src/syntax/syntax.c~t && verilog(t) ? "verilog" : NULL~t && verilog(t) ? "verilog" : "verilog"
+mine: the lean row's file type is misspelt, so .lean has no server~test TESTS=syntax~~src/lsp/lsp.c~	{ "lean", "lean4", lean_argv~	{ "lea", "lean4", lean_argv

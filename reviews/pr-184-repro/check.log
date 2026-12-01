@@ -1,0 +1,5 @@
+make compilers rc=0 100 s
+make test rc=0 980 s
+make conform rc=0 232 s
+make org-conform rc=0 21 s
+make dupes rc=0 2 s
