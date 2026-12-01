@@ -89,9 +89,9 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   until single-fragment latency is felt. In-process TeX (MicroTeX and the like) draws a subset
   of math and no TikZ or packages, so it cannot be better in every case.
 - Render race, **proved** (TLC, `design/specs/LatexRender.tla`, 3 editors, 2 lookups each,
-  7,327 states): with own names, rename last and one job per hash in an editor, the final PNG is
+  7,327 states): with own names, rename last and a hash queued once in an editor, the final SVG is
   always whole and never written again; writing the final name directly, a shared temporary
-  name, or no job table each break it.
+  name, or no check of the queue each break it (the model names PNGs and per-hash names; a batch's pid-and-page names are the same "own" names).
 - Wallpaper frame time, **measured** (`bench/run.sh test_image.png 500 5 wall.png`: headless sway,
   pixman, 1280x800, 128x36 cells, a 1920x1080 wallpaper, 5 alternating runs of 500 frames,
   medians per run): scrolling a row per frame 0.691 ms (0.662-0.731) without, 0.698 ms
