@@ -15,3 +15,8 @@ org-agenda: commented subtrees shown~test TESTS=org_agenda~~src/org/agenda.c~h->
 org-agenda: no :: between inherited and own tags~test TESTS=org_agenda~~src/org/agenda.c~have ? "::" : ":", have ? 2 : 1~":", 1
 org-agenda: /! takes done entries too~test TESTS=org_agenda~~src/org/agenda.c~if (MONLY && (todo < 0 || todo >= org_done)) return 0;~if (MONLY && todo < 0) return 0;
 org-agenda: the TODO list takes done keywords~test TESTS=org_agenda~~src/org/agenda.c~for (i = 0; i < org_done && !k; i++)~for (i = 0; org_todo[i] && !k; i++)
+org-agenda: hidden directories under the org directory read~test TESTS=org_view~~src/org/view.c~ || (kind == 1 && name[0] == '.')~
+org-agenda: a directory's own files before its subdirectories'~test TESTS=org_view~~src/org/view.c~	w->files = 0, r = file_list(w->dir.s, seen, w);¶	if (!w->oom) w->files = 1, r |= file_list(w->dir.s, seen, w);~	w->files = 1, r = file_list(w->dir.s, seen, w);¶	if (!w->oom) w->files = 0, r |= file_list(w->dir.s, seen, w);
+org-agenda: an open buffer's unsaved text not read~test TESTS=org_view~~src/org/view.c~	int ok = !file_full(path, full);~	int ok = 0 && !file_full(path, full);
+org-agenda: f moves one day in the week view~test TESTS=org_view~~src/org/view.c~A.day += key == 'f' ? A.span : -A.span;~A.day += key == 'f' ? 1 : -A.span;
+org-agenda: RET to the line's start, not the entry's marker~test TESTS=org_view~~src/org/view.c~	core_goto(e, ln, p - text_line_start(e->buf->text, ln));~	core_goto(e, ln, 0);

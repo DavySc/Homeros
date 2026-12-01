@@ -12,7 +12,6 @@
    char-width-table, for the ambiguous East Asian characters. */
 #include "date.h"
 #include "org.h"
-#include "org.h"
 #include "str.h"
 #include "uni.h"
 #include "class.h"
@@ -1405,8 +1404,8 @@ static size_t term(const char *m, size_t n, size_t p, int k, int todo, int tags,
 		if (x > n || memcmp(m + r, ops[o], ol)) continue;
 		int star = x < n && m[x] == '*';
 		x += star;
-		if (x < n && m[x] == '{') { for (xe = x + 1; xe < n && m[xe] != '}'; xe++) ; xe = xe < n && xe > x + 1 ? xe + 1 : x; }
-		else if (x < n && m[x] == '"') { for (xe = x + 1; xe < n && m[xe] != '"'; xe++) ; xe = xe < n ? xe + 1 : x; }
+		if (x < n && m[x] == '{') { for (xe = x + 1; xe < n && m[xe] != '}'; xe++) {} xe = xe < n && xe > x + 1 ? xe + 1 : x; }
+		else if (x < n && m[x] == '"') { for (xe = x + 1; xe < n && m[xe] != '"'; xe++) {} xe = xe < n ? xe + 1 : x; }
 		else {   /* -?[.0-9]+\(?:[eE][-+]?[0-9]+\)? */
 			size_t d = xe = x + (x < n && m[x] == '-'), f;
 			while (xe < n && (m[xe] == '.' || digit(m[xe]))) xe++;

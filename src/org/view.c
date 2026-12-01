@@ -12,6 +12,7 @@
 #include "str.h"
 #include "text.h"
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,28 +29,34 @@ static struct {
 } A;
 
 /* kitty-org-agenda-files: directory-files-recursively "\\.org\\'" with hidden
-   directories pruned, a directory's subdirectories' files before its own */
-typedef struct { Str dir; char ***v; int *n, files; } Walk;
+   directories pruned, a directory's subdirectories' files before its own;
+   an unreadable directory has none (file-accessible-directory-p) */
+typedef struct { Str dir; int files, oom; } Walk;
+static int seen(void *ctx, const char *name, int kind);
+static int walk(Walk *w)
+{
+	int was = w->files, r;
+	w->files = 0, r = file_list(w->dir.s, seen, w);
+	if (!w->oom) w->files = 1, r |= file_list(w->dir.s, seen, w);
+	w->files = was;
+	return r;
+}
 static int seen(void *ctx, const char *name, int kind)
 {
 	Walk *w = ctx;
 	size_t k = strlen(name), at = w->dir.n;
-	if (kind == 2 || (kind == 1) != !w->files) return 0;
-	if (kind == 1 && name[0] == '.') return 0;
-	if (!kind && !(k >= 4 && name[k - 4] == '.' && (name[k - 3] | 32) == 'o' && (name[k - 2] | 32) == 'r' && (name[k - 1] | 32) == 'g')) return 0;
-	if (str_addz(&w->dir, "/") || str_addz(&w->dir, name)) return -1;
-	int r = 0, was = w->files;
-	if (kind) {
-		w->files = 0, r = file_list(w->dir.s, seen, w);
-		if (!r) w->files = 1, r = file_list(w->dir.s, seen, w);
-		w->files = was;
-	} else {
-		char **v = realloc(*w->v, (size_t)(*w->n + 1) * sizeof *v);
-		if (!v || !(v[*w->n] = strdup(w->dir.s))) r = -1;
-		if (v) *w->v = v, ++*w->n;
+	if (kind == 2 || (kind == 1) == w->files || (kind == 1 && name[0] == '.')) return 0;
+	if (!kind && !(k >= 4 && name[k - 4] == '.' && strchr("oO", name[k - 3]) && strchr("rR", name[k - 2]) && strchr("gG", name[k - 1]))) return 0;
+	if (str_addz(&w->dir, "/") || str_addz(&w->dir, name)) return w->oom = 1, -1;
+	if (kind) walk(w);
+	else {
+		char **v = realloc(A.path, (size_t)(A.npath + 1) * sizeof *v);
+		if (v) A.path = v;
+		if (!v || !(v[A.npath] = strdup(w->dir.s))) w->oom = 1;
+		else A.npath++;
 	}
 	w->dir.n = at, w->dir.s[at] = 0;
-	return r;
+	return w->oom ? -1 : 0;
 }
 
 /* the text of path: its buffer's when one is open (Org reads the visiting
@@ -57,7 +64,7 @@ static int seen(void *ctx, const char *name, int kind)
 static char *text_of(Editor *e, const char *path, size_t *n)
 {
 	char full[PATH_MAX];
-	int ok = !file_full(path, full);
+	int ok = 0 && !file_full(path, full);
 	for (Buf *b = e->bufs; ok && b; b = b->next)
 		if (b->full && !strcmp(b->full, full)) {
 			char *s = malloc(text_len(b->text) + 1);
@@ -83,10 +90,11 @@ static int fill(Editor *e)
 {
 	const char *home = getenv("HOME");
 	if (!home) home = getenv("USERPROFILE");
-	Walk w = { { 0 }, &A.path, &A.npath, 0 };
+	Walk w = { { 0 }, 0, 0 };
 	free_paths();
-	int r = !home || str_addz(&w.dir, home) ? -1 : seen(&w, "org", 1);
+	int r = !home || str_addz(&w.dir, home) || str_addz(&w.dir, "/org") ? -1 : walk(&w);
 	str_free(&w.dir);
+	if (r && !w.oom) { core_msg(e, "Org: ~/org could not be read"); return -1; }
 	OrgFile *f = calloc((size_t)A.npath + 1, sizeof *f);
 	int nf = 0;
 	for (int i = 0; !r && f && i < A.npath; i++)
@@ -97,7 +105,7 @@ static int fill(Editor *e)
 	const char *t = r || !f ? NULL : org_agenda(f, nf, A.key == 'a' && A.span == 1 ? 'd' : A.key, A.match, A.day, date_now(), &len, &A.at, &A.lines);
 	for (int i = 0; f && i < nf; i++) free((void *)f[i].s);
 	free(f);
-	if (!t) { A.lines = 0; core_msg(e, r ? "Org: ~/org could not be read" : !f ? "E342: Out of memory" : "Org: the agenda failed"); return -1; }
+	if (!t) { A.lines = 0; core_msg(e, r || !f ? "E342: Out of memory" : "Org: the agenda failed"); return -1; }
 	Buf *b = core_buf_find(e, A.nr);
 	if (b) core_buf_fill(e, b, t, len, SIZE_MAX);
 	return 0;
@@ -105,6 +113,8 @@ static int fill(Editor *e)
 
 int org_agenda_open(Editor *e, int key, const char *match)
 {
+	if (!key || !strchr("adtmM", key)) { core_msg(e, "Org: agenda keys are a, d, t, m and M"); return -1; }
+	if ((key == 'm' || key == 'M') && !(match && match[strspn(match, " \t")])) { core_msg(e, "Org: a match is needed"); return -1; }
 	long today = date_fdiv(date_now(), 1440);
 	A.key = key == 'd' ? 'a' : key, A.span = key == 'd' ? 1 : 7, A.vpend = 0;
 	A.day = key == 'd' ? today : today - (((today + 3) % 7 + 7) % 7);   /* org-agenda-start-on-weekday 1 */
