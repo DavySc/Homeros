@@ -136,6 +136,7 @@ const TSLanguage *tree_sitter_cmake(void);
 const TSLanguage *tree_sitter_systemverilog(void);
 const TSLanguage *tree_sitter_cpp(void);
 const TSLanguage *tree_sitter_c_sharp(void);
+const TSLanguage *tree_sitter_racket(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -151,6 +152,7 @@ static const struct Lang {
 	{ "systemverilog", tree_sitter_systemverilog },
 	{ "cpp", tree_sitter_cpp },
 	{ "c_sharp", tree_sitter_c_sharp },
+	{ "racket", tree_sitter_racket },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
@@ -178,7 +180,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".tese", "glsl", 5 }, { ".sv", "systemverilog", 8 }, { ".svh", "systemverilog", 8 },
 	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
-	{ ".zig", "zig", BY_ZIG },
+	{ ".zig", "zig", BY_ZIG }, { ".rkt", "racket", 11 }, { ".rktl", "racket", 11 }, { ".rktd", "racket", 11 },
 };
 
 /* fts[]'s entry for path's base name (after its last / or \, as Neovim),

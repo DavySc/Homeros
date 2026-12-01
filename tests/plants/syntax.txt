@@ -164,3 +164,5 @@ syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_synt
 syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
 syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
 syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)
+syntax: a .rkt file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rkt", "racket", 11 }~{ ".rkt", "racket", BY_NONE }
+syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket; do for f~cpp c_sharp; do for f

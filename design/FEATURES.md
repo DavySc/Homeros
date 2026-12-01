@@ -79,6 +79,7 @@ Scope decisions:
 - **C/C++ (nvim)**: `SPC mm` build, `mr` run, `md` debug, `mg` configure, `mt` target, `mb` build type, `ma` alternate source/header, `ms` symbol info (clangd).
 - **SQL (both, dbbliss)**: SSMS keys (design doc, Sources of truth), statement motions and objects above, `K` object info, result grid.
 - **Markdown (both)**: list continuation, sections, outline, code-block editing, rendered view toggle (`um` hide markup).
+- **Racket (Davy, 2026-12-01: "a drracket inspired racket workflow", for Advent of Code first, then language projects, games and tools)**: tree-sitter-racket colours and folds, and Neovim's Racket file type: 'lisp' indenting (Enter, `o`, `O`, `cc`, `=`), its 'iskeyword', `;` comments continued on Enter and joined by `J`. Kept from FEATURES' settings: 'shiftwidth' 4 (Neovim's ftplugin says 2; a choice for Davy). Not yet: `gq` (Neovim runs `raco fmt`), and the DrRacket mode of research/racket-workflow.md (Run and REPL, errors, check-syntax, macro stepper).
 - Other languages with LSP and tree-sitter in my-nvim: Rust (with crates info), Nix, Lua, GLSL, Verilog, CMake, Soufflé. LSP + tree-sitter only; no extra keys.
 
 ## 6. Org (both; nvim-orgmode keys, kittymax equivalents)

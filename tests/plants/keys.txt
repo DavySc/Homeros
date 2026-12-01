@@ -347,3 +347,18 @@ keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/ke
 keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: Racket's body indent under a 'lispwords' word is lost (recorded traces)~test TESTS=~~src/keys/motion.c~&& lisp_match(s + i + 1)) return amount + 2;~&& lisp_match(s + i + 1)) return amount;
+keys: get_lisp_indent() ignores a line above at the same depth (recorded traces)~test TESTS=~~src/keys/motion.c~		if (parencount == 0) return get_indent(k);~		if (0) return get_indent(k);
+keys: get_lisp_indent() aligns under the first element, not the second (recorded traces)~test TESTS=~~src/keys/motion.c~	return !s[i] || s[i] == ';' ? firsttry : amount;~	return firsttry;
+keys: get_lisp_indent() walks bytes, not characters, to the bracket (recorded traces)~test TESTS=~~src/keys/motion.c~charsize(s, n, i, amount); i += clen(s, n, i); }¶	/*~charsize(s, n, i, amount); i++; }¶	/*
+keys: Racket's 'iskeyword' is the default one (recorded traces)~test TESTS=~~src/keys/motion.c~		if (lisp()) w = (w~		if (0) w = (w
+keys: µ is not a word character (recorded traces)~test TESTS=~~src/keys/motion.c~c == '_' || c == 0xb5 || c >= 0xc0;¶		if (lisp())~c == '_' || c >= 0xc0;¶		if (lisp())
+keys: % looks for a bracket inside a Racket ; comment (recorded traces)~test TESTS=~~src/keys/motion.c~				if (lsp && comment_col != MAXCOL) pos.col = comment_col;~
+keys: % counts #\( as a bracket in Racket (recorded traces)~test TESTS=~~src/keys/motion.c~			if (lsp && strchr("(){}[]", c)~			if (0 && strchr("(){}[]", c)
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
+keys: cc in Racket keeps the old indent (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->motion_type == MLINE) fix_indent();¶~¶
+keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += lisp_leader(~			if (0) curr += lisp_leader(
+keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)~test TESTS=~~src/keys/edit.c~	if (linewhite((long)W->line)) did_ai_flag = 1;~
+keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)~test TESTS=~~src/keys/edit.c~	change_indent(n);¶	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;~	change_indent(n);
+keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~

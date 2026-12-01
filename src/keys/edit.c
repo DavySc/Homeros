@@ -242,6 +242,8 @@ static void insertchar(int c, int pending, int ctrlv)
    old_indent, open_line()'s second_line_indent) */
 long old_indent;
 
+static void change_indent(long n);
+
 static int open_line(int dir)
 {
 	long l = (long)W->line, c = (long)W->col, len = ml_len(l);
@@ -265,11 +267,19 @@ static int open_line(int dir)
 			extra++;
 		}
 	}
-	long nl_len = ind + (insert ? len - extra : 0);
+	/* Enter ('formatoptions' r) after a comment leader: get_leader_len() of
+	   the text before the cursor with Racket's 'comments' :;;;;,:;;;,:;;,:;
+	   (no flags, so one part, no nesting); the new line gets it, and the
+	   white space after it, after its own indent, and no Lisp indent */
+	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;
+	while (lead && (line[lw] == ' ' || line[lw] == '\t')) lw++;
+	lead -= lw;
+	long nl_len = ind + lead + (insert ? len - extra : 0);
 	char *nl = malloc((size_t)nl_len + 1);
 	if (!nl) { free(line); return 0; }
 	memset(nl, ' ', (size_t)ind);
-	if (insert) memcpy(nl + ind, line + extra, (size_t)(len - extra));
+	memcpy(nl + ind, line + lw, (size_t)lead);
+	if (insert) memcpy(nl + ind + lead, line + extra, (size_t)(len - extra));
 	if (dir == BACKWARD) {
 		nl[nl_len] = '\n';
 		replace_bytes(l, 0, 0, nl, nl_len + 1);
@@ -295,8 +305,8 @@ static int open_line(int dir)
 				   as Neovim's open_line() splices extmarks (a snippet's
 				   stops; package 5's, agreed) */
 				b[0] = '\n';
-				memcpy(b + 1, nl, (size_t)ind);
-				replace_bytes(l, rest, extra - rest, b, ind + 1);
+				memcpy(b + 1, nl, (size_t)(ind + lead));
+				replace_bytes(l, rest, extra - rest, b, ind + lead + 1);
 			} else {
 				/* a bare break at column 0 would be a line put above, which
 				   moves this line's marks down: its text goes and comes
@@ -311,10 +321,15 @@ static int open_line(int dir)
 	}
 	free(line);
 	free(nl);
-	setcur((Pos){ l, ind, 0 });
+	setcur((Pos){ l, ind + lead, 0 });
 	ai_col = ind;
-	if (replacing()) for (long i = 0; i < ind; i++) replace_push_nul();
+	if (replacing()) for (long i = 0; i < ind + lead; i++) replace_push_nul();
 	did_ai_flag = 1;
+	if (lisp() && !lead) {
+		fix_indent();
+		const char *s = ml_get(l);
+		for (ai_col = 0; s[ai_col] == ' ' || s[ai_col] == '\t'; ai_col++) {}
+	}
 	return 1;
 }
 
@@ -356,7 +371,7 @@ static int ins_bs(int c, int mode)
 {
 	if (is_empty_buf() || (W->line == 0 && W->col == 0)) return 0;
 	stop_arrow();
-	int in_indent = inindent(), did = 0;
+	int in_indent = inindent(), did = 0, fix = 0;
 	/* 'virtualedit': BS eats a virtual space, CTRL-W all of them, CTRL-U
 	   all of them and goes on */
 	Pos p = cur();
@@ -396,7 +411,7 @@ static int ins_bs(int c, int mode)
 		if (mode == BACKSPACE_LINE) {   /* 'autoindent': keep the indent */
 			size_t save = W->col;
 			beginline(BL_WHITE);
-			if (W->col < save) mincol = (long)W->col;
+			if (W->col < save) mincol = (long)W->col, fix = 1;
 			W->col = save;
 		}
 		const char *s = ml_get((long)W->line);
@@ -458,6 +473,7 @@ static int ins_bs(int c, int mode)
 		did = 1;
 	}
 	if (W->col <= 1) did_ai_flag = 0;
+	if (fix) fix_indent();   /* CTRL-U after the indent: 'lisp' redoes it */
 	redo_append(c);
 	if ((long)W->line == Insstart_orig.lnum && (long)W->col < Insstart_orig.col) Insstart_orig.col = (long)W->col;
 	return did;
@@ -489,6 +505,20 @@ static void ins_shift(int c)
 		del_char(0);
 		if (replacing()) replace_pop_ins();
 	}
+	long ind = get_indent(l), n;
+	if (c == 4 && lastc == '^') old_indent = ind;
+	if (c == 4 && (lastc == '0' || lastc == '^')) n = 0;
+	else if (c == 4) n = ind % SW ? ind - ind % SW : (ind >= SW ? ind - SW : 0);
+	else n = ind - ind % SW + SW;
+	change_indent(n);
+	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;
+}
+
+/* change_indent(INDENT_SET, n): the cursor line's indent becomes n, the
+   cursor staying on its character (in the indent: as far from the text) */
+static void change_indent(long n)
+{
+	long l = (long)W->line;
 	long vcol = vcol_of(l, (long)W->col), start_col = (long)W->col;
 	long new_cursor_col = (long)W->col;
 	beginline(BL_WHITE);
@@ -496,11 +526,6 @@ static void ins_shift(int c)
 	long insstart_less = (long)W->col;
 	if (new_cursor_col < 0) vcol = get_indent(l) - vcol;
 	if (new_cursor_col > 0) start_col = -1;
-	long ind = get_indent(l), n;
-	if (c == 4 && lastc == '^') old_indent = ind;
-	if (c == 4 && (lastc == '0' || lastc == '^')) n = 0;
-	else if (c == 4) n = ind % SW ? ind - ind % SW : (ind >= SW ? ind - SW : 0);
-	else n = ind - ind % SW + SW;
 	set_indent(l, n);
 	beginline(BL_WHITE);
 	insstart_less -= (long)W->col;
@@ -540,7 +565,14 @@ static void ins_shift(int c)
 		for (; start_col > (long)W->col; start_col--) replace_join(0);
 		for (; start_col < (long)W->col; start_col++) replace_push_nul();
 	}
-	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;
+}
+
+/* fix_indent(): with 'lisp' (and 'autoindent'), fixthisline(get_lisp_indent) */
+void fix_indent(void)
+{
+	if (!lisp()) return;
+	change_indent(get_lisp_indent((long)W->line));
+	if (linewhite((long)W->line)) did_ai_flag = 1;   /* the indent goes if the line stays empty */
 }
 
 /* ---- starting and ending ---- */

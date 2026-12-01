@@ -514,6 +514,7 @@ int op_change(Oparg *oap)
 		change_block.pre_indent = i;
 		change_block.textcol = (long)W->col;
 	}
+	if (oap->motion_type == MLINE) fix_indent();
 	edit_start(0, 1);
 	return 1;
 }
@@ -652,6 +653,23 @@ void op_shift(Oparg *oap, long amount)
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
+}
+
+/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
+   first line keeps its indent unless it is the only one */
+void op_reindent(Oparg *oap)
+{
+	long start = (long)W->line;
+	u_save((size_t)start, (size_t)(start + oap->line_count));
+	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
+		if (i != oap->line_count - 1 || oap->line_count == 1) {
+			long l = (long)W->line;
+			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+		}
+	W->line = (size_t)start;
+	beginline(BL_SOL | BL_FIX);
+	b_op_start = oap->start;
+	b_op_end = oap->end;
 }
 
 /* ---- case ---- */
@@ -1001,11 +1019,18 @@ int do_join(long count, int insert_space)
 	u_save_cursor();
 	Sbuf b = { 0 };
 	long col = 0, currsize = 0;
-	int endcurr1 = 0, endcurr2 = 0;
+	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
 	bput(&b, "", 0);
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
+		/* 'formatoptions' j in a Racket buffer: after a comment line (one
+		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   loses its leader (skip_comment()) */
+		if (lisp()) {
+			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
 			while (*curr == ' ' || *curr == '\t') curr++;
