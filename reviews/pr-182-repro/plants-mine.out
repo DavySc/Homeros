@@ -1,0 +1,6 @@
+CAUGHT  mine: C# parsed by C++'s grammar under C#'s queries  [tests/test_syntax.c:699: CHECK(fcs[0] != 0) failed]
+CAUGHT  mine: a .cs file's file type c_sharp, not Neovim's cs  [tests/test_syntax.c:707: CHECK(!strcmp(ft ? ft : "-", want)) failed]
+CAUGHT  mine: a .cs file coloured by C++'s grammar and queries  [test_syntax: 40 of 400 cases (716690 bytes) differ from Neovim (folds in 34), and 184 of 1]
+CAUGHT  mine: the server's program csharp_ls  [tests/test_syntax.c:719: CHECK(strcmp(want, "cs") || (v->ext && !strcmp(v->argv[0], "cshar]
+NOT CAUGHT  mine: csharp-ls's root the nearest .sln, not .git
+NOT CAUGHT  mine: csharp-ls given Lean's options

@@ -1,0 +1,1 @@
+mine: SPC m maps usable in any file with a file type (keys_map)~test TESTS=keys_map~~src/keys/keys.c~return f && (!strcmp(f, "c") || !strcmp(f, "cpp"));~return f != NULL;

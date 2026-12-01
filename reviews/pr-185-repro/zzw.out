@@ -1,0 +1,42 @@
+--- :w of w.c: msg: "S/cf/w.c" 7L, 61B written
+int f(void) {
+	int x = 1;
+	if (x) {
+		x = 2;
+	}
+	return x;
+}
+--- :w of w.C: msg: "S/cf/w.C" 7L, 61B written
+int f(void) {
+	int x = 1;
+	if (x) {
+		x = 2;
+	}
+	return x;
+}
+--- :w of w.ixx: msg: "S/cf/w.ixx" 7L, 61B written
+int f(void) {
+	int x = 1;
+	if (x) {
+		x = 2;
+	}
+	return x;
+}
+--- :w of w.h: msg: "S/cf/w.h" 7L, 61B written
+int f(void) {
+	int x = 1;
+	if (x) {
+		x = 2;
+	}
+	return x;
+}
+--- Vjgq on lines 3-4: msg: "S/cf/w.c" 6L, 61B
+int  f(void)
+{
+	int x = 1;
+	if (x) {
+		x = 2;
+	}
+	return  x;
+}
+--- :w of a copy of S/nocf/big4.c (1177544 bytes): 1019 ms, msg: "S/cf/big.c" 34624L, 1177544B written; buffer now 1177544 bytes

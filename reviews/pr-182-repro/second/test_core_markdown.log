@@ -1,0 +1,5 @@
+case 1045 row 6 F:
+  nvim [ggg...............................................]
+  core [..................................................]
+test_core_markdown: 1348 render-markdown screens: 35 differ (29 known, not compared)
+exit 1

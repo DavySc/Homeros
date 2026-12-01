@@ -1,0 +1,3 @@
+lsp: a .cs file has no csharp-ls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".csx", "csharp", csls_argv
+lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ ".cs", "csharp", csls_argv~{ ".cs", "cs", csls_argv
+syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }

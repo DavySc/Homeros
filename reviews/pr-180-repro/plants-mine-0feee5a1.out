@@ -1,0 +1,6 @@
+NOT CAUGHT  mine 20: a cancelled hover's id never cleared, so the next answer is dropped too
+CAUGHT  mine 21: the float opens with the window's buffer check against the float's own buffer  [test_core_markdown: 1348 render-markdown screens: 191 differ (29 known, not compared)]
+NOT CAUGHT  mine 22: asked recorded for every request, not only K (a C-] between K and its answer hides nothing)
+CAUGHT  mine 23: lbr's early return ignores wrap off (the float's nowrap lines)  [test_core_markdown: 1348 render-markdown screens: 3 differ (29 known, not compared)]
+CAUGHT  mine 24: the answer for a changed text shown when it is the pending hover  [test_lsp: 12 scenarios, SEED=1795886166]
+CAUGHT  mine 20b (against test_lsp): a cancelled hover's id never cleared, so the next answer is dropped too  [test_lsp: 12 scenarios, SEED=1795886195]

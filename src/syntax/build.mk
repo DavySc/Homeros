@@ -7,7 +7,7 @@ SYN_GRAMMARS = c/src/parser lua/src/parser lua/src/scanner \
   markdown/tree-sitter-markdown/src/parser markdown/tree-sitter-markdown/src/scanner \
   markdown/tree-sitter-markdown-inline/src/parser markdown/tree-sitter-markdown-inline/src/scanner \
   rust/parser rust/scanner glsl/parser nix/parser nix/scanner \
-  cmake/parser cmake/scanner systemverilog/parser
+  cmake/parser cmake/scanner systemverilog/parser cpp/parser cpp/scanner c_sharp/parser c_sharp/scanner
 CPPFLAGS += -I$(SYN)/src/tree-sitter/lib/include -I$(SYN)/src/tree-sitter/lib/src
 OBJS += $(SYN)/tree-sitter.o $(SYN_GRAMMARS:%=$(SYN)/g/%.o) $(SYN)/queries.o
 
@@ -30,10 +30,23 @@ $(SYN)/g/%.o: | $(SYN)/src
 # A file starting "; inherits: x" follows x's file, as query.lua reads it.
 $(SYN)/queries.c: src/syntax/build.mk | $(SYN)/src
 	{ echo 'const char *const syntax_queries[][3] = {'; \
-	  for l in c lua markdown markdown_inline rust glsl nix cmake systemverilog; do for f in highlights injections folds; do \
+	  for l in c lua markdown markdown_inline rust glsl nix cmake systemverilog cpp c_sharp; do for f in highlights injections folds; do \
 	    q=$(SYN)/src/queries/$$l/$$f.scm; printf '"'; \
 	    [ ! -f $$q ] || { b=$$(sed -n '1s/^; inherits: *//p' $$q); cat $${b:+$(SYN)/src/queries/$$b/$$f.scm} $$q | od -An -v -to1 | tr -d '\n' | sed 's/ /\\/g'; }; echo '",'; \
 	  done; done; echo '};'; } > $@
 
 $(SYN)/queries.o: $(SYN)/queries.c
 	$(CC) -O2 -c $< -o $@
+
+# Zig's own parser, one library per release (zig.nix), copied out of the
+# store as ghostty's are, so make rebuilds them only when zig.zig changes
+ZIG_LIBS = $(foreach v,15 16 17,build/zig/libzig$(v).a)
+OBJS += $(ZIG_LIBS)
+$(ZIG_LIBS) &: src/syntax/zig.nix src/syntax/zig.zig
+	nix build -f $< -o build/zig-nix
+	rm -rf build/zig && mkdir -p build/zig && cp build/zig-nix/*.a build/zig/ && chmod u+w build/zig/*
+# the Windows builds' (src/tools/check.sh, the trial build)
+ZIG_WIN = $(foreach v,15 16 17,build/zig-win/libzig$(v).a)
+$(ZIG_WIN) &: src/syntax/zig.nix src/syntax/zig.zig
+	nix build -f $< --argstr target x86_64-windows-gnu -o build/zig-nix-win
+	rm -rf build/zig-win && mkdir -p build/zig-win && cp build/zig-nix-win/*.a build/zig-win/ && chmod u+w build/zig-win/*

@@ -19,9 +19,9 @@ wl: keys left waiting~test TESTS=wl~~src/wl/wl.c~	long long at = kn ? 1 : rkey ?
 wl: clipboard written by the editor itself~test TESTS=wl~~src/wl/wl.c~	pid_t p = fork();~	send_all(fd);¶	pid_t p = -1;
 wl: lost compositor ignored~test TESTS=wl~~src/wl/wl.c~dispatch_pending(dpy) < 0) return -1;~dispatch_pending(dpy) < 0) return 0;
 wl: ISO_Left_Tab sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_ISO_Left_Tab: return KEY_S_TAB;   /* Shift-Tab in most layouts */¶~
-wl: Tab with Shift sends Tab~test TESTS=wl~~src/wl/wl.c~XKB_STATE_MODS_EFFECTIVE) > 0) return KEY_S_TAB;~XKB_STATE_MODS_EFFECTIVE) > 1) return KEY_S_TAB;
-wl: Ctrl+. comes as a plain dot~test TESTS=wl~~src/wl/wl.c~XKB_STATE_MODS_EFFECTIVE) > 0) return KEY_CTRL_DOT;~XKB_STATE_MODS_EFFECTIVE) > 1) return KEY_CTRL_DOT;
-wl: F5 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F5: return KEY_F5;¶~
+wl: Tab with Shift sends Tab~test TESTS=wl~~src/wl/wl.c~if (held(XKB_MOD_NAME_SHIFT)) return KEY_S_TAB;~if (0) return KEY_S_TAB;
+wl: Ctrl+. comes as a plain dot~test TESTS=wl~~src/wl/wl.c~if (held(XKB_MOD_NAME_CTRL)) return KEY_CTRL_DOT;~if (0) return KEY_CTRL_DOT;
+wl: F5 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F5: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F5 : KEY_F5;¶~
 wl: Pause sends nothing~test TESTS=wl~~src/wl/wl.c~case XKB_KEY_Pause: case XKB_KEY_Break:~case XKB_KEY_Break:
 wl: a frame callback for all windows~test TESTS=wl~~src/wl/wl.c~	const struct win *w = win_of(id);¶	if (!w || !w->configured || w->frame) return 0;~	const struct win *w = win_of(id);¶	if (!w || !w->configured || w->frame || wins->frame) return 0;
 wl: a key comes from the newest window, not the one with the keyboard~test TESTS=wl~~src/wl/wl.c~	if (c) push(c, kwin);~	if (c) push(c, wins);
@@ -32,3 +32,7 @@ wl: a window's size with another's cell~test TESTS=wl~~src/wl/wl.c~	int u = use(
 wl: damage only rows drawn~test TESTS=wl~~src/wl/wl.c~(o == b ? dirty[r] : paint_span(g, r, &o->g, r, &l, &h) > 0)~(dirty[r] + 0 * (l = h = 0))
 wl: the keyboard's window kept after it closes (test_wl: a window opened at once)~test TESTS=wl~~src/wl/wl.c~	if (kwin == w) kwin = NULL;¶~
 wl: the preedit drawn in every window~test TESTS=wl~~src/wl/wl.c~	const Grid *g = w == twin ? overlay(cur) : cur;~	const Grid *g = overlay(cur);
+wl: the title waits for the next frame (test_wl)~test TESTS=wl~~src/wl/wl.c~	if (w) xdg_toplevel_set_title(w->top, s);¶	wl_display_flush(dpy);~	if (w) xdg_toplevel_set_title(w->top, s);
+wl: no title~test TESTS=wl~~src/wl/wl.c~	if (w) xdg_toplevel_set_title(w->top, s);~	if (0) xdg_toplevel_set_title(w->top, s);
+wl: F10 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F10: return KEY_F10;¶~
+wl: Shift+F11 sends F11~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_SHIFT) ? KEY_S_F11 : KEY_F11~KEY_F11

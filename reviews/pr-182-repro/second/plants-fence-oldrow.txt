@@ -1,0 +1,2 @@
+syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
+syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }

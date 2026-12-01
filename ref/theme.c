@@ -196,6 +196,9 @@ Face faces[FACES] = {
 	{ {249, 226, 175}, {51, 49, 58}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt warn: DiagnosticVirtualTextWarn */
 	{ {137, 220, 235}, {40, 48, 64}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt info: DiagnosticVirtualTextInfo */
 	{ {148, 226, 213}, {41, 49, 62}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt hint: DiagnosticVirtualTextHint */
+	/* catppuccin's integrations/dap.lua */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapBreakpoint: red */
+	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped: maroon */
 	{ {49, 50, 68}, {0, 0, 0}, FACE_FG, {0} },  /* indent: SnacksIndent */
 	{ {147, 153, 178}, {0, 0, 0}, FACE_FG, {0} },  /* indent scope: SnacksIndentScope */
 	{ {137, 180, 250}, {0, 0, 0}, FACE_FG, {0} },  /* pick match: SnacksPickerMatch */

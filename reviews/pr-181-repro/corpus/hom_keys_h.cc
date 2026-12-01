@@ -1,0 +1,107 @@
+/* Vim keys: the grammar from keys to core calls, ported from Neovim 0.12 in
+   src/keys/ (package 5) and checked against nvim --headless
+   (tools/conform.py); src/keys/README lists what is not built yet. */
+#ifndef KEYS_H
+#define KEYS_H
+#include <stddef.h>
+#include "grid.h"
+
+/* A key is a Unicode code point (control keys as their ASCII code, so Esc is
+   27, CTRL-R is 18) or one of these. */
+enum {
+	KEY_UP = 0x110000, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
+	KEY_RESIZE,
+	KEY_MOUSE_LEFT, KEY_WHEEL_UP, KEY_WHEEL_DOWN,   /* at the cell Backend.mouse gives */
+	KEY_CLOSE,           /* a window was asked to close (its X button, Alt-F4): :tabclose for its tab page, :qa for the last */
+	KEY_DEL,             /* x in normal mode; in insert mode ins_del() */
+	KEY_S_TAB,           /* Shift-Tab: a snippet's previous stop, else a Tab in insert mode */
+	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
+	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS) */
+	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
+	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
+	   Windows' Ctrl-C, and a terminal sends no key for it */
+	KEY_BREAK,
+	/* the system focused another OS window: keys ends insert mode, Visual
+	   mode and a half-typed command, as Esc would without the beep
+	   (leave_tabpage() resets Visual; insert state belongs to the window
+	   left); main.c then calls core_tab_enter for that window's tab page */
+	KEY_FOCUS,
+	/* from window -1: the system answered the oldest raise still asked
+	   (Wayland's sync done after the activate; on Windows right after
+	   SetForegroundWindow); main.c then knows a KEY_FOCUS left is the user's
+	   (Focus.tla) */
+	KEY_RAISED,
+	KEY_CTRL_C = 3, KEY_TAB = 9, KEY_ENTER = 13, KEY_CTRL_R = 18,
+	KEY_CTRL_Z = 26, KEY_ESC = 27, KEY_BS = 127
+};
+
+/* The key state the core draws (one per editor: Neovim has one typeahead).  Visual mode is
+   MODE_NORMAL with a selection and replace mode is MODE_INSERT that
+   overtypes, so the core's modes and clamping stay as they are.  The pending
+   command, count, registers, dot repeat and macros are global in Neovim (one
+   typeahead, one register set), so they stay inside keys.c. */
+/* An area of the buffer the core draws over its text: type 0 none, 'v'
+   (l1,c1 to l2,c2 inclusive, byte columns on a character's first byte),
+   'V' (lines l1 to l2) or 22 (a block: c1 to c2 are screen columns). */
+typedef struct { int type; size_t l1, c1, l2, c2; } KeyArea;
+typedef struct {
+	int visual;          /* 0, 'v', 'V' or 22 (CTRL-V); the cursor is one end */
+	size_t vline, vcol;  /* the selection's other end */
+	int replace;         /* insert mode overtypes (R) */
+	int executing;       /* a macro register is being replayed (reg_executing()) */
+	int space;           /* Neovim's inserted_space: a space typed on its own */
+	int batch;           /* inserting typeahead as one string (Neovim's insertchar()) */
+	KeyArea yank;        /* the area just yanked, '[ to '] (a block's columns
+	                        as getregionpos() gives them: the marks' leftmost
+	                        virtcol and the register's width), flashed for
+	                        150 ms (vim.hl.on_yank) in IncSearch */
+	KeyArea inc;         /* the match :s with the c flag asks about (later
+	                        'incsearch' while / or ? is typed), IncSearch;
+	                        type 'v' while on */
+	int pending;         /* a command is half typed: a count, register, operator or its
+	                        character (what showcmd shows); the conform driver ends it
+	                        with Esc, as feedkeys(..., 'x') does */
+} KeyState;
+
+struct Editor;
+struct Win;
+/* pending: more keys are already waiting (typeahead), which changes how
+   Neovim inserts plain characters */
+void keys_feed(struct Editor *e, int key, int pending);
+/* A typed key, for main.c: an open picker (tools_key), git (git_key), then
+   Davy's Normal-mode maps (FEATURES.md 4: Space as leader, - for oil), then
+   keys_feed.  While a command or a map is half typed (ks.pending) the key
+   goes to the map, if one is incomplete, or straight to keys_feed */
+void keys_input(struct Editor *e, int key, int pending);
+/* which-key's panel: the maps that complete what keys_input holds, drawn
+   200 ms after it began waiting (core_changed then says so).  main.c,
+   after tools_draw (over the start screen).  No allocation. */
+void keys_draw(struct Editor *e, Grid *g);
+/* BufWritePre, Davy's after/ftplugin/sql.lua: a .sql buffer is formatted
+   when a sqldiff.toml is in its directory or one above, a SystemVerilog
+   or Verilog buffer (Verible) when a .slang is.  core_write calls
+   it first, so every write of the current buffer formats, whoever writes
+   (:w can write no other; a later :wa needs the buffer made current). */
+struct Buf;
+void keys_write_pre(struct Editor *e, struct Buf *b);
+/* 'hlsearch' (FEATURES.md 1): the next match of the last search pattern
+   that covers line `line` of window w at or after byte col there: 1 and
+   its bytes [*s, *z) on this line, 2 when the whole match (on any of its
+   lines) holds w's cursor, Neovim's CurSearch (a match from an earlier line starts at
+   0; one that takes the line break ends at the line's length + 1, its cell
+   after the last character; an empty match draws one character, the line
+   break's cell at the end), or 0 for none and while :noh or CTRL-L hides
+   them until the next search.  The core calls it for each line of w it
+   draws, from col 0 and then from *z (one character on after an empty
+   match), and draws Search for 1, CurSearch for 2.  It
+   runs in the redraw path: after the pattern's compile, only the keys'
+   line copies grow, to the longest line drawn, then stay
+   (tests/test_keys_ex.c). */
+int  keys_hl(struct Editor *e, const struct Win *w, size_t line, size_t col, size_t *s, size_t *z);
+/* Visual mode set from outside keys (git's views, magit's region): mode 0
+   ends it as Esc does (end_visual_mode), with no key recorded; 'v', 'V'
+   or 22 keeps or starts that mode with its other end at line `line`,
+   column 0, the cursor where it is.  e->ks is updated.  Not e->ks.visual
+   directly: keys rewrites it from its own state after every key. */
+void keys_visual(struct Editor *e, int mode, size_t line);
+#endif

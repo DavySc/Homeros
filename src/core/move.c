@@ -5,7 +5,9 @@
    counted from 0 here and from 1 in Neovim: Neovim's "lnum == 1" is "l == 0",
    its w_botline (the line below the window) is bot, at most the line count. */
 #include "core_int.h"
+#include "debug.h"
 #include "fold.h"
+#include "git.h"
 #include "lsp.h"
 #include "uni.h"
 
@@ -20,12 +22,12 @@ static int p_sms;
 static size_t digits(size_t n) { size_t d = 1; while (n >= 10) { n /= 10; d++; } return d; }
 
 /* 'signcolumn' auto, Neovim's default: two cells while the buffer has a
-   sign, a diagnostic's (vim.diagnostic's signs) */
+   sign: a diagnostic's (vim.diagnostic's signs), gitsigns' or nvim-dap's */
 int win_signw(const Win *w)
 {
 	int n;
 	lsp_diags(w->buf->lsp, &n);
-	return n ? 2 : 0;
+	return n || git_signs(w->buf) || debug_signs(w->buf) ? 2 : 0;
 }
 
 /* win_col_off(): the sign column, then number_width() + 1 with number and

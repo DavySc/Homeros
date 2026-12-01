@@ -1,0 +1,6 @@
+mine: C# parsed by C++'s grammar under C#'s queries~test TESTS=syntax~~src/syntax/syntax.c~{ "c_sharp", tree_sitter_c_sharp }~{ "c_sharp", tree_sitter_cpp }
+mine: a .cs file's file type c_sharp, not Neovim's cs~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "c_sharp", 10 }
+mine: a .cs file coloured by C++'s grammar and queries~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", 9 }
+mine: the server's program csharp_ls~test TESTS=syntax~~src/lsp/lsp.c~{ "csharp-ls", NULL }~{ "csharp_ls", NULL }
+mine: csharp-ls's root the nearest .sln, not .git~test TESTS=syntax~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }
+mine: csharp-ls given Lean's options~test TESTS=syntax~~src/lsp/lsp.c~csls_argv, csls_roots, 0 }~csls_argv, csls_roots, 1 }

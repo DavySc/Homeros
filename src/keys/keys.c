@@ -12,6 +12,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "debug.h"
 #include "git.h"
 #include "k.h"
 #include "kitten.h"
@@ -129,7 +130,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " ,", "Buffers" },
 	/* Emacs's C-x 5 frame keys, as SPC 5 (C-x is Vim's decrement) */
 	{ " 5", "+frame" }, { " 50", "Delete frame" }, { " 51", "Delete other frames" }, { " 52", "New frame" },
-	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5o", "Other frame" },
+	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
 	{ " c", "+compile" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
 	{ " e", "File Explorer" },
@@ -139,29 +140,98 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
-	{ " p", "+project" }, { " pv", "File manager (oil)" },
+	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
+	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager (oil)" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ "-", "Open parent directory (oil)" },
+	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
+	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gri", "vim.lsp.buf.implementation()" },
+	{ "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
 static int lead[3], nlead;   /* the keys typed of a map not yet complete */
-static int tabmove;          /* SPC 5 m typed: the next key is the frame's number */
+static int frame;            /* SPC 5 m or n typed: the next key is a frame's letter */
 static int hint;             /* which-key's panel is shown */
+static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* m is a map of this buffer and mode: in Visual mode only SPC i s, a
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4)
+	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+}
+
+/* Neovim 0.12's LSP maps, C-] (its tagfunc: the first definition, as a
+   tag jump takes the first match; none or no server: the tag not found),
+   gd (Davy's: vim.lsp.buf.definition()) and SPC m a (clangd's switch between source and header): what the
+   server says about the cursor goes to tools_locs, a list for references
+   and symbols; an error answer is none (vim.lsp.buf's get_locations()
+   reads only results), but for symbols (the default handler's); K's
+   hover to the float, while the cursor is where K was typed
+   (ctx_is_valid(); lsp_locs drops a hover the next K cancelled) */
+static const char *const what[] = { "locations", "references", "document symbols", "locations", "hover" };
+static char tagname[256];
+static struct { Buf *b; size_t line, col; } asked;
+
+static void found(void *ctx, const LspLoc *v, int n)
+{
+	int k = (int)((const char *const *)ctx - what);
+	if (k == 4 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
+	if (k == 4) n < 0 ? core_msg(E, "No information available") : !n ? core_msg(E, "Empty hover response")
+	                  : core_float(E, v->text, strlen(v->text), (int)v->line);
+	else if (k == 3 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
+	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);
+	else if (n <= 0) core_msg(E, "No %s found", what[k]);
+	else if (k < 3) tools_locs(E, v, n, k > 0);
+	else if (stat(v->path, &(struct stat){ 0 })) core_msg(E, "E429: File \"%s\" does not exist", v->path);
+	else {
+		/* jumpto_tag(): the place's pattern /\%l\%c/ not in the file as
+		   opened (past a line's end once its CRs are gone), its guesses
+		   from the top, else the line it was on */
+		Buf *b = E->buf;
+		size_t l = E->win->line, c = E->win->col;
+		tools_locs(E, v, 1, 0);
+		if (v->line < (size_t)nlines() && (long)v->col <= ml_len((long)v->line)) { core_changed = 1; return; }
+		static const char *const guess[] = { "^%s\\s*(", "^[#a-zA-Z_].*\\<%s\\s*(" };
+		Pos s, z;
+		long g = -1;
+		for (int i = 0; i < 2 && g < 0; i++) {
+			char p[sizeof tagname + 32];
+			snprintf(p, sizeof p, guess[i], tagname);
+			if (!re_compile(p, 1, &(const char *){ NULL })) for (g = 0; g < nlines() && re_exec(g, 0, &s, &z, NULL, NULL) <= 0; g++) ;
+			if (g == nlines()) g = -1;
+		}
+		search_recompile();
+		if (g >= 0) core_goto(E, (size_t)s.lnum, (size_t)s.col), core_msg(E, "E435: Couldn't find tag, just guessing!");
+		else {
+			if (E->buf == b) core_goto(E, l, c);
+			else core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);   /* as :edit leaves it */
+			core_msg(E, "E434: Can't find tag pattern");
+		}
+	}
+	core_changed = 1;
+}
+
+void lsp_go(const char *method, const char *tag)
+{
+	int k = tag ? 3 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
+	      : !strcmp(method, "textDocument/hover") ? 4 : 0;
+	if (k == 4) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
+	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
+		if (tag) found((void *)(what + 3), NULL, 0);
+		else core_msg(E, "vim.lsp: method \"%s\" is not supported by any server activated for this buffer", method);
+	}
 }
 
 /* how many of the typed keys m starts with */
 static int typed(const char *m)
 {
 	int j = 0;
-	while (j < nlead && m[j] == lead[j]) j++;
+	while (j < nlead && m[j] && m[j] == lead[j]) j++;   /* a typed NUL is not the end */
 	return j;
 }
 
@@ -207,26 +277,31 @@ void keys_draw(Editor *e, Grid *g)
 		}
 	int cols = g->cols / (w + 3) > 1 ? g->cols / (w + 3) : 1, h = (n + cols - 1) / cols;
 	if (h < 2) h = 2;
-	if (h > g->rows - 4) h = g->rows - 4;
-	int top = g->rows - h - 4, last = g->rows - 2;
+	int H = h + 3 < g->rows - 1 ? h + 3 : g->rows - 1, top = g->rows - 1 - H, last = g->rows - 2;
 	/* which-key's no_overlap (view.lua's check_overlap()): over the
 	   cursor's row or the one above it, the panel starts 2 rows below the
 	   cursor, at least 4 high, and Neovim moves the float up to fit
-	   (nvim_open_win's fixed off); the rows that no longer fit are cut */
+	   (nvim_open_win's fixed off) */
 	if (g->crow >= top - 1 && g->crow <= last) {
-		last = g->rows - 1;
 		top = g->crow + 2 < g->rows - 4 ? g->crow + 2 : g->rows - 4;
-		h = last - top - 2;
+		last = g->rows - 1;
+		H = g->rows - top;
 	}
-	if (h < 1 || top < 0) return;   /* a screen under 4 rows: no room */
+	if (top < 0 || H < 4) return;   /* a screen under 4 rows: no room */
+	/* the panel shows H of its h + 3 lines (a blank, the h rows, a blank,
+	   and the empty line the footer covers) from line wtop, which <c-d>
+	   and <c-u> move (Win:scroll()) */
+	wh = H, wmax = h + 3 - H;
+	if (wtop > wmax) wtop = wmax;   /* the screen changed since the key */
 	w = g->cols / cols;
-	grid_blank(g, top, 0, h + 3, g->cols);
-	for (int k = 0, prev = -1; k < n && k / h < cols; k++) {
+	grid_blank(g, top, 0, H, g->cols);
+	for (int k = 0, prev = -1; k < n; k++) {
 		int b = -1;
 		for (int i = 0; i < NMAPS; i++)
 			if (child(i) && rank(i) > prev && (b < 0 || rank(i) < rank(b))) b = i;
 		prev = rank(b);
-		int c = 2 + 3 + k / h * w, r = top + 1 + k % h;
+		int c = 2 + 3 + k / h * w, r = top + 1 + k % h - wtop;
+		if (r < top || r >= last) continue;
 		const char *d = maps[b].desc;
 		char key[2] = { maps[b].lhs[nlead], 0 };
 		c = grid_str(g, r, c, key, FACE_NORMAL_FLOAT);
@@ -242,11 +317,16 @@ void keys_draw(Editor *e, Grid *g)
 		c = grid_str(g, last, c, i ? " \xc2\xbb " : "", FACE_WK_SEPARATOR);
 		c = grid_str(g, last, c, s, FACE_WK_GROUP);
 	}
-	c = (g->cols - 22) / 2 > c ? (g->cols - 22) / 2 : c;
+	int cut = H < h + 3, hw = cut ? 41 : 22;   /* the help's width */
+	c = (g->cols - hw) / 2 > c ? (g->cols - hw) / 2 : c;
 	c = grid_str(g, last, c, "<esc>", FACE_NORMAL_FLOAT);
 	c = grid_str(g, last, c, " close  ", FACE_WK_SEPARATOR);
 	c = grid_str(g, last, c, "<bs>", FACE_NORMAL_FLOAT);
-	grid_str(g, last, c, " back", FACE_WK_SEPARATOR);
+	c = grid_str(g, last, c, " back", FACE_WK_SEPARATOR);
+	if (cut) {
+		c = grid_str(g, last, c, "  <c-d>/<c-u>", FACE_NORMAL_FLOAT);
+		grid_str(g, last, c, " scroll", FACE_WK_SEPARATOR);
+	}
 	for (int i = top * g->cols; i < (last + 1) * g->cols; i++) g->c[i].bg = FACE_NORMAL_FLOAT;
 }
 
@@ -254,19 +334,57 @@ void keys_draw(Editor *e, Grid *g)
    (:enew) (package 5's, agreed) */
 static void dashboard(Editor *e) { if (!core_edit_file(e, "", 0)) tools_dash(e, 0); }
 
+/* a frame's letter: one SPC 5 has no key of its own for */
+static int letter(int k) { return k >= 'a' && k <= 'z' && !strchr("fmno", k); }
+
+/* the number of the frame with letter k, 0 if none has it */
+static int frame_nr(const Editor *e, int k)
+{
+	int n = 1;
+	if (letter(k))
+		for (const Tab *t = e->tabs; t; t = t->next, n++) if (t->key == k) return n;
+	return 0;
+}
+
+/* SPC 5 n {letter}: one no other frame has */
+static int frame_key(Editor *e, int k)
+{
+	if (!letter(k) || (frame_nr(e, k) && e->tab->key != k)) return -1;
+	e->tab->key = (char)k;
+	return 0;
+}
+
+/* a map, a frame jump or a beep ends the leader keys and the count before them */
+static void lead_end(Editor *e)
+{
+	nlead = e->ks.pending = 0;
+	hint_end();
+	normal_mappable(1);
+}
+
 /* A map completed runs; one that may still be
    completed waits (a lone SPC as with which-key, without 'timeoutlen');
    otherwise the first key runs unmapped and the rest are checked again
    (Neovim's vgetorpeek() when no map matches) */
 static int map(Editor *e, int k)
 {
-	if (tabmove) {
-		tabmove = e->ks.pending = 0;
-		if (k < '1' || k > '9' || core_win_to_tab(e, k - '0')) beep();
+	if (frame) {
+		int f = frame;
+		frame = e->ks.pending = 0;
+		int n = frame_nr(e, k);
+		if (f == 'm' ? !n || core_win_to_tab(e, n) : frame_key(e, k)) beep();
 		return 1;
 	}
 	if (!nlead && (e->mode != MODE_NORMAL || !normal_mappable(0))) return 0;
 	E = e;   /* for is_ft() and the maps that edit */
+	/* which-key's <c-d> and <c-u> scroll the panel half its height
+	   (state.lua); any other key shows a list from its top */
+	if (hint && (k == 4 || k == 21)) {
+		wtop += (k == 4 ? wh + 1 : -wh) / 2;   /* ceil((up and -1 or 1) * height / 2) */
+		wtop = wtop < 0 ? 0 : wtop > wmax ? wmax : wtop;
+		return 1;
+	}
+	wtop = 0;
 	/* after Space, which-key's <Esc> closes (and ends a count, a register
 	   or Visual mode, as Esc does), <BS> goes up a level; from the first
 	   which-key goes to the root, the list of every Normal key, which has
@@ -279,6 +397,12 @@ static int map(Editor *e, int k)
 		return 1;
 	}
 	lead[nlead++] = k;
+	int to = nlead == 3 && lead[0] == ' ' && lead[1] == '5' ? frame_nr(e, k) : 0;
+	if (to) {   /* SPC 5 {letter}: that frame */
+		lead_end(e);
+		goto_tabpage(to);
+		return 1;
+	}
 	int part = 0;
 	for (int i = 0; i < NMAPS; i++) {
 		const char *m = maps[i].lhs;
@@ -286,15 +410,19 @@ static int map(Editor *e, int k)
 		if (!usable(m) || j < nlead) continue;
 		if (m[j]) { part = 1; continue; }
 		if (*maps[i].desc == '+') continue;
-		nlead = e->ks.pending = 0;
-		hint_end();
-		normal_mappable(1);
+		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
+		if (*m == 'g' || !strcmp(m, " ma")) {
+			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
+			       : m[2] == 'i' ? "textDocument/implementation" : m[2] == 't' ? "textDocument/typeDefinition"
+			       : "textDocument/switchSourceHeader", NULL);
+			return 1;
+		}
 		switch (m[0] == '-' ? 'p' : !strcmp(m, " is") ? 's' : m[1]) {
 		case 'f': tools_pick(e, m[2] == 'f' ? PICK_SMART : m[2] == 'g' ? PICK_GREP : PICK_REGISTERS); break;
 		case ',': tools_pick(e, PICK_BUFFERS); break;
 		case 'e': tools_pick(e, PICK_EXPLORER); break;
-		case 'p': tools_oil(e, NULL); break;
+		case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
 		case 'u': if (m[2] == 'k') kitten_toggle(e);
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;
@@ -302,7 +430,7 @@ static int map(Editor *e, int k)
 		case 'D': dashboard(e); break;
 		/* C-x 5 2 make-frame, 5 f find-file-other-frame (the picker in a
 		   new frame), 5 o other-frame, 5 0 delete-frame, 5 1
-		   delete-other-frames; 5 m {n} moves the window to frame n
+		   delete-other-frames; 5 m {letter} moves the window to that frame
 		   (DESIGN.md, New approaches) */
 		case '5':
 			switch (m[2]) {
@@ -311,7 +439,7 @@ static int map(Editor *e, int k)
 			case 'o': goto_tabpage(0); break;
 			case '0': core_tabclose(e, NULL); break;
 			case '1': core_tabonly(e); break;
-			default: tabmove = e->ks.pending = 1;
+			default: frame = m[2]; e->ks.pending = 1;
 			}
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
@@ -337,6 +465,11 @@ static int map(Editor *e, int k)
 	memcpy(l, lead, sizeof l);
 	nlead = 0;
 	if (n == 1) return 0;
+	if (n == 3 && l[1] == '5' && l[0] == ' ') {   /* SPC 5 and no frame's key: beep, as SPC 5 m and n do (Visual mode has no SPC 5 map) */
+		lead_end(e);
+		beep();
+		return 1;
+	}
 	hint_end();
 	keys_feed(e, l[0], 1);
 	/* the rest as typed: a picker, the dashboard or magit may take them
@@ -349,14 +482,14 @@ void keys_input(Editor *e, int k, int pending)
 {
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
-		int m = nlead || tabmove;
-		nlead = tabmove = 0;
+		int m = nlead || frame;
+		nlead = frame = 0;
 		hint_end();
 		if (e->mode == MODE_INSERT || e->ks.visual || (!m && (e->ks.pending || !normal_mappable(0)))) keys_feed(e, KEY_ESC, 0);
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */
@@ -403,33 +536,44 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* ---- the command line: ranges, :w :q :wq :x :Format ---- */
 
-/* keys.h; only the current buffer, the one :w writes */
-void keys_write_pre(Editor *e, Buf *b)
+/* k.h: the formatter that runs now.  conform.nvim's conditions in
+   Davy's config: clang-format only under a .clang-format (gq, :Format and
+   :w alike), sqldiff and verible on :w only under their sqldiff.toml or
+   .slang, zig fmt always, dotnet format on gq and :Format only */
+int fmt_on(int save)
 {
 	char d[4096];
 	size_t n = 0;
-	E = e;
-	int k = b == e->buf ? fmt_kind() : 0;
-	const char *mark = k == 1 ? "sqldiff.toml" : ".slang";
-	if (k) {
-		if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
-			if (!getcwd(d, sizeof d - 1)) d[0] = 0;
-			n = strlen(d);
-			if (n) d[n++] = '/';
-		}
-		size_t p = strlen(B->path);
-		if (n + p + 13 < sizeof d) {
-			memcpy(d + n, B->path, p);
-			n += p;
-			for (struct stat st;;) {
-				while (n && d[n - 1] != '/' && d[n - 1] != '\\') n--;
-				memcpy(d + n, mark, strlen(mark) + 1);
-				if (!stat(d, &st)) { buf_format(0, text_len(B->text)); break; }
-				if (n <= 1 || (n == 3 && d[1] == ':')) break;
-				n--;
-			}
+	int k = fmt_kind();
+	if (k == 5 && save) return 0;
+	if (k == 3 || !k || (!save && k != 4)) return k;
+	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
+	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
+		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
+		n = strlen(d);
+		if (n) d[n++] = '/';
+	}
+	size_t p = strlen(B->path);
+	if (n + p + 13 < sizeof d) {
+		memcpy(d + n, B->path, p);
+		n += p;
+		for (struct stat st;;) {
+			while (n && d[n - 1] != '/' && d[n - 1] != '\\') n--;
+			memcpy(d + n, mark, strlen(mark) + 1);
+			if (!stat(d, &st)) return k;
+			if (n <= 1 || (n == 3 && d[1] == ':')) break;
+			n--;
 		}
 	}
+	return 0;
+}
+
+/* keys.h; only the current buffer, the one :w writes.  Davy, 2026-11-23:
+   "zig should format on every :w" */
+void keys_write_pre(Editor *e, Buf *b)
+{
+	E = e;
+	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));
 }
 
 /* one address and its offsets, 1-based, from line cur (Neovim's
@@ -487,16 +631,20 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h) and :Connect [name]
-	   (sql.h) with the rest of the line their argument */
+	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name] and
+	   :Declare [@name type = value] (sql.h), :Debug {command line}
+	   (debug.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
-	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7);
-	if (nohl || ((make || conn) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
+	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5);
+	if (nohl || ((make || conn || decl || dbg) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
 		else if (make) tools_make(E, a);
-		else sql_connect(E, a);
+		else if (conn) sql_connect(E, a);
+		else if (decl) sql_declare(E, a);
+		else debug_start(E, a);
 		return;
 	}
 	if (k ? k <= 10 && !strncmp(p, "substitute", k) : (k = *p == '&' || *p == '~')) {
@@ -524,7 +672,7 @@ static void ex(void)
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
 	case 7: if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
-	case 8: if (fmt_kind()) buf_format(0, text_len(B->text)); break;
+	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
 	case 9: kitten_paw(E); break;
 	case 10: sql_disconnect(E); break;
 	default: dashboard(E);
