@@ -85,8 +85,10 @@ static void free_paths(void)
 	A.path = NULL, A.npath = 0;
 }
 
-/* org-agenda-redo: the files read again (notes come and go) and the view made */
-static int fill(Editor *e)
+/* org-agenda-redo: the files read again (notes come and go) and the view
+   made; the cursor stays, or with today >= 0 goes to today's date line,
+   where org-agenda-list leaves point */
+static int fill(Editor *e, long today)
 {
 	const char *home = getenv("HOME");
 	if (!home) home = getenv("USERPROFILE");
@@ -106,8 +108,12 @@ static int fill(Editor *e)
 	for (int i = 0; f && i < nf; i++) free((void *)f[i].s);
 	free(f);
 	if (!t) { A.lines = 0; core_msg(e, r || !f ? "E342: Out of memory" : "Org: the agenda failed"); return -1; }
+	/* the day lines: the ones not indented after the first */
+	size_t line = SIZE_MAX, l = 0, k = 0;
+	for (const char *p = t, *z = t + len, *q; A.key == 'a' && today >= A.day && today < A.day + A.span && p < z; p = q ? q + 1 : z, l++)
+		if ((q = memchr(p, '\n', (size_t)(z - p)), p > t) && *p != ' ' && *p != '\n' && k++ == (size_t)(today - A.day)) { line = l; break; }
 	Buf *b = core_buf_find(e, A.nr);
-	if (b) core_buf_fill(e, b, t, len, SIZE_MAX);
+	if (b) core_buf_fill(e, b, t, len, line);
 	return 0;
 }
 
@@ -123,15 +129,7 @@ int org_agenda_open(Editor *e, int key, const char *match)
 	A.nr = e->buf->nr;
 	e->buf->nomodifiable = e->buf->nonumber = 1;
 	e->buf->status = "*Org Agenda*";
-	if (fill(e)) return -1;
-	/* org-agenda-list leaves point on today's date line: the day lines are
-	   the ones not indented after the first */
-	for (size_t l = 1, k = 0; A.key == 'a' && today >= A.day && today < A.day + A.span && l < core_lines(e); l++) {
-		size_t n;
-		const unsigned char *t = core_line(e, l, &n);
-		if (n && t[0] != ' ' && k++ == (size_t)(today - A.day)) { core_goto(e, l, 0); break; }
-	}
-	return 0;
+	return fill(e, today);
 }
 
 /* RET and TAB: the entry's file at its marker */
@@ -154,13 +152,13 @@ int org_agenda_key(Editor *e, int key)
 		long today = date_fdiv(date_now(), 1440), d = A.day <= today && today < A.day + A.span ? today : A.day;
 		A.span = key == 'd' ? 1 : 7;
 		A.day = key == 'd' ? d : d - (((d + 3) % 7 + 7) % 7);
-		return fill(e), 1;
+		return fill(e, -1), 1;
 	}
 	switch (A.key == 'a' ? key : key == 'r' || key == 'q' || key == KEY_ENTER || key == KEY_TAB ? key : 0) {
-	case 'f': case 'b': A.day += key == 'f' ? A.span : -A.span; return fill(e), 1;
+	case 'f': case 'b': A.day += key == 'f' ? A.span : -A.span; return fill(e, -1), 1;
 	case '.': return org_agenda_open(e, A.span == 1 ? 'd' : 'a', NULL), 1;
 	case 'v': A.vpend = 1; return 1;
-	case 'r': return fill(e), 1;
+	case 'r': return fill(e, -1), 1;
 	case 'q': return core_buf_alt(e), 1;
 	case KEY_ENTER: case KEY_TAB: return go(e, key == KEY_TAB);
 	}
