@@ -167,7 +167,17 @@ static int w_symlink(const char *to, const char *p)
 #define W1(name, call) static int name(const char *p) { wchar_t w[PATH_MAX]; return wpath(p, w) ? -1 : call ? 0 : werr(); }
 W1(w_mkdir, CreateDirectoryW(w, NULL))
 W1(w_rmdir, RemoveDirectoryW(w))
-W1(w_unlink, DeleteFileW(w))
+/* uv_fs_unlink: a read-only file made writable first, a link to a
+   directory removed as a directory */
+static int w_unlink(const char *p)
+{
+	wchar_t w[PATH_MAX];
+	if (wpath(p, w)) return -1;
+	DWORD a = GetFileAttributesW(w);
+	if (a == INVALID_FILE_ATTRIBUTES) return werr();
+	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(w, a & ~(DWORD)FILE_ATTRIBUTE_READONLY);
+	return (a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w)) ? 0 : werr();
+}
 static int w_rename(const char *a, const char *b)
 {
 	wchar_t w[PATH_MAX], v[PATH_MAX];
@@ -1100,7 +1110,7 @@ static int show(Editor *e, const char *d, const char *name)
 	if (!b->path) {
 		if (!(b->path = b->full = strdup(url))) { core_msg(e, "out of memory"); return -1; }
 		b->syn = syntax_open(url, b->text);
-		b->concealcursor = 1;
+		b->concealcursor = "nvic";
 	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */
 	return render(e, b, name, 1);
 }
@@ -1111,6 +1121,7 @@ int tools_oil(Editor *e, const char *dir)
 	const char *cur = dir_of(e->buf), *f = cur ? cur : e->buf->full, *s;
 	if (f && !cur) posix_path(f, full, sizeof full), f = full;
 	if (dir) posix_path(dir, d, sizeof d - 1);
+	else if (cur && !cur[1]) strcpy(d, "/");   /* above / is / (oil's parse_url) */
 	else if (f && (s = strrchr(f, '/')) && (s[1] || s > f)) {
 		/* get_buffer_parent_url: above an oil buffer's directory, a file's
 		   own; the cursor goes to the name it came from */
@@ -1127,6 +1138,8 @@ int tools_oil(Editor *e, const char *dir)
 /* the actions waiting for an answer in confirmation.lua's float, or a
    changed buffer to drop on C-l (refresh's "Discard changes?") */
 static struct { OilAction *a; int n; Buf *discard; } C;
+static char **fl;
+static int nfl, wfl, top;
 
 /* fs.shorten_path: under the cwd relative, else under ~ as ~/, whichever is shorter */
 static void short_path(char *out, size_t cap, const char *p, int dir)
@@ -1146,27 +1159,51 @@ static void short_path(char *out, size_t cap, const char *p, int dir)
 	os_path(t, out, cap);
 }
 
-/* the float's lines (confirmation.lua): the actions as render_action
-   words them, made once when it opens */
-static char fl[64][2 * PATH_MAX + 32];
-static int nfl, wfl;
-
-static void float_lines(void)
+/* the answer: y runs the actions and shows every oil buffer from the
+   cache again (rerender_all_oil_buffers), n keeps the edits */
+static void answer(Editor *e, int yes)
 {
-	nfl = 0, wfl = 22;
-	if (C.discard) snprintf(fl[nfl++], sizeof fl[0], "Discard changes?");
-	for (int i = 0; i < C.n && nfl < 64; i++) {
+	if (C.discard && yes) render(e, C.discard, NULL, 1);
+	if (C.n && yes) {
+		int done;
+		const char *err = oil_apply(C.a, C.n, &done);
+		for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);
+		if (err) core_msg(e, "%s", err);
+	}
+	oil_free(C.a, C.n);
+	while (nfl) free(fl[--nfl]);
+	free(fl);
+	fl = NULL; C.a = NULL; C.n = 0; C.discard = NULL;
+	core_changed = 1;
+}
+
+/* the float's lines (confirmation.lua): the actions as render_action
+   words them, made once when it opens; top is the first one shown, as
+   j and k scroll oil's float */
+static void float_lines(Editor *e)
+{
+	nfl = top = 0, wfl = 22;
+	if (!(fl = calloc((size_t)C.n + 1, sizeof *fl)) || (C.discard && !(fl[nfl++] = strdup("Discard changes?")))) goto oom;
+	for (int i = 0; i < C.n; i++) {
 		const OilAction *a = &C.a[i];
 		char s[PATH_MAX + 2], t[PATH_MAX + 2];
 		static const char *const verb[] = { ['c'] = "CREATE", ['d'] = "DELETE", ['m'] = "  MOVE", ['y'] = "  COPY" };
 		short_path(s, sizeof s, a->src, a->etype == OIL_DIR);
 		if (a->dst) short_path(t, sizeof t, a->dst, a->etype == OIL_DIR);
-		snprintf(fl[nfl++], sizeof fl[0], "%s %s%s%s", verb[a->type], s, a->dst || a->link ? " -> " : "", a->dst ? t : a->link ? a->link : "");
+		const char *to = a->dst ? t : a->link ? a->link : "";
+		size_t n = strlen(s) + strlen(to) + 12;
+		if (!(fl[nfl] = malloc(n))) goto oom;
+		snprintf(fl[nfl++], n, "%s %s%s%s", verb[a->type], s, *to ? " -> " : "", to);
 	}
 	for (int i = 0; i < nfl; i++) {
 		int w = grid_width(fl[i], strlen(fl[i])) + 2;
 		if (w > wfl) wfl = w;
 	}
+	core_changed = 1;
+	return;
+oom:
+	answer(e, 0);
+	core_msg(e, "out of memory");
 }
 
 /* try_write_changes: the actions of every changed oil buffer at once */
@@ -1192,35 +1229,20 @@ int tools_write(Editor *e, Buf *b)
 		if (i == nb) n = oil_actions(nb, dirs, (const char *const *)text, len, &C.a, &err, &nerr);
 	}
 	if (n < 0 && nerr) {
-		/* to the first error, in this buffer if it has one */
+		/* to the first error, in this buffer if it has one; an order
+		   that cannot be (buf -1) is in none */
 		int k = 0;
-		while (k < nerr && bs[err[k].buf] != e->buf) k++;
+		while (k < nerr && (err[k].buf < 0 || bs[err[k].buf] != e->buf)) k++;
 		if (k == nerr) k = 0;
-		if (!core_buf_enter(e, bs[err[k].buf])) core_goto(e, (size_t)err[k].line, 0);
+		if (err[k].buf >= 0 && !core_buf_enter(e, bs[err[k].buf])) core_goto(e, (size_t)err[k].line, 0);
 		core_msg(e, "%s", err[k].msg);
 	} else if (n < 0) core_msg(e, "out of memory");
 	else if (!n) for (int j = 0; j < nb; j++) render(e, bs[j], NULL, 0);
-	else C.n = n, float_lines(), core_changed = 1;
+	else C.n = n, float_lines(e);
 	free(err);
 	while (i--) free(text[i]);
 	free(bs); free(dirs); free(text); free(len);
 	return n < 0 ? -1 : 0;
-}
-
-/* the answer: y runs the actions and shows every oil buffer from the
-   cache again (rerender_all_oil_buffers), n keeps the edits */
-static void answer(Editor *e, int yes)
-{
-	if (C.discard && yes) render(e, C.discard, NULL, 1);
-	if (C.n && yes) {
-		int done;
-		const char *err = oil_apply(C.a, C.n, &done);
-		for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);
-		if (err) core_msg(e, "%s", err);
-	}
-	oil_free(C.a, C.n);
-	C.a = NULL; C.n = 0; C.discard = NULL;
-	core_changed = 1;
 }
 
 /* select: Enter here, C-s in a vertical split, C-h a split, C-t a new
@@ -1230,7 +1252,8 @@ static void open_entry(Editor *e, int k)
 	size_t n, q;
 	const char *l = (const char *)core_line(e, e->win->line, &n), *d = dir_of(e->buf);
 	long v = oil_head(l, n, &q);
-	char *name = v >= 0 ? trim(l + q, n - q) : NULL;
+	char *name = v >= 0 ? trim(l + q, n - q) : NULL, *to = name ? strstr(name, " -> ") : NULL;
+	if (to) *to = 0;   /* a link's name, without its target */
 	if (name) parsedir(name);
 	int same = v == 0 || (v > 0 && v < nE && E[v].dir && name && !strcmp(E[v].dir, d) && !strcmp(E[v].name, name));
 	if (!same) { free(name); if (v < -1 || n) tools_write(e, e->buf); return; }
@@ -1265,6 +1288,7 @@ int tools_oil_key(Editor *e, int k)
 		int c = k > 0 && k < 128 ? k : 1;   /* strchr finds a NUL too */
 		if (strchr("yYoO", c)) answer(e, 1);
 		else if (strchr("nNcCq", c) || k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);
+		else if (c == 'j' || c == 'k') top += c == 'j' ? 1 : -1, core_changed = 1;
 		return 1;
 	}
 	char cwd[PATH_MAX];
@@ -1273,7 +1297,7 @@ int tools_oil_key(Editor *e, int k)
 	case KEY_ENTER: case 19: case 8: case 20: open_entry(e, k); return 1;
 	case 'q': case KEY_CTRL_C: close_oil(e); return 1;
 	case 12:   /* C-l refresh */
-		if (core_modified(e->buf)) C.discard = e->buf, float_lines(), core_changed = 1;
+		if (core_modified(e->buf)) C.discard = e->buf, float_lines(e);
 		else render(e, e->buf, NULL, 1);
 		return 1;
 	case '_': return getcwd(cwd, sizeof cwd) ? tools_oil(e, cwd) : 0, 1;
@@ -1281,15 +1305,20 @@ int tools_oil_key(Editor *e, int k)
 	return 0;
 }
 
-/* the float over the windows, its lines then [Y]es and [N]o, centred */
+/* the float over the windows, its lines then [Y]es and [N]o, centred;
+   lines past its height scroll, the title says where */
 void oil_draw(Editor *e, Grid *g)
 {
 	if (!C.n && !C.discard) return;
-	int w = wfl < e->cols - 2 ? wfl : e->cols - 2, h = nfl + 4 < e->rows - 1 ? nfl + 4 : e->rows - 1;
+	int w = wfl < e->cols - 2 ? wfl : e->cols - 2, h = nfl + 4 < e->rows - 1 ? nfl + 4 : e->rows - 1, n = h - 4;
+	top = top < nfl - n ? top : nfl - n;
+	top = top > 0 ? top : 0;
 	Box b = { (e->rows - 1 - h) / 2, (e->cols - w - 2) / 2, h, w + 2 };
+	char t[64];
+	snprintf(t, sizeof t, "%d-%d of %d, j k", top + 1, top + n, nfl);
 	grid_blank(g, b.y, b.x, b.h, b.w);
-	box_border(g, b, NULL);
-	for (int i = 0; i < nfl && i < h - 4; i++) grid_puts(g, b.y + 1 + i, b.x + 1, b.x + b.w - 1, fl[i], strlen(fl[i]), ATTR_NONE, FACE_NONE);
+	box_border(g, b, n < nfl ? t : NULL);
+	for (int i = 0; i < n; i++) grid_puts(g, b.y + 1 + i, b.x + 1, b.x + b.w - 1, fl[top + i], strlen(fl[top + i]), ATTR_NONE, FACE_NONE);
 	static const char yn[] = "[Y]es    [N]o";
 	grid_puts(g, b.y + h - 2, b.x + 1 + (w - (int)sizeof yn + 1) / 2, b.x + b.w - 1, yn, sizeof yn - 1, ATTR_NONE, FACE_NONE);
 }

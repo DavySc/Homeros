@@ -27,6 +27,17 @@ static void put(const char *f, const char *s)
 	CHECK(fp && fputs(s, fp) >= 0 && !fclose(fp));
 }
 
+/* the line of the current buffer that ends in t, else -1 */
+static long ends(const char *t)
+{
+	size_t n, k = strlen(t);
+	for (size_t i = 0; i < core_lines(&e); i++) {
+		const char *l = (const char *)core_line(&e, i, &n);
+		if (n >= k && !memcmp(l + n - k, t, k)) return (long)i;
+	}
+	return -1;
+}
+
 /* the list as drawn, rows joined by '|' (as tests/test_tools_pick.c reads it) */
 static void rows(char *out, size_t cap)
 {
@@ -169,7 +180,10 @@ int main(void)
 	CHECK(!strstr(got, "zqWindows_NT|"));   /* its exit closed the float */
 	/* the file manager: oil's "/C/..." paths, the file system's C:\...;
 	   a rename, a new directory and file, a delete; Enter on a directory
-	   and a file, - back with the cursor on it */
+	   and a file, - back with the cursor on it.  What a run before left
+	   goes first */
+	DeleteFileA("z.txt"); DeleteFileA("new.txt"); RemoveDirectoryA("nd"); RemoveDirectoryA("lnk");
+	DeleteFileA("tgt\\keep"); RemoveDirectoryA("tgt");
 	CHECK(!core_edit_file(&e, "a.txt", 0) && !tools_oil(&e, NULL));
 	char url[3 * MAX_PATH], *s;
 	snprintf(url, sizeof url, "oil:///%c%s\\", d[0], d + 2);
@@ -180,8 +194,8 @@ int main(void)
 	size_t at = core_line_start(&e, e.win->line) + n - 5;
 	CHECK(!core_edit(&e, at, 1, "z", 1));                            /* a.txt -> z.txt */
 	CHECK(!core_edit(&e, core_line_start(&e, 1), 0, "nd/\nnew.txt\n", 12));
-	for (size_t i = 0; i < core_lines(&e); i++)                       /* b.txt deleted */
-		if ((l = (const char *)core_line(&e, i, &n)) && n > 5 && !memcmp(l + n - 6, " b.txt", 6)) { CHECK(!core_delete_lines(&e, i, i + 1)); break; }
+	long i = ends(" b.txt");                                          /* b.txt deleted */
+	CHECK(i >= 0 && !core_delete_lines(&e, (size_t)i, (size_t)i + 1));
 	CHECK(!core_write(&e, e.buf, 0));
 	rows(got, sizeof got);
 	/* (rows() drops each row's first word: CREATE, MOVE, DELETE) */
@@ -190,17 +204,41 @@ int main(void)
 	DWORD da = GetFileAttributesA("z.txt"), dn = GetFileAttributesA("nd"), dw = GetFileAttributesA("new.txt");
 	CHECK(da != INVALID_FILE_ATTRIBUTES && GetFileAttributesA("a.txt") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("b.txt") == INVALID_FILE_ATTRIBUTES);
 	CHECK(dn != INVALID_FILE_ATTRIBUTES && (dn & FILE_ATTRIBUTE_DIRECTORY) && dw != INVALID_FILE_ATTRIBUTES && !core_modified(e.buf));
-	for (size_t i = 0; i < core_lines(&e); i++)
-		if ((l = (const char *)core_line(&e, i, &n)) && n > 4 && !memcmp(l + n - 5, " sub/", 5)) core_goto(&e, i, n - 4);
+	CHECK((i = ends(" sub/")) >= 0);
+	core_goto(&e, (size_t)i, 0);
 	CHECK(tools_key(&e, KEY_ENTER) && strstr(e.buf->path, "/sub/"));
-	for (size_t i = 0; i < core_lines(&e); i++)
-		if ((l = (const char *)core_line(&e, i, &n)) && n > 7 && !memcmp(l + n - 8, " zqc.txt", 8)) core_goto(&e, i, n - 7);
+	CHECK((i = ends(" zqc.txt")) >= 0);
+	core_goto(&e, (size_t)i, 0);
 	CHECK(tools_key(&e, KEY_ENTER));
 	snprintf(f, sizeof f, "%s\\sub\\zqc.txt", d);
 	if (_stricmp(e.buf->full, f)) { fprintf(stderr, "oil open: %s, not %s\n", e.buf->full, f); CHECK(0); }
 	CHECK(!tools_oil(&e, NULL) && strstr(e.buf->path, "/sub/"));
 	l = (const char *)core_line(&e, e.win->line, &n);
 	CHECK(n > 7 && !memcmp(l + n - 8, " zqc.txt", 8));
+	/* deletes as libuv's: a link to a directory goes, not what is in it;
+	   a read-only file goes too */
+	_mkdir("tgt");
+	put("tgt\\keep", "k\n");
+	put("ro.txt", "r\n");
+	CHECK(SetFileAttributesA("ro.txt", FILE_ATTRIBUTE_READONLY) && CreateSymbolicLinkA("lnk", "tgt", SYMBOLIC_LINK_FLAG_DIRECTORY | 2));
+	CHECK(!tools_oil(&e, d) && !strcmp(e.buf->path, url));
+	CHECK((i = ends(" ro.txt")) >= 0 && !core_delete_lines(&e, (size_t)i, (size_t)i + 1));
+	for (i = 0; i < (long)core_lines(&e) && !strstr((const char *)core_line(&e, (size_t)i, &n), " lnk/ -> "); i++) {}
+	CHECK(i < (long)core_lines(&e) && !core_delete_lines(&e, (size_t)i, (size_t)i + 1) && !core_write(&e, e.buf, 0) && tools_key(&e, 'y'));
+	if (GetFileAttributesA("lnk") != INVALID_FILE_ATTRIBUTES || GetFileAttributesA("ro.txt") != INVALID_FILE_ATTRIBUTES || GetFileAttributesA("tgt\\keep") == INVALID_FILE_ATTRIBUTES) {
+		fprintf(stderr, "oil delete: %s\n", e.msg);
+		CHECK(0);
+	}
+	/* a running program cannot go (its image is mapped): Windows'
+	   access denied, named as libuv names it */
+	char x[MAX_PATH], *b;
+	CHECK(GetModuleFileNameA(NULL, x, sizeof x) && (b = strrchr(x, '\\')));
+	*b = 0;
+	CHECK(!tools_oil(&e, x) && (i = ends(b + 1)) >= 0);
+	CHECK(!core_delete_lines(&e, (size_t)i, (size_t)i + 1) && !core_write(&e, e.buf, 0) && tools_key(&e, 'y'));
+	if (strncmp(e.msg, "EPERM", 5)) { fprintf(stderr, "oil delete of a running program: %s\n", e.msg); CHECK(0); }
+	/* a drive's root: /C/ is C:\ */
+	CHECK(!tools_oil(&e, "C:\\") && !strcmp(e.buf->path, "oil:///C/") && ends("indows/") >= 0);
 	grid_free(&g);
 	core_free(&e);
 	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths\n");

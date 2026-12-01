@@ -348,3 +348,4 @@ keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
+keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)

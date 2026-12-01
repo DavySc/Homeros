@@ -975,6 +975,8 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			core_msg(e, "E37: No write since last change (add ! to override)");
 			return -1;
 		}
+		/* the file manager's BufReadCmd: its directory listed again */
+		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);
 		char *data;
 		size_t n, len = text_len(b->text);
 		FileId id;

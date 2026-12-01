@@ -37,7 +37,7 @@ static long find(const char *name)
 {
 	for (size_t l = 0; l < core_lines(&e); l++) {
 		const char *s = line(l), *p = strstr(s, name);
-		if (p && p > s && p[-1] == ' ' && !p[strlen(name)]) return (long)l;
+		if (p && p > s + 1 && p[-1] == ' ' && p[-2] == ' ' && !p[strlen(name)]) return (long)l;   /* after the icon's two */
 	}
 	return -1;
 }
@@ -73,7 +73,7 @@ static void at(const char *name)
 int main(void)
 {
 	char url[64], cwd[64];
-	CHECK(mkdtemp(dir) && !chdir(dir));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !setenv("HOME", dir, 1));
 	snprintf(url, sizeof url, "oil://%s/", dir);
 	FILE *f = fopen("a.txt", "w");
 	CHECK(f && fputs("hi\n", f) >= 0 && !fclose(f));
@@ -92,6 +92,16 @@ int main(void)
 	CHECK(!strstr(s, "/00") && strstr(s, "a.txt"));
 	const Cell *cc = &g.c[g.crow * g.cols + g.ccol];
 	CHECK(cc->len == 1 && *grid_text(cc) == 'a' && *grid_text(cc + 1) == '.');
+	/* and after the name's end in Insert mode (A) */
+	int c0 = g.ccol;
+	type("A");
+	screen();
+	CHECK(g.ccol == c0 + 5);
+	/* 'concealcursor' by mode: with "n" the ids show while typing */
+	e.buf->concealcursor = "n";
+	CHECK(strstr(screen(), "/00"));
+	e.buf->concealcursor = "nvic";
+	type("\x1b");
 	/* 0 and I stay on the name (constrain_cursor) */
 	type("0");
 	CHECK(!strcmp(line(e.win->line) + e.win->col, "a.txt"));
@@ -119,6 +129,10 @@ int main(void)
 	CHECK(strstr(s, "CREATE new.txt") && strstr(s, "CREATE d/") && strstr(s, "DELETE b.c"));
 	type("n");
 	CHECK(!strstr(screen(), "[Y]es") && core_modified(e.buf) && exists("b.c") && !exists("new.txt"));
+	/* the float takes every key: dd does nothing, Esc is n */
+	size_t nl = core_lines(&e);
+	type(":w\rdd\x1b");
+	CHECK(!strstr(screen(), "[Y]es") && core_lines(&e) == nl && exists("b.c") && !exists("new.txt"));
 	type(":w\ry");
 	CHECK(!exists("b.c") && exists("new.txt") && exists("d") && !core_modified(e.buf));
 	CHECK(find("d/") == 1 && find("new.txt") > 2);
@@ -131,8 +145,49 @@ int main(void)
 	/* C-l with edits asks first; y lists the directory again */
 	type("Gox\x1b\x0c");
 	CHECK(strstr(screen(), "Discard changes?"));
-	type("y");
+	type("n");
+	CHECK(core_modified(e.buf) && !strcmp(line(core_lines(&e) - 1), "x"));
+	type("\x0cy");
 	CHECK(!core_modified(e.buf) && find("x") < 0);
+
+	/* :e lists the directory again, :e! drops the edits too (oil's
+	   BufReadCmd); a float longer than the screen scrolls with j and k */
+	FILE *o = fopen("late", "w");
+	CHECK(o && !fclose(o) && !symlink("sub", "ln"));
+	type(":e\r");
+	CHECK(find("late") >= 0 && !core_modified(e.buf));
+	for (int i = 0; i < 30; i++) {
+		char k[16];
+		snprintf(k, sizeof k, "Gof%02d\x1b", i);
+		type(k);
+	}
+	type(":e\r");
+	CHECK(strstr(e.msg, "E37") && core_modified(e.buf));
+	type(":w\r");
+	s = screen();
+	CHECK(strstr(s, "CREATE f00") && !strstr(s, "CREATE f29") && strstr(s, "of 30, j k"));
+	for (int i = 0; i < 30; i++) type("j");
+	s = screen();
+	CHECK(!strstr(s, "CREATE f00") && strstr(s, "CREATE f29"));
+	type("n:e!\r");
+	CHECK(!core_modified(e.buf) && find("f00") < 0 && find("late") >= 0);
+
+	/* a directory copied into itself: said, nothing done */
+	at("sub/");
+	type("yy\rp:w\r");
+	CHECK(strstr(e.msg, "cycle") && !strstr(screen(), "[Y]es") && core_modified(e.buf));
+	type(":e!\r-");
+
+	/* a directory that cannot be read says why (one not there is empty,
+	   to be made) */
+	char nd[64];
+	snprintf(nd, sizeof nd, "%s/a.doc/", dir);
+	CHECK(!tools_oil(&e, nd) && strstr(e.msg, "ENOTDIR"));
+	/* - at / stays */
+	CHECK(!tools_oil(&e, "/"));
+	type("-");
+	CHECK(!strcmp(e.buf->path, "oil:///"));
+	CHECK(!tools_oil(&e, dir));
 
 	/* a changed buffer left and shown again keeps its edits; Enter on a
 	   line renamed but not saved saves first */
@@ -150,9 +205,26 @@ int main(void)
 	type("\r");
 	snprintf(url, sizeof url, "oil://%s/sub/", dir);
 	CHECK(!strcmp(e.buf->path, url) && find("in") == 1);
-	type("-");
+	/* Visual mode's keys are its own: _ a motion */
+	type("v_\x1b");
+	CHECK(!strcmp(e.buf->path, url));
+	/* one :w does every changed directory and shows them all again
+	   (rerender_all_oil_buffers); a path outside the cwd under ~ as ~/ */
+	Buf *sb = e.buf;
+	type("Gofromsub\x1b-");
 	snprintf(url, sizeof url, "oil://%s/", dir);
 	CHECK(!strcmp(e.buf->path, url) && find("sub/") == (long)e.win->line);
+	CHECK(!chdir("/"));
+	type("Gofromtop\x1b:w\r");
+	s = screen();
+	CHECK(strstr(s, "CREATE ~/sub/fromsub") && strstr(s, "CREATE ~/fromtop"));
+	type("y");
+	CHECK(!chdir(dir) && exists("sub/fromsub") && exists("fromtop") && !core_modified(sb) && !core_modified(e.buf));
+	/* a link to a directory opens as one */
+	at("ln/ -> sub/");
+	type("\r");
+	CHECK(strstr(e.buf->path, "/ln/") && find("fromsub") >= 0);
+	type("-");
 	/* Enter on ../ goes up too */
 	type("gg\r");
 	CHECK(!strncmp(e.buf->path, "oil://", 6) && strlen(e.buf->path) < strlen(url));
@@ -187,7 +259,7 @@ int main(void)
 	/* _ the cwd; q back to the buffer before the file manager */
 	CHECK(!chdir("sub") && getcwd(cwd, sizeof cwd));
 	type("_");
-	CHECK(find("in") == 1 && strstr(e.buf->path, "/sub/"));
+	CHECK(find("in") > 0 && strstr(e.buf->path, "/sub/"));
 	/* q: the buffer this window left for the file manager last, which
 	   is the alternate file meanwhile (BufEnter's setreg('#')) */
 	CHECK(e.win->alt && !strcmp(e.win->alt->full + strlen(dir), "/new.txt"));
@@ -202,8 +274,10 @@ int main(void)
 	/* :e of a file not there yet, made by :w (ex_edit()) */
 	type(":e brand.sql\riselect 1\x1b:w\r");
 	CHECK(exists("brand.sql") && e.buf->path && !strcmp(e.buf->path, "brand.sql"));
+	type("ccchanged\x1b:e\r");
+	CHECK(strstr(e.msg, "E37") && core_modified(e.buf));
 	type(":e!\r");
-	CHECK(!core_modified(e.buf));
+	CHECK(!core_modified(e.buf) && !strcmp(line(0), "select 1"));
 	(void)a;
 	return 0;
 }

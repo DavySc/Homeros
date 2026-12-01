@@ -130,8 +130,29 @@ file manager: n runs the actions too~test TESTS=tools_oilbuf~~src/tools/oil.c~	i
 file manager: q to the oldest buffer before it, not the newest~test TESTS=tools_oilbuf~~src/tools/oil.c~const Orig *o = &orig[(norig - k) % 16];~const Orig *o = &orig[(k - 1) % 16];
 file manager: a changed buffer listed again when shown~test TESTS=tools_oilbuf~~src/tools/oil.c~	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */~	}
 file manager: Enter opens a renamed line by its old name~test TESTS=tools_oilbuf~~src/tools/oil.c~&& !strcmp(E[v].name, name));~&& 1);
-file manager: C-l drops edits without asking~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (core_modified(e->buf)) C.discard = e->buf, float_lines(), core_changed = 1;¶		else render(e, e->buf, NULL, 1);~		render(e, e->buf, NULL, 1);
+file manager: C-l drops edits without asking~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (core_modified(e->buf)) C.discard = e->buf, float_lines(e);¶		else render(e, e->buf, NULL, 1);~		render(e, e->buf, NULL, 1);
 file manager: no alternate file set to the buffer before it~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (o) e->win->alt = o;~	(void)o;
 file manager: the cursor constrained in Insert mode as typed~test TESTS=tools_oilbuf~~src/tools/oil.c~	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;~	int typing = e->mode == MODE_INSERT && was >= 0;
 file manager on Windows: a file's C:\ path not turned into oil's /C/~win WIN=tools~~src/tools/oil.c~	if (p[0] && p[1] == ':') snprintf(out, cap, "/%c%s", p[0], p + 2);~	if (0) snprintf(out, cap, "/%c%s", p[0], p + 2);
 file manager on Windows: oil's /C/ path not turned back into C:\~win WIN=tools~~src/tools/oil.c~	if (p[0] == '/' && p[1] && p[1] != '/' && (!p[2] || p[2] == '/')) snprintf~	if (0) snprintf
+file manager: n to "Discard changes?" discards~test TESTS=tools_oilbuf~~src/tools/oil.c~if (C.discard && yes) render~if (C.discard) render
+file manager: Esc in the float answers yes~test TESTS=tools_oilbuf~~src/tools/oil.c~|| k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);~|| k == KEY_ESC || k == KEY_CTRL_C) answer(e, k == KEY_ESC);
+file manager: the float's other keys go on to the buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~top += c == 'j' ? 1 : -1, core_changed = 1;¶		return 1;~top += c == 'j' ? 1 : -1, core_changed = 1;¶		return strchr("yYoOnNcCqjk", c) != NULL;
+file manager: after a save only the current buffer shown again~test TESTS=tools_oilbuf~~src/tools/oil.c~for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);¶		if (err)~for (Buf *x = e->bufs; x; x = x->next) if (x == e->buf) render(e, x, NULL, 0);¶		if (err)
+file manager: :w does only the buffer it is typed in~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (dir_of(x) && core_modified(x)) {¶				bs[i] = x;~			if (dir_of(x) && core_modified(x) && (x == b || nb == 1)) {¶				bs[i] = x;
+file manager: Enter on a link to a directory opens it as a file~test TESTS=tools_oilbuf~~src/tools/oil.c~E[v].type == OIL_DIR || E[v].linkdir;~E[v].type == OIL_DIR;
+file manager: Enter on a link's line takes its target as its name~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (to) *to = 0;   /* a link's name, without its target */~	(void)to;
+file manager: the float never shortens a path under home~test TESTS=tools_oilbuf~~src/tools/oil.c~(r == p || strlen(p) - k + 1 < n))~0 && (r == p || strlen(p) - k + 1 < n))
+file manager: a directory that cannot be read says nothing~test TESTS=tools_oilbuf~~src/tools/oil.c~if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);~if (fetch) oil_list(d);
+file manager: Visual mode's keys taken~test TESTS=tools_oilbuf~~src/tools/oil.c~|| e->mode != MODE_NORMAL || e->ks.visual) return 0;~|| e->mode != MODE_NORMAL) return 0;
+file manager: an order error's buffer -1 looked up~test TESTS=tools_oilbuf~~src/tools/oil.c~while (k < nerr && (err[k].buf < 0 || bs[err[k].buf] != e->buf)) k++;~while (k < nerr && bs[err[k].buf] != e->buf) k++;
+file manager: an order error's buffer -1 entered~test TESTS=tools_oilbuf~~src/tools/oil.c~if (err[k].buf >= 0 && !core_buf_enter(e, bs[err[k].buf]))~if (!core_buf_enter(e, bs[err[k].buf < 0 ? 0 : err[k].buf]))
+file manager: j and k do not scroll the float~test TESTS=tools_oilbuf~~src/tools/oil.c~top += c == 'j' ? 1 : -1, core_changed = 1;~top += 0, core_changed = 1;
+file manager: the float drawn from its first line whatever the scroll~test TESTS=tools_oilbuf~~src/tools/oil.c~fl[top + i], strlen(fl[top + i])~fl[i], strlen(fl[i])
+file manager: a float taller than the screen says nothing~test TESTS=tools_oilbuf~~src/tools/oil.c~box_border(g, b, n < nfl ? t : NULL);~box_border(g, b, NULL);
+file manager: - at / goes to the cwd~test TESTS=tools_oilbuf~~src/tools/oil.c~	else if (cur && !cur[1]) strcpy(d, "/");   /* above / is / (oil's parse_url) */¶~¶
+file manager on Windows: a link counts as a directory, a delete goes through it~win WIN=tools~~src/tools/oil.c~	int link = f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT~	int link = 0 && f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT
+file manager on Windows: ERROR_ACCESS_DENIED named EIO~win WIN=tools~~src/tools/oil.c~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EPERM~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EIO
+file manager on Windows: a drive's root /C not turned into C:\~win WIN=tools~~src/tools/oil.c~p[2] ? p + 2 : "/");~p[2] ? p + 2 : "");
+file manager on Windows: a read-only file not made writable before its delete~win WIN=tools~~src/tools/oil.c~	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(~	if (0) SetFileAttributesW(
+file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~src/tools/oil.c~(a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w))~DeleteFileW(w)
