@@ -17,6 +17,7 @@
 #include "uni.h"
 #include "class.h"
 #include "match.h"
+#include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,7 +34,6 @@ static size_t EN;
 static size_t eol(size_t p) { const unsigned char *q = p < N ? memchr(S + p, '\n', N - p) : NULL; return q ? (size_t)(q - S) : N; }
 static size_t bol(size_t p) { while (p > 0 && S[p - 1] != '\n') p--; return p; }
 static int digit(int c) { return c >= '0' && c <= '9'; }
-static int blank(int c) { return c == ' ' || c == '\t'; }
 /* the number the digits s[a, z) spell (match_num), at most 999999999 so
    that products stay exact */
 static long dnum(const unsigned char *s, size_t a, size_t z)
@@ -213,8 +213,8 @@ static int ieq(size_t a, size_t z, const char *k)   /* S[a, z) is k, any case */
 	for (size_t i = 0; i < n; i++) if (upper(S[a + i]) != upper((unsigned char)k[i])) return 0;
 	return 1;
 }
-static size_t trim_a(size_t a, size_t z) { while (a < z && (blank(S[a]) || S[a] == '\r' || S[a] == '\n')) a++; return a; }
-static size_t trim_z(size_t a, size_t z) { while (z > a && (blank(S[z - 1]) || S[z - 1] == '\r' || S[z - 1] == '\n')) z--; return z; }
+static size_t trim_a(size_t a, size_t z) { while (a < z && (isblank((unsigned char)S[a]) || S[a] == '\r' || S[a] == '\n')) a++; return a; }
+static size_t trim_z(size_t a, size_t z) { while (z > a && (isblank((unsigned char)S[z - 1]) || S[z - 1] == '\r' || S[z - 1] == '\n')) z--; return z; }
 
 /* the value of property k in property drawer d (a node index), the last
    one as org-element keeps it: 1 and [*a, *z), else 0 */
@@ -224,7 +224,7 @@ static int prop(size_t d, const char *k, size_t *a, size_t *z)
 	if (d == ORG_NONE) return 0;
 	for (size_t j = d + 1; j < EN && E[j].parent == d; j++) {
 		size_t p = E[j].begin;
-		while (blank(S[p])) p++;
+		while (isblank((unsigned char)S[p])) p++;
 		size_t q = p + 1;
 		while (q < N && S[q] != ':' && S[q] != '\n') q++;
 		if (q >= N || S[q] != ':' || !ieq(p + 1, q, k)) continue;
@@ -237,7 +237,7 @@ static int prop(size_t d, const char *k, size_t *a, size_t *z)
 static int keyword(size_t j, const char *k, size_t *a, size_t *z)
 {
 	size_t p = E[j].aff, q;
-	while (blank(S[p])) p++;
+	while (isblank((unsigned char)S[p])) p++;
 	for (q = p + 2; q < N && S[q] != ':' && S[q] != '\n'; q++) ;
 	if (q >= N || S[q] != ':' || !ieq(p + 2, q, k)) return 0;
 	size_t e = eol(q);
@@ -350,7 +350,7 @@ static int in_src(size_t j, size_t p)
 static int skip(size_t *p)
 {
 	size_t l = bol(*p), q = l;
-	while (q < N && (blank(S[q]) || S[q] == '\r' || S[q] == '\f')) q++;
+	while (q < N && (isblank((unsigned char)S[q]) || S[q] == '\r' || S[q] == '\f')) q++;
 	if (q < N && S[q] == '#' && (q + 1 >= N || S[q + 1] == ' ' || S[q + 1] == '\n')) return 1;
 	int k = head_at(*p);
 	if (ARCHIVED) { *p = N; return 1; }
@@ -400,8 +400,8 @@ static size_t tag_group(const char *cs, size_t n, size_t *g)
 {
 	const unsigned char *s = (const unsigned char *)cs;
 	size_t z = n, a;
-	while (z > 0 && blank(s[z - 1])) z--;
-	for (a = z; a > 0 && !blank(s[a - 1]); ) {
+	while (z > 0 && isblank((unsigned char)s[z - 1])) z--;
+	for (a = z; a > 0 && !isblank((unsigned char)s[a - 1]); ) {
 		size_t c = a - 1;
 		while (c > 0 && (s[c] & 0xc0) == 0x80) c--;
 		unsigned u = uni_cp(s, n, c);
@@ -410,7 +410,7 @@ static size_t tag_group(const char *cs, size_t n, size_t *g)
 	}
 	if (a == 0 || z - a < 3 || s[a] != ':' || s[z - 1] != ':') return ORG_NONE;
 	*g = a;
-	while (a > 0 && blank(s[a - 1])) a--;
+	while (a > 0 && isblank((unsigned char)s[a - 1])) a--;
 	return a;
 }
 
@@ -599,7 +599,7 @@ static Item *item(const char *extra, const char *txt, size_t txtn, const char *c
 		}
 	}
 	/* the tags go to column 50 (org-agenda-align-tags puts them back after one space), without the blanks after them */
-	if ((x = tag_group(T.s, T.n, &g)) != ORG_NONE) while (T.n > g && blank(T.s[T.n - 1])) T.s[--T.n] = 0;
+	if ((x = tag_group(T.s, T.n, &g)) != ORG_NONE) while (T.n > g && isblank((unsigned char)T.s[T.n - 1])) T.s[--T.n] = 0;
 	if (rm == 'T') drop_ts(&T);
 	if (rm == 'B')
 		for (size_t p = 0; p + (rz - ra) <= T.n; p++)
@@ -755,7 +755,7 @@ static void head_text(int k, size_t *a, size_t *z)
 static void raw(const OrgTs *t, size_t *a, size_t *z)
 {
 	size_t e = t->end;
-	while (e > t->begin && blank(S[e - 1])) e--;
+	while (e > t->begin && isblank((unsigned char)S[e - 1])) e--;
 	*a = t->begin + 1, *z = e - 1;
 }
 /* re-search-forward \<KEY: *<\([^>]+\)> from headline k's contents to the
@@ -821,9 +821,9 @@ static int habit(int k, Habit *hb)
 		if (l <= HD[k].begin) break;
 		l = bol(l - 1);
 		size_t q = l, e = eol(l);
-		while (q < e && blank(S[q])) q++;
-		if (q >= e || S[q] != '-' || q + 1 >= e || !blank(S[q + 1])) continue;
-		for (q++; q < e && blank(S[q]); q++) ;
+		while (q < e && isblank((unsigned char)S[q])) q++;
+		if (q >= e || S[q] != '-' || q + 1 >= e || !isblank((unsigned char)S[q + 1])) continue;
+		for (q++; q < e && isblank((unsigned char)S[q]); q++) ;
 		size_t ds = ORG_NONE, de = 0;
 		if (e - q >= 14 && !memcmp(S + q, "CLOSING NOTE [", 14)) {
 			size_t x = ts_re(S, N, q + 13, '[');
@@ -985,11 +985,11 @@ static void get_progress(long cur)
 		size_t na = ORG_NONE, nz = 0;
 		if (!closed && e < N) {
 			size_t l = e + 1, le = eol(l), x = l;
-			while (x < le && blank(S[x])) x++;
-			if (x < le && S[x] == '-' && x + 1 < le && blank(S[x + 1])) {
+			while (x < le && isblank((unsigned char)S[x])) x++;
+			if (x < le && S[x] == '-' && x + 1 < le && isblank((unsigned char)S[x + 1])) {
 				x++;
-				while (x < le && blank(S[x])) x++;
-				if (x < le && S[x] != '-') { na = x, nz = le; while (nz > na && blank(S[nz - 1])) nz--; }
+				while (x < le && isblank((unsigned char)S[x])) x++;
+				if (x < le && S[x] != '-') { na = x, nz = le; while (nz > na && isblank((unsigned char)S[nz - 1])) nz--; }
 			}
 		}
 		size_t hl = back_heading(pt);
@@ -1115,7 +1115,7 @@ static void get_blocks(long cur)
 			if (ed == cur) { str_add(&dt, "<", 1); str_add(&dt, (const char *)S + a2, z2 - a2); str_add(&dt, ">", 1); }
 			size_t ha = hl;
 			while (S[ha] == '*') ha++;
-			while (ha < N && blank(S[ha])) ha++;
+			while (ha < N && isblank((unsigned char)S[ha])) ha++;
 			Item *it = item(ex, (const char *)S + ha, eol(ha) - ha, NULL, 0, k, dt.n ? dt.s : NULL, dt.n, 0, 0, 0, 0, 0);
 			str_free(&dt);
 			if (!it) return;
@@ -1166,7 +1166,7 @@ static void get_timestamps(long cur, long today)
 		size_t pt = me;
 		int k = head_at(pt);
 		size_t l = bol(pt), pl = l;
-		while (pl < N && blank(S[pl])) pl++;
+		while (pl < N && isblank((unsigned char)S[pl])) pl++;
 		int planning = k >= 0 && (pl + 7 <= N && (!memcmp(S + pl, "CLOSED:", 7) || (pl + 9 <= N && !memcmp(S + pl, "DEADLINE:", 9)) ||
 		                         (pl + 10 <= N && !memcmp(S + pl, "SCHEDULED:", 10)))) && l == eol(HD[k].begin) + 1;
 		size_t j = at_node(pt);
@@ -1188,7 +1188,7 @@ static void get_timestamps(long cur, long today)
 		int kk = head_at(hl), hab = is_habit(kk);
 		size_t ha = hl;
 		while (S[ha] == '*') ha++;
-		while (ha < N && blank(S[ha])) ha++;
+		while (ha < N && isblank((unsigned char)S[ha])) ha++;
 		Item *it = item(NULL, (const char *)S + ha, eol(ha) - ha, NULL, 0, kk, (const char *)S + ts, tz ? tz - ts : 0, 'T', 0, 0, hab, 0);
 		if (!it) return;
 		it->pos = p;
@@ -1206,12 +1206,12 @@ static int tail(size_t q, size_t e, size_t *ta, size_t *tz)
 {
 	size_t g, x = tag_group((const char *)S + q, e - q, &g), r = q;
 	*ta = ORG_NONE;
-	if (x == 0 && q < e && blank(S[q])) {
+	if (x == 0 && q < e && isblank((unsigned char)S[q])) {
 		*ta = *tz = q + g;
-		while (*tz < e && !blank(S[*tz])) ++*tz;
+		while (*tz < e && !isblank((unsigned char)S[*tz])) ++*tz;
 		return 1;
 	}
-	while (r < e && blank(S[r])) r++;
+	while (r < e && isblank((unsigned char)S[r])) r++;
 	return r == e;
 }
 /* org-get-heading: org-complex-heading-regexp's todo, priority, headline
@@ -1274,7 +1274,7 @@ static void get_todos(void)
 		for (i = 0; i < org_done && !k; i++)
 			if (q > l && sp > q && e - sp >= strlen(org_todo[i]) && !memcmp(S + sp, org_todo[i], strlen(org_todo[i]))) k = strlen(org_todo[i]);
 		if (!k) continue;
-		for (r = sp + k; r < e && blank(S[r]); r++) ;
+		for (r = sp + k; r < e && isblank((unsigned char)S[r]); r++) ;
 		if (sp + k < e && S[sp + k] != ' ' && r < e) continue;
 		size_t pt = l;
 		if (skip(&pt)) { e = pt > l && pt == bol(pt) ? pt - 1 : eol(pt); continue; }
@@ -1298,7 +1298,7 @@ static double num(const char *s, size_t n)
 {
 	char b[64];
 	size_t i = 0, k = 0;
-	while (i < n && blank(s[i])) i++;
+	while (i < n && isblank((unsigned char)s[i])) i++;
 	if (i < n && (s[i] == '-' || s[i] == '+')) b[k++] = s[i++];
 	while (i < n && k < 60 && (digit(s[i]) || s[i] == '.' || ((s[i] == 'e' || s[i] == 'E') && i + 1 < n && (digit(s[i + 1]) || s[i + 1] == '-' || s[i + 1] == '+')))) {
 		if ((s[i] == 'e' || s[i] == 'E')) b[k++] = s[i++];
