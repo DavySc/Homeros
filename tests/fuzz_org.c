@@ -10,7 +10,10 @@
    (orgfx_foldexpr) after edits are a fresh text's.  A TODO step
    (org_todo_step) edits inside the text and leaves the heading at its
    level with the next keyword, its old one (blocked), or the one a repeat
-   returns to (the title's first word when it is a keyword). */
+   returns to (the title's first word when it is a keyword).  A structure
+   command (org_struct) edits inside the text, leaves it unchanged with an
+   error, keeps the cursor in it, and a moved subtree keeps every byte (a
+   newline at most added after each part). */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -214,6 +217,29 @@ static void check_todo(const char *s, size_t n, size_t pos, int dir)
 	if (y.level != x.level || (y.todo != to && y.todo != x.todo && !(to >= org_done && y.todo == (x.todo < 0 ? -1 : 0)))) abort();
 }
 
+static void check_struct(const char *s, size_t n, size_t pos, int cmd)
+{
+	static char t[1 << 15];
+	OrgEdit e;
+	int r = org_struct(s, n, pos, cmd, &e);
+	if (r < 0 || r > 1) abort();
+	if (r) return;
+	if (e.a > e.b || e.b > n || n - (e.b - e.a) + e.len > sizeof t) abort();
+	if (e.err && (e.a != e.b || e.len || e.cur != pos)) abort();
+	size_t m = n - (e.b - e.a) + e.len;
+	memcpy(t, s, e.a);
+	memcpy(t + e.a, e.r, e.len);
+	memcpy(t + e.a + e.len, s + e.b, n - e.b);
+	if (e.cur > m) abort();
+	if (cmd == 'K' || cmd == 'J') {   /* the same bytes, counted, but for the added newlines */
+		long c[256] = { 0 };
+		for (size_t i = 0; i < n; i++) c[(unsigned char)s[i]]++;
+		for (size_t i = 0; i < m; i++) c[(unsigned char)t[i]]--;
+		for (int i = 0; i < 256; i++) if (c[i] && !(i == '\n' && m - n <= 2 && c[i] == (long)n - (long)m)) abort();
+	}
+	check_org(t, m);
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 {
 	static const char *const frag[] = { "* ", "** ", "*** ", "\n", "\n", "\n", " ", "  ", "\t", "- ", "+ ",
@@ -243,6 +269,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		check_edit(s, len, pos, del, q, ins);
 		check_fx(s, len, d, n);
 		check_todo(s, len, pos, d[1] & 1 ? 1 : -1);
+		check_struct(s, len, pos, "<>KJPp}{][uhtTM*"[d[3] % 16]);
 		while (pos > 0 && pos < len && (s[pos] & 0xc0) == 0x80) pos--;
 		check_open(s, len, pos);
 	}

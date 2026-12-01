@@ -109,6 +109,23 @@ size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap);
    replaced by the *len bytes returned (valid until the next call);
    *a == *b and *len == 0 when nothing changes; NULL when out of memory. */
 const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now, size_t *a, size_t *b, size_t *len);
+/* Org's structure commands at pos, as kitty-org.el's keys run them: cmd
+   '<' and '>' org-do-promote and org-do-demote (<< and >> on a heading
+   line), 'K' and 'J' org-move-subtree-up and -down (SPC o K, SPC o J), 'P'
+   and 'p' org-priority-up and -down (ciR, cir), and the motions '}' '{'
+   (org-next- and org-previous-visible-heading), ']' '[' (org-forward- and
+   org-backward-heading-same-level) and 'u' (outline-up-heading, g{); 'h'
+   org-insert-heading-respect-content (SPC o i h), 't' and 'T'
+   org-insert-todo-heading-respect-content and org-insert-todo-heading
+   (SPC o i t, SPC o i T), '*' org-toggle-heading (SPC o *) and 'M'
+   org-meta-return (SPC RET); on a list item 'T', 'M' and '*' give the
+   error "list" for now (Org's list commands come next).  The
+   new text is s with [e->a, e->b) replaced by the e->len bytes at e->r
+   (valid until the next call), e->cur the cursor in it; e->err Org's
+   error, the text then unchanged.  0 done; 1 not Org's (<< off a heading
+   is Vim's); -1 out of memory. */
+typedef struct { size_t a, b, len, cur; const char *r, *err; } OrgEdit;
+int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e);
 /* What org-open-at-point (Org 9.8.7) does at pos (a byte of s, at a
    character's start), with Davy's settings (kitty-org.el: SPC o o, and RET
    on a link): kind ORG_OPEN_GOTO moves the cursor to o->pos (pos itself

@@ -261,6 +261,29 @@ def ts_todo(r, open_='<'):
     return t + {'<': '>', '[': ']'}[open_]
 
 
+STEPS = 'rrl<>KJPp}{][uht'   # tools/org_todo.el's keys
+
+
+def gen_struct(r):
+    """outlines for the structure commands: siblings and children at mixed
+    levels, blank lines between and after them, priority cookies, lists"""
+    out = []
+    if r.random() < .3:
+        out.append(r.choice(['text before', '', '#+TITLE: x', '- item']))
+    for _ in range(r.randint(1, 8)):
+        h = '*' * r.choice([1, 1, 2, 2, 2, 3, 3, 4]) + r.choice([' ', ' ', ' ', '  '])
+        h += r.choice(['', '', 'TODO ', 'DONE ', 'NEXT', 'TODO']) + r.choice(['', '', '[#A] ', '[#B] ', '[#C] ', '[#a] ', '[#1] ', 'x [#B] y '])
+        h += r.choice(['a', 'b c', '', 'x :tag:', 'é ü', 'tab\there', 'Lattice', 'p [/]', 'q [%]', 'r [1/3] s [50%]', '[0/0]', 'todo x',
+                       '~[/]~ v', 'w :t[/]:'])
+        out.append(h.replace('\\t', '\t').rstrip(' ') if r.random() < .8 else h)
+        for _ in range(r.choice([0, 0, 1, 2, 3])):
+            out.append(r.choice(['body', '', '', '  indented', '- [ ] item', '- [X] done', '  - [-] sub', '1. one', '\tx',
+                                 'SCHEDULED: <2026-11-20 Fri>', ':PROPERTIES:\n:A: 1\n:END:', '#+begin_src c\nint x;\n#+end_src',
+                                 '*bold* text', '*not a heading', '**', '* ', ':PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:',
+                                 ':PROPERTIES:\n:COOKIE_DATA: checkbox\n:END:']))
+    return '\n'.join(out) + r.choice(['\n', '\n', '', '\n\n', '\n  ', '\n\n\n'])
+
+
 def gen_todo(r):
     """entries for org-todo: keywords, planning, drawers, children, repeaters.
     No source blocks: when a new LOGBOOK lands inside one (after a stray
@@ -499,16 +522,16 @@ def main():
         for i in range(n):
             p = os.path.join(tmp, 't%05d.org' % i)
             with open(p, 'w', encoding='utf-8', newline='') as g:
-                t = (gen_faces if faces else gen_todo if todo else gen_show if show else gen_open if opens else gen)(r)
+                t = (gen_faces if faces else (gen_struct if r.random() < .5 else gen_todo) if todo else gen_show if show else gen_open if opens else gen)(r)
                 g.write(t)
             if opens:   # org-open-at-point at 6 characters, most where an object or a link starts
                 b = t.encode()
                 at = [i for i, c in enumerate(b) if c in b'[<:h*/_+~=$\\@{^' and (c != 104 or b[i:i + 4] == b'http')] or [0]
                 with open(p + '.cmd', 'w') as g:
                     g.write(' '.join(str(r.choice(at) + r.choice([0, 0, 1, 3]) if r.random() < .7 else r.randint(0, len(b))) for _ in range(6)) + '\n')
-            if todo:   # org-todo at a random character, 1 to 4 times right or left
+            if todo:   # org-todo right or left, or a structure command, at a random character, 1 to 4 times
                 with open(p + '.cmd', 'w') as g:
-                    g.write('%d %s\n' % (len(t[:r.randint(0, len(t))].encode()), ''.join(r.choice('rrl') for _ in range(r.randint(1, 4)))))
+                    g.write('%d %s\n' % (len(t[:r.randint(0, len(t))].encode()), ''.join(r.choice(STEPS) for _ in range(r.randint(1, 4)))))
             files.append(p)
         print('org_conform: %d texts, seed %d' % (n, seed))
     else:

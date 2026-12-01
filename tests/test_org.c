@@ -1084,6 +1084,320 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
 	  ":END:\n"
 	  "--\n" },
+	/* the structure commands (org_struct): promote and demote only the
+	   heading and error at level 1, move a subtree past blank lines, cycle
+	   the priority through none, the heading motions, insert a heading
+	   after the subtree, before the first heading, a TODO heading updating
+	   a recursive COOKIE_DATA parent ("todo" counts under case-fold, not in
+	   org-todo), a cookie in verbatim stays, a checkbox COOKIE_DATA stops
+	   it, toggle a line into a heading and back; the cursor after bare stars, a
+	   limit where COOKIE_DATA is set, the sibling's keyword, the blanks at
+	   the end after planning, a child that cannot move, a keyword at the line's
+	   end gets a space, a last line without its newline moves, a heading
+	   before the first after a blank line, same-level motion stops at the
+	   parent's level */
+	{ 4, "><<<",
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n",
+	  "** TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- 5\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- 4\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- error\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- error\n" },
+	{ 13, "KJJJ",
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* c\n",
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "-- 3\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* c\n"
+	  "-- 13\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "-- error\n" },
+	{ 3, "PPPPpp",
+	  "* TODO x\n",
+	  "* TODO [#B] x\n"
+	  "-- 3\n"
+	  "* TODO [#A] x\n"
+	  "-- 3\n"
+	  "* TODO x\n"
+	  "-- 3\n"
+	  "* TODO [#B] x\n"
+	  "-- 3\n"
+	  "* TODO [#C] x\n"
+	  "-- 3\n"
+	  "* TODO x\n"
+	  "-- 3\n" },
+	{ 13, "u]}{[{u",
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n",
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 23\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 0\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- error\n" },
+	{ 2, "ht",
+	  "* a\n"
+	  "\n"
+	  "* b\n"
+	  "body\n",
+	  "* a\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "* b\n"
+	  "body\n"
+	  "-- 7\n"
+	  "* a\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "* TODO \n"
+	  "\n"
+	  "* b\n"
+	  "body\n"
+	  "-- 16\n" },
+	{ 1, "h",
+	  "text\n"
+	  "\n"
+	  "* b\n",
+	  "text\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "\n"
+	  "* b\n"
+	  "-- 8\n" },
+	{ 82, "trl",
+	  "* p [/] [%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n",
+	  "* p [1/3] [33%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "-- 98\n"
+	  "* p [1/2] [50%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** NEXT \n"
+	  "--\n"
+	  "* p [1/2] [50%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "--\n" },
+	{ 17, "t",
+	  "* p [/] ~[/]~\n"
+	  "** x\n",
+	  "* p [0/1] ~[/]~\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "-- 29\n" },
+	{ 50, "r",
+	  "* p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: checkbox\n"
+	  ":END:\n"
+	  "** TODO a\n",
+	  "* p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: checkbox\n"
+	  ":END:\n"
+	  "** NEXT a\n"
+	  "--\n" },
+	{ 0, "**",
+	  "text line\n"
+	  "* h\n",
+	  "* text line\n"
+	  "* h\n"
+	  "-- 0\n"
+	  "text line\n"
+	  "* h\n"
+	  "-- 0\n" },
+	{ 7, "<>",
+	  "* a\n"
+	  "** \n",
+	  "* a\n"
+	  "* \n"
+	  "-- 6\n"
+	  "* a\n"
+	  "** \n"
+	  "-- 7\n" },
+	{ 70, "t",
+	  "* top [/]\n"
+	  "** p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "*** x\n",
+	  "* top [/]\n"
+	  "** p [0/1]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "*** x\n"
+	  "*** TODO \n"
+	  "-- 84\n" },
+	{ 0, "t",
+	  "* NEXT a\n",
+	  "* NEXT a\n"
+	  "* NEXT \n"
+	  "-- 16\n" },
+	{ 34, "P",
+	  "* h\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  "  ",
+	  "* h\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  "  -- error\n" },
+	{ 6, "KJ",
+	  "* a\n"
+	  "** b\n"
+	  "* c\n",
+	  "* a\n"
+	  "** b\n"
+	  "* c\n"
+	  "-- error\n"
+	  "* a\n"
+	  "** b\n"
+	  "* c\n"
+	  "-- error\n" },
+	{ 11, "<>",
+	  "* a\n"
+	  "** TODO\n",
+	  "* a\n"
+	  "* TODO \n"
+	  "-- 10\n"
+	  "* a\n"
+	  "** TODO \n"
+	  "-- 11\n" },
+	{ 0, "J",
+	  "* a\n"
+	  "* b",
+	  "* b\n"
+	  "* a\n"
+	  "-- 4\n" },
+	{ 2, "h",
+	  "\n"
+	  "text\n"
+	  "* b\n",
+	  "\n"
+	  "text\n"
+	  "* \n"
+	  "\n"
+	  "* b\n"
+	  "-- 8\n" },
+	{ 6, "][",
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n",
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n"
+	  "-- 4\n" },
 };
 
 /* the timed checks compare two CPU times taken on one runner, so its
@@ -1434,6 +1748,6 @@ int main(void)
 	CHECK(orgfx_conceal(x, 1, two, 2) == 1 && two[0].a == 2 && two[0].z == 6);
 	orgfx_free(x);
 	text_free(t);
-	printf("test_org: %zu texts and %zu TODO steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
+	printf("test_org: %zu texts and %zu TODO and structure steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
 	return 0;
 }
