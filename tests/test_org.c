@@ -1188,6 +1188,9 @@ int main(void)
 			{ "\n\n\n* a\nb\n", 1, ORG_OPEN_ERROR, 0, "No link found" },   /* before the first element */
 			{ "* a\nSCHEDULED: <2026-11-22 Sun>\n ", 33, ORG_OPEN_ERROR, 0, "No link found" },   /* the section */
 			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 36, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines back */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 5, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines on */
+			{ "#+A: [[https://x.org/a][one\n#+begin_src c\nint x;\n#+end_src\n#+C: two]] y\n", 60, ORG_OPEN_ERROR, 0, "No link found" },   /* paragraphs fold case */
+			{ "#+A: [[https://x.org/a][one\n#+begin_e\n#+C: two]] y\n", 38, ORG_OPEN_LINK, 0, "https //x.org/a" },
 			/* what each part of the grammar decides, each answer Org's */
 			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
 			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },

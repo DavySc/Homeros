@@ -1132,17 +1132,19 @@ struct OrgFx {
 static OrgFx *X;
 
 /* org-element-paragraph-separate at q, in a string ending at z ($ there) */
+static int FOLD;   /* the element parser folds case; font-lock does not */
 static int separate(size_t q, size_t z)
 {
 	size_t b = blanks(q), x;
+	int (*k)(size_t, const char *) = FOLD ? lit : is;
 	if ((x = stars(q)) > q && x < z && S[x] == ' ') return 1;
 	if (is(q, "[fn:") && (x = names(q + 4)) > q + 4 && x < z && S[x] == ']') return 1;
-	if (is(q, "%%(") || b >= z || ateol(b) || S[b] == '|' || is(b, "\\begin{") || (is(b, "CLOCK:") && clockl(q, upto(q, z, '\n')))) return 1;   /* font-lock folds no case */
+	if (is(q, "%%(") || b >= z || ateol(b) || S[b] == '|' || k(b, "\\begin{") || (k(b, "CLOCK:") && clockl(q, upto(q, z, '\n')))) return 1;   /* font-lock folds no case, forward-paragraph does */
 	x = b + 1;
 	if (S[b] == '#') {
 		if (x >= z || ateol(x) || S[x] == ' ') return 1;
 		if (S[x] != '+') return 0;
-		if (is(x + 1, "BEGIN_") && x + 7 < z && !sp(x + 7)) return 1;
+		if (k(x + 1, "BEGIN_") && x + 7 < z && !sp(x + 7)) return 1;
 		/* \S-+\(?:\[.*\]\)?: with Emacs's backtracking: a : after one
 		   character of the run, or ]: past a [ after one */
 		size_t o = 0, r;
@@ -1185,7 +1187,6 @@ static size_t fits(size_t p, size_t c, size_t e)
 static const char *const ltypes[] = { "bbdb", "bibtex", "docview", "doi", "elisp", "eww", "file", "file+emacs",
 	"file+sys", "ftp", "gnus", "help", "http", "https", "id", "info", "irc", "mailto", "mhe", "news", "rmail",
 	"shell", "shortdoc", "w3m" };
-static int FOLD;   /* the element parser folds case; font-lock does not */
 static int tc(size_t p) { return p < N && ((S[p] >= 'a' && S[p] <= 'z') || (FOLD && alpha(p)) || S[p] == '+' || S[p] == '3'); }   /* a type's letters */
 static size_t ltype(size_t p)   /* TYPE: at p: its end, or 0 */
 {
@@ -2650,7 +2651,8 @@ const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now
    footnote definition right after an affiliated keyword is one (Org parses
    it there as a paragraph when asked at point, not in the whole buffer);
    \< takes no boundary between two scripts' word characters (Emacs's
-   word-separating-categories: Org finds http right after an Arabic digit); under a
+   word-separating-categories: Org finds http right after an Arabic digit,
+   and follows <<<radio>>>radio中, whose 中 ends the word); under a
    heading, off its line, Org's tags branch reads a stale match (tags, or
    "Search failed"); and where Org loops forever (a one-character radio
    link at a line's start with an object glued to it, asked on the object)
