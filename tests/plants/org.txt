@@ -253,3 +253,4 @@ org: open: title: text glued to the keyword is a title~test TESTS=org~~src/org/o
 org: open: title: tags end not given~test TESTS=org~~src/org/org.c~		*gz = *ga == ORG_NONE ? ORG_NONE : k;~		*gz = *ga == ORG_NONE ? ORG_NONE : eol(r);
 org: open: paragraphs: [FN: separates under case folding~test TESTS=org~~src/org/org.c~if (k(q, "[fn:") && (x = names(q + 4))~if (is(q, "[fn:") && (x = names(q + 4))
 org: open: emphasis: a closer after an em space closes nothing~test TESTS=org~~src/org/org.c~S[c] == S[p] && !sp(uni_prev(S, N, c)) && post(c + 1)~S[c] == S[p] && !sp(c - 1) && post(c + 1)
+org: open: a cut message ends on a whole character~test TESTS=org~~src/org/org.c~ : 2) > e) o->s[j - 1] = 0;~ : 2) > e + 9) o->s[j - 1] = 0;

@@ -3152,7 +3152,10 @@ static int words_are(size_t a, size_t z, int cookies)
 static void say(OrgOpen *o, int kind, size_t pos, const char *fmt, const char *a)
 {
 	o->kind = kind; o->pos = pos;
-	snprintf(o->s, sizeof o->s, fmt, a);
+	if (snprintf(o->s, sizeof o->s, fmt, a) < (int)sizeof o->s) return;
+	size_t e = sizeof o->s - 1, j = e;   /* a cut message ends on a whole character */
+	while (j > 0 && (o->s[j - 1] & 0xC0) == 0x80) j--;
+	if (j > 0 && (unsigned char)o->s[j - 1] >= 0xC0 && j - 1 + ((unsigned char)o->s[j - 1] >= 0xF0 ? 4 : (unsigned char)o->s[j - 1] >= 0xE0 ? 3 : 2) > e) o->s[j - 1] = 0;
 }
 /* org-link-search for q, which holds no newline (a link's path) */
 static void lsearch(char *q, OrgOpen *o)

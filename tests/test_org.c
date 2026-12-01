@@ -1798,6 +1798,12 @@ int main(void)
 		CHECK(!org_open(l, 614, 0, &r) && r.kind == ORG_OPEN_ERROR && !strcmp(r.s, "Link too long to open"));
 		CHECK(!org_open(l, 500, 0, &r) && r.kind == ORG_OPEN_LINK && strlen(r.s) == 500);
 	}
+	{   /* a message too long is cut before a character, not inside it */
+		char l[560] = "[[";
+		OrgOpen r;
+		memset(l + 2, 'a', 479), strcpy(l + 481, "\xc3\xa9\xc3\xa9]]");
+		CHECK(!org_open(l, strlen(l), 0, &r) && r.kind == ORG_OPEN_ERROR && strlen(r.s) == 510);
+	}
 	{   /* texts alone, each in a block of its size so ASan sees a read past it; Emacs's answers */
 		static const struct { const char *t; size_t at; int kind; size_t to; const char *s; } one[] = {
 			{ "# x", 3, ORG_OPEN_ERROR, 0, "No link found" },
