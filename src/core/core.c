@@ -747,7 +747,7 @@ static int fexpr(void *ctx, size_t l, int *start) { const Win *w = ctx; return s
 static void win_folds(Win *w, const Fold *f)
 {
 	static const char *const expr[] = { "cpp", "glsl", "nix", "verilog", "systemverilog", "markdown", "org" };
-	const char *ft = w->buf->syn && w->buf->path ? syntax_filetype(w->buf->path) : NULL;
+	const char *ft = w->buf->syn && w->buf->path ? syntax_filetype(w->buf->path, w->buf->text) : NULL;
 	fold_free(w->fold);
 	w->fold = NULL;
 	w->frame->s.ftop = w->frame->s.fend = 0;
