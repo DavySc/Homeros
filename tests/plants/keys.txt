@@ -347,3 +347,4 @@ keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/ke
 keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: o in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));¶	return open_line(dir);

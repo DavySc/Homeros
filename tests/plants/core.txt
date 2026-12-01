@@ -264,3 +264,4 @@ core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_mar
 core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
 core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~
 core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)
+core: core_u_save records in a nomodifiable buffer~test TESTS=tools_make~~src/core/core.c~	if (!modifiable(e)) return -1;¶	Buf *b = e->buf;~	Buf *b = e->buf;

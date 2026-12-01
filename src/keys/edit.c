@@ -318,11 +318,10 @@ static int open_line(int dir)
 	return 1;
 }
 
-/* o and O (n_opencmd()) */
+/* o and O (n_opencmd()): nothing when u_save() refuses (E21), as there */
 int open_cmd(int dir)
 {
-	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));   /* n_opencmd()'s u_save() */
-	return open_line(dir);
+	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);
 }
 
 static void ins_eol(void)

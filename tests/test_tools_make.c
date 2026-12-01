@@ -73,7 +73,13 @@ int main(void)
 	CHECK(!core_win_goto(&e, 'j', 1));
 	keys_input(&e, 'd', 0);
 	keys_input(&e, 'd', 0);
-	CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b) && !core_win_goto(&e, 'p', 1));
+	CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b));
+	/* o: E21 and no Insert mode, as n_opencmd() (it opened a line past the
+	   end once, and Enter after it aborted: PR 195's review) */
+	e.msg[0] = 0;
+	for (const char *k = "oza\r"; *k; k++) keys_input(&e, *k, 0);
+	CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_modified(b) && e.win->line < 11);
+	CHECK(!core_win_goto(&e, 'p', 1));
 
 	/* ]q from the start: the first error, "(1 of 4)" */
 	keys_input(&e, ']', 0);

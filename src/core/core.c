@@ -1378,14 +1378,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	return r;
 }
 
-void core_u_save(Editor *e, size_t line)
+int core_u_save(Editor *e, size_t line)
 {
+	if (!modifiable(e)) return -1;
 	Buf *b = e->buf;
 	Mark snap[28];
 	marks_snap(b, snap);
 	unsigned long seq = undo_seq(b->undo);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
 	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);
+	return 0;
 }
 
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)

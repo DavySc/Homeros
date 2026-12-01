@@ -455,15 +455,16 @@ int set_indent(long l, long cols)
    byte for its first changed line and moves other windows' cursors off the
    lines it replaced, so a line that only gets lines below it must not be
    in it (a == z saves none) */
-void u_save(size_t a, size_t z)
+int u_save(size_t a, size_t z)
 {
-	core_u_save(E, a);
-	if (a == z) return;
+	if (core_u_save(E, a)) return -1;
+	if (a == z) return 0;
 	UndoCursor c = { W->line, W->col, B->flags };
 	size_t p = core_line_start(E, a), n = core_line_start(E, z) - p;
 	char *s = malloc(n + 1);
 	if (s && text_read(B->text, p, s, n) == n) undo_record(B->undo, p, s, n, s, n, c, B->flags);
 	free(s);
+	return 0;
 }
 
 /* u_save_cursor() */

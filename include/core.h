@@ -197,8 +197,9 @@ int  core_delete_lines(Editor *e, size_t a, size_t z);
 /* Neovim's u_save(line - 1, line): an undo step starts at line (0-based)
    even if nothing changes, saving no text.  A new group saves a-z, < and >
    as they are now, for undo to bring back (u_savecommon()).  Keys call it
-   for u_save_cursor() and u_save_gap(). */
-void core_u_save(Editor *e, size_t line);
+   for u_save_cursor() and u_save_gap().  -1 with E21 in a 'nomodifiable'
+   buffer (u_savecommon()'s undo_allowed()), else 0. */
+int  core_u_save(Editor *e, size_t line);
 /* A join (J, gJ, Backspace or Delete over a line break, a charwise delete
    across lines) about to be made: marks at or after column mincol of line
    move by line_amount lines and col_amount columns, as Neovim's
