@@ -269,7 +269,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		check_edit(s, len, pos, del, q, ins);
 		check_fx(s, len, d, n);
 		check_todo(s, len, pos, d[1] & 1 ? 1 : -1);
-		check_struct(s, len, pos, "<>KJPp}{][uhtTM*"[d[3] % 16]);
+		check_struct(s, len, pos, "<>KJPp}{][uhtTM*x"[d[3] % 17]);
 		while (pos > 0 && pos < len && (s[pos] & 0xc0) == 0x80) pos--;
 		check_open(s, len, pos);
 	}

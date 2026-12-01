@@ -118,8 +118,10 @@ const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now
    org-insert-heading-respect-content (SPC o i h), 't' and 'T'
    org-insert-todo-heading-respect-content and org-insert-todo-heading
    (SPC o i t, SPC o i T), '*' org-toggle-heading (SPC o *) and 'M'
-   org-meta-return (SPC RET); on a list item 'T', 'M' and '*' give the
-   error "list" for now (Org's list commands come next).  The
+   org-meta-return (SPC RET), both a new item on a list item, and 'x'
+   org-toggle-checkbox (C-SPC); 'M' in a table gives the error "table"
+   (no table editing) and '*' on an item "list" (org-list-to-subtree is
+   Org's exporter).  The
    new text is s with [e->a, e->b) replaced by the e->len bytes at e->r
    (valid until the next call), e->cur the cursor in it; e->err Org's
    error, the text then unchanged.  0 done; 1 not Org's (<< off a heading
