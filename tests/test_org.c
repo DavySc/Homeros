@@ -1191,6 +1191,8 @@ int main(void)
 			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 5, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines on */
 			{ "#+A: [[https://x.org/a][one\n#+begin_src c\nint x;\n#+end_src\n#+C: two]] y\n", 60, ORG_OPEN_ERROR, 0, "No link found" },   /* paragraphs fold case */
 			{ "#+A: [[https://x.org/a][one\n#+begin_e\n#+C: two]] y\n", 38, ORG_OPEN_LINK, 0, "https //x.org/a" },
+			{ "* h\n[[#x]]\n* t\n:CUSTOM_ID: x\n", 5, ORG_OPEN_ERROR, 0, "No match for custom ID: x" },   /* only in a property drawer */
+			{ "# x <ab@example.com> y\n", 20, ORG_OPEN_ERROR, 0, "No valid link in \"mailto:<ab@example.com>\"" },   /* an address's > is its own */
 			/* what each part of the grammar decides, each answer Org's */
 			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
 			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },
