@@ -205,8 +205,15 @@ static char *w_getcwd(char *out, size_t cap)
 #define open w_open
 #define getcwd w_getcwd
 #else
-static void os_path(const char *p, char *out, size_t cap) { snprintf(out, cap, "%s", p); }
-static void posix_path(const char *p, char *out, size_t cap) { snprintf(out, cap, "%s", p); }
+/* the same on POSIX: a copy, cut to cap */
+static void os_path(const char *p, char *out, size_t cap)
+{
+	size_t n = strlen(p);
+	n = n < cap ? n : cap - 1;
+	memcpy(out, p, n);
+	out[n] = 0;
+}
+#define posix_path os_path
 #endif
 
 /* cache.lua: entries by id; dir NULL once forgotten.  old marks the
