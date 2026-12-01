@@ -31,7 +31,7 @@ keys: CTRL-W s in Visual mode keeps Visual mode on (recorded traces)~test TESTS=
 keys: CTRL-W w to a window on the same buffer leaves the Visual cursor behind (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && E->win != ow) {~	if (0) {
 keys: CTRL-D and CTRL-U that cannot scroll do not beep, so a macro goes on (recorded traces)~test TESTS=~~src/keys/normal.c~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < 0) beep();~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < -1) beep();
 keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
-keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf())~if (0)
+keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
 keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
 keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
@@ -357,3 +357,8 @@ keys: Enter in Insert mode opens a line after E21~test TESTS=tools_make~~src/key
 keys: block A past a short line in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~u_save_cursor();
 keys: block I past the end in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~			if (u_save_cursor()) return;¶			coladvance_force~			u_save_cursor();¶			coladvance_force
 keys: a refused block A leaves the cursor on the NUL~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~if (u_save_cursor()) return;
+keys: stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (!stop_arrow()) insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
+keys: an empty change (op_delete's empty motion) reports success after E21~test TESTS=tools_make~~src/keys/ops.c~	if (oap->empty) return !u_save_cursor();~	if (oap->empty) { u_save_cursor(); return 1; }
+keys: c in an empty nomodifiable buffer goes on~test TESTS=tools_make~~src/keys/ops.c~	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;~	if (is_empty_buf()) u_save_cursor();¶	else if (!op_delete(oap)) return 0;
+keys: stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;
+keys: a refused linewise put moves the cursor past the last line~test TESTS=tools_make~~src/keys/ops.c~ : u_save_cursor()) goto end;~ : u_save_cursor()) (void)0;

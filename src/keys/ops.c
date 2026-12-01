@@ -1093,9 +1093,9 @@ void do_put(int regname, int dir, long count, int flags)
 		tmp.type = MCHAR;
 		reg = &tmp;
 	} else reg = put_override ? put_override : get_reg(regname, 0);
-	/* do_put(): linewise, u_save(lnum - 1, lnum) at the line put before */
-	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf()) u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));
-	else u_save_cursor();
+	/* do_put(): linewise, u_save(lnum - 1, lnum) at the line put before;
+	   E21 ends it there (goto end) */
+	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ? u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) : u_save_cursor()) goto end;
 	y_type = reg->type;
 	y_width = reg->width;
 	long y_size = reg_lines(reg);
