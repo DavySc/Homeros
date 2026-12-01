@@ -28,6 +28,41 @@ struct Text {
       axiom nl0{L}: \forall char *s; nl(s, 0) == 0;
       axiom nl1{L}: \forall char *s, integer n; n >= 0 ==>
         nl(s, n + 1) == nl(s, n) + (s[n] == '\n' ? 1 : 0);
+    // The rope's invariant, as far as the lookups rely on it: a node of
+    // height h holds len bytes and each Kid's counts are its subtree's.
+    // The lookups are proved under it; that the edits keep it is not (WP
+    // cannot frame a tree of pointers), so test_text_rope checks it after
+    // every edit.  WP lays the union's b and k side by side (it warns
+    // "might be unsound"), so a pointer into a leaf is proved inside the
+    // node as WP sees it, not inside the leaf: an offset past the leaf
+    // handed to nls or memcpy still proves, and is left to ASan and the
+    // fuzzers.  Only text_read's length is bound to the leaf, below.
+    logic integer lens{L}(Node *x, integer i) =
+      i <= 0 ? 0 : lens(x, i - 1) + x->k[i - 1].len;
+    logic integer nlsum{L}(Node *x, integer i) =
+      i <= 0 ? 0 : nlsum(x, i - 1) + x->k[i - 1].nl;
+    inductive tree{L}(Node *x, integer h, integer len) {
+      case leaf{L}: \forall Node *x, integer len;
+        \valid(x) && x->n <= B && len == x->n ==> tree(x, 0, len);
+      case inner{L}: \forall Node *x, integer h, len;
+        h >= 0 && \valid(x) && 1 <= x->n <= K && len == lens(x, x->n) &&
+        (\forall integer i; 0 <= i < x->n ==> tree(x->k[i].p, h, x->k[i].len))
+        ==> tree(x, h + 1, len);
+    }
+    // the '\n' counts, apart: writing bytes elsewhere cannot touch the shape
+    inductive lines{L}(Node *x, integer h, integer c) {
+      case leaf{L}: \forall Node *x, integer c; c == nl(&x->b[0], x->n) ==> lines(x, 0, c);
+      case inner{L}: \forall Node *x, integer h, c; h >= 0 && c == nlsum(x, x->n) &&
+        (\forall integer i; 0 <= i < x->n ==> lines(x->k[i].p, h, x->k[i].nl)) ==> lines(x, h + 1, c);
+    }
+    // y is d levels below the root r
+    inductive in{L}(Node *y, Node *r, integer d) {
+      case root{L}: \forall Node *r; in(r, r, 0);
+      case kid{L}: \forall Node *x, *r, integer d, i; in(x, r, d) && 0 <= i < x->n ==> in(x->k[i].p, r, d + 1);
+    }
+    predicate ok{L}(Text *t) = \valid(t) && 0 <= t->h <= 13 && tree(t->r.p, t->h, t->r.len);
+    predicate apart{L}(Text *t, char *o, integer n) =
+      \forall Node *y, integer d; in(y, t->r.p, d) ==> \separated(y, o + (0 .. n - 1));
     } */
 /*@ requires \valid_read(s + (0 .. n - 1));
     assigns \nothing;
@@ -54,18 +89,32 @@ static size_t nls(const char *s, size_t n)
 	return c;
 }
 
+/*@ requires h >= 0 && \valid(k) && \valid(k->p) && \separated(k, k->p) &&
+      k->p->n <= (h ? K : B);
+    assigns k->len, k->nl; */
 static void sum(Kid *k, int h)
 {
 	const Node *x = k->p;
 	if (!h) { k->len = x->n; k->nl = nls(x->b, x->n); return; }
 	k->len = k->nl = 0;
+	/*@ loop invariant i <= x->n;
+	    loop assigns i, k->len, k->nl;
+	    loop variant x->n - i; */
 	for (size_t i = 0; i < x->n; i++) { k->len += x->k[i].len; k->nl += x->k[i].nl; }
 }
 
-/* m items of size z from tmp, split between x and y with both at least half full */
+/* m items of size z from tmp, split between x and y with both at least half full.
+   For inner nodes the bytes copied are Kids: WP keeps the union's b and k
+   apart, so the contract bounds the copies and says nothing of x->k. */
+/*@ requires 2 <= m && ((z == 1 && m <= 2 * B) || (z == sizeof(Kid) && m <= 2 * K));
+    requires \valid(x) && \valid(y) && \separated(x, y) &&
+      \valid_read(tmp + (0 .. m * z - 1)) && \separated(tmp + (0 .. m * z - 1), x, y);
+    assigns x->n, y->n, x->b[0 .. B - 1], y->b[0 .. B - 1];
+    ensures x->n == m / 2 && y->n == m - m / 2; */
 static void spread(Node *x, Node *y, const char *tmp, size_t m, size_t z)
 {
 	x->n = m / 2; y->n = m - x->n;
+	//@ assert x->n * z + y->n * z == m * z && m * z <= 2 * B;
 	memcpy(x->b, tmp, x->n * z);
 	memcpy(y->b, tmp + x->n * z, y->n * z);
 }
@@ -150,11 +199,20 @@ static size_t del(Kid *k, int h, size_t pos, size_t n)
 
 /* The leaf holding byte pos < len; leaves pos's offset in it and adds the
    '\n' before the leaf to *nl. */
+/*@ requires ok(t) && *pos < t->r.len;
+    assigns *pos, *nl;
+    ensures tree((Node *)\result, 0, \result->n) && in((Node *)\result, t->r.p, t->h) && *pos < \result->n; */
 static const Node *find(const Text *t, size_t *pos, size_t *nl)
 {
 	const Node *x = t->r.p;
+	/*@ loop invariant 0 <= h <= t->h && \exists integer len; tree((Node *)x, h, len) && *pos < len && in((Node *)x, t->r.p, t->h - h);
+	    loop assigns h, x, *pos, *nl;
+	    loop variant h; */
 	for (int h = t->h; h; h--) {
 		const Kid *k = x->k;
+		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] && *pos < lens((Node *)x, x->n) - lens((Node *)x, i);
+		    loop assigns k, *pos, *nl;
+		    loop variant x->n - (k - x->k); */
 		while (*pos >= k->len) { *pos -= k->len; *nl += k->nl; k++; }
 		x = k->p;
 	}
@@ -185,7 +243,9 @@ void text_free(Text *t)
 	free(t);
 }
 
+/*@ requires ok(t); assigns \nothing; ensures \result == t->r.len; */
 size_t text_len(const Text *t) { return t->r.len; }
+/*@ requires ok(t); assigns \nothing; ensures \result == t->r.nl; */
 size_t text_lines(const Text *t) { return t->r.nl; }
 
 int text_insert(Text *t, size_t pos, const char *s, size_t n)
@@ -225,27 +285,57 @@ int text_delete(Text *t, size_t pos, size_t n)
 	return 0;
 }
 
+/*@ requires ok(t) && \valid(out + (0 .. n - 1)) && apart(t, out, n);
+    assigns out[0 .. n - 1];
+    ensures \result <= n; */
 size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 {
 	size_t got = 0, nl = 0;
+	/*@ loop invariant got <= n && ok(t);
+	    loop assigns got, pos, nl, out[0 .. n - 1];
+	    loop variant n - got; */
 	while (got < n && pos < t->r.len) {
 		size_t o = pos;
 		const Node *x = find(t, &o, &nl);
 		size_t m = x->n - o < n - got ? x->n - o : n - got;
+		//@ assert o + m <= x->n;
 		memcpy(out + got, x->b + o, m);
 		got += m; pos += m;
 	}
 	return got;
 }
 
+/*@ ghost
+  /@ requires \valid_read(s + (0 .. a + b - 1)) && a >= 0 && b >= 0;
+     assigns \nothing;
+     ensures nl(s, a + b) == nl(s, a) + nl(s + a, b); @/
+  void nl_split(const char *s, size_t a, size_t b)
+  {
+    /@ loop invariant 0 <= j <= b && nl(s, a + j) == nl(s, a) + nl(s + a, j);
+       loop assigns j;
+       loop variant b - j; @/
+    for (size_t j = 0; j < b; j++);
+  }
+*/
+
+/*@ requires ok(t) && lines(t->r.p, t->h, t->r.nl);
+    assigns \nothing; */
 size_t text_line_start(const Text *t, size_t l)
 {
 	if (!l) return 0;
 	if (l > t->r.nl) return t->r.len;
 	const Node *x = t->r.p;
 	size_t pos = 0;
+	/*@ loop invariant 0 <= h <= t->h && 1 <= l && \exists integer len, c;
+	      tree((Node *)x, h, len) && lines((Node *)x, h, c) && l <= c;
+	    loop assigns h, x, l, pos;
+	    loop variant h; */
 	for (int h = t->h; h; h--) {
 		const Kid *k = x->k;
+		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] &&
+		      1 <= l <= nlsum((Node *)x, x->n) - nlsum((Node *)x, i);
+		    loop assigns k, l, pos;
+		    loop variant x->n - (k - x->k); */
 		while (l > k->nl) { l -= k->nl; pos += k->len; k++; }
 		x = k->p;
 	}
@@ -253,11 +343,21 @@ size_t text_line_start(const Text *t, size_t l)
 	   step bytes: one memchr per '\n' cost a thousand calls in a leaf of
 	   empty lines. */
 	size_t i = 0, k;
-	while (x->n - i > 32 && l > (k = nls(x->b + i, 32))) { l -= k; i += 32; }
+	/*@ loop invariant i <= x->n <= B && 1 <= l <= nl((char *)&x->b[0], x->n) - nl((char *)&x->b[0], i);
+	    loop assigns i, k, l;
+	    loop variant x->n - i; */
+	while (x->n - i > 32 && l > (k = nls(x->b + i, 32))) {
+		//@ ghost nl_split(&x->b[0], i, 32);
+		l -= k; i += 32;
+	}
+	/*@ loop invariant i <= x->n <= B && 0 <= l <= nl((char *)&x->b[0], x->n) - nl((char *)&x->b[0], i);
+	    loop assigns i, l;
+	    loop variant x->n - i; */
 	while (l) l -= x->b[i++] == '\n';
 	return pos + i;
 }
 
+/*@ requires ok(t); assigns \nothing; */
 size_t text_line_of(const Text *t, size_t pos)
 {
 	if (pos >= t->r.len) return t->r.nl;
