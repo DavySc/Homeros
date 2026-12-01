@@ -124,12 +124,12 @@ picker: grep searches the cwd, not the project~test TESTS=tools_pick~~src/tools/
 picker: no file open, the cwd's project not looked for~test TESTS=tools_pick~~src/tools/pick.c~e->buf->path ? e->buf->full : f, git_mark, r)~e->buf->path ? e->buf->full : "", git_mark, r)
 picker: a conflicted file listed once per index stage~test TESTS=tools_pick~~src/tools/pick.c~"--exclude-standard", "--deduplicate", NULL~"--exclude-standard", NULL
 picker: git's / names kept on Windows, a buffer's file listed twice~win WIN=tools~~src/tools/pick.c~if (c[i] == '/') c[i] = '\\';~if (c[i] == '/') c[i] = '/';
-file manager: the cursor not kept on the name (constrain_cursor)~test TESTS=tools_oilbuf~~src/tools/oil.c~if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);~(void)q;
-file manager: the cursor not put on the name it came from~test TESTS=tools_oilbuf~~src/tools/oil.c~if (v > 0 && !strcmp(E[v].name, name)) line = l;~if (0) line = l;
+file manager: the cursor not kept on the name (constrain_cursor)~test TESTS=tools_oilbuf~~src/tools/oil.c~if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);~if (oil_head(l, n, &q) >= 0 && 0) core_goto(e, e->win->line, q);
+file manager: the cursor not put on the name it came from~test TESTS=tools_oilbuf~~src/tools/oil.c~if (v > 0 && !strcmp(E[v].name, name)) line = l;~if (v > 0 && !strcmp(E[v].name, name)) line = SIZE_MAX;
 file manager: n runs the actions too~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (C.n && yes) {~	if (C.n) {
 file manager: q to the oldest buffer before it, not the newest~test TESTS=tools_oilbuf~~src/tools/oil.c~const Orig *o = &orig[(norig - k) % 16];~const Orig *o = &orig[(k - 1) % 16];
 file manager: a changed buffer listed again when shown~test TESTS=tools_oilbuf~~src/tools/oil.c~	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */~	}
 file manager: Enter opens a renamed line by its old name~test TESTS=tools_oilbuf~~src/tools/oil.c~&& !strcmp(E[v].name, name));~&& 1);
 file manager: C-l drops edits without asking~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (core_modified(e->buf)) C.discard = e->buf, float_lines(), core_changed = 1;¶		else render(e, e->buf, NULL, 1);~		render(e, e->buf, NULL, 1);
 file manager: no alternate file set to the buffer before it~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (o) e->win->alt = o;~	(void)o;
-file manager: the cursor constrained in Insert mode as typed~test TESTS=tools_oilbuf~~src/tools/oil.c~	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;~	int typing = 0;
+file manager: the cursor constrained in Insert mode as typed~test TESTS=tools_oilbuf~~src/tools/oil.c~	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;~	int typing = e->mode == MODE_INSERT;

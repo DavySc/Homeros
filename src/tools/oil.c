@@ -1,9 +1,8 @@
 /* oil.nvim's model, from its Lua (the comments name the file): the cache
    of entries by id, a directory's lines, and the lines back to actions;
-   then its buffer, maps and save.  POSIX only so far: the Windows build
-   leaves it out and tools_oil refuses there (pick.c). */
-#ifndef _WIN32
-#include <dirent.h>
+   then its buffer, maps and save.  Paths are oil's: "/a/b/" on POSIX,
+   "/C/a/b/" for C:\a\b\ on Windows (fs.os_to_posix_path), turned back
+   only where the file system or the editor sees them. */
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -13,12 +12,202 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
 #include "core.h"
 #include "match.h"
 #include "oil.h"
 #include "syntax.h"
 #include "term.h"
 #include "tools.h"
+
+#ifdef _WIN32
+/* The calls below as libuv makes them on Windows, under the POSIX names
+   the rest of this file uses, on oil's paths. */
+
+/* fs.posix_to_os_path: "/C/a" is C:\a, "/C" C:\, "//srv/s" \\srv\s */
+static void os_path(const char *p, char *out, size_t cap)
+{
+	if (p[0] == '/' && p[1] && p[1] != '/' && (!p[2] || p[2] == '/')) snprintf(out, cap, "%c:%s", p[1], p[2] ? p + 2 : "/");
+	else snprintf(out, cap, "%s", p);
+	for (char *c = out; *c; c++) if (*c == '/') *c = '\\';
+}
+
+/* fs.os_to_posix_path, the other way */
+static void posix_path(const char *p, char *out, size_t cap)
+{
+	if (p[0] && p[1] == ':') snprintf(out, cap, "/%c%s", p[0], p + 2);
+	else snprintf(out, cap, "%s", p);
+	for (char *c = out; *c; c++) if (*c == '\\') *c = '/';
+}
+
+/* GetLastError as the errno libuv gives (uv_translate_sys_error) */
+static int werr(void)
+{
+	DWORD e = GetLastError();
+	errno = e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND || e == ERROR_INVALID_DRIVE ? ENOENT
+	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EPERM
+	      : e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS ? EEXIST
+	      : e == ERROR_DIR_NOT_EMPTY ? ENOTEMPTY
+	      : e == ERROR_SHARING_VIOLATION || e == ERROR_LOCK_VIOLATION ? EBUSY
+	      : e == ERROR_NOT_SAME_DEVICE ? EXDEV
+	      : e == ERROR_INVALID_NAME || e == ERROR_DIRECTORY ? ENOENT
+	      : e == ERROR_DISK_FULL || e == ERROR_HANDLE_DISK_FULL ? ENOSPC
+	      : e == ERROR_FILENAME_EXCED_RANGE ? ENAMETOOLONG : EIO;
+	return -1;
+}
+
+static int wpath(const char *p, wchar_t *w)
+{
+	char t[PATH_MAX];
+	os_path(p, t, sizeof t);
+	return MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, t, -1, w, PATH_MAX) ? 0 : (errno = ENOENT, -1);
+}
+
+typedef struct { HANDLE h; WIN32_FIND_DATAW f; int more; } DIR;
+struct dirent { char d_name[MAX_PATH * 3]; };
+
+static DIR *w_opendir(const char *p)
+{
+	char t[PATH_MAX];
+	wchar_t w[PATH_MAX];
+	snprintf(t, sizeof t, "%s/*", p);
+	DIR *d = wpath(t, w) ? NULL : malloc(sizeof *d);
+	if (d && (d->h = FindFirstFileExW(w, FindExInfoBasic, &d->f, FindExSearchNameMatch, NULL, 0)) == INVALID_HANDLE_VALUE) {
+		werr();
+		free(d);
+		return NULL;
+	}
+	if (d) d->more = 1;
+	return d;
+}
+
+static struct dirent *w_readdir(DIR *d)
+{
+	static struct dirent e;
+	for (; d->more; d->more = FindNextFileW(d->h, &d->f))
+		if (WideCharToMultiByte(CP_UTF8, 0, d->f.cFileName, -1, e.d_name, sizeof e.d_name, NULL, NULL)) {
+			d->more = FindNextFileW(d->h, &d->f);
+			return &e;
+		}
+	return NULL;
+}
+
+static int w_closedir(DIR *d) { FindClose(d->h); free(d); return 0; }
+
+/* lstat: a symbolic link or junction is a link (libuv's fs__stat_handle) */
+#define S_IFLNK 0120000
+#define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
+static int w_lstat(const char *p, struct stat *st)
+{
+	wchar_t w[PATH_MAX];
+	WIN32_FIND_DATAW f;
+	HANDLE h = wpath(p, w) ? INVALID_HANDLE_VALUE : FindFirstFileW(w, &f);
+	if (h == INVALID_HANDLE_VALUE) return werr();
+	FindClose(h);
+	memset(st, 0, sizeof *st);
+	int link = f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT
+	           && (f.dwReserved0 == IO_REPARSE_TAG_SYMLINK || f.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+	st->st_mode = link ? S_IFLNK : f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? S_IFDIR | 0755 : S_IFREG | 0644;
+	return 0;
+}
+
+/* the target, opened through the link */
+static HANDLE target(const char *p)
+{
+	wchar_t w[PATH_MAX];
+	HANDLE h = wpath(p, w) ? INVALID_HANDLE_VALUE
+	         : CreateFileW(w, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+	if (h == INVALID_HANDLE_VALUE) werr();
+	return h;
+}
+
+static int w_stat(const char *p, struct stat *st)
+{
+	BY_HANDLE_FILE_INFORMATION i;
+	HANDLE h = target(p);
+	if (h == INVALID_HANDLE_VALUE) return -1;
+	int ok = GetFileInformationByHandle(h, &i);
+	CloseHandle(h);
+	if (!ok) return werr();
+	memset(st, 0, sizeof *st);
+	st->st_mode = i.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? S_IFDIR | 0755 : S_IFREG | 0644;
+	return 0;
+}
+
+/* the target's full name (GetFinalPathNameByHandleW, without \\?\):
+   what the link holds is not readable without the DDK's reparse buffer */
+static ssize_t w_readlink(const char *p, char *out, size_t cap)
+{
+	wchar_t w[PATH_MAX];
+	HANDLE h = target(p);
+	if (h == INVALID_HANDLE_VALUE) return -1;
+	DWORD n = GetFinalPathNameByHandleW(h, w, PATH_MAX, 0);
+	CloseHandle(h);
+	if (!n || n >= PATH_MAX) return werr();
+	int k = WideCharToMultiByte(CP_UTF8, 0, w + (wcsncmp(w, L"\\\\?\\", 4) ? 0 : 4), -1, out, (int)cap, NULL, NULL);
+	return k ? k - 1 : werr();
+}
+
+static int w_symlink(const char *to, const char *p)
+{
+	wchar_t w[PATH_MAX], t[PATH_MAX];
+	struct stat st;
+	int dir = !w_stat(to, &st) && S_ISDIR(st.st_mode);
+	if (wpath(p, w) || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, to, -1, t, PATH_MAX) == 0) return -1;
+	/* 2: SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE (Developer Mode) */
+	return CreateSymbolicLinkW(w, t, (dir ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0) | 2) ? 0 : werr();
+}
+
+#define W1(name, call) static int name(const char *p) { wchar_t w[PATH_MAX]; return wpath(p, w) ? -1 : call ? 0 : werr(); }
+W1(w_mkdir, CreateDirectoryW(w, NULL))
+W1(w_rmdir, RemoveDirectoryW(w))
+W1(w_unlink, DeleteFileW(w))
+static int w_rename(const char *a, const char *b)
+{
+	wchar_t w[PATH_MAX], v[PATH_MAX];
+	return wpath(a, w) || wpath(b, v) ? -1 : MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING) ? 0 : werr();
+}
+
+/* a new empty file, or the one there (run's create) */
+static int w_open(const char *p, int flags, int mode)
+{
+	wchar_t w[PATH_MAX];
+	return wpath(p, w) ? -1 : _wopen(w, flags, mode);
+}
+
+/* the cwd in oil's spelling */
+static char *w_getcwd(char *out, size_t cap)
+{
+	wchar_t w[PATH_MAX];
+	char t[PATH_MAX];
+	DWORD n = GetCurrentDirectoryW(PATH_MAX, w);
+	if (!n || n >= PATH_MAX || !WideCharToMultiByte(CP_UTF8, 0, w, -1, t, sizeof t, NULL, NULL)) return werr(), NULL;
+	posix_path(t, out, cap);
+	return out;
+}
+#define opendir w_opendir
+#define readdir w_readdir
+#define closedir w_closedir
+#define lstat w_lstat
+#define stat(p, st) w_stat(p, st)
+#define readlink w_readlink
+#define symlink w_symlink
+#define mkdir(p, mode) w_mkdir(p)
+#define rmdir w_rmdir
+#define unlink w_unlink
+#define rename w_rename
+#define open w_open
+#define getcwd w_getcwd
+#else
+static void os_path(const char *p, char *out, size_t cap) { snprintf(out, cap, "%s", p); }
+static void posix_path(const char *p, char *out, size_t cap) { snprintf(out, cap, "%s", p); }
+#endif
 
 /* cache.lua: entries by id; dir NULL once forgotten.  old marks the
    entries of a directory being read again (tmp_url_directory). */
@@ -190,7 +379,9 @@ enum { D_NEW = 'n', D_DELETE = 'd' };
 static char *trim(const char *s, size_t n)
 {
 	n = match_trim(&s, n);
-	return strndup(s, n);
+	char *t = malloc(n + 1);   /* strndup: not in Windows' C library */
+	if (t) memcpy(t, s, n), t[n] = 0;
+	return t;
 }
 
 /* parsedir: a trailing '/' makes a directory */
@@ -713,6 +904,13 @@ static int rm_r(int type, const char *p)
 }
 
 /* uv_fs_copyfile with excl: a new file with the source's bytes and mode */
+#ifdef _WIN32
+static int copyfile(const char *src, const char *dst)
+{
+	wchar_t w[PATH_MAX], v[PATH_MAX];
+	return wpath(src, w) || wpath(dst, v) ? fail(src, dst) : !CopyFileW(w, v, TRUE) ? (werr(), fail(src, dst)) : 0;
+}
+#else
 static int copyfile(const char *src, const char *dst)
 {
 	struct stat st;
@@ -733,6 +931,7 @@ out:
 	if (rc && out >= 0) unlink(dst);
 	return rc;
 }
+#endif
 
 static int cp_r(int type, const char *src, const char *dst)
 {
@@ -901,9 +1100,10 @@ static int show(Editor *e, const char *d, const char *name)
 
 int tools_oil(Editor *e, const char *dir)
 {
-	char d[PATH_MAX + 1], name[PATH_MAX] = "";
+	char d[PATH_MAX + 1], name[PATH_MAX] = "", full[PATH_MAX];
 	const char *cur = dir_of(e->buf), *f = cur ? cur : e->buf->full, *s;
-	if (dir) snprintf(d, sizeof d - 1, "%s", dir);
+	if (f && !cur) posix_path(f, full, sizeof full), f = full;
+	if (dir) posix_path(dir, d, sizeof d - 1);
 	else if (f && (s = strrchr(f, '/')) && (s[1] || s > f)) {
 		/* get_buffer_parent_url: above an oil buffer's directory, a file's
 		   own; the cursor goes to the name it came from */
@@ -924,14 +1124,19 @@ static struct { OilAction *a; int n; Buf *discard; } C;
 /* fs.shorten_path: under the cwd relative, else under ~ as ~/, whichever is shorter */
 static void short_path(char *out, size_t cap, const char *p, int dir)
 {
-	char cwd[PATH_MAX];
-	const char *h = getenv("HOME"), *r = p;
+	char cwd[PATH_MAX], h[PATH_MAX] = "", t[2 * PATH_MAX];
+	const char *r = p, *home = getenv("HOME");
+#ifdef _WIN32
+	if (!home) home = getenv("USERPROFILE");   /* uv_os_homedir */
+#endif
 	size_t n = strlen(p), k;
+	if (home) posix_path(home, h, sizeof h);
 	if (getcwd(cwd, sizeof cwd) && (r = path_rel(cwd, strlen(cwd), p, &n)) == p) n = strlen(p);
 	if (!n) r = ".", n = 1;
-	if (h && (k = strlen(h)) && !strncmp(p, h, k) && (p[k] == '/' || !p[k]) && (r == p || strlen(p) - k + 1 < n))
-		snprintf(out, cap, "~%s%s", p + k, dir ? "/" : "");
-	else snprintf(out, cap, "%.*s%s", (int)n, r, dir ? "/" : "");
+	if ((k = strlen(h)) && !strncmp(p, h, k) && (p[k] == '/' || !p[k]) && (r == p || strlen(p) - k + 1 < n))
+		snprintf(t, sizeof t, "~%s%s", p + k, dir ? "/" : "");
+	else snprintf(t, sizeof t, "%.*s%s", (int)n, r, dir ? "/" : "");
+	os_path(t, out, cap);
 }
 
 /* the float's lines (confirmation.lua): the actions as render_action
@@ -1029,7 +1234,11 @@ static void open_entry(Editor *e, int k)
 	if (k == 19 || k == 8 ? core_split(e, k == 19, 0) : k == 20 ? core_tabnew(e, NULL) : 0) return;
 	if (!v) tools_oil(e, NULL);
 	else if (isdir) show(e, p, NULL);
-	else core_edit_file(e, p, 0);
+	else {
+		char o[PATH_MAX + 1];
+		os_path(p, o, sizeof o);
+		core_edit_file(e, o, 0);
+	}
 }
 
 /* actions.close: back to the buffer before oil, else :bprev and the oil
@@ -1077,4 +1286,3 @@ void oil_draw(Editor *e, Grid *g)
 	static const char yn[] = "[Y]es    [N]o";
 	grid_puts(g, b.y + h - 2, b.x + 1 + (w - (int)sizeof yn + 1) / 2, b.x + b.w - 1, yn, sizeof yn - 1, ATTR_NONE, FACE_NONE);
 }
-#endif

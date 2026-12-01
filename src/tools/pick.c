@@ -863,12 +863,3 @@ void tools_draw(Editor *e, Grid *g)
 	term_draw(e, g);
 }
 
-
-#ifdef _WIN32
-/* the file manager is POSIX only so far */
-int tools_oil(Editor *e, const char *dir) { (void)dir; core_msg(e, "tools: file manager not built yet"); return -1; }
-int tools_oil_key(Editor *e, int key) { (void)e; (void)key; return 0; }
-int tools_write(Editor *e, Buf *b) { (void)b; core_msg(e, "tools: file manager not built yet"); return -1; }
-void oil_draw(Editor *e, Grid *g) { (void)e; (void)g; }
-void tools_moved(Editor *e) { (void)e; }
-#endif

@@ -95,8 +95,9 @@ int main(void)
 	/* 0 and I stay on the name (constrain_cursor) */
 	type("0");
 	CHECK(!strcmp(line(e.win->line) + e.win->col, "a.txt"));
-	type("I\x1b");
-	CHECK(!strcmp(line(e.win->line) + e.win->col, "a.txt"));
+	type("I");
+	CHECK(!strcmp(line(e.win->line) + e.win->col, "a.txt"));   /* InsertEnter */
+	type("\x1b");
 
 	/* a rename: :w shows it and waits; y does it, and the buffer is the
 	   directory again, with no undo back past it */
@@ -132,6 +133,17 @@ int main(void)
 	CHECK(strstr(screen(), "Discard changes?"));
 	type("y");
 	CHECK(!core_modified(e.buf) && find("x") < 0);
+
+	/* a changed buffer left and shown again keeps its edits; Enter on a
+	   line renamed but not saved saves first */
+	at("a.doc");
+	type("A2\x1b");
+	CHECK(!tools_oil(&e, "/") && !tools_oil(&e, dir) && core_modified(e.buf) && find("a.doc2") >= 0);
+	at("a.doc2");
+	type("\r");
+	CHECK(strstr(screen(), "MOVE a.doc -> a.doc2") && !strncmp(e.buf->path, "oil://", 6));
+	type("n\x0cy");
+	CHECK(!core_modified(e.buf) && find("a.doc") >= 0);
 
 	/* Enter on a directory, - back up with the cursor on it */
 	at("sub/");

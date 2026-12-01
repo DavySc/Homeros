@@ -167,9 +167,43 @@ int main(void)
 	for (const char *k = "exit\n"; *k; k++) tools_key(&e, *k == '\n' ? KEY_ENTER : (unsigned char)*k);
 	for (int i = 0; i < 100 && (rows(got, sizeof got), strstr(got, "zqWindows_NT|")); i++) loop_once(100);
 	CHECK(!strstr(got, "zqWindows_NT|"));   /* its exit closed the float */
+	/* the file manager: oil's "/C/..." paths, the file system's C:\...;
+	   a rename, a new directory and file, a delete; Enter on a directory
+	   and a file, - back with the cursor on it */
+	CHECK(!core_edit_file(&e, "a.txt", 0) && !tools_oil(&e, NULL));
+	char url[3 * MAX_PATH], *s;
+	snprintf(url, sizeof url, "oil:///%c%s\\", d[0], d + 2);
+	for (s = url; *s; s++) if (*s == '\\') *s = '/';
+	if (strcmp(e.buf->path, url)) { fprintf(stderr, "oil: %s, not %s\n", e.buf->path, url); CHECK(0); }
+	const char *l = (const char *)core_line(&e, e.win->line, &n);
+	CHECK(n > 5 && !memcmp(l + n - 6, " a.txt", 6));
+	size_t at = core_line_start(&e, e.win->line) + n - 5;
+	CHECK(!core_edit(&e, at, 1, "z", 1));                            /* a.txt -> z.txt */
+	CHECK(!core_edit(&e, core_line_start(&e, 1), 0, "nd/\nnew.txt\n", 12));
+	for (size_t i = 0; i < core_lines(&e); i++)                       /* b.txt deleted */
+		if ((l = (const char *)core_line(&e, i, &n)) && n > 5 && !memcmp(l + n - 6, " b.txt", 6)) { CHECK(!core_delete_lines(&e, i, i + 1)); break; }
+	CHECK(!core_write(&e, e.buf, 0));
+	rows(got, sizeof got);
+	/* (rows() drops each row's first word: CREATE, MOVE, DELETE) */
+	if (strcmp(got, "nd\\|new.txt|a.txt -> z.txt|b.txt|   [N]o|")) { fprintf(stderr, "oil float: %s\n", got); CHECK(0); }
+	CHECK(tools_key(&e, 'y'));
+	DWORD da = GetFileAttributesA("z.txt"), dn = GetFileAttributesA("nd"), dw = GetFileAttributesA("new.txt");
+	CHECK(da != INVALID_FILE_ATTRIBUTES && GetFileAttributesA("a.txt") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("b.txt") == INVALID_FILE_ATTRIBUTES);
+	CHECK(dn != INVALID_FILE_ATTRIBUTES && (dn & FILE_ATTRIBUTE_DIRECTORY) && dw != INVALID_FILE_ATTRIBUTES && !core_modified(e.buf));
+	for (size_t i = 0; i < core_lines(&e); i++)
+		if ((l = (const char *)core_line(&e, i, &n)) && n > 4 && !memcmp(l + n - 5, " sub/", 5)) core_goto(&e, i, n - 4);
+	CHECK(tools_key(&e, KEY_ENTER) && strstr(e.buf->path, "/sub/"));
+	for (size_t i = 0; i < core_lines(&e); i++)
+		if ((l = (const char *)core_line(&e, i, &n)) && n > 7 && !memcmp(l + n - 8, " zqc.txt", 8)) core_goto(&e, i, n - 7);
+	CHECK(tools_key(&e, KEY_ENTER));
+	snprintf(f, sizeof f, "%s\\sub\\zqc.txt", d);
+	if (_stricmp(e.buf->full, f)) { fprintf(stderr, "oil open: %s, not %s\n", e.buf->full, f); CHECK(0); }
+	CHECK(!tools_oil(&e, NULL) && strstr(e.buf->path, "/sub/"));
+	l = (const char *)core_line(&e, e.win->line, &n);
+	CHECK(n > 7 && !memcmp(l + n - 8, " zqc.txt", 8));
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
 	return 0;
 }
 #else
