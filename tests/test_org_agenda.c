@@ -9,7 +9,7 @@
    tools/org_agenda.py compares random files the same way. */
 #include <string.h>
 #include "check.h"
-#include "../src/org/agenda.h"   /* include/org.h once thread 0 moves it there */
+#include "org.h"
 #include "date.h"
 
 static const char F0[] =

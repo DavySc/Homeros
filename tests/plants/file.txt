@@ -76,3 +76,6 @@ eol: file_crlf drops every CR, not only the one before a LF~test TESTS=file~~src
 file: file_root looks only in the file's own directory~test TESTS=file~~src/file/root.c~		*s = 0;¶~		*s = 0;¶		if (*out) break;¶
 win: file_root takes only '/' as a separator~win WIN=file~~src/file/root.c~		if (*s == '\\') r = s; else~		if (*s == '|') r = s; else
 win: file_id cannot open a directory (no FILE_FLAG_BACKUP_SEMANTICS), so file_root misses .git~win WIN=file~~src/file/win.c~OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);~OPEN_EXISTING, 0, NULL);
+file: file_list sorts a directory's name without the '/' after it~test TESTS=file~~src/file/root.c~i == f->len && f->kind ? '/' : 0;~0;
+file: file_list gives a link to a directory as a directory~test TESTS=file~~src/file/file.c~S_ISDIR(l.st_mode) ? 1 : S_ISLNK(l.st_mode)~S_ISDIR(l.st_mode) || S_ISLNK(l.st_mode) ? 1 : S_ISLNK(l.st_mode)
+win: file_list gives every entry as a file~win WIN=file~~src/file/win.c~!(a & FILE_ATTRIBUTE_DIRECTORY) ? 0 :~1 ? 0 :

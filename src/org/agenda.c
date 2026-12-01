@@ -12,7 +12,7 @@
    char-width-table, for the ambiguous East Asian characters. */
 #include "date.h"
 #include "org.h"
-#include "agenda.h"
+#include "org.h"
 #include "str.h"
 #include "uni.h"
 #include "class.h"

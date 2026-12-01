@@ -1,7 +1,10 @@
 /* include/date.h: every day from 1 Jan -5000 to 31 Dec 9999 round-trips,
    one day apart, as the calendar counts (Hinnant's own test: civil_from_days
    then days_from_civil over a range of years); months past 12 roll over. */
+#define _GNU_SOURCE   /* timegm */
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 #include "check.h"
 #include "date.h"
 
@@ -24,6 +27,16 @@ int main(void)
 	CHECK(date_days(1970, 1, 1) == 0 && date_days(2000, 3, 1) == 11017);
 	CHECK(date_days(2026, 26, 1) == date_days(2028, 2, 1) && date_days(2026, -11, 1) == date_days(2025, 1, 1));
 	CHECK(date_fdiv(-1, 1440) == -1 && date_fdiv(1439, 1440) == 0 && date_fdiv(-1440, 1440) == -1);
-	puts("test_date: every day from -5000 to 9999 round-trips one day apart; months past 12 roll over; floor division");
+	/* date_now is local time: timegm(localtime()) / 60, in a zone east of
+	   UTC and one west (POSIX TZ strings, no tz database needed) */
+	const char *zones[] = { "CET-1CEST,M3.5.0,M10.5.0/3", "EST5EDT,M3.2.0,M11.1.0" };
+	for (int i = 0; i < 2; i++) {
+		CHECK(!setenv("TZ", zones[i], 1));
+		tzset();
+		time_t t = time(NULL);
+		long want = (long)(timegm(localtime(&t)) / 60), got = date_now();
+		CHECK(got - want >= 0 && got - want <= 1);
+	}
+	puts("test_date: every day from -5000 to 9999 round-trips one day apart; months past 12 roll over; floor division; date_now is local");
 	return 0;
 }

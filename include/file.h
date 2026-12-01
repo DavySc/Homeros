@@ -93,6 +93,13 @@ int  file_full(const char *path, char *out);
    above it holding one of marks (".git": lspconfig's root_pattern,
    projectile's root); 0, or -1 with out the file's own directory. */
 int  file_root(const char *file, const char *const *marks, char *out);
+/* fn(ctx, name, kind) for each entry of directory dir but . and .., kind 0
+   a file (or a link to one), 1 a directory, 2 a link to a directory, in
+   byte order with a directory's name as if '/' followed it, as Emacs's
+   file-name-all-completions names them and directory-files-recursively
+   sorts them (string<); a caller recurses itself.  0, -1 when dir cannot be
+   read, or fn's nonzero return, which stops the listing. */
+int  file_list(const char *dir, int (*fn)(void *ctx, const char *name, int kind), void *ctx);
 
 /* Crash journal (Vim's swap file; Neovim's place for it): the buffer as it
    was when journalling started (its base: the bytes, the core's state flags
