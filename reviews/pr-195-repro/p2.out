@@ -1,0 +1,35 @@
+== normal
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=11 mod=0 msg=["a.txt" 1L, 3B]
+   crow 2 ccol 7 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== A
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=16 mod=0 msg=["a.txt" 1L, 3B]
+   crow 2 ccol 17 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== typed X
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=17 mod=1 msg=["a.txt" 1L, 3B]
+   crow 2 ccol 18 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[X] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== i
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=15 mod=0 msg=[]
+   crow 2 ccol 11 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== $
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=15 mod=0 msg=[]
+   crow 2 ccol 11 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== a
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=2 col=16 mod=0 msg=[]
+   crow 2 ccol 17 cells: 0[3] 1[ ] 2[ ] 3[ ] 4[󰦪] 5[ ] 6[ ] 7[a] 8[.] 9[t] 10[x] 11[t] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== o
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=3 col=0 mod=1 msg=[]
+   crow 3 ccol 4 cells: 0[4] 1[ ] 2[ ] 3[ ] 4[ ] 5[ ] 6[ ] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+   crow 3 ccol 7 cells: 0[4] 1[ ] 2[ ] 3[ ] 4[n] 5[e] 6[w] 7[ ] 8[ ] 9[ ] 10[ ] 11[ ] 12[ ] 13[ ] 14[ ] 15[ ] 16[ ] 17[ ] 18[ ] 19[ ] 20[ ] 21[ ]
+== :e!
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=0 col=0 mod=0 msg=["oil:///tmp/tools_oilbufI2hKjG/" 0L, 0B]
+   ||
+   lines=1
+== :w after :e! and one new line
+   path=oil:///tmp/tools_oilbufI2hKjG/ line=0 col=7 mod=1 msg=[]
+   │CREATE keep.txt       │                            
+   │DELETE sub/           │                            
+   │DELETE b.c            │                            
+   │DELETE a.txt          │                            
+   │                      │                            
+   │    [Y]es    [N]o     │                            
+   a.txt 0 b.c 0 sub 0 sub/in 0 keep.txt 1
