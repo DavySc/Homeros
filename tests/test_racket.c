@@ -1,0 +1,151 @@
+/* Racket's Run and interactions (racket.h) against a real racket: F5 runs
+   the file with its main and test submodules in the file's folder, Enter
+   evaluates in the module's namespace (or waits for the rest of an
+   expression, or feeds a program's read-line), Ctrl-C breaks a loop and is
+   Vim's again once it has, an error is drawn in the file and Enter on its
+   location opens it, a second Run stops the first. */
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include "check.h"
+#include "core.h"
+#include "grid.h"
+#include "keys.h"
+#include "loop.h"
+#include "racket.h"
+#include "text.h"
+
+static Editor e;
+
+static Buf *ibuf(void)
+{
+	for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber) return w->buf;
+	return NULL;
+}
+
+/* the interactions' text */
+static const char *shown(void)
+{
+	static char t[4096];
+	Buf *b = ibuf();
+	size_t n = b ? text_len(b->text) : 0;
+	t[text_read(b ? b->text : NULL, 0, t, n < sizeof t - 1 ? n : sizeof t - 1)] = 0;
+	return t;
+}
+
+/* runs the loop until the interactions end in s */
+static void until(const char *s)
+{
+	for (int i = 0; i < 3000; i++) {
+		const char *t = shown();
+		size_t n = strlen(t), k = strlen(s);
+		if (n >= k && !strcmp(t + n - k, s)) return;
+		loop_once(10);
+	}
+	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
+	CHECK(!"the interactions never ended as expected");
+}
+
+static void type(const char *s)
+{
+	for (; *s; s++) keys_input(&e, *s == '\n' ? KEY_ENTER : *s, 0);
+}
+
+int main(void)
+{
+	char dir[] = "/tmp/racketXXXXXX";
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("d", 0700));
+	FILE *f = fopen("d/in.txt", "w");
+	CHECK(f && fputs("3\n4\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen("d/day.rkt", "w")));
+	CHECK(fputs("#lang racket\n(define (part1 l) (apply + l))\n(define in (map string->number (file->lines \"in.txt\")))\n"
+	            "(part1 in)\n(module+ main (displayln \"main\"))\n(module+ test (displayln \"test\"))\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen("d/bad.rkt", "w")));
+	CHECK(fputs("#lang racket\n; ünï\n(define (g x) (car x))\n(g 3)\n", f) >= 0 && !fclose(f));
+	CHECK(!core_open(&e, "d/day.rkt"));
+	Buf *src = e.buf;
+
+	/* not a Racket buffer's keys */
+	CHECK(racket_interactions(&e) == -1 && strstr(e.msg, "F5"));
+	CHECK(!racket_key(&e, KEY_CTRL_C));
+
+	/* Run: the value, main, test, then the prompt; the cursor stays */
+	keys_input(&e, KEY_F5, 0);
+	until("7\nmain\ntest\n> \n");
+	CHECK(e.buf == src && ibuf() && e.wins->next && e.wins->next->buf == ibuf());
+
+	/* Enter in Insert mode: part1 from the module's namespace; an
+	   unfinished expression waits for its end */
+	CHECK(!core_win_goto(&e, 'j', 1));
+	keys_input(&e, 'A', 0);
+	type("(part1\n");
+	for (int i = 0; i < 20; i++) loop_once(10);
+	CHECK(e.mode == MODE_INSERT && !strcmp(shown(), "7\nmain\ntest\n> (part1\n\n"));
+	type("'(1 2))\n");
+	until("> (part1\n'(1 2))\n3\n> \n");
+	/* the prompt takes the place of the blank line Enter left, autoindent and all */
+	type("(define (f x)\n  (* x 3))\n");
+	until("> \n");
+	CHECK(strstr(shown(), "\n> (define (f x)\n  (* x 3))\n> \n"));
+	CHECK(e.mode == MODE_INSERT && e.win->line + 1 == core_lines(&e));
+
+	/* the program's read-line takes what Enter sends while it runs */
+	type("(string-upcase (read-line))\n");
+	for (int i = 0; i < 20; i++) loop_once(10);
+	type("abc\n");
+	until("\"ABC\"\n> \n");
+
+	/* Ctrl-C breaks a loop, and with nothing running it is Vim's */
+	type("(let l () (l))\n");
+	for (int i = 0; i < 20; i++) loop_once(10);
+	CHECK(racket_key(&e, KEY_CTRL_C));
+	until("user break\n> \n");
+	for (int i = 0; i < 20; i++) loop_once(10);   /* the idle record after the prompt */
+	CHECK(!racket_key(&e, KEY_CTRL_C));
+	keys_input(&e, KEY_ESC, 0);
+
+	/* SPC r hides the interactions and shows them again */
+	CHECK(!racket_interactions(&e) && !ibuf() && e.buf == src);
+	CHECK(!racket_interactions(&e) && ibuf() && e.buf == src);
+
+	/* an error: the message, its location, drawn in the file; Enter on the
+	   location opens it in the window above */
+	CHECK(!core_edit_file(&e, "d/bad.rkt", 0));
+	Buf *bad = e.buf;
+	keys_input(&e, KEY_F5, 0);
+	until("bad.rkt:3:14: (car x)\n> \n");
+	CHECK(!strncmp(shown(), "car: contract violation\n  expected: pair?\n  given: 3\n/", 52));
+	unsigned char fc[8];
+	CHECK(bad->faces);
+	bad->faces(bad, 35, 43, fc);   /* "(car x)" from byte 35: line 3, byte column 14 past "; ünï" */
+	CHECK(fc[0] == FACE_DIAG_UNDER_ERROR && fc[6] == FACE_DIAG_UNDER_ERROR && fc[7] != FACE_DIAG_UNDER_ERROR);
+	CHECK(!core_win_goto(&e, 'j', 1));
+	keys_input(&e, KEY_ENTER, 0);   /* on the prompt: Vim's Enter */
+	CHECK(e.buf != bad);
+	core_goto(&e, 3, 0);
+	keys_input(&e, KEY_ENTER, 0);
+	CHECK(e.buf == bad && e.win->line == 2 && e.win->col == 14);
+	/* an edit ends the error's drawing */
+	type("x");
+	keys_input(&e, KEY_ESC, 0);
+	bad->faces(bad, 35, 43, fc);
+	CHECK(fc[0] != FACE_DIAG_UNDER_ERROR);
+	keys_input(&e, 'u', 0);
+
+	/* a Run while one runs shuts it down: its late output never comes, and
+	   only the second's prompt */
+	CHECK(!core_edit_file(&e, "d/day.rkt", 1));
+	f = fopen("d/day.rkt", "a");
+	CHECK(f && fputs("(module+ test (sleep 1) (displayln \"late\"))\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, NULL, 1));
+	keys_input(&e, KEY_F5, 0);
+	until("main\ntest\n");
+	CHECK(!core_edit_file(&e, "d/bad.rkt", 1));
+	CHECK(racket_key(&e, KEY_F5));
+	until("(car x)\n> \n");
+	for (int i = 0; i < 150; i++) loop_once(10);
+	CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4));
+	puts("racket ok");
+	return 0;
+}
