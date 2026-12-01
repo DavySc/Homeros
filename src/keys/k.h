@@ -122,6 +122,8 @@ int  valid_yank_reg(int r, int writing);
 Reg *get_reg(int r, int yank);
 int  op_delete(Oparg *oap);
 int  op_yank(Oparg *oap);
+void op_clip(Oparg *oap);
+void visual_clip(void);
 int  op_change(Oparg *oap);
 void op_shift(Oparg *oap, long amount);
 void op_tilde(Oparg *oap);

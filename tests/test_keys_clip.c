@@ -132,23 +132,23 @@ int main(void)
 	CHECK(is(&e, "aab\n") && sets == 0);
 	core_free(&e);
 
-	/* Davy's ask (2026-12-01): select with the mouse, y copies.  A drag,
-	   a double click's word, a triple click's line; two clicks further
-	   apart than 'mousetime' (500 ms) are two single clicks (the review
-	   of PR 197 wrote this) */
+	/* Davy's ask (2026-12-01): select with the mouse, and letting go of
+	   the button copies, Visual mode staying on.  A drag, a double
+	   click's word, a triple click's line; two clicks further apart than
+	   'mousetime' (500 ms) are two single clicks (the review of PR 197
+	   wrote this) */
 	open_with(&e, path, "alpha beta gamma\nsecond line here\nthird\n");
 	mouse(&e, KEY_MOUSE_LEFT, 0, 6);
 	mouse(&e, KEY_MOUSE_DRAG, 1, 5);
+	CHECK(clipn == -1);
 	mouse(&e, KEY_MOUSE_RELEASE, 1, 5);
-	keys(&e, "y");
-	CHECK(has("beta gamma\nsecond"));
+	CHECK(has("beta gamma\nsecond") && e.ks.visual == 'v' && e.win->line == 1 && e.win->col == 5);
 	click(&e, 1, 9);
 	click(&e, 1, 9);
-	keys(&e, "y");
-	CHECK(has("line"));
+	CHECK(has("line") && e.ks.visual == 'v');
 	for (int i = 0; i < 3; i++) click(&e, 2, 1);
-	keys(&e, "y");
-	CHECK(has("third\n"));
+	CHECK(has("third\n") && e.ks.visual == 'V');
+	keys(&e, "\x1b");
 	click(&e, 0, 2);
 	usleep(600000);
 	click(&e, 0, 2);

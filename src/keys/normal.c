@@ -29,7 +29,7 @@ static int VIsual_mode_orig;
 /* what gv selects again (curbuf->b_visual): its ends are the buffer's '<
    and '> marks, so the core moves them as mark_adjust() and
    mark_col_adjust() move vi_start and vi_end */
-static struct { long coladd[2]; int mode; long curswant; } b_visual;
+static struct Bvis { long coladd[2]; int mode; long curswant; } b_visual;
 static Pos vis(int i) { Mark m = B->mark[MARK_LT + i]; return (Pos){ (long)m.line, (long)m.col, b_visual.coladd[i] }; }
 static void vis_set(int i, Pos p) { B->mark[MARK_LT + i] = (Mark){ (size_t)p.lnum, (size_t)p.col, 1 }; b_visual.coladd[i] = p.coladd; }
 /* what 1v and a repeated Visual operator select (resel_VIsual_*, redo_VIsual) */
@@ -1813,6 +1813,37 @@ void normal_key(int k)
 	}
 }
 
+/* k.h: a mouse selection let go goes to the system clipboard (Davy,
+   2026-12-01: "As soon as I let go of the button"), as Vim's 'clipboard'
+   autoselect puts it in "*: y's text, with no register, mark or flash, and
+   Visual mode stays as it was.  Neovim has no autoselect, so without a
+   clipboard (the conform driver) nothing happens. */
+static int clip_only;
+void visual_clip(void)
+{
+	if (!E->clip_set || !VIsual_active) return;
+	Pos c = cur(), v = VIsual, ob[2] = { b_op_start, b_op_end };
+	Mark m[2] = { B->mark[MARK_LT], B->mark[MARK_GT] };
+	int mode = VIsual_mode, rm = resel_VIsual_mode, re = restart_edit, d = E->dragging, sel = VIsual_reselect;
+	long rv = resel_VIsual_vcol, rl = resel_VIsual_line_count;
+	size_t want = W->want;
+	struct Bvis bv = b_visual;
+	Oparg o = { 0 };
+	Cmdarg ca = { 0 };
+	ca.oap = &o;
+	o.op_type = OP_YANK;
+	clip_only = 1;
+	do_pending_operator(&ca, 0);
+	clip_only = 0;
+	VIsual_active = 1, VIsual = v, VIsual_mode = mode, VIsual_reselect = sel;
+	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;
+	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];
+	b_op_start = ob[0], b_op_end = ob[1];
+	restart_edit = re, E->dragging = d;
+	setcur(c);
+	W->want = want;
+}
+
 /* ---- do_pending_operator() ---- */
 
 static void get_op_vcol(Oparg *oap, long redo_vcol, int initial)
@@ -2000,7 +2031,8 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		op_delete(oap);
 		break;
 	case OP_YANK:
-		op_yank(oap);
+		if (clip_only) op_clip(oap);
+		else op_yank(oap);
 		check_cursor_col();
 		break;
 	case OP_CHANGE:

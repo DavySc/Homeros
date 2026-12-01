@@ -367,3 +367,6 @@ keys: a click on another window's status line in Visual mode takes that window's
 keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
 keys: the wheel acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */¶~
 keys: coladvance() sets the virtual column on a Tab too (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (W->vc.ok && gchar_cursor() != '\t') W->vc.v = (size_t)want;~	else if (W->vc.ok) W->vc.v = (size_t)want;
+keys: letting go of the button copies nothing (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();¶~
+keys: the copy on letting go ends Visual mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	VIsual_active = 1, VIsual = v, VIsual_mode = mode,~	VIsual = v, VIsual_mode = mode,
+keys: the copy on letting go leaves the cursor where the yank put it (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	setcur(c);¶	W->want = want;¶}~	(void)c;¶	W->want = want;¶}

@@ -218,5 +218,6 @@ int do_mouse(Oparg *oap, int k)
 			set_curswant = 1;
 		}
 	} else if (VIsual_active && !old_active) VIsual_mode = 'v';
+	if (!is_click && !is_drag) visual_clip();
 	return flags & CURSOR_MOVED;
 }

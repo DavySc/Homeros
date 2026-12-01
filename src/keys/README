@@ -231,7 +231,10 @@ Choices:
 - The mouse (mouse.c, Neovim's mouse.c with 'mouse' nvi): the left
   button's click, drag and release in Normal, Visual and Insert mode, a
   double, triple and quadruple click (word, line, block), a drag past the
-  window's edge scrolling it, a click as an operator's motion.  conform.py
+  window's edge scrolling it, a click as an operator's motion.  Letting
+  go of the button copies the selection to the system clipboard, Visual
+  mode staying on (Davy, 2026-12-01; Vim's 'clipboard' autoselect, which
+  Neovim lacks; no register changes).  conform.py
   sends random mouse gestures (one case in six, in one window or a split),
   with Neovim's screen drawn before each key as a person sees it, and the
   driver draws ours: measured 2026-12-01, seeds 1 to 8, 1,600 of them: 0

@@ -334,6 +334,15 @@ static void unflash(void *e)
 	core_changed = 1;
 }
 
+/* k.h: the Visual area's text to the clipboard alone */
+void op_clip(Oparg *oap)
+{
+	Reg t = { 0 };
+	yank_into(oap, &t, 0);
+	set_clipboard('+', &t);
+	free(t.s);
+}
+
 int op_yank(Oparg *oap)
 {
 	if (oap->regname == '_') return 1;
