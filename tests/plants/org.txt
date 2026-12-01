@@ -172,3 +172,30 @@ org: open: FILE: an external link (against Org)~org-conform ORG_N=2000 SEED=1~~s
 org: open: <URL:a@b> without mailto: (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~) r = "mailto:";~) r = "";
 org: grow takes one step however far n is~test TESTS=org~~src/org/org.c~	while (c <= n) c *= 2;   /* past n, which may be more than one step on */~	if (c <= n) c *= 2;
 org: open: a target too long for OrgOpen.s cut~test TESTS=org~~src/org/org.c~ >= sizeof o->s)¶		return say(o, ORG_OPEN_ERROR, 0, "%s", "Link too long to open");~ >= sizeof o->s && 0)¶		return say(o, ORG_OPEN_ERROR, 0, "%s", "Link too long to open");
+org: open: subsup: no * script~test TESTS=org~~src/org/org.c~	if (one(q, "*")) return obj(o, t, p, q + 1, q, q + 1);¶~
+org: open: latex: $ closing after a blank~test TESTS=org~~src/org/org.c~	         !one(m - 2, " \t\n,.") && (ateol(m)~	         (ateol(m)
+org: open: inline call: no end header~test TESTS=org~~src/org/org.c~	if (t == O_CALL && is(x, "[") && (y = pair(x, '[', ']')) != ORG_NONE) x = y;¶~
+org: open: tags of one colon pair~test TESTS=org~~src/org/org.c~a == q || a + 3 > *z~a == q || a + 2 > *z
+org: open: headline holds line breaks~test TESTS=org~~src/org/org.c~if (a >= z) return 0;¶		LO = a; N = z; r = R_STD &~if (a >= z) return 0;¶		LO = a; N = z; r = R_STD + 0 *
+org: open: path: blanks before a newline kept~test TESTS=org~~src/org/org.c~			while (k > m && (Q[k - 1] == ' ' || Q[k - 1] == '\t')) k--;~			while (k > m && 0) k--;
+org: open: unescape: backslashes not halved~test TESTS=org~~src/org/org.c~k /= 2, memset(w, '\\', k)~memset(w, '\\', k)
+org: open: ftp. not guessed~test TESTS=org~~src/org/org.c~lit(a, "ftp.") ? "ftp://" :~0 ? "ftp://" :
+org: open: url: a bare scheme is a url~test TESTS=org~~src/org/org.c~				if (m == e) return NULL;¶~
+org: open: radio match: blanks only~test TESTS=org~~src/org/org.c~			if (!sp(y)) return 0;¶			while (sp(y)) y = nextc(y);~			if (!blank(y)) return 0;¶			while (blank(y)) y = nextc(y);
+org: open: radio link inside a word's end~test TESTS=org~~src/org/org.c~if ((e = rmatch(y, i)) && (e >= N || !anum(e))) return~if ((e = rmatch(y, i))) return
+org: open: custom id: a prefix matches~test TESTS=org~~src/org/org.c~lit(y = blanks(x + 11), q + 1) &&¶			    ateol(blanks(y + n - 1)) &&~lit(y = blanks(x + 11), q + 1) &&
+org: open: uri: the parser's description stops at its container (X)~test TESTS=org~~src/org/org.c~!(X && S[q] == '\n' && inside(q + 1)); q++)~!(S[q] == '\n' && inside(q + 1)); q++)
+org: open: snippet: no - in a back end's name~test TESTS=org~~src/org/org.c~while (ascii_alnum(x) || one(x, "-")) x++;¶	return x > p + 2~while (ascii_alnum(x)) x++;¶	return x > p + 2
+org: open: macro: no _ in a name~test TESTS=org~~src/org/org.c~while (ascii_alnum(x) || one(x, "-_")) x++;~while (ascii_alnum(x) || one(x, "-")) x++;
+org: open: tilde x a file~test TESTS=org~~src/org/org.c~ && (!Q[1] || Q[1] == '/'))~)
+org: open: file:///x keeps its slashes~test TESTS=org~~src/org/org.c~		else if (sl >= 3) path += sl - 1;¶~
+org: open: file://c:/x keeps its slashes~test TESTS=org~~src/org/org.c~if (sl >= 2 && sl + 2 < pl && path[sl + 1] == ':'~if (0 && sl + 2 < pl && path[sl + 1] == ':'
+org: open: email: a domain may start with a dot~test TESTS=org~~src/org/org.c~(q > p && is(q, "."))~is(q, ".")
+org: open: item tag: counter part of the tag~test TESTS=org~~src/org/org.c~	x = cookies(blanks(x + 1), 1, &y);~	x = blanks(x + 1), y = 0, (void)y;
+org: open: context: COMMENT part of the title~test TESTS=org~~src/org/org.c~		a += 7 * is(a, "COMMENT");¶~
+org: open: radio search: any <<<words>>>~test TESTS=org~~src/org/org.c~if (c && OB[c - 1].t == O_RADIO) return say~if (c) return say
+org: open: no read past the text at the global search's end~test TESTS=org~~src/org/org.c~x <= pos && x < N; x =~x <= pos; x =
+org: open: the backward half of the global line count~test TESTS=org~~src/org/org.c~z = lines(bpara(pos), pos);~z = lines(bpara(pos), pos) * 0;
+org: open: the blanks before the first element follow nothing~test TESTS=org~~src/org/org.c~int none = fwd(0, x) == x ||~int none = 0 ||
+org: open: the blanks after a planning line are the section's~test TESTS=org~~src/org/org.c~fwd(PE[EL].begin, NN) == NN);~0);
+org: open: a radio link's newline is a space~test TESTS=org~~src/org/org.c~k->f == 'b' || k->f == 'r' ? ' ' : 0~k->f == 'b' ? ' ' : 0
