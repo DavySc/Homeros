@@ -12,6 +12,17 @@
 (require 'org)
 (setq-default indent-tabs-mode nil)   ; Davy's (kitty-core.el)
 (advice-add 'org-list-to-lisp :override (lambda (&rest _) (error "list")))   ; SPC o * on an item: org_struct does not copy org-list-to-subtree (Org's exporter)
+;; org-list-insert-item keeps its structure by arithmetic; when that disagrees
+;; with the list read again from the text (a split item whose sublist moves to
+;; the new item: seeds 71 and 73, "[X]X] f"), Org writes at stale positions.
+;; That is Org's bug, so no answer.
+(define-error 'org-stale-struct "Org's list structure disagrees with its text")
+(advice-add 'org-list-insert-item :filter-return
+            (lambda (struct)
+              (let ((ends (lambda (st) (mapcar (lambda (e) (list (car e) (nth 1 e) (nth 6 e))) st))))
+                (unless (equal (funcall ends struct) (funcall ends (save-excursion (goto-char (caar struct)) (org-list-struct))))
+                  (signal 'org-stale-struct nil)))
+              struct))
 (advice-add 'y-or-n-p :override (lambda (&rest _) t))   ; "Continue?" after ten repeats: yes (the coordinator's call while Davy's card is open)
 (setq org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)"))
       org-log-done 'time org-log-into-drawer t org-enforce-todo-dependencies t
