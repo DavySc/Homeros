@@ -132,7 +132,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
 	{ " c", "+compile" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
-	{ " e", "File manager (oil)" },   /* Davy, 2026-12-01: "spc e like dired" */
+	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
 	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
@@ -140,7 +140,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
-	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager (oil)" },
+	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ "-", "Open parent directory (oil)" },
