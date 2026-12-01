@@ -347,3 +347,17 @@ keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/ke
 keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)~test TESTS=~~src/keys/mouse.c~clicks != 4 ? clicks + 1 : 1;~clicks != 4 ? 1 : 1;
+keys: a drag after a double click does not go on by words (recorded traces)~test TESTS=~~src/keys/mouse.c~				find_end_of_word(&c);~				(void)0;
+keys: a drag moves the cursor without starting Visual mode (recorded traces)~test TESTS=~~src/keys/mouse.c~	if ((flags & MOUSE_MAY_VIS) && !VIsual_active) {~	if (0) {
+keys: a drag keeps 'scrolloff', so the text scrolls before the mouse leaves the window (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (VIsual_active && is_drag) E->dragging = row == 0 ? 2 : 1;~	(void)row;
+keys: a click in Insert mode is ignored (recorded traces)~test TESTS=~~src/keys/edit.c~if (c >= KEY_MOUSE) { ins_mouse(c); break; }~if (c >= KEY_MOUSE) { if (0) ins_mouse(c); break; }
+keys: an operator's click is a motion whose drag and release still move the cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		got_click = 0;~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		(void)0;
+keys: a click's column is the cell's, not the cursor's after a multi-click: a triple click selects characters (recorded traces)~test TESTS=~~src/keys/mouse.c~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'V' : 22;~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'v' : 22;
+keys: Insert mode does not keep the window on the cursor while keys come, so a long CTRL-R scrolls it sideways only at the end (recorded traces)~test TESTS=~~src/keys/edit.c~	core_update(E);¶	update_curswant();~	update_curswant();
+keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) core_changed_lines(~	if (0 && did) core_changed_lines(
+keys: c in Visual mode begun from Insert mode goes back to Insert mode after its insert (recorded traces)~test TESTS=~~src/keys/normal.c~		restart_edit = 0;¶		if (op_change(oap))~		if (op_change(oap))
+keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)~test TESTS=~~src/keys/mouse.c~	int n = key_stuffed ? 1 : clicks;~	int n = clicks;
+keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
+keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);
+keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();~		ins_esc(0);

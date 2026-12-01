@@ -57,3 +57,4 @@ debug-dirs: the engine includes the editor's core~debug-dirs~~src/debug/engine/q
 debug-dirs: the engine includes an editor header by a path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
 debug-dirs: an engine reader calls a target function through a prototype of its own~debug-dirs~~src/debug/engine/queue.c~void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{~int target_stop(void);¶void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{¶  (void)target_stop();
 debug-dirs: the editor's side calls a reader through a prototype of its own~debug-dirs~~src/debug/debug.c~int debug_signs(const Buf *b)¶{~int pdb_planted(void);¶int debug_signs(const Buf *b)¶{¶	(void)pdb_planted();
+main: a mouse key from a tab page's window before its focus came acts on the current one (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (k >= KEY_MOUSE && t != e.tab) return;¶~

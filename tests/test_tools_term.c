@@ -147,7 +147,7 @@ int main(void)
 	/* the wheel scrolls back 3 lines a notch; a key goes back to the end */
 	type("for i in $(seq 100); do echo L$i; done\n");
 	int t0 = top();
-	CHECK(t0 > 1 && tools_key(&e, KEY_WHEEL_UP));
+	CHECK(t0 > 1 && tools_key(&e, key_mouse(KEY_WHEEL_UP, 5, 5)));
 	draw();
 	CHECK(top() == t0 - 3);
 	type(" ");

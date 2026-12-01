@@ -255,5 +255,5 @@ static void tty_title(int id, const char *s) { (void)id; (void)s; }
 
 const Backend backend_tty = {
 	tty_open, tty_close, tty_frame_open, tty_frame_none, tty_frame_none, tty_fds, tty_input, tty_size, tty_ready,
-	tty_present, tty_suspend, tty_clip_set, tty_clip_get, tty_none, tty_cell, tty_title
+	tty_present, tty_suspend, tty_clip_set, tty_clip_get, tty_cell, tty_title
 };

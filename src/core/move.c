@@ -16,7 +16,11 @@ typedef long lnr;
 #define HUGE 1000000000
 
 static long p_so = SCROLLOFF;
-static long so_value(void) { return p_so; }
+/* get_scrolloff_value(), but dragging - 1 while e->dragging, where Neovim's
+   update_topline(), scroll_cursor_top(), scroll_cursor_bot() and
+   cursor_correct() use mouse_dragging - 1 ("When dragging with the mouse,
+   don't scroll that quickly") */
+static long so_value(const Editor *e) { return e->dragging ? e->dragging - 1 : p_so; }
 /* 'smoothscroll': off, but on while scroll_with_sms() runs */
 static int p_sms;
 
@@ -249,7 +253,7 @@ void scroll_halfway(Editor *e, Win *w, int atend, int prefer_above)
 static void scroll_cursor_top(Editor *e, Win *w, int min_scroll, int always)
 {
 	lnr old = (lnr)w->top;
-	long off = so_value();
+	long off = so_value(e);
 	int scrolled = 0, used = plines_lim(w, (lnr)w->line, 1);
 	if ((lnr)w->line < old) scrolled = used;
 	lnr top = (lnr)w->line - 1, bot = (lnr)w->line + 1, new_top = top + 1;
@@ -314,7 +318,7 @@ static void scroll_cursor_bot(Editor *e, Win *w, int min_scroll, int set_topbot)
 		if (cln == b.bot) scrolled -= b.empty;
 	}
 	Loff lo = { cln, 0 }, bo = { cln, 0 };
-	long so = so_value();
+	long so = so_value(e);
 	while (lo.l > 0) {
 		if ((((scrolled <= 0 || scrolled >= min_scroll) && extra >= so) || bo.l + 1 >= n) && lo.l <= b.bot)
 			break;
@@ -375,9 +379,9 @@ static int concealed(const Win *w)
 }
 
 /* check_top_offset(): fewer than scrolloff screen lines above the cursor */
-static int check_top_offset(const Win *w)
+static int check_top_offset(const Editor *e, const Win *w)
 {
-	long so = so_value();
+	long so = so_value(e);
 	if ((lnr)w->line < (lnr)w->top + so || concealed(w)) {
 		Loff lo = { (lnr)w->line, 0 };
 		int n = 0;
@@ -394,7 +398,7 @@ static int check_top_offset(const Win *w)
 /* update_topline() */
 static void update_topline(Editor *e, Win *w)
 {
-	long so = so_value();
+	long so = so_value(e);
 	lnr n = nlines(w);
 	int check_botline = 0;
 	if (w->h == 0) { w->top = w->line; return; }
@@ -412,7 +416,7 @@ static void update_topline(Editor *e, Win *w)
 	int check_topline = 0;
 	if (w->top > 0 || w->skipcol > 0) {
 		if (w->line < w->top) check_topline = 1;
-		else if (check_top_offset(w)) check_topline = 1;
+		else if (check_top_offset(e, w)) check_topline = 1;
 		else if (w->skipcol > 0 && w->line == w->top) {
 			/* the cursor's first cell against skipcol and the "<<<" marker
 			   (sms_marker_overlap(): 3 cells less the number column) */
@@ -517,7 +521,7 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 		wcol -= (long)w->left;
 	} else if (wcol > (long)w->left) wcol -= (long)w->left;
 	else wcol = 0;
-	long so = so_value();
+	long so = p_so;
 	size_t prev_skip = w->skipcol;
 	long plines = 0;
 	if ((wrow >= w->h || ((prev_skip > 0 || wrow + so >= w->h)
@@ -708,14 +712,14 @@ static void coladvance(Editor *e, Win *w)
 /* cursor_correct(): scrolloff lines above and below the cursor if possible */
 static void cursor_correct(Editor *e, Win *w)
 {
-	long above_wanted = so_value(), below_wanted = so_value();
+	long above_wanted = so_value(e), below_wanted = so_value(e);
 	if (w->top == 0) {
 		above_wanted = 0;
 		if (below_wanted > w->h / 2) below_wanted = w->h / 2;
 	}
 	validate_botline(w);
 	Bot b = comp_botline(w);
-	if (b.bot == nlines(w)) {
+	if (b.bot == nlines(w) && !e->dragging) {
 		below_wanted = 0;
 		if (above_wanted > (w->h - 1) / 2) above_wanted = (w->h - 1) / 2;
 	}
@@ -742,7 +746,6 @@ static void cursor_correct(Editor *e, Win *w)
 		if (cln > bot && b.bot < nlines(w)) w->line = (size_t)bot;
 	}
 	set_valid(w);
-	(void)e;
 }
 
 /* scrolldown() (CTRL-Y) */
@@ -832,7 +835,7 @@ static int scrollup(Editor *e, Win *w, long count)
 static void cursor_correct_sms(Editor *e, Win *w)
 {
 	if (!w->wrap || w->line != w->top) return;
-	long so = so_value(), w1 = width1(w), w2 = w1;
+	long so = p_so, w1 = width1(w), w2 = w1;
 	long so_cols = so == 0 ? 0 : w1 + (so - 1) * w2;
 	long space = (long)(w->h - 1) * w2;
 	long size = so == 0 ? 0 : linesize(w, (lnr)w->top);
@@ -1122,4 +1125,50 @@ int core_screen_move(Editor *e, long n)
 	} else r = screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n) ? 0 : -1;
 	core_update(e);
 	return r;
+}
+
+/* core.h; jump_to_mouse()'s scroll for a drag past the window, then
+   mouse_comp_pos() without folds, filler or concealed lines */
+int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
+{
+	Win *w = e->win;
+	lnr l, n = nlines(w);
+	long count = 0;
+	if (row < 0) {
+		for (int first = 1; w->top > 0; first = 0) {
+			count += plines_lim(w, (lnr)w->top - 1, 1);
+			if (!first && count > -row) break;
+			w->top--;
+		}
+		w->frame->s.bv = 0;
+		row = 0;
+	} else if (row >= w->h) {
+		for (int first = 1; (lnr)w->top < n - 1; first = 0) {
+			count += plines_lim(w, (lnr)w->top, 1);
+			if (!first && count > row - w->h + 1) break;
+			w->top++;
+		}
+		w->frame->s.bv = 0;
+		row = w->h - 1;
+	} else if (row == 0 && e->dragging && (lnr)w->line == n - 1 && w->line == w->top)
+		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */
+	int past = 0;
+	for (l = (lnr)w->top; row > 0; l++) {
+		int c = plines_lim(w, l, 0);
+		if (w->skipcol > 0 && l == (lnr)w->top && width1(w) > 0)
+			c -= w->skipcol > (size_t)width1(w) ? (int)(((long)w->skipcol - width1(w)) / width1(w)) + 1 : 1;
+		if (c > row) break;
+		if (l == n - 1) { past = 1; break; }
+		row -= c;
+	}
+	int off = win_numw(w);
+	long v = col;
+	/* in the number column: its line's first cell, but past the last line
+	   the column as it is (mouse_comp_pos()) */
+	if (!past) v = (col < off ? off : col) + (long)row * (w->w - off) + (l == (lnr)w->top ? (long)w->skipcol : 0);
+	if (!w->wrap) v += (long)w->left;
+	v -= off;
+	*line = (size_t)l;
+	*vcol = v < 0 ? 0 : (size_t)v;
+	return past;
 }

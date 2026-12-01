@@ -264,3 +264,7 @@ core: the LSP float without NormalFloat (test_core_markdown)~test TESTS=core_mar
 core: a second K's float leaves the first one allocated (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	Win *p = e->pop, *w = e->win;¶	if (p) {~	Win *p = e->pop, *w = e->win;¶	if (p && 0) {
 core: the LSP float not kept on the screen's right edge (test_core_markdown)~test TESTS=core_markdown~~src/core/core.c~	if (p->x > e->cols - p->w) p->x = e->cols - p->w;¶~
 core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)
+core: dragging the mouse keeps 'scrolloff' in CTRL-U and the other scrolls (recorded traces)~test TESTS=~~src/core/move.c~return e->dragging ? e->dragging - 1 : p_so;~return e->dragging * 0 + p_so;
+core: a drag past the window's bottom does not scroll (recorded traces)~test TESTS=~~src/core/move.c~			w->top++;~			(void)0;
+core: a click below a split goes to the first window (recorded traces)~test TESTS=~~src/core/win.c~f->next && *v >= f->size[a]~0
+core: a drag below the last line, in the number column, stops at the first column shown instead of scrolling the text sideways (recorded traces)~test TESTS=~~src/core/move.c~	long v = col;¶	/* in the number~	long v = col < off ? off : col;¶	/* in the number

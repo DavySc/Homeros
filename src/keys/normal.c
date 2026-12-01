@@ -24,7 +24,8 @@ Pos VIsual;
 int finish_op;
 static Oparg oa;
 static long opcount;
-static int VIsual_reselect, VIsual_mode_orig;
+int VIsual_reselect;
+static int VIsual_mode_orig;
 /* what gv selects again (curbuf->b_visual): its ends are the buffer's '<
    and '> marks, so the core moves them as mark_adjust() and
    mark_col_adjust() move vi_start and vi_end */
@@ -47,7 +48,7 @@ static long curswant(void) { return W->want == WANT_EOL ? MAXCOL : (long)W->want
 static void set_want(long v) { W->want = v >= MAXCOL ? WANT_EOL : (size_t)v; set_curswant = 0; }
 static void update_curswant_force(void) { set_curswant = 1; update_curswant(); }
 
-static void clearop(Oparg *oap)
+void clearop(Oparg *oap)
 {
 	oap->op_type = OP_NOP;
 	oap->regname = 0;
@@ -193,6 +194,7 @@ void start_redo_ins(void)
 void end_visual_mode(void)
 {
 	VIsual_active = 0;
+	E->dragging = 0;
 	vis_set(0, VIsual);
 	vis_set(1, cur());
 	b_visual.mode = VIsual_mode;
@@ -1587,7 +1589,8 @@ static int known(int c)
 	return has(" \"#$%&'()*+,-./0:;<>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~", c) || c == 1 || c == 3 || c == 9 || c == 15
 	       || c == 8 || c == 10 || c == 13 || c == 14 || c == 16 || c == 22 || c == 24 || c == KEY_CTRL_R
 	       || c == 4 || c == 12 || c == 21 || c == 6 || c == 2 || c == 5 || c == 25 || c == 23 || c == 29
-	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL;
+	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL
+	       || c >= KEY_MOUSE;
 }
 
 static void execute(Cmdarg *cap)
@@ -1664,6 +1667,7 @@ static void execute(Cmdarg *cap)
 	case 'K': if (!checkclearopq(cap->oap)) { if (B->lsp) lsp_go("textDocument/hover", NULL); else clearopbeep(cap->oap); } break;
 	case 9: nv_pcmark(cap); break;
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
+	default: if (c >= KEY_MOUSE) do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }
 
@@ -1951,6 +1955,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		redo_VIsual_busy = 0;
 		VIsual_active = 0;
+		E->dragging = 0;
 	}
 	if (oap->inclusive && oap->end.col < ml_len(oap->end.lnum)) {
 		int l = clen(ml_get(oap->end.lnum), ml_len(oap->end.lnum), oap->end.col);
@@ -2000,16 +2005,26 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		break;
 	case OP_CHANGE:
 		VIsual_reselect = 0;
+		/* a new edit, not a restart: Visual mode begun from Insert mode
+		   (a drag, CTRL-O v) does not go back to it (typed keys keep no
+		   restart_edit_save) */
+		restart_edit = 0;
 		if (op_change(oap)) cap->retval |= CA_COMMAND_BUSY;
 		break;
 	case OP_TILDE: case OP_UPPER: case OP_LOWER:
 		op_tilde(oap);
 		check_cursor_col();
 		break;
-	case OP_INSERT: case OP_APPEND:
+	case OP_INSERT: case OP_APPEND: {
 		VIsual_reselect = 0;
+		/* a new edit, not a restart, after which Insert mode comes back
+		   (Visual mode begun from Insert mode: a drag, CTRL-O v) */
+		int r = restart_edit;
+		restart_edit = 0;
 		op_insert(oap, cap->count1);
+		edit_restart(r);
 		break;
+	}
 	case OP_REPLACE:
 		VIsual_reselect = 0;
 		op_replace(oap, cap->nchar);

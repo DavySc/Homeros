@@ -178,6 +178,19 @@ static void start_arrow(Pos end)
 	}
 }
 
+/* ins_mouse(): a click that moved the cursor ends the insert as a cursor
+   key does, in the window the insert was in (none past its end then) */
+static void ins_mouse(int c)
+{
+	Win *old = W, *w;
+	Pos tpos = cur();
+	if (!do_mouse(NULL, c)) return;
+	w = W;
+	E->win = old, E->buf = old->buf;
+	start_arrow(w == old ? tpos : (Pos){ nlines(), 0, 0 });
+	E->win = w, E->buf = w->buf;
+}
+
 static void stop_insert(Pos end, int esc, int nomove)
 {
 	redo_busy = 0;            /* stop_redo_ins() */
@@ -551,9 +564,16 @@ static int restart_save, restore_restart;
    "a<C-O>rx" go back to it once their insert ends */
 void invoke_edit(int cmdchar, long count, int repl)
 {
-	restart_save = repl || !stuff_empty() ? restart_edit : 0;
+	int r = repl || !stuff_empty() ? restart_edit : 0;
 	restart_edit = 0;
 	edit_start(cmdchar, count);
+	edit_restart(r);
+}
+
+/* the Insert mode just started ends back in Insert mode r (0: Normal) */
+void edit_restart(int r)
+{
+	restart_save = r;
 	restore_restart = 1;
 }
 
@@ -609,7 +629,11 @@ void insert_check(void)
 	if (arrow_used) count_s = 0;
 	if (update_Insstart_orig) Insstart_orig = Insstart;
 	if (!arrow_used) set_curswant = 1;
-	if (count_s <= 1) update_curswant();
+	if (count_s > 1) return;
+	/* update_topline() and validate_cursor() after each key, one CTRL-R
+	   stuffed too, so a long line scrolls the window sideways on the way */
+	core_update(E);
+	update_curswant();
 }
 
 extern void change_done(void);
@@ -753,7 +777,8 @@ void insert_key(int k, int pending)
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;
-		ins_esc(0);
+		/* edit() returns to normal_cmd(), which may start it again */
+		if (ins_esc(0)) restart_insert();
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';
@@ -806,7 +831,8 @@ void insert_key(int k, int pending)
 		   outside CTRL-X mode; the other control keys are commands here or
 		   not built (completion, digraphs) */
 		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
-		if (c >= KEY_UP) break;          /* the mouse and the wheel do nothing here */
+		if (c >= KEY_MOUSE) { ins_mouse(c); break; }
+		if (c >= KEY_UP) break;
 		if (c == ' ') inserted_space = 1;
 		stop_arrow();
 		insertchar(c, pending, 0);

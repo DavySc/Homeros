@@ -107,7 +107,7 @@ enum { OP_NOP, OP_DELETE, OP_YANK, OP_CHANGE, OP_LSHIFT, OP_RSHIFT, OP_TILDE,
 	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON };
 
 /* text objects (textobject.c); the Visual state they extend */
-extern int VIsual_active, VIsual_mode;
+extern int VIsual_active, VIsual_mode, VIsual_reselect;
 extern Pos VIsual;
 void cmdline(int type, const char *range);   /* opens the command line holding range */
 int  current_word(Oparg *oap, long count, int include, int bigword);
@@ -188,6 +188,7 @@ extern int key_stuffed;                  /* KeyStuffed */
 /* insert mode (edit.c) */
 void edit_start(int cmdchar, long count);
 void invoke_edit(int cmdchar, long count, int repl);
+void edit_restart(int r);
 void insert_check(void);
 void insert_key(int k, int pending);
 int  open_cmd(int dir);
@@ -210,6 +211,9 @@ void redo_num_append(long n);
 long redo_get(const int **k);
 void start_redo_ins(void);
 void end_visual_mode(void);
+void clearop(Oparg *oap);
+/* the left button (mouse.c): 1 when the cursor moved */
+int  do_mouse(Oparg *oap, int k);
 long visual_last_line(void);
 Pos visual_end(void);
 void restart_insert(void);

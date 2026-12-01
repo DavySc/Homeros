@@ -1,5 +1,5 @@
 [
-{"why": "Visual A over a multibyte character: Neovim writes a split character (src/keys/README, Neovim's own)", "keys": "[vV]([^<]|<CR>){0,40}A", "text": "[^\\x00-\\x7f]", "example": {"text": "λ). -3 7\n", "keys": ["V", "A", "x"]}},
+{"why": "Visual A (v, V or the mouse) over a multibyte character: Neovim writes a split character (src/keys/README, Neovim's own)", "keys": "([vV]|<LeftDrag|<LeftRelease[^>]*><LeftMouse)([^<]|<CR>|<Left[^>]*>){0,40}A", "text": "[^\\x00-\\x7f]", "example": {"text": "λ). -3 7\n", "keys": ["V", "A", "x"]}},
 {"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves the character to the end of the line (src/keys/README, Neovim's own)", "keys": "<C-v>[^~uU]{0,40}[~uU]", "text": "(?s)\\t.*[^\\x00-\\x7f]|[^\\x00-\\x7f].*\\t", "example": {"text": "\té ab cd\n", "keys": ["<C-v>", "w", "~"]}},
 {"why": "s on a Tab that ends its line, then Tab: Neovim's w_virtcol stays the Tab's last cell (src/keys/README, package 5)", "keys": "s<Tab>", "text": "\t(\n|$)", "example": {"text": "(\t\n", "keys": ["l", "s", "<Tab>"]}},
 {"why": "Visual gUU is gU then U, and U (undo line) is not in FEATURES.md, so not built (src/keys/README)", "keys": "[vV][^<]{0,40}gUU", "example": {"text": "ab c\n", "keys": ["v", "l", "gUU"]}},

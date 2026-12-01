@@ -228,6 +228,19 @@ Choices:
   put of the unnamed register, "+ and "* goes through the system clipboard
   of the Windows or Wayland window (the terminal has none, as Neovim
   without a provider).
+- The mouse (mouse.c, Neovim's mouse.c with 'mouse' nvi): the left
+  button's click, drag and release in Normal, Visual and Insert mode, a
+  double, triple and quadruple click (word, line, block), a drag past the
+  window's edge scrolling it, a click as an operator's motion.  conform.py
+  sends random mouse gestures (one case in six, in one window or a split),
+  with Neovim's screen drawn before each key as a person sees it, and the
+  driver draws ours: measured 2026-12-01, seeds 1 to 8, 1,600 of them: 0
+  differ outside tests/conform-known.json.  Not built: the
+  wheel (nv_mousescroll(); the terminal pane scrolls with it), dragging a
+  status line or separator to resize a window, the middle and right
+  buttons and modifier keys with a click, Vim's #if blocks on a double
+  click, and Neovim's screen columns after concealed text (vcols[]): a
+  click in an Org line with a hidden link counts the hidden characters.
 - % is Neovim's built-in one for now; Davy wants matchit's word pairs too
   (2026-11-17), a follow-up PR.
 - Insert mode CTRL-X (Neovim's completion submode, e.g. CTRL-X CTRL-O)

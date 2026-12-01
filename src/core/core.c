@@ -913,6 +913,22 @@ static Buf *buf_by_path(Editor *e, const char *path)
 	return NULL;
 }
 
+/* changed_common(): a change at or before a window's cursor makes its
+   view be looked at again */
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra)
+{
+	FOR_ALL_TAB_WINDOWS(e, w) {
+		if (w->buf != e->buf) continue;
+		WinState *ws = &w->frame->s;
+		int bv = ws->bv;
+		if (w->line > L || (w->line == L && w->col >= col)) win_invalidate(w);
+		/* w_botline at or below the change: lines removed invalidate it,
+		   else it is kept as an approximation (inserted lines push others
+		   below it); measured, c_open_below */
+		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
+	}
+}
+
 static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after);
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
@@ -1352,19 +1368,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 		b->syn = syntax_open(b->path, b->text);
 	}
 	e->win->vc.ok = 0;
-	/* changed_common(): a change at or before a window's cursor makes its
-	   view be looked at again */
-	if (!r)
-		FOR_ALL_TAB_WINDOWS(e, w) {
-			if (w->buf != b) continue;
-			WinState *ws = &w->frame->s;
-			int bv = ws->bv;
-			if (w->line > L || (w->line == L && w->col >= pos - text_line_start(b->text, L))) win_invalidate(w);
-			/* w_botline at or below the change: lines removed invalidate
-			   it, else it is kept as an approximation (inserted lines push
-			   others below it); measured, c_open_below */
-			ws->bv = ws->bot < L ? bv : newlines(del, ndel) > newlines(ins, nins) ? 0 : bv & ~BOT_EXACT;
-		}
+	if (!r) core_changed_lines(e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
 	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	free(del);
