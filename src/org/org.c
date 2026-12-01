@@ -2472,7 +2472,7 @@ static size_t sibling_ind(size_t h, size_t l)
 static size_t meta_end(size_t h, int full)
 {
 	size_t m = after_planning(h, 1), q;
-	if (propre(m, 1)) { for (m = nextl(m); !drawer_end(m); m = nextl(m)) ; m = nextl(m); }
+	if (propre(m, 1)) { for (m = nextl(m); !drawer_end(m); m = nextl(m)) {} m = nextl(m); }
 	if (!full || headline(m)) return m;
 	for (size_t lim = next_head(h); m < N; )
 		if (emptyl(m) || lit(blanks(m), "CLOCK:")) m = nextl(m);
@@ -4112,7 +4112,7 @@ static void indent_to(size_t p, size_t col)
 {
 	size_t e = blanks(p), x = p, c = 0, pc = 0;
 	if (ind(p) < col) {
-		if (col - ind(p) / 8 * 8 >= 8) { for (x = e; x > p && S[x - 1] == ' '; x--) ; wrep(x, e, "", 0), e = x; }
+		if (col - ind(p) / 8 * 8 >= 8) { for (x = e; x > p && S[x - 1] == ' '; x--) {} wrep(x, e, "", 0), e = x; }
 		indent(e, col - ind(p));
 		return;
 	}
@@ -4240,7 +4240,7 @@ static void box_count(size_t pos)
 		for (size_t p = beg; p < lim; ) {   /* box-re: a bullet, maybe a counter, a box; the item at its end, its list counted once */
 			size_t j, L, q = blanks(p), u = q, v, cb;
 			if (one(q, "-+*")) u = q + 1;
-			else if (digit(q) || alpha(q)) { for (u = q + 1; digit(u); u++) ; u = one(u, ".)") && (digit(q) || u == q + 1) ? u + 1 : q; }
+			else if (digit(q) || alpha(q)) { for (u = q + 1; digit(u); u++) {} u = one(u, ".)") && (digit(q) || u == q + 1) ? u + 1 : q; }
 			if (u == q || !blank(u) || ((v = cookies(blanks(u), 1, &cb)), cb == ORG_NONE &&
 			    !(v = blanks(u), S[v] == '[' && one(v + 1, " X-x") && v + 2 < N && S[v + 2] == ']' && (cb = v))) ||
 			    cb + 3 > lim || (j = at_point(cb + 3)) == ORG_NONE || PE[j].type != ORG_ITEM) { p = nextl(p); continue; }
@@ -4253,7 +4253,7 @@ static void box_count(size_t pos)
 				         : rec || i == x;   /* all, or the top item's sublist: each next where the last ends (org-list-prevs-alist) */
 				if (!in) continue;
 				if (i == x) for (size_t y = i + 1, k; y < LN; y++)
-					if (LI[y].pos == LI[x].end) { for (k = 0; LI[k].end != LI[y].pos; k++) ; if (k == x) x = y; break; }
+					if (LI[y].pos == LI[x].end) { for (k = 0; LI[k].end != LI[y].pos; k++) {} if (k == x) x = y; break; }
 				if (LI[i].box) all++, on += LI[i].box == 'X';
 			}
 			p = PE[L].end < lim ? PE[L].end : lim;

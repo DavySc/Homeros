@@ -210,7 +210,7 @@ org: struct: recursive COOKIE_DATA~test TESTS=org~~src/org/org.c~{ rec = has_wor
 org: struct: org-todo counts keywords by case~test TESTS=org~~src/org/org.c~? (fold ? 9 : -1) : i;~? 9 + 0 * fold : i;
 org: struct: COOKIE_DATA checkbox stops the count~test TESTS=org~~src/org/org.c~has_word(a, z, "checkbox", 1)) return;~has_word(a, z, "checkbox", 1) && 0) return;
 org: struct: a blank line before the new heading (auto)~test TESTS=org~~src/org/org.c~int blank = blank_before(pos);~int blank = 0 * blank_before(pos);
-org: struct: the new TODO heading takes the sibling's keyword~test TESTS=org~~src/org/org.c~kw < 0 || kw >= org_done ? org_todo[0] : org_todo[kw]~kw < 0 || kw >= 0 ? org_todo[0] : org_todo[kw]
+org: struct: the new TODO heading takes the sibling's keyword~test TESTS=org~~src/org/org.c~kw < 0 || kw >= org_done ? org_todo[0] : org_todo[kw]~kw < 0 || kw + 1 > 0 ? org_todo[0] : org_todo[kw]
 org: struct: toggle heading removes the stars~test TESTS=org~~src/org/org.c~if (headline(b)) { wrep(b, stars(b) + 1, "", 0); return NULL; }~if (headline(b)) { wrep(b, stars(b), "", 0); return NULL; }
 org: struct: up-heading goes to the parent~test TESTS=org~~src/org/org.c~for (p = h; p && olevel(p) >= l; ) p = bk_move(p);~for (p = h; p && olevel(p) > l; ) p = bk_move(p);
 org: struct: blanks at the end after planning are before the first headline~test TESTS=org~~src/org/org.c~el != ORG_NONE && PE[el].type == ORG_PARAGRAPH && fwd(PE[el].begin, NN) == NN) el = ORG_NONE;~el != ORG_NONE && PE[el].type == ORG_PARAGRAPH && 0) el = ORG_NONE;
