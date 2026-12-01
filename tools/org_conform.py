@@ -261,7 +261,7 @@ def ts_todo(r, open_='<'):
     return t + {'<': '>', '[': ']'}[open_]
 
 
-STEPS = 'rrl<>KJPp}{][uhtx'   # tools/org_todo.el's keys
+STEPS = 'rrl<>KJPp}{][uhtxTM*'   # tools/org_todo.el's keys
 
 
 def gen_list(r):

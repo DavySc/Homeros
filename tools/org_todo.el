@@ -10,6 +10,8 @@
 ;; at 2026-11-19 17:30; run with TZ=UTC.
 ;; emacs -Q --batch -l tools/org_todo.el FILE...
 (require 'org)
+(setq-default indent-tabs-mode nil)   ; Davy's (kitty-core.el)
+(advice-add 'org-list-to-lisp :override (lambda (&rest _) (error "list")))   ; SPC o * on an item: org_struct does not copy org-list-to-subtree (Org's exporter)
 (advice-add 'y-or-n-p :override (lambda (&rest _) t))   ; "Continue?" after ten repeats: yes (the coordinator's call while Davy's card is open)
 (setq org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)"))
       org-log-done 'time org-log-into-drawer t org-enforce-todo-dependencies t
@@ -21,7 +23,8 @@
     (?h . org-insert-heading-respect-content)                 ; SPC o i h
     (?t . org-insert-todo-heading-respect-content)            ; SPC o i t
     (?T . org-insert-todo-heading)                            ; SPC o i T
-    (?* . org-toggle-heading) (?M . org-meta-return)          ; SPC o *, SPC RET
+    (?* . org-toggle-heading)                                 ; SPC o *
+    (?M . (lambda () (if (org-at-table-p) (error "table") (org-meta-return))))   ; SPC RET; in a table org_struct stops (no table editing)
     (?x . org-toggle-checkbox)                                ; C-SPC
     (?P . org-priority-up) (?p . org-priority-down)           ; ciR, cir
     (?} . org-next-visible-heading) (?{ . org-previous-visible-heading)
@@ -58,11 +61,14 @@
               (goto-char (or (byte-to-position (1+ at)) (point-max)))
               (let ((k (cdr (assq d org-struct-keys))))
                 (if k
-                    (condition-case nil   ; a structure command's error leaves the cursor and goes on
-                        (progn (let ((last-command 'none)) (if (commandp k) (call-interactively k) (funcall k)))   ; not a repeat of the key
+                    (condition-case err   ; a structure command's error leaves the cursor and goes on
+                        (progn (org-fold-show-all)   ; Homeros folds nothing: the drawer a note opened is not hidden
+                               (let ((last-command 'none)) (if (commandp k) (call-interactively k) (funcall k)))   ; not a repeat of the key
                                (setq at (1- (position-bytes (point))))
                                (princ (buffer-string)) (princ (format "-- %d\n" at)))
-                      (error (princ (buffer-string)) (princ "-- error\n")))
+                      (error (if (memq (car err) '(error user-error))
+                                 (progn (princ (buffer-string)) (princ "-- error\n"))
+                               (princ (format "!error %S\n" err)) (throw 'stop nil))))   ; Org's own bug (seed 45, a wrong-type-argument): no answer
                   (condition-case err
                       (progn (org-todo-step (if (eq d ?r) 'right 'left))
                              (princ (buffer-string)) (princ "--\n"))

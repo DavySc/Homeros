@@ -821,19 +821,19 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "         :PROPERTIES:\n"
 	  "         :ID: 1\n"
 	  "         :END:\n"
-	  "\t :LOGBOOK:\n"
-	  "\t - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t :END:\n"
+	  "         :LOGBOOK:\n"
+	  "         - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "         :END:\n"
 	  "--\n"
 	  "* DONE a\n"
 	  "CLOSED: [2026-11-19 Thu 17:30]\n"
 	  "         :PROPERTIES:\n"
 	  "         :ID: 1\n"
 	  "         :END:\n"
-	  "\t :LOGBOOK:\n"
-	  "\t - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t :END:\n"
+	  "         :LOGBOOK:\n"
+	  "         - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
+	  "         - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "         :END:\n"
 	  "--\n" },
 	{ 0, "rrrr",
 	  "* TODO [#A] COMMENT x\n",
@@ -891,19 +891,19 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "--\n"
 	  "* WAIT a\n"
 	  " \tSCHEDULED: <2026-11-12 Thu +1w>\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n"
 	  "* TODO a\n"
 	  " \tSCHEDULED: <2026-11-19 Thu +1w>\n"
-	  "\t:PROPERTIES:\n"
-	  "\t:LAST_REPEAT: [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :PROPERTIES:\n"
+	  "        :LAST_REPEAT: [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n" },
 	{ 0, "r",
 	  "* NEXT a\n"
@@ -914,9 +914,9 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  " \t:PROPERTIES:\n"
 	  " \t:ID: 1\n"
 	  " \t:END:\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n" },
 	{ 0, "rrr",
 	  "* TODO a\n"
@@ -1398,6 +1398,308 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "* b\n"
 	  "** b1\n"
 	  "-- 4\n" },
+	/* lists (org-insert-item, org-list-write-struct): split an item at the
+	   cursor, a new item before at the bullet, renumber after it, a counter,
+	   a TODO item's box and its cookies, a descriptive list's " :: ", blank
+	   lines as between the items, a longer bullet shifts the body, blank
+	   lines after the list go, M stops in a table and * on an item, from a
+	   body line, a tab's indentation becomes spaces, a list ended by two
+	   blank lines, an item in a src block is no item, a box with the
+	   bullet's blanks made one, a sublist, the first item's bullet for all,
+	   T before the first item, an item in a drawer */
+	{ 4, "M",
+	  "* h\n"
+	  "- a b\n"
+	  "- c\n",
+	  "* h\n"
+	  "- \n"
+	  "- a b\n"
+	  "- c\n"
+	  "-- 6\n" },
+	{ 0, "M",
+	  "- a\n"
+	  "- b\n",
+	  "- \n"
+	  "- a\n"
+	  "- b\n"
+	  "-- 2\n" },
+	{ 4, "M",
+	  "1. a\n"
+	  "2. b\n",
+	  "1. a\n"
+	  "2. \n"
+	  "3. b\n"
+	  "-- 8\n" },
+	{ 4, "M",
+	  "1. a\n"
+	  "2. [@5] b\n"
+	  "3. c\n",
+	  "1. a\n"
+	  "2. \n"
+	  "5. [@5] b\n"
+	  "6. c\n"
+	  "-- 8\n" },
+	{ 7, "T",
+	  "* h [/]\n"
+	  "- [X] a\n"
+	  "- [ ] b [/]\n"
+	  "  - [X] c\n",
+	  "* h [/]\n"
+	  "- [X] a\n"
+	  "- [ ] b [/]\n"
+	  "  - [X] c\n"
+	  "* TODO \n"
+	  "-- 45\n" },
+	{ 8, "M",
+	  "- t :: d\n"
+	  "- u :: e\n",
+	  "- t :: d\n"
+	  "-  :: \n"
+	  "- u :: e\n"
+	  "-- 11\n" },
+	{ 3, "M",
+	  "- a\n"
+	  "\n"
+	  "- b\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "\n"
+	  "- b\n"
+	  "-- 7\n" },
+	{ 4, "M",
+	  "8. a\n"
+	  "9. b\n"
+	  "   body\n"
+	  "   - sub\n",
+	  "1. a\n"
+	  "2. \n"
+	  "3. b\n"
+	  "   body\n"
+	  "   - sub\n"
+	  "-- 8\n" },
+	{ 5, "M",
+	  "- a\n"
+	  "\n"
+	  "\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "-- 7\n" },
+	{ 3, "M",
+	  "| x | y |\n",
+	  "| x | y |\n"
+	  "-- error\n" },
+	{ 6, "*",
+	  "* h\n"
+	  "- a\n",
+	  "* h\n"
+	  "- a\n"
+	  "-- error\n" },
+	{ 11, "M",
+	  "- a\n"
+	  "  text more\n",
+	  "- a\n"
+	  "  text\n"
+	  "- more\n"
+	  "-- 13\n" },
+	{ 4, "M",
+	  "\t- a\n",
+	  "\t- a\n"
+	  "        - \n"
+	  "-- 15\n" },
+	{ 5, "M",
+	  "- a\n"
+	  "\n"
+	  "\n"
+	  "b\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "b\n"
+	  "-- 7\n" },
+	{ 21, "M",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n"
+	  "* \n"
+	  "-- 34\n" },
+	{ 2, "x",
+	  "-   [ ] a\n",
+	  "- [X] a\n"
+	  "-- 2\n" },
+	{ 9, "M",
+	  "- a\n"
+	  "  - b\n"
+	  "  - c\n"
+	  "- d\n",
+	  "- a\n"
+	  "  - b\n"
+	  "  - \n"
+	  "  - c\n"
+	  "- d\n"
+	  "-- 14\n" },
+	{ 3, "M",
+	  "+ a\n"
+	  "- b\n",
+	  "+ a\n"
+	  "+ \n"
+	  "+ b\n"
+	  "-- 6\n" },
+	{ 0, "T",
+	  "1) a\n"
+	  "2) b\n",
+	  "1) [ ] \n"
+	  "2) a\n"
+	  "3) b\n"
+	  "-- 7\n" },
+	{ 25, "M",
+	  "- [ ] a\n"
+	  ":LOGBOOK:\n"
+	  "- [ ] x\n"
+	  ":END:\n",
+	  "- [ ] a\n"
+	  ":LOGBOOK:\n"
+	  "- [ ] x\n"
+	  "- \n"
+	  ":END:\n"
+	  "-- 28\n" },
+	/* a cursor right after the bullet adds the item before, * on an item
+	   in a src block makes a heading, the cursor on a line made a heading
+	   goes to its start, a cookie that stays is written again (the cursor
+	   in it moves), a bullet one shorter moves a tab-indented body (the tab
+	   becomes spaces), a sublist's items end where the next starts, a
+	   parent's box from its children, ORDERED blocks a box, a block in the
+	   body keeps its indentation */
+	{ 2, "M",
+	  "- a\n",
+	  "- \n"
+	  "- a\n"
+	  "-- 2\n" },
+	{ 18, "*",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "** - a\n"
+	  "#+end_src\n"
+	  "-- 18\n" },
+	{ 6, "*",
+	  "* h\n"
+	  "  text\n",
+	  "* h\n"
+	  "** text\n"
+	  "-- 4\n" },
+	{ 20, "x",
+	  "* h [0/0]\n"
+	  "- [ ] a [0/0]\n",
+	  "* h [1/1]\n"
+	  "- [X] a [0/0]\n"
+	  "-- 23\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  "\t\tx\n",
+	  "1. \n"
+	  "2. a\n"
+	  "\t       x\n"
+	  "-- 3\n" },
+	{ 29, "M",
+	  "2) a\n"
+	  "  - [x] b [/]\n"
+	  "  -  d :: e\n"
+	  "1. one\n",
+	  "1) a\n"
+	  "   - [x] b [/]\n"
+	  "   - d ::\n"
+	  "   - e\n"
+	  "2) one\n"
+	  "-- 35\n" },
+	{ 26, "x",
+	  "* h\n"
+	  "- [ ] a\n"
+	  "  - [X] b\n"
+	  "  - [ ] c\n",
+	  "* h\n"
+	  "- [X] a\n"
+	  "  - [X] b\n"
+	  "  - [X] c\n"
+	  "-- 26\n" },
+	{ 45, "x",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "- [ ] b\n",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "- [ ] b\n"
+	  "-- error\n" },
+	{ 0, "M",
+	  "- a\n"
+	  "  b\n"
+	  "#+begin_quote\n"
+	  "q\n"
+	  "#+end_quote\n"
+	  "- c\n",
+	  "- \n"
+	  "- a\n"
+	  "  b\n"
+	  "#+begin_quote\n"
+	  "q\n"
+	  "#+end_quote\n"
+	  "- c\n"
+	  "-- 2\n" },
+	/* an end in a sublist is as indented as its parent's text, the text
+	   after a sublist moves with it, a body stays right of its bullet,
+	   a parent's box from mixed children, a checked box unchecks */
+	{ 24, "M",
+	  "1. a\n"
+	  "   - b\n"
+	  "   text\n"
+	  "2. c\n",
+	  "1. a\n"
+	  "   - b\n"
+	  "   text\n"
+	  "2. c\n"
+	  "3. \n"
+	  "-- 28\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  "    - s\n"
+	  "    tail\n",
+	  "1. \n"
+	  "2. a\n"
+	  "   - s\n"
+	  "   tail\n"
+	  "-- 3\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  " x\n",
+	  "1. \n"
+	  "2. a\n"
+	  " x\n"
+	  "-- 3\n" },
+	{ 26, "x",
+	  "* h\n"
+	  "- [X] a\n"
+	  "  - [X] b\n"
+	  "  - [X] c\n",
+	  "* h\n"
+	  "- [-] a\n"
+	  "  - [X] b\n"
+	  "  - [ ] c\n"
+	  "-- 26\n" },
 };
 
 /* the timed checks compare two CPU times taken on one runner, so its
@@ -1505,6 +1807,12 @@ int main(void)
 			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 5, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines on */
 			{ "#+A: [[https://x.org/a][one\n#+begin_src c\nint x;\n#+end_src\n#+C: two]] y\n", 60, ORG_OPEN_ERROR, 0, "No link found" },   /* paragraphs fold case */
 			{ "#+A: [[https://x.org/a][one\n#+begin_e\n#+C: two]] y\n", 38, ORG_OPEN_LINK, 0, "https //x.org/a" },
+			{ "* x\nCLOSED: [2026-11-27 Fri 10:00]\n* COMMENT Hidden\n*[[tgt]] b*\n<URL:[[a\nb]]]\n#+A: [[https://x.org/a][one\n#B: x\n#+C: two]] y", 113, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* a last line with no newline, counted back to the cursor (PR 178 review) */
+			{ "* TODO Task\n* \n:PROPERTIES:\n      xCLOSED:  <%%(diary-float t 4 2) x 10:00-11:00> DEADLINE:<%%()]>\n\n:CUSTOM_ID: other\n* [[a][[fn:1]]] [#A]\n:END:\n- [[A b]]\n#+A: [[ttps://x.org/a][one\n#+B: x\n   CLOSED:  <%%()> scheduled:\t[2026-08-04 -2d  Sun]\n   CLOCK: [2026-11-13]--[2345-13-25 -2d .+1d Sun] =>  1:30\n* \n  CLOSED:<0999-11-13 --3w-11:00> DEADLINE: [2345-00-02]\n#+C: two]] y\nhttp://x.org/a_(b) [[(nope)]]and _\nCLOCK: [2026-03-24 123:45 +1d -2d]--[0999-13-08 .+1d 9:00-10:30 9:00>\n* DONE [#A] x\n:PROPERTIES:\n  CLOCK:\t[2345-10-26 9:00 x]y> x\n\n:custom_id: cid\n:END:\n#+begin_comment\n* TODO Task\n:PROPERTIES:\n:custom_id: cid\n:END:\n ", 160, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: ttps://x.org/a" },   /* the margin line of backward-paragraph */
+			{ "** [fn:n] :t}ag:x:\nCLOSE\xcc\x81""D: [2026-11-27 Fri 10:00]\n:PROPERTIES:\n:CUSTOM_ID: other\n:END:\n[[Lattice]] _\n<<tgt>>\n* COMMENT Hidden\n[[(nope)]]http://x.org/a_(b) [[#nope]>]\nCLOCK: [2026-11-27 Fri 10:00]--[2026-11-27 Fri 11:00] =>  1:00\n:END:\n* x\n* NEXTLattice\n<2026-11-27 Fri>\n=[[tgt]]= [[Head one]]\n[fn::a *b* [[tgt]]] [[radi]] [fn:n]\n#+begin_verse\n ", 89, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: Lattice" },   /* text glued to a keyword is no title */
+			{ "** https://x.org/a :tag:x: \n* head  onex  [fn:m: inline def]\n- [ ]  <<<Order theory>>> +s+\n#+CAPTION[[fn:n]]: order  theory<<<radio>>>\n#+end_comment\n* [[Order\n theory]]\nhttp://a(b [[Tgt]] [[*Lattice]] {{{\n#+name: name\n#+TITLE: [%] <2026-11-27 Fri>\n*b* see [[HT\xc3\xa9""TPS:://x]] $x$ <<<rradio>>>\n\\_ [[Task]] {{{m}}} https://x.org/a\n* head  one\n#+begin_src c\na (ref:ref)\n ", 26, ORG_OPEN_OFFER, 0, "" },   /* a title ends before its tags */
+			{ "# <http:\nd\nb\n# >\n[FN:x]\n#+m:", 13, ORG_OPEN_LINK, 0, "http db# " },   /* [FN: separates paragraphs too */
+			{ "=[[t]]\xe2\x80\x83""= ", 1, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: t" },   /* an em space before = closes no verbatim */
 			/* what each part of the grammar decides, each answer Org's */
 			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
 			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },

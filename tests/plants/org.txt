@@ -47,7 +47,7 @@ org: colours: after an export snippet, the scan goes on inside it (against Org; 
 org: colours: the caption's bracket closed by the first ]: (not the last) (against Org; PR 83 review)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~for (size_t j = e; j > k + 1 && x == ORG_NONE; j--) if (S[j - 1] == ']' && j < e && S[j] == ':') x = j + 1;~for (size_t j = k + 2; j < e && x == ORG_NONE; j++) if (S[j - 1] == ']' && S[j] == ':') x = j + 1;
 org: todo: a property name's prefix counts (PR 93 review)~test TESTS=org~~src/org/org.c~ || S[q + 1 + k] != ':') continue;~) continue;
 org: todo: range end minutes below 0 not carried (PR 93 review)~test TESTS=org~~src/org/org.c~		if (mi < 0) mi += 60, h--;~
-org: todo: indent never uses tabs (PR 93 review)~test TESTS=org~~src/org/org.c~	for (; c >= 8 && k < 48; c -= 8) b[k++] = '\t';~
+org: todo: indent uses spaces, as Davy's indent-tabs-mode nil~test TESTS=org~~src/org/org.c~	static const char sp[] = "                ";~	static const char sp[] = "\t               ";
 org: todo: COMMENT goes before the priority (PR 93 review)~test TESTS=org~~src/org/org.c~ (S[q + 4] == ' ' || ateol(blanks(q + 4)))) p = q + 4;~ (S[q + 4] == ' ' || ateol(blanks(q + 4)))) p = p;
 org: todo: a stamp in a table row is no agenda stamp (PR 93 review)~test TESTS=org~~src/org/org.c~t == ORG_TABLE_ROW || ~
 org: todo: planning read case-folded by org-todo (PR 93 review)~test TESTS=org~~src/org/org.c~	return (fold ? planningl(p) : is(q, "CLOSED:")~	return (fold + 1 ? planningl(p) : is(q, "CLOSED:")
@@ -222,3 +222,34 @@ org: struct: a heading inserted before the first one~test TESTS=org~~src/org/org
 org: struct: same-level motion skips deeper headings~test TESTS=org~~src/org/org.c~< N && hlevel(p) >= l; p += cmd == ']')~< N && hlevel(p) >= 1; p += cmd == ']')
 org: struct: a keyword at the line's end gets a space~test TESTS=org~~src/org/org.c~if (CUR == k && ateol(CUR)) wins(CUR, " ");~if (CUR == k && ateol(CUR) && 0) wins(CUR, " ");
 org: struct: a moved subtree keeps every byte (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=30~~src/org/org.c~	wrep(p, p, txt, k);~	wrep(p, p, txt, k - (k > 6));
+org: list: an ordered bullet is one more than the one before~test TESTS=org~~src/org/org.c~pv != ORG_NONE ? strtoull(x, NULL, 10) + 1 : 1ULL~pv != ORG_NONE ? strtoull(x, NULL, 10) + 0 : 1ULL
+org: list: a counter numbers its item~test TESTS=org~~src/org/org.c~if (LI[i].ca && digit(LI[i].ca)) d =~if (0 && digit(LI[i].ca)) d =
+org: list: a child sits under its parent's text~test TESTS=org~~src/org/org.c~(bs ? bs : bul_len(LI[i].up)) + LI[LI[i].up].ind~(bs ? bs : 2) + LI[LI[i].up].ind
+org: list: an end inside an item is as indented as its text~test TESTS=org~~src/org/org.c~if (!eadd(up == ORG_NONE ? 0 : LI[up].ind + 2, e)) return;~if (!eadd(0, e)) return;
+org: list: the text after a sublist follows its item~test TESTS=org~~src/org/org.c~delta = mi == (size_t)-1 ? 0 : (long)LI[k].ind - (long)mi;~delta = 0;
+org: list: a shifted body stays right of its bullet~test TESTS=org~~src/org/org.c~m = (long)LI[i].ind + 1;~m = 0;
+org: list: the cursor at a new bullet goes after it~test TESTS=org~~src/org/org.c~if (at) CUR = s + k;   /* insert-before-markers */~if (at && 0) CUR = s + k;   /* insert-before-markers */
+org: list: an item moves to its column~test TESTS=org~~src/org/org.c~if (LI[i].ind != ind(p)) wrep(p, blanks(p), "", 0), indent(p, LI[i].ind);~if (0) wrep(p, blanks(p), "", 0), indent(p, LI[i].ind);
+org: list: a tab across the column becomes spaces~test TESTS=org~~src/org/org.c~if (c > col) indent(x - 1, col - pc), x += col - pc - 1;~if (0) indent(x - 1, col - pc), x += col - pc - 1;
+org: list: two blank lines end the list from inside them~test TESTS=org~~src/org/org.c~if (e >= b) { p = e > b ? prevl(x) : p; break; }~if (e >= b) { break; }
+org: list: at the bullet's end the new item goes before~test TESTS=org~~src/org/org.c~int beforep = pos <= (~int beforep = pos < (
+org: list: blank lines as between the items~test TESTS=org~~src/org/org.c~blank_nb = count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);~blank_nb = 0 * count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);
+org: list: blank lines after the list go~test TESTS=org~~src/org/org.c~if (iend < pos) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;~if (0) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;
+org: list: the cursor goes to the new item~test TESTS=org~~src/org/org.c~CUR = a + lb + lm;~CUR = a + lb;
+org: list: a descriptive list's new item gets " :: "~test TESTS=org~~src/org/org.c~desc = !ordered && (item_match~desc = !ordered && 0 && (item_match
+org: list: M in a table stops~test TESTS=org~~src/org/org.c~r = PE[j].type == ORG_TABLE && PE[j].cbeg != ORG_NONE;~r = 0;
+org: list: an item in a src block is no item~test TESTS=org~~src/org/org.c~r = (j = at_point(b)) != ORG_NONE && (PE[j].type == ORG_ITEM || PE[j].type == ORG_PLAIN_LIST);~r = (j = at_point(b)) != ORG_NONE || 1;
+org: list: a line made a heading puts the cursor at its start~test TESTS=org~~src/org/org.c~wrep(b, x + k, r, l + 2 + k);~wrep(b, x, r, l + 2);
+org: list: a checkbox cookie is written even when it stays~test TESTS=org~~src/org/org.c~if (!same || k != z - a~if ((!same && 0) || k != z - a
+org: list: items end only once their indentation is known~test TESTS=org~~src/org/org.c~	lfinish();¶	assoc_end();¶	return bot;~	assoc_end();¶	lfinish();¶	return bot;
+org: list: a parent's box follows its children~test TESTS=org~~src/org/org.c~LI[pl[i]].box = (sp && x) || d ? '-' :~LI[pl[i]].box = d ? '-' :
+org: list: ORDERED blocks a box after an unchecked one~test TESTS=org~~src/org/org.c~if (!ordered || k >= LN) return ORG_NONE;~if (!ordered || 1) return ORG_NONE;
+org: list: a checked box unchecks~test TESTS=org~~src/org/org.c~ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';~ref = 'X';
+org: list: a T item gets a box~test TESTS=org~~src/org/org.c~if (checkbox) memcpy(txt + k, "[ ] ", 4), k += 4;~if (0) memcpy(txt + k, "[ ] ", 4), k += 4;
+org: open: bpara: no margin line~test TESTS=org~~src/org/org.c~	return y < 2 || S[y - 2] == '\n' ? y - 1 : y;~	return y;
+org: open: lines: a last partial line not counted~test TESTS=org~~src/org/org.c~	size_t k = a < z && S[z - 1] != '\n';~	size_t k = 0;
+org: open: global: backward lines to the line's start~test TESTS=org~~src/org/org.c~z = lines(bpara(pos), pos);~z = lines(bpara(pos), bol(pos));
+org: open: title: text glued to the keyword is a title~test TESTS=org~~src/org/org.c~		if (k > r && !is(r, " ")) continue;¶~
+org: open: title: tags end not given~test TESTS=org~~src/org/org.c~		*gz = *ga == ORG_NONE ? ORG_NONE : k;~		*gz = *ga == ORG_NONE ? ORG_NONE : eol(r);
+org: open: paragraphs: [FN: separates under case folding~test TESTS=org~~src/org/org.c~if (k(q, "[fn:") && (x = names(q + 4))~if (is(q, "[fn:") && (x = names(q + 4))
+org: open: emphasis: a closer after an em space closes nothing~test TESTS=org~~src/org/org.c~S[c] == S[p] && !sp(uni_prev(S, N, c)) && post(c + 1)~S[c] == S[p] && !sp(c - 1) && post(c + 1)
