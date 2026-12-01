@@ -242,8 +242,9 @@ def gen_open(r):
                                      '- [ ] ' + para(2), '1. [@3] ' + para(2), '- ' + para(1) + ' :: ' + para(2), '#+begin_verse',
                                      '#+end_verse', 'CLOCK: [2026-11-27 Fri 10:00]--[2026-11-27 Fri 11:00] =>  1:00',
                                      ':PROPERTIES:', ':END:', ':x: ' + para(1), '#+TITLE: ' + para(2), '#+begin_example',
-                                     'a (ref:ref)', '#+end_example', '[fn:2] ' + para(2), para(2) + ' \\\\', '#+begin_comment', '#+end_comment']))
-    return '\n'.join(out) + r.choice(['\n', ''])
+                                     'a (ref:ref)', '#+end_example', '[fn:2] ' + para(2), para(2) + ' \\\\', '#+begin_comment', '#+end_comment',
+                                     '#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y', '# <https://x.org/a\n# b\n# c>']))
+    return r.choice(['', '', '', '\n\n']) + '\n'.join(out) + r.choice(['\n', '', '\n '])   # blanks before the first element; after the last
 
 
 def ts_todo(r, open_='<'):

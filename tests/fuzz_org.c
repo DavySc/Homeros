@@ -171,11 +171,17 @@ static void check_fx(const char *s, size_t n, const uint8_t *d, size_t dn)
 }
 
 /* org_open ends (libFuzzer's timeout catches a loop), lands in the text
-   and writes a string */
+   and writes a string; the text in a block of its size, so ASan sees a
+   read past it (s is far larger) */
 static void check_open(const char *s, size_t n, size_t pos)
 {
 	OrgOpen o;
-	if (org_open(s, n, pos, &o)) return;
+	char *c = malloc(n);
+	if (!c) return;
+	memcpy(c, s, n);
+	int r = org_open(c, n, pos, &o);
+	free(c);
+	if (r) return;
 	if (o.kind < ORG_OPEN_GOTO || o.kind > ORG_OPEN_MENU || (o.kind == ORG_OPEN_GOTO && o.pos > n) || !memchr(o.s, 0, sizeof o.s)) abort();
 }
 

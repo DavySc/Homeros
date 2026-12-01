@@ -401,6 +401,28 @@ static size_t counter(size_t p)
 	else if (c < N && up(S[c]) >= 'A' && up(S[c]) <= 'Z') c++;
 	return c > p && c < N && S[c] == ']' ? c + 1 : 0;
 }
+/* org-list-full-item-re at x, past a bullet's blanks: past the counter
+   \[@\(?:start:\)?\([0-9]+\|[A-Za-z]\)\][ \t]* and the checkbox \[[ X-]\]\(?:[ \t]+\|$\),
+   the checkbox in *cb (ORG_NONE when none); fold: the parser's case-fold-search, not font-lock's */
+static size_t cookies(size_t x, int fold, size_t *cb)
+{
+	size_t c;
+	if (lit(x, "[@") && ((c = (fold ? lit(x + 2, "start:") : x + 8 <= N && !memcmp(S + x + 2, "start:", 6)) ? counter(x + 8) : 0) ||
+	                     (c = counter(x + 2))))
+		x = blanks(c);
+	*cb = ORG_NONE;
+	if (x + 2 < N && S[x] == '[' && S[x + 2] == ']' && (S[x + 1] == ' ' || S[x + 1] == '-' || S[x + 1] == 'X' || (fold && S[x + 1] == 'x')) &&
+	    (ateol(x + 3) || blank(x + 3)))
+		*cb = x, x = blanks(x + 3);
+	return x;
+}
+/* and its tag \(.*\)[ \t]+::\(?:[ \t]+\|$\) from x: the tag's end, or ORG_NONE */
+static size_t tagend(size_t x)
+{
+	for (size_t r = eol(x); r > x + 1; r--)
+		if (r + 1 < N && S[r] == ':' && S[r + 1] == ':' && blank(r - 1) && (blank(r + 2) || ateol(r + 2))) return r - 1;
+	return ORG_NONE;
+}
 
 /* org-element--list-struct from the item at p: appends the items to it[] */
 static void list_struct(size_t p, size_t lim)
@@ -485,25 +507,13 @@ static void element(OrgNode *e, size_t q, size_t lim, int mode, size_t *st, size
 	size_t f, r, name;
 	if (mode == M_ITEM) {               /* org-element-item-parser */
 		Item *x = find_item(*st, *stn, q);
-		size_t end = x ? x->end : lim, t = blanks(q), u = t + 1, tag = ORG_NONE, me, c;
+		size_t end = x ? x->end : lim, t = blanks(q), u = t + 1, c;
 		end = end == bol(end) ? end : nextl(end);
 		if (end > lim) end = lim;
 		int ordered = digit(t);             /* org-list-full-item-re; org-item-re allows no letters */
 		if (ordered) { while (digit(u)) u++; u++; }
-		u = blanks(u);
-		if (lit(u, "[@") && ((c = lit(u + 2, "start:") ? counter(u + 8) : 0) || (c = counter(u + 2))))
-			u = blanks(c);
-		if (u + 2 < N && S[u] == '[' && S[u + 2] == ']' &&     /* (\[[ X-]\])([ \t]+|$) */
-		    (S[u + 1] == ' ' || up(S[u + 1]) == 'X' || S[u + 1] == '-') && (ateol(u + 3) || blank(u + 3)))
-			u = blanks(u + 3);
-		me = u;
-		for (size_t j = eol(u); j >= u + 3; j--)   /* (.*)[ \t]+::([ \t]+|$) */
-			if (S[j - 2] == ':' && S[j - 1] == ':' && blank(j - 3) && (ateol(j) || blank(j))) {
-				tag = u; me = blanks(j);
-				break;
-			}
-		size_t cb = ORG_NONE, ce = ORG_NONE;
-		c = fwd(tag != ORG_NONE && ordered ? tag : me, end);
+		size_t z = tagend(u = cookies(blanks(u), 1, &c)), cb = ORG_NONE, ce = ORG_NONE;
+		c = fwd(z == ORG_NONE || ordered ? u : blanks(z + 3), end);   /* an ordered item's tag is no tag */
 		if (c != end) { cb = bol(c) == q ? c : bol(c); ce = nextl(back(end)); }
 		*e = (OrgNode){ q, q, cb, ce, end, 0, ORG_ITEM };
 		return;
@@ -1692,16 +1702,7 @@ static void fontify(Scan *c)
 	   \(?:\[@\(?:start:\)?\([0-9]+\|[A-Za-z]\)\][ \t]*\)?\(\[[ X-]\]\)\(?:[ \t]+\|$\) */
 	x = one(b, "-+*") ? b + 1 : ORG_NONE;
 	if (digit(b) || alpha(b)) x = digit(b) ? digits(b, e) : b + 1, x = one(x, ".)") ? x + 1 : ORG_NONE;
-	if (x != ORG_NONE && (x == e || blank(x))) {
-		x = blanks(x);
-		if (is(x, "[@")) {
-			size_t v = x + 2 + 6 * is(x + 2, "start:");
-			p = digit(v) ? digits(v, e) : alpha(v) ? v + 1 : v;
-			if (p > v && p < e && S[p] == ']') x = blanks(p + 1);
-		}
-		if (is(x, "[") && one(x + 1, " X-") && is(x + 2, "]") && (x + 3 == e || blank(x + 3)))
-			set(x, x + 3, FACE_ORG_CHECKBOX);
-	}
+	if (x != ORG_NONE && (x == e || blank(x)) && (cookies(blanks(x), 0, &p), p != ORG_NONE)) set(p, p + 3, FACE_ORG_CHECKBOX);
 	for (p = l; p < e; p++) {   /* \[\([0-9]*%\)\]\|\[\([0-9]*\)/\([0-9]*\)\] */
 		if (S[p] != '[') continue;
 		x = digits(p + 1, e);
@@ -2643,10 +2644,17 @@ const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now
    footnote or a headline leads.  The object under the cursor is found as
    org-element-context finds it: Org's object lexer (org-element--object-lex)
    over the element's contents, moving into the object holding the cursor.
-   Known differences: link types and the TODO keywords match case and all,
-   where Org folds case (it finds http in HTTP:x); a coderef's label is
-   always (ref:%s) (a block's -l switch is not read); a [[/regexp/]] search
-   (an occur tree in Org) searches its words as a heading's ---- */
+   Known differences: a coderef's label is always (ref:%s) (a block's -l
+   switch is not read); a [[/regexp/]] search (an occur tree in Org)
+   searches its words as a heading's; objects nest 64 deep at most; a
+   footnote definition right after an affiliated keyword is one (Org parses
+   it there as a paragraph when asked at point, not in the whole buffer);
+   \< takes no boundary between two scripts' word characters (Emacs's
+   word-separating-categories: Org finds http right after an Arabic digit); under a
+   heading, off its line, Org's tags branch reads a stale match (tags, or
+   "Search failed"); and where Org loops forever (a one-character radio
+   link at a line's start with an object glued to it, asked on the object)
+   this ends ---- */
 
 static size_t LO, PT, NN;   /* the narrowed text's start (N its end), the lexer's point, the text's length */
 static size_t (*RT)[2], RN, RCAP;   /* the radio targets' values (org-target-link-regexp), longest first */
@@ -2949,18 +2957,6 @@ static size_t at_point(size_t pos)
 	}
 	return par;
 }
-/* [ \t]+\(:[[:alnum:]_@#%:]+:\) then [ \t]*$, or [ \t]*$, at q: the tags'
-   [*ga, *gz) (ORG_NONE when none) */
-static int tail(size_t q, size_t *ga, size_t *gz)
-{
-	size_t b = blanks(q), x = b + 1;
-	*ga = *gz = ORG_NONE;
-	if (ateol(b)) return 1;
-	if (b == q || S[b] != ':') return 0;
-	while (x < N && (one(x, ":_@#%") || anum(x))) x = nextc(x);
-	if (x < b + 3 || S[x - 1] != ':' || !ateol(blanks(x))) return 0;
-	return *ga = b, *gz = x, 1;
-}
 /* org-complex-heading-regexp on the headline h, case matters: the title
    (match 4) in [*a, *z) and the tags (match 5) in [*ga, *gz), ORG_NONE
    when none */
@@ -2977,10 +2973,11 @@ static void title(size_t h, size_t *a, size_t *z, size_t *ga, size_t *gz)
 		}
 		if (step < 2 && is(r, " ") && is(s = spaces(r), "[#") && s + 3 < N && S[s + 2] != '\n' && S[s + 3] == ']') r = s + 4;
 		else if (step == 1) continue;
-		if (tail(r, ga, gz)) return;   /* (?: +\(.*?\))?? takes nothing when it can */
-		if (!is(r, " ")) continue;
-		for (s = spaces(r), r = s; !tail(r, ga, gz); r = nextc(r)) ;
-		*a = s; *z = r;
+		*ga = tags(r, eol(r), &k);   /* the tags, and where the blanks before them (or the line's end) start */
+		*gz = *ga == ORG_NONE ? ORG_NONE : k;
+		for (k = *ga == ORG_NONE ? k : *ga; k > r && blank(k - 1); k--) ;
+		if (k > r && !is(r, " ")) continue;
+		if (k > r) *a = spaces(r), *z = k;   /* (?: +\(.*?\))?? takes nothing when it can */
 		return;
 	}
 }
@@ -2991,18 +2988,10 @@ static size_t EL;    /* and its element (org-element-at-point) */
    [*a, *z), or 0 */
 static int itag(size_t l, size_t *a, size_t *z)
 {
-	size_t x = blanks(l), y, r;
+	size_t x = blanks(l), y;
 	if (!one(x, "-+*") || !(blank(x + 1) || ateol(x + 1))) return 0;
-	x = blanks(x + 1);
-	if (is(x, "[@")) {   /* \[@\(?:start:\)?\([0-9]+\|[a-zA-Z]\)\][ \t]* */
-		y = x + 2 + 6 * lit(x + 2, "start:");
-		y = digit(y) ? digits(y, N) : y + alpha(y);
-		if (y > x + 2 && is(y, "]")) x = blanks(y + 1);
-	}
-	if (is(x, "[") && one(x + 1, " X-") && is(x + 2, "]") && (blank(x + 3) || ateol(x + 3))) x = blanks(x + 3);
-	for (r = eol(x); r > x + 1; r--)   /* \(.*\)[ \t]+::\(?:[ \t]+\|$\) */
-		if (is(r, "::") && blank(r - 1) && (blank(r + 2) || ateol(r + 2))) return *a = x, *z = r - 1, 1;
-	return 0;
+	x = cookies(blanks(x + 1), 1, &y);
+	return (*z = tagend(x)) != ORG_NONE && (*a = x, 1);
 }
 /* org-element-context at pos, in OB: the objects it moved into and, last,
    the one it returns; how many (0: it returns the element EL, ORG_NONE
@@ -3285,7 +3274,7 @@ static void open_link(const Obj *k, OrgOpen *o)
 {
 	char *path;
 	size_t i, n, t = 0;   /* the type's length, which the parser takes in any case */
-	if (!qcopy(k->la, k->lz, k->f == 'b' ? ' ' : 0)) return say(o, -1, 0, "%s", "");
+	if (!qcopy(k->la, k->lz, k->f == 'b' || k->f == 'r' ? ' ' : 0)) return say(o, -1, 0, "%s", "");   /* a radio link's words split at any whitespace */
 	if (k->f == 'r') {
 		if (!split(Q)) return say(o, -1, 0, "%s", "");
 		return rsearch(o, Q);
@@ -3410,17 +3399,35 @@ static void from_string(const char *pre, size_t a, size_t z, OrgOpen *o)
 	S = s, N = nn, RN = rn;
 	free(t);
 }
+/* count-lines */
+static size_t lines(size_t a, size_t z)
+{
+	size_t k = a < z && S[z - 1] != '\n';
+	while (a < z) k += S[a++] == '\n';
+	return k;
+}
+/* backward-paragraph, paragraph-start being paragraph-separate (Org's) */
+static size_t bpara(size_t pos)
+{
+	size_t x, y;
+	if (!pos) return 0;
+	if (S[pos - 1] == '\n' && (pos < 2 || S[pos - 2] == '\n') && !separate(pos, N)) return pos - 1;
+	for (x = bol(pos - 1); x > 0 && separate(x, N); x = prevl(x)) ;
+	for (y = x; y > 0 && (y = prevl(y), !separate(y, N)); ) ;
+	if (!x || !separate(y, N)) return 0;   /* none: the buffer's start */
+	while (separate(y, N)) y = nextl(y);
+	return y < 2 || S[y - 2] == '\n' ? y - 1 : y;   /* "If line before paragraph is just margin, back up to there" */
+}
 /* org-open-at-point-global: a link (org-link-any-re) or a date around pos */
 static void global(size_t pos, OrgOpen *o)
 {
-	size_t x = bol(pos), lo, hi, k = 0, z, fa = 0, fd = 0, v, w;
+	size_t x = bol(pos), lo, hi, k, z, fa = 0, fd = 0, v, w;
 	while (x < N && separate(x, N)) x = nextl(x);   /* forward-paragraph's lines */
 	for (x = nextl(x); x < N && !separate(x, N); x = nextl(x)) ;
-	for (lo = pos; lo < x; lo++) k += S[lo] == '\n';
-	k += x == N && N && S[N - 1] != '\n';
-	for (lo = bol(pos), hi = eol(pos), z = k; z-- > 0; ) lo = prevl(lo), hi = eol(nextl(hi));
+	k = lines(pos, x), z = lines(bpara(pos), pos);
+	for (lo = bol(pos), hi = eol(pos), z = k > z ? k : z; z-- > 0; ) lo = prevl(lo), hi = eol(nextl(hi));
 	N = hi;
-	for (x = lo; x <= pos; x = z > x ? z : nextc(x)) {
+	for (x = lo; x <= pos && x < N; x = z > x ? z : nextc(x)) {
 		z = is(x, "[[") ? uri(x + 2, x + 2, &v, &w, 0, &fd) : S[x] == '<' ? angle(x, &fa) : wstart(x) ? plain(x) : 0;
 		if (!z || z < pos) continue;
 		Obj l;   /* org-link-open-from-string: the link parsed alone (it parses as one), opened here */
@@ -3479,7 +3486,10 @@ int org_open(const char *s, size_t n, size_t pos, OrgOpen *o)
 		if (t == ORG_CLOCK || t == ORG_COMMENT || t == ORG_COMMENT_BLOCK || t == ORG_FOOTNOTE_DEFINITION || t == ORG_HEADLINE ||
 		    t == ORG_KEYWORD || t == ORG_NODE_PROPERTY || t == ORG_PLANNING || t == ORG_SRC_BLOCK) break;
 	}
-	int t = k ? OB[k - 1].t : el == ORG_NONE ? -1 : PE[el].type, on = 0;
+	x = nextl(pos);   /* org-element--parse-to: nil in the blanks at the buffer's start, and in those at its end that no
+	                     element's parser took (after a planning or clock line) the section, which Org does not follow */
+	int none = fwd(0, x) == x || (EL != ORG_NONE && PE[EL].type == ORG_PARAGRAPH && fwd(PE[EL].begin, NN) == NN);
+	int t = none ? -1 : k ? OB[k - 1].t : el == ORG_NONE ? -1 : PE[el].type, on = 0;
 	OrgTs v;
 	if (!k) EL = el;
 	if (!k && t == ORG_HEADLINE) title(PE[el].begin, &a, &z, &x, &r);

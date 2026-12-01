@@ -1182,6 +1182,37 @@ int main(void)
 		CHECK(!org_open(l, 614, 0, &r) && r.kind == ORG_OPEN_ERROR && !strcmp(r.s, "Link too long to open"));
 		CHECK(!org_open(l, 500, 0, &r) && r.kind == ORG_OPEN_LINK && strlen(r.s) == 500);
 	}
+	{   /* texts alone, each in a block of its size so ASan sees a read past it; Emacs's answers */
+		static const struct { const char *t; size_t at; int kind; size_t to; const char *s; } one[] = {
+			{ "# x", 3, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "\n\n\n* a\nb\n", 1, ORG_OPEN_ERROR, 0, "No link found" },   /* before the first element */
+			{ "* a\nSCHEDULED: <2026-11-22 Sun>\n ", 33, ORG_OPEN_ERROR, 0, "No link found" },   /* the section */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 36, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines back */
+			/* what each part of the grammar decides, each answer Org's */
+			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
+			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[a \nb]]", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: a b" },
+			{ "[[\\\\]]\xc3\xa9\xc3\xa9", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: \\" },
+			{ "#+<URL:ftp.>", 0, ORG_OPEN_ERROR, 0, "Garbage after link in \"ftp://ftp.\" (\".\")" }, { "#+]:tel:\\", 8, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "<<<a b>>> a\nb\n", 10, ORG_OPEN_GOTO, 0, "" }, { "<<<radi>>>radic", 11, ORG_OPEN_ERROR, 0, "No link found" },
+			{ ":PROPERTIES:\n:CUSTOM_ID: cid\n:END:\n[[#C]]", 35, ORG_OPEN_ERROR, 0, "No match for custom ID: C" },
+			{ "#+begin_verse\n[[x][a\n\nb]]\n#+end_verse", 14, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: x" },
+			{ "@@a-b:[[x]]@@\n", 6, ORG_OPEN_ERROR, 0, "No link found" }, { "{{{a_b([[x]])}}}\n", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[~x]]\n", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: ~x" },
+			{ "[[file:///x]]\n", 0, ORG_OPEN_FILE, 0, "/x" }, { "[[file://c:/x]]\n", 0, ORG_OPEN_FILE, 0, "c:/x" },
+			{ "# me@.x\n", 2, ORG_OPEN_ERROR, 0, "No link found" }, { "- [@3]=[[x]]= :: d\n", 7, ORG_OPEN_ERROR, 0, "No link found" }, { "* COMMENT=[[x]]=\n", 10, ORG_OPEN_OFFER, 0, "" },
+			{ "=<<<a>>>= <<<a>>> a\n", 18, ORG_OPEN_GOTO, 10, "" },
+		};
+		for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
+			size_t n = strlen(one[i].t);
+			char *b = malloc(n);
+			OrgOpen r;
+			CHECK(b);
+			memcpy(b, one[i].t, n);
+			CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos == one[i].to : r.kind > ORG_OPEN_ERROR || !strcmp(r.s, one[i].s)));
+			free(b);
+		}
+	}
 	size_t k = 1;
 	OrgNode *e = org_parse("", 0, &k);
 	CHECK(e && k == 0);
