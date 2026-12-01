@@ -42,11 +42,11 @@ static struct bad { unsigned long long h; int k; } *bad;
 static size_t nbad;
 
 /* a fragment's SVG, dir/ltximg-<h>.svg, for h; else the batch's own
-   files, dir/ltximg-<pid>.ext, and page p's SVG, dir/ltximg-<pid>-<p>.svg */
+   files, dir/ltximg-<pid>.ext, and page p's, dir/ltximg-<pid>-<p>.ext */
 static char *name(char *f, const char *dir, unsigned long long h, int p, const char *ext)
 {
 	if (h) snprintf(f, PATH_MAX, "%s/ltximg-%016llx.svg", dir, h);
-	else if (p) snprintf(f, PATH_MAX, "%s/ltximg-%ld-%d.svg", dir, (long)getpid(), p);
+	else if (p) snprintf(f, PATH_MAX, "%s/ltximg-%ld-%d.%s", dir, (long)getpid(), p, ext);
 	else snprintf(f, PATH_MAX, "%s/ltximg-%ld.%s", dir, (long)getpid(), ext);
 	return f;
 }
@@ -88,15 +88,15 @@ static void step(void *ctx, int stream, const char *out, size_t n)
 	/* a page per fragment, or a fragment that ended its preview made more
 	   and every one after it would show its neighbour's */
 	FileId id;
-	n = n || file_id(name(f, b.dir, 0, b.n + 1, NULL), &id) || id.exists;
+	n = n || file_id(name(f, b.dir, 0, b.n + 1, "svg"), &id) || id.exists;
 	/* each renamed into place, where a lookup finds another editor's
 	   before this list */
 	for (int i = 0; i < b.n; i++)
-		if (n || rename(name(f, b.dir, 0, i + 1, NULL), name(g, b.dir, b.h[i], 0, NULL)))
+		if (n || rename(name(f, b.dir, 0, i + 1, "svg"), name(g, b.dir, b.h[i], 0, "svg")))
 			mark(b.h[i], b.n > 1 ? 1 : 2);
 	static const char *const ext[] = { "tex", "aux", "log", "dvi" };
 	for (int i = 0; i < 4; i++) remove(name(f, b.dir, 0, 0, ext[i]));
-	for (int i = 0; i <= b.n; i++) remove(name(f, b.dir, 0, i + 1, NULL));
+	for (int i = 0; i <= b.n; i++) remove(name(f, b.dir, 0, i + 1, "svg"));
 	b.n = b.svg = 0;
 	core_changed = 1;
 }
@@ -130,7 +130,7 @@ const char *image_latex(const char *tex, size_t n, const char *head, uint32_t fg
 	h += !h;   /* 0 names the batch's own files */
 	if (strlen(dir) >= sizeof b.dir) return NULL;
 	FileId id;
-	if (!file_id(name(svg, dir, h, 0, NULL), &id) && id.exists) return svg;
+	if (!file_id(name(svg, dir, h, 0, "svg"), &id) && id.exists) return svg;
 	for (size_t i = 0; i < nbad; i++)
 		if (bad[i].h == h && (k = bad[i].k) == 2) return NULL;
 	for (int i = 0; i < b.n; i++)

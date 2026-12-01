@@ -33,7 +33,7 @@ latex: a fragment given up is tried again~test TESTS=image~~src/image/latex.c~(k
 latex: a failed batch gives up all its fragments~test TESTS=image~~src/image/latex.c~mark(b.h[i], b.n > 1 ? 1 : 2);~mark(b.h[i], 2);
 latex: a fragment to be tried alone joins a batch~test TESTS=image~~src/image/latex.c~ || b.alone || k)) return NULL;~)) return NULL;
 latex: a queued fragment queued again~test TESTS=image~~src/image/latex.c~if (b.h[i] == h) return NULL;   /* rendering */~if (b.h[i] == h) break;
-latex: an extra page goes unnoticed~test TESTS=image~~src/image/latex.c~b.n + 1, NULL), &id) || id.exists;~b.n + 1, NULL), &id);
+latex: an extra page goes unnoticed~test TESTS=image~~src/image/latex.c~b.n + 1, "svg"), &id) || id.exists;~b.n + 1, "svg"), &id);
 latex: page numbers padded past 9 pages~test TESTS=image~~src/image/latex.c~%%1p.svg~%%p.svg
 latex: the pages of a failed batch stay~test TESTS=image~~src/image/latex.c~for (int i = 0; i <= b.n; i++) remove~for (int i = 0; i < 0; i++) remove
 latex: what latex leaves stays~test TESTS=image~~src/image/latex.c~for (int i = 0; i < 4; i++) remove~for (int i = 0; i < 1; i++) remove
