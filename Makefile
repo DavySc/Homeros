@@ -255,10 +255,12 @@ trace:
 LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
 MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
 MCDC_FUZZ = text text_rope undo undo_read file_journal uni sql_tds sql_pg lsp_json
+# (umask 0 and a writable build/mcdc: under root test_file_save's child
+# runs as nobody, and its counters count too)
 mcdc: $(OBJS) | build/mcdc
 	@$(MAKE) -s -j$(J) $(call o,mcdc,$(SRCS))
 	@rm -rf build/state; find build/mcdc -name '*.gcda' -delete
-	@for t in $(MCDC_TESTS); do \
+	@chmod -R a+rwX build/mcdc; umask 0; for t in $(MCDC_TESTS); do \
 	  gcc-14 $(WARN) $(CPPFLAGS) $(MCDC) -o build/mcdc/test_$$t tests/test_$$t.c $(call o,mcdc,$(SRCS)) $(OBJS) $(LIBS) || exit 1; \
 	  SEED=1 ./build/mcdc/test_$$t >/dev/null || { echo "FAIL test_$$t"; exit 1; }; done
 	@for f in $(MCDC_FUZZ); do \

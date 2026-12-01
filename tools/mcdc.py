@@ -38,11 +38,9 @@ for f in files:
                     for k in c['not_covered_true']: gaps[f'{f} {fn}: condition {k} never true alone: {text}'] += 1
                     for k in c['not_covered_false']: gaps[f'{f} {fn}: condition {k} never false alone: {text}'] += 1
 
-lines = [l.rstrip('\n') for l in open('tests/mcdc-known.txt') if l.strip() and l[0] != '#']
-known = collections.Counter(l for l in lines if l[:2] != '~ ')
-either = collections.Counter(l[2:] for l in lines if l[:2] == '~ ')   # a gap one machine has and another not
+known = collections.Counter(l.rstrip('\n') for l in open('tests/mcdc-known.txt') if l.strip() and l[0] != '#')
 print(f'mcdc: {done} of {conds} condition outcomes shown (outside proved functions), {sum(gaps.values())} gaps')
-bad = [f'mcdc: FAIL new gap: {g}' for g in sorted((gaps - known - either).elements())]
+bad = [f'mcdc: FAIL new gap: {g}' for g in sorted((gaps - known).elements())]
 bad += [f'mcdc: FAIL closed, so off tests/mcdc-known.txt: {g}' for g in sorted((known - gaps).elements())]
 for b in bad: print(b)
 sys.exit(1 if bad else 0)
