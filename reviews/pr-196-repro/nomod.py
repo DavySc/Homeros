@@ -33,6 +33,7 @@ def our(c):
     return json.loads(p.stdout.decode(errors='surrogateescape'))
 r = random.Random(seed)
 cases = [{'text': gen_text(r), 'keys': gen_keys(r)} for _ in range(n)]
+if os.environ.get('CASES'): cases = json.load(open(os.environ['CASES'])); seed = 0   # hand-written cases instead
 with ThreadPoolExecutor(os.cpu_count()) as x:
     want = list(x.map(nv1, cases)); got = list(x.map(our, cases))
 crash = cur = ins = e21 = lines = 0
