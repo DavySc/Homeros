@@ -261,7 +261,22 @@ def ts_todo(r, open_='<'):
     return t + {'<': '>', '[': ']'}[open_]
 
 
-STEPS = 'rrl<>KJPp}{][uht'   # tools/org_todo.el's keys
+STEPS = 'rrl<>KJPp}{][uhtx'   # tools/org_todo.el's keys
+
+
+def gen_list(r):
+    """a list for the checkbox and item commands: nesting, boxes of every
+    kind, counters, tags, cookies on items, blank lines, drawers and blocks"""
+    out = []
+    for _ in range(r.randint(1, 6)):
+        ind = r.choice(['', '', '  ', '  ', '    ', ' ', '\t'])
+        bul = r.choice(['- ', '- ', '+ ', '1. ', '2) ', '* ', '-  '])
+        box = r.choice(['', '[ ] ', '[ ] ', '[X] ', '[-] ', '[x] ', '[X]', '[@3] [ ] '])
+        out.append(ind + bul + box + r.choice(['a', 'b [/]', 'c [%]', 'd :: e', 'f [0/0] g', '', 'h ~[/]~']))
+        if r.random() < .2:
+            out.append(r.choice(['', ind + '  more', ':LOGBOOK:\n- [ ] x\n:END:', '#+begin_quote\n- [ ] q\n#+end_quote',
+                                 '#+begin_src c\n- [ ] s\n#+end_src', 'text']))
+    return '\n'.join(out)
 
 
 def gen_struct(r):
@@ -275,12 +290,13 @@ def gen_struct(r):
         h += r.choice(['', '', 'TODO ', 'DONE ', 'NEXT', 'TODO']) + r.choice(['', '', '[#A] ', '[#B] ', '[#C] ', '[#a] ', '[#1] ', 'x [#B] y '])
         h += r.choice(['a', 'b c', '', 'x :tag:', 'é ü', 'tab\there', 'Lattice', 'p [/]', 'q [%]', 'r [1/3] s [50%]', '[0/0]', 'todo x',
                        '~[/]~ v', 'w :t[/]:'])
-        out.append(h.replace('\\t', '\t').rstrip(' ') if r.random() < .8 else h)
+        out.append(h.rstrip(' ') if r.random() < .8 else h)
         for _ in range(r.choice([0, 0, 1, 2, 3])):
             out.append(r.choice(['body', '', '', '  indented', '- [ ] item', '- [X] done', '  - [-] sub', '1. one', '\tx',
                                  'SCHEDULED: <2026-11-20 Fri>', ':PROPERTIES:\n:A: 1\n:END:', '#+begin_src c\nint x;\n#+end_src',
                                  '*bold* text', '*not a heading', '**', '* ', ':PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:',
-                                 ':PROPERTIES:\n:COOKIE_DATA: checkbox\n:END:']))
+                                 ':PROPERTIES:\n:COOKIE_DATA: checkbox\n:END:', ':PROPERTIES:\n:ORDERED: t\n:END:',
+                                 ':PROPERTIES:\n:COOKIE_DATA: recursive\n:END:', gen_list(r)]))
     return '\n'.join(out) + r.choice(['\n', '\n', '', '\n\n', '\n  ', '\n\n\n'])
 
 
@@ -299,7 +315,7 @@ def gen_todo(r):
         # and Org drops text ("* TODOx [#A] COMMENT x", left: "* [#A] x")
         h += k + r.choice(['a', 'task b', '', 'x :tag:', '[#A] y', 'COMMENT z', '<2026-11-20 Fri +1w> c'] +
                           (['[#A] COMMENT x'] if k.strip() in ('', 'TODO', 'NEXT', 'WAIT', 'DONE', 'CANCELLED') and '\t' not in k else []))
-        out.append(h.replace('\\t', '\t').rstrip(' ') if r.random() < .8 else h)
+        out.append(h.rstrip(' ') if r.random() < .8 else h)
         if r.random() < .5:
             k = r.sample(['SCHEDULED: ' + ts_todo(r), 'DEADLINE: ' + ts_todo(r), 'CLOSED: ' + ts_todo(r, '[')], r.randint(1, 3))
             out.append(r.choice(['', ' ', '  ']) + ' '.join(k) + r.choice(['', ' ']))

@@ -221,3 +221,4 @@ org: struct: recursion stops where COOKIE_DATA is set~test TESTS=org~~src/org/or
 org: struct: a heading inserted before the first one~test TESTS=org~~src/org/org.c~{ if (headline(p)) wins(p, "\n"); else p--; }~{ if (0) wins(p, "\n"); else p--; }
 org: struct: same-level motion skips deeper headings~test TESTS=org~~src/org/org.c~< N && hlevel(p) >= l; p += cmd == ']')~< N && hlevel(p) >= 1; p += cmd == ']')
 org: struct: a keyword at the line's end gets a space~test TESTS=org~~src/org/org.c~if (CUR == k && ateol(CUR)) wins(CUR, " ");~if (CUR == k && ateol(CUR) && 0) wins(CUR, " ");
+org: struct: a moved subtree keeps every byte (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=30~~src/org/org.c~	wrep(p, p, txt, k);~	wrep(p, p, txt, k - (k > 6));
