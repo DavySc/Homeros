@@ -71,6 +71,8 @@ int main(void)
 	file_stdpath(f, sizeof f, 2, "/s.md");
 	CHECK(!strcmp(f, "/h/.config/homeros/s.md"));
 	if (x) setenv("XDG_CONFIG_HOME", x, 1); else unsetenv("XDG_CONFIG_HOME");
+	/* file_home: $HOME, "" without it (USERPROFILE is Windows's only) */
+	CHECK(!strcmp(file_home(), "/h") && !unsetenv("HOME") && !strcmp(file_home(), ""));
 	if (h) setenv("HOME", h, 1);
 
 	roundtrip("a\nb\n", 4);

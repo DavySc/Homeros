@@ -506,6 +506,9 @@ int main(int argc, char **argv)
 	char st[MAX_PATH + 16];
 	snprintf(st, sizeof st, "%s\\state", dir);
 	CHECK(!_putenv_s("XDG_STATE_HOME", st));
+	/* file_home: HOME, else USERPROFILE (Emacs's w32 rule) */
+	CHECK(!_putenv_s("HOME", "C:\\h") && !_putenv_s("USERPROFILE", "C:\\u") && !strcmp(file_home(), "C:\\h"));
+	CHECK(!_putenv_s("HOME", "") && !strcmp(file_home(), "C:\\u"));
 	/* the name win.c gives it: the path lowercased, separators and ':' as '%' */
 	char full[MAX_PATH];
 	CHECK(GetFullPathNameA(path, MAX_PATH, full, NULL));

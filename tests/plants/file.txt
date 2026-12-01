@@ -79,3 +79,5 @@ win: file_id cannot open a directory (no FILE_FLAG_BACKUP_SEMANTICS), so file_ro
 file: file_list sorts a directory's name without the '/' after it~test TESTS=file~~src/file/root.c~i == f->len && f->kind ? '/' : 0;~0;
 file: file_list gives a link to a directory as a directory~test TESTS=file~~src/file/file.c~S_ISDIR(l.st_mode) ? 1 : S_ISLNK(l.st_mode)~S_ISDIR(l.st_mode) || S_ISLNK(l.st_mode) ? 1 : S_ISLNK(l.st_mode)
 win: file_list gives every entry as a file~win WIN=file~~src/file/win.c~!(a & FILE_ATTRIBUTE_DIRECTORY) ? 0 :~1 ? 0 :
+file: file_home without $HOME~test TESTS=file~~src/file/root.c~	return h ? h : "";~	(void)h;¶	return "";
+win: file_home without the USERPROFILE fallback~win WIN=file~~src/file/root.c~	if (!h || !*h) h = getenv("USERPROFILE");~	(void)0;

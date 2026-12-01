@@ -75,6 +75,9 @@ int  file_watch_read(int fd, const char *path, const FileId *id);
    %LOCALAPPDATA%\homeros for config (an XDG variable set there wins, as in
    Neovim). */
 void file_stdpath(char *f, size_t n, int which, const char *name);
+/* The home directory, ~: $HOME, else on Windows %USERPROFILE% (Emacs's
+   w32 startup sets HOME from it); "" when neither is set, never NULL. */
+const char *file_home(void);
 /* mkdir -p of the directories in f (a file's path; '\\' also on Windows), mode
    0700; f is unchanged after.  A directory that cannot be made shows as the
    file's open failing. */

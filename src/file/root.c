@@ -77,3 +77,12 @@ int file_list(const char *dir, int (*fn)(void *ctx, const char *name, int kind),
 	free(e.v);
 	return r;
 }
+
+const char *file_home(void)
+{
+	const char *h = getenv("HOME");
+#ifdef _WIN32
+	if (!h || !*h) h = getenv("USERPROFILE");
+#endif
+	return h ? h : "";
+}
