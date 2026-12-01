@@ -1,0 +1,17 @@
+# Plants for src/org/agenda.c, Org's agenda (format in tools/planted.sh); the
+# unit test's cases are Org's own answers (tests/test_org_agenda.c).
+org-agenda: a deadline's warning prefix one column short~test TESTS=org_agenda~~src/org/agenda.c~"In %3ld d.: "~"In %2ld d.: "
+org-agenda: a past scheduled entry's count unpadded~test TESTS=org_agenda~~src/org/agenda.c~"Sched.%2ldx: "~"Sched.%ldx: "
+org-agenda: a habit's graph without today's mark~test TESTS=org_agenda~~src/org/agenda.c~d == TODAY ? "!" : " "~" "
+org-agenda: the time grid on every day~test TESTS=org_agenda~~src/org/agenda.c~if ((cur == TODAY || span == 1) && timed) {~if (timed) {
+org-agenda: the clock log's entries dropped~test TESTS=org_agenda~~src/org/agenda.c~"Clocked:   (%s)"~"Clocked:  (%s)"
+org-agenda: a day's entries not in file order (the counting sort unstable)~test TESTS=org_agenda~~src/org/agenda.c~D[at[IT[j].day] + c[IT[j].day]++] = IT[j];~D[at[IT[j].day + 1] - 1 - c[IT[j].day]++] = IT[j];
+org-agenda: a match's entries not sorted by priority~test TESTS=org_agenda~~src/org/agenda.c~		it->pos = HD[k].begin;¶		it->urgency = priority(it);~		it->pos = HD[k].begin;
+org-agenda: <> on times as not equal, not Org's =~test TESTS=org_agenda~~src/org/agenda.c~(o >= 6 ? a == b : op_ok(ops[o], ol, (a > b) - (a < b)))~op_ok(ops[o], ol, (a > b) - (a < b))
+org-agenda: an empty piece between bars matches all, not Org's error~test TESTS=org_agenda~~src/org/agenda.c~if (m[i] == '|' && m[i + 1] == '|') return 0;~;
+org-agenda: a "nil" category kept as nil, not "???"~test TESTS=org_agenda~~src/org/agenda.c~	return a == ORG_NONE;~	return 1;
+org-agenda: archived subtrees shown~test TESTS=org_agenda~~src/org/agenda.c~has_tag(h, "ARCHIVE")~has_tag(h, "ARCHIVEX")
+org-agenda: commented subtrees shown~test TESTS=org_agenda~~src/org/agenda.c~h->skip = h->h.commented || ~h->skip = 
+org-agenda: no :: between inherited and own tags~test TESTS=org_agenda~~src/org/agenda.c~have ? "::" : ":", have ? 2 : 1~":", 1
+org-agenda: /! takes done entries too~test TESTS=org_agenda~~src/org/agenda.c~if (MONLY && (todo < 0 || todo >= org_done)) return 0;~if (MONLY && todo < 0) return 0;
+org-agenda: the TODO list takes done keywords~test TESTS=org_agenda~~src/org/agenda.c~for (i = 0; i < org_done && !k; i++)~for (i = 0; org_todo[i] && !k; i++)
