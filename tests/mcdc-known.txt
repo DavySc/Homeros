@@ -1,4 +1,7 @@
 # coverage gaps of the level A files (tools/mcdc.py): this list only shrinks
+# "~ " marks a gap that depends on the user running the tests: as root
+# file_save's fchown branch is never taken (a local container), as
+# GitHub's runner user it is (CI, measured 1 run each)
 src/file/file.c copy_fd: condition 0 never true alone: if (file_write_all(to, b, (size_t)r)) return -1;
 src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
@@ -43,7 +46,7 @@ src/file/file.c file_save: condition 1 never false alone: if (errno != EINVAL &&
 src/file/file.c file_save: condition 1 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 1 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 1 never true alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: condition 1 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
+~ src/file/file.c file_save: condition 1 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 1 never true alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 1 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 2 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
@@ -53,12 +56,12 @@ src/file/file.c file_save: condition 2 never true alone: if (now.exists && (errn
 src/file/file.c file_save: condition 2 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 3 never false alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 3 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 3 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
+~ src/file/file.c file_save: condition 3 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 3 never true alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: not run: && fchown(fd, st.st_uid, st.st_gid))) {
-src/file/file.c file_save: not run: close(fd);
+~ src/file/file.c file_save: not run: && fchown(fd, st.st_uid, st.st_gid))) {
+~ src/file/file.c file_save: not run: close(fd);
 src/file/file.c file_save: not run: errno = e;
-src/file/file.c file_save: not run: file_remove(tmp);
+~ src/file/file.c file_save: not run: file_remove(tmp);
 src/file/file.c file_save: not run: file_remove(tmp);
 src/file/file.c file_save: not run: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: not run: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
@@ -66,7 +69,7 @@ src/file/file.c file_save: not run: if (rename(tmp, real)) { int e = errno; file
 src/file/file.c file_save: not run: int e = errno;
 src/file/file.c file_save: not run: return SAVE_ERR;
 src/file/file.c file_save: not run: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
-src/file/file.c file_save: not run: return save_in_place(real, t, n, dos, id, force, kept, keptsz);
+~ src/file/file.c file_save: not run: return save_in_place(real, t, n, dos, id, force, kept, keptsz);
 src/file/file.c file_save: not run: return save_in_place(real, t, n, dos, id, force, kept, keptsz);
 src/file/file.c file_watch: condition 0 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
 src/file/file.c file_watch: condition 0 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
