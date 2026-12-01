@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "keys.h"
 #include "loop.h"
 #include "shada.h"
 #include "tools.h"
@@ -90,13 +91,14 @@ static void expect(const char *prompt, const char *want) { expect_src(PICK_SMART
 
 static int by_str(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 
-/* Live grep: rows "path:line:col:text" cut to "path:line", sorted (rg
-   lists files in parallel, and so in no fixed order). */
-static void expect_grep(const char *prompt, const char *want)
+/* Rows sorted, a grep row "path:line:col:text" cut to "path:line" (rg
+   lists files in parallel, and so in no fixed order; git untracked files
+   after its index). */
+static void expect_set(int what, const char *prompt, const char *want)
 {
 	char got[4096], out[4096], *row[64];
 	int n = 0;
-	CHECK(!tools_pick(&e, PICK_GREP));
+	CHECK(!tools_pick(&e, what));
 	type(prompt);
 	rows(got, sizeof got);
 	for (char *s = got, *z; (z = strchr(s, '|')); s = z + 1) {
@@ -111,7 +113,120 @@ static void expect_grep(const char *prompt, const char *want)
 	out[0] = 0;
 	for (int i = 0; i < n; i++) k += (size_t)snprintf(out + k, sizeof out - k, "%s|", row[i]);
 	if (strcmp(out, want) && getenv("SHOW")) for (int r = 0; r < g.rows; r++) { for (int c = 0; c < g.cols; c++) { Cell *x = &g.c[r * g.cols + c]; fwrite(x->ch, 1, x->len, stderr); } fputc(10, stderr); }
-	if (strcmp(out, want)) { fprintf(stderr, "grep \"%s\"\n  snacks %s\n  ours   %s\n", prompt, want, out); exit(1); }
+	if (strcmp(out, want)) { fprintf(stderr, "picker %d \"%s\"\n  want %s\n  ours %s\n", what, prompt, want, out); exit(1); }
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+}
+
+static void expect_grep(const char *prompt, const char *want) { expect_set(PICK_GREP, prompt, want); }
+
+/* Opens the picker what, types prompt, then key (Enter, CTRL-S, -V, -T). */
+static void choose(int what, const char *prompt, int key)
+{
+	CHECK(!tools_pick(&e, what));
+	type(prompt);
+	CHECK(tools_key(&e, key));
+	settle();
+}
+
+/* Is s anywhere on the drawn screen? */
+static int drawn(const char *s)
+{
+	core_draw(&e, NULL, &g);
+	tools_draw(&e, &g);
+	for (int r = 0; r < g.rows; r++) {
+		char line[4096];
+		size_t k = 0;
+		for (int c = 0; c < g.cols && k + 4 < sizeof line; c++) { Cell *x = &g.c[r * g.cols + c]; memcpy(line + k, x->ch, x->len); k += x->len; }
+		line[k] = 0;
+		if (strstr(line, s)) return 1;
+	}
+	return 0;
+}
+
+static int count_wins(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; core_draw(&e, NULL, &g); return n; }
+static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n++; return n; }
+
+/* Davy, 2026-11-30: the pickers search the current file's git project,
+   whatever the cwd; git lists its files (tracked and untracked, its
+   ignores kept, dotfiles too, as projectile); SPC p p lists the projects
+   of the open and recent files and opens one's files. */
+static void projects(void)
+{
+	CHECK(!system("mkdir -p proj/sub proj/build proj/.github proj2 && cd proj && git init -q && printf 'build/\\n' > .gitignore"
+	              " && touch a.c build/x.o .github/ci.yml && printf 'needle\\n' > sub/b.c && printf 'previewme\\n' > sub/p.c && git add a.c .gitignore"
+	              " && cd ../proj2 && git init -q && touch c.c"));
+	CHECK(!core_edit_file(&e, "proj2/c.c", 0) && !core_edit_file(&e, "proj/sub/b.c", 0));
+	expect_set(PICK_FILES, "", ".github/ci.yml|.gitignore|a.c|sub/b.c|sub/p.c|");
+	/* a git that fails: rg lists them, hidden files left out as fd's */
+	setenv("GIT_DIR", "/nonexistent", 1);
+	expect_set(PICK_FILES, "", "a.c|sub/b.c|sub/p.c|");
+	unsetenv("GIT_DIR");
+	/* grep and the preview in the project too, not in the cwd */
+	expect_grep("needle", "sub/b.c:1|");
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("sub/p");
+	CHECK(drawn("previewme"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* Enter opens the project's a.c, not the cwd's */
+	choose(PICK_FILES, "a.c", KEY_ENTER);
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
+	/* CTRL-V: a vertical split; CTRL-S: a split */
+	int w = count_wins();
+	choose(PICK_FILES, "sub/b", 22);
+	CHECK(count_wins() == w + 1 && e.win->x > 0 && !e.win->y && !strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	choose(PICK_FILES, "a.c", 19);
+	CHECK(count_wins() == w + 2 && e.win->y > 0 && !strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
+	/* the projects, the current one too; one in a new frame opens its files */
+	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|/tmp/hp/proj2|");
+	/* proj2 has no file but the current one */
+	CHECK(!core_edit_file(&e, "proj2/c.c", 0));
+	expect_set(PICK_PROJECTS, "", "/tmp/hp/proj|/tmp/hp/proj2|");
+	int t = count_tabs();
+	choose(PICK_PROJECTS, "proj", 20);
+	CHECK(count_tabs() == t + 1);
+	type("b.c");
+	CHECK(tools_key(&e, KEY_ENTER));
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/sub/b.c"));
+	/* Enter on a project opens its files */
+	choose(PICK_PROJECTS, "proj2", KEY_ENTER);
+	type("c.c");
+	CHECK(tools_key(&e, KEY_ENTER));
+	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj2/c.c"));
+	/* the nearest project, not the outermost */
+	CHECK(!system("mkdir -p outer/inner && cd outer && git init -q && touch o.c && cd inner && git init -q && touch i.c"));
+	CHECK(!core_edit_file(&e, "outer/inner/i.c", 0));
+	expect_set(PICK_FILES, "", "i.c|");
+	/* no file (the start screen, :enew): the cwd's project, with git alone
+	   on PATH as in the Windows zip; a file in a merge conflict (three
+	   index stages) listed once */
+	CHECK(!system("mkdir -p gitbin many && ln -sf \"$(command -v git)\" gitbin/git && cd many && git init -q && git config user.name t"
+	              " && git config user.email t@e && echo a > a.c && git add a.c && git commit -qm a && git checkout -qb b && echo b > a.c"
+	              " && git commit -qam b && git checkout -q - && echo c > a.c && git commit -qam c && { git merge -q b >/dev/null 2>&1; true; }"));
+	/* a list past one 4096-byte chunk of on_out's: a stand-in git writes
+	   it at once, and the loop reads it (64 KiB a read) only after the
+	   second below, so it comes in one read whatever the pipe's pace */
+	CHECK(!system("mkdir -p gitlong && printf '#!%s\\nimport os\\nos.write(1, bytes().join(b\"long-name-%%d.c\\\\0\" %% i for i in range(100, 600)))\\n'"
+	              " \"$(command -v python3)\" > gitlong/git && chmod +x gitlong/git"));
+	char *path = strdup(getenv("PATH"));
+	CHECK(path && !setenv("PATH", "/tmp/hp/gitbin", 1) && !chdir("many") && !core_edit_file(&e, "", 0));
+	expect_set(PICK_FILES, "^a.c", "a.c|");
+	CHECK(!setenv("PATH", "/tmp/hp/gitlong", 1) && !tools_pick(&e, PICK_FILES));
+	sleep(1);
+	type("599");
+	char got[4096];
+	rows(got, sizeof got);
+	CHECK(!strcmp(got, "long-name-599.c|"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	CHECK(!chdir("..") && !setenv("PATH", path, 1));
+	free(path);
+	/* SPC p p opens the projects */
+	keys_input(&e, ' ', 1); keys_input(&e, 'p', 1); keys_input(&e, 'p', 0);
+	CHECK(drawn(" Projects "));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* an empty picker shows no preview left from the last one */
+	CHECK(!tools_pick(&e, PICK_RECENT) && drawn("int pick(void)"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	CHECK(!tools_pick(&e, PICK_GREP) && !drawn("int pick(void)"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 }
 
@@ -167,6 +282,7 @@ int main(void)
 	CHECK(!core_edit_file(&e, "Makefile", 0) && !core_edit_file(&e, "picker.lua", 0) && !core_edit_file(&e, "src/core/core.c", 0));
 	for (Buf *b = e.bufs; b; b = b->next) b->lastused = b->path && !strcmp(b->path, "Makefile") ? 200 : 100;
 	expect_src(PICK_RECENT, "", "Makefile|picker.lua|README.md|src/tools/pick.c|tests/test_pick.c|");
+	projects();
 	char rm[160];
 	snprintf(rm, sizeof rm, "rm -rf %s %s", dir, data);
 	CHECK(!system(rm));

@@ -1,0 +1,2 @@
+smart, a.txt current, sub\zqc.txt a buffer, git lists a.txt and sub/zqc.txt: a.txt|sub\zqc.txt|sub/zqc.txt| msg="sub\zqc.txt" [unix] 1L, 2B
+second zqc row opened: path=sub\zqc.txt full=C:\users\root\AppData\Local\Temp\homeros-rv\sub\zqc.txt buffers=2

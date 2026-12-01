@@ -140,7 +140,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
-	{ " p", "+project" }, { " pv", "File manager (oil)" },
+	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager (oil)" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ "-", "Open parent directory (oil)" },
@@ -421,7 +421,7 @@ static int map(Editor *e, int k)
 		case 'f': tools_pick(e, m[2] == 'f' ? PICK_SMART : m[2] == 'g' ? PICK_GREP : PICK_REGISTERS); break;
 		case ',': tools_pick(e, PICK_BUFFERS); break;
 		case 'e': tools_pick(e, PICK_EXPLORER); break;
-		case 'p': tools_oil(e, NULL); break;
+		case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
 		case 'u': if (m[2] == 'k') kitten_toggle(e);
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;

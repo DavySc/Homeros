@@ -348,27 +348,6 @@ static void shift_set(Set *v, size_t pos, size_t ndel, size_t nins)
 
 /* --- the public calls ------------------------------------------------------- */
 
-/* The nearest directory above file abs holding one of roots, else the
-   file's own. */
-static char *project(const char *abs, const char *const *roots)
-{
-	char *dir = strdup(abs), *own = strdup(abs);
-	if (!dir || !own) { free(dir); free(own); return NULL; }
-	*strrchr(own, '/') = 0;
-	for (char *slash; (slash = strrchr(dir, '/')) && slash != dir; ) {
-		*slash = 0;
-		for (const char *const *m = roots; *m; m++) {
-			Str p = { 0 };
-			FileId id;
-			int found = !str_addf(&p, "%s/%s", dir, *m) && !file_id(p.s, &id) && id.exists;
-			free(p.s);
-			if (found) { free(own); return dir; }
-		}
-	}
-	free(dir);
-	return own;
-}
-
 LspDoc *lsp_open(const char *path, const Text *t)
 {
 	const char *ft = syntax_filetype(path, t);
@@ -380,7 +359,9 @@ LspDoc *lsp_open(const char *path, const Text *t)
 #ifdef _WIN32
 	for (char *p = abs; ok && *p; p++) if (*p == '\\') *p = '/';   /* a URI has '/' */
 #endif
-	char *root = ok ? project(abs, def->roots) : NULL, *u = ok ? uri(abs) : NULL;
+	char r[PATH_MAX];
+	if (ok) file_root(abs, def->roots, r);
+	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
 	if (d) d->prog.ver = -1;                 /* no $/lean/fileProgress yet */
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
