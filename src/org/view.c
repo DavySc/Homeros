@@ -90,11 +90,10 @@ static void free_paths(void)
    where org-agenda-list leaves point */
 static int fill(Editor *e, long today)
 {
-	const char *home = getenv("HOME");
-	if (!home) home = getenv("USERPROFILE");
+	const char *home = file_home();
 	Walk w = { { 0 }, 0, 0 };
 	free_paths();
-	int r = !home || str_addz(&w.dir, home) || str_addz(&w.dir, "/org") ? -1 : walk(&w);
+	int r = !*home || str_addz(&w.dir, home) || str_addz(&w.dir, "/org") ? -1 : walk(&w);
 	str_free(&w.dir);
 	if (r && !w.oom) { core_msg(e, "Org: ~/org could not be read"); return -1; }
 	OrgFile *f = calloc((size_t)A.npath + 1, sizeof *f);
