@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.4 */
 /* render-markdown (headings, bullets, checkboxes, fenced code) against
    Neovim: replays the cases that tests/test_core_markdown.py recorded from
    Neovim with render-markdown (tests/test_core_markdown.txt: 1000 random,

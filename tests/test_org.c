@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F6.1 */
 /* The org parser (src/org) on fixed texts, against Org's own answer
    recorded with tools/org_dump.el (Org 9.8.7, Emacs 31.1): the reduced cases
    that disqualified orgize and tree-sitter-org (design/reviews/r2/org/

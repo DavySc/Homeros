@@ -52,9 +52,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       # C libraries come from the distribution, not nix: nix's need a newer
-      # glibc than the system compiler links against (package 12, measured)
+      # glibc than the system compiler links against (package 12, measured).
+      # gcc 14 for mcdc's condition coverage; clang then links gcc 14's
+      # C++ library (libFuzzer), so that comes too
       - run: >
-          sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev pkg-config libssl-dev
+          sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
           libfreetype-dev libharfbuzz-dev libstb-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core

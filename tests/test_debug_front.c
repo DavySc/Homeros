@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.9 F4.15 */
 /* The editor's side of the debugger (src/debug/debug.c) against the protocol
    of its two queues, which is rule 4's own wall: this test plays the engine
    thread, so no program and no target are needed.  debug.c is compiled a

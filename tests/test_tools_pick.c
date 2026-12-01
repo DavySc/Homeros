@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.2 */
 /* The pickers end to end: a scratch tree, the real loop and rg, keys typed
    into the picker, the list read back from the drawn grid.  The orders are
    snacks.picker's own on the same tree (src/tools/conform/pick.lua). */

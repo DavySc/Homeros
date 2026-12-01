@@ -1,0 +1,66 @@
+# recursion: function depth why (tools/stack.py).  depth "input" is a
+# recursion only its input bounds: costed once, reported, and this list's
+# "input" lines only shrink (each is a follow-up for its package).  Bounds
+# are read from the code (hypothesis) unless marked measured.
+ins 14 text: the rope's height, below 14 for any text under 2^40 bytes (MEASURED.md)
+del 14 text: the rope's height
+drop 14 text: the rope's height
+check_links 1001 undo: headers at most UNDO_LEVELS + 1, read refuses more; the walk mark stops cycles
+freebranch 1001 undo: headers at most UNDO_LEVELS + 1
+check_text 1001 undo: headers at most UNDO_LEVELS + 1
+put_branch 1001 undo: headers at most UNDO_LEVELS + 1
+match 200 syntax/lmatch: MAXDEPTH, Lua's MAXCCALLS
+uri 33 org: capped at 32 levels
+j_skip 2 infoview: recurses only for a string inside a container
+value 513 lsp/json: DEPTH 512
+mdlines 513 lsp: over JSON the reader parsed, nested at most DEPTH
+symbols 513 lsp: over JSON the reader parsed, nested at most DEPTH
+tagged 513 lsp: over JSON the reader parsed, nested at most DEPTH
+statement 1001 sqlfmt: nest stops at 1000 (SQLDiff's MAX_STATEMENT_NESTING)
+file 2 sqlfmt: batches are the file's children, not nested
+sort 64 tools/match: recurses on the smaller half, so at most log2 of the count
+layout_free 512 core: frames nest only on a change of direction, each taking 2 rows or columns of a grid under 1024 x 1024
+comp_pos 512 core: frame depth, as layout_free
+minsize 512 core: frame depth, as layout_free
+new_size 512 core: frame depth, as layout_free
+setsize 512 core: frame depth, as layout_free
+has_win 512 core: frame depth, as layout_free
+equal_rec 512 core: frame depth, as layout_free
+set_vsep 512 core: frame depth, as layout_free
+watch_dir 66 git: stops past 64 directories deep
+finish 3 git: each git_start_write takes one of QMAX (2) queued writes
+key 2 keys: :Declare feeds a command line, which never runs a query again
+map 2 keys: keys_input feeds a which-key list's remaining keys once
+copy 21 fold: folds nest at most MAX_LEVEL (20) deep
+deepest 21 fold: MAX_LEVEL
+open_nested 21 fold: MAX_LEVEL
+clear 21 fold: MAX_LEVEL
+adjust 21 fold: MAX_LEVEL
+merge 21 fold: MAX_LEVEL
+remove_ 21 fold: MAX_LEVEL
+recurse 21 fold: MAX_LEVEL
+pg_io 2 sql: calls itself only with readable 0, which returns before the read
+arith 2 debug: swaps its operands once
+type_of 2 debug: a pointer's id is id & 0xff, a basic type
+record_type 2 debug: a forward reference resolves to a full definition, one deep
+walk input debug: one level per open child in the watch view
+type_text input debug: a const or pointer chain in the debug info; a cyclic one does not end
+show input debug: the value's children nested in the data
+unary input debug: an expression's nesting as typed
+put_val input sql/tds: an sql_variant inside an sql_variant, which the server never sends
+container input sqlfmt: the parse tree's depth, which parentheses make
+parse input syntax: injections nested in the text (a markdown fence in a fence)
+edit_ltree input syntax: the injection tree's depth
+free_ltree input syntax: the injection tree's depth
+faces_tree input syntax: the injection tree's depth
+widen input syntax: the injection tree's depth
+fold_tree input syntax: the injection tree's depth
+alts input keys/regex: \%( groups nested in a pattern
+m input keys/regex: the pattern's nesting
+parse input snip: placeholders nested in a snippet (LSP sends snippets)
+leaf input tools/oil: a chain of dependent actions in one edit
+cp_r input tools/oil: the depth of a directory copied
+rm_r input tools/oil: the depth of a directory deleted
+# frames gcc cannot bound (variable-length arrays): name bytesB why
+paint 8192B paint: shift's two row hashes, 16 bytes a row, under 512 rows
+wl_present 512B wl: a dirty byte a row, under 512 rows

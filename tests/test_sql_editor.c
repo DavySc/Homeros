@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.3 */
 /* SQL buffers in the editor (sql.h) against the test servers (see
    test_sql.c): F5 on the whole buffer and on a selection, GO batches and
    GO n, the grids then their messages, Alt+Break, the
