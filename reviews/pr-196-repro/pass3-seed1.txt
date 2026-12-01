@@ -1,0 +1,1 @@
+300 sequences (seed 1): 0 crash, 0 lines differ, 0 Insert entered differs, 37 cursor differs, 12 only E21 differs
