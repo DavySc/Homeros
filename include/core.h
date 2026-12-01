@@ -200,6 +200,9 @@ int  core_delete_lines(Editor *e, size_t a, size_t z);
    for u_save_cursor() and u_save_gap().  -1 with E21 in a 'nomodifiable'
    buffer (u_savecommon()'s undo_allowed()), else 0. */
 int  core_u_save(Editor *e, size_t line);
+/* MODIFIABLE(curbuf): 0 with E21 in a 'nomodifiable' buffer, which keys ask
+   before Insert mode (nv_edit(), nv_Replace(), op_delete()) */
+int  core_modifiable(Editor *e);
 /* A join (J, gJ, Backspace or Delete over a line break, a charwise delete
    across lines) about to be made: marks at or after column mincol of line
    move by line_amount lines and col_amount columns, as Neovim's

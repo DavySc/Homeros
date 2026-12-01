@@ -379,7 +379,8 @@ int op_delete(Oparg *oap)
 {
 	extern int did_ai_flag;
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
-	if (oap->empty) { u_save_cursor(); return 1; }
+	if (oap->empty) return !u_save_cursor();
+	if (!core_modifiable(E)) return 0;
 	/* mb_adjust_opend() */
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
@@ -498,8 +499,7 @@ int op_change(Oparg *oap)
 {
 	long l = oap->start.col;
 	if (oap->motion_type == MLINE) l = 0;
-	if (is_empty_buf()) u_save_cursor();
-	else if (!op_delete(oap)) return 0;
+	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;
 	if (l > (long)W->col && !lineempty((long)W->line) && !virtual_op) inc_cursor();
 	change_block.active = 0;
 	if (oap->motion_type == MBLOCK) {
@@ -821,7 +821,7 @@ void op_insert(Oparg *oap, long count1)
 	if (oap->motion_type == MBLOCK) {
 		/* 'virtualedit': the spaces go in before block_prep() looks */
 		if (cur().coladd > 0) {
-			u_save_cursor();
+			if (u_save_cursor()) return;
 			coladvance_force(oap->op_type == OP_APPEND ? oap->end_vcol + 1 : getviscol());
 			if (oap->op_type == OP_APPEND) W->col--;
 		}
@@ -839,7 +839,8 @@ void op_insert(Oparg *oap, long count1)
 			set_curswant = 1;
 			while (gchar_cursor() != 0 && (long)W->col < bd.textcol + bd.textlen) W->col++;
 			if (bd.is_short && !bd.is_MAX) {
-				u_save_cursor();
+				/* off the NUL, as Neovim ends up (measured) */
+				if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }
 				char sp[256];
 				memset(sp, ' ', sizeof sp);
 				long k = bd.endspaces < 256 ? bd.endspaces : 256;

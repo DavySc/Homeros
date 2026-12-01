@@ -760,7 +760,7 @@ static void nv_Replace(Cmdarg *cap)
 		nv_operator(cap);
 		return;
 	}
-	if (checkclearopq(cap->oap)) return;
+	if (checkclearopq(cap->oap) || !core_modifiable(E)) return;
 	invoke_edit('R', cap->count1, 0);
 }
 
@@ -934,6 +934,7 @@ static void nv_edit(Cmdarg *cap)
 		nv_object(cap);
 		return;
 	}
+	if (!core_modifiable(E)) { clearop(cap->oap); return; }
 	if (checkclearopq(cap->oap)) return;
 	switch (cap->cmdchar) {
 	case 'A': W->col = (size_t)ml_len((long)W->line); set_curswant = 1; break;

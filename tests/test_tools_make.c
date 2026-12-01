@@ -74,11 +74,31 @@ int main(void)
 	keys_input(&e, 'd', 0);
 	keys_input(&e, 'd', 0);
 	CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b));
-	/* o: E21 and no Insert mode, as n_opencmd() (it opened a line past the
-	   end once, and Enter after it aborted: PR 195's review) */
-	e.msg[0] = 0;
-	for (const char *k = "oza\r"; *k; k++) keys_input(&e, *k, 0);
-	CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_modified(b) && e.win->line < 11);
+	/* every key that starts Insert mode: E21 and Normal mode, as Neovim
+	   (nv_edit(), nv_Replace(), op_change(), n_opencmd());
+	   gI starts it, then stop_arrow() refuses each key.  o, A or gI with
+	   Enter, Tab or Backspace aborted once (PR 195's and PR 196's reviews) */
+	size_t at = e.win->line, col = e.win->col;   /* column 0, where gI goes */
+	for (const char *const *k = (const char *const[]){ "oza\r", "Oza\r", "A\rx\r", "i\r\x1b", "3A\r\x1b",
+	                                                     "a", "I", "R\r", "S", "cc", "cw", "C", "s", "r\r", "gI\r\t\x7f\x1b", NULL }; *k; k++) {
+		e.msg[0] = 0;
+		for (const char *c = *k; *c; c++) keys_input(&e, *c, 0);
+		CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_modified(b));
+		CHECK(e.win->line == at && e.win->col == col);
+	}
+	/* block I and A with the cursor past the end ('virtualedit' block) pad
+	   first, and so does A on a short top line: op_insert() stops at
+	   u_save_cursor()'s E21 */
+	for (const char *const *k = (const char *const[]){ "40l\x16kI", "40l\x16kA", "kkkk5|\x16j20|A", NULL }; *k; k++) {
+		e.msg[0] = 0;
+		for (const char *c = *k; *c; c++) keys_input(&e, *c, 0);
+		size_t n;
+		core_line(&e, e.win->line, &n);
+		CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_modified(b) && (e.win->col < n || !e.win->col));
+		CHECK(e.win->line == (**k == '4' ? 9 : 6) && e.win->col == (**k == '4' ? 0 : 9));   /* Neovim's, measured */
+		keys_input(&e, 'G', 0);
+		keys_input(&e, '0', 0);
+	}
 	CHECK(!core_win_goto(&e, 'p', 1));
 
 	/* ]q from the start: the first error, "(1 of 4)" */

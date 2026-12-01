@@ -468,4 +468,4 @@ int u_save(size_t a, size_t z)
 }
 
 /* u_save_cursor() */
-void u_save_cursor(void) { u_save(W->line, W->line); }
+int u_save_cursor(void) { return u_save(W->line, W->line); }
