@@ -153,17 +153,17 @@ org: open: no radio links~test TESTS=org~~src/org/org.c~	if (RN && radio_at(bolp
 org: open: verbatim holds objects~test TESTS=org~~src/org/org.c~	return t == O_CODE || t == O_VERB ? obj(o, t, p, c + 1, ORG_NONE, 0) : obj(o, t, p, c + 1, p + 1, c);~	return obj(o, t, p, c + 1, p + 1, c);
 org: open: a subscript's braces not its contents~test TESTS=org~~src/org/org.c~		return S[q] == '{' ? obj(o, t, p, z + 1, q + 1, z) : obj(o, t, p, z + 1, q, z + 1);~		return obj(o, t, p, z + 1, ORG_NONE, 0);
 org: open: tags take the colon after them (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~pos >= x && pos < r ? ORG_OPEN_TAGS~pos >= x && pos <= r ? ORG_OPEN_TAGS
-org: open: a statistics cookie part of a heading's words (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		k = x < z && cookies && is(x, "[") && cookie(x, &c) ? c.e - x : 0;~		k = 0;
+org: open: a statistics cookie part of a heading's words (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		k = x < z && cookies && is(x, "[") && cookie(x, &c) ? c.e - x : 0;~		k = x < z && cookies && is(x, "[") && cookie(x, &c) ? 0 * (c.e - x) : 0;
 org: open: any <<words>> a target (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~				if (c && OB[c - 1].t == O_TARGET) return~				if (c) return
-org: open: a custom id anywhere, not only in a property drawer (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ && (k = at_point(l)) != ORG_NONE && PE[k].type == ORG_NODE_PROPERTY)~ && (k = at_point(l)) != ORG_NONE)
+org: open: a custom id anywhere, not only in a property drawer~test TESTS=org~~src/org/org.c~ && (k = at_point(l)) != ORG_NONE && PE[k].type == ORG_NODE_PROPERTY)~ && (k = at_point(l)) != ORG_NONE)
 org: open: an object ending at the cursor not returned (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~			if (o.e == pos && !one(pos - 1, " \t")) last = o, ln = n;~
 org: open: the blanks after a definition's label not skipped (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ ? blanks(pos) < PE[el].cbeg~ ? pos < PE[el].cbeg
 org: open: a comment's link searched on its line only (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~z = k > z ? k : z; z-- > 0~z = 0; z-- > 0
 org: open: a citation one object (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return obj(o, O_CITE, p, c, b, y > k && !citekey(y, e) ? y : e);~	return obj(o, O_CITE, p, c, ORG_NONE, 0);
 org: open: the last NAME line not the element's name~test TESTS=org~~src/org/org.c~if (lit(blanks(z), "#+NAME:")) a = z;~;
 org: open: <URL:...> on the line not taken first (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (y >= pos) return *a = x + 5~		if (0) return *a = x + 5
-org: open: an address's closing > left out (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return q > p ? q + is(q, ">") : 0;~	return q > p ? q : 0;
-org: open: a URL after a parenthesis not cut at its closing one (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ ? ')' : ']')) e = m;~ ? ')' : ']')) ;
+org: open: an address's closing > left out~test TESTS=org~~src/org/org.c~	return q > p ? q + is(q, ">") : 0;~	return q > p ? q : 0;
+org: open: a URL after a parenthesis not cut at its closing one (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ ? ')' : ']')) e = m;~ ? ')' : ']')) e = e + 0 * m;
 org: open: link types in the case written only (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	FOLD = 1;¶~	FOLD = 0;¶
 org: open: a date range of three dashes~test TESTS=org~~src/org/org.c~			for (k = 1; k < 4 && is(z + k, "-"); k++) ;~			for (k = 1; k < 3 && is(z + k, "-"); k++) ;
 org: open: quotes in a message not escaped (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if ((*s == '"' || *s == '\\') && k < n) d[k++] = '\\';~		if (*s == '\\' && k < n) d[k++] = '\\';
