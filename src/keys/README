@@ -235,7 +235,11 @@ Choices:
   sends random mouse gestures (one case in six, in one window or a split),
   with Neovim's screen drawn before each key as a person sees it, and the
   driver draws ours: measured 2026-12-01, seeds 1 to 8, 1,600 of them: 0
-  differ outside tests/conform-known.json.  Not built: the
+  differ outside tests/conform-known.json; fresh seeds 9001 to 9010, 2,000
+  cases: 11 differ, 4 of them Visual CTRL-D/CTRL-U past a line's end and 1
+  "<<U", older bugs the mouse reaches (the same without it); of the other
+  6, one is conform.py's (the mouse's cell set before keys typed while a
+  press is held), 5 are not yet explained.  Not built: the
   wheel (nv_mousescroll(); the terminal pane scrolls with it), dragging a
   status line or separator to resize a window, the middle and right
   buttons and modifier keys with a click, Vim's #if blocks on a double

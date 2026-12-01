@@ -284,9 +284,8 @@ long core_buf_shown(const Editor *e, int nr);
 void core_visual(Editor *e, size_t *a, size_t *z);
 
 /* The mouse (Neovim's mouse.c).  The window of the current tab page at
-   screen cell *row, *col (mouse_find_win_inner(); a cell past the screen
-   is on its last row or column, as handle_mouse_event() clamps one), NULL
-   on the tabline; *row and *col become relative to its text, so a row of
+   screen cell *row, *col (mouse_find_win_inner(); the cell is on the
+   screen, as handle_mouse_event() keeps it), NULL on the tabline; *row and *col become relative to its text, so a row of
    h or more is its status line or the command line below, a column of w
    the separator right of it. */
 Win *core_mouse_win(Editor *e, int *row, int *col);

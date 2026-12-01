@@ -698,8 +698,6 @@ int core_win_goto(Editor *e, int how, long count)
 /* core.h; mouse_find_win_inner() */
 Win *core_mouse_win(Editor *e, int *row, int *col)
 {
-	if (*row >= e->rows) *row = e->rows - 1;
-	if (*col >= e->cols) *col = e->cols - 1;
 	*row -= e->layout->top;
 	if (*row < 0) return NULL;
 	Frame *f = e->layout;

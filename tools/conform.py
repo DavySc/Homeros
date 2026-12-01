@@ -299,9 +299,9 @@ def nvim(cases):
         return [w for r in x.map(lambda c: nvim1([dict(c, feed=mouse_feed(c['keys']))]), cases) for w in r]
 
 def code(t):
-    m = re.match(r'<Left(Mouse|Drag|Release):(\d+),(\d+)>$', t)
-    if m:   # keys.h's key_mouse(): KEY_MOUSE_DRAG and _RELEASE are KEY_MOUSE_LEFT + 16 and 17
-        return str(0x200000 + (int(m[2]) * 4096 + int(m[3])) * 32 + {'Mouse': 0, 'Drag': 16, 'Release': 17}[m[1]])
+    m = MOUSE_KEY.match(t)
+    if m:   # conform_drv.c packs it with key_mouse()
+        return '%d %s %s' % (-1 - ['Mouse', 'Drag', 'Release'].index(m[1]), m[2], m[3])
     return str(CODES[t]) if t in CODES else str(ord(t))
 
 def ours(drv, c):

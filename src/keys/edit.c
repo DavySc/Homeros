@@ -179,7 +179,11 @@ static void start_arrow(Pos end)
 }
 
 /* ins_mouse(): a click that moved the cursor ends the insert as a cursor
-   key does, in the window the insert was in (none past its end then) */
+   key does, in the window the insert was in.  Neovim passes no end there
+   when the window changed; tpos is the same here, as that window's cursor
+   stays on its line, so no autoindent goes, and the marks it sets are set
+   again before they can be read (measured: 33 cases with `[ `] '] after,
+   also through CTRL-O) */
 static void ins_mouse(int c)
 {
 	Win *old = W, *w;
@@ -187,7 +191,7 @@ static void ins_mouse(int c)
 	if (!do_mouse(NULL, c)) return;
 	w = W;
 	E->win = old, E->buf = old->buf;
-	start_arrow(w == old ? tpos : (Pos){ nlines(), 0, 0 });
+	start_arrow(tpos);
 	E->win = w, E->buf = w->buf;
 }
 
@@ -620,11 +624,12 @@ void edit_start(int cmdchar, long count)
 	batch_len = 0;
 	wait_for = 0;
 	lastc = 0;
-	insert_check();
+	insert_check(1);
 }
 
-/* insert_check(): before each key */
-void insert_check(void)
+/* insert_check(): before each key; more: keys follow at once (keys_feed()
+   updates the window after the last) */
+void insert_check(int more)
 {
 	if (arrow_used) count_s = 0;
 	if (update_Insstart_orig) Insstart_orig = Insstart;
@@ -632,7 +637,7 @@ void insert_check(void)
 	if (count_s > 1) return;
 	/* update_topline() and validate_cursor() after each key, one CTRL-R
 	   stuffed too, so a long line scrolls the window sideways on the way */
-	core_update(E);
+	if (more) core_update(E);
 	update_curswant();
 }
 
@@ -734,7 +739,7 @@ static int literal_key(int nc, int pending)
 	/* a code typed past U+10FFFF: Neovim writes bytes that are not UTF-8
 	   (README); a special key (lit.i 0) inserts its name */
 	if (cc != 0 && cc != '\n' && (lit.i == 0 || cc <= 0x10FFFF)) insert_special(cc);
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
 	return 1;
 }
@@ -770,7 +775,7 @@ void insert_key(int k, int pending)
 		check_owed = 1;
 		return;
 	}
-	if (check_owed) { check_owed = 0; insert_check(); }
+	if (check_owed) { check_owed = 0; insert_check(1); }
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
@@ -840,7 +845,7 @@ void insert_key(int k, int pending)
 post:
 	if (arrow_used) inserted_space = 0;
 	lastc = c;
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 }
 
 /* ---- the last insert: CTRL-A, ". and "." with a register ---- */

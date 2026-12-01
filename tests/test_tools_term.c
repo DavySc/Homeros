@@ -150,6 +150,10 @@ int main(void)
 	CHECK(t0 > 1 && tools_key(&e, key_mouse(KEY_WHEEL_UP, 5, 5)));
 	draw();
 	CHECK(top() == t0 - 3);
+	/* a click is not typed: the view stays */
+	CHECK(tools_key(&e, key_mouse(KEY_MOUSE_LEFT, 5, 5)) && tools_key(&e, key_mouse(KEY_MOUSE_RELEASE, 5, 5)));
+	draw();
+	CHECK(top() == t0 - 3);
 	type(" ");
 	CHECK(top() == t0);
 	CHECK(tools_key(&e, 21));   /* CTRL-U drops the space */

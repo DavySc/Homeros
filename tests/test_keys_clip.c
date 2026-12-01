@@ -13,6 +13,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "grid.h"
 
 static char clip[256];
 static long clipn = -1;    /* -1: the clipboard cannot be read */
@@ -37,6 +38,21 @@ static long fake_get(char *buf, size_t max)
 static void keys(Editor *e, const char *s)
 {
 	for (; *s; s++) keys_feed(e, *s == 27 ? KEY_ESC : (unsigned char)*s, s[1] != 0);
+}
+
+/* a mouse key at a text cell, the screen drawn first as the editor draws
+   it before a person clicks (4: the number column) */
+static void mouse(Editor *e, int what, int row, int col)
+{
+	static Grid g;
+	if (!grid_resize(&g, e->rows, e->cols)) core_draw(e, NULL, &g);
+	keys_feed(e, key_mouse(what, row, col + 4), 0);
+}
+
+static void click(Editor *e, int row, int col)
+{
+	mouse(e, KEY_MOUSE_LEFT, row, col);
+	mouse(e, KEY_MOUSE_RELEASE, row, col);
 }
 
 static int is(Editor *e, const char *want)
@@ -114,6 +130,35 @@ int main(void)
 	clipn = -1;
 	keys(&e, "p");
 	CHECK(is(&e, "aab\n") && sets == 0);
+	core_free(&e);
+
+	/* Davy's ask (2026-12-01): select with the mouse, y copies.  A drag,
+	   a double click's word, a triple click's line; two clicks further
+	   apart than 'mousetime' (500 ms) are two single clicks (the review
+	   of PR 197 wrote this) */
+	open_with(&e, path, "alpha beta gamma\nsecond line here\nthird\n");
+	mouse(&e, KEY_MOUSE_LEFT, 0, 6);
+	mouse(&e, KEY_MOUSE_DRAG, 1, 5);
+	mouse(&e, KEY_MOUSE_RELEASE, 1, 5);
+	keys(&e, "y");
+	CHECK(has("beta gamma\nsecond"));
+	click(&e, 1, 9);
+	click(&e, 1, 9);
+	keys(&e, "y");
+	CHECK(has("line"));
+	for (int i = 0; i < 3; i++) click(&e, 2, 1);
+	keys(&e, "y");
+	CHECK(has("third\n"));
+	click(&e, 0, 2);
+	usleep(600000);
+	click(&e, 0, 2);
+	CHECK(!e.ks.visual && e.win->line == 0 && e.win->col == 2);
+	/* the wheel is no release of a held button (nv_mousescroll() is not
+	   built: it does nothing) */
+	mouse(&e, KEY_MOUSE_LEFT, 0, 4);
+	mouse(&e, KEY_WHEEL_UP, 2, 1);
+	CHECK(e.win->line == 0 && e.win->col == 4);
+	mouse(&e, KEY_MOUSE_RELEASE, 0, 4);
 	core_free(&e);
 
 	unlink(path);

@@ -21,9 +21,9 @@ static int did_drag, status_off, sep_off, prev_row = -1, prev_col = -1;
    'mousetime' of the last press is one more click, up to 4; drags and
    releases keep the count */
 static int mrow = -1, mcol = -1;   /* mouse_row, mouse_col: the cell of the last mouse key */
+static long long t0;               /* the last press */
 static void multiclick(int row, int col, int press)
 {
-	static long long t0;
 	if (press) {
 		long long t = loop_now();
 		clicks = row == mrow && col == mcol && t - t0 < 500000000LL && clicks != 4 ? clicks + 1 : 1;
@@ -31,6 +31,15 @@ static void multiclick(int row, int col, int press)
 	}
 	mrow = row;
 	mcol = col;
+}
+
+/* k.h: a fresh session's mouse, so a fuzz input replays alone */
+void mouse_reset(void)
+{
+	got_click = clicks = did_drag = status_off = sep_off = 0;
+	dragwin = NULL;
+	prev_row = prev_col = mrow = mcol = -1;
+	t0 = 0;
 }
 
 /* get_mouse_class(): blanks 0, word characters 2, the operator
@@ -98,13 +107,21 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		if ((!dragwin || (flags & MOUSE_RELEASED)) && wp != W) {   /* win_enter() returns for curwin */
 			long n = 1;
 			for (Win *w = E->wins; w != wp; w = w->next) n++;
+			Pos oc = cur();
 			core_win_goto(E, 'w', n);
+			/* win_goto(): Visual mode (kept only on the same buffer) goes
+			   on with the cursor of the window left */
+			if (VIsual_active) setcur(oc);
 		}
 		if (status_off) return W == old_curwin ? IN_STATUS_LINE : IN_STATUS_LINE | CURSOR_MOVED;
 		if (sep_off) return W == old_curwin ? IN_SEP_LINE : IN_SEP_LINE | CURSOR_MOVED;
-	} else if (status_off) return IN_STATUS_LINE;
-	else if (sep_off) return IN_SEP_LINE;
-	else {
+	} else if (status_off || sep_off) {
+		/* win_drag_status_line() and win_drag_vsep_line() are not built,
+		   but a drag that would move the line pressed counts: its release
+		   then leaves the cursor and the window alone */
+		if (dragwin) did_drag |= status_off ? row - dragwin->y - dragwin->h + 1 - status_off : col - dragwin->x - dragwin->w + 1 - sep_off;
+		return status_off ? IN_STATUS_LINE : IN_SEP_LINE;
+	} else {
 		if (flags & MOUSE_MAY_STOP_VIS) end_visual_mode();
 		r = row - W->y;
 		c = col - W->x;

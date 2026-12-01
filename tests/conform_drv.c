@@ -14,8 +14,14 @@ int main(int argc, char **argv)
 	e.win->col = 0;
 	e.win->vc.ok = 0;   /* nvim_win_set_cursor(): the cursor moved, w_virtcol is computed again */
 	core_set_want(&e);
-	int mouse = 0;
-	while (n < (int)(sizeof keys / sizeof *keys) && scanf("%d", &keys[n]) == 1) mouse |= keys[n++] >= KEY_MOUSE;
+	/* a mouse key comes as -1 (press), -2 (drag) or -3 (release), then its
+	   row and column */
+	int mouse = 0, k, row, col;
+	while (n < (int)(sizeof keys / sizeof *keys) && scanf("%d", &k) == 1) {
+		if (k < 0 && scanf("%d %d", &row, &col) == 2) k = key_mouse((int[]){ KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE }[-k - 1], row, col);
+		mouse |= k >= KEY_MOUSE;
+		keys[n++] = k;
+	}
 	/* nvim gets all keys at once through feedkeys(), so all are typeahead;
 	   in a mouse case conform.py draws Neovim's screen before each key, as
 	   a person sees it, and a click needs it */

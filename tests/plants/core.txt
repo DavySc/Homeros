@@ -34,7 +34,7 @@ core: scroll_cursor_halfway() drops skipcol without smoothscroll (test_core_scre
 core: core_vcol counts a byte inside a cluster to its end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~i < n && i + (k = uni_glen(s, n, i)) <= col; i += k)~i < col && i < n && (k = uni_glen(s, n, i)); i += k)
 core: the cursor line's height less skipcol (test_core_screens)~test TESTS=core_screens~~src/core/move.c~b.cheight = plines_lim(w, l, 1); }~b.cheight = k; }
 core: the sideways scroll redone for an unmoved cursor (test_core_screens)~test TESTS=core_screens~~src/core/move.c~		int valid = s->sideok && s->sline~		int valid = s->sideok == 2 && s->sline
-core: an insertion drops w_botline (test_core_screens)~test TESTS=core_screens~~src/core/core.c~			int bv = ws->bv;~			int bv = 0;
+core: an insertion drops w_botline (test_core_screens)~test TESTS=core_screens~~src/core/core.c~int bv = ws->bv;~int bv = 0;
 core: the popup placed before update_screen() (test_core_screens)~test TESTS=core_screens~~src/core/draw.c~	win_drawn(e);                      /* pum_call_update_screen() */~	(void)0;
 core: entering a buffer keeps the sideways scroll valid (test_core_screens)~test TESTS=core_screens~~src/core/core.c~	w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0 */~	w->vc.ok = 0;   /* w_valid = 0 */
 core: a composing character at a cluster start is drawn without its space (test_core_screens)~test TESTS=core_screens~~src/core/draw.c~		if (uni_glen(b, k + 1, 0) > 1) {~		if (uni_glen(b, k + 1, 0) > 9) {
@@ -268,3 +268,5 @@ core: dragging the mouse keeps 'scrolloff' in CTRL-U and the other scrolls (reco
 core: a drag past the window's bottom does not scroll (recorded traces)~test TESTS=~~src/core/move.c~			w->top++;~			(void)0;
 core: a click below a split goes to the first window (recorded traces)~test TESTS=~~src/core/win.c~f->next && *v >= f->size[a]~0
 core: a drag below the last line, in the number column, stops at the first column shown instead of scrolling the text sideways (recorded traces)~test TESTS=~~src/core/move.c~	long v = col;¶	/* in the number~	long v = col < off ? off : col;¶	/* in the number
+core: a drag past the window's top scrolls a line too many (recorded traces)~test TESTS=~~src/core/move.c~			if (!first && count > -row) break;~			if (!first && count > -row + 1) break;
+core: while dragging on the last line the top row does not scroll back (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */~		(void)0;

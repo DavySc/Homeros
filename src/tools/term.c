@@ -117,7 +117,7 @@ int term_key(Editor *e, int k)
 	if (m == KEY_WHEEL_UP || m == KEY_WHEEL_DOWN)
 		ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA,
 		                                                                      .value = { .delta = m == KEY_WHEEL_UP ? -3 : 3 } });
-	else if (!m && k != KEY_CLOSE) send(k);
+	else if (k != KEY_CLOSE) send(k);   /* send() drops a mouse key */
 	return k != KEY_CLOSE;
 }
 

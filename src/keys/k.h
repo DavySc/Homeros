@@ -168,6 +168,7 @@ const char *get_search_pat(void);
 /* sub.c */
 void ex_sub(long l1, long l2, int cmd, char *arg);
 void sub_reset(void);
+void mouse_reset(void);
 extern int sub_asking;    /* the c flag waits for sub_key()'s key */
 void sub_key(int k);
 void search_recompile(void);
@@ -189,7 +190,7 @@ extern int key_stuffed;                  /* KeyStuffed */
 void edit_start(int cmdchar, long count);
 void invoke_edit(int cmdchar, long count, int repl);
 void edit_restart(int r);
-void insert_check(void);
+void insert_check(int more);
 void insert_key(int k, int pending);
 int  open_cmd(int dir);
 void ins_char_bytes(const char *s, long n);
