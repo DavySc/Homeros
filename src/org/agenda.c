@@ -16,6 +16,7 @@
 #include "str.h"
 #include "uni.h"
 #include "class.h"
+#include "match.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,6 +34,24 @@ static size_t eol(size_t p) { const unsigned char *q = p < N ? memchr(S + p, '\n
 static size_t bol(size_t p) { while (p > 0 && S[p - 1] != '\n') p--; return p; }
 static int digit(int c) { return c >= '0' && c <= '9'; }
 static int blank(int c) { return c == ' ' || c == '\t'; }
+/* the number the digits s[a, z) spell (match_num), at most 999999999 so
+   that products stay exact */
+static long dnum(const unsigned char *s, size_t a, size_t z)
+{
+	const char *p = (const char *)s + a;
+	long v = match_num(&p, (const char *)s + z);
+	return v > 999999999 ? 999999999 : v;
+}
+/* [0-9]+ at s[q] followed by one of units: the number, *e at the unit;
+   else -1 */
+static long count(const unsigned char *s, size_t n, size_t q, const char *units, size_t *e)
+{
+	size_t r = q;
+	while (r < n && digit(s[r])) r++;
+	if (r == q || r >= n || !s[r] || !strchr(units, s[r])) return -1;
+	*e = r;
+	return dnum(s, q, r);
+}
 static int inr(const unsigned (*t)[2], size_t k, unsigned c)
 {
 	size_t lo = 0, hi = k;
@@ -92,23 +111,6 @@ static size_t ts_re(const unsigned char *s, size_t n, size_t p, int o)
 	for (q++; q < n && s[q] != '\n'; q++) if (c ? s[q] == c : s[q] == '>' || s[q] == ']') return q + 1;
 	return 0;
 }
-/* org-parse-time-string: org-ts-regexp0's first match in s[0, n), the
-   day; ORG_NONE (Org's error) when there is none */
-static long ts_day(const unsigned char *s, size_t n)
-{
-	for (size_t p = 0; p + 10 <= n; p++) {
-		size_t i;
-		for (i = 0; i < 10; i++) if (i == 4 || i == 7 ? s[p + i] != '-' : !digit(s[p + i])) break;
-		if (i < 10) continue;
-		int y = 0, m = 0, d = 0;
-		for (i = 0; i < 4; i++) y = y * 10 + s[p + i] - '0';
-		m = (s[p + 5] - '0') * 10 + s[p + 6] - '0';
-		d = (s[p + 8] - '0') * 10 + s[p + 9] - '0';
-		return date_days(y, m, d);
-	}
-	return (long)ORG_NONE;
-}
-
 /* ---- the output ---- */
 
 static Str O;          /* the agenda's text */
@@ -140,10 +142,21 @@ typedef struct {
 	long tod;               /* time-of-day, -1 none */
 	long urgency;
 	int habit;              /* index in HB + 1, 0 not a habit */
+	long day;               /* the agenda's day it shows on */
 } Item;
 static Str P;
 static Item *IT;
 static size_t ITN, ITCAP;
+static int grow(size_t need)   /* room for need items in IT: 0, else -1 */
+{
+	if (need <= ITCAP) return 0;
+	size_t cp = ITCAP ? 2 * ITCAP : 64;
+	while (cp < need) cp *= 2;
+	Item *it = realloc(IT, cp * sizeof *it);
+	if (!it) return OOM = 1, -1;
+	IT = it, ITCAP = cp;
+	return 0;
+}
 
 /* the habit data of org-habit-parse-todo, for the graph */
 typedef struct { long sched, srep, dl; long done[28]; int ndone; } Habit;
@@ -155,35 +168,19 @@ static int prefix;   /* 'a' the agenda's " %i %-12:c%?-12t% s", else " %i %-12:c
 /* org-get-time-of-day on s[0, n): the time as Org's military number, -1
    none; the match [*a, *z) and in *h, *m the hours (am/pm applied) and
    minutes */
+static size_t ptime(const unsigned char *s, size_t n, size_t p);
 static long tod(const char *cs, size_t n, size_t *a, size_t *z, long *hh, long *mm)
 {
 	const unsigned char *s = (const unsigned char *)cs;
-	for (size_t p = 0; p < n; p++) {
-		if (!wstart(s, n, p) || !digit(s[p])) continue;
+	for (size_t p = 0, x; p < n; p++) {
+		if (!(x = ptime(s, n, p))) continue;
 		size_t q = p;
-		if ((s[q] == '0' || s[q] == '1' || s[q] == '2') && q + 1 < n && digit(s[q + 1])) q++;
-		/* [012]?[0-9]: both readings */
-		for (size_t r = q; r >= p; r--) {
-			if (!digit(s[r])) continue;
-			size_t h0 = p, e = r + 1, x;
-			long h = 0, mi = 0;
-			int ampm = 0;
-			for (x = h0; x < e; x++) h = h * 10 + s[x] - '0';
-			if (e + 2 < n && s[e] == ':' && s[e + 1] >= '0' && s[e + 1] <= '5' && digit(s[e + 2])) {
-				mi = (s[e + 1] - '0') * 10 + s[e + 2] - '0';
-				x = e + 3;
-				if (x + 1 < n && (s[x] | 32) != 0 && ((s[x] | 32) == 'a' || (s[x] | 32) == 'p') && (s[x + 1] | 32) == 'm' && wend(s, n, x + 2))
-					ampm = s[x] | 32, x += 2;
-				else if (!wend(s, n, x)) goto next;
-			} else if (e + 1 < n && ((s[e] | 32) == 'a' || (s[e] | 32) == 'p') && (s[e + 1] | 32) == 'm' && wend(s, n, e + 2))
-				ampm = s[e] | 32, x = e + 2;
-			else goto next;
-			if (ampm) h = h == 12 ? (ampm == 'a' ? 0 : 12) : h + (ampm == 'a' ? 0 : 12);
-			*a = p, *z = x, *hh = h, *mm = mi;
-			return mi + h * 100;
-		next:
-			if (r == p) break;
-		}
+		while (q < x && digit(s[q])) q++;
+		long h = dnum(s, p, q), mi = q < x && s[q] == ':' ? dnum(s, q + 1, q + 3) : 0;
+		int ampm = (s[x - 1] | 32) == 'm' ? s[x - 2] | 32 : 0;
+		if (ampm) h = h == 12 ? (ampm == 'a' ? 0 : 12) : h + (ampm == 'a' ? 0 : 12);
+		*a = p, *z = x, *hh = h, *mm = mi;
+		return mi + h * 100;
 	}
 	return -1;
 }
@@ -197,6 +194,8 @@ typedef struct {
 	int skip;                /* org-agenda-skip: commented or archived, or inside one */
 	size_t ca, cz;           /* category: [ca, cz) of S, or the file's when ca == ORG_NONE */
 	size_t plan;             /* its planning node, ORG_NONE when none */
+	OrgTs pt[3];             /* its CLOSED, DEADLINE and SCHEDULED, read once */
+	int pm;                  /* which of them it has (org_planning) */
 	size_t props;            /* its property drawer node, ORG_NONE when none */
 } Head;
 static Head *HD;
@@ -293,12 +292,13 @@ static int load(const OrgFile *f, int fi)
 		h->up = -1;
 		for (size_t u = E[j].parent; u != ORG_NONE; u = E[u].parent)
 			if (E[u].type == ORG_HEADLINE) { for (int k = (int)HDN - 1; k >= 0; k--) if (HD[k].node == u) { h->up = k; break; } break; }
-		h->plan = h->props = ORG_NONE;
+		h->plan = h->props = ORG_NONE, h->pm = 0;
 		size_t k = j + 1, sec = k;
 		if (k < EN && E[k].type == ORG_SECTION && E[k].parent == j) {
 			if (++k < EN && E[k].parent == sec && E[k].type == ORG_PLANNING) h->plan = k++;
 			if (k < EN && E[k].parent == sec && E[k].type == ORG_PROPERTY_DRAWER) h->props = k;
 		}
+		if (h->plan != ORG_NONE) h->pm = org_planning(f->s, f->n, &E[h->plan], h->pt);
 		h->skip = h->h.commented || has_tag(h, "ARCHIVE") || (h->up >= 0 && HD[h->up].skip);
 		if (prop(h->props, "CATEGORY", &a, &z)) h->ca = a, h->cz = z;
 		else if (h->up >= 0) h->ca = HD[h->up].ca, h->cz = HD[h->up].cz;
@@ -337,6 +337,14 @@ static size_t subtree_end(int k)   /* org-end-of-subtree t */
 	}
 	return p;
 }
+/* org-in-src-block-p inside node j (org-element-at-point of p) */
+static int in_src(size_t j, size_t p)
+{
+	if (j == ORG_NONE || E[j].type != ORG_SRC_BLOCK) return 0;
+	size_t e = E[j].end;
+	while (e > 0 && strchr(" \t\n\r", S[e - 1])) e--;
+	return !(bol(p) <= E[j].aff || eol(p) >= e);
+}
 /* org-agenda-skip without an element, at point p: 1 when skipped, *p then
    where the search goes on */
 static int skip(size_t *p)
@@ -347,13 +355,7 @@ static int skip(size_t *p)
 	int k = head_at(*p);
 	if (ARCHIVED) { *p = N; return 1; }
 	if (k >= 0 && HD[k].skip) { *p = subtree_end(k); return 1; }
-	size_t j = at_node(*p);
-	if (j != ORG_NONE && E[j].type == ORG_SRC_BLOCK) {
-		size_t e = E[j].end;
-		while (e > 0 && strchr(" \t\n\r", S[e - 1])) e--;
-		if (!(l <= E[j].aff || eol(*p) >= e)) return 1;
-	}
-	return 0;
+	return in_src(at_node(*p), *p);
 }
 
 /* ---- the tags shown: org-get-tags and org-agenda-fix-displayed-tags ---- */
@@ -424,11 +426,10 @@ static size_t ptime(const unsigned char *s, size_t n, size_t p)
 		if (h - p == 2 && !(s[p] >= '0' && s[p] <= '2')) continue;
 		if (h > n || !digit(s[h - 1])) continue;
 		size_t e = h;
-		if (e + 2 < n && s[e] == ':' && s[e + 1] >= '0' && s[e + 1] <= '5' && digit(s[e + 2])) {
-			e += 3;
-			if (e + 1 < n && strchr("AaPp", s[e]) && (s[e + 1] == 'M' || s[e + 1] == 'm') && wend(s, n, e + 2)) return e + 2;
-			if (wend(s, n, e)) return e;
-		} else if (e + 1 < n && strchr("AaPp", s[e]) && (s[e + 1] == 'M' || s[e + 1] == 'm') && wend(s, n, e + 2)) return e + 2;
+		int c = e + 2 < n && s[e] == ':' && s[e + 1] >= '0' && s[e + 1] <= '5' && digit(s[e + 2]);
+		e += c ? 3 : 0;
+		if (e + 1 < n && s[e] && strchr("AaPp", s[e]) && (s[e + 1] == 'M' || s[e + 1] == 'm') && wend(s, n, e + 2)) return e + 2;
+		if (c && wend(s, n, e)) return e;
 	}
 	return 0;
 }
@@ -628,14 +629,9 @@ static Item *item(const char *extra, const char *txt, size_t txtn, const char *c
 		if (w > r + 1) { memmove(P.s + r + 1, P.s + w, P.n - w + 1); P.n -= w - r - 1; }
 		break;
 	}
-	if (ITN == ITCAP) {
-		size_t cp = ITCAP ? 2 * ITCAP : 64;
-		Item *it = realloc(IT, cp * sizeof *it);
-		if (!it) { OOM = 1; return NULL; }
-		IT = it, ITCAP = cp;
-	}
+	if (grow(ITN + 1)) return NULL;
 	Item *it = &IT[ITN++];
-	*it = (Item){ start, P.n, FI, 0, t, 0, 0 };
+	*it = (Item){ start, P.n, FI, 0, t, 0, 0, 0 };
 	return it;
 }
 /* org-get-priority of an item's line */
@@ -650,7 +646,7 @@ static long priority(const Item *it)
 		if (!digit(c)) continue;
 		if (s[p + 3] == ']') return 1000L * (67 - (c - '0'));
 		if (p + 4 < n && digit(s[p + 3]) && s[p + 4] == ']') {
-			int v = (c - '0') * 10 + s[p + 3] - '0';
+			long v = dnum((const unsigned char *)s, p + 2, p + 4);
 			if (v >= 10 && v <= 64) return 1000L * (67 - v);
 		}
 	}
@@ -667,9 +663,7 @@ static int ymdhm(const unsigned char *s, size_t n, long *y, long *m, long *d, lo
 		size_t i;
 		for (i = 0; i < 10; i++) if (i == 4 || i == 7 ? s[p + i] != '-' : !digit(s[p + i])) break;
 		if (i < 10) continue;
-		*y = (s[p] - '0') * 1000 + (s[p + 1] - '0') * 100 + (s[p + 2] - '0') * 10 + s[p + 3] - '0';
-		*m = (s[p + 5] - '0') * 10 + s[p + 6] - '0';
-		*d = (s[p + 8] - '0') * 10 + s[p + 9] - '0';
+		*y = dnum(s, p, p + 4), *m = dnum(s, p + 5, p + 7), *d = dnum(s, p + 8, p + 10);
 		*h = *mi = 0;
 		/* \( +[^]+0-9>\r\n -]+\)?\( +\([0-9]\{1,2\}\):\([0-9]\{2\}\)\)? */
 		size_t q = p + 10, r = q;
@@ -679,7 +673,7 @@ static int ymdhm(const unsigned char *s, size_t n, long *y, long *m, long *d, lo
 		if (r > q && r < n && digit(s[r])) {
 			size_t c = r + 1 < n && digit(s[r + 1]) ? r + 2 : r + 1;
 			if (c + 2 < n && s[c] == ':' && digit(s[c + 1]) && digit(s[c + 2]))
-				*h = c - r == 2 ? (s[r] - '0') * 10 + s[r + 1] - '0' : s[r] - '0', *mi = (s[c + 1] - '0') * 10 + s[c + 2] - '0';
+				*h = dnum(s, r, c), *mi = dnum(s, c + 1, c + 3);
 		}
 		return 1;
 	}
@@ -702,15 +696,9 @@ static long absday(const unsigned char *s, size_t n, long cur, int prefer)
 	size_t p;
 	long v = 0;
 	char u = 0;
-	for (p = 0; p < n; p++) {   /* \+\([0-9]+\)\([hdwmy]\) */
-		if (s[p] != '+') continue;
-		size_t q = p + 1;
-		while (q < n && digit(s[q])) q++;
-		if (q > p + 1 && q < n && strchr("hdwmy", s[q])) {
-			for (size_t i = p + 1; i < q; i++) v = v > 99999999 ? v : v * 10 + s[i] - '0';
-			u = (char)s[q];
-			break;
-		}
+	for (p = 0; p < n && !u; p++) {   /* \+\([0-9]+\)\([hdwmy]\) */
+		size_t q;
+		if (s[p] == '+' && (v = count(s, n, p + 1, "hdwmy", &q)) >= 0) u = (char)s[q];
 	}
 	if (!u || v == 0 || cur <= sday) return sday;
 	long n1, n2;
@@ -742,11 +730,9 @@ static long absday(const unsigned char *s, size_t n, long cur, int prefer)
 static long wdays(const unsigned char *s, size_t n, int delay)
 {
 	for (size_t p = 0; p < n; p++) {
-		if (s[p] != '-') continue;
-		size_t q = p + 1;
-		long v = 0;
-		while (q < n && digit(s[q])) v = v > 99999999 ? v : v * 10 + s[q] - '0', q++;
-		if (q == p + 1 || q >= n || !strchr("hdwmy", s[q]) || !(q + 1 == n || s[q + 1] == '>' || s[q + 1] == ' ')) continue;
+		size_t q;
+		long v;
+		if (s[p] != '-' || (v = count(s, n, p + 1, "hdwmy", &q)) < 0 || !(q + 1 == n || s[q + 1] == '>' || s[q + 1] == ' ')) continue;
 		double f = s[q] == 'd' ? 1 : s[q] == 'w' ? 7 : s[q] == 'm' ? 30.4 : s[q] == 'y' ? 365.25 : 0.041667;
 		return (long)(v * f);   /* floor: v * f >= 0 */
 	}
@@ -794,8 +780,8 @@ static int done(int k) { return HD[k].h.todo >= org_done; }
 /* habit data of headline k (org-habit-parse-todo); 0 when Org errs */
 static int habit(int k, Habit *hb)
 {
-	OrgTs t[3];
-	if (HD[k].plan == ORG_NONE || !(org_planning((const char *)S, N, &E[HD[k].plan], t) & 4)) return 0;
+	const OrgTs *t = HD[k].pt;
+	if (!(HD[k].pm & 4)) return 0;
 	size_t a, z;
 	raw(&t[2], &a, &z);
 	long y, m, d, h;
@@ -803,33 +789,25 @@ static int habit(int k, Habit *hb)
 	hb->sched = date_days(y, m, d);
 	/* org-repeat-re: [0-9]{4}-[0-9]{2}-[0-9]{2} [^>\n]*?\([.+]?\+[0-9]+[hdwmy]\(/[0-9]+[hdwmy]\)?\) */
 	size_t p, r = ORG_NONE, ru = 0;
-	for (p = a + 10; p < z && r == ORG_NONE; p++) {
-		if (S[p] != '+') continue;
-		size_t q = p + 1;
-		while (q < z && digit(S[q])) q++;
-		if (q > p + 1 && q < z && strchr("hdwmy", S[q])) r = p, ru = q;
-	}
+	for (p = a + 10; p < z && r == ORG_NONE; p++)
+		if (S[p] == '+' && count(S, z, p + 1, "hdwmy", &ru) >= 0) r = p;
 	if (r == ORG_NONE || S[a + 10] != ' ') return 0;
 	/* org-habit-duration-to-days: the repeat's first [0-9]+[dwmy], so +2h/8d is 8 days */
 	size_t re = ru + 1;
 	if (re + 1 < z && S[re] == '/' && digit(S[re + 1])) { re++; while (re < z && digit(S[re])) re++; re += re < z && strchr("hdwmy", S[re]); }
 	static const double f[] = { ['d'] = 1, ['w'] = 7, ['m'] = 30.4, ['y'] = 365.25 };
 	long v = -1;
-	for (size_t i = r; i < re && v < 0; i++) {
-		if (!digit(S[i]) || digit(S[i - 1])) continue;
-		size_t q = i;
-		long w = 0;
-		while (q < re && digit(S[q])) w = w > 99999999 ? w : w * 10 + S[q] - '0', q++;
-		if (q < re && strchr("dwmy", S[q])) v = (long)(w * f[S[q]]);
+	for (size_t i = r, q; i < re && v < 0; i++) {
+		long w;
+		if (digit(S[i]) && !digit(S[i - 1]) && (w = count(S, re, i, "dwmy", &q)) >= 0) v = (long)(w * f[S[q]]);
 	}
 	if (v <= 0) return 0;
 	hb->srep = v;
 	hb->dl = hb->sched;
 	if (re > ru + 1) {   /* /\([0-9]+[dwmy]\) */
-		long w = 0;
-		size_t q = ru + 2;
-		while (q < re && digit(S[q])) w = w > 99999999 ? w : w * 10 + S[q] - '0', q++;
-		if (q < re && strchr("dwmy", S[q])) {
+		size_t q;
+		long w = count(S, re, ru + 2, "dwmy", &q);
+		if (w >= 0) {
 			long dr = (long)(w * f[S[q]]);
 			if (dr <= hb->srep) return 0;
 			hb->dl = hb->sched + dr - hb->srep;
@@ -857,7 +835,7 @@ static int habit(int k, Habit *hb)
 				if (S[x - 1] == '[') { size_t y = ts_re(S, N, x - 1, '['); if (y && y <= e) { ds = x, de = y - 1; break; } }
 		}
 		if (ds == ORG_NONE) continue;
-		long dd = ts_day(S + ds, de - ds);
+		long dd = absday(S + ds, de - ds, -1, 0);
 		if (dd == (long)ORG_NONE) return 0;
 		hb->done[hb->ndone++] = dd;
 	}
@@ -893,13 +871,42 @@ static int is_habit(int k)
 static long DLHEAD[1024];   /* the headlines (their begins) with a deadline shown today, for scheduled */
 static int DLN;
 
+/*  \([012]?[0-9]:[0-9][0-9]\) in s[a, z): the time from there on, with a
+   space after, in tm (what the agenda takes as dotime); "" when none */
+static const char *stime_of(size_t a, size_t z, Str *tm)
+{
+	for (size_t p = a; p < z; p++) {
+		if (S[p] != ' ') continue;
+		size_t q = p + 1, h = q;
+		if (h + 4 < z && S[h] >= '0' && S[h] <= '2' && digit(S[h + 1]) && S[h + 2] == ':') h++;
+		if (h + 3 < z && digit(S[h]) && S[h + 1] == ':' && digit(S[h + 2]) && digit(S[h + 3])) {
+			str_add(tm, (const char *)S + q, z - q); str_add(tm, " ", 1);
+			return tm->s;
+		}
+	}
+	return "";
+}
+
+/* the item of a deadline or scheduled headline k with extra ex, its
+   time searched in the timestamp S[a, z) when dotime */
+static Item *head_item(const char *ex, int k, int dotime, size_t a, size_t z, int hab)
+{
+	Str tm = { 0 };
+	const char *dt = dotime ? stime_of(a, z, &tm) : NULL;
+	size_t ha, hz;
+	head_text(k, &ha, &hz);
+	Item *it = item(ex, (const char *)S + ha, hz - ha, NULL, 0, k, dt, dt ? strlen(dt) : 0, 0, 0, 0, hab, 0);
+	str_free(&tm);
+	return it;
+}
+
 /* org-agenda-get-deadlines */
 static void get_deadlines(long cur, long today)
 {
 	DLN = 0;
 	for (int k = 0; k < (int)HDN; k++) {
-		OrgTs t[3];
-		if (HD[k].plan == ORG_NONE || !(org_planning((const char *)S, N, &E[HD[k].plan], t) & 2)) continue;
+		const OrgTs *t = HD[k].pt;
+		if (!(HD[k].pm & 2)) continue;
 		if (t[1].type != 'a' && t[1].type != 'A') continue;
 		if (ARCHIVED || HD[k].skip) continue;
 		size_t a, z;
@@ -920,25 +927,7 @@ static void get_deadlines(long cur, long today)
 		if (istoday && dl < today) snprintf(ex, sizeof ex, "%2ld d. ago: ", -diff);
 		else if (istoday && dl > today) snprintf(ex, sizeof ex, "In %3ld d.: ", diff);
 		else snprintf(ex, sizeof ex, "Deadline:  ");
-		Str tm = { 0 };
-		const char *dt = NULL;
-		if (cur == dl || cur == rep) {
-			dt = "";
-			for (size_t p = a; p < z; p++) {   /*  \([012]?[0-9]:[0-9][0-9]\) */
-				if (S[p] != ' ') continue;
-				size_t q = p + 1, h = q;
-				if (h < z && S[h] >= '0' && S[h] <= '2' && h + 1 < z && digit(S[h + 1]) && h + 4 < z && S[h + 2] == ':') h++;
-				if (h < z && digit(S[h]) && h + 3 < z && S[h + 1] == ':' && digit(S[h + 2]) && digit(S[h + 3])) {
-					str_add(&tm, (const char *)S + q, z - q); str_add(&tm, " ", 1);
-					dt = tm.s;
-					break;
-				}
-			}
-		}
-		size_t ha, hz;
-		head_text(k, &ha, &hz);
-		Item *it = item(ex, (const char *)S + ha, hz - ha, NULL, 0, k, dt, dt ? strlen(dt) : 0, 0, 0, 0, 0, 0);
-		str_free(&tm);
+		Item *it = head_item(ex, k, cur == dl || cur == rep, a, z, 0);
 		if (!it) return;
 		it->pos = pos;
 		it->urgency = (istoday ? -diff : 0) + priority(it);
@@ -1031,28 +1020,12 @@ static void get_progress(long cur)
 	}
 }
 
-/*  \([012]?[0-9]:[0-9][0-9]\) in s[a, z): the time from there on, with a
-   space after, in tm (what the agenda takes as dotime); "" when none */
-static const char *stime_of(size_t a, size_t z, Str *tm)
-{
-	for (size_t p = a; p < z; p++) {
-		if (S[p] != ' ') continue;
-		size_t q = p + 1, h = q;
-		if (h + 4 < z && S[h] >= '0' && S[h] <= '2' && digit(S[h + 1]) && S[h + 2] == ':') h++;
-		if (h + 3 < z && digit(S[h]) && S[h + 1] == ':' && digit(S[h + 2]) && digit(S[h + 3])) {
-			str_add(tm, (const char *)S + q, z - q); str_add(tm, " ", 1);
-			return tm->s;
-		}
-	}
-	return "";
-}
-
 /* org-agenda-get-scheduled */
 static void get_scheduled(long cur, long today)
 {
 	for (int k = 0; k < (int)HDN; k++) {
-		OrgTs t[3];
-		if (HD[k].plan == ORG_NONE || !(org_planning((const char *)S, N, &E[HD[k].plan], t) & 4)) continue;
+		const OrgTs *t = HD[k].pt;
+		if (!(HD[k].pm & 4)) continue;
 		if (t[2].type != 'a' && t[2].type != 'A') continue;
 		if (ARCHIVED || HD[k].skip) continue;
 		size_t a, z;
@@ -1070,12 +1043,7 @@ static void get_scheduled(long cur, long today)
 		char ex[32];
 		if (istoday && past) snprintf(ex, sizeof ex, "Sched.%2ldx: ", diff);
 		else snprintf(ex, sizeof ex, "Scheduled: ");
-		Str tm = { 0 };
-		const char *dt = !hab && cur != sc && cur != rep ? NULL : stime_of(a, z, &tm);
-		size_t ha, hz;
-		head_text(k, &ha, &hz);
-		Item *it = item(ex, (const char *)S + ha, hz - ha, NULL, 0, k, dt, dt ? strlen(dt) : 0, 0, 0, 0, hab, 0);
-		str_free(&tm);
+		Item *it = head_item(ex, k, hab || cur == sc || cur == rep, a, z, hab);
 		if (!it) return;
 		it->pos = pos;
 		if (hab) {
@@ -1134,7 +1102,7 @@ static void get_blocks(long cur)
 		if (S[p] != '<' || !(w = tr_re(p, &a1, &z1, &a2, &z2))) continue;
 		size_t pt = w;
 		if (skip(&pt)) { p = pt - 1; continue; }
-		long sd = ts_day(S + a1, z1 - a1), ed = ts_day(S + a2, z2 - a2);
+		long sd = absday(S + a1, z1 - a1, -1, 0), ed = absday(S + a2, z2 - a2, -1, 0);
 		if (cur - sd > -1 && ed - cur > -1) {
 			size_t hl = back_heading(pt);
 			if (hl == ORG_NONE) { ERR = 1; return; }   /* org-get-todo-state: before the first headline */
@@ -1209,11 +1177,7 @@ static void get_timestamps(long cur, long today)
 		if (j != ORG_NONE && E[j].type == ORG_COMMENT) { p = pt - 1; continue; }
 		if (ARCHIVED) return;
 		if (k >= 0 && HD[k].skip) { p = subtree_end(k) - 1; continue; }
-		if (j != ORG_NONE && E[j].type == ORG_SRC_BLOCK) {
-			size_t e = E[j].end;
-			while (e > 0 && strchr(" \t\n\r", S[e - 1])) e--;
-			if (!(l <= E[j].aff || eol(pt) >= e)) { p = pt - 1; continue; }
-		}
+		if (in_src(j, pt)) { p = pt - 1; continue; }
 		size_t ts = p, tz = ra != ORG_NONE ? rz : ts_re(S, N, p, 0);
 		if (ra != ORG_NONE) {
 			long past = absday(S + ra, rz - ra, cur > today ? today : cur, 'p');
@@ -1402,10 +1366,9 @@ static int entry_get(int k, int todo, const char *name)
 		return !str_add(&U, "B", 1);
 	}
 	if (!strcmp(name, "SCHEDULED") || !strcmp(name, "DEADLINE") || !strcmp(name, "CLOSED")) {
-		OrgTs t[3];
 		int j = name[0] == 'C' ? 0 : name[0] == 'D' ? 1 : 2;
-		if (HD[k].plan == ORG_NONE || !(org_planning((const char *)S, N, &E[HD[k].plan], t) >> j & 1)) return 0;
-		raw(&t[j], &a, &z);
+		if (!(HD[k].pm >> j & 1)) return 0;
+		raw(&HD[k].pt[j], &a, &z);
 		return !str_add(&U, (const char *)S + a - 1, z - a + 2);
 	}
 	if (!strcmp(name, "TAGS") || !strcmp(name, "ALLTAGS")) {   /* org-make-tag-string */
@@ -1640,7 +1603,9 @@ static const char *const DAYS[] = { "Sunday", "Monday", "Tuesday", "Wednesday", 
 static const char *const MONTHS[] = { "January", "February", "March", "April", "May", "June", "July", "August",
 	"September", "October", "November", "December" };
 
-/* org-agenda-list for span days from start */
+/* org-agenda-list for span days from start: each file is read once for
+   all days, then the entries go to their days in file order (a counting
+   sort, stable) */
 static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 {
 	char b[96];
@@ -1650,16 +1615,28 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 	else snprintf(b, sizeof b, "%s-agenda (W%02d-W%02d):", span == 7 ? "Week" : "Day", w1, w2);
 	outz(b);
 	endl(-1, 0);
-	for (long cur = start; cur <= d2 && !ERR && !OOM; cur++) {
-		size_t from = ITN;
-		for (int i = 0; i < nf && !ERR; i++) {
-			if (load(&f[i], i)) { OOM = 1; return; }
+	for (int i = 0; i < nf && !ERR; i++) {
+		if (load(&f[i], i)) { OOM = 1; return; }
+		for (long cur = start; cur <= d2 && !ERR; cur++) {
+			size_t n0 = ITN;
 			get_deadlines(cur, TODAY);
 			get_progress(cur);
 			get_scheduled(cur, TODAY);
 			get_blocks(cur);
 			get_timestamps(cur, TODAY);
+			for (size_t j = n0; j < ITN; j++) IT[j].day = cur - start;
 		}
+	}
+	size_t n = ITN, at[367] = { 0 };   /* where each day's entries start in D */
+	Item *D = malloc((n + 1) * sizeof *D);
+	if (ERR || OOM || !D) { free(D); OOM |= !D; return; }
+	for (size_t j = 0; j < n; j++) at[IT[j].day + 1]++;
+	for (int d = 0; d < span; d++) at[d + 1] += at[d];
+	for (size_t j = 0, c[366] = { 0 }; j < n; j++) D[at[IT[j].day] + c[IT[j].day]++] = IT[j];
+	for (long cur = start; cur <= d2 && !OOM; cur++) {
+		size_t k = at[cur - start + 1] - at[cur - start];
+		memcpy(IT, D + at[cur - start], k * sizeof *IT);
+		ITN = k;
 		int y, m, d;
 		date_civil(cur, &y, &m, &d);
 		long dow = ((cur + 4) % 7 + 7) % 7;
@@ -1667,32 +1644,29 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 		outz(b);
 		if (dow == 1) { snprintf(b, sizeof b, " W%02d", iso_week(cur)); outz(b); }
 		endl(-1, 0);
-		/* org-agenda-add-time-grid-maybe: today, with a timed entry */
+		/* org-agenda-add-time-grid-maybe: today, with a timed entry; the
+		   grid goes first, then the entries */
 		int timed = 0;
-		for (size_t i = from; i < ITN; i++) timed |= IT[i].tod >= 0;
+		for (size_t i = 0; i < k; i++) timed |= IT[i].tod >= 0;
 		if ((cur == TODAY || span == 1) && timed) {
-			size_t n0 = ITN;
 			char t[16];
 			F = NULL;
+			ITN = 0;
 			snprintf(t, sizeof t, "%02ld:%02ld ", now % 1440 / 60, now % 1440 % 60);
 			if (cur == TODAY) item(NULL, "← now ───────────────────────────────────────────────", strlen("← now ───────────────────────────────────────────────"), "", 0, -1, t, strlen(t), 0, 0, 0, 0, 0);
 			for (int g = 2000; g >= 800; g -= 200) {
 				snprintf(t, sizeof t, "%02d:%02d", g / 100, g % 100);
 				item(NULL, "┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄", strlen("┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄"), "", 0, -1, t, strlen(t), 0, 0, 0, 0, 0);
 			}
-			for (size_t i = n0; i < ITN; i++) IT[i].file = -1, IT[i].urgency = 0;
-			/* the grid goes first, then the entries */
-			size_t ng = ITN - n0, ne = n0 - from;
-			Item *tmp = malloc((ng + ne) * sizeof *tmp);
-			if (!tmp) { OOM = 1; return; }
-			memcpy(tmp, IT + n0, ng * sizeof *tmp);
-			memcpy(tmp + ng, IT + from, ne * sizeof *tmp);
-			memcpy(IT + from, tmp, (ng + ne) * sizeof *tmp);
-			free(tmp);
+			for (size_t i = 0; i < ITN; i++) IT[i].file = -1, IT[i].urgency = 0;
+			if (grow(ITN + k)) break;
+			memcpy(IT + ITN, D + at[cur - start], k * sizeof *IT);
+			ITN += k;
 		}
-		sort_items(from);
-		emit_items(from);
+		sort_items(0);
+		emit_items(0);
 	}
+	free(D);
 }
 
 /* org-agenda-align-tags with org-agenda-tags-column 0: one space before
