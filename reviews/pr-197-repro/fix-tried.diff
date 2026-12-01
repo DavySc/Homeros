@@ -1,0 +1,19 @@
+What the review tried on a scratch copy of 18489e8 (not a proposal for the final shape, only to see the cases pass):
+
+--- src/keys/buf.c   replace_bytes(): Neovim's changed_common() calls check_visual_pos()
+-	return edited(core_edit(E, p, (size_t)ndel, ins, (size_t)nins));
++	int r = edited(core_edit(E, p, (size_t)ndel, ins, (size_t)nins));
++	if (VIsual_active) {
++		if (VIsual.lnum >= nlines()) VIsual.lnum = nlines() - 1, VIsual.col = 0;
++		else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum);
++	}
++	return r;
+
+--- src/keys/mouse.c   jump_to_mouse(): a drag that began on a status line or separator sets did_drag
+-	} else if (status_off) return IN_STATUS_LINE;
+-	else if (sep_off) return IN_SEP_LINE;
+-	else {
++	} else if (status_off || sep_off) {
++		did_drag = 1;
++		return status_off ? IN_STATUS_LINE : IN_SEP_LINE;
++	} else {
