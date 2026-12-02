@@ -1,0 +1,60 @@
+== delete 101 in many/
+   path=oil:///tmp/tools_oilbufFGU7It/many/ line=0 col=11 mod=1 msg=[]
+   │DELETE many/f080      │                            
+   │DELETE many/f052      │                            
+   │DELETE many/f011      │                            
+   │DELETE many/f098      │                            
+   │                      │                            
+   │    [Y]es    [N]o     │                            
+   (21 float rows)
+   |/000 󰉋  ../|
+   |/105 󰉋  many/|
+   |/103 󰉋  two/|
+   |/104 󰈔   lead|
+   |/106 󰈔  sp ace|
+   |/102 󰈔  top|
+== yyp same name
+   path=oil:///tmp/tools_oilbufFGU7It/ line=6 col=11 mod=1 msg=[Duplicate filename]
+   (0 float rows)
+== copy
+   path=oil:///tmp/tools_oilbufFGU7It/ line=6 col=17 mod=1 msg=[]
+   │  COPY top -> topcopy  │                            
+   │  MOVE  lead -> lead   │                            
+   │                       │                            
+   │     [Y]es    [N]o     │                            
+   (4 float rows)
+   topcopy: top
+== move across
+   path=oil:///tmp/tools_oilbufFGU7It/two/ line=1 col=11 mod=1 msg=[]
+   │  MOVE top -> two/top  │                            
+   │                       │                            
+   │     [Y]es    [N]o     │                            
+   (3 float rows)
+   top 0 two/top: top
+   |/000 󰉋  ../|
+   |/105 󰉋  many/|
+   |/103 󰉋  two/|
+   |/104 󰈔  lead|
+   |/106 󰈔  sp ace|
+   |/107 󰈔  topcopy|
+== Enter on 'sp ace'
+   path=/tmp/tools_oilbufFGU7It/sp ace line=0 col=0 mod=0 msg=["/tmp/tools_oilbufFGU7It/sp ace" 1L, 2B]
+== back
+   path=oil:///tmp/tools_oilbufFGU7It/ line=4 col=11 mod=0 msg=["/tmp/tools_oilbufFGU7It/sp ace" 1L, 2B]
+== rename onto unseen 'late'
+   path=oil:///tmp/tools_oilbufFGU7It/ line=4 col=3 mod=1 msg=[]
+   │CREATE late           │                            
+   │DELETE sp ace         │                            
+   │                      │                            
+   │    [Y]es    [N]o     │                            
+   (4 float rows)
+== after y
+   path=oil:///tmp/tools_oilbufFGU7It/ line=4 col=11 mod=0 msg=[]
+   late: late contents
+   │DELETE many/          │                            
+   │                      │                            
+   │    [Y]es    [N]o     │                            
+   (3 float rows)
+== deleted many/
+   path=oil:///tmp/tools_oilbufFGU7It/ line=1 col=11 mod=0 msg=[]
+   many 0

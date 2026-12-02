@@ -1,0 +1,3 @@
+caught        review3: equation numbers start at (2)   (make test TESTS=image): tests/test_image.c:468: CHECK(holds(d, "\\begin{preview}\\setcounter{equation}{0}\\color")) failed
+caught        review3: the page before the last one looked for   (make test TESTS=image): tests/test_image.c:452: CHECK(s && strstr(s, out) == s && strstr(s, "/ltximg-") && strstr(s, ".svg") && image_load(s, 9, 9, 2, 2, 0) > 0) failed
+caught        review3: a page too many kept again   (make test TESTS=image): tests/test_image.c:569: CHECK(got[0] && holds(got[0], "$r$") && !got[1] && got[2] && holds(got[2], "$t$")) failed

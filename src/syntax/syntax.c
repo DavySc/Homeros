@@ -265,6 +265,7 @@ typedef struct LTree {
 
 struct Syntax {
 	Tsql *sql;                 /* T-SQL by word lists, or JSON, instead (tsql.c) */
+	int oil;                   /* or the file manager's buffer (tools.h), oil's syntax/oil.vim */
 	OrgFx *org;                /* or Org's */
 	const ZigRel *zig;         /* or Zig's own parser of this release */
 	ZigH *zh, *zfh;            /* its last parse (folds, zig fmt), and zig fmt's own */
@@ -552,6 +553,11 @@ static ZigH *zig_parse(Syntax *s, const Text *t, int face)
 
 Syntax *syntax_open(const char *path, const Text *t)
 {
+	if (path && !strncmp(path, "oil://", 6)) {
+		Syntax *s = calloc(1, sizeof *s);
+		if (s) s->oil = 1, s->t = t;
+		return s;
+	}
 	int i = ft_of(path), li = i < 0 ? BY_NONE : fts[i].lang;
 	if (li == BY_V) li = syntax_filetype(path, t) ? 8 : BY_NONE;
 	if (li == BY_NONE) return NULL;
@@ -636,7 +642,7 @@ static Region edited;      /* s->susp of a parse whose text changed */
 
 void syntax_edit(Syntax *s, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
-	if (!s) return;
+	if (!s || s->oil) return;
 	if (s->sql) {
 		tsql_edit(s->sql, t, pos, ndel, nins);
 		return;
@@ -1151,7 +1157,7 @@ static int parse(Syntax *s, LTree *L, const Text *t)
 int syntax_update(Syntax *s, const Text *t, int (*stop)(void), size_t *r1, size_t *r2)
 {
 	*r1 = *r2 = 0;
-	if (!s) return 0;
+	if (!s || s->oil) return 0;
 	if (s->sql) return tsql_update(s->sql, stop);
 	if (s->org) {
 		/* Org's folds may move with any change */
@@ -1286,8 +1292,24 @@ static void widen(Syntax *s, LTree *L, uint32_t *a, uint32_t *z)
 }
 
 /* Only Org conceals so far (orgfx_conceal, package 16) */
+/* oil.vim's oilId: /^\/\d* / conceal */
+static size_t oil_id(const Text *t, size_t l)
+{
+	size_t a = text_line_start(t, l), z = text_line_start(t, l + 1), k = 1;
+	char b[24];
+	size_t n = text_read(t, a, b, z - a < sizeof b ? z - a : sizeof b);
+	if (!n || b[0] != '/') return 0;
+	while (k < n && b[k] >= '0' && b[k] <= '9') k++;
+	return k < n && b[k] == ' ' ? k + 1 : 0;
+}
+
 size_t syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap)
 {
+	if (s->oil) {
+		size_t k = line < text_lines(s->t) && cap ? oil_id(s->t, line) : 0;
+		if (k) out[0] = (Conceal){ 0, k, "" };
+		return k != 0;
+	}
 	return s->org ? orgfx_conceal(s->org, line, out, cap) : 0;
 }
 
@@ -1295,6 +1317,16 @@ void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 {
 	memset(face, 0, z - a);
 	if (!s || a >= z) return;
+	if (s->oil) {
+		/* a directory's line in Directory's colour (OilDir, its icon too) */
+		for (size_t l = text_line_of(s->t, a); l < text_lines(s->t) && text_line_start(s->t, l) < z; l++) {
+			size_t ls = text_line_start(s->t, l), le = text_line_start(s->t, l + 1) - 1;
+			char c;
+			if (le > ls && text_read(s->t, le - 1, &c, 1) == 1 && c == '/')
+				for (size_t i = ls > a ? ls : a; i < le && i < z; i++) face[i - a] = FACE_FUNCTION;
+		}
+		return;
+	}
 	if (s->sql) {
 		tsql_faces(s->sql, a, z, face);
 		return;

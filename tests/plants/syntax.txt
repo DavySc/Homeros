@@ -167,3 +167,4 @@ syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9
 syntax: a .rkt file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rkt", "racket", 11 }~{ ".rkt", "racket", BY_NONE }
 syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket; do for f~cpp c_sharp; do for f
 syntax: a .rktl file has no colours (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rktl", "racket", 11 }~{ ".rktl", "racket", BY_NONE }
+syntax: oil's ids not concealed~test TESTS=tools_oilbuf~~src/syntax/syntax.c~		if (k) out[0] = (Conceal){ 0, k, "" };~		k = 0;

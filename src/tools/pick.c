@@ -19,6 +19,7 @@
 #include "loop.h"
 #include "make.h"
 #include "match.h"
+#include "oil.h"
 #include "term.h"
 #include "shada.h"
 #include "snip.h"
@@ -495,7 +496,7 @@ static void snippets(void)
 /* the picker what over directory dir: a git project (git 1), else the cwd */
 static int pick(Editor *e, int what, const char *dir, int git)
 {
-	if (what == PICK_REGISTERS || what == PICK_EXPLORER) {
+	if (what == PICK_REGISTERS) {
 		core_msg(e, "picker not built yet");
 		return -1;
 	}
@@ -643,7 +644,7 @@ static int key(Editor *e, int k);
 int tools_key(Editor *e, int k)
 {
 	if (term_key(e, k)) return 1;
-	if (!P.open) return make_key(e, k) || dash_key(e, k);
+	if (!P.open) return tools_oil_key(e, k) || make_key(e, k) || dash_key(e, k);
 	key(e, k);
 	if (P.open) preview();
 	return 1;
@@ -799,7 +800,7 @@ static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", "",  " Files ", " Recent ", " Snippets ", " Connections ", " Projects " };
+	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects " };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
@@ -858,12 +859,7 @@ static void pick_draw(Editor *e, Grid *g)
 void tools_draw(Editor *e, Grid *g)
 {
 	pick_draw(e, g);
+	oil_draw(e, g);
 	term_draw(e, g);
 }
 
-
-/* The file manager's buffer comes with the core's oil:// hooks; until
-   then it refuses, as ref/tools.c does. */
-int tools_oil(Editor *e, const char *dir) { (void)dir; core_msg(e, "tools: file manager not built yet"); return -1; }
-int tools_oil_key(Editor *e, int key) { (void)e; (void)key; return 0; }
-int tools_write(Editor *e, Buf *b) { (void)b; core_msg(e, "tools: file manager not built yet"); return -1; }
