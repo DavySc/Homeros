@@ -565,7 +565,7 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			if (row >= w->h) { drawn = 0; break; }
 			int c = nw + (int)(w->wrap ? d % (size_t)tw : d) - (int)off;
 			/* a Tab's last cell after the cells it gives back below */
-			if (wcol && v >= vcur) wcol = 0, w->frame->s.wrow = row, w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);
+			if (wcol && v >= vcur) wcol = 0, w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);
 			unsigned char face = faced ? fc[i - f0] : 0;
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
@@ -578,8 +578,10 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 				/* no underline: the cell takes Conceal (measured: a
 				   diagnostic over an extmark's conceal leaves its cchar's
 				   attribute as it is) */
-				if (i == cc->a && !j && *cc->s) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
-				else {
+				if (i == cc->a && !j && *cc->s) {
+					/* under "<<<" the marker stays (measured) */
+					if (row != r || c >= cover) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
+				} else {
 					/* a hidden cell reaches the column after it
 					   (skip_cells): a Tab or a wrapped row's start
 					   under the cursor puts it here */
