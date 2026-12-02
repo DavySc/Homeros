@@ -254,3 +254,7 @@ sql: a host's line not a Windows login (test_sql_editor)~test TESTS=sql_editor~~
 sql: a server read but named by no line left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k->st == 2 && a >= z &&~if (0 && k->st == 2 && a >= z &&
 sql: a server named by a line listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k->st == 2 && a >= z &&~if (k->st == 2 &&
 sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name) {~if (!fp) {
+sql: a server without TLS refused (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = 0)
+sql: a plain link read as TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 1,
+sql: 'N' taken without trust (test_sql)~test TESTS=sql~~src/sql/pg.c~p->in.s[0] == 'N' && p->trust)~p->in.s[0] == 'N')
+sql: any answer taken as 'N' (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = p->trust)
