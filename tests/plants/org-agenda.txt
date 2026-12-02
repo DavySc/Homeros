@@ -22,3 +22,13 @@ org-agenda: f moves one day in the week view~test TESTS=org_view~~src/org/view.c
 org-agenda: RET to the line's start, not the entry's marker~test TESTS=org_view~~src/org/view.c~	core_goto(e, ln, p - text_line_start(e->buf->text, ln));~	core_goto(e, ln, 0);
 org-agenda: the agenda opens on its header, not today's line~test TESTS=org_view~~src/org/view.c~{ line = l; break; }~{ break; }
 org-agenda: an agenda with no entries copies from a NULL list~test TESTS=org_agenda~~src/org/agenda.c~		if (k) memcpy(IT,~		memcpy(IT,
+org-agenda: vw from a day outside this week goes to today's week~test TESTS=org_view~~src/org/view.c~d = A.day <= today && today < A.day + A.span ? today : A.day;~d = today;
+org-agenda: DOS line ends kept~test TESTS=org_view~~src/org/view.c~	file_eol(s, n);¶~
+org-agenda: links to directories followed~test TESTS=org_view~~src/org/view.c~if (kind == 2 || (kind == 1) == w->files~if ((kind == 1 || kind == 2) == w->files
+org-agenda: .ORG files not read~test TESTS=org_view~~src/org/view.c~strchr("oO", name[k - 3]) && strchr("rR", name[k - 2]) && strchr("gG", name[k - 1])~name[k - 3] == 'o' && name[k - 2] == 'r' && name[k - 1] == 'g'
+org-agenda: RET on a date line goes to a file~test TESTS=org_view~~src/org/view.c~if (l >= A.lines || A.at[l].file < 0) {~if (l >= A.lines) {
+org-agenda: f and b in the TODO list taken~test TESTS=org_view~~src/org/view.c~switch (A.key == 'a' ? key : key == 'r'~switch (1 ? key : key == 'r'
+org-agenda: r goes to today's line~test TESTS=org_view~~src/org/view.c~	case 'r': return fill(e, -1), 1;~	case 'r': return fill(e, date_fdiv(date_now(), 1440)), 1;
+org-agenda: an unreadable file ends the list~test TESTS=org_view~~src/org/view.c~		else free(A.path[i]);~		else { free(A.path[i]); break; }
+org-agenda: agenda keys taken in Visual mode~test TESTS=org_view~~src/org/view.c~e->mode != MODE_NORMAL || e->ks.visual) return 0;~e->mode != MODE_NORMAL) return 0;
+org-agenda: a failed refresh keeps the old lines for RET~test TESTS=org_view~~src/org/view.c~		A.lines = 0;¶		if (b) core_buf_fill(e, b, "", 0, 0);¶~

@@ -95,23 +95,28 @@ static int fill(Editor *e, long today)
 	free_paths();
 	int r = !*home || str_addz(&w.dir, home) || str_addz(&w.dir, "/org") ? -1 : walk(&w);
 	str_free(&w.dir);
-	if (r && !w.oom) { core_msg(e, "Org: ~/org could not be read"); return -1; }
-	OrgFile *f = calloc((size_t)A.npath + 1, sizeof *f);
+	OrgFile *f = r ? NULL : calloc((size_t)A.npath + 1, sizeof *f);
 	int nf = 0;
-	for (int i = 0; !r && f && i < A.npath; i++)
-		if ((f[nf].s = text_of(e, A.path[i], &f[nf].n))) f[nf].name = A.path[i], A.path[nf++] = A.path[i];
+	for (int i = 0; i < A.npath; i++)
+		if (f && (f[nf].s = text_of(e, A.path[i], &f[nf].n))) f[nf].name = A.path[i], A.path[nf++] = A.path[i];
 		else free(A.path[i]);
 	A.npath = nf;
-	size_t len;
-	const char *t = r || !f ? NULL : org_agenda(f, nf, A.key == 'a' && A.span == 1 ? 'd' : A.key, A.match, A.day, date_now(), &len, &A.at, &A.lines);
-	for (int i = 0; f && i < nf; i++) free((void *)f[i].s);
+	size_t len = 0;
+	const char *t = f ? org_agenda(f, nf, A.key == 'a' && A.span == 1 ? 'd' : A.key, A.match, A.day, date_now(), &len, &A.at, &A.lines) : NULL;
+	const char *why = r && !w.oom ? "Org: ~/org could not be read" : !f ? "E342: Out of memory" : "Org: the agenda failed";
+	for (int i = 0; i < nf; i++) free((void *)f[i].s);
 	free(f);
-	if (!t) { A.lines = 0; core_msg(e, r || !f ? "E342: Out of memory" : "Org: the agenda failed"); return -1; }
+	Buf *b = core_buf_find(e, A.nr);
+	if (!t) {   /* the buffer emptied, so no line points into the files no longer listed */
+		A.lines = 0;
+		if (b) core_buf_fill(e, b, "", 0, 0);
+		core_msg(e, why);
+		return -1;
+	}
 	/* the day lines: the ones not indented after the first */
 	size_t line = SIZE_MAX, l = 0, k = 0;
 	for (const char *p = t, *z = t + len, *q; A.key == 'a' && today >= A.day && today < A.day + A.span && p < z; p = q ? q + 1 : z, l++)
 		if ((q = memchr(p, '\n', (size_t)(z - p)), p > t) && *p != ' ' && *p != '\n' && k++ == (size_t)(today - A.day)) { line = l; break; }
-	Buf *b = core_buf_find(e, A.nr);
 	if (b) core_buf_fill(e, b, t, len, line);
 	return 0;
 }
@@ -144,7 +149,7 @@ static int go(Editor *e, int other)
 
 int org_agenda_key(Editor *e, int key)
 {
-	if (!A.nr || e->buf->nr != A.nr) return 0;
+	if (!A.nr || e->buf->nr != A.nr || e->mode != MODE_NORMAL || e->ks.visual) return 0;
 	if (A.vpend) {
 		A.vpend = 0;
 		if (key != 'd' && key != 'w') return 1;

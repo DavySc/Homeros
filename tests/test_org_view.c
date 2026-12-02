@@ -1,13 +1,19 @@
 /* The agenda buffer (src/org/view.c) through keys_input, as main.c feeds
-   keys: SPC o a a over a ~/org with a subdirectory, a hidden one and a
-   file of another extension shows org_agenda's text of the files in
+   keys: SPC o a a over a ~/org with a subdirectory, a hidden one, a link to
+   a directory, a file of another extension, one that cannot be read (a
+   socket) and one named .ORG shows org_agenda's text of the files in
    directory-files-recursively's order (the subdirectory's first); an open
-   buffer's unsaved text counts; vd, f, b, . move the span; RET goes to the
-   entry's line; :OrgAgenda t and m; q leaves. */
+   buffer's unsaved text counts, DOS line ends do not; vd, vw, f, b, .
+   move the span, and not in Visual mode; RET goes to the entry's line;
+   :OrgAgenda t and m; q leaves; a refresh that cannot read ~/org empties
+   the buffer. */
 #define _GNU_SOURCE   /* memmem */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
@@ -58,26 +64,47 @@ int main(void)
 	snprintf(p, sizeof p, "%s/org/sub/s.org", home); put(p, s);
 	snprintf(p, sizeof p, "%s/org/.hidden/h.org", home); put(p, s);
 	snprintf(p, sizeof p, "%s/org/notes.txt", home); put(p, s);
+	snprintf(p, sizeof p, "%s/org/C.ORG", home); put(p, "* TODO Upper :work:\r\n");   /* read, and read as LF */
+	char ln[256];
+	snprintf(ln, sizeof ln, "%s/org/link", home); CHECK(!symlink("sub", ln));   /* not followed */
+	struct sockaddr_un sa = { .sun_family = AF_UNIX };
+	snprintf(sa.sun_path, sizeof sa.sun_path, "%s/org/0s.org", home);   /* listed, cannot be read */
+	int sock = socket(AF_UNIX, SOCK_STREAM, 0);
+	CHECK(sock >= 0 && !bind(sock, (struct sockaddr *)&sa, sizeof sa));
 	static Editor e;
 	snprintf(p, sizeof p, "%s/scratch", home);
 	CHECK(!core_open(&e, p));
-	OrgFile f[2] = { { "s.org", s, strlen(s) }, { "a.org", a, strlen(a) } };
+	OrgFile f[3] = { { "s.org", s, strlen(s) }, { "C.ORG", "* TODO Upper :work:\n", 20 }, { "a.org", a, strlen(a) } };
 
 	feed(&e, " oaa");
-	CHECK(e.buf->nomodifiable && shows(&e, f, 2, 'a', "", monday));
+	CHECK(e.buf->nomodifiable && shows(&e, f, 3, 'a', "", monday));
 	CHECK(e.win->line == 1 + (size_t)(today - monday));   /* on today's line, as Org leaves point; no entries before today here */
 	feed(&e, "vd");
-	CHECK(shows(&e, f, 2, 'd', "", today));
+	CHECK(shows(&e, f, 3, 'd', "", today));
 	feed(&e, "f");
-	CHECK(shows(&e, f, 2, 'd', "", today + 1));
+	CHECK(shows(&e, f, 3, 'd', "", today + 1));
 	feed(&e, "bb");
-	CHECK(shows(&e, f, 2, 'd', "", today - 1));
+	CHECK(shows(&e, f, 3, 'd', "", today - 1));
 	feed(&e, ".");
-	CHECK(shows(&e, f, 2, 'd', "", today));
+	CHECK(shows(&e, f, 3, 'd', "", today));
 	feed(&e, "vw");
-	CHECK(shows(&e, f, 2, 'a', "", monday));
+	CHECK(shows(&e, f, 3, 'a', "", monday));
 	feed(&e, "ff");
-	CHECK(shows(&e, f, 2, 'a', "", monday + 14));
+	CHECK(shows(&e, f, 3, 'a', "", monday + 14));
+	/* in Visual mode f is Vim's (org-agenda-mode-map is not asked) */
+	feed(&e, "Vf");
+	CHECK(e.ks.visual && shows(&e, f, 3, 'a', "", monday + 14));
+	feed(&e, "\033\033");
+	/* vw from a day outside this week: that day's week */
+	feed(&e, ".vdffffffffvw");
+	CHECK(shows(&e, f, 3, 'a', "", today + 8 - (((today + 8 + 3) % 7 + 7) % 7)));
+	/* r keeps the cursor; RET on a date line stays */
+	core_goto(&e, 0, 0);
+	feed(&e, "r");
+	CHECK(e.win->line == 0);
+	core_goto(&e, 1, 0);
+	feed(&e, "\r");
+	CHECK(e.buf->nomodifiable && e.win->line == 1);
 
 	/* RET on the deadline line: s.org at the entry's org-marker, the
 	   deadline's timestamp */
@@ -94,10 +121,25 @@ int main(void)
 	feed(&e, ":OrgAgenda t\r");
 	char s2[256];
 	snprintf(s2, sizeof s2, "* WAIT NEXT Write report :work:\nDEADLINE: <%04d-%02d-%02d>\n", y, m, d);
-	OrgFile g[2] = { { "s.org", s2, strlen(s2) }, { "a.org", a, strlen(a) } };
-	CHECK(shows(&e, g, 2, 't', "", today));
+	OrgFile g[3] = { { "s.org", s2, strlen(s2) }, f[1], f[2] };
+	CHECK(shows(&e, g, 3, 't', "", today));
+	/* f in the TODO list is Vim's: fr finds an r */
+	b = text(&e, &n), q = b, l = 0;
+	for (char *z; (z = memchr(q, '\n', b + n - q)) && !memmem(q, (size_t)(z - q), "Write report", 12); q = z + 1) l++;
+	core_goto(&e, l, 0);
+	feed(&e, "fr");
+	CHECK(e.win->line == l && e.win->col > 0);
 	feed(&e, ":OrgAgenda m work\r");
-	CHECK(shows(&e, g, 2, 'm', "work", today));
+	CHECK(shows(&e, g, 3, 'm', "work", today));
+	/* a refresh that cannot read ~/org empties the buffer: RET then
+	   finds no entry */
+	char o2[256];
+	snprintf(p, sizeof p, "%s/org", home); snprintf(o2, sizeof o2, "%s/org2", home);
+	CHECK(!rename(p, o2));
+	feed(&e, "r");
+	CHECK(e.buf->nomodifiable && (text(&e, &n), n == 0));
+	feed(&e, "\r");
+	CHECK(e.buf->nomodifiable && strstr(e.msg, "Not on an entry"));
 	feed(&e, "q");
 	CHECK(!e.buf->nomodifiable);
 	return 0;
