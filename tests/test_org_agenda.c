@@ -107,6 +107,18 @@ static const struct {
 	char key;
 	const char *match, *want, *at;   /* want NULL: Org errs; at: each line's file and byte, - none */
 } cases[] = {
+	/* first: a week with no entries at all, before any call has made
+	   room for one */
+	{ 1, { { "e.org", "* Nothing\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - -" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"

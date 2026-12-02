@@ -1615,7 +1615,7 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 	for (size_t j = 0, c[366] = { 0 }; j < n; j++) D[at[IT[j].day] + c[IT[j].day]++] = IT[j];
 	for (long cur = start; cur <= d2 && !OOM; cur++) {
 		size_t k = at[cur - start + 1] - at[cur - start];
-		memcpy(IT, D + at[cur - start], k * sizeof *IT);
+		if (k) memcpy(IT, D + at[cur - start], k * sizeof *IT);   /* IT is NULL until an entry is found */
 		ITN = k;
 		int y, m, d;
 		date_civil(cur, &y, &m, &d);

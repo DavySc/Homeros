@@ -21,3 +21,4 @@ org-agenda: an open buffer's unsaved text not read~test TESTS=org_view~~src/org/
 org-agenda: f moves one day in the week view~test TESTS=org_view~~src/org/view.c~A.day += key == 'f' ? A.span : -A.span;~A.day += key == 'f' ? 1 : -A.span;
 org-agenda: RET to the line's start, not the entry's marker~test TESTS=org_view~~src/org/view.c~	core_goto(e, ln, p - text_line_start(e->buf->text, ln));~	core_goto(e, ln, 0);
 org-agenda: the agenda opens on its header, not today's line~test TESTS=org_view~~src/org/view.c~{ line = l; break; }~{ break; }
+org-agenda: an agenda with no entries copies from a NULL list~test TESTS=org_agenda~~src/org/agenda.c~		if (k) memcpy(IT,~		memcpy(IT,
