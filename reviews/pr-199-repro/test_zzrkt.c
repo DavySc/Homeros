@@ -115,6 +115,27 @@ int main(int argc, char **argv)
 			}
 		}
 		printf("%d of 40 inputs typed as the prompt appeared were not evaluated\n", bad);
+	} else if (!strcmp(which, "async")) {
+		/* second pass: output arriving while the user types in the interactions, then u */
+		file("tick.rkt", "#lang racket/base\n(void (thread (lambda () (for ([i 30]) (sleep 0.05) (printf \"tick ~a\\n\" i)))))\n");
+		CHECK(!core_open(&e, "tick.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		until("> \n", 20000);
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("A");
+		const char *in = "(+ 40 2)";
+		for (const char *c = in; *c; c++) { keys_input(&e, *c, 0); for (double t0 = now(); now() - t0 < 0.2;) loop_once(10); }
+		printf("typed while ticking: [%s]\n", shown());
+		type("\n");
+		for (double t0 = now(); now() - t0 < 1.5;) loop_once(10);
+		printf("after Enter: tail [%s]\n", strlen(shown()) > 120 ? shown() + strlen(shown()) - 120 : shown());
+		type("\033");
+		for (int i = 0; i < 60; i++) type("u");
+		printf("after 60 u: [%s] msg [%s]\n", shown(), e.msg);
+		for (int i = 0; i < 60; i++) keys_input(&e, KEY_CTRL_R, 0);
+		printf("after 60 CTRL-R: tail [%s]\n", strlen(shown()) > 120 ? shown() + strlen(shown()) - 120 : shown());
+		type("Go(+ 1 1)\n");
+		printf("evaluates again: %d\n", until("2\n> \n", 5000));
 	} else if (!strcmp(which, "noracket")) {
 		setenv("PATH", "/nonexistent", 1);
 		CHECK(!core_open(&e, "ok.rkt"));
