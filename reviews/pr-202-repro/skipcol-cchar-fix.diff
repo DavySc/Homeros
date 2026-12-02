@@ -1,0 +1,11 @@
+--- a/src/core/draw.c	2026-12-02 12:59:20.050973565 +0000
++++ b/src/core/draw.c	2026-12-02 13:00:26.312399234 +0000
+@@ -578,7 +578,7 @@
+ 				/* no underline: the cell takes Conceal (measured: a
+ 				   diagnostic over an extmark's conceal leaves its cchar's
+ 				   attribute as it is) */
+-				if (i == cc->a && !j && *cc->s) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
++				if (i == cc->a && !j && *cc->s) { if (row != r || c >= cover) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0); }
+ 				else {
+ 					/* a hidden cell reaches the column after it
+ 					   (skip_cells): a Tab or a wrapped row's start

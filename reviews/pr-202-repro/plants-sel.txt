@@ -1,0 +1,22 @@
+core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && area~syn && w->conceal && (hide || 1) && area
+core: the cursor line is concealed in Insert mode (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~e->mode == MODE_INSERT ? 'i' : e->mode~e->mode == MODE_INSERT ? 'n' : e->mode
+core: an Org buffer's 'concealcursor' is empty (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~b->concealcursor = "n";~b->concealcursor = NULL;
+core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);~w->frame->s.wcol = c;
+core: a hidden cell does not reach the column after it (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v >= vcur)
+core: the cursor on a Tab is its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v0 : v0;
+core: the Visual area is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~ && area != FACE_VISUAL ? syntax_conceal~ ? syntax_conceal
+core: a span's character is not drawn (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (i == cc->a && !j && *cc->s) put_cell~if (0 && i == cc->a && !j && *cc->s) put_cell
+core: freed cells carry over to the next row (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != orow) orow = row, off = 0;~if (row != orow) orow = row;
+core: a Tab after a span keeps its width (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~for (; *s == '\t' && off; off--)~for (; 0 && *s == '\t' && off; off--)
+core: a new window starts without conceal (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~	w->conceal = 2;   /* Davy's 'conceallevel' */~	w->conceal = 0;
+core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
+core: core_buf_fill keeps the undo history of the text it replaced~test TESTS=tools_oilbuf~~src/core/core.c~	Undo *u = undo_new();¶	if (u) {~	Undo *u = NULL;¶	if (u) {
+core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && strchr
+core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0;
+core: concealcursor's modes ignored, any set one conceals~test TESTS=tools_oilbuf~~src/core/draw.c~|| (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));~|| cm;
+core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {~	if (0) {
+core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
+core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/core.c~return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);~return tools_oil(e, b->path + 6);
+core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
+core: a .v's folds chosen without its content (Verilog's by vim.filetype.match()) (test_core_fold)~test TESTS=core_fold~~src/core/core.c~syntax_filetype(w->buf->path, w->buf->text)~syntax_filetype(w->buf->path, NULL)
+core: a window with folds draws as one without (concealed() 0) (test_core_conceal)~test TESTS=core_conceal~~src/core/move.c~static int concealed(const Win *w) { return w->fold != NULL; }~static int concealed(const Win *w) { (void)w; return 0; }
