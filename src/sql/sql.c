@@ -22,7 +22,7 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int pg, port, trust, alone; } Spec;   /* alone: the server, database - */
+typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int pg, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
@@ -416,6 +416,16 @@ static int sep(char c) { return c == '\\' || c == '/'; }
 static int sep(char c) { return c == '/'; }
 #endif
 
+/* The hosts :Connect took this run, each "T" (trust) or "-" then its
+   name: the picker lists them and a picked host/db keeps the word */
+static Str hosts;
+static const char *known(const char *n, size_t len)
+{
+	for (const char *a = hosts.s, *z = a + hosts.n; a < z; a += strlen(a) + 1)
+		if (strlen(a + 1) == len && !strncmp(a + 1, n, len)) return a;
+	return NULL;
+}
+
 static int lookup(const char *name, const char *path, Spec *o, Str *all)
 {
 	char f[4096], l[1024], want[NAME] = "", *db = NULL;
@@ -430,12 +440,14 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 	int open = fp && !fstat(fileno(fp), &st) && !(st.st_mode & 077);
 #endif
 	int host = 0;
-	size_t best = 0;
-	snprintf(want, sizeof want, "%s", name);
+	const char *kh;
+	size_t best = 0, wl = (snprintf(want, sizeof want, "%s", name), strlen(want));
+	/* ":Connect host trust": the word a line has after its database */
+	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);
 	for (int round = !!all; round < 2; round++, fp ? rewind(fp) : (void)0) {   /* the dir lines, then the connection */
 		/* a name no line has is a SQL Server's host, on the Windows login,
 		   alone: SSMS's Connect with Server name only (Davy, 2026-12-02) */
-		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -", (int)wn, want, (int)wn, want) > 0)) {
+		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -%s", (int)wn, want, (int)wn, want, tr || ((kh = known(want, wn)) && *kh == 'T') ? " trust" : "") > 0)) {
 			char a[5][256] = {{0}}, x[256] = "", pass[256] = "", *pw = l;
 			/* pass= comes last and takes the rest of the line, spaces too
 			   (Davy's password has them), but not a Windows editor's CR */
@@ -461,9 +473,11 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 					if (str_add(all, a[0], strlen(a[0]) + 1)) break;
 					continue;
 				}
-				*o = (Spec){ .pg = a[1][0] == 'p', .alone = !db && !strcmp(a[4], "-") };
+				*o = (Spec){ .pg = a[1][0] == 'p', .alone = !db && !strcmp(a[4], "-"), .bare = host };
 				memcpy(o->name, want, sizeof want);
-				/* host, host:port, [IPv6] or [IPv6]:port */
+				/* host, host:port, [IPv6] or [IPv6]:port; SSMS's host,port too */
+				char *cm = strrchr(a[2], ',');
+				if (cm) *cm = ':';
 				char *h = a[2] + (a[2][0] == '['), *c = strrchr(h, a[2][0] == '[' ? ']' : ':');
 				if (a[2][0] == '[' && c) *c++ = 0, c = *c == ':' ? c : NULL;
 				const char *p = c ? c + 1 : NULL;
@@ -803,12 +817,19 @@ int sql_connect(Editor *e, const char *name)
 	name = nm;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
+	char why[256];
 	if (lookup(name, NULL, &c, NULL)) return -1;
+	/* a name no line has and no host answers: the connection stays (PR 207's review) */
+	if (c.bare && net_known(c.host, why, sizeof why)) { core_msg(e, "sql: %s: no line names it, and as a host: %s", c.name, why); return -1; }
+	size_t bl = strcspn(c.name, "/");
+	const char *h = c.bare ? known(c.name, bl) : NULL;
+	if (h) *(char *)h = c.trust ? 'T' : '-';
+	else if (c.bare && (str_add(&hosts, c.trust ? "T" : "-", 1) || str_add(&hosts, c.name, bl) || str_add(&hosts, "", 1))) { core_msg(e, "sql: out of memory"); return -1; }
 	Cat *k = cat(name, 0);
 	if (k) uncat(k, 0);   /* read again at its next login: the file may name another server now */
 	drop(s);
 	s->spec = c;
-	core_msg(e, "sql: %s (%s)%s", c.name, c.host, c.alone ? ": its databases come in the picker" : "");
+	core_msg(e, "sql: %s (%s%s)%s", c.name, c.host, c.trust ? ", trust" : "", c.alone ? ": its databases come in the picker" : "");
 	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), catread(&c);
 	return 0;
 }
@@ -867,12 +888,11 @@ const char *sql_pick(Editor *e, int i)
 		static Str names;
 		char d[NAME];
 		items.n = at = n = names.n = 0;
-		lookup("", NULL, NULL, &names);   /* none, or no file: the servers read below still */
-		for (Cat *k = C; k; k = k->next) {   /* a server no line names, its databases read */
-			size_t bl = strcspn(k->name, "/");
+		lookup("", NULL, NULL, &names);   /* none, or no file: the hosts still */
+		for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1) {   /* after the lines, unless one names it now */
 			const char *a = names.s, *z = a + names.n;
-			while (a < z && (strlen(a) != bl || strncmp(a, k->name, bl))) a += strlen(a) + 1;
-			if (k->st == 2 && a >= z && (str_add(&names, k->name, bl) || str_add(&names, "", 1))) return NULL;
+			while (a < z && strcmp(a, h + 1)) a += strlen(a) + 1;
+			if (a >= z && str_add(&names, h + 1, strlen(h))) return NULL;
 		}
 		for (const char *a = names.s, *z = a + names.n; a < z; a += strlen(a) + 1) {
 			size_t an = strlen(a);
