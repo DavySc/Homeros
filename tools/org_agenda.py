@@ -11,7 +11,7 @@ failing case (kept in build/agenda-fail-N/) and "N differ"."""
 import os, random, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NOW = 29386530   # 2026-11-19 17:30 UTC, in minutes since 1970
+NOW = 29386530   # 2025-11-15 07:30 UTC, in minutes since 1970
 DAY = NOW // 1440
 NAMES = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed']   # day 0 was a Thursday
 KEYS = ['TODO', 'NEXT', 'WAIT', 'DONE', 'CANCELLED']
@@ -48,13 +48,13 @@ def stamp(r):
     if k < .8:
         d = DAY + near(r)
         return date(r, d, extra=False) + r.choice(['--', '-', '---']) + date(r, d + r.randint(0, 6), extra=False)
-    return r.choice(['<2026-11-19>', '<2026-11-19 Thu 25:00>', '<2026-13-40 Fri>', '<2026-11-19 Thu',
-                     '[2026-11-19 Thu]--[2026-11-21 Sat]', '<2026-11-19 Thu 10:00>--<2026-11-19 Thu 12:00>', '<2026-11-19 Thu 9am>'])
+    return r.choice(['<2025-11-15>', '<2025-11-15 Sat 25:00>', '<2025-13-40 Fri>', '<2025-11-15 Sat',
+                     '[2025-11-15 Sat]--[2025-11-17 Mon]', '<2025-11-15 Sat 10:00>--<2025-11-15 Sat 12:00>', '<2025-11-15 Sat 9am>'])
 
 
 def title(r):
     words = ['Call', 'Bob', 'report', 'at', '10:00', '9am', '3pm', '12:30pm', '8:00-9:30', 'é', '日本語', '[#A]', '[#B]', '[#C]',
-             '[#1]', ':x:', 'COMMENT', 'TODO', 'x:y', '[1/2]', '<2026-11-19 Thu 14:00>', '[[a][b]]', '24:30', '1:5', 'a12:30']
+             '[#1]', ':x:', 'COMMENT', 'TODO', 'x:y', '[1/2]', '<2025-11-15 Sat 14:00>', '[[a][b]]', '24:30', '1:5', 'a12:30']
     return ' '.join(r.choice(words) for _ in range(r.randint(0, 4)))
 
 
@@ -108,7 +108,7 @@ def body(r):
             if r.random() < .5:
                 lines.append(':STYLE: habit')
             for _ in range(r.choice([0, 0, 1, 2])):
-                lines.append(r.choice([':N: ', ':n: ', ':CATEGORY: ', ':ITEM: ', ':TODO: ']) + r.choice(['1', '2', '5', '1.5', 'nil', 'x', '', 'NEXT', '<2026-11-19 Thu>']))
+                lines.append(r.choice([':N: ', ':n: ', ':CATEGORY: ', ':ITEM: ', ':TODO: ']) + r.choice(['1', '2', '5', '1.5', 'nil', 'x', '', 'NEXT', '<2025-11-15 Sat>']))
             if r.random() < .2:   # an invalid effort makes Org's tags view fail (org-duration-to-minutes): not copied
                 lines.append(':Effort: ' + r.choice(['1:00', '0:30', '2h', '1d']))
             lines.append(':END:')
@@ -153,8 +153,8 @@ def operand(r):
         return r.choice(['1', '2', '0', '-1', '1.5', '1e1', '.5', '3'])
     if k < .7:
         return '"' + r.choice(['NEXT', 'TODO', 'A', 'B', 'C', '1', 'work', 'habit', 'x', '', 'é', ':work:', 'Call', 'a12:30', '5']) + '"'
-    return '"' + r.choice(['<today>', '<now>', '<tomorrow>', '<yesterday>', '<+2d>', '<-1w>', '<+3h>', '<+1m>', '<-1y>', '<2026-11-19>',
-                           '[2026-11-20]', '<2026-11-21>', '<x>']) + '"'
+    return '"' + r.choice(['<today>', '<now>', '<tomorrow>', '<yesterday>', '<+2d>', '<-1w>', '<+3h>', '<+1m>', '<-1y>', '<2025-11-15>',
+                           '[2025-11-16]', '<2025-11-17>', '<x>']) + '"'
 
 
 def term(r):
@@ -187,6 +187,13 @@ def gen(r, d):
     now = NOW + r.randint(-3000, 3000)
     key = r.choice(os.environ.get('AGENDA_KEYS', 'aaaaddtmM'))
     match = matcher(r) if key in 'mM' else ''
+    if key in 'ad' and r.random() < .7:   # another week or day, as f and b ask
+        match = str(r.choice([-365, -30, -21, -14, -8, -7, -6, -3, -1, 1, 2, 5, 6, 7, 8, 14, 21, 30, 365]))
+    if key in 'mM' and r.random() < .3:   # blanks, as :OrgAgenda m passes them
+        match = r.choice(['ITEM="Call Bob"', 'work | home', 'work ', 'CATEGORY="a b"', 'work home', 'work& home', 'ITEM="Call Bob" /TODO',
+                          'work / TODO', 'work /TODO|NEXT ', 'N=1 +work', 'N>1 | LEVEL=2', 'TODO="NEXT" | TODO="WAIT"', 'ITEM="x" ', '+work -home',
+                          'work|home /! NEXT', 'LEVEL=1 /!', 'work\t', 'SCHEDULED<"<today>" ', 'DEADLINE>="<-1w>" +TODO="TODO"',
+                          matcher(r) + ' ' + matcher(r)])
     with open(os.path.join(d, 'cmd'), 'w') as f:
         f.write('%d %s %s\n' % (now, key, match))
 

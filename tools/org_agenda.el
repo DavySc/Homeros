@@ -34,7 +34,12 @@
 (advice-add 'format-time-string :filter-args
             (lambda (args) (if (cdr args) args (list (car args) org-todo-now))))
 (dolist (dir command-line-args-left)
-  (let* ((cmd (with-temp-buffer (insert-file-contents (expand-file-name "cmd" dir)) (split-string (buffer-string))))
+  (let* ((cmd (with-temp-buffer   ; "NOW KEY REST": REST the day offset of a and d, the match of m and M, blanks and all
+                (insert-file-contents (expand-file-name "cmd" dir))
+                (string-match "\\`\\([0-9]+\\) \\(.\\) ?\\(.*\\)" (buffer-string))
+                (list (match-string 1 (buffer-string)) (match-string 2 (buffer-string)) (match-string 3 (buffer-string)))))
+         (day (and (member (nth 1 cmd) '("a" "d")) (not (string= (nth 2 cmd) ""))
+                   (+ (time-to-days (seconds-to-time (* 60 (string-to-number (car cmd))))) (string-to-number (nth 2 cmd)))))
          (org-agenda-files (directory-files dir t "\\.org\\'"))
          (key (nth 1 cmd)))
     (setq org-todo-now (seconds-to-time (* 60 (string-to-number (car cmd)))))
@@ -44,8 +49,8 @@
       (condition-case err
           (progn
             (pcase key
-              ("a" (org-agenda-list nil nil 'week))
-              ("d" (org-agenda-list nil nil 'day))
+              ("a" (org-agenda-list nil day 'week))
+              ("d" (org-agenda-list nil day 'day))
               ("t" (org-todo-list))
               ("m" (org-tags-view nil (nth 2 cmd)))
               ("M" (org-tags-view t (nth 2 cmd))))

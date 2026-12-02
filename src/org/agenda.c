@@ -193,8 +193,6 @@ typedef struct {
 static Head *HD;
 static size_t HDN, HDCAP;
 static size_t FCA, FCZ;      /* the file's category: [FCA, FCZ) of S, or the file name when FCA == ORG_NONE */
-static size_t FTA[16], FTZ[16];   /* #+FILETAGS:, in order */
-static int FTN;
 static int ARCHIVED;         /* ARCHIVE is a file tag: (member org-archive-tag org-file-tags) */
 
 static int ieq(size_t a, size_t z, const char *k)   /* S[a, z) is k, any case */
@@ -236,17 +234,34 @@ static int keyword(size_t j, const char *k, size_t *a, size_t *z)
 	return 1;
 }
 
-/* the headline's own tags: does it have tag k? */
-static int has_tag(const Head *h, const char *k)
+typedef struct { size_t a, z; int inh; } Tag;
+typedef struct { Tag *v; size_t n, cap; } Tags;
+static Tags FT, TG;   /* the file's tags (#+FILETAGS:, in order); a headline's */
+/* the tags of the tag string S[a, z), split at its colons, onto t */
+static void tags_add(Tags *t, size_t a, size_t z, int inh)
 {
-	size_t n = strlen(k);
-	for (size_t p = h->h.ga; p < h->h.gz; ) {
-		size_t q = p;
-		while (q < h->h.gz && S[q] != ':') q++;
-		if (q - p == n && !memcmp(S + p, k, n)) return 1;
-		p = q + 1;
+	for (size_t p = a, q; p < z; p = q + 1) {
+		for (q = p; q < z && S[q] != ':'; q++) {}
+		if (q == p) continue;
+		if (t->n == t->cap) {
+			size_t c = t->cap ? 2 * t->cap : 16;
+			Tag *v = realloc(t->v, c * sizeof *v);
+			if (!v) { OOM = 1; return; }
+			t->v = v, t->cap = c;
+		}
+		t->v[t->n++] = (Tag){ p, q, inh };
 	}
+}
+static int tag_in(const Tags *t, size_t i, const char *s, size_t n)   /* tag s[0, n) in t from i on? */
+{
+	for (; i < t->n; i++) if (t->v[i].z - t->v[i].a == n && !memcmp(S + t->v[i].a, s, n)) return 1;
 	return 0;
+}
+static int has_tag(const Head *h, const char *k)   /* the headline's own tags: has it tag k? */
+{
+	TG.n = 0;
+	tags_add(&TG, h->h.ga, h->h.gz, 0);
+	return tag_in(&TG, 0, k, strlen(k));
 }
 
 /* reads file f: parses it and lists its headlines; 0, -1 out of memory */
@@ -255,19 +270,16 @@ static int load(const OrgFile *f, int fi)
 	free(E);
 	S = (const unsigned char *)f->s, N = f->n, F = f, FI = fi;
 	if (!(E = org_parse(f->s, f->n, &EN))) return -1;
-	HDN = 0, FTN = 0, ARCHIVED = 0;
+	HDN = 0, FT.n = 0, ARCHIVED = 0;
 	FCA = ORG_NONE;
 	size_t a, z, top = ORG_NONE;
 	for (size_t j = 0; j < EN; j++) {
 		if (E[j].type == ORG_KEYWORD && keyword(j, "CATEGORY", &a, &z)) FCA = a, FCZ = z;   /* the last one */
-		if (E[j].type == ORG_KEYWORD && keyword(j, "FILETAGS", &a, &z))
-			for (size_t p = a; p < z; ) {
-				size_t q = p;
-				while (q < z && S[q] != ':') q++;
-				if (q > p && FTN < 16) FTA[FTN] = p, FTZ[FTN++] = q;
-				if (q > p && q - p == 7 && !memcmp(S + p, "ARCHIVE", 7)) ARCHIVED = 1;
-				p = q + 1;
-			}
+		if (E[j].type == ORG_KEYWORD && keyword(j, "FILETAGS", &a, &z)) {
+			size_t n0 = FT.n;
+			tags_add(&FT, a, z, 1);
+			ARCHIVED |= tag_in(&FT, n0, "ARCHIVE", 7);
+		}
 		if (E[j].type == ORG_PROPERTY_DRAWER && top == ORG_NONE && E[j].parent != ORG_NONE &&
 		    E[E[j].parent].type == ORG_SECTION && E[E[j].parent].parent == ORG_NONE) top = j;
 		if (E[j].type != ORG_HEADLINE) continue;
@@ -351,38 +363,22 @@ static int skip(size_t *p)
 
 /* ---- the tags shown: org-get-tags and org-agenda-fix-displayed-tags ---- */
 
-typedef struct { size_t a, z; int inh; } Tag;
-static Tag TG[64];
-static int TGN;
-static void tags_of(size_t a, size_t z, int inh)
-{
-	for (size_t p = a; p < z; ) {
-		size_t q = p;
-		while (q < z && S[q] != ':') q++;
-		if (q > p && TGN < 64) TG[TGN++] = (Tag){ p, q, inh };
-		p = q + 1;
-	}
-}
 static void head_tags(int k, int inh)
 {
 	if (k < 0) return;
 	head_tags(HD[k].up, 1);
-	tags_of(HD[k].h.ga, HD[k].h.gz, inh);
+	tags_add(&TG, HD[k].h.ga, HD[k].h.gz, inh);
 }
 /* headline k's tags, file tags first, a tag kept where it comes last */
 static void get_tags(int k)
 {
-	TGN = 0;
-	for (int i = 0; i < FTN; i++) if (TGN < 64) TG[TGN++] = (Tag){ FTA[i], FTZ[i], 1 };
+	TG.n = 0;
+	for (size_t i = 0; i < FT.n; i++) tags_add(&TG, FT.v[i].a, FT.v[i].z, 1);
 	head_tags(k, 0);
-	int n = 0;
-	for (int i = 0; i < TGN; i++) {
-		int later = 0;
-		for (int j = i + 1; j < TGN && !later; j++)
-			later = TG[j].z - TG[j].a == TG[i].z - TG[i].a && !memcmp(S + TG[j].a, S + TG[i].a, TG[i].z - TG[i].a);
-		if (!later) TG[n++] = TG[i];
-	}
-	TGN = n;
+	size_t n = 0;
+	for (size_t i = 0; i < TG.n; i++)
+		if (!tag_in(&TG, i + 1, (const char *)S + TG.v[i].a, TG.v[i].z - TG.v[i].a)) TG.v[n++] = TG.v[i];
+	TG.n = n;
 }
 
 /* [ \t]+\(:\([[:alnum:]_@#%:]+\):\)[ \t]*$ in s[0, n), a line: the start
@@ -504,10 +500,10 @@ static int category(int k, const char **c, size_t *n)
 /* The line for headline text txt as org-agenda-format-item makes it, with
    org-agenda-highlight-todo applied, as a new item: extra (or NULL), the
    category (NULL: the file's or the headline's), the tags of headline k
-   (-1 none), dotime (NULL nil, else the string), rm: 'T' takes out
-   timestamps, 'B' the range [ra, rz) of S.  Its time-of-day goes in it. */
+   (-1 none), dotime (NULL nil, else the string), rm 'T' takes out
+   timestamps.  Its time-of-day goes in it. */
 static Item *item(const char *extra, const char *txt, size_t txtn, const char *cat, size_t catn, int k,
-                  const char *dt, size_t dtn, int rm, size_t ra, size_t rz, int habit, int nohead)
+                  const char *dt, size_t dtn, int rm, int habit, int nohead)
 {
 	T.n = 0; str_add(&T, "", 0);
 	while (txtn && strchr(" \t\n\r", txt[0])) txt++, txtn--;
@@ -517,13 +513,13 @@ static Item *item(const char *extra, const char *txt, size_t txtn, const char *c
 	size_t g, x = tag_group(T.s, T.n, &g);
 	if (x != ORG_NONE) T.n = x, T.s[x] = 0;
 	get_tags(k);
-	if (k >= 0 && TGN) {
-		int have = TG[0].inh;
+	if (k >= 0 && TG.n) {
+		int have = TG.v[0].inh;
 		str_add(&T, " :", 2);
-		for (int i = 0; i < TGN; i++) {
+		for (size_t i = 0; i < TG.n; i++) {
 			if (i) str_add(&T, ":", 1);
-			if (have && !TG[i].inh) { str_add(&T, ":", 1); have = 0; }
-			str_add(&T, (const char *)S + TG[i].a, TG[i].z - TG[i].a);
+			if (have && !TG.v[i].inh) { str_add(&T, ":", 1); have = 0; }
+			str_add(&T, (const char *)S + TG.v[i].a, TG.v[i].z - TG.v[i].a);
 		}
 		str_add(&T, have ? "::" : ":", have ? 2 : 1);
 	}
@@ -592,9 +588,6 @@ static Item *item(const char *extra, const char *txt, size_t txtn, const char *c
 	/* the tags go to column 50 (org-agenda-align-tags puts them back after one space), without the blanks after them */
 	if ((x = tag_group(T.s, T.n, &g)) != ORG_NONE) while (T.n > g && isblank((unsigned char)T.s[T.n - 1])) T.s[--T.n] = 0;
 	if (rm == 'T') drop_ts(&T);
-	if (rm == 'B')
-		for (size_t p = 0; p + (rz - ra) <= T.n; p++)
-			if (!memcmp(T.s + p, S + ra, rz - ra)) { memmove(T.s + p, T.s + p + (rz - ra), T.n - p - (rz - ra) + 1); T.n -= rz - ra; p = (size_t)-1; }
 	/* the prefix */
 	size_t start = P.n;
 	str_add(&P, "  ", 2);
@@ -859,9 +852,6 @@ static int is_habit(int k)
 	return prop(HD[k].props, "STYLE", &a, &z) && z - a == 5 && !memcmp(S + a, "habit", 5);
 }
 
-static long DLHEAD[1024];   /* the headlines (their begins) with a deadline shown today, for scheduled */
-static int DLN;
-
 /*  \([012]?[0-9]:[0-9][0-9]\) in s[a, z): the time from there on, with a
    space after, in tm (what the agenda takes as dotime); "" when none */
 static const char *stime_of(size_t a, size_t z, Str *tm)
@@ -886,7 +876,7 @@ static Item *head_item(const char *ex, int k, int dotime, size_t a, size_t z, in
 	const char *dt = dotime ? stime_of(a, z, &tm) : NULL;
 	size_t ha, hz;
 	head_text(k, &ha, &hz);
-	Item *it = item(ex, (const char *)S + ha, hz - ha, NULL, 0, k, dt, dt ? strlen(dt) : 0, 0, 0, 0, hab, 0);
+	Item *it = item(ex, (const char *)S + ha, hz - ha, NULL, 0, k, dt, dt ? strlen(dt) : 0, 0, hab, 0);
 	str_free(&tm);
 	return it;
 }
@@ -894,7 +884,6 @@ static Item *head_item(const char *ex, int k, int dotime, size_t a, size_t z, in
 /* org-agenda-get-deadlines */
 static void get_deadlines(long cur, long today)
 {
-	DLN = 0;
 	for (int k = 0; k < (int)HDN; k++) {
 		const OrgTs *t = HD[k].pt;
 		if (!(HD[k].pm & 2)) continue;
@@ -922,7 +911,6 @@ static void get_deadlines(long cur, long today)
 		if (!it) return;
 		it->pos = pos;
 		it->urgency = (istoday ? -diff : 0) + priority(it);
-		if (DLN < 1024) DLHEAD[DLN++] = (long)HD[k].begin;
 	}
 }
 
@@ -1002,7 +990,7 @@ static void get_progress(long cur)
 		char ex[48];
 		if (closed) snprintf(ex, sizeof ex, "Closed:    ");
 		else snprintf(ex, sizeof ex, "Clocked:   (%s)", clocked);
-		Item *it = item(ex, txt.s, txt.n, NULL, 0, k, tstr.s, tstr.n, 0, 0, 0, 0, 1);   /* org-agenda-search-headline-for-time nil */
+		Item *it = item(ex, txt.s, txt.n, NULL, 0, k, tstr.s, tstr.n, 0, 0, 1);   /* org-agenda-search-headline-for-time nil */
 		str_free(&txt); str_free(&tstr);
 		if (!it) return;
 		it->pos = m0;
@@ -1107,7 +1095,7 @@ static void get_blocks(long cur)
 			size_t ha = hl;
 			while (S[ha] == '*') ha++;
 			while (ha < N && isblank((unsigned char)S[ha])) ha++;
-			Item *it = item(ex, (const char *)S + ha, eol(ha) - ha, NULL, 0, k, dt.n ? dt.s : NULL, dt.n, 0, 0, 0, 0, 0);
+			Item *it = item(ex, (const char *)S + ha, eol(ha) - ha, NULL, 0, k, dt.n ? dt.s : NULL, dt.n, 0, 0, 0);
 			str_free(&dt);
 			if (!it) return;
 			it->pos = w;
@@ -1169,7 +1157,7 @@ static void get_timestamps(long cur, long today)
 		size_t ha = hl;
 		while (S[ha] == '*') ha++;
 		while (ha < N && isblank((unsigned char)S[ha])) ha++;
-		Item *it = item(NULL, (const char *)S + ha, eol(ha) - ha, NULL, 0, kk, (const char *)S + ts, tz ? tz - ts : 0, 'T', 0, 0, hab, 0);
+		Item *it = item(NULL, (const char *)S + ha, eol(ha) - ha, NULL, 0, kk, (const char *)S + ts, tz ? tz - ts : 0, 'T', hab, 0);
 		if (!it) return;
 		it->pos = p;
 		if (hab) { if (!new_habit(kk, today, it)) return; }
@@ -1259,7 +1247,7 @@ static void get_todos(void)
 		size_t pt = l;
 		if (skip(&pt)) { e = pt > l && pt == org_bol((const char *)S, pt) ? pt - 1 : eol(pt); continue; }
 		int h = head_at(l);
-		Item *it = item("", (const char *)S + sp, e - sp, NULL, 0, h, "", 0, 0, 0, 0, 0, 0);
+		Item *it = item("", (const char *)S + sp, e - sp, NULL, 0, h, "", 0, 0, 0, 0);
 		if (!it) return;
 		it->pos = l;
 		it->urgency = 1 + priority(it);
@@ -1352,10 +1340,10 @@ static int entry_get(int k, int todo, const char *name)
 		return !str_add(&U, (const char *)S + a - 1, z - a + 2);
 	}
 	if (!strcmp(name, "TAGS") || !strcmp(name, "ALLTAGS")) {   /* org-make-tag-string */
-		if (name[0] == 'T') { TGN = 0; tags_of(HD[k].h.ga, HD[k].h.gz, 0); }
+		if (name[0] == 'T') { TG.n = 0; tags_add(&TG, HD[k].h.ga, HD[k].h.gz, 0); }
 		else get_tags(k);
-		for (int i = 0; i < TGN; i++) { str_add(&U, ":", 1); str_add(&U, (const char *)S + TG[i].a, TG[i].z - TG[i].a); }
-		return TGN && !str_add(&U, ":", 1);
+		for (size_t i = 0; i < TG.n; i++) { str_add(&U, ":", 1); str_add(&U, (const char *)S + TG.v[i].a, TG.v[i].z - TG.v[i].a); }
+		return TG.n && !str_add(&U, ":", 1);
 	}
 	if (!strcmp(name, "ITEM")) return get_heading(HD[k].begin), !str_add(&U, V.s + VA, VZ - VA);
 	if (!prop(HD[k].props, name, &a, &z) || (z - a == 3 && !memcmp(S + a, "nil", 3))) return 0;   /* org-not-nil */
@@ -1429,7 +1417,7 @@ static size_t term(const char *m, size_t n, size_t p, int k, int todo, int tags,
 		z = r;
 		if (tags) {
 			get_tags(k);
-			for (int i = 0; i < TGN && !res; i++) res = TG[i].z - TG[i].a == r - q && !memcmp(S + TG[i].a, m + q, r - q);
+			res = tag_in(&TG, 0, m + q, r - q);
 		}
 	}
 	if (!tags) {   /* (equal todo kwd), a regexp never */
@@ -1491,7 +1479,7 @@ static void get_tagged(const char *m)
 		const char *c;
 		size_t cn;
 		category(k, &c, &cn);   /* org-entry-get-with-inheritance, the file name for nil */
-		Item *it = item("", V.s, V.n, c, cn, k, NULL, 0, 0, 0, 0, 0, 0);
+		Item *it = item("", V.s, V.n, c, cn, k, NULL, 0, 0, 0, 0);
 		if (!it) return;
 		it->pos = HD[k].begin;
 		it->urgency = priority(it);
@@ -1590,9 +1578,8 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 {
 	char b[96];
 	long d2 = start + span - 1;
-	int w1 = iso_week(start), w2 = iso_week(d2);
-	if (w1 == w2) snprintf(b, sizeof b, "%s-agenda (W%02d):", span == 7 ? "Week" : "Day", w1);
-	else snprintf(b, sizeof b, "%s-agenda (W%02d-W%02d):", span == 7 ? "Week" : "Day", w1, w2);
+	/* a week from Monday or a day lies in one ISO week: Org's W%02d-W%02d never shows */
+	snprintf(b, sizeof b, "%s-agenda (W%02d):", span == 7 ? "Week" : "Day", iso_week(start));
 	outz(b);
 	endl(-1, 0);
 	for (int i = 0; i < nf && !ERR; i++) {
@@ -1633,10 +1620,10 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 			F = NULL;
 			ITN = 0;
 			snprintf(t, sizeof t, "%02ld:%02ld ", now % 1440 / 60, now % 1440 % 60);
-			if (cur == TODAY) item(NULL, "← now ───────────────────────────────────────────────", strlen("← now ───────────────────────────────────────────────"), "", 0, -1, t, strlen(t), 0, 0, 0, 0, 0);
+			if (cur == TODAY) item(NULL, "← now ───────────────────────────────────────────────", strlen("← now ───────────────────────────────────────────────"), "", 0, -1, t, strlen(t), 0, 0, 0);
 			for (int g = 2000; g >= 800; g -= 200) {
 				snprintf(t, sizeof t, "%02d:%02d", g / 100, g % 100);
-				item(NULL, "┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄", strlen("┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄"), "", 0, -1, t, strlen(t), 0, 0, 0, 0, 0);
+				item(NULL, "┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄", strlen("┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄"), "", 0, -1, t, strlen(t), 0, 0, 0);
 			}
 			for (size_t i = 0; i < ITN; i++) IT[i].file = -1, IT[i].urgency = 0;
 			if (grow(ITN + k)) break;
