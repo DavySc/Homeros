@@ -1,0 +1,2 @@
+keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
+keys: a change while Visual mode is on (Backspace after a double click in Insert mode) leaves its start past the last line (recorded traces)~test TESTS=~~src/keys/buf.c~	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };¶	else if~	if
