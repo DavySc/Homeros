@@ -1,0 +1,23 @@
+:Connect ms/tempdb                    rc=0    0.1 ms  at once: sql: ms/tempdb (127.0.0.1)
+                                         after: sql: ms/tempdb (127.0.0.1) | status: ms/tempdb
+after F5: status ms/tempdb ✓
+:Connect mss/tempdb                   rc=0    0.4 ms  at once: sql: mss/tempdb (mss)
+                                         after: sql: mss/tempdb (mss) | status: mss/tempdb
+:Connect ms/tempdb                    rc=0    0.1 ms  at once: sql: ms/tempdb (127.0.0.1)
+                                         after: sql: ms/tempdb (127.0.0.1) | status: ms/tempdb
+second F5 (create table #t again): ── Messages ────────
+
+Completion time: 11 ms
+
+=== main b0088e54
+:Connect ms/tempdb                    rc=0    0.1 ms  at once: sql: ms/tempdb (127.0.0.1)
+                                         after: sql: ms/tempdb (127.0.0.1) | status: ms/tempdb
+after F5: status ms/tempdb ✓
+:Connect mss/tempdb                   rc=-1    0.1 ms  at once: sql: no connection mss/tempdb in /tmp/p207b17rAT/homeros/sql
+                                         after: sql: no connection mss/tempdb in /tmp/p207b17rAT/homeros/sql | status: ms/tempdb ✓
+:Connect ms/tempdb                    rc=0    0.3 ms  at once: sql: ms/tempdb (127.0.0.1)
+                                         after: sql: ms/tempdb (127.0.0.1) | status: ms/tempdb
+second F5 (create table #t again): ── Messages ────────
+
+Completion time: 9 ms
+
