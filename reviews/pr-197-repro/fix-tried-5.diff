@@ -1,0 +1,12 @@
+diff --git a/src/core/move.c b/src/core/move.c
+index e2559c63..e10a1864 100644
+--- a/src/core/move.c
++++ b/src/core/move.c
+@@ -1278,6 +1278,7 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
+ 			if (!first && count > -row) break;
+ 			lnr t = (lnr)w->top;
+ 			folded(w, t, &t, NULL);
++			if (t == 0) { w->top = 0; break; }   /* Neovim goes on to line 0 here */
+ 			w->top = (size_t)t - 1;
+ 		}
+ 		w->frame->s.bv = 0;

@@ -1,0 +1,3 @@
+core: a click below a closed fold counts each of its lines as a row (test_core_fold)~test TESTS=core_fold~~src/core/move.c~		if (c > row) break;¶		folded(w, l, NULL, &l);~		if (c > row) break;
+core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			folded(w, t, &t, NULL);¶			w->top = (size_t)t - 1;~			w->top = (size_t)t - 1;
+core: a drag past a window's bottom scrolls a closed fold out one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			int f = folded(w, t, NULL, &t);~			int f = 0;
