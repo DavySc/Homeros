@@ -79,14 +79,7 @@ static size_t outline(size_t p)
 }
 /* (re-search-backward org-outline-regexp-bol) from p: the headline's line,
    else ORG_NONE */
-static size_t back_heading(size_t p)
-{
-	for (size_t l = org_bol((const char *)S, p);; l = org_bol((const char *)S, l - 1)) {
-		size_t z = outline(l);
-		if (z && z <= p) return l;
-		if (l == 0) return ORG_NONE;
-	}
-}
+static size_t back_heading(size_t p) { return org_bk_head((const char *)S, N, p); }
 
 /* [[<]\([[:digit:]]\{4\}-[[:digit:]]\{2\}-[[:digit:]]\{2\}\(?: .*?\)?\)[]>]
    at p in s[0, n), with o the opening bracket ('<', '[' or 0 for both):
@@ -383,21 +376,11 @@ static void get_tags(int k)
 
 /* [ \t]+\(:\([[:alnum:]_@#%:]+\):\)[ \t]*$ in s[0, n), a line: the start
    of the match and in *g where the group starts; ORG_NONE when none */
-static size_t tag_group(const char *cs, size_t n, size_t *g)
+static size_t tag_group(const char *s, size_t n, size_t *g)
 {
-	const unsigned char *s = (const unsigned char *)cs;
-	size_t z = n, a;
-	while (z > 0 && isblank((unsigned char)s[z - 1])) z--;
-	for (a = z; a > 0 && !isblank((unsigned char)s[a - 1]); ) {
-		size_t c = a - 1;
-		while (c > 0 && (s[c] & 0xc0) == 0x80) c--;
-		unsigned u = uni_cp(s, n, c);
-		if (!(u == ':' || u == '_' || u == '@' || u == '#' || u == '%' || IN(ALNUM, u))) return ORG_NONE;
-		a = c;
-	}
-	if (a == 0 || z - a < 3 || s[a] != ':' || s[z - 1] != ':') return ORG_NONE;
-	*g = a;
-	while (a > 0 && isblank((unsigned char)s[a - 1])) a--;
+	size_t z, a = org_tags(s, n, 0, n, &z);
+	if (a == ORG_NONE) return a;
+	for (*g = a; a > 0 && isblank((unsigned char)s[a - 1]); a--) {}
 	return a;
 }
 
@@ -621,18 +604,10 @@ static Item *item(const char *extra, const char *txt, size_t txtn, const char *c
 /* org-get-priority of an item's line */
 static long priority(const Item *it)
 {
-	const char *s = P.s + it->a;
-	size_t n = it->z - it->a;
-	for (size_t p = 0; p + 3 < n; p++) {
-		if (s[p] != '[' || s[p + 1] != '#') continue;
-		int c = (unsigned char)s[p + 2];
-		if (c >= 'A' && c <= 'Z' && s[p + 3] == ']') return 1000L * (67 - c);
-		if (!digit(c)) continue;
-		if (s[p + 3] == ']') return 1000L * (67 - (c - '0'));
-		if (p + 4 < n && digit(s[p + 3]) && s[p + 4] == ']') {
-			long v = dnum((const unsigned char *)s, p + 2, p + 4);
-			if (v >= 10 && v <= 64) return 1000L * (67 - v);
-		}
+	size_t e;
+	for (size_t p = it->a; p < it->z; p++) {
+		int v = org_prio(P.s, it->z, p, it->z, 0, &e);
+		if (v >= 0) return 1000L * (67 - v);
 	}
 	return 1000;
 }
@@ -1205,13 +1180,8 @@ static void get_heading(size_t l)
 			size_t b = a, pa = 0, ta, tz, ha = b, h = b;
 			if (pr) {
 				for (sp = b; sp < e && S[sp] == ' '; sp++) ;
-				size_t x = sp + 2;
-				if (sp == b || sp + 3 >= e || S[sp] != '[' || S[sp + 1] != '#') continue;
-				int c = S[x];
-				if (!((c >= 'A' && c <= 'Z') || digit(c))) continue;
-				if (S[x + 1] != ']' && c >= '1' && c <= '6' && digit(S[x + 1]) && x + 2 < e && S[x + 2] == ']' && (c < '6' || S[x + 1] <= '4')) x++;
-				if (S[x + 1] != ']') continue;
-				pa = sp, b = x + 2;
+				if (sp == b || org_prio((const char *)S, N, sp, e, 0, &b) < 0) continue;
+				pa = sp;
 			}
 			/* \(?: +\(.*?\)\)??: without the headline first, then the shortest */
 			if (!tail(b, e, &ta, &tz)) {
@@ -1322,15 +1292,8 @@ static int entry_get(int k, int todo, const char *name)
 		return !str_add(&U, c, n);
 	}
 	if (!strcmp(name, "PRIORITY")) {   /* org-priority-regexp on the line, else "B" */
-		for (size_t p = HD[k].begin; p + 3 < e; p++) {
-			if (S[p] != '[' || S[p + 1] != '#') continue;
-			size_t q = p + 2;
-			int c = org_up(S[q]);
-			if (c >= 'A' && c <= 'Z' && S[q + 1] == ']') return !str_add(&U, (const char *)S + q, 1);
-			if (!digit(c)) continue;
-			if (S[q + 1] == ']') return !str_add(&U, (const char *)S + q, 1);
-			if (q + 2 < e && digit(S[q + 1]) && S[q + 2] == ']' && c >= '1' && (c < '6' || (c == '6' && S[q + 1] <= '4'))) return !str_add(&U, (const char *)S + q, 2);
-		}
+		for (size_t p = HD[k].begin, q; p < e; p++)
+			if (org_prio((const char *)S, N, p, e, 1, &q) >= 0) return !str_add(&U, (const char *)S + p + 2, q - p - 3);
 		return !str_add(&U, "B", 1);
 	}
 	if (!strcmp(name, "SCHEDULED") || !strcmp(name, "DEADLINE") || !strcmp(name, "CLOSED")) {
