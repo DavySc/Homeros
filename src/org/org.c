@@ -2447,7 +2447,7 @@ static size_t ccol(size_t p)   /* current-column */
 }
 /* current-indentation of p's line, which indent-line-to and org-list.el
    use (ind is org-element's, where a tab adds 8) */
-static size_t col(size_t p) { return ccol(blanks(bol(p))); }
+static size_t col(size_t p) { return ccol(blanks(p)); }   /* p a line's start */
 static size_t to_col(size_t x, size_t col)   /* move-to-column from x's line start */
 {
 	size_t c = 0;
@@ -3857,7 +3857,7 @@ static const char *toggle_heading(size_t pos)
 	if (at_item_p(b)) return "list";
 	size_t x = blanks(b), k = x < N ? uni_len(S, N, x) : 0;
 	r[0] = ' ', memcpy(r + 1, S + x, k);
-	if (x < N && !sp(x) && !(S[x] == '#' && (blank(x + 1) || ateol(x + 1))))   /* the first character too: a cursor on it goes to the line's start */
+	if (x < N && !sp(x))   /* the first character too: a cursor on it goes to the line's start */
 		wrep(b, x + k, r, k + 1), fill(b, l + 1, '*');
 	return NULL;
 }
@@ -3919,6 +3919,7 @@ static size_t next_item_of(size_t i)   /* org-list-get-next-item */
    org-list-parents-alist (by indentation alone; LI[LN..] holds its stack
    of (ind, origin) as (ind, up)); in counts indentation: col for
    org-list-struct, ind for org-element's :structure */
+static const char *big;   /* a list whose bullet or counter is too long to restructure */
 static void lfinish(size_t (*in)(size_t))
 {
 	size_t top = 0, c;
@@ -3928,6 +3929,7 @@ static void lfinish(size_t (*in)(size_t))
 		if (lit(z, "[@") && ((a = z + 8, lit(z + 2, "start:") && (y = counter(a))) || (a = z + 2, y = counter(a)))) ;
 		else a = y = 0;
 		cookies(z, 1, &c);
+		if (bullet_end(p) - blanks(p) > 22 || (y && y - a > 22)) big = "Bullet too long";   /* over 21 digits: Org's bignums, refused, not mangled */
 		LI[i] = (LItem){ p, LI[i].end, c, in(p), ORG_NONE, z, a, y ? y - 1 : 0, z - blanks(p), c == ORG_NONE ? 0 : S[c + 1], 1, "" };
 	}
 	LI[LN] = (LItem){ .ind = LI[0].ind, .up = ORG_NONE };
@@ -3962,7 +3964,7 @@ static int lcontext(size_t b, size_t *up, size_t *down)
 	*up = h == ORG_NONE ? 0 : h, *down = next_head(b);
 	if (!drawerl(b) && !drawer_end(b) && (x = bsearch_line(b, *up, f_drawer, 0)) != ORG_NONE) {   /* in a drawer */
 		y = search(x, *down, f_drawer_end, 0, 0);
-		if ((y = y == ORG_NONE ? *down : y - 1) >= b) *up = nextl(x), *down = y;
+		if ((y = y == ORG_NONE ? *down : y ? y - 1 : 0) >= b) *up = nextl(x), *down = y;   /* y 0: the :END: it found is x, at the text's start */
 	}
 	if (!f_block(b, 0, 0) && (x = bsearch_line(b, *up, f_block, 0)) != ORG_NONE && lit(t = blanks(x), "#+BEGIN_") && !ws(t + 8)) {
 		y = search(nextl(x), *down, f_block, 0, 0);   /* in a block: the next begin or end line ends it */
@@ -4005,7 +4007,7 @@ static size_t lstruct(size_t b)
 		if (listend(p)) { bot = p; break; }
 		if (iteml(p)) { if (!ladd(p) || !eadd(i, p)) return 0; }
 		else if (!emptyl(p)) {
-			if (i <= col(LI[LN - 1].pos) && !eadd(i, p)) return 0;
+			if (!eadd(i, p)) return 0;   /* Org keeps only those as little indented as the last item; a deeper one ends nothing */
 			if (lit(blanks(p), "#+BEGIN_") && (x = search(p, down, f_block, 1, 0)) != ORG_NONE) p = x;
 			else if (drawerl(p) && (x = search(p, down, f_drawer_end, 0, 0)) != ORG_NONE) p = x;
 		}
@@ -4063,7 +4065,7 @@ static size_t fix_box(int ordered)
 static size_t new_bul(size_t i, char *b)
 {
 	size_t s = blanks(LI[i].pos), k = LI[i].raw ? bullet_end(LI[i].pos) - s : strlen(LI[i].bul);
-	if (k > 22) k = 22;   /* a longer number Emacs reads as a float anyway */
+	if (k > 23) k = 23;   /* 21 digits counted on, or a list refused (big): in bounds */
 	memcpy(b, LI[i].raw ? (const char *)S + s : LI[i].bul, k);
 	b[k++] = ' ', b[k] = 0;
 	return k;
@@ -4088,7 +4090,7 @@ static void fix_bul(void)
 		for (x = b; *x && (*x < '0' || *x > '9'); x++) ;
 		for (d = 0; x[d] >= '0' && x[d] <= '9'; d++) ;
 		if (d) {
-			if (LI[i].ca && digit(LI[i].ca)) d = LI[i].cz - LI[i].ca < 20 ? LI[i].cz - LI[i].ca : 20, memcpy(n, S + LI[i].ca, d), n[d] = 0;
+			if (LI[i].ca && digit(LI[i].ca)) d = LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21, memcpy(n, S + LI[i].ca, d), n[d] = 0;
 			else if (pv == ORG_NONE) strcpy(n, "1");
 			else {   /* (1+ (string-to-number num)), a bignum: in decimal, leading zeros dropped */
 				size_t z = 0, m;
@@ -4160,6 +4162,7 @@ static void modify_item(size_t i)
 	}
 	cookies(blanks(bullet_end(p)), 1, &c);
 	if (c != ORG_NONE && LI[i].box && S[c + 1] != LI[i].box) wrep(c, c + 3, (char[]){ '[', (char)LI[i].box, ']' }, 3);
+	else if (c != ORG_NONE && !LI[i].box) { for (k = c; k > p && blank(k - 1); k--) {} wrep(k, c + 3, "", 0); }   /* a box the cut left at the line's end */
 	if (LI[i].ind != col(p)) wrep(p, blanks(p), "", 0), fill(p, LI[i].ind, ' ');
 }
 /* org-list-struct-apply-struct: the text from LV to LI, bottom up in
@@ -4278,7 +4281,6 @@ static void box_count(size_t pos)
 		}
 		if (!grow((void **)&ck, &cap, n + 1, sizeof *ck)) { oom = 1; break; }
 		ck[n++] = (struct Cookie){ c, end, on, all, pct };
-		c = end - 1;
 	}
 	el_free();
 	while (n-- > 0) put_cookie(ck[n].a, ck[n].z, ck[n].pct, ck[n].on, ck[n].all, 0);
@@ -4379,7 +4381,8 @@ static size_t insert_item(size_t pos, int checkbox)
 	size_t s0 = blanks(LI[f].pos);
 	int ordered = digit(s0), desc = !ordered && (item_match(LI[f].pos, &t), t != ORG_NONE);
 	size_t ip = LI[item].pos, ind0 = LI[item].ind, me = item_match(ip, &t), nx = next_item_of(item), pv = prev_item(item);
-	char ob[24] = "";   /* the old item's bullet as the structure holds it, its blanks with it */
+	char ob[24] = "";   /* the old item's bullet as the structure holds it, its blanks with it, and its box */
+	int obox = LI[item].box;
 	if (LI[item].bl < sizeof ob) memcpy(ob, S + blanks(ip), LI[item].bl);
 	int beforep = pos <= (t == ORG_NONE ? me : digit(blanks(ip)) ? t : tagend(t) + 1);
 	iend = LI[item].end, inb = eol(back(iend));
@@ -4390,7 +4393,10 @@ static size_t insert_item(size_t pos, int checkbox)
 	char bul[32], *txt;
 	size_t bl = new_bul(item, bul), tl = 0;
 	if (!beforep) {   /* the text from the cursor on goes to the new item */
-		if (iend < pos) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;
+		if (iend < pos) {   /* the blank lines after the item go, but not text: Org deletes a line as indented as the */
+			if (fwd(iend - 1, eol(pos)) == eol(pos)) wrep(iend - 1, eol(pos), "", 0);   /* top item, which ends the list, when the cursor on it is in the item */
+			pos = iend - 1;
+		}
 		cut = back(pos), tl = inb > cut ? inb - cut : 0;
 	}
 	size_t sep = blank_nb + 1, body = bl + (checkbox ? 4 : 0) + (desc ? 4 : 0);
@@ -4421,7 +4427,7 @@ static size_t insert_item(size_t pos, int checkbox)
 	lstruct(CUR);
 	if (oom || (k = at_item(LI, CUR)) == ORG_NONE) return 0;
 	LI[k].bl = bullet_end(CUR) - blanks(CUR) + 1;   /* the structure has the new item's bullet as written, one blank */
-	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE) LI[x].bl = strlen(ob), memcpy(LI[x].bul, ob, sizeof ob);   /* and the old item's from before the cut took its blanks */
+	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE) LI[x].bl = strlen(ob), memcpy(LI[x].bul, ob, sizeof ob), LI[x].box = obox;   /* and the old item's from before the cut */
 	write_struct();
 	if (checkbox) box_count(CUR);
 	x = item_match(bol(CUR), &t);
@@ -4433,7 +4439,7 @@ int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e)
 	size_t h, l, p;
 	if (!wcopy(s, n)) return -1;
 	if (pos > n) pos = n;
-	e->err = NULL, CUR = e->cur = pos;
+	e->err = big = NULL, CUR = e->cur = pos;
 	h = heading(pos);
 	switch (cmd) {
 	case '<': case '>':
@@ -4476,6 +4482,7 @@ int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e)
 	default: return 1;
 	}
 	if (oom) return -1;
+	if (big) e->err = big;
 	if (e->err) { e->a = e->b = e->len = 0, e->r = W, e->cur = pos; return 0; }
 	e->r = changed(s, n, &e->a, &e->b, &e->len);
 	return 0;

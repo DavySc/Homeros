@@ -452,10 +452,19 @@ def gen_show(r):
 
 
 def run(driver, files, w):
-    el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + files,
-                        capture_output=True, stdin=subprocess.DEVNULL, env=dict(os.environ, TZ='UTC'))
-    if el.returncode:
-        sys.exit('emacs failed: ' + el.stderr[-2000:].decode('utf-8', 'replace'))
+    def emacs(fs, secs):
+        el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + fs,
+                            capture_output=True, stdin=subprocess.DEVNULL, env=dict(os.environ, TZ='UTC'), timeout=secs)
+        if el.returncode:
+            sys.exit('emacs failed: ' + el.stderr[-2000:].decode('utf-8', 'replace'))
+        return el.stdout
+    try:
+        out = emacs(files, 900)
+    except subprocess.TimeoutExpired:   # Org hangs on some texts (M at 20 in "  - c\n\t  - [ ] d\n     \tmore\n- z\n"): each alone, a hang no answer
+        out = b''
+        for f in files:
+            try: out += emacs([f], 60)
+            except subprocess.TimeoutExpired: out += ('== %s\n!error timeout\n' % os.path.basename(f)).encode()
     c = subprocess.run([driver] + (['-' + w] if w in ('t', 's', 'o') else ['-f', str(w)] if w else []) + files, capture_output=True)
     if c.returncode:
         sys.exit('driver failed: ' + c.stderr[-2000:].decode('utf-8', 'replace'))
@@ -474,7 +483,7 @@ def run(driver, files, w):
                 d[cur].append(l)
         return d
     # bytes: a title may hold \r or \f, which text mode would take for line ends
-    return split(el.stdout.decode('utf-8', 'replace')), split(c.stdout.decode('utf-8', 'replace'))
+    return split(out.decode('utf-8', 'replace')), split(c.stdout.decode('utf-8', 'replace'))
 
 
 def cells(rows, fmt):
@@ -560,9 +569,14 @@ def main():
         for p in part:
             name = os.path.basename(p)
             a, b = el.get(name), c.get(name)
-            stale = a is not None and '!stale' in a   # org_todo.el: Org's own list structure was stale at a step
-            if stale:
-                a = [l for l in a if l != '!stale']
+            # org_todo.el: Org's own list structure was stale at a step, or it
+            # deleted the user's text; that step and the ones after are Org's
+            # bug, the text before them still compared
+            k = next((k for k, l in enumerate(a or []) if l in ('!stale', '!lost')), None)
+            bug = None
+            if k is not None:
+                bug = max([j + 1 for j, l in enumerate(a[:k]) if l.startswith('--') and j < k - 1] or [0])
+                a = [l for l in a if l not in ('!stale', '!lost')]
             i = next((i for i, l in enumerate(a or []) if l.startswith('!error')), None)
             if i is not None and todo and any(re.search(r'[0-9]:(-|[0-9]{3})', l) for l in a[:i]):
                 errors += 1   # Org's org-modify-ts-extra carries a range end's minutes once only, writes
@@ -595,7 +609,7 @@ def main():
                     b.pop()
             if a == b:
                 continue
-            if stale:   # Org wrote at the stale positions: no answer
+            if bug is not None and a[:bug] == (b or [])[:bug]:   # differs only from Org's bug on: no answer
                 errors += 1
                 continue
             if opens:
