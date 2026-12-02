@@ -44,3 +44,4 @@ org-agenda: a month is 30 days in a match's time~test TESTS=org_agenda~~src/org/
 org-agenda: a link's hidden parts take columns in the habit graph~test TESTS=org_agenda~~src/org/agenda.c~if ((lz = blink(O.s, O.n, q, &va, &vz))) {~if (0 && (lz = blink(O.s, O.n, q, &va, &vz))) {
 org-agenda: sixteen file tags at most~test TESTS=org_agenda~~src/org/agenda.c~		if (t->n == t->cap) {~		if (t->n == 16) return;¶		if (t->n == t->cap) {
 org-agenda: a link's hidden ]] counted in the habit graph's column~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }¶~
+org-agenda: a repeater's digits at the end of a file read past it (fuzz_org_agenda)~fuzz FUZZERS=org_agenda FUZZ_SECONDS=60~~src/org/agenda.c~				while (u < N && digit(S[u])) u++;~				while (digit(S[u])) u++;
