@@ -1,0 +1,66 @@
+--- o|xa\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- O|xa\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- i|\r|\x1b
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- r\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- GA|\r|\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- i|\t|\x7f
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=0 mode=0 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[]
+--- 3A|\r|\x1b
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- GgI|\r|\r
+line=1 of 2 col=0 mode=1 mod=0 msg=[]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- gI|\x1b[Cx\x1b[Dy\r\x1b
+line=0 of 2 col=0 mode=1 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[No more valid diagnostics to move to]
+--- jS|\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- vjc|\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- \x16jI|x\x1b
+line=0 of 2 col=0 mode=1 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- \x16j$A|x\x1b
+line=0 of 2 col=2 mode=1 mod=0 msg=[]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- Gyyp|w
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- Gyyp|di[
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- GyyP
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- GVyp
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- Gyy3p
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- yyp
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- ywp|P
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- J|~|x|dd|u
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
