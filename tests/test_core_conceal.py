@@ -9,6 +9,10 @@ hidden), the cursor at a random place, and sometimes Visual mode from
 another line.  Records each text row's
 characters (screenstring()).
 
+tests/test_core_conceal.txt is "500 1 --record" with cases 409, 1054 and
+1081 of "2000 7" appended: the cursor on a Tab after a hidden span and on
+a hidden cell, which seed 1 does not reach (their plants pass it).
+
 Known difference: a concealed double-width character.  The Org syntax
 conceals none (measured: markers only, for x^{漢} a_{全} *漢* =全= [[漢][全]]
 ~漢~ +漢+), so the core does not copy how Neovim draws one: the '<' and '>'
