@@ -2358,8 +2358,11 @@ static int at_type(const OrgNode *e, size_t k, size_t h, size_t q)
 	for (size_t i = 0; i < k && e[i].begin + h <= q; i++) if (q < e[i].end + h || q == N) t = e[i].type;   /* org-element-at-point at eob */
 	return t;
 }
+static int ts_obj(const OrgNode *e, size_t k, size_t h, size_t p);
 /* org-at-timestamp-p 'agenda at q, in the stamp starting at a: a planning
-   or property line, or a timestamp object */
+   or property line, or a timestamp object (org-element-context), asked one
+   character back when q ends the stamp's bracket, as Org does at the
+   match's end */
 static int agenda_ts(size_t h, size_t a, size_t q)
 {
 	size_t k;
@@ -2368,9 +2371,9 @@ static int agenda_ts(size_t h, size_t a, size_t q)
 	OrgNode *e = entry(h, &k);
 	if (!e) return 0;
 	int t = at_type(e, k, h, q);
+	t = t == ORG_PLANNING || t == ORG_NODE_PROPERTY || ts_obj(e, k, h, q - (S[q - 1] == '>' || S[q - 1] == ']'));
 	free(e);
-	return t == ORG_PLANNING || t == ORG_NODE_PROPERTY || t == ORG_PARAGRAPH || t == ORG_HEADLINE ||
-	       t == ORG_TABLE_ROW || t == ORG_VERSE_BLOCK;
+	return t;
 }
 int org_agenda_ts(const char *s, size_t n, size_t a, size_t q)
 {
@@ -3100,6 +3103,19 @@ static int context(size_t pos)
 	int n = context_in(pos);
 	LO = 0; N = NN;
 	return n;
+}
+/* org-element-context at p is a timestamp, in the entry parse e (k nodes,
+   the entry at h); radio links are not seen, as in cookie_at */
+static int ts_obj(const OrgNode *e, size_t k, size_t h, size_t p)
+{
+	const unsigned char *s = S;
+	const OrgNode *pe = PE;
+	size_t n = N, nn = NN, pk = PK, len = next_head(h) - h;
+	S += h, N = NN = len, PE = e, PK = k, LO = 0, X = NULL, RN = 0, FOLD = 1;
+	int c = context(p - h);
+	c = c && OB[c - 1].t == O_TS;
+	S = s, N = n, NN = nn, PE = pe, PK = pk, FOLD = 0;
+	return c;
 }
 /* org-element-end of the context n returned, less its blanks before (skip-chars-backward " \t") */
 static size_t ctx_end(int n)

@@ -7,9 +7,14 @@
    the regexp it stands for.  tools/org_agenda.el is the oracle.
 
    Known differences (hypothesis: outside Davy's files): diary sexps
-   (<%%(...)>) are not evaluated, so they never show; a tag regexp {...} in
-   a match is not supported; widths are Neovim's (uni_width), not Emacs's
-   char-width-table, for the ambiguous East Asian characters. */
+   (<%%(...)>) are not evaluated, so they never show; a regexp {...} in a
+   match, for a tag or a property (S={a.c}), matches nothing; a file's own
+   #+TODO:, #+SEQ_TODO:, #+TYP_TODO: and #+PRIORITIES: lines are not read
+   (the keywords and priorities are Davy's, kitty-org.el's; package 16
+   owes the keyword lines); radio links are not seen when a stamp is asked
+   whether it sits inside another object; widths are Neovim's
+   (uni_width), not Emacs's char-width-table, for the ambiguous East
+   Asian characters. */
 #include "date.h"
 #include "org.h"
 #include "str.h"
@@ -100,15 +105,24 @@ static size_t ts_re(const unsigned char *s, size_t n, size_t p, int o)
 
 static Str O;          /* the agenda's text */
 static OrgAt *AT;      /* its lines' places */
-static size_t ATN, ATCAP;
+static size_t ATN, ATCAP, LS;   /* LS: where the line being written starts */
 static int OOM;
 
 static void out(const char *s, size_t n) { if (str_add(&O, s, n)) OOM = 1; }
 static void outz(const char *s) { out(s, strlen(s)); }
-/* ends the line begun last with its place */
+static size_t tag_group(const char *s, size_t n, size_t *g);
+/* ends the line begun last with its place; its tags one space after the
+   text (org-agenda-align-tags with org-agenda-tags-column 0, which Org
+   runs before it draws the habits' graphs) */
 static void endl(int file, size_t pos)
 {
+	size_t g, x = tag_group(O.s + LS, O.n - LS, &g);
+	if (x != ORG_NONE) {
+		memmove(O.s + LS + x + 1, O.s + LS + g, O.n - LS - g);
+		O.s[LS + x] = ' ', O.n -= g - x - 1;
+	}
 	out("\n", 1);
+	LS = O.n;
 	if (ATN == ATCAP) {
 		size_t c = ATCAP ? 2 * ATCAP : 64;
 		OrgAt *a = realloc(AT, c * sizeof *a);
@@ -230,19 +244,31 @@ static int keyword(size_t j, const char *k, size_t *a, size_t *z)
 typedef struct { size_t a, z; int inh; } Tag;
 typedef struct { Tag *v; size_t n, cap; } Tags;
 static Tags FT, TG;   /* the file's tags (#+FILETAGS:, in order); a headline's */
-/* the tags of the tag string S[a, z), split at its colons, onto t */
+static void tag_push(Tags *t, Tag g)
+{
+	if (t->n == t->cap) {
+		size_t c = t->cap ? 2 * t->cap : 16;
+		Tag *v = realloc(t->v, c * sizeof *v);
+		if (!v) { OOM = 1; return; }
+		t->v = v, t->cap = c;
+	}
+	t->v[t->n++] = g;
+}
+/* the tags of S[a, z) onto t: a headline's (the group within its outer
+   colons) split at its colons as split-string splits, every piece a tag;
+   #+FILETAGS:'s (onto FT) split at its blanks, then each word as
+   org-split-string splits it, without an empty first or last piece.  An
+   empty tag shows as not inherited: an empty string carries no text
+   property. */
 static void tags_add(Tags *t, size_t a, size_t z, int inh)
 {
-	for (size_t p = a, q; p < z; p = q + 1) {
-		for (q = p; q < z && S[q] != ':'; q++) {}
-		if (q == p) continue;
-		if (t->n == t->cap) {
-			size_t c = t->cap ? 2 * t->cap : 16;
-			Tag *v = realloc(t->v, c * sizeof *v);
-			if (!v) { OOM = 1; return; }
-			t->v = v, t->cap = c;
+	int ft = t == &FT;
+	for (size_t w = a, wz; w < z; w = wz + 1) {
+		for (wz = w; wz < z && !(ft && memchr(" \t\f\v\r", S[wz], 5)); wz++) {}
+		for (size_t p = w, q; p <= wz; p = q + 1) {
+			for (q = p; q < wz && S[q] != ':'; q++) {}
+			if (q > p || !ft || (p > w && q < wz)) tag_push(t, (Tag){ p, q, inh && q > p });
 		}
-		t->v[t->n++] = (Tag){ p, q, inh };
 	}
 }
 static int tag_in(const Tags *t, size_t i, const char *s, size_t n)   /* tag s[0, n) in t from i on? */
@@ -371,7 +397,7 @@ static void head_tags(int k, int inh)
 static void get_tags(int k)
 {
 	TG.n = 0;
-	for (size_t i = 0; i < FT.n; i++) tags_add(&TG, FT.v[i].a, FT.v[i].z, 1);
+	for (size_t i = 0; i < FT.n; i++) tag_push(&TG, FT.v[i]);
 	head_tags(k, 0);
 	size_t n = 0;
 	for (size_t i = 0; i < TG.n; i++)
@@ -1495,10 +1521,13 @@ static size_t blink(const char *s, size_t n, size_t p, size_t *va, size_t *vz)
 static void emit_items(size_t from)
 {
 	for (size_t i = from; i < ITN; i++) {
+		size_t ls = O.n;
 		out(P.s + IT[i].a, IT[i].z - IT[i].a);
-		if (IT[i].habit) {   /* org-habit-insert-consistency-graphs */
+		endl(IT[i].file, IT[i].file < 0 ? 0 : IT[i].pos);
+		if (IT[i].habit) {   /* org-habit-insert-consistency-graphs, on the line as aligned */
 			const Habit *h = &HB[IT[i].habit - 1];
-			size_t ls = O.n - (IT[i].z - IT[i].a), col = 0, q = ls, ha = ORG_NONE, hz = 0;
+			size_t col = 0, q = ls, ha = ORG_NONE, hz = 0;
+			O.n--;
 			while (q < O.n && col < 50) {   /* move-to-column: a bracket link's hidden parts [[ ... ]] take no columns */
 				size_t lz, va, vz;
 				if (q == ha) { q = hz; continue; }
@@ -1519,8 +1548,9 @@ static void emit_items(size_t from)
 			}
 			out(" ", 1);
 			out(U.s, U.n);
+			out("\n", 1);
+			LS = O.n;
 		}
-		endl(IT[i].file, IT[i].file < 0 ? 0 : IT[i].pos);
 	}
 	ITN = from;
 }
@@ -1604,26 +1634,9 @@ static void agenda(const OrgFile *f, int nf, long start, int span, long now)
 	free(D);
 }
 
-/* org-agenda-align-tags with org-agenda-tags-column 0: one space before
-   the tags of each line */
-static void align_tags(void)
-{
-	Str o = { 0 };
-	for (size_t l = 0; l < O.n; ) {
-		const char *e = memchr(O.s + l, '\n', O.n - l);
-		size_t z = e ? (size_t)(e - O.s) : O.n, g, x = tag_group(O.s + l, z - l, &g);
-		if (x == ORG_NONE) str_add(&o, O.s + l, z - l);
-		else { str_add(&o, O.s + l, x); str_add(&o, " ", 1); str_add(&o, O.s + l + g, z - l - g); }
-		if (e) str_add(&o, "\n", 1);
-		l = e ? z + 1 : O.n;
-	}
-	str_free(&O);
-	O = o;
-}
-
 const char *org_agenda(const OrgFile *f, int nf, int key, const char *match, long day, long now, size_t *len, const OrgAt **at, size_t *lines)
 {
-	O.n = 0, ATN = 0, ITN = 0, P.n = 0, HBN = 0, OOM = 0, ERR = 0;
+	O.n = 0, LS = 0, ATN = 0, ITN = 0, P.n = 0, HBN = 0, OOM = 0, ERR = 0;
 	str_add(&O, "", 0);
 	TODAY = date_fdiv(now, 1440), NOW = now;
 	if (key == 'a' || key == 'd') {
@@ -1650,7 +1663,6 @@ const char *org_agenda(const OrgFile *f, int nf, int key, const char *match, lon
 		sort_items(0);
 		emit_items(0);
 	}
-	align_tags();
 	if (OOM || ERR) return NULL;
 	*len = O.n, *at = AT, *lines = ATN;
 	return O.s;

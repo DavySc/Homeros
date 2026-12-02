@@ -68,7 +68,7 @@ def headline(r, level):
         s += 'COMMENT '
     s += title(r) or 'x'
     if r.random() < .4:
-        s += r.choice([' ', '  ', '\t', '   ']) + ':' + ':'.join(r.choice(TAGS) for _ in range(r.randint(1, 3))) + ':'
+        s += r.choice([' ', '  ', '\t', '   ']) + ':' + ':'.join(r.choice(TAGS + [''] * (r.random() < .1)) for _ in range(r.randint(1, 3))) + ':'
     return s
 
 
@@ -81,12 +81,17 @@ def planning(r):
     return ' '.join(parts)
 
 
+# a stamp alone, or inside an object: Org shows one only where org-element-context finds a timestamp
+MARKUP = ['%s'] * 12 + ['~%s~', '=%s=', '*%s*', '/%s/', '[[x][%s]]', '[[%s]]', '$%s$', 'src_c{%s}', '{{{m(%s)}}}',
+                        '@@html:%s@@', '[cite:@a %s]', '<<<%s>>>', '%s[[x]]', 'call_f(%s)']
+
+
 def body(r):
     lines = []
     for _ in range(r.randint(0, 4)):
         k = r.random()
         if k < .3:
-            lines.append(r.choice(['', '  ', '- ']) + r.choice(['see ', 'meet ', '']) + stamp(r) + r.choice(['', ' x', ' at 10:00']))
+            lines.append(r.choice(['', '  ', '- ']) + r.choice(['see ', 'meet ', '']) + r.choice(MARKUP) % stamp(r) + r.choice(['', ' x', ' at 10:00']))
         elif k < .45:
             lines.append(':LOGBOOK:')
             for _ in range(r.randint(1, 3)):
@@ -128,7 +133,7 @@ def body(r):
 def org(r):
     lines = []
     if r.random() < .3:
-        lines.append(r.choice(['#+CATEGORY: ' + r.choice(['cat', 'é', 'a-very-long-category']), '#+FILETAGS: :ft:',
+        lines.append(r.choice(['#+CATEGORY: ' + r.choice(['cat', 'é', 'a-very-long-category']), r.choice(['#+FILETAGS: :ft:', '#+FILETAGS: a b:c', '#+FILETAGS: :a::b:', '#+FILETAGS: :a: :b:']),
                                '#+filetags: :ARCHIVE:', ':PROPERTIES:\n:CATEGORY: top\n:END:', '#+title: x']))
     if r.random() < .2:
         lines.append(stamp(r))

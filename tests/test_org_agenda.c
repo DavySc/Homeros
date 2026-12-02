@@ -303,6 +303,96 @@ static const struct {
 	  "Saturday   15 November 2025\n"
 	  "Sunday     16 November 2025\n",
 	  "- - - a 9 - - - a 9 - -" },
+	/* a stamp inside code, a link's description or math is no timestamp; inside bold it is, and one with a link glued after it (Org asks one character back) */
+	{ 1, { { "a.org", "* a\n"
+	      "~<2025-11-11 Tue>~ [[x][<2025-11-12 Wed>]]\n"
+	      "$<2025-11-13 Thu>$ =<2025-11-14 Fri>=\n"
+	      "*<2025-11-15 Sat>*\n"
+	      "<2025-11-16 Sun>[[x]]\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          a\n"
+	  "Sunday     16 November 2025\n"
+	  "  a:          a\n",
+	  "- - - - - - - a 86 - a 104" },
+	/* a habit's graph after a link that crosses its column: tags aligned first */
+	{ 1, { { "a.org", "* TODO report [[https://example.org/a-long-bare-link-past-the-graph]]  :home:\n"
+	      "SCHEDULED: <2025-11-10 Mon ++1w>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n"
+	      "* TODO z :w:\n"
+	      "SCHEDULED: <2025-11-15 Sat>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          Scheduled:  TODO z :w:\n"
+	  "  a:          TODO report [[https://example.org/a-lo                     !        :home:\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 168 a 89 -" },
+	/* FILETAGS split at blanks, then colons; an empty tag kept and shown as not inherited; a headline's empty tags at the ends kept too */
+	{ 1, { { "a.org", "#+FILETAGS: a b:c\n"
+	      "#+FILETAGS: :d::e:\n"
+	      "* TODO h :x::y:\n"
+	      "** TODO k :z::\n" } }, 29386530, 't', "",
+	  "Global list of TODO items of type: ALL\n"
+	  "Press ‘N r’ (e.g. ‘0 r’) to search again: (0)[ALL] (1)CANCELLED (2)DONE (3)WAIT\n"
+	  "                      (4)NEXT (5)TODO\n"
+	  "  a:          TODO h :a:b:c:d:e::x::y:\n"
+	  "  a:          TODO k :a:b:c:d:e:x:y::z::\n",
+	  "- - - a 37 a 53" },
+	/* ARCHIVE on an earlier FILETAGS line hides the file */
+	{ 2, { { "a.org", "#+FILETAGS: :ARCHIVE:\n"
+	      "#+FILETAGS: :b:\n"
+	      "* TODO h :x:\n" }, { "b.org", "* TODO k :x:\n" } }, 29386530, 'm', "x",
+	  "Headlines with TAGS match: x\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  b:          TODO k :x:\n",
+	  "- - b 0" },
+	/* a lower-case cookie is no priority in the urgency */
+	{ 1, { { "a.org", "* TODO [#a] h\n"
+	      "SCHEDULED: <2025-11-15 Sat>\n"
+	      "* TODO [#C] z\n"
+	      "SCHEDULED: <2025-11-15 Sat>\n"
+	      "* TODO [#A] q\n"
+	      "SCHEDULED: <2025-11-15 Sat>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          Scheduled:  TODO [#A] q\n"
+	  "  a:          Scheduled:  TODO [#a] h\n"
+	  "  a:          Scheduled:  TODO [#C] z\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 109 a 25 a 67 -" },
+	/* PRIORITY in a match folds case; a lower-case cookie stays in the heading */
+	{ 1, { { "a.org", "* TODO [#a] h\n"
+	      "* TODO [#A] z\n"
+	      "* [#B] [#A] y\n"
+	      "* TODO [#c] k\n" } }, 29386530, 'm', "PRIORITY=\"A\"",
+	  "Headlines with TAGS match: PRIORITY=\"A\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO [#A] z\n",
+	  "- - a 14" },
+	/* an empty TODO part: M lists TODO entries only */
+	{ 1, { { "a.org", "* TODO a :x:\n"
+	      "* b :x:\n" } }, 29386530, 'M', "x/",
+	  "Headlines with TAGS match: x/\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO a :x:\n",
+	  "- - a 0" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"

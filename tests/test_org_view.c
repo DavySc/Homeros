@@ -89,6 +89,9 @@ int main(void)
 	CHECK(shows(&e, f, 3, 'd', "", today));
 	feed(&e, "vw");
 	CHECK(shows(&e, f, 3, 'a', "", monday));
+	size_t l0 = e.win->line;   /* below the header: k could move */
+	feed(&e, "vk");   /* org-agenda-view-mode-dispatch: any other key is "Invalid key", taken */
+	CHECK(e.win->line == l0 && shows(&e, f, 3, 'a', "", monday));
 	feed(&e, "ff");
 	CHECK(shows(&e, f, 3, 'a', "", monday + 14));
 	/* in Visual mode f is Vim's (org-agenda-mode-map is not asked) */
@@ -130,10 +133,9 @@ int main(void)
 	core_goto(&e, l, 0);
 	feed(&e, "fr");
 	CHECK(e.win->line == l && e.win->col > 0);
-	CHECK(org_agenda_open(&e, 'm', "work|" "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-	      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-	      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") < 0
-	      && strstr(e.msg, "too long"));   /* not cut to another match */
+	char lm[257] = "work|";   /* 256 bytes: A.match cannot hold them and the NUL */
+	memset(lm + 5, 'x', 251), lm[256] = 0;
+	CHECK(org_agenda_open(&e, 'm', lm) < 0 && strstr(e.msg, "too long"));   /* not cut to another match */
 	feed(&e, ":OrgAgenda m work\r");
 	CHECK(shows(&e, g, 3, 'm', "work", today));
 	/* a refresh that cannot read ~/org empties the buffer: RET then

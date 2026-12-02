@@ -42,8 +42,23 @@ org-agenda: ISO week from Wednesday~test TESTS=org_agenda~~src/org/agenda.c~long
 org-agenda: default priority C in a match~test TESTS=org_agenda~~src/org/agenda.c~return !str_add(&U, "B", 1);~return !str_add(&U, "C", 1);
 org-agenda: a month is 30 days in a match's time~test TESTS=org_agenda~~src/org/agenda.c~['m'] = 2678400~['m'] = 2592000
 org-agenda: a link's hidden parts take columns in the habit graph~test TESTS=org_agenda~~src/org/agenda.c~if ((lz = blink(O.s, O.n, q, &va, &vz))) {~if (0 && (lz = blink(O.s, O.n, q, &va, &vz))) {
-org-agenda: sixteen file tags at most~test TESTS=org_agenda~~src/org/agenda.c~		if (t->n == t->cap) {~		if (t->n == 16) return;¶		if (t->n == t->cap) {
-org-agenda: a link's hidden ]] counted in the habit graph's column~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }¶~
+org-agenda: sixteen file tags at most~test TESTS=org_agenda~~src/org/agenda.c~	if (t->n == t->cap) {~	if (t->n == 16) return;¶	if (t->n == t->cap) {
+org-agenda: a link's hidden ]] counted in the habit graph's column~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }~				if (0 && q == ha) { q = hz; continue; }
 org-agenda: a repeater's digits at the end of a file read past it (fuzz_org_agenda)~fuzz FUZZERS=org_agenda FUZZ_SECONDS=60~~src/org/agenda.c~				while (u < N && digit(S[u])) u++;~				while (digit(S[u])) u++;
 org-agenda: a too long match cut~test TESTS=org_view~~src/org/view.c~	if (match && strlen(match) >= sizeof A.match) { core_msg(e, "Org: the match is too long"); return -1; }¶~
 org-agenda: a headline's parent one before its own~test TESTS=org_agenda~~src/org/agenda.c~				h->up = (int)lo;~				h->up = (int)lo - 1;
+org-agenda: a stamp inside another object shown~test TESTS=org_agenda~~src/org/org.c~	c = c && OB[c - 1].t == O_TS;~	c = 1;
+org-agenda: a stamp asked at its end, not one character back~test TESTS=org_agenda~~src/org/org.c~ts_obj(e, k, h, q - (S[q - 1] == '>' || S[q - 1] == ']'))~ts_obj(e, k, h, q)
+org-agenda: a stamp on a property line asked as an object~test TESTS=org_agenda~~src/org/org.c~t == ORG_PLANNING || t == ORG_NODE_PROPERTY || ts_obj(~t == ORG_PLANNING || ts_obj(
+org-agenda: tags not aligned~test TESTS=org_agenda~~src/org/agenda.c~	if (x != ORG_NONE) {¶		memmove(~	if (0) {¶		memmove(
+org-agenda: an empty file tag between two colons dropped~test TESTS=org_agenda~~src/org/agenda.c~if (q > p || !ft || (p > w && q < wz))~if (q > p || !ft)
+org-agenda: a headline's empty tag at an end dropped~test TESTS=org_agenda~~src/org/agenda.c~if (q > p || !ft || (p > w && q < wz))~if (q > p || (p > w && q < wz))
+org-agenda: an empty file tag shown as inherited~test TESTS=org_agenda~~src/org/agenda.c~(Tag){ p, q, inh && q > p }~(Tag){ p, q, inh }
+org-agenda: FILETAGS not split at blanks~test TESTS=org_agenda~~src/org/agenda.c~!(ft && memchr(~!(0 && memchr(
+org-agenda: a second FILETAGS line forgets an ARCHIVE on the first~test TESTS=org_agenda~~src/org/agenda.c~ARCHIVED |= tag_in(&FT, n0, "ARCHIVE", 7);~ARCHIVED = tag_in(&FT, n0, "ARCHIVE", 7);
+org-agenda: a lower-case cookie counted in the urgency~test TESTS=org_agenda~~src/org/agenda.c~int v = org_prio(P.s, it->z, p, it->z, 0, &e);~int v = org_prio(P.s, it->z, p, it->z, 1, &e);
+org-agenda: PRIORITY in a match does not fold case~test TESTS=org_agenda~~src/org/agenda.c~if (org_prio((const char *)S, N, p, e, 1, &q) >= 0) return~if (org_prio((const char *)S, N, p, e, 0, &q) >= 0) return
+org-agenda: a lower-case cookie taken out of the heading~test TESTS=org_agenda~~src/org/agenda.c~org_prio((const char *)S, N, sp, e, 0, &b) < 0) continue;~org_prio((const char *)S, N, sp, e, 1, &b) < 0) continue;
+org-agenda: an empty TODO part matches every entry~test TESTS=org_agenda~~src/org/agenda.c~if (all && (tags || cnt)) return 1;~if (all) return 1;
+org-agenda: a match of exactly the buffer's size cut~test TESTS=org_view~~src/org/view.c~if (match && strlen(match) >= sizeof A.match)~if (match && strlen(match) > sizeof A.match)
+org-agenda: v and another key passes the key on~test TESTS=org_view~~src/org/view.c~if (key != 'd' && key != 'w') return 1;~if (key != 'd' && key != 'w') return 0;
