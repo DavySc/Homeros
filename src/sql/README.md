@@ -9,7 +9,7 @@ branch `claude/project-thread-osg6me`, which is never merged.
 |---|---|
 | `net.c` | one non-blocking connection: socket, TLS on OpenSSL memory buffers, certificate check; a value's text escaped for one cell |
 | `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, batches, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
-| `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS, SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
+| `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none, as libpq's default `sslmode=prefer`; SCRAM never sends the password), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
 | `db.c` | one interface over both clients, for the editor and the tests |
 | `run.c` | a script's batches, split on GO as sqlcmd 18 splits them (`GO n` too); the @variables a batch uses undeclared |
 | `sql.c` | the editor's side (`include/sql.h`): F5, Alt+Break and Ctrl-C, the results split, the connections file, `:Connect`, `:Declare`, the catalog for completion |

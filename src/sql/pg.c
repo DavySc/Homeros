@@ -202,17 +202,20 @@ int pg_io(Pg *p, int readable)
 	}
 	if (!readable) return 0;
 	if (net_read(&p->net, &p->in)) return dead(p, NULL);
+	/* 'N', a server without TLS: on in plain text, as libpq's default
+	   sslmode=prefer does (pgAdmin's too); SCRAM never sends the password */
+	int plain = 0;
 	if (p->state == PG_SSL) {
 		if (p->in.n < 1) return 0;
-		if (p->in.s[0] != 'S') return dead(p, "the server cannot encrypt");
+		if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N')) return dead(p, "the server cannot encrypt");
 		memmove(p->in.s, p->in.s + 1, --p->in.n);
 		p->state = PG_TLS;
 	}
 	if (p->state == PG_TLS) {   /* handshake bytes as they are, unlike TDS's */
-		int r = net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+		int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
 		p->in.n = 0;
 		if (r < 0) return dead(p, NULL);
-		if (r) p->net.tls = 1, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+		if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
 		return r || pg_io(p, 0) ? -1 : 0;
 	}
 	return pg_parse(p) || pg_io(p, 0) ? -1 : 0;

@@ -185,6 +185,21 @@ static void stale_ready(void)
 	}
 	pg_close(&p);
 }
+
+/* A server without TLS answers SSLRequest with 'N': the startup message
+   goes in plain text (Davy's work server, 2026-12-02: "the server cannot
+   encrypt") */
+static void no_tls(void)
+{
+	int s[2];
+	char got[64];
+	CHECK(!socketpair(AF_UNIX, SOCK_STREAM, 0, s) && write(s[1], "N", 1) == 1);
+	Pg p = { .net.fd = s[0], .kill.fd = -1, .state = PG_SSL };
+	CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10) && !pg_io(&p, 1));
+	CHECK(p.state == PG_AUTH && !p.net.tls && read(s[1], got, sizeof got) == 14 && !memcmp(got + 4, "\0\3\0\0user", 8));
+	pg_close(&p);
+	close(s[1]);
+}
 #endif
 
 /* Our own cancel without a server: the reply's tokens in one order every
@@ -364,6 +379,7 @@ int main(int argc, char **argv)
 #ifndef _WIN32
 	stale_ready();
 	close_notify();
+	no_tls();
 #endif
 	cancel_tokens();
 	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));
