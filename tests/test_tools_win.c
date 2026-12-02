@@ -183,7 +183,7 @@ int main(void)
 	   and a file, - back with the cursor on it.  What a run before left
 	   goes first */
 	DeleteFileA("z.txt"); DeleteFileA("new.txt"); RemoveDirectoryA("nd"); RemoveDirectoryA("lnk");
-	DeleteFileA("tgt\\keep"); RemoveDirectoryA("tgt");
+	DeleteFileA("tgt\\keep"); RemoveDirectoryA("tgt"); DeleteFileA("sub\\zqw.txt"); RemoveDirectoryA("sub\\zqd");
 	CHECK(!core_edit_file(&e, "a.txt", 0) && !tools_oil(&e, NULL));
 	char url[3 * MAX_PATH], *s;
 	snprintf(url, sizeof url, "oil:///%c%s\\", d[0], d + 2);
@@ -215,6 +215,15 @@ int main(void)
 	CHECK(!tools_oil(&e, NULL) && strstr(e.buf->path, "/sub/"));
 	l = (const char *)core_line(&e, e.win->line, &n);
 	CHECK(n > 7 && !memcmp(l + n - 8, " zqc.txt", 8));
+	/* a directory, then a file, made outside show when the loop reads
+	   the watch (watch_for_changes): a directory's name is a change of
+	   its own to FindFirstChangeNotificationW */
+	CHECK(!_mkdir("sub\\zqd"));
+	for (int k = 0; k < 50 && ends(" zqd/") < 0; k++) loop_once(100);
+	CHECK(ends(" zqd/") >= 0);
+	put("sub\\zqw.txt", "w\n");
+	for (int k = 0; k < 50 && ends(" zqw.txt") < 0; k++) loop_once(100);
+	CHECK(ends(" zqw.txt") >= 0);
 	/* deletes as libuv's: a link to a directory goes, not what is in it;
 	   a read-only file goes too */
 	_mkdir("tgt");
@@ -241,7 +250,7 @@ int main(void)
 	CHECK(!tools_oil(&e, "C:\\") && !strcmp(e.buf->path, "oil:///C/") && ends("indows/") >= 0);
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths, following outside changes\n");
 	return 0;
 }
 #else

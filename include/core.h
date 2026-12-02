@@ -231,8 +231,12 @@ int  core_modified(const Buf *b);
 /* Writes buffer b (:w on e->buf, or each of :wa).  0 written, -1 not (msg set). */
 int  core_write(Editor *e, Buf *b, int force);
 /* A buffer's watch fd is readable: an outside change is noted, and warned
-   at the buffer's next edit (W11). */
+   at the buffer's next edit (W11); the file manager reads its directories
+   again (tools_watch). */
 void core_watch(Editor *e, int fd);
+/* b's watch on path's directory (file_watch), read by core_watch.  0, or -1
+   with no watch. */
+int  core_buf_watch(Editor *e, Buf *b, const char *path);
 void core_msg(Editor *e, const char *fmt, ...);
 /* Screen column where byte col of line l starts. */
 size_t core_vcol(Editor *e, size_t l, size_t col);

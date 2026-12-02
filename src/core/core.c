@@ -501,6 +501,19 @@ static void full_name(const char *path, char *full)
 
 static void on_watch(void *e, int fd) { core_watch(e, fd); }
 
+int core_buf_watch(Editor *e, Buf *b, const char *path)
+{
+	if ((b->watch = file_watch(path)) < 0) return -1;
+	/* the fd is every file's, so the others are looked at too */
+	core_watch(e, b->watch);
+	/* the loop calls core_watch when it is readable: once per fd
+	   (loop_watch would add it twice), which every file or, on
+	   Windows, every file of a directory shares */
+	loop_unwatch(b->watch);
+	loop_watch(b->watch, on_watch, e);
+	return 0;
+}
+
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
 	char *data = NULL, *name = NULL, full[PATH_MAX];
@@ -552,17 +565,8 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
 		if (j == 1) recover(b, rt, rs, &rid, data, n);
-		/* a change between the load and the watch has no event: look once
-		   (the fd is every file's, so the others are looked at too) */
-		if ((b->watch = file_watch(path)) >= 0) {
-			if (file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
-			core_watch(e, b->watch);
-			/* the loop calls core_watch when it is readable: once per fd
-			   (loop_watch would add it twice), which every file or, on
-			   Windows, every file of a directory shares */
-			loop_unwatch(b->watch);
-			loop_watch(b->watch, on_watch, e);
-		}
+		/* a change between the load and the watch has no event: look once */
+		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
@@ -1614,6 +1618,7 @@ void core_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
 		if (b->text && b->path && b->watch == fd && file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 1;
+	tools_watch(e, fd);
 }
 
 void core_msg(Editor *e, const char *fmt, ...)

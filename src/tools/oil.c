@@ -1059,7 +1059,8 @@ void tools_moved(Editor *e)
 }
 
 /* render_buffer: the directory from the cache (read again first if
-   fetch), the cursor on the entry called name if it is there (view.lua's
+   fetch; fetch 2 leaves a buffer that would not change as it is), the
+   cursor on the entry called name if it is there (view.lua's
    last_cursor_entry), else on the line it was on.  A fill drops the undo
    history, as oil's undolevels -1 around it does. */
 static int render(Editor *e, Buf *b, const char *name, int fetch)
@@ -1069,6 +1070,7 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	size_t n, line = SIZE_MAX, q;
 	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
 	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
+	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }
 	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
 		k = strcspn(s + p, "\n");
 		long v = oil_head(s + p, k, &q);
@@ -1078,6 +1080,22 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	free(s);
 	if (e->buf == b) tools_moved(e);
 	return 0;
+}
+
+/* watch_for_changes (view.lua): each oil buffer on the watch that is not
+   modified is read again, the cursor on the entry it was on.  On Linux the
+   watch is every directory's, so one whose listing is the same stays. */
+void tools_watch(Editor *e, int fd)
+{
+	for (Buf *b = e->bufs; b; b = b->next) {
+		if (b->watch != fd || !b->text || !dir_of(b) || core_modified(b)) continue;
+		char name[PATH_MAX] = "";
+		size_t n = 0, q;
+		const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;
+		long v = l ? oil_head(l, n, &q) : 0;
+		if (v > 0) snprintf(name, sizeof name, "%s", E[v].name);
+		render(e, b, *name ? name : NULL, 2);
+	}
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */
@@ -1108,6 +1126,14 @@ static int show(Editor *e, const char *d, const char *name)
 	Buf *o = orig_of(e);
 	if (o) e->win->alt = o;
 	if (!b->path) {
+		/* watch_for_changes, before the first read so no change falls
+		   between; oil's drive list (/ on Windows) has none */
+		char os[PATH_MAX];
+		os_path(d, os, sizeof os);
+#ifdef _WIN32
+		if (d[1])
+#endif
+			core_buf_watch(e, b, os);
 		if (!(b->path = b->full = strdup(url))) { core_msg(e, "out of memory"); return -1; }
 		b->syn = syntax_open(url, b->text);
 		b->concealcursor = "nvic";

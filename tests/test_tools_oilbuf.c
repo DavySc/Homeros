@@ -156,6 +156,31 @@ int main(void)
 	CHECK(o && !fclose(o) && !symlink("sub", "ln"));
 	type(":e\r");
 	CHECK(find("late") >= 0 && !core_modified(e.buf));
+
+	/* a file made or deleted outside shows when the watch reads it
+	   (watch_for_changes), the cursor on the entry it was on; in a buffer
+	   not shown too; a changed buffer keeps its edits */
+	Buf *top = e.buf;
+	at("new.txt");
+	CHECK((o = fopen("aaa", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win->line) + e.win->col, "new.txt"));
+	/* a read with nothing changed there (the fd is every directory's)
+	   leaves the buffer and cursor as they are */
+	type("l");
+	size_t col = e.win->col;
+	core_watch(&e, top->watch);
+	CHECK(e.win->col == col);
+	size_t len = text_len(top->text);
+	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aaa"));
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) < len && !tools_oil(&e, dir) && e.buf == top && find("aaa") < 0);
+	type("Goedit\x1b");
+	CHECK((o = fopen("aaa", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(find("aaa") < 0 && !strcmp(line(core_lines(&e) - 1), "edit") && core_modified(top) && !remove("aaa"));
+	type(":e!\r");
+	CHECK(find("aaa") < 0 && strcmp(line(core_lines(&e) - 1), "edit"));
 	for (int i = 0; i < 30; i++) {
 		char k[16];
 		snprintf(k, sizeof k, "Gof%02d\x1b", i);
