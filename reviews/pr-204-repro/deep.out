@@ -1,0 +1,78 @@
+== at the stop (msg debug: breakpoint)
+Call Stack
+→ kinds.exe!deep() Line 4
+  kinds.exe!main() Line 18
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+  n     it has no place here  ?
+Watch 1
+== 71 calls deep
+Call Stack
+→ kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+  kinds.exe!deep() Line 4
+Locals
+  n     it has no place here  ?
+Watch 1
