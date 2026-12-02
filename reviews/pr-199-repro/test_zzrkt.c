@@ -136,6 +136,21 @@ int main(int argc, char **argv)
 		printf("after 60 CTRL-R: tail [%s]\n", strlen(shown()) > 120 ? shown() + strlen(shown()) - 120 : shown());
 		type("Go(+ 1 1)\n");
 		printf("evaluates again: %d\n", until("2\n> \n", 5000));
+	} else if (!strcmp(which, "rerun")) {
+		/* third pass: F5 while the last program is still printing */
+		file("say.rkt", "#lang racket/base\n(displayln \"new run\")\n");
+		int stale = 0;
+		for (int i = 0; i < 20; i++) {
+			CHECK(i ? !core_edit_file(&e, "loop.rkt", 1) : !core_open(&e, "loop.rkt"));
+			keys_input(&e, KEY_F5, 0);
+			for (double t0 = now(); now() - t0 < 0.3;) loop_once(10);
+			CHECK(!core_edit_file(&e, "say.rkt", 1));
+			keys_input(&e, KEY_F5, 0);
+			until("new run\n> \n", 20000);
+			for (double t0 = now(); now() - t0 < 0.3;) loop_once(10);
+			if (strncmp(shown(), "new run\n", 8) || text_len(ibuf()->text) > 20) { if (!stale++) printf("round %d: %zu bytes, start [%.60s]\n", i + 1, text_len(ibuf()->text), shown()); }
+		}
+		printf("%d of 20 Runs over a printing program kept its old output\n", stale);
 	} else if (!strcmp(which, "noracket")) {
 		setenv("PATH", "/nonexistent", 1);
 		CHECK(!core_open(&e, "ok.rkt"));
