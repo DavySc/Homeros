@@ -1,0 +1,15 @@
+NOT CAUGHT    review: an SVG of no size rasterised   (make test TESTS=image passed)
+caught        review: the previews' directory not made   (make test TESTS=image): tests/test_image.c:364: CHECK(ms() < end) failed
+caught        review: dvisvgm's state kept after the batch   (make test TESTS=image): tests/test_image.c:439: CHECK(lines() == 4 && (s = (char *)image_latex(tex, strlen(tex), "", 0xcdd6f5, out)) && holds(s, "{CDD6F5}")) failed
+NOT CAUGHT    review: the colour's high byte in the name and the page   (make test TESTS=image passed)
+NOT CAUGHT    review: a file named .svg only by its last letters   (make test TESTS=image passed)
+NOT CAUGHT    review: a directory longer than the batch holds   (make test TESTS=image passed)
+caught        review: a fragment that fails alone stays to be tried   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        review: dvisvgm run again when it ends   (make test TESTS=image): tests/test_image.c:364: CHECK(ms() < end) failed
+NOT CAUGHT    review: an SVG's size cut, not rounded   (make test TESTS=image passed)
+NOT CAUGHT    review: the SVG's NUL not written   (make test TESTS=image passed)
+NOT CAUGHT    review: an unwritable directory opened at every frame   (make test TESTS=image passed)
+NOT CAUGHT    review: a batch started by a fragment to go alone takes others   (make test TESTS=image passed)
+caught        review: latex's exit code ignored   (make test TESTS=image): tests/test_image.c:481: CHECK(lines() == before + 1 + 2 + 1 + 2) failed
+caught        review: a failed batch's extra page stays   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        review: only the first edge of a diagram drawn   (make test TESTS=image): tests/test_image.c:259: CHECK(runs[y] == 3) failed
