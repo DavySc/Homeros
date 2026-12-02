@@ -244,19 +244,18 @@ trace:
 	@python3 tools/trace.py
 
 # MC/DC (DO-178C level A's structural coverage) of the modules whose fault
-# loses or corrupts text or misreads a server: their tests, and their fuzzers
-# on their seeds and a fixed-seed run, each decision's conditions shown to
-# act alone; tools/mcdc.py lists the gaps, which tests/mcdc-known.txt holds
-# and which only shrink.  gcc 14's condition coverage, as clang 18's MC/DC
-# leaves out a decision with a nested one or over 6 conditions.  Not
-# test_sql: a live server's timing moved one gap in 6 runs (measured), and a
-# gap list that moves is a flaky check; the wire readers are measured on
-# their fuzz seeds.  Fixed seeds, so the same gaps each run (the fuzz
-# inputs are unguided mutations: the objects carry gcov's counters, not
-# libFuzzer's)
+# loses or corrupts text or misreads a server: their tests, and their
+# fuzzers on their committed seeds, each decision's conditions shown to act
+# alone; tools/mcdc.py lists the gaps, which tests/mcdc-known.txt holds and
+# which only shrink.  gcc 14's condition coverage, as clang 18's MC/DC
+# leaves out a decision with a nested one or over 6 conditions.  Only what
+# is the same for any build: not test_sql (a live server's timing moved one
+# gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
+# addresses: 400 unrelated functions linked in moved json.c's gaps, review
+# of PR 194, measured); tests run with SEED=1
 LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
 MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
-MCDC_FUZZ = text text_rope undo undo_read file_journal uni sql_tds sql_pg lsp_json
+MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)
 mcdc: $(OBJS) | build/mcdc
@@ -267,8 +266,7 @@ mcdc: $(OBJS) | build/mcdc
 	  SEED=1 ./build/mcdc/test_$$t >/dev/null || { echo "FAIL test_$$t"; exit 1; }; done
 	@for f in $(MCDC_FUZZ); do \
 	  clang $(WARN) $(CPPFLAGS) -fsanitize=fuzzer -o build/mcdc/fuzz_$$f tests/fuzz_$$f.c $(call o,mcdc,$(LIB_SRCS)) $(OBJS) $(LIBS) $$(gcc-14 -print-file-name=libgcov.a) || exit 1; \
-	  s=build/mcdc/$$f.seeds; rm -rf $$s; mkdir $$s; if [ -d tests/fuzz_$$f ]; then cp tests/fuzz_$$f/* $$s; fi; \
-	  ./build/mcdc/fuzz_$$f -seed=1 -runs=20000 -max_len=4096 $$s >/dev/null 2>&1 || { echo "FAIL fuzz_$$f"; exit 1; }; done
+	  ./build/mcdc/fuzz_$$f tests/fuzz_$$f/* >/dev/null 2>&1 || { echo "FAIL fuzz_$$f"; exit 1; }; done
 	@python3 tools/mcdc.py --proved src/text/text.c:$(PROVED_TEXT) $(LEVEL_A)
 
 # the deepest stack from main and the engine thread, from gcc's call graph

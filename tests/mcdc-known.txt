@@ -142,6 +142,9 @@ src/file/journal.c journal_open: not run: close(j->fd);
 src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
 src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
 src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || memcmp(m, MAGIC, 8) || pl > r.n) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != sum(SUM0, at, (size_t)(r.p - 4 - at))) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != sum(SUM0, b, (size_t)(r.p - 4 - b))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: not run: *t = NULL;
@@ -162,6 +165,7 @@ src/lsp/json.c json_int: condition 1 never true alone: if (s[j] < '0' || s[j] > 
 src/lsp/json.c json_int: condition 2 never true alone: if (s[j] < '0' || s[j] > '9' || v > (0x7fffffffL - 9) / 10) return -1;
 src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
 src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
+src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
 src/lsp/json.c json_str: condition 0 never false alone: if (l >= 0xDC00 && l < 0xE000) { u = 0x10000 + ((u - 0xD800) << 10) + (l - 0xDC00); j += 6; }
 src/lsp/json.c json_str: condition 0 never false alone: o += (size_t)uni_put((unsigned char *)out + o, u >= 0xD800 && u < 0xE000 ? 0xFFFD : u);
 src/lsp/json.c json_str: condition 1 never false alone: if (l >= 0xDC00 && l < 0xE000) { u = 0x10000 + ((u - 0xD800) << 10) + (l - 0xDC00); j += 6; }
@@ -176,15 +180,48 @@ src/lsp/json.c str_addq: condition 0 never true alone: if (str_add(s, e, (size_t
 src/lsp/json.c str_addq: condition 0 never true alone: if (str_add(s, p + i, j - i)) return -1;
 src/lsp/json.c str_addq: condition 0 never true alone: if (valid(b + j, k) ? str_add(s, p + j, k) : (bad++, k == 4 ? str_lit(s, "\xEF\xBF\xBD\xEF\xBF\xBD") : str_lit(s, "\xEF\xBF\xBD"))) return -1;
 src/lsp/json.c tok: condition 0 never true alone: if (!t) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (!digit(p)) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (!digit(p)) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && s[p->i] == '.') {
+src/lsp/json.c value: condition 0 never false alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 0 never false alone: while (digit(p)) p->i++;
 src/lsp/json.c value: condition 0 never true alone: for (int j = 1; j <= 4; j++) if (p->i + j >= p->n || hex(s[p->i + j]) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (!digit(p)) return -1;
 src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, 'p')) < 0) return -1;
 src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, 's')) < 0) return -1;
 src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, c == '{' ? 'o' : 'a')) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (++p->i >= p->n) return -1;
 src/lsp/json.c value: condition 0 never true alone: if (depth > DEPTH) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 0 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
 src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n || s[p->i++] != ':') return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n) return -1;
+src/lsp/json.c value: condition 0 never true alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 0 never true alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 1 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 1 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 1 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 1 never true alone: } else if (!strchr("\"\\/bfnrt", d) || !d) return -1;
+src/lsp/json.c value: condition 2 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 2 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 2 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 2 never true alone: if (p->i >= p->n || s[p->i] != '"' || value(p, depth + 1) < 0) return -1;
+src/lsp/json.c value: not run: if (!digit(p)) return -1;
+src/lsp/json.c value: not run: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: not run: p->i++;
+src/lsp/json.c value: not run: while (digit(p)) p->i++;
+src/lsp/json.c value: not run: while (digit(p)) p->i++;
+src/lsp/json.c ws: condition 2 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
+src/lsp/json.c ws: condition 3 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
+src/lsp/json.c ws: condition 4 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 src/sql/pg.c b64: not run: static int b64(char *d, const uint8_t *s, int n) { return EVP_EncodeBlock((unsigned char *)d, s, n); }
 src/sql/pg.c hmac: not run: static void hmac(const uint8_t *k, const void *s, size_t n, uint8_t out[32]) { unsigned l = 32; HMAC(EVP_sha256(), k, 32, s, n, out, &l); }
+src/sql/pg.c message: condition 0 never false alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
 src/sql/pg.c message: condition 0 never false alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
+src/sql/pg.c message: condition 0 never false alone: const char *msg = f['M'] ? f['M'] : "";
 src/sql/pg.c message: condition 0 never false alone: else if (p->state != PG_DEAD) p->state = PG_READY, p->quiet = 0;
 src/sql/pg.c message: condition 0 never false alone: for (const char *q = s; q < e && *q;) {
 src/sql/pg.c message: condition 0 never false alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
@@ -192,6 +229,8 @@ src/sql/pg.c message: condition 0 never false alone: if (!p->quiet && (str_add(o
 src/sql/pg.c message: condition 0 never false alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
 src/sql/pg.c message: condition 0 never false alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
 src/sql/pg.c message: condition 0 never false alone: p->txn = n ? s[0] : 'I';
+src/sql/pg.c message: condition 0 never false alone: return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
+src/sql/pg.c message: condition 0 never false alone: return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
 src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, "\n", 1);
 src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, "\n", 1);
 src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
@@ -206,6 +245,7 @@ src/sql/pg.c message: condition 0 never true alone: if (!p->quiet && (str_add(o,
 src/sql/pg.c message: condition 0 never true alone: if (!z || e - z < 19) return dead(p, "bad RowDescription");
 src/sql/pg.c message: condition 0 never true alone: if (!z) break;
 src/sql/pg.c message: condition 0 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 0 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
 src/sql/pg.c message: condition 0 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
 src/sql/pg.c message: condition 0 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
 src/sql/pg.c message: condition 0 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
@@ -216,6 +256,8 @@ src/sql/pg.c message: condition 1 never false alone: if (p->quiet && f['C'] && !
 src/sql/pg.c message: condition 1 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
 src/sql/pg.c message: condition 1 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
 src/sql/pg.c message: condition 1 never true alone: if (!z || e - z < 19) return dead(p, "bad RowDescription");
+src/sql/pg.c message: condition 1 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 1 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
 src/sql/pg.c message: condition 1 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
 src/sql/pg.c message: condition 1 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
 src/sql/pg.c message: condition 1 never true alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
@@ -235,6 +277,8 @@ src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, "
 src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: not run: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
+src/sql/pg.c message: not run: return 0; /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
 src/sql/pg.c pg_cancel: condition 0 never false alone: if (p->state != PG_BUSY) return 0;
 src/sql/pg.c pg_cancel: condition 0 never false alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
 src/sql/pg.c pg_cancel: condition 0 never false alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
@@ -347,6 +391,7 @@ src/sql/pg.c pg_open: not run: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 
 src/sql/pg.c pg_open: not run: return r || str_add(&p->start, "", 1) ? -1 : 0;
 src/sql/pg.c pg_open: not run: strcpy(p->pass, pass), strcpy(p->host, host);
 src/sql/pg.c pg_parse: condition 0 never true alone: else if (p->at > 65536) memmove(p->in.s, p->in.s + p->at, p->in.n - p->at), p->in.n -= p->at, p->at = 0;
+src/sql/pg.c pg_parse: condition 0 never true alone: if (l < 4) return dead(p, "bad message length");
 src/sql/pg.c pg_pending: condition 0 never false alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
 src/sql/pg.c pg_pending: condition 0 never true alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
 src/sql/pg.c pg_pending: condition 1 never false alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
@@ -370,6 +415,9 @@ src/sql/pg.c sasl: condition 0 never false alone: if (RAND_bytes(r, sizeof r) !=
 src/sql/pg.c sasl: condition 0 never false alone: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
 src/sql/pg.c sasl: condition 0 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
 src/sql/pg.c sasl: condition 0 never false alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+src/sql/pg.c sasl: condition 0 never false alone: if (step == 10) { /* the server's mechanisms, NUL-terminated names */
+src/sql/pg.c sasl: condition 0 never false alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
+src/sql/pg.c sasl: condition 0 never false alone: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: condition 0 never false alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
 src/sql/pg.c sasl: condition 0 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 0 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
@@ -386,13 +434,16 @@ src/sql/pg.c sasl: condition 0 never true alone: int sl = sn < 4 * 42 ? EVP_Deco
 src/sql/pg.c sasl: condition 0 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 0 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 0 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 0 never true alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
 src/sql/pg.c sasl: condition 1 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 1 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
 src/sql/pg.c sasl: condition 1 never false alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 1 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 1 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
 src/sql/pg.c sasl: condition 1 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+src/sql/pg.c sasl: condition 1 never true alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
 src/sql/pg.c sasl: condition 1 never true alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 1 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 1 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
@@ -423,6 +474,8 @@ src/sql/pg.c sasl: not run: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass)
 src/sql/pg.c sasl: not run: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
 src/sql/pg.c sasl: not run: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
 src/sql/pg.c sasl: not run: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+src/sql/pg.c sasl: not run: if (step == 11) { /* r=nonce,s=salt,i=iterations */
+src/sql/pg.c sasl: not run: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: not run: int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
 src/sql/pg.c sasl: not run: int k = snprintf(p->first, sizeof p->first, "n=,r=%s", p->nonce);
 src/sql/pg.c sasl: not run: int l = snprintf(m, sizeof m, "%s,p=%s", fin, pr);
@@ -432,6 +485,7 @@ src/sql/pg.c sasl: not run: int sn = (int)strcspn(sa + 3, ",");
 src/sql/pg.c sasl: not run: long iter = match_num(&ip, sf + n);
 src/sql/pg.c sasl: not run: memcpy(sf, s, n), sf[n] = 0;
 src/sql/pg.c sasl: not run: memset(p->pass, 0, sizeof p->pass);
+src/sql/pg.c sasl: not run: return dead(p, "unsupported authentication (only SCRAM-SHA-256)");
 src/sql/pg.c sasl: not run: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: not run: return send_msg(&p->net, 'p', m, (size_t)l);
 src/sql/pg.c sasl: not run: return send_msg(&p->net, 'p', m, (size_t)l);
@@ -575,9 +629,14 @@ src/sql/tds.c put_le: not run: for (size_t i = 0; i < n; i++) s[i] = (char)(v >>
 src/sql/tds.c put_le: not run: return str_add(b, s, n);
 src/sql/tds.c put_le: not run: static int put_le(Str *b, uint64_t v, size_t n)
 src/sql/tds.c put_time: condition 0 never true alone: if (str_addf(b, "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)(s / 60 % 60), (unsigned)(s % 60))) return -1;
+src/sql/tds.c put_u16: condition 0 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
 src/sql/tds.c put_u16: condition 0 never true alone: if (net_cp(b, u, raw)) return -1;
 src/sql/tds.c put_u16: condition 0 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 1 never false alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+src/sql/tds.c put_u16: condition 1 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 1 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
 src/sql/tds.c put_u16: condition 1 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 2 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
 src/sql/tds.c put_u16: condition 2 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
 src/sql/tds.c put_u16: condition 3 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
 src/sql/tds.c put_u16: condition 3 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
@@ -642,9 +701,12 @@ src/sql/tds.c row: condition 0 never false alone: if (!t->quiet && str_add(&t->o
 src/sql/tds.c row: condition 0 never false alone: return t->quiet ? 0 : ch(&t->out, '\n');
 src/sql/tds.c row: condition 0 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
 src/sql/tds.c row: condition 0 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_ROW, 1)) return -1;
+src/sql/tds.c row: condition 0 never true alone: if (c->bad || t->quiet) continue;
+src/sql/tds.c row: condition 1 never false alone: for (size_t i = 0; i < t->ncol && !c->bad && !r; i++) {
 src/sql/tds.c row: condition 1 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
 src/sql/tds.c row: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_ROW, 1)) return -1;
 src/sql/tds.c row: condition 1 never true alone: if (c->bad || t->quiet) continue;
+src/sql/tds.c row: condition 1 never true alone: if (r || c->bad) return r;
 src/sql/tds.c row: condition 2 never false alone: for (size_t i = 0; i < t->ncol && !c->bad && !r; i++) {
 src/sql/tds.c row: condition 2 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
 src/sql/tds.c send_msg: condition 0 never false alone: if (net_send(&t->net, p, k + 8)) return -1;
@@ -798,27 +860,48 @@ src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0
 src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_parse: condition 0 never true alone: else if (t->at > 65536) memmove(t->msg.s, t->msg.s + t->at, t->msg.n - t->at), t->msg.n -= t->at, t->at = 0;
 src/sql/tds.c tds_parse: condition 0 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
+src/sql/tds.c tds_parse: condition 0 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
 src/sql/tds.c tds_parse: condition 1 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
+src/sql/tds.c tds_parse: condition 1 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
+src/sql/tds.c tds_parse: condition 2 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
+src/sql/tds.c tds_parse: not run: return -1;
+src/sql/tds.c tds_parse: not run: snprintf(t->net.err, sizeof t->net.err, "the reply ends inside a token or before its last DONE");
 src/sql/tds.c tds_pending: not run: int tds_pending(const Tds *t) { return t->net.snd.n > 0; }
+src/sql/tds.c token: condition 0 never false alone: TdsCol *col = n ? calloc(n, sizeof *col) : NULL;
 src/sql/tds.c token: condition 0 never false alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
 src/sql/tds.c token: condition 0 never false alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
+src/sql/tds.c token: condition 0 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never false alone: if (n && !col) return -1;
+src/sql/tds.c token: condition 0 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 0 never false alone: long z = p ? match_num(&p, p + v.n) : -1;
 src/sql/tds.c token: condition 0 never false alone: name(c, 0, t->quiet ? NULL : &t->out);
+src/sql/tds.c token: condition 0 never false alone: return r ? -1 : 0;
 src/sql/tds.c token: condition 0 never false alone: return t->quiet || c->bad ? 0 : ch(&t->out, '\n');
+src/sql/tds.c token: condition 0 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 0 never true alone: if (!e.p) return 0;
 src/sql/tds.c token: condition 0 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
 src/sql/tds.c token: condition 0 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (c->bad) return 0;
 src/sql/tds.c token: condition 0 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 0 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never true alone: if (m.bad) { snprintf(t->net.err, sizeof t->net.err, "a message token shorter than its fields"); return -1; }
 src/sql/tds.c token: condition 0 never true alone: if (n && !col) return -1;
 src/sql/tds.c token: condition 0 never true alone: if (n == 0xFFFF) n = 0;
 src/sql/tds.c token: condition 0 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 0 never true alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
 src/sql/tds.c token: condition 0 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 0 never true alone: if (ty == 9 || ty == 10) t->txn = 0;
+src/sql/tds.c token: condition 0 never true alone: if (typeinfo(c, &col[i])) { snprintf(t->net.err, sizeof t->net.err, "unknown type 0x%02X", col[i].type); return -1; }
+src/sql/tds.c token: condition 0 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
 src/sql/tds.c token: condition 0 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 0 never true alone: return r ? -1 : 0;
+src/sql/tds.c token: condition 0 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 1 never false alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 1 never false alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
 src/sql/tds.c token: condition 1 never false alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 1 never false alone: if (ty == 8 && num(&e, 1) == 8) t->txn = num(&e, 8);
 src/sql/tds.c token: condition 1 never false alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
 src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 1 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
@@ -830,12 +913,16 @@ src/sql/tds.c token: condition 1 never true alone: if (n && !col) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
 src/sql/tds.c token: condition 1 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 1 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
 src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 2 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 2 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
 src/sql/tds.c token: condition 2 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 2 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 3 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 3 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
@@ -843,9 +930,25 @@ src/sql/tds.c token: condition 4 never false alone: if (k != 0xFF && !(st & 1) &
 src/sql/tds.c token: condition 4 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
 src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 5 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+src/sql/tds.c token: not run: Str o = {0};
+src/sql/tds.c token: not run: case 0x79: take(c, 4); return 0; /* RETURNSTATUS */
+src/sql/tds.c token: not run: case 0xAD: case 0xA9: case 0xA4: case 0xA5: /* LOGINACK, ORDER, TABNAME, COLINFO */
+src/sql/tds.c token: not run: case 0xAE: /* FEATUREEXTACK */
+src/sql/tds.c token: not run: case 0xE4: take(c, (size_t)num(c, 4)); return 0; /* SESSIONSTATE */
+src/sql/tds.c token: not run: case 0xED: { /* SSPI: the Windows login's next token from the server; ours goes back as an SSPI message */
+src/sql/tds.c token: not run: const char *p = (const char *)take(c, len);
+src/sql/tds.c token: not run: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: not run: return 0;
+src/sql/tds.c token: not run: return 0;
+src/sql/tds.c token: not run: return r ? -1 : 0;
+src/sql/tds.c token: not run: size_t len = (size_t)num(c, 2);
 src/sql/tds.c token: not run: snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
+src/sql/tds.c token: not run: str_free(&o);
+src/sql/tds.c token: not run: take(c, (size_t)num(c, 2));
+src/sql/tds.c token: not run: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c typeinfo: condition 0 never false alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
 src/sql/tds.c typeinfo: condition 0 never false alone: if (k->type != IMAGE) take(c, 5);
+src/sql/tds.c typeinfo: condition 0 never false alone: return c->bad ? 0 : -1; /* no type byte yet is a short token, not an unknown type (the fuzzer) */
 src/sql/tds.c typeinfo: condition 0 never true alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
 src/sql/tds.c typeinfo: condition 0 never true alone: if (k->type != IMAGE) take(c, 5);
 src/sql/tds.c typeinfo: condition 0 never true alone: if (num(c, 1)) name(c, 0, NULL), name(c, 0, NULL), name(c, 1, NULL);
@@ -924,12 +1027,14 @@ src/undo/undo.c swap: condition 0 never true alone: if (text_read(t, pos + i, b,
 src/undo/undo.c swap: condition 0 never true alone: return text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
 src/undo/undo.c swap: condition 1 never true alone: if (pos > len || nf > len - pos) return -1;
 src/undo/undo.c swap: condition 1 never true alone: return text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+src/undo/undo.c undo_read: condition 0 never false alone: char *b = malloc(tl ? tl : 1);
 src/undo/undo.c undo_read: condition 0 never false alone: if (f) fclose(f);
 src/undo/undo.c undo_read: condition 0 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
 src/undo/undo.c undo_read: condition 0 never true alone: if (!b) goto out;
 src/undo/undo.c undo_read: condition 0 never true alone: if (!b) goto out;
 src/undo/undo.c undo_read: condition 0 never true alone: if (!c) goto out;
 src/undo/undo.c undo_read: condition 1 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
+src/undo/undo.c undo_read: condition 1 never true alone: if (get_heads(&in, hs, ln, nh, u->seq_last, u->save_last) || in.p != in.end) goto out;
 src/undo/undo.c undo_read: condition 1 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
 src/undo/undo.c undo_read: condition 13 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
 src/undo/undo.c undo_read: condition 2 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
@@ -978,6 +1083,3 @@ src/undo/undo.c undo_write: not run: remove(tmp);
 src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);
-src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
-src/lsp/json.c value: condition 0 never true alone: if (++p->i >= p->n) return -1;
-src/lsp/json.c value: condition 1 never true alone: } else if (!strchr("\"\\/bfnrt", d) || !d) return -1;
