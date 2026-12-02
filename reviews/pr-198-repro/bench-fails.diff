@@ -1,0 +1,18 @@
+--- /home/claude/pr198/src/image/bench/latex.c	2026-12-01 20:13:51.590133195 +0000
++++ bench-pr2.c	2026-12-01 20:33:29.590076757 +0000
+@@ -31,13 +31,13 @@
+ 	const char *got[20] = {0};
+ 	double t0 = now();
+ 	int N = getenv("N") ? atoi(getenv("N")) : 20, left = N;
+-	for (int round = 0; left && round < 100000; round++) {
++	int FAILS = getenv("FAILS") ? atoi(getenv("FAILS")) : 0; for (int round = 0; left > FAILS && round < 100000; round++) {
+ 		left = 0;
+ 		for (int i = 0; i < N; i++) {
+ 			got[i] = image_latex(F[i], strlen(F[i]), head, 0xcdd6f4, dir);
+ 			left += !got[i];
+ 		}
+-		if (left) { core_changed = 0; loop_once(50); }
++		if (left > FAILS) { core_changed = 0; loop_once(50); }
+ 		if (now() - t0 > 30000) break;
+ 	}
+ 	double t1 = now();
