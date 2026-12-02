@@ -1934,6 +1934,174 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "  - d\n"
 	  "- e\n"
 	  "-- 14\n" },
+	/* boxes counted at the flat width (org-element), a tab as 8 (PR 200 second pass) */
+	{ 0, "x",
+	  " * [/]\n"
+	  "\t-\n"
+	  " \t* [ ]",
+	  " * [0/0]\n"
+	  "\t-\n"
+	  " \t* [ ]-- 0\n" },
+	/* an item read going up at its tab-stop column (current-indentation) */
+	{ 3, "M",
+	  "\t-\n"
+	  " \t+ d ::",
+	  "\t- \n"
+	  "        - \n"
+	  " \t- d ::-- 14\n" },
+	/* a line read going down at its tab-stop column */
+	{ 0, "T",
+	  " \t-\n"
+	  " \t]",
+	  "        - [ ] \n"
+	  " \t- \n"
+	  " \t]-- 14\n" },
+	/* the top item's column ends the list going down */
+	{ 0, "x",
+	  " \t-\n"
+	  "\t  -\n"
+	  "\t y",
+	  " \t-\n"
+	  "\t  -\n"
+	  "\t  y-- 0\n" },
+	/* a tab-indented body line grows to its column: indent-line-to by columns */
+	{ 24, "M",
+	  "      1. [ ] a\n"
+	  " \t- [ ] b\n"
+	  " \t  more\n",
+	  "      1. [ ] a\n"
+	  "         - [ ] b\n"
+	  "         - \n"
+	  " \t   more\n"
+	  "-- 43\n" },
+	/* the least indented body line after a sublist, by columns */
+	{ 13, "x",
+	  "\t- [ ] a\n"
+	  "\t  - [ ] b\n"
+	  " \t c\n",
+	  "\t- [X] a\n"
+	  "\t  - [X] b\n"
+	  " \t  c\n"
+	  "-- 13\n" },
+	/* org-in-item-p's walk up by columns */
+	{ 4, "T",
+	  " \t-\n"
+	  " \t [",
+	  " \t- \n"
+	  "        - [ ] \n"
+	  " \t [-- 19\n" },
+	/* the old bullet stays raw when the cursor is before the item's text */
+	{ 0, "M",
+	  " -  d ::",
+	  " -  :: \n"
+	  " - d ::-- 3\n" },
+	/* a bullet of three bytes keeps its old form */
+	{ 4, "M",
+	  "1. \n",
+	  "1.\n"
+	  "2. \n"
+	  "-- 6\n" },
+	/* a counter's leading zeros: (1+ (string-to-number "007")) */
+	{ 11, "M",
+	  "1. [@007] a\n"
+	  "2. [ ] b\n",
+	  "007. [@007] a\n"
+	  "8. \n"
+	  "9. [ ] b\n"
+	  "-- 17\n" },
+	/* a drawer's lines count not for the least indentation */
+	{ 13, "x",
+	  "\t- [ ] a\n"
+	  "\t  - [ ] b\n"
+	  "\t  :D:\n"
+	  " \t c\n"
+	  "\t  :END:\n",
+	  "\t- [X] a\n"
+	  "\t  - [X] b\n"
+	  "\t  :D:\n"
+	  " \t c\n"
+	  "\t  :END:\n"
+	  "-- 13\n" },
+	/* org-in-item-p's reference column at an #+END_ line */
+	{ 21, "M",
+	  "\t- a\n"
+	  "\t #+BEGIN_SRC\n"
+	  " \t#+END_SRC\n",
+	  "\t- a\n"
+	  "\t #+BEGIN_SRC\n"
+	  " \t#+END_SRC\n"
+	  "* \n"
+	  "-- 33\n" },
+	/* an :END: at the text's start is no drawer around the item (the search for its end once ran away) */
+	{ 20, "T",
+	  ":END:\n"
+	  "#+BEGIN_QUOTE\n"
+	  "1. a",
+	  ":END:\n"
+	  "#+BEGIN_QUOTE\n"
+	  "1. [ ] \n"
+	  "2. a-- 27\n" },
+	/* 21 digits are still counted on, to 22 */
+	{ 29, "M",
+	  "1. [@999999999999999999999] a\n"
+	  "- b\n",
+	  "999999999999999999999. [@999999999999999999999] a\n"
+	  "1000000000000000000000. \n"
+	  "1000000000000000000001. b\n"
+	  "-- 74\n" },
+	/* a bullet over 21 digits: Org counts on in bignums (1., 2., 3.), Homeros refuses the list
+	   rather than cut the bullet (org_todo.el lists it) */
+	{ 0, "M",
+	  "1234567890123456789012345. \n"
+	  "- \n",
+	  "1234567890123456789012345. \n"
+	  "- \n"
+	  "-- error\n" },
+	/* and a counter over 21 digits */
+	{ 4, "M",
+	  "1. [@1234567890123456789012] a\n",
+	  "1. [@1234567890123456789012] a\n"
+	  "-- error\n" },
+	/* Org deletes "more" (a line as indented as the top item ends the list, but in-item finds
+	   the item): Homeros keeps the user's text (org_todo.el, !lost) */
+	{ 12, "M",
+	  "\t- a\n"
+	  "  - c\n"
+	  "     \tmore\n",
+	  "\t- a\n"
+	  "        - c\n"
+	  "        - \n"
+	  "     \tmore\n"
+	  "-- 27\n" },
+	/* the same with T */
+	{ 22, "T",
+	  "\t- a\n"
+	  "  - c\n"
+	  "     \tmore\n",
+	  "\t- a\n"
+	  "        - c\n"
+	  "        - [ ] \n"
+	  "     \tmore\n"
+	  "-- 31\n" },
+	/* a box the cut leaves at the line's end goes */
+	{ 9, "M",
+	  "- a\n"
+	  "+ [X]c\n",
+	  "- a\n"
+	  "-\n"
+	  "- c\n"
+	  "-- 8\n" },
+	/* Org's stale structure leaves b unchecked under a checked parent; Homeros reads the
+	   list again, as Org does at the next key (org_todo.el, !stale) */
+	{ 7, "T",
+	  "- [ ] a\n"
+	  "  - [ ] b\n"
+	  "    - [X] c\n",
+	  "- [ ] a\n"
+	  "- [X] \n"
+	  "  - [X] b\n"
+	  "    - [X] c\n"
+	  "-- 14\n" },
 };
 
 /* the timed checks compare two CPU times taken on one runner, so its

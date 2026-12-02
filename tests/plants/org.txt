@@ -234,7 +234,7 @@ org: list: a tab across the column becomes spaces~test TESTS=org~~src/org/org.c~
 org: list: two blank lines end the list from inside them~test TESTS=org~~src/org/org.c~if (e >= b) { p = e > b ? prevl(x) : p; break; }~if (e >= b) { break; }
 org: list: at the bullet's end the new item goes before~test TESTS=org~~src/org/org.c~int beforep = pos <= (~int beforep = pos < (
 org: list: blank lines as between the items~test TESTS=org~~src/org/org.c~blank_nb = count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);~blank_nb = 0 * count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);
-org: list: blank lines after the list go~test TESTS=org~~src/org/org.c~if (iend < pos) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;~if (0) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;
+org: list: blank lines after the list go~test TESTS=org~~src/org/org.c~if (iend < pos) {~if (0) {
 org: list: the cursor goes to the new item~test TESTS=org~~src/org/org.c~CUR = a + lb + lm;~CUR = a + lb;
 org: list: a descriptive list's new item gets " :: "~test TESTS=org~~src/org/org.c~desc = !ordered && (item_match~desc = !ordered && 0 && (item_match
 org: list: M in a table stops~test TESTS=org~~src/org/org.c~r = PE[j].type == ORG_TABLE && PE[j].cbeg != ORG_NONE;~r = 0;
@@ -274,3 +274,22 @@ org: fix_bul: a counter's next without its carry (PR 200 review)~test TESTS=org~
 org: statistics cookie: [n%] ends one byte short (PR 200 review)~test TESTS=org~~src/org/org.c~	if ((*pct = is(x, "%]"))) return x + 2;~	if ((*pct = is(x, "%]"))) return x + 1;
 org: list: M keeps the text it moves to the new item twice (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=60~~src/org/org.c~	if (tl) wrep(cut, cut + tl, "", 0);~	if (0) wrep(cut, cut + tl, "", 0);
 org: agenda: a stamp ending the text is in no element (PR 203 review)~test TESTS=org~~src/org/org.c~if (q < e[i].end + h || q == N) t = e[i].type;~if (q < e[i].end + h) t = e[i].type;
+org: list: boxes counted at the flat width, a tab as 8 (PR 200 second pass)~test TESTS=org~~src/org/org.c~	lfinish(ind);~	lfinish(col);
+org: list: an item read going up at its tab-stop column (PR 200 second pass)~test TESTS=org~~src/org/org.c~		size_t i = col(p);¶		if (p <= up)~		size_t i = ind(p);¶		if (p <= up)
+org: list: a line read going down at its tab-stop column (PR 200 second pass)~test TESTS=org~~src/org/org.c~		size_t i = col(p);¶		if (p >= down~		size_t i = ind(p);¶		if (p >= down
+org: list: the top item's column ends the list going down (PR 200 second pass)~test TESTS=org~~src/org/org.c~i <= col(cell)~i <= ind(cell)
+org: list: a body line grows when its column is short (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (col(p) < to) {~	if (ind(p) < to) {
+org: list: a body line grows by columns (PR 200 second pass)~test TESTS=org~~src/org/org.c~fill(blanks(p), to - col(p), ' ');~fill(blanks(p), to - ind(p), ' ');
+org: list: the least indented body line by columns (PR 200 second pass)~test TESTS=org~~src/org/org.c~				if (col(p) < mi) mi = col(p);~				if (ind(p) < mi) mi = ind(p);
+org: list: a drawer's lines skipped for the least indentation (PR 200 second pass)~test TESTS=org~~src/org/org.c~				if (drawerl(p))¶					for (x = p; x < down; x = nextl(x)) if (drawer_end(x)) { p = x; break; }~				(void)x;
+org: list: in-item's reference column at an #+END_ line (PR 200 second pass)~test TESTS=org~~src/org/org.c~ref = emptyl(b) ? 10000 : col(b)~ref = emptyl(b) ? 10000 : ind(b)
+org: list: in-item's walk up by columns (PR 200 second pass)~test TESTS=org~~src/org/org.c~		i = col(p);¶		if (iteml(p) && i < ref) return p;~		i = ind(p);¶		if (iteml(p) && i < ref) return p;
+org: list: the old bullet kept only when the cursor is after the item's text (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE)~	if (ob[0] && (x = at_item(LI, a)) != ORG_NONE)
+org: list: the old bullet kept when three bytes long (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (LI[item].bl < sizeof ob) memcpy(ob, S + blanks(ip), LI[item].bl);~	if (LI[item].bl < 3) memcpy(ob, S + blanks(ip), LI[item].bl);
+org: list: a counter's leading zeros dropped (PR 200 second pass)~test TESTS=org~~src/org/org.c~				while (z + 1 < d && x[z] == '0') z++;~
+org: list: M keeps the text Org deletes below the item (PR 200 second pass)~test TESTS=org~~src/org/org.c~			if (fwd(iend - 1, eol(pos)) == eol(pos)) wrep(iend - 1, eol(pos), "", 0);~			wrep(iend - 1, eol(pos), "", 0);
+org: list: a box the cut leaves at the line's end goes (PR 200 second pass)~test TESTS=org~~src/org/org.c~	else if (c != ORG_NONE && !LI[i].box) { for (k = c; k > p && blank(k - 1); k--) {} wrep(k, c + 3, "", 0); }~
+org: list: an :END: at the text's start is no drawer (fuzz, PR 200 second pass)~test TESTS=org~~src/org/org.c~y ? y - 1 : 0) >= b)~y ? y - 1 : b) >= b)
+org: list: a bullet over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (big) e->err = big;¶~¶
+org: list: a counter over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~ > 22 || (y && y - a > 22)) big~ > 22) big
+org: list: a counter of 21 digits copied whole (PR 200 second pass)~test TESTS=org~~src/org/org.c~d = LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~d = LI[i].cz - LI[i].ca < 20 ? LI[i].cz - LI[i].ca : 20

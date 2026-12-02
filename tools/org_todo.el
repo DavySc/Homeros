@@ -16,14 +16,34 @@
 ;; with the list read again from the text (a split item whose sublist moves to
 ;; the new item: seeds 71 and 73, "[X]X] f"), Org writes at stale positions.
 ;; Often it writes nothing there.  The step is compared all the same; a
-;; "!stale" line after it lets org_conform.py count a text that differs as
-;; no answer (Org's bug), and only that.
+;; "!stale" line after it lets org_conform.py count a text that differs from
+;; that step on as no answer (Org's bug), and only that.  One such step is a
+;; difference Homeros keeps on purpose, its answer being the one Org gives
+;; once it reads the list again: T at the end of "- [ ] a" over
+;; "  - [ ] b\n    - [X] c" leaves b unchecked under a checked parent in Org,
+;; checked in Homeros (test_org holds it).
+;; Before inserting, org-list-insert-item deletes from the item's end to the
+;; cursor's line, taking that for blank lines; a line indented as the list's
+;; top item ends the list though in-item still finds the item, and Org deletes
+;; the user's text ("\t- a\n  - c\n     \tmore", M in "more").  Homeros keeps
+;; it: "!lost" marks the step as "!stale" does.
+;; A list with a bullet or counter over 21 digits, which Org counts on in
+;; bignums, Homeros refuses with an error (test_org holds it).
 (defvar org-stale nil)
+(advice-add 'org-list-insert-item :before   ; its own choice of item, then its test before the deletion
+            (lambda (pos struct &rest _)
+              (let* ((item (catch :exit
+                             (let (i)
+                               (pcase-dolist (`(,s ,_ ,_ ,_ ,_ ,_ ,e) struct) (cond ((> s pos) (throw :exit i)) ((< e pos) nil) (t (setq i s))))
+                               (or i (caar (reverse struct))))))
+                     (end (org-list-get-item-end item struct)))
+                (when (and (< end pos) (string-match-p "[^ \t\n]" (buffer-substring-no-properties (1- end) (save-excursion (goto-char pos) (line-end-position)))))
+                  (setq org-stale 'lost)))))
 (advice-add 'org-list-insert-item :filter-return
             (lambda (struct)
               (let ((ends (lambda (st) (mapcar (lambda (e) (list (car e) (nth 1 e) (nth 6 e))) st))))
                 (unless (equal (funcall ends struct) (funcall ends (save-excursion (goto-char (caar struct)) (org-list-struct))))
-                  (setq org-stale t)))
+                  (setq org-stale (or org-stale t))))
               struct))
 (advice-add 'y-or-n-p :override (lambda (&rest _) t))   ; "Continue?" after ten repeats: yes (the coordinator's call while Davy's card is open)
 (setq org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)"))
@@ -78,7 +98,7 @@
                         (progn (org-fold-show-all) (setq org-stale nil)   ; Homeros folds nothing: the drawer a note opened is not hidden
                                (let ((last-command 'none)) (if (commandp k) (call-interactively k) (funcall k)))   ; not a repeat of the key
                                (setq at (1- (position-bytes (point))))
-                               (princ (buffer-string)) (princ (format "-- %d\n" at)) (when org-stale (princ "!stale\n")))
+                               (princ (buffer-string)) (princ (format "-- %d\n" at)) (when org-stale (princ (if (eq org-stale 'lost) "!lost\n" "!stale\n"))))
                       (error (if (memq (car err) '(error user-error outline-before-first-heading))   ; the last: outline-up-heading's "Before first heading"
                                  (progn (princ (buffer-string)) (princ "-- error\n"))
                                (princ (format "!error %S\n" err)) (throw 'stop nil))))   ; Org's own bug (seed 45, a wrong-type-argument): no answer
