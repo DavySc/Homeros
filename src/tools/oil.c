@@ -324,12 +324,14 @@ int oil_list(const char *dir)
    links under root, not hidden ones and not into links, by their path
    below it in the system's separators; a step of n entries at a time. */
 enum { WALK_DEPTH = 64 };
-struct OilWalk { size_t root; int depth; struct { DIR *d; size_t len; } s[WALK_DEPTH]; char p[PATH_MAX]; };
+/* the system's own, as fd and the recent files give it, so the smart
+   picker sees one name once */
 #ifdef _WIN32
 #define SEP '\\'
 #else
 #define SEP '/'
 #endif
+struct OilWalk { size_t root; int depth; struct { DIR *d; size_t len; } s[WALK_DEPTH]; char p[PATH_MAX]; };
 
 OilWalk *oil_walk_open(const char *root)
 {
@@ -1111,19 +1113,30 @@ int oil_follow(const OilAction *a, char *path, size_t cap)
 
 /* an oil buffer's directory, NULL for any other buffer */
 static const char *dir_of(const Buf *b) { return b->path && !strncmp(b->path, "oil://", 6) ? b->path + 6 : NULL; }
-static int dirty;   /* an oil buffer waits for its window (refresh) */
-static void refresh(Editor *e, Buf *b);
+
+/* watch_for_changes while shown, the watch taken before the read so no
+   change falls between; its first look reads b (tools_watch).  0, or -1
+   with no watch: oil's drive list (/ on Windows) has none. */
+static int watch(Editor *e, Buf *b)
+{
+	const char *d = dir_of(b);
+	char os[PATH_MAX];
+	os_path(d, os, sizeof os);
+#ifdef _WIN32
+	if (!d[1]) return -1;
+#endif
+	return core_buf_watch(e, b, os);
+}
 
 /* constrain_cursor "editable": never left of the name */
 void tools_moved(Editor *e)
 {
 	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
 	static int was;
-	/* BufEnter's oil_dirty: a marked buffer shown now is read again */
-	if (dirty) {
-		dirty = 0;
-		for (Buf *b = e->bufs; b; b = b->next) if (b->changed && b->text && dir_of(b) && !core_modified(b)) refresh(e, b);
-	}
+	/* oil_dirty: a hidden buffer gives its watch back (a Windows watch is
+	   one of 64 handles) and is read when shown again */
+	for (Buf *b = e->bufs; b; b = b->next)
+		if (dir_of(b) && (b->watch >= 0) != (core_buf_shown(e, b->nr) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
 	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
 	was = e->mode;
 	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
@@ -1144,7 +1157,6 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	size_t n, line = SIZE_MAX, q;
 	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
 	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
-	b->changed = 0;
 	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }
 	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
 		k = strcspn(s + p, "\n");
@@ -1158,13 +1170,12 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 }
 
 /* watch_for_changes (view.lua): a directory changed on disk.  An oil
-   buffer on screen is read again, the cursor on the entry and column it
-   was on; one that is not is marked (b->changed, oil_dirty) and read when
-   it is shown; a modified one stays.  On Linux the watch is every
-   directory's, so a listing that is the same is left as it is. */
+   buffer on screen (only those are watched) is read again, the cursor on
+   the entry and column it was on, which oil leaves to the line; a modified
+   one stays.  On Linux the watch is every directory's, so a listing that
+   is the same is left as it is. */
 static void refresh(Editor *e, Buf *b)
 {
-	if (!core_buf_shown(e, b->nr)) { b->changed = dirty = 1; return; }
 	char name[PATH_MAX] = "";
 	size_t n = 0, q = 0, off = 0;
 	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;
@@ -1177,7 +1188,7 @@ static void refresh(Editor *e, Buf *b)
 void tools_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
-		if (b->watch == fd && b->text && dir_of(b) && !core_modified(b)) refresh(e, b);
+		if (b->watch == fd && dir_of(b) && !core_modified(b)) refresh(e, b);
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */
@@ -1208,19 +1219,12 @@ static int show(Editor *e, const char *d, const char *name)
 	Buf *o = orig_of(e);
 	if (o) e->win->alt = o;
 	if (!b->path) {
-		/* watch_for_changes, before the first read so no change falls
-		   between; oil's drive list (/ on Windows) has none */
-		char os[PATH_MAX];
-		os_path(d, os, sizeof os);
-#ifdef _WIN32
-		if (d[1])
-#endif
-			core_buf_watch(e, b, os);
 		if (!(b->path = b->full = strdup(url))) { core_msg(e, "out of memory"); return -1; }
 		b->syn = syntax_open(url, b->text);
 		b->concealcursor = "nvic";
 	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */
-	return render(e, b, name, 1);
+	/* read (:e reads again), unless a new watch's first look just did */
+	return render(e, b, name, !(b->watch < 0 && !watch(e, b)));
 }
 
 int tools_oil(Editor *e, const char *dir)

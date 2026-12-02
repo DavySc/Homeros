@@ -219,14 +219,14 @@ static void projects(void)
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* no git, fd or rg, outside a project (the Windows zip): our own walk
 	   by fd's rules, files and links, not hidden ones, not into links;
-	   4100 files take three of its steps.  A file made after one look
+	   40,000 files take more than one of its steps.  A file made after one look
 	   shows in the next (Davy, 2026-12-02) */
 	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p plain/sub plain/.hid plain/m && cd plain && touch a.c sub/b.c .dot .hid/x.c && ln -sf sub ln"
-	                               " && cd m && seq -f f%g 0 4099 | xargs touch"));
+	                               " && cd m && seq -f f%g 0 39999 | xargs touch"));
 	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("plain"));
 	CHECK(!tools_pick(&e, PICK_FILES));
 	type("");
-	CHECK(drawn("4103/4103"));
+	CHECK(drawn("40003/40003"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* closed before the walk's next step: the step finds no walk */
 	CHECK(!tools_pick(&e, PICK_FILES));
@@ -236,6 +236,7 @@ static void projects(void)
 	FILE *nf = fopen("sub/new.c", "w");
 	CHECK(nf && !fclose(nf));
 	expect_set(PICK_FILES, "sub/", "sub/b.c|sub/new.c|");
+	expect_set(PICK_FILES, "ln", "ln|");   /* listed, not followed */
 	/* past the walk's bounds (64 folders deep, PATH_MAX long): left out,
 	   not overrun (review of PR 206) */
 	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p deep/s && touch deep/s/z && cd deep && mkdir -p"

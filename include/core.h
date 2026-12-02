@@ -234,8 +234,8 @@ int  core_write(Editor *e, Buf *b, int force);
    at the buffer's next edit (W11); the file manager reads its directories
    again (tools_watch). */
 void core_watch(Editor *e, int fd);
-/* b's watch on path's directory (file_watch), read by core_watch.  0, or -1
-   with no watch. */
+/* b's watch on path's directory (file_watch), read by core_watch; a NULL
+   path gives it back.  0, or -1 with no watch. */
 int  core_buf_watch(Editor *e, Buf *b, const char *path);
 void core_msg(Editor *e, const char *fmt, ...);
 /* Screen column where byte col of line l starts. */

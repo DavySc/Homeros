@@ -501,8 +501,16 @@ static void full_name(const char *path, char *full)
 
 static void on_watch(void *e, int fd) { core_watch(e, fd); }
 
+/* the buffer's directory watch, given back (file_unwatch) */
+static void buf_unwatch(Buf *b)
+{
+	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
+	b->watch = -1;
+}
+
 int core_buf_watch(Editor *e, Buf *b, const char *path)
 {
+	if (!path) { buf_unwatch(b); return 0; }
 	if ((b->watch = file_watch(path)) < 0) return -1;
 	/* the fd is every file's, so the others are looked at too */
 	core_watch(e, b->watch);
@@ -701,13 +709,6 @@ static void clrallmarks(Buf *b)
 	for (int k = 0; k < MARK_N; k++)
 		if (k != MARK_LT && k != MARK_GT) b->mark[k] = (Mark){ 0 };
 	b->nchange = 0;
-}
-
-/* the buffer's directory watch, given back (file_unwatch) */
-static void buf_unwatch(Buf *b)
-{
-	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
-	b->watch = -1;
 }
 
 static void buf_unload(Buf *b)

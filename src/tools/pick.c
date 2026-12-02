@@ -340,14 +340,15 @@ static int spawn(char *const argv[])
 	return P.proc;
 }
 
-static void walked(const char *s, size_t n) { item(s, n); }
-
-/* the walk a step at a time from the loop, so keys and drawing go on */
+/* the walk a step of about 4 ms at a time from the loop, so keys and
+   drawing go on; a time, not a count, bounds a step on a slow disk */
 static void walk(void *ctx)
 {
 	size_t at = P.nshown;
+	int more = 1;
 	if (!P.walk) return;
-	if (oil_walk(P.walk, 2000, walked)) loop_timer(walk, ctx, 0);
+	for (long long end = loop_now() + 4000000; more && loop_now() < end;) more = oil_walk(P.walk, 256, item);
+	if (more) loop_timer(walk, ctx, 0);
 	else finder_stop(), P.done = 1, core_changed = 1;
 	shown(at);
 }

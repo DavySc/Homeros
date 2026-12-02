@@ -160,8 +160,8 @@ int main(void)
 	/* a file made or deleted outside shows when the watch reads it
 	   (watch_for_changes), the cursor on the entry and column it was on,
 	   in Insert mode too (review of PR 206); a rename to a name as long
-	   shows; a buffer not on screen is read when it is (oil_dirty); a
-	   changed buffer keeps its edits */
+	   shows; a buffer not on screen gives its watch back and is read
+	   when shown again (oil_dirty); a changed buffer keeps its edits */
 	Buf *top = e.buf;
 	at("new.txt");
 	type("l");
@@ -186,10 +186,30 @@ int main(void)
 	type(":e!\r");
 	size_t len = text_len(top->text);
 	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aab"));
-	core_watch(&e, top->watch);
-	CHECK(text_len(top->text) == len && top->changed && !core_buf_enter(&e, top));
 	tools_moved(&e);
-	CHECK(text_len(top->text) < len && find("aab") < 0 && !top->changed);
+	CHECK(top->watch < 0 && text_len(top->text) == len && !core_buf_enter(&e, top));
+	tools_moved(&e);
+	CHECK(top->watch >= 0 && text_len(top->text) < len && find("aab") < 0);
+	/* a window not current is read too and keeps its line: the entry
+	   under the cursor is the current window's (review of PR 206) */
+	at("new.txt");
+	CHECK((o = fopen("sub/late", "w")) && !fclose(o));
+	CHECK(!core_split(&e, 1, 0));
+	at("sub/");
+	type("\r");
+	at("late");
+	Win *ow = e.wins;
+	while (ow->buf != top) ow = ow->next;
+	size_t ol = ow->line;
+	len = text_len(top->text);
+	CHECK((o = fopen("zzz", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) > len && ow->line == ol && find("late") == (long)e.win->line);
+	/* shown again by -: watched before it is read */
+	CHECK(!remove("zzz") && !remove("sub/late"));
+	CHECK(!core_only(&e));
+	type("gg-");
+	CHECK(e.buf == top && top->watch >= 0 && find("zzz") < 0);
 	type("Goedit\x1b");
 	CHECK((o = fopen("aaa", "w")) && !fclose(o));
 	core_watch(&e, top->watch);

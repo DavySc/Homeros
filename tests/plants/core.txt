@@ -315,3 +315,5 @@ core: concealcursor's modes ignored, any set one conceals~test TESTS=tools_oilbu
 core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {~	if (0) {
 core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
 core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/core.c~return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);~return tools_oil(e, b->path + 6);
+core: a new watch drains the shared fd before the other files look (review of PR 206, R6)~test TESTS=core_contract~~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
+core: a NULL path keeps the watch~test TESTS=tools_oilbuf~~src/core/core.c~	if (!path) { buf_unwatch(b); return 0; }~	if (!path) return 0;
