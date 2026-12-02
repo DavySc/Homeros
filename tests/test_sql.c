@@ -186,19 +186,21 @@ static void stale_ready(void)
 	pg_close(&p);
 }
 
-/* A server without TLS answers SSLRequest with 'N': the startup message
-   goes in plain text (Davy's work server, 2026-12-02: "the server cannot
-   encrypt") */
-static void no_tls(void)
+/* A server without TLS answers SSLRequest with 'N': with trust the
+   startup message goes in plain text (Davy's work server, 2026-12-02:
+   "the server cannot encrypt"); 1 if it went */
+static int no_tls(const char *answer, int trust)
 {
 	int s[2];
 	char got[64];
-	CHECK(!socketpair(AF_UNIX, SOCK_STREAM, 0, s) && write(s[1], "N", 1) == 1);
-	Pg p = { .net.fd = s[0], .kill.fd = -1, .state = PG_SSL };
-	CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10) && !pg_io(&p, 1));
-	CHECK(p.state == PG_AUTH && !p.net.tls && read(s[1], got, sizeof got) == 14 && !memcmp(got + 4, "\0\3\0\0user", 8));
+	CHECK(!socketpair(AF_UNIX, SOCK_STREAM, 0, s) && write(s[1], answer, 1) == 1);
+	Pg p = { .net.fd = s[0], .kill.fd = -1, .state = PG_SSL, .trust = trust };
+	CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10));
+	int r = pg_io(&p, 1), ok = !r && p.state == PG_AUTH && !p.net.tls && read(s[1], got, sizeof got) == 14 && !memcmp(got + 4, "\0\3\0\0user", 8);
+	CHECK(ok || (r && p.state == PG_DEAD && strstr(p.net.err, "trust on its line")));
 	pg_close(&p);
 	close(s[1]);
+	return ok;
 }
 #endif
 
@@ -379,7 +381,8 @@ int main(int argc, char **argv)
 #ifndef _WIN32
 	stale_ready();
 	close_notify();
-	no_tls();
+	/* only trust takes 'N' (a relay could answer it: PR 201's review); no other answer */
+	CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1));
 #endif
 	cancel_tokens();
 	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));

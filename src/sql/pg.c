@@ -33,7 +33,7 @@ static int dead(Pg *p, const char *why)
 
 int pg_open(Pg *p, const char *host, int port, const char *user, const char *pass, const char *db, int trust)
 {
-	*p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port };
+	*p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port, .trust = trust };
 	if (net_open(&p->net, host, port, trust)) return -1;
 	if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
 	strcpy(p->pass, pass), strcpy(p->host, host);
@@ -202,12 +202,14 @@ int pg_io(Pg *p, int readable)
 	}
 	if (!readable) return 0;
 	if (net_read(&p->net, &p->in)) return dead(p, NULL);
-	/* 'N', a server without TLS: on in plain text, as libpq's default
-	   sslmode=prefer does (pgAdmin's too); SCRAM never sends the password */
+	/* 'N', a server without TLS: on in plain text only when the line says
+	   trust (sslmode=prefer, libpq's default, pgAdmin's): without it a
+	   relay answering 'N' would read everything (PR 201's review).  SCRAM
+	   sends no password, but a plain exchange can be guessed offline */
 	int plain = 0;
 	if (p->state == PG_SSL) {
 		if (p->in.n < 1) return 0;
-		if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N')) return dead(p, "the server cannot encrypt");
+		if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 		memmove(p->in.s, p->in.s + 1, --p->in.n);
 		p->state = PG_TLS;
 	}
