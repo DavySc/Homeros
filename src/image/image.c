@@ -8,6 +8,8 @@
 #include "image.h"
 #include "stb_image.h"
 #include "stb_image_resize.h"
+#include "nanosvg.h"
+#include "nanosvgrast.h"
 
 /* 255: the number is a cell byte.  BUDGET: the bytes of pixels kept, a
    window-sized image is 8 MB at 1920 x 1080 */
@@ -28,15 +30,29 @@ static struct slot {
 static size_t held;
 static unsigned long long tick;
 
-/* path's pixels as RGBA, w x h; NULL if unreadable */
-static unsigned char *decode(const char *path, int *w, int *h)
+/* path's pixels as RGBA, w x h; NULL if unreadable.  An SVG (a LaTeX
+   preview's, latex.c) is rasterised by nanosvg at dpi: its points, TeX's
+   unit, are sized from the cell, so a formula follows the font and stays
+   sharp in any cell size without running TeX again */
+static unsigned char *decode(const char *path, float dpi, int *w, int *h)
 {
-	char *data;
-	size_t n;
+	char *data, *z;
+	size_t n, l = strlen(path);
 	int k;
 	FileId id;
-	unsigned char *rgba = file_load(path, &data, &n, &id) || n > 0x7fffffff ? NULL
-		: stbi_load_from_memory((unsigned char *)data, (int)n, w, h, &k, 4);
+	unsigned char *rgba = NULL;
+	if (file_load(path, &data, &n, &id) || n > 0x7fffffff) return NULL;
+	if (l < 4 || strcmp(path + l - 4, ".svg"))
+		rgba = stbi_load_from_memory((unsigned char *)data, (int)n, w, h, &k, 4);
+	else if ((z = realloc(data, n + 1))) {   /* nsvgParse wants a NUL and writes into it */
+		NSVGimage *im = (z[n] = 0, nsvgParse(data = z, "px", dpi));
+		NSVGrasterizer *r = im && im->width >= 1 && im->height >= 1 && im->width * im->height < 1 << 26 ? nsvgCreateRasterizer() : NULL;
+		*w = r ? (int)(im->width + .5f) : 0;
+		*h = r ? (int)(im->height + .5f) : 0;
+		if (r && (rgba = malloc((size_t)*w * (size_t)*h * 4))) nsvgRasterize(r, im, 0, 0, 1, rgba, *w, *h, *w * 4);
+		nsvgDeleteRasterizer(r);
+		nsvgDelete(im);
+	}
 	free(data);
 	return rgba;
 }
@@ -86,7 +102,7 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	/* a file that does not decode is remembered too, so it is not read
 	   again at every lookup */
 	int w = 0, h = 0;
-	unsigned char *rgba = decode(path, &w, &h);
+	unsigned char *rgba = decode(path, 7.f * (float)ch, &w, &h);   /* 140 dpi at 20-pixel cells, Org's scale 1 */
 	/* fit the box, keeping the aspect (Org's and snacks.image's max size) */
 	long long mw = (long long)cols * cw, mh = (long long)rows * ch, W = rgba ? w : 0, H = rgba ? h : 0;
 	if (W > mw || H > mh) {
@@ -170,7 +186,7 @@ const uint32_t *image_wallpaper(int w, int h, uint32_t bg, int *iw, int *ih, int
 	if (file_id(f, &id)) id.exists = 0;
 	if (id.exists != was.exists || id.mtime_ns != was.mtime_ns || id.size != was.size || bg != wbg) {
 		free(wall);
-		unsigned char *rgba = id.exists ? decode(f, &ww, &wh) : NULL;
+		unsigned char *rgba = id.exists ? decode(f, 96, &ww, &wh) : NULL;
 		uint32_t *px = rgba ? malloc((size_t)ww * (size_t)wh * sizeof *px) : NULL;
 		for (size_t i = 0; px && i < (size_t)ww * (size_t)wh; i++) px[i] = onto(rgba + 4 * i, bg, WALL_OPACITY);
 		stbi_image_free(rgba);

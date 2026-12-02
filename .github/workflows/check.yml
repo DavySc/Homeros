@@ -57,7 +57,7 @@ jobs:
       # glibc than the system compiler links against (package 12, measured)
       - run: >
           sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev pkg-config libssl-dev
-          libfreetype-dev libharfbuzz-dev libstb-dev libfontconfig-dev ripgrep lld llvm mingw-w64
+          libfreetype-dev libharfbuzz-dev libstb-dev libnanosvg-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core
       # the SQL client's tests talk to real servers and fail without them
@@ -129,7 +129,7 @@ jobs:
         run: find build/openssl-win -type f -exec touch {} +
       # make reads every build.mk's pkg-config before any target
       - run: >
-          sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libstb-dev
+          sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libstb-dev libnanosvg-dev
           libfreetype-dev libharfbuzz-dev libfontconfig-dev libwayland-dev libxkbcommon-dev
       - run: >
           . tools/winpass.sh && winlink build/win/test_git_win.exe tests/test_git_win.c &&
