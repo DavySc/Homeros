@@ -151,6 +151,36 @@ int main(int argc, char **argv)
 			if (strncmp(shown(), "new run\n", 8) || text_len(ibuf()->text) > 20) { if (!stale++) printf("round %d: %zu bytes, start [%.60s]\n", i + 1, text_len(ibuf()->text), shown()); }
 		}
 		printf("%d of 20 Runs over a printing program kept its old output\n", stale);
+	} else if (!strcmp(which, "cut")) {
+		/* fourth pass: F5 while the last program's error is being reported
+		   (many records): is a record cut by the shutdown, and the "r" lost with it? */
+		file("deep.rkt", "#lang racket/base\n(define (f n) (if (zero? n) (car 1) (add1 (f (sub1 n)))))\n(f 3000)\n");
+		file("say.rkt", "#lang racket/base\n(displayln \"new run\")\n");
+		int rounds = argc > 2 ? atoi(argv[2]) : 100, blank = 0, mid = 0;
+		srand(1);
+		for (int i = 0; i < rounds; i++) {
+			CHECK(i ? !core_edit_file(&e, "deep.rkt", 1) : !core_open(&e, "deep.rkt"));
+			keys_input(&e, KEY_F5, 0);
+			for (double t0 = now(); now() - t0 < 20 && !strstr(shown(), "deep.rkt:"); ) loop_once(5);
+			if (strstr(shown(), "> \n")) continue;
+			mid++;
+			for (double t0 = now(), d = (rand() % 200) / 1e3; now() - t0 < d;) loop_once(1);
+			CHECK(!core_edit_file(&e, "say.rkt", 1));
+			keys_input(&e, KEY_F5, 0);
+			if (!until("new run\n> \n", 5000) && !blank++) printf("round %d: [%.80s]\n", i + 1, shown());
+			else if (strcmp(shown(), "new run\n> \n")) printf("round %d differs: [%.80s]\n", i + 1, shown());
+		}
+		printf("%d of %d Runs over an error report (%d of them mid-report) never showed the new program\n", blank, rounds, mid);
+	} else if (!strcmp(which, "fake")) {
+		/* a racket that fails at once with a message on stderr */
+		CHECK(!mkdir("bin", 0755));
+		file("bin/racket", argc > 2 ? "#!/bin/sh\nsleep 0.3\necho 'racket: broken installation' >&2\nexit 3\n" : "#!/bin/sh\necho 'racket: broken installation' >&2\nexit 3\n");
+		CHECK(!chmod("bin/racket", 0755));
+		char path[4096]; snprintf(path, sizeof path, "%s/bin:%s", dir, getenv("PATH")); setenv("PATH", path, 1);
+		CHECK(!core_open(&e, "ok.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		for (int i = 0; i < 100; i++) loop_once(10);
+		printf("msg [%s] interactions [%s]\n", e.msg, shown());
 	} else if (!strcmp(which, "noracket")) {
 		setenv("PATH", "/nonexistent", 1);
 		CHECK(!core_open(&e, "ok.rkt"));
