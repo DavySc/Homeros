@@ -330,7 +330,7 @@ static void budget(void)
    its log naming the line past the last fragment (a group left open), else
    makes the .dvi (the .tex); dvisvgm writes an SVG per preview, holding its
    line, at -o's name with %p the page, and one more page for a preview
-   with "TWO" */
+   with "TWO" and none for one with "ZERO" */
 static void stand_ins(void)
 {
 	char f[700];
@@ -357,7 +357,7 @@ static void stand_ins(void)
 		/* as dvisvgm 3.2: %p is padded to the width of the last page's
 		   number, %1p not */
 		"case \"$2\" in *%%1p*) w=1;; *) w=${#n};; esac\n"
-		"grep 'begin{preview}' \"$3\" | sed 's/TWO/&\\n&/' | while IFS= read -r l; do p=$((p + 1))\n"
+		"grep 'begin{preview}' \"$3\" | grep -v ZERO | sed 's/TWO/&\\n&/' | while IFS= read -r l; do p=$((p + 1))\n"
 		"printf '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"60pt\" height=\"30pt\"><!--%%s--><path d=\"M0 0h60v30h-60z\"/></svg>' \"$l\" > \"$(echo \"$2\" | sed \"s/%%1*p/$(printf %%0${w}d $p)/\")\"; done\n", dir);
 	fclose(o);
 	chmod(f, 0700);
@@ -463,6 +463,9 @@ static void latex(void)
 	CHECK(!strcmp(m, want));
 	snprintf(d, sizeof d, "%s/last.tex", dir);
 	CHECK(holds(d, "\\usepackage[active,tightpage]{preview}") && holds(d, "\\end{document}"));
+	/* each fragment numbers its equations from (1), as it would alone: the
+	   picture is stored under its own text, whatever came before it */
+	CHECK(holds(d, "\\begin{preview}\\setcounter{equation}{0}\\color"));
 	/* nothing but the SVG left */
 	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 1", out);
 	CHECK(system(d) == 0);
@@ -569,6 +572,14 @@ static void latex(void)
 	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 33", out);
 	until(before + 2 * 4);
 	CHECK(system(d) == 0);
+	/* and one that makes none (an \iffalse left open), as the one after
+	   it would show in its place */
+	before = lines();
+	const char *zero[] = { "$u$", "ZERO", "$v$" };
+	settle(zero, 3, "", out, got);
+	CHECK(got[0] && holds(got[0], "$u$") && !got[1] && got[2] && holds(got[2], "$v$"));
+	for (int i = 0; i < 3; i++) free((char *)got[i]);
+	until(before + 2 * 4);
 	/* a dir relative to the working directory (Org's ltximg/ next to the note) */
 	char cwd[600];
 	CHECK(getcwd(cwd, sizeof cwd) && chdir(dir) == 0);

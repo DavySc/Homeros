@@ -87,7 +87,7 @@ static void mark(unsigned long long h, long g)
 }
 
 /* marks in k the fragments latex's log has an error in ("l.<line>" under
-   each): how many; -2 for an error in the preamble (all would fail), -1
+   each): above 0 if any; -2 for an error in the preamble (all would fail), -1
    for one past the last fragment (one left open, a runaway argument: any
    of them) */
 static int errors(struct batch *p, char *k)
@@ -104,7 +104,7 @@ static int errors(struct batch *p, char *k)
 		if (l < 0) continue;
 		if (l < p->line[0] || l >= p->line[p->n]) { m = l < p->line[0] ? -2 : -1; break; }
 		while (p->line[j + 1] <= l) j++;
-		m += !k[j];
+		m++;
 		k[j] = 1;
 	}
 	free(s);
@@ -128,10 +128,10 @@ static void step(void *ctx, int stream, const char *out, size_t n)
 		n = 1;
 	}
 	loop_timer(stop, &p->id, -1);
-	/* a page per fragment, or a fragment that ended its preview made more
-	   and every one after it would show its neighbour's */
+	/* a page per fragment, or one made more or none (an \iffalse left
+	   open) and every one after it would show its neighbour's */
 	FileId id;
-	n = n || file_id(name(f, p, p->n + 1, "svg"), &id) || id.exists;
+	n = n || file_id(name(f, p, p->n, "svg"), &id) || !id.exists || file_id(name(f, p, p->n + 1, "svg"), &id) || id.exists;
 	/* each renamed into place, where a lookup finds another editor's
 	   before this list; a failure's fragments go again: those latex named
 	   each alone, the rest together; each alone when it named none */
@@ -217,6 +217,6 @@ const char *image_latex(const char *tex, size_t n, const char *head, uint32_t fg
 	}
 	p->line[p->n + 1] = p->line[p->n] + 1 + lines(tex, n);
 	p->h[p->n++] = h;
-	fprintf(p->tex, "\\begin{preview}\\color[HTML]{%s}%.*s\\end{preview}\n", c, (int)n, tex);
+	fprintf(p->tex, "\\begin{preview}\\setcounter{equation}{0}\\color[HTML]{%s}%.*s\\end{preview}\n", c, (int)n, tex);
 	return NULL;
 }

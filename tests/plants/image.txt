@@ -53,7 +53,7 @@ latex: the fragment read to its NUL~test TESTS=image~~src/image/latex.c~{%s}%.*s
 latex: latex given a name from where it does not run~test TESTS=image~~src/image/latex.c~strrchr(name(f, p, 0, "tex"), '/') + 1, NULL };~name(f, p, 0, "tex"), NULL };
 latex: the batch never started~test TESTS=image~~src/image/latex.c~		loop_timer(start, NULL, 0);~		loop_timer(start, NULL, -1);
 latex: the #+LATEX_HEADER lines left out~test TESTS=image~~src/image/latex.c~\\usepackage{amsmath,amssymb,xcolor}\n%s\n"~\\usepackage{amsmath,amssymb,xcolor}\n%.0s\n"
-latex: the fragment in black, not its colour~test TESTS=image~~src/image/latex.c~\\begin{preview}\\color[HTML]{%s}~\\begin{preview}%.0s
+latex: the fragment in black, not its colour~test TESTS=image~~src/image/latex.c~\\color[HTML]{%s}~%.0s
 latex: a directory too long for the batch's names~test TESTS=image~~src/image/latex.c~	if (strlen(dir) >= sizeof b->dir) return NULL;¶~
 image: an SVG of no size rasterised~test TESTS=image~~src/image/image.c~im && im->width >= 1 && im->height >= 1 && ~im && 
 image: an SVG drawn at a fixed size, not from the cell~test TESTS=image~~src/image/image.c~decode(path, 7.f * (float)ch, &w, &h)~decode(path, 140, &w, &h)
@@ -90,3 +90,5 @@ win: the wallpaper not laid at a new size~win WIN=win~~src/win/backend.c~	if (wp
 win: the whole picture squeezed into the window~win WIN=win~~src/win/backend.c~src[0], ih - src[1] - src[3], src[2], src[3], wp,~0, 0, iw, ih, wp,
 win: the wallpaper not copied under changed cells~win WIN=win~~src/paint/paint.c~if (!back || rev || c != BG) {~if (!back || rev || c != BG || bs) {
 win: a wide cell's right half left out of the wallpaper's copy~win WIN=win~~src/paint/paint.c~ground(px, c * cw, y0, w * cw, ch, bg,~ground(px, c * cw, y0, cw, ch, bg,
+latex: equation numbers run on from the fragment before~test TESTS=image~~src/image/latex.c~\\setcounter{equation}{0}~
+latex: a batch that made a page too few kept~test TESTS=image~~src/image/latex.c~ || !id.exists~

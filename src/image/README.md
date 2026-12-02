@@ -138,7 +138,7 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   and `tests/test_win.c` (an image cell on screen; the wallpaper's pixels, text over it,
   reversed cells and the cursor as without it, the cover's cut, a changed cell's wallpaper
   copied again, moved rows (copied on Wayland, not on Win32), taken away), `tests/fuzz_image.c`;
-  88 plants in `tests/plants/image.txt`.
+  90 plants in `tests/plants/image.txt`.
 
 ## Residual risk
 
@@ -161,6 +161,11 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
 - **hypothesis:** an error TeX reports in a later fragment than the one that caused it (an
   environment left open and closed by a later one) names the wrong one; the batch then splits
   again, one fragment smaller each time, so it still ends.
+- A definition a fragment makes global (`\gdef`, `\global`) reaches the fragments after it
+  in its batch, so their pictures can depend on what was on screen; equation numbers, the
+  common case, start at (1) in every fragment (PR 198's second review). A batch that makes
+  a page too few (an `\iffalse` left open) or too many goes again a fragment at a time; one
+  that makes both, and so the right count, keeps the wrong pictures (PR 198's second review).
 - A latex or dvisvgm still running when the editor exits is not killed (the timeout ends with
   the editor); one that never finishes then runs on.
 - Wallpaper, the compositor's time, **measured** under CPU renderers (PR 135's review, CPU
