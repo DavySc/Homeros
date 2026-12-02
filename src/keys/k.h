@@ -81,6 +81,7 @@ extern int beeped;
 
 /* motion.c */
 int  lisp(void);                     /* 'lisp': a Racket buffer */
+long sw(void);                       /* 'shiftwidth' and 'softtabstop' */
 long lisp_leader(const char *s, long n, int space);   /* its comment leader */
 int  cls_of(int c);
 long get_lisp_indent(long l);

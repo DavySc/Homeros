@@ -371,3 +371,4 @@ keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	be
 keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
 keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
 keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
+keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;

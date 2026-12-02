@@ -170,9 +170,6 @@ def gen_keys(r):
 
 LUA = r'''
 local cases = vim.json.decode(io.open(IN):read('*a'))
--- a Racket file keeps FEATURES.md's 'shiftwidth' and 'softtabstop' 4, which
--- ftplugin/racket.vim would make 2 (a choice for Davy)
-vim.api.nvim_create_autocmd('FileType', { pattern = 'racket', command = 'setlocal sw=4 sts=4' })
 local out = {}
 -- each case opens its text as a file, as the editor does (an empty file is
 -- then ML_EMPTY, which nvim_buf_set_lines would not give)

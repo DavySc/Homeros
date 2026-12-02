@@ -16,6 +16,8 @@ static const struct { unsigned first, last, cls; } classes[] = {
 
 /* 'lisp': on in a Racket buffer, as Neovim's indent/racket.vim sets it */
 int lisp(void) { return racket_buf(B); }
+/* FEATURES' 4; a Racket buffer 2, as ftplugin/racket.vim sets (Davy, 2026-12-02) */
+long sw(void) { return lisp() ? 2 : 4; }
 
 /* get_leader_len() of s[0, n) with Racket's 'comments' :;;;;,:;;;,:;;,:;
    (no flags: one part, no nesting): its indent, up to four ;, and with

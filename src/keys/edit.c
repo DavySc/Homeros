@@ -2,15 +2,15 @@
    insert_handle_key(), insertchar(), ins_bs(), ins_tab(), ins_eol(),
    ins_esc(), stop_insert(), stop_arrow(), start_arrow()) and the parts of
    change.c it calls (ins_char_bytes(), open_line()), with FEATURES.md's
-   settings: autoindent, expandtab, shiftwidth and softtabstop 4, smarttab,
-   backspace=indent,eol,start.  Neovim 0.12's default mappings of CTRL-W and
-   CTRL-U to "<C-G>u" before them are built in. */
+   settings: autoindent, expandtab, shiftwidth and softtabstop 4 (2 in
+   Racket: sw()), smarttab, backspace=indent,eol,start.  Neovim 0.12's
+   default mappings of CTRL-W and CTRL-U to "<C-G>u" before them are built
+   in. */
 #include <stdlib.h>
 #include <string.h>
 #include "k.h"
 #include "uni.h"
 
-enum { SW = 4 };
 enum { BACKSPACE_CHAR = 1, BACKSPACE_WORD, BACKSPACE_WORD_NOT_SPACE, BACKSPACE_LINE };
 
 int restart_edit, arrow_used, did_ai_flag;
@@ -357,8 +357,8 @@ static int ins_tab(void)
 	did_ai_flag = 0;
 	redo_append('\t');
 	/* smarttab in the indent uses 'shiftwidth', elsewhere 'softtabstop':
-	   both 4 */
-	long v = getviscol(), temp = SW - v % SW;   /* get_nolist_virtcol(): with coladd */
+	   both sw() */
+	long w = sw(), v = getviscol(), temp = w - v % w;   /* get_nolist_virtcol(): with coladd */
 	ins_char(' ');
 	while (--temp > 0) {
 		ins_bytes(" ", 1);
@@ -419,7 +419,7 @@ static int ins_bs(int c, int mode)
 		if (mode == BACKSPACE_CHAR
 		    && (in_indent || s[col - 1] == '\t' || (s[col - 1] == ' ' && (!inserted_space || arrow_used)))) {
 			/* back to the previous multiple of 'shiftwidth' (smarttab, in
-			   the indent) or 'softtabstop' (both 4) */
+			   the indent) or 'softtabstop' (both sw()) */
 			inserted_space = 0;
 			long l = (long)W->line, vcol = 0, space_vcol = 0, space_col = 0, i = 0;
 			int prev_space = 0;
@@ -432,7 +432,7 @@ static int ins_bs(int c, int mode)
 				prev_space = cur_space;
 			}
 			long want = vcol > 0 ? vcol - 1 : 0;
-			want -= want % SW;
+			want -= want % sw();
 			for (;;) {
 				long k = clen(s, ml_len(l), space_col);
 				long size = vcol_of(l, space_col + k) - vcol_of(l, space_col);
@@ -505,11 +505,11 @@ static void ins_shift(int c)
 		del_char(0);
 		if (replacing()) replace_pop_ins();
 	}
-	long ind = get_indent(l), n;
+	long ind = get_indent(l), n, w = sw();
 	if (c == 4 && lastc == '^') old_indent = ind;
 	if (c == 4 && (lastc == '0' || lastc == '^')) n = 0;
-	else if (c == 4) n = ind % SW ? ind - ind % SW : (ind >= SW ? ind - SW : 0);
-	else n = ind - ind % SW + SW;
+	else if (c == 4) n = ind % w ? ind - ind % w : (ind >= w ? ind - w : 0);
+	else n = ind - ind % w + w;
 	change_indent(n);
 	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;
 }

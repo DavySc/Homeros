@@ -1,7 +1,7 @@
 /* Registers and operators: Neovim 0.12's register.c and ops.c (op_delete(),
    op_yank_reg(), do_put(), op_change(), op_shift(), op_tilde(), do_join(),
    op_replace(), op_insert(), do_addsub()), with FEATURES.md's settings
-   ('expandtab', 'shiftwidth' 4, 'nrformats' bin,hex, 'virtualedit' block). */
+   ('expandtab', 'shiftwidth' sw(), 'nrformats' bin,hex, 'virtualedit' block). */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +15,6 @@
 #include "syntax.h"
 #include "uni.h"
 
-enum { SW = 4 };
 
 Pos b_op_start = { -1, 0, 0 }, b_op_end = { -1, 0, 0 };   /* the '[ and '] marks; -1 unset */
 Pos b_op_start_orig;          /* Insstart_orig of the last insert, for a block I or A */
@@ -576,7 +575,7 @@ static void shift_block(Oparg *oap, long amount)
 	Block bd = { 0 };
 	bprep(oap, &bd, l, 1);
 	if (bd.is_short) return;
-	long total = amount * SW;
+	long total = amount * sw();
 	const char *oldp = ml_get(l);
 	long oldlen = ml_len(l);
 	if (!left) {
@@ -636,8 +635,8 @@ void op_shift(Oparg *oap, long amount)
 		else {
 			/* shift_line() without 'shiftround' */
 			long count = get_indent(l);
-			if (oap->op_type == OP_LSHIFT) { count -= SW * amount; if (count < 0) count = 0; }
-			else count += SW * amount;
+			if (oap->op_type == OP_LSHIFT) { count -= sw() * amount; if (count < 0) count = 0; }
+			else count += sw() * amount;
 			set_indent(l, count);
 		}
 		W->line++;
