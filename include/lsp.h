@@ -34,8 +34,12 @@ extern const LspServer *lsp_servers;
    progress is the ranges still being elaborated.  fz: where Lean's
    fullRange ends (the range z is clipped from, lean.nvim's infoview shows
    it); z for other servers.  It follows the edits as z does. */
-/* code: the server's code as text (a number as its digits), NULL without one */
-typedef struct { size_t a, z, fz; int sev; char *msg, *code; } LspDiag;
+/* k: its place in the server's list (from 0), the order open_float()
+   keeps; code: the server's code as text (a number as its digits), NULL
+   without one; rel: its relatedInformation as open_float() writes it, one
+   "file:line:col: message" per line, the file's base name, line and col
+   (UTF-16 units) from 1; NULL without any */
+typedef struct { size_t a, z, fz; int sev, k; char *msg, *code, *rel; } LspDiag;
 
 /* NULL: no server for path's type, or it could not start. */
 LspDoc *lsp_open(const char *path, const Text *t);
