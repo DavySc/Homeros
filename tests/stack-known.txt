@@ -58,6 +58,7 @@ src/syntax/syntax.c:fold_tree input syntax: the injection tree's depth
 src/keys/regex.c:alts input keys/regex: \%( groups nested in a pattern
 src/keys/regex.c:m input keys/regex: the pattern's nesting
 src/snip/snip.c:parse input snip: placeholders nested in a snippet (LSP sends snippets)
+tools_oil 2 tools/oil: :e on a listing lists it again through show, which opens a new buffer with core_edit_file(""), never the listing again
 src/tools/oil.c:leaf input tools/oil: a chain of dependent actions in one edit
 src/tools/oil.c:cp_r input tools/oil: the depth of a directory copied
 src/tools/oil.c:rm_r input tools/oil: the depth of a directory deleted

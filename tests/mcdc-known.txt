@@ -182,8 +182,6 @@ src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, 's')) < 0) r
 src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, c == '{' ? 'o' : 'a')) < 0) return -1;
 src/lsp/json.c value: condition 0 never true alone: if (depth > DEPTH) return -1;
 src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n || s[p->i++] != ':') return -1;
-src/lsp/json.c value: condition 1 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
-src/lsp/json.c value: condition 2 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
 src/sql/pg.c b64: not run: static int b64(char *d, const uint8_t *s, int n) { return EVP_EncodeBlock((unsigned char *)d, s, n); }
 src/sql/pg.c hmac: not run: static void hmac(const uint8_t *k, const void *s, size_t n, uint8_t out[32]) { unsigned l = 32; HMAC(EVP_sha256(), k, 32, s, n, out, &l); }
 src/sql/pg.c message: condition 0 never false alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
@@ -980,3 +978,6 @@ src/undo/undo.c undo_write: not run: remove(tmp);
 src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);
+src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
+src/lsp/json.c value: condition 0 never true alone: if (++p->i >= p->n) return -1;
+src/lsp/json.c value: condition 1 never true alone: } else if (!strchr("\"\\/bfnrt", d) || !d) return -1;
