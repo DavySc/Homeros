@@ -468,7 +468,7 @@ static int map(Editor *e, int k)
 		if (lead[0] == ' ' && !hint) loop_timer(hint_show, NULL, 200);
 		return e->ks.pending = 1;   /* keys_input() sends the next keys here first */
 	}
-	int n = nlead, l[3];
+	int n = nlead, l[sizeof lead / sizeof *lead];   /* the replay may start a new lead */
 	memcpy(l, lead, sizeof l);
 	nlead = 0;
 	if (n == 1) return 0;
