@@ -98,7 +98,8 @@ int main(void)
 	/* vw from a day outside this week: that day's week */
 	feed(&e, ".vdffffffffvw");
 	CHECK(shows(&e, f, 3, 'a', "", today + 8 - (((today + 8 + 3) % 7 + 7) % 7)));
-	/* r keeps the cursor; RET on a date line stays */
+	/* r keeps the cursor (this week, where today's line is not line 0); RET on a date line stays */
+	feed(&e, ".");
 	core_goto(&e, 0, 0);
 	feed(&e, "r");
 	CHECK(e.win->line == 0);
