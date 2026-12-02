@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include "check.h"
 #include "core.h"
+#include "fold.h"
 #include "grid.h"
 #include "keys.h"
 #include "loop.h"
@@ -181,6 +182,30 @@ int main(int argc, char **argv)
 		keys_input(&e, KEY_F5, 0);
 		for (int i = 0; i < 100; i++) loop_once(10);
 		printf("msg [%s] interactions [%s]\n", e.msg, shown());
+	} else if (!strcmp(which, "fold")) {
+		/* fifth pass, after main's folds: output arrives while the current
+		   window shows another buffer with closed folds (core_buf_edit's
+		   copy of the current window shares its folds) */
+		file("tick.rkt", "#lang racket/base\n(for ([i 30]) (sleep 0.05) (printf \"tick ~a\\n\" i))\n");
+		file("fold.org", "* a\n** b\ntext\nmore\n** c\ntext\nmore\n* d\ntext\n** e\ntext\nlast\n");
+		CHECK(!core_open(&e, "tick.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		for (double t0 = now(); now() - t0 < 20 && !strstr(shown(), "tick 0"); ) loop_once(5);
+		CHECK(!core_edit_file(&e, "fold.org", 1));
+		size_t a = 0, z = 0, a2 = 0, z2 = 0;
+		printf("folds %d, zM %d\n", !!e.win->fold, core_fold(&e, FOLD_CLOSE_ALL, 0, 1));
+		for (int i = 0; i < 20; i++) loop_once(5);
+		if (argc > 2) type("jzcgg"); /* a closed fold made by keys, should zM close none */
+		int c1 = 0, c2 = 0;
+		for (size_t l = 0; l < 12 && !c1; l++) c1 = e.win->fold && fold_closed(e.win->fold, l, &a, &z);
+		core_goto(&e, 8, 0);
+		size_t line = e.win->line;
+		printf("until last tick %d\n", until("tick 29\n> \n", 20000));
+		for (size_t l = 0; l < 12 && !c2; l++) c2 = e.win->fold && fold_closed(e.win->fold, l, &a2, &z2);
+		printf("fold before %d [%zu,%zu] after %d [%zu,%zu]; cursor line %zu then %zu; buffer %s\n", c1, a, z, c2, a2, z2, line, e.win->line, e.buf->path);
+		type("zRggdd");
+		const char *fl = (const char *)core_line(&e, 0, &a);
+		printf("after zR gg dd: first line [%.*s], interactions end [%s]\n", (int)a, fl, shown() + strlen(shown()) - 12);
 	} else if (!strcmp(which, "noracket")) {
 		setenv("PATH", "/nonexistent", 1);
 		CHECK(!core_open(&e, "ok.rkt"));
