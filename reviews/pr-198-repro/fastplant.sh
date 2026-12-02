@@ -16,7 +16,8 @@ rc=0
 while IFS='~' read -r name target prep file old new; do
 	[ -z "$name" ] && continue
 	tmp=$(mktemp -d)
-	cp -a Makefile assets include ref src tests tools design build "$tmp"/
+	cp -a Makefile assets include ref src tests tools design "$tmp"/
+	tar -C . -c --exclude=build/win --exclude=build/fuzz --exclude=build/tsan --exclude=build/debug-check --exclude='build/san/test_[!i]*' --exclude=build/san/homeros --exclude=build/san/conform_drv --exclude=build/san/org_drv build | tar -C "$tmp" -x
 	if ! python3 - "$tmp/$file" "$old" "$new" <<'PY'
 import sys
 p, old, new = sys.argv[1], sys.argv[2].replace('¶', '\n'), sys.argv[3].replace('¶', '\n')
