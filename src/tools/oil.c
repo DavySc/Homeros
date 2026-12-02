@@ -1,19 +1,230 @@
 /* oil.nvim's model, from its Lua (the comments name the file): the cache
-   of entries by id, a directory's lines, and the lines back to actions.
-   POSIX only so far: the Windows build leaves it out (the editor does not
-   call it yet; tools_oil refuses on both). */
-#ifndef _WIN32
-#include <dirent.h>
+   of entries by id, a directory's lines, and the lines back to actions;
+   then its buffer, maps and save.  Paths are oil's: "/a/b/" on POSIX,
+   "/C/a/b/" for C:\a\b\ on Windows (fs.os_to_posix_path), turned back
+   only where the file system or the editor sees them. */
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
+#include "core.h"
 #include "match.h"
 #include "oil.h"
+#include "syntax.h"
+#include "term.h"
+#include "tools.h"
+
+#ifdef _WIN32
+/* The calls below as libuv makes them on Windows, under the POSIX names
+   the rest of this file uses, on oil's paths. */
+
+/* fs.posix_to_os_path: "/C/a" is C:\a, "//srv/s" \\srv\s */
+static void os_path(const char *p, char *out, size_t cap)
+{
+	if (p[0] == '/' && p[1] && p[1] != '/' && (!p[2] || p[2] == '/')) snprintf(out, cap, "%c:%s", p[1], p + 2);
+	else snprintf(out, cap, "%s", p);
+	for (char *c = out; *c; c++) if (*c == '/') *c = '\\';
+}
+
+/* fs.os_to_posix_path, the other way */
+static void posix_path(const char *p, char *out, size_t cap)
+{
+	if (p[0] && p[1] == ':') snprintf(out, cap, "/%c%s", p[0], p + 2);
+	else snprintf(out, cap, "%s", p);
+	for (char *c = out; *c; c++) if (*c == '\\') *c = '/';
+}
+
+/* GetLastError as the errno libuv gives (uv_translate_sys_error) */
+static int werr(void)
+{
+	DWORD e = GetLastError();
+	errno = e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND || e == ERROR_INVALID_DRIVE ? ENOENT
+	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EPERM
+	      : e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS ? EEXIST
+	      : e == ERROR_DIR_NOT_EMPTY ? ENOTEMPTY
+	      : e == ERROR_SHARING_VIOLATION || e == ERROR_LOCK_VIOLATION ? EBUSY
+	      : e == ERROR_NOT_SAME_DEVICE ? EXDEV
+	      : e == ERROR_INVALID_NAME || e == ERROR_DIRECTORY ? ENOENT
+	      : e == ERROR_DISK_FULL || e == ERROR_HANDLE_DISK_FULL ? ENOSPC
+	      : e == ERROR_FILENAME_EXCED_RANGE ? ENAMETOOLONG : EIO;
+	return -1;
+}
+
+static int wpath(const char *p, wchar_t *w)
+{
+	char t[PATH_MAX];
+	os_path(p, t, sizeof t);
+	return MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, t, -1, w, PATH_MAX) ? 0 : (errno = ENOENT, -1);
+}
+
+typedef struct { HANDLE h; WIN32_FIND_DATAW f; int more; } DIR;
+struct dirent { char d_name[MAX_PATH * 3]; };
+
+static DIR *w_opendir(const char *p)
+{
+	char t[PATH_MAX];
+	wchar_t w[PATH_MAX];
+	snprintf(t, sizeof t, "%s/*", p);
+	DIR *d = wpath(t, w) ? NULL : malloc(sizeof *d);
+	if (d && (d->h = FindFirstFileExW(w, FindExInfoBasic, &d->f, FindExSearchNameMatch, NULL, 0)) == INVALID_HANDLE_VALUE) {
+		werr();
+		free(d);
+		return NULL;
+	}
+	if (d) d->more = 1;
+	return d;
+}
+
+static struct dirent *w_readdir(DIR *d)
+{
+	static struct dirent e;
+	for (; d->more; d->more = FindNextFileW(d->h, &d->f))
+		if (WideCharToMultiByte(CP_UTF8, 0, d->f.cFileName, -1, e.d_name, sizeof e.d_name, NULL, NULL)) {
+			d->more = FindNextFileW(d->h, &d->f);
+			return &e;
+		}
+	return NULL;
+}
+
+static int w_closedir(DIR *d) { FindClose(d->h); free(d); return 0; }
+
+/* lstat: a symbolic link or junction is a link (libuv's fs__stat_handle) */
+#define S_IFLNK 0120000
+#define S_ISLNK(m) (((m) & S_IFMT) == S_IFLNK)
+static int w_lstat(const char *p, struct stat *st)
+{
+	wchar_t w[PATH_MAX];
+	WIN32_FIND_DATAW f;
+	HANDLE h = wpath(p, w) ? INVALID_HANDLE_VALUE : FindFirstFileW(w, &f);
+	if (h == INVALID_HANDLE_VALUE) return werr();
+	FindClose(h);
+	memset(st, 0, sizeof *st);
+	int link = f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT
+	           && (f.dwReserved0 == IO_REPARSE_TAG_SYMLINK || f.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+	st->st_mode = link ? S_IFLNK : f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? S_IFDIR | 0755 : S_IFREG | 0644;
+	return 0;
+}
+
+/* the target, opened through the link */
+static HANDLE target(const char *p)
+{
+	wchar_t w[PATH_MAX];
+	HANDLE h = wpath(p, w) ? INVALID_HANDLE_VALUE
+	         : CreateFileW(w, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+	if (h == INVALID_HANDLE_VALUE) werr();
+	return h;
+}
+
+static int w_stat(const char *p, struct stat *st)
+{
+	BY_HANDLE_FILE_INFORMATION i;
+	HANDLE h = target(p);
+	if (h == INVALID_HANDLE_VALUE) return -1;
+	int ok = GetFileInformationByHandle(h, &i);
+	CloseHandle(h);
+	if (!ok) return werr();
+	memset(st, 0, sizeof *st);
+	st->st_mode = i.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY ? S_IFDIR | 0755 : S_IFREG | 0644;
+	return 0;
+}
+
+/* the target's full name (GetFinalPathNameByHandleW, without \\?\):
+   what the link holds is not readable without the DDK's reparse buffer */
+static ssize_t w_readlink(const char *p, char *out, size_t cap)
+{
+	wchar_t w[PATH_MAX];
+	HANDLE h = target(p);
+	if (h == INVALID_HANDLE_VALUE) return -1;
+	DWORD n = GetFinalPathNameByHandleW(h, w, PATH_MAX, 0);
+	CloseHandle(h);
+	if (!n || n >= PATH_MAX) return werr();
+	int k = WideCharToMultiByte(CP_UTF8, 0, w + (wcsncmp(w, L"\\\\?\\", 4) ? 0 : 4), -1, out, (int)cap, NULL, NULL);
+	return k ? k - 1 : werr();
+}
+
+static int w_symlink(const char *to, const char *p)
+{
+	wchar_t w[PATH_MAX], t[PATH_MAX];
+	struct stat st;
+	int dir = !w_stat(to, &st) && S_ISDIR(st.st_mode);
+	if (wpath(p, w) || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, to, -1, t, PATH_MAX) == 0) return -1;
+	/* 2: SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE (Developer Mode) */
+	return CreateSymbolicLinkW(w, t, (dir ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0) | 2) ? 0 : werr();
+}
+
+#define W1(name, call) static int name(const char *p) { wchar_t w[PATH_MAX]; return wpath(p, w) ? -1 : call ? 0 : werr(); }
+W1(w_mkdir, CreateDirectoryW(w, NULL))
+W1(w_rmdir, RemoveDirectoryW(w))
+/* uv_fs_unlink: a read-only file made writable first, a link to a
+   directory removed as a directory */
+static int w_unlink(const char *p)
+{
+	wchar_t w[PATH_MAX];
+	if (wpath(p, w)) return -1;
+	DWORD a = GetFileAttributesW(w);
+	if (a == INVALID_FILE_ATTRIBUTES) return werr();
+	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(w, a & ~(DWORD)FILE_ATTRIBUTE_READONLY);
+	return (a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w)) ? 0 : werr();
+}
+static int w_rename(const char *a, const char *b)
+{
+	wchar_t w[PATH_MAX], v[PATH_MAX];
+	return wpath(a, w) || wpath(b, v) ? -1 : MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING) ? 0 : werr();
+}
+
+/* a new empty file, or the one there (run's create) */
+static int w_open(const char *p, int flags, int mode)
+{
+	wchar_t w[PATH_MAX];
+	return wpath(p, w) ? -1 : _wopen(w, flags, mode);
+}
+
+/* the cwd in oil's spelling */
+static char *w_getcwd(char *out, size_t cap)
+{
+	wchar_t w[PATH_MAX];
+	char t[PATH_MAX];
+	DWORD n = GetCurrentDirectoryW(PATH_MAX, w);
+	if (!n || n >= PATH_MAX || !WideCharToMultiByte(CP_UTF8, 0, w, -1, t, sizeof t, NULL, NULL)) return werr(), NULL;
+	posix_path(t, out, cap);
+	return out;
+}
+#define opendir w_opendir
+#define readdir w_readdir
+#define closedir w_closedir
+#define lstat w_lstat
+#define stat(p, st) w_stat(p, st)
+#define readlink w_readlink
+#define symlink w_symlink
+#define mkdir(p, mode) w_mkdir(p)
+#define rmdir w_rmdir
+#define unlink w_unlink
+#define rename w_rename
+#define open w_open
+#define getcwd w_getcwd
+#else
+/* the same on POSIX: a copy, cut to cap */
+static void os_path(const char *p, char *out, size_t cap)
+{
+	size_t n = strlen(p);
+	n = n < cap ? n : cap - 1;
+	memcpy(out, p, n);
+	out[n] = 0;
+}
+#define posix_path os_path
+#endif
 
 /* cache.lua: entries by id; dir NULL once forgotten.  old marks the
    entries of a directory being read again (tmp_url_directory). */
@@ -185,7 +396,9 @@ enum { D_NEW = 'n', D_DELETE = 'd' };
 static char *trim(const char *s, size_t n)
 {
 	n = match_trim(&s, n);
-	return strndup(s, n);
+	char *t = malloc(n + 1);   /* strndup: not in Windows' C library */
+	if (t) memcpy(t, s, n), t[n] = 0;
+	return t;
 }
 
 /* parsedir: a trailing '/' makes a directory */
@@ -233,6 +446,29 @@ static void push_err(Out *o, const char *msg, int buf, long line)
 	o->err[o->nerr++] = (OilError){ msg, buf, line };
 }
 
+long oil_head(const char *l, size_t n, size_t *name)
+{
+	if (n < 2 || l[0] != '/' || l[1] < '0' || l[1] > '9') return -1;
+	/* parse_line: ^/(%d+) (.+)$, then the icon column ^(%S+)%s+(.*)$ */
+	/* Lua's tonumber of a long id is a float no entry has: saturate */
+	const char *d = l + 1;
+	long v = match_num(&d, l + n);
+	size_t i = (size_t)(d - l);
+	if (i + 1 >= n || l[i] != ' ') return -2;
+	size_t r = ++i;
+	while (r < n && match_space((unsigned char)l[r])) r++;
+	/* parse_col's empty column: "-" and blanks */
+	size_t q = r;
+	if (q < n && l[q] == '-' && q + 1 < n && match_space((unsigned char)l[q + 1])) q++;
+	else {
+		while (q < n && !match_space((unsigned char)l[q])) q++;
+		if (q == r || q == n) return -3;
+	}
+	while (q < n && match_space((unsigned char)l[q])) q++;
+	*name = q;
+	return v;
+}
+
 /* parser.lua's M.parse for one buffer */
 static int parse(Out *o, int buf, const char *dir, const char *text, size_t len)
 {
@@ -249,26 +485,10 @@ static int parse(Out *o, int buf, const char *dir, const char *text, size_t len)
 		p += n + (z != NULL);
 		char *name = NULL, *link = NULL;
 		int etype, id = -1, isdir;
-		if (n >= 2 && l[0] == '/' && l[1] >= '0' && l[1] <= '9') {
-			/* parse_line: ^/(%d+) (.+)$, then the icon column ^(%S+)%s+(.*)$ */
-			/* Lua's tonumber of a long id is a float no entry has: saturate */
-			const char *d = l + 1;
-			long v = match_num(&d, l + n);
-			size_t i = (size_t)(d - l);
-			if (i + 1 >= n || l[i] != ' ') { push_err(o, "Malformed ID at start of line", buf, ln); continue; }
-			i++;
-			size_t r = i;
-			while (r < n && match_space((unsigned char)l[r])) r++;
-			/* parse_col's empty column: "-" and blanks */
-			size_t q = r;
-			if (q < n && l[q] == '-' && q + 1 < n && match_space((unsigned char)l[q + 1])) {
-				q++;
-				while (q < n && match_space((unsigned char)l[q])) q++;
-			} else {
-				while (q < n && !match_space((unsigned char)l[q])) q++;
-				if (q == r || q == n) { push_err(o, "Parsing icon failed", buf, ln); continue; }
-				while (q < n && match_space((unsigned char)l[q])) q++;
-			}
+		size_t q;
+		long v = oil_head(l, n, &q);
+		if (v < -1) { push_err(o, v == -2 ? "Malformed ID at start of line" : "Parsing icon failed", buf, ln); continue; }
+		if (v >= 0) {
 			if (!(name = trim(l + q, n - q))) goto out;
 			isdir = parsedir(name);
 			int noname = !name[0];       /* "/" alone too: parsedir first */
@@ -701,6 +921,13 @@ static int rm_r(int type, const char *p)
 }
 
 /* uv_fs_copyfile with excl: a new file with the source's bytes and mode */
+#ifdef _WIN32
+static int copyfile(const char *src, const char *dst)
+{
+	wchar_t w[PATH_MAX], v[PATH_MAX];
+	return wpath(src, w) || wpath(dst, v) ? fail(src, dst) : !CopyFileW(w, v, TRUE) ? (werr(), fail(src, dst)) : 0;
+}
+#else
 static int copyfile(const char *src, const char *dst)
 {
 	struct stat st;
@@ -721,6 +948,7 @@ out:
 	if (rc && out >= 0) unlink(dst);
 	return rc;
 }
+#endif
 
 static int cp_r(int type, const char *src, const char *dst)
 {
@@ -810,4 +1038,287 @@ int oil_follow(const OilAction *a, char *path, size_t cap)
 	snprintf(path, cap, "%s", t);
 	return 1;
 }
+
+/* --- the buffer "oil:///abs/dir/" (view.lua), its maps (actions.lua,
+   my-nvim's q) and its save (init.lua's BufWriteCmd) --- */
+
+/* an oil buffer's directory, NULL for any other buffer */
+static const char *dir_of(const Buf *b) { return b->path && !strncmp(b->path, "oil://", 6) ? b->path + 6 : NULL; }
+
+/* constrain_cursor "editable": never left of the name */
+void tools_moved(Editor *e)
+{
+	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
+	static int was;
+	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
+	was = e->mode;
+	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
+	size_t n, q;
+	const char *l = (const char *)core_line(e, e->win->line, &n);
+	if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);
+}
+
+/* render_buffer: the directory from the cache (read again first if
+   fetch), the cursor on the entry called name if it is there (view.lua's
+   last_cursor_entry), else on the line it was on.  A fill drops the undo
+   history, as oil's undolevels -1 around it does. */
+static int render(Editor *e, Buf *b, const char *name, int fetch)
+{
+	const char *d = dir_of(b);
+	char *s;
+	size_t n, line = SIZE_MAX, q;
+	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
+	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
+	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
+		k = strcspn(s + p, "\n");
+		long v = oil_head(s + p, k, &q);
+		if (v > 0 && !strcmp(E[v].name, name)) line = l;
+	}
+	core_buf_fill(e, b, s, n, line);
+	free(s);
+	if (e->buf == b) tools_moved(e);
+	return 0;
+}
+
+/* w:oil_original_buffer, for q: what a window showed before oil */
+typedef struct { const Win *w; int nr; } Orig;
+static Orig orig[16];
+static int norig;
+
+/* this window's newest, if that buffer is still there */
+static Buf *orig_of(Editor *e)
+{
+	for (int k = 1; k <= 16 && k <= norig; k++) {
+		const Orig *o = &orig[(norig - k) % 16];
+		if (o->w == e->win) return core_buf_find(e, o->nr);
+	}
+	return NULL;
+}
+
+static int show(Editor *e, const char *d, const char *name)
+{
+	char url[PATH_MAX + 8];
+	snprintf(url, sizeof url, "oil://%s", d);
+	Buf *b = e->bufs;
+	while (b && !(b->path && !strcmp(b->path, url))) b = b->next;
+	if (!dir_of(e->buf)) orig[norig++ % 16] = (Orig){ e->win, e->buf->nr };
+	if (b ? core_buf_enter(e, b) : core_edit_file(e, "", 0)) return -1;
+	b = e->buf;
+	/* BufEnter: the alternate file is the buffer before oil */
+	Buf *o = orig_of(e);
+	if (o) e->win->alt = o;
+	if (!b->path) {
+		if (!(b->path = b->full = strdup(url))) { core_msg(e, "out of memory"); return -1; }
+		b->syn = syntax_open(url, b->text);
+		b->concealcursor = "nvic";
+	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */
+	return render(e, b, name, 1);
+}
+
+int tools_oil(Editor *e, const char *dir)
+{
+	char d[PATH_MAX + 1], name[PATH_MAX] = "", full[PATH_MAX];
+	const char *cur = dir_of(e->buf), *f = cur ? cur : e->buf->full, *s;
+	if (f && !cur) posix_path(f, full, sizeof full), f = full;
+	if (dir) posix_path(dir, d, sizeof d - 1);
+	else if (cur && !cur[1]) strcpy(d, "/");   /* above / is / (oil's parse_url) */
+	else if (f && (s = strrchr(f, '/')) && (s[1] || s > f)) {
+		/* get_buffer_parent_url: above an oil buffer's directory, a file's
+		   own; the cursor goes to the name it came from */
+		size_t k = strlen(f) - (cur && f[1]);   /* "/a/b/": "/a/b" */
+		for (s = f + k; s > f && s[-1] != '/'; s--) {}
+		snprintf(name, sizeof name, "%.*s", (int)(f + k - s), s);
+		snprintf(d, sizeof d - 1, "%.*s", (int)(s - f), f);
+	} else if (!getcwd(d, sizeof d - 1)) { core_msg(e, "%s", oil_errname(errno)); return -1; }
+	size_t k = strlen(d);
+	if (!k || d[k - 1] != '/') d[k] = '/', d[k + 1] = 0;
+	return show(e, d, name);
+}
+
+/* the actions waiting for an answer in confirmation.lua's float, or a
+   changed buffer to drop on C-l (refresh's "Discard changes?") */
+static struct { OilAction *a; int n; Buf *discard; } C;
+static char **fl;
+static int nfl, wfl, top;
+
+/* fs.shorten_path: under the cwd relative, else under ~ as ~/, whichever is shorter */
+static void short_path(char *out, size_t cap, const char *p, int dir)
+{
+	char cwd[PATH_MAX], h[PATH_MAX] = "", t[2 * PATH_MAX];
+	const char *r = p, *home = getenv("HOME");
+#ifdef _WIN32
+	if (!home) home = getenv("USERPROFILE");   /* uv_os_homedir */
 #endif
+	size_t n = strlen(p), k;
+	if (home) posix_path(home, h, sizeof h);
+	if (getcwd(cwd, sizeof cwd) && (r = path_rel(cwd, strlen(cwd), p, &n)) == p) n = strlen(p);
+	if (!n) r = ".", n = 1;
+	if ((k = strlen(h)) && !strncmp(p, h, k) && (p[k] == '/' || !p[k]) && (r == p || strlen(p) - k + 1 < n))
+		snprintf(t, sizeof t, "~%s%s", p + k, dir ? "/" : "");
+	else snprintf(t, sizeof t, "%.*s%s", (int)n, r, dir ? "/" : "");
+	os_path(t, out, cap);
+}
+
+/* the answer: y runs the actions and shows every oil buffer from the
+   cache again (rerender_all_oil_buffers), n keeps the edits */
+static void answer(Editor *e, int yes)
+{
+	if (C.discard && yes) render(e, C.discard, NULL, 1);
+	if (C.n && yes) {
+		int done;
+		const char *err = oil_apply(C.a, C.n, &done);
+		for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);
+		if (err) core_msg(e, "%s", err);
+	}
+	oil_free(C.a, C.n);
+	while (nfl) free(fl[--nfl]);
+	free(fl);
+	fl = NULL; C.a = NULL; C.n = 0; C.discard = NULL;
+	core_changed = 1;
+}
+
+/* the float's lines (confirmation.lua): the actions as render_action
+   words them, made once when it opens; top is the first one shown, as
+   j and k scroll oil's float */
+static void float_lines(Editor *e)
+{
+	nfl = top = 0, wfl = 22;
+	if (!(fl = calloc((size_t)C.n + 1, sizeof *fl)) || (C.discard && !(fl[nfl++] = strdup("Discard changes?")))) goto oom;
+	for (int i = 0; i < C.n; i++) {
+		const OilAction *a = &C.a[i];
+		char s[PATH_MAX + 2], t[PATH_MAX + 2];
+		static const char *const verb[] = { ['c'] = "CREATE", ['d'] = "DELETE", ['m'] = "  MOVE", ['y'] = "  COPY" };
+		short_path(s, sizeof s, a->src, a->etype == OIL_DIR);
+		if (a->dst) short_path(t, sizeof t, a->dst, a->etype == OIL_DIR);
+		const char *to = a->dst ? t : a->link ? a->link : "";
+		size_t n = strlen(s) + strlen(to) + 12;
+		if (!(fl[nfl] = malloc(n))) goto oom;
+		snprintf(fl[nfl++], n, "%s %s%s%s", verb[a->type], s, *to ? " -> " : "", to);
+	}
+	for (int i = 0; i < nfl; i++) {
+		int w = grid_width(fl[i], strlen(fl[i])) + 2;
+		if (w > wfl) wfl = w;
+	}
+	core_changed = 1;
+	return;
+oom:
+	answer(e, 0);
+	core_msg(e, "out of memory");
+}
+
+/* try_write_changes: the actions of every changed oil buffer at once */
+int tools_write(Editor *e, Buf *b)
+{
+	(void)b;
+	int nb = 0, nerr = 0;
+	for (Buf *x = e->bufs; x; x = x->next) nb += dir_of(x) && core_modified(x);
+	Buf **bs = calloc((size_t)nb + 1, sizeof *bs);
+	const char **dirs = calloc((size_t)nb + 1, sizeof *dirs);
+	char **text = calloc((size_t)nb + 1, sizeof *text);
+	size_t *len = calloc((size_t)nb + 1, sizeof *len);
+	OilError *err = NULL;
+	int n = -1, i = 0;
+	if (bs && dirs && text && len) {
+		for (Buf *x = e->bufs; x; x = x->next)
+			if (dir_of(x) && core_modified(x)) {
+				bs[i] = x; dirs[i] = dir_of(x); len[i] = text_len(x->text);
+				if (!(text[i] = malloc(len[i] + 1))) break;
+				text_read(x->text, 0, text[i], len[i]);
+				i++;
+			}
+		if (i == nb) n = oil_actions(nb, dirs, (const char *const *)text, len, &C.a, &err, &nerr);
+	}
+	if (n < 0 && nerr) {
+		/* to the first error, in this buffer if it has one; an order
+		   that cannot be (buf -1) is in none */
+		int k = 0;
+		while (k < nerr && (err[k].buf < 0 || bs[err[k].buf] != e->buf)) k++;
+		if (k == nerr) k = 0;
+		if (err[k].buf >= 0 && !core_buf_enter(e, bs[err[k].buf])) core_goto(e, (size_t)err[k].line, 0);
+		core_msg(e, "%s", err[k].msg);
+	} else if (n < 0) core_msg(e, "out of memory");
+	else if (!n) for (int j = 0; j < nb; j++) render(e, bs[j], NULL, 0);
+	else C.n = n, float_lines(e);
+	free(err);
+	while (i--) free(text[i]);
+	free(bs); free(dirs); free(text); free(len);
+	return n < 0 ? -1 : 0;
+}
+
+/* select: Enter here, C-s in a vertical split, C-h a split, C-t a new
+   frame; a line not saved yet saves first (prompt_save_on_select_new_entry) */
+static void open_entry(Editor *e, int k)
+{
+	size_t n, q;
+	const char *l = (const char *)core_line(e, e->win->line, &n), *d = dir_of(e->buf);
+	long v = oil_head(l, n, &q);
+	char *name = v >= 0 ? trim(l + q, n - q) : NULL, *to = name ? strstr(name, " -> ") : NULL;
+	if (to) *to = 0;   /* a link's name, without its target */
+	if (name) parsedir(name);
+	int same = v == 0 || (v > 0 && v < nE && E[v].dir && name && !strcmp(E[v].dir, d) && !strcmp(E[v].name, name));
+	if (!same) { free(name); if (v < -1 || n) tools_write(e, e->buf); return; }
+	char p[PATH_MAX + 1];
+	int isdir = !v || E[v].type == OIL_DIR || E[v].linkdir;
+	snprintf(p, sizeof p, "%s%s%s", d, v ? name : "", isdir ? "/" : "");
+	free(name);
+	if (k == 19 || k == 8 ? core_split(e, k == 19, 0) : k == 20 ? core_tabnew(e, NULL) : 0) return;
+	if (!v) tools_oil(e, NULL);
+	else if (isdir) show(e, p, NULL);
+	else {
+		char o[PATH_MAX + 1];
+		os_path(p, o, sizeof o);
+		core_edit_file(e, o, 0);
+	}
+}
+
+/* actions.close: back to the buffer before oil, else :bprev and the oil
+   buffer deleted */
+static void close_oil(Editor *e)
+{
+	int nr = e->buf->nr;
+	Buf *o = orig_of(e);
+	if (o) { core_buf_enter(e, o); return; }
+	if (!core_buf_next(e, -1) && e->buf->nr == nr) core_edit_file(e, "", 1);
+	core_buf_delete(e, nr, 1);
+}
+
+int tools_oil_key(Editor *e, int k)
+{
+	if (C.n || C.discard) {
+		int c = k > 0 && k < 128 ? k : 1;   /* strchr finds a NUL too */
+		if (strchr("yYoO", c)) answer(e, 1);
+		else if (strchr("nNcCq", c) || k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);
+		else if (c == 'j' || c == 'k') top += c == 'j' ? 1 : -1, core_changed = 1;
+		return 1;
+	}
+	char cwd[PATH_MAX];
+	if (!dir_of(e->buf) || e->mode != MODE_NORMAL || e->ks.visual) return 0;
+	switch (k) {
+	case KEY_ENTER: case 19: case 8: case 20: open_entry(e, k); return 1;
+	case 'q': case KEY_CTRL_C: close_oil(e); return 1;
+	case 12:   /* C-l refresh */
+		if (core_modified(e->buf)) C.discard = e->buf, float_lines(e);
+		else render(e, e->buf, NULL, 1);
+		return 1;
+	case '_': return getcwd(cwd, sizeof cwd) ? tools_oil(e, cwd) : 0, 1;
+	}
+	return 0;
+}
+
+/* the float over the windows, its lines then [Y]es and [N]o, centred;
+   lines past its height scroll, the title says where */
+void oil_draw(Editor *e, Grid *g)
+{
+	if (!C.n && !C.discard) return;
+	int w = wfl < e->cols - 2 ? wfl : e->cols - 2, h = nfl + 4 < e->rows - 1 ? nfl + 4 : e->rows - 1, n = h - 4;
+	top = top < nfl - n ? top : nfl - n;
+	top = top > 0 ? top : 0;
+	Box b = { (e->rows - 1 - h) / 2, (e->cols - w - 2) / 2, h, w + 2 };
+	char t[64];
+	snprintf(t, sizeof t, "%d-%d of %d, j k", top + 1, top + n, nfl);
+	grid_blank(g, b.y, b.x, b.h, b.w);
+	box_border(g, b, n < nfl ? t : NULL);
+	for (int i = 0; i < n; i++) grid_puts(g, b.y + 1 + i, b.x + 1, b.x + b.w - 1, fl[top + i], strlen(fl[top + i]), ATTR_NONE, FACE_NONE);
+	static const char yn[] = "[Y]es    [N]o";
+	grid_puts(g, b.y + h - 2, b.x + 1 + (w - (int)sizeof yn + 1) / 2, b.x + b.w - 1, yn, sizeof yn - 1, ATTR_NONE, FACE_NONE);
+}

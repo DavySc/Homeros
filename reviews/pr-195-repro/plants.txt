@@ -1,0 +1,15 @@
+rv1 :e! does not force~test TESTS="tools_oilbuf keys_map"~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
+rv2 n to "Discard changes?" discards~test TESTS=tools_oilbuf~~src/tools/oil.c~if (C.discard && yes) render~if (C.discard) render
+rv3 Esc in the float answers yes~test TESTS=tools_oilbuf~~src/tools/oil.c~|| k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);~|| k == KEY_ESC || k == KEY_CTRL_C) answer(e, k == KEY_ESC);
+rv4 after a save only the current file manager buffer is shown again~test TESTS=tools_oilbuf~~src/tools/oil.c~for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);¶		if (err)~for (Buf *x = e->bufs; x; x = x->next) if (x == e->buf) render(e, x, NULL, 0);¶		if (err)
+rv5 Enter on a link to a directory opens it as a file~test TESTS=tools_oilbuf~~src/tools/oil.c~E[v].type == OIL_DIR || E[v].linkdir;~E[v].type == OIL_DIR;
+rv6 a failed action's error not shown~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (err) core_msg(e, "%s", err);~
+rv7 the float never shortens a path under home~test TESTS=tools_oilbuf~~src/tools/oil.c~(r == p || strlen(p) - k + 1 < n))~0 && (r == p || strlen(p) - k + 1 < n))
+rv8 a directory that cannot be read says nothing~test TESTS=tools_oilbuf~~src/tools/oil.c~if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);~if (fetch) oil_list(d);
+rv9 :w saves only the buffer it is typed in~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (dir_of(x) && core_modified(x)) {¶				bs[i] = x;~			if (dir_of(x) && core_modified(x) && (x == b || nb == 1)) {¶				bs[i] = x;
+rv10 a delete follows a link into its target~test TESTS="tools_oil tools_oilbuf"~~src/tools/oil.c~rc = lstat(q, &st) ? fail(q, NULL) : rm_r(~rc = stat(q, &st) ? fail(q, NULL) : rm_r(
+rv11 the float's keys go to the buffer too~test TESTS=tools_oilbuf~~src/tools/oil.c~		else if (strchr("nNcCq", c) || k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);¶		return 1;~		else if (strchr("nNcCq", c) || k == KEY_ESC || k == KEY_CTRL_C) answer(e, 0);¶		return strchr("yYoOnNcCq", c) != NULL;
+rv12 keys in Visual mode taken by the file manager~test TESTS=tools_oilbuf~~src/tools/oil.c~|| e->mode != MODE_NORMAL || e->ks.visual) return 0;~|| e->mode != MODE_NORMAL) return 0;
+w1 Windows: a link is a directory to delete through~win WIN=tools~~src/tools/oil.c~	int link = f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT~	int link = 0 && f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT
+w2 Windows: a delete maps every error to EIO~win WIN=tools~~src/tools/oil.c~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EPERM~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EIO
+w3 Windows: a drive's root /C not turned into C:\~win WIN=tools~~src/tools/oil.c~p[2] ? p + 2 : "/");~p[2] ? p + 2 : "");

@@ -286,6 +286,15 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
+	/* the undo history went with the text, as undolevels -1 drops it;
+	   the buffer is as written (the file manager's, which edits it) */
+	Undo *u = undo_new();
+	if (u) {
+		undo_free(b->undo);
+		b->undo = u;
+		undo_hook(u, undo_seen, b);
+		b->saved_seq = undo_seq(u);
+	}
 	b->flags &= ~(unsigned)CORE_EMPTY;
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
 	FOR_ALL_TAB_WINDOWS(e, w)   /* a frame that shows b too: drawn by its own OS window */
@@ -1030,6 +1039,8 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			core_msg(e, "E37: No write since last change (add ! to override)");
 			return -1;
 		}
+		/* the file manager's BufReadCmd: its directory listed again */
+		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);
 		char *data;
 		size_t n, len = text_len(b->text);
 		FileId id;
@@ -1573,6 +1584,8 @@ int core_write(Editor *e, Buf *b, int force)
 {
 	char kept[4096];
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
+	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
+	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
 	keys_write_pre(e, b);
 	/* an empty buffer (ML_EMPTY) writes no bytes, not one empty line */
 	size_t n = b->flags & CORE_EMPTY ? 0 : text_len(b->text) - (b->noeol ? 1 : 0);

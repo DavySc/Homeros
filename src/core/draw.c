@@ -478,10 +478,14 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	int mh = keys_hl(e, w, l, 0, &ms, &mz);
 	/* conceal (win_line(): conceallevel=2, concealcursor=""): spans drawn
 	   as one character or none, but not on the current window's cursor
-	   line nor in the Visual area; off counts the cells they freed on row
-	   orow, which a Tab gives back (fix_for_boguscols()) */
+	   line unless 'concealcursor' has the mode, nor in the Visual area;
+	   off counts the cells they freed on row orow, which a Tab gives back
+	   (fix_for_boguscols()) */
 	Conceal cs[64];
-	size_t nc = syn && w->conceal && !(w == typing && l == w->line) && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
+	const char *cm = w->buf->concealcursor;
+	int hide = !(w == typing && l == w->line)
+	        || (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));
+	size_t nc = syn && w->conceal && hide && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
 	       ci = 0, off = 0;
 	int orow = r;
 	/* the diagnostics' underline: [a, z) of those over the line
@@ -553,6 +557,9 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			if (!w->wrap && d - off >= (size_t)tw) { drawn = 2; break; }
 			if (row >= w->h) { drawn = 0; break; }
 			int c = nw + (int)(w->wrap ? d % (size_t)tw : d) - (int)off;
+			/* a concealed cursor line (concealcursor): the cursor where its
+			   character is drawn, as win_line() moves w_wcol */
+			if (nc && !j && w == typing && l == w->line && i == w->col) w->frame->s.wcol = c;
 			unsigned char face = faced ? fc[i - f0] : 0;
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
@@ -593,6 +600,12 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			} else put_cell(g, w, row, c, s, k, j - lead, cn, face, vis ? vis : sb, ul);
 		}
 		i += k;
+	}
+	/* and past the line's end (Insert mode's A): after its last cell */
+	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {
+		size_t d = v - skip;
+		int row = w->wrap ? r + (int)(d / (size_t)tw) : r;
+		w->frame->s.wcol = nw + (int)(w->wrap ? d % (size_t)tw : d) - (row == orow ? (int)off : 0);
 	}
 	/* win_line(): "Invert at least one char" where the area starts at the
 	   line's end (a blank cell; in block mode only on the lines of its two
