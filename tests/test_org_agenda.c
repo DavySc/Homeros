@@ -393,6 +393,22 @@ static const struct {
 	  "Press ‘C-u r’ to search again\n"
 	  "  a:          TODO a :x:\n",
 	  "- - a 0" },
+	/* a habit's graph after a short link: its hidden ]] takes no column */
+	{ 1, { { "a.org", "* TODO [[https://x.org]] report on the week that went by\n"
+	      "SCHEDULED: <2025-11-14 Fri .+1d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          TODO [[https://x.org]] report on the wee                     !       \n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 68 -" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"
