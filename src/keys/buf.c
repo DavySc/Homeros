@@ -401,14 +401,14 @@ void adjust_cursor_eol(void)
 
 void buf_changed(void) { gen++; }
 /* changed_common()'s check_visual_pos(): a change while Visual mode is on
-   (a drag in Insert mode starts it) keeps its start on its line's text.
-   Its other half, a start past the last line, needs nothing here: only a
-   Visual p deletes lines under Visual mode, which ends with it (measured:
-   the same as Neovim with it or without) */
+   (a drag or a double click in Insert mode starts it; Backspace there can
+   join its line away) keeps its start on the text */
 static int edited(int r)
 {
 	gen++;
-	if (VIsual_active && VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
+	if (!VIsual_active) return r;
+	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };
+	else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
 	return r;
 }
 

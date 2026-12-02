@@ -94521,5 +94521,201 @@
 6
 ]
 }
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<BS>",
+"<BS>",
+"<BS>",
+"<Esc>",
+"d"
+],
+"nvim": {
+"lines": [
+"one",
+"y"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<BS>",
+"<BS>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+1
+],
+"lines": [
+"one",
+"twy"
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<BS>",
+"<BS>",
+"<BS>",
+"<Esc>",
+"<Esc>",
+"g",
+"v",
+"d"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"one",
+"y"
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<C-w>",
+"<C-w>",
+"<Esc>",
+"d"
+],
+"nvim": {
+"lines": [
+"one",
+"y"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"A",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<C-u>",
+"<C-u>",
+"<Esc>",
+"d"
+],
+"nvim": {
+"lines": [
+"one",
+"y"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,0>",
+"<LeftMouse:2,0>",
+"<BS>",
+"<BS>",
+"<BS>",
+"z",
+"<Esc>",
+"y",
+"<Esc>",
+"P"
+],
+"nvim": {
+"lines": [
+"one",
+"twztwzy"
+],
+"cursor": [
+2,
+2
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"i",
+"<LeftMouse:2,1>",
+"<LeftDrag:2,0>",
+"<BS>",
+"<BS>",
+"<Esc>",
+"d"
+],
+"nvim": {
+"lines": [
+"one",
+"twdo",
+"xy"
+],
+"cursor": [
+2,
+2
+]
+}
+},
+{
+"text": "one\ntwo\nxy\n",
+"keys": [
+"G",
+"0",
+"i",
+"<LeftMouse:2,1>",
+"<LeftDrag:2,2>",
+"<BS>",
+"<BS>",
+"<Esc>",
+"d"
+],
+"nvim": {
+"cursor": [
+2,
+2
+],
+"lines": [
+"one",
+"twdo",
+"xy"
+]
+}
 }
 ]
