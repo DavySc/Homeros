@@ -9,10 +9,6 @@ int org_class(const unsigned (*t)[2], size_t k, unsigned c);
 #define IN(t, c) org_class(t, sizeof t / sizeof *t, c)
 int org_up(int c);   /* ASCII upcase, as case-fold-search compares */
 size_t org_bol(const char *s, size_t p);   /* the start of p's line */
-/* org-entry-get on the headline at h, without inheritance, from its
-   property drawer (the last line naming it, any case): the value's
-   [*a, *z), trimmed; 0 when it has none */
-int org_prop(const char *s, size_t n, size_t h, const char *name, size_t *a, size_t *z);
 /* org.c's readers on any text s (they set its S and N): re-search-backward
    "^\*+ " from p (the match ends by p), ORG_NONE when none; the tags
    ending the line [q, e), as tags() (their first colon, *z after the
