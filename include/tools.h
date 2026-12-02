@@ -1,9 +1,9 @@
 /* Daily tools (package 15, src/tools/): the pickers (snacks.picker in
    Davy's Neovim config: SPC ff smart, fg grep, "," buffers, fr registers,
-   e explorer; the dashboard's files and recent; SPC pp projects), over the
+   the dashboard's files and recent; SPC pp projects), over the
    current file's git project (projectile's root), else the cwd; the
    dashboard and the
-   file manager (oil.nvim: -, SPC pv, :e of a directory); later the
+   file manager (oil.nvim: SPC e (Davy's dired), -, SPC pv); later the
    terminal, SQL, debugger and Claude.  A picker's
    list that changes between keys (rg output arriving) sets core_changed. */
 #ifndef TOOLS_H
@@ -13,7 +13,7 @@
 struct Editor;
 struct Buf;
 
-enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_EXPLORER, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
+enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
 int  tools_pick(struct Editor *e, int what);        /* 0 ok, -1 msg set */
 /* Every key goes here first (main.c), except while a command is half typed
    (e->ks.pending): 1 if an open picker took it (or :make's buffer, Enter),
@@ -27,9 +27,12 @@ void tools_draw(struct Editor *e, Grid *g);
 /* Opens buffer "oil:///abs/dir/" (oil's name); dir NULL is the current
    file's directory.  0 ok, -1 msg set. */
 int  tools_oil(struct Editor *e, const char *dir);
-/* oil's buffer-local normal-mode keys (Enter - _ g. gd ga q C-l C-p): keys
-   call it in an oil:// buffer with nothing pending.  1 taken. */
+/* oil's buffer-local normal-mode keys (Enter C-s C-h C-t _ q C-c C-l), and
+   the answer to its confirmation float: tools_key asks it first.  1 taken. */
 int  tools_oil_key(struct Editor *e, int key);
+/* CursorMoved, after each key: the file manager keeps the cursor on a
+   name (oil's constrain_cursor "editable"). */
+void tools_moved(struct Editor *e);
 /* :w of an oil:// buffer applies its edits (oil's BufWriteCmd); core_write
    calls it.  0 ok, -1 msg set. */
 int  tools_write(struct Editor *e, struct Buf *b);

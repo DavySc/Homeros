@@ -1,0 +1,15 @@
+review: an SVG of no size rasterised~test TESTS=image~~src/image/image.c~im && im->width >= 1 && im->height >= 1 && im->width~im && im->width
+review: a directory longer than the batch holds~test TESTS=image~~src/image/latex.c~	if (strlen(dir) >= sizeof b.dir) return NULL;~
+review: an unwritable directory opened at every frame~test TESTS=image~~src/image/latex.c~			mark(h, 2);¶			return NULL;~			return NULL;
+review: the previews' directory not made~test TESTS=image~~src/image/latex.c~file_mkdirs(name(f, dir, 0, 0, "tex"));~name(f, dir, 0, 0, "tex");
+review: a fragment that fails alone stays to be tried~test TESTS=image~~src/image/latex.c~if (bad[i].h == h) { bad[i].k = k; return; }~if (bad[i].h == h) return;
+review: a batch started by a fragment to go alone takes others~test TESTS=image~~src/image/latex.c~	b.alone = k;~
+review: dvisvgm's state kept after the batch~test TESTS=image~~src/image/latex.c~b.n = b.svg = 0;~b.n = 0;
+review: dvisvgm run again when it ends~test TESTS=image~~src/image/latex.c~if (!n && !b.svg) {~if (!n) {
+review: latex's exit code ignored~test TESTS=image~~src/image/latex.c~if (!n && !b.svg) {~if (!b.svg) {
+review: the colour's high byte in the name and the page~test TESTS=image~~src/image/latex.c~(unsigned)(fg & 0xffffff)~(unsigned)fg
+review: an SVG's size cut, not rounded~test TESTS=image~~src/image/image.c~*w = r ? (int)(im->width + .5f) : 0;~*w = r ? (int)im->width : 0;
+review: a failed batch's extra page stays~test TESTS=image~~src/image/latex.c~for (int i = 0; i <= b.n; i++) remove~for (int i = 0; i < b.n; i++) remove
+review: a file named .svg only by its last letters~test TESTS=image~~src/image/image.c~strcmp(path + l - 4, ".svg")~strcmp(path + l - 3, "svg")
+review: the SVG's NUL not written~test TESTS=image~~src/image/image.c~(z[n] = 0, nsvgParse~(nsvgParse
+review: only the first edge of a diagram drawn~test TESTS=image~~src/image/image.c~if (r && (rgba = malloc((size_t)*w * (size_t)*h * 4))) nsvgRasterize(~{ int e = 0; for (NSVGshape *x = im ? im->shapes : NULL; r && x; x = x->next) if (x->stroke.type && e++) x->strokeWidth = 0, x->stroke.type = 0; }¶		if (r && (rgba = malloc((size_t)*w * (size_t)*h * 4))) nsvgRasterize(

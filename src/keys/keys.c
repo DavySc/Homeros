@@ -24,7 +24,7 @@
 #include "uni.h"
 
 Editor *E;
-int key_stuffed;
+int key_stuffed, key_typed;
 
 typedef struct { int *k; long head, n, cap; } Queue;
 static Queue rb1, rb2, tb;
@@ -102,6 +102,7 @@ static int next(int *k)
 	*k = q->k[q->head++];
 	q->n--;
 	key_stuffed = q != &tb;
+	key_typed = 0;   /* an executed register's keys are not typed either */
 	return 1;
 }
 
@@ -133,7 +134,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
 	{ " c", "+compile" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
-	{ " e", "File Explorer" },
+	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
 	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
@@ -143,7 +144,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
 	{ " o", "+org" }, { " oa", "+agenda" }, { " oaa", "Agenda" }, { " oam", "Match tags" }, { " oaM", "Match TODO tags" },
 	{ " oat", "TODO list" },
-	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager (oil)" },
+	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ "-", "Open parent directory (oil)" },
@@ -423,8 +424,7 @@ static int map(Editor *e, int k)
 		switch (m[0] == '-' ? 'p' : !strcmp(m, " is") ? 's' : m[1]) {
 		case 'f': tools_pick(e, m[2] == 'f' ? PICK_SMART : m[2] == 'g' ? PICK_GREP : PICK_REGISTERS); break;
 		case ',': tools_pick(e, PICK_BUFFERS); break;
-		case 'e': tools_pick(e, PICK_EXPLORER); break;
-		case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
+		case 'e': case 'p': if (m[0] == ' ' && m[2] == 'p') tools_pick(e, PICK_PROJECTS); else tools_oil(e, NULL); break;
 		case 'u': if (m[2] == 'k') kitten_toggle(e);
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;
@@ -531,7 +531,7 @@ void keys_feed(Editor *e, int k, int pending)
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
 	if (reg_recording) record_key(k);
-	key_stuffed = 0;
+	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	key(k, pending || rb1.n || rb2.n || tb.n);
 	while (next(&k)) key(k, pending || rb1.n || rb2.n || tb.n);
@@ -645,11 +645,16 @@ static void ex(void)
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
 	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
-	    agenda = k == 9 && !strncmp(p, "OrgAgenda", 9);
-	if (nohl || ((make || conn || decl || dbg || agenda) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	    agenda = k == 9 && !strncmp(p, "OrgAgenda", 9),
+	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
+	k += (size_t)force;
+	if (nohl || ((make || conn || decl || dbg || edit || agenda) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
+		/* :e[dit][!] [file] (ex_edit()): the file, made when written if
+		   it is not there yet; none is :e, the buffer read again */
+		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
 		else if (decl) sql_declare(E, a);

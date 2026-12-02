@@ -1,0 +1,10 @@
+/tmp/claude-0/rr/fail/b63-t00032.org 
+  org:  b'382 goto 64'
+  ours: b'382 goto 460'
+/tmp/claude-0/rr/fail/b63-t00381.org 
+  org:  b'47 error No match for fuzzy expression: tgt'
+  ours: b'47 offer'
+/tmp/claude-0/rr/fail/b63-t00415.org 
+  org:  b'240 goto 64'
+  ours: b'240 goto 294'
+b seed 63: 3 of 600 differ (and 1 only when Org is asked in a row, 4 Org's stale tags match)

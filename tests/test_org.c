@@ -821,19 +821,19 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "         :PROPERTIES:\n"
 	  "         :ID: 1\n"
 	  "         :END:\n"
-	  "\t :LOGBOOK:\n"
-	  "\t - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t :END:\n"
+	  "         :LOGBOOK:\n"
+	  "         - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "         :END:\n"
 	  "--\n"
 	  "* DONE a\n"
 	  "CLOSED: [2026-11-19 Thu 17:30]\n"
 	  "         :PROPERTIES:\n"
 	  "         :ID: 1\n"
 	  "         :END:\n"
-	  "\t :LOGBOOK:\n"
-	  "\t - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t :END:\n"
+	  "         :LOGBOOK:\n"
+	  "         - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
+	  "         - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "         :END:\n"
 	  "--\n" },
 	{ 0, "rrrr",
 	  "* TODO [#A] COMMENT x\n",
@@ -891,19 +891,19 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "--\n"
 	  "* WAIT a\n"
 	  " \tSCHEDULED: <2026-11-12 Thu +1w>\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n"
 	  "* TODO a\n"
 	  " \tSCHEDULED: <2026-11-19 Thu +1w>\n"
-	  "\t:PROPERTIES:\n"
-	  "\t:LAST_REPEAT: [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :PROPERTIES:\n"
+	  "        :LAST_REPEAT: [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"DONE\"       from \"WAIT\"       [2026-11-19 Thu 17:30]\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n" },
 	{ 0, "r",
 	  "* NEXT a\n"
@@ -914,9 +914,9 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  " \t:PROPERTIES:\n"
 	  " \t:ID: 1\n"
 	  " \t:END:\n"
-	  "\t:LOGBOOK:\n"
-	  "\t- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
-	  "\t:END:\n"
+	  "        :LOGBOOK:\n"
+	  "        - State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
+	  "        :END:\n"
 	  "--\n" },
 	{ 0, "rrr",
 	  "* TODO a\n"
@@ -1084,6 +1084,622 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
 	  ":END:\n"
 	  "--\n" },
+	/* the structure commands (org_struct): promote and demote only the
+	   heading and error at level 1, move a subtree past blank lines, cycle
+	   the priority through none, the heading motions, insert a heading
+	   after the subtree, before the first heading, a TODO heading updating
+	   a recursive COOKIE_DATA parent ("todo" counts under case-fold, not in
+	   org-todo), a cookie in verbatim stays, a checkbox COOKIE_DATA stops
+	   it, toggle a line into a heading and back; the cursor after bare stars, a
+	   limit where COOKIE_DATA is set, the sibling's keyword, the blanks at
+	   the end after planning, a child that cannot move, a keyword at the line's
+	   end gets a space, a last line without its newline moves, a heading
+	   before the first after a blank line, same-level motion stops at the
+	   parent's level */
+	{ 4, "><<<",
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n",
+	  "** TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- 5\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- 4\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- error\n"
+	  "* TODO [#A] head :tag:\n"
+	  "** child\n"
+	  "-- error\n" },
+	{ 13, "KJJJ",
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* c\n",
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "-- 3\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "* c\n"
+	  "-- 13\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "body\n"
+	  "\n"
+	  "* c\n"
+	  "* b\n"
+	  "** b1\n"
+	  "\n"
+	  "-- error\n" },
+	{ 3, "PPPPpp",
+	  "* TODO x\n",
+	  "* TODO [#B] x\n"
+	  "-- 3\n"
+	  "* TODO [#A] x\n"
+	  "-- 3\n"
+	  "* TODO x\n"
+	  "-- 3\n"
+	  "* TODO [#B] x\n"
+	  "-- 3\n"
+	  "* TODO [#C] x\n"
+	  "-- 3\n"
+	  "* TODO x\n"
+	  "-- 3\n" },
+	{ 13, "u]}{[{u",
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n",
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 23\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 17\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- 0\n"
+	  "* a\n"
+	  "** a1\n"
+	  "*** a2\n"
+	  "** a3\n"
+	  "* b\n"
+	  "-- error\n" },
+	{ 2, "ht",
+	  "* a\n"
+	  "\n"
+	  "* b\n"
+	  "body\n",
+	  "* a\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "* b\n"
+	  "body\n"
+	  "-- 7\n"
+	  "* a\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "* TODO \n"
+	  "\n"
+	  "* b\n"
+	  "body\n"
+	  "-- 16\n" },
+	{ 1, "h",
+	  "text\n"
+	  "\n"
+	  "* b\n",
+	  "text\n"
+	  "\n"
+	  "* \n"
+	  "\n"
+	  "\n"
+	  "* b\n"
+	  "-- 8\n" },
+	{ 82, "trl",
+	  "* p [/] [%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n",
+	  "* p [1/3] [33%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "-- 98\n"
+	  "* p [1/2] [50%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** NEXT \n"
+	  "--\n"
+	  "* p [1/2] [50%]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "** todo a\n"
+	  "*** DONE b\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "--\n" },
+	{ 17, "t",
+	  "* p [/] ~[/]~\n"
+	  "** x\n",
+	  "* p [0/1] ~[/]~\n"
+	  "** x\n"
+	  "** TODO \n"
+	  "-- 29\n" },
+	{ 50, "r",
+	  "* p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: checkbox\n"
+	  ":END:\n"
+	  "** TODO a\n",
+	  "* p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: checkbox\n"
+	  ":END:\n"
+	  "** NEXT a\n"
+	  "--\n" },
+	{ 0, "**",
+	  "text line\n"
+	  "* h\n",
+	  "* text line\n"
+	  "* h\n"
+	  "-- 0\n"
+	  "text line\n"
+	  "* h\n"
+	  "-- 0\n" },
+	{ 7, "<>",
+	  "* a\n"
+	  "** \n",
+	  "* a\n"
+	  "* \n"
+	  "-- 6\n"
+	  "* a\n"
+	  "** \n"
+	  "-- 7\n" },
+	{ 70, "t",
+	  "* top [/]\n"
+	  "** p [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "*** x\n",
+	  "* top [/]\n"
+	  "** p [0/1]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo recursive\n"
+	  ":END:\n"
+	  "*** x\n"
+	  "*** TODO \n"
+	  "-- 84\n" },
+	{ 0, "t",
+	  "* NEXT a\n",
+	  "* NEXT a\n"
+	  "* NEXT \n"
+	  "-- 16\n" },
+	{ 34, "P",
+	  "* h\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  "  ",
+	  "* h\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  "  -- error\n" },
+	{ 6, "KJ",
+	  "* a\n"
+	  "** b\n"
+	  "* c\n",
+	  "* a\n"
+	  "** b\n"
+	  "* c\n"
+	  "-- error\n"
+	  "* a\n"
+	  "** b\n"
+	  "* c\n"
+	  "-- error\n" },
+	{ 11, "<>",
+	  "* a\n"
+	  "** TODO\n",
+	  "* a\n"
+	  "* TODO \n"
+	  "-- 10\n"
+	  "* a\n"
+	  "** TODO \n"
+	  "-- 11\n" },
+	{ 0, "J",
+	  "* a\n"
+	  "* b",
+	  "* b\n"
+	  "* a\n"
+	  "-- 4\n" },
+	{ 2, "h",
+	  "\n"
+	  "text\n"
+	  "* b\n",
+	  "\n"
+	  "text\n"
+	  "* \n"
+	  "\n"
+	  "* b\n"
+	  "-- 8\n" },
+	{ 6, "][",
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n",
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n"
+	  "-- 4\n"
+	  "* a\n"
+	  "** a1\n"
+	  "* b\n"
+	  "** b1\n"
+	  "-- 4\n" },
+	/* lists (org-insert-item, org-list-write-struct): split an item at the
+	   cursor, a new item before at the bullet, renumber after it, a counter,
+	   a TODO item's box and its cookies, a descriptive list's " :: ", blank
+	   lines as between the items, a longer bullet shifts the body, blank
+	   lines after the list go, M stops in a table and * on an item, from a
+	   body line, a tab's indentation becomes spaces, a list ended by two
+	   blank lines, an item in a src block is no item, a box with the
+	   bullet's blanks made one, a sublist, the first item's bullet for all,
+	   T before the first item, an item in a drawer */
+	{ 4, "M",
+	  "* h\n"
+	  "- a b\n"
+	  "- c\n",
+	  "* h\n"
+	  "- \n"
+	  "- a b\n"
+	  "- c\n"
+	  "-- 6\n" },
+	{ 0, "M",
+	  "- a\n"
+	  "- b\n",
+	  "- \n"
+	  "- a\n"
+	  "- b\n"
+	  "-- 2\n" },
+	{ 4, "M",
+	  "1. a\n"
+	  "2. b\n",
+	  "1. a\n"
+	  "2. \n"
+	  "3. b\n"
+	  "-- 8\n" },
+	{ 4, "M",
+	  "1. a\n"
+	  "2. [@5] b\n"
+	  "3. c\n",
+	  "1. a\n"
+	  "2. \n"
+	  "5. [@5] b\n"
+	  "6. c\n"
+	  "-- 8\n" },
+	{ 7, "T",
+	  "* h [/]\n"
+	  "- [X] a\n"
+	  "- [ ] b [/]\n"
+	  "  - [X] c\n",
+	  "* h [/]\n"
+	  "- [X] a\n"
+	  "- [ ] b [/]\n"
+	  "  - [X] c\n"
+	  "* TODO \n"
+	  "-- 45\n" },
+	{ 8, "M",
+	  "- t :: d\n"
+	  "- u :: e\n",
+	  "- t :: d\n"
+	  "-  :: \n"
+	  "- u :: e\n"
+	  "-- 11\n" },
+	{ 3, "M",
+	  "- a\n"
+	  "\n"
+	  "- b\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "\n"
+	  "- b\n"
+	  "-- 7\n" },
+	{ 4, "M",
+	  "8. a\n"
+	  "9. b\n"
+	  "   body\n"
+	  "   - sub\n",
+	  "1. a\n"
+	  "2. \n"
+	  "3. b\n"
+	  "   body\n"
+	  "   - sub\n"
+	  "-- 8\n" },
+	{ 5, "M",
+	  "- a\n"
+	  "\n"
+	  "\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "-- 7\n" },
+	{ 3, "M",
+	  "| x | y |\n",
+	  "| x | y |\n"
+	  "-- error\n" },
+	{ 6, "*",
+	  "* h\n"
+	  "- a\n",
+	  "* h\n"
+	  "- a\n"
+	  "-- error\n" },
+	{ 11, "M",
+	  "- a\n"
+	  "  text more\n",
+	  "- a\n"
+	  "  text\n"
+	  "- more\n"
+	  "-- 13\n" },
+	{ 4, "M",
+	  "\t- a\n",
+	  "\t- a\n"
+	  "        - \n"
+	  "-- 15\n" },
+	{ 5, "M",
+	  "- a\n"
+	  "\n"
+	  "\n"
+	  "b\n",
+	  "- a\n"
+	  "\n"
+	  "- \n"
+	  "b\n"
+	  "-- 7\n" },
+	{ 21, "M",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n"
+	  "* \n"
+	  "-- 34\n" },
+	{ 2, "x",
+	  "-   [ ] a\n",
+	  "- [X] a\n"
+	  "-- 2\n" },
+	{ 9, "M",
+	  "- a\n"
+	  "  - b\n"
+	  "  - c\n"
+	  "- d\n",
+	  "- a\n"
+	  "  - b\n"
+	  "  - \n"
+	  "  - c\n"
+	  "- d\n"
+	  "-- 14\n" },
+	{ 3, "M",
+	  "+ a\n"
+	  "- b\n",
+	  "+ a\n"
+	  "+ \n"
+	  "+ b\n"
+	  "-- 6\n" },
+	{ 0, "T",
+	  "1) a\n"
+	  "2) b\n",
+	  "1) [ ] \n"
+	  "2) a\n"
+	  "3) b\n"
+	  "-- 7\n" },
+	{ 25, "M",
+	  "- [ ] a\n"
+	  ":LOGBOOK:\n"
+	  "- [ ] x\n"
+	  ":END:\n",
+	  "- [ ] a\n"
+	  ":LOGBOOK:\n"
+	  "- [ ] x\n"
+	  "- \n"
+	  ":END:\n"
+	  "-- 28\n" },
+	/* a cursor right after the bullet adds the item before, * on an item
+	   in a src block makes a heading, the cursor on a line made a heading
+	   goes to its start, a cookie that stays is written again (the cursor
+	   in it moves), a bullet one shorter moves a tab-indented body (the tab
+	   becomes spaces), a sublist's items end where the next starts, a
+	   parent's box from its children, ORDERED blocks a box, a block in the
+	   body keeps its indentation */
+	{ 2, "M",
+	  "- a\n",
+	  "- \n"
+	  "- a\n"
+	  "-- 2\n" },
+	{ 18, "*",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "- a\n"
+	  "#+end_src\n",
+	  "* h\n"
+	  "#+begin_src c\n"
+	  "** - a\n"
+	  "#+end_src\n"
+	  "-- 18\n" },
+	{ 6, "*",
+	  "* h\n"
+	  "  text\n",
+	  "* h\n"
+	  "** text\n"
+	  "-- 4\n" },
+	{ 20, "x",
+	  "* h [0/0]\n"
+	  "- [ ] a [0/0]\n",
+	  "* h [1/1]\n"
+	  "- [X] a [0/0]\n"
+	  "-- 23\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  "\t\tx\n",
+	  "1. \n"
+	  "2. a\n"
+	  "\t       x\n"
+	  "-- 3\n" },
+	{ 29, "M",
+	  "2) a\n"
+	  "  - [x] b [/]\n"
+	  "  -  d :: e\n"
+	  "1. one\n",
+	  "1) a\n"
+	  "   - [x] b [/]\n"
+	  "   - d ::\n"
+	  "   - e\n"
+	  "2) one\n"
+	  "-- 35\n" },
+	{ 26, "x",
+	  "* h\n"
+	  "- [ ] a\n"
+	  "  - [X] b\n"
+	  "  - [ ] c\n",
+	  "* h\n"
+	  "- [X] a\n"
+	  "  - [X] b\n"
+	  "  - [X] c\n"
+	  "-- 26\n" },
+	{ 45, "x",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "- [ ] b\n",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "- [ ] b\n"
+	  "-- error\n" },
+	{ 0, "M",
+	  "- a\n"
+	  "  b\n"
+	  "#+begin_quote\n"
+	  "q\n"
+	  "#+end_quote\n"
+	  "- c\n",
+	  "- \n"
+	  "- a\n"
+	  "  b\n"
+	  "#+begin_quote\n"
+	  "q\n"
+	  "#+end_quote\n"
+	  "- c\n"
+	  "-- 2\n" },
+	/* an end in a sublist is as indented as its parent's text, the text
+	   after a sublist moves with it, a body stays right of its bullet,
+	   a parent's box from mixed children, a checked box unchecks */
+	{ 24, "M",
+	  "1. a\n"
+	  "   - b\n"
+	  "   text\n"
+	  "2. c\n",
+	  "1. a\n"
+	  "   - b\n"
+	  "   text\n"
+	  "2. c\n"
+	  "3. \n"
+	  "-- 28\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  "    - s\n"
+	  "    tail\n",
+	  "1. \n"
+	  "2. a\n"
+	  "   - s\n"
+	  "   tail\n"
+	  "-- 3\n" },
+	{ 0, "M",
+	  "10. a\n"
+	  " x\n",
+	  "1. \n"
+	  "2. a\n"
+	  " x\n"
+	  "-- 3\n" },
+	{ 26, "x",
+	  "* h\n"
+	  "- [X] a\n"
+	  "  - [X] b\n"
+	  "  - [X] c\n",
+	  "* h\n"
+	  "- [-] a\n"
+	  "  - [X] b\n"
+	  "  - [ ] c\n"
+	  "-- 26\n" },
 };
 
 /* the timed checks compare two CPU times taken on one runner, so its
@@ -1147,6 +1763,90 @@ int main(void)
 		CHECK(!strcmp(got, cases[i].want));
 		free(got);
 		check_org(cases[i].text, n);
+	}
+	/* org_open where Emacs's org-open-at-point goes (tools/org_open.el, run
+	   on this text): a heading, a footnote and back, a custom id, a radio
+	   link, a target inside a subscript, the tags, a link inside verbatim;
+	   in a comment, what thing-at-point takes for a URL or an address, a
+	   range of dates; in a definition's caption, inside verbatim, the menu;
+	   an element named by its last NAME line */
+	static const char note[] = "* Lattice :order:\nSee [[*Lattice]] and [fn:1] and [[#cid]] and [[nope]].\n"
+		"<<<meet>>> is a meet; *the [[meet]]* x_{[[tgt]]}\n** B\n:PROPERTIES:\n:CUSTOM_ID: cid\n:END:\n"
+		"<<tgt>> https://x.org/a [[file:b.org::*X]] =[[tgt]]=\n[fn:1] The definition.\n"
+		"# ssh://h/x me@x.org. http://a(b <2026-11-27>---<2026-11-28>\n# <URL:www.x>\n#+CAPTION: x =vvv= y\n[fn:2] d\n"
+		"#+NAME: n1\n#+NAME: n2\n| [[n1]] [[n2]] |\n";
+	static const struct { size_t at; int kind; size_t to; const char *s; } opens[] = {
+		{ 26, ORG_OPEN_GOTO, 0, "" }, { 40, ORG_OPEN_GOTO, 221, "" }, { 53, ORG_OPEN_GOTO, 122, "" },
+		{ 66, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: nope" }, { 103, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: meet" },
+		{ 116, ORG_OPEN_GOTO, 162, "" }, { 179, ORG_OPEN_LINK, 0, "https //x.org/a" }, { 189, ORG_OPEN_FILE, 0, "b.org::*X" },
+		{ 209, ORG_OPEN_OFFER, 0, "" }, { 216, ORG_OPEN_GOTO, 39, "" }, { 12, ORG_OPEN_TAGS, 0, "" }, { 3, ORG_OPEN_OFFER, 0, "" },
+		{ 90, ORG_OPEN_GOTO, 73, "" }, { 242, ORG_OPEN_ERROR, 0, "No valid link in \"ssh://h/x\"" },
+		{ 252, ORG_OPEN_ERROR, 0, "Garbage after link in \"mailto:me@x.org.\" (\".\")" },
+		{ 269, ORG_OPEN_ERROR, 0, "Garbage after link in \"http://a(b\" (\"(b\")" }, { 284, ORG_OPEN_AGENDA, 0, "" },
+		{ 302, ORG_OPEN_LINK, 0, "https //www.x" }, { 325, ORG_OPEN_ERROR, 0, "Cannot find reference of footnote \"2\"" },
+		{ 327, ORG_OPEN_MENU, 0, "" }, { 369, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: n1" }, { 376, ORG_OPEN_GOTO, 354, "" },
+	};
+	for (size_t i = 0; i < sizeof opens / sizeof *opens; i++) {
+		OrgOpen r;
+		CHECK(!org_open(note, sizeof note - 1, opens[i].at, &r) && r.kind == opens[i].kind);
+		CHECK(r.kind == ORG_OPEN_GOTO ? r.pos == opens[i].to : r.kind > ORG_OPEN_ERROR || !strcmp(r.s, opens[i].s));
+	}
+	{   /* a target too long for OrgOpen.s is an error, never cut (a cut one opens another) */
+		char l[640] = "https://x.org/";
+		OrgOpen r;
+		memset(l + 14, 'a', 600);
+		CHECK(!org_open(l, 614, 0, &r) && r.kind == ORG_OPEN_ERROR && !strcmp(r.s, "Link too long to open"));
+		CHECK(!org_open(l, 500, 0, &r) && r.kind == ORG_OPEN_LINK && strlen(r.s) == 500);
+	}
+	{   /* a message too long is cut before a character, not inside it */
+		char l[560] = "[[";
+		OrgOpen r;
+		memset(l + 2, 'a', 479), strcpy(l + 481, "\xc3\xa9\xc3\xa9]]");
+		CHECK(!org_open(l, strlen(l), 0, &r) && r.kind == ORG_OPEN_ERROR && strlen(r.s) == 510);
+	}
+	{   /* texts alone, each in a block of its size so ASan sees a read past it; Emacs's answers */
+		static const struct { const char *t; size_t at; int kind; size_t to; const char *s; } one[] = {
+			{ "# x", 3, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "\n\n\n* a\nb\n", 1, ORG_OPEN_ERROR, 0, "No link found" },   /* before the first element */
+			{ "* a\nSCHEDULED: <2026-11-22 Sun>\n ", 33, ORG_OPEN_ERROR, 0, "No link found" },   /* the section */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 36, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines back */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 5, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines on */
+			{ "#+A: [[https://x.org/a][one\n#+begin_src c\nint x;\n#+end_src\n#+C: two]] y\n", 60, ORG_OPEN_ERROR, 0, "No link found" },   /* paragraphs fold case */
+			{ "#+A: [[https://x.org/a][one\n#+begin_e\n#+C: two]] y\n", 38, ORG_OPEN_LINK, 0, "https //x.org/a" },
+			{ "* h\n[[#x]]\n* t\n:CUSTOM_ID: x\n", 5, ORG_OPEN_ERROR, 0, "No match for custom ID: x" },   /* only in a property drawer */
+			{ "# x <ab@example.com> y\n", 20, ORG_OPEN_ERROR, 0, "No valid link in \"mailto:<ab@example.com>\"" },   /* an address's > is its own */
+			{ "* x\nCLOSED: [2026-11-27 Fri 10:00]\n* COMMENT Hidden\n*[[tgt]] b*\n<URL:[[a\nb]]]\n#+A: [[https://x.org/a][one\n#B: x\n#+C: two]] y", 113, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* a last line with no newline, counted back to the cursor (PR 178 review) */
+			{ "* TODO Task\n* \n:PROPERTIES:\n      xCLOSED:  <%%(diary-float t 4 2) x 10:00-11:00> DEADLINE:<%%()]>\n\n:CUSTOM_ID: other\n* [[a][[fn:1]]] [#A]\n:END:\n- [[A b]]\n#+A: [[ttps://x.org/a][one\n#+B: x\n   CLOSED:  <%%()> scheduled:\t[2026-08-04 -2d  Sun]\n   CLOCK: [2026-11-13]--[2345-13-25 -2d .+1d Sun] =>  1:30\n* \n  CLOSED:<0999-11-13 --3w-11:00> DEADLINE: [2345-00-02]\n#+C: two]] y\nhttp://x.org/a_(b) [[(nope)]]and _\nCLOCK: [2026-03-24 123:45 +1d -2d]--[0999-13-08 .+1d 9:00-10:30 9:00>\n* DONE [#A] x\n:PROPERTIES:\n  CLOCK:\t[2345-10-26 9:00 x]y> x\n\n:custom_id: cid\n:END:\n#+begin_comment\n* TODO Task\n:PROPERTIES:\n:custom_id: cid\n:END:\n ", 160, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: ttps://x.org/a" },   /* the margin line of backward-paragraph */
+			{ "** [fn:n] :t}ag:x:\nCLOSE\xcc\x81""D: [2026-11-27 Fri 10:00]\n:PROPERTIES:\n:CUSTOM_ID: other\n:END:\n[[Lattice]] _\n<<tgt>>\n* COMMENT Hidden\n[[(nope)]]http://x.org/a_(b) [[#nope]>]\nCLOCK: [2026-11-27 Fri 10:00]--[2026-11-27 Fri 11:00] =>  1:00\n:END:\n* x\n* NEXTLattice\n<2026-11-27 Fri>\n=[[tgt]]= [[Head one]]\n[fn::a *b* [[tgt]]] [[radi]] [fn:n]\n#+begin_verse\n ", 89, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: Lattice" },   /* text glued to a keyword is no title */
+			{ "** https://x.org/a :tag:x: \n* head  onex  [fn:m: inline def]\n- [ ]  <<<Order theory>>> +s+\n#+CAPTION[[fn:n]]: order  theory<<<radio>>>\n#+end_comment\n* [[Order\n theory]]\nhttp://a(b [[Tgt]] [[*Lattice]] {{{\n#+name: name\n#+TITLE: [%] <2026-11-27 Fri>\n*b* see [[HT\xc3\xa9""TPS:://x]] $x$ <<<rradio>>>\n\\_ [[Task]] {{{m}}} https://x.org/a\n* head  one\n#+begin_src c\na (ref:ref)\n ", 26, ORG_OPEN_OFFER, 0, "" },   /* a title ends before its tags */
+			{ "# <http:\nd\nb\n# >\n[FN:x]\n#+m:", 13, ORG_OPEN_LINK, 0, "http db# " },   /* [FN: separates paragraphs too */
+			{ "=[[t]]\xe2\x80\x83""= ", 1, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: t" },   /* an em space before = closes no verbatim */
+			{ "# <URL:a@b> y\n", 5, ORG_OPEN_LINK, 0, "mailto a@b" },   /* a bare address */
+			{ "# <URL:ssh://h/\"x> y\n", 5, ORG_OPEN_ERROR, 0, "No valid link in \"ssh://h/\\\"x\"" },   /* %S escapes a quote */
+			/* what each part of the grammar decides, each answer Org's */
+			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
+			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[a \nb]]", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: a b" },
+			{ "[[\\\\]]\xc3\xa9\xc3\xa9", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: \\" },
+			{ "#+<URL:ftp.>", 0, ORG_OPEN_ERROR, 0, "Garbage after link in \"ftp://ftp.\" (\".\")" }, { "#+]:tel:\\", 8, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "<<<a b>>> a\nb\n", 10, ORG_OPEN_GOTO, 0, "" }, { "<<<radi>>>radic", 11, ORG_OPEN_ERROR, 0, "No link found" },
+			{ ":PROPERTIES:\n:CUSTOM_ID: cid\n:END:\n[[#C]]", 35, ORG_OPEN_ERROR, 0, "No match for custom ID: C" },
+			{ "#+begin_verse\n[[x][a\n\nb]]\n#+end_verse", 14, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: x" },
+			{ "@@a-b:[[x]]@@\n", 6, ORG_OPEN_ERROR, 0, "No link found" }, { "{{{a_b([[x]])}}}\n", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[~x]]\n", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: ~x" },
+			{ "[[file:///x]]\n", 0, ORG_OPEN_FILE, 0, "/x" }, { "[[file://c:/x]]\n", 0, ORG_OPEN_FILE, 0, "c:/x" },
+			{ "# me@.x\n", 2, ORG_OPEN_ERROR, 0, "No link found" }, { "- [@3]=[[x]]= :: d\n", 7, ORG_OPEN_ERROR, 0, "No link found" }, { "* COMMENT=[[x]]=\n", 10, ORG_OPEN_OFFER, 0, "" },
+			{ "=<<<a>>>= <<<a>>> a\n", 18, ORG_OPEN_GOTO, 10, "" },
+		};
+		for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
+			size_t n = strlen(one[i].t);
+			char *b = malloc(n);
+			OrgOpen r;
+			CHECK(b);
+			memcpy(b, one[i].t, n);
+			CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos == one[i].to : r.kind > ORG_OPEN_ERROR || !strcmp(r.s, one[i].s)));
+			free(b);
+		}
 	}
 	size_t k = 1;
 	OrgNode *e = org_parse("", 0, &k);
@@ -1366,6 +2066,6 @@ int main(void)
 	CHECK(orgfx_conceal(x, 1, two, 2) == 1 && two[0].a == 2 && two[0].z == 6);
 	orgfx_free(x);
 	text_free(t);
-	printf("test_org: %zu texts and %zu TODO steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
+	printf("test_org: %zu texts and %zu TODO and structure steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
 	return 0;
 }

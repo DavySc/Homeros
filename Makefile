@@ -126,7 +126,8 @@ conform: $(OBJS) san-objs | build/san
 # Org's parser and colours against Org itself (package 16): fresh random org
 # texts fed to src/org and to emacs -Q --batch (org-element in
 # tools/org_dump.el, font-lock in tools/org_faces.el, org-todo in
-# tools/org_todo.el, what each line shows in tools/org_show.el)
+# tools/org_todo.el, what each line shows in tools/org_show.el, where
+# org-open-at-point goes in tools/org_open.el)
 ORG_N ?= 2000
 org-conform: $(OBJS) san-objs | build/san
 ifneq ($(wildcard src/org/*.c),)
@@ -137,6 +138,7 @@ ifneq ($(wildcard src/org/*.c),)
 	python3 tools/org_conform.py -s build/san/org_drv $(ORG_N) $${SEED:-1}
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/org_agenda_drv tests/org_agenda_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/org_agenda.py build/san/org_agenda_drv $$(($(ORG_N) / 4)) $${SEED:-1}
+	python3 tools/org_conform.py -o build/san/org_drv $(ORG_N) $${SEED:-1}
 endif
 
 # Neovim's undo tree against UndoTree.tla's rules (package 2's oracle);
