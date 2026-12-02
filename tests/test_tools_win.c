@@ -4,7 +4,7 @@
    v:oldfiles is listed once, the current buffer and homeros' own files are
    left out, and the frecency file is written and read back (the smart
    picker ranks a visited file first), the files picker never runs
-   find.exe, a git project's files come from git alone, in '\' spelling,
+   find.exe but walks the folder itself, a git project's files come from git alone, in '\' spelling,
    and :make's errors name C:\ paths.  The terminal (Ctrl+.)
    runs cmd.exe on a pseudo-console. */
 #ifdef _WIN32
@@ -102,11 +102,11 @@ int main(void)
 	if (strcmp(got, "b.txt|sub\\zqc.txt|sub\\zqd.txt|")) { fprintf(stderr, "recent: %s\n", got); CHECK(0); }
 	tools_key(&e, KEY_ESC);
 	/* smart, "zq" (in no temp directory's name): the same match, so the
-	   frecency decides */
+	   frecency decides; the walk's other files after them */
 	CHECK(!tools_pick(&e, PICK_SMART));
 	for (const char *k = "zq"; *k; k++) CHECK(tools_key(&e, *k));
 	rows(got, sizeof got);
-	if (strcmp(got, "sub\\zqd.txt|sub\\zqc.txt|")) { fprintf(stderr, "smart: %s\n", got); CHECK(0); }
+	if (strncmp(got, "sub\\zqd.txt|sub\\zqc.txt|", 24) || strstr(got + 24, "sub\\zqd.txt|") || strstr(got + 24, "|sub\\zqc.txt|")) { fprintf(stderr, "smart: %s\n", got); CHECK(0); }
 	tools_key(&e, KEY_ESC);
 	tools_key(&e, KEY_ESC);
 	/* the picker's first open visits the open buffers: the frecency file */
@@ -117,13 +117,21 @@ int main(void)
 	got[n] = 0;
 	fclose(fp);
 	CHECK(strstr(got, "\\a.txt\n") && strstr(got, "\\b.txt\n") && strstr(got, "\\sub\\zqd.txt\n"));
-	/* files with neither fd nor rg on PATH: Wine's find.exe, like Windows',
-	   searches text, so no finder is run */
+	/* files with neither fd nor rg on PATH: our own walk (Wine's find.exe,
+	   like Windows', searches text, so it is never run), not a hidden
+	   file; one made after a look shows in the next (Davy, 2026-12-02) */
 	CHECK(!_putenv("PATH=C:\\windows\\system32"));
-	tools_pick(&e, PICK_FILES);
-	rows(got, sizeof got);
-	if (got[0] || strcmp(e.msg, "No supported finder found: `fd` `fdfind` `rg`")) { fprintf(stderr, "files: %s / %s\n", got, e.msg); CHECK(0); }
-	tools_key(&e, KEY_ESC);
+	DeleteFileA("sub\\zqn.txt");
+	put("zqh.txt", "h\n");
+	CHECK(SetFileAttributesA("zqh.txt", FILE_ATTRIBUTE_HIDDEN));
+	for (int k = 0; k < 2; k++) {
+		tools_pick(&e, PICK_FILES);
+		for (int i = 0; i < 10; i++) loop_once(50);
+		rows(got, sizeof got);
+		if (!strstr(got, "sub\\zqc.txt|") || !strstr(got, "sub\\zqn.txt|") != !k || strstr(got, "zqh")) { fprintf(stderr, "files %d: %s\n", k, got); CHECK(0); }
+		tools_key(&e, KEY_ESC);
+		put("sub\\zqn.txt", "n\n");
+	}
 	/* a git project with only git on PATH, as the Windows zip (git_win.c
 	   stands in for it): its names, printed with '/', spelled as the
 	   buffers' '\', so a file both open and listed shows once */
@@ -250,7 +258,7 @@ int main(void)
 	CHECK(!tools_oil(&e, "C:\\") && !strcmp(e.buf->path, "oil:///C/") && ends("indows/") >= 0);
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths, following outside changes\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe, our walk; a git project's names in \\ once; :make's C:\\ errors, quoted paths; the terminal runs cmd.exe; the file manager on C:\\ paths, following outside changes\n");
 	return 0;
 }
 #else

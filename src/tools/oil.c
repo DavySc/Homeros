@@ -70,7 +70,9 @@ static int wpath(const char *p, wchar_t *w)
 }
 
 typedef struct { HANDLE h; WIN32_FIND_DATAW f; int more; } DIR;
-struct dirent { char d_name[MAX_PATH * 3]; };
+/* d_type as Linux's; hidden: the attribute, which fd counts as a dot */
+struct dirent { char d_name[MAX_PATH * 3]; unsigned char d_type; int hidden; };
+enum { DT_UNKNOWN, DT_DIR = 4, DT_REG = 8, DT_LNK = 10 };
 
 static DIR *w_opendir(const char *p)
 {
@@ -92,6 +94,9 @@ static struct dirent *w_readdir(DIR *d)
 	static struct dirent e;
 	for (; d->more; d->more = FindNextFileW(d->h, &d->f))
 		if (WideCharToMultiByte(CP_UTF8, 0, d->f.cFileName, -1, e.d_name, sizeof e.d_name, NULL, NULL)) {
+			DWORD a = d->f.dwFileAttributes;
+			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;
+			e.hidden = !!(a & FILE_ATTRIBUTE_HIDDEN);
 			d->more = FindNextFileW(d->h, &d->f);
 			return &e;
 		}
@@ -302,6 +307,57 @@ int oil_list(const char *dir)
 	for (int i = 1; i < nE; i++)
 		if (E[i].dir && E[i].old) { free(E[i].dir); E[i].dir = NULL; E[i].old = 0; }
 	return 0;
+}
+
+/* The picker's finder when there is none (fd's rules): the files and
+   links under root, not hidden ones and not into links, by their path
+   below it in the system's separators; a step of n entries at a time. */
+enum { WALK_DEPTH = 64 };
+struct OilWalk { size_t root; int depth; struct { DIR *d; size_t len; } s[WALK_DEPTH]; char p[PATH_MAX]; };
+#ifdef _WIN32
+#define SEP '\\'
+#else
+#define SEP '/'
+#endif
+
+OilWalk *oil_walk_open(const char *root)
+{
+	OilWalk *w = calloc(1, sizeof *w);
+	size_t n = strlen(root);
+	if (!w || n + 2 > sizeof w->p || !(w->s[0].d = opendir(root))) { free(w); return NULL; }
+	memcpy(w->p, root, n);
+	w->p[n++] = SEP;
+	w->root = w->s[0].len = n;
+	w->depth = 1;
+	return w;
+}
+
+int oil_walk(OilWalk *w, int n, void (*fn)(const char *s, size_t n))
+{
+	while (w->depth && n-- > 0) {
+		struct dirent *de = readdir(w->s[w->depth - 1].d);
+		size_t k = w->s[w->depth - 1].len, m;
+		if (!de) { closedir(w->s[--w->depth].d); continue; }
+#ifdef _WIN32
+		if (de->hidden) continue;
+#endif
+		if (de->d_name[0] == '.' || k + (m = strlen(de->d_name)) + 2 > sizeof w->p) continue;
+		memcpy(w->p + k, de->d_name, m + 1);
+		int t = de->d_type;
+		struct stat st;
+		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK : S_ISREG(st.st_mode) ? DT_REG : t;
+		if (t == DT_DIR && w->depth < WALK_DEPTH && (w->s[w->depth].d = opendir(w->p))) {
+			w->p[k + m] = SEP;
+			w->s[w->depth++].len = k + m + 1;
+		} else if (t == DT_REG || t == DT_LNK) fn(w->p + w->root, k + m - w->root);
+	}
+	return w->depth > 0;
+}
+
+void oil_walk_close(OilWalk *w)
+{
+	while (w && w->depth) closedir(w->s[--w->depth].d);
+	free(w);
 }
 
 /* columns.lua's name sort value with natural_order "fast" (up to 5,000

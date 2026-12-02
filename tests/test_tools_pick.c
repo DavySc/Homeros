@@ -217,6 +217,21 @@ static void projects(void)
 	rows(got, sizeof got);
 	CHECK(!strcmp(got, "long-name-599.c|"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* no git, fd or rg, outside a project (the Windows zip): our own walk
+	   by fd's rules, files and links, not hidden ones, not into links;
+	   4100 files take three of its steps.  A file made after one look
+	   shows in the next (Davy, 2026-12-02) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p plain/sub plain/.hid plain/m && cd plain && touch a.c sub/b.c .dot .hid/x.c && ln -sf sub ln"
+	                               " && cd m && seq -f f%g 0 4099 | xargs touch"));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("plain"));
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn("4103/4103"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	expect_set(PICK_FILES, "sub/", "sub/b.c|");
+	FILE *nf = fopen("sub/new.c", "w");
+	CHECK(nf && !fclose(nf));
+	expect_set(PICK_FILES, "sub/", "sub/b.c|sub/new.c|");
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);
 	/* SPC p p opens the projects */

@@ -51,7 +51,6 @@ files: smart's buffers listed too~test TESTS=tools_pick~~src/tools/pick.c~	if (w
 picker on Windows: a project's file visited as C:\p/sub\f, not as GetFullPathNameW spells it~win WIN=tools~~src/tools/pick.c~	if (n >= PATH_MAX && !file_full(path, out)) return strlen(out);~
 recent on Windows: '\' not a separator~win WIN=tools~~src/tools/pick.c~	if (c == '\\') return 1;~	if (c == '\\') return 0;
 recent on Windows: a drive letter path not absolute~win WIN=tools~~src/tools/pick.c~	if (f[0] == '\\' || (f[0] && f[1] == ':' && (f[2] == '\\' || f[2] == '/'))) return 1;~	if (f[0] == '\\') return 1;
-picker: find.exe run on Windows~win WIN=tools~~src/tools/pick.c~#ifndef _WIN32¶		{ "find"~#if 1¶		{ "find"
 dashboard: f opens another picker~test TESTS=tools_dash~~src/tools/dash.c~	case 'f': tools_pick(e, PICK_FILES); break;~	case 'f': tools_pick(e, PICK_RECENT); break;
 dashboard: g opens another picker~test TESTS=tools_dash~~src/tools/dash.c~	case 'g': tools_pick(e, PICK_GREP); break;~	case 'g': tools_pick(e, PICK_SMART); break;
 dashboard: stays when a second window opens~test TESTS=tools_dash~~src/tools/dash.c~ || e->wins->next~
@@ -161,3 +160,10 @@ oil: the watch shows only the current buffer again~test TESTS=tools_oilbuf~~src/
 oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~!dir_of(b) || core_modified(b)) continue;~!dir_of(b)) continue;
 oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (v > 0) snprintf(name, sizeof name, "%s", E[v].name);~		if (0 && v > 0) snprintf(name, sizeof name, "%s", E[v].name);
 oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
+picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
+picker: the walk stops after its first step~test TESTS=tools_pick~~src/tools/pick.c~	if (oil_walk(P.walk, 2000, walked)) loop_timer(walk, ctx, 0);~	if (oil_walk(P.walk, 2000, walked)) (void)ctx;
+picker: the walk leaves links out~test TESTS=tools_pick~~src/tools/oil.c~		} else if (t == DT_REG || t == DT_LNK) fn(~		} else if (t == DT_REG) fn(
+picker: the walk stays in the top folder~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth < 1
+picker: no walk without a finder~test TESTS=tools_pick~~src/tools/pick.c~	P.done = !(P.walk = oil_walk_open(P.cwd));~	P.done = 1;
+picker: win: the walk lists hidden files~win WIN=tools~~src/tools/oil.c~		if (de->hidden) continue;~		(void)0;
+picker: win: the walk takes every entry for a file~win WIN=tools~~src/tools/oil.c~			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;~			e.d_type = DT_REG;
