@@ -14,6 +14,7 @@
 #include <strings.h>
 #include "core.h"
 #include "loop.h"
+#include "lsp.h"
 #include "file.h"
 #include "match.h"
 #include "snip.h"
@@ -903,6 +904,81 @@ static void popup(Editor *e)
 	core_pum(e, items, n, -1, a);
 }
 
+static void close_pum(Editor *e)
+{
+	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);
+	W.b = NULL;
+}
+
+/* nvim-cmp's LSP source (cmp-nvim-lsp) in a buffer with a server, not
+   SQL: the server is asked when a word starts (cmp's keyword \h\w*), at
+   one of its trigger characters, on C-Space, and on every key while its
+   last list was incomplete; else that list is filtered here.  Its items
+   are the cands (pri 0, of: the index in lv), the server's order last. */
+static const LspItem *lv;
+static int linc;
+
+static int lsp_on(const Buf *b) { return b->lsp && !is_sql(b); }
+
+static size_t kw(Editor *e, const unsigned char **l)
+{
+	size_t len, a = e->win->col;
+	*l = core_line(e, e->win->line, &len);
+	while (a && (alpha((char)(*l)[a - 1]) || digit((char)(*l)[a - 1]))) a--;
+	while (a < e->win->col && !alpha((char)(*l)[a])) a++;
+	return a;
+}
+
+static void lsp_show(Editor *e)
+{
+	const unsigned char *l;
+	size_t a = kw(e, &l);
+	int ok = W.ok && W.b == e->buf && W.line == e->win->line && W.col == a;
+	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 1) : 0, -1, a);
+}
+
+static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
+{
+	Editor *e = ctx;
+	pool.n = I.np, cands.n = 0;   /* the SQL index's names stay */
+	for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
+	lv = v, linc = inc, W.ok = n > 0;
+	if (e->mode == MODE_INSERT && W.b == e->buf) lsp_show(e), core_changed = 1;
+}
+
+/* k: the key typed, 0 C-Space */
+static void lsp_popup(Editor *e, int k)
+{
+	const unsigned char *l;
+	size_t a = kw(e, &l), col = e->win->col;
+	int trig = lsp_trigger(e->buf->lsp, k) ? k : 0;
+	int fresh = W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a;
+	if (a == col && k && !trig) { close_pum(e); return; }
+	if (fresh) W.ok = 0, W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
+	if (fresh || trig || !k || linc) lsp_complete(e->buf->lsp, core_line_start(e, e->win->line) + col, trig, lsp_got, e);
+	lsp_show(e);
+}
+
+/* cmp's confirm: the item from its textEdit's start (else the word's) to
+   the cursor.  The additional edits (clangd's #include) go first, through
+   lsp_apply, so a snippet's selected placeholder stays where it is; cmp
+   applies them after, the text is the same (they lie outside the word). */
+static int lsp_accept(Editor *e, const LspItem *it, size_t a, size_t z)
+{
+	if (it->range) {
+		size_t s = lsp_byte(e->buf->text, it->edits[0].l, it->edits[0].c);
+		if (s <= z) a = s;
+	}
+	size_t tail = text_len(e->buf->text) - z, n = z - a, m = strlen(it->insert);
+	if (it->nedits > it->range && lsp_apply(it->edits + it->range, it->nedits - it->range)) return -1;
+	z = text_len(e->buf->text) - tail, a = z - n;
+	set_cursor(e, z);
+	if (it->snippet) return expand(e, it->insert, a, z, NULL, 0);
+	if (core_edit(e, a, n, it->insert, m)) return -1;
+	set_cursor(e, a + m);
+	return 0;
+}
+
 int snip_insert(Editor *e, const char *name)
 {
 	const char *body = body_of(name);
@@ -927,12 +1003,6 @@ int snip_insert(Editor *e, const char *name)
 	return r;
 }
 
-static void close_pum(Editor *e)
-{
-	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);
-	W.b = NULL;
-}
-
 /* A picked item replaces the word: a snippet expands, a T-SQL word comes
    in capitals when the word typed has capitals only */
 static int accept(Editor *e, int s)
@@ -942,6 +1012,7 @@ static int accept(Editor *e, int s)
 	char *w = pool.s + c.w, t[MATCH_MAX];
 	int big = 0, small = 0;
 	close_pum(e);
+	if (lsp_on(e->buf)) return lsp_accept(e, &lv[c.of], a, z);
 	if (!strcmp(c.kind, "Snippet")) return expand(e, body_of(w), a, z, NULL, 0);
 	for (size_t i = 0, m = text_read(e->buf->text, a, t, z - a < sizeof t ? z - a : sizeof t); i < m; i++)
 		big |= t[i] >= 'A' && t[i] <= 'Z', small |= t[i] >= 'a' && t[i] <= 'z';
@@ -995,11 +1066,13 @@ int snip_key(Editor *e, int k, int pending)
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}
-	if (!S.b && (e->mode != MODE_INSERT || !is_sql(e->buf))) return 0;
+	if (!S.b && (e->mode != MODE_INSERT || !(is_sql(e->buf) || e->buf->lsp))) return 0;
+	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!loaded) load();
 	keys_feed(e, k, pending);
 	if (S.b && !pending) after(e, ins);
 	if (e->mode == MODE_INSERT && !pending && is_sql(e->buf) && (word(k) || k == '.' || k == KEY_BS)) popup(e);
+	else if (e->mode == MODE_INSERT && !pending && lsp_on(e->buf) && (word(k) || k == KEY_BS || lsp_trigger(e->buf->lsp, k))) lsp_popup(e, k);
 	else close_pum(e);
 	return 1;
 }
