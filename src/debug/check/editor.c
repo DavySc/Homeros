@@ -1,7 +1,9 @@
 /* The editor's side (src/debug/debug.c) with the real engine thread, its queues and its wake (CreateEventA, SetEvent,
    CloseHandle), below the window, on subjects/tour.c (check.sh, step editor; PR 183's review, S4, after its e2e.c).
    Run in a directory holding Tour.c, Other/Tour.c (another file of that name, not the program's) and tour.exe:
-   1. F9 on Tour.c:12 and :Debug: the stop is there; F10 to 13, F11 into twice() at 5, Shift+F11 back to 13, F5 to the end;
+   1. F9 on Tour.c:12 and :Debug: the stop is there, Locals has pair as Visual Studio's has it and :Watch pair.a its
+      value; F10 to 13, F11 into twice() at 5, Shift+F11 back to 13; F11 into twice() again, Call Stack has twice() over
+      main(), and Enter on main's frame opens Tour.c at 13 with total in Locals; F5 to the end;
    2. a breakpoint in Other/Tour.c is not one of the program's: it runs to its end;
    3. the program's source gone from the disk: the stop says "no source" and opens no empty buffer;
    4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after. */
@@ -28,6 +30,26 @@ static int buffers(void)
 	for (const Buf *b = e.bufs; b; b = b->next) n++;
 	return n;
 }
+/* the windows' buffer (the one without a file) and turns of the loop until it holds `want` (20 s at most) */
+static int shown(const char *want)
+{
+	static char t[8192];
+	for (int i = 0; i < 400; i++) {
+		for (const Buf *b = e.bufs; b; b = b->next)
+			if (!b->path) t[text_read(b->text, 0, t, sizeof t - 1)] = 0;
+		if (strstr(t, want)) return 1;
+		loop_once(50);
+	}
+	printf("the windows hold:\n%s", t);
+	return 0;
+}
+/* the cursor's window to the one of the windows' buffer */
+static void into(void)
+{
+	long k = 1;
+	for (Win *w = e.wins; w && w->buf->path; w = w->next) k++;
+	core_win_goto(&e, 'w', k);
+}
 
 int main(int argc, char **argv)
 {
@@ -38,14 +60,23 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_F9) && debug_sign(e.buf, 11) == 1);
 	WANT(!debug_start(&e, prog));
 	until("debug: breakpoint");
-	WANT(e.win->line == 11 && debug_sign(e.buf, 11) == 2 && !strcmp(e.buf->path, "Tour.c") && buffers() == 1);
-	static const struct { int key, line; } steps[] = {{KEY_F10, 13}, {KEY_F11, 5}, {KEY_S_F11, 13}};
-	for (int i = 0; i < 3; i++) {
+	/* Tour.c and the windows' buffer, below it */
+	WANT(e.win->line == 11 && debug_sign(e.buf, 11) == 2 && !strcmp(e.buf->path, "Tour.c") && buffers() == 2);
+	WANT(shown("tour.exe!main() Line 12") && shown("pair") && shown("{1, 'b' (98), 3.0}  Pair"));
+	WANT(!debug_watch(&e, "pair.a + 1") && shown("pair.a + 1  2 ") && !strcmp(e.buf->path, "Tour.c"));
+	static const struct { int key, line; } steps[] = {{KEY_F10, 13}, {KEY_F11, 5}, {KEY_S_F11, 13}, {KEY_F11, 5}};
+	for (int i = 0; i < 4; i++) {
 		e.msg[0] = 'x', e.msg[1] = 0;
 		WANT(debug_key(&e, steps[i].key));
 		for (int k = 0; k < 400 && e.msg[0] == 'x'; k++) loop_once(50);
 		WANT(e.win->line + 1 == (size_t)steps[i].line && debug_sign(e.buf, e.win->line) == 2);
 	}
+	/* in twice(), called from line 13: Switch To Frame main, from the Call Stack's second line */
+	WANT(shown("tour.exe!twice() Line 5\n  tour.exe!main() Line 13"));
+	into();
+	core_goto(&e, 2, 0);
+	WANT(debug_key(&e, KEY_ENTER) && e.buf->path && !strcmp(e.buf->path, "Tour.c") && e.win->line == 12 && debug_sign(e.buf, 12) == 2);
+	WANT(shown("\xe2\x86\x92 tour.exe!main() Line 13") && shown("total"));
 	WANT(debug_key(&e, KEY_F5));
 	until("ended with code");
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F10); i++) loop_once(50);   /* the session's end comes after the message */
