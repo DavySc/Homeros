@@ -1,0 +1,129 @@
+/* review of PR 199: probes of Racket's Run and interactions */
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <time.h>
+#include <sys/stat.h>
+#include "check.h"
+#include "core.h"
+#include "grid.h"
+#include "keys.h"
+#include "loop.h"
+#include "racket.h"
+#include "text.h"
+
+static Editor e;
+static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec + (double)t.tv_nsec / 1e9; }
+static Buf *ibuf(void) { for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber) return w->buf; return NULL; }
+static const char *shown(void)
+{
+	static char t[8192];
+	Buf *b = ibuf();
+	size_t n = b ? text_len(b->text) : 0, a = n > sizeof t - 1 ? n - (sizeof t - 1) : 0;
+	t[text_read(b ? b->text : NULL, a, t, n - a)] = 0;
+	return t;
+}
+static int until(const char *s, int ms)
+{
+	for (double t0 = now(); now() - t0 < ms / 1e3;) {
+		const char *t = shown();
+		size_t n = strlen(t), k = strlen(s);
+		if (n >= k && !strcmp(t + n - k, s)) return 1;
+		loop_once(10);
+	}
+	return 0;
+}
+static void type(const char *s) { for (; *s; s++) keys_input(&e, *s == '\n' ? KEY_ENTER : *s == '\033' ? KEY_ESC : *s, 0); }
+static void file(const char *p, const char *s) { FILE *f = fopen(p, "w"); CHECK(f && fputs(s, f) >= 0 && !fclose(f)); }
+
+int main(int argc, char **argv)
+{
+	const char *which = argc > 1 ? argv[1] : "";
+	char dir[] = "/tmp/zzrktXXXXXX";
+	CHECK(mkdtemp(dir) && !chdir(dir));
+	file("ok.rkt", "#lang racket\n(define x 5)\n");
+	file("syn.rkt", "#lang racket\n(define x 5\n");
+	file("flood.rkt", "#lang racket/base\n(for ([i 200000]) (displayln i))\n");
+	file("loop.rkt", "#lang racket/base\n(let l () (displayln \"spam spam spam spam spam spam spam spam\") (l))\n");
+	if (!strcmp(which, "undo")) {
+		CHECK(!core_open(&e, "ok.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		printf("prompt %d\n", until("> \n", 20000));
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("A(+ x 1)\n");
+		printf("value %d [%s]\n", until("6\n> \n", 5000), shown());
+		type("(+ x 2)\n");
+		printf("value %d\n", until("7\n> \n", 5000));
+		type("\033");
+		for (int i = 0; i < 6; i++) { type("u"); printf("after u %d: [%s] msg [%s]\n", i + 1, shown(), e.msg); }
+		type("A(+ x 3)\n");
+		printf("value %d [%s]\n", until("8\n> \n", 5000), shown());
+	} else if (!strcmp(which, "syn")) {
+		CHECK(!core_open(&e, "syn.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		printf("prompt %d [%s]\n", until("> \n", 20000), shown());
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("A(+ 1 2)\n");
+		printf("value %d [%s]\n", until("> \n", 5000), shown());
+	} else if (!strcmp(which, "quit")) {
+		CHECK(!core_open(&e, "ok.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		printf("prompt %d\n", until("> \n", 20000));
+		printf("interactions modified after output only: %d\n", core_modified(ibuf()));
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("A(+ x 1)\n");
+		until("6\n> \n", 5000);
+		type("\033");
+		printf("interactions modified after typing: %d\n", core_modified(ibuf()));
+		type(":q\n");
+		printf(":q in the interactions: msg [%s] windows %d quit %d\n", e.msg, e.wins->next != NULL, e.quit);
+		type(":q\n");
+		printf(":q in the file: msg [%s] quit %d\n", e.msg, e.quit);
+	} else if (!strcmp(which, "flood")) {
+		CHECK(!core_open(&e, "flood.rkt"));
+		double t0 = now();
+		keys_input(&e, KEY_F5, 0);
+		int ok = until("199999\n> \n", 120000);
+		printf("200,000 lines: %d in %.2f s, buffer %zu bytes\n", ok, now() - t0, text_len(ibuf()->text));
+	} else if (!strcmp(which, "loop")) {
+		CHECK(!core_open(&e, "loop.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		double t0 = now(), worst = 0;
+		while (now() - t0 < 5) { double a = now(); loop_once(10); if (now() - a > worst) worst = now() - a; }
+		printf("5 s of an endless printer: buffer %zu bytes, longest loop_once %.0f ms\n", text_len(ibuf()->text), worst * 1e3);
+		printf("Ctrl-C taken %d\n", racket_key(&e, KEY_CTRL_C));
+		t0 = now();
+		int seen = until("user break\n> \n", 60000);
+		double dt = now() - t0;
+		printf("break seen %d after %.2f s, buffer %zu bytes, tail [%s]\n", seen, dt, text_len(ibuf()->text), strlen(shown()) > 80 ? shown() + strlen(shown()) - 80 : shown());
+		printf("Ctrl-C again taken %d\n", racket_key(&e, KEY_CTRL_C));
+	} else if (!strcmp(which, "race")) {
+		/* typing the moment the prompt's text is there, as test_racket does */
+		CHECK(!core_open(&e, "ok.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		until("> \n", 20000);
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("A");
+		int bad = 0;
+		for (int i = 0; i < 40; i++) {
+			type("(+ x 1)\n");
+			if (!until("6\n> \n", 3000)) {
+				const char *t = shown();
+				if (!bad++) printf("round %d: the interactions end [%s]\n", i + 1, strlen(t) > 60 ? t + strlen(t) - 60 : t);
+				type("\033GA");   /* back to the end for the next round */
+				for (double t0 = now(); now() - t0 < 0.3;) loop_once(10);
+			}
+		}
+		printf("%d of 40 inputs typed as the prompt appeared were not evaluated\n", bad);
+	} else if (!strcmp(which, "noracket")) {
+		setenv("PATH", "/nonexistent", 1);
+		CHECK(!core_open(&e, "ok.rkt"));
+		keys_input(&e, KEY_F5, 0);
+		for (int i = 0; i < 50; i++) loop_once(10);
+		printf("msg [%s] interactions [%s]\n", e.msg, shown());
+		keys_input(&e, KEY_F5, 0);
+		for (int i = 0; i < 50; i++) loop_once(10);
+		printf("again: msg [%s] interactions [%s]\n", e.msg, shown());
+	}
+	return 0;
+}
