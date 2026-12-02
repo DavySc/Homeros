@@ -66,6 +66,13 @@ dir ~/work/sql work
 dir ~/notes/db local
 ```
 
+A name no line has is a SQL Server's host (`host`, `host:port`, `host/db`)
+on the Windows login, alone unless a database follows: SSMS's Connect with
+only a Server name and Windows Authentication (Davy, 2026-12-02). Its
+databases come in the picker as a line's do, and a server whose databases
+were read stays listed while Homeros runs, as in SSMS's Object Explorer.
+A Windows login needs Windows; off it the connection says so.
+
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):
 its default database, Postgres's `postgres`.

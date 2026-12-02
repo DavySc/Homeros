@@ -422,17 +422,20 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 	size_t wn = 0;
 	file_stdpath(f, sizeof f, 2, "/sql");
 	FILE *fp = fopen(f, "r");
-	if (!fp) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
+	if (!fp && !*name) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 #ifdef _WIN32   /* libpq checks pgpass.conf's mode off Windows only: the profile is the user's */
 	int open = 1;
 #else
 	struct stat st;
-	int open = !fstat(fileno(fp), &st) && !(st.st_mode & 077);
+	int open = fp && !fstat(fileno(fp), &st) && !(st.st_mode & 077);
 #endif
+	int host = 0;
 	size_t best = 0;
 	snprintf(want, sizeof want, "%s", name);
-	for (int round = !!all; round < 2; round++, rewind(fp)) {   /* the dir lines, then the connection */
-		while (fgets(l, sizeof l, fp)) {
+	for (int round = !!all; round < 2; round++, fp ? rewind(fp) : (void)0) {   /* the dir lines, then the connection */
+		/* a name no line has is a SQL Server's host, on the Windows login,
+		   alone: SSMS's Connect with Server name only (Davy, 2026-12-02) */
+		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -", (int)wn, want, (int)wn, want) > 0)) {
 			char a[5][256] = {{0}}, x[256] = "", pass[256] = "", *pw = l;
 			/* pass= comes last and takes the rest of the line, spaces too
 			   (Davy's password has them), but not a Windows editor's CR */
@@ -465,7 +468,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				if (a[2][0] == '[' && c) *c++ = 0, c = *c == ':' ? c : NULL;
 				const char *p = c ? c + 1 : NULL;
 				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : 1433;
-				fclose(fp);
+				if (fp) fclose(fp);
 				if (port <= 0 || port > 65535 || (p && *p)) { core_msg(E, "sql: %s: the port in %s is not a number from 1 to 65535", a[0], a[2]); return -1; }
 				if (c && a[2][0] != '[') *c = 0;
 				o->port = (int)port;
@@ -482,7 +485,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 		if (round == 0 && !*want) break;
 		if (round == 0) db = strchr(want, '/'), wn = db ? (size_t)(db++ - want) : strlen(want);
 	}
-	fclose(fp);
+	if (fp) fclose(fp);
 	if (all) return 0;
 	if (*want) core_msg(E, "sql: no connection %s in %s", want, f);
 	else core_msg(E, "sql: no connection for this folder: :Connect name, or a dir line in %s", f);
@@ -864,7 +867,13 @@ const char *sql_pick(Editor *e, int i)
 		static Str names;
 		char d[NAME];
 		items.n = at = n = names.n = 0;
-		if (lookup("", NULL, NULL, &names)) return NULL;
+		lookup("", NULL, NULL, &names);   /* none, or no file: the servers read below still */
+		for (Cat *k = C; k; k = k->next) {   /* a server no line names, its databases read */
+			size_t bl = strcspn(k->name, "/");
+			const char *a = names.s, *z = a + names.n;
+			while (a < z && (strlen(a) != bl || strncmp(a, k->name, bl))) a += strlen(a) + 1;
+			if (k->st == 2 && a >= z && (str_add(&names, k->name, bl) || str_add(&names, "", 1))) return NULL;
+		}
 		for (const char *a = names.s, *z = a + names.n; a < z; a += strlen(a) + 1) {
 			size_t an = strlen(a);
 			Cat *k = C;

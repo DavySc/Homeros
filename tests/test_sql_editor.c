@@ -206,7 +206,6 @@ int main(void)
 	CHECK(!sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
-	CHECK(sql_connect(&e, "nope") && strstr(e.msg, "no connection nope"));
 	/* a run sends the text as it was at F5: an edit while batch 1 waits
 	   does not reach batch 2 (SqlSess.tla's Snapshot) */
 	put("ms/f.sql", "waitfor delay '00:00:00.5'\ngo\nselect 1042 as id\n", 0600);
@@ -390,7 +389,7 @@ int main(void)
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0));
 	/* name/db: that connection with another database; a name is whole */
 	CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 hcs\n") && !strcmp(sql_status(&e, e.buf), "ms/hcs \xe2\x9c\x93"));
-	CHECK(!sql_disconnect(&e) && sql_connect(&e, "nope/hcs") && strstr(e.msg, "no connection nope") && sql_connect(&e, "sr") && strstr(e.msg, "no connection sr "));
+	CHECK(!sql_disconnect(&e) && !sql_connect(&e, "sr") && strstr(e.msg, "sql: sr: unknown host sr"));   /* not srv: a host */
 	/* :Connect alone opens the picker; a server alone logs in to read its
 	   databases (not Postgres's templates; not another connection's whose
 	   name starts with it), and the picker opens again with them; Enter
@@ -629,6 +628,20 @@ int main(void)
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 502, 22);
 	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 1 && *cat == '7' && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	/* a name no line has: a SQL Server host on the Windows login (off
+	   Windows its error; under Wine SSPI's), alone or with a database,
+	   and not in the picker until its databases come */
+	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1:1433"));   /* off Windows the error comes at once */
+	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "sql: 127.0.0.1:1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && !strstr(picked(), "127.0.0.1"));
+	CHECK(!sql_connect(&e, "127.0.0.1/hcs") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Windows login"), "Windows login"));
+	/* a server whose databases were read stays in the picker after its
+	   line goes: its own name, as one no line names */
+	CHECK(!sql_connect(&e, "srv") && (typed("j"), 1));
+	for (int i = 0; i < 300 && !strstr(picked(), "srv/hcs"); i++) loop_once(10);
+	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n", sa);
+	put(conf, f, 0600);
+	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked() + 3, " ms ") && strstr(picked(), " srv/hcs ") && strstr(picked(), " srv "));   /* ms once */
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "x.txt", 0) && !sql_key(&e, KEY_F5));
