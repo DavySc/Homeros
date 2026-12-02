@@ -1,0 +1,79 @@
+caught        image: laid over bg without rounding   (make test TESTS=image): tests/test_image.c:85: CHECK(win[y * gc * cw + x] == (in ? model(w, h, bg, ix, iy, 255) : 1)) failed
+caught        image: the cache ignores bg   (make test TESTS=image): tests/test_image.c:132: CHECK(image_load(path, 4, 4, 2, 2, 1) == 0) failed
+caught        image: the cache ignores the cell's height   (make test TESTS=image): tests/test_image.c:133: CHECK(image_load(path, 4, 4, 2, 3, 0) == 0) failed
+caught        image: the cache ignores the file's size   (make test TESTS=image): tests/test_image.c:149: CHECK(image_load(path, 4, 4, 2, 2, 0) == 0) failed
+caught        image: a reused slot keeps its generation   (make test TESTS=image): tests/test_image.c:291: CHECK(seen && !draws(&old)) failed
+caught        image: scaled up to the box   (make test TESTS=image): tests/test_image.c:77: CHECK(cols == tc && rows == tr) failed
+caught        image: draw copies a cell too wide   (make test TESTS=image): ==18313==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x523000003600 at pc 0x7f47fbefb42e bp 0x7ffe490c5120 sp 0x7ffe490c48c8
+caught        image: the least recently used slot is never reused   (make test TESTS=image): tests/test_image.c:143: CHECK(t2 != n) failed
+caught        latex: the #+LATEX_HEADER lines are not part of the name   (make test TESTS=image): tests/test_image.c:443: CHECK(image_latex(tex, strlen(tex), head, 0xcdd6f4, out) == NULL) failed
+caught        latex: a fragment given up is tried again   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        latex: a queued fragment queued again   (make test TESTS=image): tests/test_image.c:417: CHECK(system(d) == 0) failed
+caught        latex: the pages of a failed batch stay   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        latex: a fragment TeX never finishes runs for ever   (make test TESTS=image): tests/test_image.c:364: CHECK(ms() < end) failed
+caught        latex: TeX's input left open   (make test TESTS=image): tests/test_image.c:415: CHECK(lines() == 2) failed
+caught        latex: the batch never started   (make test TESTS=image): tests/test_image.c:364: CHECK(ms() < end) failed
+caught        image: an SVG drawn at a fixed size, not from the cell   (make test TESTS=image): tests/test_image.c:230: CHECK(n > 0 && cols == (size[t][2] + cw - 1) / cw && rows == (size[t][3] + ch - 1) / ch) failed
+caught        wl: image cells drawn as text   (make test TESTS=wl): tests/test_wl.c:407: CHECK(ink(0, 2 * h, 32, 16, 0) == 512 && ink(0, 2 * h, 16, 16, 1) == 256 && !ink(16, 2 * h, 16, 16, 1)) failed
+caught        win: image cells drawn a cell to the right   (make win WIN=win): tests/test_win.c:215: CHECK(px(x, y) == (x < 16 ? RGB(255, 0, 0) : RGB(0, 0, 255))) failed
+caught        win: the cell's size is the window's   (make win WIN=win): tests/test_win.c:210: CHECK(w == cw && h == ch && 4 * cw > 32 && ch > 16) failed
+caught        wl: the wallpaper's surface above the text   (make test TESTS=wl): tests/test_wl.c:106: CHECK(WIFEXITED(st) && !WEXITSTATUS(st)) failed
+caught        wl: a new buffer filled opaque over the wallpaper   (make test TESTS=wl): tests/test_wl.c:633: CHECK(pixel(10, 300) == 0x4b1825 && pixel(599, 399) == 0x181858) failed
+caught        wl: colour glyphs lose their alpha   (make test TESTS=wl): tests/test_wl.c:106: CHECK(WIFEXITED(st) && !WEXITSTATUS(st)) failed
+caught        wl: a new picture never uploaded   (make test TESTS=wl): tests/test_wl.c:643: CHECK(pixel(620, 10) == 0x4b1825 && pixel(620, 100) == pixel(620, 140) && pixel(620, 470) == 0x181858) failed
+caught        image: the wallpaper's cover cut from its top   (make test TESTS=image): tests/test_image.c:567: CHECK(src[0] == want[t][0] && src[1] == want[t][1] && src[2] == want[t][2] && src[3] == want[t][3]) failed
+caught        image: the wallpaper kept after its file changed   (make test TESTS=image): tests/test_image.c:575: CHECK(px && v != v2 && w == 8 && h == 8) failed
+caught        win: the wallpaper not laid at a new size   (make win WIN=win): tests/test_win.c:421: CHECK(t == 1 ? px(cr.right / 2, ch + 1) == blue && cr.right / 2 == cr.bottom : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue : px(1, y) == (t ? BG : red) && px(cr.right - 2, y) == (t ? BG : blue)) failed
+caught        win: a wide cell's right half left out of the wallpaper's copy   (make win WIN=win): tests/test_win.c:290: CHECK(count(7, 2, REV) > cw * ch / 2 && count(7, 3, REV) == 0) failed
+caught        image: the padding past the image is black, not bg   (make test TESTS=image): tests/test_image.c:85: CHECK(win[y * gc * cw + x] == (in ? model(w, h, bg, ix, iy, 255) : 1)) failed
+caught        image: the cache ignores mtime   (make test TESTS=image): tests/test_image.c:156: CHECK(win[0] == model(8, 8, 0, 0, 0, 255)) failed
+caught        image: the cache ignores the cell's width   (make test TESTS=image): tests/test_image.c:134: CHECK(image_load(path, 4, 4, 3, 2, 0) == 0) failed
+caught        image: the cache ignores the path   (make test TESTS=image): tests/test_image.c:143: CHECK(t2 != n) failed
+caught        image: draw ignores the generation   (make test TESTS=image): tests/test_image.c:291: CHECK(seen && !draws(&old)) failed
+caught        image: put ignores skip   (make test TESTS=image): tests/test_image.c:85: CHECK(win[y * gc * cw + x] == (in ? model(w, h, bg, ix, iy, 255) : 1)) failed
+caught        image: a frame allocates   (make test TESTS=image): tests/test_image.c:103: CHECK(n > 0 && allocs == 0 && win[8 * 64 + 8] == model(30, 30, 0, 0, 0, 255)) failed
+caught        image: no budget: every image kept   (make test TESTS=image): tests/test_image.c:314: CHECK((px[0] == 0xffff0000) == (bg < 5)) failed
+caught        latex: one batch for two preambles   (make test TESTS=image): tests/test_image.c:447: CHECK(lines() == 6 && holds(d, head) && !holds(d, "$z$")) failed
+caught        latex: a failed batch gives up all its fragments   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        latex: an extra page goes unnoticed   (make test TESTS=image): tests/test_image.c:493: CHECK(got[0] && holds(got[0], "$r$") && !got[1] && got[2] && holds(got[2], "$t$")) failed
+caught        latex: what latex leaves stays   (make test TESTS=image): tests/test_image.c:435: CHECK(system(d) == 0) failed
+caught        latex: the timeout left armed after the batch   (make test TESTS=image): tests/test_image.c:529: CHECK(loop_timer(nothing, &slot[i], 1000) == 0) failed
+caught        latex: the fragment read to its NUL   (make test TESTS=image): tests/test_image.c:509: CHECK(system(d) == 0) failed
+caught        latex: the #+LATEX_HEADER lines left out   (make test TESTS=image): tests/test_image.c:447: CHECK(lines() == 6 && holds(d, head) && !holds(d, "$z$")) failed
+caught        image: a TikZ diagram drawn without its edges   (make test TESTS=image): tests/test_image.c:259: CHECK(runs[y] == 3) failed
+caught        wl: every tile drawn from the image's first column   (make test TESTS=wl): tests/test_wl.c:407: CHECK(ink(0, 2 * h, 32, 16, 0) == 512 && ink(0, 2 * h, 16, 16, 1) == 256 && !ink(16, 2 * h, 16, 16, 1)) failed
+caught        wl: the cell's size is the window's   (make test TESTS=wl): tests/test_wl.c:403: CHECK(w == cellw() && h == cellh() && 4 * w > 32 && h > 16) failed
+caught        file: file_id calls a missing file an error   (make test TESTS="file file_save image"): tests/test_file_save.c:405: CHECK(poll(&pf, 1, 1000) == 1 && file_watch_read(fd, path, &id) == 1) failed
+caught        wl: the default background opaque over the wallpaper   (make test TESTS=wl): tests/test_wl.c:633: CHECK(pixel(10, 300) == 0x4b1825 && pixel(599, 399) == 0x181858) failed
+caught        wl: the wallpaper left past a smaller window   (make test TESTS=wl): tests/test_wl.c:659: CHECK(pixel(10, 300) == 0x1e1e2e && pixel(620, 300) == ow) failed
+caught        wl: the cursor's block clear on base-coloured text   (make test TESTS=wl): tests/test_wl.c:106: CHECK(WIFEXITED(st) && !WEXITSTATUS(st)) failed
+caught        image: a new picture keeps its version   (make test TESTS=image): tests/test_image.c:572: CHECK(px && v2 != v && px[0] != first) failed
+caught        image: the wallpaper's cover as wide as the picture   (make test TESTS=image): tests/test_image.c:567: CHECK(src[0] == want[t][0] && src[1] == want[t][1] && src[2] == want[t][2] && src[3] == want[t][3]) failed
+caught        win: text cells drawn opaque over the wallpaper   (make win WIN=win): tests/test_win.c:421: CHECK(t == 1 ? px(cr.right / 2, ch + 1) == blue && cr.right / 2 == cr.bottom : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue : px(1, y) == (t ? BG : red) && px(cr.right - 2, y) == (t ? BG : blue)) failed
+caught        win: the whole picture squeezed into the window   (make win WIN=win): tests/test_win.c:421: CHECK(t == 1 ? px(cr.right / 2, ch + 1) == blue && cr.right / 2 == cr.bottom : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue : px(1, y) == (t ? BG : red) && px(cr.right - 2, y) == (t ? BG : blue)) failed
+caught        image: red and blue swapped   (make test TESTS=image): tests/test_image.c:85: CHECK(win[y * gc * cw + x] == (in ? model(w, h, bg, ix, iy, 255) : 1)) failed
+caught        image: the cache ignores the box   (make test TESTS=image): tests/test_image.c:131: CHECK(image_load(path, 5, 4, 2, 2, 0) == 0) failed
+caught        image: the cache ignores the box's height   (make test TESTS=image): tests/test_image.c:135: CHECK(image_load(path, 4, 5, 2, 2, 0) == 0) failed
+caught        image: a file that does not decode is read again at every lookup   (make test TESTS=image): tests/test_image.c:177: CHECK(image_load(path, 4, 4, 2, 2, 0) == 0) failed
+caught        image: stretched to the box, not fitted   (make test TESTS=image): tests/test_image.c:203: CHECK((W == bc * cw || H == br * ch) && abs(W * h - H * w) < (w > h ? w : h)) failed
+caught        image: put past the grid's right edge   (make test TESTS=image): tests/test_image.c:85: CHECK(win[y * gc * cw + x] == (in ? model(w, h, bg, ix, iy, 255) : 1)) failed
+caught        image: a lookup that hits allocates   (make test TESTS=image): tests/test_image.c:103: CHECK(n > 0 && allocs == 0 && win[8 * 64 + 8] == model(30, 30, 0, 0, 0, 255)) failed
+caught        latex: the colour is not part of the name   (make test TESTS=image): tests/test_image.c:437: CHECK(image_latex(tex, strlen(tex), "", 0xcdd6f5, out) == NULL) failed
+caught        latex: one batch for two directories   (make test TESTS=image): tests/test_image.c:487: CHECK(system(d) == 0) failed
+caught        latex: a fragment to be tried alone joins a batch   (make test TESTS=image): tests/test_image.c:403: CHECK(0) failed
+caught        latex: page numbers padded past 9 pages   (make test TESTS=image): tests/test_image.c:430: CHECK(!strcmp(m, want)) failed
+caught        latex: a batch past its size   (make test TESTS=image): src/image/latex.c:158:5: runtime error: index 64 out of bounds for type 'long long unsigned int [64]'
+caught        latex: done without a redraw   (make test TESTS=image): tests/test_image.c:364: CHECK(ms() < end) failed
+caught        latex: latex given a name from where it does not run   (make test TESTS=image): tests/test_image.c:428: CHECK(!strcmp(l, want)) failed
+caught        latex: the fragment in black, not its colour   (make test TESTS=image): tests/test_image.c:420: CHECK(holds(s, tex) && holds(s, "\\color[HTML]{CDD6F4}")) failed
+caught        image: an SVG too big to hold rasterised   (make test TESTS=image): ==23814==ERROR: AddressSanitizer: out of memory: allocator is trying to allocate 0x8cd8f7490 bytes
+caught        wl: image cells drawn a cell to the right   (make test TESTS=wl): tests/test_wl.c:407: CHECK(ink(0, 2 * h, 32, 16, 0) == 512 && ink(0, 2 * h, 16, 16, 1) == 256 && !ink(16, 2 * h, 16, 16, 1)) failed
+caught        win: image cells drawn as text   (make win WIN=win): tests/test_win.c:215: CHECK(px(x, y) == (x < 16 ? RGB(255, 0, 0) : RGB(0, 0, 255))) failed
+caught        file: file_id says a file exists that does not   (make test TESTS="file file_save image"): tests/test_file.c:141: CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "/p")) failed
+caught        wl: an XRGB buffer over the wallpaper   (make test TESTS=wl): tests/test_wl.c:633: CHECK(pixel(10, 300) == 0x4b1825 && pixel(599, 399) == 0x181858) failed
+caught        wl: antialiased edges lose their alpha   (make test TESTS=wl): tests/test_wl.c:106: CHECK(WIFEXITED(st) && !WEXITSTATUS(st)) failed
+caught        wl: the viewport's source never set (the picture squeezed)   (make test TESTS=wl): tests/test_wl.c:643: CHECK(pixel(620, 10) == 0x4b1825 && pixel(620, 100) == pixel(620, 140) && pixel(620, 470) == 0x181858) failed
+caught        image: the wallpaper fully opaque   (make test TESTS=image): tests/test_image.c:562: CHECK(px[i] == model(30, 40, bg, i % 30, i / 30, 51)) failed
+caught        image: the wallpaper kept for another bg   (make test TESTS=image): tests/test_image.c:572: CHECK(px && v2 != v && px[0] != first) failed
+caught        win: rows copied on a scroll over the wallpaper   (make win WIN=win): tests/test_win.c:443: CHECK(px(1, q * ch + ch / 2) == was[q]) failed
+caught        win: the wallpaper not copied under changed cells   (make win WIN=win): tests/test_win.c:421: CHECK(t == 1 ? px(cr.right / 2, ch + 1) == blue && cr.right / 2 == cr.bottom : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue : px(1, y) == (t ? BG : red) && px(cr.right - 2, y) == (t ? BG : blue)) failed

@@ -34,6 +34,6 @@ mkdir -p build/win/gitbin
 zig cc -target x86_64-windows-gnu -o build/win/gitbin/git.exe tests/git_win.c   # the picker's git (test_tools_win)
 export GITBIN="Z:$(echo "$PWD/build/win/gitbin" | tr / '\\')"
 exe=build/win/test_tools_win.exe
-zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -I/usr/include/stb $inc -O1 -g \
+zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -I/usr/include/stb -I/usr/include/nanosvg $inc -O1 -g \
   -fsanitize=undefined -fsanitize-trap=undefined -o "$exe" tests/test_tools_win.c $srcs build/win/tools/queries.o build/win/tools/ts.o $objs build/win/stb.o $GHOSTTY_WIN $SQL_WIN $zig
 pass 600 "$exe" wine || { echo "FAIL test_tools_win"; exit 1; }
