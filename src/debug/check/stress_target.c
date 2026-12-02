@@ -45,7 +45,11 @@ int main(int argc, char **argv)
 	TargetEvent e = {.kind = TARGET_RUNNING};
 	int mover = 0;
 	bool known = false;   /* the program has said where its functions are, and a stop without traps has shown their bytes */
-	for (; round < rounds; round += 1) {
+	/* Under Wine it runs on past its rounds until a thread has begun during a step (4 to 22 in 2,000 rounds, measured), so
+	   that the check below has run. Windows begins one during a step about once in 10,000 rounds (CI's debug-windows
+	   job), so there it is not asked for. */
+	bool wine = GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_version") != NULL;
+	for (; round < rounds || (wine && !in_step && round < 20 * rounds); round += 1) {
 		/* a run: random traps, one of them sometimes twice; or one instruction of the thread that stopped last, now and then halted at once */
 		uint32_t trap_count = 0, step = (e.kind == TARGET_TRAP || e.kind == TARGET_STEP) && rnd(3) == 0 ? e.thread : 0;
 		bool rush = step && rnd(8) == 0;
@@ -105,7 +109,7 @@ int main(int argc, char **argv)
 		if (!target_read(t, counts, after, sizeof after) || memcmp(before, after, sizeof after) != 0) FAIL("the target moves while stopped");
 	}
 	for (int i = 0; i < 5; i += 1) if (!known || after[i] <= first[i]) FAIL("thread %d of the target got nowhere", i);
-	if (!seen[TARGET_TRAP] || !seen[TARGET_STEP] || !halts || !seen[TARGET_MODULE] || !seen[TARGET_THREAD] || !seen[TARGET_THREAD_GONE] || !seen[TARGET_OUTPUT] || !raised) FAIL("a kind of event never came");
+	if (!seen[TARGET_TRAP] || !seen[TARGET_STEP] || !halts || !seen[TARGET_MODULE] || !seen[TARGET_THREAD] || !seen[TARGET_THREAD_GONE] || !seen[TARGET_OUTPUT] || !raised || (wine && !in_step)) FAIL("a kind of event never came");
 	/* An exception the target stands on is still to be handled, and so is one whose thread has not run since it was
      reported (a stop came first, then steps of another thread): the program runs on until none is on its way.
      One that the program was never given stays missing. Then tell it to quit. */
@@ -126,6 +130,6 @@ int main(int argc, char **argv)
 	if (e.code != 7) FAIL("exit code %llu", (unsigned long long)e.code);
 	target_close(t);
 	printf("stress_target: %u rounds: %u trap stops, %u steps, %u halts, %u late events, %u times a thread stood behind a trap byte at a stop, %u threads begun (%u during a step), %u debug strings, %u exceptions handled by the program\n",
-	       rounds, seen[TARGET_TRAP], seen[TARGET_STEP], halts, seen[TARGET_LATE], behind, seen[TARGET_THREAD], in_step, seen[TARGET_OUTPUT], raised);
+	       round, seen[TARGET_TRAP], seen[TARGET_STEP], halts, seen[TARGET_LATE], behind, seen[TARGET_THREAD], in_step, seen[TARGET_OUTPUT], raised);
 	return 0;
 }
