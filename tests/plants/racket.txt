@@ -14,3 +14,5 @@ racket: the input starts after the prompt's blank, so Esc there loses the next i
 racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.in >= z) R.in = text_line_start(b->text, text_lines(b->text) - 1);¶~
 racket: output while the user types lands in the input (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.pr == SIZE_MAX && (k || (R.done >= R.sent && R.in > li))) R.pr = li, R.po = 0;~	if (R.pr == SIZE_MAX && k > sizeof t) R.pr = li, R.po = 0;
 racket: output before the input moves the cursor out of it (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (R.e->buf == b) core_goto(R.e, core_lines(R.e) - up, col);~		if (R.e->buf != b) core_goto(R.e, core_lines(R.e) - up, col);
+racket: a new Run shows what the last program printed before its shutdown (test_racket)~test TESTS=racket~~src/racket/racket.c~			if (b && !R.skip) put(b, s + i, k);~			if (b) put(b, s + i, k);
+racket: a Run's start is not reported, so its output never shows (test_racket)~test TESTS=racket~~src/racket/bridge.c~	"  (rec \"r\" (number->string n))   ; the old program can print no more\n"¶~

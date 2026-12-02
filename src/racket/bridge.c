@@ -4,6 +4,8 @@
    letter, fields split by tabs, a newline.  i n: idle, everything sent up to
    command n done (the editor's Ctrl-C breaks until then), m n the same
    but the input is not whole expressions yet (the next comes after it);
+   r n: Run n starts, the last program shut down, so what came before was
+   that program's;
    e path line col
    pos span: the location printed on the next line, in the file's bytes
    (column, offset and span as the editor's buffer holds it, CR LF read as LF).  The program runs in a
@@ -50,6 +52,7 @@ const char racket_bridge[] =
 	";; interactions in the module's namespace\n"
 	"(define (run p n)\n"
 	"  (when cust (custodian-shutdown-all cust))\n"
+	"  (rec \"r\" (number->string n))   ; the old program can print no more\n"
 	"  (set! pend \"\")\n"
 	"  (set! cust (make-custodian))\n"
 	"  (set! ns (make-base-empty-namespace))\n"

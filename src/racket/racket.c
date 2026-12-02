@@ -2,7 +2,7 @@
    its program on the racket process's stdin, then one command per Run,
    Enter and Ctrl-C; its stdout is the interactions' text, with records
    (NUL, a letter, tab-split fields, a newline) for where commands are done
-   and where errors point (Racket.tla). */
+   and where errors point and Runs start (Racket.tla). */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +30,7 @@ static struct {
 	int proc, gen;         /* the bridge (-1 none), its generation (an old one's output is dropped) */
 	int nr, src;           /* the interactions buffer, the buffer last Run (0 none) */
 	long sent, done;       /* commands sent, and done as far as the bridge said (Racket.tla) */
+	long skip;             /* the Run whose start the bridge has not reported: output before it is the last program's */
 	size_t in;             /* the interactions' input: from here, after the last prompt */
 	int inrec;             /* the bytes coming are a record's */
 	int open;              /* the text's last line break is ours (1), or its whole last line, blanks after Enter (2) */
@@ -102,13 +103,17 @@ static void record(char *s, size_t n)
 {
 	Buf *b = ibuf();
 	const char *p = s + 1, *e = s + n;
+	if (*s == 'r') {
+		if (match_num(&p, e) == R.skip) R.skip = 0;
+		return;
+	}
 	if (*s == 'i' || *s == 'm') {
 		long k = match_num(&p, e);
 		if (k > R.done) R.done = k;   /* m: not whole expressions yet, the input goes on */
 		return;
 	}
 	char *t = memchr(s, '\t', n);
-	if (*s != 'e' || !t || !b) return;
+	if (*s != 'e' || !t || !b || R.skip) return;
 	Loc l = { .at = text_lines(b->text), .file = R.a.n };
 	p = t + 1;
 	long *v[] = { &l.line, &l.col, &l.pos, &l.span };
@@ -136,7 +141,7 @@ static void out(void *ctx, int stream, const char *s, size_t n)
 	if ((intptr_t)ctx != R.gen) return;
 	if (!stream) {
 		char t[64];
-		R.proc = -1, R.done = R.sent, R.inrec = 0;
+		R.proc = -1, R.done = R.sent, R.inrec = 0, R.skip = 0;
 		if (b) put(b, t, (size_t)snprintf(t, sizeof t, "\nracket exited with code %d\n", (int)n));
 		return;
 	}
@@ -148,7 +153,7 @@ static void out(void *ctx, int stream, const char *s, size_t n)
 			if (str_add(&R.rec, s + i, k)) R.rec.n = 0;
 			if (z) { R.inrec = 0; if (R.rec.n) record(R.rec.s, R.rec.n); R.rec.n = 0; }
 		} else {
-			if (b) put(b, s + i, k);
+			if (b && !R.skip) put(b, s + i, k);
 			R.inrec = !!z;
 		}
 		k += !!z;
@@ -196,6 +201,7 @@ static int run(Buf *f)
 	R.src = f->nr, R.in = 0, R.pr = SIZE_MAX, R.open = text_len(b->text) > 0, R.nloc = R.a.n = 0, R.hl = 0;
 	if (!f->faces) f->faces = efaces;
 	core_changed = 1;
+	R.skip = R.sent + 1;   /* the number send() gives it */
 	return send("run", f->full, strlen(f->full));
 }
 

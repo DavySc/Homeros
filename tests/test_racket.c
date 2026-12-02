@@ -5,7 +5,8 @@
    Vim's again once it has, text goes both ways unchanged (quotes,
    backslashes, NUL), u undoes output as one step, an error is drawn in the
    file (only there) and Enter on its location opens it, a second Run
-   stops the first, output while the user types goes before the input. */
+   stops the first (none of its output after it, even mid-flood), output
+   while the user types goes before the input. */
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -195,6 +196,21 @@ int main(void)
 	until("(car x)\n> \n");
 	for (int i = 0; i < 150; i++) loop_once(10);
 	CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4));
+	/* F5 over a program that is still printing: what it printed before
+	   its shutdown never reaches the new Run's interactions */
+	CHECK((f = fopen("d/spam.rkt", "w")) && fputs("#lang racket/base\n(let l () (displayln \"spam spam spam spam\") (l))\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen("d/say.rkt", "w")) && fputs("#lang racket/base\n(displayln \"new run\")\n", f) >= 0 && !fclose(f));
+	for (int r = 0; r < 3; r++) {
+		CHECK(!core_edit_file(&e, "d/spam.rkt", 1));
+		keys_input(&e, KEY_F5, 0);
+		until("spam\n");
+		CHECK(!core_edit_file(&e, "d/say.rkt", 1));
+		keys_input(&e, KEY_F5, 0);
+		until("new run\n> \n");
+		for (int i = 0; i < 20; i++) loop_once(10);
+		CHECK(!strcmp(shown(), "new run\n> \n"));
+	}
+
 	/* output while the user types goes before the input, which stays
 	   whole (DrRacket's), and the cursor stays in it */
 	CHECK((f = fopen("d/tick.rkt", "w")) && fputs("#lang racket/base\n(void (thread (lambda () (for ([i 10]) (sleep 0.05) (printf \"tick ~a\\n\" i)))))\n", f) >= 0 && !fclose(f));
