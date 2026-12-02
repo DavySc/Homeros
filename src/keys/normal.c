@@ -1453,26 +1453,45 @@ static void diag_float(void)
 	s.n = f.n = 0;
 	int bad = str_addz(&s, "Diagnostics:");
 	bad |= fill(&f, s.n, FACE_BOLD_TEXT);
-	for (int i = 0; i < n; i++) {
-		Pos a = diag_raw(v[i].a), z = diag_raw(v[i].z);
-		/* vim.diagnostic.set()'s extmark: one ending at a line's start ends
-		   at the end of the line before */
-		if (a.lnum != z.lnum && !z.col) z.lnum--, z.col = ml_len(z.lnum);
-		if (l < a.lnum || l > z.lnum || (a.lnum != z.lnum && l == z.lnum && !z.col)) continue;
+	/* open_float() keeps the server's order (k) */
+	for (int last = -1;;) {
+		const LspDiag *g = NULL;
+		for (int i = 0; i < n; i++) {
+			if (v[i].k <= last || (g && v[i].k > g->k)) continue;
+			Pos a = diag_raw(v[i].a), z = diag_raw(v[i].z);
+			/* vim.diagnostic.set()'s extmark: one ending at a line's start ends
+			   at the end of the line before */
+			if (a.lnum != z.lnum && !z.col) z.lnum--, z.col = ml_len(z.lnum);
+			if (l < a.lnum || l > z.lnum || (a.lnum != z.lnum && l == z.lnum && !z.col)) continue;
+			g = &v[i];
+		}
+		if (!g) break;
+		last = g->k;
 		size_t p = s.n;
 		bad |= str_addf(&s, "\n%d. ", ++k);
 		int pre = (int)(s.n - p - 1);
-		for (const char *m0 = v[i].msg ? v[i].msg : "", *m = m0;; m++) {
+		for (const char *m0 = g->msg ? g->msg : "", *m = m0;; m++) {
 			size_t e = strcspn(m, "\n");
 			bad |= fill(&f, s.n, 0);
 			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");   /* a later line's indent: the message's */
 			bad |= str_add(&s, m, e);
-			bad |= fill(&f, s.n, (unsigned char)(FACE_DIAG_FLOAT_ERROR + v[i].sev - 1));
+			bad |= fill(&f, s.n, (unsigned char)(FACE_DIAG_FLOAT_ERROR + g->sev - 1));
 			if (!m[e]) break;
 			bad |= str_add(&s, "\n", 1);
 			m += e;
 		}
-		if (v[i].code) bad |= str_addf(&s, " [%s]", v[i].code);
+		if (g->code) bad |= str_addf(&s, " [%s]", g->code);
+		/* its related places: the file:line:col up to the first ": " */
+		for (const char *r = g->rel; r && *r; r += *r == '\n') {
+			size_t e = strcspn(r, "\n"), c = 0;
+			while (c + 1 < e && (r[c] != ':' || r[c + 1] != ' ')) c++;
+			bad |= str_addf(&s, "\n%*s", pre, "");
+			bad |= fill(&f, s.n, 0);
+			bad |= str_add(&s, r, c);
+			bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);
+			bad |= str_add(&s, r + c, e - c);
+			r += e;
+		}
 	}
 	bad |= fill(&f, s.n, 0);
 	if (k && !bad) core_float(E, s.s, s.n, 0, (const unsigned char *)f.s);

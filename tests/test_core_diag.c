@@ -177,7 +177,7 @@ int main(int argc, char **argv)
 			/* C-w d: the float's lines and each byte's group (B Bold,
 			   1..4 the severities, '.' NormalFloat), or none */
 			keys_feed(&e, 23, 0);
-			keys_feed(&e, 'd', 0);
+			keys_feed(&e, ncase % 2 ? 4 : 'd', 0);   /* C-w d and C-w C-d */
 			if (!e.pop != !fwant[0]) differ++, fprintf(stderr, "case %d: C-w d float %s, nvim's %s\n", ncase, e.pop ? "shown" : "none", fwant[0] ? "shown" : "none");
 			else if (e.pop) {
 				static char got[1 << 14], ghl[1 << 14];
@@ -188,7 +188,7 @@ int main(int argc, char **argv)
 				got[k] = 0;
 				e.pop->buf->faces(e.pop->buf, 0, k, fc);
 				for (size_t i = 0; i < k; i++)
-					ghl[i] = fc[i] == FACE_BOLD_TEXT ? 'B' : fc[i] >= FACE_DIAG_FLOAT_ERROR && fc[i] <= FACE_DIAG_FLOAT_HINT ? (char)('1' + fc[i] - FACE_DIAG_FLOAT_ERROR) : '.';
+					ghl[i] = fc[i] == FACE_BOLD_TEXT ? 'B' : fc[i] == FACE_STRING_SPECIAL_PATH ? 'P' : fc[i] >= FACE_DIAG_FLOAT_ERROR && fc[i] <= FACE_DIAG_FLOAT_HINT ? (char)('1' + fc[i] - FACE_DIAG_FLOAT_ERROR) : '.';
 				ghl[k] = 0;
 				if (strcmp(got, fwant) || strcmp(ghl, fhl))
 					differ++, fprintf(stderr, "case %d C-w d:\n  nvim [%s]\n  core [%s]\n  nvim %s\n  core %s\n", ncase, fwant, got, fhl, ghl);
@@ -278,9 +278,10 @@ int main(int argc, char **argv)
 		CHECK(sq >= 4);
 		for (int c = sq - 4; c < sq; c++) CHECK(g.c[e.win->y * g.cols + e.win->x + c].bg == FACE_CURSOR_LINE);
 		/* core_float's faces in a Markdown float follow its lines past a
-		   thematic break, which keeps Markdown's */
-		static const char md[] = "a\n\n---\n\nb";
-		unsigned char fa[sizeof md - 1] = { FACE_BOLD_TEXT }, got[512], syn[512];
+		   leading newline (dropped) and a thematic break, which keeps
+		   Markdown's, as do the newlines whatever face they were given */
+		static const char md[] = "\na\n\n---\n\nb";
+		unsigned char fa[sizeof md - 1] = { FACE_DIAG_FLOAT_INFO, FACE_BOLD_TEXT, FACE_DIAG_FLOAT_WARN }, got[512], syn[512];
 		fa[sizeof md - 2] = FACE_DIAG_FLOAT_HINT;
 		core_float(&e, md, sizeof md - 1, 1, fa);
 		CHECK(e.pop);

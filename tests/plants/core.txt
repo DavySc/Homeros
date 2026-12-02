@@ -318,3 +318,5 @@ core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/
 core: core_float's faces are not drawn (test_core_diag)~test TESTS=core_diag~~src/core/core.c~		if (pop_face[i]) face[i - a] = pop_face[i];~		if (0 && pop_face[i]) face[i - a] = pop_face[i];
 core: a Markdown float's faces stay where the bytes were before the float's lines were rewritten (test_core_diag)~test TESTS=core_diag~~src/core/core.c~if (pf) memcpy(pf + m, face + (t - s), tn);~if (pf) memcpy(pf + (t - s), face + (t - s), tn);
 core: a thematic break in a Markdown float keeps the faces of the bytes that were there (test_core_diag)~test TESTS=core_diag~~src/core/core.c~				if (pf) memset(pf + last, 0, m - last);¶~
+core: a float's leading newline is dropped but its face is not (test_core_diag)~test TESTS=core_diag~~src/core/core.c~	while (n && s[0] == '\n') s++, n--, face += face != NULL;~	while (n && s[0] == '\n') s++, n--;
+core: a Markdown float's newline keeps the face given to the byte there before (test_core_diag)~test TESTS=core_diag~~src/core/core.c~			if (pf) pf[m] = 0;¶~
