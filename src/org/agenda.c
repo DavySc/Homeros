@@ -16,6 +16,7 @@
 #include "uni.h"
 #include "class.h"
 #include "match.h"
+#include "priv.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -31,7 +32,6 @@ static size_t EN;
 /* ---- lines and characters ---- */
 
 static size_t eol(size_t p) { const unsigned char *q = p < N ? memchr(S + p, '\n', N - p) : NULL; return q ? (size_t)(q - S) : N; }
-static size_t bol(size_t p) { while (p > 0 && S[p - 1] != '\n') p--; return p; }
 static int digit(int c) { return c >= '0' && c <= '9'; }
 /* the number the digits s[a, z) spell (match_num), at most 999999999 so
    that products stay exact */
@@ -51,13 +51,6 @@ static long count(const unsigned char *s, size_t n, size_t q, const char *units,
 	*e = r;
 	return dnum(s, q, r);
 }
-static int inr(const unsigned (*t)[2], size_t k, unsigned c)
-{
-	size_t lo = 0, hi = k;
-	while (lo < hi) { size_t m = lo + (hi - lo) / 2; if (c > t[m][1]) lo = m + 1; else hi = m; }
-	return lo < k && c >= t[lo][0];
-}
-#define IN(t, c) inr(t, sizeof t / sizeof *t, c)
 /* [[:word:]] in the character ending at p in s[0, n) */
 static int word_before(const unsigned char *s, size_t p)
 {
@@ -88,7 +81,7 @@ static size_t outline(size_t p)
    else ORG_NONE */
 static size_t back_heading(size_t p)
 {
-	for (size_t l = bol(p);; l = bol(l - 1)) {
+	for (size_t l = org_bol((const char *)S, p);; l = org_bol((const char *)S, l - 1)) {
 		size_t z = outline(l);
 		if (z && z <= p) return l;
 		if (l == 0) return ORG_NONE;
@@ -204,12 +197,11 @@ static size_t FTA[16], FTZ[16];   /* #+FILETAGS:, in order */
 static int FTN;
 static int ARCHIVED;         /* ARCHIVE is a file tag: (member org-archive-tag org-file-tags) */
 
-static int upper(int c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 static int ieq(size_t a, size_t z, const char *k)   /* S[a, z) is k, any case */
 {
 	size_t n = strlen(k);
 	if (z - a != n) return 0;
-	for (size_t i = 0; i < n; i++) if (upper(S[a + i]) != upper((unsigned char)k[i])) return 0;
+	for (size_t i = 0; i < n; i++) if (org_up(S[a + i]) != org_up((unsigned char)k[i])) return 0;
 	return 1;
 }
 static size_t trim_a(size_t a, size_t z) { while (a < z && (isblank((unsigned char)S[a]) || S[a] == '\r' || S[a] == '\n')) a++; return a; }
@@ -342,13 +334,13 @@ static int in_src(size_t j, size_t p)
 	if (j == ORG_NONE || E[j].type != ORG_SRC_BLOCK) return 0;
 	size_t e = E[j].end;
 	while (e > 0 && strchr(" \t\n\r", S[e - 1])) e--;
-	return !(bol(p) <= E[j].aff || eol(p) >= e);
+	return !(org_bol((const char *)S, p) <= E[j].aff || eol(p) >= e);
 }
 /* org-agenda-skip without an element, at point p: 1 when skipped, *p then
    where the search goes on */
 static int skip(size_t *p)
 {
-	size_t l = bol(*p), q = l;
+	size_t l = org_bol((const char *)S, *p), q = l;
 	while (q < N && (isblank((unsigned char)S[q]) || S[q] == '\r' || S[q] == '\f')) q++;
 	if (q < N && S[q] == '#' && (q + 1 >= N || S[q + 1] == ' ' || S[q + 1] == '\n')) return 1;
 	int k = head_at(*p);
@@ -814,11 +806,11 @@ static int habit(int k, Habit *hb)
 	}
 	/* the done dates, newest first, from the entry's end back */
 	size_t end = HD[k].begin + 1;
-	while (end < N && !(bol(end) == end && outline(end))) end = eol(end) < N ? eol(end) + 1 : N;
+	while (end < N && !(org_bol((const char *)S, end) == end && outline(end))) end = eol(end) < N ? eol(end) + 1 : N;
 	hb->ndone = 0;
-	for (size_t l = bol(end >= N ? N : end); hb->ndone < 28; ) {
+	for (size_t l = org_bol((const char *)S, end >= N ? N : end); hb->ndone < 28; ) {
 		if (l <= HD[k].begin) break;
-		l = bol(l - 1);
+		l = org_bol((const char *)S, l - 1);
 		size_t q = l, e = eol(l);
 		while (q < e && isblank((unsigned char)S[q])) q++;
 		if (q >= e || S[q] != '-' || q + 1 >= e || !isblank((unsigned char)S[q + 1])) continue;
@@ -1125,17 +1117,6 @@ static void get_blocks(long cur)
 	}
 }
 
-/* org-at-timestamp-p 'agenda at q, the stamp starting at a */
-static int agenda_ts(size_t a, size_t q)
-{
-	OrgTs x;
-	if (!org_ts((const char *)S, N, a, &x) || x.end < q) return 0;
-	size_t j = at_node(q);
-	int t = j == ORG_NONE ? -1 : E[j].type;
-	return t == ORG_PLANNING || t == ORG_NODE_PROPERTY || t == ORG_PARAGRAPH || t == ORG_HEADLINE ||
-	       t == ORG_TABLE_ROW || t == ORG_VERSE_BLOCK;
-}
-
 /* org-agenda-get-timestamps */
 static void get_timestamps(long cur, long today)
 {
@@ -1164,12 +1145,12 @@ static void get_timestamps(long cur, long today)
 		if (!me) continue;
 		size_t pt = me;
 		int k = head_at(pt);
-		size_t l = bol(pt), pl = l;
+		size_t l = org_bol((const char *)S, pt), pl = l;
 		while (pl < N && isblank((unsigned char)S[pl])) pl++;
 		int planning = k >= 0 && (pl + 7 <= N && (!memcmp(S + pl, "CLOSED:", 7) || (pl + 9 <= N && !memcmp(S + pl, "DEADLINE:", 9)) ||
 		                         (pl + 10 <= N && !memcmp(S + pl, "SCHEDULED:", 10)))) && l == eol(HD[k].begin) + 1;
 		size_t j = at_node(pt);
-		if (in_range(pt) || planning || (j != ORG_NONE && E[j].type == ORG_PLANNING) || back_heading(eol(pt)) == ORG_NONE || !agenda_ts(p, pt)) {
+		if (in_range(pt) || planning || (j != ORG_NONE && E[j].type == ORG_PLANNING) || back_heading(eol(pt)) == ORG_NONE || !org_agenda_ts((const char *)S, N, p, pt)) {
 			p = pt - 1;
 			continue;
 		}
@@ -1276,7 +1257,7 @@ static void get_todos(void)
 		for (r = sp + k; r < e && isblank((unsigned char)S[r]); r++) ;
 		if (sp + k < e && S[sp + k] != ' ' && r < e) continue;
 		size_t pt = l;
-		if (skip(&pt)) { e = pt > l && pt == bol(pt) ? pt - 1 : eol(pt); continue; }
+		if (skip(&pt)) { e = pt > l && pt == org_bol((const char *)S, pt) ? pt - 1 : eol(pt); continue; }
 		int h = head_at(l);
 		Item *it = item("", (const char *)S + sp, e - sp, NULL, 0, h, "", 0, 0, 0, 0, 0, 0);
 		if (!it) return;
@@ -1356,7 +1337,7 @@ static int entry_get(int k, int todo, const char *name)
 		for (size_t p = HD[k].begin; p + 3 < e; p++) {
 			if (S[p] != '[' || S[p + 1] != '#') continue;
 			size_t q = p + 2;
-			int c = upper(S[q]);
+			int c = org_up(S[q]);
 			if (c >= 'A' && c <= 'Z' && S[q + 1] == ']') return !str_add(&U, (const char *)S + q, 1);
 			if (!digit(c)) continue;
 			if (S[q + 1] == ']') return !str_add(&U, (const char *)S + q, 1);
@@ -1420,7 +1401,7 @@ static size_t term(const char *m, size_t n, size_t p, int k, int todo, int tags,
 		if (!tags) break;
 		char name[64];   /* upcased, backslashes taken out */
 		size_t nl = 0;
-		for (size_t i = q; i < r && nl < 63; i++) { i += m[i] == '\\'; name[nl++] = (char)upper((unsigned char)m[i]); }
+		for (size_t i = q; i < r && nl < 63; i++) { i += m[i] == '\\'; name[nl++] = (char)org_up((unsigned char)m[i]); }
 		name[nl] = 0;
 		int have = entry_get(k, todo, name);
 		const char *pv = m + x;
