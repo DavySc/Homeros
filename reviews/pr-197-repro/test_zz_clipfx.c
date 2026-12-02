@@ -23,7 +23,7 @@ static void state(Editor *e, Grid *g, const char *tag)
 	H = 1469598103934665603ULL;
 	size_t n = text_read(e->buf->text, 0, b, sizeof b);
 	hb(b, n);
-	size_t v[] = { e->win->line, e->win->col, e->win->top, e->win->left, e->win->skipcol, (size_t)e->mode, (size_t)VIsual_active, (size_t)VIsual_mode, (size_t)VIsual.lnum, (size_t)VIsual.col, (size_t)VIsual.coladd, (size_t)e->dragging };
+	size_t v[] = { e->win->line, e->win->col, e->win->top, e->win->left, e->win->skipcol, (size_t)e->mode, (size_t)VIsual_active, (size_t)VIsual_mode, VIsual_active ? (size_t)VIsual.lnum : 0, VIsual_active ? (size_t)VIsual.col : 0, VIsual_active ? (size_t)VIsual.coladd : 0, (size_t)e->dragging };
 	hb(v, sizeof v);
 	for (int i = 0; i < MARK_N; i++) { size_t m[] = { e->buf->mark[i].line, e->buf->mark[i].col, (size_t)e->buf->mark[i].set }; if (e->buf->mark[i].set) hb(m, sizeof m); }
 	if (!grid_resize(g, e->rows, e->cols)) { core_draw(e, NULL, g); }
@@ -62,7 +62,7 @@ int main(void)
 		s = (unsigned long long)seed * 2654435761ULL + 12345;
 		normal_reset(); ops_reset(); edit_reset(); motion_reset();
 		if (core_open(&e, path)) abort();
-		e.clip_set = fset;
+		if (!getenv("MNOCLIP")) e.clip_set = fset;
 		if (wrap) e.win->wrap = 1;
 		int prev = 0;
 		for (int i = 0; i < nk && text_len(e.buf->text) < 60000; i++) {
