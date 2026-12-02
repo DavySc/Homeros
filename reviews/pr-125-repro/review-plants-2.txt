@@ -1,0 +1,14 @@
+comment skip reads the fold's last line~src/core/draw.c~		if (!n && l + 1 < z) {~		if (!n && l + 1 <= z) {
+scrolldown keeps botline over a fold~src/core/move.c~				w->frame->s.bot -= w->top - (size_t)first;~				;
+H counts past the last line in view~src/core/move.c~k-- > 0 && z < b.bot - 1; z++~k-- > 0 && z < n - 1; z++
+page scroll leaves the cursor inside a fold~src/core/move.c~	if (folded(w, l, &l, NULL)) w->line = (size_t)l;   /* foldAdjustCursor() */¶	moved = moved~	(void)l;¶	moved = moved
+a closed fold scrolls sideways~src/core/move.c~	} else if (may_scroll && !b.folded) {~	} else if (may_scroll) {
+M counts a fold's lines~src/core/move.c~				if (folded(w, (lnr)w->top + k, NULL, &z)) k = z - (lnr)w->top;~				(void)z;
+set_topline may land inside a fold~src/core/move.c~	folded(w, l, &l, NULL);        /* the first of a closed fold */~	
+scrolldown starts inside a fold~src/core/move.c~	if (folded(w, t, &t, NULL)) w->top = (size_t)t;   /* the first of a closed fold */¶	curs_columns(e, w, 1);~	(void)t;¶	curs_columns(e, w, 1);
+scrollup ends inside a fold~src/core/move.c~	if (folded(w, t, &t, NULL)) w->top = (size_t)t;   /* the first of a closed fold */¶	WinState *s~	(void)t;¶	WinState *s
+scrolldown cursor lands inside a fold~src/core/move.c~		if (folded(w, l, &l, NULL)) w->line = (size_t)l;   /* foldAdjustCursor() */¶		coladvance(e, w);~		(void)l;¶		coladvance(e, w);
+update_topline bottom loop counts fold lines~src/core/move.c~						if (l < 0 || ++d > w->h + 1) break;¶						folded(w, l, &l, NULL);~						if (l < 0 || ++d > w->h + 1) break;
+scroll_cursor_top counts the cursor line's rows~src/core/move.c~used = plines_full(w, (lnr)w->line, NULL, 1);   /* w_cline_height */~used = plines_lim(w, (lnr)w->line, 1);
+screengo steps inside a fold~src/core/move.c~				if (want >= w1 && !folded(w, (lnr)w->line, NULL, NULL)) want -= w2;~				if (want >= w1) want -= w2;
+L counts fold lines~src/core/move.c~				folded(w, l, &l, NULL);¶				if (l > (lnr)w->top) l--;~				if (l > (lnr)w->top) l--;
