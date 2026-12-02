@@ -124,7 +124,7 @@ const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now
    Org's exporter).  The
    new text is s with [e->a, e->b) replaced by the e->len bytes at e->r
    (valid until the next call), e->cur the cursor in it; e->err Org's
-   error, the text then unchanged.  0 done; 1 not Org's (<< off a heading
+   error, the text and e->cur (pos) then unchanged.  0 done; 1 not Org's (<< off a heading
    is Vim's); -1 out of memory. */
 typedef struct { size_t a, b, len, cur; const char *r, *err; } OrgEdit;
 int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e);

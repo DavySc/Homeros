@@ -1700,6 +1700,239 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "  - [X] b\n"
 	  "  - [ ] c\n"
 	  "-- 26\n" },
+	/* a box's parents follow it deepest first (fix-box) */
+	{ 24, "x",
+	  "- [ ] h\n"
+	  "  - [ ] d\n"
+	  "    - [ ] b\n",
+	  "- [X] h\n"
+	  "  - [X] d\n"
+	  "    - [X] b\n"
+	  "-- 24\n" },
+	/* an item between two indentations goes under the first less indented */
+	{ 17, "M",
+	  "- a\n"
+	  "    - b\n"
+	  "  - c\n",
+	  "- a\n"
+	  "  - b\n"
+	  "- c\n"
+	  "  - \n"
+	  "-- 18\n" },
+	/* a box with no blank after it is not one: the ref is X (org-at-item-checkbox-p) */
+	{ 0, "x",
+	  "- [X]\n",
+	  "- [X]\n"
+	  "-- 0\n" },
+	/* COOKIE_DATA todo: the box count leaves the cookie alone */
+	{ 46, "x",
+	  "* h [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo\n"
+	  ":END:\n"
+	  "- [X] a\n",
+	  "* h [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: todo\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "-- 46\n" },
+	/* in-item: one blank pair inside the item's text does not end it */
+	{ 13, "T",
+	  "- a\n"
+	  "  b\n"
+	  "\n"
+	  "\n"
+	  "  c\n",
+	  "- a\n"
+	  "  b\n"
+	  "\n"
+	  "\n"
+	  "  c\n"
+	  "* TODO \n"
+	  "-- 21\n" },
+	/* outline-up-heading before the first heading: an error */
+	{ 0, "u",
+	  "a\n"
+	  "* b\n",
+	  "a\n"
+	  "* b\n"
+	  "-- error\n" },
+	/* COOKIE_DATA recursivex is not recursive: a whole word */
+	{ 52, "t",
+	  "* a [/]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: recursivex\n"
+	  ":END:\n"
+	  "** TODO b\n"
+	  "*** DONE c\n",
+	  "* a [0/2]\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: recursivex\n"
+	  ":END:\n"
+	  "** TODO b\n"
+	  "*** DONE c\n"
+	  "** TODO \n"
+	  "-- 83\n" },
+	/* a drawer inside an item is skipped going down: its 1. is no item */
+	{ 0, "T",
+	  "1. a\n"
+	  "   :D:\n"
+	  "1. x\n"
+	  "   :END:\n"
+	  "2. b\n",
+	  "1. [ ] \n"
+	  "2. a\n"
+	  "   :D:\n"
+	  "1. x\n"
+	  "   :END:\n"
+	  "3. b\n"
+	  "-- 7\n" },
+	/* recursive cookie on an item: its whole subtree */
+	{ 0, "x",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: recursive\n"
+	  ":END:\n"
+	  "- [ ] a [/]\n"
+	  "  - [ ] b\n"
+	  "    - [X] c\n"
+	  "    - [X] d\n",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":COOKIE_DATA: recursive\n"
+	  ":END:\n"
+	  "- [X] a [3/3]\n"
+	  "  - [X] b\n"
+	  "    - [X] c\n"
+	  "    - [X] d\n"
+	  "-- 0\n" },
+	/* ORDERED: only a box below an unchecked one is blocked */
+	{ 35, "x",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [ ] a\n"
+	  "- [ ] b\n"
+	  "- [X] c\n",
+	  "* h\n"
+	  ":PROPERTIES:\n"
+	  ":ORDERED: t\n"
+	  ":END:\n"
+	  "- [X] a\n"
+	  "- [ ] b\n"
+	  "- [ ] c\n"
+	  "-- 35\n" },
+	/* clock lines are meta-data: the first list after them */
+	{ 0, "x",
+	  "* h\n"
+	  "  clock: [2026-11-19 Thu 10:00]--[2026-11-19 Thu 11:00] =>  1:00\n"
+	  "\n"
+	  ":D:\n"
+	  "- [ ] in\n"
+	  ":END:\n"
+	  "- [ ] a\n",
+	  "* h\n"
+	  "  clock: [2026-11-19 Thu 10:00]--[2026-11-19 Thu 11:00] =>  1:00\n"
+	  "\n"
+	  ":D:\n"
+	  "- [ ] in\n"
+	  ":END:\n"
+	  "- [X] a\n"
+	  "-- 0\n" },
+	/* [#66] is no priority (0 to 64): a new [#B]; [#64] - 1 leaves the range */
+	{ 0, "P",
+	  "* [#66] d\n"
+	  "* TODO x [#64] [#A]\n",
+	  "* [#B] [#66] d\n"
+	  "* TODO x [#64] [#A]\n"
+	  "-- 0\n" },
+	/* the same, down */
+	{ 10, "p",
+	  "* [#66] d\n"
+	  "* TODO x [#64] [#A]\n",
+	  "* [#66] d\n"
+	  "* TODO x [#A] [#A]\n"
+	  "-- 10\n" },
+	/* a counter's next carries, and grows a digit */
+	{ 10, "M",
+	  "1. [@99] a\n",
+	  "99. [@99] a\n"
+	  "100. \n"
+	  "-- 17\n" },
+	/* a counter's next is a bignum, not a wrapped 64-bit number */
+	{ 28, "M",
+	  "1. [@18446744073709551615] a\n",
+	  "18446744073709551615. [@18446744073709551615] a\n"
+	  "18446744073709551616. \n"
+	  "-- 70\n" },
+	/* an error leaves the cursor (org.h), and the next step starts there */
+	{ 33, "hx",
+	  "* a\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  " ",
+	  "* a\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  " -- error\n"
+	  "* a\n"
+	  "SCHEDULED: <2026-11-20 Fri>\n"
+	  "\n"
+	  " -- error\n" },
+	/* spaces then a tab: tab stops (current-indentation), no text moved (PR 200 review) */
+	{ 0, "M",
+	  "-  a\n"
+	  "      \tb\n"
+	  "- c\n",
+	  "- \n"
+	  "- a\n"
+	  "       b\n"
+	  "- c\n"
+	  "-- 2\n" },
+	/* a new item at the item's tab-stop column */
+	{ 0, "M",
+	  " \t-  a\n"
+	  " \t   b\n"
+	  " \t- c\n",
+	  "        - \n"
+	  " \t- a\n"
+	  " \t  b\n"
+	  " \t- c\n"
+	  "-- 10\n" },
+	/* a child under its parent's text, in tab-stop columns */
+	{ 0, "T",
+	  "\t- tab item\n"
+	  "\t  body\n"
+	  "  \t- mixed\n"
+	  " \t - m2\n",
+	  "        - [ ] \n"
+	  "\t- tab item\n"
+	  "\t  body\n"
+	  "  \t- mixed\n"
+	  "          - m2\n"
+	  "-- 14\n" },
+	/* after an empty item: its blank goes with the cut, the cursor after the new bullet */
+	{ 3, "M",
+	  "- \n",
+	  "-\n"
+	  "- \n"
+	  "-- 4\n" },
+	/* a new item at the end of one with children: Org's struct is stale, its text right */
+	{ 7, "T",
+	  "- a\n"
+	  "- b\n"
+	  "  - c\n"
+	  "  - d\n"
+	  "- e\n",
+	  "- a\n"
+	  "- b\n"
+	  "- [ ] \n"
+	  "  - c\n"
+	  "  - d\n"
+	  "- e\n"
+	  "-- 14\n" },
 };
 
 /* the timed checks compare two CPU times taken on one runner, so its

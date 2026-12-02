@@ -269,12 +269,12 @@ def gen_list(r):
     kind, counters, tags, cookies on items, blank lines, drawers and blocks"""
     out = []
     for _ in range(r.randint(1, 6)):
-        ind = r.choice(['', '', '  ', '  ', '    ', ' ', '\t'])
+        ind = r.choice(['', '', '  ', '  ', '    ', ' ', '\t', ' \t', '\t  ', '      \t'])   # tabs after spaces: tab stops (PR 200 review)
         bul = r.choice(['- ', '- ', '+ ', '1. ', '2) ', '* ', '-  '])
         box = r.choice(['', '[ ] ', '[ ] ', '[X] ', '[-] ', '[x] ', '[X]', '[@3] [ ] '])
         out.append(ind + bul + box + r.choice(['a', 'b [/]', 'c [%]', 'd :: e', 'f [0/0] g', '', 'h ~[/]~']))
         if r.random() < .2:
-            out.append(r.choice(['', ind + '  more', ':LOGBOOK:\n- [ ] x\n:END:', '#+begin_quote\n- [ ] q\n#+end_quote',
+            out.append(r.choice(['', ind + '  more', ind + '   \tmore', ':LOGBOOK:\n- [ ] x\n:END:', '#+begin_quote\n- [ ] q\n#+end_quote',
                                  '#+begin_src c\n- [ ] s\n#+end_src', 'text']))
     return '\n'.join(out)
 
@@ -560,12 +560,16 @@ def main():
         for p in part:
             name = os.path.basename(p)
             a, b = el.get(name), c.get(name)
+            stale = a is not None and '!stale' in a   # org_todo.el: Org's own list structure was stale at a step
+            if stale:
+                a = [l for l in a if l != '!stale']
             i = next((i for i, l in enumerate(a or []) if l.startswith('!error')), None)
             if i is not None and todo and any(re.search(r'[0-9]:(-|[0-9]{3})', l) for l in a[:i]):
                 errors += 1   # Org's org-modify-ts-extra carries a range end's minutes once only, writes
                 continue      # "18:-1395" for .+1h on a range with a delay, then fails to read it back
             if i is not None and todo:   # Org stopped: the text as it left it, then no more steps
                 a, b = a[:i], (b or [])[:i]
+                errors += 1   # the steps after are left out
             elif i is not None:
                 errors += 1   # no answer from Org to compare with
                 continue
@@ -590,6 +594,9 @@ def main():
                 while b and not b[-1]:
                     b.pop()
             if a == b:
+                continue
+            if stale:   # Org wrote at the stale positions: no answer
+                errors += 1
                 continue
             if opens:
                 with open(p, 'rb') as t:

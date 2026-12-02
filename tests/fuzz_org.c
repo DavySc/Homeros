@@ -231,11 +231,12 @@ static void check_struct(const char *s, size_t n, size_t pos, int cmd)
 	memcpy(t + e.a, e.r, e.len);
 	memcpy(t + e.a + e.len, s + e.b, n - e.b);
 	if (e.cur > m) abort();
-	if (cmd == 'K' || cmd == 'J') {   /* the same bytes, counted, but for the added newlines */
+	if (strchr("KJMTx", cmd)) {   /* the same bytes, counted: K and J add at most two newlines, M, T and x change only blanks, bullets, boxes, cookies (and T a heading's TODO) */
 		long c[256] = { 0 };
 		for (size_t i = 0; i < n; i++) c[(unsigned char)s[i]]++;
 		for (size_t i = 0; i < m; i++) c[(unsigned char)t[i]]--;
-		for (int i = 0; i < 256; i++) if (c[i] && !(i == '\n' && m - n <= 2 && c[i] == (long)n - (long)m)) abort();
+		for (int i = 0; i < 256; i++)
+			if (c[i] && (cmd == 'K' || cmd == 'J' ? !(i == '\n' && m - n <= 2 && c[i] == (long)n - (long)m) : i > ' ' && !strchr("0123456789-+*.)[]X/%:TOD", i))) abort();
 	}
 	check_org(t, m);
 }
@@ -251,7 +252,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		"COMMENT ", ":a:b:", "x", "y", "é", "#", ":", "|", "[", "\r", "[[", "]]", "][", "<<", ">>", "<<<", ">>>",
 		"[fn:", "[fn:1]", "*b*", "=v=", "_", "^", "\\alpha", "\\", "$", "@@", "{{{", "}}}", "[cite:@k", ";", "radio",
 		"https://x", "file:", "<http:", "call_f(", "src_c{", "#cid", "(ref:a)", ":CUSTOM_ID: ", "#+NAME: ", "\u00a0",
-		"ssh://h/", "<URL:", "me@x.org", "<a@b>", "www.", "HTTPS:", "\"", "\u0663", "\u00e9t\u00e9" };
+		"ssh://h/", "<URL:", "me@x.org", "<a@b>", "www.", "HTTPS:", "\"", "\u0663", "\u00e9t\u00e9", "      \t", " \t- " };
 	static char s[1 << 14];
 	size_t len = 0, nf = sizeof frag / sizeof *frag;
 	for (size_t i = 0; i < n; i++) {
