@@ -323,7 +323,7 @@ static void woke(void *ctx, int fd)
 			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
 			state = NONE, core_changed = 1;
 			forget(&at.path);
-			nframes = table[0].n = table[1].n = 0, table[0].all = table[1].all = 0, fill(e);   /* no program, nothing to show (Visual Studio empties them) */
+			nframes = table[0].n = table[1].n = 0, fill(e);   /* no program, nothing to show (Visual Studio empties them) */
 			looking = again = 0;
 			return;
 		}

@@ -109,7 +109,7 @@ static void rows(uint32_t f, uint32_t tag, uint32_t open, const char *watched, c
 	CHECK(q->kind == ASK_ROWS && q->thread == 7 && q->frame == f && q->tag == tag && q->roots == (tag == LOCALS ? ASK_LOCALS : ASK_TEXTS) && q->most == ASK_MOST);
 	CHECK(open == (uint32_t)-1 || v->count == open);
 	CHECK(watched ? got_n > sizeof got.c + sizeof *q + sizeof *v && !strcmp((const char *)(v + 1), watched) : got_n == sizeof got.c + sizeof *q + sizeof *v);
-	memcpy(m.b, &all, 8); if (n) memcpy(m.b + 8, r, n * sizeof *r);
+	memcpy(m.b, &all, 8), memcpy(m.b + 8, r, n * sizeof *r);
 	event((SessionEvent){.asked = true, .tag = tag}, m.b, 8 + n * (uint32_t)sizeof *r);
 }
 /* a stop at line l (from 1) of path, in a function with no variables */
