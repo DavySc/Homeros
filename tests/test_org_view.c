@@ -130,6 +130,10 @@ int main(void)
 	core_goto(&e, l, 0);
 	feed(&e, "fr");
 	CHECK(e.win->line == l && e.win->col > 0);
+	CHECK(org_agenda_open(&e, 'm', "work|" "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+	      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+	      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") < 0
+	      && strstr(e.msg, "too long"));   /* not cut to another match */
 	feed(&e, ":OrgAgenda m work\r");
 	CHECK(shows(&e, g, 3, 'm', "work", today));
 	/* a refresh that cannot read ~/org empties the buffer: RET then

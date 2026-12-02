@@ -45,3 +45,5 @@ org-agenda: a link's hidden parts take columns in the habit graph~test TESTS=org
 org-agenda: sixteen file tags at most~test TESTS=org_agenda~~src/org/agenda.c~		if (t->n == t->cap) {~		if (t->n == 16) return;¶		if (t->n == t->cap) {
 org-agenda: a link's hidden ]] counted in the habit graph's column~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }¶~
 org-agenda: a repeater's digits at the end of a file read past it (fuzz_org_agenda)~fuzz FUZZERS=org_agenda FUZZ_SECONDS=60~~src/org/agenda.c~				while (u < N && digit(S[u])) u++;~				while (digit(S[u])) u++;
+org-agenda: a too long match cut~test TESTS=org_view~~src/org/view.c~	if (match && strlen(match) >= sizeof A.match) { core_msg(e, "Org: the match is too long"); return -1; }¶~
+org-agenda: a headline's parent one before its own~test TESTS=org_agenda~~src/org/agenda.c~				h->up = (int)lo;~				h->up = (int)lo - 1;
