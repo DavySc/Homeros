@@ -374,8 +374,9 @@ static int pop_size(Win *p, int cw, int *rows)
 	return wd < (size_t)cw ? (int)wd : cw;
 }
 
-void core_float(Editor *e, const char *s, size_t n, int md)
+void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face)
 {
+	(void)face;   /* C-w d's float colours it (the C/C++ thread) */
 	Win *p = e->pop, *w = e->win;
 	if (p) {
 		syntax_free(p->buf->syn);
@@ -825,7 +826,7 @@ int core_open(Editor *e, const char *path)
 
 void core_free(Editor *e)
 {
-	core_float(e, NULL, 0, 0);
+	core_float(e, NULL, 0, 0, NULL);
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
 	unlisted = NULL;
