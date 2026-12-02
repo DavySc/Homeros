@@ -79,7 +79,7 @@ int main(void)
 	   gI starts it, then stop_arrow() refuses each key.  o, A or gI with
 	   Enter, Tab or Backspace aborted once (PR 195's and PR 196's reviews) */
 	size_t at = e.win->line, col = e.win->col;   /* column 0, where gI goes */
-	for (const char *const *k = (const char *const[]){ "oza\r", "Oza\r", "A\rx\r", "i\r\x1b", "3A\r\x1b",
+	for (const char *const *k = (const char *const[]){ "oxa\r", "Oxa\r", "A\rx\r", "i\r\x1b", "3A\r\x1b",
 	                                                     "a", "I", "R\r", "S", "cc", "cw", "C", "s", "r\r", "gI\r\t\x7f\x1b", NULL }; *k; k++) {
 		e.msg[0] = 0;
 		for (const char *c = *k; *c; c++) keys_input(&e, *c, 0);
