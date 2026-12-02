@@ -5,7 +5,7 @@
    Vim's again once it has, text goes both ways unchanged (quotes,
    backslashes, NUL), u undoes output as one step, an error is drawn in the
    file (only there) and Enter on its location opens it, a second Run
-   stops the first. */
+   stops the first, output while the user types goes before the input. */
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -195,6 +195,23 @@ int main(void)
 	until("(car x)\n> \n");
 	for (int i = 0; i < 150; i++) loop_once(10);
 	CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4));
+	/* output while the user types goes before the input, which stays
+	   whole (DrRacket's), and the cursor stays in it */
+	CHECK((f = fopen("d/tick.rkt", "w")) && fputs("#lang racket/base\n(void (thread (lambda () (for ([i 10]) (sleep 0.05) (printf \"tick ~a\\n\" i)))))\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, "d/tick.rkt", 1));
+	keys_input(&e, KEY_F5, 0);
+	until("> \n");
+	CHECK(!core_win_goto(&e, 'j', 1));
+	type("A");
+	for (const char *c = "(+ 40 2)"; *c; c++) {
+		keys_input(&e, *c, 0);
+		for (int i = 0; i < 10; i++) loop_once(10);
+	}
+	CHECK(strstr(shown(), "tick 9\n> (+ 40 2)\n") && e.win->line + 1 == core_lines(&e) && e.win->col == 10);
+	type("\n");
+	until("tick 9\n> (+ 40 2)\n42\n> \n");
+	keys_input(&e, KEY_ESC, 0);
+
 	puts("racket ok");
 	return 0;
 }

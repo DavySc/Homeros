@@ -33,11 +33,12 @@ static struct {
 	size_t in;             /* the interactions' input: from here, after the last prompt */
 	int inrec;             /* the bytes coming are a record's */
 	int open;              /* the text's last line break is ours (1), or its whole last line, blanks after Enter (2) */
+	size_t pr; int po;     /* where output goes before the input (SIZE_MAX: at the end), and whether the break there is ours */
 	Str rec, a, out;       /* the record so far; the arena of the locations' paths; put()'s text */
 	Loc *loc; size_t nloc, cap;
 	int hl;                /* loc[0] is in the Run's file: drawn as an error until it changes */
 	unsigned long seq;     /* the file's undo_seq then */
-} R = { .proc = -1 };
+} R = { .proc = -1, .pr = SIZE_MAX };
 
 static Buf *ibuf(void) { return R.nr ? core_buf_find(R.e, R.nr) : NULL; }
 
@@ -60,19 +61,30 @@ static void efaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 /* Output at the end, as one undo step.  The core's buffers end in a line
    break, so output that does not (the prompt, a program's "Enter a
    number: ") ends in one of ours, which the next output goes before; the
-   blanks of the line Enter left (2) go too. */
+   blanks of the line Enter left (2) go too.  Once something is typed after
+   the input's start, or a prompt waits, output goes before that line
+   instead, as DrRacket's does, until Enter: the input stays whole. */
 static void put(Buf *b, const char *s, size_t n)
 {
 	size_t z = text_len(b->text), l = text_line_start(b->text, text_lines(b->text) - 1), a = z - !!R.open;
 	if (!n) return;
-	if (R.open == 2) {
-		char t[256];
-		size_t k = z - 1 - l < sizeof t ? text_read(b->text, l, t, z - 1 - l) : sizeof t;
-		while (k && (t[k - 1] == ' ' || t[k - 1] == '\t')) k--;
-		if (!k) a = l;
-	}
+	if (R.in > a) R.in = a;
+	char t[256];
+	size_t k = a - R.in < sizeof t ? text_read(b->text, R.in, t, a - R.in) : sizeof t;
+	while (k && (t[k - 1] == ' ' || t[k - 1] == '\t' || t[k - 1] == '\n')) k--;
+	size_t li = text_line_start(b->text, text_line_of(b->text, R.in));
+	if (R.pr == SIZE_MAX && (k || (R.done >= R.sent && R.in > li))) R.pr = li, R.po = 0;
 	int nl = s[n - 1] == '\n';
 	R.out.n = 0;
+	if (R.pr != SIZE_MAX) {
+		size_t up = core_lines(R.e) - R.e->win->line, col = R.e->win->col;
+		if (str_add(&R.out, s, n - (nl && R.po)) || (!nl && !R.po && str_add(&R.out, "\n", 1))
+		    || core_buf_edit(R.e, b, R.pr, 0, R.out.s, R.out.n)) return;
+		R.pr += n, R.po = !nl, R.in += R.out.n;
+		if (R.e->buf == b) core_goto(R.e, core_lines(R.e) - up, col);   /* the cursor stays in the input */
+		return;
+	}
+	if (R.open == 2 && l == R.in) a = l;   /* only blanks after Enter */
 	if (str_add(&R.out, s, n - (nl && a < z)) || (!nl && a == z && str_add(&R.out, "\n", 1))) return;
 	if (core_buf_edit(R.e, b, a, a < z ? z - 1 - a : 0, R.out.s, R.out.n)) return;
 	R.open = !nl;
@@ -181,7 +193,7 @@ static int run(Buf *f)
 	if (show(0)) return -1;
 	Buf *b = ibuf();
 	if (text_len(b->text) > 1 && core_buf_edit(e, b, 0, text_len(b->text) - 1, "", 0)) return -1;   /* one empty line, its break ours */
-	R.src = f->nr, R.in = 0, R.open = text_len(b->text) > 0, R.nloc = R.a.n = 0, R.hl = 0;
+	R.src = f->nr, R.in = 0, R.pr = SIZE_MAX, R.open = text_len(b->text) > 0, R.nloc = R.a.n = 0, R.hl = 0;
 	if (!f->faces) f->faces = efaces;
 	core_changed = 1;
 	return send("run", f->full, strlen(f->full));
@@ -227,7 +239,7 @@ int racket_key(Editor *e, int key)
 	if (!s) return 1;
 	text_read(b->text, R.in, s, z - R.in);
 	if (send("eval", s, z - R.in)) core_msg(e, "racket: the bridge is gone");
-	R.in = z;
+	R.in = z, R.pr = SIZE_MAX;
 	free(s);
 	return 1;
 }
