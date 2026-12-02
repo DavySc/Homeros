@@ -1,0 +1,16 @@
+review2: an SVG of no size rasterised~test TESTS=image~~src/image/image.c~im && im->width >= 1 && im->height >= 1 && im->width~im && im->width
+review2: a directory longer than the batch holds~test TESTS=image~~src/image/latex.c~	if (strlen(dir) >= sizeof b->dir) return NULL;~
+review2: a fragment of one group joins another's batch~test TESTS=image~~src/image/latex.c~ && q->group == g && ~ && 
+review2: a batch's group not kept~test TESTS=image~~src/image/latex.c~		p->group = g;~
+review2: the first fragment's line one too low~test TESTS=image~~src/image/latex.c~p->line[0] = 6 + lines(head, strlen(head));~p->line[0] = 5 + lines(head, strlen(head));
+review2: the header's lines not counted~test TESTS=image~~src/image/latex.c~p->line[0] = 6 + lines(head, strlen(head));~p->line[0] = 6;
+review2: a fragment's own lines not counted~test TESTS=image~~src/image/latex.c~p->line[p->n] + 1 + lines(tex, n);~p->line[p->n] + 1;
+review2: an error on a fragment's first line blamed on the one before~test TESTS=image~~src/image/latex.c~while (p->line[j + 1] <= l) j++;~while (p->line[j + 1] < l) j++;
+review2: l. anywhere in a log line taken as an error~test TESTS=image~~src/image/latex.c~long l = s[i] == '\n' && s[i + 1] == 'l'~long l = s[i + 1] == 'l'
+review2: a preamble error tried fragment by fragment~test TESTS=image~~src/image/latex.c~p->n == 1 || e == -2 ? -1~p->n == 1 ? -1
+review2: an error past the last fragment taken as the preamble's~test TESTS=image~~src/image/latex.c~m = l < p->line[0] ? -2 : -1;~m = -2;
+review2: the fragments latex did not name go alone too~test TESTS=image~~src/image/latex.c~e <= 0 || k[i] ? ++groups : rest~1 ? ++groups : rest
+review2: the named fragments go with the rest~test TESTS=image~~src/image/latex.c~e <= 0 || k[i] ? ++groups : rest~e <= 0 ? ++groups : rest
+review2: one batch at a time~test TESTS=image~~src/image/latex.c~enum { BATCH = 64, SLOTS = 4, TIMEOUT = 10000 };~enum { BATCH = 64, SLOTS = 1, TIMEOUT = 10000 };
+review2: a batch fails on dvisvgm and its log is read~test TESTS=image~~src/image/latex.c~if (!p->svg && n) e = errors(p, k);~if (n) e = errors(p, k);
+review2: the same error counted twice~test TESTS=image~~src/image/latex.c~		m += !k[j];~		m++;
