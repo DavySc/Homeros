@@ -1117,7 +1117,6 @@ static void get_timestamps(long cur, long today)
 			p = pt - 1;
 			continue;
 		}
-		if (j != ORG_NONE && E[j].type == ORG_COMMENT) { p = pt - 1; continue; }
 		if (ARCHIVED) return;
 		if (k >= 0 && HD[k].skip) { p = subtree_end(k) - 1; continue; }
 		if (in_src(j, pt)) { p = pt - 1; continue; }

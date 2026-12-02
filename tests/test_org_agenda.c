@@ -119,6 +119,190 @@ static const struct {
 	  "Saturday   15 November 2025\n"
 	  "Sunday     16 November 2025\n",
 	  "- - - - - - - -" },
+	/* one behaviour each, Org's answers (PR 203's review planted them) */
+	/* a -5m warning: 5 times 30.4 days */
+	{ 1, { { "a.org", "* TODO a\n"
+	      "DEADLINE: <2026-04-15 Wed -5m>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          In 151 d.:  TODO a\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 19 -" },
+	/* an hour repeater shows on the days a repeat falls */
+	{ 1, { { "a.org", "* a\n"
+	      "<2025-11-10 Mon 10:00 +49h>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "  a:          10:00 ┄┄┄┄┄ a\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "  a:          10:00 ┄┄┄┄┄ a\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "  a:          10:00 ┄┄┄┄┄ a\n"
+	  "Saturday   15 November 2025\n"
+	  "Sunday     16 November 2025\n"
+	  "  a:          10:00 ┄┄┄┄┄ a\n",
+	  "- - a 4 - - a 4 - - a 4 - - a 4" },
+	/* a month repeater on its own day shows (prefer past takes the later date) */
+	{ 1, { { "a.org", "* a\n"
+	      "<2025-09-15 Mon +1m>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          a\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 4 -" },
+	/* the habit with its deadline today goes first (+50) */
+	{ 1, { { "a.org", "* TODO h2\n"
+	      "SCHEDULED: <2025-11-02 Sun .+1d/15d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n"
+	      "* TODO h1\n"
+	      "SCHEDULED: <2025-11-13 Thu .+1d/3d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          TODO h1                                                  !       \n"
+	  "  a:          TODO h2                                                  !       \n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 101 a 21 -" },
+	/* a habit whose deadline repeat is its repeat: Org's error */
+	{ 1, { { "a.org", "* TODO h\n"
+	      "SCHEDULED: <2025-11-14 Fri .+2d/2d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  NULL, NULL },
+	/* [#70] is no priority */
+	{ 1, { { "a.org", "* TODO [#70] a\n"
+	      "* TODO [#A] b\n"
+	      "* TODO c\n" } }, 29386530, 't', "",
+	  "Global list of TODO items of type: ALL\n"
+	  "Press ‘N r’ (e.g. ‘0 r’) to search again: (0)[ALL] (1)CANCELLED (2)DONE (3)WAIT\n"
+	  "                      (4)NEXT (5)TODO\n"
+	  "  a:          TODO [#A] b\n"
+	  "  a:          TODO [#70] a\n"
+	  "  a:          TODO c\n",
+	  "- - - a 15 a 0 a 29" },
+	/* '::' is no tag group */
+	{ 1, { { "a.org", "* TODO a ::\n" } }, 29386530, 't', "",
+	  "Global list of TODO items of type: ALL\n"
+	  "Press ‘N r’ (e.g. ‘0 r’) to search again: (0)[ALL] (1)CANCELLED (2)DONE (3)WAIT\n"
+	  "                      (4)NEXT (5)TODO\n"
+	  "  a:          TODO a ::\n",
+	  "- - - a 0" },
+	/* a time before ']' stays in the text */
+	{ 1, { { "a.org", "* a 10:00]\n"
+	      "<2025-11-15 Sat>\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "               7:30 ┄┄┄┄┄ ← now ───────────────────────────────────────────────\n"
+	  "               8:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "  a:          10:00 ┄┄┄┄┄ a 10:00]\n"
+	  "              10:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              12:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              14:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              16:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              18:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              20:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - - - a 11 - - - - - - -" },
+	/* the ISO week of a Monday counts from its Thursday */
+	{ 1, { { "a.org", "* a\n"
+	      "<2025-12-31 Wed>\n" } }, 29452770, 'a', "",
+	  "Week-agenda (W01):\n"
+	  "Monday     29 December 2025 W01\n"
+	  "Tuesday    30 December 2025\n"
+	  "Wednesday  31 December 2025\n"
+	  "  a:          a\n"
+	  "Thursday    1 January 2026\n"
+	  "Friday      2 January 2026\n"
+	  "Saturday    3 January 2026\n"
+	  "Sunday      4 January 2026\n",
+	  "- - - - a 4 - - - -" },
+	/* the default priority in a match is B */
+	{ 1, { { "a.org", "* TODO a\n"
+	      "* TODO [#C] b\n"
+	      "* TODO [#B] c\n" } }, 29386530, 'm', "PRIORITY=\"B\"",
+	  "Headlines with TAGS match: PRIORITY=\"B\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO a\n"
+	  "  a:          TODO [#B] c\n",
+	  "- - a 0 a 23" },
+	/* <+1m> in a match is 31 days */
+	{ 1, { { "a.org", "* TODO a\n"
+	      "SCHEDULED: <2025-12-15 Mon 12:00>\n" } }, 29386530, 'm', "SCHEDULED<\"<+1m>\"",
+	  "Headlines with TAGS match: SCHEDULED<\"<+1m>\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO a\n",
+	  "- - a 0" },
+	/* ITEM keeps [#65], no priority */
+	{ 1, { { "a.org", "* TODO [#65] a :x:\n" } }, 29386530, 'm', "ITEM=\"[#65] a\"",
+	  "Headlines with TAGS match: ITEM=\"[#65] a\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO [#65] a :x:\n",
+	  "- - a 0" },
+	/* the habit graph's column counts a link's visible part only */
+	{ 1, { { "a.org", "* TODO [[https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]]\n"
+	      "SCHEDULED: <2025-11-14 Fri .+1d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          TODO [[https://example.org/aaaaaaaaaaa                     !       aaaa]]\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 87 -" },
+	/* twenty file tags, all of them */
+	{ 1, { { "a.org", "#+FILETAGS: :t0:t1:t2:t3:t4:t5:t6:t7:t8:t9:t10:t11:t12:t13:t14:t15:t16:t17:t18:t19:\n"
+	      "* TODO a\n" } }, 29386530, 't', "",
+	  "Global list of TODO items of type: ALL\n"
+	  "Press ‘N r’ (e.g. ‘0 r’) to search again: (0)[ALL] (1)CANCELLED (2)DONE (3)WAIT\n"
+	  "                      (4)NEXT (5)TODO\n"
+	  "  a:          TODO a :t0:t1:t2:t3:t4:t5:t6:t7:t8:t9:t10:t11:t12:t13:t14:t15:t16:t17:t18:t19::\n",
+	  "- - - a 84" },
+	/* a repeating stamp that ends the file, no newline */
+	{ 1, { { "a.org", "* WAIT a\n"
+	      "<2025-11-08 Sat +3d>" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "  a:          WAIT a\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "  a:          WAIT a\n"
+	  "Saturday   15 November 2025\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - a 9 - - - a 9 - -" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"

@@ -32,3 +32,15 @@ org-agenda: r goes to today's line~test TESTS=org_view~~src/org/view.c~	case 'r'
 org-agenda: an unreadable file ends the list~test TESTS=org_view~~src/org/view.c~		else free(A.path[i]);~		else { free(A.path[i]); break; }
 org-agenda: agenda keys taken in Visual mode~test TESTS=org_view~~src/org/view.c~e->mode != MODE_NORMAL || e->ks.visual) return 0;~e->mode != MODE_NORMAL) return 0;
 org-agenda: a failed refresh keeps the old lines for RET~test TESTS=org_view~~src/org/view.c~		A.lines = 0;¶		if (b) core_buf_fill(e, b, "", 0, 0);¶~
+org-agenda: warning days of a month 30, not 30.4~test TESTS=org_agenda~~src/org/agenda.c~s[q] == 'm' ? 30.4 : s[q] == 'y'~s[q] == 'm' ? 30 : s[q] == 'y'
+org-agenda: hour repeater: closest date without the missed days~test TESTS=org_agenda~~src/org/agenda.c~n1 = miss == 0 ? cur : cur - (1 + miss / 24);~n1 = cur;
+org-agenda: prefer past never takes the later date~test TESTS=org_agenda~~src/org/agenda.c~prefer == 'p' ? (cur == n2 ? n2 : n1)~prefer == 'p' ? (n1)
+org-agenda: habit urgency without the deadline-day bonus~test TESTS=org_agenda~~src/org/agenda.c~today == h->dl) pri += 50;~today == h->dl) pri += 0;
+org-agenda: habit with deadline repeat equal to the repeat accepted~test TESTS=org_agenda~~src/org/agenda.c~if (dr <= hb->srep) return 0;~if (dr < hb->srep) return 0;
+org-agenda: time before a bracket taken out of the text~test TESTS=org_agenda~~src/org/agenda.c~				if (r < T.n && T.s[r] == ']') break;¶~
+org-agenda: ISO week from Wednesday~test TESTS=org_agenda~~src/org/agenda.c~long th = d - dow + 3; ~long th = d - dow + 2; 
+org-agenda: default priority C in a match~test TESTS=org_agenda~~src/org/agenda.c~return !str_add(&U, "B", 1);~return !str_add(&U, "C", 1);
+org-agenda: a month is 30 days in a match's time~test TESTS=org_agenda~~src/org/agenda.c~['m'] = 2678400~['m'] = 2592000
+org-agenda: a link's hidden parts take columns in the habit graph~test TESTS=org_agenda~~src/org/agenda.c~if ((lz = blink(O.s, O.n, q, &va, &vz))) {~if (0 && (lz = blink(O.s, O.n, q, &va, &vz))) {
+org-agenda: sixteen file tags at most~test TESTS=org_agenda~~src/org/agenda.c~		if (t->n == t->cap) {~		if (t->n == 16) return;¶		if (t->n == t->cap) {
+org-agenda: a link's hidden ]] counted in the habit graph's column~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }¶~
