@@ -376,3 +376,9 @@ keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
+keys: C-w d leaves out the diagnostic's code (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (v[i].code) bad~if (0 && v[i].code) bad
+keys: C-w d takes a diagnostic ending at a line's start onto that line, not vim.diagnostic's extmark (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (a.lnum != z.lnum && !z.col) z.lnum--~if (0 && a.lnum != z.lnum && !z.col) z.lnum--
+keys: C-w d's message lines after the first are indented in NormalFloat (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~			bad |= fill(&f, s.n, 0);¶			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");~			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");¶			bad |= fill(&f, s.n, 0);
+keys: C-w d's header is not Bold (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_BOLD_TEXT);~bad |= fill(&f, s.n, 0);
+keys: C-w d colours every message as an error (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~FACE_DIAG_FLOAT_ERROR + v[i].sev - 1~FACE_DIAG_FLOAT_ERROR + 0 * v[i].sev
+keys: C-w d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': case 4: if (0) diag_float(); break;

@@ -374,9 +374,19 @@ static int pop_size(Win *p, int cw, int *rows)
 	return wd < (size_t)cw ? (int)wd : cw;
 }
 
+/* core_float's faces, one per byte of the float's text: over the
+   Markdown colours where not 0 */
+static unsigned char *pop_face;
+static void pop_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
+{
+	if (b->syn) syntax_faces(b->syn, a, z, face);
+	else memset(face, 0, z - a);
+	for (size_t i = a; i < z; i++)
+		if (pop_face[i]) face[i - a] = pop_face[i];
+}
+
 void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face)
 {
-	(void)face;   /* C-w d's float colours it (the C/C++ thread) */
 	Win *p = e->pop, *w = e->win;
 	if (p) {
 		syntax_free(p->buf->syn);
@@ -385,12 +395,14 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 		free(p);
 		e->pop = NULL;
 	}
+	free(pop_face);
+	pop_face = NULL;
 	if (!s) return;
 	/* vim.split(.., '\n', { trimempty = true }), then (Markdown)
 	   _normalize_markdown(): blank lines in a row become the first,
 	   a thematic break the divider, the width of the widest line before,
 	   without the blank lines around it */
-	while (n && s[0] == '\n') s++, n--;
+	while (n && s[0] == '\n') s++, n--, face += face != NULL;
 	while (n && s[n - 1] == '\n') n--;
 	size_t nl = 1, k = 0, m = 0;
 	for (size_t i = 0; i < n; i++) nl += s[i] == '\n';
@@ -398,8 +410,12 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	char *o = malloc(n + 1 + nl * (3 * (size_t)(w->w > 0 ? w->w : 0) + 1));
 	p = calloc(1, sizeof *p);
 	Buf *b = calloc(1, sizeof *b);
+	unsigned char *pf = face ? calloc(n + 1 + nl * (3 * (size_t)(w->w > 0 ? w->w : 0) + 1), 1) : NULL;
 	if (o) memcpy(o, s, n), o[n] = '\n';
-	if (!at || !o || !p || !b || !(b->text = text_new(o, n + 1))) { free(at); free(o); free(p); free(b); return; }
+	if (pf) memcpy(pf, face, n);
+	if (!at || !o || !p || !b || (face && !pf) || !(b->text = text_new(o, n + 1))) { free(at); free(o); free(p); free(b); free(pf); return; }
+	pop_face = pf;
+	b->faces = pf ? pop_faces : NULL;
 	at[0] = 0;
 	for (size_t i = 0; i <= n; i++)
 		if (i == n || s[i] == '\n') {
@@ -425,12 +441,15 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 				if (l > 0 && BLANK(l - 1)) m = last;
 				last = m;
 				for (int c = 0; c < width; c++) memcpy(o + m, "\xe2\x94\x80", 3), m += 3;
+				if (pf) memset(pf + last, 0, m - last);
 				if (l + 1 < k && BLANK(l + 1)) l++;
 			} else {
 				last = m;
 				memcpy(o + m, t, tn);
+				if (pf) memcpy(pf + m, face + (t - s), tn);
 				m += tn;
 			}
+			if (pf) pf[m] = 0;
 			o[m++] = '\n';
 		}
 #undef BLANK

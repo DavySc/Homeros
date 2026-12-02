@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Records diagnostics as Neovim 0.12 draws them with its defaults (signs,
 underline, 'signcolumn' auto) and virtual_text = {current_line = true}
-(Davy's pick), for test_core_diag.c.
+(Davy's pick), for test_core_diag.c, and what C-w d
+(vim.diagnostic.open_float()) shows over it.
 usage: test_core_diag.py N [SEED] --record FILE
        test_core_diag.py --serve FILE   (the fake language server)
 Each case: a random text, random diagnostics (as lsp.h keeps them: sorted
@@ -101,6 +102,23 @@ for l = info.topline - 1, info.botline - 1 do
 end
 local v = vim.fn.winsaveview()
 local p = vim.api.nvim_win_get_cursor(0)
+-- C-w d: vim.diagnostic.open_float()'s lines and each byte's group
+-- (B Bold, 1..4 DiagnosticFloating*, '.' NormalFloat or none)
+local float
+local fb, fw = vim.diagnostic.open_float()
+if fb then
+  local fl = vim.api.nvim_buf_get_lines(fb, 0, -1, false)
+  local fh = {}
+  for i, l in ipairs(fl) do fh[i] = {} for k = 1, #l do fh[i][k] = '.' end end
+  local g = {Bold = 'B', DiagnosticFloatingError = '1', DiagnosticFloatingWarn = '2', DiagnosticFloatingInfo = '3', DiagnosticFloatingHint = '4'}
+  for _, m in ipairs(vim.api.nvim_buf_get_extmarks(fb, -1, 0, -1, {details = true})) do
+    local e = m[4].end_row == m[2] and m[4].end_col or #fl[m[2] + 1]
+    for k = m[3] + 1, e do fh[m[2] + 1][k] = g[m[4].hl_group] or '.' end
+  end
+  for i = 1, #fh do fh[i] = table.concat(fh[i]) end
+  float = {lines = fl, hl = fh}
+  vim.api.nvim_win_close(fw, true)
+end
 -- each group's attribute alone, from a cell highlighted with it alone
 local id, names = {}, {}
 for s = 1, 4 do
@@ -121,11 +139,14 @@ for r, a in ipairs(attrs) do
   codes[r] = table.concat(a, ' ')
 end
 io.open(OUT, 'w'):write(vim.json.encode({rows = rows, codes = codes, view = {v.topline - 1, v.leftcol, v.skipcol},
-  pos = {p[1] - 1, p[2]}}))
+  pos = {p[1] - 1, p[2]}, float = float}))
 vim.cmd('qa!')
 '''
 
 WORDS = ['int', 'x', '=', '1;', 'foo', 'bar(', ')', 'return', '\t', '漢字', 'é', '😀', 'lattice', '--', 'a_b']
+# diagnostic codes, drawn from their own random stream so the cases stay
+# the ones recorded before codes were (clangd's, a number, none)
+CODES = [None, None, None, 'undeclared_var_use', '-Wunused-variable', 1234, 0, -7, '漢字', 'a b']
 MSGS = ['expected ;', 'unused variable', 'no such name', 'type mismatch:\nint vs bool', 'consider a\tTab', '未定义', 'x', 'a\rb', 'crlf\r\nend']
 
 def gen_case(r):
@@ -165,9 +186,9 @@ def run_nvim(c):
     open(d + '/f', 'w').write(c['text'])
     b = c['text'].encode()
     nd = []
-    for a, z, sev, msg in c['diags']:
+    for a, z, sev, msg, code in c['diags']:
         (l, col), (el, ecol) = lc(b, a), lc(b, z)
-        nd.append({'lnum': l, 'col': col, 'end_lnum': el, 'end_col': ecol, 'severity': sev, 'message': msg})
+        nd.append({'lnum': l, 'col': col, 'end_lnum': el, 'end_col': ecol, 'severity': sev, 'message': msg, **({} if code is None else {'code': code})})
     json.dump(dict(c, diags=nd), open(d + '/in.json', 'w'))
     open(d + '/t.lua', 'w').write('local IN, OUT = %r, %r\n' % (d + '/in.json', d + '/out.json') + LUA)
     subprocess.run(['nvim', '--clean', '--headless', '-c', SETUP, '-c', 'luafile ' + d + '/t.lua', 'f'],
@@ -186,8 +207,9 @@ def read(path):
     cases, b, ds = [], b'', []
     for line in open(path):
         if line[0] == 'D':
-            a, z, sev, msg = line.split()[1:]
-            ds.append((int(a), int(z), int(sev), bytes.fromhex(msg).decode()))
+            a, z, sev, msg, *code = line.split()[1:]
+            code = code and (int(code[0][1:]) if code[0][0] == 'n' else bytes.fromhex(code[0][1:]).decode())
+            ds.append((int(a), int(z), int(sev), bytes.fromhex(msg).decode(), code))
         elif line[0] == 'F': b = bytes.fromhex(line[2:].strip())
         elif line[0] == 'E': cases.append((b, ds)); ds = []
     return cases
@@ -215,8 +237,9 @@ def serve(path):
             b, ds = cases[int(k)]
             send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                 'uri': td['uri'], 'version': td['version'],
-                'diagnostics': [{'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': sev, 'message': msg}
-                                for a, z, sev, msg in ds]}})
+                'diagnostics': [dict({'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': sev, 'message': msg},
+                                     **({} if code is None or code == [] else {'code': code}))
+                                for a, z, sev, msg, code in ds]}})
 
 def main():
     a = sys.argv[1:]
@@ -224,20 +247,36 @@ def main():
     n, seed = int(a[0]), int(a[1]) if len(a) > 1 and a[1][0] != '-' else 1
     r = random.Random(seed)
     cases = [gen_case(r) for _ in range(n)]
+    # after them, so they stay as recorded: C-w d on an empty line where a
+    # diagnostic ends at the next line's start (vim.diagnostic.set() ends
+    # its extmark at the empty line's end: column 0, so not on that line),
+    # and on a line it crosses
+    for cur in (1, 0):
+        cases.append({'text': 'ab\n\ncd\n', 'diags': [[0, 4, 1, 'x'], [1, 5, 2, 'y']], 'rows': 6, 'cols': 20,
+                      'wrap': False, 'cur': [cur, 0]})
+    rc = random.Random(-seed)
+    for c in cases:
+        for d in c['diags']: d.append(rc.choice(CODES))
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
         out = list(ex.map(run_nvim, cases))
     # C rows cols wrap line col left (the cursor and 'leftcol' asked for),
-    # D a z sev message-in-hex (a diagnostic), W the view (top line,
-    # leftcol, skipcol) and the cursor, F the text in hex, R each window
-    # row in hex, A its cells' codes, E
+    # D a z sev message-in-hex [code: n and a number, or s and hex] (a
+    # diagnostic), W the view (top line, leftcol, skipcol) and the cursor,
+    # F the text in hex, R each window row in hex, A its cells' codes, then
+    # when C-w d opens one, P the float's lines in hex and H a group per
+    # byte of them (newlines '.'), E
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):
             f.write('C %d %d %d %d %d %d\n' % (c['rows'], c['cols'], c['wrap'], c['cur'][0], c['cur'][1], c.get('left', 0)))
-            for d in c['diags']: f.write('D %d %d %d %s\n' % (d[0], d[1], d[2], d[3].encode().hex()))
+            for d in c['diags']:
+                code = '' if d[4] is None else ' n%d' % d[4] if isinstance(d[4], int) else ' s' + d[4].encode().hex()
+                f.write('D %d %d %d %s%s\n' % (d[0], d[1], d[2], d[3].encode().hex(), code))
             f.write('W %d %d %d %d %d\n' % (tuple(o['view']) + tuple(o['pos'])))
             f.write('F %s\n' % c['text'].encode().hex())
             for row, codes in zip(o['rows'], o['codes']):
                 f.write('R %s\nA %s\n' % (row.encode().hex(), codes))
+            if o.get('float'):
+                f.write('P %s\nH %s\n' % ('\n'.join(o['float']['lines']).encode().hex(), '.'.join(o['float']['hl'])))
             f.write('E\n')
 
 if __name__ == '__main__':
