@@ -1149,6 +1149,78 @@ int main(void)
 		free(got);
 		check_org(cases[i].text, n);
 	}
+	/* org_open where Emacs's org-open-at-point goes (tools/org_open.el, run
+	   on this text): a heading, a footnote and back, a custom id, a radio
+	   link, a target inside a subscript, the tags, a link inside verbatim;
+	   in a comment, what thing-at-point takes for a URL or an address, a
+	   range of dates; in a definition's caption, inside verbatim, the menu;
+	   an element named by its last NAME line */
+	static const char note[] = "* Lattice :order:\nSee [[*Lattice]] and [fn:1] and [[#cid]] and [[nope]].\n"
+		"<<<meet>>> is a meet; *the [[meet]]* x_{[[tgt]]}\n** B\n:PROPERTIES:\n:CUSTOM_ID: cid\n:END:\n"
+		"<<tgt>> https://x.org/a [[file:b.org::*X]] =[[tgt]]=\n[fn:1] The definition.\n"
+		"# ssh://h/x me@x.org. http://a(b <2026-11-27>---<2026-11-28>\n# <URL:www.x>\n#+CAPTION: x =vvv= y\n[fn:2] d\n"
+		"#+NAME: n1\n#+NAME: n2\n| [[n1]] [[n2]] |\n";
+	static const struct { size_t at; int kind; size_t to; const char *s; } opens[] = {
+		{ 26, ORG_OPEN_GOTO, 0, "" }, { 40, ORG_OPEN_GOTO, 221, "" }, { 53, ORG_OPEN_GOTO, 122, "" },
+		{ 66, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: nope" }, { 103, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: meet" },
+		{ 116, ORG_OPEN_GOTO, 162, "" }, { 179, ORG_OPEN_LINK, 0, "https //x.org/a" }, { 189, ORG_OPEN_FILE, 0, "b.org::*X" },
+		{ 209, ORG_OPEN_OFFER, 0, "" }, { 216, ORG_OPEN_GOTO, 39, "" }, { 12, ORG_OPEN_TAGS, 0, "" }, { 3, ORG_OPEN_OFFER, 0, "" },
+		{ 90, ORG_OPEN_GOTO, 73, "" }, { 242, ORG_OPEN_ERROR, 0, "No valid link in \"ssh://h/x\"" },
+		{ 252, ORG_OPEN_ERROR, 0, "Garbage after link in \"mailto:me@x.org.\" (\".\")" },
+		{ 269, ORG_OPEN_ERROR, 0, "Garbage after link in \"http://a(b\" (\"(b\")" }, { 284, ORG_OPEN_AGENDA, 0, "" },
+		{ 302, ORG_OPEN_LINK, 0, "https //www.x" }, { 325, ORG_OPEN_ERROR, 0, "Cannot find reference of footnote \"2\"" },
+		{ 327, ORG_OPEN_MENU, 0, "" }, { 369, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: n1" }, { 376, ORG_OPEN_GOTO, 354, "" },
+	};
+	for (size_t i = 0; i < sizeof opens / sizeof *opens; i++) {
+		OrgOpen r;
+		CHECK(!org_open(note, sizeof note - 1, opens[i].at, &r) && r.kind == opens[i].kind);
+		CHECK(r.kind == ORG_OPEN_GOTO ? r.pos == opens[i].to : r.kind > ORG_OPEN_ERROR || !strcmp(r.s, opens[i].s));
+	}
+	{   /* a target too long for OrgOpen.s is an error, never cut (a cut one opens another) */
+		char l[640] = "https://x.org/";
+		OrgOpen r;
+		memset(l + 14, 'a', 600);
+		CHECK(!org_open(l, 614, 0, &r) && r.kind == ORG_OPEN_ERROR && !strcmp(r.s, "Link too long to open"));
+		CHECK(!org_open(l, 500, 0, &r) && r.kind == ORG_OPEN_LINK && strlen(r.s) == 500);
+	}
+	{   /* texts alone, each in a block of its size so ASan sees a read past it; Emacs's answers */
+		static const struct { const char *t; size_t at; int kind; size_t to; const char *s; } one[] = {
+			{ "# x", 3, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "\n\n\n* a\nb\n", 1, ORG_OPEN_ERROR, 0, "No link found" },   /* before the first element */
+			{ "* a\nSCHEDULED: <2026-11-22 Sun>\n ", 33, ORG_OPEN_ERROR, 0, "No link found" },   /* the section */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 36, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines back */
+			{ "#+A: [[https://x.org/a][one\n#+B: x\n#+C: two]] y\n", 5, ORG_OPEN_LINK, 0, "https //x.org/a" },   /* lines on */
+			{ "#+A: [[https://x.org/a][one\n#+begin_src c\nint x;\n#+end_src\n#+C: two]] y\n", 60, ORG_OPEN_ERROR, 0, "No link found" },   /* paragraphs fold case */
+			{ "#+A: [[https://x.org/a][one\n#+begin_e\n#+C: two]] y\n", 38, ORG_OPEN_LINK, 0, "https //x.org/a" },
+			{ "* h\n[[#x]]\n* t\n:CUSTOM_ID: x\n", 5, ORG_OPEN_ERROR, 0, "No match for custom ID: x" },   /* only in a property drawer */
+			{ "# x <ab@example.com> y\n", 20, ORG_OPEN_ERROR, 0, "No valid link in \"mailto:<ab@example.com>\"" },   /* an address's > is its own */
+			{ "# <URL:a@b> y\n", 5, ORG_OPEN_LINK, 0, "mailto a@b" },   /* a bare address */
+			{ "# <URL:ssh://h/\"x> y\n", 5, ORG_OPEN_ERROR, 0, "No valid link in \"ssh://h/\\\"x\"" },   /* %S escapes a quote */
+			/* what each part of the grammar decides, each answer Org's */
+			{ "* [[e]]_*", 7, ORG_OPEN_OFFER, 0, "" }, { "$r $[[t]]$", 4, ORG_OPEN_ERROR, 0, "No link found" }, { "$[fn:1] $ ", 1, ORG_OPEN_GOTO, 1, "" },
+			{ "call_f()[[b]]", 8, ORG_OPEN_ERROR, 0, "No link found" }, { "* ::", 2, ORG_OPEN_OFFER, 0, "" }, { "* [[x]]\\\\ :t:", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[a \nb]]", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: a b" },
+			{ "[[\\\\]]\xc3\xa9\xc3\xa9", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: \\" },
+			{ "#+<URL:ftp.>", 0, ORG_OPEN_ERROR, 0, "Garbage after link in \"ftp://ftp.\" (\".\")" }, { "#+]:tel:\\", 8, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "<<<a b>>> a\nb\n", 10, ORG_OPEN_GOTO, 0, "" }, { "<<<radi>>>radic", 11, ORG_OPEN_ERROR, 0, "No link found" },
+			{ ":PROPERTIES:\n:CUSTOM_ID: cid\n:END:\n[[#C]]", 35, ORG_OPEN_ERROR, 0, "No match for custom ID: C" },
+			{ "#+begin_verse\n[[x][a\n\nb]]\n#+end_verse", 14, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: x" },
+			{ "@@a-b:[[x]]@@\n", 6, ORG_OPEN_ERROR, 0, "No link found" }, { "{{{a_b([[x]])}}}\n", 7, ORG_OPEN_ERROR, 0, "No link found" },
+			{ "[[~x]]\n", 0, ORG_OPEN_ERROR, 0, "No match for fuzzy expression: ~x" },
+			{ "[[file:///x]]\n", 0, ORG_OPEN_FILE, 0, "/x" }, { "[[file://c:/x]]\n", 0, ORG_OPEN_FILE, 0, "c:/x" },
+			{ "# me@.x\n", 2, ORG_OPEN_ERROR, 0, "No link found" }, { "- [@3]=[[x]]= :: d\n", 7, ORG_OPEN_ERROR, 0, "No link found" }, { "* COMMENT=[[x]]=\n", 10, ORG_OPEN_OFFER, 0, "" },
+			{ "=<<<a>>>= <<<a>>> a\n", 18, ORG_OPEN_GOTO, 10, "" },
+		};
+		for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
+			size_t n = strlen(one[i].t);
+			char *b = malloc(n);
+			OrgOpen r;
+			CHECK(b);
+			memcpy(b, one[i].t, n);
+			CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos == one[i].to : r.kind > ORG_OPEN_ERROR || !strcmp(r.s, one[i].s)));
+			free(b);
+		}
+	}
 	size_t k = 1;
 	OrgNode *e = org_parse("", 0, &k);
 	CHECK(e && k == 0);

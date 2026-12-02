@@ -6,6 +6,7 @@
 #ifndef TOOLS_OIL_H
 #define TOOLS_OIL_H
 #include <stddef.h>
+#include "grid.h"
 
 enum { OIL_DIR = 'd', OIL_FILE = 'f', OIL_LINK = 'l' };
 enum { OIL_CREATE = 'c', OIL_DELETE = 'd', OIL_MOVE = 'm', OIL_COPY = 'y' };
@@ -47,6 +48,13 @@ const char *oil_errname(int e);
 /* The path of a buffer (a file, or a directory ending in '/') after move
    a, in place: 1 if it moved (util.update_moved_buffers). */
 int  oil_follow(const OilAction *a, char *path, size_t cap);
+/* parse_line's start of line l (n bytes): its id (Lua's tonumber,
+   saturated) and in *name where the name starts, past "/<id> " and the
+   icon column; -1 no id (a new entry), -2 a malformed id, -3 no icon. */
+long oil_head(const char *l, size_t n, size_t *name);
+/* The float asking to confirm a save's actions, over the windows. */
+struct Editor;
+void oil_draw(struct Editor *e, Grid *g);
 /* Forgets every entry (cache.clear_everything). */
 void oil_reset(void);
 #endif
