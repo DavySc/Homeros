@@ -1,0 +1,102 @@
+wine: created the configuration directory '/home/claude/Homeros/build/win/prefix-tools'
+cwd C:\users\root\AppData\Local\Temp\homeros-rv195
+== :e C:\...\new1.sql, :w
+   path=C:\users\root\AppData\Local\Temp\homeros-rv195\new1.sql line=0 lines=1 mod=0 msg=["C:\users\root\AppData\Local\Temp\homeros-rv195\new1.sql" 1L, 10B written]
+   new1.sql: a$  a.txt: a$
+== :e sub\new2.sql, :w
+   path=sub\new2.sql line=0 lines=1 mod=0 msg=["sub\new2.sql" 1L, 10B written]
+   sub\new2.sql: select 2$$
+== :e sub/new3.sql, :w
+   path=sub/new3.sql line=0 lines=1 mod=0 msg=["sub/new3.sql" 1L, 10B written]
+   sub\new3.sql: select 3$$
+== :e b.txt from changed a.txt
+   path=b.txt line=0 lines=1 mod=0 msg=["b.txt" [unix] 1L, 4B]
+== back to a.txt
+   path=a.txt line=0 lines=1 mod=1 msg=[]
+   line0=xxa
+== :e! on changed a.txt
+   path=a.txt line=0 lines=1 mod=0 msg=["a.txt" [unix] 1L, 2B]
+   line0=a  disk: a$
+== SPC e
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=5 lines=9 mod=0 msg=["a.txt" [unix] 1L, 2B]
+   |/000 󰉋  ../|
+   |/003 󰉋  gone/|
+   |/004 󰉋  keepdir/|
+   |/007 󰉋  state/|
+   |/008 󰉋  sub/|
+   |/001 󰦪  a.txt|
+   |/002 󰦪  b.txt|
+   |/005 󰆼  new1.sql|
+   |/006 󰦪  ro.txt|
+   float: DELETE ro.txt         
+   float:                       
+   float:     [Y]es    [N]o     
+== delete a read-only file
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=7 lines=9 mod=0 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/ro.txt]
+   ro.txt exists 1
+   float:   MOVE a.txt -> A.txt  
+   float:                        
+   float:      [Y]es    [N]o     
+== rename a.txt to A.txt (case only)
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=5 lines=9 mod=0 msg=[]
+   on disk: a.txt b.txt
+   float: CREATE what?.txt      
+   float: CREATE star*          
+   float:                       
+   float:     [Y]es    [N]o     
+== create what?.txt and star*
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=8 lines=9 mod=0 msg=[EINVAL: invalid argument: /C/users/root/AppData/Local/Temp/homeros-rv195/what?.txt]
+   on disk: .\ ..\ a.txt b.txt gone\ keepdir\ new1.sql ro.txt state\ sub\
+   float: DELETE gone\          
+   float:                       
+   float:     [Y]es    [N]o     
+== delete a directory with files
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=1 lines=8 mod=0 msg=[]
+   gone exists 0
+   float:   MOVE b.txt -> late.txt  
+   float:                           
+   float:       [Y]es    [N]o       
+== rename b.txt onto late.txt made after the listing
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=5 lines=8 mod=0 msg=[]
+   late.txt:   b.txt: (absent)
+symlink made: 1 (err 0)
+== listed with lnk
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=5 lines=9 mod=0 msg=[]
+   |/000 󰉋  ../|
+   |/004 󰉋  keepdir/|
+   |/010 󰉋  lnk/ -> C:\users\root\AppData\Local\Temp\homeros-rv195\keepdir/|
+   |/007 󰉋  state/|
+   |/008 󰉋  sub/|
+   |/009 󰦪  a.txt|
+   |/002 󰦪  late.txt|
+   |/005 󰆼  new1.sql|
+   |/006 󰦪  ro.txt|
+   (no line lnk/)
+   (no line lnk)
+   float: DELETE lnk            
+   float:                       
+   float:     [Y]es    [N]o     
+== delete the link (line found by prefix)
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=2 lines=9 mod=0 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/lnk]
+   lnk exists 1  keepdir\precious.txt: precious$
+   float: DELETE holder\        
+   float:                       
+   float:     [Y]es    [N]o     
+== delete a directory holding a link
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195/ line=1 lines=10 mod=0 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   holder exists 1  keepdir\precious.txt: precious$
+   - : oil:///C/users/root/AppData/Local/Temp/ lines=2 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   - : oil:///C/users/root/AppData/Local/ lines=3 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   - : oil:///C/users/root/AppData/ lines=4 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   - : oil:///C/users/root/ lines=13 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   - : oil:///C/users/ lines=3 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   - : oil:///C/ lines=6 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+   |/000 󰉋  ../|
+   |/032 󰉋  Program Files/|
+   |/033 󰉋  Program Files (x86)/|
+   |/034 󰉌  ProgramData/|
+   |/035 󰉋  users/|
+   |/036 󰉋  windows/|
+== Enter on line 0 at the top
+   path=oil:///C/users/ line=2 lines=3 mod=0 msg=[EPERM: operation not permitted: /C/users/root/AppData/Local/Temp/homeros-rv195/holder/in]
+wp1: done
