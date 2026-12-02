@@ -11,6 +11,7 @@
 #include <time.h>
 #include "check.h"
 #include "org_drv.c"
+#include "../src/org/priv.h"
 #define LLVMFuzzerTestOneInput fuzz_org_unused
 #include "fuzz_org.c"
 
@@ -2299,6 +2300,16 @@ int main(void)
 	CHECK(orgfx_conceal(x, 1, two, 2) == 1 && two[0].a == 2 && two[0].z == 6);
 	orgfx_free(x);
 	text_free(t);
+	/* org-at-timestamp-p 'agenda on a stamp ending the text: Org takes the
+	   last element there (PR 203 review), as with a newline after it */
+	CHECK(org_agenda_ts("* WAIT a\n<2025-11-08 Sat +3d>", 29, 9, 29) == 1);
+	CHECK(org_agenda_ts("* WAIT a\n<2025-11-08 Sat +3d>\n", 30, 9, 29) == 1);
+	{   /* priv.h's readers for the agenda, on a text of their own */
+		size_t z;
+		CHECK(org_bk_head("* a\nb\n", 6, 5) == 0 && org_bk_head("a\n* b", 5, 1) == ORG_NONE);
+		CHECK(org_tags("* a :x:", 7, 2, 7, &z) == 4 && z == 7);
+		CHECK(org_prio("[#A] b", 6, 0, 6, 0, &z) == 'A' && z == 4);
+	}
 	printf("test_org: %zu texts and %zu TODO and structure steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
 	return 0;
 }

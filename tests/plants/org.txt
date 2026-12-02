@@ -273,3 +273,4 @@ org: priority: [#66] read as a priority (PR 200 review)~test TESTS=org~~src/org/
 org: fix_bul: a counter's next without its carry (PR 200 review)~test TESTS=org~~src/org/org.c~				while (n[m] == '9') n[m--] = '0';~
 org: statistics cookie: [n%] ends one byte short (PR 200 review)~test TESTS=org~~src/org/org.c~	if ((*pct = is(x, "%]"))) return x + 2;~	if ((*pct = is(x, "%]"))) return x + 1;
 org: list: M keeps the text it moves to the new item twice (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=60~~src/org/org.c~	if (tl) wrep(cut, cut + tl, "", 0);~	if (0) wrep(cut, cut + tl, "", 0);
+org: agenda: a stamp ending the text is in no element (PR 203 review)~test TESTS=org~~src/org/org.c~if (q < e[i].end + h || q == N) t = e[i].type;~if (q < e[i].end + h) t = e[i].type;
