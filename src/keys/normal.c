@@ -849,7 +849,7 @@ static void nv_join(Cmdarg *cap)
 		cap->count0 = nlines() - (long)W->line;
 	}
 	prep_redo(cap->oap->regname, cap->count0, 0, cap->cmdchar, 0, 0, cap->nchar);
-	do_join(cap->count0, cap->nchar == 0);
+	do_join(cap->count0, cap->nchar == 0, 1);
 }
 
 static void nv_put(Cmdarg *cap, int fix_indent)
@@ -1989,7 +1989,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 	case OP_JOIN_NS: case OP_JOIN:
 		if (oap->line_count < 2) oap->line_count = 2;
 		if ((long)W->line + oap->line_count > nlines()) beep();
-		else do_join(oap->line_count, oap->op_type == OP_JOIN);
+		else do_join(oap->line_count, oap->op_type == OP_JOIN, 1);
 		break;
 	case OP_DELETE:
 		VIsual_reselect = 0;

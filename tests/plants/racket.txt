@@ -6,3 +6,9 @@ racket: the error's offset counts characters, not bytes (test_racket)~test TESTS
 racket: a new Run leaves the last program running (test_racket)~test TESTS=racket~~src/racket/bridge.c~	"  (when cust (custodian-shutdown-all cust))\n"~	"  (void cust)\n"
 racket: an unfinished expression is dropped, not kept for the next Enter (test_racket)~test TESTS=racket~~src/racket/bridge.c~(string-append pend s0)~(string-append s0)
 racket: Enter while a program runs is evaluated, not the program's input (test_racket)~test TESTS=racket~~src/racket/bridge.c~(if th (begin (set! ack (caddr c)) (write-string (cadr c) in-w)) (ev (cadr c) (caddr c)))~(ev (cadr c) (caddr c))
+racket: a string's quote is sent unescaped (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (s[i] == '"' || s[i] == '\\') r = str_add(&q, "\\", 1);~
+racket: a NUL in the program's output starts a record (test_racket)~test TESTS=racket~~src/racket/bridge.c~(regexp-replace* #rx#\"\\0\" (subbytes b s e) #\"\\342\\220\\200\")~(subbytes b s e)
+racket: input the program left unread is dropped (test_racket)~test TESTS=racket~~src/racket/bridge.c~(if (regexp-match? #px\"\\\\S\" left) (ev left ack) (begin~(if #f (ev left ack) (begin
+racket: an error in another file is drawn in the Run's file (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.nloc == 1 && f && f->full && !strcmp(f->full, R.a.s + l.file))~	if (R.nloc == 1 && f && f->full)
+racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket)~test TESTS=racket~~src/racket/racket.c~	while (!nl && sp < n && s[n - 1 - sp] == ' ') sp++;¶~
+racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.in >= z) R.in = text_line_start(b->text, text_lines(b->text) - 1);¶~

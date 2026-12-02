@@ -140,7 +140,7 @@ void org_cycle(int dir);   /* cit (1), ciT (-1) on the entry under the cursor */
 int  op_replace(Oparg *oap, int c);
 void op_insert(Oparg *oap, long count1);
 void op_addsub(Oparg *oap, long count1, int g_cmd);
-int  do_join(long count, int insert_space);
+int  do_join(long count, int insert_space, int use_formatoptions);
 void do_put(int regname, int dir, long count, int flags);
 enum { PUT_FIXINDENT = 1, PUT_CURSEND = 2, PUT_LINE = 4, PUT_LINE_SPLIT = 8, PUT_LINE_FORWARD = 16, PUT_BLOCK_INNER = 32 };
 void block_prep(Oparg *oap, long l, int is_del, long *textcol, long *textlen,

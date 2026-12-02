@@ -13,7 +13,7 @@ make on Windows: cmd.exe without /c~win WIN=tools~~src/loop/win.c~\" /s /c \"%s~
 make on Windows and Linux: a CR LF's CR kept in the message~test TESTS=tools_make~~src/tools/make.c~	if (n && s[n - 1] == '\r') s[--n] = 0;~
 make: the shell is not asked to run the command~test TESTS=tools_make~~src/loop/loop.c~(char *)proc_shell_path(), "-c", (char *)cmd~(char *)proc_shell_path(), (char *)cmd
 make: ]q in the current file reloads it (E37 when changed)~test TESTS=tools_make~~src/tools/make.c~	if ((!e->buf->path || strcmp(e->buf->path, f)) && core_edit_file(e, f, 0)) return -1;~	if (core_edit_file(e, f, 0)) return -1;
-make: its buffer is modifiable~test TESTS=tools_make~~src/tools/make.c~e->buf->nonumber = e->buf->nomodifiable = 1;~e->buf->nonumber = 1;
+make: its buffer is modifiable~test TESTS=tools_make~~src/tools/make.c~b->nonumber = b->nomodifiable = 1;~b->nonumber = 1;
 make: SPC cc offers only "make "~test TESTS=tools_make~~src/keys/keys.c~			snprintf(c, sizeof c, "make %s", l ? l : "");~			snprintf(c, sizeof c, "make %s", l ? "" : "");
 make: SPC cc and SPC cC swapped~test TESTS=tools_make~~src/keys/keys.c~			if (m[2] == 'C') { tools_make(e, NULL); break; }~			if (m[2] == 'c') { tools_make(e, NULL); break; }
 make: the window does not follow the output~test TESTS=tools_make~~src/core/core.c~w->buf == b && w->line >= last)~w->buf == b && w->line > last)

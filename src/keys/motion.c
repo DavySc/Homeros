@@ -3,7 +3,7 @@
    searchc(), current_*()), on the positions of buf.c. */
 #include <string.h>
 #include "k.h"
-#include "syntax.h"
+#include "racket.h"
 #include "uni.h"
 
 /* utf_class() (mbyte.c) for characters above Latin-1: the intervals where
@@ -14,19 +14,8 @@ static const struct { unsigned first, last, cls; } classes[] = {
 #include "class.inc"
 };
 
-/* 'lisp': on in a Racket buffer, as Neovim's indent/racket.vim sets it.
-   Cached per buffer and name, since cls_of() asks for every character. */
-int lisp(void)
-{
-	static const Buf *b;
-	static const char *path;
-	static int on;
-	if (b != B || path != B->path) {
-		const char *f = syntax_filetype(B->path, NULL);
-		b = B, path = B->path, on = f && !strcmp(f, "racket");
-	}
-	return on;
-}
+/* 'lisp': on in a Racket buffer, as Neovim's indent/racket.vim sets it */
+int lisp(void) { return racket_buf(B); }
 
 /* get_leader_len() of s[0, n) with Racket's 'comments' :;;;;,:;;;,:;;,:;
    (no flags: one part, no nesting): its indent, up to four ;, and with
@@ -49,7 +38,8 @@ int cls_of(int c)
 	if (c == ' ' || c == '\t' || c == 0 || c == 0xa0) return 0;
 	if (c < 0x100) {
 		int w = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == 0xb5 || c >= 0xc0;
-		if (lisp()) w = (w && c != 0xd7 && c != 0xf7) || (c > ' ' && c < 0x7f && !strchr("\"();[\\]`{|}", c));
+		/* Racket's 'iskeyword' differs only for these, so only they ask */
+		if ((w ? c == 0xd7 || c == 0xf7 : c > ' ' && c < 0x7f && !strchr("\"();[\\]`{|}", c)) && lisp()) w = !w;
 		return w ? 2 : 1;
 	}
 	int bot = 0, top = (int)(sizeof classes / sizeof *classes) - 1;

@@ -20,8 +20,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 # 2-, 3- and 4-byte characters: Neovim's utf_class() calls é, λ, ა and 𐐀
 # word characters and ∀ and 𝓝 (Lean) punctuation; 'iskeyword' takes µ (its
-# '@'), and × and ÷ but in Racket.  No comment leaders at
-# the start of a line ('comments' changes J with 'formatoptions' j).
+# '@'), and × and ÷ but in Racket.  No comment leaders at the start of a
+# line here ('comments' changes J with 'formatoptions' j); RKT_WORDS has
+# them.
 WORDS = ['foo', 'bar_1', 'x', '(', ').', ',', 'é', 'λx', 'ა', '𐐀x', '--', '', '∀', 'x𝓝', '0x1f', '-3', '7',
          '"a b"', "'c'", '{', '}', '[y]', '<z>', 'Foo.', 'ẞß', 'µ×÷',
          'x\u0300\u0301', 'e\u0301a', '\U0001F1F3\U0001F1F1', '\U0001F469\u200D\U0001F4BB', '\u0301']
@@ -48,12 +49,13 @@ NORM = MOTIONS + SIMPLE   # the keys whose count is generated
 # A quarter of the cases are a Racket file (.rkt): Neovim's ftplugin and
 # indent/racket.vim give it 'lisp' (Enter, o, O, cc, = indent by
 # get_lisp_indent(), % skips ; comments and #\( characters) and its
-# 'iskeyword'.  Comments only after code, so no line starts with a comment
-# leader ('comments', 'formatoptions' r and j: not built), and no gq, which
-# there runs 'formatprg' raco fmt (not built).
+# 'iskeyword', 'comments' with 'formatoptions' r (Enter) and j (J and gJ
+# only).  Raw strings, character literals, tabs and a control character
+# reach skip_string() and the indent's cell counts (PR 199's review).  No
+# gq, which there runs 'formatprg' raco fmt (not built).
 RKT_WORDS = ['(define', '(let', '((x', '(λ', '(for/list', '(if', '(cond', '[(=', '(f', 'x', 'foo-bar', 'a->b',
              '(', ')', '[', ']', '))', '"a b"', '"(x"', '"\\"', '#\\(', '#\\)', '#\\[', "'(1", '#:key', '; c (',
-             '; ]', '#t', '42', 'é', 'λ', '|a', "#'f", '`(,x', '{', '}', 'x\\(', 'µ×÷']
+             '; ]', ';', ';;', ';;; d', ';;;;;', '"a;b"', "';'", "'c'", 'R"x(', ')x"', '#|', '|#', '#;', '\t', 'a\tb', '\x01', '日本', '(日本', 'é(', '"', '#\\;', '\\', '#t', '42', 'é', 'λ', '|a', "#'f", '`(,x', '{', '}', 'x\\(', 'µ×÷']
 RKT = False   # the case being generated is a Racket one
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
          '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
@@ -64,7 +66,6 @@ def gen_text(r):
     for _ in range(r.randint(0, 6)):
         ind = r.choice(['', '', '    ', '  ', '\t'])
         w = [r.choice(RKT_WORDS if RKT else WORDS) for _ in range(r.randint(0, 5))]
-        while RKT and w and w[0].startswith(';'): w.pop(0)
         lines.append(ind + ' '.join(w))
     return '\n'.join(lines) + ('\n' if lines and r.random() < .8 else '')
 
@@ -95,7 +96,7 @@ def insert(r, keys, cmd=True, sure=True):
         # motion its keys reach Normal mode, where CTRL-O is the jump list,
         # not built yet (src/keys/README)
         elif x < .1 and sure: keys += ['<C-o>', r.choice(['l', 'h', '$', '0', 'w', 'x', 'dd', 'p', 'u'])]
-        else: keys.append(r.choice(INS + (['(', ')', '[', ']', '"', ' ; c', '<CR>', '<CR>'] if RKT else [])))
+        else: keys.append(r.choice(INS + (['(', ')', '[', ']', '"', ' ; c', ';', ';; ', '<CR>', '<CR>', '<CR>', '<C-u>', '<Tab>'] if RKT else [])))
     keys.append('<Esc>')
 
 def command(r, keys, depth=0):
@@ -118,7 +119,7 @@ def command(r, keys, depth=0):
     elif x < .8:
         if r.random() < .15: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        k = r.choice([o for o in SIMPLE if o != 'gqq'] + ['==', '=='] if RKT else SIMPLE)
+        k = r.choice([o for o in SIMPLE if o != 'gqq'] + ['==', '==', 'J', 'J', 'o', 'O', '%', 'cc'] if RKT else SIMPLE)
         keys.append(k)
         if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, len(keys) < 2 or not keys[-2].isdigit())
     elif x < .9:

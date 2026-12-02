@@ -35,7 +35,7 @@ keys: a linewise put's undo step starts on the cursor line, so undo moves anothe
 keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
 keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
-keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->end.lnum~ && oap->end.lnum
+keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_INDENT && oap->end.lnum
 keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
 keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
 keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
@@ -301,7 +301,7 @@ keys: which-key's help offers scroll on a panel that fits (test_keys_map)~test T
 keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (wtop > wmax) wtop = wmax;~	(void)wmax;
 keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~while (j < nlead && m[j] && m[j] == lead[j])~while (j < nlead && m[j] == lead[j])
 keys: which-key's scroll stops one line early (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~wh = H, wmax = h + 3 - H;~wh = H, wmax = h + 2 - H;
-keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': sql_results(e); break;¶~
+keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;¶~
 keys: :Connect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~conn = k == 7 && !strncmp(p, "Connect", 7)~conn = 0
 keys: :Disconnect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~"KittenPaw", "Disconnect", "Dashboard"~"KittenPaw", "Disconect", "Dashboard"
 keys: a focus change keeps Visual mode~test TESTS=keys_map~~src/keys/keys.c~		if (e->mode == MODE_INSERT || e->ks.visual || (!m~		if (e->mode == MODE_INSERT || (!m
@@ -351,14 +351,23 @@ keys: Racket's body indent under a 'lispwords' word is lost (recorded traces)~te
 keys: get_lisp_indent() ignores a line above at the same depth (recorded traces)~test TESTS=~~src/keys/motion.c~		if (parencount == 0) return get_indent(k);~		if (0) return get_indent(k);
 keys: get_lisp_indent() aligns under the first element, not the second (recorded traces)~test TESTS=~~src/keys/motion.c~	return !s[i] || s[i] == ';' ? firsttry : amount;~	return firsttry;
 keys: get_lisp_indent() walks bytes, not characters, to the bracket (recorded traces)~test TESTS=~~src/keys/motion.c~charsize(s, n, i, amount); i += clen(s, n, i); }¶	/*~charsize(s, n, i, amount); i++; }¶	/*
-keys: Racket's 'iskeyword' is the default one (recorded traces)~test TESTS=~~src/keys/motion.c~		if (lisp()) w = (w~		if (0) w = (w
-keys: µ is not a word character (recorded traces)~test TESTS=~~src/keys/motion.c~c == '_' || c == 0xb5 || c >= 0xc0;¶		if (lisp())~c == '_' || c >= 0xc0;¶		if (lisp())
+keys: Racket's 'iskeyword' is the default one (recorded traces)~test TESTS=~~src/keys/motion.c~ && lisp()) w = !w;~ && 0) w = !w;
+keys: µ is not a word character (recorded traces)~test TESTS=~~src/keys/motion.c~c == '_' || c == 0xb5 || c >= 0xc0;¶		/* Racket's~c == '_' || c >= 0xc0;¶		/* Racket's
 keys: % looks for a bracket inside a Racket ; comment (recorded traces)~test TESTS=~~src/keys/motion.c~				if (lsp && comment_col != MAXCOL) pos.col = comment_col;~
 keys: % counts #\( as a bracket in Racket (recorded traces)~test TESTS=~~src/keys/motion.c~			if (lsp && strchr("(){}[]", c)~			if (0 && strchr("(){}[]", c)
 keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
 keys: cc in Racket keeps the old indent (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->motion_type == MLINE) fix_indent();¶~¶
 keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
-keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += lisp_leader(~			if (0) curr += lisp_leader(
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += lisp_leader(~			if (t > 0 && prev_comment * 0) curr += lisp_leader(
 keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)~test TESTS=~~src/keys/edit.c~	if (linewhite((long)W->line)) did_ai_flag = 1;~
 keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)~test TESTS=~~src/keys/edit.c~	change_indent(n);¶	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;~	change_indent(n);
-keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~
+keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~	if (fix * 0) fix_indent();
+keys: a fifth ; is still comment leader (recorded traces)~test TESTS=~~src/keys/motion.c~k < n && k - i < 4 && s[k] == ';'~k < n && s[k] == ';'
+keys: skip_string() without raw strings (recorded traces)~test TESTS=~~src/keys/motion.c~} else if (p[0] == 'R' && p[1] == '"') {~} else if (0 && p[0] == 'R' && p[1] == '"') {
+keys: skip_string() without character literals (recorded traces)~test TESTS=~~src/keys/motion.c~		if (p[0] == '\'') {~		if (0 && p[0] == '\'') {
+keys: a control character is one cell in the Lisp indent (recorded traces)~test TESTS=~~src/keys/motion.c~c < 0x20 || c == 0x7f ? 2 :~c < 0x20 || c == 0x7f ? 1 :
+keys: get_lisp_indent() does not skip a backslashed character in the first word (recorded traces)~test TESTS=~~src/keys/motion.c~			if (s[i] == '\\' && s[i + 1]) { amount += charsize(s, n, i, amount); i += clen(s, n, i); }~
+keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
+keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
+keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }

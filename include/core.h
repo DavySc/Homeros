@@ -78,6 +78,12 @@ typedef struct Buf {
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
 	                              edits refuse with E21; text_insert still writes */
+	int nofile;                /* 'buftype' nofile (the Racket interactions): never
+	                              modified, so :q does not ask, as Neovim's
+	                              bufIsChanged() skips bt_dontwrite() buffers; a
+	                              buffer with no undo is already never modified,
+	                              this one keeps undo for its output (thread 0's,
+	                              agreed 2026-12-02) */
 	struct LspDoc *lsp;        /* lsp.h; NULL: no language server for this file */
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
@@ -268,9 +274,17 @@ int  core_buf_delete(Editor *e, int nr, int force);   /* :bd */
    with no undo, and every window on it gets line (SIZE_MAX: its own line),
    clamped to the text, at column 0, with top no further down. */
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line);
-/* s[0, n) at the end of b, with no undo; a window on b whose cursor was
-   on its last line follows to the new last line, column 0 (Emacs's
-   compilation-scroll-output: :make's buffer, SQL's results). */
+/* core_edit on b, which need not be current, as Neovim's
+   nvim_buf_set_text(): a group of its own for undo, the other windows'
+   cursors moved as mark_adjust() moves them, and a window on b whose cursor
+   was on its last line following to the new last line, column 0 (Emacs's
+   compilation-scroll-output); the current window keeps its cursor and view
+   unless it shows b.  A nomodifiable b refuses with E21, as core_edit
+   (thread 0's, agreed 2026-12-02).  0 ok, -1 msg set. */
+int  core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n);
+/* s[0, n) at the end of b, as core_buf_edit; a nomodifiable b (:make's
+   buffer, SQL's results) is written with no undo and no E21, its windows
+   following the same way. */
 void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 /* The first window showing buffer nr, as its number in window order (the
    count of core_win_goto(e, 'w', count)), 0 if none: Neovim's bufwinnr(). */
@@ -288,6 +302,16 @@ int  core_split(Editor *e, int vertical, int size);
    step, so the new window records no position in the buffer it split from
    (do_ecmd runs with oldwin NULL). */
 int  core_new(Editor *e, int vertical);
+/* Buffer *nr in a window below the current one, as :belowright split and
+   :buffer: the window that shows it, else a split showing it, or a new empty
+   buffer (core_new) when *nr is 0 or gone; *nr becomes the window's buffer.
+   go 0 comes back to the window the call started in (and a buffer already
+   shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
+   the window when it is shown, the cursor back where it was (above, when
+   it was in it), else is go 0.  :make's buffer, SQL's
+   results and Racket's interactions (thread 0's, agreed 2026-12-02).  0 ok,
+   -1 msg set. */
+int  core_below(Editor *e, int *nr, int go);
 /* A new tab page after the current one, made current (win_new_tabpage()):
    path NULL copies the current window into it (SPC 5 2, Emacs's make-frame,
    Neovim's :tab split); "" is :tabnew's empty buffer; a name is SPC 5 f and

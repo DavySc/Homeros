@@ -151,6 +151,11 @@ int main(void)
 	/* the last window closes only without unsaved changes (E37), or with ! */
 	CHECK(!core_edit(&e, 0, 0, "z", 1));
 	CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E37"));
+	/* a nofile buffer (Racket's interactions) is never unsaved, so no E37
+	   or E162 for it: bufIsChanged()'s bt_dontwrite() */
+	e.buf->nofile = 1;
+	CHECK(!core_close(&e, 0) && e.quit);
+	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
 	core_free(&e);
@@ -440,6 +445,47 @@ int main(void)
 	CHECK((f = fopen(wf[1], "w")) && fputs("ccc\n", f) >= 0 && !fclose(f));
 	for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
 	CHECK(e.buf->changed);
+
+	/* core_below: a buffer shown below is left alone with go 0, the
+	   previous window too; go -1 closes it, the cursor back above; *nr 0
+	   or gone gives a new buffer below; go 1 stays in it */
+	int bn = 0;
+	Win *top = e.win;
+	CHECK(!core_below(&e, &bn, 1) && bn && e.win != top && e.buf->nr == bn);
+	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && !core_split(&e, 0, 0));
+	Win *mid = e.win;
+	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && e.prev == mid);
+	CHECK(!core_below(&e, &bn, 0) && e.win == top && e.prev == mid && core_buf_shown(&e, bn));
+	CHECK(!core_below(&e, &bn, -1) && e.win == top && !core_buf_shown(&e, bn));
+	CHECK(!core_below(&e, &bn, 0) && e.win == top && core_buf_shown(&e, bn));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && e.buf->nr == bn);
+	CHECK(!core_below(&e, &bn, -1) && !core_buf_shown(&e, bn) && e.win->buf->nr != bn);
+	int gone = bn;
+	CHECK(!core_buf_delete(&e, bn, 1));
+	CHECK(!core_below(&e, &bn, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
+
+	/* core_buf_edit on a buffer that is not current (Racket's output):
+	   the window at its end follows it, one above the edit stays on its
+	   text, the current window on another buffer is untouched, and u
+	   undoes it as one step (nvim_buf_set_text()) */
+	Buf *ib = core_buf_find(&e, bn);
+	CHECK(ib && !core_buf_edit(&e, ib, 0, 0, "1\n2\n3", 5));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && !core_split(&e, 0, 0));
+	Win *at2 = e.win, *end = e.prev;
+	at2->line = 1, end->line = 2;
+	CHECK(!core_win_goto(&e, 'w', 1) && e.buf != ib);
+	Win *cur = e.win;
+	size_t cl = cur->line;
+	CHECK(!core_buf_edit(&e, ib, 0, 0, "0\n", 2));
+	CHECK(at2->line == 2 && end->line == 3 && e.win == cur && cur->line == cl);
+	CHECK(!core_buf_edit(&e, ib, text_len(ib->text) - 1, 0, "\n4", 2));
+	CHECK(end->line == 4 && at2->line == 2 && cur->line == cl && text_lines(ib->text) == 5);
+	ib->nomodifiable = 1;
+	CHECK(core_buf_edit(&e, ib, 0, 0, "x", 1) == -1 && strstr(e.msg, "E21"));
+	ib->nomodifiable = 0;
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && e.buf == ib);
+	CHECK(core_undo(&e, 0) >= 0 && text_lines(ib->text) == 4 && core_undo(&e, 0) >= 0 && text_lines(ib->text) == 3);
+
 	core_free(&e);
 	for (int i = 0; i < 20; i++) snprintf(many, sizeof many, "%s/m%d", dir[0], i), unlink(many);
 	for (int i = 0; i < 2; i++) unlink(wf[i]), rmdir(dir[i]);

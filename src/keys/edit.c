@@ -393,7 +393,7 @@ static int ins_bs(int c, int mode)
 		else {
 			int temp = gchar_cursor();
 			W->line--;
-			do_join(2, 0);
+			do_join(2, 0, 0);
 			if (temp == 0 && gchar_cursor() != 0) inc_cursor();
 			if (replacing()) {
 				while (cc > 0) {
@@ -488,7 +488,7 @@ static void ins_del(void)
 		size_t col = W->col;
 		/* on the last line the join fails; stop_arrow() has made the undo
 		   step already, so redo is lost as in Neovim */
-		if ((long)W->line + 1 < nlines()) { do_join(2, 0); W->col = col; }
+		if ((long)W->line + 1 < nlines()) { do_join(2, 0, 0); W->col = col; }
 	} else del_char(0);
 	did_ai_flag = 0;
 	redo_append(KEY_DEL);

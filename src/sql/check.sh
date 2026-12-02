@@ -36,6 +36,6 @@ make -s build/ghostty/windows.lib
 exe=build/win/test_sql_editor.exe
 zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g \
   -fsanitize=undefined -fsanitize-trap=undefined -o "$exe" tests/test_sql_editor.c \
-  $(for m in core text undo uni keys loop file grid theme kitten lsp sqlfmt snip tools shada str org date git sql debug; do pick $m; done) \
+  $(for m in core text undo uni keys loop file grid theme kitten lsp sqlfmt snip tools shada str org date git sql debug racket; do pick $m; done) \
   src/syntax/tsql.c $GHOSTTY_WIN $SQL_WIN -lshell32
 pass 300 "$exe" wine || { echo "FAIL test_sql_editor (Windows)"; exit 1; }

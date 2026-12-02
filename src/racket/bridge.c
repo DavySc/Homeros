@@ -64,7 +64,7 @@ const char racket_bridge[] =
 	"      (lambda () (parameterize ([current-compile (or et (current-compile))] [compile-enforce-module-constants #f])\n"
 	"                   (dynamic-require f #f)\n"
 	"                   (for ([s '(main test)]) (when (module-declared? `(submod ,f ,s) #t) (dynamic-require `(submod ,f ,s) #f)))))\n"
-	"      (lambda () (with-handlers ([exn:fail? void]) (set! ns (module->namespace f))))))))\n"
+	"      (lambda () (set! ns (with-handlers ([exn:fail? (lambda (x) (make-base-namespace))]) (module->namespace f))))))))   ; no module (it did not compile): racket/base's, so the prompt still works\n"
 	";; the interactions' text, or idle at once (no prompt) while it is not a whole expression yet\n"
 	";; the interactions' text, after what came before it while that was not whole expressions\n"
 	"(define pend \"\")\n"

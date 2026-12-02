@@ -741,6 +741,10 @@ static void filetypes(void)
 			colour(names[i], cc, f);
 			CHECK(!memcmp(f, fcpp, sizeof cc - 1));
 		}
+		if (!strcmp(want, "racket")) {   /* .rktl and .rktd too */
+			colour(names[i], rkt, f);
+			CHECK(!memcmp(f, frkt, sizeof rkt - 1));
+		}
 		/* clangd serves Neovim's c and cpp, the file type its languageId
 		   (nvim-lspconfig's clangd) */
 		const LspServer *v = server(names[i], NULL);

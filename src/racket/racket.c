@@ -33,7 +33,7 @@ static struct {
 	size_t in;             /* the interactions' input: from here, after the last prompt */
 	int inrec;             /* the bytes coming are a record's */
 	int open;              /* the text's last line break is ours (1), or its whole last line, blanks after Enter (2) */
-	Str rec, a;            /* the record so far; the arena of the locations' paths */
+	Str rec, a, out;       /* the record so far; the arena of the locations' paths; put()'s text */
 	Loc *loc; size_t nloc, cap;
 	int hl;                /* loc[0] is in the Run's file: drawn as an error until it changes */
 	unsigned long seq;     /* the file's undo_seq then */
@@ -41,7 +41,7 @@ static struct {
 
 static Buf *ibuf(void) { return R.nr ? core_buf_find(R.e, R.nr) : NULL; }
 
-static int racket_buf(const Buf *b)
+int racket_buf(const Buf *b)
 {
 	const char *f = b->path ? syntax_filetype(b->path, NULL) : NULL;
 	return f && !strcmp(f, "racket");
@@ -57,24 +57,33 @@ static void efaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = ea > a ? ea : a; i < z && i < ez; i++) f[i - a] = FACE_DIAG_UNDER_ERROR;
 }
 
-/* Output at the end.  The core's buffers end in a line break, so output
-   that does not (the prompt, a program's "Enter a number: ") gets one of
-   ours, taken out when more comes; so is the blank line Enter left. */
+/* Output at the end, as one undo step.  The core's buffers end in a line
+   break, so output that does not (the prompt, a program's "Enter a
+   number: ") ends in one of ours, which the next output goes before; the
+   blanks of the line Enter left (2) go too. */
 static void put(Buf *b, const char *s, size_t n)
 {
-	size_t z = text_len(b->text), l = text_line_start(b->text, text_lines(b->text) - (z > 0));
+	size_t z = text_len(b->text), l = text_line_start(b->text, text_lines(b->text) - 1), a = z - !!R.open;
 	if (!n) return;
 	if (R.open == 2) {
 		char t[256];
-		size_t k = z - l < sizeof t ? text_read(b->text, l, t, z - l) : 0;
-		while (k && (t[k - 1] == ' ' || t[k - 1] == '\t' || t[k - 1] == '\n')) k--;
-		R.open = !k && z - l < sizeof t ? 3 : 1;
+		size_t k = z - 1 - l < sizeof t ? text_read(b->text, l, t, z - 1 - l) : sizeof t;
+		while (k && (t[k - 1] == ' ' || t[k - 1] == '\t')) k--;
+		if (!k) a = l;
 	}
-	if (R.open) text_delete(b->text, R.open == 3 ? l : z - 1, R.open == 3 ? z - l : 1);
-	R.open = s[n - 1] != '\n';
-	core_buf_append(R.e, b, s, n);
-	if (R.open) core_buf_append(R.e, b, "\n", 1);
-	R.in = text_len(b->text) - !!R.open;   /* input is typed after it */
+	int nl = s[n - 1] == '\n';
+	R.out.n = 0;
+	if (str_add(&R.out, s, n - (nl && a < z)) || (!nl && a == z && str_add(&R.out, "\n", 1))) return;
+	if (core_buf_edit(R.e, b, a, a < z ? z - 1 - a : 0, R.out.s, R.out.n)) return;
+	R.open = !nl;
+	/* input is typed after it, from before the prompt's trailing blank,
+	   which Esc takes away as an unused autoindent's (stop_insert()) */
+	size_t sp = 0;
+	while (!nl && sp < n && s[n - 1 - sp] == ' ') sp++;
+	R.in = text_len(b->text) - !!R.open - sp;
+	/* the cursor after the prompt as soon as it is there, so a key typed
+	   next lands after it */
+	if (R.e->buf == b && R.e->win->line + 1 >= core_lines(R.e)) core_goto(R.e, core_lines(R.e) - 1, SIZE_MAX);
 }
 
 static void record(char *s, size_t n)
@@ -83,9 +92,7 @@ static void record(char *s, size_t n)
 	const char *p = s + 1, *e = s + n;
 	if (*s == 'i' || *s == 'm') {
 		long k = match_num(&p, e);
-		if (k > R.done) R.done = k;
-		if (*s == 'm') return;   /* not whole expressions yet: the input goes on */
-		if (b && R.e->buf == b && R.e->win->line + 1 >= core_lines(R.e)) core_goto(R.e, core_lines(R.e) - 1, SIZE_MAX);
+		if (k > R.done) R.done = k;   /* m: not whole expressions yet, the input goes on */
 		return;
 	}
 	char *t = memchr(s, '\t', n);
@@ -151,16 +158,14 @@ static int send(const char *cmd, const char *s, size_t n)
 	return r;
 }
 
-/* the interactions in a window below, as sql's results; the cursor stays */
-static int show(void)
+/* the interactions in a window below (go 0), or hidden when shown (go -1);
+   the cursor stays */
+static int show(int go)
 {
-	Editor *e = R.e;
+	if (core_below(R.e, &R.nr, go)) return -1;
 	Buf *b = ibuf();
-	long w = b ? core_buf_shown(e, R.nr) : 0;
-	if (w) return 0;
-	if (b ? core_split(e, 0, 0) || core_buf_goto(e, R.nr) : core_new(e, 0)) return -1;
-	R.nr = e->buf->nr, e->buf->nonumber = 1;
-	return core_win_goto(e, 'p', 1);
+	b->nonumber = b->nofile = 1;
+	return 0;
 }
 
 static int run(Buf *f)
@@ -173,12 +178,10 @@ static int run(Buf *f)
 		if ((R.proc = proc_spawn(argv, NULL, out, (void *)(intptr_t)R.gen)) < 0) { core_msg(e, "racket: cannot run racket"); return -1; }
 		if (proc_write(R.proc, racket_bridge, strlen(racket_bridge))) return -1;
 	}
-	if (show()) return -1;
+	if (show(0)) return -1;
 	Buf *b = ibuf();
-	text_delete(b->text, 0, text_len(b->text));
-	b->flags &= ~(unsigned)CORE_EMPTY;
-	for (Win *w = e->wins; w; w = w->next) if (w->buf == b) w->line = w->col = 0;
-	R.src = f->nr, R.in = 0, R.open = 0, R.nloc = R.a.n = 0, R.hl = 0;
+	if (text_len(b->text) > 1 && core_buf_edit(e, b, 0, text_len(b->text) - 1, "", 0)) return -1;   /* one empty line, its break ours */
+	R.src = f->nr, R.in = 0, R.open = text_len(b->text) > 0, R.nloc = R.a.n = 0, R.hl = 0;
 	if (!f->faces) f->faces = efaces;
 	core_changed = 1;
 	return send("run", f->full, strlen(f->full));
@@ -214,6 +217,8 @@ int racket_key(Editor *e, int key)
 	if (e->mode == MODE_NORMAL) return jump();
 	if (e->mode != MODE_INSERT || R.proc < 0) return 0;
 	size_t at = text_line_start(b->text, e->win->line) + e->win->col, z = text_len(b->text);
+	/* u took the prompt away: the input is the last line */
+	if (R.in >= z) R.in = text_line_start(b->text, text_lines(b->text) - 1);
 	if (at < R.in) return 0;
 	keys_feed(e, KEY_ENTER, 0);
 	R.open = 2;
@@ -231,10 +236,6 @@ int racket_interactions(Editor *e)
 {
 	R.e = e;
 	if (!racket_buf(e->buf) && !(ibuf() && e->buf == ibuf())) return 1;
-	long k = R.nr && ibuf() ? core_buf_shown(e, R.nr) : 0;
-	if (!R.nr || !ibuf()) { core_msg(e, "racket: no interactions yet (F5 runs the file)"); return -1; }
-	if (!k) return show();
-	int in = e->buf->nr == R.nr;
-	if (core_win_goto(e, 'w', k) || core_close(e, 0)) return -1;
-	return in ? 0 : core_win_goto(e, 'p', 1);
+	if (!ibuf()) { core_msg(e, "racket: no interactions yet (F5 runs the file)"); return -1; }
+	return show(-1);
 }

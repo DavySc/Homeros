@@ -2,8 +2,10 @@
    the file with its main and test submodules in the file's folder, Enter
    evaluates in the module's namespace (or waits for the rest of an
    expression, or feeds a program's read-line), Ctrl-C breaks a loop and is
-   Vim's again once it has, an error is drawn in the file and Enter on its
-   location opens it, a second Run stops the first. */
+   Vim's again once it has, text goes both ways unchanged (quotes,
+   backslashes, NUL), u undoes output as one step, an error is drawn in the
+   file (only there) and Enter on its location opens it, a second Run
+   stops the first. */
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -103,6 +105,41 @@ int main(void)
 	until("user break\n> \n");
 	for (int i = 0; i < 20; i++) loop_once(10);   /* the idle record after the prompt */
 	CHECK(!racket_key(&e, KEY_CTRL_C));
+
+	/* a quote and a backslash reach Racket as typed; a NUL in the output
+	   is shown (U+2400), not read as a record; what a program leaves
+	   unread is the next input */
+	type("(displayln \"q\\\"\\\\\")\n");
+	until("q\"\\\n> \n");
+	type("(displayln (string #\\nul #\\a))\n");
+	until("\xe2\x90\x80" "a\n> \n");
+	type("(read-char)\n");
+	for (int i = 0; i < 20; i++) loop_once(10);
+	type("x (+ 1 2)\n");
+	until("3\n> \n");
+	CHECK(strstr(shown(), "#\\x\n3\n> \n"));
+	/* typed in, yet never unsaved: no E37 or E162 at :q */
+	CHECK(!core_modified(ibuf()));
+
+	/* u and CTRL-R in the interactions, and Enter still evaluates what
+	   follows the prompt */
+	type("(+ 1 4)\n");
+	until("5\n> \n");
+	keys_input(&e, KEY_ESC, 0);   /* the prompt's blank goes, as Neovim's */
+	CHECK(!strcmp(shown() + strlen(shown()) - 4, "5\n>\n"));
+	char was[4096];
+	strcpy(was, shown());
+	keys_input(&e, 'u', 0);
+	CHECK(strcmp(shown(), was));
+	keys_input(&e, KEY_CTRL_R, 0);
+	CHECK(!strcmp(shown(), was));
+	type("A(+ 1 5)\n");
+	until(">(+ 1 5)\n6\n> \n");
+	/* u back past the prompt: the last line is the input */
+	keys_input(&e, KEY_ESC, 0);
+	for (int i = 0; i < 6; i++) keys_input(&e, 'u', 0);
+	type("o(+ 1 6)\n");
+	until("7\n> \n");
 	keys_input(&e, KEY_ESC, 0);
 
 	/* SPC r hides the interactions and shows them again */
@@ -132,6 +169,18 @@ int main(void)
 	bad->faces(bad, 35, 43, fc);
 	CHECK(fc[0] != FACE_DIAG_UNDER_ERROR);
 	keys_input(&e, 'u', 0);
+
+	/* an error in another file is drawn in no file: the Run's file has
+	   nothing at the error's offset */
+	CHECK((f = fopen("d/lib.rkt", "w")) && fputs("#lang racket\n(provide g)\n(define (g x) (car x))\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen("d/use.rkt", "w")) && fputs("#lang racket\n(require \"lib.rkt\")\n;; padding padding padding\n(g 3)\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, "d/use.rkt", 0));
+	Buf *use = e.buf;
+	keys_input(&e, KEY_F5, 0);
+	until("lib.rkt:3:14: (car x)\n> \n");
+	unsigned char uf[64];
+	use->faces(use, 0, 64, uf);
+	for (int i = 0; i < 64; i++) CHECK(uf[i] != FACE_DIAG_UNDER_ERROR);
 
 	/* a Run while one runs shuts it down: its late output never comes, and
 	   only the second's prompt */

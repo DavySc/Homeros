@@ -5,6 +5,9 @@
 #ifndef RACKET_H
 #define RACKET_H
 struct Editor;
+struct Buf;
+/* b is a Racket file (Neovim's racket file type): keys' 'lisp' asks it too */
+int racket_buf(const struct Buf *b);
 /* keys calls it after sql_key.  F5 in a Racket buffer or the interactions
    writes the file and Runs it (DrRacket's Run: the last program shut down,
    a fresh namespace, the module, then its main and test submodules, in the

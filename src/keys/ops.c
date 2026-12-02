@@ -1013,7 +1013,7 @@ void insert_block_done(Pos insstart)
 
 /* ---- join ---- */
 
-int do_join(long count, int insert_space)
+int do_join(long count, int insert_space, int use_formatoptions)
 {
 	long l0 = (long)W->line;
 	u_save_cursor();
@@ -1024,10 +1024,11 @@ int do_join(long count, int insert_space)
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
-		/* 'formatoptions' j in a Racket buffer: after a comment line (one
+		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		   passes use_formatoptions for those): after a comment line (one
 		   with a ; anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (lisp()) {
+		if (use_formatoptions && lisp()) {
 			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
 			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
 		}
@@ -1978,7 +1979,7 @@ static void format_lines(long line_count)
 		if (!is_end_par) {
 			advance = 0;
 			W->line = (size_t)l;
-			do_join(2, 1);
+			do_join(2, 1, 0);
 			force_format = ml_len(l) > max_len;
 		}
 	}
