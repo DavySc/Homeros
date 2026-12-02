@@ -228,10 +228,23 @@ static void projects(void)
 	type("");
 	CHECK(drawn("4103/4103"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* closed before the walk's next step: the step finds no walk */
+	CHECK(!tools_pick(&e, PICK_FILES));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	settle();
 	expect_set(PICK_FILES, "sub/", "sub/b.c|");
 	FILE *nf = fopen("sub/new.c", "w");
 	CHECK(nf && !fclose(nf));
 	expect_set(PICK_FILES, "sub/", "sub/b.c|sub/new.c|");
+	/* past the walk's bounds (64 folders deep, PATH_MAX long): left out,
+	   not overrun (review of PR 206) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p deep/s && touch deep/s/z && cd deep && mkdir -p"
+	      " $(printf 'd/%.0s' $(seq 70)) && touch $(printf 'd/%.0s' $(seq 70))z"));
+	CHECK(!system("cd deep && python3 -c \"import os\nfor i in range(24): os.mkdir('L' * 200); os.chdir('L' * 200)\nopen('z', 'w')\""));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("deep") && !tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn(" 1/1 "));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);
 	/* SPC p p opens the projects */

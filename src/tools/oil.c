@@ -254,9 +254,8 @@ static int find(const char *dir, const char *name, size_t n)
 /* create_and_store_entry: a name already in the directory keeps its id.
    oil keeps its type too, so a file replaced by a directory outside the
    editor stays a file; that is not copied: the type is what is there now. */
-int oil_entry(const char *dir, const char *name, int type, const char *link, int linkdir)
+static int store(int i, const char *dir, const char *name, int type, const char *link, int linkdir)
 {
-	int i = find(dir, name, strlen(name));
 	if (i < 0) {
 		if (nE >= capE) {
 			int c = capE ? capE * 2 : 64;
@@ -277,15 +276,27 @@ int oil_entry(const char *dir, const char *name, int type, const char *link, int
 	return i;
 }
 
+int oil_entry(const char *dir, const char *name, int type, const char *link, int linkdir)
+{
+	return store(find(dir, name, strlen(name)), dir, name, type, link, linkdir);
+}
+
+/* a directory's ids by name: a search per entry read, not a scan of the
+   cache (20,000 entries took 1.8 s that way, review of PR 206) */
+static int by_name(const void *a, const void *b) { return strcmp(E[*(const int *)a].name, E[*(const int *)b].name); }
+static int to_name(const void *k, const void *b) { return strcmp(k, E[*(const int *)b].name); }
+
 int oil_list(const char *dir)
 {
 	DIR *d = opendir(dir);
 	if (!d && errno != ENOENT) return -1;
 	/* begin_update_url */
-	for (int i = 1; i < nE; i++) if (E[i].dir && !strcmp(E[i].dir, dir)) E[i].old = 1;
+	int *ids = malloc((size_t)nE * sizeof *ids), *f, k = 0, rc = ids ? 0 : -1;
+	for (int i = 1; i < nE && ids; i++) if (E[i].dir && !strcmp(E[i].dir, dir)) E[i].old = 1, ids[k++] = i;
+	if (k) qsort(ids, (size_t)k, sizeof *ids, by_name);
 	char p[4096], t[4096];
 	/* a directory that does not exist lists as empty (files.lua's list) */
-	for (struct dirent *de; d && (de = readdir(d));) {
+	for (struct dirent *de; rc == 0 && d && (de = readdir(d));) {
 		if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
 		struct stat st;
 		snprintf(p, sizeof p, "%s%s", dir, de->d_name);
@@ -297,12 +308,12 @@ int oil_list(const char *dir)
 			t[k > 0 ? k : 0] = 0;
 			link = t;
 		}
-		if (oil_entry(dir, de->d_name, type, link, type != OIL_LINK ? 0 : stat(p, &st) ? -1 : S_ISDIR(st.st_mode)) < 0) {
-			closedir(d);
-			return -1;
-		}
+		f = k ? bsearch(de->d_name, ids, (size_t)k, sizeof *ids, to_name) : NULL;
+		if (store(f ? *f : -1, dir, de->d_name, type, link, type != OIL_LINK ? 0 : stat(p, &st) ? -1 : S_ISDIR(st.st_mode)) < 0) rc = -1;
 	}
 	if (d) closedir(d);
+	free(ids);
+	if (rc) return -1;
 	/* end_update_url */
 	for (int i = 1; i < nE; i++)
 		if (E[i].dir && E[i].old) { free(E[i].dir); E[i].dir = NULL; E[i].old = 0; }
@@ -1100,12 +1111,19 @@ int oil_follow(const OilAction *a, char *path, size_t cap)
 
 /* an oil buffer's directory, NULL for any other buffer */
 static const char *dir_of(const Buf *b) { return b->path && !strncmp(b->path, "oil://", 6) ? b->path + 6 : NULL; }
+static int dirty;   /* an oil buffer waits for its window (refresh) */
+static void refresh(Editor *e, Buf *b);
 
 /* constrain_cursor "editable": never left of the name */
 void tools_moved(Editor *e)
 {
 	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
 	static int was;
+	/* BufEnter's oil_dirty: a marked buffer shown now is read again */
+	if (dirty) {
+		dirty = 0;
+		for (Buf *b = e->bufs; b; b = b->next) if (b->changed && b->text && dir_of(b) && !core_modified(b)) refresh(e, b);
+	}
 	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
 	was = e->mode;
 	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
@@ -1126,6 +1144,7 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	size_t n, line = SIZE_MAX, q;
 	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
 	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
+	b->changed = 0;
 	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }
 	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
 		k = strcspn(s + p, "\n");
@@ -1138,20 +1157,27 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	return 0;
 }
 
-/* watch_for_changes (view.lua): each oil buffer on the watch that is not
-   modified is read again, the cursor on the entry it was on.  On Linux the
-   watch is every directory's, so one whose listing is the same stays. */
+/* watch_for_changes (view.lua): a directory changed on disk.  An oil
+   buffer on screen is read again, the cursor on the entry and column it
+   was on; one that is not is marked (b->changed, oil_dirty) and read when
+   it is shown; a modified one stays.  On Linux the watch is every
+   directory's, so a listing that is the same is left as it is. */
+static void refresh(Editor *e, Buf *b)
+{
+	if (!core_buf_shown(e, b->nr)) { b->changed = dirty = 1; return; }
+	char name[PATH_MAX] = "";
+	size_t n = 0, q = 0, off = 0;
+	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;
+	long v = l ? oil_head(l, n, &q) : 0;
+	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off = e->win->col > q ? e->win->col - q : 0;
+	render(e, b, *name ? name : NULL, 2);
+	if (v > 0 && (l = (const char *)core_line(e, e->win->line, &n)) && oil_head(l, n, &q) > 0) core_goto(e, e->win->line, q + off < n ? q + off : n);
+}
+
 void tools_watch(Editor *e, int fd)
 {
-	for (Buf *b = e->bufs; b; b = b->next) {
-		if (b->watch != fd || !b->text || !dir_of(b) || core_modified(b)) continue;
-		char name[PATH_MAX] = "";
-		size_t n = 0, q;
-		const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;
-		long v = l ? oil_head(l, n, &q) : 0;
-		if (v > 0) snprintf(name, sizeof name, "%s", E[v].name);
-		render(e, b, *name ? name : NULL, 2);
-	}
+	for (Buf *b = e->bufs; b; b = b->next)
+		if (b->watch == fd && b->text && dir_of(b) && !core_modified(b)) refresh(e, b);
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */

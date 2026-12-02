@@ -158,23 +158,38 @@ int main(void)
 	CHECK(find("late") >= 0 && !core_modified(e.buf));
 
 	/* a file made or deleted outside shows when the watch reads it
-	   (watch_for_changes), the cursor on the entry it was on; in a buffer
-	   not shown too; a changed buffer keeps its edits */
+	   (watch_for_changes), the cursor on the entry and column it was on,
+	   in Insert mode too (review of PR 206); a rename to a name as long
+	   shows; a buffer not on screen is read when it is (oil_dirty); a
+	   changed buffer keeps its edits */
 	Buf *top = e.buf;
 	at("new.txt");
+	type("l");
 	CHECK((o = fopen("aaa", "w")) && !fclose(o));
 	core_watch(&e, top->watch);
-	CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win->line) + e.win->col, "new.txt"));
+	CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win->line) + e.win->col, "ew.txt"));
 	/* a read with nothing changed there (the fd is every directory's)
 	   leaves the buffer and cursor as they are */
-	type("l");
 	size_t col = e.win->col;
+	type("Ox\x1bu");   /* unmodified again, with a redo */
 	core_watch(&e, top->watch);
-	CHECK(e.win->col == col);
+	CHECK(e.win->col == col && !core_modified(top));
+	type("\x12");
+	CHECK(core_modified(top));
+	type("u");
+	type("A");
+	CHECK(!core_modified(top) && !rename("aaa", "aab"));
+	core_watch(&e, top->watch);
+	CHECK(find("aab") >= 0 && find("aaa") < 0);
+	type("xy\x1b");
+	CHECK(find("new.txtxy") >= 0);
+	type(":e!\r");
 	size_t len = text_len(top->text);
-	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aaa"));
+	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aab"));
 	core_watch(&e, top->watch);
-	CHECK(text_len(top->text) < len && !tools_oil(&e, dir) && e.buf == top && find("aaa") < 0);
+	CHECK(text_len(top->text) == len && top->changed && !core_buf_enter(&e, top));
+	tools_moved(&e);
+	CHECK(text_len(top->text) < len && find("aab") < 0 && !top->changed);
 	type("Goedit\x1b");
 	CHECK((o = fopen("aaa", "w")) && !fclose(o));
 	core_watch(&e, top->watch);
