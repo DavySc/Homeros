@@ -1,0 +1,7 @@
+* h
+:PROPERTIES:
+:COOKIE_DATA: recursive
+:END:
+- [ ] a [%]
+  - [X] b
+    - [ ] c

@@ -1,0 +1,7 @@
+-  [ ] a
+   - b
+     #+begin_example
+ left
+     #+end_example
+     tail
+- c
