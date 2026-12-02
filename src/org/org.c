@@ -1030,6 +1030,11 @@ static int prio(size_t x, size_t e, int fold, size_t *end)
 	}
 	return -1;
 }
+int org_prio(const char *s, size_t n, size_t x, size_t e, int fold, size_t *end)
+{
+	S = (const unsigned char *)s, N = n;
+	return prio(x, e, fold, end);
+}
 /* [ \t]+\(:\([[:alnum:]_@#%:]+\):\)[ \t]*$ ending the line [q, e): the
    group's first colon (ORG_NONE when none) and in *z the end of its last */
 static size_t tags(size_t q, size_t e, size_t *z)
@@ -1041,6 +1046,11 @@ static size_t tags(size_t q, size_t e, size_t *z)
 	for (x = a; x < *z && (S[x] == ':' || S[x] == '_' || S[x] == '@' || S[x] == '#' || S[x] == '%' ||
 	                       IN(ALNUM, uni_cp(S, N, x))); x += uni_len(S, N, x)) ;
 	return x == *z ? a : ORG_NONE;
+}
+size_t org_tags(const char *s, size_t n, size_t q, size_t e, size_t *z)
+{
+	S = (const unsigned char *)s, N = n;
+	return tags(q, e, z);
 }
 
 /* org-element--headline-parse-title */
@@ -2346,11 +2356,11 @@ static OrgNode *entry(size_t h, size_t *k)
 }
 
 /* the innermost element of the entry parse e (k nodes, the entry at h)
-   holding q; its type, -1 when none */
+   holding q, at the text's end the last one; its type, -1 when none */
 static int at_type(const OrgNode *e, size_t k, size_t h, size_t q)
 {
 	int t = -1;
-	for (size_t i = 0; i < k && e[i].begin + h <= q; i++) if (q < e[i].end + h) t = e[i].type;
+	for (size_t i = 0; i < k && e[i].begin + h <= q; i++) if (q < e[i].end + h || q == N) t = e[i].type;   /* org-element-at-point at eob */
 	return t;
 }
 /* org-at-timestamp-p 'agenda at q, in the stamp starting at a: a planning
@@ -3601,6 +3611,11 @@ static size_t bk_head(size_t p)   /* re-search-backward "^\*+ " from p (the matc
 		if (headline(l) && stars(l) + 1 <= p) return l;
 		if (!l) return ORG_NONE;
 	}
+}
+size_t org_bk_head(const char *s, size_t n, size_t p)
+{
+	S = (const unsigned char *)s, N = n;
+	return bk_head(p);
 }
 static size_t bk_move(size_t p) { return (p = bk_head(p)) == ORG_NONE ? 0 : p; }   /* with 'move */
 static size_t subtree_end(size_t h)   /* the headline element's end */
