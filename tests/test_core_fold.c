@@ -350,6 +350,16 @@ static void mouse_drags(const char *file)
 		for (Win *w = e.wins; w; w = w->next) if (w->y) e.win = w;
 		CHECK(e.win->y == 14 && e.win->h == 14);
 	}
+	/* three rows above: the scroll steps over the fold within one drag */
+	core_goto(&e, 36, 0);
+	e.win->top = 30;
+	core_draw(&e, NULL, &g);
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 20, 6), 0);
+	core_draw(&e, NULL, &g);
+	keys_feed(&e, key_mouse(KEY_MOUSE_DRAG, 11, 6), 0);
+	CHECK(e.win->top == 18);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 11, 6), 0);
+	keys_feed(&e, KEY_ESC, 0);
 	grid_free(&g);
 	core_free(&e);
 }
