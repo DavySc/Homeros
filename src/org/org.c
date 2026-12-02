@@ -2201,11 +2201,6 @@ static int prop(size_t h, const char *name, size_t *a, size_t *z)
 	}
 	return got;
 }
-int org_prop(const char *s, size_t n, size_t h, const char *name, size_t *a, size_t *z)
-{
-	S = (const unsigned char *)s, N = n;
-	return prop(h, name, a, z);
-}
 static int ordered(size_t h)   /* org-not-nil of the ORDERED property */
 {
 	size_t a, z;
