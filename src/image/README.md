@@ -27,13 +27,20 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   `dvisvgm` process) writes a page per fragment, glyphs as paths, which `image_load` draws at
   any cell size without running TeX again. An SVG is named by a hash of preamble, colour and
   fragment, so it is never rendered twice nor shown stale. A batch writes under its own names
-  (with the pid) and renames each SVG into place last. A batch that fails, or makes more pages
-  than fragments (a fragment that ends its own preview would shift every one after it), is not
-  searched for its culprit: its fragments are tried again one at a time, and one that fails
+  (with the pid and its slot) and renames each SVG into place last. A batch that fails keeps
+  none of its pages, since one fragment that made two pages (it ended its own preview) would
+  shift every one after it, before the error as after: latex runs without `-halt-on-error`, so
+  its log names every fragment in error (`l.<line>`, mapped to the fragment that starts on or
+  before it), and those go again alone and the rest together, side by side. A batch that
+  makes more pages than fragments, or whose log names no fragment (latex killed or missing,
+  an error past the last fragment from one left open), goes again a fragment at a time; an
+  error in the preamble (a bad `#+LATEX_HEADER`) gives up every fragment under it at once.
+  Each split is smaller than the batch it came from, so this ends; a fragment that fails
   alone is given up for the session (a screen of them, with no latex installed, would
-  otherwise start one run after another for ever). Each tool is killed after 10 s (a fragment
-  TeX never finishes would hold the batch and a core). One batch runs at a time; a fragment
-  for another directory or preamble waits for the next.
+  otherwise start one run after another for ever). Up to 4 batches run at once (a core each,
+  and each holds one of the loop's 16 timers); a fragment for another directory or preamble
+  takes another. Each tool is killed after 10 s (a fragment TeX never finishes would hold its
+  batch and a core).
 - **Wallpaper** (Davy, 2026-11-23: "install a wallpaper just like in the wezterm foto"): the PNG
   or JPEG `wallpaper` in Homeros' config folder (`~/.config/homeros/wallpaper`,
   `%LOCALAPPDATA%\homeros\wallpaper`), shown behind the text as WezTerm's
@@ -81,7 +88,17 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   time and two more packages; with `\usepackage{tikz-cd}` as `#+LATEX_HEADER` 378 ms
   (358-389). The same 20 fragments by hand (5 runs each): one `latex` run 275-335 ms against
   7.4-8.1 s one after another; `dvisvgm` 150-189 ms for 19 pages, `dvipng` 26-34 ms.
-  Rasterising the 20 SVGs (nanosvg, -O2): 6-8 ms.
+  Rasterising the 20 SVGs (nanosvg, -O2): 6-8 ms. Main's figure is for the 19 it draws
+  (`N=19`, or its bench waits its 30 s for the one given up: PR 198's review, 7 of 7 runs).
+- One fragment in error on that screen, **measured** (the 20 without `tikz-cd`, so the TikZ one
+  fails, until the other 19 are drawn: `FAILS=1`, built as `bench/latex.c` says, -O2, 7
+  alternating runs each, a later and slower hour than the figures above): 567 ms (556-2,425;
+  the first run cold, the other six 556-619) against main's 996 ms (977-1,010). The batch
+  fails once, then the fragment its log names and the other 19 run side by side. Before this
+  (the culprit not named, the fragments retried one at a time) it took 4,862 ms (4,715-5,022)
+  against main's 864 (794-886), PR 198's review. In the same runs: all 20 with `tikz-cd`
+  564 ms (527-1,241, the first cold), one fragment 273 ms (264-295) against main's 177
+  (172-192).
 - Not chosen, **measured**: a preamble dumped once as a format (`mylatexformat`, as Org's
   development branch and AUCTeX's cached preamble do) makes a run of 20 163-176 ms and one
   fragment with `tikz-cd` 135-150 ms (against 287-451), but costs a 0.6 s dump per preamble,
@@ -121,7 +138,7 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
   and `tests/test_win.c` (an image cell on screen; the wallpaper's pixels, text over it,
   reversed cells and the cursor as without it, the cover's cut, a changed cell's wallpaper
   copied again, moved rows (copied on Wayland, not on Win32), taken away), `tests/fuzz_image.c`;
-  79 plants in `tests/plants/image.txt`.
+  88 plants in `tests/plants/image.txt`.
 
 ## Residual risk
 
@@ -135,6 +152,15 @@ package 4 PR: Markdown and Org image links, LaTeX fragments, the rows under the 
 - nanosvg is built outside the sanitizers (third-party code), so a read past an SVG's end
   would go unseen: `decode` writes the NUL nsvgParse needs, and no test can see that line
   fail.
+- With `dvisvgm` missing, every batch fails after its `latex` run and goes again a fragment at
+  a time: 20 fragments cost 21 `latex` runs (3.9 s, PR 198's review), 4 at a time now, then
+  none again that session.
+- A page file `ltximg-<pid>-<slot>-<n+1>.svg` left by a crash of an editor with the same pid
+  makes a batch of n look as if it made an extra page; its fragments go again alone, and a
+  lone one is given up for the session (PR 198's review).
+- **hypothesis:** an error TeX reports in a later fragment than the one that caused it (an
+  environment left open and closed by a later one) names the wrong one; the batch then splits
+  again, one fragment smaller each time, so it still ends.
 - A latex or dvisvgm still running when the editor exits is not killed (the timeout ends with
   the editor); one that never finishes then runs on.
 - Wallpaper, the compositor's time, **measured** under CPU renderers (PR 135's review, CPU

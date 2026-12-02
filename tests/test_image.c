@@ -214,7 +214,7 @@ static void scale_and_jpeg(void)
 
 /* An SVG (a LaTeX preview) drawn at 7 ch dots per inch: 60 x 30 points
    are 116.7 x 58.3 pixels at 20-pixel cells, twice that at 40; still
-   fitted to the box; one too big to hold is unreadable */
+   fitted to the box; one too big to hold, or of no size, is unreadable */
 static void svg(void)
 {
 	snprintf(path, sizeof path, "%s/f.svg", dir);
@@ -235,6 +235,11 @@ static void svg(void)
 	}
 	FILE *o = fopen(path, "w");
 	fputs("<svg xmlns='http://www.w3.org/2000/svg' width='50000pt' height='50000pt'><path d='M0 0h9v9z'/></svg>", o);
+	fclose(o);
+	CHECK(image_load(path, 100, 100, 10, 20, 0) == 0);
+	/* nothing to draw (dvisvgm's for "$ $"): none */
+	o = fopen(path, "w");
+	fputs("<svg xmlns='http://www.w3.org/2000/svg' width='0pt' height='0pt' viewBox='0 0 0 0'></svg>", o);
 	fclose(o);
 	CHECK(image_load(path, 100, 100, 10, 20, 0) == 0);
 }
@@ -315,22 +320,33 @@ static void budget(void)
 	}
 }
 
-/* latex and dvisvgm stand-ins: each logs its arguments; latex reads its
-   input to the end (TeX asks there on an error), keeps the .tex as
-   last.tex, fails on a fragment with "FAIL", never ends on one with
-   "SPIN" (its pid in spin.pid) and makes the .dvi (the .tex); dvisvgm
-   writes an SVG per preview, holding its line, at -o's name with %p the
-   page, and one more page for a preview with "TWO" */
+/* latex and dvisvgm stand-ins: each logs its arguments (latex then the
+   previews it was given); latex reads its input to the end (TeX asks there
+   on an error), keeps the .tex as last.tex and appends it to all.tex, never
+   ends on a fragment with "SPIN" (its pid in spin.pid), takes a second
+   on one with "SLOW", fails without a
+   log on one with "NONE" (no latex), fails on one with "FAIL", its log
+   naming each line with one (TeX's "l.<line>"), and on one with "OPEN",
+   its log naming the line past the last fragment (a group left open), else
+   makes the .dvi (the .tex); dvisvgm writes an SVG per preview, holding its
+   line, at -o's name with %p the page, and one more page for a preview
+   with "TWO" */
 static void stand_ins(void)
 {
 	char f[700];
 	snprintf(f, sizeof f, "%s/bin/latex", dir);
 	mkdir(strcat(strcpy(path, dir), "/bin"), 0700);
 	FILE *o = fopen(f, "w");
-	fprintf(o, "#!/bin/sh\ncat >/dev/null\necho latex \"$@\" >> %s/log\n"
-		"for a; do t=$a; done\ncp \"$t\" %s/last.tex\ngrep -q FAIL \"$t\" && exit 1\n"
+	fprintf(o, "#!/bin/sh\ncat >/dev/null\nfor a; do t=$a; done\n"
+		"echo latex \"$@\" $(grep -c 'begin{preview}' \"$t\") >> %s/log\n"
+		"cp \"$t\" %s/last.tex\ncat \"$t\" >> %s/all.tex\n"
 		"grep -q SPIN \"$t\" && echo $$ > %s/spin.pid && exec sleep 1000\n"
-		"cp \"$t\" \"${t%%.tex}.dvi\"\ntouch \"${t%%.tex}.aux\" \"${t%%.tex}.log\"\n", dir, dir, dir);
+		"grep -q SLOW \"$t\" && sleep 1\n"
+		"grep -q NONE \"$t\" && exit 1\n"
+		"grep -q OPEN \"$t\" && printf '!\\nl.%%s\\n' $(wc -l < \"$t\") > \"${t%%.tex}.log\" && exit 1\n"
+		"grep -n FAIL \"$t\" | sed 's/:.*//; s/^/! Undefined control sequence.\\nl./' > \"${t%%.tex}.log\"\n"
+		"grep -q FAIL \"$t\" && exit 1\n"
+		"cp \"$t\" \"${t%%.tex}.dvi\"\ntouch \"${t%%.tex}.aux\"\n", dir, dir, dir, dir);
 	fclose(o);
 	chmod(f, 0700);
 	snprintf(f, sizeof f, "%s/bin/dvisvgm", dir);
@@ -387,20 +403,39 @@ static int holds(const char *s, const char *x)
 
 /* Asks for each of the n fragments f until each is rendered or given up,
    turning the loop between rounds; the rendered ones' SVGs into s */
-static void settle(const char **f, int n, const char *out, const char **s)
+static void settle(const char **f, int n, const char *head, const char *out, const char **s)
 {
 	for (int round = 0; round < 1000; round++) {
 		int busy = 0;
 		for (int i = 0; i < n; i++) {
-			const char *x = image_latex(f[i], strlen(f[i]), "", 0, out);
+			const char *x = image_latex(f[i], strlen(f[i]), head, 0, out);
 			s[i] = x ? strdup(x) : NULL;
 		}
-		for (int i = 0; i < n; i++) busy |= !s[i] && !strstr(f[i], "FAIL") && !strstr(f[i], "TWO");
+		for (int i = 0; i < n; i++) busy |= !s[i] && !strpbrk(f[i], "FTO");   /* FAIL, TWO, OPEN */
 		if (!busy && round > 2) return;
 		for (int i = 0; i < n; i++) free((char *)s[i]);
 		CHECK(loop_once(100) == 0);
 	}
 	CHECK(0);
+}
+
+/* Runs the loop until the stand-ins have logged n lines in all and no
+   batch is left (its files, ltximg-<pid>-<slot>...) */
+static void until(int n)
+{
+	char c[800];
+	snprintf(c, sizeof c, "ls %s/ltx/*/ltximg-*-* >/dev/null 2>&1", dir);
+	for (long long end = ms() + 15000; lines() < n || !system(c);) { CHECK(ms() < end); CHECK(loop_once(100) == 0); }
+	CHECK(lines() == n);
+}
+
+/* do the log's last k lines hold the latex runs' preview counts in want
+   (in any order: they run side by side)? */
+static int runs(int k, const char *want)
+{
+	char c[1200];
+	snprintf(c, sizeof c, "test \"$(tail -n %d %s/log | grep '^latex' | sed 's/.* //' | sort | tr -d '\\n')\" = %s", k, dir, want);
+	return system(c) == 0;
 }
 
 static void latex(void)
@@ -412,9 +447,7 @@ static void latex(void)
 	CHECK(image_latex(tex, strlen(tex), "", 0xcdd6f4, out) == NULL);
 	CHECK(image_latex(tex, strlen(tex), "", 0xcdd6f4, out) == NULL);   /* queued: not twice */
 	wait_done();
-	CHECK(lines() == 2);
-	snprintf(d, sizeof d, "test $(grep -c 'begin{preview}' %s/last.tex) = 1", dir);
-	CHECK(system(d) == 0);
+	CHECK(lines() == 2 && runs(2, "1"));
 	s = (char *)image_latex(tex, strlen(tex), "", 0xcdd6f4, out);
 	CHECK(s && strstr(s, out) == s && strstr(s, "/ltximg-") && strstr(s, ".svg") && image_load(s, 9, 9, 2, 2, 0) > 0);
 	CHECK(holds(s, tex) && holds(s, "\\color[HTML]{CDD6F4}"));
@@ -424,9 +457,9 @@ static void latex(void)
 	char l[1000], m[1000], want[200];
 	CHECK(fgets(l, sizeof l, o) && fgets(m, sizeof m, o));
 	fclose(o);
-	snprintf(want, sizeof want, "latex -interaction=nonstopmode -halt-on-error ltximg-%ld.tex\n", (long)getpid());
+	snprintf(want, sizeof want, "latex -interaction=nonstopmode ltximg-%ld-0.tex 1\n", (long)getpid());
 	CHECK(!strcmp(l, want));
-	snprintf(want, sizeof want, "dvisvgm --no-fonts=1 --exact-bbox -v0 -p 1- -o ltximg-%ld-%%1p.svg ltximg-%ld.dvi\n", (long)getpid(), (long)getpid());
+	snprintf(want, sizeof want, "dvisvgm --no-fonts=1 --exact-bbox -v0 -p 1- -o ltximg-%ld-0-%%1p.svg ltximg-%ld-0.dvi\n", (long)getpid(), (long)getpid());
 	CHECK(!strcmp(m, want));
 	snprintf(d, sizeof d, "%s/last.tex", dir);
 	CHECK(holds(d, "\\usepackage[active,tightpage]{preview}") && holds(d, "\\end{document}"));
@@ -438,62 +471,103 @@ static void latex(void)
 	wait_done();
 	CHECK(lines() == 4 && (s = (char *)image_latex(tex, strlen(tex), "", 0xcdd6f5, out)) && holds(s, "{CDD6F5}"));
 	/* the note's #+LATEX_HEADER lines: in the preamble, another render,
-	   and another batch */
-	const char *head = "\\usepackage{tikz-cd}";
+	   and another batch, beside the one without them */
+	const char *head = "\\usepackage{tikz-cd}\n";
 	CHECK(image_latex(tex, strlen(tex), head, 0xcdd6f4, out) == NULL);
 	CHECK(image_latex("$z$", 3, "", 0xcdd6f4, out) == NULL);
-	wait_done();
-	snprintf(d, sizeof d, "%s/last.tex", dir);
-	CHECK(lines() == 6 && holds(d, head) && !holds(d, "$z$"));
+	until(8);
+	snprintf(d, sizeof d, "%s/all.tex", dir);
+	CHECK(runs(4, "11") && holds(d, "tikz-cd"));
 	CHECK((s = (char *)image_latex(tex, strlen(tex), head, 0xcdd6f4, out)) && holds(s, tex));
-	CHECK(image_latex("$z$", 3, "", 0xcdd6f4, out) == NULL);
-	wait_done();
-	CHECK(lines() == 8 && !holds(d, head) && holds(d, "$z$"));
+	CHECK((s = (char *)image_latex("$z$", 3, "", 0xcdd6f4, out)) && holds(s, "$z$"));
+	/* batches run side by side: one is not held up by a slow one */
+	int before = lines();
+	CHECK(image_latex("SLOW", 4, "", 0, out) == NULL && image_latex("$s$", 3, "x\n", 0, out) == NULL);
+	for (long long t = ms(); !image_latex("$s$", 3, "x\n", 0, out);) { CHECK(ms() - t < 700); CHECK(loop_once(50) == 0); }
+	until(before + 4);
+	CHECK(image_latex("SLOW", 4, "", 0, out));
 	/* what one turn of the loop asks for is one run, each SVG its own
-	   fragment's; one for another directory waits for the next */
+	   fragment's; one for another directory another run */
 	const char *three[] = { "$x_1$", "$x_2$", "$x_3$" }, *got[8];
 	char other[96];
 	snprintf(other, sizeof other, "%s/ltx/other", dir);
 	for (int i = 0; i < 3; i++) CHECK(image_latex(three[i], 5, "", 0, out) == NULL);
 	CHECK(image_latex("$y$", 3, "", 0, other) == NULL);
-	wait_done();
-	CHECK(lines() == 10);
+	until(16);
+	CHECK(runs(4, "13"));
 	for (int i = 0; i < 3; i++) {
 		CHECK((s = (char *)image_latex(three[i], 5, "", 0, out)) && holds(s, three[i]));
 		for (int j = 0; j < 3; j++) CHECK(j == i || !holds(s, three[j]));
 	}
-	CHECK(image_latex("$y$", 3, "", 0, other) == NULL);
-	wait_done();
-	CHECK(lines() == 12);
+	CHECK((s = (char *)image_latex("$y$", 3, "", 0, other)) && holds(s, "$y$"));
 	/* past 9 pages, where dvisvgm pads page numbers */
 	char twelve[12][16];
 	for (int i = 0; i < 12; i++) snprintf(twelve[i], sizeof twelve[i], "$w_%d$", i);
 	for (int i = 0; i < 12; i++) CHECK(image_latex(twelve[i], strlen(twelve[i]), "", 0, out) == NULL);
 	wait_done();
-	CHECK(lines() == 14);
+	CHECK(lines() == 18);
 	for (int i = 0; i < 12; i++) CHECK((s = (char *)image_latex(twelve[i], strlen(twelve[i]), "", 0, out)) && holds(s, twelve[i]));
-	/* a batch that fails: each of its fragments again alone, the bad one
-	   given up, the others rendered; nothing left behind */
-	int before = lines();
-	const char *mix[] = { "$p$", "FAIL", "$q$" };
-	settle(mix, 3, out, got);
-	CHECK(got[0] && holds(got[0], "$p$") && !got[1] && got[2] && holds(got[2], "$q$"));
-	CHECK(lines() == before + 1 + 2 + 1 + 2);
-	for (int i = 0; i < 3; i++) free((char *)got[i]);
+	/* a batch that fails: the fragment its log names again alone, the
+	   others together, side by side; one never failed asked meanwhile in
+	   a batch of its own; the bad one given up; nothing left behind */
+	before = lines();
+	const char *mix[] = { "$p$", "FAIL", "$q$\n\\relax", "$fresh$" };
+	for (int i = 0; i < 3; i++) CHECK(image_latex(mix[i], strlen(mix[i]), "", 0, out) == NULL);
+	until(before + 1);
+	for (int i = 0; i < 4; i++) CHECK(image_latex(mix[i], strlen(mix[i]), "", 0, out) == NULL);
+	until(before + 1 + 1 + 2 + 2);
+	CHECK(runs(5, "112"));
+	settle(mix, 4, "", out, got);
+	CHECK(got[0] && holds(got[0], "$p$") && !got[1] && got[2] && holds(got[2], "$q$") && got[3]);
+	for (int i = 0; i < 4; i++) free((char *)got[i]);
 	CHECK(image_latex("FAIL", 4, "", 0, out) == NULL);
 	for (int i = 0; i < 5; i++) CHECK(loop_once(10) == 0);
 	CHECK(lines() == before + 6);
-	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 21", out);
+	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 24", out);
 	CHECK(system(d) == 0);
+	/* the line a fragment starts on counts the lines of those before it:
+	   the one named is the one in error, after a fragment of three lines */
+	before = lines();
+	const char *lined[] = { "$a$\n\n$b$", "$c$", "FAIL 2", "$d$" };
+	settle(lined, 4, "", out, got);
+	CHECK(got[0] && got[1] && !got[2] && got[3]);
+	until(before + 1 + 1 + 2);
+	for (int i = 0; i < 4; i++) free((char *)got[i]);
+	/* and the #+LATEX_HEADER lines before them */
+	before = lines();
+	const char *headed[] = { "$e_1$", "FAIL 3", "$e_2$" };
+	settle(headed, 3, "% a note's own line\n", out, got);
+	CHECK(got[0] && !got[1] && got[2]);
+	for (int i = 0; i < 3; i++) free((char *)got[i]);
+	until(before + 1 + 1 + 2);
+	/* an error the log puts past the last fragment (one left open) names
+	   none of them: each again alone */
+	before = lines();
+	const char *open[] = { "$o_1$", "OPEN", "$o_2$" };
+	settle(open, 3, "", out, got);
+	CHECK(got[0] && !got[1] && got[2]);
+	until(before + 1 + 1 + 2 * 2);
+	for (int i = 0; i < 3; i++) free((char *)got[i]);
+	/* an error in the preamble (the note's #+LATEX_HEADER) fails every
+	   fragment under it: all given up after one run */
+	before = lines();
+	CHECK(image_latex("$h_1$", 5, "FAIL\n", 0, out) == NULL && image_latex("$h_2$", 5, "FAIL\n", 0, out) == NULL);
+	wait_done();
+	for (int round = 0; round < 5; round++) {
+		CHECK(image_latex("$h_1$", 5, "FAIL\n", 0, out) == NULL && image_latex("$h_2$", 5, "FAIL\n", 0, out) == NULL);
+		CHECK(loop_once(10) == 0);
+	}
+	CHECK(lines() == before + 1);
 	/* a fragment that makes two pages would shift the ones after it: the
-	   batch fails, and that fragment alone */
+	   batch fails, and each fragment again alone */
 	before = lines();
 	const char *two[] = { "$r$", "TWO", "$t$" };
-	settle(two, 3, out, got);
+	settle(two, 3, "", out, got);
 	CHECK(got[0] && holds(got[0], "$r$") && !got[1] && got[2] && holds(got[2], "$t$"));
 	CHECK(lines() == before + 2 * 4);
 	for (int i = 0; i < 3; i++) free((char *)got[i]);
-	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 23", out);
+	snprintf(d, sizeof d, "ls %s | wc -l | grep -qx 33", out);
+	until(before + 2 * 4);
 	CHECK(system(d) == 0);
 	/* a dir relative to the working directory (Org's ltximg/ next to the note) */
 	char cwd[600];
@@ -502,6 +576,14 @@ static void latex(void)
 	wait_done();
 	CHECK((s = (char *)image_latex(tex, strlen(tex), "", 1, "ltx/rel")) && image_load(s, 9, 9, 2, 2, 0) > 0);
 	CHECK(chdir(cwd) == 0);
+	/* a dir too long for a batch's names (it would overrun them): none,
+	   and no run */
+	before = lines();
+	static char deep[40000];
+	memset(deep, 'd', sizeof deep - 1);
+	CHECK(image_latex(tex, strlen(tex), "", 2, deep) == NULL);
+	for (int i = 0; i < 5; i++) CHECK(loop_once(10) == 0);
+	CHECK(lines() == before);
 	/* the fragment's own bytes: n, not up to a NUL */
 	CHECK(image_latex("$x$ and more", 3, "", 0, out) == NULL);
 	wait_done();
@@ -513,7 +595,7 @@ static void latex(void)
 	before = lines();
 	char frag[100][24];
 	const char *fp[100];
-	for (int i = 0; i < 100; i++) snprintf(frag[i], sizeof frag[i], "FAIL %d", i), fp[i] = frag[i];
+	for (int i = 0; i < 100; i++) snprintf(frag[i], sizeof frag[i], "NONE %d", i), fp[i] = frag[i];
 	for (int round = 0; round < 1000 && lines() < before + 102; round++) {
 		for (int i = 0; i < 100; i++) CHECK(image_latex(fp[i], strlen(fp[i]), "", 0, out) == NULL);
 		CHECK(loop_once(100) == 0);
