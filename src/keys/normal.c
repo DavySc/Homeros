@@ -1841,6 +1841,11 @@ static int run(void)
 	if (oa.op_type == OP_NOP) finish_op = 0;
 	opcount = ca.opcount;
 	checkpcmark();
+	/* normal_check(): update_topline() and validate_cursor() come before
+	   normal_check_folds(), so the view is looked at again (keys_feed's
+	   core_update(), normal_redraw()'s) when foldAdjustVisual() moves the
+	   cursor to another line: a drag onto a window's top row scrolls */
+	if (VIsual_active && stuff_empty()) core_update(E);
 	fold_adjust_visual();   /* normal_check_folds() */
 	/* mb_check_adjust_col(): ^ on a blank a combining mark is on lands
 	   inside the character */
