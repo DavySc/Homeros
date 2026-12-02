@@ -47,11 +47,11 @@ org: colours: after an export snippet, the scan goes on inside it (against Org; 
 org: colours: the caption's bracket closed by the first ]: (not the last) (against Org; PR 83 review)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~for (size_t j = e; j > k + 1 && x == ORG_NONE; j--) if (S[j - 1] == ']' && j < e && S[j] == ':') x = j + 1;~for (size_t j = k + 2; j < e && x == ORG_NONE; j++) if (S[j - 1] == ']' && S[j] == ':') x = j + 1;
 org: todo: a property name's prefix counts (PR 93 review)~test TESTS=org~~src/org/org.c~ || S[q + 1 + k] != ':') continue;~) continue;
 org: todo: range end minutes below 0 not carried (PR 93 review)~test TESTS=org~~src/org/org.c~		if (mi < 0) mi += 60, h--;~
-org: todo: indent uses spaces, as Davy's indent-tabs-mode nil~test TESTS=org~~src/org/org.c~	static const char sp[] = "                ";~	static const char sp[] = "\t               ";
+org: todo: indent uses spaces, as Davy's indent-tabs-mode nil~test TESTS=org~~src/org/org.c~	static const char sp[] = "                ", st[] = "****************";~	static const char sp[] = "\t               ", st[] = "****************";
 org: todo: COMMENT goes before the priority (PR 93 review)~test TESTS=org~~src/org/org.c~ (S[q + 4] == ' ' || ateol(blanks(q + 4)))) p = q + 4;~ (S[q + 4] == ' ' || ateol(blanks(q + 4)))) p = p;
 org: todo: a stamp in a table row is no agenda stamp (PR 93 review)~test TESTS=org~~src/org/org.c~t == ORG_TABLE_ROW || ~
 org: todo: planning read case-folded by org-todo (PR 93 review)~test TESTS=org~~src/org/org.c~	return (fold ? planningl(p) : is(q, "CLOSED:")~	return (fold + 1 ? planningl(p) : is(q, "CLOSED:")
-org: todo: a tab counts 8, not to the tab stop (PR 93 review)~test TESTS=org~~src/org/org.c~c = S[p] == '\t' ? c / 8 * 8 + 8 : c + 1;~c += S[p] == '\t' ? 8 : 1;
+org: todo: a tab counts 8, not to the tab stop (PR 93 review)~test TESTS=org~~src/org/org.c~	return S[x] == '\t' ? c / 8 * 8 + 8 : c + (size_t)uni_width(S, N, x);~	return S[x] == '\t' ? c + 8 : c + (size_t)uni_width(S, N, x);
 org: todo: +1m from the normalised date, not its digits (PR 93 review)~test TESTS=org~~src/org/org.c~day = date_days(num(a + 1, a + 5) + (what == 'y' ? n : 0), num(a + 6, a + 8) + (what == 'M' ? n : 0), num(a + 9, a + 11));~{ int y, m, d; date_civil(day, &y, &m, &d); day = date_days(y + (what == 'y' ? n : 0), m + (what == 'M' ? n : 0), d); }
 org: todo: an overdue ++ repeater stops at ten shifts (PR 93 review)~test TESTS=org~~src/org/org.c~				tschange(ts, n, what, 0);¶				tsbody(ts + 1, &t);¶			} while~				tschange(ts, n, what, 0);¶				tsbody(ts + 1, &t);¶				if (date_fdiv(now, 1440) - date_fdiv(t, 1440) > 8) { err = 1; return; }¶			} while
 org: todo: CLOSED: inside a word counts (PR 93 review)~test TESTS=org~~src/org/org.c~		if (!is(q, k[i]) || (q && alnum(q - 1))) continue;~		if (!is(q, k[i])) continue;
@@ -205,7 +205,7 @@ org: struct: promote stops at level 1~test TESTS=org~~src/org/org.c~if (up && l 
 org: struct: priority past C or A goes~test TESTS=org~~src/org/org.c~if (v < 'A' || v > 'C') wrep~if (v < 'A') wrep
 org: struct: a new priority goes after the keyword~test TESTS=org~~src/org/org.c~if (k != ORG_NONE) wins(k, " [#B]"); else~if (0) wins(k, " [#B]"); else
 org: struct: moving up stops at the parent~test TESTS=org~~src/org/org.c~if (olevel(p) < l || !headline(p)) return~if (!headline(p)) return
-org: struct: a cookie in verbatim is not counted~test TESTS=org~~src/org/org.c~if (!stat_cookie(c)) continue;~if (0 && !stat_cookie(c)) continue;
+org: struct: a cookie in verbatim is not counted~test TESTS=org~~src/org/org.c~if (!(end = stat_end(c, &pct)) || !stat_cookie(c)) continue;~if (!(end = stat_end(c, &pct)) || (0 && !stat_cookie(c))) continue;
 org: struct: recursive COOKIE_DATA~test TESTS=org~~src/org/org.c~{ rec = has_word(a, z, "recursive", fold), lim = q; break; }~{ rec = 0 * has_word(a, z, "recursive", fold), lim = q; break; }
 org: struct: org-todo counts keywords by case~test TESTS=org~~src/org/org.c~? (fold ? 9 : -1) : i;~? 9 + 0 * fold : i;
 org: struct: COOKIE_DATA checkbox stops the count~test TESTS=org~~src/org/org.c~has_word(a, z, "checkbox", 1)) return;~has_word(a, z, "checkbox", 1) && 0) return;
@@ -222,15 +222,15 @@ org: struct: a heading inserted before the first one~test TESTS=org~~src/org/org
 org: struct: same-level motion skips deeper headings~test TESTS=org~~src/org/org.c~< N && hlevel(p) >= l; p += cmd == ']')~< N && hlevel(p) >= 1; p += cmd == ']')
 org: struct: a keyword at the line's end gets a space~test TESTS=org~~src/org/org.c~if (CUR == k && ateol(CUR)) wins(CUR, " ");~if (CUR == k && ateol(CUR) && 0) wins(CUR, " ");
 org: struct: a moved subtree keeps every byte (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=30~~src/org/org.c~	wrep(p, p, txt, k);~	wrep(p, p, txt, k - (k > 6));
-org: list: an ordered bullet is one more than the one before~test TESTS=org~~src/org/org.c~pv != ORG_NONE ? strtoull(x, NULL, 10) + 1 : 1ULL~pv != ORG_NONE ? strtoull(x, NULL, 10) + 0 : 1ULL
+org: list: an ordered bullet is one more than the one before~test TESTS=org~~src/org/org.c~				n[m]++;~
 org: list: a counter numbers its item~test TESTS=org~~src/org/org.c~if (LI[i].ca && digit(LI[i].ca)) d =~if (0 && digit(LI[i].ca)) d =
 org: list: a child sits under its parent's text~test TESTS=org~~src/org/org.c~(bs ? bs : bul_len(LI[i].up)) + LI[LI[i].up].ind~(bs ? bs : 2) + LI[LI[i].up].ind
 org: list: an end inside an item is as indented as its text~test TESTS=org~~src/org/org.c~if (!eadd(up == ORG_NONE ? 0 : LI[up].ind + 2, e)) return;~if (!eadd(0, e)) return;
 org: list: the text after a sublist follows its item~test TESTS=org~~src/org/org.c~delta = mi == (size_t)-1 ? 0 : (long)LI[k].ind - (long)mi;~delta = 0;
 org: list: a shifted body stays right of its bullet~test TESTS=org~~src/org/org.c~m = (long)LI[i].ind + 1;~m = 0;
 org: list: the cursor at a new bullet goes after it~test TESTS=org~~src/org/org.c~if (at) CUR = s + k;   /* insert-before-markers */~if (at && 0) CUR = s + k;   /* insert-before-markers */
-org: list: an item moves to its column~test TESTS=org~~src/org/org.c~if (LI[i].ind != ind(p)) wrep(p, blanks(p), "", 0), indent(p, LI[i].ind);~if (0) wrep(p, blanks(p), "", 0), indent(p, LI[i].ind);
-org: list: a tab across the column becomes spaces~test TESTS=org~~src/org/org.c~if (c > col) indent(x - 1, col - pc), x += col - pc - 1;~if (0) indent(x - 1, col - pc), x += col - pc - 1;
+org: list: an item moves to its column~test TESTS=org~~src/org/org.c~if (LI[i].ind != col(p)) wrep(p, blanks(p), "", 0), fill(p, LI[i].ind, ' ');~if (0) wrep(p, blanks(p), "", 0), fill(p, LI[i].ind, ' ');
+org: list: a tab across the column becomes spaces~test TESTS=org~~src/org/org.c~if (c > to) fill(x - 1, to - pc, ' '), x += to - pc - 1;~if (0) fill(x - 1, to - pc, ' '), x += to - pc - 1;
 org: list: two blank lines end the list from inside them~test TESTS=org~~src/org/org.c~if (e >= b) { p = e > b ? prevl(x) : p; break; }~if (e >= b) { break; }
 org: list: at the bullet's end the new item goes before~test TESTS=org~~src/org/org.c~int beforep = pos <= (~int beforep = pos < (
 org: list: blank lines as between the items~test TESTS=org~~src/org/org.c~blank_nb = count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);~blank_nb = 0 * count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);
@@ -239,9 +239,9 @@ org: list: the cursor goes to the new item~test TESTS=org~~src/org/org.c~CUR = a
 org: list: a descriptive list's new item gets " :: "~test TESTS=org~~src/org/org.c~desc = !ordered && (item_match~desc = !ordered && 0 && (item_match
 org: list: M in a table stops~test TESTS=org~~src/org/org.c~r = PE[j].type == ORG_TABLE && PE[j].cbeg != ORG_NONE;~r = 0;
 org: list: an item in a src block is no item~test TESTS=org~~src/org/org.c~r = (j = at_point(b)) != ORG_NONE && (PE[j].type == ORG_ITEM || PE[j].type == ORG_PLAIN_LIST);~r = (j = at_point(b)) != ORG_NONE || 1;
-org: list: a line made a heading puts the cursor at its start~test TESTS=org~~src/org/org.c~wrep(b, x + k, r, l + 2 + k);~wrep(b, x, r, l + 2);
+org: list: a line made a heading puts the cursor at its start~test TESTS=org~~src/org/org.c~wrep(b, x + k, r, k + 1), fill(b, l + 1, '*');~wrep(b, x, r, 1), fill(b, l + 1, '*');
 org: list: a checkbox cookie is written even when it stays~test TESTS=org~~src/org/org.c~if (!same || k != z - a~if ((!same && 0) || k != z - a
-org: list: items end only once their indentation is known~test TESTS=org~~src/org/org.c~	lfinish();¶	assoc_end();¶	return bot;~	assoc_end();¶	lfinish();¶	return bot;
+org: list: items end only once their indentation is known~test TESTS=org~~src/org/org.c~	lfinish(col);¶	assoc_end();¶	return bot;~	assoc_end();¶	lfinish(col);¶	return bot;
 org: list: a parent's box follows its children~test TESTS=org~~src/org/org.c~LI[pl[i]].box = (sp && x) || d ? '-' :~LI[pl[i]].box = d ? '-' :
 org: list: ORDERED blocks a box after an unchecked one~test TESTS=org~~src/org/org.c~if (!ordered || k >= LN) return ORG_NONE;~if (!ordered || 1) return ORG_NONE;
 org: list: a checked box unchecks~test TESTS=org~~src/org/org.c~ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';~ref = 'X';
@@ -254,3 +254,22 @@ org: open: title: tags end not given~test TESTS=org~~src/org/org.c~		*gz = *ga =
 org: open: paragraphs: [FN: separates under case folding~test TESTS=org~~src/org/org.c~if (k(q, "[fn:") && (x = names(q + 4))~if (is(q, "[fn:") && (x = names(q + 4))
 org: open: emphasis: a closer after an em space closes nothing~test TESTS=org~~src/org/org.c~S[c] == S[p] && !sp(uni_prev(S, N, c)) && post(c + 1)~S[c] == S[p] && !sp(c - 1) && post(c + 1)
 org: open: a cut message ends on a whole character~test TESTS=org~~src/org/org.c~ : 2) > e) o->s[j - 1] = 0;~ : 2) > e + 9) o->s[j - 1] = 0;
+org: list: a box's parents fixed deepest first (PR 200 review)~test TESTS=org~~src/org/org.c~LI[pl[m - 1]].ind < LI[pl[m]].ind~LI[pl[m - 1]].ind > LI[pl[m]].ind
+org: list: a sublist's end goes back to the first less indented (PR 200 review)~test TESTS=org~~src/org/org.c~			if (k == ORG_NONE) for (k = top + 1; k-- > 0 && LI[LN + k].ind >= d; ) ;~
+org: checkbox: a box with no blank after it is not one (PR 200 review)~test TESTS=org~~src/org/org.c~ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';~ref = q != ORG_NONE && S[q + 1] == 'X' ? ' ' : 'X';
+org: checkbox: COOKIE_DATA todo leaves the cookie (PR 200 review)~test TESTS=org~~src/org/org.c~			if (has_word(a, z, "todo", 1)) continue;~
+org: list: in-item stops at a blank pair (PR 200 review)~test TESTS=org~~src/org/org.c~		if (p <= up || listend(p)) return ORG_NONE;~		if (p <= up) return ORG_NONE;
+org: up-heading before the first heading is an error (PR 200 review)~test TESTS=org~~src/org/org.c~		if (h == ORG_NONE) { e->err = "Before first heading"; break; }~		if (h == ORG_NONE) { e->cur = 0; break; }
+org: COOKIE_DATA words end at a word boundary (PR 200 review)~test TESTS=org~~src/org/org.c~ && (x + k == z || !word(x + k))) return 1;~) return 1;
+org: list: a drawer skipped going down (PR 200 review)~test TESTS=org~~src/org/org.c~			else if (drawerl(p) && (x = search(p, down, f_drawer_end, 0, 0)) != ORG_NONE) p = x;~
+org: checkbox: a recursive cookie on an item counts its subtree (PR 200 review)~test TESTS=org~~src/org/org.c~rec ? i > ci && LI[i].pos < LI[ci].end : LI[i].up == ci~LI[i].up == ci
+org: checkbox: ORDERED blocks only below an unchecked box (PR 200 review)~test TESTS=org~~src/org/org.c~		if (single && blk != ORG_NONE && lo > LI[blk].pos) {~		if (single && blk != ORG_NONE) {
+org: checkbox: clock lines are meta-data (PR 200 review)~test TESTS=org~~src/org/org.c~if (emptyl(m) || lit(blanks(m), "CLOCK:")) m = nextl(m);~if (emptyl(m)) m = nextl(m);
+org: an error leaves the cursor (PR 200 review)~test TESTS=org~~src/org/org.c~	if (e->err) { e->a = e->b = e->len = 0, e->r = W, e->cur = pos; return 0; }~	if (e->err) { e->a = e->b = e->len = 0, e->r = W; return 0; }
+org: list: indentation counted flat (a tab adds 8), not to tab stops (PR 200 review)~test TESTS=org~~src/org/org.c~	lfinish(col);~	lfinish(ind);
+org: list: a body shifted from flat indentation (PR 200 review)~test TESTS=org~~src/org/org.c~				long c = (long)col(p) + delta;~				long c = (long)ind(p) + delta;
+org: list: the old item's bullet read after the cut took its blank (PR 200 review)~test TESTS=org~~src/org/org.c~	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE)~	if (beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE)
+org: priority: [#66] read as a priority (PR 200 review)~test TESTS=org~~src/org/org.c~		if (v >= 10 && v <= 64) return *end = x + 5, v;~		if (v >= 10 && v <= 99) return *end = x + 5, v;
+org: fix_bul: a counter's next without its carry (PR 200 review)~test TESTS=org~~src/org/org.c~				while (n[m] == '9') n[m--] = '0';~
+org: statistics cookie: [n%] ends one byte short (PR 200 review)~test TESTS=org~~src/org/org.c~	if ((*pct = is(x, "%]"))) return x + 2;~	if ((*pct = is(x, "%]"))) return x + 1;
+org: list: M keeps the text it moves to the new item twice (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=60~~src/org/org.c~	if (tl) wrep(cut, cut + tl, "", 0);~	if (0) wrep(cut, cut + tl, "", 0);

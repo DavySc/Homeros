@@ -15,13 +15,15 @@
 ;; org-list-insert-item keeps its structure by arithmetic; when that disagrees
 ;; with the list read again from the text (a split item whose sublist moves to
 ;; the new item: seeds 71 and 73, "[X]X] f"), Org writes at stale positions.
-;; That is Org's bug, so no answer.
-(define-error 'org-stale-struct "Org's list structure disagrees with its text")
+;; Often it writes nothing there.  The step is compared all the same; a
+;; "!stale" line after it lets org_conform.py count a text that differs as
+;; no answer (Org's bug), and only that.
+(defvar org-stale nil)
 (advice-add 'org-list-insert-item :filter-return
             (lambda (struct)
               (let ((ends (lambda (st) (mapcar (lambda (e) (list (car e) (nth 1 e) (nth 6 e))) st))))
                 (unless (equal (funcall ends struct) (funcall ends (save-excursion (goto-char (caar struct)) (org-list-struct))))
-                  (signal 'org-stale-struct nil)))
+                  (setq org-stale t)))
               struct))
 (advice-add 'y-or-n-p :override (lambda (&rest _) t))   ; "Continue?" after ten repeats: yes (the coordinator's call while Davy's card is open)
 (setq org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@)" "|" "DONE(d!)" "CANCELLED(c@)"))
@@ -73,11 +75,11 @@
               (let ((k (cdr (assq d org-struct-keys))))
                 (if k
                     (condition-case err   ; a structure command's error leaves the cursor and goes on
-                        (progn (org-fold-show-all)   ; Homeros folds nothing: the drawer a note opened is not hidden
+                        (progn (org-fold-show-all) (setq org-stale nil)   ; Homeros folds nothing: the drawer a note opened is not hidden
                                (let ((last-command 'none)) (if (commandp k) (call-interactively k) (funcall k)))   ; not a repeat of the key
                                (setq at (1- (position-bytes (point))))
-                               (princ (buffer-string)) (princ (format "-- %d\n" at)))
-                      (error (if (memq (car err) '(error user-error))
+                               (princ (buffer-string)) (princ (format "-- %d\n" at)) (when org-stale (princ "!stale\n")))
+                      (error (if (memq (car err) '(error user-error outline-before-first-heading))   ; the last: outline-up-heading's "Before first heading"
                                  (progn (princ (buffer-string)) (princ "-- error\n"))
                                (princ (format "!error %S\n" err)) (throw 'stop nil))))   ; Org's own bug (seed 45, a wrong-type-argument): no answer
                   (condition-case err
