@@ -14,6 +14,7 @@
 #include "core.h"
 #include "keys.h"
 #include "grid.h"
+#include "../src/keys/k.h"
 
 static char clip[256];
 static long clipn = -1;    /* -1: the clipboard cannot be read */
@@ -64,7 +65,7 @@ static int is(Editor *e, const char *want)
 	return !strcmp(b, want);
 }
 
-static int has(const char *s) { return clipn == (long)strlen(s) && !memcmp(clip, s, (size_t)clipn); }
+static int clip_is(const char *s) { return clipn == (long)strlen(s) && !memcmp(clip, s, (size_t)clipn); }
 
 static void open_with(Editor *e, const char *path, const char *t)
 {
@@ -73,6 +74,46 @@ static void open_with(Editor *e, const char *path, const char *t)
 	CHECK(!core_open(e, path));
 	e->clip_set = fake_set;
 	e->clip_get = fake_get;
+}
+
+/* The copy on letting go must change nothing but the clipboard (the
+   review of PR 197 found the wanted column lost): the same random keys,
+   a third of them mouse keys, with a clipboard that keeps nothing and with
+   none give the same text, cursor, wanted column, mode, Visual area,
+   drag and marks after every key, and after a tail of keys that read what
+   a yank leaves behind (gv, '[, '], 1v). */
+static int nostore(const char *s, size_t n) { (void)s; (void)n; sets++; return 1; }
+static unsigned long long lcg;
+static unsigned next(unsigned n) { lcg = lcg * 6364136223846793005ULL + 1442695040888963407ULL; return (unsigned)(lcg >> 33) % n; }
+static unsigned long long state(Editor *e)
+{
+	static char b[4096];
+	unsigned long long h = 1469598103934665603ULL;
+	size_t n = text_read(e->buf->text, 0, b, sizeof b), v[] = { e->win->line, e->win->col, e->win->top, e->win->want, (size_t)e->mode,
+		(size_t)e->ks.visual, e->ks.visual ? e->ks.vline : 0, e->ks.visual ? e->ks.vcol : 0, (size_t)e->dragging };
+	for (size_t i = 0; i < n; i++) h = (h ^ (unsigned char)b[i]) * 1099511628211ULL;
+	for (size_t i = 0; i < sizeof v / sizeof *v; i++) h = (h ^ v[i]) * 1099511628211ULL;
+	for (int i = 0; i < MARK_N; i++) if (e->buf->mark[i].set) h = ((h ^ e->buf->mark[i].line) * 1099511628211ULL ^ e->buf->mark[i].col) * 1099511628211ULL;
+	return h;
+}
+static void run(Editor *e, const char *path, unsigned seed, int clipboard, unsigned long long *h)
+{
+	static const char k[] = "hjkl0$wbeGxdcyp~uivVo<>.123`'[]g\x1b\x1b";
+	static const char *tail[] = { "\x1b\x1b", "gv", "\x1b`[", "`]", "1v", "\x1bj" };
+	static Grid g;
+	normal_reset(), ops_reset(), edit_reset(), motion_reset();
+	CHECK(!core_open(e, path));
+	e->clip_set = clipboard ? nostore : NULL;
+	lcg = seed;
+	for (int i = 0; i < 200; i++) {
+		if (!grid_resize(&g, e->rows, e->cols)) core_draw(e, NULL, &g);
+		static const int what[] = { KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE };
+		unsigned r = next(3);
+		keys_feed(e, r ? (unsigned char)k[next(sizeof k - 1)] : key_mouse(what[next(4)], (int)next(8), (int)next(30)), 0);
+		h[i] = state(e);
+	}
+	for (int i = 0; i < 6; i++) keys(e, tail[i]), h[200 + i] = state(e);
+	core_free(e);
 }
 
 int main(void)
@@ -85,12 +126,12 @@ int main(void)
 	/* yanks and deletes set it: lines end in a line break */
 	open_with(&e, path, "one two\nthree\n");
 	keys(&e, "yy");
-	CHECK(has("one two\n"));
+	CHECK(clip_is("one two\n"));
 	keys(&e, "dw");                    /* the small delete register */
-	CHECK(has("one ") && is(&e, "two\nthree\n"));
+	CHECK(clip_is("one ") && is(&e, "two\nthree\n"));
 	/* other registers and the black hole leave it */
 	keys(&e, "\"ayyj\"_dd");
-	CHECK(has("one ") && is(&e, "two\n"));
+	CHECK(clip_is("one ") && is(&e, "two\n"));
 	/* text another program copied: a put reads it */
 	strcpy(clip, "x\ny\n"); clipn = 4;
 	keys(&e, "p");
@@ -101,7 +142,7 @@ int main(void)
 	/* "+ and "* are the same clipboard; "" is the unnamed register
 	   without it (adjust_clipboard_name(): only NUL is implicit) */
 	keys(&e, "\"*yiw");
-	CHECK(has("abtwo"));
+	CHECK(clip_is("abtwo"));
 	strcpy(clip, "q"); clipn = 1;
 	keys(&e, "\"+P");
 	CHECK(is(&e, "qabtwo\nx\ny\n"));
@@ -111,7 +152,7 @@ int main(void)
 	   cache keeps it */
 	open_with(&e, path, "ab\ncd\n");
 	keys(&e, "\x16jy");
-	CHECK(has("a\nc\n"));
+	CHECK(clip_is("a\nc\n"));
 	keys(&e, "$p");
 	CHECK(is(&e, "aba\ncdc\n"));
 	core_free(&e);
@@ -120,7 +161,7 @@ int main(void)
 	open_with(&e, path, "ab cd\n");
 	strcpy(clip, "XY"); clipn = 2;
 	keys(&e, "wviwp");
-	CHECK(is(&e, "ab XY\n") && has("cd"));
+	CHECK(is(&e, "ab XY\n") && clip_is("cd"));
 	core_free(&e);
 
 	/* a clipboard that cannot be read: the unnamed register's last text */
@@ -142,12 +183,14 @@ int main(void)
 	mouse(&e, KEY_MOUSE_DRAG, 1, 5);
 	CHECK(clipn == -1);
 	mouse(&e, KEY_MOUSE_RELEASE, 1, 5);
-	CHECK(has("beta gamma\nsecond") && e.ks.visual == 'v' && e.win->line == 1 && e.win->col == 5);
+	CHECK(clip_is("beta gamma\nsecond") && e.ks.visual == 'v' && e.win->line == 1 && e.win->col == 5);
 	click(&e, 1, 9);
-	click(&e, 1, 9);
-	CHECK(has("line") && e.ks.visual == 'v');
+	mouse(&e, KEY_MOUSE_LEFT, 1, 9);   /* a press copies nothing, a double click's neither */
+	CHECK(clip_is("beta gamma\nsecond"));
+	mouse(&e, KEY_MOUSE_RELEASE, 1, 9);
+	CHECK(clip_is("line") && e.ks.visual == 'v');
 	for (int i = 0; i < 3; i++) click(&e, 2, 1);
-	CHECK(has("third\n") && e.ks.visual == 'V');
+	CHECK(clip_is("third\n") && e.ks.visual == 'V');
 	keys(&e, "\x1b");
 	click(&e, 0, 2);
 	usleep(600000);
@@ -160,6 +203,16 @@ int main(void)
 	CHECK(e.win->line == 0 && e.win->col == 4);
 	mouse(&e, KEY_MOUSE_RELEASE, 0, 4);
 	core_free(&e);
+
+	open_with(&e, path, "alpha beta\n\tgamma  delta epsilon\nzeta eta theta iota kappa\n\nlambda mu\nnu xi omicron\n");
+	core_free(&e);
+	for (unsigned seed = 1, d = 0; seed <= 200; seed++) {
+		unsigned long long a[206], b[206];
+		run(&e, path, seed, 1, a);
+		run(&e, path, seed, 0, b);
+		for (int i = 0; i < 206 && !d; i++) if (a[i] != b[i]) d = 1, fprintf(stderr, "seed %u: the copy changed the state at key %d\n", seed, i);
+		CHECK(!d);
+	}
 
 	unlink(path);
 	puts("test_keys_clip: ok");

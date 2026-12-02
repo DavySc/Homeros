@@ -1824,7 +1824,7 @@ void visual_clip(void)
 	if (!E->clip_set || !VIsual_active) return;
 	Pos c = cur(), v = VIsual, ob[2] = { b_op_start, b_op_end };
 	Mark m[2] = { B->mark[MARK_LT], B->mark[MARK_GT] };
-	int mode = VIsual_mode, rm = resel_VIsual_mode, re = restart_edit, d = E->dragging, sel = VIsual_reselect;
+	int mode = VIsual_mode, rm = resel_VIsual_mode, d = E->dragging, sel = VIsual_reselect, sc = set_curswant;
 	long rv = resel_VIsual_vcol, rl = resel_VIsual_line_count;
 	size_t want = W->want;
 	struct Bvis bv = b_visual;
@@ -1839,7 +1839,7 @@ void visual_clip(void)
 	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;
 	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];
 	b_op_start = ob[0], b_op_end = ob[1];
-	restart_edit = re, E->dragging = d;
+	E->dragging = d, set_curswant = sc;
 	setcur(c);
 	W->want = want;
 }

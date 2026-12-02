@@ -574,6 +574,26 @@ static void test_sway(void)
 	CHECK(nkeys - k0 == 6 && keys[k0] == key_mouse(KEY_MOUSE_LEFT, mr, mc) && keys[k0 + 1] == key_mouse(KEY_MOUSE_DRAG, mr + 2, mc)
 	      && keys[k0 + 2] == key_mouse(KEY_MOUSE_RELEASE, mr + 2, mc) && keys[k0 + 3] == key_mouse(KEY_WHEEL_DOWN, mr, mc)
 	      && keys[k0 + 4] == key_mouse(KEY_WHEEL_UP, mr, mc) && keys[k0 + 5] == key_mouse(KEY_WHEEL_DOWN, mr, mc));
+	/* the window hidden while the button is held: the release goes
+	   elsewhere, and the next press here is a press */
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(50);
+	run(SWAYMSG "move scratchpad");
+	pump(100);
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	run(SWAYMSG "scratchpad show");
+	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300, 1280, 800);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(100);
+	k0 = nkeys;
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(100);
+	CHECK(nkeys - k0 == 2 && keys[k0] >= KEY_MOUSE && mouse_what(keys[k0]) == KEY_MOUSE_LEFT);
 	zwlr_virtual_pointer_v1_destroy(vp);
 
 	/* configure size: floating, resized by the compositor */

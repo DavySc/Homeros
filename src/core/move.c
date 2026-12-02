@@ -719,7 +719,7 @@ static void cursor_correct(Editor *e, Win *w)
 	}
 	validate_botline(w);
 	Bot b = comp_botline(w);
-	if (b.bot == nlines(w) && !e->dragging) {
+	if (b.bot == nlines(w)) {
 		below_wanted = 0;
 		if (above_wanted > (w->h - 1) / 2) above_wanted = (w->h - 1) / 2;
 	}

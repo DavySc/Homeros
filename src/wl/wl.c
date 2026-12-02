@@ -281,9 +281,9 @@ static void pt_enter(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfac
 	if (shape) wp_cursor_shape_device_v1_set_shape(shape, s, WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT);
 	pt_motion(d, p, 0, x, y);
 }
-/* a leave while the button is held (the grab broken: the window unmapped,
-   a workspace switched) sends the release to the surface entered, so the
-   next press here must count as one */
+/* a leave while the button is held (the grab broken: the window unmapped
+   or hidden; sway keeps it over a workspace switch) sends the release to
+   the surface entered, so the next press here must count as one */
 static void pt_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *f) { (void)d; (void)p; (void)s; (void)f; pwin = NULL; down = 0; }
 static void pt_button(void *d, struct wl_pointer *p, uint32_t s, uint32_t t, uint32_t b, uint32_t st)
 {
