@@ -202,8 +202,8 @@ and 1.0 s in Neovim (one run each), most of it in core_vcol (package 4).
 Choices:
 - go is gg everywhere: Normal, after an operator, Visual (Davy, FEATURES.md).
 - Davy's maps (FEATURES.md 4), Normal mode only, as nnoremap: SPC ff
-  files, SPC fg grep, SPC fr registers, SPC , buffers, SPC e explorer
-  (tools_pick), SPC pv and - oil (tools_oil), SPC g g s l L d b B and
+  files, SPC fg grep, SPC fr registers, SPC , buffers (tools_pick),
+  SPC e (Davy's dired, 2026-12-01), SPC pv and - oil (tools_oil), SPC g g s l L d b B and
   SPC h s r S u p (git_leader), SPC uk the save kitten on or off, SPC up 'conceallevel' 2 or 0
   (kitten_toggle; :KittenPaw plays it); in .org buffers only,
   nvim-orgmode's cit and ciT (org_todo, org_todo_prev: org_todo_step's

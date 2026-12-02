@@ -1,0 +1,56 @@
+/home/claude/rv/wp2.c:16:12: warning: unused function 'ex' [-Wunused-function]
+   16 | static int ex(const char *p) { return GetFileAttributesA(p) != INVALID_FILE_ATTRIBUTES; }
+      |            ^~
+1 warning generated.
+cwd C:\users\root\AppData\Local\Temp\homeros-rv195-1552644
+== :e C:\...\new1.sql, :w
+   path=C:\users\root\AppData\Local\Temp\homeros-rv195-1552644\new1.sql line=0 lines=1 mod=0 msg=["C:\users\root\AppData\Local\Temp\homeros-rv195-1552644\new1.sql" 1L, 10B written]
+   new1.sql: select 1$$
+   a.txt: a$
+== :e sub/new3.sql, :w
+   path=sub/new3.sql line=0 lines=1 mod=0 msg=["sub/new3.sql" 1L, 10B written]
+   full=C:\users\root\AppData\Local\Temp\homeros-rv195-1552644\sub\new3.sql
+== SPC e from sub/new3.sql
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/sub/ line=1 lines=3 mod=0 msg=["sub/new3.sql" 1L, 10B written]
+   cursor line: /001 󰆼  new3.sql
+== _ (cwd)
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=0 lines=9 mod=0 msg=["sub/new3.sql" 1L, 10B written]
+   float:   MOVE b.txt -> late.txt  
+   float:                           
+   float:       [Y]es    [N]o       
+== rename b.txt onto late.txt made after the listing
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=6 lines=9 mod=0 msg=[]
+   late.txt: bee$
+   b.txt: (absent)
+   float:   COPY a.txt -> a.tx2t  
+   float:                         
+   float:      [Y]es    [N]o      
+== copy a.txt to a2.txt
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=6 lines=10 mod=0 msg=[]
+   a2.txt: (absent)
+== copy keepdir/ to keepdir/copy?
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=3 lines=11 mod=1 msg=[Filename cannot contain path separator]
+   on disk: .\ ..\ a.tx2t a.txt gone\ keepdir\ late.txt new1.sql ro.txt state\ sub\
+== move a.txt into sub/
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=3 lines=11 mod=1 msg=[Filename cannot contain path separator]
+   sub\a.txt: (absent)
+   a.txt: a$
+== tools_oil(C:\)
+   path=oil:///C/ line=0 lines=6 mod=0 msg=[Filename cannot contain path separator]
+   |/000 󰉋  ../|
+   |/012 󰉋  Program Files/|
+   |/013 󰉋  Program Files (x86)/|
+   |/014 󰉌  ProgramData/|
+   |/015 󰉋  users/|
+   |/016 󰉋  windows/|
+== - at the drive's root
+   path=oil:/// line=0 lines=1 mod=0 msg=[Filename cannot contain path separator]
+   |/000 󰉋  ../|
+== - again
+   path=oil:///C/users/root/AppData/Local/Temp/homeros-rv195-1552644/ line=3 lines=11 mod=1 msg=[Filename cannot contain path separator]
+== Enter on ../ at the drive's root
+   path=oil:/// line=0 lines=1 mod=0 msg=[Filename cannot contain path separator]
+   |/000 󰉋  ../|
+== q
+   path=sub/new3.sql line=0 lines=1 mod=0 msg=[Filename cannot contain path separator]
+wp2: done

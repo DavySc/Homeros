@@ -1,0 +1,16 @@
+caught        review2: an SVG of no size rasterised   (make test TESTS=image): tests/test_image.c:244: CHECK(image_load(path, 100, 100, 10, 20, 0) == 0) failed
+caught        review2: the first fragment's line one too low   (make test TESTS=image): tests/test_image.c:525: CHECK(lines() == before + 6) failed
+NOT CAUGHT    review2: l. anywhere in a log line taken as an error   (make test TESTS=image passed)
+caught        review2: the named fragments go with the rest   (make test TESTS=image): tests/test_image.c:428: CHECK(ms() < end) failed
+caught        review2: a directory longer than the batch holds   (make test TESTS=image): ==27313==ERROR: AddressSanitizer: global-buffer-overflow on address 0x5608792ea3a0 at pc 0x7f83c68a7923 bp 0x7ffd023d62e0 sp 0x7ffd023d5a88
+caught        review2: the header's lines not counted   (make test TESTS=image): tests/test_image.c:429: CHECK(lines() == n) failed
+caught        review2: a preamble error tried fragment by fragment   (make test TESTS=image): tests/test_image.c:560: CHECK(lines() == before + 1) failed
+caught        review2: one batch at a time   (make test TESTS=image): tests/test_image.c:428: CHECK(ms() < end) failed
+caught        review2: a fragment of one group joins another's batch   (make test TESTS=image): tests/test_image.c:428: CHECK(ms() < end) failed
+caught        review2: a fragment's own lines not counted   (make test TESTS=image): tests/test_image.c:429: CHECK(lines() == n) failed
+caught        review2: an error past the last fragment taken as the preamble's   (make test TESTS=image): tests/test_image.c:419: CHECK(0) failed
+NOT CAUGHT    review2: a batch fails on dvisvgm and its log is read   (make test TESTS=image passed)
+caught        review2: a batch's group not kept   (make test TESTS=image): tests/test_image.c:429: CHECK(lines() == n) failed
+caught        review2: an error on a fragment's first line blamed on the one before   (make test TESTS=image): tests/test_image.c:525: CHECK(lines() == before + 6) failed
+caught        review2: the fragments latex did not name go alone too   (make test TESTS=image): tests/test_image.c:429: CHECK(lines() == n) failed
+NOT CAUGHT    review2: the same error counted twice   (make test TESTS=image passed)

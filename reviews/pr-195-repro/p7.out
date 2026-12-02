@@ -1,0 +1,12 @@
+== sub/ pasted into sub/
+   path=oil:///tmp/tools_oilbufIadSTd/sub/ line=1 col=11 mod=1 msg=["a.txt" 1L, 3B]
+   |/000 󰉋  ../|
+   |/001 󰉋  sub/|
+   |/003 󰈔  in|
+=================================================================
+==15544==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000268 at pc 0x565056e33c97 bp 0x7ffe3fe16190 sp 0x7ffe3fe16180
+READ of size 8 at 0x502000000268 thread T0
+    #0 0x565056e33c96 in tools_write src/tools/oil.c:1190
+    #1 0x565056d23860 in core_write src/core/core.c:1500
+    #2 0x565056d73d91 in ex src/keys/keys.c:673
+    #3 0x565056d73d91 in cmdline_end src/keys/keys.c:691

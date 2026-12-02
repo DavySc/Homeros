@@ -1,0 +1,3 @@
+review3: equation numbers start at (2)~test TESTS=image~~src/image/latex.c~\\setcounter{equation}{0}~\\setcounter{equation}{1}
+review3: the page before the last one looked for~test TESTS=image~~src/image/latex.c~file_id(name(f, p, p->n, "svg"), &id) || !id.exists~file_id(name(f, p, p->n - 1, "svg"), &id) || !id.exists
+review3: a page too many kept again~test TESTS=image~~src/image/latex.c~ || file_id(name(f, p, p->n + 1, "svg"), &id) || id.exists;~;
