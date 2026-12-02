@@ -54,7 +54,7 @@ def stamp(r):
 
 def title(r):
     words = ['Call', 'Bob', 'report', 'at', '10:00', '9am', '3pm', '12:30pm', '8:00-9:30', 'é', '日本語', '[#A]', '[#B]', '[#C]',
-             '[#1]', ':x:', 'COMMENT', 'TODO', 'x:y', '[1/2]', '<2025-11-15 Sat 14:00>', '[[a][b]]', '24:30', '1:5', 'a12:30']
+             '[#1]', ':x:', 'COMMENT', 'TODO', 'x:y', '[1/2]', '<2025-11-15 Sat 14:00>', '[[a][b]]', '[[https://example.org/a-long-bare-link-past-the-graph]]', '[[https://example.org/x][a long description of a link]]', '24:30', '1:5', 'a12:30']
     return ' '.join(r.choice(words) for _ in range(r.randint(0, 4)))
 
 

@@ -1494,10 +1494,11 @@ static void emit_items(size_t from)
 		out(P.s + IT[i].a, IT[i].z - IT[i].a);
 		if (IT[i].habit) {   /* org-habit-insert-consistency-graphs */
 			const Habit *h = &HB[IT[i].habit - 1];
-			size_t ls = O.n - (IT[i].z - IT[i].a), col = 0, q = ls;
-			while (q < O.n && col < 50) {   /* move-to-column: a bracket link's hidden parts take no columns */
+			size_t ls = O.n - (IT[i].z - IT[i].a), col = 0, q = ls, ha = ORG_NONE, hz = 0;
+			while (q < O.n && col < 50) {   /* move-to-column: a bracket link's hidden parts [[ ... ]] take no columns */
 				size_t lz, va, vz;
-				if ((lz = blink(O.s, O.n, q, &va, &vz))) { col += width(O.s + va, vz - va); q = lz; continue; }
+				if (q == ha) { q = hz; continue; }
+				if ((lz = blink(O.s, O.n, q, &va, &vz))) { ha = vz, hz = lz, q = va; continue; }
 				col += (size_t)uni_width((const unsigned char *)O.s, O.n, q);
 				q += uni_len((const unsigned char *)O.s, O.n, q);
 			}
