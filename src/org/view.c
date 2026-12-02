@@ -125,6 +125,7 @@ int org_agenda_open(Editor *e, int key, const char *match)
 {
 	if (!key || !strchr("adtmM", key)) { core_msg(e, "Org: agenda keys are a, d, t, m and M"); return -1; }
 	if ((key == 'm' || key == 'M') && !(match && match[strspn(match, " \t")])) { core_msg(e, "Org: a match is needed"); return -1; }
+	if (match && strlen(match) >= sizeof A.match) { core_msg(e, "Org: the match is too long"); return -1; }
 	long today = date_fdiv(date_now(), 1440);
 	A.key = key == 'd' ? 'a' : key, A.span = key == 'd' ? 1 : 7, A.vpend = 0;
 	A.day = key == 'd' ? today : today - (((today + 3) % 7 + 7) % 7);   /* org-agenda-start-on-weekday 1 */

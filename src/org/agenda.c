@@ -287,7 +287,12 @@ static int load(const OrgFile *f, int fi)
 		org_head(f->s, f->n, E[j].begin, &h->h);
 		h->up = -1;
 		for (size_t u = E[j].parent; u != ORG_NONE; u = E[u].parent)
-			if (E[u].type == ORG_HEADLINE) { for (int k = (int)HDN - 1; k >= 0; k--) if (HD[k].node == u) { h->up = k; break; } break; }
+			if (E[u].type == ORG_HEADLINE) {   /* HD is in node order: halving finds it (a walk back was quadratic in siblings) */
+				size_t lo = 0, hi = HDN;
+				while (lo < hi) { size_t m = lo + (hi - lo) / 2; if (HD[m].node < u) lo = m + 1; else hi = m; }
+				h->up = (int)lo;
+				break;
+			}
 		h->plan = h->props = ORG_NONE, h->pm = 0;
 		size_t k = j + 1, sec = k;
 		if (k < EN && E[k].type == ORG_SECTION && E[k].parent == j) {
