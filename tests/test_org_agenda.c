@@ -454,6 +454,46 @@ static const struct {
 	  "Saturday   15 November 2025\n"
 	  "Sunday     16 November 2025\n",
 	  "- - - - - - a 25 - -" },
+	/* a habit's graph column reached just before a link's hidden ]]: move-to-column skips it first */
+	{ 1, { { "a.org", "* <2025-11-15 Sat 14:00> [[a][b]]\n"
+	      "SCHEDULED: <2025-11-08 Sat 13:15 .+3y>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29389471, 'a', "6",
+	  "Week-agenda (W47):\n"
+	  "Monday     17 November 2025 W47\n"
+	  "               8:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "               8:31 ┄┄┄┄┄ ← now ───────────────────────────────────────────────\n"
+	  "              10:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              12:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              14:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              16:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              18:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "              20:00 ┄┄┄┄┄ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n"
+	  "  a:          13:15 ┄┄┄┄┄ <2025-11-15 Sat 14:00> [[a][b]]                     !       \n"
+	  "Tuesday    18 November 2025\n"
+	  "Wednesday  19 November 2025\n"
+	  "Thursday   20 November 2025\n"
+	  "Friday     21 November 2025\n"
+	  "Saturday   22 November 2025\n"
+	  "Sunday     23 November 2025\n",
+	  "- - - - - - - - - - a 45 - - - - - -" },
+	/* ... and just before a link's hidden [[x][ */
+	{ 1, { { "a.org", "* TODO 012345678901234567890123456789 [[https://x.org][a link at fifty]]\n"
+	      "SCHEDULED: <2025-11-14 Fri .+1d>\n"
+	      ":PROPERTIES:\n"
+	      ":STYLE: habit\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "Saturday   15 November 2025\n"
+	  "  a:          TODO 012345678901234567890123456789 [[https://x.org][                     !       \n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - - a 84 -" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"

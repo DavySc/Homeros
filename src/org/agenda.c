@@ -1532,10 +1532,11 @@ static void emit_items(size_t from)
 			const Habit *h = &HB[IT[i].habit - 1];
 			size_t col = 0, q = ls, ha = ORG_NONE, hz = 0;
 			O.n--;
-			while (q < O.n && col < 50) {   /* move-to-column: a bracket link's hidden parts [[ ... ]] take no columns */
+			for (;;) {   /* move-to-column: a bracket link's hidden parts [[ ... ]] take no columns, and are skipped before the column is checked */
 				size_t lz, va, vz;
 				if (q == ha) { q = hz; continue; }
 				if ((lz = blink(O.s, O.n, q, &va, &vz))) { ha = vz, hz = lz, q = va; continue; }
+				if (q >= O.n || col >= 50) break;
 				col += (size_t)uni_width((const unsigned char *)O.s, O.n, q);
 				q += uni_len((const unsigned char *)O.s, O.n, q);
 			}

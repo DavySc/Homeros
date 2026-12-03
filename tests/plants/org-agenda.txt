@@ -63,3 +63,4 @@ org-agenda: an empty TODO part matches every entry~test TESTS=org_agenda~~src/or
 org-agenda: a match of exactly the buffer's size cut~test TESTS=org_view~~src/org/view.c~if (match && strlen(match) >= sizeof A.match)~if (match && strlen(match) > sizeof A.match)
 org-agenda: v and another key passes the key on~test TESTS=org_view~~src/org/view.c~if (key != 'd' && key != 'w') return 1;~if (key != 'd' && key != 'w') return 0;
 org-agenda: a clock note after a '::' word, not before it~test TESTS=org_agenda~~src/org/agenda.c~if (x < g && z - g >= 2 && txt.s[g] == ':'~if (x < g && z - g >= 3 && txt.s[g] == ':'
+org-agenda: the habit graph's column checked before a link's hidden part is skipped~test TESTS=org_agenda~~src/org/agenda.c~				if (q == ha) { q = hz; continue; }¶				if ((lz = blink(~				if (col >= 50) break;¶				if (q == ha) { q = hz; continue; }¶				if ((lz = blink(
