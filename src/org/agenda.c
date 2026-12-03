@@ -985,11 +985,15 @@ static void get_progress(long cur)
 		Str txt = { 0 };
 		str_add(&txt, (const char *)S + ha, hz - ha);
 		if (na != ORG_NONE) {
-			size_t g, x = tag_group(txt.s, txt.n, &g);
-			if (x != ORG_NONE) {
+			/* \([ \t]+\)\(:[^ \n\t]*?:\)[ \t]*$, not the tag group: "::" too */
+			size_t z = txt.n, g, x;
+			while (z && isblank((unsigned char)txt.s[z - 1])) z--;
+			for (g = z; g && !isblank((unsigned char)txt.s[g - 1]); g--) ;
+			for (x = g; x && isblank((unsigned char)txt.s[x - 1]); x--) ;
+			if (x < g && z - g >= 2 && txt.s[g] == ':' && txt.s[z - 1] == ':') {
 				Str t2 = { 0 };
 				str_add(&t2, txt.s, x); str_add(&t2, " - ", 3); str_add(&t2, (const char *)S + na, nz - na);
-				str_add(&t2, " ", 1); str_add(&t2, txt.s + g, txt.n - g);
+				str_add(&t2, " ", 1); str_add(&t2, txt.s + g, z - g);
 				str_free(&txt); txt = t2;
 			} else { str_add(&txt, " - ", 3); str_add(&txt, (const char *)S + na, nz - na); }
 		}

@@ -438,6 +438,22 @@ static const struct {
 	  "  a:          TODO [[https://x.org]] report on the wee                     !       \n"
 	  "Sunday     16 November 2025\n",
 	  "- - - - - - - a 68 -" },
+	/* a clock note goes before the line's last :...: word, '::' too */
+	{ 1, { { "a.org", "* WAIT a at\t::\n"
+	      ":LOGBOOK:\n"
+	      "CLOCK: [2025-11-14 Fri 08:22]--[2025-11-14 Fri 09:52] =>  1:30\n"
+	      "- a note\n"
+	      ":END:\n" } }, 29386530, 'a', "",
+	  "Week-agenda (W46):\n"
+	  "Monday     10 November 2025 W46\n"
+	  "Tuesday    11 November 2025\n"
+	  "Wednesday  12 November 2025\n"
+	  "Thursday   13 November 2025\n"
+	  "Friday     14 November 2025\n"
+	  "  a:           8:22-9:52  Clocked:   (1:30) WAIT a at - a note ::\n"
+	  "Saturday   15 November 2025\n"
+	  "Sunday     16 November 2025\n",
+	  "- - - - - - a 25 - -" },
 	{ 2, { { "home.org", F0 }, { "work.org", F1 } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"

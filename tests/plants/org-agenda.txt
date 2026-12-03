@@ -62,3 +62,4 @@ org-agenda: a lower-case cookie taken out of the heading~test TESTS=org_agenda~~
 org-agenda: an empty TODO part matches every entry~test TESTS=org_agenda~~src/org/agenda.c~if (all && (tags || cnt)) return 1;~if (all) return 1;
 org-agenda: a match of exactly the buffer's size cut~test TESTS=org_view~~src/org/view.c~if (match && strlen(match) >= sizeof A.match)~if (match && strlen(match) > sizeof A.match)
 org-agenda: v and another key passes the key on~test TESTS=org_view~~src/org/view.c~if (key != 'd' && key != 'w') return 1;~if (key != 'd' && key != 'w') return 0;
+org-agenda: a clock note after a '::' word, not before it~test TESTS=org_agenda~~src/org/agenda.c~if (x < g && z - g >= 2 && txt.s[g] == ':'~if (x < g && z - g >= 3 && txt.s[g] == ':'
