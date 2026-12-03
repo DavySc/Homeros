@@ -249,3 +249,7 @@ sql: :Connect cuts a database's name at its space (test_sql_editor)~test TESTS=s
 sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && st > 0 && !tools_term()) tools_pick~if (mine && st > 0) tools_pick
 sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 sql: the picker's live mark not cut by :Connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n -= 0;
+sql: a server without TLS refused (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = 0)
+sql: a plain link read as TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 1,
+sql: 'N' taken without trust (test_sql)~test TESTS=sql~~src/sql/pg.c~p->in.s[0] == 'N' && p->trust)~p->in.s[0] == 'N')
+sql: any answer taken as 'N' (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = p->trust)
