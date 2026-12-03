@@ -1,0 +1,14 @@
+M1 wcol without nc~src/core/draw.c~	int wcol = cur && nc;~	int wcol = cur;
+M2 no wrow at shown cell~src/core/draw.c~wcol = 0, w->frame->s.wrow = row, w->frame->s.wcol = c + (~wcol = 0, w->frame->s.wcol = c + (
+M3 no wrow at hidden cell~src/core/draw.c~wcol = 0, w->frame->s.wrow = row, w->frame->s.wcol = c;~wcol = 0, w->frame->s.wcol = c;
+M4 shown cell strictly past~src/core/draw.c~if (wcol && v >= vcur) wcol~if (wcol && v > vcur) wcol
+M5 hidden cell two before~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v + 2 >= vcur)
+M6 no hidden-cell rule~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (0)
+M7 vcur always v1~src/core/draw.c~&v0, &v1) ? v1 : v0;~&v0, &v1) ? v1 : v1;
+M8 tab gives back nothing extra~src/core/draw.c~(*s == '\t' ? (int)off : 0)~(*s == '\t' ? (int)off + 1 : 0)
+M9 every buffer n~src/core/core.c~	if (ft && !strcmp(ft, "org")) b->concealcursor = "n";~	(void)ft; b->concealcursor = "n";
+M10 visual mode letter~src/core/draw.c~e->ks.visual ? 'v' : e->mode~e->ks.visual ? 'n' : e->mode
+M11 cmdline letter~src/core/draw.c~e->mode == MODE_CMDLINE ? 'c' : 'n'~e->mode == MODE_CMDLINE ? 'n' : 'n'
+M12 fill no invalidate for other windows~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
+M13 fill no invalidate at all~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
+M14 org by path only~src/core/core.c~const char *ft = path ? syntax_filetype(path, b->text) : NULL;~const char *ft = path ? syntax_filetype(path, NULL) : NULL;

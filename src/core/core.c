@@ -303,6 +303,7 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 			w->line = l < last ? l : last;
 			w->col = w->want = 0;
 			if (w->top > w->line) w->top = w->line;
+			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */
 		}
 	core_changed = 1;
 }
@@ -566,6 +567,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
+	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
+	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
+	   every buffer: only Org's grammar gives spans (oil sets its own) */
+	b->concealcursor = "n";
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
 	undo_hook(u, undo_seen, b);

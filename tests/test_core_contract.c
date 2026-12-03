@@ -443,6 +443,21 @@ int main(void)
 	core_free(&e);
 	for (int i = 0; i < 20; i++) snprintf(many, sizeof many, "%s/m%d", dir[0], i), unlink(many);
 	for (int i = 0; i < 2; i++) unlink(wf[i]), rmdir(dir[i]);
+	/* core_buf_fill: the windows on the buffer look at the new text again
+	   (changed_lines()), so a goto to line 1 of 8 in a new buffer stays
+	   there; with the empty buffer's botline 1, scroll_cursor_bot()
+	   scrolled and 'scrolloff' moved the cursor to 2 (found by the Org
+	   agenda) */
+	CHECK(!core_open(&e, path) && !core_split(&e, 1, 0) && !core_edit_file(&e, "", 0));
+	int fnr = e.buf->nr;   /* both windows (:vsplit: full height) enter it, neither drawn */
+	CHECK(!core_win_goto(&e, 'p', 0) && !core_buf_goto(&e, fnr));
+	core_buf_fill(&e, e.buf, "h\nm\nt\nw\nt\nf\ns\ns\n", 16, SIZE_MAX);
+	for (int i = 0; i < 2; i++) {   /* and in the other window on it */
+		core_goto(&e, 1, 0);
+		CHECK(e.win->line == 1);
+		CHECK(!core_win_goto(&e, 'p', 0));
+	}
+	core_free(&e);
 	printf("test_core_contract: ok\n");
 	return 0;
 }

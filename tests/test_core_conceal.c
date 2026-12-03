@@ -2,7 +2,7 @@
    tests/test_core_conceal.py recorded (an Org text whose syntax_conceal
    spans, at most 64 a line as draw_line takes them, were made Neovim
    Conceal matches; the cursor placed; sometimes Visual mode) and compares
-   each text row's characters.  usage: test_core_conceal [FILE] (default
+   each text row's characters and where the cursor is drawn.  usage: test_core_conceal [FILE] (default
    the .txt), -v prints every difference; test_core_conceal --spans FILE
    prints the spans of an Org file for the recorder.  A case whose
    recorded spans differ from today's is reported: re-record it. */
@@ -38,6 +38,31 @@ static void spans(Editor *e, FILE *o)
 		}
 }
 
+/* the cursor line shows its entities in Normal mode only (concealcursor
+   "n"; measured in nvim 0.12.6, 1 run: "a \alpha b" draws "a α b" in
+   Normal mode, the typed text in Insert, Visual and Command-line mode) */
+static void modes(void)
+{
+	static Editor e;
+	char file[] = "/tmp/core_concealXXXXXX.org";
+	int fd = mkstemps(file, 4);
+	CHECK(fd >= 0 && write(fd, "a \\alpha b\n", 11) == 11 && !close(fd));
+	Grid g = { 0 };
+	CHECK(!core_open(&e, file) && !grid_resize(&g, 5, 20));
+	while (syntax_update(e.buf->syn, e.buf->text, NULL, &r1, &r2));
+	for (int m = 0; m < 4; m++) {
+		e.mode = m == 1 ? MODE_INSERT : m == 2 ? MODE_CMDLINE : MODE_NORMAL;
+		e.ks.visual = m == 3 ? 'v' : 0;
+		core_draw(&e, NULL, &g);
+		const Win *w = e.win;
+		const Cell *x = &g.c[w->y * g.cols + w->x + win_numw(w) + 2];
+		CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2));
+	}
+	core_free(&e);
+	grid_free(&g);
+	unlink(file);
+}
+
 int main(int argc, char **argv)
 {
 	static Editor e;
@@ -47,6 +72,7 @@ int main(int argc, char **argv)
 		core_free(&e);
 		return 0;
 	}
+	modes();
 	const char *path = "tests/test_core_conceal.txt";
 	int verbose = 0;
 	for (int i = 1; i < argc; i++) if (!strcmp(argv[i], "-v")) verbose = 1; else path = argv[i];
@@ -57,6 +83,7 @@ int main(int argc, char **argv)
 	static char want[200][1024], ks[1 << 16];
 	int rows = 0, cols = 0, wrap = 0, n = 0, ncase = 0, bad = 0, vis = 0;
 	size_t cl = 0, cc = 0, vl = 0, vc = 0, top = 0, left = 0, skip = 0, nk = 0;
+	int srow = 0, scol = 0;
 	FILE *f = fopen(path, "r");
 	CHECK(f);
 	while (fgets(line, sizeof line, f)) {
@@ -73,6 +100,7 @@ int main(int argc, char **argv)
 			n = 0, vis = 0, nk = 0, ks[0] = 0;
 		} else if (line[0] == 'V') vis = sscanf(line, "V %zu %zu", &vl, &vc) == 2;
 		else if (line[0] == 'W') CHECK(sscanf(line, "W %zu %zu %zu", &top, &left, &skip) == 3);
+		else if (line[0] == 'S') CHECK(sscanf(line, "S %d %d", &srow, &scol) == 2);
 		else if (line[0] == 'F') {
 			FILE *o = fopen(file, "w");
 			CHECK(o);
@@ -119,6 +147,10 @@ int main(int argc, char **argv)
 			if (w->top != top || w->left != left || w->skipcol != skip) {
 				differ++;
 				fprintf(stderr, "case %d: view %zu %zu %zu, nvim %zu %zu %zu\n", ncase, w->top, w->left, w->skipcol, top, left, skip);
+			}
+			if (g.crow - w->y != srow || g.ccol - w->x - nw != scol) {
+				differ++;
+				fprintf(stderr, "case %d: cursor drawn at %d,%d, nvim %d,%d\n", ncase, g.crow - w->y, g.ccol - w->x - nw, srow, scol);
 			}
 			for (int r = 0; r < w->h && r < n; r++) {
 				char got[1024];
