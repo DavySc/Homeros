@@ -303,23 +303,30 @@ static const struct {
 	  "Saturday   15 November 2025\n"
 	  "Sunday     16 November 2025\n",
 	  "- - - a 9 - - - a 9 - -" },
-	/* a stamp inside code, a link's description or math is no timestamp; inside bold it is, and one with a link glued after it (Org asks one character back) */
+	/* a stamp inside code, a link's description or math is no timestamp; inside bold it is, and a repeater with a link glued after it (Org asks one character back from the match's end); a property line's stamp */
 	{ 1, { { "a.org", "* a\n"
 	      "~<2025-11-11 Tue>~ [[x][<2025-11-12 Wed>]]\n"
 	      "$<2025-11-13 Thu>$ =<2025-11-14 Fri>=\n"
 	      "*<2025-11-15 Sat>*\n"
-	      "<2025-11-16 Sun>[[x]]\n" } }, 29386530, 'a', "",
+	      "<2025-11-10 Mon +3d>[[x]]\n"
+	      "* b\n"
+	      ":PROPERTIES:\n"
+	      ":X: <2025-11-12 Wed>\n"
+	      ":END:\n" } }, 29386530, 'a', "",
 	  "Week-agenda (W46):\n"
 	  "Monday     10 November 2025 W46\n"
+	  "  a:          a\n"
 	  "Tuesday    11 November 2025\n"
 	  "Wednesday  12 November 2025\n"
+	  "  a:          b\n"
 	  "Thursday   13 November 2025\n"
+	  "  a:          a\n"
 	  "Friday     14 November 2025\n"
 	  "Saturday   15 November 2025\n"
 	  "  a:          a\n"
 	  "Sunday     16 November 2025\n"
 	  "  a:          a\n",
-	  "- - - - - - - a 86 - a 104" },
+	  "- - a 104 - - a 151 - a 104 - - a 86 - a 104" },
 	/* a habit's graph after a link that crosses its column: tags aligned first */
 	{ 1, { { "a.org", "* TODO report [[https://example.org/a-long-bare-link-past-the-graph]]  :home:\n"
 	      "SCHEDULED: <2025-11-10 Mon ++1w>\n"
@@ -343,13 +350,15 @@ static const struct {
 	{ 1, { { "a.org", "#+FILETAGS: a b:c\n"
 	      "#+FILETAGS: :d::e:\n"
 	      "* TODO h :x::y:\n"
-	      "** TODO k :z::\n" } }, 29386530, 't', "",
+	      "** TODO k :z::\n"
+	      "* TODO m\n" } }, 29386530, 't', "",
 	  "Global list of TODO items of type: ALL\n"
 	  "Press ‘N r’ (e.g. ‘0 r’) to search again: (0)[ALL] (1)CANCELLED (2)DONE (3)WAIT\n"
 	  "                      (4)NEXT (5)TODO\n"
 	  "  a:          TODO h :a:b:c:d:e::x::y:\n"
-	  "  a:          TODO k :a:b:c:d:e:x:y::z::\n",
-	  "- - - a 37 a 53" },
+	  "  a:          TODO k :a:b:c:d:e:x:y::z::\n"
+	  "  a:          TODO m :a:b:c:d:::e:\n",
+	  "- - - a 37 a 53 a 68" },
 	/* ARCHIVE on an earlier FILETAGS line hides the file */
 	{ 2, { { "a.org", "#+FILETAGS: :ARCHIVE:\n"
 	      "#+FILETAGS: :b:\n"
@@ -386,12 +395,32 @@ static const struct {
 	  "Press ‘C-u r’ to search again\n"
 	  "  a:          TODO [#A] z\n",
 	  "- - a 14" },
-	/* an empty TODO part: M lists TODO entries only */
+	/* a TODO part piece with no term is false */
 	{ 1, { { "a.org", "* TODO a :x:\n"
-	      "* b :x:\n" } }, 29386530, 'M', "x/",
-	  "Headlines with TAGS match: x/\n"
+	      "* b :x:\n" } }, 29386530, 'm', "x/TODO|.",
+	  "Headlines with TAGS match: x/TODO|.\n"
 	  "Press ‘C-u r’ to search again\n"
 	  "  a:          TODO a :x:\n",
+	  "- - a 0" },
+	/* PRIORITY="a" matches a lower-case cookie, folded */
+	{ 1, { { "a.org", "* TODO [#a] h\n"
+	      "* TODO [#A] z\n" } }, 29386530, 'm', "PRIORITY=\"a\"",
+	  "Headlines with TAGS match: PRIORITY=\"a\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO [#a] h\n",
+	  "- - a 0" },
+	/* ITEM is the heading without a lower-case cookie */
+	{ 1, { { "a.org", "* TODO [#a] h\n"
+	      "* TODO [#A] h\n" } }, 29386530, 'm', "ITEM=\"h\"",
+	  "Headlines with TAGS match: ITEM=\"h\"\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO [#A] h\n",
+	  "- - a 14" },
+	/* the header's tags aligned too: one blank before them */
+	{ 1, { { "a.org", "* TODO h :y:\n" } }, 29386530, 'm', "y  :y:",
+	  "Headlines with TAGS match: y :y:\n"
+	  "Press ‘C-u r’ to search again\n"
+	  "  a:          TODO h :y:\n",
 	  "- - a 0" },
 	/* a habit's graph after a short link: its hidden ]] takes no column */
 	{ 1, { { "a.org", "* TODO [[https://x.org]] report on the week that went by\n"
