@@ -842,7 +842,9 @@ static void top_new_height(Editor *e, int height)
 		}
 		ch = nch < old ? nch : old;   /* E36 keeps what could be taken */
 		/* setting 'cmdheight' sets w_set_curswant, as for 'wrap' (measured:
-		   5l j CTRL-W - k, review of PR 20, 2) */
+		   5l j CTRL-W - k, review of PR 20, 2), and redraws all windows:
+		   check_redraw_for() calls changed_window_setting(curwin) */
+		win_invalidate(e->win);
 		if (e->win->want != WANT_EOL) core_set_want(e);
 	}
 	if (height > e->rows - ch - e->layout->top) height = e->rows - ch - e->layout->top;   /* ROWS_AVAIL */
