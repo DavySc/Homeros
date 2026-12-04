@@ -1,0 +1,15 @@
+caught        keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces): 1756 sequences: 2 differ from Neovim
+caught        keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map): tests/test_keys_map.c:544: CHECK(d.win->line == 4 && d.win->col == 7) failed
+caught        keys: an undo step does not mark the jump (test_keys_ex): 1 of 3000 differ; cases in /tmp/test_keys_exYLXg2u (| is Enter, ~ Esc)
+NOT CAUGHT    R2 review: a counted undo keeps the mark from before its first step for ''
+NOT CAUGHT    R6 review: the undo's jump mark is set after the lines moved
+NOT CAUGHT    R8 review: redo does not mark the jump
+DONE shard 0/2
+caught        keys: coladvance() does not leave w_virtcol at the column it went to, so a second gqq on a long one-word line then gg keeps the cursor's column (recorded traces): 1756 sequences: 2 differ from Neovim
+caught        keys: a CTRL-O after the jump list dropped an entry before its index keeps the index (test_keys_ex): 1 of 3000 differ; cases in /tmp/test_keys_exEI1j34 (| is Enter, ~ Esc)
+caught        keys: an undo's jump mark leaves the previous one unkept for '' (test_keys_ex): 1 of 3000 differ; cases in /tmp/test_keys_ex10VhSM (| is Enter, ~ Esc)
+caught        R3 review: an undo that finds nothing marks the jump too: 1 of 3000 differ; cases in /tmp/test_keys_ex8FA8ep (| is Enter, ~ Esc)
+NOT CAUGHT    R7 review: a split window starts without the folds of the one it came from
+DONE shard 1/2
+NOT CAUGHT    R9 review: Enter on an indented line with nothing after the cursor moves no mark
+DONE shard 0/1

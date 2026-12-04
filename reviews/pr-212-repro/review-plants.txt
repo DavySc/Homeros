@@ -1,0 +1,6 @@
+R2 review: a counted undo keeps the mark from before its first step for ''~test TESTS=keys_ex~~src/keys/normal.c~; p = W->pcmark) n--, prev_pcmark = p;~; ) n--, prev_pcmark = p;
+R3 review: an undo that finds nothing marks the jump too~test TESTS=keys_ex~~src/core/core.c~	if (r <= 0) {¶		core_msg(e, r ? "out of memory"~	if (r <= 0) {¶		core_setpcmark(e);¶		core_msg(e, r ? "out of memory"
+R6 review: the undo's jump mark is set after the lines moved~test TESTS=keys_ex~~src/core/core.c~	if (n != before) adjust(e, e->buf, first, first + kept, DEL, (long)n - (long)before);~	if (n != before) adjust(e, e->buf, first, first + kept, DEL, (long)n - (long)before);¶	core_setpcmark(e);
+R7 review: a split window starts without the folds of the one it came from~test TESTS=keys_ex~~src/core/core.c~	i->fold = w->fold ? fold_dup(w->fold, w) : NULL;~	i->fold = NULL;
+R8 review: redo does not mark the jump~test TESTS=keys_ex~~src/core/core.c~	core_setpcmark(e);¶	size_t n = core_lines(e);~	if (!redo) core_setpcmark(e);¶	size_t n = core_lines(e);
+R9 review: Enter on an indented line with nothing after the cursor moves no mark~test TESTS=keys_ex~~src/keys/edit.c~} else if (rest || ind) {~} else if (rest) {

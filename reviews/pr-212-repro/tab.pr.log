@@ -1,0 +1,188 @@
+23 gmr	uvj~: line 2 col 0 [], Neovim 2 1 -
+55 bjggug$~4H: line 4 col 0 [Already at oldest change], Neovim 4 9 -
+60 i	~4G17|g0j: line 5 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 0 -
+87 5G2L<<g$GeJ: line 9 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 -
+126 V~zz^2HA~xg0: line 2 col 6 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 0 -
+132 f	17|Hyy''x2GgmH: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 10 -
+146 ;{ggi	~yyg$V~guu: line 1 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 4 -
+156 ''Lf	f	2L;5Gg$L: line 9 col 0 [E20: Mark not set], Neovim 9 4 E20
+176 gUUF	g$``wgj2G5Gj: line 6 col 1 [E20: Mark not set], Neovim 6 2 E20
+220 m'6G``9|A~gv~6Hg0: line 6 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 0 -
+229 2H}4Gv~zt5|g0: line 4 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 0 -
+252 <<gmV~j~: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 1 -
+260 ''g$gmzt,.: line 1 col 0 [E20: Mark not set], Neovim 1 11 E20
+293 I~zt'';e_g$j~gv~: line 2 col 0 [Already at newest change], Neovim 2 1 E20
+296 4G5HddgmH6HV~i	~|: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 0 - (text differs)
+307 I~j~km'~: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 7 -
+308 ;2Hg$.vj~<<I~b%gm: line 2 col 5 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+330 j~Ma~+zt>>o~gmzt4H: line 4 col 11 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 0 -
+335 v~2Hgm5Gztkzt2H: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+343 6Hhgkgm: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+345 gmv~r	``i~2Li	~: line 8 col 3 [E20: Mark not set], Neovim 8 3 E20 (text differs) (hlsearch differs)
+372 kF	g$4G>>: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 9 -
+376 gUUg$gm: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+386 yybgmggkLhl: line 9 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 -
+421 ggJH8G4HF	jg$: line 5 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 2 -
+433 6Go~5Hgm: line 5 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+436 rxgmzz``: line 1 col 0 [E20: Mark not set], Neovim 1 11 E20
+444 H4Hwg0h: line 4 col 5 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 0 -
+475 ``''I~i	~g0: line 1 col 3 [E20: Mark not set], Neovim 1 0 E20
+478 gm1|g$D: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 10 - (text differs) (hlsearch differs)
+492 5G<<gmb: line 4 col 13 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 4 -
+550 |gmw~: line 2 col 6 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 -
+567 5Hztg0g$: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+591 5|rx|m'g$i	~m'6G: line 6 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 2 - (text differs) (hlsearch differs)
+607 gm''~gg;yy: line 1 col 1 [E20: Mark not set], Neovim 1 11 E20 (text differs)
+671 pejg0kF	v~h: line 1 col 1 [E353: Nothing in register "], Neovim 1 6 E353
+685 H4G--2Lg08G6H: line 6 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 1 -
+690 m'HMzt.g$~b: line 4 col 13 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 1 -
+700 6Ggmx5|D0w: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 0 - (text differs) (hlsearch differs)
+704 9|gm: line 1 col 8 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+711 ,4Hyygmddi~yyeu: line 4 col 0 [], Neovim 4 15 -
+713 >>G1|g$: line 9 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 -
+721 g$j~zb~gmzb2HV~<<: line 2 col 7 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 17 -
+732 ``erxgmxbj~gv~f	: line 2 col 1 [E20: Mark not set], Neovim 2 1 E20 (text differs)
+767 gm4G,: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 9 -
+770 ~g0m'g$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+782 g$jgUU: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 1 -
+804 Mgmx6H: line 6 col 0 [Already at newest change], Neovim 6 2 - (text differs) (hlsearch differs)
+817 wg$gv~~hk~: line 1 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 10 - (text differs)
+824 jg$6GgmF	guu: line 6 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 1 -
+875 gjggyyg$5G>>2H: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 1 -
+876 gmdd: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 1 -
+882 f	4H<<ugm2Gu: line 2 col 0 [Already at oldest change], Neovim 2 3 -
+977 0%lg$zt: line 1 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+987 8Gr	17|+g$: line 9 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 -
+1001 r	|17|I~g0: line 2 col 1 [Already at newest change], Neovim 2 0 -
+1037 t	4H2Gg0<<: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+1038 g$~g$jj~: line 3 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 - (text differs)
+1041 ;gmD: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 10 - (text differs) (hlsearch differs)
+1056 gmwi~rxo~>>: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 - (text differs) (hlsearch differs)
+1088 gm,: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1091 $v~k^~g0~: line 1 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 1 - (text differs)
+1117 zt8G-<<yyk''gUUgm: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1149 v~ggv~e~gUUggt	gm: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1178 gmGgUU: line 9 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 2 -
+1180 ddk~g$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 7 -
+1186 a~5Hp_g0.: line 5 col 1 [E353: Nothing in register "], Neovim 5 0 E353
+1193 jV~6Gzzg$v~: line 6 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 2 -
+1200 4G~.4Ggmkgjzz4G4H: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 15 -
+1219 2Ggv<<gmr	gm: line 2 col 3 [Already at newest change], Neovim 2 19 - (text differs) (hlsearch differs)
+1257 -ggV~gm4He: line 4 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 10 -
+1279 Dzz$i	~j~ylg$: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+1379 vj~<<gvgUUgUU6Gj0-: line 6 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 2 - (text differs) (hlsearch differs)
+1381 gv~-i~egv~F	Mm'gmt	: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+1393 rxg$2H.ggi	~egUU: line 1 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 - (text differs) (hlsearch differs)
+1446 gmwguuA~P: line 1 col 11 [E353: Nothing in register "], Neovim 2 7 E353
+1458 Pg$+g$r	o~gg2G: line 2 col 6 [E353: Nothing in register "], Neovim 2 2 E353 (text differs) (hlsearch differs)
+1462 gv~~Mrx~4Hguugm: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 15 -
+1484 ''A~H''I~g$Lyl: line 9 col 0 [E20: Mark not set], Neovim 9 4 E20
+1496 gmv~r	m'a~: line 1 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 - (text differs) (hlsearch differs)
+1497 +G4Gg$4Gi	~k~;: line 3 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 - (text differs) (hlsearch differs)
+1507 V~{g$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1520 Hgjddt	_6Hki	~gm: line 5 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 6 -
+1521 g$gmi~vj~ztm'gUU: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 1 -
+1549 gmylup: line 1 col 1 [Already at oldest change], Neovim 1 12 - (text differs)
+1569 gk|gmrxm'17|: line 1 col 11 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 - (text differs)
+1595 }kdd_H6Hg$v~: line 6 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 8 -
+1606 4Ggm6Ggg: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1636 .17||_pgm: line 1 col 0 [E353: Nothing in register "], Neovim 1 11 E353
+1659 gmu~4Gguuzz5|r	u: line 4 col 4 [], Neovim 4 4 - (text differs)
+1660 1|6Hzt>>2Grxrx6Hgm<<: line 6 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 8 -
+1665 +g$h: line 2 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 6 -
+1694 gm5G: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+1697 gmDgUUgggg: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 - (text differs) (hlsearch differs)
+1700 i	~6H+gm: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 8 -
+1750 6Heg0gkgvr	: line 6 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 3 - (text differs) (hlsearch differs)
+1767 Jgk.g0v~P: line 7 col 4 [E353: Nothing in register "], Neovim 7 0 E353
+1773 j~6Hvj~g$rx.: line 7 col 0 [Already at newest change], Neovim 7 8 - (text differs)
+1774 lg0: line 1 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 -
+1781 ``~g$: line 1 col 1 [Already at newest change], Neovim 1 11 E20
+1795 M17|g0: line 5 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 0 -
+1829 8G6Hgm;zt8G2Lh>>: line 8 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 8 8 -
+1836 1|gmt	zt: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1847 Mgmxvj~J: line 6 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 3 - (text differs) (hlsearch differs)
+1852 gmzb5H: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+1853 vj~j~zt6H: line 6 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 0 -
+1882 k6Hylj~g$: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 8 -
+1888 }i~P6GA~F	8Ggkyygm: line 7 col 7 [E353: Nothing in register "], Neovim 7 8 E353
+1899 gm2Hyy5G: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+1906 gUUguugmwG,g0gv: line 9 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 0 -
+1922 17|2L$2G{i	~I~<<gm: line 1 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1946 f	gmJgmrxt	F	: line 1 col 12 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 18 - (text differs)
+1990 G2GMHt	gmzt: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+1996 ^g$~i~2G5G%: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+2005 8Gg06G,eg$: line 7 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 8 -
+2045 gm>>e: line 1 col 6 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 15 -
+2080 i	~5|gmgg: line 1 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 15 -
+2100 17|bg$rxg0e^0+: line 2 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 2 - (text differs)
+2109 6Gjr	>>Hgm: line 1 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2120 +g$: line 2 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+2127 ``Lr	bgmk~,kk: line 4 col 5 [Already at newest change], Neovim 4 6 E20
+2129 5|>>gmrxI~,5H4G: line 4 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 3 - (text differs)
+2134 i~V~gmF	: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2138 gmGjgjztbf	gUU: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 2 - (text differs) (hlsearch differs)
+2149 $pr	f	j>>zzj~dd: line 3 col 9 [E353: Nothing in register "], Neovim 3 0 E353
+2172 jg$ek: line 1 col 11 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 -
+2195 ~Pa~G8GM~17|g0: line 5 col 3 [E353: Nothing in register "], Neovim 5 0 E353
+2205 wgvA~k~A~ggg0vj~ylyl: line 2 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 0 -
+2242 rxA~bguuvj~{o~jgm6H: line 6 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 3 -
+2251 m'g$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2256 2H5|~g$i	~Lk|: line 8 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 8 0 - (text differs) (hlsearch differs)
+2278 kl05Hi~g$V~: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+2286 V~gmr	8G8G17|: line 8 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 8 0 - (text differs) (hlsearch differs)
+2312 >>j~o~|j~vj~gmgm: line 6 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 3 -
+2317 g0<<i	~g0D2L<<6H: line 6 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 0 - (text differs) (hlsearch differs)
+2327 zzgml5HLzt: line 9 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 -
+2331 17|+>>j~zzk: line 2 col 16 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 0 -
+2343 g$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2352 pgvwGg$j~gg<<: line 1 col 3 [Already at newest change], Neovim 1 4 E353
+2381 gkugma~Pv~r	zb6Go~: line 7 col 0 [E353: Nothing in register "], Neovim 7 0 E353 (text differs) (hlsearch differs)
+2412 xgm_8G9|wg0x17|: line 9 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 3 - (text differs)
+2416 zzA~gja~g0yl: line 2 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 0 -
+2419 |g0<<bi	~}: line 3 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 - (text differs) (hlsearch differs)
+2424 {g$f	L``g$gg: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2428 F	o~Gr	g$: line 10 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 10 7 -
+2435 2HgmzzD5H2Legg: line 1 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 2 - (text differs) (hlsearch differs)
+2448 5H8G4Hhf	gUUg$: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 15 -
+2456 JjD5|J<<i	~j~;5H: line 5 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 7 -
+2466 j$i	~g0gUUr	5G>>j~dd: line 6 col 8 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 7 - (text differs) (hlsearch differs)
+2468 17|I~gj|+r	pg$: line 4 col 3 [E353: Nothing in register "], Neovim 4 18 E353
+2476 ''a~~m'guuF	Mgm: line 5 col 0 [E20: Mark not set], Neovim 5 3 E20
+2482 5H~jxHguug$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2484 ,gmlG;b;r	-_: line 6 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 8 0 - (text differs) (hlsearch differs)
+2536 gm4GD%gm4H: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 8 - (text differs) (hlsearch differs)
+2565 yl${ua~gma~F	: line 1 col 0 [Already at oldest change], Neovim 1 11 -
+2569 zzugvgmD: line 1 col 0 [Already at oldest change], Neovim 1 10 - (text differs) (hlsearch differs)
+2599 r	6H%1|k~~I~k~gm: line 4 col 5 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 15 -
+2631 +j~ylrxgjp: line 4 col 14 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 0 -
+2640 i~Dzbyl''jg$pyl: line 2 col 0 [E20: Mark not set], Neovim 2 7 E20
+2643 Hyl<<wg$;D~: line 1 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 10 - (text differs) (hlsearch differs)
+2653 ,5|m'gUUA~g0: line 1 col 11 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 -
+2659 xgj5|9|i~2Hi~Lg0: line 9 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 0 -
+2685 gmgkgmf	Gf	>>gvyy: line 9 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 8 -
+2700 <<9|jpguug0: line 2 col 1 [E353: Nothing in register "], Neovim 2 0 E353
+2707 u+a~~p6GLgm2L4H: line 4 col 15 [E353: Nothing in register "], Neovim 4 4 E353
+2710 6Gguug$-f	g$: line 5 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+2719 wg$k~j: line 2 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 1 -
+2723 _MyyG+6Hg0r	: line 6 col 3 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 6 3 - (text differs) (hlsearch differs)
+2736 ylgUUJv~g0: line 1 col 12 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 -
+2770 gmkx+V~ggh: line 1 col 9 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 9 - (text differs)
+2773 g$xe: line 1 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 3 - (text differs)
+2787 <<ko~{~8G_gUUk~gm: line 7 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 7 2 -
+2792 j~zz<<rxI~gm;vj~: line 3 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 3 0 - (text differs)
+2816 kj~Gguu~gm;gm;: line 9 col 1 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 4 - (text differs)
+2828 jgUUpj~dd: line 3 col 5 [E353: Nothing in register "], Neovim 3 0 E353
+2829 guuzb+gm: line 2 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+2833 P9|0i~<<hi	~x9|g0: line 1 col 8 [E353: Nothing in register "], Neovim 1 0 E353
+2836 ~V~5Gt	gm````%: line 5 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 5 3 -
+2867 f	zzj~4H: line 4 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 4 5 -
+2870 bgm>>6Gv~P: line 6 col 0 [E353: Nothing in register "], Neovim 6 2 E353
+2889 gmg$: line 1 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 11 -
+2936 ~5G{ztgkeI~,wg$: line 2 col 2 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 7 -
+2946 j~vj~zzgvG: line 9 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 5 -
+2951 ~}gkr	9|g$: line 2 col 5 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 2 10 -
+2964 5|~lg0m'ylwLj~: line 9 col 4 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 9 3 -
+2967 j~gUUg$i	~yl$F	: line 8 col 0 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 8 0 - (text differs) (hlsearch differs)
+2982 t	|j~H: line 1 col 11 ["/tmp/test_keys_exjKoMdR/text" 9L, 67B], Neovim 1 0 -
+187 of 3000 differ; cases in /tmp/test_keys_exjKoMdR (| is Enter, ~ Esc)

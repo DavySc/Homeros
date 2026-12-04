@@ -1,0 +1,56 @@
+--- tests/test_keys_ex.c	2026-12-04 17:30:57.491959364 +0000
++++ tests/test_zprobe.c	2026-12-04 17:31:12.968749710 +0000
+@@ -14,7 +14,7 @@
+ #include "uni.h"
+ #include "../src/keys/k.h"
+ 
+-enum { N = 3000 };
++static int N = 3000;
+ static const char *const PRE[] = { "", "j", "jj", "G", "lll", "jllll", "jjj", "Vj\x1b", "jvjj\x1bgg", "3j", "Vj" };
+ static const char *const TOK[] = { "1", "2", "3", "0", "6", "99", ".", "$", "'<", "'>", "'a", "+", "-", "+2",
+                                    "-3", "4", " ", ",", ";", "%", ":", "Z" };
+@@ -269,7 +269,12 @@
+ 	FILE *f = fopen(tf, "w");
+ 	CHECK(f && fputs(text, f) >= 0 && !fclose(f));
+ 	CHECK((f = fopen(cases, "w")));
+-	for (int i = 0; i < N; i++) gen(k), fprintf(f, "%s\n", k);
++	FILE *cf = getenv("CASEF") ? fopen(getenv("CASEF"), "r") : NULL;
++	for (int i = 0; i < N; i++) {
++		if (cf) { CHECK(fgets(k, sizeof k, cf)); k[strcspn(k, "\n")] = 0; } else gen(k);
++		fprintf(f, "%s\n", k);
++	}
++	if (cf) fclose(cf);
+ 	CHECK(!fclose(f));
+ 	/* one Neovim a case, four at a time (src/keys/ex_oracle.lua); % is
+ 	   Neovim's own, as tools/conform.py's */
+@@ -324,14 +329,14 @@
+ 		    || strcmp(got, want) || (!strchr(hw, '?') && strcmp(hg, hw))) {
+ 			k[strcspn(k, "\n")] = 0;
+ 			for (char *s = k; *s; s++) if (*s == '\r' || *s == 27 || *s == 1) *s = *s == '\r' ? '|' : *s == 1 ? ' ' : '~';
+-			if (bad++ < 10) fprintf(stderr, "%d %s: line %zu col %zu [%s], Neovim %ld %ld %s%s%s\n", i, k, e.win->line + 1, e.win->col, e.msg, line, col, err, strcmp(got, want) ? " (text differs)" : "",
++			if (bad++ < 1000) fprintf(stderr, "%d %s: line %zu col %zu [%s], Neovim %ld %ld %s%s%s\n", i, k, e.win->line + 1, e.win->col, e.msg, line, col, err, strcmp(got, want) ? " (text differs)" : "",
+ 				                      !strchr(hw, '?') && strcmp(hg, hw) ? " (hlsearch differs)" : "");
+-			if (bad <= 10 && !strchr(hw, '?') && strcmp(hg, hw)) fprintf(stderr, "  %s\n  Neovim %s\n", hg, hw);
++			if (bad <= 1000 && !strchr(hw, '?') && strcmp(hg, hw)) fprintf(stderr, "  %s\n  Neovim %s\n", hg, hw);
+ 		}
+ 		core_free(&e);
+ 	}
+ 	fclose(c);
+-	CHECK(none < N / 100);
++	if (none) fprintf(stderr, "%d cases without a Neovim answer\n", none);
+ 	if (bad) fprintf(stderr, "%d of %d differ; cases in %s (| is Enter, ~ Esc)\n", bad, N, dir);
+ 	else unlink(tf), unlink(cases), rmdir(dir);
+ 	return bad;
+@@ -355,6 +360,12 @@
+ {
+ 	if (getenv("SEED")) rng += strtoull(getenv("SEED"), NULL, 10);
+ 	CHECK(__sanitizer_install_malloc_and_free_hooks(on_malloc, on_free));
++	if (getenv("PHASE")) {
++		N = atoi(getenv("PN"));
++		if (*getenv("PHASE") == 'f') { folds = 1; return check("int a;\nvoid f() {\n  int b;\n  if (b) {\n    b++;\n\n  }\n}\nvoid g() {\n  g();\n}\nint z;\n", foldkeys) != 0; }
++		if (*getenv("PHASE") == 't') return check("abc. def foo\n\t\txy (o)\n\nhello\tworld. Two\n\tq a\n \t \nlast line\n\t\n  z o\n", marks) != 0;
++		return check("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks) != 0;
++	}
+ 	static const char TEXT[] = "abcdef\n  xy\nhello world\n\tq\nlast line\nz\n";
+ 	CHECK(!check(TEXT, range));   /* each phase stops the test, so a caught plant does not run the rest */
+ 	CHECK(!check("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks));

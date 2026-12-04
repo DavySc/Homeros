@@ -1,0 +1,49 @@
+0 }ddu: line 1 col 0 [], Neovim 4 0 -
+2 3Gddu'': line 1 col 0 [], Neovim 4 0 -
+3 3Gdd2Gxuu'': line 4 col 0 [], Neovim 2 2 -
+4 3Gdd2Gxuu``: line 4 col 0 [], Neovim 2 0 -
+5 3Gdd2Gx2u'': line 4 col 0 [], Neovim 2 2 -
+6 3Gddu'': line 1 col 0 [], Neovim 3 0 -
+11 3Gx5Gxuu: line 1 col 0 [], Neovim 5 0 -
+15 Gdd3Gu: line 7 col 0 [], Neovim 3 0 -
+16 Gdd3Gu'': line 7 col 0 [], Neovim 3 0 -
+17 Goab~icdu~'': line 1 col 0 [], Neovim 9 2 -
+23 jddjddjdduuu: line 2 col 0 [], Neovim 7 0 -
+29 5Gguuggj: line 2 col 0 ["/tmp/test_keys_exj40eD7/text" 8L, 62B], Neovim 2 7 -
+38 GOx~ggu'': line 8 col 0 [E20: Mark not set], Neovim 1 0 -
+39 ggOx~Gu'': line 1 col 0 [E20: Mark not set], Neovim 8 2 -
+43 3GJ5Gu: line 1 col 0 [], Neovim 6 0 -
+111 }:3|nrx/o|dj2ux``/o|: line 4 col 6 [/o], Neovim 8 4 E35
+199 {oxy~wO~.7Gu$oxy~: line 2 col 1 [], Neovim 7 1 - (text differs) (hlsearch differs)
+269 7G{guuj/o|u: line 4 col 0 [], Neovim 4 4 -
+303 L.>>dd%up3gg: line 1 col 6 [Already at newest change], Neovim 1 6 - (text differs) (hlsearch differs)
+307 yyPuyyP$'': line 1 col 11 [E20: Mark not set], Neovim 1 0 -
+341 ix~~/o|:3|Luoxy~O~: line 5 col 0 [], Neovim 10 4 -
+391 koxy~uu}u3	: line 1 col 0 [Already at newest change], Neovim 4 0 -
+403 rx7G%ndju~~: line 1 col 1 [], Neovim 6 1 E35 (text differs)
+456 L5G5G3k: line 4 col 0 [Already at newest change], Neovim 4 7 -
+697 guuO~m'um'j3``: line 2 col 0 [Already at newest change], Neovim 3 0 -
+737 upuO~ix~~``: line 1 col 0 [E20: Mark not set], Neovim 1 0 E353
+773 rxuix~wu:3|''$oxy~: line 4 col 1 [E20: Mark not set], Neovim 2 1 - (text differs) (hlsearch differs)
+849 rxu''5Gu''/o|oxy~5G: line 5 col 1 [/o], Neovim 5 1 -
+875 oxy~.xrx$yyP2uO~'': line 3 col 0 [E20: Mark not set], Neovim 4 0 -
+946 n0yyPu3''0/o|: line 1 col 10 [/o], Neovim 2 10 E35
+1090 dj5Gm'>>guu3u	/o|: line 6 col 4 [/o], Neovim 2 4 -
+1260 djurxu:3|''7G: line 7 col 0 [E20: Mark not set], Neovim 7 0 -
+1349 xunguuix~''ix~: line 1 col 0 [E20: Mark not set], Neovim 1 0 E35
+1495 kuO~ju''3G: line 3 col 0 [E20: Mark not set], Neovim 3 0 -
+1512 dj2udd~wyyP: line 1 col 2 [Already at oldest change], Neovim 3 0 - (text differs) (hlsearch differs)
+1551 guu2uguu:3|jrxj''w2u: line 1 col 0 [], Neovim 1 0 -
+1578 jkHxdduoxy~''u: line 1 col 0 [], Neovim 1 0 -
+1628 uw``jrx2u>>x'': line 2 col 3 [E20: Mark not set], Neovim 2 5 E20
+1639 ddu: line 1 col 0 [], Neovim 2 0 -
+1758 >>uO~rx: line 1 col 0 [], Neovim 2 0 - (text differs)
+1921 J}udj``03: line 1 col 0 [Already at newest change], Neovim 1 0 -
+1993 yyPJ``	ix~2uyyP: line 1 col 0 [Already at newest change], Neovim 2 11 E20
+2141 dd''ujdj'': line 2 col 0 [E20: Mark not set], Neovim 1 0 E20 (text differs) (hlsearch differs)
+2166 2uoxy~7GudjnxJ: line 2 col 15 [E35: No previous regular expression], Neovim 6 1 E35 (text differs) (hlsearch differs)
+2233 	{O~rxguuu'': line 2 col 0 [], Neovim 1 0 -
+2350 ~u'':3|: line 3 col 0 [], Neovim 3 0 -
+2494 HguuggpGujO~%: line 2 col 0 [], Neovim 8 0 E353 (text differs) (hlsearch differs)
+2628 $	ggoxy~3yyP''dj2u'': line 2 col 1 [E20: Mark not set], Neovim 1 0 -
+48 of 2640 differ; cases in /tmp/test_keys_exj40eD7 (| is Enter, ~ Esc)
