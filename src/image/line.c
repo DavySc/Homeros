@@ -13,6 +13,11 @@
 
 enum { LINE = 4096, CACHE = 1024 };
 static struct { unsigned long long key; int n; unsigned char gen; unsigned ends; } cache[CACHE];
+/* each line's answer while its text is unchanged (text_tick), as Neovim
+   keeps virt_lines on the line (extmarks) and win_get_fill only looks
+   them up: the cache's key, or 0 for none; scrolling reads no text */
+enum { MEMO = 4096 };
+static struct { const Text *t; unsigned long long tick; size_t l; unsigned long long ctx, key; } memo[MEMO];
 
 static int ends_with(const char *s, size_t n, const char *x)
 {
@@ -121,6 +126,22 @@ static int store(unsigned i, unsigned long long key, int m)
 int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int cols, int rows, int cw, int ch, uint32_t fg, uint32_t bg)
 {
 	if (!path || cw <= 0) return 0;
+	int box[] = { cols, rows, cw, ch, (int)fg, (int)bg };
+	/* the last path and box and their hash, hashed again only when they change */
+	static char lp[LINE];
+	static int lb[6];
+	static unsigned long long ctx;
+	if (strlen(path) >= sizeof lp) return 0;   /* longer than any system allows */
+	if (strcmp(path, lp) || memcmp(box, lb, sizeof box))
+		ctx = image_fnv(image_fnv(14695981039346656037ULL, strcpy(lp, path), strlen(path)), memcpy(lb, box, sizeof box), sizeof box);
+	unsigned long long tick = text_tick(t);
+	unsigned mi = (unsigned)(l % MEMO);
+	if (memo[mi].t == t && memo[mi].tick == tick && memo[mi].l == l && memo[mi].ctx == ctx) {
+		unsigned long long k = memo[mi].key;
+		if (!k) return 0;
+		if (hit((unsigned)(k % CACHE), k)) return cache[k % CACHE].n;
+	}
+	memo[mi].t = t, memo[mi].tick = tick, memo[mi].l = l, memo[mi].ctx = ctx, memo[mi].key = 0;
 	char b[LINE], head[LINE];
 	head[0] = 0;   /* not = "": that clears all LINE bytes on every call */
 	/* the line up to its '\n', read in a short piece first: one rope
@@ -139,12 +160,13 @@ int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int 
 	if (bs > slash) slash = bs;
 #endif
 	size_t dl = slash ? (size_t)(slash - path) : 0;
-	int box[] = { cols, rows, cw, ch, (int)fg, (int)bg };
 	/* a line that ends no display fragment ("$$", "\\]", "\\end{...}")
 	   answers from its own bytes: the scrolling path stops here */
 	int mark = find(b, n, "$$", &len) || find(b, n, "\\]", &len) || find(b, n, "\\end{", &len);
 	unsigned long long key = keyof(b, n, "", path, dl, box, sizeof box);
 	unsigned i = (unsigned)(key % CACHE);
+	if (!mark) memo[mi].key = key;
+	else memo[mi].t = NULL;   /* a fragment's end follows the parse, which can lag the text */
 	if (!mark && hit(i, key)) return cache[i].n;
 	const char *ft = syntax_filetype(path, t);
 	int org = ft && !strcmp(ft, "org");

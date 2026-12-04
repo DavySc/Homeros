@@ -99,3 +99,6 @@ image: #+LATEX_HEADER is left out of the preamble (test_image)~test TESTS=image~
 image: the cache key leaves out the headers (test_image)~test TESTS=image~~src/image/line.c~key = keyof(b, n, head, path, dl, box, sizeof box);~key = keyof(b, n, "", path, dl, box, sizeof box);
 image: a fragment is rendered from its last line's text, not its own (test_image)~test TESTS=image~~src/image/line.c~		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);¶		p = b, len = n;~		p = b, len = n;
 image: a line is read on into the next ones (test_image)~test TESTS=image~~src/image/line.c~	if (nl) n = (size_t)(nl - b);~	(void)nl;
+image: a remembered answer outlives an edit (test_image)~test TESTS=image~~src/image/line.c~memo[mi].t == t && memo[mi].tick == tick && ~memo[mi].t == t && 
+image: a remembered answer ignores the box (test_image)~test TESTS=image~~src/image/line.c~ && memo[mi].ctx == ctx) {~) {
+image: a line ending a display fragment is remembered though the parse lags (test_image)~test TESTS=image~~src/image/line.c~	else memo[mi].t = NULL;   /* a fragment's end follows the parse, which can lag the text */¶~

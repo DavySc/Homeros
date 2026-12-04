@@ -132,8 +132,8 @@ int win_image(const Win *w, size_t l)
 int win_fill(const Win *w, size_t l)
 {
 	int c, r = 0;
-	if (l >= 1 && l <= buf_lines(w->buf) && !folded(w, (lnr)l - 1, NULL, NULL)) image_size(win_image(w, l - 1), &c, &r);
-	return r;
+	if (l >= 1 && l <= buf_lines(w->buf)) image_size(win_image(w, l - 1), &c, &r);
+	return r && !folded(w, (lnr)l - 1, NULL, NULL) ? r : 0;
 }
 static int fill(const Win *w, lnr l) { return win_fill(w, (size_t)l); }
 

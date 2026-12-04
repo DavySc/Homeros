@@ -693,7 +693,8 @@ static void org_previews(void)
 	size_t r1, r2;
 	while (syntax_update(x, t, NULL, &r1, &r2) == 2) {}
 	int k = image_line(t, x, path, 1, 40, 20, 8, 16, 0xcdd6f4, 0);
-	CHECK(k > 0);
+	CHECK(k > 0 && image_line(t, x, path, 1, 30, 20, 8, 16, 0xcdd6f4, 0) != k);   /* another box, another image */
+	CHECK(image_line(t, x, path, 1, 40, 20, 8, 16, 0xcdd6f4, 0) == k);
 	int before = lines();
 	for (size_t l = 0; l < 7; l++)
 		if (l != 1) CHECK(image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) == 0);
@@ -714,6 +715,12 @@ static void org_previews(void)
 	wait_done();
 	snprintf(d, sizeof d, "%s/last.tex", dir);
 	CHECK(holds(d, "\\usepackage{yy}") && image_line(t, x, path, 3, 40, 20, 8, 16, 0xcdd6f4, 0) > 0);
+	/* an edit that keeps the line count ends the link's image (text_tick) */
+	at = text_line_start(t, 1);
+	CHECK(!text_delete(t, at, 1) && !text_insert(t, at, "(", 1));
+	syntax_edit(x, t, at, 1, "(", 1);
+	while (syntax_update(x, t, NULL, &r1, &r2) == 2) {}
+	CHECK(image_line(t, x, path, 1, 40, 20, 8, 16, 0xcdd6f4, 0) == 0);
 	syntax_free(x);
 	text_free(t);
 }
