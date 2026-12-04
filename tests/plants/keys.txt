@@ -358,8 +358,8 @@ keys: :w formats C under any directory, not only under a .clang-format (test_key
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
 keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || fmt_kind() >= 0)
-keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 4 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
-keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~n < 0 ? core_msg(E, "No information available")~n < 0 ? core_msg(E, "Empty hover response")
+keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 4 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
+keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 4 ? "No information available"~k == 4 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
 keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
@@ -399,7 +399,7 @@ keys: Replace mode's Enter does not stack the leader (recorded traces)~test TEST
 keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
 keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
 keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
-keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
+keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: C-w d leaves out the diagnostic's code (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (g->code) bad~if (0 && g->code) bad
 keys: C-w d takes a diagnostic ending at a line's start onto that line, not vim.diagnostic's extmark (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (a.lnum != z.lnum && !z.col) z.lnum--~if (0 && a.lnum != z.lnum && !z.col) z.lnum--
@@ -411,3 +411,11 @@ keys: C-w C-d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/norm
 keys: C-w d's related places are not in @string.special.path (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);~bad |= fill(&f, s.n, 0);
 keys: C-w d's related place ends at its first blank (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~(r[c] != ':' || r[c + 1] != ' ')~r[c] != ' '
 keys: C-w d's related lines are not indented (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= str_addf(&s, "\n%*s", pre, "");~bad |= str_addf(&s, "\n%*s", 0, "");
+keys: signature help without its active parameter (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (f) memset(f + v->a, FACE_LSP_SIG_ACTIVE, v->z - v->a);~
+keys: an edit's cursor inside the replaced text goes to the new text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			else if (l > el || (l == el && c > ec)) l = el,~			else l = el,
+keys: a newline past a line's end adds a line (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~p->ec > z - core_line_start(E, p->el)) m--;~0) m--;
+keys: rename's empty answer says nothing (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");~	core_msg(E, "%s", err);
+keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Buffer  %s  newer than edits.", v->text);~
+keys: an end past the last line taken as the text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;~			if (0) ;
+keys: the last line an edit past the end left empty kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (!r && eol && core_lines(E) > 1~		if (0 && eol && core_lines(E) > 1
+keys: code actions: "No code actions available" not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (!n) core_msg(E, "No code actions available");~	if (!n) core_msg(E, "%s", "");

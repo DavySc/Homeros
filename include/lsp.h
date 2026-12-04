@@ -142,16 +142,17 @@ typedef void (*LspErrFn)(void *ctx, const char *err);
 /* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits go
    to lsp_apply, an answer without to fn.  0 asked, -1 no server. */
 int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx);
-/* vim.lsp.buf.code_action() over bytes [a, z) of d (a == z: the cursor),
-   with the diagnostics on those lines: fn gets the actions' titles (n -1
-   and err on an error), kept until the next ask; lsp_action(i) then does
-   action i: its edit through lsp_apply, then its command
-   (workspace/executeCommand), whose edits the server sends back as
-   workspace/applyEdit.  0 asked, -1 no server; lsp_action: 0 done or
-   refused by lsp_apply (n -1), -1 failed. */
-typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n, const char *err);
-int lsp_actions(LspDoc *d, size_t a, size_t z, LspActionsFn fn, void *ctx);
-int lsp_action(int i);
+/* vim.lsp.buf.code_action() at byte at of d, with the diagnostics there
+   (diagnostic_contains_cursor()): fn gets the actions' titles as
+   format_item() shows them (none on an error, as Neovim), kept until the
+   next ask; lsp_action(i) then does action i: its edit through lsp_apply,
+   then its command (workspace/executeCommand), whose edits the server
+   sends back as workspace/applyEdit.  0 asked, -1 no server; lsp_action:
+   NULL done (or refused by lsp_apply, n -1), else what to say (a disabled
+   action's reason, a command the server does not list: "" after the first time, a failure). */
+typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n);
+int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx);
+const char *lsp_action(int i);
 
 /* When something shown changes (a reply comes in, the server dies) it
    sets core_changed (core.h). */

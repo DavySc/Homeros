@@ -14,6 +14,7 @@
 #include "keys.h"
 #include "loop.h"
 #include "lsp.h"
+#include "snip.h"
 #include "tools.h"
 #include "../src/lsp/json.h"
 
@@ -70,6 +71,56 @@ static char *log_read(size_t *n)
 }
 
 static int indented;   /* a list's text had indent (the list shows it without) */
+
+/* the lines of the log after n0, each as recorded (the case's directory
+   ROOT/) */
+static void log_since(Str *o, size_t n0)
+{
+	size_t n;
+	char *l = log_read(&n);
+	str_add(o, l + n0, n - n0);
+	free(l);
+}
+
+/* a buffer's text as Neovim's lines joined (no last line break) */
+static void text_of(Str *o, const Buf *b)
+{
+	size_t n = text_len(b->text);
+	char *t = malloc(n + 1);
+	CHECK(t && text_read(b->text, 0, t, n) == n);
+	str_add(o, t, n && t[n - 1] == '\n' ? n - 1 : n);
+	free(t);
+}
+
+/* e->msg with the case's directory as Neovim's ROOT/ */
+static void said(Str *o, const Editor *e)
+{
+	char uri[PATH_MAX + 64];
+	snprintf(uri, sizeof uri, "file://%s", sub);
+	for (const char *m = e->msg, *u; *m; m = u + strlen(uri)) {
+		if (!(u = strstr(m, uri))) { str_addz(o, m); break; }
+		str_add(o, m, (size_t)(u - m));
+		str_addz(o, "ROOT/");
+	}
+}
+
+/* an Insert-mode key as main.c gives it: to the popup first */
+static void feed(Editor *e, int k)
+{
+	if (e->ks.pending || !snip_key(e, k, 0)) keys_feed(e, k, 0);
+	for (int t = 0; t < 5; t++) loop_once(10);
+}
+
+/* the titles code actions offered */
+static Str titles;
+static void offered(void *ctx, const char *const *t, int n)
+{
+	(void)ctx;
+	titles.n = 0;
+	str_add(&titles, "", 0);
+	for (int i = 0; i < n; i++) str_addf(&titles, "%s\n", t[i]);
+	done = 1;
+}
 
 /* The case's key at its cursor, against what Neovim did: what the server
    was asked, what was said, the list and the cursor in it, or where the
@@ -192,7 +243,7 @@ static void keyed_case(Editor *e)
 	core_goto(e, 0, 5);
 	/* a place in a modified buffer's own file: the jump, not :e's E37 */
 	type(e, "A;\x1b", 0);
-	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2 }, 1, 0);
+	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2, 0, 0 }, 1, 0);
 	CHECK(core_modified(e->buf) && e->win->line == 0 && e->win->col == 2 && !e->msg[0]);
 	keyed = 1;
 }
@@ -213,7 +264,7 @@ int main(int argc, char **argv)
 	CHECK(o && !fclose(o) && (o = fopen(logf, "w")) && !fclose(o));
 	FILE *f = fopen(path, "r");
 	CHECK(f && !chdir(dir));   /* Neovim's: names in lists relative to it */
-	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0;
+	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0;
 	Str want = { 0 };
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
@@ -295,6 +346,161 @@ int main(int argc, char **argv)
 				for (int t = 0; t < 1000 && e.pop && e.pop->h == -1; t++) loop_once(10);
 				CHECK(e.pop && e.pop->h > 0);
 			}
+		} else if (!strcmp(kind, "sig")) {
+			/* insert C-s: the float's lines, place and active parameter
+			   (its LspSignatureActiveParameter bytes), or the message */
+			int cur = json_get(line, tk, 0, "cur"), at = json_get(line, tk, 0, "at"), ls = json_get(line, tk, 0, "lines"), hl = json_get(line, tk, 0, "hl");
+			want.n = 0;
+			str_add(&want, "", 0);
+			for (int i = 0, x; (x = json_at(tk, ls, i)) >= 0; i++) { char *t = str(line, x); str_addf(&want, "%s\n", t); free(t); }
+			if (at >= 0) for (int i = 0; i < 4; i++) str_addf(&want, " %ld", json_int(line, tk, json_at(tk, at, i)));
+			else { char *t = str(line, json_get(line, tk, 0, "msg")); str_addz(&want, t); free(t); }
+			if (hl >= 0) str_addf(&want, " [%ld, %ld)", json_int(line, tk, json_at(tk, hl, 0)), json_int(line, tk, json_at(tk, hl, 1)));
+			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
+			e.msg[0] = 0;
+			keys_input(&e, 'i', 0);
+			keys_input(&e, 0x13, 0);
+			for (int t = 0; t < 1000 && !e.pop && !e.msg[0]; t++) loop_once(10);
+			got.n = 0;
+			str_add(&got, "", 0);
+			if (e.pop) {
+				size_t tn = text_len(e.pop->buf->text);
+				char *t = malloc(tn + 1);
+				unsigned char *fc = malloc(tn + 1);
+				CHECK(t && fc);
+				text_read(e.pop->buf->text, 0, t, tn);
+				str_add(&got, t, tn);
+				str_addf(&got, " %d %d %d %d", e.pop->y, e.pop->x, e.pop->w, e.pop->h);
+				memset(fc, 0, tn + 1);
+				if (e.pop->buf->faces) e.pop->buf->faces(e.pop->buf, 0, tn, fc);
+				size_t a = 0, z;
+				while (a < tn && fc[a] != FACE_LSP_SIG_ACTIVE) a++;
+				for (z = a; z < tn && fc[z] == FACE_LSP_SIG_ACTIVE; z++) ;
+				if (a < tn) str_addf(&got, " [%zu, %zu)", a, z);
+				free(t); free(fc);
+			} else str_addz(&got, e.msg);
+			keys_input(&e, 0x1b, 0);
+			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (signature help):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
+			nsig++;
+		} else if (!strcmp(kind, "edit")) {
+			/* :Rename or gra and the action picked: what the server was
+			   asked (and applyEdit's answer), what was said, each file's
+			   text, the cursor, and m.c after u */
+			int cur = json_get(line, tk, 0, "cur"), nm = json_get(line, tk, 0, "name"), late = json_get(line, tk, 0, "late") >= 0;
+			int ds = json_get(line, tk, 0, "diags"), have = 0;
+			for (int t = 0; ds >= 0 && t < 1000 && have < tk[ds].n; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
+			Buf *home = e.buf;
+			Str orig = { 0 };
+			text_of(&orig, home);
+			str_add(&orig, "", 0);
+			size_t at = 0, n0;
+			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
+			at = core_line_start(&e, e.win->line) + e.win->col;
+			want.n = 0;
+			str_add(&want, "", 0);
+			got.n = 0;
+			str_add(&got, "", 0);
+			if (nm < 0) {   /* the titles as offered */
+				int ts = json_get(line, tk, 0, "titles");
+				for (int i = 0, x; ts >= 0 && (x = json_at(tk, ts, i)) >= 0; i++) { char *t = str(line, x); str_addf(&want, "%s\n", t); free(t); }
+				done = 0;
+				CHECK(!lsp_actions(e.buf->lsp, at, offered, NULL));
+				for (int t = 0; t < 1000 && !done; t++) loop_once(10);
+				str_addz(&got, titles.s);
+			}
+			free(log_read(&n0));
+			e.msg[0] = 0;
+			int nreq = tk[json_get(line, tk, 0, "req")].n;
+			if (nm >= 0) {   /* grn: ":Rename {cword}", the word then nn */
+				char *w = str(line, json_get(line, tk, 0, "cword"));
+				type(&e, "grn", 0);
+				str_addf(&want, ":Rename %s\n", w);
+				str_addf(&got, "%c%.*s\n", e.cmdtype, (int)e.cmdlen, e.cmd);
+				for (const char *c = w; *c; c++) if ((*c & 0xC0) != 0x80) keys_input(&e, KEY_BS, 0);
+				type(&e, "nn\r", 0);
+				free(w);
+			} else {
+				type(&e, k % 2 ? "gra" : " ca", 1);   /* SPC ca the same */
+				int ts = json_get(line, tk, 0, "titles");
+				if (ts >= 0 && tk[ts].n) {   /* the picker is up */
+					for (long i = json_int(line, tk, json_get(line, tk, 0, "pick")); i > 0; i--) keys_input(&e, 14, 0);
+					keys_input(&e, '\r', 0);
+				}
+			}
+			if (late) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
+			for (int t = 0; t < 300; t++) {
+				size_t n;
+				free(log_read(&n));
+				char *l = log_read(&n);
+				int lines = 0;
+				for (size_t i = n0; i < n; i++) lines += l[i] == '\n';
+				free(l);
+				loop_once(10);
+				if (lines >= nreq) { for (int u = 0; u < 5; u++) loop_once(10); break; }
+			}
+			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
+			log_since(&got, n0);
+			/* a late answer: refused (LspEdits.tla), where Neovim applies it */
+			char *ms = str(line, json_get(line, tk, 0, "msg"));
+			if (late) str_addz(&want, "Buffer  ROOT/m.c  newer than edits.");
+			else str_addz(&want, ms);
+			str_addz(&want, "\n");
+			free(ms);
+			said(&got, &e);
+			str_addz(&got, "\n");
+			int tx = json_get(line, tk, 0, "texts"), atw = json_get(line, tk, 0, "at");
+			for (int i = 1; tx >= 0 && i < 2 * tk[tx].n; i += 2) {
+				int key = tx + 1;
+				for (int j = 1; j < i; j++) key = tk[key].end;
+				char *name = str(line, key), *body = str(line, tk[key].end);
+				snprintf(file, sizeof file, "%s%s", sub, name);
+				Buf *b = core_buf_path(&e, file);
+				str_addf(&want, "%s: %s\n", name, late && !strcmp(name, "m.c") ? "" : body);
+				str_addf(&got, "%s: ", name);
+				if (late && !strcmp(name, "m.c")) str_addz(&want, "");
+				if (b) text_of(&got, b);
+				str_addz(&got, "\n");
+				free(name); free(body);
+			}
+			if (late) {   /* m.c: the line typed, the answer's edits not */
+				want.n = 0; got.n = 0;
+				str_addf(&want, "late\n%s", orig.s);
+				text_of(&got, home);
+				str_add(&got, "", 0);
+			} else {
+				char *f = str(line, json_at(tk, atw, 0)), *un = str(line, json_get(line, tk, 0, "undone"));
+				str_addf(&want, "%s %ld %ld\n%s", f, json_int(line, tk, json_at(tk, atw, 1)), json_int(line, tk, json_at(tk, atw, 2)), un);
+				const char *p = e.buf->path ? strrchr(e.buf->path, '/') : NULL;
+				str_addf(&got, "%s %zu %zu\n", p ? p + 1 : "", e.win->line, e.win->col);
+				if (e.buf == home) keys_input(&e, 'u', 0);
+				text_of(&got, home);
+				str_add(&got, "", 0);
+				free(f); free(un);
+			}
+			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (edit):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
+			str_free(&orig);
+			nedit++;
+		} else if (!strcmp(kind, "comp")) {
+			/* cmp's completion: the text after the keys, how many
+			   completion requests went out, one of them */
+			int cur = json_get(line, tk, 0, "cur"), nr = json_get(line, tk, 0, "nreq"), rq = json_get(line, tk, 0, "req");
+			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
+			size_t n0, n;
+			free(log_read(&n0));
+			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
+			for (char *c = keys; *c; c++) { feed(&e, (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
+			feed(&e, 0x1b);
+			char *l = log_read(&n), *rs = rq >= 0 ? str(line, rq) : NULL;
+			int asks = 0;
+			for (char *x = l + n0; (x = strstr(x, "textDocument/completion")); x++) asks++;
+			got.n = 0;
+			text_of(&got, e.buf);
+			str_addz(&got, "\n");
+			if ((strcmp(got.s, w) || (nr >= 0 && asks != json_int(line, tk, nr)) || (rs && !strstr(l + n0, rs))) && bad++ < 5)
+				fprintf(stderr, "case %ld (completion %s): want [%s] %ld asks%s%s, core [%s] %d asks\n", k, keys, w, nr >= 0 ? json_int(line, tk, nr) : -1L,
+				        rs ? " with " : "", rs ? rs : "", got.s, asks);
+			free(keys); free(w); free(l); free(rs);
+			ncomp++;
 		} else {
 			int d = json_get(line, tk, 0, "diags"), have = 0, nd = tk[d].n;
 			for (int t = 0; t < 1000 && have < nd; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
@@ -324,7 +530,9 @@ int main(int argc, char **argv)
 	str_free(&want);
 	str_free(&got);
 	CHECK(keyed && nlist && indented);
-	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover); return 1; }
-	printf("test_lsp_locs: %d answers, %d diagnostic jumps and %d hovers as Neovim's\n", nloc, ndiag, nhover);
+	str_free(&titles);
+	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp); return 1; }
+	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps and %d renames and code actions as Neovim's, %d completions as cmp's\n",
+	       nloc, ndiag, nhover, nsig, nedit, ncomp);
 	return 0;
 }

@@ -242,11 +242,13 @@ void lsp_go(const char *method, const char *tag)
    with an edit before it; inside one it goes to the edit's start).  Neovim
    loads such a file into a hidden buffer: here the window's alternate file
    changes too (hypothesis: no worse for Davy). */
-typedef struct { size_t a, z; int i; } Span;
+/* an edit's start and end (swapped if reversed) and place in the list;
+   apply_text_edits() applies them last first, each where the text then is */
+typedef struct { size_t l, c, el, ec; int i; } Span;
 static int later(const void *x, const void *y)
 {
 	const Span *a = x, *b = y;
-	return a->a != b->a ? (a->a < b->a) - (a->a > b->a) : b->i - a->i;
+	return a->l != b->l ? (a->l < b->l) - (a->l > b->l) : a->c != b->c ? (a->c < b->c) - (a->c > b->c) : b->i - a->i;
 }
 
 static int apply_edits(const LspEdit *v, int n)
@@ -257,27 +259,51 @@ static int apply_edits(const LspEdit *v, int n)
 		return -1;
 	}
 	Buf *home = B;
-	size_t at = core_line_start(E, W->line) + W->col;
+	size_t l = W->line, c = W->col;
 	int r = 0, away = 0;
 	for (int i = 0, j; i < n && !r; i = j) {
 		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
 		Span *s = core_buf_path(E, v[i].path) == B || (away = 1, !core_edit_file(E, v[i].path, 0)) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
 		if (!s) { r = -1; break; }
-		for (int k = i; k < j; k++) s[k - i] = (Span){ lsp_byte(B->text, v[k].l, v[k].c), lsp_byte(B->text, v[k].el, v[k].ec), k };
-		qsort(s, (size_t)(j - i), sizeof *s, later);
-		for (int k = 0; k < j - i && !r; k++) {
-			size_t a = s[k].a, z = s[k].z < a ? a : s[k].z, m = strlen(v[s[k].i].text);
-			r = core_edit(E, a, z - a, v[s[k].i].text, m);
-			if (B == home) at = at >= z ? at - (z - a) + m : at > a ? a : at;
+		for (int k = i; k < j; k++) {
+			const LspEdit *x = &v[k];
+			int rev = x->el < x->l || (x->el == x->l && x->ec < x->c);
+			s[k - i] = rev ? (Span){ x->el, x->ec, x->l, x->c, k } : (Span){ x->l, x->c, x->el, x->ec, k };
 		}
+		qsort(s, (size_t)(j - i), sizeof *s, later);
+		int eol = 0;
+		for (int k = 0; k < j - i && !r; k++) {
+			const Span *p = &s[k];
+			const char *t = v[p->i].text;
+			size_t a = lsp_byte(B->text, p->l, p->c), z = lsp_byte(B->text, p->el, p->ec), m = strlen(t), at = B == home ? core_line_start(E, l) + c : 0;
+			/* apply_text_edits(): an end past the last line is the last
+			   line's end, an edit starting there adds lines, and the last
+			   line left empty goes; a newline put past a line's end stands
+			   for the line's own (clangd on Windows counts its CR), the
+			   column compared as bytes */
+			int add = p->l >= core_lines(E);
+			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;
+			else if (m && t[m - 1] == '\n' && p->ec > z - core_line_start(E, p->el)) m--;
+			r = core_edit(E, a, z - a, t, m) || (add && core_edit(E, a, 0, "\n", 1));
+			if (B != home || (at <= a && at < z)) continue;
+			/* nvim_buf_set_text()'s fix_cursor_cols(): past the text
+			   replaced the cursor moves with it; inside, it keeps its line
+			   and column while the new text reaches them, else goes to the
+			   new text's end, onto its last byte if its last line has one */
+			size_t to = at >= z ? at - (z - a) + m : a + m, el = text_line_of(B->text, to), ec = to - text_line_start(B->text, el);
+			if (at >= z) l = el, c = ec;
+			else if (l > el || (l == el && c > ec)) l = el, c = ec - (m && t[m - 1] != '\n');
+			core_goto(E, l, c);
+			l = W->line, c = W->col;
+		}
+		if (!r && eol && core_lines(E) > 1 && !core_line_len(E, core_lines(E) - 1)) r = core_delete_lines(E, core_lines(E) - 1, core_lines(E));
 		free(s);
 	}
 	/* Neovim loads another file hidden (bufload()), saying nothing: not
 	   its "file" NL, NB message (PR 205's review) */
 	if (B != home) r |= core_buf_enter(E, home);
 	if (away && !r) core_msg(E, "");
-	size_t l = text_line_of(B->text, at);
-	core_goto(E, l, at - text_line_start(B->text, l));
+	core_goto(E, l, c);
 	core_changed = 1;
 	return r;
 }
@@ -297,7 +323,7 @@ static void rename_ask(void)
 	int i;
 	if (!B->lsp) { unsupported("textDocument/rename"); return; }
 	char c[sizeof E->cmd];
-	col = find_ident(0, &z, &i);
+	col = find_ident(1, &z, &i);
 	snprintf(c, sizeof c, "Rename %.*s", col < 0 ? 0 : (int)(z - col), col < 0 ? "" : ml_get((long)W->line) + col);
 	cmdline(':', c);
 }
@@ -320,15 +346,15 @@ static void rename_to(const char *name)
 static void chosen(Editor *e, int i)
 {
 	E = e;
-	if (lsp_action(i)) core_msg(E, "Code action failed");
+	const char *m = lsp_action(i);
+	if (m) core_msg(E, "%s", m);
 	core_changed = 1;
 }
 
-static void offered(void *ctx, const char *const *t, int n, const char *err)
+static void offered(void *ctx, const char *const *t, int n)
 {
 	(void)ctx;
-	if (n < 0) core_msg(E, "%s", err);
-	else if (!n) core_msg(E, "No code actions available");
+	if (!n) core_msg(E, "No code actions available");
 	else tools_select(E, "Code actions", t, n, chosen);
 	core_changed = 1;
 }
@@ -336,7 +362,7 @@ static void offered(void *ctx, const char *const *t, int n, const char *err)
 static void code_action(void)
 {
 	size_t at = core_line_start(E, W->line) + W->col;
-	if (lsp_actions(B->lsp, at, at, offered, NULL)) unsupported("textDocument/codeAction");
+	if (lsp_actions(B->lsp, at, offered, NULL)) unsupported("textDocument/codeAction");
 }
 
 /* how many of the typed keys m starts with */

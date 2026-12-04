@@ -80,6 +80,7 @@ typedef struct Srv {
 	int closing;            /* its last file closed: freed once it exits */
 	Str in, held;           /* bytes read and not yet handled; messages waiting for ready */
 	Str init;               /* a Lean server's answer to initialize, for a bridge opened later */
+	Str cmds;               /* executeCommandProvider.commands, each NUL-ended */
 	unsigned char legend[32];   /* the face of each semantic token type; ntypes 0: it has none */
 	int ntypes;
 	char trig[16], sig[16]; /* completionProvider's and signatureHelpProvider's triggerCharacters (one byte each) */
@@ -402,7 +403,7 @@ static void drop(Srv *s)
 	Srv **q = &srvs;
 	while (*q != s) q = &(*q)->link;
 	*q = s->link;
-	free(s->root); free(s->in.s); free(s->held.s); free(s->init.s); free(s);
+	free(s->root); free(s->in.s); free(s->held.s); free(s->init.s); free(s->cmds.s); free(s);
 }
 
 void lsp_close(LspDoc *d)
@@ -812,6 +813,12 @@ static void handle(Srv *s, const char *m, size_t n)
 		int cap = json_get(m, tk, json_get(m, tk, 0, "result"), "capabilities");
 		chars(s->trig, m, json_get(m, tk, json_get(m, tk, cap, "completionProvider"), "triggerCharacters"));
 		chars(s->sig, m, json_get(m, tk, json_get(m, tk, cap, "signatureHelpProvider"), "triggerCharacters"));
+		int cs = json_get(m, tk, json_get(m, tk, cap, "executeCommandProvider"), "commands");
+		for (int k = 0, x; (x = json_at(tk, cs, k)) >= 0; k++) {
+			char *c = str(m, x);
+			if (c) str_add(&s->cmds, c, strlen(c) + 1);
+			free(c);
+		}
 		if (lsp_tap && s->def->lean) lsp_tap(0, m, n);
 		s->ready = 1;
 		begin("initialized");
@@ -1377,49 +1384,85 @@ static void acted(void *ctx, const char *m, size_t n)
 	a->uri = NULL;
 	if (r >= 0 && tk[r].type == 'a') putraw(&acts, m, r);
 	const char **t = calloc(r >= 0 && tk[r].type == 'a' ? (size_t)tk[r].n + 1 : 1, sizeof *t);
-	for (int x; t && (x = json_at(tk, r, k)) >= 0; k++)
-		if (!(t[k] = str(m, json_get(m, tk, x, "title")))) t[k] = strdup("");
-	a->ac(a->ctx, t, err || !t ? -1 : k, err ? err : "");
+	/* format_item(): line breaks shown as \r\n and \n, " (disabled)" */
+	for (int x; t && (x = json_at(tk, r, k)) >= 0; k++) {
+		char *s = str(m, json_get(m, tk, x, "title"));
+		Str f = { 0 };
+		for (const char *c = s ? s : ""; *c; c++)
+			if (*c == '\r' && c[1] == '\n') str_lit(&f, "\\r\\n"), c++;
+			else if (*c == '\n') str_lit(&f, "\\n");
+			else str_add(&f, c, 1);
+		if (json_get(m, tk, x, "disabled") >= 0) str_lit(&f, " (disabled)");
+		str_add(&f, "", 0);
+		t[k] = f.s ? f.s : strdup("");
+		free(s);
+	}
+	a->ac(a->ctx, t, k);   /* an error answer is none (on_code_action_results()) */
 	for (int i = 0; t && i < k; i++) free((char *)t[i]);
 	free(t); free(err); ask_free(a);
 }
 
-int lsp_actions(LspDoc *d, size_t a, size_t z, LspActionsFn fn, void *ctx)
+int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
 {
-	Ask *k = ask(d, ctx);
-	if (!k) return -1;
-	k->ac = fn;
+	Ask *a = ask(d, ctx);
+	if (!a) return -1;
+	a->ac = fn;
 	q.n = 0;
 	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"range\":{\"start\":", d->uri);
-	putpos(&q, d->t, a);
+	putpos(&q, d->t, at);
 	str_lit(&q, ",\"end\":");
-	putpos(&q, d->t, z);
-	/* the diagnostics on the lines of the range (vim.diagnostic.get with
-	   the cursor's lnum, or the Visual lines), as the server sent them */
-	str_lit(&q, "},\"context\":{\"triggerKind\":1,\"diagnostics\":[");
-	size_t la = text_line_of(d->t, a), lz = text_line_of(d->t, z);
-	for (int i = 0, c = 0; i < d->diag.n; i++) {
-		size_t l = text_line_of(d->t, d->diag.v[i].a);
-		if (l < la || l > lz || !d->diag.v[i].raw) continue;
-		if (c++) str_lit(&q, ",");
-		str_addz(&q, d->diag.v[i].raw);
+	putpos(&q, d->t, at);
+	/* code_action()'s: vim.diagnostic.get() on the cursor's line, those
+	   that hold the cursor (diagnostic_contains_cursor()), in the server's
+	   order, as it sent them */
+	str_lit(&q, "},\"context\":{\"diagnostics\":[");
+	size_t l = text_line_of(d->t, at);
+	for (int last = -1, c = 0;; c++) {
+		const LspDiag *g = NULL;
+		for (int i = 0; i < d->diag.n; i++) {
+			const LspDiag *x = &d->diag.v[i];
+			if (x->k > last && (!g || x->k < g->k) && x->raw && text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z) && (x->a == x->z ? at == x->a : x->a <= at && at < x->z)) g = x;
+		}
+		if (!g) break;
+		last = g->k;
+		if (c) str_lit(&q, ",");
+		str_addz(&q, g->raw);
 	}
-	str_lit(&q, "]}}");
-	return asked("textDocument/codeAction", acted, k);
+	str_lit(&q, "],\"triggerKind\":1}}");
+	return asked("textDocument/codeAction", acted, a);
 }
 
 /* the command answered: a later applyEdit was not asked for */
 static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; free(cmduri); cmduri = NULL; }
 
 /* the CodeAction's edit, then its command; an element that is a Command
-   itself is run (Neovim's on_code_action_results) */
-int lsp_action(int i)
+   itself is run (Neovim's on_code_action_results(), Client:exec_cmd()) */
+static Str said, once;
+static int in(const Str *set, const char *s)   /* set: strings after each other, each with its NUL */
+{
+	for (size_t k = 0; k < set->n; k += strlen(set->s + k) + 1) if (!strcmp(set->s + k, s)) return 1;
+	return 0;
+}
+const char *lsp_action(int i)
 {
 	int x = acts.n && json_parse(acts.s, acts.n, &tk, &ntk) >= 0 ? json_at(tk, 0, i) : -1;
-	if (x < 0) return -1;
+	if (x < 0) return "Code action failed";
 	const char *m = acts.s;
-	int c = json_get(m, tk, x, "command"), e = json_get(m, tk, x, "edit");
+	int c = json_get(m, tk, x, "command"), e = json_get(m, tk, x, "edit"), off = json_get(m, tk, x, "disabled");
 	if (c >= 0 && tk[c].type == 's') c = x;
+	char *why = off >= 0 && !(c == x) ? str(m, json_get(m, tk, off, "reason")) : NULL, *name = c >= 0 ? str(m, json_get(m, tk, c, "command")) : NULL;
+	said.n = 0;
+	if (why) str_addz(&said, why);
+	/* a command the server does not list: vim.notify_once()'s warning */
+	const Srv *s = doc_of(actsuri)->s;
+	int unknown = !why && name && !in(&s->cmds, name);
+	if (unknown) {   /* not run; said once (vim.notify_once()) */
+		str_addf(&said, "Language server `%s` does not support command `%s`. This command may require a client extension.", lsp_name(doc_of(actsuri), &(int){ 0 }), name);
+		if (in(&once, said.s)) said.s[said.n = 0] = 0;
+		else str_add(&once, said.s, said.n + 1);
+	}
+	free(why); free(name);
+	if (said.n && off >= 0 && c != x) return said.s;   /* disabled: nothing done */
 	/* the command's params first: applying the edit may parse again */
 	q.n = 0;
 	if (c >= 0) {
@@ -1430,12 +1473,13 @@ int lsp_action(int i)
 		str_lit(&q, "}");
 	}
 	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
-	if (ok < 1) return ok ? 0 : -1;   /* refused: lsp_apply said why, and the command is not run */
-	if (c < 0) return 0;
+	if (ok < 1) return ok ? NULL : "Code action failed";   /* refused: lsp_apply said why, and the command is not run */
+	if (c < 0) return NULL;
+	if (unknown) return said.s;
 	free(cmduri);
-	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return -1;
+	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
 	cmdver = doc_of(cmduri)->ver;
-	return 0;
+	return NULL;
 }
 
 int lsp_trigger(const LspDoc *d, int c) { return d && c > 0 && c < 128 && strchr(d->s->trig, c); }
