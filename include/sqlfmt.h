@@ -26,7 +26,7 @@ size_t sqlfmt_units(const Text *t, size_t (**u)[2]);
 /* Bombus's findings on t (bm_check: parse problems, layout, lint) as
    diagnostics, sorted by a, each over the word it starts at: *v (malloc,
    each msg too) holds them.  Returns how many, or -1 out of memory.
-   lsp.c's server for SQL, built in: it checks each version of a .sql
-   buffer the moment the version is made. */
+   lsp.c's server for SQL, built in, checks a .sql buffer with it when the
+   file opens, when it is saved, and 400 ms after the last change. */
 int sqlfmt_check(const Text *t, LspDiag **v);
 #endif
