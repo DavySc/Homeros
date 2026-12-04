@@ -598,7 +598,7 @@ static void update_topline(Editor *e, Win *w)
 			}
 		}
 		if (d >= half) scroll_halfway(e, w, 0, 0);
-		else { scroll_cursor_top(e, w, 0, 0); check_botline = 1; }
+		else { scroll_cursor_top(e, w, 1, 0); check_botline = 1; }   /* 'scrolljump' 1 */
 	} else {
 		w->top = fold_first(w, w->top);   /* the top line is the first of a closed fold */
 		check_botline = 1;
