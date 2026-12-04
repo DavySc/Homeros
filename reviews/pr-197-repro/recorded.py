@@ -15,7 +15,7 @@ mouse = [c for c in added if any('<Left' in k for k in c['keys'])]
 print('old %d, new %d: %d gone, %d with another recorded result, %d added (%d with mouse keys)' % (len(old), len(new), len(gone), len(changed), len(added), len(mouse)))
 for k in gone[:5]: print('  gone:', k[:200])
 for k in changed[:5]: print('  changed:', k[:200])
-want = g['nvim']([{'text': c['text'], 'keys': c['keys']} for c in new])
+want = g['nvim']([{k: v for k, v in c.items() if k != 'nvim'} for c in new])   # every field: main's cases carry more than text and keys
 bad = [c for c, w in zip(new, want) if w != c['nvim']]
 print('live nvim against the %d recorded results: %d differ' % (len(new), len(bad)))
 for c in bad[:5]: print('  ', json.dumps(c['keys'])[:200])

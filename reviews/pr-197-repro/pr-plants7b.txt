@@ -1,0 +1,1 @@
+core: a join updates its folds only after the adjust (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);~
