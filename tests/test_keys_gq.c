@@ -2,7 +2,7 @@
    sqldiff): gq on a .sql buffer formats the operator's lines through
    sqlfmt's range (the whole text formatted, only the changes in those
    lines applied), :Format the whole buffer, and :w, :wq and :x format
-   first when a sqldiff.toml is in the file's directory or one above it.
+   first, every .sql file (Davy, 2026-12-04).
    The expected text is sqlfmt's own edit applied by hand, so this checks
    the wiring; test_sqlfmt checks the formatting against Bombus's command.  gq on
    other buffers is Neovim's, checked by the recorded traces; here only
@@ -33,7 +33,7 @@
 #include "sqlfmt.h"
 
 static const char SRC[] = "select a,b from t where x=1\nSELECT  c   from u\nselect d from v\n";
-static char dir[] = "/tmp/keys_gqXXXXXX", sub[128], file[160], toml[160];
+static char dir[] = "/tmp/keys_gqXXXXXX", sub[128], file[160];
 
 static void keys(Editor *e, const char *s)
 {
@@ -137,6 +137,11 @@ static void verilog(void)
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(sv), SV));
 	CHECK(!mkdir(slang, 0700));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(sv), "module m;\n    wire a;\n    wire b;\nendmodule\n"));
+	core_free(&e);
+	/* a relative path finds the .slang above the working directory */
+	CHECK((f = fopen(sv, "w")) && fputs(SV, f) >= 0 && !fclose(f) && !chdir(sub) && !core_open(&e, "m.sv"));
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(sv), "module m;\n    wire a;\n    wire b;\nendmodule\n"));
 	core_free(&e);
@@ -358,7 +363,6 @@ int main(void)
 	snprintf(sub, sizeof sub, "%s/sub", dir);
 	CHECK(!mkdir(sub, 0700));
 	snprintf(file, sizeof file, "%s/a.sql", sub);
-	snprintf(toml, sizeof toml, "%s/sqldiff.toml", dir);
 	size_t l1 = strchr(SRC, '\n') - SRC + 1, l2 = strchr(SRC + l1, '\n') - SRC + 1;
 	Editor e;
 
@@ -391,15 +395,7 @@ int main(void)
 	CHECK(!strcmp(text(&e), SRC));
 	core_free(&e);
 
-	/* :w with no sqldiff.toml above the file writes it as it is */
-	load(&e, file);
-	keys(&e, "x:w\n");
-	CHECK(!strcmp(disk(file), SRC + 1));
-	core_free(&e);
-
-	/* a sqldiff.toml two directories up: :w, :wq and :x format first */
-	FILE *f = fopen(toml, "w");
-	CHECK(f && !fclose(f));
+	/* :w, :wq and :x format first */
 	const char *w[] = { ":w\n", ":wq\n", ":x\n" };
 	for (int i = 0; i < 3; i++) {
 		load(&e, file);
@@ -417,14 +413,6 @@ int main(void)
 	load(&e, txt);
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(txt), SRC));
-	core_free(&e);
-
-	/* a relative path finds the sqldiff.toml above the working directory */
-	CHECK(!chdir(sub));
-	load(&e, "a.sql");
-	keys(&e, ":Format\n");
-	keys(&e, "u:w\n");
-	CHECK(!strcmp(disk("a.sql"), want(0, sizeof SRC - 1)));
 	core_free(&e);
 
 	/* the cursor after sqlfmt's edit stays inside the buffer and on its
@@ -478,7 +466,7 @@ int main(void)
 	clang();
 	csharp();
 	zig();
-	unlink(file); unlink(txt); unlink(toml); rmdir(sub); rmdir(dir);
+	unlink(file); unlink(txt); rmdir(sub); rmdir(dir);
 	puts("test_keys_gq: ok");
 	return 0;
 }

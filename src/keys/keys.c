@@ -538,16 +538,17 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* k.h: the formatter that runs now.  conform.nvim's conditions in
    Davy's config: clang-format only under a .clang-format (gq, :Format and
-   :w alike), sqldiff and verible on :w only under their sqldiff.toml or
-   .slang, zig fmt always, dotnet format on gq and :Format only */
+   :w alike), verible on :w only under a .slang, Bombus and zig fmt
+   always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
+   format on gq and :Format only */
 int fmt_on(int save)
 {
 	char d[4096];
 	size_t n = 0;
 	int k = fmt_kind();
 	if (k == 5 && save) return 0;
-	if (k == 3 || !k || (!save && k != 4)) return k;
-	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
+	if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;
+	const char *mark = k == 4 ? ".clang-format" : ".slang";
 	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
 		n = strlen(d);
