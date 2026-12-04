@@ -21,4 +21,7 @@ size_t text_read(const Text *t, size_t pos, char *out, size_t n);
 size_t text_lines(const Text *t);                 /* number of '\n' */
 size_t text_line_start(const Text *t, size_t l);  /* l <= text_lines(); else text_len */
 size_t text_line_of(const Text *t, size_t pos);   /* number of '\n' before pos */
+/* changes with every insert and delete, and no two texts share one
+   (Neovim's b:changedtick): image_line remembers its answers by it */
+unsigned long long text_tick(const Text *t);
 #endif

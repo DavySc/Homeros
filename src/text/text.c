@@ -18,7 +18,10 @@ struct Text {
 	Kid r;                 /* the root, h levels above the leaves */
 	int h, ns;
 	Node *spare[SPARE];    /* taken before an insert, so a split cannot fail halfway */
+	unsigned long long tick;
 };
+/* one count for all texts, so a freed text's tick never comes back */
+static unsigned long long ticks;
 
 /* Counts in blocks of 32 so that gcc and clang -O2 compile the inner loop to
    vector compares (the plain loop stays one byte a step); a block's count fits
@@ -251,6 +254,7 @@ size_t text_lines(const Text *t) { return t->r.nl; }
 int text_insert(Text *t, size_t pos, const char *s, size_t n)
 {
 	if (pos > t->r.len) return -1;
+	t->tick = ++ticks;
 	for (size_t done = 0, m; done < n; done += m) {
 		/* a split takes one node per level and a new root one more */
 		while (t->ns < t->h + 2) {
@@ -273,6 +277,7 @@ int text_insert(Text *t, size_t pos, const char *s, size_t n)
 int text_delete(Text *t, size_t pos, size_t n)
 {
 	if (pos > t->r.len || n > t->r.len - pos) return -1;
+	t->tick = ++ticks;
 	while (n) {
 		n -= del(&t->r, t->h, pos, n);
 		if (t->h && t->r.p->n == 1) {   /* a root with one child is one level too many */
@@ -365,3 +370,5 @@ size_t text_line_of(const Text *t, size_t pos)
 	const Node *x = find(t, &pos, &nl);
 	return nl + nls(x->b, pos);
 }
+
+unsigned long long text_tick(const Text *t) { return t->tick; }
