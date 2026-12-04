@@ -371,3 +371,5 @@ core: filler that reaches the window's end leaves no row empty, not -1 (virt tra
 core: scroll_to_fraction() counts a closed fold's lines one by one (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, &l, NULL);¶				if (l == 0) {~				if (l == 0) {
 core: scroll_to_fraction() puts the top line inside a closed fold (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, NULL, &l);¶				l++;~				l++;
 core: zM in a window without folds keeps the view as it was (virt trace)~test TESTS=core_screens~~src/core/core.c~if (op >= FOLD_OPEN_ALL && op != FOLD_VIEW) win_invalidate(e->win);~(void)op;
+core: zb takes the empty rows off when a line reaches w_botline, not when it crosses it (virt trace)~test TESTS=core_screens~~src/core/move.c~if (lo.l == b.bot && lo_before > b.bot) scrolled -= b.empty;~if (lo.l == b.bot && lo.fill == 0) scrolled -= b.empty;
+core: scroll_cursor_bot() takes the empty rows off for every line past w_botline (virt trace)~test TESTS=core_screens~~src/core/move.c~if (bo.l >= b.bot && bo_before < b.bot) scrolled -= b.empty;~if (bo.l >= b.bot) scrolled -= b.empty;

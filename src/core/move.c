@@ -474,12 +474,15 @@ static void scroll_cursor_bot(Editor *e, Win *w, int min_scroll, int set_topbot)
 		if ((((scrolled <= 0 || scrolled >= min_scroll) && extra >= so) || bo.l + 1 >= n)
 		    && lo.l <= b.bot && (lo.l < b.bot || lo.fill >= below))
 			break;
+		lnr lo_before = lo.l, bo_before = bo.l;
 		topline_back(w, &lo, 1);
 		used = lo.height == HUGE ? HUGE : used + lo.height;
 		if (used > w->h) break;
+		/* the empty rows once, when a line, or a closed fold, crosses
+		   w_botline (0.12.6) */
 		if (lo.l >= b.bot && (lo.l > b.bot || lo.fill <= below)) {
 			scrolled += lo.height;
-			if (lo.l == b.bot && lo.fill == 0) scrolled -= b.empty;
+			if (lo.l == b.bot && lo_before > b.bot) scrolled -= b.empty;
 		}
 		if (bo.l + 1 < n) {
 			botline_forw(w, &bo);
@@ -489,7 +492,7 @@ static void scroll_cursor_bot(Editor *e, Win *w, int min_scroll, int set_topbot)
 				extra += bo.height;
 				if (bo.l >= b.bot || (bo.l + 1 == b.bot && bo.fill > b.filler)) {
 					scrolled += bo.height;
-					if (bo.l == b.bot && bo.fill == 0) scrolled -= b.empty;
+					if (bo.l >= b.bot && bo_before < b.bot) scrolled -= b.empty;
 				}
 			}
 		}
