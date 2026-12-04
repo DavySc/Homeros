@@ -759,15 +759,20 @@ static void draw_fold(Grid *g, Win *w, size_t a, size_t z, int lv, int r)
 	}
 }
 
-/* f filler rows from window row r, above line l: the last f rows of the
-   image below line l - 1, after the number column (virt_lines), cut at
-   the window's bottom */
+/* f filler rows from window row r, above line l: the last of the rows of
+   the image below line l - 1, after the number column (virt_lines), cut
+   at the window's bottom; w_topfill's rows past them are win_line()'s
+   "deleted" diff rows, fillchars diff '-' (zb on the filler below the
+   last line, then CTRL-D) */
 static void filler(Grid *g, const Win *w, size_t l, int r, int f)
 {
 	if (f <= 0) return;
-	Grid v = *g;
-	v.rows = w->y + w->h < g->rows ? w->y + w->h : g->rows;
-	if (w->w > win_numw(w)) image_put(&v, w->y + r, w->x + win_numw(w), win_image(w, l - 1), win_fill(w, l) - f);
+	int nw = win_numw(w), v = win_fill(w, l), k = f < v ? f : v;
+	Grid c = *g;
+	c.rows = w->y + w->h < g->rows ? w->y + w->h : g->rows;
+	if (k && w->w > nw) image_put(&c, w->y + r, w->x + nw, win_image(w, l - 1), v - k);
+	for (int i = k; i < f && r + i < w->h; i++)
+		for (int x = nw; x < w->w; x++) wputs(g, w, r + i, x, "-", FACE_DIFF_MINUS);
 	/* skipcol's "<<<" goes on the window's first row, a filler row too
 	   (wlv_put_linebuf()) */
 	if (r == 0 && w->skipcol) wputs(g, w, 0, 0, "<<<", FACE_NON_TEXT);

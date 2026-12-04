@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "fold.h"
 #include "keyname.h"
 #include "uni.h"
 #include "../src/core/core_int.h"
@@ -63,7 +64,7 @@ static int status_row(Editor *e, int r, const char *row)
 		}
 		memcpy(part + 1, row + a, i - a);
 		strcpy(part + 1 + (i - a), " ");
-		size_t len = text_line_start(w->buf->text, w->line + 1) - text_line_start(w->buf->text, w->line) - 1,
+		size_t f1, f2, len = text_line_start(w->buf->text, w->line + 1) - text_line_start(w->buf->text, w->line) - 1,
 		       l = w->buf->flags & CORE_EMPTY ? 0 : w->line + 1, col = len ? (w->col < len ? w->col : len) + 1 : 0,
 		       v = win_vcol(e, w, NULL, NULL) + 1;
 		if (!col) snprintf(want, sizeof want, " %zu,0-1 ", l);
@@ -74,6 +75,17 @@ static int status_row(Editor *e, int r, const char *row)
 		int plus = !!strstr(part, "[+]");
 		if (plus != core_modified(w->buf) && (plus || !strchr(part, '<'))) return 0;
 		if (strstr(part, want)) return 1;
+		/* "%V" shows w_virtcol, which the core keeps only for j and k:
+		   curs_columns() sets it to w_leftcol on a closed fold, and with
+		   the cursor line concealed ('concealcursor' "n") win_line() marks
+		   it valid without computing it (drawline.c, "correct the cursor
+		   column"), so it can be the one before; there the line and byte
+		   column only */
+		const char *at;
+		int stale = (w->fold && fold_closed(w->fold, w->line, &f1, &f2))
+		         || (w->conceal && w->buf->concealcursor && strchr(w->buf->concealcursor, 'n'));
+		snprintf(want, sizeof want, " %zu,%zu", l, col);
+		if (stale && (at = strstr(part, want))) return at[strlen(want)] == ' ' || at[strlen(want)] == '-';
 		/* a ruler cut by the window's width ('<' before it) is not compared */
 		for (const char *p = part; *p; p++) {
 			unsigned long x, y;
@@ -198,7 +210,7 @@ static void token(Editor *e, Grid *g, const char *t)
 	      : !strcmp(p, "C-f") ? 6 : !strcmp(p, "C-b") ? 2 : 0;
 	const char *ks = k ? NULL : !strcmp(p, "zt") ? "zt" : !strcmp(p, "zz") ? "zz" : !strcmp(p, "zb") ? "zb"
 	      : !strcmp(p, "H") ? "H" : !strcmp(p, "M") ? "M" : !strcmp(p, "L") ? "L"
-	      : !strcmp(p, "gj") ? "gj" : !strcmp(p, "gk") ? "gk" : NULL;
+	      : !strcmp(p, "gj") ? "gj" : !strcmp(p, "gk") ? "gk" : *p == 'z' && strchr("coaMR", p[1]) && !p[2] ? p : NULL;
 	if (!k && !ks) { fprintf(stderr, "unknown token %s\n", t); exit(2); }
 	for (const char *c = t; c < p; c++) keys_feed(e, *c, 0);
 	if (k) keys_feed(e, k, 0);

@@ -772,9 +772,11 @@ static void drawn(Editor *e, Win *w)
 	for (int again = w == e->win; ; again = 0) {
 		Bot b = comp_botline(w);
 		lnr n = nlines(w);
-		/* the filler rows below the last line are drawn, not empty */
+		/* the filler rows below the last line are drawn, not empty;
+		   filler that reaches the window's end leaves win_line() a row
+		   past it (wlv.row == endrow), so set_empty_rows() gives -1 */
 		int f = b.bot == n ? fill(w, b.bot) : 0;
-		b.empty -= f < b.empty ? f : b.empty;
+		if (f && b.empty > 0) b.empty = f < b.empty ? b.empty - f : -1;
 		/* a last line cut off ("@@@"): set_empty_rows() before w_botline
 		   is set, so with the filler of the line below the one before
 		   this frame (measured: Neovim draws once per command, with or
@@ -846,11 +848,18 @@ static void scroll_to_fraction(Editor *e, Win *w, int prev_height)
 			}
 		} else if (sline > 0) {
 			while (sline > 0 && l > 0) {
+				folded(w, l, &l, NULL);
+				if (l == 0) {   /* the first line is in a closed fold */
+					line_size = 1;
+					sline--;
+					break;
+				}
 				l--;
 				line_size = plines_lim(w, l, 1) + (l == (lnr)w->top ? w->frame->s.topfill : fill(w, l));
 				sline -= line_size;
 			}
 			if (sline < 0) {
+				folded(w, l, NULL, &l);
 				l++;
 				wrow -= line_size + sline;
 			} else if (sline > 0) {
@@ -1053,6 +1062,8 @@ static int scrollup(Editor *e, Win *w, long count)
 			if (todo > 1 && sms) size = linesize(w, l);
 		}
 	}
+	/* zb can leave the top past the last line, on the filler below it */
+	if ((lnr)w->top > n - 1) w->top = (size_t)(n - 1);
 	check_topfill(w, 0);
 	s->bot += w->top - top0;       /* approximate w_botline */
 	if (s->bot > (size_t)n) s->bot = (size_t)n;

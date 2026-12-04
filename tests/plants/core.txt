@@ -30,7 +30,7 @@ core: an undo group takes its neighbour's marks (test_core_undo)~test TESTS=core
 core: marks kept for 3 undo groups only (test_core_undo)~test TESTS=core_undo~~src/core/core.c~enum { UMARKS_MAX = 2000, UMARKS_TRIM = 64 };~enum { UMARKS_MAX = 3, UMARKS_TRIM = 64 };
 core: a save leaves the outside-change flag set (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = 0;¶~	b->saved_seq = undo_seq(b->undo);¶
 core: CTRL-^ onto column 0 wants column 0 even without a position (test_core_screens)~test TESTS=core_screens~~src/core/core.c~	if (how == ENTER_ALT && !w->col && pos) w->want = 0;~	if (how == ENTER_ALT && !w->col) w->want = 0;
-core: scroll_cursor_halfway() drops skipcol without smoothscroll (test_core_screens)~test TESTS=core_screens~~src/core/move.c~	if (p_sms && w->wrap) w->skipcol = 0;¶	w->frame->s.topvalid = 1;~	w->skipcol = 0;¶	w->frame->s.topvalid = 1;
+core: scroll_cursor_halfway() drops skipcol without smoothscroll (test_core_screens)~test TESTS=core_screens~~src/core/move.c~	if (p_sms && w->wrap) w->skipcol = 0;¶	w->frame->s.topfill = topfill;~	w->skipcol = 0;¶	w->frame->s.topfill = topfill;
 core: core_vcol counts a byte inside a cluster to its end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~i < n && i + (k = uni_glen(s, n, i)) <= col; i += k)~i < col && i < n && (k = uni_glen(s, n, i)); i += k)
 core: the cursor line's height less skipcol (test_core_screens)~test TESTS=core_screens~~src/core/move.c~b.cheight = plines_full(w, cur, NULL, 1);~b.cheight = k;
 core: the sideways scroll redone for an unmoved cursor (test_core_screens)~test TESTS=core_screens~~src/core/move.c~		int valid = s->sideok && s->sline~		int valid = s->sideok == 2 && s->sline
@@ -78,7 +78,7 @@ core: a heading's background drawn past a grid smaller than its window (test_cor
 core: a group the keys open saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~"", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);~"", 0, "", 0, c, b->flags)) umarks_new(b, seq ? undo_seq(b->undo) : undo_seq(b->undo), snap);
 core: a group an edit opens saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~				umarks_new(b, seq, snap);~				(void)seq;
 core: a group's marks are saved again at each of its edits (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (undo_seq(b->undo) == seq) return;~	if (seq == (unsigned long)-1) return;
-core: the view is looked at again only when drawn (test_core_contract)~test TESTS=core_contract~~src/core/move.c~MODE_CMDLINE) drawn(e, e->win);~MODE_CMDLINE) (void)0;
+core: the view is looked at again only when drawn (test_core_contract)~test TESTS=core_contract~~src/core/move.c~&& !e->ks.pending) drawn(e, e->win);~&& !e->ks.pending) (void)0;
 core: a block ends at the cursor's column, not the wider end's (test_core_visual)~test TESTS=core_visual~~src/core/draw.c~(b > d ? b : d) + 1;~b + 1;
 core: no blank cell where the area starts at a line's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~drawn == 1 && (v > skip ? from == v : from <= skip)~drawn == 1 && (v > skip ? from == v + 1 : from <= skip)
 core: the cursor's cell is in the Visual area (test_core_visual)~test TESTS=core_visual~~src/core/draw.c~	if (w == cw && l == cw->line) {~	if (w == cw && l == cw->line + 1) {
@@ -283,7 +283,7 @@ core: foldtext() reads past a comment start on a fold's last line but one (test_
 core: a scrolldown leaves the cursor inside a closed fold (test_core_fold)~test TESTS=core_fold~~src/core/move.c~		w->line = fold_first(w, w->line);¶		coladvance(e, w);~		coladvance(e, w);
 core: scroll_to_fraction leaves a top line inside a closed fold (test_core_fold)~test TESTS=core_fold~~src/core/move.c~	folded(w, l, &l, NULL);        /* the first of a closed fold */¶~
 core: a buffer entered again keeps the levels it was left with (test_core_fold)~test TESTS=core_fold~~src/core/core.c~if ((w->fold = fold_dup(f, w))) fold_update(w->fold, 0, n, n);~w->fold = fold_dup(f, w);¶		(void)n;
-core: an edit outside Insert mode leaves the folds for the parse (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);~
+core: an edit outside Insert mode leaves the folds for the parse (test_core_fold)~test TESTS=core_fold~~src/core/core.c~		core_folds(e, b, L, L + i + 1);~
 core: a join updates its folds only after the adjust (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);~
 core: a closed frame leaks its windows' folds (test_core_fold)~test TESTS=core_fold~~src/core/win.c~wn = w->next; fold_free(w->fold); free(w); }~wn = w->next; free(w); }
 core: SPC 5 m leaks the moved window's own folds (test_core_fold)~test TESTS=core_fold~~src/core/win.c~	fold_free(n->fold);   /* SPC 5 m copies over a split's own copy */~	(void)0;
@@ -343,7 +343,7 @@ core: CTRL-E onto a line shows none of its filler (virt trace)~test TESTS=core_s
 core: cursor_correct() leaves out the filler above the top line (virt trace)~test TESTS=core_screens~~src/core/move.c~	int above = w->frame->s.topfill, below = b.filler;~	int above = 0, below = b.filler;
 core: cursor_correct() leaves out the filler between lines (virt trace)~test TESTS=core_screens~~src/core/move.c~			if (top < bot) above += fill(w, top + 1);~			(void)0;
 core: the cursor row leaves out its line's filler (virt trace)~test TESTS=core_screens~~src/core/move.c~	wrow += w->line == w->top ? w->frame->s.topfill : fill(w, (lnr)w->line);~	wrow += w->line == w->top ? w->frame->s.topfill : 0;
-core: the filler below the last line counts as empty (virt trace)~test TESTS=core_screens~~src/core/move.c~		b.empty -= f < b.empty ? f : b.empty;~		(void)f;
+core: the filler below the last line counts as empty (virt trace)~test TESTS=core_screens~~src/core/move.c~		if (f && b.empty > 0) b.empty = f < b.empty ? b.empty - f : -1;~		(void)f;
 core: M counts the filler above the window (virt trace)~test TESTS=core_screens~~src/core/move.c~			int used = w->frame->s.topfill - fill(w, (lnr)w->top), half~			int used = 0, half
 core: M puts the middle filler's line below (virt trace)~test TESTS=core_screens~~src/core/move.c~				if (k > 0 && used + fill(w, (lnr)w->top + k) / 2 >= half) { k--; break; }~				(void)0;
 core: zt shows all the filler above the line (virt trace)~test TESTS=core_screens~~src/core/move.c~		if (*tf > 0 && extra > off) *tf = *tf - (extra - off) > 0 ? *tf - (int)(extra - off) : 0;~		(void)0;
@@ -362,8 +362,12 @@ core: "@@@" counts the filler of the new w_botline (virt trace)~test TESTS=core_
 core: a count redraws before its command (virt trace)~test TESTS=core_screens~~src/core/move.c~MODE_CMDLINE && !e->ks.pending) drawn~MODE_CMDLINE) drawn
 core: a split forgets the top filler (virt trace)~test TESTS=core_screens~~src/core/win.c~	n->frame->s.topfill = o->frame->s.topfill;~	(void)0;
 core: a window without text room counts no filler (virt trace)~test TESTS=core_screens~~src/core/move.c~l, cols > 1 ? cols : 1, 255,~l, cols, 255,
-core: the filler is drawn over the next window (virt trace)~test TESTS=core_screens~~src/core/draw.c~	if (w->w > win_numw(w)) image_put(~	image_put(
+core: the filler is drawn over the next window (virt trace)~test TESTS=core_screens~~src/core/draw.c~	if (k && w->w > nw) image_put(~	if (k) image_put(
 core: no "<<<" on a filler row (virt trace)~test TESTS=core_screens~~src/core/draw.c~	if (r == 0 && w->skipcol) wputs(g, w, 0, 0, "<<<", FACE_NON_TEXT);~	(void)0;
-core: the filler rows are not drawn (virt trace)~test TESTS=core_screens~~src/core/draw.c~	if (w->w > win_numw(w)) image_put(~	if (0) image_put(
+core: the filler rows are not drawn (virt trace)~test TESTS=core_screens~~src/core/draw.c~	if (k && w->w > nw) image_put(~	if (0) image_put(
 core: no "<<<" without wrap (test_core_screens)~test TESTS=core_screens~~src/core/draw.c~put_number(g, w, r, l, w->skipcol && l == w->top && r == 0);~put_number(g, w, r, l, w->wrap && w->skipcol && l == w->top && r == 0);
 core: an edit keeps a skipcol past the top line's end (test_core_screens)~test TESTS=core_screens~~src/core/move.c~		w->skipcol = 0;¶}¶¶/* update_topline() */~		(void)0;¶}¶¶/* update_topline() */
+core: filler that reaches the window's end leaves no row empty, not -1 (virt trace)~test TESTS=core_screens~~src/core/move.c~b.empty - f : -1;~b.empty - f : 0;
+core: scroll_to_fraction() counts a closed fold's lines one by one (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, &l, NULL);¶				if (l == 0) {~				if (l == 0) {
+core: scroll_to_fraction() puts the top line inside a closed fold (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, NULL, &l);¶				l++;~				l++;
+core: zM in a window without folds keeps the view as it was (virt trace)~test TESTS=core_screens~~src/core/core.c~if (op >= FOLD_OPEN_ALL && op != FOLD_VIEW) win_invalidate(e->win);~(void)op;

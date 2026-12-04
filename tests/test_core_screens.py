@@ -47,6 +47,8 @@ def gen_text(r):
         lines.append(ind + ' '.join(r.choice(WORDS) for _ in range(r.randint(0, r.choice([3, 12])))))
         # an image link, often, of 1 to 12 rows (more than a small window)
         if VIRT and r.random() < .3: lines[-1] = r.choice(['', 'x ']) + '[[file:p%d.png]]' % r.randint(1, 12)
+        # and a headline, whose subtree folds (closed below level 1)
+        elif VIRT and r.random() < .2: lines[-1] = '*' * r.randint(1, 3) + ' h'
     return '\n'.join(lines) + ('\n' if lines and r.random() < .9 else '')
 
 def gen_tokens(r, nfiles):
@@ -68,7 +70,8 @@ def gen_tokens(r, nfiles):
         elif c < .5 or (VIRT and r.random() < .5):
             # with images CTRL-E and CTRL-Y land inside the filler rows
             toks.append(r.choice(['C-e', 'C-y', 'C-d', 'C-u', 'C-f', 'C-b', 'zt', 'zz', 'zb',
-                                  'H', 'M', 'L', 'gj', 'gk'] + ['C-e', 'C-y'] * 4 * VIRT))
+                                  'H', 'M', 'L', 'gj', 'gk'] + ['C-e', 'C-y'] * 4 * VIRT
+                                 + ['zc', 'zo', 'za', 'zM', 'zR'] * VIRT))
             if cnt and toks[-1][0] != 'z': toks[-1] = cnt + toks[-1]
         elif c < .55:
             toks.append(r.choice(['wrap', 'nowrap']))
@@ -149,23 +152,31 @@ vim.o.columns = c.cols
 -- unloaded buffer loses them): setting a mark makes Neovim look at the
 -- view again (measured: a CTRL-E into the filler undone)
 local ns = vim.api.nvim_create_namespace('virt')
--- an Org window has folds in the core (foldexpr, none closed in these
--- texts), which take Neovim's fold paths (hasAnyFolding())
+-- an Org window folds as the core's (orgfx_foldexpr: a headline's stars
+-- start a fold of that level, 0 before the first; 'foldlevel' 1)
+function ORGFOLD()
+  for l = vim.v.lnum, 1, -1 do
+    local s = vim.fn.getline(l):match('^(%*+) ')
+    if s then return (l == vim.v.lnum and '>' or '') .. #s end
+  end
+  return 0
+end
 if c.virt then
   vim.o.conceallevel = 2
   vim.o.concealcursor = 'n'
-  vim.cmd('setlocal foldmethod=expr foldexpr=0')
-  vim.api.nvim_create_autocmd('BufWinEnter', {pattern = '*.org', command = 'setlocal foldmethod=expr foldexpr=0'})
+  -- global and local: a buffer opened later takes the global values (an
+  -- autocommand would not run, inside VimEnter's)
+  vim.cmd('set foldmethod=expr foldexpr=v:lua.ORGFOLD() foldlevel=1')
 end
 local function virt()
   if not c.virt then return end
-  -- Org hides a link's brackets (org-link-descriptive), as the core
+  -- Org hides a whole link's brackets (org-link-descriptive), as the core
   -- does at conceallevel 2, concealcursor "n" (Org buffers)
   for _, w in ipairs(vim.api.nvim_list_wins()) do
     local org = vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(w)):match('%.org$') ~= nil
     local m = vim.w[w].virtm
     if org and not m then
-      vim.w[w].virtm = vim.fn.matchadd('Conceal', '\\[\\[\\|\\]\\]', 10, -1, {conceal = '', window = w})
+      vim.w[w].virtm = vim.fn.matchadd('Conceal', '\\[\\[\\ze[^]]*\\]\\]\\|\\(\\[\\[[^]]*\\)\\@<=\\]\\]', 10, -1, {conceal = '', window = w})
     elseif m and not org then
       vim.fn.matchdelete(m, w)
       vim.w[w].virtm = nil
@@ -256,6 +267,14 @@ for i, ks in ipairs(c.keys) do
   -- nothing; a terminal resize (screen_resize()) cannot fail, so the C
   -- side, which resizes, skips it
   if vim.v.errmsg:match('^E593') then nop[#nop + 1] = i end
+  -- Neovim leaves expr folds alone in Insert mode; nvim-orgmode's
+  -- treesitter foldexpr catches up at InsertLeave (the core's
+  -- core_update), an autocommand that cannot run inside VimEnter's
+  if c.virt then
+    for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      vim._foldupdate(w, 0, vim.api.nvim_buf_line_count(vim.api.nvim_win_get_buf(w)))
+    end
+  end
   out[#out + 1] = captured or screen()
   mk[#mk + 1] = cmarks or marks()
 end
