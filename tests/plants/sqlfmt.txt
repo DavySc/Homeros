@@ -4,7 +4,7 @@
 sqlfmt: lint shown as information, not a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3~bm_rule_is_lint(r) && r != BM_VERSION ? 3 : 3
 sqlfmt: a finding covers one byte, not its word (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~while (z < len && word((unsigned char)s[z])) z++;~if (z < len && word((unsigned char)s[z])) z++;
 sqlfmt: a statement with two parse findings counted twice as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~&& f[i].at != at) kept++~&& (f[i].at != at || 1)) kept++
-sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, NULL, 0, a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, NULL, 0, a, z, &oa, &oz))) return -1;
+sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz))) return -1;
 sqlfmt: the message lacks its fix (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (f[i].fix) str_addf(&m, "; fix: %s", f[i].fix);~
 sqlfmt: no statements for completion (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~*u = units;~*u = NULL;
 lsp: a .sql buffer is not checked again after a change (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~loop_timer(lint, d, 400); return; }~loop_timer(lint, d, -1); return; }
@@ -12,3 +12,21 @@ lsp: a .sql buffer is checked on every change, not 400 ms after the last (test_s
 lsp: a save does not check at once (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ return; }
 lsp: a closed file's pending check still runs (test_sqlfmt_lsp, ASan)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	if (builtin(s)) loop_timer(lint, d, -1);~
 lsp: no built-in server for .sql (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	{ "sql", "sql", bombus_argv, no_roots, 0 },~	{ "nosql", "sql", bombus_argv, no_roots, 0 },
+sqlfmt: a text with NUL bytes is not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r <= BM_ENCODING || r == BM_FORMAT ? 1~r <= BM_UNCLOSED || r == BM_FORMAT ? 1
+sqlfmt: newer T-SQL shown as a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2~bm_rule_is_lint(r) ? 2
+sqlfmt: a word stops at a letter past ASCII (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '#' || c >= 0x80; }~c == '#'; }
+sqlfmt: a word stops at @ (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '_' || c == '@' ||~c == '_' ||
+sqlfmt: the indent message lacks the columns (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r == BM_INDENT && f[i].want >= 0~r == -1 && f[i].want >= 0
+sqlfmt: the long-line message lacks the length (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r == BM_LONG && f[i].have >= 0~r == -1 && f[i].have >= 0
+lsp: the timed check does not redraw (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~d->diag = (Set){ v, n, n, d->ver };¶	core_changed = 1;~d->diag = (Set){ v, n, n, d->ver };
+lsp: a save leaves the pending check to run too (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ lint(d); return; }
+lsp: a command without edits checks again (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ d->chg.n = 0; loop_timer(lint, d, 400); return; }~{ loop_timer(lint, d, 400); return; }
+lsp: every edit of a long command moves every finding (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n > 1 << 30
+sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~&& S[i]->spec.name[0]) return kind(&S[i]->spec);~&& S[i]->spec.name[0]) return 0;
+sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&s->spec)) lsp_restart(b->lsp);~if (0) lsp_restart(b->lsp);
+sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
+sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~.db2 = a[1][0] == 'd',~.db2 = 0,
+sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? 0
+sql: a Db2 for i connection is dialled (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2) {~if (0) {
+sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_OPT_DB2~d == 'd' ? 0
+sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n++] = (LspDiag){ a, z, z, sev, m.s };~z += z == len, d[n++] = (LspDiag){ a, z, z, sev, m.s };

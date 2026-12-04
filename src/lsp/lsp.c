@@ -71,7 +71,7 @@ typedef struct { LspDiag *v; int n, cap; long ver; } Set;   /* ver: the version 
    while the document was version v. */
 typedef struct { size_t l, c; } Pos;
 typedef struct { long v; Pos s, e, i; } Ed;
-enum { LOG = 4096 };
+enum { LOG = 4096, EDITS = 8 };
 
 typedef struct Srv {
 	const LspServer *def;
@@ -442,11 +442,16 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 {
 	if (!d) return;
 	d->t = t;
+	/* Bombus's findings are made again 400 ms after the command (chg.n
+	   counts its edits): past a few edits they are dropped, not moved, as
+	   moving every finding through each edit of a :%s costs edits times
+	   findings (PR 214's review: 499 ms against 27 on sp_Blitz.sql) */
+	if (builtin(d->s) && ++d->chg.n > EDITS) { if (d->diag.n) clear(&d->diag), core_changed = 1; return; }
 	shift_set(&d->diag, pos, ndel, nins);
 	shift_set(&d->prog, pos, ndel, nins);
 	shift_set(&d->done, pos, ndel, nins);
 	shift_set(&d->tok, pos, ndel, nins);
-	if (builtin(d->s)) { d->chg.n = 1; return; }   /* changed: lsp_flush checks it again */
+	if (builtin(d->s)) return;
 	Ed e = { d->ver, { 0, 0 }, { 0, 0 }, { 0, 0 } };
 	where(t, pos, &e.s.l, &e.s.c);
 	where(t, pos + ndel, &e.e.l, &e.e.c);

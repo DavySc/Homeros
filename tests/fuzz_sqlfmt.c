@@ -2,7 +2,10 @@
    input, raw bytes included.  The result differs from the text only in
    spaces, tabs, line breaks and letter case, and when no statement was
    kept as written, formatting it again changes nothing (a kept statement's
-   neighbours may lay out differently once it is kept). */
+   neighbours may lay out differently once it is kept).  Its findings
+   (sqlfmt_check, run on every .sql buffer) are in order, each a word or one
+   byte inside the text, and its statements (sqlfmt_units) are in order and
+   apart. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +30,17 @@ static size_t fmt(const char *s, size_t n, char *o)
 	size_t a = 0, z = n, m;
 	const char *r;
 	if ((kept = sqlfmt(t, &a, &z, &r, &m)) < 0 || a > z || z > n || n - (z - a) + m > OUT) abort();
+	LspDiag *v;
+	size_t (*u)[2], nu = sqlfmt_units(t, &u);
+	int nv = sqlfmt_check(t, &v);
+	if (nv < 0) abort();
+	for (int i = 0; i < nv; i++) {
+		if (v[i].a > v[i].z || v[i].z > n || v[i].fz != v[i].z || v[i].sev < 1 || v[i].sev > 3 || !v[i].msg) abort();
+		if ((i && v[i].a < v[i - 1].a) || (v[i].a == v[i].z && v[i].a < n)) abort();
+		free(v[i].msg);
+	}
+	free(v);
+	for (size_t i = 0; i < nu; i++) if (u[i][0] >= u[i][1] || u[i][1] > n || (i && u[i][0] < u[i - 1][1])) abort();
 	memcpy(o, s, a);
 	memcpy(o + a, r, m);
 	memcpy(o + a + m, s + z, n - z);

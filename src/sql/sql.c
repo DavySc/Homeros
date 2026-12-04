@@ -13,6 +13,7 @@
 #include "core.h"
 #include "file.h"
 #include "loop.h"
+#include "lsp.h"
 #include "match.h"
 #include "tools.h"
 #include "uni.h"
@@ -22,10 +23,11 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int pg, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names */
+typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: the dialect only (sql_dialect) */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
+	const Text *t;          /* the query buffer's text, for sql_dialect (never read through) */
 	Spec spec;              /* the connection, spec.name[0] 0 until one is found */
 	Db db;
 	int fd, kill;           /* what the loop watches: db_net's and Postgres's cancel, -1 none */
@@ -390,8 +392,9 @@ static int whole(Sess *s)
 
 /* The connections file's line for name, or with name "" the connection of
    the longest "dir" line holding path.  A line is
-     name mssql|pg host[:port] user database [trust] [pass=...]
-   (user - : the Windows login, SQL Server's from Windows; database - :
+     name mssql|pg|db2 host[:port] user database [trust] [pass=...]
+   (db2: the dialect of its files, sql_dialect, Db2 for i running no
+   queries yet; user - : the Windows login, SQL Server's from Windows; database - :
    the server alone, its default database), and name/db is name's with
    database db.  With all, every connection's name goes there, each ended by
    a 0 (the picker's list), and o is not set
@@ -458,12 +461,12 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				if (file_full(t, d)) snprintf(d, sizeof d, "%s", t);   /* the buffer's name's form (C:\ on Windows) */
 				size_t n = strlen(d);
 				if (path && n > best && !strncmp(path, d, n) && (sep(path[n]) || sep(d[n - 1]))) best = n, snprintf(want, sizeof want, "%s", a[2]);
-			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg"))) {
+			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2"))) {
 				if (all) {
 					if (str_add(all, a[0], strlen(a[0]) + 1)) break;
 					continue;
 				}
-				*o = (Spec){ .pg = a[1][0] == 'p', .alone = !db && !strcmp(a[4], "-"), .bare = host };
+				*o = (Spec){ .pg = a[1][0] == 'p', .db2 = a[1][0] == 'd', .alone = !db && !strcmp(a[4], "-"), .bare = host };
 				memcpy(o->name, want, sizeof want);
 				/* host, host:port, [IPv6] or [IPv6]:port; SSMS's host,port too */
 				char *cm = strrchr(a[2], ',');
@@ -481,7 +484,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				snprintf(o->db, sizeof o->db, "%s", db ? db : strcmp(a[4], "-") ? a[4] : o->pg ? "postgres" : "");   /* Postgres needs one: libpq's default */
 				o->trust = !strcmp(x, "trust");
 				memcpy(o->pass, pass, sizeof pass);
-				if (!o->pg && !*o->pass && strcmp(o->user, "-")) { core_msg(E, "sql: %s has no pass= (an empty password is a failed login on the server)", o->name); return -1; }   /* user "-": the Windows login */
+				if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-")) { core_msg(E, "sql: %s has no pass= (an empty password is a failed login on the server)", o->name); return -1; }   /* user "-": the Windows login */
 				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }
 				return 0;
 			}
@@ -502,6 +505,7 @@ static void wake(void *ctx, int fd);
    error set (the caller closes d once it has read it: db_close clears it) */
 static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 {
+	if (c->db2) { d->pg = 0, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i runs no queries yet", c->name); return -1; }
 	int r = db_open(d, c->pg, c->host, c->port, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
 	Net *n = db_net(d);
 	if (r || loop_watch(n->fd, fn, ctx)) {
@@ -789,6 +793,9 @@ int sql_results(Editor *e)
 	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s);
 }
 
+/* the dialect of connection c (sql_dialect) */
+static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
@@ -812,7 +819,9 @@ int sql_connect(Editor *e, const char *name)
 	Cat *k = cat(name, 0);
 	if (k) uncat(k, 0);   /* read again at its next login: the file may name another server now */
 	drop(s);
-	s->spec = c;
+	int was = kind(&s->spec);
+	s->spec = c, s->t = e->buf->text;
+	if (kind(&c) != was) lsp_restart(e->buf->lsp);   /* checked again in its dialect */
 	core_msg(e, "sql: %s (%s%s)%s", c.name, c.host, c.trust ? ", trust" : "", c.alone ? ": its databases come in the picker" : "");
 	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), catread(&c);
 	return 0;
@@ -830,16 +839,19 @@ int sql_disconnect(Editor *e)
 
 /* b's session with its connection, or NULL; the folder's looked up once,
    with no message (completion or the status line asked, not Davy) */
+
 static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
 	char m[sizeof E->msg];
 	Spec c;
+	if (s) s->t = b->text;
 	if (s && !s->spec.name[0] && !s->looked) {
 		memcpy(m, E->msg, sizeof m);
 		if (!lookup("", b->full, &c, NULL)) s->spec = c;
 		memcpy(E->msg, m, sizeof m);
 		s->looked = 1;
+		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
 	}
 	return s && s->spec.name[0] ? s : NULL;
 }
@@ -948,4 +960,10 @@ int sql_declare(Editor *e, const char *arg)
 	W = NULL;
 	size_t len = text_len(core_buf_find(e, s->nr)->text);   /* no key came between, but a reload from disk may have */
 	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len);   /* the F5 whose prompt this answers */
+}
+
+int sql_dialect(const Text *t)
+{
+	for (size_t i = 0; i < nS; i++) if (S[i]->t == t && S[i]->spec.name[0]) return kind(&S[i]->spec);
+	return 0;
 }

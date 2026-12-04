@@ -56,6 +56,24 @@ static size_t squeeze(const char *s, size_t n, char *o)
 	return k;
 }
 
+/* text s's findings hold one at byte a over [a, z), of severity sev,
+   whose message starts with msg */
+static void finding(const char *s, size_t n, size_t a, size_t z, int sev, const char *msg)
+{
+	Text *t = text_new(s, n);
+	LspDiag *v;
+	int nv = sqlfmt_check(t, &v), ok = 0;
+	CHECK(t && nv >= 0);
+	for (int i = 0; i < nv; i++) {
+		ok |= v[i].a == a && v[i].z == z && v[i].fz == z && v[i].sev == sev && !strncmp(v[i].msg, msg, strlen(msg));
+		free(v[i].msg);
+	}
+	free(v);
+	text_free(t);
+	if (!ok) fprintf(stderr, "no finding %zu-%zu %d \"%s\" in:\n", a, z, sev, msg), show(s, n);
+	CHECK(ok);
+}
+
 static const char *const soup[] = {
 	"select", "FROM", "where", "join", "Left", "on", "and", "or", "not", "group", "by", "order", "insert",
 	"into", "values", "update", "set", "delete", "merge", "when", "then", "case", "else", "end", "begin",
@@ -107,6 +125,22 @@ int main(void)
 	got = fmt(bad, strlen(bad), 0, strlen(bad), &n);
 	CHECK(kept == 1 && eq(got, n, "select MyCol from t where a = 1 or b = 2\nselect (\n"));
 	text_free(t);
+	/* the extension's severities for the other rules (encoding an error,
+	   newer T-SQL information); a word holds letters past ASCII and @;
+	   the command's messages for indent and long lines */
+	finding("select 1\0\n", 10, 8, 9, 1, "encoding: NUL bytes");
+	const char *ver = "select 'a' || 'b', current_date\n";
+	finding(ver, strlen(ver), 11, 12, 3, "version: || is new");
+	finding(ver, strlen(ver), 19, 31, 3, "version: current_date is new");
+	const char *word = "select M\xc3\xbf" "col, @MyVar from t\n";
+	finding(word, strlen(word), 7, 13, 2, "caps: ");
+	finding(word, strlen(word), 15, 21, 2, "caps: capitals in a variable name");
+	const char *ind = "if 1 = 1\nbegin\n  select 1\nend\n";
+	finding(ind, strlen(ind), 17, 23, 3, "indent: indented 2, should be 4: a statement in a block");
+	static char lng[256];
+	memcpy(lng, "select ", 7), memset(lng + 7, 'a', 194), lng[201] = '\n';
+	finding(lng, 202, 0, 6, 2, "long: a line over 150 characters (201); fix: ");
+
 	/* one statement kept, though Bombus reports its parse problem twice */
 	const char *open = "SELECT 1\nBEGIN\nSELECT 2\nSELECT 'x";
 	got = fmt(open, strlen(open), 0, strlen(open), &n);

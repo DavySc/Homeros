@@ -1,7 +1,8 @@
 # Bombus, Davy's SQL formatter and linter (github.com/DavySc/Bombus), at the
 # commit Homeros is tested against.  To update: put the new commit in rev,
-# run src/sqlfmt/record.sh > tests/test_sqlfmt.txt, then `make check`
-# (build.mk fetches and builds the new commit by itself).
+# then (build.mk fetches and builds it; record.py re-records the cases)
+#   make build/bombus/libbombus.a && python3 -I src/sqlfmt/record.py > new && mv new tests/test_sqlfmt.txt
+# read `git diff tests/test_sqlfmt.txt`, and run `make check`.
 builtins.fetchGit {
   url = "https://github.com/DavySc/Bombus";
   rev = "2a99642490fcec48e15d5cadb16a5029f221d147";

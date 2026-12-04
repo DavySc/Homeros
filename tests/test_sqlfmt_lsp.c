@@ -1,10 +1,13 @@
 /* Bombus's findings as a .sql buffer's diagnostics (lsp.c's built-in
    server, sqlfmt_check): shown when the file opens, again 400 ms after
    the last change (Bombus's VS Code extension; edits before then move
-   the old ones with their characters, as a server's), at once on save,
-   and a closed file's pending check never runs. */
+   the old ones with their characters, as a server's, but a command of
+   more than 8 edits drops them), drawn again then, at once on save
+   (which cancels the pending check), and a closed file's pending check
+   never runs.  A check that ran is seen as a new array of diagnostics. */
 #include <string.h>
 #include "check.h"
+#include "core.h"
 #include "loop.h"
 #include "lsp.h"
 #include "text.h"
@@ -20,6 +23,7 @@ static int diags(LspDoc *d, size_t a, int *caps)
 }
 
 static long long ms(void) { return loop_now() / 1000000; }
+static void wait(int n) { for (long long t0 = ms(); ms() - t0 < n; ) loop_once(50); }
 
 int main(void)
 {
@@ -40,15 +44,37 @@ int main(void)
 	lsp_flush(d);
 	CHECK(diags(d, 16, &caps) == 1 && caps);
 	long long t0 = ms();
+	core_changed = 0;
 	while ((n = diags(d, 16, &caps)) == 1 && ms() - t0 < 2000) loop_once(50);
-	CHECK(n == 2 && caps && ms() - t0 >= 350);   /* and SELECT in capitals */
+	CHECK(n == 2 && caps && ms() - t0 >= 350 && core_changed);   /* and SELECT in capitals */
+	/* a command without edits checks nothing */
+	const LspDiag *v = lsp_diags(d, &n);
+	lsp_flush(d);
+	wait(600);
+	CHECK(lsp_diags(d, &n) == v);
+
+	/* 9 edits in one command: dropped until the check */
+	for (int i = 0; i < 9; i++) {
+		lsp_edit(d, t, 0, 0, " ", 1);
+		CHECK(!text_insert(t, 0, " ", 1));
+	}
+	lsp_flush(d);
+	CHECK(diags(d, 25, &caps) == 0);
+	wait(600);
+	CHECK(diags(d, 25, &caps) == 3 && caps);   /* and the indent */
+	lsp_edit(d, t, 0, 9, "", 0);
+	CHECK(!text_delete(t, 0, 9));
 
 	/* saved: checked at once (a line with capitals of its own after it) */
 	size_t end = text_len(t);
 	lsp_edit(d, t, end, 0, "select Foo from t\n", 18);
 	CHECK(!text_insert(t, end, "select Foo from t\n", 18));
+	lsp_flush(d);
 	lsp_saved(d);
 	CHECK(diags(d, end + 7, &caps) == 3 && caps);
+	v = lsp_diags(d, &n);
+	wait(600);
+	CHECK(lsp_diags(d, &n) == v);
 
 	/* a check pending when the file closes never runs (ASan: no use
 	   after free) */
@@ -56,8 +82,7 @@ int main(void)
 	CHECK(!text_insert(t, 0, "x", 1));
 	lsp_flush(d);
 	lsp_close(d);
-	t0 = ms();
-	while (ms() - t0 < 600) loop_once(100);
+	wait(600);
 	text_free(t);
 	puts("test_sqlfmt_lsp: ok");
 	return 0;

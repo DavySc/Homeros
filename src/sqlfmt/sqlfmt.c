@@ -8,12 +8,21 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include "bombus.h"
+#include "sql.h"
 #include "sqlfmt.h"
 #include "str.h"
 
 static char *src, *out;          /* the last call's text; bm_format's result for it */
 static size_t cap;
 static size_t (*units)[2];       /* bm_statements's for it */
+
+/* Bombus's options for t: its buffer's dialect (sql.h; the call is one
+   way: sql never calls the formatter) */
+static unsigned dialect(const Text *t)
+{
+	int d = sql_dialect(t);
+	return d == 'p' ? BM_OPT_PG : d == 'd' ? BM_OPT_DB2 : 0;
+}
 
 /* t's bytes, in src; NULL out of memory */
 static const char *load(const Text *t, size_t *n)
@@ -34,14 +43,14 @@ int sqlfmt(const Text *t, size_t *a, size_t *z, const char **res, size_t *n)
 	BmFinding *f;
 	const char *s = load(t, &len);
 	bm_free_text(NULL, out), out = NULL;
-	if (!s || bm_format(s, len, NULL, 0, &out, &on, &f, &nf)) return -1;
+	if (!s || bm_format(s, len, NULL, dialect(t), &out, &on, &f, &nf)) return -1;
 	/* a statement kept as written has a parse or format finding at its
 	   start (a statement that does not parse may have two there) */
 	int kept = 0;
 	for (size_t i = 0; i < nf; i++)
 		if ((f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT) && f[i].at != at) kept++, at = f[i].at;
 	bm_free_findings(NULL, f);
-	if (bm_edit(s, len, out, on, NULL, 0, a, z, &oa, &oz)) return -1;
+	if (bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz)) return -1;
 	*res = out ? out + oa : "", *n = oz - oa;   /* an empty result may have no bytes */
 	return kept;
 }
@@ -52,7 +61,7 @@ size_t sqlfmt_units(const Text *t, size_t (**u)[2])
 	const char *s = load(t, &len);
 	bm_free_spans(NULL, units), units = NULL;
 	*u = NULL;
-	if (!s || bm_statements(s, len, NULL, 0, &units, &n)) return 0;
+	if (!s || bm_statements(s, len, NULL, dialect(t), &units, &n)) return 0;
 	*u = units;
 	return n;
 }
@@ -67,13 +76,13 @@ int sqlfmt_check(const Text *t, LspDiag **v)
 	size_t len, nf;
 	BmFinding *f;
 	const char *s = load(t, &len);
-	if (!s || bm_check(s, len, NULL, 0, &f, &nf, NULL)) return -1;
+	if (!s || bm_check(s, len, NULL, dialect(t), &f, &nf, NULL)) return -1;
 	LspDiag *d = nf ? malloc(nf * sizeof *d) : NULL;
 	int n = 0;
 	for (size_t i = 0; d && i < nf; i++) {
 		size_t a = f[i].at, z = a;
 		while (z < len && word((unsigned char)s[z])) z++;
-		if (z == a && z < len) while (++z < len && ((unsigned char)s[z] & 0xC0) == 0x80) ;
+		if (z == a && z < len) z++;   /* not a word byte: so not UTF-8's lead or continuation */
 		/* the extension's severities: what does not parse an error, lint
 		   (what only the author can change) a warning, the rest (what
 		   formatting fixes; newer T-SQL) information */
