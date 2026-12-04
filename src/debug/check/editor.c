@@ -64,19 +64,19 @@ int main(int argc, char **argv)
 	WANT(e.win->line == 11 && debug_sign(e.buf, 11) == 2 && !strcmp(e.buf->path, "Tour.c") && buffers() == 2);
 	WANT(shown("tour.exe!main() Line 12") && shown("pair") && shown("{1, 'b' (98), 3.0}  Pair"));
 	WANT(!debug_watch(&e, "pair.a + 1") && shown("pair.a + 1  2 ") && !strcmp(e.buf->path, "Tour.c"));
-	static const struct { int key, line; } steps[] = {{KEY_F10, 13}, {KEY_F11, 5}, {KEY_S_F11, 13}, {KEY_F11, 5}};
-	for (int i = 0; i < 4; i++) {
+	static const struct { int key, line; } steps[] = {{KEY_F10, 13}, {KEY_F11, 5}, {KEY_S_F11, 13}, {KEY_F11, 14}, {KEY_F11, 5}};
+	for (int i = 0; i < 5; i++) {
 		e.msg[0] = 'x', e.msg[1] = 0;
 		WANT(debug_key(&e, steps[i].key));
 		for (int k = 0; k < 400 && e.msg[0] == 'x'; k++) loop_once(50);
 		WANT(e.win->line + 1 == (size_t)steps[i].line && debug_sign(e.buf, e.win->line) == 2);
 	}
 	/* in twice(), called from line 13: Switch To Frame main, from the Call Stack's second line */
-	WANT(shown("tour.exe!twice() Line 5\n  tour.exe!main() Line 13"));
+	WANT(shown("tour.exe!twice() Line 5\n  tour.exe!main() Line 14"));
 	into();
 	core_goto(&e, 2, 0);
-	WANT(debug_key(&e, KEY_ENTER) && e.buf->path && !strcmp(e.buf->path, "Tour.c") && e.win->line == 12 && debug_sign(e.buf, 12) == 2);
-	WANT(shown("\xe2\x86\x92 tour.exe!main() Line 13") && shown("total"));
+	WANT(debug_key(&e, KEY_ENTER) && e.buf->path && !strcmp(e.buf->path, "Tour.c") && e.win->line == 13 && debug_sign(e.buf, 13) == 2);
+	WANT(shown("\xe2\x86\x92 tour.exe!main() Line 14") && shown("total"));
 	WANT(debug_key(&e, KEY_F5));
 	until("ended with code");
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F10); i++) loop_once(50);   /* the session's end comes after the message */

@@ -28,7 +28,7 @@
 #endif
 
 enum { BREAKPOINTS = 64, STACK = BREAKPOINTS, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the stack of a stop, a table's rows */
-enum { NONE, BUSY, STOPPED };   /* no session; a command is out and its event not in; the program stands still */
+enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
 enum { WATCHES = 32 };
 
 static Session s;
@@ -139,19 +139,6 @@ static void stood(Editor *e, const AskFrame *f)
 	core_changed = 1;
 }
 
-/* Where row r is in the rows open, v->count when it is not (view.c's opened(): debug.c may not call the engine's
-   side, rule 4, and the rows open are the editor's to keep, ask.h) */
-static uint32_t opened(const View *v, const ViewRow *r)
-{
-	uint32_t i = 0;
-	while (i < v->count && (v->open[i].parent != r->parent || v->open[i].child != r->child)) i += 1;
-	return i;
-}
-
-/* Whether a row has parts to open into: a record, an array, an address (what view_rows opens; hypothesis: a value of
-   view_value's never starts with { or [ otherwise, and only an address's type has a *) */
-static int opens(const AskRow *r) { return (r->value[0] && strchr("{[", r->value[0])) || strchr(r->type, '*'); }
-
 /* The tables at the frame looked at: the variables in its scopes (Locals) and what is watched (Watch 1), each with its
    open rows; their answers come in that order, after any asked before.  One look at a time: keys faster than the
    engine answers would fill the commands' queue, which push() does not survive; the last one asked meanwhile goes
@@ -169,18 +156,13 @@ static void look(void)
 	}
 }
 
-/* The windows' buffer in a window below the code unless one shows it, the cursor staying (as :make's, tools/make.c
-   show()); NULL when no window can be made (msg set) */
-static Buf *show(Editor *e)
+/* The windows' buffer in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
+static int show(Editor *e)
 {
-	Buf *b = pane ? core_buf_find(e, pane) : NULL;
-	if (b && core_buf_shown(e, pane)) return b;
-	if (core_split(e, 0, 0)) return NULL;
-	if (b ? core_buf_goto(e, pane) : core_edit_file(e, "", 0)) { core_close(e, 1); return NULL; }
-	b = e->buf, pane = b->nr;
+	if (core_below(e, &pane, 0)) return -1;
+	Buf *b = core_buf_find(e, pane);
 	b->nonumber = b->nomodifiable = 1;
-	core_win_goto(e, 'p', 1);
-	return b;
+	return 0;
 }
 
 /* The windows as text, into their buffer when it is there (not named draw: test_debug_front builds core/draw.c with
@@ -193,13 +175,13 @@ static void fill(Editor *e)
 	static const char *const title[] = {"Locals", "Watch 1"};
 	Buf *b = pane ? core_buf_find(e, pane) : NULL;
 	Str s = {0};
-	int wide = 4, value = 5;
+	int wide = 0, value = 0;
 	size_t line = nframes + 1;
 	if (!b) return;
 	for (int t = 0; t < 2; t += 1)
 		for (uint32_t i = 0; i < table[t].n; i += 1) {
 			const AskRow *r = &table[t].rows[i];
-			int k = 2 * (int)r->row.depth + (int)strlen(r->row.text + r->row.label), v = (int)strlen(r->value);
+			int k = 2 * (int)r->row.depth + (int)strlen(r->row.text + r->row.label) - (r->row.text[r->row.label] == '.'), v = (int)strlen(r->value);
 			wide = k > wide ? k : wide, value = v > value ? v : value;
 		}
 	wide = wide < 40 ? wide : 40, value = value < 60 ? value : 60;   /* a longer one pushes its type on */
@@ -220,7 +202,7 @@ static void fill(Editor *e)
 			const AskRow *r = &table[t].rows[i];
 			const char *name = r->row.text + r->row.label;
 			name += *name == '.';
-			str_addf(&s, "%*s%s %-*s  %-*s  %s\n", 2 * (int)r->row.depth, "", !opens(r) ? " " : opened(&table[t].open, &r->row) < table[t].open.count ? "\xe2\x96\xbe" : "\xe2\x96\xb8",
+			str_addf(&s, "%*s%s %-*s  %-*s  %s\n", 2 * (int)r->row.depth, "", !r->parts ? " " : view_opened(&table[t].open, r->row.parent, r->row.child) < table[t].open.count ? "\xe2\x96\xbe" : "\xe2\x96\xb8",
 			         wide - 2 * (int)r->row.depth, name, value, r->value, r->type);
 		}
 		line += table[t].n;
@@ -231,6 +213,13 @@ static void fill(Editor *e)
 	core_changed = 1;
 }
 
+/* No rows in either table (open ones stay open) */
+static void empty(Editor *e)
+{
+	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;
+	fill(e);
+}
+
 /* A stop's frames: the code at the innermost, the windows shown, their tables asked for (none without a frame) */
 static void framed(Editor *e, const void *answer, uint32_t n)
 {
@@ -239,7 +228,7 @@ static void framed(Editor *e, const void *answer, uint32_t n)
 	stood(e, nframes ? frames : NULL);
 	show(e);
 	if (nframes) look();
-	else table[0].n = table[1].n = 0, fill(e);
+	else empty(e);
 }
 
 /* A table's answer: the count of all its rows, then the rows that fit */
@@ -273,16 +262,14 @@ static int pane_key(Editor *e, int key)
 		View *v = &table[t].open;
 		const AskRow *a = &table[t].rows[l - table[t].line];
 		const ViewRow *r = &a->row;
-		uint32_t i = opened(v, r);
-		int w = 0;
-		if (key == KEY_ENTER && !opens(a)) return 1;
-		if (key == KEY_ENTER && i < v->count) v->open[i] = v->open[--v->count];
-		else if (key == KEY_ENTER && v->count < VIEW_OPEN) v->open[v->count].parent = r->parent, v->open[v->count++].child = r->child;
-		else if (key == KEY_DEL) {   /* a watch's own row: the parts below it are not watches */
+		if (key == KEY_ENTER) {
+			if (!a->parts || !view_toggle(v, r)) return 1;   /* nothing below it, or VIEW_OPEN rows open already */
+		} else {   /* Delete on a watch's own row: the parts below it are not watches */
+			int w = 0;
 			while (w < nwatch && (r->depth || !t || strcmp(watches[w], r->text))) w += 1;
 			if (w == nwatch) return 1;
 			free(watches[w]), memmove(watches + w, watches + w + 1, (size_t)(--nwatch - w) * sizeof *watches);
-		} else return key == KEY_ENTER;
+		}
 		look();
 		return 1;
 	}
@@ -291,6 +278,7 @@ static int pane_key(Editor *e, int key)
 
 static void stopped(Editor *e, const TargetEvent *t)
 {
+	if (state == ENDING) return;   /* sent before the quit was taken: no stop counts now (DebugLook.tla, "stopafterquit") */
 	if (t->kind == TARGET_EXIT) {
 		core_msg(e, loader > 1 ? NO_START : "debug: the program ended with code %llu", (unsigned long long)t->code);
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
@@ -323,15 +311,14 @@ static void woke(void *ctx, int fd)
 			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
 			state = NONE, core_changed = 1;
 			forget(&at.path);
-			nframes = table[0].n = table[1].n = 0, fill(e);   /* no program, nothing to show (Visual Studio empties them) */
-			looking = again = 0;
-			return;
+			nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
+			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
 		}
 		if (!ev->asked) stopped(e, &ev->stop);
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
-		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone) */
+		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
 			looking -= looking > 0;
-			if (state == STOPPED && !ev->stale) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
+			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
 		} else {   /* a breakpoint's addresses: the run goes once all are in */
 			uint32_t room = (uint32_t)(sizeof run.m.at / 8) - run.m.c.count, k = ev->answer / 8 < room ? ev->answer / 8 : room;
@@ -388,7 +375,7 @@ int debug_key(Editor *e, int key)
 	if ((key == KEY_ENTER || key == KEY_DEL) && state == STOPPED && pane && e->buf->nr == pane && e->mode == MODE_NORMAL && !e->ks.visual) return pane_key(e, key);
 	if (key == KEY_S_F5 && state != NONE) {
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
-		state = BUSY;
+		state = ENDING;
 		core_msg(e, "debug: ended");
 		return 1;
 	}
@@ -406,7 +393,7 @@ int debug_watch(Editor *e, const char *expression)
 	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }
 	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
 	nwatch += *expression != 0;
-	if (!show(e)) return -1;
+	if (show(e)) return -1;
 	if (state == STOPPED && nframes) look();
 	else fill(e);
 	return 0;
