@@ -15,6 +15,10 @@ tokens), then cases 71 and 279 of 345 with seed 1 when tab pages were 1.06
 C side shows as K filler rows below their line (a 1 x K pixel PNG in
 1 x 1 pixel cells) and Neovim as K virt_lines of "#", set again before
 every screen from the lines as they are then; scrolling weighs more.
+tests/test_core_virt.txt: seed 31 and the picks its last commit names,
+then two cases from a directed search, appended (Neovim draws only after
+zz's second key; the "@@@" filler of the w_botline before the frame); to
+re-record them, run their C, F and T lines again.
 
 A token is one command.  The C side (test_core_screens.c) turns each into
 the core call keys will make for it; here each becomes Neovim's keys."""

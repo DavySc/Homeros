@@ -889,8 +889,9 @@ static void scroll_to_fraction(Editor *e, Win *w, int prev_height)
 				line_size = plines_lim(w, l, 1) + (l == (lnr)w->top ? w->frame->s.topfill : fill(w, l));
 				sline -= line_size;
 			}
+			/* Neovim's hasFolding() here is left out: l is the line above a
+			   fold's start, so the last line of any fold it is in */
 			if (sline < 0) {
-				folded(w, l, NULL, &l);
 				l++;
 				wrow -= line_size + sline;
 			} else if (sline > 0) {
