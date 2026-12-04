@@ -682,7 +682,7 @@ static void org_previews(void)
 	int n = snprintf(body, sizeof body,
 		"#+LATEX_HEADER: \\usepackage{zz}\n"   /* 0 */
 		"[[file:%s]]\n"                        /* 1 */
-		"inline $y$ stays\n"                   /* 2 */
+		"inline $y$ stays, \\[w\\] not\n"      /* 2 */
 		"$$x^2$$\n"                            /* 3 */
 		"\\begin{equation}\n"                  /* 4 */
 		"e = mc^2\n"                           /* 5 */
@@ -698,11 +698,11 @@ static void org_previews(void)
 	for (size_t l = 0; l < 7; l++)
 		if (l != 1) CHECK(image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) == 0);
 	wait_done();
-	CHECK(lines() == before + 2);   /* one latex run: both fragments, not $y$ */
+	CHECK(lines() == before + 2);   /* one latex run: the three display fragments, not $y$ */
 	snprintf(d, sizeof d, "%s/last.tex", dir);
-	CHECK(holds(d, "\\usepackage{zz}") && holds(d, "$$x^2$$") && holds(d, "e = mc^2") && !holds(d, "$y$"));
+	CHECK(holds(d, "\\usepackage{zz}") && holds(d, "$$x^2$$") && holds(d, "e = mc^2") && holds(d, "\\[w\\]") && !holds(d, "$y$"));
 	for (size_t l = 0; l < 7; l++)
-		CHECK((image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) > 0) == (l == 1 || l == 3 || l == 6));
+		CHECK((image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) > 0) == (l == 1 || l == 2 || l == 3 || l == 6));
 	snprintf(d, sizeof d, "%s/ltximg", dir);   /* beside the note */
 	CHECK(access(d, F_OK) == 0);
 	/* another header: the fragments render again under it */

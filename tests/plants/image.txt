@@ -96,5 +96,6 @@ image: inline math gets a picture below its line (test_image)~test TESTS=image~~
 image: an environment's picture needs its first line to be the one drawn (test_image)~test TESTS=image~~src/image/line.c~k-- > 0 && l - k < BACK;~k-- > 0 && l - k < 1;
 image: a fragment's picture goes below its first line (test_image)~test TESTS=image~~src/image/line.c~x[i].display && x[i].z > e && x[i].z <= f~x[i].display && x[i].a >= e && x[i].a < f
 image: #+LATEX_HEADER is left out of the preamble (test_image)~test TESTS=image~~src/image/line.c~img = image_latex(p, len, head, fg, f);~img = image_latex(p, len, "", fg, f);
-image: the cache key leaves out the headers (test_image)~test TESTS=image~~src/image/line.c~		key = image_fnv(key, head, strlen(head));~		(void)0;
+image: the cache key leaves out the headers (test_image)~test TESTS=image~~src/image/line.c~key = keyof(b, n, head, path, dl, box, sizeof box);~key = keyof(b, n, "", path, dl, box, sizeof box);
 image: a fragment is rendered from its last line's text, not its own (test_image)~test TESTS=image~~src/image/line.c~		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);¶		p = b, len = n;~		p = b, len = n;
+image: a line is read on into the next ones (test_image)~test TESTS=image~~src/image/line.c~	if (nl) n = (size_t)(nl - b);~	(void)nl;

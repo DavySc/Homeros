@@ -116,7 +116,9 @@ int win_image(const Win *w, size_t l)
 	/* a new window has no width while its height is set (win_split_ins()),
 	   where Neovim's virt_lines count all the same: the screen's then */
 	const struct Frame *f = w->frame;
-	if (!f) return 0;   /* a float (a hover) shows none */
+	/* a float (a hover) shows none; C, SQL and the rest stop here, before
+	   image_line reads the line */
+	if (!f || !w->buf->images) return 0;
 	while (f->parent) f = f->parent;
 	int cols = w->w > 0 ? width1(w) : f->size[COLS] - win_numw(w);
 	/* a window narrower than its number column counts the rows too, as
@@ -307,7 +309,7 @@ void win_set_topline(Win *w, long l)
 }
 
 /* changed_line_abv_curs_win() with invalidate_botline_win() (changed_lines()) */
-void win_invalidate(Win *w) { w->frame->s.topvalid = 0; w->frame->s.bv = 0; w->frame->s.sideok = 0; w->frame->s.pcrow = 0; w->vc.ok = 0; }   /* VALID_CROW and VALID_VIRTCOL too */
+void win_invalidate(Win *w) { w->frame->s.topvalid = 0; w->frame->s.bv = 0; w->frame->s.sideok = 0; w->frame->s.pcrow = 0; }   /* VALID_CROW too */
 
 /* check_cursor_moved(): the view is looked at again once the cursor
    leaves its line or 'wrap' changes; w_botline once skipcol changes */

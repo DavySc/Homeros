@@ -596,6 +596,8 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
+	const char *ft = path ? syntax_filetype(path, b->text) : NULL;
+	b->images = ft && (!strcmp(ft, "org") || !strcmp(ft, "markdown"));   /* image_line's file types */
 	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
 	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
 	   every buffer: only Org's grammar gives spans (oil sets its own) */

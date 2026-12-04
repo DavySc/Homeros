@@ -845,6 +845,7 @@ static void top_new_height(Editor *e, int height)
 		   5l j CTRL-W - k, review of PR 20, 2), and redraws all windows:
 		   check_redraw_for() calls changed_window_setting(curwin) */
 		win_invalidate(e->win);
+		e->win->vc.ok = 0;   /* VALID_VIRTCOL: curswant from the cursor as it is */
 		if (e->win->want != WANT_EOL) core_set_want(e);
 	}
 	if (height > e->rows - ch - e->layout->top) height = e->rows - ch - e->layout->top;   /* ROWS_AVAIL */

@@ -28,12 +28,13 @@ static int image_ext(const char *s, size_t n)
 	return ends_with(s, n, ".png") || ends_with(s, n, ".jpg") || ends_with(s, n, ".jpeg");
 }
 
-/* the first of a, b in s[0, n): its start, *len its length; NULL if none */
+/* the first a in s[0, n): its start, *len its length; NULL if none.
+   memchr finds the candidates: it runs on every line scrolled past */
 static const char *find(const char *s, size_t n, const char *a, size_t *len)
 {
 	size_t k = strlen(a);
-	for (size_t i = 0; i + k <= n; i++)
-		if (!memcmp(s + i, a, k)) { *len = k; return s + i; }
+	for (const char *p = s, *e = s + n; (p = memchr(p, a[0], (size_t)(e - p))) && (size_t)(e - p) >= k; p++)
+		if (!memcmp(p, a, k)) { *len = k; return p; }
 	return NULL;
 }
 
@@ -77,6 +78,7 @@ static int org_tex(const Text *t, struct Syntax *s, size_t l, size_t *a, size_t 
 		size_t m = syntax_latex(s, k, x, 16);
 		for (size_t i = 0; i < m; i++)
 			if (x[i].display && x[i].z > e && x[i].z <= f) { *a = x[i].a; *z = x[i].z; return 1; }
+		if (m && k < l) return 0;   /* fragments do not nest: none earlier reaches l */
 	}
 	return 0;
 }
@@ -93,48 +95,71 @@ static void org_head(const Text *t, struct Syntax *s, char *h, size_t cap)
 	h[n] = 0;
 }
 
+/* the cache's key: the line (or a fragment and the headers), the file's directory and the box */
+static unsigned long long keyof(const char *b, size_t n, const char *head, const char *dir, size_t dl, const int *box, size_t nbox)
+{
+	unsigned long long key = image_fnv(image_fnv(14695981039346656037ULL, head, strlen(head)), b, n);
+	key = image_fnv(image_fnv(key, dir, dl), box, nbox);
+	return key + !key;
+}
+
+/* a hit; a miss of a LaTeX fragment is tried again once a job ends */
+static int hit(unsigned i, unsigned long long key)
+{
+	return cache[i].key == key && (cache[i].n ? image_gen(cache[i].n) == cache[i].gen : cache[i].ends == image_latex_ends);
+}
+
+static int store(unsigned i, unsigned long long key, int m)
+{
+	cache[i].key = key;
+	cache[i].n = m;
+	cache[i].gen = image_gen(m);
+	cache[i].ends = image_latex_ends;
+	return m;
+}
+
 int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int cols, int rows, int cw, int ch, uint32_t fg, uint32_t bg)
 {
 	if (!path || cw <= 0) return 0;
-	char b[LINE];
-	unsigned long long key = 14695981039346656037ULL;
-	size_t a = text_line_start(t, l), n = text_line_start(t, l + 1) - a, len;
-	n = text_read(t, a, b, n < LINE ? n : LINE);
+	char b[LINE], head[LINE] = "";
+	/* the line up to its '\n', read in a short piece first: one rope
+	   descent (text_line_start) per call, not two */
+	size_t a = text_line_start(t, l), n = text_read(t, a, b, 256), len, ta, tz;
+	const char *nl = memchr(b, '\n', n);
+	if (!nl && n == 256) nl = memchr(b, '\n', n += text_read(t, a + 256, b + 256, LINE - 256));
+	if (nl) n = (size_t)(nl - b);
 	/* every link and display fragment's end has a '[', a ']', a '$' or a
 	   "\end{": most lines end here, before the filetype and the scans
 	   (measured: 264 calls a frame) */
 	if (!memchr(b, '[', n) && !memchr(b, ']', n) && !memchr(b, '$', n) && !find(b, n, "\\end{", &len)) return 0;
-	const char *ft = syntax_filetype(path, t);
-	int org = ft && !strcmp(ft, "org");
-	if (!ft || (!org && strcmp(ft, "markdown"))) return 0;
-	size_t ta, tz;
-	const char *p = target(b, n, org, &len);
-	int tex = !p && org && org_tex(t, s, l, &ta, &tz);
-	char head[LINE];
-	if (tex) {   /* the key is the fragment's text and the headers, not the line's */
-		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);
-		p = b, len = n;
-		org_head(t, s, head, sizeof head);
-		key = image_fnv(key, head, strlen(head));
-	}
-	SyntaxMd md;
-	if (!p || (!org && syntax_md(s, t, l, &md) && md.code)) return 0;
-	/* the line (the fragment), the file's directory and the box */
-	key = image_fnv(key, b, n);
 	const char *slash = strrchr(path, '/');
 #ifdef _WIN32
 	const char *bs = strrchr(path, '\\');
 	if (bs > slash) slash = bs;
 #endif
 	size_t dl = slash ? (size_t)(slash - path) : 0;
-	key = image_fnv(key, path, dl);
 	int box[] = { cols, rows, cw, ch, (int)fg, (int)bg };
-	key = image_fnv(key, box, sizeof box);
-	key += !key;
+	/* a line that ends no display fragment ("$$", "\\]", "\\end{...}")
+	   answers from its own bytes: the scrolling path stops here */
+	int mark = find(b, n, "$$", &len) || find(b, n, "\\]", &len) || find(b, n, "\\end{", &len);
+	unsigned long long key = keyof(b, n, "", path, dl, box, sizeof box);
 	unsigned i = (unsigned)(key % CACHE);
-	/* a hit; a miss of a LaTeX fragment is tried again once a job ends */
-	if (cache[i].key == key && (cache[i].n ? image_gen(cache[i].n) == cache[i].gen : cache[i].ends == image_latex_ends))
-		return cache[i].n;
+	if (!mark && hit(i, key)) return cache[i].n;
+	const char *ft = syntax_filetype(path, t);
+	int org = ft && !strcmp(ft, "org");
+	if (!ft || (!org && strcmp(ft, "markdown"))) return 0;
+	const char *p = target(b, n, org, &len);
+	int tex = !p && org && mark && org_tex(t, s, l, &ta, &tz);
+	if (tex) {   /* keyed by the fragment's text and the headers, not the line's */
+		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);
+		p = b, len = n;
+		org_head(t, s, head, sizeof head);
+		key = keyof(b, n, head, path, dl, box, sizeof box);
+		i = (unsigned)(key % CACHE);
+		if (hit(i, key)) return cache[i].n;
+	}
+	SyntaxMd md;
+	if (!p || (!org && syntax_md(s, t, l, &md) && md.code)) return mark ? 0 : store(i, key, 0);
 	char f[LINE + 600];
 	const char *img = f;
 	size_t dn = slash ? dl : 1;   /* no directory: "." */
@@ -151,10 +176,5 @@ int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int 
 		memcpy(f + dn + 1, p, len);
 		f[dn + 1 + len] = 0;
 	}
-	int m = img ? image_load(img, cols, rows, cw, ch, bg) : 0;
-	cache[i].key = key;
-	cache[i].n = m;
-	cache[i].gen = image_gen(m);
-	cache[i].ends = image_latex_ends;
-	return m;
+	return store(i, key, img ? image_load(img, cols, rows, cw, ch, bg) : 0);
 }
