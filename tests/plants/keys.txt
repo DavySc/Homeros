@@ -403,3 +403,5 @@ keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;~	else if (W->vc.ok) W->vc.v = (size_t)want;
 keys: a CTRL-O after the jump list dropped an entry before its index keeps the index (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		if (w->jumpidx == from) w->jumpidx = to;~		;
+keys: an undo step does not mark the jump (test_keys_ex)~test TESTS=keys_ex~~src/core/core.c~	core_setpcmark(e);¶	size_t n = core_lines(e);~	size_t n = core_lines(e);
+keys: an undo's jump mark leaves the previous one unkept for '' (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~n--, prev_pcmark = p;~n--, (void)p;

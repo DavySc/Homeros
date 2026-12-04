@@ -161,10 +161,11 @@ static const char *const MTOK[] = { "ma", "mb", "m'", "m`", "m<", "m>", "m\"", "
    ~ and r, gv with one end or none, a bare ',
    '{ '( at the ends, m[ m], Enter at column 0 of an indented line, [( and ]) as jumps,
    a second CTRL-O after the list dropped an entry before its index (cleanup_jumplist),
-   the wanted column after guu and CTRL-V Esc on a Tab */
+   the wanted column after guu and CTRL-V Esc on a Tab,
+   an undo marking the jump (u_undoredo()) */
 static const char *const MFIX[] = { "Gicd\x0fuef\x1b`]", "jvjy`]", "jy0`]", "jjyl`]", "yjrx`]", "jm<gvd", "jm>gvd", "m<jm>gvd",
                                     ":'\r", ":'\rx", "'{", "`(", "G'}", "G`)", "jwm[gg`[", "jjm]gg`]", "jwma0i\r\x1b`a", "jwma0li\r\x1b`a", "jjixy\x1bggyyu`[", "Ggg7jdd\x0f", "Ggg6jdj\x0f",
-                                    "j6l[(``", "j6l])``", "3G5G3G5G\x0f\x0f", "5Gguuggj", "5Gl\x16j\x1bk", "oab\x1bicd\x0fu\x1b" };
+                                    "j6l[(``", "j6l])``", "3G5G3G5G\x0f\x0f", "5Gguuggj", "5Gl\x16j\x1bk", "oab\x1bicd\x0fu\x1b", "}ddu\x0f", "Gxu''" };
 static void marks(char *k)
 {
 	static unsigned fixed;
