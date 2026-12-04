@@ -1,0 +1,4 @@
+core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			folded(w, t, &t, NULL);¶			w->top = t ? (size_t)t - 1 : 0;~			w->top = t ? (size_t)t - 1 : 0;
+core: a drag above a window whose top is in a fold from the first line wraps the top below 0 (test_core_fold)~test TESTS=core_fold~~src/core/move.c~w->top = t ? (size_t)t - 1 : 0;~w->top = (size_t)t - 1;
+core: a drag below the window leaves the top on the last line of a closed fold that ends the text (test_core_fold)~test TESTS=core_fold~~src/core/move.c~known difference) */¶	w->top = fold_first(w, w->top);~known difference) */
+keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && stuff_empty()) core_update(E);~	(void)0;
