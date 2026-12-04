@@ -1134,9 +1134,84 @@ static double frame(const char *s, size_t m, size_t l0, size_t w, size_t c, int 
 	text_free(t);
 	return ms;
 }
+/* orgfx_latex and orgfx_latex_header: tools/org_show.el's "!tex" and "!hdr"
+   lines, as Org gave them (org-format-latex's walk, org-export's
+   :latex-header) */
+static const struct { const char *text, *want; } texes[] = {
+	{ "a \\begin{x} b\n", "" },   /* \begin only at a line's start: Org's regexp */
+	{ "\\begin{x}\na\n\\end{x}\n\nb $y$ \n", "!tex 0 19 1\n!tex 23 26 0\n" },   /* the newlines after it dropped */
+	/* "$1" finds the environment, whose overlay hides the captions' fragments after it, on every keyword line */
+	{ "#+caption: $a$ $1\n#+caption: $b$\n\\begin{x}\n\\end{x}\n", "!tex 0 50 1\n!tex 11 14 0\n" },
+	{ "#+caption: $1\n#+caption: $a$\n\\begin{x}\n\\end{x}\n", "!tex 0 46 1\n" },
+	{
+	  "#+LATEX_HEADER: \\usepackage{x}  \n"
+	  "#+latex_header:\n"
+	  "See $x$ and \\(a\\) or $$b$$ and \\[c\n"
+	  "\\] then ~$q$~.\n"
+	  "#+name: e\n"
+	  "\\begin{equation}\n"
+	  "x\n"
+	  "\\end{equation}\n"
+	  "\n"
+	  "* H $y$\n",
+	  "!tex 53 56 0\n"
+	  "!tex 61 66 0\n"
+	  "!tex 70 75 1\n"
+	  "!tex 80 86 1\n"
+	  "!tex 99 142 1\n"
+	  "!tex 148 151 0\n"
+	  "!hdr \\usepackage{x}\n"
+	  "!hdr \n" },
+	{
+	  "#+caption: \\(x\\) $y$\n"
+	  "\\begin{equation}\n"
+	  "x $z$\n"
+	  "\\end{equation}\n",
+	  "!tex 0 58 1\n"
+	  "!tex 11 16 0\n"
+	  "!tex 17 20 0\n" },
+	{
+	  "$$x^2$$\\begin{x} \\(a\\)\n",
+	  "!tex 0 7 1\n"
+	  "!tex 7 16 0\n"
+	  "!tex 17 22 0\n" },
+	{
+	  "#+latex_header:<https://x y>\n"
+	  "#+LATEX_HEADER: \\usepackage{a}\n"
+	  "#+latex_header: b \n",
+	  "!hdr \\usepackage{a}\n"
+	  "!hdr b\n" },
+	{
+	  "a $x\n"
+	  "y$ b \\(c\n"
+	  "\\) $$d\n"
+	  "$$\n",
+	  "!tex 2 7 0\n"
+	  "!tex 10 16 0\n"
+	  "!tex 17 23 1\n" },
+	{
+	  "=$v$= ~$q$~ [[l][$x$]] *$b$* $1, $a $ b$\n",
+	  "!tex 17 20 0\n"
+	  "!tex 24 27 0\n" },
+};
+static void check_texes(void)
+{
+	for (size_t i = 0; i < sizeof texes / sizeof *texes; i++) {
+		char *got = NULL, *w;
+		size_t len = 0;
+		FILE *o = open_memstream(&got, &len);
+		CHECK(o && show(o, texes[i].text, strlen(texes[i].text)) == 0);
+		fclose(o);
+		w = (w = strstr(got, "\n!")) ? w + 1 : "";   /* after the lines shown */
+		if (strcmp(w, texes[i].want)) fprintf(stderr, "tex %zu:\n%s--- Org says:\n%s", i, w, texes[i].want);
+		CHECK(!strcmp(w, texes[i].want));
+		free(got);
+	}
+}
 
 int main(void)
 {
+	check_texes();
 	for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
 		char *got = NULL;
 		size_t len = 0, n = strlen(cases[i].text);
@@ -1249,6 +1324,31 @@ int main(void)
 	CHECK(!text_delete(t, 2, 1) && !text_insert(t, 2, "x", 1) && orgfx_conceal(x, 3, cc, 4) == 3);
 	orgfx_free(x);
 	text_free(t);
+	/* valid() forgets the paragraph it read once the text changes: a fragment
+	   from the line above now holds line 2, whose span is no longer thrown */
+	unsigned char f0[24];
+	t = text_new("[fn:1] aa\nbb x [fn::\n", 21);
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(x && orgfx_update(x, NULL));
+	orgfx_faces(x, 0, 21, f0);
+	CHECK(f0[13] == FACE_MARKUP_LINK_LABEL);
+	orgfx_edit(x, t, 7, 5, 5);
+	CHECK(!text_delete(t, 7, 5) && !text_insert(t, 7, "$$\n$$", 5) && orgfx_update(x, NULL));
+	orgfx_faces(x, 0, 21, f0);
+	CHECK(f0[13] != FACE_MARKUP_LINK_LABEL);
+	orgfx_free(x);
+	text_free(t);
+	/* nor takes what it read of a paragraph below (the second definition's,
+	   asked first) for the paragraph at line 2 */
+	unsigned char f2[38];
+	t = text_new("[fn:1] $$\n$$ x [fn::\n[fn:2]\ny\nz [fn::\n", 38);
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(x && orgfx_update(x, NULL));
+	orgfx_faces(x, 28, 38, f2 + 28);
+	orgfx_faces(x, 0, 38, f2);
+	CHECK(f2[13] != FACE_MARKUP_LINK_LABEL && f2[30] == FACE_MARKUP_LINK_LABEL);
+	orgfx_free(x);
+	text_free(t);
 	/* links and footnotes, each as Org colours it (tools/org_conform.py -f
 	   and -s agree on each text): the byte at, and whether its face is */
 	static const struct { const char *text; size_t at; unsigned char face; int is; } fx[] = {
@@ -1264,6 +1364,7 @@ int main(void)
 		{ "<id:\n#+[:>\n", 0, FACE_MARKUP_LINK_URL, 0 },   /* #+[: is a keyword: \S-+ backtracks to [ */
 		{ "* COMMENTx\n", 5, FACE_MARKUP_HEADING_1, 1 },   /* COMMENT then a word is no comment */
 		{ "[fn:1]\n# [fn::\n", 6, FACE_MARKUP_LINK_LABEL, 0 },   /* a comment line ends a definition's span */
+		{ "[fn:1] $$\n$$ x [fn::\n", 13, FACE_MARKUP_LINK_LABEL, 0 },   /* inside a fragment from the line above */
 	};
 	for (size_t i = 0; i < sizeof fx / sizeof *fx; i++) {
 		unsigned char f1[64];

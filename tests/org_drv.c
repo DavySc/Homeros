@@ -88,6 +88,38 @@ static long steps(FILE *o, char *b, size_t n, size_t cap, size_t pos, const char
 	return (long)n;
 }
 
+/* What Org shows on each line, the spans of orgfx_conceal applied, as
+   tools/org_conform.py -s builds Org's own from tools/org_show.el */
+static int show(FILE *o, const char *b, size_t n)
+{
+	Text *t = text_new(b, n);
+	OrgFx *x = t ? orgfx_new(t) : NULL;
+	if (!x) return 1;
+	for (size_t l = 0; l <= text_lines(t); l++) {
+		Conceal c[64];
+		size_t k = orgfx_conceal(x, l, c, 64), L = text_line_start(t, l), p = L, e = p;
+		while (e < n && b[e] != '\n') e++;
+		for (size_t i = 0; i < k; p = c[i].z, i++) {
+			c[i].a += L, c[i].z += L;   /* syntax.h: columns of the line */
+			if (c[i].a < p || c[i].z > e || c[i].a >= c[i].z) {   /* in order, on the line */
+				fprintf(stderr, "error: line %zu: span %zu %zu out of order\n", l, c[i].a, c[i].z);
+				orgfx_free(x);
+				text_free(t);
+				return 1;
+			}
+			fprintf(o, "%.*s%s", (int)(c[i].a - p), b + p, c[i].s);
+		}
+		fprintf(o, "%.*s\n", (int)(e - p), b + p);
+	}
+	OrgTex m[64];
+	for (size_t l = 0; l <= text_lines(t); l++)   /* the previews' fragments, as tools/org_show.el's "!tex" */
+		for (size_t i = 0, k = orgfx_latex(x, l, m, 64); i < k; i++) fprintf(o, "!tex %zu %zu %d\n", m[i].a, m[i].z, m[i].display);
+	for (size_t i = 0, k = orgfx_latex_header(x, m, 64); i < k; i++) fprintf(o, "!hdr %.*s\n", (int)(m[i].z - m[i].a), b + m[i].a);
+	orgfx_free(x);
+	text_free(t);
+	return 0;
+}
+
 #ifndef ORG_DRV_LIB
 /* The colours as tools/org_faces.el prints Org's: runs of one face, read
    through the syntax module's calls in windows of w bytes (the scan goes on
@@ -122,34 +154,6 @@ static int colours(FILE *o, const char *b, size_t n, size_t w)
 		size_t i = 0;
 		while (i < sizeof nm / sizeof *nm && nm[i].f != f[a]) i++;
 		fprintf(o, "%zu %zu %s\n", a, z, i < sizeof nm / sizeof *nm ? nm[i].name : "?");
-	}
-	orgfx_free(x);
-	text_free(t);
-	return 0;
-}
-
-/* What Org shows on each line, the spans of orgfx_conceal applied, as
-   tools/org_conform.py -s builds Org's own from tools/org_show.el */
-static int show(FILE *o, const char *b, size_t n)
-{
-	Text *t = text_new(b, n);
-	OrgFx *x = t ? orgfx_new(t) : NULL;
-	if (!x) return 1;
-	for (size_t l = 0; l <= text_lines(t); l++) {
-		Conceal c[64];
-		size_t k = orgfx_conceal(x, l, c, 64), L = text_line_start(t, l), p = L, e = p;
-		while (e < n && b[e] != '\n') e++;
-		for (size_t i = 0; i < k; p = c[i].z, i++) {
-			c[i].a += L, c[i].z += L;   /* syntax.h: columns of the line */
-			if (c[i].a < p || c[i].z > e || c[i].a >= c[i].z) {   /* in order, on the line */
-				fprintf(stderr, "error: line %zu: span %zu %zu out of order\n", l, c[i].a, c[i].z);
-				orgfx_free(x);
-				text_free(t);
-				return 1;
-			}
-			fprintf(o, "%.*s%s", (int)(c[i].a - p), b + p, c[i].s);
-		}
-		fprintf(o, "%.*s\n", (int)(e - p), b + p);
 	}
 	orgfx_free(x);
 	text_free(t);

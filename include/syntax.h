@@ -54,6 +54,11 @@ void    syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face);
    allocation; returns the count. */
 typedef struct { size_t a, z; const char *s; } Conceal;
 size_t  syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap);
+/* An Org buffer's LaTeX fragments on line and its #+LATEX_HEADER values
+   (org.h's orgfx_latex and orgfx_latex_header); 0 for other buffers */
+typedef struct { size_t a, z; int display; } OrgTex;
+size_t  syntax_latex(Syntax *s, size_t line, OrgTex *out, size_t cap);
+size_t  syntax_latex_header(Syntax *s, OrgTex *out, size_t cap);
 /* foldexpr's value for line (from 0), as Neovim reads it: the fold level,
    and *start 1 for ">n" (a fold starts here).  Tree-sitter's
    vim.treesitter.foldexpr() (folds.scm), Markdown's ftplugin

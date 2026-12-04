@@ -1313,6 +1313,9 @@ size_t syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap)
 	return s->org ? orgfx_conceal(s->org, line, out, cap) : 0;
 }
 
+size_t syntax_latex(Syntax *s, size_t line, OrgTex *out, size_t cap) { return s->org ? orgfx_latex(s->org, line, out, cap) : 0; }
+size_t syntax_latex_header(Syntax *s, OrgTex *out, size_t cap) { return s->org ? orgfx_latex_header(s->org, out, cap) : 0; }
+
 void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 {
 	memset(face, 0, z - a);
