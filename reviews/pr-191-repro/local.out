@@ -1,0 +1,11 @@
+test sql_wake run 1: 2 1
+test sql_wake run 2: 2 1
+test sql_wake run 3: 2 1
+test sql_wake run 4: 2 1
+test sql_wake run 5: 2 1
+dupes 0
+compilers 0
+caught        win: a socket that turned writable before the reset waits for ever (test_sql_wake)   (make win WIN=sql): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+caught        review: net_flush forgets what a full socket did not take (test_sql_wake)   (make win WIN=sql): FAIL test_sql (Windows)
+caught        review linux: net_flush forgets what a full socket did not take (test_sql_wake)   (make test TESTS=sql_wake): tests/test_sql_wake.c:114: CHECK(!net_flush(&c) && c.snd.n) failed
+planted 0

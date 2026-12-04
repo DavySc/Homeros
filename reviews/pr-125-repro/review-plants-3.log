@@ -1,0 +1,30 @@
+org foldlevel 99  | CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 2) failed | CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 2) failed | CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 2) failed
+markdown gets no folds  | CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed | CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed | CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed
+core_free leaks folds  | Sanitizer: 196904 byte(s) leaked in 2184 allocation(s). | Sanitizer: 156600 byte(s) leaked in 1768 allocation(s). | Sanitizer: 166840 byte(s) leaked in 1823 allocation(s).
+closed window leaks folds  | Sanitizer: 136 byte(s) leaked in 2 allocation(s). | Sanitizer: 136 byte(s) leaked in 2 allocation(s). | Sanitizer: 136 byte(s) leaked in 2 allocation(s).
+waiting rows do not reach the end after an edit  | CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed | CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed | CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed
+core_folds forgets the waiting end  | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed
+fold row always says lines  | 55 differ | 40 differ | 42 differ
+comment skip reads the fold's last line  | 1 differ | 0 differ | 0 differ
+relative number counts one too many  | 153 differ | 146 differ | 126 differ
+going up enters a fold in Insert mode too  | CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed | CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed | CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed
+H counts past the last line in view  | 0 differ | 0 differ | 0 differ
+cursor_correct counts a fold's lines above  | 39 differ | 39 differ | 31 differ
+scroll_redraw steps down inside a last fold  | 1 differ | 8 differ | 2 differ
+marker digit stays  | 4 differ | 4 differ | 5 differ
+waiting rows never run  | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed | CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) failed
+relative numbers count every line  | 206 differ | 181 differ | 151 differ
+fill is blanks  | 138 differ | 120 differ | 87 differ
+split shares the fold context  |  |  | 
+set_topline may land inside a fold  | CHECK(w1->h > 18 && w1->top == 5) failed | CHECK(w1->h > 18 && w1->top == 5) failed | CHECK(w1->h > 18 && w1->top == 5) failed
+update_topline bottom loop counts fold lines  | 1 differ | 1 differ | 1 differ
+scroll_cursor_top counts the cursor line's rows  | 0 differ | 0 differ | 0 differ
+screengo steps inside a fold  | 5 differ | 1 differ | 2 differ
+L counts fold lines  | 14 differ | 18 differ | 9 differ
+edit_file keeps the old folds  | CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) failed | CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) failed | CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) failed
+leaving a buffer saves no folds  | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed
+kept folds take the other window's only for wrap  | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed | CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed
+wininfo_clear leaks folds  | Sanitizer: 448 byte(s) leaked in 9 allocation(s). | Sanitizer: 448 byte(s) leaked in 9 allocation(s). | Sanitizer: 448 byte(s) leaked in 9 allocation(s).
+win_forget leaks the info's folds  | 0 differ | 0 differ | 0 differ
+update_topline counts before testing the end  | 2 differ | 0 differ | 0 differ
+set_topline fold start  | CHECK(w1->h > 18 && w1->top == 5) failed | CHECK(w1->h > 18 && w1->top == 5) failed | CHECK(w1->h > 18 && w1->top == 5) failed
