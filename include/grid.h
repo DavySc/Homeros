@@ -92,11 +92,13 @@ enum {
 	FACE_MODE_VISUAL_FG, FACE_MODE_REPLACE_FG, FACE_MODE_COMMAND_FG, FACE_STATUS_INFO,
 	/* signs (gitsigns) and diagnostics: Diagnostic{Error,Warn,Info,Hint}
 	   for the sign, DiagnosticUnderline* for the span, DiagnosticVirtualText*
-	   for the message after the line */
+	   for the message after the line, DiagnosticFloating* in C-w d's float
+	   under its Bold header */
 	FACE_GIT_ADD, FACE_GIT_CHANGE, FACE_GIT_DELETE, FACE_DIAG_ERROR, FACE_DIAG_WARN,
 	FACE_DIAG_INFO, FACE_DIAG_HINT, FACE_DIAG_UNDER_ERROR, FACE_DIAG_UNDER_WARN,
 	FACE_DIAG_UNDER_INFO, FACE_DIAG_UNDER_HINT, FACE_DIAG_VT_ERROR, FACE_DIAG_VT_WARN,
-	FACE_DIAG_VT_INFO, FACE_DIAG_VT_HINT,
+	FACE_DIAG_VT_INFO, FACE_DIAG_VT_HINT, FACE_DIAG_FLOAT_ERROR, FACE_DIAG_FLOAT_WARN,
+	FACE_DIAG_FLOAT_INFO, FACE_DIAG_FLOAT_HINT, FACE_BOLD_TEXT,
 	/* the debugger's signs (debug_sign): nvim-dap's DapBreakpoint and
 	   DapStopped */
 	FACE_DEBUG_BREAKPOINT, FACE_DEBUG_STOPPED,

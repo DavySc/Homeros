@@ -1,0 +1,6 @@
+mine2: :Format runs clang-format with no .clang-format above, gq does not~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format~case 8: if (fmt_kind()) buf_format
+mine2: gq runs clang-format with no .clang-format above, :Format does not~test TESTS=keys_gq~~src/keys/ops.c~	if (fmt_on(0)) {~	if (fmt_kind()) {
+mine2: :w formats C with no .clang-format above~test TESTS=keys_gq~~src/keys/keys.c~if (b == e->buf && fmt_on(1)) buf_format~if (b == e->buf && fmt_on(1) | (fmt_kind() == 4)) buf_format
+mine2: gq in SQL needs a sqldiff.toml above (the mark asked of every kind)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 3 || !k || (!save && k != 4)) return k;~if (k == 3 || !k) return k;
+mine2: clang-format looked for under .slang~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? ".slang" : ".slang"
+mine2: fmt_kind runs the .v content check again (the text passed)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = syntax_filetype(B->path, NULL);~const char *f = syntax_filetype(B->path, B->text);
