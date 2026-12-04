@@ -127,8 +127,8 @@ int main(void)
 	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
 	CHECK(!strncmp(e.msg, "debug: ", 7));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
-	feed(&e, ":Connect dev\r");
-	CHECK(!strncmp(e.msg, "sql: no connections file", 24));
+	feed(&e, ":Connect 127.0.0.1:1\r");
+	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */
 	/* SPC i s, the snippet picker, also in Visual mode (around the area);
 	   no other map there: Space is its motion */
 	feed(&e, " is");
