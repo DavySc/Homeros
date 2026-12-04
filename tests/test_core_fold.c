@@ -224,6 +224,20 @@ static void filetypes(const char *dir)
 	CHECK(!core_new(&e, 0) && !core_buf_goto(&e, 1));
 	CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z));
 	core_free(&e);
+	/* a .v is Verilog by its content (vim.filetype.match()'s v rule, the
+	   text syntax_filetype reads), so it folds; a Coq .v does not */
+	char v[2][64];
+	const char *const vt[2] = { "module m;\ninitial begin\nx = 1;\nend\nendmodule\n", "Theorem t : True.\nProof. trivial. Qed.\n" };
+	for (int i = 0; i < 2; i++) {
+		snprintf(v[i], sizeof v[i], "%s/%c.v", dir, 'v' + i);
+		FILE *o = fopen(v[i], "w");
+		CHECK(o && fputs(vt[i], o) >= 0 && !fclose(o));
+		CHECK(!core_open(&e, v[i]));
+		parse(&e);
+		CHECK(i ? !e.win->fold : e.win->fold && fold_level(e.win->fold, 2) > 0);
+		core_free(&e);
+		unlink(v[i]);
+	}
 }
 
 /* an edit outside Insert mode updates the folds at once, with the levels

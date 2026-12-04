@@ -71,7 +71,7 @@ sql: GO n runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/s
 sql: F5 runs the whole buffer, not the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual && qb == e->buf) core_visual~if (0 && qb == e->buf) core_visual
 sql: :Connect does not change the buffer's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->spec = c;~	(void)c;
 sql: a refused GO line not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bad) core_msg(E, "sql: line~if (0) core_msg(E, "sql: line
-sql: SPC r never closes the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k) {   /* close it~	if (0) {   /* close it
+sql: SPC r never closes the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	return core_buf_shown(E, s->res) ? core_below(~	return 0 ? core_below(
 sql: Alt+Break's line not written (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~putz(s, "Query was cancelled by user.\n");   /* SSMS's line, at once */~/* SSMS's line, at once */
 win: a dir line never matches a Windows buffer's name (C:\ and backslashes)~win WIN=sql~~src/sql/sql.c~if (file_full(t, d)) snprintf~if (1) snprintf
 win: a password in the connections file refused on Windows (no mode bits there)~win WIN=sql~~src/sql/sql.c~	int open = 1;~	int open = 0;
@@ -89,7 +89,7 @@ sql: Alt+Break while logging in sends a cancel (test_sql_editor)~test TESTS=sql_
 sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : 1433~o->pg ? 5433 : 1433
 sql: GO 0 runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->left <= 0)~s->left < 0)
 sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		drop(s);¶		core_changed = 1;~		core_changed = 1;
-sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	*nr = E->buf->nr, E->buf->nomodifiable = 1;~	*nr = E->buf->nr;
+sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
 sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !*o->pass && strcmp(o->user, "-"))~if (0)
@@ -170,7 +170,7 @@ sql: Enter taken in a half typed command~test TESTS=sql_editor~~src/sql/sql.c~e-
 sql: Enter taken outside the results~test TESTS=sql_editor~~src/sql/sql.c~return s && s->res == e->buf->nr &&~return s &&
 sql: a value wider than its column but within the cap cut~test TESTS=sql_editor~~src/sql/sql.c~size_t c, k = fit(p, n, CAP, &c);~size_t c, k = fit(p, n, (size_t)w, &c);
 sql: a wider value's row cells taken at the column's width~test TESTS=sql_editor~~src/sql/sql.c~	while (i < g->n - 1 && e + 3 <= n && memcmp(t + e, "\xe2\x94\x82", 3)) e++;¶~
-sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if (i || below(&nr)) return str_free(&v), 1;~	if (i || (nr = 0, below(&nr))) return str_free(&v), 1;
+sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if (i || core_below(E, &nr, 1)) return str_free(&v), 1;~	if (i || (nr = 0, core_below(E, &nr, 1))) return str_free(&v), 1;
 rv2: a trickling set never laid out early~test TESTS=sql_editor~~src/sql/sql.c~	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);~	else if (0) r = lay(s, 1);
 rv2: SQL Server's statement end unmarked (editor)~test TESTS=sql_editor~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
 rv2: a blank first line~test TESTS=sql_editor~~src/sql/sql.c~return (s->at || s->o.n) && add(s, "\n", 1);~return add(s, "\n", 1);
@@ -249,3 +249,7 @@ sql: :Connect cuts a database's name at its space (test_sql_editor)~test TESTS=s
 sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && st > 0 && !tools_term()) tools_pick~if (mine && st > 0) tools_pick
 sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 sql: the picker's live mark not cut by :Connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n -= 0;
+sql: a server without TLS refused (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = 0)
+sql: a plain link read as TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 1,
+sql: 'N' taken without trust (test_sql)~test TESTS=sql~~src/sql/pg.c~p->in.s[0] == 'N' && p->trust)~p->in.s[0] == 'N')
+sql: any answer taken as 'N' (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = p->trust)

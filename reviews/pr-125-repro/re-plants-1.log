@@ -1,0 +1,18 @@
+caught        core: the Visual area is concealed (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 40 of 500 cases differ from Neovim
+caught        core: freed cells carry over to the next row (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 80 of 500 cases differ from Neovim
+caught        core: a new window starts without conceal (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 347 of 500 cases differ from Neovim
+caught        core: a fold row always shows one level's dashes (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 114 differ from Neovim (6 screens with the known column difference)
+caught        core: a closed fold counts its first line's rows (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 40 differ from Neovim (11 screens with the known column difference)
+caught        core: the blanks before a fold marker stay (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 7 differ from Neovim (6 screens with the known column difference)
+caught        core: a long line in a 'nowrap' window cannot be a closed one-line fold (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 34 differ from Neovim (16 screens with the known column difference)
+caught        core: topline stays inside a closed fold (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 3 differ from Neovim (6 screens with the known column difference)
+caught        core: a split starts without folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:96: CHECK(!core_split(&e, 0, 0) && e.win != w1 && e.win->fold && e.win->fold != w1->fold) failed
+caught        core: new fold levels apply in Insert mode (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:106: CHECK(!fold_closed(w1->fold, 0, &a, &z)) failed
+caught        core: Org starts at foldlevel 99 (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:210: CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 2) failed
+caught        core: :e from the empty first buffer keeps its (no) folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:208: CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) failed
+caught        core: a buffer's saved folds are not saved (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:172: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught        core: a saved copy of folds is replaced without a free (test_core_fold)   (make test TESTS=core_fold): ==8848==ERROR: LeakSanitizer: detected memory leaks
+caught        core: rows waiting in Insert mode stop short after an edit (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:120: CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed
+caught        core: a split's folds ask the window split from (test_core_fold)   (make test TESTS=core_fold): ==20392==ERROR: AddressSanitizer: heap-use-after-free on address 0x51f000000080 at pc 0x55928684fcbf bp 0x7ffe2bbce2b0 sp 0x7ffe2bbce2a0
+caught        core: foldtext() reads past a comment start on a fold's last line but one (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 1 differ from Neovim (6 screens with the known column difference)
+caught        core: scroll_to_fraction leaves a top line inside a closed fold (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:165: CHECK(w1->h > 18 && w1->top == 5) failed

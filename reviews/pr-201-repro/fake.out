@@ -1,0 +1,160 @@
+== /home/claude/wt-main fake trust=0: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/wt-main fake trust=1: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/Homeros fake trust=0: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/Homeros fake trust=1: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/wt-main fake trust=0: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/wt-main fake trust=1: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/Homeros fake trust=0: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/Homeros fake trust=1: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/wt-main fake trust=0: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/wt-main fake trust=1: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/Homeros fake trust=0: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/Homeros fake trust=1: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/wt-main fake trust=0: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/wt-main fake trust=1: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/Homeros fake trust=0: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/Homeros fake trust=1: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/wt-main fake trust=0: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/wt-main fake trust=1: client: REFUSED: the server cannot encrypt 
+   path: answered SSLRequest with N
+   path: Traceback (most recent call last):
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 78, in <module>
+   path:     else: fake(int(sys.argv[2]), ['hunter2', 'postgres', 'Homeros_Test1', 'secret'])
+   path:           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 55, in fake
+   path:     n = struct.unpack('>I', recvn(c, 4))[0]; recvn(c, n - 4)
+   path:                             ~~~~~^^^^^^
+   path:   File "/tmp/claude-0/-home-claude/7fde5ba8-5a8f-5d3f-a4ab-51c63c0f2421/scratchpad/repro/./mitm.py", line 13, in recvn
+   path:     if not c: raise EOFError
+   path:               ^^^^^^^^^^^^^^
+   path: EOFError
+== /home/claude/Homeros fake trust=0: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1
+== /home/claude/Homeros fake trust=1: client: REFUSED: the server closed the connection 
+   path: answered SSLRequest with N
+   path: PASSWORD FOUND offline, 1 iteration a guess: Homeros_Test1

@@ -160,8 +160,11 @@ syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim'
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
 syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
-syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp; do for f~systemverilog cpp; do for f
+syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp racket; do for f~systemverilog cpp racket; do for f
 syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
 syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
 syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)
+syntax: a .rkt file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rkt", "racket", 11 }~{ ".rkt", "racket", BY_NONE }
+syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket; do for f~cpp c_sharp; do for f
+syntax: a .rktl file has no colours (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rktl", "racket", 11 }~{ ".rktl", "racket", BY_NONE }
 syntax: oil's ids not concealed~test TESTS=tools_oilbuf~~src/syntax/syntax.c~		if (k) out[0] = (Conceal){ 0, k, "" };~		k = 0;
