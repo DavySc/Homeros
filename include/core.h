@@ -73,6 +73,7 @@ typedef struct Buf {
 	long lastused;             /* seconds when a window last entered it (b_last_used), for the buffers picker */
 	WinInfo *wi;
 	struct Syntax *syn;        /* syntax.h; NULL: no grammar for this file */
+	int images;                /* the file type can show images (Org, Markdown: image_line); set with syn */
 	/* one FACE_* per byte of [a, z), drawn instead of syntax_faces (the
 	   goals window, lsp_faces for a buffer with a server); NULL: syntax_faces */
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
