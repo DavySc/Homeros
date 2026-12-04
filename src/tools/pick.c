@@ -530,6 +530,19 @@ static int pick(Editor *e, int what, const char *dir, int git)
 	return 0;
 }
 
+/* tools_select's: its title as the border shows it, and what Enter calls */
+static char seltitle[64];
+static void (*selfn)(Editor *e, int i);
+
+int tools_select(Editor *e, const char *title, const char *const *item, int n, void (*fn)(Editor *e, int i))
+{
+	if (pick(e, PICK_SELECT, ".", 0)) return -1;
+	snprintf(seltitle, sizeof seltitle, " %s ", title);
+	selfn = fn;
+	for (int i = 0; i < n && !add(item[i], strlen(item[i]), NULL, 0, 0, 0, 0, 0); i++) {}
+	return 0;
+}
+
 /* Davy, 2026-11-30: the current file's git project (projectile's root),
    not the cwd snacks takes; without a file the cwd's project; else the cwd */
 int tools_pick(Editor *e, int what)
@@ -567,6 +580,11 @@ static void confirm(Editor *e, int k)
 	if (P.what == PICK_SNIPPETS) {
 		close_picker();
 		snip_insert(e, P.a + it.text);
+		return;
+	}
+	if (P.what == PICK_SELECT) {
+		close_picker();
+		selfn(e, (int)it.idx - 1);
 		return;
 	}
 	if (P.what == PICK_SQL) {
@@ -658,7 +676,7 @@ static int key(Editor *e, int k)
 	switch (k) {
 	case KEY_ENTER: confirm(e, k); return 1;
 	case 19: case 22: case 20:                              /* CTRL-S CTRL-V CTRL-T */
-		if (P.what != PICK_SNIPPETS && P.what != PICK_SQL) confirm(e, k);
+		if (P.what < PICK_SNIPPETS || P.what == PICK_PROJECTS) confirm(e, k);
 		return 1;
 	case KEY_DOWN: case 14: case 10: move(1); return 1;    /* Down CTRL-N CTRL-J */
 	case KEY_UP: case 16: case 11: move(-1); return 1;     /* Up CTRL-P CTRL-K */
@@ -755,7 +773,7 @@ static void preview(void)
 	long want = P.nshown ? (long)P.shown[P.sel] : -1;
 	if (want == P.pvfor) return;
 	P.pvfor = want; P.pvn = 0; P.pvfirst = 1;
-	if (want < 0 || P.what == PICK_SQL) return;
+	if (want < 0 || P.what == PICK_SQL || P.what == PICK_SELECT) return;
 	Item *it = &P.it[want];
 	if (P.what == PICK_SNIPPETS) {
 		/* a snippet: its body, after its name and description */
@@ -800,7 +818,7 @@ static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects " };
+	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
