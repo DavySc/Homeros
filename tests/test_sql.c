@@ -26,6 +26,7 @@
 #include <openssl/x509.h>
 #include <poll.h>
 #include <sys/socket.h>
+#include <sys/prctl.h>
 #include <sys/wait.h>
 #include <signal.h>
 #endif
@@ -219,8 +220,9 @@ static pid_t browser_up(const char *text, int cut, int first, int ms, int port)
 	int u = socket(AF_INET, SOCK_DGRAM, 0);
 	CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsockname(u, (struct sockaddr *)&a, &al));
 	bport = ntohs(a.sin_port);
-	pid_t pid = fork();
-	if (!pid) {
+	pid_t parent = getpid(), pid = fork();
+	if (!pid) {   /* gone with the test, also when a CHECK ends it (PR 210's review: an orphan kept 1434) */
+		if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != parent) _exit(0);
 		char q[64], r[2048];
 		int n = text ? (int)strlen(text) : 0, len = n - (cut > 0 ? cut : 0);
 		r[0] = (char)first, r[1] = (char)(len & 255), r[2] = (char)(len >> 8);
