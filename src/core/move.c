@@ -796,7 +796,15 @@ static void drawn(Editor *e, Win *w)
 		if (!again || s->bot == old) break;
 		s->topvalid = 0;
 		update_topline(e, w);
-		if (w->top == top && w->skipcol == skip && s->topfill == tf) break;   /* no redraw */
+		/* the same view: drawn again (a scroll went there and back), so
+		   w_botline as drawn, not as the scroll approximated it */
+		if (w->top == top && w->skipcol == skip && s->topfill == tf) {
+			s->bot = (size_t)b.bot;
+			s->empty = b.empty;
+			s->filler = b.filler;
+			s->bv |= BOT_EXACT;
+			break;
+		}
 		curs_columns(e, w, 1);
 	}
 }
