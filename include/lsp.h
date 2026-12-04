@@ -112,8 +112,9 @@ typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
 size_t lsp_byte(const Text *t, size_t l, size_t c);
 /* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
    does, for a rename, a code action and a server's workspace/applyEdit
-   request.  0 applied, -1 not.  n -1: none, as v->text, a file's URI, changed
-   since the edits were made for it (design/specs/LspEdits.tla). */
+   request.  0 applied, -1 not.  n -1: v->text, a file's URI, changed since
+   the edits were made for it, whose edits were left out, after the other
+   files' went in (design/specs/LspEdits.tla). */
 extern int (*lsp_apply)(const LspEdit *v, int n);
 
 /* One completion item as nvim-cmp's LSP source takes it: word is matched
@@ -123,7 +124,8 @@ extern int (*lsp_apply)(const LspEdit *v, int n);
    edits[0] is the textEdit (its start replaced to the cursor); the
    additionalTextEdits follow (clangd's #include). */
 typedef struct { char *word, *menu, *insert; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
-/* fn gets the items in the server's order (sortText), n -1 when there are
+/* fn gets the items in the server's order (not sortText's: Davy's cmp
+   comparators leave it out), n -1 when there are
    none (an error, a later request cancelled it, the server died), and
    incomplete as the list said (asked again as the word grows).  A list
    that comes after the text changed is still given: completion filters
