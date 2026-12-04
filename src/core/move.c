@@ -208,6 +208,9 @@ static Bot comp_botline(const Win *w)
 	const WinState *s = &w->frame->s;
 	lnr l = (lnr)w->top, n = nlines(w), cur = (lnr)w->line;
 	int done = 0;
+	/* VALID_CROW: Neovim's comp_botline() starts at the cursor line, at
+	   w_cline_row as scrolldown() left it; from the top the rows can
+	   differ (virt trace case 100, seed 31 case 100: 3 CTRL-Y) */
 	if (s->pcrow && s->ptop == w->top && s->pfill == s->topfill && s->pline == w->line) {
 		l = (lnr)w->line;
 		done = s->pcrow - 1;

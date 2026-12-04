@@ -830,9 +830,12 @@ void core_folds(Editor *e, Buf *b, size_t r1, size_t r2)
 
 int core_fold(Editor *e, int op, size_t line, long count)
 {
-	/* zR zM zX and 'foldlevel' redo the view without folds too
-	   (newFoldLevel()) */
-	if (!e->win->fold) { if (op >= FOLD_OPEN_ALL && op != FOLD_VIEW) win_invalidate(e->win); return -1; }
+	/* zR, zM, zX and setting 'foldlevel' redo the view without folds too:
+	   newFoldLevel() calls changed_window_setting() whatever folds there are */
+	if (!e->win->fold) {
+		if (op == FOLD_OPEN_ALL || op == FOLD_CLOSE_ALL || op == FOLD_RESET || op == FOLD_LEVEL) win_invalidate(e->win);
+		return -1;
+	}
 	int r = fold_cmd(e->win->fold, op, line, count);
 	if (r > 0) win_invalidate(e->win);   /* changed_window_setting() after DONE_ACTION */
 	return r < 0 ? -1 : 0;

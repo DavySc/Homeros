@@ -370,7 +370,7 @@ core: an edit keeps a skipcol past the top line's end (test_core_screens)~test T
 core: filler that reaches the window's end leaves no row empty, not -1 (virt trace)~test TESTS=core_screens~~src/core/move.c~b.empty - f : -1;~b.empty - f : 0;
 core: scroll_to_fraction() counts a closed fold's lines one by one (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, &l, NULL);¶				if (l == 0) {~				if (l == 0) {
 core: scroll_to_fraction() puts the top line inside a closed fold (virt trace)~test TESTS=core_screens~~src/core/move.c~				folded(w, l, NULL, &l);¶				l++;~				l++;
-core: zM in a window without folds keeps the view as it was (virt trace)~test TESTS=core_screens~~src/core/core.c~if (op >= FOLD_OPEN_ALL && op != FOLD_VIEW) win_invalidate(e->win);~(void)op;
+core: zM in a window without folds keeps the view as it was (virt trace)~test TESTS=core_screens~~src/core/core.c~op == FOLD_CLOSE_ALL || op == FOLD_RESET~op == FOLD_RESET
 core: zb takes the empty rows off when a line reaches w_botline, not when it crosses it (virt trace)~test TESTS=core_screens~~src/core/move.c~if (lo.l == b.bot && lo_before > b.bot) scrolled -= b.empty;~if (lo.l == b.bot && lo_before >= 0 && lo.fill == 0) scrolled -= b.empty;
 core: scroll_cursor_bot() takes the empty rows off for every line past w_botline (virt trace)~test TESTS=core_screens~~src/core/move.c~if (bo.l >= b.bot && bo_before < b.bot) scrolled -= b.empty;~if (bo.l >= b.bot && bo_before >= 0) scrolled -= b.empty;
 core: update_topline() scrolls by 0 lines, not 'scrolljump' 1 (virt trace)~test TESTS=core_screens~~src/core/move.c~else { scroll_cursor_top(e, w, 1, 0); check_botline = 1; }~else { scroll_cursor_top(e, w, 0, 0); check_botline = 1; }
@@ -379,3 +379,4 @@ core: win_invalidate() keeps the cursor row (virt trace)~test TESTS=core_screens
 core: win_invalidate() keeps the cached cursor column (virt trace)~test TESTS=core_screens~~src/core/move.c~w->frame->s.pcrow = 0; w->vc.ok = 0; }~w->frame->s.pcrow = 0; }
 core: a 'cmdheight' change leaves the view as it was (virt trace)~test TESTS=core_screens~~src/core/win.c~		win_invalidate(e->win);¶		if (e->win->want~		if (e->win->want
 core: an edit leaves the top line inside a closed fold (virt trace)~test TESTS=core_screens~~src/core/core.c~FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b && w->fold) win_set_topline(w, (long)w->top);~(void)0;
+core: comp_botline() trusts the cursor row after the view or the cursor moved (virt trace)~test TESTS=core_screens~~src/core/move.c~if (s->pcrow && s->ptop == w->top && s->pfill == s->topfill && s->pline == w->line) {~if (s->pcrow) {
