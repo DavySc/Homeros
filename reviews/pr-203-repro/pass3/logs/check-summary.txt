@@ -1,0 +1,17 @@
+compilers exit=0 134s
+test exit=2 944s
+tsan exit=0 33s
+debug-dirs exit=0 0s
+wincc exit=0 183s
+test2 (racket onward) exit=2
+test3 (shada onward) exit=0
+fuzz exit=0 1024s
+conform exit=0 224s
+org-conform exit=0 39s
+undo-diff exit=0 104s
+lean exit=0 2s
+frama exit=0 191s
+specs exit=0 604s
+dupes exit=0 2s
+win-file exit=0
+ALLDONE
