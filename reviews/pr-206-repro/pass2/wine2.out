@@ -1,0 +1,10 @@
+win WIN=tools exit=0
+70 directories shown: 70 watched, the first without a watch is number 0
+a file opened after them: watch set
+its outside change is seen
+rv_win64: done
+caught  file: win: a directory's own watch refused (win WIN=tools): tests/test_tools_win.c:231: CHECK(ends(" zqd/") >= 0) failed
+caught  file: win: a new directory is no change to the watch (win WIN=tools): tests/test_tools_win.c:231: CHECK(ends(" zqd/") >= 0) failed
+caught  picker: win: the walk lists hidden files (win WIN=tools): tests/test_tools_win.c:131: CHECK(0) failed
+caught  picker: win: the walk takes every entry for a file (win WIN=tools): tests/test_tools_win.c:131: CHECK(0) failed
+done-wine2
