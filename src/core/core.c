@@ -1568,6 +1568,9 @@ int core_undo(Editor *e, int redo)
 		core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
 		return -1;
 	}
+	/* u_undoredo(): a step that does something marks the jump before it
+	   changes anything; the adjust below moves the entry */
+	core_setpcmark(e);
 	size_t n = core_lines(e);
 	size_t first = text_line_of(e->buf->text, w.lo), last;
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == e->buf) win_invalidate(v);
