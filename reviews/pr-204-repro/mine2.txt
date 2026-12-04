@@ -1,0 +1,10 @@
+S1 every row has the mark of one that opens~test TESTS=debug_front~~src/debug/debug.c~!r->parts ? " " :~0 ? " " :
+S2 the cursor goes into the windows when they are shown~test TESTS=debug_front~~src/debug/debug.c~	if (core_below(e, &pane, 0)) return -1;~	if (core_below(e, &pane, 1)) return -1;
+S3 the end leaves the frames~test TESTS=debug_front~~src/debug/debug.c~			nframes = 0, empty(e);~			empty(e);
+S4 Enter on the outermost frame is not Switch To Frame~test TESTS=debug_front~~src/debug/debug.c~	if (l >= 1 && l <= nframes) {~	if (l >= 1 && l < nframes) {
+S5 Switch To Frame to a frame without source keeps the old arrow~test TESTS=debug_front~~src/debug/debug.c~		cur = (uint32_t)l - 1, *said = 0;¶		forget(&at.path);~		cur = (uint32_t)l - 1, *said = 0;
+S6 the tables asked at the innermost frame always~test TESTS=debug_front~~src/debug/debug.c~.thread = thread, .frame = cur, .roots~.thread = thread, .frame = 0, .roots
+S7 an answer nobody waits for counts below none~test TESTS=debug_front~~src/debug/debug.c~			looking -= looking > 0;~			looking -= 1;
+S8 Delete on a frame is taken~test TESTS=debug_front~~src/debug/debug.c~		if (key != KEY_ENTER) return 0;~		if (key != KEY_ENTER) return 1;
+S9 a look is one table's asks~test TESTS=debug_front~~src/debug/debug.c~	again = 0, looking = 2;~	again = 0, looking = 1;
+S10 a watch too long by one is taken~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(expression) >= VIEW_TEXT) {~	if (strlen(expression) > VIEW_TEXT) {

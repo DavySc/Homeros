@@ -1,0 +1,250 @@
+== at the stop (msg debug: breakpoint)
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word  0x10ff6c "abc"                                                char [8]
+▸ text  0x10ff6c "abc"                                                char *
+  any   0x10ff6c                                                      void *
+  fn    0x140001120                                                   function *
+▸ null  0x0                                                           int *
+▸ nums  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair  {1, 'b' (98), 3.0}                                            Pair
+  last  7                                                             int
+Watch 1
+== two watches typed (msg )
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word      0x10ff6c "abc"                                                char [8]
+▸ text      0x10ff6c "abc"                                                char *
+  any       0x10ff6c                                                      void *
+  fn        0x140001120                                                   function *
+▸ null      0x0                                                           int *
+▸ nums      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair      {1, 'b' (98), 3.0}                                            Pair
+  last      7                                                             int
+Watch 1
+  last + 1  8                                                             int
+  word[1]   'b' (98)                                                      char
+== Delete on last + 1
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on word (line 5); cursor now buffer (windows) line 5
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▾ word     0x10ff6c "abc"                                                char [8]
+    [0]    'a' (97)                                                      char
+    [1]    'b' (98)                                                      char
+    [2]    'c' (99)                                                      char
+    [3]    0                                                             char
+    [4]    0                                                             char
+    [5]    0                                                             char
+    [6]    0                                                             char
+    [7]    0                                                             char
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on text (line 6); cursor now buffer (windows) line 6
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▾ text     0x10ff6c "abc"                                                char *
+    [0]    'a' (97)                                                      char
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on any (line 7); cursor now buffer (windows) line 7
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on fn (line 8); cursor now buffer (windows) line 8
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on null (line 9); cursor now buffer (windows) line 9
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▾ null     0x0                                                           int *
+    [0]    cannot be read                                                int
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on nums (line 10); cursor now buffer (windows) line 10
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▾ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+    [0]    0                                                             int
+    [1]    1                                                             int
+    [2]    2                                                             int
+    [3]    3                                                             int
+    [4]    4                                                             int
+    [5]    5                                                             int
+    [6]    6                                                             int
+    [7]    7                                                             int
+    [8]    8                                                             int
+    [9]    9                                                             int
+    [10]   10                                                            int
+    [11]   11                                                            int
+    [12]   12                                                            int
+    [13]   13                                                            int
+    [14]   14                                                            int
+    [15]   15                                                            int
+    [16]   16                                                            int
+    [17]   17                                                            int
+    [18]   18                                                            int
+    [19]   19                                                            int
+    [20]   20                                                            int
+    [21]   21                                                            int
+    [22]   22                                                            int
+    [23]   23                                                            int
+    [24]   24                                                            int
+    [25]   25                                                            int
+    [26]   26                                                            int
+    [27]   27                                                            int
+    [28]   28                                                            int
+    [29]   29                                                            int
+    [30]   30                                                            int
+    [31]   31                                                            int
+    [32]   32                                                            int
+    [33]   33                                                            int
+    [34]   34                                                            int
+    [35]   35                                                            int
+    [36]   36                                                            int
+    [37]   37                                                            int
+    [38]   38                                                            int
+    [39]   39                                                            int
+    [40]   40                                                            int
+    [41]   41                                                            int
+    [42]   42                                                            int
+    [43]   43                                                            int
+    [44]   44                                                            int
+    [45]   45                                                            int
+    [46]   46                                                            int
+    [47]   47                                                            int
+    [48]   48                                                            int
+    [49]   49                                                            int
+    [50]   50                                                            int
+    [51]   51                                                            int
+    [52]   52                                                            int
+    [53]   53                                                            int
+    [54]   54                                                            int
+    [55]   55                                                            int
+    [56]   56                                                            int
+    [57]   57                                                            int
+  ... 44 more
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on pair (line 11); cursor now buffer (windows) line 11
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▾ pair     {1, 'b' (98), 3.0}                                            Pair
+    a      1                                                             int
+    b      'b' (98)                                                      char
+    c      3.0                                                           double
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== Enter on last (line 12); cursor now buffer (windows) line 12
+Call Stack
+→ kinds.exe!main() Line 17
+  kernel32.dll!0x6fffffec1469
+  ntdll.dll!0x6ffffff40d2b
+Locals
+▸ word     0x10ff6c "abc"                                                char [8]
+▸ text     0x10ff6c "abc"                                                char *
+  any      0x10ff6c                                                      void *
+  fn       0x140001120                                                   function *
+▸ null     0x0                                                           int *
+▸ nums     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,   int [100]
+▸ pair     {1, 'b' (98), 3.0}                                            Pair
+  last     7                                                             int
+Watch 1
+  word[1]  'b' (98)                                                      char
+== after the end
+Call Stack
+Locals
+Watch 1

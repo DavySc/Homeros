@@ -1,0 +1,10 @@
+caught? S1 every row has the mark of one that opens :: tests/test_debug_front.c:294: CHECK(shows(&e, "Call Stack\n\xe2\x86\x92 prog.exe!inner() Line 4\n  prog.exe!main() Line 2\nLocals\n" "\xe2\x96\xb8 p  {1, 2}  Pair\n  n  3       int\nWatch 1\n", 1)) failed FAIL test_debug_front 
+caught? S2 the cursor goes into the windows when they are shown :: tests/test_debug_front.c:195: CHECK(e.win->line == 3 && t_debug_sign(e.buf, 3) == 2 && t_debug_sign(e.buf, 1) == 1 && strstr(e.msg, "breakpoint")) failed FAIL test_debug_front 
+caught? S3 the end leaves the frames :: tests/test_debug_front.c:431: CHECK(state == NONE && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1)) failed FAIL test_debug_front 
+caught? S4 Enter on the outermost frame is not Switch To Frame :: tests/test_debug_front.c:317: CHECK(t_debug_key(&e, KEY_ENTER) && e.buf->nr != pane && core_buf_shown(&e, pane) && e.buf->path && !strcmp(e.buf->path, "f.c") && e.win->line == 1 && t_debug_sign(e.buf, 1) == 2 && t_debug_sign(e.buf, 3) == 1) failed FAIL test_de
+caught? S5 Switch To Frame to a frame without source keeps the old arrow :: FAIL test_debug_front 
+caught? S6 the tables asked at the innermost frame always :: tests/test_debug_front.c:115: CHECK(q->kind == ASK_ROWS && q->thread == 7 && q->frame == f && q->tag == tag && q->roots == (tag == LOCALS ? ASK_LOCALS : ASK_TEXTS) && q->most == ASK_MOST) failed FAIL test_debug_front 
+caught? S7 an answer nobody waits for counts below none :: tests/test_debug_front.c:112: CHECK(command() == SESSION_ASK) failed FAIL test_debug_front 
+NOT CAUGHT    S8 Delete on a frame is taken
+caught? S9 a look is one table's asks :: tests/test_debug_front.c:310: CHECK(t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && looking == 2 && again && table[0].open.count == 0) failed FAIL test_debug_front 
+caught? S10 a watch too long by one is taken :: tests/test_debug_front.c:323: CHECK(t_debug_watch(&e, along) == -1 && strstr(e.msg, "too long") && command() == (uint32_t)-1) failed FAIL test_debug_front 
