@@ -109,7 +109,8 @@ typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
 size_t lsp_byte(const Text *t, size_t l, size_t c);
 /* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
    does, for a rename, a code action and a server's workspace/applyEdit
-   request.  0 applied, -1 not. */
+   request.  0 applied, -1 not.  n -1: none, as v->text, a file's URI, changed
+   since the edits were made for it (design/specs/LspEdits.tla). */
 extern int (*lsp_apply)(const LspEdit *v, int n);
 
 /* One completion item as nvim-cmp's LSP source takes it: word is matched
@@ -132,18 +133,19 @@ int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx);
 /* whether d's server lists c among its completionProvider.triggerCharacters */
 int lsp_trigger(const LspDoc *d, int c);
 
-/* n edits, or none with err ("server: code: message", Neovim's handlers'
-   words; "" when the server gave no edit), and they are freed after fn */
-typedef void (*LspEditsFn)(void *ctx, const LspEdit *v, int n, const char *err);
-/* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits.
-   0 asked, -1 no server. */
-int lsp_rename(LspDoc *d, size_t pos, const char *name, LspEditsFn fn, void *ctx);
+/* an answer without edits: err "server: code: message" (Neovim's handlers'
+   words), "" when the server gave none */
+typedef void (*LspErrFn)(void *ctx, const char *err);
+/* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits go
+   to lsp_apply, an answer without to fn.  0 asked, -1 no server. */
+int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx);
 /* vim.lsp.buf.code_action() over bytes [a, z) of d (a == z: the cursor),
    with the diagnostics on those lines: fn gets the actions' titles (n -1
    and err on an error), kept until the next ask; lsp_action(i) then does
    action i: its edit through lsp_apply, then its command
    (workspace/executeCommand), whose edits the server sends back as
-   workspace/applyEdit.  0 asked, -1 no server. */
+   workspace/applyEdit.  0 asked, -1 no server; lsp_action: 0 done or
+   refused by lsp_apply (n -1), -1 failed. */
 typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n, const char *err);
 int lsp_actions(LspDoc *d, size_t a, size_t z, LspActionsFn fn, void *ctx);
 int lsp_action(int i);

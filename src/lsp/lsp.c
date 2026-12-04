@@ -736,7 +736,9 @@ void lsp_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
 		for (size_t j = v->v[i].a > a ? v->v[i].a : a; j < v->v[i].z && j < z; j++) face[j - a] = (unsigned char)v->v[i].sev;
 }
 
-static int apply(const char *m, int we);
+static int apply(const char *m, int we, const char *uri, long ver);
+static char *cmduri;   /* executeCommand's file while it runs, and its version */
+static long cmdver;
 
 static void handle(Srv *s, const char *m, size_t n)
 {
@@ -745,7 +747,7 @@ static void handle(Srv *s, const char *m, size_t n)
 	if (meth >= 0 && id >= 0) {                 /* a request from the server */
 		/* workspace/applyEdit (a code action's command, clangd's tweaks):
 		   applied as Neovim's handler does, its answer whether it was */
-		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit")) : -1;
+		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) > 0 : -1;
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);
@@ -1203,40 +1205,58 @@ static void edit_add(const char *f, const char *m, int e)
 	else free(t), free(p);
 }
 
-/* the TextEdits of array arr in the file of uri token u */
-static void edits_of(const char *m, int u, int arr)
+/* the TextEdits of array arr in the file of uri token u, made for its
+   version named (0: not named; then, for file uri, ver, the version it
+   was asked at, -1 none).  Its URI instead when it is open and changed
+   since (LspEdits.tla; vim.lsp.util's "newer than edits") */
+static const char *edits_of(const char *m, int u, int arr, long named, const char *uri, long ver)
 {
 	char *s = str(m, u), *f = s ? lsp_fname(s) : NULL;
-	for (int k = 0, e; f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
+	LspDoc *d = s ? doc_of(s) : NULL;
+	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;
+	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;
+	for (int k = 0, e; !r && f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
 	free(s); free(f);
+	return r;
 }
 
 /* A WorkspaceEdit's text edits into eds, as apply_workspace_edit() takes
    them: documentChanges' TextDocumentEdits when it has them (a file
    created, renamed or deleted there is not done: no resourceOperations
-   are offered), else changes, file by file */
-static void wsedit(const char *m, int we)
+   are offered), else changes, file by file.  NULL, or with none kept the
+   URI of a file that changed since (edits_of) */
+static const char *wsedit(const char *m, int we, const char *uri, long ver)
 {
 	int dc = json_get(m, tk, we, "documentChanges"), ch = json_get(m, tk, we, "changes");
+	const char *r = NULL;
 	edits_free();
-	for (int k = 0, x; (x = json_at(tk, dc, k)) >= 0; k++)
-		edits_of(m, json_get(m, tk, json_get(m, tk, x, "textDocument"), "uri"), json_get(m, tk, x, "edits"));
+	for (int k = 0, x; !r && (x = json_at(tk, dc, k)) >= 0; k++) {
+		int td = json_get(m, tk, x, "textDocument"), v = json_get(m, tk, td, "version");
+		r = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver);
+	}
 	if (dc < 0 && ch >= 0 && tk[ch].type == 'o')
-		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) edits_of(m, u, tk[u].end);
+		for (int u = ch + 1; !r && u < tk[ch].end; u = tk[tk[u].end].end) r = edits_of(m, u, tk[u].end, 0, uri, ver);
+	if (r) edits_free();
+	return r;
 }
 
-/* WorkspaceEdit we of m through lsp_apply: 1 applied (also when it holds
-   no edits), 0 not */
-static int apply(const char *m, int we)
+/* WorkspaceEdit we of m through lsp_apply, asked for file uri at version
+   ver (NULL: not asked): 1 applied (also when it holds no edits), 0 not,
+   -1 refused (a file changed since; lsp_apply was told) */
+static int apply(const char *m, int we, const char *uri, long ver)
 {
-	wsedit(m, we);
+	const char *u = wsedit(m, we, uri, ver);
+	if (u) {
+		if (lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
+		return -1;
+	}
 	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
 	edits_free();
 	return ok;
 }
 
 /* a request's caller, and the file it is about */
-typedef struct { void *ctx; char *uri; long id; LspEditsFn ed; LspActionsFn ac; LspItemsFn it; } Ask;
+typedef struct { void *ctx; char *uri; long id, ver; LspErrFn ed; LspActionsFn ac; LspItemsFn it; } Ask;
 
 static Ask *ask(const LspDoc *d, void *ctx)
 {
@@ -1248,10 +1268,12 @@ static Ask *ask(const LspDoc *d, void *ctx)
 
 static void ask_free(Ask *a) { free(a->uri); free(a); }
 
-/* lsp_send's request with a's answer to fn: 0, or -1 with a freed */
+/* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
+   keeps the version it was sent at */
 static int asked(const char *method, LspRawFn fn, Ask *a)
 {
-	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = doc_of(a->uri)->s->next - 1, 0;
+	LspDoc *d = doc_of(a->uri);
+	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
 	ask_free(a);
 	return -1;
 }
@@ -1269,13 +1291,13 @@ static void renamed(void *ctx, const char *m, size_t n)
 {
 	Ask *a = ctx;
 	char *err;
-	int r = result(m, n, a, &err), we = r >= 0 && tk[r].type == 'o';
-	if (we) wsedit(m, r);
-	a->ed(a->ctx, eds, we ? neds : -1, err ? err : "");
-	edits_free(); free(err); ask_free(a);
+	int r = result(m, n, a, &err);
+	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->uri, a->ver);
+	else a->ed(a->ctx, err ? err : "");
+	free(err); ask_free(a);
 }
 
-int lsp_rename(LspDoc *d, size_t pos, const char *name, LspEditsFn fn, void *ctx)
+int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx)
 {
 	Ask *a = ask(d, ctx);
 	if (!a) return -1;
@@ -1289,9 +1311,11 @@ int lsp_rename(LspDoc *d, size_t pos, const char *name, LspEditsFn fn, void *ctx
 	return asked("textDocument/rename", renamed, a);
 }
 
-/* the last code actions' answer (its result, as JSON), and their file */
+/* the last code actions' answer (its result, as JSON), their file and
+   the version they were asked at */
 static Str acts;
 static char *actsuri;
+static long actsver;
 
 static void acted(void *ctx, const char *m, size_t n)
 {
@@ -1301,6 +1325,7 @@ static void acted(void *ctx, const char *m, size_t n)
 	acts.n = 0;
 	free(actsuri);
 	actsuri = a->uri;
+	actsver = a->ver;
 	a->uri = NULL;
 	if (r >= 0 && tk[r].type == 'a') putraw(&acts, m, r);
 	const char **t = calloc(r >= 0 && tk[r].type == 'a' ? (size_t)tk[r].n + 1 : 1, sizeof *t);
@@ -1335,7 +1360,8 @@ int lsp_actions(LspDoc *d, size_t a, size_t z, LspActionsFn fn, void *ctx)
 	return asked("textDocument/codeAction", acted, k);
 }
 
-static void ignored(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; }
+/* the command answered: a later applyEdit was not asked for */
+static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; free(cmduri); cmduri = NULL; }
 
 /* the CodeAction's edit, then its command; an element that is a Command
    itself is run (Neovim's on_code_action_results) */
@@ -1355,8 +1381,13 @@ int lsp_action(int i)
 		if (args >= 0) str_lit(&q, ",\"arguments\":"), putraw(&q, m, args);
 		str_lit(&q, "}");
 	}
-	if (e >= 0 && !apply(m, e)) return -1;
-	return c < 0 ? 0 : lsp_send(actsuri, "workspace/executeCommand", q.s, q.n, ignored, NULL);
+	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
+	if (ok < 1) return ok ? 0 : -1;   /* refused: lsp_apply said why, and the command is not run */
+	if (c < 0) return 0;
+	free(cmduri);
+	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return -1;
+	cmdver = doc_of(cmduri)->ver;
+	return 0;
 }
 
 int lsp_trigger(const LspDoc *d, int c) { return d && c > 0 && c < 128 && strchr(d->s->trig, c); }

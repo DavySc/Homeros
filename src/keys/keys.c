@@ -245,6 +245,11 @@ static int later(const void *x, const void *y)
 
 static int apply_edits(const LspEdit *v, int n)
 {
+	/* apply_text_document_edit()'s print() */
+	if (n < 0) {
+		core_msg(E, "Buffer  %s  newer than edits.", v->text);
+		return -1;
+	}
 	Buf *home = B;
 	size_t at = core_line_start(E, W->line) + W->col;
 	int r = 0;
@@ -290,11 +295,10 @@ static void rename_ask(void)
 	cmdline(':', c);
 }
 
-static void renamed(void *ctx, const LspEdit *v, int n, const char *err)
+static void renamed(void *ctx, const char *err)
 {
 	(void)ctx;
-	if (n < 0) core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");
-	else apply_edits(v, n);
+	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");
 	core_changed = 1;
 }
 
