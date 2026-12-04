@@ -27,27 +27,35 @@ static Buf *ibuf(void)
 	return NULL;
 }
 
-/* the interactions' text */
+/* the interactions' text, its last 4095 bytes (a flood can be longer, and
+   until() looks at the end) */
 static const char *shown(void)
 {
 	static char t[4096];
 	Buf *b = ibuf();
-	size_t n = b ? text_len(b->text) : 0;
-	t[text_read(b ? b->text : NULL, 0, t, n < sizeof t - 1 ? n : sizeof t - 1)] = 0;
+	size_t n = b ? text_len(b->text) : 0, k = n < sizeof t - 1 ? n : sizeof t - 1;
+	t[text_read(b ? b->text : NULL, n - k, t, k)] = 0;
 	return t;
 }
 
-/* runs the loop until the interactions end in s */
+/* runs the loop until the interactions end in s.  No deadline: a loaded
+   machine slows racket by any factor (PR 203's review: 5 of 8 runs past a
+   fixed 30 s with every core busy); it fails only once the interactions
+   have not changed for 120 s, a racket that died or hangs. */
 static void until(const char *s)
 {
-	for (int i = 0; i < 3000; i++) {
+	static char last[4096];
+	long long quiet = loop_now();
+	for (;;) {
 		const char *t = shown();
 		size_t n = strlen(t), k = strlen(s);
 		if (n >= k && !strcmp(t + n - k, s)) return;
-		loop_once(10);
+		if (strcmp(t, last)) strcpy(last, t), quiet = loop_now();
+		else if (loop_now() - quiet > 120000000000LL) break;
+		loop_once(100);
 	}
 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
-	CHECK(!"the interactions never ended as expected");
+	CHECK(!"the interactions stopped changing before they ended as expected");
 }
 
 static void type(const char *s)
@@ -223,7 +231,8 @@ int main(void)
 		keys_input(&e, *c, 0);
 		for (int i = 0; i < 10; i++) loop_once(10);
 	}
-	CHECK(strstr(shown(), "tick 9\n> (+ 40 2)\n") && e.win->line + 1 == core_lines(&e) && e.win->col == 10);
+	until("tick 9\n> (+ 40 2)\n");
+	CHECK(e.win->line + 1 == core_lines(&e) && e.win->col == 10);
 	type("\n");
 	until("tick 9\n> (+ 40 2)\n42\n> \n");
 	keys_input(&e, KEY_ESC, 0);
