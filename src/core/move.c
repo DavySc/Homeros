@@ -828,10 +828,13 @@ void core_update(Editor *e)
 	if (e->mode != MODE_INSERT && e->mode != MODE_CMDLINE && !e->ks.pending) drawn(e, e->win);
 }
 
-/* update_screen(): win_update() of every window.  A new number or sign
-   column width (a new window's first) looks at the view again at the
-   next command's update_topline(), not in this draw
-   (changed_line_abv_curs_win()) */
+/* update_screen(): win_update() of every window.  win_update() calls
+   changed_line_abv_curs_win() when w_nrwidth (a new window's first is 0)
+   or the sign column changes: the next command's update_topline() looks
+   at the view again.  Here, not in drawn(): core_update()'s drawn() comes
+   before the draw's own update_topline(), which would use it up a
+   command early (measured: seed 56 case 114 then centred at :sp, Neovim
+   at the key after) */
 void win_drawn(Editor *e)
 {
 	for (Win *w = e->wins; w; w = w->next) {
