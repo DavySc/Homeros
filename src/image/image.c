@@ -6,6 +6,7 @@
 #include <string.h>
 #include "file.h"
 #include "image.h"
+#include "image_int.h"
 #include "stb_image.h"
 #include "stb_image_resize.h"
 #include "nanosvg.h"
@@ -141,6 +142,8 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	held += bytes;
 	return px ? (int)(s - slot) : 0;
 }
+
+unsigned char image_gen(int n) { return n > 0 && n <= SLOTS ? slot[n].gen : 0; }
 
 void image_size(int n, int *cols, int *rows)
 {

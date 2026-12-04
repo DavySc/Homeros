@@ -968,13 +968,14 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	else core_set_want(e);
 	if (how != ENTER_B) { win_ecmd_topline(e, w); return 0; }
 	w->top = 0;
+	w->frame->s.topfill = 0;
 	w->frame->s.topvalid = 0;          /* w_valid = 0, w_valid_cursor kept */
 	w->frame->s.bv = 0;
 	scroll_halfway(e, w, 0, 0);
 	return 0;
 }
 
-int core_changed;
+int core_changed, core_pixw, core_pixh;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
    list (jumpoptions "clean", not "stack": nothing after the current entry
@@ -1141,6 +1142,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			buf_unload(&old);
 			win_folds(w, NULL);
 			w->line = w->col = w->top = w->skipcol = w->left = 0;
+			w->frame->s.topfill = 0;
 			w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0: the cached column was the empty buffer's */
 		}
 		w->alt = prev_alt ? prev_alt : b;
@@ -1330,10 +1332,15 @@ static void adjust(Editor *e, Buf *b, size_t l1, size_t l2, long amount, long af
 {
 	FOR_ALL_TAB_WINDOWS(e, w) {
 		if (w->buf != b || w == e->win) continue;
+		/* a moved top line loses its filler */
 		if (w->top >= l1 && w->top < l2) {
 			if (amount == DEL) w->top = l1 ? l1 - 1 : 0;
 			else if (w->top > l1) w->top += (size_t)amount;
-		} else if (after && w->top >= l2) w->top += (size_t)after;
+			w->frame->s.topfill = 0;
+		} else if (after && w->top >= l2) {
+			w->top += (size_t)after;
+			w->frame->s.topfill = 0;
+		}
 		if (w->line >= l1 && w->line < l2) {
 			if (amount == DEL) { w->line = l1 ? l1 - 1 : 0; w->col = 0; }
 			else w->line += (size_t)amount;
@@ -1504,11 +1511,14 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	   it keeps before its other lines go: changed_lines() precedes
 	   del_lines() there */
 	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
-	                    newlines(del, ndel), newlines(ins, nins));
-	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
-	   left (new rows -1), not only after the parse */
-	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);
+	if (!r) {
+		size_t d = newlines(del, ndel), i = newlines(ins, nins);
+		adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n', d, i);
+		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_changed(w, L, L + d + 1, (long)i - (long)d);
+		/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
+		   left (new rows -1), not only after the parse */
+		core_folds(e, b, L, L + i + 1);
+	}
 	free(del);
 	if (r) core_msg(e, "out of memory");
 	else {

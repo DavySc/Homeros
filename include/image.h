@@ -8,6 +8,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "grid.h"
+#include "text.h"
+struct Syntax;
 
 /* The image at path (PNG, JPEG, SVG) as a number 1..255, 0 if unreadable;
    cached by path, mtime, size and bg.  Scaled down (never up) to fit cols
@@ -42,4 +44,15 @@ const char *image_latex(const char *tex, size_t n, const char *head, uint32_t fg
    w x h window (aspect kept, centred), as x, y, width, height, which the
    window scales to its size.  NULL if there is none. */
 const uint32_t *image_wallpaper(int w, int h, uint32_t bg, int *iw, int *ih, int src[4], unsigned *ver);
+/* The image line l of t shows below it, as virtual lines (package 4): a
+   Markdown image link, an Org link to a .png, .jpg or .jpeg file, or an
+   Org LaTeX fragment (image_latex into ltximg/ beside the file); relative
+   paths from path's directory, the file type from path (syntax_filetype),
+   code blocks skipped through s.  Its number for image_put (image_size
+   gives its rows), fit to cols x rows cells of cw x ch pixels; 0 when the
+   line has none, cw is 0 (the terminal: the link text stays), the file
+   does not decode, or the fragment is still rendering (core_changed is set
+   when it is done).  Cached by the line's bytes and the box, so an edit
+   needs no hook and a frame does no stat() after the first. */
+int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int cols, int rows, int cw, int ch, uint32_t fg, uint32_t bg);
 #endif

@@ -62,6 +62,7 @@ static int size(int i)
 {
 	int rows, cols;
 	b->size(fr[i].id, &rows, &cols);
+	b->cell(fr[i].id, &core_pixw, &core_pixh);   /* one font: every frame's cell is the same */
 	fr[i].resized = 0;
 	fr[i].dirty = 1;
 	return grid_resize(&fr[i].g, rows, cols);

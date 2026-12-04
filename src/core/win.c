@@ -366,6 +366,7 @@ static void win_copy_view(Win *n, const Win *o)
 	n->top = o->top; n->left = o->left;
 	fold_free(n->fold);   /* SPC 5 m copies over a split's own copy */
 	n->fold = o->fold ? fold_dup(o->fold, n) : NULL;   /* copyFoldingState() */
+	n->frame->s.topfill = o->frame->s.topfill;
 	n->wrap = o->wrap;
 	n->conceal = o->conceal;   /* win_copy_options() */
 	memcpy(n->jump, o->jump, (size_t)o->njump * sizeof o->jump[0]);   /* copy_jumplist() */

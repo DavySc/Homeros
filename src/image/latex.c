@@ -23,6 +23,7 @@
 #include "file.h"
 #include "image.h"
 #include "loop.h"
+#include "image_int.h"
 #include "match.h"
 
 /* BATCH: fragments in a run, a few screens' worth.  SLOTS: runs at once,
@@ -48,6 +49,7 @@ static struct batch {
 static struct bad { unsigned long long h; long g; } *bad;
 static size_t nbad;
 static long groups;
+unsigned image_latex_ends;
 
 /* the batch's own files, dir/ltximg-<pid>-<slot>.ext, and page pg's,
    dir/ltximg-<pid>-<slot>-<pg>.ext */
@@ -144,6 +146,7 @@ static void step(void *ctx, int stream, const char *out, size_t n)
 	for (int i = 0; i <= p->n; i++) remove(name(f, p, i + 1, "svg"));
 	p->n = p->svg = 0;
 	core_changed = 1;
+	image_latex_ends++;
 }
 
 /* the loop turned: the batches are complete.  Not -halt-on-error: the log
@@ -162,10 +165,9 @@ static void start(void *ctx)
 	}
 }
 
-/* FNV-1a over s[0, n) from h */
-static unsigned long long fnv(unsigned long long h, const char *s, size_t n)
+unsigned long long image_fnv(unsigned long long h, const void *s, size_t n)
 {
-	for (size_t i = 0; i < n; i++) h = (h ^ (unsigned char)s[i]) * 1099511628211ULL;
+	for (size_t i = 0; i < n; i++) h = (h ^ ((const unsigned char *)s)[i]) * 1099511628211ULL;
 	return h;
 }
 
@@ -181,8 +183,8 @@ const char *image_latex(const char *tex, size_t n, const char *head, uint32_t fg
 {
 	static char svg[PATH_MAX];
 	char c[8];
-	unsigned long long hh = fnv(14695981039346656037ULL, head, strlen(head));
-	unsigned long long h = fnv(fnv(hh, c, (size_t)snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);
+	unsigned long long hh = image_fnv(14695981039346656037ULL, head, strlen(head));
+	unsigned long long h = image_fnv(image_fnv(hh, c, (size_t)snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);
 	long g = 0;
 	if (strlen(dir) >= sizeof b->dir) return NULL;
 	FileId id;
