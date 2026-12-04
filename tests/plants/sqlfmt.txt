@@ -3,7 +3,7 @@
 # tests, fuzzer and speed gate (its build.sh).
 sqlfmt: lint shown as information, not a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3~bm_rule_is_lint(r) && r != BM_VERSION ? 3 : 3
 sqlfmt: a finding covers one byte, not its word (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~while (z < len && word((unsigned char)s[z])) z++;~if (z < len && word((unsigned char)s[z])) z++;
-sqlfmt: a statement with two parse findings counted twice as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~&& f[i].at != at) kept++~) kept++
+sqlfmt: a statement with two parse findings counted twice as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~&& f[i].at != at) kept++~&& (f[i].at != at || 1)) kept++
 sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, NULL, 0, a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, NULL, 0, a, z, &oa, &oz))) return -1;
 sqlfmt: the message lacks its fix (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (f[i].fix) str_addf(&m, "; fix: %s", f[i].fix);~
 sqlfmt: no statements for completion (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~*u = units;~*u = NULL;
@@ -11,4 +11,4 @@ lsp: a .sql buffer is not checked again after a change (test_sqlfmt_lsp)~test TE
 lsp: a .sql buffer is checked on every change, not 400 ms after the last (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~loop_timer(lint, d, 400); return; }~lint(d); return; }
 lsp: a save does not check at once (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ return; }
 lsp: a closed file's pending check still runs (test_sqlfmt_lsp, ASan)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	if (builtin(s)) loop_timer(lint, d, -1);~
-lsp: no built-in server for .sql (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	{ "sql", "sql", bombus_argv, no_roots, 0 },~
+lsp: no built-in server for .sql (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	{ "sql", "sql", bombus_argv, no_roots, 0 },~	{ "nosql", "sql", bombus_argv, no_roots, 0 },

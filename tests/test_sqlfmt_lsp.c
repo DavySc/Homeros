@@ -43,11 +43,12 @@ int main(void)
 	while ((n = diags(d, 16, &caps)) == 1 && ms() - t0 < 2000) loop_once(50);
 	CHECK(n == 2 && caps && ms() - t0 >= 350);   /* and SELECT in capitals */
 
-	/* saved: checked at once */
-	lsp_edit(d, t, 0, 9, "", 0);
-	CHECK(!text_delete(t, 0, 9));
+	/* saved: checked at once (a line with capitals of its own after it) */
+	size_t end = text_len(t);
+	lsp_edit(d, t, end, 0, "select Foo from t\n", 18);
+	CHECK(!text_insert(t, end, "select Foo from t\n", 18));
 	lsp_saved(d);
-	CHECK(diags(d, 7, &caps) == 1 && caps);
+	CHECK(diags(d, end + 7, &caps) == 3 && caps);
 
 	/* a check pending when the file closes never runs (ASan: no use
 	   after free) */
