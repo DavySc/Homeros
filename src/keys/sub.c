@@ -168,7 +168,7 @@ void ex_sub(long l1, long l2, int cmd, char *arg)
 		long n = l2 - l1 + 1 + (l2 < nlines() - 1);
 		W->line = (size_t)l1;
 		if (n > 1) {
-			do_join(n, 0);
+			do_join(n, 0, 0);
 			if (n - 1 > 2) core_msg(E, "%ld substitutions on 1 line", n - 1);
 		}
 		const char *msg;

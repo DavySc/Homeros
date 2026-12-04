@@ -19,6 +19,7 @@
 #include "loop.h"
 #include "org.h"
 #include "snip.h"
+#include "racket.h"
 #include "sql.h"
 #include "tools.h"
 #include "uni.h"
@@ -450,7 +451,7 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
-		case 'r': sql_results(e); break;
+		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
 			if (m[2] == 'C') { tools_make(e, NULL); break; }
@@ -496,7 +497,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || org_agenda_key(e, k) || sql_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || org_agenda_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */

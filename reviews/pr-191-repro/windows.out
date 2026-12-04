@@ -1,0 +1,44 @@
+run 0 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 1 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 2 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 3 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 4 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 5 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 6 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 7 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 8 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+run 9 (status 1): tests/test_sql_wake.c:125: CHECK(!c.snd.n) failed
+PROBE wake_plant.exe 1 at a time: 10 of 10 runs failed, 36 s
+PROBE wake_old.exe 1 at a time: 0 of 150 runs failed, 92 s
+PROBE wake_new.exe 1 at a time: 0 of 150 runs failed, 92 s
+run 12 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 19 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 51 (status 1): OLD: got 33947402 of 50331648, queued 0
+run 79 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 91 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 93 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 101 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 116 (status 1): OLD: got 33750917 of 50331648, queued 0
+PROBE wake_old.exe 8 at a time: 8 of 240 runs failed, 48 s
+PROBE wake_new.exe 8 at a time: 0 of 240 runs failed, 27 s
+run 85 (status 1): OLD: got 33750917 of 50331648, queued 0
+PROBE wake_old.exe 1 at a time: 1 of 150 runs failed, 95 s
+PROBE wake_new.exe 1 at a time: 0 of 150 runs failed, 92 s
+run 7 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 13 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 35 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 39 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 61 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 98 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 110 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 111 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 119 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 125 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 141 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 196 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 199 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 214 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 219 (status 1): OLD: got 33750917 of 50331648, queued 0
+run 227 (status 1): OLD: got 33947402 of 50331648, queued 0
+PROBE wake_old.exe 8 at a time: 16 of 240 runs failed, 66 s
+PROBE wake_new.exe 8 at a time: 0 of 240 runs failed, 27 s

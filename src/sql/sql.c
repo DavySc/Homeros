@@ -354,17 +354,6 @@ static void rfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 		for (size_t j = s->sp[lo].a > a ? s->sp[lo].a : a, e = s->sp[lo].a + s->sp[lo].n; j < e && j < z; j++) f[j - a] = s->sp[lo].f;
 }
 
-/* Buffer *nr (made when there is none), read-only, current: in its window
-   when shown, else in a split.  0 ok, -1 not (msg set). */
-static int below(int *nr)
-{
-	Buf *b = *nr ? core_buf_find(E, *nr) : NULL;
-	long w = b ? core_buf_shown(E, *nr) : 0;
-	if (w ? core_win_goto(E, 'w', w) : b ? core_split(E, 0, 0) || core_buf_goto(E, *nr) : core_new(E, 0)) return -1;
-	*nr = E->buf->nr, E->buf->nomodifiable = 1;
-	return 0;
-}
-
 /* Enter on a row's cell: its whole value, unescaped, in the one Cell value
    buffer, shown in a split below as the results are (SSMS opens a long
    value in a window of its own).  1 taken, 0 not a cell. */
@@ -390,7 +379,8 @@ static int whole(Sess *s)
 		i = str_add(&v, t + k, e - k);
 	}
 	if (i) core_msg(E, "sql: out of memory");
-	if (i || below(&nr)) return str_free(&v), 1;
+	if (i || core_below(E, &nr, 1)) return str_free(&v), 1;
+	E->buf->nomodifiable = 1;
 	v.n = net_unesc(v.s ? v.s : "", v.n);
 	core_buf_fill(E, E->buf, v.s ? v.s : "", v.n, 0);
 	E->buf->status = name;
@@ -656,8 +646,8 @@ static int show(Sess *s)
 	long k = 0;
 	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
 	if (k && (core_win_goto(E, 'w', k) || core_close(E, 0) || core_win_goto(E, 'w', core_buf_shown(E, s->nr)))) return -1;
-	if (below(&s->res)) return -1;
-	E->buf->nonumber = 1;
+	if (core_below(E, &s->res, 1)) return -1;
+	E->buf->nonumber = E->buf->nomodifiable = 1;
 	E->buf->faces = rfaces, E->buf->status = s->status;
 	return core_win_goto(E, 'p', 1);
 }
@@ -777,13 +767,7 @@ int sql_results(Editor *e)
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
-	long k = core_buf_shown(E, s->res);
-	if (k) {   /* close it, the cursor back where it was */
-		int in = e->buf->nr == s->res;
-		if (core_win_goto(e, 'w', k) || core_close(e, 0)) return -1;
-		return in ? 0 : core_win_goto(e, 'p', 1);   /* from the results: the window above, the query's, took their room */
-	}
-	return show(s);
+	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s);
 }
 
 int sql_connect(Editor *e, const char *name)
