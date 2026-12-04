@@ -1,0 +1,13 @@
+baseline, no change~test TESTS=sql_editor~~src/sql/sql.c~int host = 0;~int host = 0 ;
+baseline, no change~test TESTS=keys_map~~src/sql/sql.c~int host = 0;~int host = 0 ;
+mine 1: the stranded plant of line 250, re-aimed (the picker empty with no word why)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp && !*name) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp && !*name) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
+mine 2: a host is not alone (database master)~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -"~"%.*s mssql %.*s - master"
+mine 3: the picker hides a read server behind a line whose name starts with its name~test TESTS=sql_editor~~src/sql/sql.c~while (a < z && (strlen(a) != bl || strncmp(a, k->name, bl))) a~while (a < z && strncmp(a, k->name, bl)) a
+mine 4: the picker takes name/db's catalog as a server of its own~test TESTS=sql_editor~~src/sql/sql.c~size_t bl = strcspn(k->name, "/");~size_t bl = strlen(k->name);
+mine 5: the picker lists servers not read (failed hosts too)~test TESTS=sql_editor~~src/sql/sql.c~if (k->st == 2 && a >= z &&~if (a >= z &&
+mine 6: the host's line keeps the /db in the host~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -", (int)wn, want, (int)wn, want)~"%.*s mssql %s - -", (int)wn, want, want)
+mine 7: a host is a PostgreSQL server~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -"~"%.*s pg %.*s - -"
+mine 8: a host is tried before the file's lines (the line no longer wins)~test TESTS=sql_editor~~src/sql/sql.c~while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(~while ((round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -", (int)wn, want, (int)wn, want) > 0) || (fp && fgets(l, sizeof l, fp)) || (0 && snprintf(
+mine 9: a host's certificate is not checked (trust)~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -"~"%.*s mssql %.*s - - trust"
+mine 10: a host only when there is no connections file~test TESTS=sql_editor~~src/sql/sql.c~(round && !all && !host++ &&~(round && !all && !fp && !host++ &&
+mine 11: with no file, the folder's connection (F5, no name) says nothing~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~if (!fp && !*name) { if (all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
