@@ -606,7 +606,7 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		}
 		Pos a = pos(m, json_get(m, tk, r, "start")), z = pos(m, json_get(m, tk, r, "end"));
 		int point = !before(a, z), f = json_get(m, tk, json_get(m, tk, e, "fullRange"), "end");
-		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL };
+		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL, NULL };
 		g.z = point ? g.a : byte(d, &z, ver, 1);
 		/* all of it deleted since; a range past its line's end only
 		   becomes a point there (LSP: a column past the end is the end) */
@@ -695,7 +695,7 @@ static void decode(LspDoc *d, const char *m, int arr)
 		pb += lsp_u16_byte(b + pb, n - pb, c - pc);
 		pc = c;
 		size_t a = ls + pb, z = a + lsp_u16_byte(b + pb, n - pb, (size_t)v[2]);
-		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL };
+		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL, NULL };
 	}
 }
 
@@ -990,7 +990,7 @@ static int hover(const Want *w, const char *m, int r, LspLoc *v)
 	Str o = { 0 };
 	if (plain) o.s = str(m, x);
 	else mdlines(&o, m, c), str_lit(&o, "");
-	*v = (LspLoc){ NULL, o.s, !plain, 0 };
+	*v = (LspLoc){ NULL, o.s, !plain, 0, 0, 0 };
 	return 1;
 }
 
@@ -1056,7 +1056,7 @@ static void located(void *ctx, const char *m, size_t n)
 		free(at);
 		at = h->uri;
 		LspLoc *l = &v[nv++];
-		*l = (LspLoc){ f, h->text, h->p.l, 0 };
+		*l = (LspLoc){ f, h->text, h->p.l, 0, 0, 0 };
 		if (h->p.l == (size_t)-1) continue;
 		const unsigned char *b = (const unsigned char *)"";
 		size_t len = 0;

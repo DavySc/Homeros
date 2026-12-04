@@ -13,8 +13,13 @@
 struct Editor;
 struct Buf;
 
-enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
+enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS, PICK_SELECT };
 int  tools_pick(struct Editor *e, int what);        /* 0 ok, -1 msg set */
+/* vim.ui.select as snacks' picker takes it over (ui_select, on in Davy's
+   config): the n items in order under title, matched as typed; Enter calls
+   fn with the item's index, closing calls nothing.  The items are copied.
+   0 ok, -1 msg set. */
+int  tools_select(struct Editor *e, const char *title, const char *const *item, int n, void (*fn)(struct Editor *e, int i));
 /* Every key goes here first (main.c), except while a command is half typed
    (e->ks.pending): 1 if an open picker took it (or :make's buffer, Enter),
    0 at once otherwise. */

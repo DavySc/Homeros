@@ -192,7 +192,7 @@ static void keyed_case(Editor *e)
 	core_goto(e, 0, 5);
 	/* a place in a modified buffer's own file: the jump, not :e's E37 */
 	type(e, "A;\x1b", 0);
-	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2 }, 1, 0);
+	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2, 0, 0 }, 1, 0);
 	CHECK(core_modified(e->buf) && e->win->line == 0 && e->win->col == 2 && !e->msg[0]);
 	keyed = 1;
 }
