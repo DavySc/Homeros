@@ -432,7 +432,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 	size_t wn = 0;
 	file_stdpath(f, sizeof f, 2, "/sql");
 	FILE *fp = fopen(f, "r");
-	if (!fp && !*name) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
+	if (!fp && !*name && !(all && hosts.n)) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 #ifdef _WIN32   /* libpq checks pgpass.conf's mode off Windows only: the profile is the user's */
 	int open = 1;
 #else

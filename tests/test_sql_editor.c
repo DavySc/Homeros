@@ -639,6 +639,15 @@ int main(void)
 	CHECK(strstr(e.msg, "sql: 127.0.0.1,1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && strstr(picked(), " 127.0.0.1,1433 "));
 	CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/my db") && strstr(e.msg, "sql: 127.0.0.1/my db (127.0.0.1, trust)") && sql_key(&e, KEY_F5) == 1 && strstr(until("Windows login"), "Windows login"));
 	CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1)"));   /* the word kept per host */
+	/* a host typed again with the word takes it (a self-signed server
+	   refused, then trusted); the word after a line's name gives it nothing
+	   (PR 207's second review) */
+	CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1, trust)"));
+	CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1)"));
+	/* no connections file: the picker lists the hosts taken, without a word on the file */
+	snprintf(f, sizeof f, "%.4000s.off", conf);
+	*e.msg = 0;
+	CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf));
 	/* host\INSTANCE asks the host's SQL Browser for the port (none listens
 	   here); a port given is used without asking; no name, or PostgreSQL,
 	   refused */
