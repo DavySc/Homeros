@@ -828,7 +828,19 @@ void core_update(Editor *e)
 	if (e->mode != MODE_INSERT && e->mode != MODE_CMDLINE && !e->ks.pending) drawn(e, e->win);
 }
 
-void win_drawn(Editor *e) { for (Win *w = e->wins; w; w = w->next) drawn(e, w); frames++; }
+/* update_screen(): win_update() of every window.  A new number or sign
+   column width (a new window's first) looks at the view again at the
+   next command's update_topline(), not in this draw
+   (changed_line_abv_curs_win()) */
+void win_drawn(Editor *e)
+{
+	for (Win *w = e->wins; w; w = w->next) {
+		WinState *s = &w->frame->s;
+		if (s->nrw != win_numw(w)) { s->nrw = win_numw(w); s->topvalid = 0; }
+		drawn(e, w);
+	}
+	frames++;
+}
 
 void win_set_fraction(Win *w)
 {

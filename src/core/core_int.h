@@ -45,6 +45,7 @@ typedef struct {
 	/* core_folds' rows waiting for Insert mode to end; fend (size_t)-1:
 	   to the last line, after lines were added or deleted meanwhile */
 	size_t ftop, fend;
+	int nrw;                      /* w_nrwidth: the number and sign columns last drawn; 0 in a new window */
 } WinState;
 
 enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
