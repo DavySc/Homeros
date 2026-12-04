@@ -1473,6 +1473,8 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	   rewritten one loses what looks like a box, and numbers on from the
 	   item before (PR 200's third review) */
 	{ 5, "M", "1. a [ ] b\n", "1. a\n2. b\n-- 8\n" },
+	/* x reads no box after a counter of a letter, as org-at-item-checkbox-p (PR 200's fourth review) */
+	{ 3, "x", "- [@a] [X] b\n", "- [@a] [X] b\n-- 3\n" },
 	{ 5, "M", "1. a [@5] c\n2. d\n", "1. a\n2. [@5] c\n3. d\n-- 13\n" },
 	{ 8, "M", "- a\n+ b [X] c\n", "- a\n- b\n- c\n-- 10\n" },
 	{ 3, "M",

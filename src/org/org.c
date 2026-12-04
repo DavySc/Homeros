@@ -4342,7 +4342,8 @@ static const char *toggle_box(size_t pos)
 	if (!single) lo = meta_end(b, 1), hi = next_head(b);
 	else lo = b, hi = eol(b);
 	if ((lo = next_item(lo, hi)) == ORG_NONE) { r = "No item in subtree"; goto out; }
-	cookies(blanks(bullet_end(lo)), 1, &q);
+	cookies(a = blanks(bullet_end(lo)), 1, &q);
+	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;   /* its counter-re takes digits only (org-list-allow-alphabetical off) */
 	ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';   /* org-at-item-checkbox-p: blanks after the box */
 	for (size_t p = lo; p < hi && (q = next_item(p, hi)) != ORG_NONE; ) {
 		size_t n0 = N, bot = lstruct(q);

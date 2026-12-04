@@ -307,3 +307,4 @@ org: latex previews: blanks and newlines after a fragment dropped~test TESTS=org
 org: latex previews: \begin only at a line's start~test TESTS=org~~src/org/org.c~		else if (p == blanks(l) && lit(p, "\\begin{")) {~		else if (lit(p, "\\begin{")) {
 org: latex previews: a header's key ends at the word's last colon~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (!lit(a, "#+LATEX_HEADER")) continue;
 org: latex previews: a header's value trimmed~test TESTS=org~~src/org/org.c~		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;~		a = blanks(z + 1), z = eol(a);
+org: struct: x reads a box after a counter of a letter~test TESTS=org~~src/org/org.c~	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;~
