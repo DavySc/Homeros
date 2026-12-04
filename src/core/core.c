@@ -1520,6 +1520,8 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 		/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 		   left (new rows -1), not only after the parse */
 		core_folds(e, b, L, L + i + 1);
+		/* then set_topline(): a top line now in a closed fold goes to its first */
+		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b && w->fold) win_set_topline(w, (long)w->top);
 	}
 	free(del);
 	if (r) core_msg(e, "out of memory");

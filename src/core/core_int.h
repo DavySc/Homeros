@@ -114,6 +114,7 @@ void win_new_height(Editor *e, Win *w, int h);
 void win_new_width(Editor *e, Win *w, int wd);
 void win_cursor_pos(Editor *e, Win *w, int *wrow, int *wcol);
 void scroll_halfway(Editor *e, Win *w, int atend, int prefer_above);
+void win_set_topline(Win *w, long l);   /* set_topline(): the first line of a closed fold */
 void win_invalidate(Win *w);          /* changed_line_abv_curs_win(): update_topline() looks again */
 void win_changed(Win *w, size_t l1, size_t l2, long xtra);   /* changed_common()'s skipcol */
 

@@ -356,7 +356,7 @@ core: the window size change keeps the cursor row without filler (virt trace)~te
 core: CTRL-Y w_cline_row not kept (virt trace)~test TESTS=core_screens~~src/core/move.c~	s->pcrow = w->line == w->top ? 1 : s->crow + done + 1;~	s->pcrow = 0;
 core: CTRL-Y into the filler keeps w_botline valid (virt trace)~test TESTS=core_screens~~src/core/move.c~		}¶		w->frame->s.bot -= w->frame->s.bot > 0;   /* approximate w_botline, then invalidate_botline_win() */¶		w->frame->s.bv = 0;~			w->frame->s.bv = 0;¶		}¶		w->frame->s.bot -= w->frame->s.bot > 0;
 core: an edit drops the current window's top filler (virt trace)~test TESTS=core_screens~~src/core/core.c~			w->top += (size_t)after;¶			w->frame->s.topfill = 0;~			w->top += (size_t)after;
-core: a filler change is not redrawn (virt trace)~test TESTS=core_screens~~src/core/move.c~&& s->topfill == tf) break;   /* no redraw */~&& (tf || 1)) break;   /* no redraw */
+core: a filler change is not redrawn (virt trace)~test TESTS=core_screens~~src/core/move.c~&& s->topfill == tf) {~&& (tf || 1)) {
 core: cursor_correct() recomputes w_botline (virt trace)~test TESTS=core_screens~~src/core/move.c~	validate_botline(w);¶	Bot b = stored(w);~	validate_botline(w);¶	Bot b = comp_botline(w);
 core: "@@@" counts the filler of the new w_botline (virt trace)~test TESTS=core_screens~~src/core/move.c~of = s->fbot < (size_t)n ? fill(w, (lnr)s->fbot) : 0;~of = fill(w, b.bot);
 core: a count redraws before its command (virt trace)~test TESTS=core_screens~~src/core/move.c~MODE_CMDLINE && !e->ks.pending) drawn~MODE_CMDLINE) drawn
@@ -378,3 +378,4 @@ core: the botline recheck keeps the scroll's approximate w_botline (virt trace)~
 core: win_invalidate() keeps the cursor row (virt trace)~test TESTS=core_screens~~src/core/move.c~w->frame->s.pcrow = 0; w->vc.ok = 0; }~w->vc.ok = 0; }
 core: win_invalidate() keeps the cached cursor column (virt trace)~test TESTS=core_screens~~src/core/move.c~w->frame->s.pcrow = 0; w->vc.ok = 0; }~w->frame->s.pcrow = 0; }
 core: a 'cmdheight' change leaves the view as it was (virt trace)~test TESTS=core_screens~~src/core/win.c~		win_invalidate(e->win);¶		if (e->win->want~		if (e->win->want
+core: an edit leaves the top line inside a closed fold (virt trace)~test TESTS=core_screens~~src/core/core.c~FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b && w->fold) win_set_topline(w, (long)w->top);~(void)0;
