@@ -76,8 +76,10 @@ const char    *lsp_name(const LspDoc *d, int *work);
 /* Places a server names, as Neovim's quickfix entries
    (locations_to_items, symbols_to_items): the file, the line from 0 and
    the byte in it, and the text: the line's, or "[Kind] name" for a
-   symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader). */
-typedef struct { char *path, *text; size_t line, col; } LspLoc;
+   symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader).
+   a, z: signature help's active parameter, bytes [a, z) of text (a == z:
+   none); 0 otherwise. */
+typedef struct { char *path, *text; size_t line, col, a, z; } LspLoc;
 /* n -1: no answer: an error (v->text says it as Neovim's handlers do,
    "server: code: message") or the server died (v NULL).  v is freed
    after fn. */
@@ -95,8 +97,9 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
    is not called once d's text changed (ctx_is_valid()).
    textDocument/signatureHelp (vim.lsp.buf.signature_help(), insert C-s)
    answers as hover does, its text the active signature as
-   convert_signature_help_to_markdown_lines() makes it.  0 asked, -1 no
-   server. */
+   convert_signature_help_to_markdown_lines() makes it (under
+   signature_help()'s title when there are several), a and z its active
+   parameter.  0 asked, -1 no server. */
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx);
 
 /* A TextEdit a server asks for: in file path, from line l, UTF-16 column

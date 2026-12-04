@@ -182,8 +182,14 @@ static void found(void *ctx, const LspLoc *v, int n)
 {
 	int k = (int)((const char *const *)ctx - what);
 	if (k >= 4 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
-	if (k >= 4) n < 0 ? core_msg(E, k == 4 ? "No information available" : "No signature help available")
-	            : !n ? core_msg(E, "Empty hover response") : core_float(E, v->text, strlen(v->text), (int)v->line, NULL);
+	if (k >= 4 && n > 0) {
+		/* the active parameter in LspSignatureActiveParameter */
+		size_t len = strlen(v->text);
+		unsigned char *f = v->a < v->z && v->z <= len ? calloc(len, 1) : NULL;
+		if (f) memset(f + v->a, FACE_LSP_SIG_ACTIVE, v->z - v->a);
+		core_float(E, v->text, len, (int)v->line, f);
+		free(f);
+	} else if (k >= 4) core_msg(E, n < 0 ? k == 4 ? "No information available" : "No signature help available" : "Empty hover response");
 	else if (k == 3 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
 	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);
 	else if (n <= 0) core_msg(E, "No %s found", what[k]);

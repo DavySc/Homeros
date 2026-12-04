@@ -962,16 +962,25 @@ static void lsp_popup(Editor *e, int k)
 /* cmp's confirm: the item from its textEdit's start (else the word's) to
    the cursor.  The additional edits (clangd's #include) go first, through
    lsp_apply, so a snippet's selected placeholder stays where it is; cmp
-   applies them after, the text is the same (they lie outside the word). */
+   applies them after, the text is the same (they lie outside the word;
+   PR 205's review: the word is found again from their places). */
 static int lsp_accept(Editor *e, const LspItem *it, size_t a, size_t z)
 {
 	if (it->range) {
 		size_t s = lsp_byte(e->buf->text, it->edits[0].l, it->edits[0].c);
 		if (s <= z) a = s;
 	}
-	size_t tail = text_len(e->buf->text) - z, n = z - a, m = strlen(it->insert);
+	/* the word moves by what the additional edits before it add (they are
+	   places in the text as it is now; one below it moves nothing) */
+	size_t n = z - a, m = strlen(it->insert);
+	long d = 0;
+	for (int i = it->range; i < it->nedits; i++) {
+		const LspEdit *x = &it->edits[i];
+		size_t ea = lsp_byte(e->buf->text, x->l, x->c), ez = lsp_byte(e->buf->text, x->el, x->ec);
+		if (ez <= a && ea <= ez) d += (long)strlen(x->text) - (long)(ez - ea);
+	}
 	if (it->nedits > it->range && lsp_apply(it->edits + it->range, it->nedits - it->range)) return -1;
-	z = text_len(e->buf->text) - tail, a = z - n;
+	a = (size_t)((long)a + d), z = a + n;
 	set_cursor(e, z);
 	if (it->snippet) return expand(e, it->insert, a, z, NULL, 0);
 	if (core_edit(e, a, n, it->insert, m)) return -1;
