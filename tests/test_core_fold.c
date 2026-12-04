@@ -137,9 +137,15 @@ static void wiring(const char *file)
 	core_free(&e);
 }
 
-/* scroll_to_fraction() puts a window's top line back by rows; with the
-   lines above in a closed fold the top is the fold's first line
-   (set_topline()), in a window that is not the current one too */
+/* scroll_to_fraction() puts a window's top line back by rows, a closed
+   fold above counting as one (hasFolding() in its loop, Neovim 0.12.6),
+   in a window that is not the current one too.  Measured, 1 run each with
+   scrolloff 0, 6 and 8: nvim --headless -u NONE -i NONE -S on
+     set noswapfile lines=40 columns=80 splitkeep=cursor scrolloff=6
+     e f40.txt (40 lines "x") | 6,30fold | 36 | redraw
+     let w1 = win_getid() | split | 1 | redraw | resize 3 | redraw
+     echo getwininfo(w1)[0].topline getwininfo(w1)[0].height
+   (one command per line) gives topline 2, height 34 */
 static void fraction(const char *file)
 {
 	static Editor e;
@@ -162,7 +168,7 @@ static void fraction(const char *file)
 	core_update(&e);
 	core_resize(&e, 0, 3, 1);   /* the current window 3 rows: w1 grows */
 	core_update(&e);
-	CHECK(w1->h > 18 && w1->top == 5);
+	CHECK(w1->h == 34 && w1->top == 1);
 	/* the levels change while the buffer is hidden: entering it again
 	   evaluates them anew (w_foldinvalid), the saved open/closed kept */
 	char f2[80];
