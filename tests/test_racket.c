@@ -38,10 +38,12 @@ static const char *shown(void)
 	return t;
 }
 
-/* runs the loop until the interactions end in s.  No deadline: a loaded
-   machine slows racket by any factor (PR 203's review: 5 of 8 runs past a
-   fixed 30 s with every core busy); it fails only once the interactions
-   have not changed for 120 s, a racket that died or hangs. */
+/* runs the loop until the interactions end in s.  No deadline for the
+   whole wait, which a loaded machine stretches without bound; it fails once
+   the interactions have not changed for 30 s (a racket that died, hangs or
+   printed something else).  The longest quiet stretch in passing runs:
+   0.6 s idle, 1.1 s with a busy process per core, 3.7 s with four (measured,
+   16 runs). */
 static void until(const char *s)
 {
 	static char last[4096];
@@ -51,7 +53,7 @@ static void until(const char *s)
 		size_t n = strlen(t), k = strlen(s);
 		if (n >= k && !strcmp(t + n - k, s)) return;
 		if (strcmp(t, last)) strcpy(last, t), quiet = loop_now();
-		else if (loop_now() - quiet > 120000000000LL) break;
+		else if (loop_now() - quiet > 30000000000LL) break;
 		loop_once(100);
 	}
 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
