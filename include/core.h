@@ -317,6 +317,8 @@ void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 /* The first window showing buffer nr, as its number in window order (the
    count of core_win_goto(e, 'w', count)), 0 if none: Neovim's bufwinnr(). */
 long core_buf_shown(const Editor *e, int nr);
+/* The windows on b in every tab page (b_nwindows). */
+int  core_buf_nwindows(const Editor *e, const Buf *b);
 /* The Visual area's bytes [*a, *z), as Neovim's getregion(): with v from
    one end to the other, the last character whole; with V and CTRL-V the
    whole lines with the last one's break (none after the text's end). */

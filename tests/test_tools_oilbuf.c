@@ -210,6 +210,17 @@ int main(void)
 	CHECK(!core_only(&e));
 	type("gg-");
 	CHECK(e.buf == top && top->watch >= 0 && find("zzz") < 0);
+	/* a frame (tab page) of its own on another file: the first frame still
+	   shows the buffer, which keeps its watch and follows (nvim_list_wins;
+	   review of PR 206) */
+	len = text_len(top->text);
+	CHECK(!core_tabnew(&e, "") && e.buf != top);
+	tools_moved(&e);
+	CHECK(top->watch >= 0 && (o = fopen("zzz", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) > len && !remove("zzz") && !core_close(&e, 0) && e.buf == top);
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) == len);
 	type("Goedit\x1b");
 	CHECK((o = fopen("aaa", "w")) && !fclose(o));
 	core_watch(&e, top->watch);

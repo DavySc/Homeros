@@ -347,6 +347,13 @@ int core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, siz
 
 void core_buf_append(Editor *e, Buf *b, const char *s, size_t n) { buf_edit(e, b, text_len(b->text), 0, s, n); }
 
+int core_buf_nwindows(const Editor *e, const Buf *b)
+{
+	int n = 0;
+	FOR_ALL_TAB_WINDOWS(e, w) n += w->buf == b;
+	return n;
+}
+
 long core_buf_shown(const Editor *e, int nr)
 {
 	long k = 1;
@@ -1133,9 +1140,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 	/* buflist_new() reuses an empty, unchanged buffer without a name that
 	   no other window shows (curbuf_reusable()); the alternate becomes the
 	   buffer itself unless there was one */
-	int shown = 0;
-	FOR_ALL_TAB_WINDOWS(e, v) shown += v->buf == b;   /* b_nwindows */
-	if (!to && !b->path && shown <= 1 && buf_empty(b) && !core_modified(b)) {
+	if (!to && !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b)) {
 		clrallmarks(b);
 		if (*path) {
 			umarks_drop(b);            /* by address: the copy below would keep them */

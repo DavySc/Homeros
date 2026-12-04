@@ -1136,7 +1136,7 @@ void tools_moved(Editor *e)
 	/* oil_dirty: a hidden buffer gives its watch back (a Windows watch is
 	   one of 64 handles) and is read when shown again */
 	for (Buf *b = e->bufs; b; b = b->next)
-		if (dir_of(b) && (b->watch >= 0) != (core_buf_shown(e, b->nr) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
+		if (dir_of(b) && (b->watch >= 0) != (core_buf_nwindows(e, b) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
 	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
 	was = e->mode;
 	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
@@ -1182,7 +1182,7 @@ static void refresh(Editor *e, Buf *b)
 	long v = l ? oil_head(l, n, &q) : 0;
 	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off = e->win->col > q ? e->win->col - q : 0;
 	render(e, b, *name ? name : NULL, 2);
-	if (v > 0 && (l = (const char *)core_line(e, e->win->line, &n)) && oil_head(l, n, &q) > 0) core_goto(e, e->win->line, q + off < n ? q + off : n);
+	if (v > 0 && (l = (const char *)core_line(e, e->win->line, &n)) && oil_head(l, n, &q) > 0) core_goto(e, e->win->line, q + off);
 }
 
 void tools_watch(Editor *e, int fd)

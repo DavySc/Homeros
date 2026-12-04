@@ -167,7 +167,7 @@ picker: the walk stays in the top folder~test TESTS=tools_pick~~src/tools/oil.c~
 picker: no walk without a finder~test TESTS=tools_pick~~src/tools/pick.c~	P.done = !(P.walk = oil_walk_open(P.cwd));~	P.done = 1;
 picker: win: the walk lists hidden files~win WIN=tools~~src/tools/oil.c~		if (de->hidden) continue;~		(void)0;
 picker: win: the walk takes every entry for a file~win WIN=tools~~src/tools/oil.c~			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;~			e.d_type = DT_REG;
-oil: the watch puts the cursor at the name's start, not its column (review of PR 206)~test TESTS=tools_oilbuf~~src/tools/oil.c~core_goto(e, e->win->line, q + off < n ? q + off : n);~core_goto(e, e->win->line, q + 0 * off);
+oil: the watch puts the cursor at the name's start, not its column (review of PR 206)~test TESTS=tools_oilbuf~~src/tools/oil.c~core_goto(e, e->win->line, q + off);~core_goto(e, e->win->line, q + 0 * off);
 oil: a hidden buffer keeps its watch (oil_dirty)~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? 0 : watch(e, b);
 oil: a buffer shown again not watched again~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? core_buf_watch(e, b, NULL) : 0;
 oil: a listed name not found again, so it gets a new id~test TESTS=tools_oil~~src/tools/oil.c~		f = k ? bsearch(~		f = 0 ? bsearch(
@@ -178,3 +178,4 @@ picker: a walk step after the picker closed~test TESTS=tools_pick~~src/tools/pic
 oil: shown, never read: :e lists nothing new~test TESTS=tools_oilbuf~~src/tools/oil.c~	return render(e, b, name, !(b->watch < 0 && !watch(e, b)));~	return render(e, b, name, 0 * !(b->watch < 0 && !watch(e, b)));
 oil: the watch takes the cursor's entry from the current window for another buffer (review of PR 206, R11)~test TESTS=tools_oilbuf~~src/tools/oil.c~	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;~	const char *l = (const char *)core_line(e, e->win->line, &n);
 picker: the walk follows links into folders (review of PR 206, R10)~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK
+oil: a buffer shown only in another frame gives its watch back (review of PR 206, A)~test TESTS=tools_oilbuf~~src/tools/oil.c~(core_buf_nwindows(e, b) > 0)~(core_buf_shown(e, b->nr) > 0)
