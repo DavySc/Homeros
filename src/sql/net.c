@@ -17,6 +17,7 @@
 #endif
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include "loop.h"
 #include "match.h"
 #include "uni.h"
 
@@ -193,15 +194,18 @@ int net_known(const char *host, char *err, size_t n)
 	return 0;
 }
 
+int net_browser = 1434;
+
 /* MC-SQLR's CLNT_UCAST_INST, as SqlClient's SSRP: one datagram each way,
    waited for in place as getaddrinfo's DNS round trip just before it is;
    the reply is ";"-separated pairs, the TCP port after "tcp" */
 int net_browse(const char *host, int port, const char *inst, char *err, size_t n)
 {
 	struct addrinfo *ai;
-	if (addrs(host, port, SOCK_DGRAM, &ai, err, n)) return -1;
-	char q[40], r[1100];
+	char q[34], r[1100];
 	int qn = snprintf(q, sizeof q, "\x04%s", inst) + 1, k = -1;
+	if (qn > (int)sizeof q) { snprintf(err, n, "%s: an instance name has at most 32 bytes (MC-SQLR)", inst); return -1; }
+	if (addrs(host, port, SOCK_DGRAM, &ai, err, n)) return -1;
 #ifdef _WIN32
 	SOCKET s = socket(ai->ai_family, SOCK_DGRAM, 0);
 	WSAPOLLFD p = { .fd = s, .events = POLLIN };
@@ -210,7 +214,12 @@ int net_browse(const char *host, int port, const char *inst, char *err, size_t n
 #else
 	int s = socket(ai->ai_family, SOCK_DGRAM | SOCK_CLOEXEC, 0);
 	struct pollfd p = { .fd = s, .events = POLLIN };
-	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn && poll(&p, 1, BROWSE_MS) > 0) k = (int)recv(s, r, sizeof r - 1, 0);
+	/* the loop's SIGCHLD cuts poll short: wait on for the time left */
+	long long end = loop_now() + BROWSE_MS * 1000000LL;
+	int w = 0;
+	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn)
+		while ((w = poll(&p, 1, (int)((end - loop_now()) / 1000000))) < 0 && errno == EINTR && loop_now() < end);
+	if (w > 0) k = (int)recv(s, r, sizeof r - 1, 0);
 	if (s >= 0) close(s);
 #endif
 	freeaddrinfo(ai);

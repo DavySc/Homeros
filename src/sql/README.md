@@ -84,9 +84,12 @@ A named instance, `host\INSTANCE` (Davy, 2026-12-03: some of his servers
 have one), in a line or after `:Connect`, gets its port at each connect
 from the host's SQL Browser (UDP 1434, MC-SQLR's CLNT_UCAST_INST), as SSMS
 does, so a port the instance changes on restart is followed. The connect
-waits for the Browser's answer, up to a second when a firewall drops the
-question (as it waits for DNS); a Browser that is off, or an instance
-without TCP, says so. With a port (`host\INSTANCE,1450`) the Browser is
+waits in place for the Browser's answer, as it waits for DNS, up to a
+second: a firewall that drops the question (Windows's does by default)
+holds the editor that second at each `:Connect` and F5, and so does a host
+without a Browser under Wine (on Linux that one is refused at once); the
+choice is DESIGN.md's (New approaches). An instance without TCP says so.
+An instance name has at most 32 bytes (MC-SQLR). With a port (`host\INSTANCE,1450`) the Browser is
 not asked. PostgreSQL has no instances.
 
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a

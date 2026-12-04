@@ -434,7 +434,7 @@ static int put_utf16(Str *b, const char *z)   /* UTF-8 in, UTF-16LE out */
 int tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
 {
 	*t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN, .net.fd = -1 };
-	if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+	if (inst && (port = net_browse(host, net_browser, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 	if (net_open(&t->net, host, port, trust)) return -1;
 	/* PRELOGIN: version, encryption ON (always TLS) */
 	static const char pre[] = {0, 0, 11, 0, 6, 1, 0, 17, 0, 1, (char)0xFF, 16, 0, 0, 0, 0, 0, 1};

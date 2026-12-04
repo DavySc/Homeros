@@ -276,3 +276,14 @@ sql: a PostgreSQL instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sq
 sql: a host typed again with trust keeps its old word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
 sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = tr || !strcmp(x, "trust");
 sql: no connections file said over a host list (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n))~if (!fp && !*name)
+sql: the Browser's port not used for the connect (test_sql)~test TESTS=sql~~src/sql/tds.c~if (inst && (port = net_browse(host, net_browser, inst, t->net.err, sizeof t->net.err)) < 0) return -1;~if (inst && net_browse(host, net_browser, inst, t->net.err, sizeof t->net.err) < 0) return -1;
+sql: the Browser asked on another port (test_sql)~test TESTS=sql~~src/sql/tds.c~net_browse(host, net_browser, inst~net_browse(host, net_browser + 1, inst
+sql: a failed browse leaves fd 0 to close (test_sql)~test TESTS=sql~~src/sql/tds.c~.state = TDS_PRELOGIN, .net.fd = -1 };~.state = TDS_PRELOGIN };
+sql: any first byte taken as SVR_RESP (test_sql)~test TESTS=sql~~src/sql/net.c~k >= 3 && r[0] == 5 ?~k >= 3 ?
+sql: the Browser reply's length high byte dropped (test_sql)~test TESTS=sql~~src/sql/net.c~(unsigned char)r[1] | (unsigned char)r[2] << 8~(unsigned char)r[1]
+sql: a Browser port above 65535 taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && p == e)
+sql: a Browser port with letters after it taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && tcp < 65536)
+sql: a Browser key that only starts with tcp (test_sql)~test TESTS=sql~~src/sql/net.c~v - a == 3 && !strncmp(a, "tcp", 3)~!strncmp(a, "tcp", 3)
+sql: the Browser reply not ended at its length (test_sql)~test TESTS=sql~~src/sql/net.c~r[3 + len] = 0;~(void)0;
+sql: an instance name past 32 bytes sent (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (0) {
+sql: a signal ends the Browser wait (test_sql)~test TESTS=sql~~src/sql/net.c~< 0 && errno == EINTR && loop_now() < end);~< 0 && 0);
