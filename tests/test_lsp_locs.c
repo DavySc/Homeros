@@ -484,9 +484,17 @@ int main(int argc, char **argv)
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
 			for (char *c = keys; *c; c++) { feed(&e, (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
 			feed(&e, 0x1b);
-			char *l = log_read(&n), *rs = rq >= 0 ? str(line, rq) : NULL;
+			/* the server logs a request when it reads it: wait for it (a
+			   loaded CI runner may take longer than the keys did) */
+			char *l = NULL, *rs = rq >= 0 ? str(line, rq) : NULL;
 			int asks = 0;
-			for (char *x = l + n0; (x = strstr(x, "textDocument/completion")); x++) asks++;
+			for (int t = 0; t < 300 && (!l || asks < json_int(line, tk, nr)); t++) {
+				if (l) loop_once(10);
+				free(l);
+				l = log_read(&n);
+				asks = 0;
+				for (char *x = l + n0; (x = strstr(x, "textDocument/completion")); x++) asks++;
+			}
 			got.n = 0;
 			text_of(&got, e.buf);
 			str_addz(&got, "\n");
