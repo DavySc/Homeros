@@ -1441,7 +1441,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 {
 	if (reloading) return;
 	if (d) {
-		if (at_start && whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
+		if (whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
 		else {
 			/* op_delete(): del_lines() of the lines between moves the
 			   ONE_ADJUST_NODEL marks on them to the last line, which
@@ -1509,8 +1509,12 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	/* a join (do_join(), and op_delete()'s over lines) updates the line
 	   it keeps before its other lines go: changed_lines() precedes
 	   del_lines() there */
-	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
+	/* whole lines go as del_lines(), unless keys said it joins: a charwise
+	   delete from a line's start to one's end is op_delete()'s truncate,
+	   del_lines() between and do_join() all the same */
+	int whole = at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
+	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
