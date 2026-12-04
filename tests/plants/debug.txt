@@ -1196,7 +1196,7 @@ debug front: a stop with no source says nothing (PR 183's review, r20)~test TEST
 debug front: a stop asks for the innermost frame alone, so Call Stack has one (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~.most = ASK_MOST, .tag = STACK~.most = 1, .tag = STACK
 debug front: Switch To Frame keeps looking at the innermost frame (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~cur = (uint32_t)l - 1, *said = 0;~*said = 0;
 debug front: from the windows the code opens in their own window (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (pane && e->buf->nr == pane) core_win_goto(e, 'p', 1);¶~
-debug front: an open row never closes (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (!a->parts || !view_toggle(v, r)) return 1;~if (!a->parts) return 1;
+debug front: an open row never closes (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (!a->parts || !view_toggle(v, r)) return 1;~if (!a->parts || !(view_opened(v, r->parent, r->child) < v->count || view_toggle(v, r))) return 1;
 debug front: Enter on a row with nothing below it asks again (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (!a->parts || !view_toggle(v, r)) return 1;~if (!view_toggle(v, r)) return 1;
 debug front: Delete takes no watch away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~free(watches[w]), memmove(watches + w, watches + w + 1, (size_t)(--nwatch - w) * sizeof *watches);~(void)w;
 debug front: the watched expressions not sent (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		for (int i = 0; t && i < nwatch; i += 1) n += (size_t)sprintf(m + n, "%s", watches[i]) + 1;¶~
