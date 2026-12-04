@@ -1278,7 +1278,7 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
 			if (!first && count > -row) break;
 			lnr t = (lnr)w->top;
 			folded(w, t, &t, NULL);
-			w->top = (size_t)t - 1;
+			w->top = t ? (size_t)t - 1 : 0;   /* Neovim's w_topline 0, corrected to the first line */
 		}
 		w->frame->s.bv = 0;
 		row = 0;
@@ -1306,6 +1306,10 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
 		if (l == n - 1) { past = 1; break; }
 		row -= c;
 	}
+	/* Neovim keeps w_topline on the last line of a closed fold that ends
+	   the text, and draws the fold from there; here the top goes back to
+	   the fold's first line (test_core_fold.py's known difference) */
+	w->top = fold_first(w, w->top);
 	int off = win_numw(w);
 	long v = col;
 	/* in the number column: its line's first cell, but past the last line

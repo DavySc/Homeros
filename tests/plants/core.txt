@@ -322,5 +322,7 @@ core: the cursor past a concealed line's end drawn where move.c puts it~test TES
 core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
 core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/core.c~return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);~return tools_oil(e, b->path + 6);
 core: a click below a closed fold counts each of its lines as a row (test_core_fold)~test TESTS=core_fold~~src/core/move.c~		if (c > row) break;¶		folded(w, l, NULL, &l);~		if (c > row) break;
-core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			folded(w, t, &t, NULL);¶			w->top = (size_t)t - 1;~			w->top = (size_t)t - 1;
+core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			folded(w, t, &t, NULL);¶			w->top = t ? (size_t)t - 1 : 0;~			w->top = t ? (size_t)t - 1 : 0;
+core: a drag above a window whose top is in a fold from the first line wraps the top below 0 (test_core_fold)~test TESTS=core_fold~~src/core/move.c~w->top = t ? (size_t)t - 1 : 0;~w->top = (size_t)t - 1;
 core: a drag past a window's bottom scrolls a closed fold out one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			int f = folded(w, t, NULL, &t);~			int f = 0;
+core: a drag below the window leaves the top on the last line of a closed fold that ends the text (test_core_fold)~test TESTS=core_fold~~src/core/move.c~known difference) */¶	w->top = fold_first(w, w->top);~known difference) */
