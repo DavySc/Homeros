@@ -126,6 +126,10 @@ int main(void)
 	CHECK(!strncmp(e.msg, "sql: ", 5));
 	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
 	CHECK(!strncmp(e.msg, "debug: ", 7));
+	Buf *here = e.buf;
+	e.msg[0] = 0;
+	feed(&e, ":Watch x\r");   /* its :Watch: Watch 1 shown below, the cursor staying, nothing said */
+	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect dev\r");
 	CHECK(!strncmp(e.msg, "sql: no connections file", 24));

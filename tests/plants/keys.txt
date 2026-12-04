@@ -401,3 +401,4 @@ keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test T
 keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
+keys: :Watch goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (watch) debug_watch(E, a);¶~
