@@ -1021,10 +1021,10 @@ static int scrolldown(Editor *e, Win *w, long count)
 	s->pfill = s->topfill;
 	s->ptop = w->top;
 	s->pline = w->line;
-	/* a closed fold's height is 1, its cursor column the left one */
-	if (w->wrap && w->w && !folded(w, (lnr)w->line, NULL, NULL)) {
+	/* a closed fold's height is 1 and its filler, its cursor column the left one */
+	if (w->wrap && w->w) {
 		check_moved(w);        /* validate_cheight(): a skipcol change drops w_botline */
-		wrow += s->cheight - 1 - (int)(win_vcol(e, w, NULL, NULL) / (size_t)w->w);
+		wrow += s->cheight - 1 - (folded(w, (lnr)w->line, NULL, NULL) ? 0 : (int)(win_vcol(e, w, NULL, NULL) / (size_t)w->w));
 	}
 	int moved = 0;
 	while (wrow >= w->h && w->line > 0) {
