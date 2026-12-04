@@ -175,8 +175,13 @@ core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TES
 core: an empty line's end-of-line cell drawn CurSearch (test_core_search)~test TESTS=core_search~~src/core/draw.c~z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;~z->bg = mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH;
 core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			loop_watch(b->watch, on_watch, e);~			(void)on_watch;
 core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && area~syn && w->conceal && (hide || 1) && area
+core: the cursor line is concealed in Insert mode (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~e->mode == MODE_INSERT ? 'i' : e->mode~e->mode == MODE_INSERT ? 'n' : e->mode
+core: a buffer's 'concealcursor' is empty (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~b->concealcursor = "n";~b->concealcursor = NULL;
+core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);~w->frame->s.wcol = c;
+core: a hidden cell does not reach the column after it (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v >= vcur)
+core: the cursor on a Tab is its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v0 : v0;
 core: the Visual area is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~ && area != FACE_VISUAL ? syntax_conceal~ ? syntax_conceal
-core: a span's character is not drawn (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (i == cc->a && !j && *cc->s) put_cell~if (0 && i == cc->a && !j && *cc->s) put_cell
+core: a span's character is not drawn (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (i == cc->a && !j && *cc->s) {~if (0 && i == cc->a && !j && *cc->s) {
 core: freed cells carry over to the next row (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != orow) orow = row, off = 0;~if (row != orow) orow = row;
 core: a Tab after a span keeps its width (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~for (; *s == '\t' && off; off--)~for (; 0 && *s == '\t' && off; off--)
 core: a new window starts without conceal (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~	w->conceal = 2;   /* Davy's 'conceallevel' */~	w->conceal = 0;
@@ -279,7 +284,7 @@ core: a scrolldown leaves the cursor inside a closed fold (test_core_fold)~test 
 core: scroll_to_fraction leaves a top line inside a closed fold (test_core_fold)~test TESTS=core_fold~~src/core/move.c~	folded(w, l, &l, NULL);        /* the first of a closed fold */¶~
 core: a buffer entered again keeps the levels it was left with (test_core_fold)~test TESTS=core_fold~~src/core/core.c~if ((w->fold = fold_dup(f, w))) fold_update(w->fold, 0, n, n);~w->fold = fold_dup(f, w);¶		(void)n;
 core: an edit outside Insert mode leaves the folds for the parse (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);~
-core: a join updates its folds only after the adjust (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);~
+core: a join updates its folds only after the adjust (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);~
 core: a closed frame leaks its windows' folds (test_core_fold)~test TESTS=core_fold~~src/core/win.c~wn = w->next; fold_free(w->fold); free(w); }~wn = w->next; free(w); }
 core: SPC 5 m leaks the moved window's own folds (test_core_fold)~test TESTS=core_fold~~src/core/win.c~	fold_free(n->fold);   /* SPC 5 m copies over a split's own copy */~	(void)0;
 core: an edit adjusts only the current frame's folds (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	FOR_ALL_TAB_WINDOWS(e, w)   /* mark_adjust_internal() */~	for (Win *w = e->wins; w; w = w->next)
@@ -313,10 +318,14 @@ core: a click below a split goes to the first window (recorded traces)~test TEST
 core: a drag below the last line, in the number column, stops at the first column shown instead of scrolling the text sideways (recorded traces)~test TESTS=~~src/core/move.c~	long v = col;¶	/* in the number~	long v = col < off ? off : col;¶	/* in the number
 core: a drag past the window's top scrolls a line too many (recorded traces)~test TESTS=~~src/core/move.c~			if (!first && count > -row) break;~			if (!first && count > -row + 1) break;
 core: while dragging on the last line the top row does not scroll back (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */~		(void)0;
+core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
+core: core_below goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (w && !go) return 0;¶~
+core: core_buf_edit leaves the last line's window behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (0 && w->buf == b && w->line >= last) w->line
+core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
 core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
 core: core_buf_fill keeps the undo history of the text it replaced~test TESTS=tools_oilbuf~~src/core/core.c~	Undo *u = undo_new();¶	if (u) {~	Undo *u = NULL;¶	if (u) {
-core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~	        || (cm && strchr(~	        || (0 && strchr(
-core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~if (nc && !j && w == typing && l == w->line && i == w->col) w->frame->s.wcol = c;~(void)0;
+core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && strchr
+core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0;
 core: concealcursor's modes ignored, any set one conceals~test TESTS=tools_oilbuf~~src/core/draw.c~|| (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));~|| cm;
 core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {~	if (0) {
 core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
@@ -326,3 +335,10 @@ core: a drag past a window's top scrolls a closed fold in one line at a time (te
 core: a drag above a window whose top is in a fold from the first line wraps the top below 0 (test_core_fold)~test TESTS=core_fold~~src/core/move.c~w->top = t ? (size_t)t - 1 : 0;~w->top = (size_t)t - 1;
 core: a drag past a window's bottom scrolls a closed fold out one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			int f = folded(w, t, NULL, &t);~			int f = 0;
 core: a drag below the window leaves the top on the last line of a closed fold that ends the text (test_core_fold)~test TESTS=core_fold~~src/core/move.c~known difference) */¶	w->top = fold_first(w, w->top);~known difference) */
+core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
+core: a .v's folds chosen without its content (Verilog's by vim.filetype.match()) (test_core_fold)~test TESTS=core_fold~~src/core/core.c~syntax_filetype(w->buf->path, w->buf->text)~syntax_filetype(w->buf->path, NULL)
+core: a window with folds draws as one without (concealed() 0) (test_core_conceal)~test TESTS=core_conceal~~src/core/move.c~static int concealed(const Win *w) { return w->fold != NULL; }~static int concealed(const Win *w) { (void)w; return 0; }
+core: a cursor line without spans takes the concealed line's cursor rule (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = cur;
+core: span characters drawn over a wrapped line's "<<<" (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != r || c >= cover) put_cell~put_cell
+core: core_buf_fill revalidates only the current window (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
+core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;

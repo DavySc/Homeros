@@ -1,0 +1,32 @@
+caught        core: Markdown gets no folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:215: CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed
+caught        core: a Tab after a span keeps its width (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 277 of 500 cases differ from Neovim
+caught        core: a buffer entered again keeps the levels it was left with (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:173: CHECK(!fold_closed(e.win->fold, 10, &a, &z) && fold_closed(e.win->fold, 32, &a, &z) && a == 30 && z == 35) failed
+caught        core: a buffer's saved folds are not saved (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:172: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught        core: a closed fold counts its first line's rows (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 40 differ from Neovim (11 screens with the known column difference)
+caught        core: a closed window's folds are not freed (test_core_fold)   (make test TESTS=core_fold): ==7982==ERROR: LeakSanitizer: detected memory leaks
+caught        core: a diagnostic at the end of the text is not on the last line (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 20 of 500 cases differ from Neovim
+caught        core: a double-width character cut at the window's edge leaves no blank (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 1 of 500 cases differ from Neovim
+caught        core: a fold row always shows one level's dashes (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 114 differ from Neovim (6 screens with the known column difference)
+caught        core: a long line in a 'nowrap' window cannot be a closed one-line fold (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 34 differ from Neovim (16 screens with the known column difference)
+caught        core: a message's line break is one blank (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 26 of 500 cases differ from Neovim
+caught        core: a new window starts without conceal (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 347 of 500 cases differ from Neovim
+caught        core: a scrolldown leaves the cursor inside a closed fold (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 1 differ from Neovim (7 screens with the known column difference)
+caught        core: a span's character is not drawn (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 333 of 500 cases differ from Neovim
+caught        core: a split's folds ask the window split from (test_core_fold)   (make test TESTS=core_fold): ==16306==ERROR: AddressSanitizer: heap-use-after-free on address 0x51f000000080 at pc 0x55b5cb24bcbf bp 0x7fff94699880 sp 0x7fff94699870
+caught        core: an empty diagnostic underlines nothing (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 140 of 500 cases differ from Neovim
+caught        core: an underline whose end comes first is not swapped (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 23 of 500 cases differ from Neovim
+caught        core: foldtext() reads past a comment start on a fold's last line but one (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 1 differ from Neovim (6 screens with the known column difference)
+caught        core: going up enters a closed fold in Insert mode too (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:130: CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed
+caught        core: no message on the cursor line (test_core_diag)   (make test TESTS=core_diag): tests/test_core_diag.c:244: CHECK(!strstr(row, "m0") == (r != 0) && !strstr(row, "m2")) failed
+caught        core: no underline (test_core_diag)   (make test TESTS=core_diag): tests/test_core_diag.c:272: CHECK(g.c[e.win->y * g.cols + e.win->x + a].ul && !g.c[e.win->y * g.cols + e.win->x + alpha].ul) failed
+caught        core: rows waiting in Insert mode stop short after an edit (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:120: CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed
+caught        core: skipcol's "<<<" stays right of the sign column (test_core_diag)   (make test TESTS=core_diag): tests/test_core_diag.c:291: CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul && !x[2].ul) failed
+caught        core: the blank "<<<" leaves of a double-width character loses its underline (test_core_diag)   (make test TESTS=core_diag): tests/test_core_diag.c:291: CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul && !x[2].ul) failed
+caught        core: the cursor line is concealed (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 337 of 500 cases differ from Neovim
+caught        core: the message is drawn below a cut line (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 3 of 500 cases differ from Neovim
+caught        core: the message's "\r" is drawn, not dropped (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 38 of 500 cases differ from Neovim
+caught        core: the number column does not make room for signs (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 417 of 500 cases differ from Neovim
+caught        core: the wanted column in a closed fold is the text's (test_core_fold)   (make test TESTS=core_fold): FAIL test_core_fold
+caught        core: update_topline counts the last line before testing for it (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 2 differ from Neovim (6 screens with the known column difference)
+caught        core_buf_fill: the line is not clamped to the new text (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:289: CHECK(w->line == 3) failed
+caught        lsp: a severity above 4 read past the words   (make test TESTS=lsp): src/lsp/lsp.c:883:15: runtime error: index 6 out of bounds for type 'char *[4]'

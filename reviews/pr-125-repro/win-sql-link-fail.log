@@ -1,0 +1,54 @@
+win: src/sql/check.sh
+wine: created the configuration directory '/home/claude/r125/build/win/prefix-sql'
+test_sql_wake: a close with the last bytes, a full socket through a reset event
+test_sql: both servers: login, text, cancel, transactions, refusals
+tds oracle seed 1: 2953 values, 0 differ
+pg oracle seed 1: 903 values, 0 differ
+lld-link: error: undefined symbol: fold_update
+>>> referenced by /home/claude/r125/src/core/core.c:584
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(core_folds)
+>>> referenced by /home/claude/r125/src/core/core.c:563
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(win_folds)
+
+lld-link: error: undefined symbol: fold_cmd
+>>> referenced by /home/claude/r125/src/core/core.c:592
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(core_fold)
+
+lld-link: error: undefined symbol: fold_free
+>>> referenced by /home/claude/r125/src/core/core.c:393
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(buf_new)
+>>> referenced by /home/claude/r125/src/core/core.c:552
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(win_folds)
+>>> referenced by /home/claude/r125/src/core/core.c:624
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(core_free)
+>>> referenced 11 more times
+
+lld-link: error: undefined symbol: fold_dup
+>>> referenced by /home/claude/r125/src/core/core.c:557
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(win_folds)
+>>> referenced by /home/claude/r125/src/core/core.c:645
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(core_wininfo_set)
+>>> referenced by /home/claude/r125/src/core/win.c:368
+>>>               /root/.cache/zig/o/35f074562cdce62a51d851d94fa3145a/win.obj:(win_copy_view)
+
+lld-link: error: undefined symbol: fold_new
+>>> referenced by /home/claude/r125/src/core/core.c:563
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(win_folds)
+
+lld-link: error: undefined symbol: fold_closed
+>>> referenced by /home/claude/r125/src/core/core.c:1479
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(core_set_want)
+>>> referenced by /home/claude/r125/src/core/draw.c:726
+>>>               /root/.cache/zig/o/c9158698929401babc267e29ccf6b64b/draw.obj:(draw_win)
+>>> referenced by /home/claude/r125/src/core/move.c:75
+>>>               /root/.cache/zig/o/2097529efbedbcc6070e3ffa46fbd10b/move.obj:(win_rel)
+>>> referenced 39 more times
+
+lld-link: error: undefined symbol: fold_adjust
+>>> referenced by /home/claude/r125/src/core/core.c:1102
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(adjust)
+
+lld-link: error: undefined symbol: syntax_foldexpr
+>>> referenced by /home/claude/r125/src/core/core.c:545
+>>>               /root/.cache/zig/o/726c4a5dc2a7646b8746455b6ce1e5f6/core.obj:(fexpr)
+make: *** [Makefile:161: win] Error 1

@@ -886,7 +886,7 @@ static void nv_join(Cmdarg *cap)
 		cap->count0 = nlines() - (long)W->line;
 	}
 	prep_redo(cap->oap->regname, cap->count0, 0, cap->cmdchar, 0, 0, cap->nchar);
-	do_join(cap->count0, cap->nchar == 0);
+	do_join(cap->count0, cap->nchar == 0, 1);
 }
 
 static void nv_put(Cmdarg *cap, int fix_indent)
@@ -1226,6 +1226,7 @@ static int get_op_type(int c1, int c2)
 	case 'c': return OP_CHANGE;
 	case '<': return OP_LSHIFT;
 	case '>': return OP_RSHIFT;
+	case '=': return lisp() ? OP_INDENT : -1;   /* no C indenting yet: Racket's = only */
 	case '~': return OP_TILDE;
 	case 'J': return OP_JOIN;
 	case 'r': return OP_REPLACE;
@@ -1247,7 +1248,7 @@ static int get_op_type(int c1, int c2)
 
 static int get_op_char(int op)
 {
-	static const int c[] = { 0, 'd', 'y', 'c', '<', '>', 'g', 'g', 'g', 'J', 'g', 'r', 'I', 'A', 1, 24, 'g' };
+	static const int c[] = { 0, 'd', 'y', 'c', '<', '>', 'g', 'g', 'g', 'J', 'g', 'r', 'I', 'A', 1, 24, 'g', ':', '=' };
 	return c[op];
 }
 
@@ -1665,7 +1666,7 @@ static int cmd_flags(int c)
 
 static int known(int c)
 {
-	return has(" \"#$%&'()*+,-./0:;<>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~", c) || c == 1 || c == 3 || c == 9 || c == 15
+	return has(" \"#$%&'()*+,-./0:;<=>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~", c) || c == 1 || c == 3 || c == 9 || c == 15
 	       || c == 8 || c == 10 || c == 13 || c == 14 || c == 16 || c == 22 || c == 24 || c == KEY_CTRL_R
 	       || c == 4 || c == 12 || c == 21 || c == 6 || c == 2 || c == 5 || c == 25 || c == 23 || c == 29
 	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL
@@ -1700,7 +1701,7 @@ static void execute(Cmdarg *cap)
 	case '/': case '?': nv_search(cap); break;
 	case 'n': case 'N': cap->arg = c == 'N'; nv_next(cap); break;
 	case '*': case '#': nv_ident(cap); break;
-	case '<': case '>': case 'c': case 'd': case 'y': nv_operator(cap); break;
+	case '<': case '>': case '=': case 'c': case 'd': case 'y': nv_operator(cap); break;
 	case '@': nv_at(cap); break;
 	case 'A': case 'I': case 'a': case 'i': nv_edit(cap); break;
 	case 'B': cap->arg = 1; nv_bck_word(cap); break;
@@ -1844,8 +1845,9 @@ static int run(void)
 	/* normal_check(): update_topline() and validate_cursor() come before
 	   normal_check_folds(), so the view is looked at again (keys_feed's
 	   core_update(), normal_redraw()'s) when foldAdjustVisual() moves the
-	   cursor to another line: a drag onto a window's top row scrolls */
-	if (VIsual_active && stuff_empty()) core_update(E);
+	   cursor to another line: a drag onto a window's top row scrolls.
+	   Without folds it moves nothing, so the later one is enough */
+	if (VIsual_active && W->fold && stuff_empty()) core_update(E);
 	fold_adjust_visual();   /* normal_check_folds() */
 	/* mb_check_adjust_col(): ^ on a blank a combining mark is on lands
 	   inside the character */
@@ -2075,7 +2077,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 				/* the line break is included */
 				/* !op_on_lines() */
 				if (oap->op_type != OP_LSHIFT && oap->op_type != OP_RSHIFT && oap->op_type != OP_JOIN
-				    && oap->op_type != OP_JOIN_NS && oap->op_type != OP_FORMAT && oap->end.lnum + 1 < nlines()) {
+				    && oap->op_type != OP_JOIN_NS && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum + 1 < nlines()) {
 					oap->end.lnum++;
 					oap->end.col = 0;
 					oap->line_count++;
@@ -2122,7 +2124,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 	case OP_JOIN_NS: case OP_JOIN:
 		if (oap->line_count < 2) oap->line_count = 2;
 		if ((long)W->line + oap->line_count > nlines()) beep();
-		else do_join(oap->line_count, oap->op_type == OP_JOIN);
+		else do_join(oap->line_count, oap->op_type == OP_JOIN, 1);
 		break;
 	case OP_DELETE:
 		VIsual_reselect = 0;
@@ -2158,6 +2160,9 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 	case OP_REPLACE:
 		VIsual_reselect = 0;
 		op_replace(oap, cap->nchar);
+		break;
+	case OP_INDENT:
+		op_reindent(oap);
 		break;
 	case OP_FORMAT:
 		op_format(oap);
