@@ -29,8 +29,12 @@ int main(void)
 	memcpy(model, "ab\ncd", 5); mn = 5;
 	same(t);
 	CHECK(text_insert(t, 6, "x", 1) == -1 && text_delete(t, 4, 2) == -1 && text_delete(t, 6, 0) == -1);   /* out of range */
+	Text *u = text_new("ab\ncd", 5);
+	CHECK(u && text_tick(u) != text_tick(t));
+	text_free(u);
 	for (int i = 0; i < 200000; i++) {
 		size_t pos = rnd((unsigned)mn + 1);
+		unsigned long long tick = text_tick(t);
 		if (rnd(2) && mn < sizeof model - 8) {
 			char s[8];
 			size_t n = rnd(8);
@@ -42,6 +46,7 @@ int main(void)
 			CHECK(!text_delete(t, pos, n));
 			memmove(model + pos, model + pos + n, mn - pos - n); mn -= n;
 		}
+		CHECK(text_tick(t) > tick);
 		if (i % 1000 == 0) same(t);
 	}
 	same(t);
