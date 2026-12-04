@@ -793,7 +793,7 @@ static void buf_unload(Buf *b)
 
 /* the file read again into an unloaded buffer (enter_buffer()'s
    open_buffer()); -1 msg set */
-static int buf_reload(Editor *e, Buf *b)
+static int buf_open(Editor *e, Buf *b)
 {
 	char *path = b->path;
 	if (buf_load(e, b, path)) return -1;
@@ -939,6 +939,45 @@ static WinInfo *wininfo_find(Buf *b, Win *w, int opts)
 	return NULL;
 }
 
+/* buf_reload(): b's text becomes its file's as one undo step, as
+   'undoreload' does, the cursors kept on their lines (check_lnums()), b
+   current for the edit as aucmd_prepbuf() makes it.  The file's size, or
+   -1 (cannot read or out of memory) with b as it was. */
+static long long buf_reload(Editor *e, Buf *b)
+{
+	char *data;
+	size_t n, len = text_len(b->text);
+	FileId id;
+	if (file_load(b->path, &data, &n, &id)) return -1;
+	size_t bytes = n;
+	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
+	char *d = noeol ? realloc(data, n + 1) : data;
+	int r = -1;
+	if (d) {
+		Buf *ob = e->buf;
+		Win *ow = e->win, w = *ow;
+		if (b != ob) w.buf = b, w.line = w.col = 0, e->buf = b, e->win = &w;
+		data = d;
+		if (noeol) data[n] = '\n';
+		reloading = 1;
+		r = edit(e, 0, len, data, n + (size_t)noeol, n ? 0 : CORE_EMPTY);
+		reloading = 0;
+		e->buf = ob, e->win = ow;
+	}
+	free(data);
+	if (r) return -1;
+	undo_close(b->undo);
+	b->id = id;
+	b->noeol = noeol;
+	b->dos = dos;
+	b->saved_seq = undo_seq(b->undo);
+	b->changed = 0;                    /* the file as it is now */
+	if (b->journal) journal_saved(b->journal);
+	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
+	core_changed = 1;   /* drawn though no key came (the watch) */
+	return (long long)bytes;
+}
+
 /* readfile() leaves the cursor on line 1's first non-blank (BL_FIX);
    do_ecmd() keeps that only when it moved from the emptied buffer's (1,0)
    and is off skipwhite()'s column: a line of two or more blanks
@@ -965,7 +1004,7 @@ enum { ENTER_B, ENTER_E, ENTER_NEW, ENTER_ALT };
 static int enter_buffer(Editor *e, Buf *b, int how)
 {
 	Win *w = e->win;
-	if (!b->text && buf_reload(e, b)) return -1;
+	if (!b->text && buf_open(e, b)) return -1;
 	if (how == ENTER_E || how == ENTER_ALT) buf_list(e, b);   /* BLN_LISTED */
 	if (w->buf != b) {
 		if (how != ENTER_NEW) core_wininfo_set(w->buf, w, 0);   /* buflist_altfpos() */
@@ -1146,38 +1185,12 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 		}
 		/* the file manager's BufReadCmd: its directory listed again */
 		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);
-		char *data;
-		size_t n, len = text_len(b->text);
-		FileId id;
-		if (file_load(b->path, &data, &n, &id)) { core_msg(e, "\"%s\": cannot read", b->path); return -1; }
-		size_t bytes = n;
-		int dos = file_eol(data, &n);
-		/* the whole text replaced as one undo step, as 'undoreload' does;
-		   the cursors stay on their lines (check_lnums()) */
-		int noeol = n == 0 || data[n - 1] != '\n';
-		char *d = noeol ? realloc(data, n + 1) : data;
-		int r = -1;
-		if (d) {
-			data = d;
-			if (noeol) data[n] = '\n';
-			reloading = 1;
-			r = edit(e, 0, len, data, n + (size_t)noeol, n ? 0 : CORE_EMPTY);
-			reloading = 0;
-		}
-		free(data);
-		if (r) { core_msg(e, "out of memory"); return -1; }
-		undo_close(b->undo);
-		b->id = id;
-		b->noeol = noeol;
-		b->dos = dos;
-		b->saved_seq = undo_seq(b->undo);
-		b->changed = 0;                    /* the file as it is now */
-		if (b->journal) journal_saved(b->journal);
-		FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
+		long long bytes = buf_reload(e, b);
+		if (bytes < 0) { core_msg(e, "\"%s\": cannot read", b->path); return -1; }
 		if (line1_blank(e)) { w->line = 0; w->col = core_first_nonblank(e, 0); }
 		core_set_want(e);
 		win_ecmd_topline(e, w);
-		core_msg(e, "\"%s\"%s %zuL, %zuB", b->path, ff(b, 0), n ? buf_lines(b) : 0, bytes);
+		core_msg(e, "\"%s\"%s %zuL, %lldB", b->path, ff(b, 0), b->flags & CORE_EMPTY ? 0 : buf_lines(b), bytes);
 		return 0;
 	}
 	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
@@ -1713,7 +1726,12 @@ int core_write(Editor *e, Buf *b, int force)
 void core_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
-		if (b->text && b->path && b->watch == fd && file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 1;
+		/* 'autoread' (Davy, 2026-12-04): a buffer without changes is read
+		   again (buf_check_timestamp()), also after a W11 undone; one with
+		   changes, or a file that cannot be read, is warned at the next
+		   edit (W11), once */
+		if (b->text && b->path && b->watch == fd && file_watch_read(fd, b->path, &b->id) == 1
+		    && (core_modified(b) || buf_reload(e, b) < 0) && !b->changed) b->changed = 1;
 	tools_watch(e, fd);
 }
 

@@ -22,7 +22,7 @@ journal: readable by others~test TESTS=file_journal~~src/file/state.c~mkdir(f, 0
 journal: record length not bounded (fuzzer)~fuzz FUZZERS=file_journal FUZZ_SECONDS=60~~src/file/journal.c~		if (!r.ok || e[2] > r.n) return 0;~		if (!r.ok) return 0;
 core wiring: journal kept after a save~test TESTS=file_core~~src/core/core.c~	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);~	b->changed = 0;
 core wiring: flags not journalled~test TESTS=file_core~~src/core/core.c~	if (b->journal && jstate(b) != before && journal_edit~	if (0 && b->journal && jstate(b) != before && journal_edit
-core wiring: outside change never noted~test TESTS=file_core~~src/core/core.c~file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 1;~file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 0;
+core wiring: outside change never noted~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed) b->changed = 1;~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed) b->changed = 0;
 core wiring: recovered identity replaced by the file's~test TESTS=file_core~~src/core/core.c~	b->changed = !same_id(id, &b->id);¶	b->id = *id;~	b->changed = !same_id(id, &b->id);
 journal: no new base after a failed append (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	j->based = 0;¶	return -1;~	return -1;
 journal: a record that does not apply blocks the journal (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~		if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;¶~
@@ -56,7 +56,7 @@ core wiring: the written message counts the buffer's bytes, not the file's~test 
 core wiring: the journal's base without the format~test TESTS=file_eol~~src/core/core.c~| (b->noeol ? J_NOEOL : 0) | (b->dos ? J_DOS : 0); }~| (b->noeol ? J_NOEOL : 0); }
 core wiring: an edit's record without the format~test TESTS=file_eol~~src/core/core.c~b->id.size ? J_NOEOL : 0) | (b->dos ? J_DOS : 0);~b->id.size ? J_NOEOL : 0);
 core wiring: recovery ignores the format when the lines equal the file's~test TESTS=file_eol~~src/core/core.c~tn == n && !(st & J_DOS) == !b->dos && text_read~tn == n && text_read
-core wiring: :e keeps the old format~test TESTS=file_eol~~src/core/core.c~		b->dos = dos;¶		b->saved_seq~		b->dos = dos && b->dos;¶		b->saved_seq
+core wiring: :e keeps the old format~test TESTS=file_eol~~src/core/core.c~	b->dos = dos;¶	b->saved_seq~	b->dos = dos && b->dos;¶	b->saved_seq
 win: data with no LF unix on Windows~win WIN=file~~src/file/eol.c~enum { FIRST = 1 };   /* 'fileformats' "dos,unix" */~enum { FIRST = 0 };
 win: saved with LF in a dos file~win WIN=file~~src/file/win.c~file_text_read(t, &pos, n, dos, b, sizeof b)~file_text_read(t, &pos, n, dos && 0, b, sizeof b)
 file: stdpath reads the data variable for state~test TESTS=file_journal~~src/file/state.c~{ "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME" }~{ "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME" }
@@ -82,3 +82,8 @@ file: win: a new directory is no change to the watch~win WIN=tools~~src/file/win
 core: the watch's fd never reaches the file manager~test TESTS=tools_oilbuf~~src/core/core.c~	tools_watch(e, fd);¶}~}
 eol: memchr on an empty file's data, which may be NULL~test TESTS=file_eol~~src/file/eol.c~	if (!*n) return FIRST;~
 eol: memchr reads one byte past a dos file's end~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)~(size_t)(e - p)
+core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed)~&& 1 && !b->changed)
+core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed)~&& (buf_reload(e, b) < 0) && !b->changed)
+core wiring: a buffer once warned (W11) never read again~test TESTS=file_core~~src/core/core.c~		if (b->text && b->path && b->watch == fd && file_watch_read(~		if (b->text && b->path && b->watch == fd && !b->changed && file_watch_read(
+core wiring: a file read again by the watch not drawn until a key (watch.py)~test TESTS=shada~~src/core/core.c~	core_changed = 1;   /* drawn though no key came (the watch) */¶~
+core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~		if (b != ob) w.buf = b, w.line = w.col = 0, e->buf = b, e->win = &w;~		(void)w;

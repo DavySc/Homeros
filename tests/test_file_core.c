@@ -3,7 +3,8 @@
    reopened buffer has the text and flags the crashed one had, and noeol
    too unless the buffer is empty (an empty buffer saves 0 bytes either way);
    it is marked modified exactly when the text differs from the file.  Also:
-   an outside change gives W11 at the next edit, E13 at a plain :w, and a
+   an outside change reads a buffer without changes again (autoread) and
+   gives one with changes W11 at the next edit, E13 at a plain :w, and a
    recovered buffer whose file changed since keeps the old identity, so :w
    is refused there too. */
 #define _GNU_SOURCE
@@ -101,24 +102,48 @@ static void sessions(void)
 	printf("  500 crashed sessions reopened exactly (%d with unsaved text recovered)\n", recovered);
 }
 
+/* the file replaced from outside, and the watch's event read */
+static void outside_put(Editor *e, const char *s)
+{
+	char other[300];
+	snprintf(other, sizeof other, "%s/other", dir);
+	put(other, s);
+	CHECK(!rename(other, path));
+	struct pollfd p = { e->buf->watch, POLLIN, 0 };
+	CHECK(poll(&p, 1, 1000) == 1);
+	core_watch(e, e->buf->watch);
+}
+
 static void outside(void)
 {
 	Editor e;
 	put(path, "one\n");
 	CHECK(!core_open(&e, path) && e.buf->watch >= 0);
-	char other[300];
-	snprintf(other, sizeof other, "%s/other", dir);
-	put(other, "outside\n");
-	CHECK(!rename(other, path));
-	struct pollfd p = { e.buf->watch, POLLIN, 0 };
-	CHECK(poll(&p, 1, 1000) == 1);
-	core_watch(&e, e.buf->watch);
+	/* 'autoread' (Davy, 2026-12-04): a buffer without changes is read
+	   again, as one change u undoes, with no warning */
+	outside_put(&e, "outside\n");
+	size_t n;
+	const unsigned char *l = core_line(&e, 0, &n);
+	CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed);
+	keys_feed(&e, 'x', 0);
+	CHECK(!strstr(e.msg, "W11"));
+	/* one with changes keeps them, warned at its next edit */
+	outside_put(&e, "outside 2\n");
+	l = core_line(&e, 0, &n);
+	CHECK(n == 6 && !memcmp(l, "utside", 6));
 	keys_feed(&e, 'x', 0);
 	CHECK(strstr(e.msg, "W11"));
 	e.msg[0] = 0;
 	keys_feed(&e, 'x', 0);
 	CHECK(!strstr(e.msg, "W11"));                     /* once */
 	CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13"));
+	/* its changes undone, the next outside change reads it again */
+	keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0);
+	CHECK(!core_modified(e.buf));
+	outside_put(&e, "outside 3\n");
+	l = core_line(&e, 0, &n);
+	CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed);
+	keys_feed(&e, 'x', 0);
 	/* crashed now; the file changes again before the reopen */
 	crash(&e);
 	put(path, "again\n");
@@ -129,7 +154,7 @@ static void outside(void)
 	CHECK(!core_write(&e, e.buf, 1));                 /* :w! */
 	core_free(&e);
 	CHECK(access(jname, F_OK));                         /* a clean close leaves no journal */
-	puts("  outside change: W11 once at the next edit, E13 at :w, kept across a crash; :w! writes");
+	puts("  outside change: read again without changes (autoread); with them W11 once at the next edit, E13 at :w, kept across a crash; :w! writes");
 }
 
 static void put_journal(const char *j, size_t n)
