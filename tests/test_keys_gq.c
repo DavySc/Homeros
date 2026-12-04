@@ -4,7 +4,7 @@
    lines applied), :Format the whole buffer, and :w, :wq and :x format
    first when a sqldiff.toml is in the file's directory or one above it.
    The expected text is sqlfmt's own edit applied by hand, so this checks
-   the wiring; test_sqlfmt checks the formatting against SQLDiff.  gq on
+   the wiring; test_sqlfmt checks the formatting against Bombus's command.  gq on
    other buffers is Neovim's, checked by the recorded traces; here only
    that a long paragraph's undo stays linear in its size.  SystemVerilog
    and Verilog go through verible-verilog-format the same way (Davy's

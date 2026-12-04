@@ -1,8 +1,8 @@
-/* libFuzzer: T-SQL formatting (src/sqlfmt/) on texts decoded from the
+/* libFuzzer: SQL formatting (src/sqlfmt/, Bombus) on texts decoded from the
    input, raw bytes included.  The result differs from the text only in
    spaces, tabs, line breaks and letter case, and when no statement was
    kept as written, formatting it again changes nothing (a kept statement's
-   neighbours may lay out differently once it is kept: SQLDiff's too). */
+   neighbours may lay out differently once it is kept). */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
