@@ -905,7 +905,35 @@ int lsp_send(const char *u, const char *method, const char *params, size_t n, Ls
 
 /* --- places (lsp_locs) ------------------------------------------------------- */
 
-typedef struct { LspLocFn fn; void *ctx; char *uri; long ver, id; int sort, one, hover; } Want;
+/* a request's caller, and the file it is about */
+typedef struct {
+	void *ctx;
+	char *uri;
+	long id, ver;   /* the request's, and the version it was sent at */
+	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2 */
+	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+} Ask;
+
+static Ask *ask(const LspDoc *d, void *ctx)
+{
+	Ask *a = d ? calloc(1, sizeof *a) : NULL;
+	if (a && !(a->uri = strdup(d->uri))) { free(a); a = NULL; }
+	if (a) a->ctx = ctx;
+	return a;
+}
+
+static void ask_free(Ask *a) { free(a->uri); free(a); }
+
+/* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
+   keeps the version it was sent at */
+static int asked(const char *method, LspRawFn fn, Ask *a)
+{
+	LspDoc *d = doc_of(a->uri);
+	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
+	ask_free(a);
+	return -1;
+}
+
 typedef struct { char *uri, *text; Pos p; } Hit;
 static Hit *hits;
 static int nhits, caphits;
@@ -1082,7 +1110,7 @@ static int signature(const LspDoc *d, const char *m, int r, LspLoc *v)
 /* vim.lsp.buf.hover()'s answer in v: -2 none once the text changed
    (ctx_is_valid()) or a later hover cancelled it, -1 none ("No information available"), 0 empty ("Empty
    hover response"), 1 its lines (Markdown, or plain text) */
-static int hover(const Want *w, const char *m, int r, LspLoc *v)
+static int hover(const Ask *w, const char *m, int r, LspLoc *v)
 {
 	LspDoc *d = doc_of(w->uri);
 	if (!d || d->hovid != w->id) return -2;
@@ -1121,16 +1149,16 @@ static char *failed(const char *m, const char *uri)
 
 static void located(void *ctx, const char *m, size_t n)
 {
-	Want *w = ctx;
+	Ask *w = ctx;
 	int ok = m && json_parse(m, n, &tk, &ntk) >= 0, r = ok ? json_get(m, tk, 0, "result") : -1, nv = -1;
 	LspLoc *v = NULL, err = { 0 };
 	nhits = 0;
 	if (w->hover) {
 		LspLoc l;
 		int k = hover(w, m, r, &l);
-		if (k > -2) w->fn(w->ctx, &l, k);
+		if (k > -2) w->loc(w->ctx, &l, k);
 		if (k > 0) free(l.text);
-		free(w->uri); free(w);
+		ask_free(w);
 		return;
 	}
 	if (ok && r < 0) err.text = failed(m, w->uri);
@@ -1193,18 +1221,17 @@ static void located(void *ctx, const char *m, size_t n)
 	}
 	free(at); free(data);
 	if (!v) for (int i = 0; i < nhits; i++) { free(hits[i].uri); free(hits[i].text); }
-	w->fn(w->ctx, err.text ? &err : v, nv);
+	w->loc(w->ctx, err.text ? &err : v, nv);
 	for (int i = 0; i < nv; i++) { free(v[i].path); free(v[i].text); }
-	free(v); free(err.text); free(w->uri); free(w);
+	free(v); free(err.text); ask_free(w);
 }
 
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx)
 {
-	Want *w = d ? malloc(sizeof *w) : NULL;
-	if (!w || !(w->uri = strdup(d->uri))) { free(w); return -1; }
-	w->fn = fn; w->ctx = ctx; w->sort = !tag;
+	Ask *w = ask(d, ctx);
+	if (!w) return -1;
+	w->loc = fn; w->sort = !tag;
 	w->one = strcmp(method, "textDocument/references") != 0;
-	w->ver = d->ver;
 	w->hover = !strcmp(method, "textDocument/hover") ? 1 : !strcmp(method, "textDocument/signatureHelp") ? 2 : 0;
 	q.n = 0;
 	if (!strcmp(method, "textDocument/switchSourceHeader")) str_addf(&q, "{\"uri\":\"%s\"}", d->uri);
@@ -1216,12 +1243,9 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 	}
 	/* DESIGN.md: a new hover cancels the last, whose reply is dropped */
 	if (w->hover) cancel(d, &d->hovid);
-	if (!lsp_send(d->uri, method, q.s, q.n, located, w)) {
-		if (w->hover) d->hovid = w->id = d->s->next - 1;
-		return 0;
-	}
-	free(w->uri); free(w);
-	return -1;
+	if (asked(method, located, w)) return -1;
+	if (w->hover) d->hovid = w->id;
+	return 0;
 }
 
 /* --- edits: rename, code actions, completion ------------------------------- */
@@ -1300,29 +1324,6 @@ static int apply(const char *m, int we, const char *uri, long ver)
 	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
 	edits_free();
 	return ok;
-}
-
-/* a request's caller, and the file it is about */
-typedef struct { void *ctx; char *uri; long id, ver; LspErrFn ed; LspActionsFn ac; LspItemsFn it; } Ask;
-
-static Ask *ask(const LspDoc *d, void *ctx)
-{
-	Ask *a = d ? calloc(1, sizeof *a) : NULL;
-	if (a && !(a->uri = strdup(d->uri))) { free(a); a = NULL; }
-	if (a) a->ctx = ctx;
-	return a;
-}
-
-static void ask_free(Ask *a) { free(a->uri); free(a); }
-
-/* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
-   keeps the version it was sent at */
-static int asked(const char *method, LspRawFn fn, Ask *a)
-{
-	LspDoc *d = doc_of(a->uri);
-	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
-	ask_free(a);
-	return -1;
 }
 
 /* the answer's result, its parse in tk; *err the error it holds (NULL:

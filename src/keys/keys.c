@@ -258,12 +258,10 @@ static int apply_edits(const LspEdit *v, int n)
 	}
 	Buf *home = B;
 	size_t at = core_line_start(E, W->line) + W->col;
-	int r = 0;
+	int r = 0, away = 0;
 	for (int i = 0, j; i < n && !r; i = j) {
 		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
-		FileId id;
-		int here = !file_id(v[i].path, &id) && id.exists && B->id.exists && id.dev == B->id.dev && id.ino == B->id.ino;
-		Span *s = here || !core_edit_file(E, v[i].path, 0) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
+		Span *s = core_buf_path(E, v[i].path) == B || (away = 1, !core_edit_file(E, v[i].path, 0)) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
 		if (!s) { r = -1; break; }
 		for (int k = i; k < j; k++) s[k - i] = (Span){ lsp_byte(B->text, v[k].l, v[k].c), lsp_byte(B->text, v[k].el, v[k].ec), k };
 		qsort(s, (size_t)(j - i), sizeof *s, later);
@@ -274,7 +272,10 @@ static int apply_edits(const LspEdit *v, int n)
 		}
 		free(s);
 	}
-	if (B != home) core_buf_enter(E, home);
+	/* Neovim loads another file hidden (bufload()), saying nothing: not
+	   its "file" NL, NB message (PR 205's review) */
+	if (B != home) r |= core_buf_enter(E, home);
+	if (away && !r) core_msg(E, "");
 	size_t l = text_line_of(B->text, at);
 	core_goto(E, l, at - text_line_start(B->text, l));
 	core_changed = 1;

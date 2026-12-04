@@ -520,6 +520,23 @@ static struct { Buf *b; int nr, ok; size_t line, col; } W;   /* the word cands a
 
 static int word(int c) { return alpha((char)c) || digit((char)c) || c == '-' || c == '@' || c == '#'; }
 
+/* the start of the word before the cursor, *l its line: T-SQL's (word(),
+   from a letter, @ or #), else cmp's keyword (\h\w*) */
+static size_t word_start(Editor *e, const unsigned char **l, int sql)
+{
+	size_t len, col = e->win->col, a = col;
+	*l = core_line(e, e->win->line, &len);
+	while (a && (sql ? word((*l)[a - 1]) : alpha((char)(*l)[a - 1]) || digit((char)(*l)[a - 1]))) a--;
+	while (a < col && !alpha((char)(*l)[a]) && !(sql && ((*l)[a] == '@' || (*l)[a] == '#'))) a++;
+	return a;
+}
+
+/* whether the cands are not for the word from a (W) */
+static int fresh(const Editor *e, size_t a)
+{
+	return W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a;
+}
+
 /* n bytes of w into the pool, NUL-terminated: their offset, or -1 */
 static size_t intern(const char *w, size_t n)
 {
@@ -890,14 +907,12 @@ static int collect(Editor *e, size_t a, size_t z)
    starts, and filtered as it grows (DESIGN.md: lists filtered locally). */
 static void popup(Editor *e)
 {
-	size_t len, col = e->win->col, a = col;
-	const unsigned char *l = core_line(e, e->win->line, &len);
-	while (a && word(l[a - 1])) a--;
-	while (a < col && !alpha((char)l[a]) && l[a] != '@' && l[a] != '#') a++;
+	const unsigned char *l;
+	size_t col = e->win->col, a = word_start(e, &l, 1);
 	int n = 0;
 	if (a < col || (a && l[a - 1] == '.')) {
 		size_t ls = core_line_start(e, e->win->line);
-		if (W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a)
+		if (fresh(e, a))
 			W.ok = collect(e, ls + a, ls + col), W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
 		if (W.ok) n = rank((const char *)l + a, col - a, 1);
 	} else W.b = NULL;
@@ -920,20 +935,11 @@ static int linc;
 
 static int lsp_on(const Buf *b) { return b->lsp && !is_sql(b); }
 
-static size_t kw(Editor *e, const unsigned char **l)
-{
-	size_t len, a = e->win->col;
-	*l = core_line(e, e->win->line, &len);
-	while (a && (alpha((char)(*l)[a - 1]) || digit((char)(*l)[a - 1]))) a--;
-	while (a < e->win->col && !alpha((char)(*l)[a])) a++;
-	return a;
-}
-
 static void lsp_show(Editor *e)
 {
 	const unsigned char *l;
-	size_t a = kw(e, &l);
-	int ok = W.ok && W.b == e->buf && W.line == e->win->line && W.col == a;
+	size_t a = word_start(e, &l, 0);
+	int ok = W.ok && !fresh(e, a);
 	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 1) : 0, -1, a);
 }
 
@@ -950,12 +956,11 @@ static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
 static void lsp_popup(Editor *e, int k)
 {
 	const unsigned char *l;
-	size_t a = kw(e, &l), col = e->win->col;
-	int trig = lsp_trigger(e->buf->lsp, k) ? k : 0;
-	int fresh = W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a;
+	size_t a = word_start(e, &l, 0), col = e->win->col;
+	int trig = lsp_trigger(e->buf->lsp, k) ? k : 0, new = fresh(e, a);
 	if (a == col && k && !trig) { close_pum(e); return; }
-	if (fresh) W.ok = 0, W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
-	if (fresh || trig || !k || linc) lsp_complete(e->buf->lsp, core_line_start(e, e->win->line) + col, trig, lsp_got, e);
+	if (new) W.ok = 0, W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
+	if (new || trig || !k || linc) lsp_complete(e->buf->lsp, core_line_start(e, e->win->line) + col, trig, lsp_got, e);
 	lsp_show(e);
 }
 
