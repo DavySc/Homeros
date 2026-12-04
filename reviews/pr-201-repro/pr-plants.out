@@ -1,0 +1,5 @@
+caught        sql: a server without TLS refused (test_sql) | tests/test_sql.c:198: CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10) && !pg_io(&p, 1)) failed
+caught        sql: a plain link read as TLS (test_sql) | ==8755==ABORTING
+2 of 2 caught
+caught        sql: a server without TLS refused (test_sql) | tests/test_sql.c:198: CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10) && !pg_io(&p, 1)) failed
+1 of 1 caught

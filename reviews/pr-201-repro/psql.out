@@ -1,0 +1,6 @@
+== psql sslmode=prefer: salary|4200 
+READ query: select 'salary', 4200
+== psql sslmode=require: psql: error: connection to server at "127.0.0.1", port 5434 failed: server does not support SSL, but SSL was required 
+== psql sslmode=verify-full: psql: error: connection to server at "127.0.0.1", port 5434 failed: server does not support SSL, but SSL was required 
+prefer: 1
+require: psql: error: connection to server at "127.0.0.1", port 5433 failed: server does not support SSL, but SSL was required

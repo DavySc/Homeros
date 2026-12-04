@@ -19,10 +19,12 @@ import json, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 # 2-, 3- and 4-byte characters: Neovim's utf_class() calls é, λ, ა and 𐐀
-# word characters and ∀ and 𝓝 (Lean) punctuation.  No comment leaders at
-# the start of a line ('comments' changes J with 'formatoptions' j).
+# word characters and ∀ and 𝓝 (Lean) punctuation; 'iskeyword' takes µ (its
+# '@'), and × and ÷ but in Racket.  No comment leaders at the start of a
+# line here ('comments' changes J with 'formatoptions' j); RKT_WORDS has
+# them.
 WORDS = ['foo', 'bar_1', 'x', '(', ').', ',', 'é', 'λx', 'ა', '𐐀x', '--', '', '∀', 'x𝓝', '0x1f', '-3', '7',
-         '"a b"', "'c'", '{', '}', '[y]', '<z>', 'Foo.', 'ẞß',
+         '"a b"', "'c'", '{', '}', '[y]', '<z>', 'Foo.', 'ẞß', 'µ×÷',
          'x\u0300\u0301', 'e\u0301a', '\U0001F1F3\U0001F1F1', '\U0001F469\u200D\U0001F4BB', '\u0301']
 # the last five are grapheme clusters: combining marks, a flag, a ZWJ
 # sequence, and a mark with nothing to combine with
@@ -44,6 +46,17 @@ SIMPLE = ['x', 'X', 'D', 'C', 's', 'S', 'y$', 'J', 'gJ', '~', 'p', 'P', 'gp', 'g
 VOPS = ['d', 'c', 'y', '<', '>', '~', 'u', 'U', 'J', 'gJ', 'I', 'A', 'p', 'P', 'x', 'X', 'D', 'C', 'S', 'Y',
         'R', 's', '<C-a>', '<C-x>', 'g<C-a>', 'o', 'O', '$', 'gv', '<Esc>', 'r', 'gq']
 NORM = MOTIONS + SIMPLE   # the keys whose count is generated
+# A quarter of the cases are a Racket file (.rkt): Neovim's ftplugin and
+# indent/racket.vim give it 'lisp' (Enter, o, O, cc, = indent by
+# get_lisp_indent(), % skips ; comments and #\( characters) and its
+# 'iskeyword', 'comments' with 'formatoptions' r (Enter) and j (J and gJ
+# only).  Raw strings, character literals, tabs and a control character
+# reach skip_string() and the indent's cell counts (PR 199's review).  No
+# gq, which there runs 'formatprg' raco fmt (not built).
+RKT_WORDS = ['(define', '(let', '((x', '(λ', '(for/list', '(if', '(cond', '[(=', '(f', 'x', 'foo-bar', 'a->b',
+             '(', ')', '[', ']', '))', '"a b"', '"(x"', '"\\"', '#\\(', '#\\)', '#\\[', "'(1", '#:key', '; c (',
+             '; ]', ';', ';;', ';;; d', ';;;;;', '"a;b"', "';'", "'c'", 'R"x(', ')x"', '#|', '|#', '#;', '\t', 'a\tb', '\x01', '日本', '(日本', 'é(', '"', '#\\;', '\\', '#t', '42', 'é', 'λ', '|a', "#'f", '`(,x', '{', '}', 'x\\(', 'µ×÷']
+RKT = False   # the case being generated is a Racket one
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
          '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009}
@@ -52,7 +65,8 @@ def gen_text(r):
     lines = []
     for _ in range(r.randint(0, 6)):
         ind = r.choice(['', '', '    ', '  ', '\t'])
-        lines.append(ind + ' '.join(r.choice(WORDS) for _ in range(r.randint(0, 5))))
+        w = [r.choice(RKT_WORDS if RKT else WORDS) for _ in range(r.randint(0, 5))]
+        lines.append(ind + ' '.join(w))
     return '\n'.join(lines) + ('\n' if lines and r.random() < .8 else '')
 
 def count(r, keys):
@@ -82,7 +96,7 @@ def insert(r, keys, cmd=True, sure=True):
         # motion its keys reach Normal mode, where CTRL-O is the jump list,
         # not built yet (src/keys/README)
         elif x < .1 and sure: keys += ['<C-o>', r.choice(['l', 'h', '$', '0', 'w', 'x', 'dd', 'p', 'u'])]
-        else: keys.append(r.choice(INS))
+        else: keys.append(r.choice(INS + (['(', ')', '[', ']', '"', ' ; c', ';', ';; ', '<CR>', '<CR>', '<CR>', '<C-u>', '<Tab>'] if RKT else [])))
     keys.append('<Esc>')
 
 def command(r, keys, depth=0):
@@ -96,7 +110,7 @@ def command(r, keys, depth=0):
     elif x < .65:
         if r.random() < .2: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        op = r.choice(OPS)
+        op = r.choice([o for o in OPS if o != 'gq'] + ['=', '='] if RKT else OPS)
         keys.append(op)
         count(r, keys)
         if r.random() < .1: keys.append(r.choice(['v', 'V']))
@@ -105,7 +119,7 @@ def command(r, keys, depth=0):
     elif x < .8:
         if r.random() < .15: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        k = r.choice(SIMPLE)
+        k = r.choice([o for o in SIMPLE if o != 'gqq'] + ['==', '==', 'J', 'J', 'o', 'O', '%', 'cc'] if RKT else SIMPLE)
         keys.append(k)
         if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, len(keys) < 2 or not keys[-2].isdigit())
     elif x < .9:
@@ -115,7 +129,7 @@ def command(r, keys, depth=0):
             motion(r, keys)
         if r.random() < .15: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        op = r.choice(VOPS)
+        op = r.choice([o for o in VOPS if o != 'gq'] + ['='] if RKT else VOPS)
         keys.append(op)
         if op == 'r': keys.append(r.choice(CHARS + ['<CR>']))
         if op in ('c', 'I', 'A', 's', 'S', 'C', 'R'): insert(r, keys, False)
@@ -140,6 +154,14 @@ def command(r, keys, depth=0):
         count(r, keys)
         motion(r, keys, False)
 
+def gen_case(r):
+    global RKT
+    RKT = r.random() < .25
+    c = {'text': gen_text(r), 'keys': gen_keys(r)}
+    if RKT: c['ext'] = '.rkt'
+    RKT = False
+    return c
+
 def gen_keys(r):
     keys = []
     for _ in range(r.randint(1, 14)):
@@ -153,7 +175,7 @@ local out = {}
 -- then ML_EMPTY, which nvim_buf_set_lines would not give)
 -- (a new file each time: rewriting one would raise W11)
 for i, c in ipairs(cases) do
-  local F = OUT .. '.' .. i
+  local F = OUT .. '.' .. i .. (c.ext or '')
   local f = io.open(F, 'wb')
   f:write(c.text)
   f:close()
@@ -198,7 +220,7 @@ def nvim(cases):
         return [w for r in x.map(lambda c: nvim1([c]), cases) for w in r]
 
 def ours(drv, c):
-    with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
+    with tempfile.NamedTemporaryFile('w', suffix=c.get('ext', '.txt'), delete=False) as f:
         f.write(c['text'])
     keys = ' '.join(str(CODES[t]) if t in CODES else str(ord(t)) for k in c['keys'] for t in re.findall('<[^<>]+>|.', k))
     try: p = subprocess.run([drv, f.name], input=keys.encode(), capture_output=True, timeout=20)
@@ -232,7 +254,7 @@ def main():
     else:
         n, seed = int(a[1]), int(a[2]) if len(a) > 2 and a[2][0] != '-' else 1
         r = random.Random(seed)
-        cases = [{'text': gen_text(r), 'keys': gen_keys(r)} for _ in range(n)]
+        cases = [gen_case(r) for _ in range(n)]
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]
     bad = nknown = 0
