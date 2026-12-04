@@ -1,0 +1,23 @@
+caught        core: the cursor line is concealed (test_core_conceal)   (make test TESTS=core_conceal): tests/test_core_conceal.c:59: CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) failed
+caught        core: the cursor line is concealed in Insert mode (test_core_conceal)   (make test TESTS=core_conceal): tests/test_core_conceal.c:59: CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) failed
+caught        core: an Org buffer's 'concealcursor' is empty (test_core_conceal)   (make test TESTS=core_conceal): tests/test_core_conceal.c:59: CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) failed
+caught        core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 1 of 503 cases differ from Neovim
+caught        core: a hidden cell does not reach the column after it (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 2 of 503 cases differ from Neovim
+caught        core: the cursor on a Tab is its first cell (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 22 of 503 cases differ from Neovim
+caught        core: the Visual area is concealed (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 40 of 503 cases differ from Neovim
+caught        core: a span's character is not drawn (test_core_conceal)   (make test TESTS=core_conceal): tests/test_core_conceal.c:59: CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) failed
+caught        core: freed cells carry over to the next row (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 132 of 503 cases differ from Neovim
+caught        core: a Tab after a span keeps its width (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 364 of 503 cases differ from Neovim
+caught        core: a new window starts without conceal (test_core_conceal)   (make test TESTS=core_conceal): tests/test_core_conceal.c:59: CHECK(m ? x->len == 1 && *grid_text(x) == '\\' : x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) failed
+caught        core: :w of the file manager's buffer saves a file named oil://   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:115: CHECK(strstr(screen(), "MOVE a.txt -> a.doc") && strstr(screen(), "[Y]es    [N]o")) failed
+caught        core: core_buf_fill keeps the undo history of the text it replaced   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:118: CHECK(exists("a.doc") && !exists("a.txt") && !core_modified(e.buf) && !strstr(screen(), "[Y]es")) failed
+caught        core: concealcursor ignored on the cursor's line   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:92: CHECK(!strstr(s, "/00") && strstr(s, "a.txt")) failed
+caught        core: the cursor drawn where its concealed bytes would be   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:94: CHECK(cc->len == 1 && *grid_text(cc) == 'a' && *grid_text(cc + 1) == '.') failed
+caught        core: concealcursor's modes ignored, any set one conceals   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:102: CHECK(strstr(screen(), "/00")) failed
+caught        core: the cursor past a concealed line's end drawn where move.c puts it   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:99: CHECK(g.ccol == c0 + 5) failed
+caught        core: :e in the file manager reads oil:// as a file   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:158: CHECK(find("late") >= 0 && !core_modified(e.buf)) failed
+caught        core: :e! in the file manager keeps the edits   (make test TESTS=tools_oilbuf): tests/test_tools_oilbuf.c:173: CHECK(!core_modified(e.buf) && find("f00") < 0 && find("late") >= 0) failed
+caught        core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:454: CHECK(e.win->line == 1) failed
+caught        core: a .v's folds chosen without its content (Verilog's by vim.filetype.match()) (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:237: CHECK(i ? !e.win->fold : e.win->fold && fold_level(e.win->fold, 2) > 0) failed
+caught        core: a window with folds draws as one without (concealed() 0) (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 2 of 503 cases differ from Neovim
+done

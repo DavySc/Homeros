@@ -303,19 +303,49 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 			w->line = l < last ? l : last;
 			w->col = w->want = 0;
 			if (w->top > w->line) w->top = w->line;
+			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */
 		}
 	core_changed = 1;
 }
 
-void core_buf_append(Editor *e, Buf *b, const char *s, size_t n)
+static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after);
+
+/* aucmd_prepbuf() and aucmd_restbuf() around edit(): b current in a window
+   of its own for the call (so mark_adjust() moves every real window), then
+   the current window and buffer back; a nomodifiable b written as text
+   only */
+static int buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n)
 {
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
-	text_insert(b->text, text_len(b->text), s, n);
-	b->flags &= ~(unsigned)CORE_EMPTY;
-	for (Win *w = e->wins; w; w = w->next)
+	int r = 0;
+	/* an edit above the last line moves the windows below it with their
+	   text (mark_adjust), so the last line's stay on it */
+	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;
+	if (b->nomodifiable) {
+		text_insert(b->text, pos, s, n);
+		b->flags &= ~(unsigned)CORE_EMPTY;
+	} else {
+		Buf *ob = e->buf;
+		Win *ow = e->win, w = *ow;
+		w.buf = b, w.line = text_line_of(b->text, pos), w.col = pos - text_line_start(b->text, w.line);
+		e->buf = b, e->win = &w;
+		r = edit(e, pos, ndel, s, n, n ? b->flags & ~(unsigned)CORE_EMPTY : b->flags);
+		undo_close(b->undo);
+		e->buf = ob, e->win = ow;
+	}
+	for (Win *w = e->wins; !r && w; w = w->next)
 		if (w->buf == b && w->line >= last) w->line = buf_lines(b) - 1, w->col = w->want = 0;
 	core_changed = 1;
+	return r;
 }
+
+int core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n)
+{
+	if (b->nomodifiable) { core_msg(e, "E21: Cannot make changes, 'modifiable' is off"); return -1; }
+	return buf_edit(e, b, pos, ndel, s, n);
+}
+
+void core_buf_append(Editor *e, Buf *b, const char *s, size_t n) { buf_edit(e, b, text_len(b->text), 0, s, n); }
 
 long core_buf_shown(const Editor *e, int nr)
 {
@@ -586,6 +616,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
+	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
+	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
+	   every buffer: only Org's grammar gives spans (oil sets its own) */
+	b->concealcursor = "n";
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
 	undo_hook(u, undo_seen, b);
@@ -1006,7 +1040,6 @@ static Buf *buf_by_path(Editor *e, const char *path)
 	return NULL;
 }
 
-static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after);
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1035,6 +1068,21 @@ int core_new(Editor *e, int vertical)
 }
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }
+
+int core_below(Editor *e, int *nr, int go)
+{
+	Buf *b = *nr ? core_buf_find(e, *nr) : NULL;
+	long w = b ? core_buf_shown(e, *nr) : 0;
+	if (w && go < 0) {   /* from the window: the one above took its room */
+		int in = e->buf->nr == *nr;
+		if (core_win_goto(e, 'w', w) || core_close(e, 0)) return -1;
+		return in ? 0 : core_win_goto(e, 'p', 1);
+	}
+	if (w && !go) return 0;
+	if (w ? core_win_goto(e, 'w', w) : b ? core_split(e, 0, 0) || core_buf_goto(e, *nr) : core_new(e, 0)) return -1;
+	*nr = e->buf->nr;
+	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
+}
 
 /* split: the window was split for this command (no buflist_altfpos()) */
 static int edit_file(Editor *e, const char *path, int force, int split)
@@ -1598,7 +1646,7 @@ int core_undo(Editor *e, int redo)
 	return c >= first;
 }
 
-int core_modified(const Buf *b) { return b->undo && undo_seq(b->undo) != b->saved_seq; }
+int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->undo) != b->saved_seq; }
 
 int core_write(Editor *e, Buf *b, int force)
 {

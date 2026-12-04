@@ -1,0 +1,32 @@
+review: a fifth ; is still comment leader~test TESTS=~~src/keys/motion.c~k < n && k - i < 4 && s[k] == ';'~k < n && s[k] == ';'
+review: skip_string() without raw strings~test TESTS=~~src/keys/motion.c~} else if (p[0] == 'R' && p[1] == '"') {~} else if (0 && p[0] == 'R' && p[1] == '"') {
+review: skip_string() without character literals~test TESTS=~~src/keys/motion.c~		if (p[0] == '\'') {~		if (0 && p[0] == '\'') {
+review: a tab is one cell in the Lisp indent~test TESTS=~~src/keys/motion.c~c == '\t' ? 8 - v % 8 :~c == '\t' ? 1 :
+review: a control character is one cell in the Lisp indent~test TESTS=~~src/keys/motion.c~c < 0x20 || c == 0x7f ? 2 :~c < 0x20 || c == 0x7f ? 1 :
+review: × and ÷ are word characters in Racket~test TESTS=~~src/keys/motion.c~(w && c != 0xd7 && c != 0xf7)~(w)
+review: get_lisp_indent() counts brackets in comments~test TESTS=~~src/keys/motion.c~			if (*that == ';') { while (that[1]) that++; continue; }~
+review: get_lisp_indent() does not skip a backslashed character in the first word~test TESTS=~~src/keys/motion.c~			if (s[i] == '\\' && s[i + 1]) { amount += charsize(s, n, i, amount); i += clen(s, n, i); }~
+review: get_lisp_indent() aligns under a string, quote, # or number too~test TESTS=~~src/keys/motion.c~	if (s[i] != '"' && s[i] != '\'' && s[i] != '#' && (s[i] < '0' || s[i] > '9')) {~	if (1) {
+review: get_lisp_indent() prefers ( over a nearer [~test TESTS=~~src/keys/motion.c~	if (b && (!a || !lt(p, paren))) paren = p;~	if (b && !a) paren = p;
+review: a ; in a C string or character starts a comment for %~test TESTS=~~src/keys/motion.c~ && !in_string(line, p - line)) break;~) break;
+review: % started in a comment leaves it backwards~test TESTS=~~src/keys/motion.c~			if (lispcomm && pos.col < comment_col) break;~
+review: = gives a blank line an indent~test TESTS=~~src/keys/ops.c~set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));~set_indent(l, get_lisp_indent(l));
+review: = leaves '[ and '] alone~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+review: J drops a leader after a line without a comment~test TESTS=~~src/keys/ops.c~prev_comment = strchr(ml_get(l0 + t), ';') != NULL;~prev_comment = 1;
+review: Enter copies the leader with the indent before it~test TESTS=~~src/keys/edit.c~	while (lead && (line[lw] == ' ' || line[lw] == '\t')) lw++;~
+review: Replace mode's Enter does not stack the leader~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
+review: Enter after a leader gets a Lisp indent too~test TESTS=~~src/keys/edit.c~	if (lisp() && !lead) {~	if (lisp()) {
+review: = takes the line break like d~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
+review: = has < as its operator character~test TESTS=~~src/keys/normal.c~1, 24, 'g', ':', '=' };~1, 24, 'g', ':', '<' };
+review: regex word characters ignore Racket's 'iskeyword'~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
+review: a .rktl file has no colours~test TESTS=syntax~~src/syntax/syntax.c~{ ".rktl", "racket", 11 }~{ ".rktl", "racket", BY_NONE }
+review: the interactions' input start is not moved by output~test TESTS=racket~~src/racket/racket.c~	R.in = text_len(b->text) - !!R.open;   /* input is typed after it */~
+review: Ctrl-C is taken with nothing running~test TESTS=racket~~src/racket/racket.c~R.proc >= 0 && R.sent > R.done && !proc_write~R.proc >= 0 && !proc_write
+review: an old bridge's output is not dropped~test TESTS=racket~~src/racket/racket.c~	if ((intptr_t)ctx != R.gen) return;~
+review: a string's quote is sent unescaped~test TESTS=racket~~src/racket/racket.c~		if (s[i] == '"' || s[i] == '\\') r = str_add(&q, "\\", 1);~
+review: the error stays drawn after the file changes~test TESTS=racket~~src/racket/racket.c~ || undo_seq(b->undo) != R.seq) return;~) return;
+review: Run does not run the test submodule~test TESTS=racket~~src/racket/bridge.c~(for ([s '(main test)])~(for ([s '(main)])
+review: Run does not go to the file's folder~test TESTS=racket~~src/racket/bridge.c~	"  (current-directory (let-values ([(d _ __) (split-path f)]) d))   ; DrRacket runs a program in its file's folder\n"~
+review: a NUL in the program's output starts a record~test TESTS=racket~~src/racket/bridge.c~(regexp-replace* #rx#\"\\0\" (subbytes b s e) #\"\\342\\220\\200\")~(subbytes b s e)
+review: input the program left unread is dropped~test TESTS=racket~~src/racket/bridge.c~(if (regexp-match? #px\"\\\\S\" left) (ev left ack) (begin~(if #f (ev left ack) (begin
+review: the first Run's location is not the highlight when another file~test TESTS=racket~~src/racket/racket.c~	if (R.nloc == 1 && f && f->full && !strcmp(f->full, R.a.s + l.file))~	if (R.nloc == 1 && f && f->full)

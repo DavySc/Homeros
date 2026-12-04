@@ -561,10 +561,12 @@ static int islower_(int c) { return map_case(c, 1) != c || c == 0xdf; }
 static int isupper_(int c) { return map_case(c, 0) != c; }
 
 /* vim_isIDc(), vim_iswordc(), vim_isfilec(), vim_isprintc() with the
-   default 'isident' 'iskeyword' 'isfname' 'isprint' */
-static int wordc(int c) { return c < 0x100 ? isdigit_(c) || isalpha_(c) || c == '_' || c >= 0xc0 : cls_of(c) >= 2; }
-static int identc(int c) { return c < 0x100 && wordc(c); }
-static int filec(int c) { return c >= 0x100 || wordc(c) || (c < 0x80 && c && strchr("/.-_+,#$%~=", c)); }
+   default 'isident' 'isfname' 'isprint', and 'iskeyword' as cls_of() has it;
+   idc() is their shared @,48-57,_,192-255 below 0x100 ('@' adds µ) */
+static int idc(int c) { return isdigit_(c) || isalpha_(c) || c == '_' || c == 0xb5 || c >= 0xc0; }
+static int wordc(int c) { return cls_of(c) >= 2; }
+static int identc(int c) { return c < 0x100 && idc(c); }
+static int filec(int c) { return c >= 0x100 || idc(c) || (c < 0x80 && c && strchr("/.-_+,#$%~=", c)); }
 static int printc(int c) { return (c >= 0x20 && c < 0x7f) || c >= 0xa1; }
 
 static int isclass(int k, int c)
