@@ -1,0 +1,12 @@
+Own planted bugs at 467a309d, each against `make test TESTS="core_fold core_undo core_contract"` (1 run each):
+caught  M1 core_folds(e, b, L, L + newlines(ins, nins))        (range without the + 1)
+MISSED  M2 core_folds(e, b, L, L + 1)                          (the inserted rows left out)
+MISSED  M4 core_folds(e, e->buf, first, last + 1) in core_undo (the update the comment says undo must not have)
+caught  M5 the call moved before adjust_edit
+
+Again at 84eee579 (1 run each):
+caught  N1 the early (join) update for whole-line deletes too
+caught  N2 the early update for every edit
+MISSED  N3 the early update over L..L+2
+MISSED  M2 the late update over L..L+1 only (inserted rows left out)
+MISSED  M4 the same update in core_undo

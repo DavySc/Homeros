@@ -1,0 +1,63 @@
+caught        core: no sign column for diagnostics (test_core_diag): test_core_diag: 417 of 500 cases differ from Neovim
+caught        core: the sign of the line's first diagnostic (test_core_diag): test_core_diag: 165 of 500 cases differ from Neovim
+caught        core: the number column does not make room for signs (test_core_diag): test_core_diag: 417 of 500 cases differ from Neovim
+caught        core: no underline (test_core_diag): tests/test_core_diag.c:274: CHECK(g.c[e.win->y * g.cols + e.win->x + a].ul && !g.c[e.win->y * g.cols + e.win->x + alpha]
+caught        core: skipcol's "<<<" stays right of the sign column (test_core_diag): tests/test_core_diag.c:293: CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul 
+caught        core: of overlapping underlines the first wins (test_core_diag): test_core_diag: 80 of 500 cases differ from Neovim
+caught        core: an underline at the line's end is not moved onto its last character (test_core_diag): test_core_diag: 21 of 500 cases differ from Neovim
+caught        core: an empty diagnostic underlines nothing (test_core_diag): test_core_diag: 140 of 500 cases differ from Neovim
+caught        core: an underline whose end comes first is not swapped (test_core_diag): test_core_diag: 23 of 500 cases differ from Neovim
+caught        core: the message on every line (test_core_diag): tests/test_core_diag.c:246: CHECK(!strstr(row, "m0") == (r != 0) && !strstr(row, "m2")) failed
+caught        core: a diagnostic at the end of the text is not on the last line (test_core_diag): test_core_diag: 20 of 500 cases differ from Neovim
+caught        core: no message on the cursor line (test_core_diag): tests/test_core_diag.c:246: CHECK(!strstr(row, "m0") == (r != 0) && !strstr(row, "m2")) failed
+caught        core: a message's line break is one blank (test_core_diag): test_core_diag: 26 of 500 cases differ from Neovim
+caught        core: the first diagnostic's message (test_core_diag): test_core_diag: 48 of 500 cases differ from Neovim
+caught        core: a message's Tab counts from the window's edge (test_core_diag): test_core_diag: 9 of 500 cases differ from Neovim
+caught        core: a double-width character cut at the window's edge leaves no blank (test_core_diag): test_core_diag: 1 of 500 cases differ from Neovim
+caught        core: the message is drawn below a cut line (test_core_diag): test_core_diag: 3 of 500 cases differ from Neovim
+caught        core: a second window on the buffer puts the message on its own cursor line (test_core_diag two windows): tests/test_core_diag.c:246: CHECK(!strstr(row, "m0") == (r != 0) && !strstr(row, "m2")) failed
+caught        core: the message's "\r" is drawn, not dropped (test_core_diag): test_core_diag: 38 of 500 cases differ from Neovim
+caught        core: a line's underlines walk every diagnostic before it (test_core_diag frame time): tests/test_core_diag.c:218: CHECK(best[1] < 20 * best[0] + 1000000) failed
+caught        core: a closed fold's number cells take Folded (test_core_fold): test_core_fold: 504 cases, 244 differ from Neovim (6 screens with the known column difference)
+caught        core: a fold row always shows one level's dashes (test_core_fold): test_core_fold: 504 cases, 114 differ from Neovim (6 screens with the known column difference)
+caught        core: a fold command never redoes the view (test_core_fold): test_core_fold: 504 cases, 55 differ from Neovim (6 screens with the known column difference)
+caught        core: a closed fold counts its first line's rows (test_core_fold): test_core_fold: 504 cases, 40 differ from Neovim (11 screens with the known column difference)
+caught        core: a Tab in fold text is a space after an unprintable character (test_core_fold): test_core_fold: 504 cases, 10 differ from Neovim (6 screens with the known column difference)
+caught        core: the blanks before a fold marker stay (test_core_fold): test_core_fold: 504 cases, 7 differ from Neovim (6 screens with the known column difference)
+caught        core: a double-width character cut at a fold row's end shows no '>' (test_core_fold): test_core_fold: 504 cases, 42 differ from Neovim (6 screens with the known column difference)
+caught        core: a long line in a 'nowrap' window cannot be a closed one-line fold (test_core_fold): test_core_fold: 504 cases, 34 differ from Neovim (16 screens with the known column difference)
+caught        core: the wanted column in a closed fold is the text's (test_core_fold): FAIL test_core_fold
+caught        core: topline stays inside a closed fold (test_core_fold): test_core_fold: 504 cases, 3 differ from Neovim (6 screens with the known column difference)
+caught        core: curs_columns leaves w_virtcol of a closed fold unset (test_core_fold): FAIL test_core_fold
+caught        core: a split starts without folds (test_core_fold): tests/test_core_fold.c:96: CHECK(!core_split(&e, 0, 0) && e.win != w1 && e.win->fold && e.win->fold != w1->fold) failed
+caught        core: an edit leaves the folds where they were (test_core_fold): tests/test_core_fold.c:99: CHECK(fold_closed(w->fold, 2, &a, &z) && a == 1 && z == 3) failed
+caught        core: new fold levels apply in Insert mode (test_core_fold): tests/test_core_fold.c:106: CHECK(!fold_closed(w1->fold, 0, &a, &z)) failed
+caught        core: the message's four blanks lose the cursor line's CursorLine (test_core_diag): tests/test_core_diag.c:254: CHECK(g.c[e.win->y * g.cols + e.win->x + c].bg == FACE_CURSOR_LINE) failed
+caught        core: a concealed character takes the diagnostic's underline (test_core_diag): tests/test_core_diag.c:274: CHECK(g.c[e.win->y * g.cols + e.win->x + a].ul && !g.c[e.win->y * g.cols + e.win->x + alpha]
+caught        core: the blank "<<<" leaves of a double-width character loses its underline (test_core_diag): tests/test_core_diag.c:293: CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul 
+caught        core: Org starts at foldlevel 99 (test_core_fold): tests/test_core_fold.c:210: CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 
+caught        core: a closed fold counts as its lines when stepping down (test_core_fold): test_core_fold: 504 cases, 23 differ from Neovim (6 screens with the known column difference)
+caught        core: Markdown gets no folds (test_core_fold): tests/test_core_fold.c:215: CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)
+caught        core: :e from the empty first buffer keeps its (no) folds (test_core_fold): tests/test_core_fold.c:208: CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) fa
+caught        core: a buffer entered again starts its folds over (test_core_fold): tests/test_core_fold.c:172: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught        core: a buffer's saved folds are not saved (test_core_fold): tests/test_core_fold.c:172: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught        core: a new window does not take the showing window's folds (test_core_fold): tests/test_core_fold.c:225: CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a,
+caught        core: a saved copy of folds is replaced without a free (test_core_fold): FAIL test_core_fold
+caught        core: rows waiting in Insert mode stop short after an edit (test_core_fold): tests/test_core_fold.c:120: CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed
+caught        core: a closed window's folds are not freed (test_core_fold): FAIL test_core_fold
+caught        core: going up enters a closed fold in Insert mode too (test_core_fold): tests/test_core_fold.c:130: CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed
+caught        core: a split's folds ask the window split from (test_core_fold): FAIL test_core_fold
+caught        core: update_topline counts the last line before testing for it (test_core_fold): test_core_fold: 504 cases, 2 differ from Neovim (6 screens with the known column difference)
+caught        core: foldtext() reads past a comment start on a fold's last line but one (test_core_fold): test_core_fold: 504 cases, 1 differ from Neovim (6 screens with the known column difference)
+caught        core: scroll_to_fraction leaves a top line inside a closed fold (test_core_fold): tests/test_core_fold.c:165: CHECK(w1->h > 18 && w1->top == 5) failed
+caught        core: a scrolldown leaves the cursor inside a closed fold (test_core_fold): test_core_fold: 504 cases, 1 differ from Neovim (7 screens with the known column difference)
+caught        core: a buffer entered again keeps the levels it was left with (test_core_fold): tests/test_core_fold.c:173: CHECK(!fold_closed(e.win->fold, 10, &a, &z) && fold_closed(e.win->fold, 32, &a, &z) && a == 
+caught        core: an edit outside Insert mode leaves the folds for the parse (test_core_fold): tests/test_core_fold.c:250: CHECK(fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 10) failed
+caught        core: a join updates its folds only after the adjust (test_core_fold): tests/test_core_fold.c:264: CHECK(fold_closed(e.win->fold, 7, &a, &z) && a == 7 && z == 8 && !fold_closed(e.win->fold, 9
+caught        core: a closed frame leaks its windows' folds (test_core_fold): FAIL test_core_fold
+caught        core: an edit adjusts only the current frame's folds (test_core_fold): tests/test_core_fold.c:292: CHECK(fold_level(e.win->fold, l) == fold_level(other->fold, l)) failed
+caught        core: SPC 5 m leaks the moved window's own folds (test_core_fold): FAIL test_core_fold
+caught        core: leaving Insert mode updates only the current frame's folds (test_core_fold): tests/test_core_fold.c:305: CHECK(other->frame->s.fend <= other->frame->s.ftop) failed
+caught        core: an edit updates only the current frame's folds (test_core_fold): tests/test_core_fold.c:292: CHECK(fold_level(e.win->fold, l) == fold_level(other->fold, l)) failed
+caught        core: a dropped buffer entry keeps its folds (test_core_contract): FAIL test_core_contract
+caught        core: the status line runs a .v's content rule on every frame (test_core_status): tests/test_core_status.c:288: CHECK(!core_edit_file(&e, "m.v", 0) && e.buf->syn && !grid_resize(&g, 10, 120) && !strstr(

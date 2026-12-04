@@ -307,12 +307,14 @@ src/sql/pg.c pg_io: condition 0 never false alone: if (gone) net_close(&p->kill)
 src/sql/pg.c pg_io: condition 0 never false alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
 src/sql/pg.c pg_io: condition 0 never false alone: if (net_read(&p->net, &p->in)) return dead(p, NULL);
 src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.n < 1) return 0;
-src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.s[0] != 'S') return dead(p, "the server cannot encrypt");
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 src/sql/pg.c pg_io: condition 0 never false alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
 src/sql/pg.c pg_io: condition 0 never false alone: if (p->state == PG_SSL) {
 src/sql/pg.c pg_io: condition 0 never false alone: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
 src/sql/pg.c pg_io: condition 0 never false alone: if (r < 0) return dead(p, NULL);
-src/sql/pg.c pg_io: condition 0 never false alone: if (r) p->net.tls = 1, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never false alone: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never false alone: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
 src/sql/pg.c pg_io: condition 0 never false alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 0 never false alone: return r || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 0 never true alone: if (!readable) return 0;
@@ -321,21 +323,27 @@ src/sql/pg.c pg_io: condition 0 never true alone: if (gone) net_close(&p->kill);
 src/sql/pg.c pg_io: condition 0 never true alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
 src/sql/pg.c pg_io: condition 0 never true alone: if (net_read(&p->net, &p->in)) return dead(p, NULL);
 src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.n < 1) return 0;
-src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.s[0] != 'S') return dead(p, "the server cannot encrypt");
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 src/sql/pg.c pg_io: condition 0 never true alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
 src/sql/pg.c pg_io: condition 0 never true alone: if (p->state == PG_SSL) {
 src/sql/pg.c pg_io: condition 0 never true alone: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
 src/sql/pg.c pg_io: condition 0 never true alone: if (r < 0) return dead(p, NULL);
-src/sql/pg.c pg_io: condition 0 never true alone: if (r) p->net.tls = 1, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never true alone: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never true alone: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
 src/sql/pg.c pg_io: condition 0 never true alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 0 never true alone: return r || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 1 never false alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
 src/sql/pg.c pg_io: condition 1 never false alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 1 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 src/sql/pg.c pg_io: condition 1 never false alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
 src/sql/pg.c pg_io: condition 1 never false alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 1 never false alone: return r || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 1 never true alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
 src/sql/pg.c pg_io: condition 1 never true alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 1 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 src/sql/pg.c pg_io: condition 1 never true alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
 src/sql/pg.c pg_io: condition 1 never true alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
 src/sql/pg.c pg_io: condition 1 never true alone: return r || pg_io(p, 0) ? -1 : 0;
@@ -348,15 +356,16 @@ src/sql/pg.c pg_io: not run: if (gone) net_close(&p->kill);
 src/sql/pg.c pg_io: not run: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
 src/sql/pg.c pg_io: not run: if (net_read(&p->net, &p->in)) return dead(p, NULL);
 src/sql/pg.c pg_io: not run: if (p->in.n < 1) return 0;
-src/sql/pg.c pg_io: not run: if (p->in.s[0] != 'S') return dead(p, "the server cannot encrypt");
+src/sql/pg.c pg_io: not run: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 src/sql/pg.c pg_io: not run: if (p->kill.fd >= 0 && !p->kill.snd.n) {
 src/sql/pg.c pg_io: not run: if (p->state == PG_SSL) {
 src/sql/pg.c pg_io: not run: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
 src/sql/pg.c pg_io: not run: if (r < 0) return dead(p, NULL);
-src/sql/pg.c pg_io: not run: if (r) p->net.tls = 1, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: not run: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
 src/sql/pg.c pg_io: not run: int gone = net_read(&p->kill, &x);
 src/sql/pg.c pg_io: not run: int pg_io(Pg *p, int readable)
-src/sql/pg.c pg_io: not run: int r = net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+src/sql/pg.c pg_io: not run: int plain = 0;
+src/sql/pg.c pg_io: not run: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
 src/sql/pg.c pg_io: not run: memmove(p->in.s, p->in.s + 1, --p->in.n);
 src/sql/pg.c pg_io: not run: p->in.n = 0;
 src/sql/pg.c pg_io: not run: p->state = PG_TLS;
@@ -381,7 +390,7 @@ src/sql/pg.c pg_open: condition 1 never true alone: for (int i = 0; i < 10 && !r
 src/sql/pg.c pg_open: condition 1 never true alone: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
 src/sql/pg.c pg_open: condition 1 never true alone: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
 src/sql/pg.c pg_open: condition 1 never true alone: return r || str_add(&p->start, "", 1) ? -1 : 0;
-src/sql/pg.c pg_open: not run: *p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port };
+src/sql/pg.c pg_open: not run: *p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port, .trust = trust };
 src/sql/pg.c pg_open: not run: const char *kv[] = {"user", user, "database", db, "application_name", "homeros", "client_encoding", "UTF8", "DateStyle", "ISO"};
 src/sql/pg.c pg_open: not run: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
 src/sql/pg.c pg_open: not run: if (net_open(&p->net, host, port, trust)) return -1;

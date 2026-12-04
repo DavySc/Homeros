@@ -1,0 +1,5 @@
+NOT CAUGHT    reviewer: any answer but S goes on in plain text (test_sql) | pg oracle seed 1: 903 values, 0 differ
+caught        reviewer: a TLS link read as plain (test_sql) | test_sql: no PostgreSQL on 127.0.0.1:5432 (the server closed the connection): start it as src/sql/README.md says
+caught        reviewer: no handshake after S either (test_sql) | test_sql: no PostgreSQL on 127.0.0.1:5432 (TLS: failed): start it as src/sql/README.md says
+NOT CAUGHT    reviewer: the bytes after N kept for the parser (test_sql) | pg oracle seed 1: 903 values, 0 differ
+2 of 4 caught

@@ -1,7 +1,7 @@
 /* Registers and operators: Neovim 0.12's register.c and ops.c (op_delete(),
    op_yank_reg(), do_put(), op_change(), op_shift(), op_tilde(), do_join(),
    op_replace(), op_insert(), do_addsub()), with FEATURES.md's settings
-   ('expandtab', 'shiftwidth' 4, 'nrformats' bin,hex, 'virtualedit' block). */
+   ('expandtab', 'shiftwidth' sw(), 'nrformats' bin,hex, 'virtualedit' block). */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,7 +15,6 @@
 #include "syntax.h"
 #include "uni.h"
 
-enum { SW = 4 };
 
 Pos b_op_start = { -1, 0, 0 }, b_op_end = { -1, 0, 0 };   /* the '[ and '] marks; -1 unset */
 Pos b_op_start_orig;          /* Insstart_orig of the last insert, for a block I or A */
@@ -514,6 +513,7 @@ int op_change(Oparg *oap)
 		change_block.pre_indent = i;
 		change_block.textcol = (long)W->col;
 	}
+	if (oap->motion_type == MLINE) fix_indent();
 	edit_start(0, 1);
 	return 1;
 }
@@ -575,7 +575,7 @@ static void shift_block(Oparg *oap, long amount)
 	Block bd = { 0 };
 	bprep(oap, &bd, l, 1);
 	if (bd.is_short) return;
-	long total = amount * SW;
+	long total = amount * sw();
 	const char *oldp = ml_get(l);
 	long oldlen = ml_len(l);
 	if (!left) {
@@ -635,8 +635,8 @@ void op_shift(Oparg *oap, long amount)
 		else {
 			/* shift_line() without 'shiftround' */
 			long count = get_indent(l);
-			if (oap->op_type == OP_LSHIFT) { count -= SW * amount; if (count < 0) count = 0; }
-			else count += SW * amount;
+			if (oap->op_type == OP_LSHIFT) { count -= sw() * amount; if (count < 0) count = 0; }
+			else count += sw() * amount;
 			set_indent(l, count);
 		}
 		W->line++;
@@ -653,6 +653,23 @@ void op_shift(Oparg *oap, long amount)
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
+}
+
+/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
+   first line keeps its indent unless it is the only one */
+void op_reindent(Oparg *oap)
+{
+	long start = (long)W->line;
+	u_save((size_t)start, (size_t)(start + oap->line_count));
+	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
+		if (i != oap->line_count - 1 || oap->line_count == 1) {
+			long l = (long)W->line;
+			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+		}
+	W->line = (size_t)start;
+	beginline(BL_SOL | BL_FIX);
+	b_op_start = oap->start;
+	b_op_end = oap->end;
 }
 
 /* ---- case ---- */
@@ -996,17 +1013,25 @@ void insert_block_done(Pos insstart)
 
 /* ---- join ---- */
 
-int do_join(long count, int insert_space)
+int do_join(long count, int insert_space, int use_formatoptions)
 {
 	long l0 = (long)W->line;
 	u_save_cursor();
 	Sbuf b = { 0 };
 	long col = 0, currsize = 0;
-	int endcurr1 = 0, endcurr2 = 0;
+	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
 	bput(&b, "", 0);
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
+		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		   passes use_formatoptions for those): after a comment line (one
+		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   loses its leader (skip_comment()) */
+		if (use_formatoptions && lisp()) {
+			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
 			while (*curr == ' ' || *curr == '\t') curr++;
@@ -1962,7 +1987,7 @@ static void format_lines(long line_count)
 		if (!is_end_par) {
 			advance = 0;
 			W->line = (size_t)l;
-			do_join(2, 1);
+			do_join(2, 1, 0);
 			force_format = ml_len(l) > max_len;
 		}
 	}

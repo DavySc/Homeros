@@ -3,8 +3,9 @@
    cancel's connection is open (p->kill.fd >= 0), p->kill.fd for reading
    too: the cancel ends when the server closes it, which may be the last
    thing to come; then calls pg_io; rows (in the server's own text format) and messages come out as
-   text in p->out in the order the server sent them.  Always TLS
-   (SSLRequest), SCRAM-SHA-256. */
+   text in p->out in the order the server sent them.  TLS (SSLRequest),
+   or plain text when the server has none and the line says trust;
+   SCRAM-SHA-256. */
 #ifndef SQL_PG_H
 #define SQL_PG_H
 #include <stdint.h>
@@ -16,7 +17,7 @@ typedef struct {
 	Str in, out, start;  /* bytes from the server (opened); text for the caller; the startup message */
 	size_t at;           /* parsed up to in.s+at */
 	char host[256], pass[128], nonce[32], first[256];   /* where a cancel goes; SCRAM: the password, our first message */
-	int port;
+	int port, trust;     /* trust: the line's word (net_open), which also lets a server without TLS in */
 	uint8_t salted[32];
 	uint32_t pid, key;   /* BackendKeyData, for a cancel */
 	char txn;            /* ReadyForQuery: I idle, T in a transaction, E a failed transaction */
