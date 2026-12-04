@@ -704,6 +704,16 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "- State \"WAIT\"       from \"NEXT\"       [2026-11-19 Thu 17:30]\n"
 	  ":END:\n"
 	  "--\n" },
+	/* an hour repeater without a time: Org stops ("Cannot repeat in 1 hour(s) because no hour has been set") */
+	{ 2, "r",
+	  "* WAIT a\n"
+	  "SCHEDULED: <2026-11-20 Fri +1h>\n",
+	  "* TODO a\n"
+	  "SCHEDULED: <2026-11-20 Fri +1h>\n"
+	  ":PROPERTIES:\n"
+	  ":LAST_REPEAT: [2026-11-19 Thu 17:30]\n"
+	  ":END:\n"
+	  "--\n" },
 	{ 0, "l",
 	  "* a\n"
 	  "SCHEDULED: <2026-11-12 Thu +1w>\n",
