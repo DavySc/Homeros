@@ -92,3 +92,9 @@ win: the wallpaper not copied under changed cells~win WIN=win~~src/paint/paint.c
 win: a wide cell's right half left out of the wallpaper's copy~win WIN=win~~src/paint/paint.c~ground(px, c * cw, y0, w * cw, ch, bg,~ground(px, c * cw, y0, cw, ch, bg,
 latex: equation numbers run on from the fragment before~test TESTS=image~~src/image/latex.c~\\setcounter{equation}{0}~
 latex: a batch that made a page too few kept~test TESTS=image~~src/image/latex.c~ || !id.exists~
+image: inline math gets a picture below its line (test_image)~test TESTS=image~~src/image/line.c~if (x[i].display && x[i].z > e~if (x[i].z > e
+image: an environment's picture needs its first line to be the one drawn (test_image)~test TESTS=image~~src/image/line.c~k-- > 0 && l - k < BACK;~k-- > 0 && l - k < 1;
+image: a fragment's picture goes below its first line (test_image)~test TESTS=image~~src/image/line.c~x[i].display && x[i].z > e && x[i].z <= f~x[i].display && x[i].a >= e && x[i].a < f
+image: #+LATEX_HEADER is left out of the preamble (test_image)~test TESTS=image~~src/image/line.c~img = image_latex(p, len, head, fg, f);~img = image_latex(p, len, "", fg, f);
+image: the cache key leaves out the headers (test_image)~test TESTS=image~~src/image/line.c~		key = image_fnv(key, head, strlen(head));~		(void)0;
+image: a fragment is rendered from its last line's text, not its own (test_image)~test TESTS=image~~src/image/line.c~		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);¶		p = b, len = n;~		p = b, len = n;

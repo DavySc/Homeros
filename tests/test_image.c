@@ -13,6 +13,7 @@
 #include "check.h"
 #include "core.h"
 #include "image.h"
+#include "syntax.h"
 #include "loop.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -669,6 +670,54 @@ static void wallpaper(void)
 	CHECK(unlink(f) == 0 && !image_wallpaper(30, 20, 0, &w, &h, src, &v));
 }
 
+/* image_line on an Org note: the link's picture, and Org's display
+   fragments (syntax_latex) below the line they end on, rendered under the
+   note's #+LATEX_HEADER; inline math stays text */
+static void org_previews(void)
+{
+	char path[600], d[700], img[4096];
+	CHECK(realpath("tests/test_image.png", img));
+	snprintf(path, sizeof path, "%s/note.org", dir);
+	char body[8192];
+	int n = snprintf(body, sizeof body,
+		"#+LATEX_HEADER: \\usepackage{zz}\n"   /* 0 */
+		"[[file:%s]]\n"                        /* 1 */
+		"inline $y$ stays\n"                   /* 2 */
+		"$$x^2$$\n"                            /* 3 */
+		"\\begin{equation}\n"                  /* 4 */
+		"e = mc^2\n"                           /* 5 */
+		"\\end{equation}\n", img);             /* 6 */
+	Text *t = text_new(body, (size_t)n);
+	Syntax *x = syntax_open(path, t);
+	CHECK(t && x);
+	size_t r1, r2;
+	while (syntax_update(x, t, NULL, &r1, &r2) == 2) {}
+	int k = image_line(t, x, path, 1, 40, 20, 8, 16, 0xcdd6f4, 0);
+	CHECK(k > 0);
+	int before = lines();
+	for (size_t l = 0; l < 7; l++)
+		if (l != 1) CHECK(image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) == 0);
+	wait_done();
+	CHECK(lines() == before + 2);   /* one latex run: both fragments, not $y$ */
+	snprintf(d, sizeof d, "%s/last.tex", dir);
+	CHECK(holds(d, "\\usepackage{zz}") && holds(d, "$$x^2$$") && holds(d, "e = mc^2") && !holds(d, "$y$"));
+	for (size_t l = 0; l < 7; l++)
+		CHECK((image_line(t, x, path, l, 40, 20, 8, 16, 0xcdd6f4, 0) > 0) == (l == 1 || l == 3 || l == 6));
+	snprintf(d, sizeof d, "%s/ltximg", dir);   /* beside the note */
+	CHECK(access(d, F_OK) == 0);
+	/* another header: the fragments render again under it */
+	size_t at = strlen("#+LATEX_HEADER: \\usepackage{");
+	CHECK(!text_delete(t, at, 2) && !text_insert(t, at, "yy", 2));
+	syntax_edit(x, t, at, 2, "yy", 2);
+	while (syntax_update(x, t, NULL, &r1, &r2) == 2) {}
+	CHECK(image_line(t, x, path, 3, 40, 20, 8, 16, 0xcdd6f4, 0) == 0);
+	wait_done();
+	snprintf(d, sizeof d, "%s/last.tex", dir);
+	CHECK(holds(d, "\\usepackage{yy}") && image_line(t, x, path, 3, 40, 20, 8, 16, 0xcdd6f4, 0) > 0);
+	syntax_free(x);
+	text_free(t);
+}
+
 int main(void)
 {
 	CHECK(mkdtemp(dir));
@@ -682,6 +731,7 @@ int main(void)
 	reuse();
 	budget();
 	latex();
+	org_previews();
 	wallpaper();
 	char rm[700];
 	snprintf(rm, sizeof rm, "rm -rf %s", dir);

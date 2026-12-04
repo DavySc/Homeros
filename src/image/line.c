@@ -37,17 +37,13 @@ static const char *find(const char *s, size_t n, const char *a, size_t *len)
 	return NULL;
 }
 
-/* The link target or the fragment in line b[0, n): *tex set for a LaTeX
-   fragment.  Markdown: ![alt](target).  Org
+/* The link target in line b[0, n).  Markdown: ![alt](target).  Org
    (org-display-inline-images, its default: links without a description):
-   [[file:x.png]] or [[./x.png]], and display math \[...\] or $$...$$ on
-   one line; inline math stays text, since the image goes below the line,
-   not in place of the fragment as Org's overlay does. */
-static const char *target(const char *b, size_t n, int org, size_t *len, int *tex)
+   [[file:x.png]] or [[./x.png]]. */
+static const char *target(const char *b, size_t n, int org, size_t *len)
 {
 	const char *p, *q;
 	size_t k;
-	*tex = 0;
 	if (!org) {
 		if (!(p = find(b, n, "![", &k)) || !(q = find(p, (size_t)(b + n - p), "](", &k))) return NULL;
 		p = q + 2;
@@ -64,34 +60,67 @@ static const char *target(const char *b, size_t n, int org, size_t *len, int *te
 			return p;
 		}
 	}
-	const char *open[] = { "\\[", "$$" }, *close[] = { "\\]", "$$" };
-	for (int i = 0; i < 2; i++)
-		if ((p = find(b, n, open[i], &k)) && (q = find(p + 2, (size_t)(b + n - p - 2), close[i], &k)) && q > p + 2) {
-			*tex = 1;
-			*len = (size_t)(q + 2 - p);
-			return p;
-		}
 	return NULL;
+}
+
+/* Org's display fragment ($$, \[ or an environment, as org-latex-preview
+   finds it: syntax_latex) that ends on line l, its bytes [*a, *z): looked
+   for from l back to its first line, at most BACK lines; inline math stays
+   text, since the image goes below the line, not in place of the fragment
+   as Org's overlay does */
+static int org_tex(const Text *t, struct Syntax *s, size_t l, size_t *a, size_t *z)
+{
+	enum { BACK = 200 };
+	OrgTex x[16];
+	size_t e = text_line_start(t, l), f = text_line_start(t, l + 1);
+	for (size_t k = l + 1; k-- > 0 && l - k < BACK;) {
+		size_t m = syntax_latex(s, k, x, 16);
+		for (size_t i = 0; i < m; i++)
+			if (x[i].display && x[i].z > e && x[i].z <= f) { *a = x[i].a; *z = x[i].z; return 1; }
+	}
+	return 0;
+}
+
+/* the #+LATEX_HEADER values, each ending in a newline, into h (image_latex's head) */
+static void org_head(const Text *t, struct Syntax *s, char *h, size_t cap)
+{
+	OrgTex x[32];
+	size_t m = syntax_latex_header(s, x, 32), n = 0;
+	for (size_t i = 0; i < m && n + (x[i].z - x[i].a) + 2 <= cap; i++) {
+		n += text_read(t, x[i].a, h + n, x[i].z - x[i].a);
+		h[n++] = '\n';
+	}
+	h[n] = 0;
 }
 
 int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int cols, int rows, int cw, int ch, uint32_t fg, uint32_t bg)
 {
 	if (!path || cw <= 0) return 0;
 	char b[LINE];
+	unsigned long long key = 14695981039346656037ULL;
 	size_t a = text_line_start(t, l), n = text_line_start(t, l + 1) - a, len;
 	n = text_read(t, a, b, n < LINE ? n : LINE);
-	/* every link and fragment has a '[' or a '$': most lines end here,
-	   before the filetype and the scans (measured: 264 calls a frame) */
-	if (!memchr(b, '[', n) && !memchr(b, '$', n)) return 0;
+	/* every link and display fragment's end has a '[', a ']', a '$' or a
+	   "\end{": most lines end here, before the filetype and the scans
+	   (measured: 264 calls a frame) */
+	if (!memchr(b, '[', n) && !memchr(b, ']', n) && !memchr(b, '$', n) && !find(b, n, "\\end{", &len)) return 0;
 	const char *ft = syntax_filetype(path, t);
 	int org = ft && !strcmp(ft, "org");
 	if (!ft || (!org && strcmp(ft, "markdown"))) return 0;
-	int tex;
-	const char *p = target(b, n, org, &len, &tex);
+	size_t ta, tz;
+	const char *p = target(b, n, org, &len);
+	int tex = !p && org && org_tex(t, s, l, &ta, &tz);
+	char head[LINE];
+	if (tex) {   /* the key is the fragment's text and the headers, not the line's */
+		n = text_read(t, ta, b, tz - ta < LINE ? tz - ta : LINE);
+		p = b, len = n;
+		org_head(t, s, head, sizeof head);
+		key = image_fnv(key, head, strlen(head));
+	}
 	SyntaxMd md;
 	if (!p || (!org && syntax_md(s, t, l, &md) && md.code)) return 0;
-	/* the line, the file's directory and the box */
-	unsigned long long key = image_fnv(14695981039346656037ULL, b, n);
+	/* the line (the fragment), the file's directory and the box */
+	key = image_fnv(key, b, n);
 	const char *slash = strrchr(path, '/');
 #ifdef _WIN32
 	const char *bs = strrchr(path, '\\');
@@ -114,7 +143,7 @@ int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int 
 	f[dn] = '/';
 	if (tex) {
 		memcpy(f + dn + 1, "ltximg", 7);   /* org-preview-latex-image-directory */
-		img = image_latex(p, len, "", fg, f);
+		img = image_latex(p, len, head, fg, f);
 	} else if (*p == '/') {
 		memcpy(f, p, len);
 		f[len] = 0;
