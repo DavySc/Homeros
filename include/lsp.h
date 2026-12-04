@@ -33,8 +33,11 @@ extern const LspServer *lsp_servers;
    Diagnostics are sorted by a; sev is 1 error .. 4 hint.  Lean's file
    progress is the ranges still being elaborated.  fz: where Lean's
    fullRange ends (the range z is clipped from, lean.nvim's infoview shows
-   it); z for other servers.  It follows the edits as z does. */
-typedef struct { size_t a, z, fz; int sev; char *msg; } LspDiag;
+   it); z for other servers.  It follows the edits as z does.  raw: the
+   diagnostic's JSON as the server sent it (not Lean's), which a code
+   action request sends back as Neovim does (vim.diagnostic's
+   user_data.lsp): clangd finds its fix-its by it. */
+typedef struct { size_t a, z, fz; int sev; char *msg, *raw; } LspDiag;
 
 /* NULL: no server for path's type, or it could not start. */
 LspDoc *lsp_open(const char *path, const Text *t);
@@ -84,9 +87,61 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
    it cannot be read).  textDocument/hover (vim.lsp.buf.hover()): one
    with path NULL, text the lines (convert_input_to_markdown_lines()),
    line 1 for Markdown, 0 for plain text; n 0 an empty answer, -1 none; fn
-   is not called once d's text changed (ctx_is_valid()).  0 asked, -1 no
+   is not called once d's text changed (ctx_is_valid()).
+   textDocument/signatureHelp (vim.lsp.buf.signature_help(), insert C-s)
+   answers as hover does, its text the active signature as
+   convert_signature_help_to_markdown_lines() makes it.  0 asked, -1 no
    server. */
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx);
+
+/* A TextEdit a server asks for: in file path, from line l, UTF-16 column
+   c to line el, column ec (as the text was when the server answered)
+   becomes text.  In a list the edits of one file are together, in the
+   server's order. */
+typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
+/* The byte of line l, UTF-16 column c of t; a column past the line's end is
+   its end, a line past the last the text's end (LSP's rule) */
+size_t lsp_byte(const Text *t, size_t l, size_t c);
+/* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
+   does, for a rename, a code action and a server's workspace/applyEdit
+   request.  0 applied, -1 not. */
+extern int (*lsp_apply)(const LspEdit *v, int n);
+
+/* One completion item as nvim-cmp's LSP source takes it: word is matched
+   and shown (filterText, else label), kind CompletionItemKind's name, menu
+   the detail; insert goes in (textEdit's newText, insertText or the
+   label), a snippet in VS Code's syntax when snippet; with range,
+   edits[0] is the textEdit (its start replaced to the cursor); the
+   additionalTextEdits follow (clangd's #include). */
+typedef struct { char *word, *menu, *insert; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
+/* fn gets the items in the server's order (sortText), n -1 when there are
+   none (an error, a later request cancelled it, the server died), and
+   incomplete as the list said (asked again as the word grows).  A list
+   that comes after the text changed is still given: completion filters
+   the last list locally (DESIGN.md, the LSP row). */
+typedef void (*LspItemsFn)(void *ctx, const LspItem *v, int n, int incomplete);
+/* textDocument/completion at byte pos of d, typed trigger character trig
+   (0: invoked); the last one still pending is cancelled.  The items stay
+   valid until the next answer.  0 asked, -1 no server. */
+int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx);
+/* whether d's server lists c among its completionProvider.triggerCharacters */
+int lsp_trigger(const LspDoc *d, int c);
+
+/* n edits, or none with err ("server: code: message", Neovim's handlers'
+   words; "" when the server gave no edit), and they are freed after fn */
+typedef void (*LspEditsFn)(void *ctx, const LspEdit *v, int n, const char *err);
+/* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits.
+   0 asked, -1 no server. */
+int lsp_rename(LspDoc *d, size_t pos, const char *name, LspEditsFn fn, void *ctx);
+/* vim.lsp.buf.code_action() over bytes [a, z) of d (a == z: the cursor),
+   with the diagnostics on those lines: fn gets the actions' titles (n -1
+   and err on an error), kept until the next ask; lsp_action(i) then does
+   action i: its edit through lsp_apply, then its command
+   (workspace/executeCommand), whose edits the server sends back as
+   workspace/applyEdit.  0 asked, -1 no server. */
+typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n, const char *err);
+int lsp_actions(LspDoc *d, size_t a, size_t z, LspActionsFn fn, void *ctx);
+int lsp_action(int i);
 
 /* When something shown changes (a reply comes in, the server dies) it
    sets core_changed (core.h). */

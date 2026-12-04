@@ -1153,7 +1153,7 @@ static void nv_next(Cmdarg *cap)
 /* find_ident_at_pos(): the keyword under or after the cursor, else (str:
    FIND_STRING) the non-blank string; its start (-1 none) and end *z, *i 0
    for a keyword */
-static long find_ident(int str, long *z, int *ip)
+long find_ident(int str, long *z, int *ip)
 {
 	int i, cls = 0;
 	long l = (long)W->line, n = ml_len(l), col = 0;

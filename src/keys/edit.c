@@ -800,6 +800,7 @@ void insert_key(int k, int pending)
 		inserted_space = 0;
 		break;
 	case 18: case 7: wait_for = c; return;
+	case 19: if (!key_stuffed) lsp_go("textDocument/signatureHelp", NULL); return;   /* 0.11's default i_CTRL-S */
 	case 22: case 17:         /* CTRL-V and CTRL-Q: the next key literally */
 		redo_append(22);
 		memset(&lit, 0, sizeof lit);
