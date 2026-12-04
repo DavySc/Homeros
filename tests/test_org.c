@@ -1458,6 +1458,12 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "-  :: \n"
 	  "- u :: e\n"
 	  "-- 11\n" },
+	/* the new item has no box or counter, whatever its text reads as: a
+	   rewritten one loses what looks like a box, and numbers on from the
+	   item before (PR 200's third review) */
+	{ 5, "M", "1. a [ ] b\n", "1. a\n2. b\n-- 8\n" },
+	{ 5, "M", "1. a [@5] c\n2. d\n", "1. a\n2. [@5] c\n3. d\n-- 13\n" },
+	{ 8, "M", "- a\n+ b [X] c\n", "- a\n- b\n- c\n-- 10\n" },
 	{ 3, "M",
 	  "- a\n"
 	  "\n"
@@ -2062,6 +2068,12 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	  "1. [@1234567890123456789012] a\n",
 	  "1. [@1234567890123456789012] a\n"
 	  "-- error\n" },
+	/* the limits exactly (PR 200's third review): a bullet of 21 digits is Org's, of 22
+	   refused; bullets and counters of 40 digits stay inside their buffers */
+	{ 25, "M", "123456789012345678901. a\n- b\n", "1. a\n2. \n3. b\n-- 8\n" },
+	{ 26, "M", "1234567890123456789012. a\n- b\n", "1234567890123456789012. a\n- b\n-- error\n" },
+	{ 44, "M", "1234567890123456789012345678901234567890. a\n- b\n", "1234567890123456789012345678901234567890. a\n- b\n-- error\n" },
+	{ 48, "M", "1. [@9999999999999999999999999999999999999999] a\n2. b\n", "1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error\n" },
 	/* Org deletes "more" (a line as indented as the top item ends the list, but in-item finds
 	   the item): Homeros keeps the user's text (org_todo.el, !lost) */
 	{ 12, "M",

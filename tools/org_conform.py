@@ -272,7 +272,8 @@ def gen_list(r):
         ind = r.choice(['', '', '  ', '  ', '    ', ' ', '\t', ' \t', '\t  ', '      \t'])   # tabs after spaces: tab stops (PR 200 review)
         bul = r.choice(['- ', '- ', '+ ', '1. ', '2) ', '* ', '-  '])
         box = r.choice(['', '[ ] ', '[ ] ', '[X] ', '[-] ', '[x] ', '[X]', '[@3] [ ] '])
-        out.append(ind + bul + box + r.choice(['a', 'b [/]', 'c [%]', 'd :: e', 'f [0/0] g', '', 'h ~[/]~']))
+        out.append(ind + bul + box + r.choice(['a', 'b [/]', 'c [%]', 'd :: e', 'f [0/0] g', '', 'h ~[/]~',
+                                               'a [ ] b', 'a [X] c', 'b [-] d', 'a [@5] c']))   # M before them (PR 200 review)
         if r.random() < .2:
             out.append(r.choice(['', ind + '  more', ind + '   \tmore', ':LOGBOOK:\n- [ ] x\n:END:', '#+begin_quote\n- [ ] q\n#+end_quote',
                                  '#+begin_src c\n- [ ] s\n#+end_src', 'text']))
@@ -554,9 +555,10 @@ def main():
                 at = [i for i, c in enumerate(b) if c in b'[<:h*/_+~=$\\@{^' and (c != 104 or b[i:i + 4] == b'http')] or [0]
                 with open(p + '.cmd', 'w') as g:
                     g.write(' '.join(str(r.choice(at) + r.choice([0, 0, 1, 3]) if r.random() < .7 else r.randint(0, len(b))) for _ in range(6)) + '\n')
-            if todo:   # org-todo right or left, or a structure command, at a random character, 1 to 4 times
+            if todo:   # org-todo right or left, or a structure command, at a random character or before a [ (M there: PR 200 review), 1 to 4 times
+                at = [i for i, c in enumerate(t) if c == '['] if r.random() < .3 else []
                 with open(p + '.cmd', 'w') as g:
-                    g.write('%d %s\n' % (len(t[:r.randint(0, len(t))].encode()), ''.join(r.choice(STEPS) for _ in range(r.randint(1, 4)))))
+                    g.write('%d %s\n' % (len(t[:r.choice(at) if at else r.randint(0, len(t))].encode()), ''.join(r.choice(STEPS) for _ in range(r.randint(1, 4)))))
             files.append(p)
         print('org_conform: %d texts, seed %d' % (n, seed))
     else:

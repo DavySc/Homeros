@@ -293,3 +293,9 @@ org: list: an :END: at the text's start is no drawer (fuzz, PR 200 second pass)~
 org: list: a bullet over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (big) e->err = big;¶~¶
 org: list: a counter over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~ > 22 || (y && y - a > 22)) big~ > 22) big
 org: list: a counter of 21 digits copied whole (PR 200 second pass)~test TESTS=org~~src/org/org.c~d = LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~d = LI[i].cz - LI[i].ca < 20 ? LI[i].cz - LI[i].ca : 20
+org: struct: M gives the new item the box its text reads as~test TESTS=org~~src/org/org.c~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].ca = 0;
+org: struct: M gives the new item the counter its text reads as~test TESTS=org~~src/org/org.c~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].box = checkbox ? ' ' : 0;
+org: struct: refusal: bullet limit one byte up (PR 200 third review)~test TESTS=org~~src/org/org.c~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 23 || (y
+org: struct: refusal: bullet limit one byte down (PR 200 third review)~test TESTS=org~~src/org/org.c~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 21 || (y
+org: struct: new_bul: no cut (PR 200 third review)~test TESTS=org~~src/org/org.c~	if (k > 23) k = 23;~
+org: struct: fix_bul: counter cut at 22 (PR 200 third review)~test TESTS=org~~src/org/org.c~LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~LI[i].cz - LI[i].ca < 22 ? LI[i].cz - LI[i].ca : 22
