@@ -102,6 +102,15 @@ int    orgfx_foldexpr(OrgFx *f, size_t line, int *start);
 /* syntax_conceal for an Org buffer, from Emacs Org's own org-entities and
    its sub/superscript and emphasis regexps */
 size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap);
+/* org-latex-preview's fragments (org--latex-preview-region): each LaTeX
+   fragment or environment beginning on line, as org-element-context finds
+   it at a match of $, \( or \[ or a line's \begin{name}; [a, z) in the
+   buffer, blanks after it dropped; display 1 for \[, $$ and environments.
+   It updates first; no allocation. */
+typedef struct { size_t a, z; int display; } OrgTex;
+size_t orgfx_latex(OrgFx *f, size_t line, OrgTex *out, size_t cap);
+/* the #+LATEX_HEADER values in document order, trimmed, as [a, z) (display 0) */
+size_t orgfx_latex_header(OrgFx *f, OrgTex *out, size_t cap);
 /* org-todo 'right (dir 1) or 'left (dir -1) on the entry holding pos,
    with Davy's keywords and logging (kitty-org.el): blocking by children
    and ORDERED, COMMENT, CLOSED, repeaters, LAST_REPEAT, the LOGBOOK note.
