@@ -59,7 +59,7 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  server  host[:port]  user  database  [trust]  [pass=...]
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
 work    mssql   sql01.corp   davy  Sales     trust    pass=secret
 local   pg      localhost    davy  postgres
 dir ~/work/sql work
@@ -74,10 +74,18 @@ trust`, `:Connect sql01/My Db trust`), so a database named with a last word
 `trust` needs a line. A host that does not resolve leaves the connection
 as it was. The picker lists the hosts taken while Homeros runs after the
 lines, and a picked `host/db` keeps its host's `trust`. A Windows login
-needs Windows; off it the connection says so. Not taken yet: a named
-instance (`host\INSTANCE`, which asks SQL Browser on UDP 1434 for its
-port), `tcp:host` and `.` or `(local)`; a line's `host:port` reaches
-them. A `host,port` works in a line too.
+needs Windows; off it the connection says so. Not taken yet: `tcp:host`
+and `.` or `(local)`; a line's `host:port` reaches them. A `host,port`
+works in a line too.
+
+A named instance, `host\INSTANCE` (Davy, 2026-12-03: some of his servers
+have one), in a line or after `:Connect`, gets its port at each connect
+from the host's SQL Browser (UDP 1434, MC-SQLR's CLNT_UCAST_INST), as SSMS
+does, so a port the instance changes on restart is followed. The connect
+waits for the Browser's answer, up to a second when a firewall drops the
+question (as it waits for DNS); a Browser that is off, or an instance
+without TCP, says so. With a port (`host\INSTANCE,1450`) the Browser is
+not asked. PostgreSQL has no instances.
 
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):

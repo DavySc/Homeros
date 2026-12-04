@@ -26,6 +26,7 @@
 #include <openssl/x509.h>
 #include <poll.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #endif
 
 static const char *pass;
@@ -58,7 +59,7 @@ static int run(Db *d, int until, uint64_t stop)
 
 static int login(Db *d, int pg, int trust)
 {
-	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
+	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, NULL, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
 }
 
 /* the batch's reply in db_out(d), cancelled after stop rows if not 0 */
@@ -202,6 +203,43 @@ static int no_tls(const char *answer, int trust)
 	close(s[1]);
 	return ok;
 }
+
+/* A SQL Browser of our own on a free port, in a child (net_browse waits in
+   place): it answers a CLNT_UCAST_INST for INST1 with reply (n bytes), or
+   reads and stays silent with none, as a firewall that drops it; the port
+   net_browse read, or -1 with its reason in err */
+static int browse(const char *reply, size_t n, char *err)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, from;
+	socklen_t al = sizeof a, fl = sizeof from;
+	int u = socket(AF_INET, SOCK_DGRAM, 0);
+	CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsockname(u, (struct sockaddr *)&a, &al));
+	pid_t pid = fork();
+	if (!pid) {
+		char q[64];
+		long k = recvfrom(u, q, sizeof q, 0, (struct sockaddr *)&from, &fl);
+		if (reply && k == 7 && !memcmp(q, "\4INST1", 7)) sendto(u, reply, n, 0, (struct sockaddr *)&from, fl);
+		_exit(0);
+	}
+	int port = net_browse("127.0.0.1", ntohs(a.sin_port), "INST1", err, 256);
+	CHECK(pid > 0 && waitpid(pid, NULL, 0) == pid && !close(u));
+	return port;
+}
+
+static void browser(void)
+{
+	char err[256];
+	static const char ok[] = "\5\x50\0ServerName;DB1;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;tcp;49731;;",
+		np[] = "\5\x52\0ServerName;4242;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;np;\\\\DB1\\p;;";
+	CHECK(browse(ok, sizeof ok - 1, err) == 49731);
+	CHECK(browse(np, sizeof np - 1, err) < 0 && strstr(err, "takes no TCP connections"));   /* named pipes only; a number elsewhere is no port */
+	CHECK(browse(ok, sizeof ok - 2, err) < 0 && strstr(err, "did not answer"));   /* cut short */
+	struct timespec t0, t1;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(browse(NULL, 0, err) < 0 && strstr(err, "did not answer for INST1"));
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 >= 900);   /* waited about a second (README.md), then gave up */
+}
 #endif
 
 /* Our own cancel without a server: the reply's tokens in one order every
@@ -333,10 +371,10 @@ int main(int argc, char **argv)
 	db_close(&d);
 	refusals(0, "Login failed for user 'sa'");
 	/* nothing listens on port 1: the refusal is reported, not waited on */
-	CHECK((tds_open(&d.t, "127.0.0.1", 1, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
+	CHECK((tds_open(&d.t, "127.0.0.1", 1, NULL, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
 	tds_close(&d.t);
 #ifndef _WIN32   /* the Windows login is Windows's */
-	CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Windows"));
+	CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Windows"));
 	tds_close(&d.t);
 #endif
 	oracle("tests/test_sql_tds.py", argv[0]);
@@ -383,6 +421,7 @@ int main(int argc, char **argv)
 	close_notify();
 	/* only trust takes 'N' (a relay could answer it: PR 201's review); no other answer */
 	CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1));
+	browser();
 #endif
 	cancel_tokens();
 	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));

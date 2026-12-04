@@ -639,9 +639,20 @@ int main(void)
 	CHECK(strstr(e.msg, "sql: 127.0.0.1,1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && strstr(picked(), " 127.0.0.1,1433 "));
 	CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/my db") && strstr(e.msg, "sql: 127.0.0.1/my db (127.0.0.1, trust)") && sql_key(&e, KEY_F5) == 1 && strstr(until("Windows login"), "Windows login"));
 	CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1)"));   /* the word kept per host */
+	/* host\INSTANCE asks the host's SQL Browser for the port (none listens
+	   here); a port given is used without asking; no name, or PostgreSQL,
+	   refused */
+	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE"));
+	for (int i = 0; i < 300 && !strstr(e.msg, "Browser"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE"));
+	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE,1433"));
+	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login"));
+	CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\"));
 	/* a server whose line goes is no host; a line naming a host lists it once */
-	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\n", sa, sa);
+	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\npi pg 127.0.0.1\\I postgres - trust pass=x\n", sa, sa);
 	put(conf, f, 0600);
+	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
 	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(picked(), " 127.0.0.1,1433 "));
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);

@@ -22,7 +22,7 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int pg, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names */
+typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
@@ -400,7 +400,7 @@ static int whole(Sess *s)
 
 /* The connections file's line for name, or with name "" the connection of
    the longest "dir" line holding path.  A line is
-     name mssql|pg host[:port] user database [trust] [pass=...]
+     name mssql|pg host[\INSTANCE][:port] user database [trust] [pass=...]
    (user - : the Windows login, SQL Server's from Windows; database - :
    the server alone, its default database), and name/db is name's with
    database db.  With all, every connection's name goes there, each ended by
@@ -478,12 +478,18 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				/* host, host:port, [IPv6] or [IPv6]:port; SSMS's host,port too */
 				char *cm = strrchr(a[2], ',');
 				if (cm) *cm = ':';
+				/* host\INSTANCE: its port comes from the server's SQL Browser at each connect, as SSMS's */
+				char *bs = strchr(a[2], '\\');
+				size_t il = bs ? strcspn(bs + 1, ":") : 0;
+				if (bs) snprintf(o->inst, sizeof o->inst, "%.*s", (int)il, bs + 1), memmove(bs, bs + 1 + il, strlen(bs + 1 + il) + 1);
 				char *h = a[2] + (a[2][0] == '['), *c = strrchr(h, a[2][0] == '[' ? ']' : ':');
 				if (a[2][0] == '[' && c) *c++ = 0, c = *c == ':' ? c : NULL;
 				const char *p = c ? c + 1 : NULL;
 				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : 1433;
 				if (fp) fclose(fp);
 				if (port <= 0 || port > 65535 || (p && *p)) { core_msg(E, "sql: %s: the port in %s is not a number from 1 to 65535", a[0], a[2]); return -1; }
+				if (bs && (o->pg || !il)) { core_msg(E, o->pg ? "sql: %s: PostgreSQL has no named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
+				if (p) *o->inst = 0;   /* a port given is used as it is, the Browser not asked (SqlClient's) */
 				if (c && a[2][0] != '[') *c = 0;
 				o->port = (int)port;
 				snprintf(o->host, sizeof o->host, "%s", h);
@@ -512,7 +518,7 @@ static void wake(void *ctx, int fd);
    error set (the caller closes d once it has read it: db_close clears it) */
 static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 {
-	int r = db_open(d, c->pg, c->host, c->port, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
+	int r = db_open(d, c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
 	Net *n = db_net(d);
 	if (r || loop_watch(n->fd, fn, ctx)) {
 		if (!*n->err) snprintf(n->err, sizeof n->err, "sql: too many watches");
