@@ -1,0 +1,3 @@
+new item: T's own box not in the structure~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].box = 0, LI[k].ca = 0;
+new item: T's box as checked~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].box = checkbox ? 'X' : 0, LI[k].ca = 0;
+new item: the old item's box and counter cleared instead~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	if (!beforep && (x = at_item(LI, a)) != ORG_NONE) LI[x].ca = 0;¶	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;

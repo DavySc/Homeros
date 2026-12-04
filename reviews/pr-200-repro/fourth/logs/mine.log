@@ -1,0 +1,3 @@
+caught new item: T's own box not in the structure | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught new item: T's box as checked | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught new item: the old item's box and counter cleared instead | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed

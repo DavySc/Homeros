@@ -1,0 +1,15 @@
+caught big: bullet limit one byte up | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: bullet limit one byte down | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: counter limit one byte up | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: counter limit one byte down | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: never reset between calls | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught new_bul: cut at 22 again | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught new_bul: no cut | ==9092==ABORTING
+caught(hang) lcontext: y - 1 wraps again
+caught modify_item: the dropped box keeps its blanks | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want
+caught modify_item: box dropped only at the line's end | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].wa
+NOBUILD insert_item: old box not kept /home/claude/logs/mut/org.c: In function ‘insert_item’: /home/claude
+NOAPPLY 0 insert_item: cursor not moved when text is kept
+SURVIVED insert_item: kept-text test from the item's end | test_org: 38 texts and 125 TODO and structure steps
+caught lstruct: a deeper line ends nothing | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught fix_bul: counter cut at 22 | /home/claude/logs/mut/org.c:4082:51: runtime error: index 24 out of bounds

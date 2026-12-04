@@ -1,0 +1,10 @@
+DIFFERS t021.org 0 r ['!error'] '* WAIT a\nSCHEDULED: <2026-11-12 Thu 10:00 +1d abcdefghijkl>\n'
+DIFFERS t115.org 0 M [] '1234567890123456789012345. \n- \n'
+DIFFERS t116.org 4 M [] '1. [@1234567890123456789012] a\n'
+DIFFERS t118.org 26 M [] '1234567890123456789012. a\n- b\n'
+DIFFERS t119.org 44 M [] '1234567890123456789012345678901234567890. a\n- b\n'
+DIFFERS t120.org 48 M [] '1. [@9999999999999999999999999999999999999999] a\n2. b\n'
+DIFFERS t121.org 12 M ['!lost'] '\t- a\n  - c\n     \tmore\n'
+DIFFERS t122.org 22 T ['!lost'] '\t- a\n  - c\n     \tmore\n'
+DIFFERS t124.org 7 T ['!stale'] '- [ ] a\n  - [ ] b\n    - [X] c\n'
+116 of 125 test_org step texts are Org's answer
