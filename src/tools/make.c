@@ -127,18 +127,9 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 static int show(Editor *e, int go)
 {
 	M.e = e;
-	if (!buf() || !core_buf_shown(e, M.nr)) {
-		if (core_split(e, 0, 0)) return -1;
-		if (buf() ? core_buf_goto(e, M.nr) : core_edit_file(e, "", 0)) { core_close(e, 1); return -1; }
-		M.nr = e->buf->nr;
-		e->buf->nonumber = e->buf->nomodifiable = 1;
-		if (!go) core_win_goto(e, 'p', 1);
-	} else if (go) {
-		long k = 1;
-		for (Win *w = e->wins; w->buf->nr != M.nr; w = w->next) k++;
-		core_win_goto(e, 'w', k);
-	}
+	if (core_below(e, &M.nr, go)) return -1;
 	Buf *b = buf();
+	b->nonumber = b->nomodifiable = 1;
 	if (M.proc >= 0) proc_kill(M.proc);
 	M.proc = -1;
 	M.gen++;

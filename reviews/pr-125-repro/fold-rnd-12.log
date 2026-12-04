@@ -1,0 +1,19 @@
+DIFF j0 case 1 [2Gzc ox~ u dd ddp yy] step 1
+   nvim +later 9 -1 2 2 2 2 2 2 2 -1 -1 -1 -1 -1
+   ours +later 9 -1 2 2 2 2 2 2 2 9 9 9 9 -1
+DIFF j1 case 1 [2Gzc ox~ u dd ddp yy] step 1
+   nvim +later 9 -1 2 2 2 2 2 2 2 -1 -1 -1 -1 -1
+   ours +later 9 -1 2 2 2 2 2 2 2 9 9 9 9 -1
+DIFF j0 case 48 [8G 2dd J ox~ 2Gzc J u] step 6
+   nvim +later 2 -1 -1 -1 4 4 4 -1 -1 -1 -1
+   ours +later 2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+DIFF j1 case 48 [8G 2dd J ox~ 2Gzc J u] step 6
+   nvim +later 2 -1 -1 -1 4 4 4 -1 -1 -1 -1
+   ours +later 2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+DIFF j0 case 49 [ddp J j zc u] step 4
+   nvim +later 2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+   ours +later 2 -1 -1 -1 4 4 4 4 -1 -1 -1 -1 -1
+DIFF j1 case 49 [ddp J j zc u] step 4
+   nvim +later 2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+   ours +later 2 -1 -1 -1 4 4 4 4 -1 -1 -1 -1 -1
+seed 12: 60 cases; differ without the commit 3, with it 3

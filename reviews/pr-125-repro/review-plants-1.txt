@@ -1,0 +1,26 @@
+org foldlevel 99~src/core/core.c~strcmp(ft, "org") ? 99 : 1~strcmp(ft, "org") ? 99 : 99
+markdown gets no folds~src/core/core.c~"systemverilog", "markdown", "org"~"systemverilog", "org"
+core_free leaks folds~src/core/core.c~nx = w->next; fold_free(w->fold); free(w); }~nx = w->next; free(w); }
+closed window leaks folds~src/core/win.c~	fold_free(w->fold);¶	free(w->frame);¶	free(w);~	free(w->frame);¶	free(w);
+enter_buffer keeps the old buffer's folds~src/core/core.c~	w->buf = e->buf = b;¶	win_folds(w);~	w->buf = e->buf = b;
+edit_file keeps the old folds~src/core/core.c~			buf_unload(&old);¶			win_folds(w);~			buf_unload(&old);
+waiting rows do not reach the end after an edit~src/core/core.c~				s->fend = (size_t)-1;~				;
+core_folds forgets the waiting end~src/core/core.c~			if (s->fend > z) z = s->fend;~			;
+fold row always says lines~src/core/draw.c~k == 1 ? "line" : "lines"~"lines"
+comment skip reads the fold's last line~src/core/draw.c~		if (!n && l + 1 < z) {~		if (!n && l + 1 <= z) {
+relative number counts one too many~src/core/move.c~	return n - (from > to);~	return n;
+going up enters a fold in Insert mode too~src/core/move.c~				if (n > 0 || e->mode != MODE_INSERT) folded(w, l, &l, NULL);~				folded(w, l, &l, NULL);
+scrolldown keeps botline over a fold~src/core/move.c~				w->frame->s.bot -= w->top - (size_t)first;~				;
+H counts past the last line in view~src/core/move.c~k-- > 0 && z < b.bot - 1; z++~k-- > 0 && z < n - 1; z++
+page scroll leaves the cursor inside a fold~src/core/move.c~	if (folded(w, l, &l, NULL)) w->line = (size_t)l;   /* foldAdjustCursor() */¶	moved = moved~	moved = moved
+cursor_correct counts a fold's lines above~src/core/move.c~			folded(w, top, NULL, &top);¶			top++;~			top++;
+scroll_redraw steps down inside a last fold~src/core/move.c~		lnr z = (lnr)w->line;¶		folded(w, z, NULL, &z);¶		if (up) {~		lnr z = (lnr)w->line;¶		if (up) {
+a closed fold scrolls sideways~src/core/move.c~	} else if (may_scroll && !b.folded) {~	} else if (may_scroll) {
+marker digit stays~src/core/draw.c~i = b + 3 + (b + 3 < n && s[b + 3] >= '0' && s[b + 3] <= '9');~i = b + 3;
+waiting rows never run~src/core/move.c~	if (e->mode != MODE_INSERT)¶		for (Win *w = e->wins; w; w = w->next)~	if (0)¶		for (Win *w = e->wins; w; w = w->next)
+relative numbers count every line~src/core/draw.c~	size_t rel = win_rel(w, l);~	size_t rel = l > w->line ? l - w->line : w->line - l;
+win_invalidate keeps virtcol~src/core/move.c~void win_invalidate(Win *w) { w->vc.ok = 0; ~void win_invalidate(Win *w) { 
+M counts a fold's lines~src/core/move.c~				if (folded(w, (lnr)w->top + k, NULL, &z)) k = z - (lnr)w->top;~				;
+fill is blanks~src/core/draw.c~(const unsigned char *)"\xc2\xb7", 2, 1);~(const unsigned char *)" ", 1, 1);
+split shares the fold context~src/core/win.c~fold_dup(o->fold, n)~fold_dup(o->fold, o)
+set_topline may land inside a fold~src/core/move.c~	folded(w, l, &l, NULL);        /* the first of a closed fold */~	
