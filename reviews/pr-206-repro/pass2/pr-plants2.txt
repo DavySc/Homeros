@@ -1,0 +1,38 @@
+core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_watch(b->watch, on_watch, e);~	(void)on_watch;
+core: buf_load watches no file, so an outside change while idle goes unseen (watch.py)~test TESTS=shada~~src/core/core.c~	loop_watch(b->watch, on_watch, e);~	(void)on_watch;
+core: buf_load watches the shared fd again for every file (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_unwatch(b->watch);¶~
+core: a new watch drains the shared fd before the other files look (review of PR 206, R6)~test TESTS=core_contract~~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
+core: a NULL path keeps the watch~test TESTS=tools_oilbuf~~src/core/core.c~	if (!path) { buf_unwatch(b); return 0; }~	if (!path) return 0;
+file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
+core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;~		core_buf_watch(e, b, path);
+file: a directory's own watch is on its parent~test TESTS=tools_oilbuf~~src/file/file.c~*path && path[strlen(path) - 1] == '/' ? dir : dirname(dir),~dirname(dir),
+file: win: a directory's own watch refused~win WIN=tools~~src/file/win.c~	if (f) *f = 0;   /* none: path ends in '\\', a directory */~	if (!f) return -1;¶	*f = 0;
+file: win: a new directory is no change to the watch~win WIN=tools~~src/file/win.c~FILE_NOTIFY_CHANGE_DIR_NAME | ~
+core: the watch's fd never reaches the file manager~test TESTS=tools_oilbuf~~src/core/core.c~	tools_watch(e, fd);¶}~}
+text: text_has compares only its first 256 bytes~test TESTS=text~~src/text/text.c~	for (size_t i = 0, k; i < n; i += k) {~	for (size_t i = 0, k; i < n && !i; i += k) {
+text: text_has holds an empty range past the end~test TESTS=text~~src/text/text.c~	if (pos > t->r.len) return 0;~	(void)0;
+oil: a relisted name gets a new id~test TESTS=tools_oil~~src/tools/oil.c~	if (i < 0) {¶		if (nE >= capE) {~	if (1) {¶		if (nE >= capE) {
+oil: a directory changed outside not shown again (watch_for_changes)~test TESTS=tools_oilbuf~~src/tools/oil.c~	render(e, b, *name ? name : NULL, 2);~	if (0) render(e, b, *name ? name : NULL, 2);
+oil: no watch on a directory's buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~	return core_buf_watch(e, b, os);~	return (void)e, (void)b, (void)os, -1;
+oil: the watch reads only the current buffer again~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (b->watch == fd && dir_of(b)~		if (b == e->buf && b->watch == fd && dir_of(b)
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !core_modified(b)) refresh(e, b);¶}~dir_of(b)) refresh(e, b);¶}
+oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off~	if (0) snprintf(name, sizeof name, "%s", E[v].name), off
+oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
+picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
+picker: the walk stops after its first step~test TESTS=tools_pick~~src/tools/pick.c~	if (more) loop_timer(walk, ctx, 0);~	if (0 && more) loop_timer(walk, ctx, 0);
+picker: the walk leaves links out~test TESTS=tools_pick~~src/tools/oil.c~		} else if (t == DT_REG || t == DT_LNK) fn(~		} else if (t == DT_REG) fn(
+picker: the walk stays in the top folder~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth < 1
+picker: no walk without a finder~test TESTS=tools_pick~~src/tools/pick.c~	P.done = !(P.walk = oil_walk_open(P.cwd));~	P.done = 1;
+picker: win: the walk lists hidden files~win WIN=tools~~src/tools/oil.c~		if (de->hidden) continue;~		(void)0;
+picker: win: the walk takes every entry for a file~win WIN=tools~~src/tools/oil.c~			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;~			e.d_type = DT_REG;
+oil: the watch puts the cursor at the name's start, not its column (review of PR 206)~test TESTS=tools_oilbuf~~src/tools/oil.c~core_goto(e, e->win->line, q + off < n ? q + off : n);~core_goto(e, e->win->line, q + 0 * off);
+oil: a hidden buffer keeps its watch (oil_dirty)~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? 0 : watch(e, b);
+oil: a buffer shown again not watched again~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? core_buf_watch(e, b, NULL) : 0;
+oil: a listed name not found again, so it gets a new id~test TESTS=tools_oil~~src/tools/oil.c~		f = k ? bsearch(~		f = 0 ? bsearch(
+oil: the directory's ids searched unsorted~test TESTS=tools_oil~~src/tools/oil.c~	if (k) qsort(ids~	if (0) qsort(ids
+picker: the walk goes past its 64 folders~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth <= WALK_DEPTH
+picker: the walk's path past PATH_MAX~test TESTS=tools_pick~~src/tools/oil.c~ + 2 > sizeof w->p) continue;~ + 2 > sizeof w->p + 1000) continue;
+picker: a walk step after the picker closed~test TESTS=tools_pick~~src/tools/pick.c~	if (!P.walk) return;~	(void)0;
+oil: shown, never read: :e lists nothing new~test TESTS=tools_oilbuf~~src/tools/oil.c~	return render(e, b, name, !(b->watch < 0 && !watch(e, b)));~	return render(e, b, name, 0 * !(b->watch < 0 && !watch(e, b)));
+oil: the watch takes the cursor's entry from the current window for another buffer (review of PR 206, R11)~test TESTS=tools_oilbuf~~src/tools/oil.c~	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;~	const char *l = (const char *)core_line(e, e->win->line, &n);
+picker: the walk follows links into folders (review of PR 206, R10)~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK
