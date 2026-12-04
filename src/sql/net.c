@@ -194,8 +194,6 @@ int net_known(const char *host, char *err, size_t n)
 	return 0;
 }
 
-int net_browser = 1434;
-
 /* MC-SQLR's CLNT_UCAST_INST, as SqlClient's SSRP: one datagram each way,
    waited for in place as getaddrinfo's DNS round trip just before it is;
    the reply is ";"-separated pairs, the TCP port after "tcp" */
@@ -217,8 +215,8 @@ int net_browse(const char *host, int port, const char *inst, char *err, size_t n
 	/* the loop's SIGCHLD cuts poll short: wait on for the time left */
 	long long end = loop_now() + BROWSE_MS * 1000000LL;
 	int w = 0;
-	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn)
-		while ((w = poll(&p, 1, (int)((end - loop_now()) / 1000000))) < 0 && errno == EINTR && loop_now() < end);
+	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn)   /* the clock read once a round: never a negative timeout (PR 210's review) */
+		for (long long left; (left = end - loop_now()) > 0 && (w = poll(&p, 1, (int)(left / 1000000))) < 0 && errno == EINTR;);
 	if (w > 0) k = (int)recv(s, r, sizeof r - 1, 0);
 	if (s >= 0) close(s);
 #endif

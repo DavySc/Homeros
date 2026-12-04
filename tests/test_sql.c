@@ -205,18 +205,20 @@ static int no_tls(const char *answer, int trust)
 	return ok;
 }
 
-/* A SQL Browser of our own on a free port (net_browser), in a child, as
+/* A SQL Browser of our own on port (0: a free one, in bport), in a child, as
    net_browse waits in place: it answers each CLNT_UCAST_INST for INST1,
    after ms, with SVR_RESP's byte first, a length of text's minus cut (cut
    < 0: the datagram ends early; > 0: bytes after the length) and text, or
    stays silent with no text, as a firewall that drops it; its pid */
-static pid_t browser_up(const char *text, int cut, int first, int ms)
+static int bport;
+
+static pid_t browser_up(const char *text, int cut, int first, int ms, int port)
 {
-	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, from;
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, from;
 	socklen_t al = sizeof a, fl = sizeof from;
 	int u = socket(AF_INET, SOCK_DGRAM, 0);
 	CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsockname(u, (struct sockaddr *)&a, &al));
-	net_browser = ntohs(a.sin_port);
+	bport = ntohs(a.sin_port);
 	pid_t pid = fork();
 	if (!pid) {
 		char q[64], r[2048];
@@ -236,8 +238,8 @@ static void browser_down(pid_t pid) { CHECK(!kill(pid, SIGKILL) && waitpid(pid, 
 /* net_browse of INST1 at that Browser: the port, or -1 with err */
 static int browse(const char *text, int cut, int first, char *err)
 {
-	pid_t pid = browser_up(text, cut, first, 0);
-	int port = net_browse("127.0.0.1", net_browser, "INST1", err, 256);
+	pid_t pid = browser_up(text, cut, first, 0, 0);
+	int port = net_browse("127.0.0.1", bport, "INST1", err, 256);
 	browser_down(pid);
 	return port;
 }
@@ -260,8 +262,9 @@ static void browser(void)
 	snprintf(big, sizeof big, "ServerName;DB1;Version;%0300d;tcp;49731;;", 0);
 	CHECK(browse(big, 0, 5, err) == 49731);
 	/* a name past MC-SQLR's 32 bytes is refused before anything is sent */
-	CHECK(net_browse("127.0.0.1", net_browser, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
-	CHECK(net_browse("127.0.0.1", net_browser, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "did not answer"));   /* 32: asked */
 	/* silence: about a second (README.md), then given up */
 	struct timespec t0, t1;
 	clock_gettime(CLOCK_MONOTONIC, &t0);
@@ -272,9 +275,18 @@ static void browser(void)
 	   does not end it: the answer at 300 ms is read */
 	struct sigaction sa = { .sa_handler = quit }, old;
 	CHECK(!sigaction(SIGCHLD, &sa, &old));
-	pid_t late = browser_up(ok, 0, 5, 300), brief = fork();
+	pid_t late = browser_up(ok, 0, 5, 300, 0), brief = fork();
 	if (!brief) usleep(100000), _exit(0);
-	CHECK(net_browse("127.0.0.1", net_browser, "INST1", err, sizeof err) == 49731);
+	CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) == 49731);
+	browser_down(late);
+	CHECK(waitpid(brief, NULL, 0) == brief);
+	/* nor starts the second again: a silent Browser, a child ending at 500 ms */
+	late = browser_up(NULL, 0, 5, 0, 0), brief = fork();
+	if (!brief) usleep(500000), _exit(0);
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) < 0);
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 < 1400);
 	browser_down(late);
 	CHECK(waitpid(brief, NULL, 0) == brief && !sigaction(SIGCHLD, &old, NULL));
 }
@@ -284,20 +296,19 @@ static void browser(void)
 static void named(const char *pw)
 {
 	Db d = { 0 };
-	pid_t b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1433;;", 0, 5, 0);
+	pid_t b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1433;;", 0, 5, 0, 1434);
 	CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "master", 1) && !run(&d, TDS_READY, 0));
 	db_close(&d);
 	browser_down(b);
-	b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1;;", 0, 5, 0);
+	b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1;;", 0, 5, 0, 1434);
 	CHECK((tds_open(&d.t, "127.0.0.1", 1433, "INST1", "sa", pw, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
 	db_close(&d);
 	browser_down(b);
-	b = browser_up("ServerName;DB1;np;x;;", 0, 5, 0);
+	b = browser_up("ServerName;DB1;np;x;;", 0, 5, 0, 1434);
 	CHECK(tds_open(&d.t, "127.0.0.1", 1433, "INST1", "sa", pw, "master", 1) && strstr(d.t.net.err, "takes no TCP"));
 	db_close(&d);
 	browser_down(b);
 	CHECK(fcntl(0, F_GETFD) >= 0);   /* stdin still open */
-	net_browser = 1434;
 }
 #endif
 
