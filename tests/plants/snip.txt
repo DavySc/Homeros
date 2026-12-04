@@ -13,7 +13,7 @@ snip: the cursor may leave the stops~test TESTS=snip~~src/snip/snip.c~		for (int
 snip: a join spliced as its whole lines~test TESTS=snip~~src/snip/snip.c~	if (!S.syncing && !n) pos += k, ndel = d, nins = 0;~
 snip: a mirror spliced as only what changed~test TESTS=snip~~src/snip/snip.c~		S.syncing = 1;~
 snip: Enter at the end of a line spliced after the break~test TESTS=snip~~src/snip/snip.c~ && c == '\n') pos--;~ && c == '\n') pos -= 0;
-snip: Enter in a line moves the rest of it whole~test TESTS=snip~~src/keys/edit.c~				memcpy(b + 1, nl, (size_t)ind);¶				replace_bytes(l, rest, extra - rest, b, ind + 1);~				memcpy(b + 1, nl, (size_t)nl_len);¶				replace_bytes(l, rest, len - rest, b, nl_len + 1);
+snip: Enter in a line moves the rest of it whole~test TESTS=snip~~src/keys/edit.c~				memcpy(b + 1, nl, (size_t)(ind + lead));¶				replace_bytes(l, rest, extra - rest, b, ind + lead + 1);~				memcpy(b + 1, nl, (size_t)nl_len);¶				replace_bytes(l, rest, len - rest, b, nl_len + 1);
 snip: CTRL-W in select mode a window command~test TESTS=snip~~src/snip/snip.c~		if (k == KEY_S_TAB || k == 23) return 1;~		if (k == KEY_S_TAB) return 1;
 snip: Enter with nothing picked takes the first item~test TESTS=snip~~src/snip/snip.c~	case KEY_ENTER: if (s >= 0) break; close_pum(e); return 0;~	case KEY_ENTER: if (s < 0) s = 0; break;
 snip: the popup's Tab does not pick~test TESTS=snip~~src/snip/snip.c~	case 14: case KEY_DOWN: case KEY_TAB:~	case 14: case KEY_DOWN:

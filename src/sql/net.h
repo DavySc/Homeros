@@ -23,7 +23,8 @@ typedef struct {
 
 /* Starts a non-blocking connect.  The server's certificate is checked
    against the system's CAs and the host name unless trust (sqlcmd -C,
-   psql sslmode=require). */
+   psql sslmode=require; for PostgreSQL trust also takes a server without
+   TLS in plain text, as sslmode=prefer: pg.c). */
 int  net_open(Net *c, const char *host, int port, int trust);
 /* Sealed once tls.  The caller flushes once the message is queued, as
    libuv's uv_write tries at once: Winsock signals a connected socket

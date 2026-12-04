@@ -476,17 +476,24 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	int flash = area && e->ks.yank.type;
 	size_t ms = 0, mz = 0;
 	int mh = keys_hl(e, w, l, 0, &ms, &mz);
-	/* conceal (win_line(): conceallevel=2, concealcursor=""): spans drawn
-	   as one character or none, but not on the current window's cursor
-	   line unless 'concealcursor' has the mode, nor in the Visual area;
-	   off counts the cells they freed on row orow, which a Tab gives back
-	   (fix_for_boguscols()) */
+	/* conceal (win_line(): conceallevel=2): spans drawn as one character
+	   or none, but not on the current window's cursor line unless
+	   'concealcursor' has the mode (Org's "n", Davy's choice: entities stay
+	   drawn under the cursor as in Emacs; conceal_cursor_line()), nor in
+	   the Visual area; off counts the cells they freed on row orow, which
+	   a Tab gives back (fix_for_boguscols()) */
 	Conceal cs[64];
 	const char *cm = w->buf->concealcursor;
-	int hide = !(w == typing && l == w->line)
-	        || (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));
+	int cur = w == typing && l == w->line,
+	    hide = !cur || (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));
 	size_t nc = syn && w->conceal && hide && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
 	       ci = 0, off = 0;
+	/* win_line()'s did_wcol: on a concealed cursor line the cursor goes
+	   to the first cell at or past its column vcur (w_virtcol: a Tab's
+	   last cell in Normal mode) */
+	int wcol = cur && nc;
+	size_t vcur = 0, v0, v1;
+	if (wcol) vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;
 	int orow = r;
 	/* the diagnostics' underline: [a, z) of those over the line
 	   (diag_span()).  Of those over a byte the one that starts last wins,
@@ -557,9 +564,8 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			if (!w->wrap && d - off >= (size_t)tw) { drawn = 2; break; }
 			if (row >= w->h) { drawn = 0; break; }
 			int c = nw + (int)(w->wrap ? d % (size_t)tw : d) - (int)off;
-			/* a concealed cursor line (concealcursor): the cursor where its
-			   character is drawn, as win_line() moves w_wcol */
-			if (nc && !j && w == typing && l == w->line && i == w->col) w->frame->s.wcol = c;
+			/* a Tab's last cell after the cells it gives back below */
+			if (wcol && v >= vcur) wcol = 0, w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);
 			unsigned char face = faced ? fc[i - f0] : 0;
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
@@ -572,8 +578,16 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 				/* no underline: the cell takes Conceal (measured: a
 				   diagnostic over an extmark's conceal leaves its cchar's
 				   attribute as it is) */
-				if (i == cc->a && !j && *cc->s) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
-				else off++;
+				if (i == cc->a && !j && *cc->s) {
+					/* under "<<<" the marker stays (measured) */
+					if (row != r || c >= cover) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
+				} else {
+					/* a hidden cell reaches the column after it
+					   (skip_cells): a Tab or a wrapped row's start
+					   under the cursor puts it here */
+					if (wcol && v + 1 >= vcur) wcol = 0, w->frame->s.wrow = row, w->frame->s.wcol = c;
+					off++;
+				}
 				continue;
 			}
 			for (; *s == '\t' && off; off--) put_cell(g, w, row, c++, s, k, 0, cw, face, vis ? vis : sb, ul);

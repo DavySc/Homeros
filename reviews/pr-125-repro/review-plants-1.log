@@ -1,0 +1,28 @@
+MISSED  org foldlevel 99
+MISSED  markdown gets no folds
+caught  core_free leaks folds: SUMMARY: AddressSanitizer: 195432 byte(s) leaked in 2159 allocation(s).
+MISSED  closed window leaks folds
+MISSED  enter_buffer keeps the old buffer's folds
+MISSED  edit_file keeps the old folds
+MISSED  waiting rows do not reach the end after an edit
+caught  core_folds forgets the waiting end: tests/test_core_fold.c:100: CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) fa
+caught  fold row always says lines: test_core_fold: 500 cases, 54 differ from Neovim (3 known)
+MISSED  comment skip reads the fold's last line
+caught  relative number counts one too many: test_core_fold: 500 cases, 150 differ from Neovim (3 known)
+MISSED  going up enters a fold in Insert mode too
+MISSED  scrolldown keeps botline over a fold
+MISSED  H counts past the last line in view
+BUILD FAILS  page scroll leaves the cursor inside a fold: src/core/move.c:1125:13: error: unused variable 'l' [-Werror=unused-variable]
+caught  cursor_correct counts a fold's lines above: test_core_fold: 500 cases, 39 differ from Neovim (3 known)
+caught  scroll_redraw steps down inside a last fold: test_core_fold: 500 cases, 1 differ from Neovim (3 known)
+MISSED  a closed fold scrolls sideways
+caught  marker digit stays: test_core_fold: 500 cases, 4 differ from Neovim (3 known)
+caught  waiting rows never run: tests/test_core_fold.c:100: CHECK(fold_closed(w1->fold, 0, &a, &z) && a == 0 && z == 1) fa
+caught  relative numbers count every line: test_core_fold: 500 cases, 202 differ from Neovim (3 known)
+MISSED  win_invalidate keeps virtcol
+BUILD FAILS  M counts a fold's lines: src/core/move.c:1171:29: error: unused variable 'z' [-Werror=unused-variable]
+caught  fill is blanks: test_core_fold: 500 cases, 136 differ from Neovim (3 known)
+MISSED  split shares the fold context
+MISSED  set_topline may land inside a fold
+
+[exited with code 0]
