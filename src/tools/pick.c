@@ -773,7 +773,7 @@ static void preview(void)
 	long want = P.nshown ? (long)P.shown[P.sel] : -1;
 	if (want == P.pvfor) return;
 	P.pvfor = want; P.pvn = 0; P.pvfirst = 1;
-	if (want < 0 || P.what == PICK_SQL || P.what == PICK_SELECT) return;
+	if (want < 0 || P.what == PICK_SQL) return;
 	Item *it = &P.it[want];
 	if (P.what == PICK_SNIPPETS) {
 		/* a snippet: its body, after its name and description */

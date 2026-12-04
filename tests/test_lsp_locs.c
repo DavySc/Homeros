@@ -386,13 +386,10 @@ int main(int argc, char **argv)
 			/* :Rename or gra and the action picked: what the server was
 			   asked (and applyEdit's answer), what was said, each file's
 			   text, the cursor, and m.c after u */
-			int cur = json_get(line, tk, 0, "cur"), nm = json_get(line, tk, 0, "name"), late = json_get(line, tk, 0, "late") >= 0;
+			int cur = json_get(line, tk, 0, "cur"), nm = json_get(line, tk, 0, "name"), lt = json_get(line, tk, 0, "late"), late = lt < 0 ? 0 : (int)json_int(line, tk, lt);
 			int ds = json_get(line, tk, 0, "diags"), have = 0;
 			for (int t = 0; ds >= 0 && t < 1000 && have < tk[ds].n; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
 			Buf *home = e.buf;
-			Str orig = { 0 };
-			text_of(&orig, home);
-			str_add(&orig, "", 0);
 			size_t at = 0, n0;
 			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
 			at = core_line_start(&e, e.win->line) + e.win->col;
@@ -419,15 +416,22 @@ int main(int argc, char **argv)
 				for (const char *c = w; *c; c++) if ((*c & 0xC0) != 0x80) keys_input(&e, KEY_BS, 0);
 				type(&e, "nn\r", 0);
 				free(w);
+				if (late) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
 			} else {
-				type(&e, k % 2 ? "gra" : " ca", 1);   /* SPC ca the same */
+				/* late 1: a line typed before the answer, 2: after the pick */
+				type(&e, k % 2 ? "gra" : " ca", late != 1);   /* SPC ca the same */
+				if (late == 1) { CHECK(!core_edit(&e, 0, 0, "late\n", 5)); type(&e, "", 1); }
 				int ts = json_get(line, tk, 0, "titles");
 				if (ts >= 0 && tk[ts].n) {   /* the picker is up */
 					for (long i = json_int(line, tk, json_get(line, tk, 0, "pick")); i > 0; i--) keys_input(&e, 14, 0);
 					keys_input(&e, '\r', 0);
+					if (late == 2) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
 				}
 			}
-			if (late) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
+			/* what is said is drawn */
+			char said0[sizeof e.msg];
+			memcpy(said0, e.msg, sizeof said0);
+			core_changed = 0;
 			for (int t = 0; t < 300; t++) {
 				size_t n;
 				free(log_read(&n));
@@ -440,15 +444,11 @@ int main(int argc, char **argv)
 			}
 			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
 			log_since(&got, n0);
-			/* a late answer: refused (LspEdits.tla; DESIGN.md's row says where
-			   Neovim differs) */
 			char *ms = str(line, json_get(line, tk, 0, "msg"));
-			if (late) str_addz(&want, "Buffer  ROOT/m.c  newer than edits.");
-			else str_addz(&want, ms);
-			str_addz(&want, "\n");
+			str_addf(&want, "%s\n", ms);
 			free(ms);
 			said(&got, &e);
-			str_addz(&got, "\n");
+			str_addz(&got, strcmp(e.msg, said0) && !core_changed ? " (not drawn)\n" : "\n");
 			int tx = json_get(line, tk, 0, "texts"), atw = json_get(line, tk, 0, "at");
 			for (int i = 1; tx >= 0 && i < 2 * tk[tx].n; i += 2) {
 				int key = tx + 1;
@@ -456,9 +456,7 @@ int main(int argc, char **argv)
 				char *name = str(line, key), *body = str(line, tk[key].end);
 				snprintf(file, sizeof file, "%s%s", sub, name);
 				Buf *b = core_buf_path(&e, file);
-				/* late: m.c has the line typed, the answer's edits not */
-				if (late && !strcmp(name, "m.c")) str_addf(&want, "m.c: late\n%s\n", orig.s);
-				else str_addf(&want, "%s: %s\n", name, body);
+				str_addf(&want, "%s: %s\n", name, body);
 				str_addf(&got, "%s: ", name);
 				if (b) text_of(&got, b);
 				str_addz(&got, "\n");
@@ -475,7 +473,6 @@ int main(int argc, char **argv)
 				free(f); free(un);
 			}
 			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (edit):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
-			str_free(&orig);
 			nedit++;
 		} else if (!strcmp(kind, "comp")) {
 			/* cmp's completion: the text after the keys, how many

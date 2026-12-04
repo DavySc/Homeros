@@ -1305,36 +1305,34 @@ static const char *edits_of(const char *m, int u, int arr, long named, const cha
 /* A WorkspaceEdit's text edits into eds, as apply_workspace_edit() takes
    them: documentChanges' TextDocumentEdits when it has them (a file
    created, renamed or deleted there is not done: no resourceOperations
-   are offered), else changes, file by file.  NULL, or with none kept the
-   URI of a file that changed since (edits_of) */
+   are offered), else changes, file by file.  A file that changed since
+   is left out, the others kept, as apply_workspace_edit() goes on past
+   it; NULL, or the last such file's URI (edits_of) */
 static const char *wsedit(const char *m, int we, const char *uri, long ver)
 {
 	int dc = json_get(m, tk, we, "documentChanges"), ch = json_get(m, tk, we, "changes");
-	const char *r = NULL;
+	const char *r = NULL, *s;
 	edits_free();
-	for (int k = 0, x; !r && (x = json_at(tk, dc, k)) >= 0; k++) {
+	for (int k = 0, x; (x = json_at(tk, dc, k)) >= 0; k++) {
 		int td = json_get(m, tk, x, "textDocument"), v = json_get(m, tk, td, "version");
-		r = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver);
+		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver))) r = s;
 	}
 	if (dc < 0 && ch >= 0 && tk[ch].type == 'o')
-		for (int u = ch + 1; !r && u < tk[ch].end; u = tk[tk[u].end].end) r = edits_of(m, u, tk[u].end, 0, uri, ver);
-	if (r) edits_free();
+		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, uri, ver))) r = s;
 	return r;
 }
 
 /* WorkspaceEdit we of m through lsp_apply, asked for file uri at version
    ver (NULL: not asked): 1 applied (also when it holds no edits), 0 not,
-   -1 refused (a file changed since; lsp_apply was told) */
+   -1 a file refused (changed since; lsp_apply was told, after the
+   others) */
 static int apply(const char *m, int we, const char *uri, long ver)
 {
 	const char *u = wsedit(m, we, uri, ver);
-	if (u) {
-		if (lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
-		return -1;
-	}
 	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
 	edits_free();
-	return ok;
+	if (u && lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
+	return u ? -1 : ok;
 }
 
 /* the answer's result, its parse in tk; *err the error it holds (NULL:
@@ -1477,8 +1475,8 @@ const char *lsp_action(int i)
 		str_lit(&q, "}");
 	}
 	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
-	if (ok < 1) return ok ? NULL : "Code action failed";   /* refused: lsp_apply said why, and the command is not run */
-	if (c < 0) return NULL;
+	if (!ok) return "Code action failed";
+	if (c < 0) return NULL;   /* refused or not, the command runs (apply_action()) */
 	if (unknown) return said.s;
 	free(cmduri);
 	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
@@ -1508,16 +1506,6 @@ static void items_free(void)
 	nitems = 0;
 }
 
-/* sortText's order, then the server's (cmp's sort_text comparator before
-   its order one) */
-static const char *const *sorttext;
-static int by_sort(const void *x, const void *y)
-{
-	int i = *(const int *)x, j = *(const int *)y;
-	int c = strcmp(sorttext[i] ? sorttext[i] : "", sorttext[j] ? sorttext[j] : "");
-	return c ? c : i - j;
-}
-
 static void completed(void *ctx, const char *m, size_t n)
 {
 	Ask *a = ctx;
@@ -1531,10 +1519,8 @@ static void completed(void *ctx, const char *m, size_t n)
 	d->compid = 0;
 	items_free();
 	char *f = lsp_fname(d->uri);   /* the edits' file, as lsp_apply takes them */
-	int *ord = malloc((size_t)(cnt + 1) * sizeof *ord);
-	char **st = calloc((size_t)cnt + 1, sizeof *st);
 	items = calloc((size_t)cnt + 1, sizeof *items);
-	for (int k = 0, x; ord && st && items && (x = json_at(tk, arr, k)) >= 0; k++) {
+	for (int k = 0, x; items && (x = json_at(tk, arr, k)) >= 0; k++) {
 		LspItem *it = &items[nitems];
 		int te = json_get(m, tk, x, "textEdit"), add = json_get(m, tk, x, "additionalTextEdits");
 		long kd = json_int(m, tk, json_get(m, tk, x, "kind"));
@@ -1558,19 +1544,9 @@ static void completed(void *ctx, const char *m, size_t n)
 		if (neds && (it->edits = malloc((size_t)neds * sizeof *eds))) memcpy(it->edits, eds, (size_t)neds * sizeof *eds), it->nedits = neds;
 		else edits_free();
 		neds = 0;   /* the item owns them now */
-		st[nitems] = str(m, json_get(m, tk, x, "sortText"));
-		ord[nitems] = nitems;
 		nitems++;
 	}
-	if (ord && st && items) {
-		sorttext = (const char *const *)st;
-		qsort(ord, (size_t)nitems, sizeof *ord, by_sort);
-		LspItem *v = malloc((size_t)(nitems + 1) * sizeof *v);
-		for (int k = 0; v && k < nitems; k++) v[k] = items[ord[k]];
-		if (v) free(items), items = v;
-	}
-	for (int k = 0; st && k < nitems; k++) free(st[k]);
-	free(st); free(ord); free(f);
+	free(f);
 	a->it(a->ctx, items, r < 0 || !items ? -1 : nitems, inc);
 	ask_free(a);
 }

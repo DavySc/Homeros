@@ -256,6 +256,7 @@ static int apply_edits(const LspEdit *v, int n)
 	/* apply_text_document_edit()'s print() */
 	if (n < 0) {
 		core_msg(E, "Buffer  %s  newer than edits.", v->text);
+		core_changed = 1;
 		return -1;
 	}
 	Buf *home = B;
@@ -285,14 +286,17 @@ static int apply_edits(const LspEdit *v, int n)
 			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;
 			else if (m && t[m - 1] == '\n' && p->ec > z - core_line_start(E, p->el)) m--;
 			r = core_edit(E, a, z - a, t, m) || (add && core_edit(E, a, 0, "\n", 1));
-			if (B != home || (at <= a && at < z)) continue;
+			if (B != home) continue;
 			/* nvim_buf_set_text()'s fix_cursor_cols(): past the text
 			   replaced the cursor moves with it; inside, it keeps its line
 			   and column while the new text reaches them, else goes to the
-			   new text's end, onto its last byte if its last line has one */
-			size_t to = at >= z ? at - (z - a) + m : a + m, el = text_line_of(B->text, to), ec = to - text_line_start(B->text, el);
-			if (at >= z) l = el, c = ec;
-			else if (l > el || (l == el && c > ec)) l = el, c = ec - (m && t[m - 1] != '\n');
+			   new text's end, onto its last byte if its last line has one;
+			   then check_cursor_col() keeps it on its line */
+			if (at > a || at >= z) {
+				size_t to = at >= z ? at - (z - a) + m : a + m, el = text_line_of(B->text, to), ec = to - text_line_start(B->text, el);
+				if (at >= z) l = el, c = ec;
+				else if (l > el || (l == el && c > ec)) l = el, c = ec - (m && t[m - 1] != '\n');
+			}
 			core_goto(E, l, c);
 			l = W->line, c = W->col;
 		}
