@@ -403,12 +403,19 @@ MATH = [r'\leq', r'\geq', r'\wedge', r'\vee', r'\top', r'\bot', r'\sqsubseteq', 
         '*', '/', '_', '+', '=', '~', '^', '{', '}', '(', '-', '|', 'é', '²', '\t', ':', '[x]', '[', '<2026-01-01 x^{2}>'] + LINKS + FNS
 
 
+# what org-latex-preview finds (orgfx_latex): fragments, their delimiters
+# alone, environments, and the preamble's keywords
+TEX = ['$x$', '$a+b$', '$$x^2$$', r'\(a\)', r'\[b\]', r'\(a', r'\)', r'\[', r'\]', '$', '$$', '$1,', '$x$.', '$x', 'y$', '$ x$', '$x $',
+       '~$q$~', '=$v$=', '[[l][$x$]]', '*$b$*', r'\(x\n y\)', '$$a\nb$$', r'\[a\n\nb\]', r'\frac{1}{2}', r'\begin{x}', '$x$$y$', r'$\alpha$']
+
+
 def gen_show(r):
     out = []
     for _ in range(r.randint(1, 6)):
-        body = ''.join(r.choice(MATH) + r.choice(['', '', ' ', ' ', '{}']) for _ in range(r.randint(0, 8)))
+        body = ''.join(r.choice(TEX if r.random() < .3 else MATH) + r.choice(['', '', ' ', ' ', '{}']) for _ in range(r.randint(0, 8)))
         out.append(r.choice(['', '', '', '* ', '** TODO ', '# ', '#+TITLE: ', '#+begin_src c\n', '| ', ':PROP: ', '- ', '  ',
-                             'CLOCK: ', '-----\n', '|---+---|\n', '#+begin_quote\n', ':x^{2}: ', ':a\\alpha{}x_{i}: ', ':*b*^{c}: ', '#+caption: ', '#+name: ', '*', '/', '**', '/ ', '= ', '%%(x) ', '++\n', '++']) + body + r.choice(['', '', ' |', ' :a:']))
+                             'CLOCK: ', '-----\n', '|---+---|\n', '#+begin_quote\n', ':x^{2}: ', ':a\\alpha{}x_{i}: ', ':*b*^{c}: ', '#+caption: ', '#+name: ', '*', '/', '**', '/ ', '= ', '%%(x) ', '++\n', '++',
+                             '\\begin{equation}\n', '  \\begin{align}\n', '\\end{equation}\n', '\\BEGIN{x}', '#+LATEX_HEADER: ', '#+latex_header:', ': ']) + body + r.choice(['', '', ' |', ' :a:', '\n\\end{equation}', '\n  \\end{align}']))
     return '\n'.join(out) + r.choice(['\n', ''])
 
 
@@ -545,11 +552,12 @@ def main():
                 if long_script(t.decode('utf-8', 'replace'), a):
                     errors += 1
                     continue
-                a = shown(t, a)
-                while a and not a[-1]:
-                    a.pop()
-                while b and not b[-1]:
-                    b.pop()
+                def lines(x, tex):   # the lines shown, less blank ones at the end, then org_show.el's "!tex" and "!hdr" (orgfx_latex)
+                    while x and not x[-1]:
+                        x.pop()
+                    return x + tex
+                a = lines(shown(t, [l for l in a if not l.startswith('!')]), [l for l in a if l.startswith('!')])
+                b = lines([l for l in b or [] if not l.startswith('!')], [l for l in b or [] if l.startswith('!')])
             if a == b:
                 continue
             if opens:

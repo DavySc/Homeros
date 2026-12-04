@@ -164,6 +164,16 @@ static void check_fx(const char *s, size_t n, const uint8_t *d, size_t dn)
 		int p, q;
 		if (orgfx_foldexpr(x, l, &p) != orgfx_foldexpr(y, l, &q) || p != q) abort();
 	}
+	static OrgTex g[64], h[64];   /* the previews' fragments: begin on their line, in order, in the text; as a fresh parse finds them */
+	for (size_t l = 0, k; l <= text_lines(T); l++) {
+		size_t L = text_line_start(T, l), E = l < text_lines(T) ? text_line_start(T, l + 1) : n;
+		if ((k = orgfx_latex(x, l, g, 64)) != orgfx_latex(y, l, h, 64) || memcmp(g, h, k * sizeof *g)) abort();
+		for (size_t i = 0; i < k; i++)
+			if (g[i].a < L || g[i].a >= E || g[i].z > n || g[i].a >= g[i].z || (i && g[i].a <= g[i - 1].a)) abort();
+	}
+	size_t k = orgfx_latex_header(x, g, 64);
+	if (k != orgfx_latex_header(y, h, 64) || memcmp(g, h, k * sizeof *g)) abort();
+	for (size_t i = 0; i < k; i++) if (g[i].a > g[i].z || g[i].z > n || memchr(t + g[i].a, '\n', g[i].z - g[i].a)) abort();
 	painted(x, n, n + 1, 0, a);
 	painted(y, n, n + 1, 0, b);
 	if (memcmp(a, b, n)) abort();

@@ -21,7 +21,7 @@ org: colours: checkbox [x] (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/
 org: colours: a description term after two blanks missed (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		else if (v >= b + 3 && dcolon(v, e)) set(v - 1, v + 2, FACE_ORG_CHECKBOX);~
 org: colours: special keywords inside a word (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (p > l && word(uni_prev(S, N, p))) continue;¶~
 org: colours: the export snippet's backend without its colon (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~set(p + 2, x + 1, FACE_ORG_TAG);~set(p + 2, x, FACE_ORG_TAG);
-org: colours: a stale scan kept across an update~test TESTS=org~~src/org/org.c~	f->dirty = 0;¶	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;~	f->dirty = 0;¶	f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;
+org: colours: a stale scan kept across an update~test TESTS=org~~src/org/org.c~	f->dirty = 0;¶	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;~	f->dirty = 0;¶	f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;
 org: colours: an edit before the pending ones not merged (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=60~~src/org/org.c~	if (pos < f->lo) f->lo = pos;¶~
 org: colours: the text after an edit not moved (fuzz)~fuzz FUZZERS=org FUZZ_SECONDS=60~~src/org/org.c~	memmove(f->s + f->hc, f->s + f->ho, f->n - f->ho);¶~
 org: org_ts reads case-sensitively, as planning does (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return ts(p, 1, t);~	return ts(p, 0, t);
@@ -93,7 +93,7 @@ org: show: only the first 64 emphasis matches kept for scripts~test TESTS=org~~s
 org: show: '[' not a character after emphasis (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~one(p, "-.,:!?;'\")}\\[")~one(p, "-.,:!?;'\")}\\")
 org: show: a diary sexp line not a paragraph separator (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (is(q, "%%(") || b >= z~	if (b >= z
 org: show: a table rule of two characters (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return S[b] == '+' && x >= b + 3 &&~	return S[b] == '+' && x >= b + 2 &&
-org: show: conceal's scan kept across an update~test TESTS=org~~src/org/org.c~	f->dirty = 0;¶	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;~	f->dirty = 0;¶	f->c.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;
+org: show: conceal's scan kept across an update~test TESTS=org~~src/org/org.c~	f->dirty = 0;¶	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;~	f->dirty = 0;¶	f->c.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;
 org: colours: a link over a paragraph boundary (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (q < z) continue;~		(void)q;
 org: colours: a plain link after a word character (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~!((!a || !word(uni_prev(S, N, a))) && ltype(a) == p + 1)~!(ltype(a) == p + 1)
 org: colours: a plain link never ends at / (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return c == '-' || c == '/' || c == 127~	return c == '-' || c == 127
@@ -102,13 +102,14 @@ org: show: a descriptive link shows its closing brackets (against Org)~org-confo
 org: colours: a ] or > that ends no separator not looked for~test TESTS=org~~src/org/org.c~	for (size_t y = q; y < e; y++) if ((S[y] == ']'~	for (size_t y = q; y < e && 0; y++) if ((S[y] == ']'
 org: colours: links searched from the scan's start (frame gate on many lines, against plain lines)~test TESTS=org~~src/org/org.c~	if (P > c->lk && inside(P)) c->lk = P;~	if (0) c->lk = P;
 org: colours: no checkpoint kept on a walk (lines shown going up, against half the walk)~test TESTS=org~~src/org/org.c~		if (n % 4096 == 0 && (!f->kn~		if (n % 4096 == 0 && 0 && (!f->kn
-org: show: checkpoints kept across an update~test TESTS=org~~src/org/org.c~	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;~	f->c.at = f->cs.at = f->bn = ORG_NONE, f->sp = f->sg = 0;
+org: show: checkpoints kept across an update~test TESTS=org~~src/org/org.c~	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;~	f->c.at = f->cs.at = f->bn = ORG_NONE, f->sp = f->sg = 0;
 org: colours: a footnote span over a headline~test TESTS=org~~src/org/org.c~c->fz = S[l] == '*' ? 0 : c->fz;~c->fz = S[l] == '*' ? c->fz : c->fz;
 org: show: a link ending at a footnote reference holds it~test TESTS=org~~src/org/org.c~ == ORG_NONE || k == p) &&~ == ORG_NONE) &&
 org: colours: a footnote reference in a LaTeX macro (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	    holds(h + 1, e, x - 1, macro_re) == ORG_NONE)~	    (holds(h + 1, e, x - 1, macro_re) == ORG_NONE || 1))
-org: colours: a LaTeX fragment at a line's start not looked for~test TESTS=org~~src/org/org.c~(PE[i].type == ORG_PARAGRAPH && frag(l, PE[i].cend))~(PE[i].type == ORG_PARAGRAPH && frag(l, PE[i].cend) && 0)
-org: colours: an entity at a line's start taken for a LaTeX fragment~test TESTS=org~~src/org/org.c~return alpha(m) && !(ent(l, &x) && entity(m, x));~return alpha(m) && !(ent(l, &x) && entity(m, x) && 0);
-org: colours: any character after a $ fragment's closing $~test TESTS=org~~src/org/org.c~ || IN(DPOST, uni_cp(S, N, m)));~ || 1);
+org: colours: a LaTeX fragment holding a line's start not looked for~test TESTS=org~~src/org/org.c~		if (n && OB[n - 1].t == O_LATEX) return 0;~		if (0 && n && OB[n - 1].t == O_LATEX) return 0;
+org: colours: valid() keeps the paragraph it read across an update~test TESTS=org~~src/org/org.c~f->kn = f->sp = f->sg = f->vb = 0;~f->kn = f->sp = f->sg = 0;
+org: colours: valid() takes another paragraph's reading~test TESTS=org~~src/org/org.c~X->vb == PE[i].cbeg + 1 ? X->vl~X->vb ? X->vl
+org: colours: valid() parses only from a line holding $ or \~test TESTS=org~~src/org/org.c~		int n = c <= l ? context(l) : 0;~		int n = c < l ? context(l) : 0;
 org: colours: no definition span thrown by a reference below (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (c->fm) cover(r, l, nextl(l), put);~		if (0) cover(r, l, nextl(l), put);
 org: colours: a footnote reference's span not carried to the next lines (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (put && c->fz > l) cover(r, l, c->fz, put);~	if (0) cover(r, l, c->fz, put);
 org: colours: a footnote reference inside a link (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~((k = holds(h, e = eol(l), p, link_re)) == ORG_NONE || k == p) &&~((k = holds(h, e = eol(l), p, link_re)) || 1) &&
@@ -121,7 +122,6 @@ org: colours: no 3 in a link type, no w3m: (against Org)~org-conform ORG_N=2000 
 org: colours: no bibtex: links (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~"bbdb", "bibtex", "docview",~"bbdb", "docview",
 org: colours: DEL not a plain link's last character (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return c == '-' || c == '/' || c == 127 ||~	return c == '-' || c == '/' ||
 org: colours: verbatim ending above a reference's line holds it (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return m == ORG_NONE || l < VM || l > VC;~	return m == ORG_NONE || l < VM;
-org: colours: a $ fragment may end after a period (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	return !one(m - 2, " \t\n,.") && (m >= z~	return !one(m - 2, " \t\n,") && (m >= z
 org: show: a hidden span around verbatim keeps its tail (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (x->a < a && x->z > z && CN < CCAP) C[CN++] = (Conceal){ z, x->z, "" };¶~
 org: colours: a backslash pair before ] gives no choice (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~a = k, b = k - i >= 4 ? k + 1 : 0;~a = k, b = 0;
 org: colours: a failed description search starts again on every line (frame gate on many lines, against plain lines)~test TESTS=org~~src/org/org.c~	if (is(i + 1, "[") && i + 3 < *f) return 0;~	if (is(i + 1, "[") && i + 3 < *f && 0) return 0;
@@ -132,14 +132,12 @@ org: colours: each footnote reference searches its line for links and macros fro
 org: colours: sexp() forgets that it failed (frame gate on many lines, against plain lines)~test TESTS=org~~src/org/org.c~	if (p == X->sp || (p > X->sf && p < X->sg)) return 0;~	if (0) return 0;
 org: colours: sexp() asked again from the opener that failed (frame gate on many lines, against plain lines)~test TESTS=org~~src/org/org.c~	if (p == X->sp || (p > X->sf~	if (0 || (p > X->sf
 org: colours: sexp() fails for openers after the last closer only, not quote (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~			w = (size_t)(r - S); k = w + 1 - q;~			k = (size_t)(r - S) + 1 - q;
-org: colours: sexp() remembers a failure across an update~test TESTS=org~~src/org/org.c~f->kn = f->sp = f->sg = 0;~f->kn = 0;
+org: colours: sexp() remembers a failure across an update~test TESTS=org~~src/org/org.c~f->kn = f->sp = f->sg = f->vb = 0;~f->kn = f->vb = 0;
 org: colours: a keyword's ]: past a blank not looked for (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		for (; o && r < z; r++) if (S[r] == ':' && S[r - 1] == ']') return 1;~		for (; o && r < z; r++) if (S[r] == ':' && S[r - 1] == ']' && 0) return 1;
 org: colours: verbatim may be empty (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~(c = fits(m, m + 2, eol(nextl(m)))) < eol(nextl(m)))~(c = fits(m, m + 1, eol(nextl(m)))) < eol(nextl(m)))
 org: colours: verbatim's match ends at its closer (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~VM = m; VC = c; *z = c + 1 + (c + 1 < N);~VM = m; VC = c; *z = c + 1;
 org: show: a link's hidden end not cut at the line (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (z > CE) z = CE;¶~
 org: show: a link's hidden start not cut at the line (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (a < CL) a = CL;¶~
-org: colours: no $$ fragment at a line's start (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (S[m] == '$') return within(l + 2, z, "$$");~	if (S[m] == '$') return 0;
-org: colours: a $ fragment may start before ; (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (one(m, " \t\n,.;") ||~	if (one(m, " \t\n,.") ||
 org: colours: a fixed-width line is a valid footnote context (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~	if (comment(l) || (b < N && S[b] == ':' && blank(b + 1)) || forbidden(l)) return 0;~	if (comment(l) || (b < N && 0) || forbidden(l)) return 0;
 org: colours: a macro's star not taken (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		x += is(x, "*");¶~
 org: colours: a form feed ends a plain link (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ && c != '\f' && c != '\r');~ && c != '\r');
@@ -201,3 +199,13 @@ org: open: the blanks after a planning line are the section's~test TESTS=org~~sr
 org: open: a radio link's newline is a space~test TESTS=org~~src/org/org.c~k->f == 'b' || k->f == 'r' ? ' ' : 0~k->f == 'b' ? ' ' : 0
 org: open: the forward half of the global line count~test TESTS=org~~src/org/org.c~z = k > z ? k : z; z-- > 0~z = z + 0 * k; z-- > 0
 org: open: paragraphs fold case (BEGIN_, CLOCK:, \begin{)~test TESTS=org~~src/org/org.c~int (*k)(size_t, const char *) = FOLD ? lit : is;~int (*k)(size_t, const char *) = is;
+org: latex previews: display: \[ is one~test TESTS=org~~src/org/org.c~		if (a >= l && (!k || a > out[k - 1].a)) out[k++] = (OrgTex){ a, z, !n || is(a, "$$") || is(a, "\\[") };~		if (a >= l && (!k || a > out[k - 1].a)) out[k++] = (OrgTex){ a, z, !n || is(a, "$$") };
+org: latex previews: a fragment found again is listed once~test TESTS=org~~src/org/org.c~(!k || a > out[k - 1].a)~(1)
+org: latex previews: a fragment from a line above is not listed again~test TESTS=org~~src/org/org.c~		if (a >= l && (!k ||~		if ((!k ||
+org: latex previews: an environment at its affiliated keyword's line~test TESTS=org~~src/org/org.c~	if (af && s == l && cap) {~	if (0 && af && s == l && cap) {
+org: latex previews: an environment's overlay hides the fragments after the match that finds it~test TESTS=org~~src/org/org.c~"\\[") };¶		if (!n) break;~"\\[") };¶		if (0) break;
+org: latex previews: a keyword line's walk starts at the first keyword~test TESTS=org~~src/org/org.c~	s = af ? PE[x].begin : l;~	s = l;
+org: latex previews: blanks and newlines after a fragment dropped~test TESTS=org~~src/org/org.c~		for (z = ctx_end(n); z > a && one(z - 1, " \r\t\n"); z--) ;~		z = ctx_end(n);
+org: latex previews: \begin only at a line's start~test TESTS=org~~src/org/org.c~		else if (p == blanks(l) && lit(p, "\\begin{")) {~		else if (lit(p, "\\begin{")) {
+org: latex previews: a header's key ends at the word's last colon~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (!lit(a, "#+LATEX_HEADER")) continue;
+org: latex previews: a header's value trimmed~test TESTS=org~~src/org/org.c~		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;~		a = blanks(z + 1), z = eol(a);
