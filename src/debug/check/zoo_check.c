@@ -203,10 +203,12 @@ static int asks(const Engine *e, uint32_t thread, const View *view, uint64_t pro
 			const AskRow *a = (const AskRow *)(out + 1) + i;
 			view_value(e, &frames[1].at, rows[i].text, value, sizeof value), view_type(eval(e, &frames[1].at, rows[i].text, &why).type, type, sizeof type);
 			if (memcmp(&a->row, &rows[i], sizeof rows[i]) || strcmp(a->value, value) || strcmp(a->type, type)) FAIL("row %u of table %u is answered as %s = %s (%s), not %s = %s (%s)", i, what, a->row.text, a->value, a->type, rows[i].text, value, type);
-			/* its parts: the rows opening it adds (a closed row, where there is room to open one) */
+			/* its parts: the rows opening it adds (a closed row, where there is room to open one), with its parts closed */
 			uint32_t none;
 			if (!is_open(view, rows[i].parent, rows[i].child) && view->count < VIEW_OPEN) {
-				View wider = *view;
+				View wider = {.count = 0};
+				for (uint32_t k = 0; k < view->count; k += 1)
+					if (view->open[k].parent != mix(rows[i].parent, rows[i].child)) wider.open[wider.count++] = view->open[k];
 				view_toggle(&wider, &rows[i]);
 				uint64_t parts = view_rows(&wider, e, &frames[1].at, what == ASK_REGISTERS ? eval_registers : roots, n, 0, rows + shown, 0, &none) - total;
 				if (a->parts != parts) FAIL("row %s of table %u is answered with %llu parts, opening it adds %llu rows", a->row.text, what, (unsigned long long)a->parts, (unsigned long long)parts);

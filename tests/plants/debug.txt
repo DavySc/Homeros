@@ -1231,3 +1231,4 @@ debug front: :Watch at a stop does not ask (R20) (test_debug_front, PR 204's rev
 debug front: a stop without a frame leaves the count of rows past them (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	else empty(e);~	else table[0].n = table[1].n = 0, fill(e);
 debug front: empty tables keep the count of rows past them (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;~	table[0].n = table[1].n = 0;
 debug front: a stop that comes after Shift+F5 counts (test_debug_front, DebugLook.tla "stopafterquit")~test TESTS=debug_front~~src/debug/debug.c~	if (state == ENDING) return;   /* sent before~	if (0) return;   /* sent before
+debug eval: every row with a value has one part (zoo_check, PR 204)~win WIN=debug STEP=eval~~src/debug/engine/ask.c~to[i].parts = v.kind ? view_parts(eval_shape(v.type)) : 0;~to[i].parts = v.kind != 0;
