@@ -380,7 +380,9 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (ok) file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
-	if (d) d->prog.ver = -1;                 /* no $/lean/fileProgress yet */
+	/* no $/lean/fileProgress yet; versions from 1, since a version 0 an
+	   edit names is no version to Neovim (apply_text_document_edit()) */
+	if (d) d->prog.ver = -1, d->ver = 1;
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
 	Srv *s = srvs;
 	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
@@ -758,8 +760,10 @@ static void handle(Srv *s, const char *m, size_t n)
 	int id = json_get(m, tk, 0, "id"), meth = json_get(m, tk, 0, "method"), p = json_get(m, tk, 0, "params");
 	if (meth >= 0 && id >= 0) {                 /* a request from the server */
 		/* workspace/applyEdit (a code action's command, clangd's tweaks):
-		   applied as Neovim's handler does, its answer whether it was */
-		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) > 0 : -1;
+		   applied as Neovim's handler does, answered applied unless it
+		   failed (refused as newer than the edits still is: its pcall saw
+		   no error) */
+		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) != 0 : -1;
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);

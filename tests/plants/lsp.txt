@@ -153,15 +153,16 @@ lsp: a diagnostic's relatedInformation is not read (test_core_diag)~test TESTS=c
 lsp: relatedInformation is not declared (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~\"versionSupport\":true,\"relatedInformation\":true}~\"versionSupport\":true}
 lsp: a related place shows its whole path (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		b = b ? b + 1 : p;~		b = p;
 lsp: a related place of another scheme than file shows no name (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~f ? f : u ? u : ""~f ? f : ""
-lsp: a late edit applied to the text that moved on (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;~	const char *r = NULL;
-lsp: signature help: "---" before empty documentation (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");~	if (doc >= 0) str_lit(&o, "---\n");
+lsp: a late edit applied to the text that moved on (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;~	const char *r = d && b >= 0 && !current(d, b) && 0 ? d->uri : NULL;
+lsp: signature help: "---" before empty documentation (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");~	if (doc >= 0 && !(0 && dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");
 lsp: signature help: the active parameter from the last trigger character (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~				if (x && (f == t || x < f)) f = x;~				if (x) f = x;
 lsp: code action titles' line breaks kept (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~			else if (*c == '\n') str_lit(&f, "\\n");~			else if (0) ;
 lsp: code action: a disabled action not marked (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (json_get(m, tk, x, "disabled") >= 0) str_lit(&f, " (disabled)");~
 lsp: code action: diagnostics off the cursor sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(x->a == x->z ? at == x->a : x->a <= at && at < x->z)) g = x;~1) g = x;
 lsp: code action: a disabled action run (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (said.n && off >= 0 && c != x) return said.s;~
-lsp: code action: a command the server does not list run silently (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	int unknown = !why && name && !in(&s->cmds, name);~	int unknown = 0;
+lsp: code action: a command the server does not list run silently (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	int unknown = !why && name && !in(&s->cmds, name);~	int unknown = 0 && !why && name && !in(&s->cmds, name);
 lsp: completion: a trigger character JSON escapes sent raw (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		str_addq(&q, &c, 1);~		str_add(&q, &c, 1);
-lsp: workspace/applyEdit answered applied whatever happened (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~ok ? "true" : "false");~"true");
+lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmduri, cmdver) != 0 : -1;~cmduri, cmdver) > 0 : -1;
 lsp: code action: the unknown command's warning said every time (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (in(&once, said.s)) said.s[said.n = 0] = 0;~		if (0) ;
 lsp: code action: a diagnostic over several lines not sent from its later lines (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z)~text_line_of(d->t, x->a) == l
+lsp: versions from 0, so a stale edit naming the first is applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (d) d->prog.ver = -1, d->ver = 1;~	if (d) d->prog.ver = -1, d->ver = 0;

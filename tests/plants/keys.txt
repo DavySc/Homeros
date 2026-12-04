@@ -419,3 +419,4 @@ keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys
 keys: an end past the last line taken as the text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;~			if (0) ;
 keys: the last line an edit past the end left empty kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (!r && eol && core_lines(E) > 1~		if (0 && eol && core_lines(E) > 1
 keys: code actions: "No code actions available" not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (!n) core_msg(E, "No code actions available");~	if (!n) core_msg(E, "%s", "");
+keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	col = find_ident(1, &z, &i);¶	snprintf(c, sizeof c, "Rename~	col = find_ident(0, &z, &i);¶	snprintf(c, sizeof c, "Rename

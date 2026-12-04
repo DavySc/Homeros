@@ -1024,7 +1024,7 @@ static void scenario(int seed, const char *log)
 	for (int i = 0; i < nhist; i++) free(hist[i].gone);
 	for (long i = 0; i < 2048; i++) { free(snap[i].text); free(snap[i].id); snap[i].text = NULL; snap[i].id = NULL; }
 	nseen = nhist = 0;
-	cur = 0;
+	cur = 1;   /* lsp.c numbers versions from 1 */
 	snapshot();
 	/* A path past 512 bytes: its URI goes in every message (PR 27 review). */
 	char path[1700];

@@ -440,7 +440,8 @@ int main(int argc, char **argv)
 			}
 			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
 			log_since(&got, n0);
-			/* a late answer: refused (LspEdits.tla), where Neovim applies it */
+			/* a late answer: refused (LspEdits.tla; DESIGN.md's row says where
+			   Neovim differs) */
 			char *ms = str(line, json_get(line, tk, 0, "msg"));
 			if (late) str_addz(&want, "Buffer  ROOT/m.c  newer than edits.");
 			else str_addz(&want, ms);
@@ -455,19 +456,15 @@ int main(int argc, char **argv)
 				char *name = str(line, key), *body = str(line, tk[key].end);
 				snprintf(file, sizeof file, "%s%s", sub, name);
 				Buf *b = core_buf_path(&e, file);
-				str_addf(&want, "%s: %s\n", name, late && !strcmp(name, "m.c") ? "" : body);
+				/* late: m.c has the line typed, the answer's edits not */
+				if (late && !strcmp(name, "m.c")) str_addf(&want, "m.c: late\n%s\n", orig.s);
+				else str_addf(&want, "%s: %s\n", name, body);
 				str_addf(&got, "%s: ", name);
-				if (late && !strcmp(name, "m.c")) str_addz(&want, "");
 				if (b) text_of(&got, b);
 				str_addz(&got, "\n");
 				free(name); free(body);
 			}
-			if (late) {   /* m.c: the line typed, the answer's edits not */
-				want.n = 0; got.n = 0;
-				str_addf(&want, "late\n%s", orig.s);
-				text_of(&got, home);
-				str_add(&got, "", 0);
-			} else {
+			if (!late) {
 				char *f = str(line, json_at(tk, atw, 0)), *un = str(line, json_get(line, tk, 0, "undone"));
 				str_addf(&want, "%s %ld %ld\n%s", f, json_int(line, tk, json_at(tk, atw, 1)), json_int(line, tk, json_at(tk, atw, 2)), un);
 				const char *p = e.buf->path ? strrchr(e.buf->path, '/') : NULL;

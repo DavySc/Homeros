@@ -429,6 +429,8 @@ def gen_edit(r, k):
         c['result'] = acts
         c['pick'] = r.randrange(len(acts)) if acts else 0
         c['cmdedit'] = wsedit(r, files, ['m.c'], r.random() < 0.5)
+        # a version older than the text: refused, and yet answered applied (Neovim's pcall saw no error)
+        if 'documentChanges' in c['cmdedit'] and r.random() < 0.3: c['cmdedit']['documentChanges'][0]['textDocument']['version'] = 'OLD'
         # diagnostics the server sent, some at the cursor (sent back)
         b = files['m.c'].encode()
         ls = sum(len(x) + 1 for x in b.split(b'\n')[:cl])
@@ -519,14 +521,11 @@ def serve(path, log):
     def place(x, root):
         """an answer with its ROOT/ and the versions it names as now"""
         x = json.loads(json.dumps(x).replace('ROOT/', root))
-        for d in (x.get('documentChanges') or []) if isinstance(x, dict) else []:
-            if d['textDocument']['version'] == 'CUR': d['textDocument']['version'] = ver.get(d['textDocument']['uri'])
-        for a in x if isinstance(x, list) else []:
-            if isinstance(a, dict) and isinstance(a.get('edit'), dict): place_in(a['edit'])
+        for e in [x] if isinstance(x, dict) else [a['edit'] for a in x or [] if isinstance(a, dict) and isinstance(a.get('edit'), dict)]:
+            for d in e.get('documentChanges') or []:   # CUR: the version now; OLD: the one before
+                v, t = ver.get(d['textDocument']['uri']), d['textDocument']['version']
+                if t in ('CUR', 'OLD'): d['textDocument']['version'] = v if t == 'CUR' or v is None else max(v - 1, 0)
         return x
-    def place_in(e):
-        for d in e.get('documentChanges') or []:
-            if d['textDocument']['version'] == 'CUR': d['textDocument']['version'] = ver.get(d['textDocument']['uri'])
     while True:
         n = 0
         while True:
