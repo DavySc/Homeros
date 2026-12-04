@@ -1,24 +1,32 @@
-/* T-SQL formatting (package 18, src/sqlfmt/): SQLDiff's `sqldiff fmt` with
-   Davy's settings (keywords lower case), only the whitespace between tokens
-   and the case of reserved keywords change.
+/* SQL formatting and checking (package 18, src/sqlfmt/): Davy's Bombus
+   (github.com/DavySc/Bombus, at the commit src/sqlfmt/bombus.nix pins),
+   built in, T-SQL: its code style (its spec/RULES.md), where only
+   whitespace and the case of keywords, built-ins and types change, each
+   result verified by Bombus itself.
    The whole text t is formatted; the result is the edit for the tokens
    that start in bytes [*a, *z) (pass 0 and text_len(t) for all of it): on
    return, replace bytes [*a, *z) of t by the *n bytes at *res, which stay
    valid until the next call; the edit starts and ends at bytes that
    change.  An edit with *a == *z and *n == 0 changes
-   nothing.  Returns how many top-level statements were kept as written
-   because the output check failed for them (when it cannot be pinned to
-   one, the whole text is kept and the count is every statement's), or -1
+   nothing.  Returns how many statements were kept as written (one that
+   does not parse, or one Bombus's check of its output failed for), or -1
    out of memory (t unchanged, no edit). */
 #ifndef SQLFMT_H
 #define SQLFMT_H
 #include <stddef.h>
+#include "lsp.h"
 #include "text.h"
 int sqlfmt(const Text *t, size_t *a, size_t *z, const char **res, size_t *n);
-/* The leaves of the formatter's statement tree (SQLDiff's): each simple
-   statement of t, as the bytes [u[i][0],
-   u[i][1]) from its first token to its last, in text order, none inside
-   another.  *u stays valid until the next call.  The completion popup
-   (package 19) reads a statement's tables and aliases from them. */
+/* The simple statements of t (Bombus's bm_statements): each as the bytes
+   [u[i][0], u[i][1]) from its first token to its last, in text order,
+   none inside another.  *u stays valid until the next call.  The
+   completion popup (package 19) reads a statement's tables and aliases
+   from them. */
 size_t sqlfmt_units(const Text *t, size_t (**u)[2]);
+/* Bombus's findings on t (bm_check: parse problems, layout, lint) as
+   diagnostics, sorted by a, each over the word it starts at: *v (malloc,
+   each msg too) holds them.  Returns how many, or -1 out of memory.
+   lsp.c's server for SQL, built in: it checks each version of a .sql
+   buffer the moment the version is made. */
+int sqlfmt_check(const Text *t, LspDiag **v);
 #endif
