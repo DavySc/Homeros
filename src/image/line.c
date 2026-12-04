@@ -121,7 +121,8 @@ static int store(unsigned i, unsigned long long key, int m)
 int image_line(const Text *t, struct Syntax *s, const char *path, size_t l, int cols, int rows, int cw, int ch, uint32_t fg, uint32_t bg)
 {
 	if (!path || cw <= 0) return 0;
-	char b[LINE], head[LINE] = "";
+	char b[LINE], head[LINE];
+	head[0] = 0;   /* not = "": that clears all LINE bytes on every call */
 	/* the line up to its '\n', read in a short piece first: one rope
 	   descent (text_line_start) per call, not two */
 	size_t a = text_line_start(t, l), n = text_read(t, a, b, 256), len, ta, tz;
