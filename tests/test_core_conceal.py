@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Records conceal as Neovim draws it (conceallevel=2, concealcursor=""),
+"""Records conceal as Neovim draws it (conceallevel=2, concealcursor="n"),
 for test_core_conceal.c.  usage: test_core_conceal.py N [SEED] --record FILE
 Each case: a random Org text of math notes, a window of random size with
 or without wrap, the spans syntax_conceal gives it (from
@@ -9,13 +9,25 @@ hidden), the cursor at a random place, and sometimes Visual mode from
 another line.  Records each text row's
 characters (screenstring()).
 
+tests/test_core_conceal.txt is "500 1 --record" with cases of "2000 SEED"
+appended that seed 1 does not reach (their plants pass it): 409, 1054 and
+1081 of seed 7 (the cursor on a Tab after a hidden span and on a hidden
+cell), 87 of seed 11 (a cursor line with no span), 435 of seed 13 and
+1569 of seed 24 (a span's character under the "<<<" of a wrapped line).
+
 Known difference: a concealed double-width character.  The Org syntax
 conceals none (measured: markers only, for x^{漢} a_{全} *漢* =全= [[漢][全]]
 ~漢~ +漢+), so the core does not copy how Neovim draws one: the '<' and '>'
 fillers around it, and win_line() drawing a line taller than its height
 when one ends a wrapped row (Neovim's bug).  Reduced case of the bug: rows
 7, cols 14, wrap, "top\n012345678角全角全\nnext\nlast\n", matchaddpos() span
-line 1 bytes 6..12 with "x"."""
+line 1 bytes 6..12 with "x".
+
+Known difference: without wrap, the view the replay computes at the
+window's first resize, before the cursor is placed (leftcol 5 where
+Neovim's is 0: seed 12 case 18, seed 23 case 10; with wrap seed 7 case
+1289), the same on main (reviews/pr-202-repro/view-*.txt); not reduced
+yet."""
 import concurrent.futures, json, os, random, subprocess, sys, tempfile
 from test_core_screens import SETUP
 
@@ -25,7 +37,7 @@ vim.o.lines = c.rows
 vim.o.columns = c.cols
 vim.o.wrap = c.wrap
 vim.o.conceallevel = 2
-vim.o.concealcursor = ''
+vim.o.concealcursor = 'n'
 for _, k in ipairs(c.spans) do
   vim.fn.matchaddpos('Conceal', {{k[1] + 1, k[2] + 1, k[3] - k[2]}}, 10, -1, {conceal = k[4]})
 end
@@ -47,7 +59,12 @@ for r = 1, info.height do
   rows[#rows + 1] = table.concat(s)
 end
 local v = vim.fn.winsaveview()
-io.open(OUT, 'w'):write(vim.json.encode({rows = rows, view = {v.topline - 1, v.leftcol, v.skipcol}, pos = pos, vp = vp}))
+-- where the cursor is drawn: win_line() moves it onto the concealed
+-- text, but after redraw! wincol() still answers the unconcealed column;
+-- a plain redraw after it answers as a terminal shows it (measured, tmux)
+vim.cmd('redraw')
+local scr = {vim.fn.winline() - 1, vim.fn.wincol() - 1 - info.textoff}
+io.open(OUT, 'w'):write(vim.json.encode({rows = rows, view = {v.topline - 1, v.leftcol, v.skipcol}, pos = pos, vp = vp, scr = scr}))
 vim.cmd('qa!')
 '''
 
@@ -101,13 +118,15 @@ def main():
         out = list(ex.map(run_nvim, cases))
     # C rows cols wrap line col (the cursor), V line col (Visual's start,
     # if any), K line a z s-in-hex (a span), W the view (top line,
-    # leftcol, skipcol), F the text in hex, R each text row in hex, E
+    # leftcol, skipcol), S the cursor's row and column on the screen (after the
+    # number column), F the text in hex, R each text row in hex, E
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):
             f.write('C %d %d %d %d %d\n' % ((c['rows'], c['cols'], c['wrap']) + tuple(o['pos'])))
             if o.get('vp'): f.write('V %d %d\n' % tuple(o['vp']))
             for k in c['spans']: f.write('K %d %d %d %s\n' % (k[0], k[1], k[2], k[3].encode().hex() or '-'))
             f.write('W %d %d %d\n' % tuple(o['view']))
+            f.write('S %d %d\n' % tuple(o['scr']))
             f.write('F %s\n' % c['text'].encode().hex())
             for row in o['rows']: f.write('R %s\n' % row.encode().hex())
             f.write('E\n')

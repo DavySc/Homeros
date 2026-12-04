@@ -1,0 +1,41 @@
+diff --git a/src/sql/check.sh b/src/sql/check.sh
+index a9579617..8988a8db 100755
+--- a/src/sql/check.sh
++++ b/src/sql/check.sh
+@@ -28,14 +28,8 @@ chmod +x build/win/test_sql.sh
+ for o in tds pg; do
+ 	python3 tests/test_sql_$o.py build/win/test_sql.sh "${SEED:-1}" || { echo "FAIL test_sql_$o oracle (Windows)"; exit 1; }
+ done
+-# F5 in the editor (tests/test_sql_editor.c), linked as src/git/check.sh
+-# links the editor's modules, with the terminal's libghostty-vt
+-. src/tools/ghostty-win.sh
+-pick() { if ls src/$1/*.c >/dev/null 2>&1; then echo src/$1/*.c; else echo ref/$1.c; fi; }
+-make -s build/ghostty/windows.lib
++# F5 in the editor (tests/test_sql_editor.c), linked with every module as
++# src/git/check.sh links its tests
+ exe=build/win/test_sql_editor.exe
+-zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g \
+-  -fsanitize=undefined -fsanitize-trap=undefined -o "$exe" tests/test_sql_editor.c \
+-  $(for m in core text undo uni keys loop file grid theme kitten lsp sqlfmt snip tools shada str org date git sql; do pick $m; done) \
+-  src/syntax/tsql.c $GHOSTTY_WIN $SQL_WIN -lshell32
++winlink "$exe" tests/test_sql_editor.c
+ pass 300 "$exe" wine || { echo "FAIL test_sql_editor (Windows)"; exit 1; }
+diff --git a/tests/test_sql_editor.c b/tests/test_sql_editor.c
+index 3569c63e..f9d3e751 100644
+--- a/tests/test_sql_editor.c
++++ b/tests/test_sql_editor.c
+@@ -12,14 +12,6 @@
+ #define mkdir(p, m) _mkdir(p)
+ #define setenv(k, v, o) _putenv_s(k, v)
+ #define TMP getenv("TEMP")
+-/* the colours, which check.sh does not link (tree-sitter), as test_git_win */
+-int syntax_open(void) { return 0; }
+-void syntax_edit(void) {}
+-void syntax_free(void) {}
+-void syntax_faces(void) {}
+-int syntax_md(void) { return 0; }
+-int syntax_conceal(void) { return 0; }
+-const char *syntax_filetype(const char *p) { (void)p; return 0; }
+ #else
+ #define TMP "/tmp"
+ #endif

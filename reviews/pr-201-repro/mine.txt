@@ -1,0 +1,5 @@
+# PR 201 review: my own plants (tools/planted.sh's format)
+reviewer: any answer but S goes on in plain text (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N')~!(plain = 1)
+reviewer: a TLS link read as plain (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 0,
+reviewer: no handshake after S either (test_sql)~test TESTS=sql~~src/sql/pg.c~int r = plain ? 1 : net_shake~int r = 1 ? 1 : net_shake
+reviewer: the bytes after N kept for the parser (test_sql)~test TESTS=sql~~src/sql/pg.c~		p->in.n = 0;¶		if (r < 0) return dead(p, NULL);~		if (!plain) p->in.n = 0;¶		if (r < 0) return dead(p, NULL);

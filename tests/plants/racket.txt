@@ -1,0 +1,18 @@
+# Plants for src/racket/ (format in tools/planted.sh); test_racket needs racket on PATH.
+racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (k > R.done) R.done = k;~		(void)k;
+racket: a location is filed one line high, so Enter on it does nothing (test_racket)~test TESTS=racket~~src/racket/racket.c~	Loc l = { .at = text_lines(b->text), .file = R.a.n };~	Loc l = { .at = text_lines(b->text) - 1, .file = R.a.n };
+racket: Enter's blank line stays above the output (test_racket)~test TESTS=racket~~src/racket/racket.c~	R.open = 2;~	R.open = 1;
+racket: the error's offset counts characters, not bytes (test_racket)~test TESTS=racket~~src/racket/bridge.c~(u8 0 at) (u8 at~at (u8 at
+racket: a new Run leaves the last program running (test_racket)~test TESTS=racket~~src/racket/bridge.c~	"  (when cust (custodian-shutdown-all cust))\n"~	"  (void cust)\n"
+racket: an unfinished expression is dropped, not kept for the next Enter (test_racket)~test TESTS=racket~~src/racket/bridge.c~(string-append pend s0)~(string-append s0)
+racket: Enter while a program runs is evaluated, not the program's input (test_racket)~test TESTS=racket~~src/racket/bridge.c~(if th (begin (set! ack (caddr c)) (write-string (cadr c) in-w)) (ev (cadr c) (caddr c)))~(ev (cadr c) (caddr c))
+racket: a string's quote is sent unescaped (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (s[i] == '"' || s[i] == '\\') r = str_add(&q, "\\", 1);~
+racket: a NUL in the program's output starts a record (test_racket)~test TESTS=racket~~src/racket/bridge.c~(regexp-replace* #rx#\"\\0\" (subbytes b s e) #\"\\342\\220\\200\")~(subbytes b s e)
+racket: input the program left unread is dropped (test_racket)~test TESTS=racket~~src/racket/bridge.c~(if (regexp-match? #px\"\\\\S\" left) (ev left ack) (begin~(if #f (ev left ack) (begin
+racket: an error in another file is drawn in the Run's file (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.nloc == 1 && f && f->full && !strcmp(f->full, R.a.s + l.file))~	if (R.nloc == 1 && f && f->full)
+racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket)~test TESTS=racket~~src/racket/racket.c~	while (!nl && sp < n && s[n - 1 - sp] == ' ') sp++;¶~
+racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.in >= z) R.in = text_line_start(b->text, text_lines(b->text) - 1);¶~
+racket: output while the user types lands in the input (test_racket)~test TESTS=racket~~src/racket/racket.c~	if (R.pr == SIZE_MAX && (k || (R.done >= R.sent && R.in > li))) R.pr = li, R.po = 0;~	if (R.pr == SIZE_MAX && k > sizeof t) R.pr = li, R.po = 0;
+racket: output before the input moves the cursor out of it (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (R.e->buf == b) core_goto(R.e, core_lines(R.e) - up, col);~		if (R.e->buf != b) core_goto(R.e, core_lines(R.e) - up, col);
+racket: a new Run shows what the last program printed before its shutdown (test_racket)~test TESTS=racket~~src/racket/racket.c~			if (b && !R.skip) put(b, s + i, k);~			if (b) put(b, s + i, k);
+racket: a Run's start is not reported, so its output never shows (test_racket)~test TESTS=racket~~src/racket/bridge.c~	"  (rec \"r\" (number->string n))   ; the old program can print no more\n"¶~
