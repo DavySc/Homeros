@@ -26,6 +26,8 @@ typedef struct {
    psql sslmode=require; for PostgreSQL trust also takes a server without
    TLS in plain text, as sslmode=prefer: pg.c). */
 int  net_open(Net *c, const char *host, int port, int trust);
+/* 0 if host resolves, else -1 with its reason in err (as net_open's) */
+int  net_known(const char *host, char *err, size_t n);
 /* Sealed once tls.  The caller flushes once the message is queued, as
    libuv's uv_write tries at once: Winsock signals a connected socket
    writable only after a send would block. */

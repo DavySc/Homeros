@@ -168,18 +168,34 @@ static int drain(Net *c, Str *out)   /* what TLS wants sent */
 	return 0;
 }
 
-int net_open(Net *c, const char *host, int port, int trust)
+/* host's addresses, or -1 with err set */
+static int addrs(const char *host, int port, struct addrinfo **ai, char *err, size_t n)
 {
-	*c = (Net){ .fd = -1 };
-	struct addrinfo hint = { .ai_socktype = SOCK_STREAM, .ai_flags = AI_CANONNAME }, *ai;
+	struct addrinfo hint = { .ai_socktype = SOCK_STREAM, .ai_flags = AI_CANONNAME };
 	char ps[16];
 	snprintf(ps, sizeof ps, "%d", port);
 #ifdef _WIN32
 	static WSADATA up;   /* once; the process's end cleans up */
 	int e = up.wVersion ? 0 : WSAStartup(MAKEWORD(2, 2), &up);
-	if (e) { snprintf(c->err, sizeof c->err, "Winsock: %s", say(e)); return -1; }
+	if (e) { snprintf(err, n, "Winsock: %s", say(e)); return -1; }
 #endif
-	if (getaddrinfo(host, ps, &hint, &ai)) { snprintf(c->err, sizeof c->err, "unknown host %s", host); return -1; }
+	if (getaddrinfo(host, ps, &hint, ai)) { snprintf(err, n, "unknown host %s", host); return -1; }
+	return 0;
+}
+
+int net_known(const char *host, char *err, size_t n)
+{
+	struct addrinfo *ai;
+	if (addrs(host, 0, &ai, err, n)) return -1;
+	freeaddrinfo(ai);
+	return 0;
+}
+
+int net_open(Net *c, const char *host, int port, int trust)
+{
+	*c = (Net){ .fd = -1 };
+	struct addrinfo *ai;
+	if (addrs(host, port, &ai, c->err, sizeof c->err)) return -1;
 	/* a dotless name grows its domain, as FreeTDS's tds_get_spn: Kerberos knows the server by it */
 	snprintf(c->name, sizeof c->name, "%s", !strchr(host, '.') && ai->ai_canonname && strchr(ai->ai_canonname, '.') ? ai->ai_canonname : host);
 #ifdef _WIN32

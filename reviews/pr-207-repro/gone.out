@@ -1,0 +1,10 @@
+:Connect ms                           rc=0   11.2 ms  at once: sql: ms (127.0.0.1): its databases come in the picker
+                                         after: sql: ms (127.0.0.1): its databases come in the picker | status: ms
+picker with the line: [ms] [ms/hcs] [ms/master] [ms/model] [ms/msdb] [ms/my db] [ms/tempdb] [notrust] [win] 
+picker, line removed: [other] [ms] [ms/hcs] [ms/master] [ms/model] [ms/msdb] [ms/my db] [ms/tempdb] 
+:Connect ms/master                    rc=0    0.0 ms  at once: sql: ms/master (ms)
+                                         after: sql: ms/master (ms) | status: ms/master
+picker after picking ms/master: [other] [ms] [ms/hcs] [ms/master] [ms/model] [ms/msdb] [ms/my db] [ms/tempdb] 
+:Connect ms                           rc=0    1.3 ms  at once: sql: ms: unknown host ms
+                                         after: sql: ms: unknown host ms | status: ms
+picker after picking ms: [other] 

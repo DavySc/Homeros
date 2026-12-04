@@ -131,8 +131,8 @@ int main(void)
 	feed(&e, ":Watch x\r");   /* its :Watch: Watch 1 shown below, the cursor staying, nothing said */
 	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
-	feed(&e, ":Connect dev\r");
-	CHECK(!strncmp(e.msg, "sql: no connections file", 24));
+	feed(&e, ":Connect 127.0.0.1:1\r");
+	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */
 	/* SPC i s, the snippet picker, also in Visual mode (around the area);
 	   no other map there: Space is its motion */
 	feed(&e, " is");
