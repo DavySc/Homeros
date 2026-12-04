@@ -1,0 +1,19 @@
+mine: no change (must pass)~test TESTS=sql~~src/sql/net.c~/* 0x05, the length (2 bytes, little-endian), the text */~/* 0x05, the length (2 bytes, little-endian), the text  */
+sql: the Browser's port ignored (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e) return (int)tcp;~if (tcp > 0 && tcp < 65536 && p == e) return 1433;
+sql: a cut-short Browser reply read (test_sql)~test TESTS=sql~~src/sql/net.c~if (len < 0 || len > k - 3)~if (len < 0)
+sql: a named-pipes-only instance read as TCP (test_sql)~test TESTS=sql~~src/sql/net.c~long tcp = v - a == 3 && !strncmp(a, "tcp", 3) ? match_num(&p, e) : 0;~long tcp = match_num(&p, e);
+sql: the Browser not waited for (test_sql)~test TESTS=sql~~src/sql/net.h~enum { BROWSE_MS = 1000 };~enum { BROWSE_MS = 1 };
+sql: the wrong instance asked for (test_sql)~test TESTS=sql~~src/sql/net.c~int qn = snprintf(q, sizeof q, "\x04%s", inst) + 1~int qn = snprintf(q, sizeof q, "\x04%s", inst)
+sql: the Browser's port not used for the connect (test_sql)~test TESTS=sql~~src/sql/tds.c~if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;~if (inst && net_browse(host, 1434, inst, t->net.err, sizeof t->net.err) < 0) return -1;
+sql: the Browser asked on another port (test_sql)~test TESTS=sql~~src/sql/tds.c~net_browse(host, 1434, inst~net_browse(host, 1435, inst
+sql: a failed browse leaves fd 0 to close (test_sql)~test TESTS=sql~~src/sql/tds.c~.state = TDS_PRELOGIN, .net.fd = -1 };~.state = TDS_PRELOGIN };
+sql: any first byte taken as SVR_RESP (test_sql)~test TESTS=sql~~src/sql/net.c~k >= 3 && r[0] == 5 ?~k >= 3 ?
+sql: the Browser reply's length high byte dropped (test_sql)~test TESTS=sql~~src/sql/net.c~(unsigned char)r[1] | (unsigned char)r[2] << 8~(unsigned char)r[1]
+sql: a Browser port above 65535 taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && p == e)
+sql: a Browser port with letters after it taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && tcp < 65536)
+sql: a Browser key that only starts with tcp (test_sql)~test TESTS=sql~~src/sql/net.c~v - a == 3 && !strncmp(a, "tcp", 3)~!strncmp(a, "tcp", 3)
+sql: the Browser reply not ended at its length (test_sql)~test TESTS=sql~~src/sql/net.c~r[3 + len] = 0;~(void)0;
+sql: an instance name past 32 bytes sent (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (0) {
+sql: a signal ends the Browser wait (test_sql)~test TESTS=sql~~src/sql/net.c~< 0 && errno == EINTR;);~< 0 && 0;);
+sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (qn >= (int)sizeof q) {
+sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))
