@@ -66,6 +66,19 @@ dir ~/work/sql work
 dir ~/notes/db local
 ```
 
+A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
+`host,port`, `host/db`) on the Windows login, alone unless a database
+follows: SSMS's Connect with only a Server name and Windows Authentication
+(Davy, 2026-12-02). `trust` after it is a line's word (`:Connect sql01
+trust`, `:Connect sql01/My Db trust`), so a database named with a last word
+`trust` needs a line. A host that does not resolve leaves the connection
+as it was. The picker lists the hosts taken while Homeros runs after the
+lines, and a picked `host/db` keeps its host's `trust`. A Windows login
+needs Windows; off it the connection says so. Not taken yet: a named
+instance (`host\INSTANCE`, which asks SQL Browser on UDP 1434 for its
+port), `tcp:host` and `.` or `(local)`; a line's `host:port` reaches
+them. A `host,port` works in a line too.
+
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):
 its default database, Postgres's `postgres`.
