@@ -38,26 +38,28 @@ static const char *shown(void)
 	return t;
 }
 
-/* runs the loop until the interactions end in s.  No deadline for the
-   whole wait, which a loaded machine stretches without bound; it fails once
-   the interactions have not changed for 30 s (a racket that died, hangs or
-   printed something else).  The longest quiet stretch in passing runs:
-   0.6 s idle, 1.1 s with a busy process per core, 3.7 s with four (measured,
-   16 runs). */
+/* runs the loop until the interactions end in s.  It fails once they have
+   not changed for 30 s (a racket that died, hangs or printed something
+   else) or after 120 s in all (a flood that never ends).  The longest quiet
+   stretch in passing runs: 0.6 s idle, 1.1 s with a busy process per core,
+   3.7 s with four (16 runs); PR 211's review measured 18.5 s and a whole
+   test of at most 47 s with 64 busy loops.  (The old limit was 3,000 turns,
+   which a flood used up in under 5 s.) */
 static void until(const char *s)
 {
 	static char last[4096];
-	long long quiet = loop_now();
+	long long start = loop_now(), quiet = start;
 	for (;;) {
 		const char *t = shown();
 		size_t n = strlen(t), k = strlen(s);
+		long long now = loop_now();
 		if (n >= k && !strcmp(t + n - k, s)) return;
-		if (strcmp(t, last)) strcpy(last, t), quiet = loop_now();
-		else if (loop_now() - quiet > 30000000000LL) break;
+		if (strcmp(t, last)) strcpy(last, t), quiet = now;
+		if (now - quiet > 30000000000LL || now - start > 120000000000LL) break;
 		loop_once(100);
 	}
 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
-	CHECK(!"the interactions stopped changing before they ended as expected");
+	CHECK(!"the interactions never ended as expected");
 }
 
 static void type(const char *s)
