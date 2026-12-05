@@ -1,0 +1,9 @@
+baseline, no change~test TESTS=sql_editor~~src/sql/sql.c~int host = 0;~int host = 0 ;
+baseline, no change~test TESTS=sql_editor~~src/sql/sql.c~int host = 0;~int host = 0 ;
+second 1: every host trusted~test TESTS=sql_editor~~src/sql/sql.c~*kh == 'T') ? " trust" : "")~*kh == 'T') ? " trust" : " trust")
+second 2: a host's word not changed when typed again with trust~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
+second 3: no name counts as a host no line names (bare never set)~test TESTS=sql_editor~~src/sql/sql.c~.bare = host };~.bare = 0 };
+second 4: a host remembered with its database~test TESTS=sql_editor~~src/sql/sql.c~str_add(&hosts, c.name, bl)~str_add(&hosts, c.name, strlen(c.name))
+second 5: :Connect line trust gives a line the word it lacks~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = tr || !strcmp(x, "trust");
+second 6: a line's database ending in " trust" cut (main's behaviour kept only by this plant's opposite; expected NOT caught)~test TESTS=sql_editor~~src/sql/sql.c~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, want[wl - 6] = ' ', 1);
+second 7: the message does not say trust~test TESTS=sql_editor~~src/sql/sql.c~c.trust ? ", trust" : "", c.alone~"", c.alone

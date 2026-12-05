@@ -1,0 +1,4 @@
+NOT CAUGHT    mine 2: a name of exactly 32 bytes refused
+NOT CAUGHT    mine 2: each signal starts the second again
+caught        mine 2: the wait given up at the first signal after all: tests/test_sql.c:277: CHECK(net_browse("127.0.0.1", net_browser, "INST1", err, sizeof err) == 49731) failed
+DONE
