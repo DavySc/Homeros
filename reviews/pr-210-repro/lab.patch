@@ -1,0 +1,19 @@
+diff --git a/tests/test_sql.c b/tests/test_sql.c
+index 9f6c14d7..32bd6363 100644
+--- a/tests/test_sql.c
++++ b/tests/test_sql.c
+@@ -377,6 +377,14 @@ static void oracle(const char *py, const char *argv0)
+ 
+ int main(int argc, char **argv)
+ {
++	if (getenv("P210LAB")) {   /* PR 210 review, the Kerberos lab: a Windows login through the Browser's answer (the port given is 1) */
++		Db l = { 0 };
++		int r = tds_open(&l.t, getenv("P210LAB"), getenv("P210INST") ? 1 : 1433, getenv("P210INST"), NULL, NULL, "master", 1) || run(&l, TDS_READY, 0);
++		printf("lab: %s%s%s: open %d %s\n", getenv("P210LAB"), getenv("P210INST") ? "\\" : "", getenv("P210INST") ? getenv("P210INST") : "", r, l.t.net.err);
++		if (!r && is(&l, "select auth_scheme, local_tcp_port, suser_sname() from sys.dm_exec_connections where session_id = @@spid", "")) r = 0;
++		if (!r) printf("lab: auth_scheme, local_tcp_port, suser_sname(): %s\n", db_out(&l)->s ? db_out(&l)->s : "");
++		return 0;
++	}
+ 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
+ 	Db d;
+ 	if (!up(&d, 0)) return 1;

@@ -284,7 +284,7 @@ static void start(Srv *s)
 	/* Lean: incremental diagnostics (else 420 MB of JSON, measured in
 	   kittymax) and widgets (the infoview, package 14); $/progress for the
 	   status line (lualine's lsp_status) */
-	str_lit(&o, "\",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true},"
+	str_lit(&o, "\",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
 	        "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"synchronization\":{\"didSave\":true},"
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"
@@ -300,9 +300,11 @@ static void start(Srv *s)
 
 static void gpoke(const LspDoc *d);
 
+static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); }
+
 static void clear(Set *v)
 {
-	for (int i = 0; i < v->n; i++) free(v->v[i].msg);
+	for (int i = 0; i < v->n; i++) dfree(&v->v[i]);
 	v->n = 0;
 }
 
@@ -362,7 +364,7 @@ static void shift_set(Set *v, size_t pos, size_t ndel, size_t nins)
 	int k = 0;
 	for (int i = 0; i < v->n; i++)
 		if (shift(&v->v[i], pos, ndel, nins)) v->v[k++] = v->v[i];
-		else free(v->v[i].msg);
+		else dfree(&v->v[i]);
 	if (k != v->n) core_changed = 1;
 	v->n = k;
 }
@@ -538,9 +540,11 @@ static int current(const LspDoc *d, long ver) { return ver == d->ver && !d->chg.
 
 /* --- receiving ------------------------------------------------------------- */
 
+/* string i decoded, or number i's digits (a diagnostic's code), malloc'd;
+   NULL for anything else */
 static char *str(const char *m, int i)
 {
-	if (i < 0 || tk[i].type != 's') return NULL;
+	if (i < 0 || (tk[i].type != 's' && !(tk[i].type == 'p' && strchr("-0123456789", m[tk[i].a])))) return NULL;
 	char *b = malloc(tk[i].z - tk[i].a + 1);
 	if (b) json_str(m, tk, i, b);
 	return b;
@@ -588,6 +592,27 @@ static int cmp(const void *x, const void *y)
 	return (a->a > b->a) - (a->a < b->a);
 }
 
+/* open_float()'s lines for relatedInformation arr: vim.fs.basename() of
+   the place's file, its start's line and UTF-16 column from 1, the
+   message; NULL for none */
+static char *related(const char *m, int arr)
+{
+	Str o = { 0 };
+	for (int k = 0, e; (e = json_at(tk, arr, k)) >= 0; k++) {
+		int l = json_get(m, tk, e, "location"), st = json_get(m, tk, json_get(m, tk, l, "range"), "start");
+		char *u = str(m, json_get(m, tk, l, "uri")), *f = u ? lsp_fname(u) : NULL, *msg = str(m, json_get(m, tk, e, "message"));
+		/* vim.uri_to_fname() keeps a URI of another scheme */
+		const char *p = f ? f : u ? u : "", *b = strrchr(p, '/');
+		b = b ? b + 1 : p;
+		int bad = str_addf(&o, "%s%s:%ld:%ld: %s", k ? "\n" : "", b, json_int(m, tk, json_get(m, tk, st, "line")) + 1,
+		                   json_int(m, tk, json_get(m, tk, st, "character")) + 1, msg ? msg : "");
+		free(u); free(f); free(msg);
+		if (bad) { o.n = 0; break; }
+	}
+	if (!o.n) str_free(&o);
+	return o.n ? o.s : NULL;
+}
+
 /* A set of ranges for version ver of d from array arr: replaces v, or
    with add (Lean's incremental diagnostics) extends it.  The server goes
    through the versions in order, so nothing older than ver comes again:
@@ -613,7 +638,7 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		}
 		Pos a = pos(m, json_get(m, tk, r, "start")), z = pos(m, json_get(m, tk, r, "end"));
 		int point = !before(a, z), f = json_get(m, tk, json_get(m, tk, e, "fullRange"), "end");
-		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), NULL };
+		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL };
 		g.z = point ? g.a : byte(d, &z, ver, 1);
 		/* all of it deleted since; a range past its line's end only
 		   becomes a point there (LSP: a column past the end is the end) */
@@ -623,6 +648,9 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		if (g.fz < g.z) g.fz = g.z;
 		if (g.sev < 1 || g.sev > 4) g.sev = 1;
 		g.msg = str(m, json_get(m, tk, e, "message"));
+		g.code = str(m, json_get(m, tk, e, "code"));
+		g.k = v->n;
+		g.rel = related(m, json_get(m, tk, e, "relatedInformation"));
 		v->v[v->n++] = g;
 	}
 	if (v->n > 1) qsort(v->v, (size_t)v->n, sizeof *v->v, cmp);
@@ -699,7 +727,7 @@ static void decode(LspDoc *d, const char *m, int arr)
 		pb += lsp_u16_byte(b + pb, n - pb, c - pc);
 		pc = c;
 		size_t a = ls + pb, z = a + lsp_u16_byte(b + pb, n - pb, (size_t)v[2]);
-		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], NULL };
+		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL };
 	}
 }
 

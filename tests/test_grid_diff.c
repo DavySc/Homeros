@@ -201,6 +201,11 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";3;38;2;249;226;175;48;2;51;49;58",  /* diag vt warn */
 	";3;38;2;137;220;235;48;2;40;48;64",  /* diag vt info */
 	";3;38;2;148;226;213;48;2;41;49;62",  /* diag vt hint */
+	";38;2;243;139;168",                  /* diag float error */
+	";38;2;249;226;175",                  /* diag float warn */
+	";38;2;137;220;235",                  /* diag float info */
+	";38;2;148;226;213",                  /* diag float hint */
+	";1",                                 /* bold text */
 	";38;2;243;139;168",                  /* DapBreakpoint: red (integrations/dap.lua) */
 	";38;2;235;160;172",                  /* DapStopped: maroon */
 	";38;2;49;50;68",                     /* indent */

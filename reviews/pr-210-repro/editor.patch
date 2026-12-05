@@ -1,0 +1,83 @@
+diff --git a/tests/test_sql_editor.c b/tests/test_sql_editor.c
+index 24f73b51..a55245c9 100644
+--- a/tests/test_sql_editor.c
++++ b/tests/test_sql_editor.c
+@@ -8,6 +8,12 @@
+ #include <strings.h>
+ #include <unistd.h>
+ #include <sys/stat.h>
++#ifndef _WIN32
++#include <arpa/inet.h>
++#include <signal.h>
++#include <sys/socket.h>
++#include <time.h>
++#endif
+ #ifdef _WIN32   /* src/sql/check.sh builds it for Windows */
+ #include <direct.h>
+ #define mkdir(p, m) _mkdir(p)
+@@ -649,6 +655,65 @@ int main(void)
+ 	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
+ 	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login"));
+ 	CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\"));
++	/* --- PR 210 review probes (reviews/pr-210-repro/editor.patch), by P210 --- */
++	if (getenv("P210")) {
++		const char *pc = getenv("P210");
++		struct timespec t0, t1;
++		#define MS() ((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000)
++		if (!strcmp(pc, "long")) {   /* an instance name of 50 letters */
++			sql_connect(&e, "127.0.0.1\\AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
++			for (int i = 0; i < 300 && !strstr(e.msg, "Browser"); i++) loop_once(10);
++			fprintf(stderr, "P210 long: %s\n", e.msg);
++		} else {
++			struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(1434), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, from;
++			socklen_t fl = sizeof from;
++			int u = socket(AF_INET, SOCK_DGRAM, 0);
++			CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, sizeof a));
++			if (!strcmp(pc, "freeze")) {   /* a Browser that never answers, as behind a firewall that drops */
++				long worst = 0, total = 0;
++				clock_gettime(CLOCK_MONOTONIC, &t0);
++				sql_connect(&e, "127.0.0.1\\INST1");
++				clock_gettime(CLOCK_MONOTONIC, &t1);
++				fprintf(stderr, "P210 freeze: sql_connect took %ld ms\n", (long)MS());
++				for (int k = 0; k < 2; k++) {
++					*e.msg = 0, worst = total = 0;
++					if (k) sql_key(&e, KEY_F5);
++					for (int i = 0; i < 300 && !strstr(e.msg, "Browser"); i++) {
++						clock_gettime(CLOCK_MONOTONIC, &t0);
++						loop_once(10);
++						clock_gettime(CLOCK_MONOTONIC, &t1);
++						if (MS() > worst) worst = MS();
++						total += MS();
++					}
++					clock_gettime(CLOCK_MONOTONIC, &t0);
++					if (!k) sql_key(&e, KEY_F5);
++					clock_gettime(CLOCK_MONOTONIC, &t1);
++					fprintf(stderr, "P210 freeze: %s: longest loop_once(10) %ld ms of %ld; then F5 itself took %ld ms; msg: %s\n", k ? "after F5" : "after :Connect", worst, total, k ? 0 : (long)MS(), e.msg);
++				}
++			} else {   /* e2e PORT: a Browser that answers every question with tcp;PORT */
++				pid_t pid = fork();
++				if (!pid) {
++					char q[64], r[256];
++					for (;;) {
++						long k = recvfrom(u, q, sizeof q, 0, (struct sockaddr *)&from, &fl);
++						int n = snprintf(r + 3, sizeof r - 3, "ServerName;DB1;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;tcp;%s;;", getenv("P210PORT"));
++						r[0] = 5, r[1] = (char)n, r[2] = 0;
++						if (k == 7 && !memcmp(q, "\4INST1", 7)) sendto(u, r, (size_t)n + 3, 0, (struct sockaddr *)&from, fl);
++					}
++				}
++				snprintf(f, sizeof f, "ni mssql 127.0.0.1\\INST1 sa master trust pass=%s\n", sa);
++				put(conf, f, 0600);
++				put("ms/ni.sql", "select 41 + 1 as answer, @@servername as s\n", 0600);
++				CHECK(!core_edit_file(&e, "ms/ni.sql", 0));
++				fprintf(stderr, "P210 e2e: :Connect ni -> %d, msg: %s\n", sql_connect(&e, "ni"), e.msg);
++				sql_key(&e, KEY_F5);
++				for (int i = 0; i < 500 && !strstr(results(), "Completion time") && !strstr(results(), "sql:") && !strstr(e.msg, "refused"); i++) loop_once(10);
++				fprintf(stderr, "P210 e2e port %s: status '%s' msg '%s'\nresults:\n%s\n", getenv("P210PORT"), sql_status(&e, e.buf), e.msg, results());
++				kill(pid, SIGKILL);
++			}
++		}
++		return 0;
++	}
+ 	/* a server whose line goes is no host; a line naming a host lists it once */
+ 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\npi pg 127.0.0.1\\I postgres - trust pass=x\n", sa, sa);
+ 	put(conf, f, 0600);

@@ -1,0 +1,27 @@
+ok:
+wprobe: port 49731 after 1 ms 
+request b'\x04INST1\x00'
+ok:
+wprobe: port 49731 after 1 ms 
+request b'\x04INST1\x00'
+ok:
+wprobe: port 49731 after 1 ms 
+request b'\x04INST1\x00'
+ok after 300 ms:
+wprobe: port 49731 after 301 ms 
+request b'\x04INST1\x00'
+np:
+wprobe: port -1 after 1 ms 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+request b'\x04INST1\x00'
+silent:
+wprobe: port -1 after 1001 ms the SQL Browser on 127.0.0.1 did not answer for INST1
+request b'\x04INST1\x00'
+nothing listens:
+wprobe: port -1 after 1000 ms the SQL Browser on 127.0.0.1 did not answer for INST1
+name of 32:
+wprobe: port 49731 after 1 ms 
+request b'\x04AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\x00'
+name of 33:
+wprobe: port -1 after 0 ms AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)
+name of 50:
+wprobe: port -1 after 0 ms AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)
