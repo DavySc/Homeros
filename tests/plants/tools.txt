@@ -94,7 +94,7 @@ terminal: pty: the environment copy leaks~test TESTS="loop tools_term"~~src/loop
 terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.flags & GHOSTTY_STYLE_FLAG_INVISIBLE) { fg = hasbg ? bg : col->background; hasfg = 1; }~
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
-terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~k == KEY_WHEEL_UP ? -3 : 3~k == KEY_WHEEL_UP ? 3 : -3
+terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
 terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
 terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0

@@ -34,6 +34,8 @@ Neovim 0.12 defaults that my-nvim keeps: `[b ]b [B ]B` buffers, `[q ]q [Q ]Q [C-
 
 Davy, 2026-11-17: `go` is exactly `gg` (counts too: `5go` is line 5), in Normal mode, after an operator (`dgo`) and in Visual mode, as `noremap go gg`; Neovim's `go` (byte N) is not kept. `tools/conform.py` sends Neovim `gg` where it types `go`.
 
+The mouse (Davy, 2026-12-01: "I also want to be able to select and copy any text in homeros using the mouse"): Neovim 0.12's defaults (`mouse=nvi`): a left click moves the cursor and enters the window under it, a drag selects in Visual mode (past a window's top or bottom it scrolls), a double click selects a word or a bracketed block, a triple click a line, a fourth a block. Letting go of the button copies the selection to the clipboard and Visual mode stays (Davy, 2026-12-01: "As soon as I let go of the button"), as Vim's autoselect does; with one clipboard (`unnamedplus`) it replaces what `y` copied before, so `p` over a mouse selection puts the selection itself. The text windows first (files, SQL results, quickfix, git); then the terminal, hover floats, the command line and messages.
+
 `%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)

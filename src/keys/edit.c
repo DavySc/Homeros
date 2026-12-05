@@ -178,6 +178,23 @@ static void start_arrow(Pos end)
 	}
 }
 
+/* ins_mouse(): a click that moved the cursor ends the insert as a cursor
+   key does, in the window the insert was in.  Neovim passes no end there
+   when the window changed; tpos is the same here, as that window's cursor
+   stays on its line, so no autoindent goes, and the marks it sets are set
+   again before they can be read (measured: 33 cases with `[ `] '] after,
+   also through CTRL-O) */
+static void ins_mouse(int c)
+{
+	Win *old = W, *w;
+	Pos tpos = cur();
+	if (!do_mouse(NULL, c)) return;
+	w = W;
+	E->win = old, E->buf = old->buf;
+	start_arrow(tpos);
+	E->win = w, E->buf = w->buf;
+}
+
 static void stop_insert(Pos end, int esc, int nomove)
 {
 	redo_busy = 0;            /* stop_redo_ins() */
@@ -583,9 +600,16 @@ static int restart_save, restore_restart;
    "a<C-O>rx" go back to it once their insert ends */
 void invoke_edit(int cmdchar, long count, int repl)
 {
-	restart_save = repl || !stuff_empty() ? restart_edit : 0;
+	int r = repl || !stuff_empty() ? restart_edit : 0;
 	restart_edit = 0;
 	edit_start(cmdchar, count);
+	edit_restart(r);
+}
+
+/* the Insert mode just started ends back in Insert mode r (0: Normal) */
+void edit_restart(int r)
+{
+	restart_save = r;
 	restore_restart = 1;
 }
 
@@ -633,16 +657,21 @@ void edit_start(int cmdchar, long count)
 	batch_len = 0;
 	wait_for = 0;
 	lastc = 0;
-	insert_check();
+	insert_check(1);
 }
 
-/* insert_check(): before each key */
-void insert_check(void)
+/* insert_check(): before each key; more: keys follow at once (keys_feed()
+   updates the window after the last) */
+void insert_check(int more)
 {
 	if (arrow_used) count_s = 0;
 	if (update_Insstart_orig) Insstart_orig = Insstart;
 	if (!arrow_used) set_curswant = 1;
-	if (count_s <= 1) update_curswant();
+	if (count_s > 1) return;
+	/* update_topline() and validate_cursor() after each key, one CTRL-R
+	   stuffed too, so a long line scrolls the window sideways on the way */
+	if (more) core_update(E);
+	update_curswant();
 }
 
 extern void change_done(void);
@@ -743,7 +772,7 @@ static int literal_key(int nc, int pending)
 	/* a code typed past U+10FFFF: Neovim writes bytes that are not UTF-8
 	   (README); a special key (lit.i 0) inserts its name */
 	if (cc != 0 && cc != '\n' && (lit.i == 0 || cc <= 0x10FFFF)) insert_special(cc);
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
 	return 1;
 }
@@ -779,14 +808,15 @@ void insert_key(int k, int pending)
 		check_owed = 1;
 		return;
 	}
-	if (check_owed) { check_owed = 0; insert_check(); }
+	if (check_owed) { check_owed = 0; insert_check(1); }
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;
-		ins_esc(0);
+		/* edit() returns to normal_cmd(), which may start it again */
+		if (ins_esc(0)) restart_insert();
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';
@@ -839,7 +869,8 @@ void insert_key(int k, int pending)
 		   outside CTRL-X mode; the other control keys are commands here or
 		   not built (completion, digraphs) */
 		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
-		if (c >= KEY_UP) break;          /* the mouse and the wheel do nothing here */
+		if (c >= KEY_MOUSE) { ins_mouse(c); break; }
+		if (c >= KEY_UP) break;
 		if (c == ' ') inserted_space = 1;
 		stop_arrow();
 		insertchar(c, pending, 0);
@@ -847,7 +878,7 @@ void insert_key(int k, int pending)
 post:
 	if (arrow_used) inserted_space = 0;
 	lastc = c;
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 }
 
 /* ---- the last insert: CTRL-A, ". and "." with a register ---- */

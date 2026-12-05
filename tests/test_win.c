@@ -126,7 +126,7 @@ static LONG WINAPI crashed(EXCEPTION_POINTERS *e)
 int main(void)
 {
 	static int k[1024];
-	int rows, cols, fds[2], r, c;
+	int rows, cols, fds[2];
 	Grid g = { 0 }, shown = { 0 };
 
 	SetUnhandledExceptionFilter(crashed);
@@ -219,19 +219,23 @@ int main(void)
 		CHECK(px(1, 3 * ch + 1) == BG && px(20, 3 * ch + 1) == BG);
 	}
 
-	/* the mouse and the wheel, at their cells */
+	/* the mouse and the wheel, at their cells: a move within the cell is
+	   no drag, one past the window's left edge (the capture's) is at
+	   column 0, and no drag follows the release */
 	PostMessageW(win, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(3 * cw + 1, 2 * ch + 1));
-	CHECK(input(k, 4) == 1 && k[0] == KEY_MOUSE_LEFT);
-	b->mouse(&r, &c);
-	CHECK(r == 2 && c == 3);
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(3 * cw + 2, 2 * ch + 2));
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(5 * cw, 4 * ch));
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(-3 * cw, 4 * ch));
+	PostMessageW(win, WM_LBUTTONUP, 0, MAKELPARAM(-3 * cw, 4 * ch));
+	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(6 * cw, 4 * ch));
+	CHECK(input(k, 8) == 4 && k[0] == key_mouse(KEY_MOUSE_LEFT, 2, 3) && k[1] == key_mouse(KEY_MOUSE_DRAG, 4, 5)
+	      && k[2] == key_mouse(KEY_MOUSE_DRAG, 4, 0) && k[3] == key_mouse(KEY_MOUSE_RELEASE, 4, 0));
 	POINT pt = { 4 * cw + 1, 1 * ch + 1 };
 	ClientToScreen(win, &pt);
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
-	CHECK(input(k, 8) == 3 && k[0] == KEY_WHEEL_UP && k[1] == KEY_WHEEL_UP && k[2] == KEY_WHEEL_DOWN);
-	b->mouse(&r, &c);
-	CHECK(r == 1 && c == 4);
+	CHECK(input(k, 8) == 3 && k[0] == key_mouse(KEY_WHEEL_UP, 1, 4) && k[1] == k[0] && k[2] == key_mouse(KEY_WHEEL_DOWN, 1, 4));
 
 	/* the clipboard: UTF-8 with LF in, UTF-16 with CRLF on the clipboard */
 	static const char clip[] = "a\n\xc3\xa9\xf0\x9d\x93\x9d";   /* a, LF, é, 𝓝 */
