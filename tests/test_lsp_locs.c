@@ -17,7 +17,7 @@
 #include "lsp.h"
 #include "snip.h"
 #include "tools.h"
-#include "../src/lsp/json.h"
+#include "json.h"
 
 static Jtok *tk;
 static int ntk;

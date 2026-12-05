@@ -27,7 +27,7 @@
 #include "lsp.h"
 #include "syntax.h"
 #include "text.h"
-#include "../src/lsp/json.h"
+#include "json.h"
 
 static long long ms(void)
 {
