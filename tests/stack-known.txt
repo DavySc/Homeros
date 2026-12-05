@@ -11,13 +11,12 @@ src/undo/undo.c:check_text 1001 undo: headers at most UNDO_LEVELS + 1
 src/undo/undo.c:put_branch 1001 undo: headers at most UNDO_LEVELS + 1
 src/syntax/lmatch.c:match 200 syntax/lmatch: MAXDEPTH, Lua's MAXCCALLS
 src/org/org.c:uri 33 org: capped at 32 levels
+src/org/org.c:fix_box 2 org: fix_box(ordered) calls fix_box(0) once, and with ordered 0 it returns before that call
 j_skip 2 infoview: recurses only for a string inside a container
 src/lsp/json.c:value 513 lsp/json: DEPTH 512
 src/lsp/lsp.c:mdlines 513 lsp: over JSON the reader parsed, nested at most DEPTH
 src/lsp/lsp.c:symbols 513 lsp: over JSON the reader parsed, nested at most DEPTH
 src/lsp/lsp.c:tagged 513 lsp: over JSON the reader parsed, nested at most DEPTH
-src/sqlfmt/sqlfmt.c:statement 1001 sqlfmt: nest stops at 1000 (SQLDiff's MAX_STATEMENT_NESTING)
-src/sqlfmt/sqlfmt.c:file 2 sqlfmt: batches are the file's children, not nested
 src/tools/match.c:sort 64 tools/match: recurses on the smaller half, so at most log2 of the count
 layout_free 512 core: frames nest only on a change of direction, each taking 2 rows or columns of a grid under 1024 x 1024
 src/core/win.c:comp_pos 512 core: frame depth, as layout_free
@@ -48,7 +47,6 @@ src/debug/engine/view.c:type_text input debug: a const or pointer chain in the d
 src/debug/engine/view.c:show input debug: the value's children nested in the data
 src/debug/engine/eval.c:unary input debug: an expression's nesting as typed
 src/sql/tds.c:put_val input sql/tds: an sql_variant inside an sql_variant, which the server never sends
-src/sqlfmt/sqlfmt.c:container input sqlfmt: the parse tree's depth, which parentheses make
 src/syntax/syntax.c:parse input syntax: injections nested in the text (a markdown fence in a fence)
 src/syntax/syntax.c:edit_ltree input syntax: the injection tree's depth
 src/syntax/syntax.c:free_ltree input syntax: the injection tree's depth

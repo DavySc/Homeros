@@ -154,7 +154,6 @@ src/lsp/json.c hex: condition 0 never true alone: static int hex(int c) { return
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
-src/lsp/json.c json_at: condition 0 never true alone: if (a < 0 || t[a].type != 'a' || k < 0 || k >= t[a].n) return -1;
 src/lsp/json.c json_at: condition 1 never true alone: if (a < 0 || t[a].type != 'a' || k < 0 || k >= t[a].n) return -1;
 src/lsp/json.c json_at: condition 2 never true alone: if (a < 0 || t[a].type != 'a' || k < 0 || k >= t[a].n) return -1;
 src/lsp/json.c json_get: condition 0 never false alone: if (t[i].z - t[i].a < sizeof b && json_str(s, t, i, b) == l && !memcmp(b, key, l))
@@ -786,6 +785,7 @@ src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9; i+
 src/sql/tds.c tds_open: condition 0 never false alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: condition 0 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: condition 0 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (net_open(&t->net, host, port, trust)) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (put_utf16(&v, str[i])) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
@@ -801,6 +801,7 @@ src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9; i++
 src/sql/tds.c tds_open: condition 0 never true alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: condition 0 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: condition 0 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (net_open(&t->net, host, port, trust)) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (put_utf16(&v, str[i])) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
@@ -811,11 +812,13 @@ src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || str_
 src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
 src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
 src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_open: condition 2 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
@@ -844,7 +847,7 @@ src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || put_
 src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_open: condition 8 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
 src/sql/tds.c tds_open: condition 8 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: not run: *t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN };
+src/sql/tds.c tds_open: not run: *t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN, .net.fd = -1 };
 src/sql/tds.c tds_open: not run: Str v = {0}, sp = {0}, *l = &t->login;
 src/sql/tds.c tds_open: not run: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
 src/sql/tds.c tds_open: not run: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
@@ -852,11 +855,12 @@ src/sql/tds.c tds_open: not run: for (int i = 0; i < 9; i++) {
 src/sql/tds.c tds_open: not run: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: not run: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: not run: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: not run: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: not run: if (net_open(&t->net, host, port, trust)) return -1;
 src/sql/tds.c tds_open: not run: if (put_utf16(&v, str[i])) return -1;
 src/sql/tds.c tds_open: not run: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
 src/sql/tds.c tds_open: not run: int r = put_le(l, 94 + v.n + sp.n, 4) || put_le(l, 0x74000004, 4) || put_le(l, 4096, 4) || put_le(l, 7, 4) || put_le(l, (uint64_t)getpid(), 4)
-src/sql/tds.c tds_open: not run: int tds_open(Tds *t, const char *host, int port, const char *user, const char *pass, const char *db, int trust)
+src/sql/tds.c tds_open: not run: int tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
 src/sql/tds.c tds_open: not run: len[i] = (uint16_t)((v.n - at) / 2);
 src/sql/tds.c tds_open: not run: memset(v.s, 0, v.n), str_free(&v), str_free(&sp);
 src/sql/tds.c tds_open: not run: r = r || str_add(l, "\0\0\0\0\0\0", 6) || put_le(l, off + sp.n * 65536, 4) || put_le(l, off + sp.n, 4) || put_le(l, off + sp.n, 4)

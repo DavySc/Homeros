@@ -9,7 +9,8 @@ real path nests them (main, loop_once, the LSP reader, located, keys.c's
 found, org's search: four, review of PR 194) and found reaches loop_once
 again through loop_breakcheck, a recursion through a pointer the graph
 cannot see; nor does it see library callbacks (qsort, Wayland listeners,
-tree-sitter's reader) or library frames.  Frames are gcc's at -O2 on Linux,
+tree-sitter's reader) or library frames (Bombus formats SQL on the main
+thread with its own recursion).  Frames are gcc's at -O2 on Linux,
 the limit Windows', whose build is zig cc's (hypothesis that they are
 close).  Recursion must be listed in tests/stack-known.txt by gcc's title
 (src/text/text.c:del, an extern function by its bare name) with its depth
