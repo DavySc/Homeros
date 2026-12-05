@@ -1,0 +1,37 @@
+--- o|za\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- O|za\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- i|\r|\x1b
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+   HANG in 
+--- r\r
+   HANG in r
+--- GA|\r|\r
+             line=1 of 2 col=7 mode=1 mod=0 msg=[]
+             line=2 of 2 col=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+    #1 0x5624cebc50f4 in open_line src/keys/edit.c:269
+    #2 0x5624cebcac1c in ins_eol src/keys/edit.c:334
+    #3 0x5624cebcac1c in insert_key src/keys/edit.c:802
+SUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc
+--- i|\t|\x7f
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+             line=0 of 2 col=4 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+    #1 0x5653eb16f3e1 in insert_key src/keys/edit.c:775
+    #2 0x5653eb176c85 in key src/keys/keys.c:113
+    #3 0x5653eb1773e3 in keys_feed src/keys/keys.c:528
+    #1 0x5653eb160292 in slot src/keys/buf.c:35
+    #2 0x5653eb160b9b in ml_get src/keys/buf.c:49
+    #3 0x5653eb1680bb in inindent src/keys/edit.c:144
+SUMMARY: AddressSanitizer: heap-buffer-overflow src/keys/edit.c:404 in ins_bs
+--- 3A|\r|\x1b
+             line=0 of 2 col=2 mode=1 mod=0 msg=[]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=3 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- GgI|\r|\r
+             line=1 of 2 col=0 mode=1 mod=0 msg=[]
+             line=2 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=3 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]

@@ -1,0 +1,1509 @@
+[
+{
+"kind": "cursor",
+"text": "}\n∀\n-- x𝓝\n). ∀ --\n",
+"keys": "3o(<C-w><BS>a<Esc>4d{<F)I<Esc>qW3G<C-v>y3d3[{q2y<CR>[{\"-g~{b3C<Esc>\"13g~~gPy20",
+"nvim": {
+"ins": 0,
+"mod": 0,
+"lines": [
+"}",
+"∀",
+"-- x𝓝",
+"). ∀ --"
+],
+"cursor": [
+1,
+0
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"}",
+"∀",
+"-- x𝓝",
+"). ∀ --"
+],
+"cursor": [
+3,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "} ́ 'c'\nFoo.\n\t, --\n    'c' { Foo.\n",
+"keys": "gggg<[{i<C-u>y<C-u><Esc><C-x>A<Tab><C-o>0(<Left><C-r>0<Esc>VUI  <C-o>$<BS><Esc>s0<BS>,<C-o>$0<Esc>\"agUa[$v1<BS>JE",
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"} ́ 'c'",
+"Foo.",
+"\t, --",
+"    'c' { Foo."
+],
+"ins": 0,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"} ́ 'c'",
+"Foo.",
+"\t, --",
+"    'c' { Foo."
+],
+"cursor": [
+2,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "\n  \n\t). foo foo \n} 'c' ẞß \"a b\" -3\n  ́ ẞß { <z> 'c'\n",
+"keys": "1I<Esc>1GC𐐀<C-r>\"<Up>𐐀b<Esc>\"\"2yipca\"é<Esc>\"\"d3_3@q@wgu$qwceéx,<Esc>gI(<Esc>1d3VgEqi<Esc>4C<C-t>a<Down>,<Esc>vG2_A<Down><C-r>a<C-d>∀<C-r>.<Esc>Ac<C-w><C-t> ,<Esc>",
+"nvim": {
+"e21": 0,
+"mod": 0,
+"cursor": [
+5,
+1
+],
+"ins": 1,
+"lines": [
+"",
+"  ",
+"\t). foo foo ",
+"} 'c' ẞß \"a b\" -3",
+"  ́ ẞß { <z> 'c'"
+]
+},
+"ours": {
+"lines": [
+"",
+"  ",
+"\t). foo foo ",
+"} 'c' ẞß \"a b\" -3",
+"  ́ ẞß { <z> 'c'"
+],
+"cursor": [
+5,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    ẞß éa , ,\n  [y] x\n  { 🇳🇱 , (\n  λx foo\nbar_1 éa\n[y]\n",
+"keys": "xs<CR>𐐀<C-o>p<Del><Esc>2s<Esc>\"a>])\"\"3g~2txgIb𐐀<C-o>$.<Esc>o<Down>∀<Esc><C-x><C-v><Esc>",
+"nvim": {
+"e21": 1,
+"cursor": [
+2,
+6
+],
+"mod": 0,
+"lines": [
+"    ẞß éa , ,",
+"  [y] x",
+"  { 🇳🇱 , (",
+"  λx foo",
+"bar_1 éa",
+"[y]"
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"    ẞß éa , ,",
+"  [y] x",
+"  { 🇳🇱 , (",
+"  λx foo",
+"bar_1 éa",
+"[y]"
+],
+"cursor": [
+3,
+12
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "éa \"a b\" 𐐀x\n   ∀\n",
+"keys": "2gq]}sა<Esc>gIა0<Esc>3o<Esc>3yygv<C-a>S<C-t>,<CR><Esc>\"bgu;",
+"nvim": {
+"cursor": [
+2,
+3
+],
+"ins": 1,
+"lines": [
+"éa \"a b\" 𐐀x",
+"   ∀"
+],
+"mod": 0,
+"e21": 0
+},
+"ours": {
+"lines": [
+"éa \"a b\" 𐐀x",
+"   ∀"
+],
+"cursor": [
+2,
+3
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "   ). éa\n",
+"keys": "2@@3gggpgqqr'",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"e21": 1,
+"ins": 0,
+"lines": [
+"   ). éa"
+]
+},
+"ours": {
+"lines": [
+"   ). éa"
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "  x̀́ , λx } bar_1\n    ́\nx𝓝 0x1f 0x1f foo ,\n\n𐐀x , éa",
+"keys": "c3w<Del>a<Esc>gks<Left>^<C-u>(,<Esc>1a<C-w><Left>∀<C-t><Esc>",
+"nvim": {
+"mod": 0,
+"ins": 0,
+"e21": 0,
+"lines": [
+"  x̀́ , λx } bar_1",
+"    ́",
+"x𝓝 0x1f 0x1f foo ,",
+"",
+"𐐀x , éa"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"  x̀́ , λx } bar_1",
+"    ́",
+"x𝓝 0x1f 0x1f foo ,",
+"",
+"𐐀x , éa"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    [y] -3 foo\n\t\nλx -3 x𝓝\n",
+"keys": "<<O<Up>  <C-d><Right><C-w><Esc>4[]qQ4y$qd3j \"_3<F(3r]3gJWP",
+"nvim": {
+"ins": 0,
+"cursor": [
+3,
+7
+],
+"lines": [
+"    [y] -3 foo",
+"\t",
+"λx -3 x𝓝"
+],
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"    [y] -3 foo",
+"\t",
+"λx -3 x𝓝"
+],
+"cursor": [
+3,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    \nẞß ).\nẞß x̀́ -3 Foo. \"a b\"\n",
+"keys": "qW<C-v>4fxl4gqgu])Fxq3gq4ab\"-3<go<C-v>gk1u",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+1
+],
+"lines": [
+"    ",
+"ẞß ).",
+"ẞß x̀́ -3 Foo. \"a b\""
+],
+"ins": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"    ",
+"ẞß ).",
+"ẞß x̀́ -3 Foo. \"a b\""
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    \n∀ ). ∀\n} Foo.\n  -- x\n{",
+"keys": "v,4Jd3t]",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    ",
+"∀ ). ∀",
+"} Foo.",
+"  -- x",
+"{"
+],
+"e21": 1,
+"mod": 0,
+"ins": 0
+},
+"ours": {
+"lines": [
+"    ",
+"∀ ). ∀",
+"} Foo.",
+"  -- x",
+"{"
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  \n  \n} bar_1\n    -3 ). 🇳🇱 \"a b\"\nẞß\n",
+"keys": "t∀<$g~3[[g~aWO<C-u><BS><Esc>3s<C-u>ა<C-t>  <CR><Esc>\"0<3<CR>R0<Esc>v[(-1R0<Down>ა<Tab>0<Esc><C-v>gjgq",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"lines": [
+"  ",
+"  ",
+"} bar_1",
+"    -3 ). 🇳🇱 \"a b\"",
+"ẞß"
+],
+"ins": 0,
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"  ",
+"  ",
+"} bar_1",
+"    -3 ). 🇳🇱 \"a b\"",
+"ẞß"
+],
+"cursor": [
+3,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  \"a b\" ẞß ́\n",
+"keys": "Vfogj\"_1u4r𝓝O<BS><C-o>x<C-o>x <Esc>g~~v_F\" 3S<CR><Tab><Esc>Vis;4>O<Left><Right>b<Esc>3~12t',@@r.",
+"nvim": {
+"ins": 0,
+"lines": [
+"  \"a b\" ẞß ́"
+],
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"  \"a b\" ẞß ́"
+],
+"cursor": [
+1,
+8
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "    'c' ა\n-3\n    \n  \n  -3 x𝓝 } x𝓝\n",
+"keys": "gpA<Del><Esc>guGi<CR><CR><Esc>guwqQ4.q<C-v>gv<Esc>r]4gEXvgk3I<C-o>u  <Esc>A<C-t><CR><C-w><C-r>\"b<Esc>3;",
+"nvim": {
+"e21": 0,
+"mod": 0,
+"cursor": [
+2,
+0
+],
+"lines": [
+"    'c' ა",
+"-3",
+"    ",
+"  ",
+"  -3 x𝓝 } x𝓝"
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"    'c' ა",
+"-3",
+"    ",
+"  ",
+"  -3 x𝓝 } x𝓝"
+],
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\tx𝓝 éa Foo. , ა\n-- x̀́ \"a b\" é\n",
+"keys": "^\"\"<$3])R<Esc>cB<Esc>_4gJqWVc𐐀<Esc>\"0>egq1a(q\"a13gUlvb\"a$<Esc>Ob,<C-d>b<CR><Esc>\"\"1<<>4gE",
+"nvim": {
+"e21": 1,
+"lines": [
+"\tx𝓝 éa Foo. , ა",
+"-- x̀́ \"a b\" é"
+],
+"cursor": [
+1,
+19
+],
+"mod": 0,
+"ins": 0
+},
+"ours": {
+"lines": [
+"\tx𝓝 éa Foo. , ა",
+"-- x̀́ \"a b\" é"
+],
+"cursor": [
+1,
+2
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  [y] é\n",
+"keys": "g~~~",
+"nvim": {
+"mod": 0,
+"lines": [
+"  [y] é"
+],
+"cursor": [
+1,
+0
+],
+"e21": 1,
+"ins": 0
+},
+"ours": {
+"lines": [
+"  [y] é"
+],
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  \"a b\"  } 👩‍💻 ẞß\n",
+"keys": "A𐐀<BS>b<Esc>y}3geA  <Esc>d<CR>.O 𐐀<C-w> <Esc><3gE4r[d4]}",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"e21": 1,
+"lines": [
+"  \"a b\"  } 👩‍💻 ẞß"
+],
+"mod": 0,
+"ins": 0
+},
+"ours": {
+"lines": [
+"  \"a b\"  } 👩‍💻 ẞß"
+],
+"cursor": [
+1,
+6
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "é ́\n    ́ bar_1 -3 ).\nx𝓝 , [y]  bar_1\n",
+"keys": "<CR>Vgq<C-a>",
+"nvim": {
+"cursor": [
+2,
+3
+],
+"ins": 0,
+"lines": [
+"é ́",
+"    ́ bar_1 -3 ).",
+"x𝓝 , [y]  bar_1"
+],
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"é ́",
+"    ́ bar_1 -3 ).",
+"x𝓝 , [y]  bar_1"
+],
+"cursor": [
+2,
+11
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    λx { -3\né ( λx 🇳🇱\n\t\n  x̀́\n",
+"keys": "{\"1>l<C-v>gkgegJdg_S𐐀<Esc><C-r>",
+"nvim": {
+"lines": [
+"    λx { -3",
+"é ( λx 🇳🇱",
+"\t",
+"  x̀́"
+],
+"ins": 0,
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"    λx { -3",
+"é ( λx 🇳🇱",
+"\t",
+"  x̀́"
+],
+"cursor": [
+1,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t🇳🇱 ẞß bar_1 🇳🇱\n  ",
+"keys": "C<Esc>\"adT.<CR>w>><C-v>4gg4S<C-o>0𐐀ca<Esc>1C<Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"lines": [
+"\t🇳🇱 ẞß bar_1 🇳🇱",
+"  "
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"\t🇳🇱 ẞß bar_1 🇳🇱",
+"  "
+],
+"cursor": [
+2,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    ). bar_1 ). ა éa\n    --  ́\n  ∀ x𝓝 Foo. Foo.\n  { (\n\n",
+"keys": "v1s,<C-o>h<Esc><CR>3r\"dh",
+"nvim": {
+"lines": [
+"    ). bar_1 ). ა éa",
+"    --  ́",
+"  ∀ x𝓝 Foo. Foo.",
+"  { (",
+""
+],
+"mod": 0,
+"cursor": [
+2,
+3
+],
+"ins": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"    ). bar_1 ). ა éa",
+"    --  ́",
+"  ∀ x𝓝 Foo. Foo.",
+"  { (",
+""
+],
+"cursor": [
+2,
+5
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "\t'c' x -3 -3\n",
+"keys": "\"bgq19awV1F.goaW\"-2o<Esc>\"2cc<BS><Esc>qWs<Esc>q.@@",
+"nvim": {
+"lines": [
+"\t'c' x -3 -3"
+],
+"e21": 0,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 0
+},
+"ours": {
+"lines": [
+"\t'c' x -3 -3"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\"a b\" \"a b\" Foo. foo\n  -3\n  λx bar_1\n\t7\n  -3 é { ). (\n\t-- ).",
+"keys": "4~2gq3v]}4g~,1s<Esc>r\"3erλv1sა<C-w>.<Esc>x",
+"nvim": {
+"mod": 0,
+"lines": [
+"\"a b\" \"a b\" Foo. foo",
+"  -3",
+"  λx bar_1",
+"\t7",
+"  -3 é { ). (",
+"\t-- )."
+],
+"cursor": [
+1,
+4
+],
+"e21": 1,
+"ins": 0
+},
+"ours": {
+"lines": [
+"\"a b\" \"a b\" Foo. foo",
+"  -3",
+"  λx bar_1",
+"\t7",
+"  -3 é { ). (",
+"\t-- )."
+],
+"cursor": [
+1,
+9
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "<z>\n    [y] -- 🇳🇱\n",
+"keys": "guV;1uV[(gj3O<Esc>d4]]4@@",
+"nvim": {
+"e21": 0,
+"lines": [
+"<z>",
+"    [y] -- 🇳🇱"
+],
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 0
+},
+"ours": {
+"lines": [
+"<z>",
+"    [y] -- 🇳🇱"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "",
+"keys": "Qqw\"_<Del>qvgJi𐐀<C-d>  <Esc>a<C-t><C-w><Esc>fé",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+],
+"mod": 0,
+"ins": 0,
+"e21": 0
+},
+"ours": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    } ა bar_1 x𝓝\n∀ x 'c'\n    ẞß ).\n    🇳🇱 éa Foo. 7 'c'\n",
+"keys": "g~i`3r\"R𐐀x,  <Tab><Esc>",
+"nvim": {
+"ins": 0,
+"mod": 0,
+"cursor": [
+1,
+2
+],
+"lines": [
+"    } ა bar_1 x𝓝",
+"∀ x 'c'",
+"    ẞß ).",
+"    🇳🇱 éa Foo. 7 'c'"
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"    } ა bar_1 x𝓝",
+"∀ x 'c'",
+"    ẞß ).",
+"    🇳🇱 éa Foo. 7 'c'"
+],
+"cursor": [
+1,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "0x1f 𐐀x\n7 (\n  bar_1 foo\n",
+"keys": "qw[]gUgkq1gq0oa<Del><C-w>c<Right><Esc>4gui(",
+"nvim": {
+"e21": 0,
+"mod": 0,
+"ins": 0,
+"cursor": [
+1,
+1
+],
+"lines": [
+"0x1f 𐐀x",
+"7 (",
+"  bar_1 foo"
+]
+},
+"ours": {
+"lines": [
+"0x1f 𐐀x",
+"7 (",
+"  bar_1 foo"
+],
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t( Foo. ). 𐐀x\n\tλx 'c'\n    ́ x 👩‍💻 0x1f\n\"a b\" , 0x1f\n",
+"keys": "a<C-t>é<C-u><Tab><Esc>xVki\"1%\"b1R(.0<Right>,<Esc>13g~_gI^<C-o>x<C-r>0<Esc>fxgqvW",
+"nvim": {
+"e21": 1,
+"lines": [
+"\t( Foo. ). 𐐀x",
+"\tλx 'c'",
+"    ́ x 👩‍💻 0x1f",
+"\"a b\" , 0x1f"
+],
+"mod": 0,
+"cursor": [
+1,
+15
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"\t( Foo. ). 𐐀x",
+"\tλx 'c'",
+"    ́ x 👩‍💻 0x1f",
+"\"a b\" , 0x1f"
+],
+"cursor": [
+1,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "    x x𝓝 x𝓝 }",
+"keys": "A(<Tab>(a<Esc>gqq\"->hC<CR>(აb<C-t><Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+"    x x𝓝 x𝓝 }"
+],
+"ins": 0,
+"e21": 0
+},
+"ours": {
+"lines": [
+"    x x𝓝 x𝓝 }"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "    ́ 🇳🇱 🇳🇱 { <z>\n[y] x𝓝 ). [y]\n",
+"keys": "R(<Esc>4)[(\"0<4T𝓝3c4T)éაc<Esc>1gv\"2gJ1C<C-r>aა<Esc>Q|",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    ́ 🇳🇱 🇳🇱 { <z>",
+"[y] x𝓝 ). [y]"
+],
+"ins": 0,
+"e21": 0,
+"mod": 0
+},
+"ours": {
+"lines": [
+"    ́ 🇳🇱 🇳🇱 { <z>",
+"[y] x𝓝 ). [y]"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t'c' λx λx\nẞß 🇳🇱 foo 'c' bar_1\n𐐀x bar_1\n\t-- \"a b\" é ∀ {\n0x1f -- {",
+"keys": "gq}r'oy<BS>^<Esc>vP$gkC<Esc>i<Esc>g~])y2])\"_P12gUV[{gqq",
+"nvim": {
+"ins": 0,
+"cursor": [
+1,
+0
+],
+"lines": [
+"\t'c' λx λx",
+"ẞß 🇳🇱 foo 'c' bar_1",
+"𐐀x bar_1",
+"\t-- \"a b\" é ∀ {",
+"0x1f -- {"
+],
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"\t'c' λx λx",
+"ẞß 🇳🇱 foo 'c' bar_1",
+"𐐀x bar_1",
+"\t-- \"a b\" é ∀ {",
+"0x1f -- {"
+],
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t'c' -- 👩‍💻\n\t( { foo , 0x1f\n  \n",
+"keys": "2gIy<C-u><C-r>.<Left><Esc>o<C-w><C-t><CR><Esc>4S<Right><Up> c<Esc>[]\"b<C-a>3g~gE>a)4g~)gkgqe",
+"nvim": {
+"e21": 1,
+"lines": [
+"\t'c' -- 👩‍💻",
+"\t( { foo , 0x1f",
+"  "
+],
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 1
+},
+"ours": {
+"lines": [
+"\t'c' -- 👩‍💻",
+"\t( { foo , 0x1f",
+"  "
+],
+"cursor": [
+1,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "\t} -3\nbar_1\n",
+"keys": "qW4f(vuqR<BS><C-r>a<CR>0<Tab><Esc>3@@1F,",
+"nvim": {
+"e21": 0,
+"cursor": [
+2,
+0
+],
+"ins": 0,
+"lines": [
+"\t} -3",
+"bar_1"
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"\t} -3",
+"bar_1"
+],
+"cursor": [
+2,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  \n} x 0x1f\nFoo. -3\n    ́ 🇳🇱 λx Foo.\n👩‍💻 𐐀x ). 👩‍💻",
+"keys": "qQ\"b>[[2c;c<Esc>q>g_t[@qx <C-v>19t-1T∀}1Ua<Esc><C-a>gI<Down>xx<BS><Esc>",
+"nvim": {
+"lines": [
+"  ",
+"} x 0x1f",
+"Foo. -3",
+"    ́ 🇳🇱 λx Foo.",
+"👩‍💻 𐐀x ). 👩‍💻"
+],
+"ins": 1,
+"e21": 1,
+"mod": 0,
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"  ",
+"} x 0x1f",
+"Foo. -3",
+"    ́ 🇳🇱 λx Foo.",
+"👩‍💻 𐐀x ). 👩‍💻"
+],
+"cursor": [
+3,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "  7 foo\n",
+"keys": "\"-y3F[gp,gU16e<BS>guu\"AdT-$V4]]>1Ra<Left><Esc>qW2guvWS<C-r>a<C-t><C-t><BS><Esc>qf.",
+"nvim": {
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"mod": 0,
+"lines": [
+"  7 foo"
+],
+"e21": 0
+},
+"ours": {
+"lines": [
+"  7 foo"
+],
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "x̀́ ́ -3 ა\n",
+"keys": "<C-v>T[gk$x[]1S<C-t><C-r>\"c<Esc>\"24guu12EgUibr<CR>1ré4i<Right>y .<Esc>",
+"nvim": {
+"lines": [
+"x̀́ ́ -3 ა"
+],
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0
+},
+"ours": {
+"lines": [
+"x̀́ ́ -3 ა"
+],
+"cursor": [
+1,
+12
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "    \n  , 👩‍💻 \"a b\" [y]\n    x𝓝 \"a b\" 'c' \"a b\"\n<z>\n    ́\n  {\n",
+"keys": "C<Esc>Vgo%}xQ4b",
+"nvim": {
+"lines": [
+"    ",
+"  , 👩‍💻 \"a b\" [y]",
+"    x𝓝 \"a b\" 'c' \"a b\"",
+"<z>",
+"    ́",
+"  {"
+],
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 0
+},
+"ours": {
+"lines": [
+"    ",
+"  , 👩‍💻 \"a b\" [y]",
+"    x𝓝 \"a b\" 'c' \"a b\"",
+"<z>",
+"    ́",
+"  {"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "--\n\t0x1f\n👩‍💻 👩‍💻 x\n    [y]\n",
+"keys": "gv4[(gpB\"b<C-r>\"_gvGqWjv<gI <Esc>qc3$<Down><Tab>bb<C-r>a<Esc>ro\"-18<1|gp4r[",
+"nvim": {
+"mod": 0,
+"lines": [
+"--",
+"\t0x1f",
+"👩‍💻 👩‍💻 x",
+"    [y]"
+],
+"cursor": [
+3,
+12
+],
+"e21": 1,
+"ins": 1
+},
+"ours": {
+"lines": [
+"--",
+"\t0x1f",
+"👩‍💻 👩‍💻 x",
+"    [y]"
+],
+"cursor": [
+3,
+24
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  x𝓝 \"a b\" -- 🇳🇱\n    --\n  é foo éa ∀\n    éa 'c' ა\n",
+"keys": "c;y∀<C-d>.<Del><Esc><hr]>1F]A<BS>∀<CR><Esc>P3gEAa <Right><CR>0<Esc>gq4gkC𐐀<CR>cy0<Esc>",
+"nvim": {
+"cursor": [
+4,
+0
+],
+"mod": 0,
+"e21": 1,
+"ins": 0,
+"lines": [
+"  x𝓝 \"a b\" -- 🇳🇱",
+"    --",
+"  é foo éa ∀",
+"    éa 'c' ა"
+]
+},
+"ours": {
+"lines": [
+"  x𝓝 \"a b\" -- 🇳🇱",
+"    --",
+"  é foo éa ∀",
+"    éa 'c' ა"
+],
+"cursor": [
+2,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "} λx\n",
+"keys": "B4Fov|o<Esc>vw<Esc>p\"agqV ",
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"} λx"
+],
+"ins": 0,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"} λx"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "é 0x1f\n  ). 🇳🇱 𐐀x\nFoo. \"a b\" ( {\n",
+"keys": "2d}C<C-d>y,a<Esc>poა<Esc>3BVE3i{Pdwg~~gUUgo",
+"nvim": {
+"mod": 0,
+"ins": 0,
+"cursor": [
+1,
+3
+],
+"e21": 1,
+"lines": [
+"é 0x1f",
+"  ). 🇳🇱 𐐀x",
+"Foo. \"a b\" ( {"
+]
+},
+"ours": {
+"lines": [
+"é 0x1f",
+"  ). 🇳🇱 𐐀x",
+"Foo. \"a b\" ( {"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t-- 7 ẞß , ,\n    <z> ). ( ,\n{ x ა [y]\n  7\n    bar_1 ́ [y] Foo. ,\n-3 ა } ( --\n",
+"keys": "17s.^<Esc>ebVGgEge3Yv\"A3I<Esc>3o0^<CR><Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"mod": 0,
+"lines": [
+"\t-- 7 ẞß , ,",
+"    <z> ). ( ,",
+"{ x ა [y]",
+"  7",
+"    bar_1 ́ [y] Foo. ,",
+"-3 ა } ( --"
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"\t-- 7 ẞß , ,",
+"    <z> ). ( ,",
+"{ x ა [y]",
+"  7",
+"    bar_1 ́ [y] Foo. ,",
+"-3 ა } ( --"
+],
+"cursor": [
+2,
+4
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "\n  0x1f Foo. -- 𐐀x\n",
+"keys": "wi<Esc>c)<Up>é.<Up><C-w><Esc>vlla{1<C-a>PC<C-t>ა<BS><Esc>1[]",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 0,
+"lines": [
+"",
+"  0x1f Foo. -- 𐐀x"
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"",
+"  0x1f Foo. -- 𐐀x"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    ა {\n<z> }\n  <z> , \n    👩‍💻 7\n\t  'c' x𝓝 👩‍💻",
+"keys": "1c[(<CR><Esc>gUt}<C-v>gk3<Esc>C<C-w>y<C-w><Tab><C-r>0<Esc>2I<Down><C-w>.0<BS><Esc>r[])4>_qQ\"b~wqJ",
+"nvim": {
+"lines": [
+"    ა {",
+"<z> }",
+"  <z> , ",
+"    👩‍💻 7",
+"\t  'c' x𝓝 👩‍💻"
+],
+"mod": 0,
+"ins": 0,
+"cursor": [
+2,
+0
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"    ა {",
+"<z> }",
+"  <z> , ",
+"    👩‍💻 7",
+"\t  'c' x𝓝 👩‍💻"
+],
+"cursor": [
+2,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "e21",
+"text": "",
+"keys": "d$\"\"1g~~2gI^0(b<C-t><Esc>2cj<C-t><Esc>]}\"b2>$rx",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 1,
+"e21": 0,
+"lines": [
+""
+]
+},
+"ours": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    -- ́ 0x1f x }\n    𐐀x ́ { \"a b\"\n    --\n    ẞß , λx\n7 ́\n    λx",
+"keys": "<C-v>B[(4{JVJ3Sb^<Up><Esc>Vge4Y2S<C-w><Esc>v0,as\"-gq4gu_",
+"nvim": {
+"mod": 0,
+"ins": 0,
+"lines": [
+"    -- ́ 0x1f x }",
+"    𐐀x ́ { \"a b\"",
+"    --",
+"    ẞß , λx",
+"7 ́",
+"    λx"
+],
+"e21": 1,
+"cursor": [
+6,
+6
+]
+},
+"ours": {
+"lines": [
+"    -- ́ 0x1f x }",
+"    𐐀x ́ { \"a b\"",
+"    --",
+"    ẞß , λx",
+"7 ́",
+"    λx"
+],
+"cursor": [
+1,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+}
+]
