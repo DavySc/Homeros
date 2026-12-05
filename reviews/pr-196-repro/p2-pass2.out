@@ -1,0 +1,89 @@
+--- o|za\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- O|za\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- i|\r|\x1b
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- r\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- GA|\r|\r
+             line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- i|\t|\x7f
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[]
+--- 3A|\r|\x1b
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- GgI|\r|\r
+             line=1 of 2 col=0 mode=1 mod=0 msg=[]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- GgI|\t|\x7f|x|\x1b
+             line=1 of 2 col=0 mode=1 mod=0 msg=[]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- gI|\x16x|\x1b
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+             line=0 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- yyGgI|\x12"|\x1b
+             line=1 of 2 col=0 mode=1 mod=0 msg=[]
+             line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- jS|\r
+             line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- vjc|\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- \x16jI|x\x1b
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- \x16j$A|x\x1b
+             line=0 of 2 col=2 mode=1 mod=0 msg=[]
+             line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- VjI
+             line=0 of 2 col=0 mode=1 mod=0 msg=[]
+--- gi|\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- x|.
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- ix\x1b|.
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- yyp|P|gp|]p
+             line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- J|gJ|>>|~|g~~|\x01
+             line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- ddu|\x12
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- :s/a/b/\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- :normal Ax\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: normal Ax]
+--- :d\r|:m0\r|:t.\r|:>\r
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: d]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: m0]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: t.]
+             line=0 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: >]

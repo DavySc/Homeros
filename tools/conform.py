@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# requirements (design/FEATURES.md): F1.4 F1.9 F2.1 F2.3 F2.4 F2.5
 """Differential test of the Vim keys against Neovim (DESIGN.md, Sources of truth).
 usage: conform.py DRIVER N [seed] [--record FILE | --replay FILE]
 Generates N random key sequences from the supported set on random text, runs

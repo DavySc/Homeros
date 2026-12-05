@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F2.5 */
 /* The system clipboard with 'clipboard' unnamedplus (Davy, 2026-11-18),
    through a fake backend: every yank and delete into the unnamed register,
    "+ or "* sets it, every put of those reads it (Neovim's set_clipboard()

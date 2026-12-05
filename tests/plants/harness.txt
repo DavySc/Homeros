@@ -59,3 +59,16 @@ debug-dirs: an engine reader calls a target function through a prototype of its 
 debug-dirs: the editor's side calls a reader through a prototype of its own~debug-dirs~~src/debug/debug.c~int debug_signs(const Buf *b)¶{~int pdb_planted(void);¶int debug_signs(const Buf *b)¶{¶	(void)pdb_planted();
 main: a mouse key from a tab page's window before its focus came acts on the current one (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (k >= KEY_MOUSE && t != e.tab) return;¶~
 dupes: a mouse key's cell unpacked outside keys.h~dupes~~src/tools/term.c~	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;~	int m = k >= KEY_MOUSE ? KEY_MOUSE_LEFT + (k - KEY_MOUSE) % 32 + 0 * ((k - KEY_MOUSE) / 32 / 4096) : 0;
+stack: a recursion not on the known list~stack~~tests/stack-known.txt~src/tools/match.c:sort 64 tools/match: recurses on the smaller half, so at most log2 of the count¶~
+stack: a variable-length array, a frame gcc cannot bound~stack~~src/loop/timer.c~	long long tn = loop_now();~	long long tn = loop_now();¶	volatile char vla[tn % 7 + 1];¶	vla[0] = 0;¶	tn += vla[0];
+stack: a recursion deep enough to pass the limit~stack~~tests/stack-known.txt~watch_dir 66 ~watch_dir 660 
+stack: a listed recursion that no longer recurses~stack~~tests/stack-known.txt~so at most log2 of the count~so at most log2 of the count¶gone 2 a function that never recurses
+trace: a test cites a requirement FEATURES.md lacks~trace~~tests/test_font.c~requirements (design/FEATURES.md): F1.12~requirements (design/FEATURES.md): F1.12 F1.99
+trace: a requirement's only test no longer names it~trace~~tests/test_tools_dash.c~requirements (design/FEATURES.md): F7.2~requirements (design/FEATURES.md):
+trace: a requirement with a test left on the known list~trace~~tests/test_font.c~requirements (design/FEATURES.md): F1.12~requirements (design/FEATURES.md): F1.12 F1.3
+mcdc: a new condition no test makes true~mcdc~~src/lsp/json.c~	if (depth > DEPTH) return -1;~	if (depth > DEPTH || depth == 7777) return -1;
+mcdc: a test that stops early~mcdc~~tests/test_text.c~int main(void)¶{~int main(void)¶{¶	if (mn == 0) return 0;
+mcdc: a closed gap left on the known list~mcdc~~tests/mcdc-known.txt~this list only shrinks~this list only shrinks¶src/text/text.c ins: not run: never a line
+stack: a recursion under a listed function's name in another file (review of PR 194)~stack~~src/loop/timer.c~long long timer_run(void)¶{¶	long long tn = loop_now();~static int drop(long long n) { volatile char b[4096]; b[0] = (char)n; return n ? drop(n - 1) + b[0] : 0; }¶¶long long timer_run(void)¶{¶	long long tn = loop_now();¶	tn += drop(tn);
+stack: a size for a frame that is not dynamic~stack~~tests/stack-known.txt~src/wl/wl.c:wl_present 512B~src/wl/wl.c:wl_present 512B wl: a dirty byte a row, under 512 rows¶src/loop/timer.c:timer_run 16B
+trace: a requirement id twice in FEATURES.md~trace~~design/FEATURES.md~<a id="F1.2"></a>~<a id="F1.1"></a>
