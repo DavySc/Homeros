@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.7 F4.14 */
 /* Package 17 against magit: every recorded trace (src/git/traces.txt, made
    by src/git/record/ from Emacs 31, magit 4402e97 and evil-collection) is
    replayed on a fresh scratch repository (src/git/mkrepo.sh): after each
