@@ -1,0 +1,12 @@
+diff --git a/src/keys/edit.c b/src/keys/edit.c
+index 2beaedc..e7dab3e 100644
+--- a/src/keys/edit.c
++++ b/src/keys/edit.c
+@@ -550,6 +550,7 @@ static int restart_save, restore_restart;
+    "a<C-O>rx" go back to it once their insert ends */
+ void invoke_edit(int cmdchar, long count, int repl)
+ {
++	if (B->nomodifiable && core_u_save(E, W->line)) return;   /* experiment: reviews/pr-196 */
+ 	restart_save = repl || !stuff_empty() ? restart_edit : 0;
+ 	restart_edit = 0;
+ 	edit_start(cmdchar, count);

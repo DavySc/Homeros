@@ -1,0 +1,30 @@
+--- A\rx\r
+    #1 0x55656f6edd52 in open_line src/keys/edit.c:256
+    #2 0x55656f6f3c2f in ins_eol src/keys/edit.c:334
+SUMMARY: AddressSanitizer: heap-buffer-overflow /usr/include/x86_64-linux-gnu/bits/string_fortified.h:29 in memcpy
+rc=1
+--- GA\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=3 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- i\r\x1b
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=2 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+rc=0
+--- i\t\x7f
+    #1 0x560a395f82a5 in slot src/keys/buf.c:35
+    #2 0x560a395f8c7f in ml_len src/keys/buf.c:50
+SUMMARY: AddressSanitizer: heap-buffer-overflow src/keys/edit.c:404 in ins_bs
+rc=1
+--- A\r\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=4 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- cc\r\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=4 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
