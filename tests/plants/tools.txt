@@ -161,11 +161,25 @@ cmake: the chain followed past a directory without CMakeLists.txt~test TESTS=too
 cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.c~	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}~	for (cur = 0; cur + 1 < np; cur++) {}
 cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
 cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
-cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub == 'b' && fresh())~	if (0)
+cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
 cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].type = i;~	(void)i;
 cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
 cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
 cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
-cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean")) {~	if (0) {
+cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) {~	if (0) {
 make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~			int rel = M.dir && !path_abs(s + f);~			int rel = 0;
 make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);
+cmake: the oldest index-*.json read, not the newest~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, idx) > 0~(!*idx || strcmp(de->d_name, idx) < 0)
+cmake: every configuration's targets, not the build type's~test TESTS=tools_cmake~~src/tools/cmake.c~		if (b.t[cs].n > 1 && strcmp(~		if (0 && strcmp(
+cmake: a library offered as a target~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")~!*get(&c, 0, "type", v, sizeof v)
+cmake: targets in the reply's order, not by name~test TESTS=tools_cmake~~src/tools/cmake.c~	qsort(X, nx, sizeof *X, byname);¶~	(void)byname;¶
+cmake: the target kept across a configure~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].target[0] = 0;   /* the target list may have changed */¶~
+cmake: one target picked from a list of one~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (nx == 1) picked(e, 0);¶~
+cmake: a missing executable run anyway~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (stat(P[cur].exe, &st))~	else if (0 && stat(P[cur].exe, &st))
+cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, P[cur].root, r ? built : NULL);~	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
+cmake: the program run in the editor's directory, not the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	else exec(e, P[cur].root, P[cur].exe);~	else exec(e, ".", P[cur].exe);
+cmake: a file alone run in the editor's directory, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, ".", single); }
+cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].target[0] = 0; running = 0; with_target(e);~P[cur].target[0] = 0; running = 1; with_target(e);
+make: a rerun calls the first run's callback~test TESTS=tools_cmake~~src/tools/make.c~!show(e, 0)) M.done = NULL, run();~!show(e, 0)) run();
+make: the callback called after a failed command~test TESTS=tools_cmake~~src/tools/make.c~	if (!n && M.done) M.done(M.e);~	if (M.done) M.done(M.e);
+term: a program typed into a hidden terminal~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;

@@ -4,6 +4,7 @@
    compiles it alone).  Commands run in :make's buffer (make.c), the
    project's in its root, so SPC c C runs one again and the errors are the
    quickfix list; my-nvim reads the output once the job ends. */
+#include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,8 +14,10 @@
 #include "tools.h"
 #include "core.h"
 #include "file.h"
+#include "json.h"
 #include "make.h"
 #include "str.h"
+#include "term.h"
 
 #ifdef _WIN32
 #define EXE ".exe"
@@ -26,10 +29,17 @@
 
 static const char *const types[] = { "Debug", "RelWithDebInfo", "Release", "MinSizeRel" };
 
-/* The projects seen, each with its build type (my-nvim's projects, keyed
-   by root); P[cur] is the one the picker of build types is for */
-static struct Proj { char root[PATH_MAX]; int type; } *P;
+/* The projects seen, each with its build type and the target to run, its
+   name and executable ("" none yet; my-nvim's projects, keyed by root);
+   P[cur] is the one the pickers and a build's end are for */
+static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX]; int type; } *P;
 static size_t np, cur;
+/* the executables of the last configure (M.targets), sorted by name */
+static struct Exe { char name[256], path[PATH_MAX]; } *X;
+static const char **XN;      /* their names, for the picker */
+static size_t nx;
+static int running;          /* the target picker runs its choice (M.run), not only keeps it */
+static char single[PATH_MAX], singledir[PATH_MAX];   /* the file alone's binary and directory (cpp_run) */
 
 /* vim.fn.executable(name): a file of that name in a directory of $PATH */
 static int on_path(const char *name)
@@ -73,8 +83,8 @@ static int project(Editor *e)
 		struct Proj *q = realloc(P, (np + 1) * sizeof *P);
 		if (!q) return -1;
 		P = q;
-		strcpy(P[np].root, r);
-		P[np++].type = 0;
+		memset(&P[np], 0, sizeof *P);
+		strcpy(P[np++].root, r);
 	}
 	return 0;
 }
@@ -94,6 +104,13 @@ static int fresh(void)
    re-giving one is an error */
 static void configure(Editor *e, Str *c)
 {
+	/* the codemodel reply asked for, which the configure writes */
+	char q[PATH_MAX + 64];
+	snprintf(q, sizeof q, "%s/build/.cmake/api/v1/query/codemodel-v2", P[cur].root);
+	file_mkdirs(q);
+	FILE *f = fopen(q, "w");
+	if (f) fclose(f);
+	P[cur].target[0] = 0;   /* the target list may have changed */
 	int n = fresh();
 	str_addf(c, "cmake -S . -B build -DCMAKE_BUILD_TYPE=%s -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", types[P[cur].type]);
 	if (n && on_path("ninja")) str_addz(c, " -G Ninja");
@@ -105,10 +122,10 @@ static void configure(Editor *e, Str *c)
 }
 
 /* c run in the project's root, or the file's command (root NULL) where
-   the editor is */
-static int run(Editor *e, Str *c, const char *root)
+   the editor is; done once it succeeds */
+static int run(Editor *e, Str *c, const char *root, void (*done)(Editor *e))
 {
-	int r = c->s ? make_run(e, c->s, root) : -1;
+	int r = c->s ? make_run(e, c->s, root, done) : -1;
 	str_free(c);
 	return r;
 }
@@ -119,13 +136,13 @@ static void typed(Editor *e, int i)
 	Str c = { 0 };
 	P[cur].type = i;
 	configure(e, &c);
-	run(e, &c, P[cur].root);
+	run(e, &c, P[cur].root, NULL);
 }
 
 /* ftplugin/cpp.lua's makeprg: file f alone, by the first compiler on
    $PATH, into a binary out of the tree named after f's whole path (as
    Vim's 'undodir' names files; my-nvim adds a hash of it instead) */
-static int alone(Editor *e, const char *f)
+static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 {
 	size_t n = strlen(f);
 	int c = n > 2 && !strcmp(f + n - 2, ".c"), i = 0;
@@ -137,6 +154,10 @@ static int alone(Editor *e, const char *f)
 	strcpy(name + j, EXE);
 	file_stdpath(out, sizeof out, 1, name);
 	file_mkdirs(out);
+	snprintf(single, sizeof single, "%s", out);
+	size_t dn = n;
+	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
+	snprintf(singledir, sizeof singledir, "%.*s", (int)(dn > 1 ? dn - 1 : dn), f);
 	Str s = { 0 };
 	str_addz(&s, k[i % 3]);
 	if (i == 2) {
@@ -149,13 +170,128 @@ static int alone(Editor *e, const char *f)
 		str_addz(&s, " -o");
 		quote(&s, out);
 	}
-	return run(e, &s, NULL);
+	return run(e, &s, NULL, done);
 }
+
+/* program exe started in the terminal's shell in directory dir */
+static void exec(Editor *e, const char *dir, const char *exe)
+{
+	Str c = { 0 };
+#ifdef _WIN32
+	str_addz(&c, "cd /d");
+#else
+	str_addz(&c, "cd");
+#endif
+	quote(&c, dir);
+	str_addz(&c, " &&");
+	quote(&c, exe);
+	str_addz(&c, "\r");
+	if (c.s) term_type(e, c.s);
+	str_free(&c);
+}
+
+static void ran(Editor *e) { exec(e, singledir, single); }
+
+/* A file of the File API reply in dir, parsed: 0, or -1 */
+typedef struct { char *s; Jtok *t; int cap; } Js;
+static int load(Js *j, const char *dir, const char *name)
+{
+	char f[2 * PATH_MAX];
+	size_t n;
+	FileId id;
+	free(j->s);
+	j->s = NULL;
+	snprintf(f, sizeof f, "%s/%s", dir, name);
+	return file_load(f, &j->s, &n, &id) || json_parse(j->s, n, &j->t, &j->cap) < 1 ? -1 : 0;
+}
+
+/* member key of object o of j, a string, into v (n bytes); "" if it is not one */
+static const char *get(const Js *j, int o, const char *key, char *v, size_t n)
+{
+	int i = json_get(j->s, j->t, o, key);
+	*v = 0;
+	if (i >= 0 && j->t[i].type == 's' && j->t[i].z - j->t[i].a < n) json_str(j->s, j->t, i, v);
+	return v;
+}
+
+static int byname(const void *a, const void *b) { return strcmp(((const struct Exe *)a)->name, ((const struct Exe *)b)->name); }
+
+/* M.targets: the executables CMake's File API reply names, from its newest
+   index-*.json through the codemodel to each target; with a multi-config
+   generator only the build type's configuration */
+static void targets(void)
+{
+	static Js a, b, c;
+	char reply[PATH_MAX + 64], idx[256] = "", v[PATH_MAX];
+	snprintf(reply, sizeof reply, "%s/build/.cmake/api/v1/reply", P[cur].root);
+	nx = 0;
+	DIR *d = opendir(reply);
+	for (struct dirent *de; d && (de = readdir(d)); )
+		if (!strncmp(de->d_name, "index-", 6) && strlen(de->d_name) < sizeof idx && strcmp(de->d_name, idx) > 0) strcpy(idx, de->d_name);
+	if (d) closedir(d);
+	if (!*idx || load(&a, reply, idx)) return;
+	int o = json_get(a.s, a.t, 0, "objects"), i = -1, cs;
+	for (int k = 0; (i = json_at(a.t, o, k)) >= 0 && strcmp(get(&a, i, "kind", v, sizeof v), "codemodel"); k++) {}
+	if (i < 0 || load(&b, reply, get(&a, i, "jsonFile", v, sizeof v)) || (cs = json_get(b.s, b.t, 0, "configurations")) < 0) return;
+	for (int k = 0, cfg; (cfg = json_at(b.t, cs, k)) >= 0; k++) {
+		if (b.t[cs].n > 1 && strcmp(get(&b, cfg, "name", v, sizeof v), types[P[cur].type])) continue;
+		int ts = json_get(b.s, b.t, cfg, "targets");
+		for (int m = 0, r; (r = json_at(b.t, ts, m)) >= 0; m++) {
+			if (load(&c, reply, get(&b, r, "jsonFile", v, sizeof v)) || strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")) continue;
+			int art = json_at(c.t, json_get(c.s, c.t, 0, "artifacts"), 0);
+			char name[256];
+			if (art < 0 || !*get(&c, 0, "name", name, sizeof name) || !*get(&c, art, "path", v, sizeof v)) continue;
+			size_t x = 0;
+			while (x < nx && strcmp(X[x].name, name)) x++;
+			if (x < nx) continue;
+			struct Exe *q = realloc(X, (nx + 1) * sizeof *X);
+			const char **qn = realloc(XN, (nx + 1) * sizeof *XN);
+			if (q) X = q;
+			if (qn) XN = qn;
+			if (!q || !qn) return;
+			strcpy(X[nx].name, name);
+			snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
+		}
+	}
+	qsort(X, nx, sizeof *X, byname);
+	for (size_t x = 0; x < nx; x++) XN[x] = X[x].name;
+}
+
+/* The target kept (M.with_target): run (running) or only said */
+static void use(Editor *e)
+{
+	struct stat st;
+	if (!running) core_msg(e, "cmake: target %s", P[cur].target);
+	else if (stat(P[cur].exe, &st)) core_msg(e, "cmake: %s does not exist", P[cur].exe);
+	else exec(e, P[cur].root, P[cur].exe);
+}
+
+static void picked(Editor *e, int i)
+{
+	snprintf(P[cur].target, sizeof P->target, "%s", X[i].name);
+	snprintf(P[cur].exe, sizeof P->exe, "%s", X[i].path);
+	use(e);
+}
+
+/* M.with_target: the target kept, the only one, or the one picked */
+static void with_target(Editor *e)
+{
+	if (*P[cur].target) { use(e); return; }
+	targets();
+	if (!nx) core_msg(e, "cmake: no executable targets (run :CMake configure)");
+	else if (nx == 1) picked(e, 0);
+	else tools_select(e, "CMake target", XN, (int)nx, picked);
+}
+
+static void built(Editor *e) { running = 1; with_target(e); }
 
 int tools_cmake(Editor *e, const char *sub)
 {
+	int r = sub && !strcmp(sub, "run");   /* SPC m r */
 	if (project(e)) {
-		if (!sub && e->buf->path) return alone(e, e->buf->full);
+		/* cpp_run: written first, then compiled, then run where it is */
+		if (r && e->buf->path && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+		if ((!sub || r) && e->buf->path) return alone(e, e->buf->full, r ? ran : NULL);
 		core_msg(e, "cmake: no CMakeLists.txt above this buffer");
 		return -1;
 	}
@@ -163,11 +299,15 @@ int tools_cmake(Editor *e, const char *sub)
 	const char *t = types[P[cur].type];
 	Str c = { 0 };
 	if (!strcmp(sub, "type")) return tools_select(e, "CMake build type", types, 4, typed);
-	if (!strcmp(sub, "info")) { core_msg(e, "root: %s  build: %s/build  type: %s", P[cur].root, P[cur].root, t); return 0; }
+	if (!strcmp(sub, "info")) {
+		core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
+		return 0;
+	}
+	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
 	if (!strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
-	if (strcmp(sub, "build") && strcmp(sub, "clean")) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
+	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
 	/* M.build: configure first without a cache */
-	if (*sub == 'b' && fresh()) configure(e, &c), str_addz(&c, " && ");
+	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
 	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
-	return run(e, &c, P[cur].root);
+	return run(e, &c, P[cur].root, r ? built : NULL);
 }

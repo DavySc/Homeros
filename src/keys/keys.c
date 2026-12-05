@@ -142,7 +142,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" },
-	{ " mg", "C++: configure" }, { " mm", "C++: build" },
+	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
@@ -587,7 +587,7 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
-		case 'm': tools_cmake(e, m[2] == 'm' ? NULL : m[2] == 'g' ? "configure" : "type"); break;
+		case 'm': tools_cmake(e, m[2] == 'm' ? NULL : m[2] == 'g' ? "configure" : m[2] == 'r' ? "run" : m[2] == 't' ? "target" : "type"); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':

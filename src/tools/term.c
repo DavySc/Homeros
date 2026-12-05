@@ -106,6 +106,14 @@ static void send(int k)
 	ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });
 }
 
+int term_type(Editor *e, const char *line)
+{
+	if (!T.t && start(box(e))) return -1;
+	T.open = 1;
+	core_changed = 1;
+	return proc_write(T.id, line, strlen(line));
+}
+
 int term_key(Editor *e, int k)
 {
 	if (k == KEY_CTRL_DOT) {

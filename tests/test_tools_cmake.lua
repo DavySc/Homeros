@@ -4,9 +4,11 @@
 -- usage: MYNVIM=path/to/my-nvim nvim --headless --clean -l tests/test_tools_cmake.lua > tests/test_tools_cmake.txt
 -- A line "> what ..." is a step: "tools" names the programs on $PATH (no
 -- others), "edit" opens a file, "cmd" runs :CMake with its argument, "key"
--- types SPC m and its key, "files" makes empty files, "pick" is the picker's choice.  The lines
+-- types SPC m and its key, "files" makes empty files, "write" a file
+-- holding its third word, "exe" a program that logs how it ran, "pick" is the picker's choice.  The lines
 -- after it are what the step ran, "directory|argv" ($T the test's
--- directory, a single file's binary OUT), and "! message" for an error.
+-- directory, a single file's binary OUT), "! message" for what it said
+-- and "? select" where a picker opened.
 local my = assert(os.getenv('MYNVIM'), 'MYNVIM=path/to/my-nvim')
 package.path = my .. '/lua/?.lua;' .. package.path
 local T = vim.fn.resolve(vim.fn.tempname())
@@ -23,15 +25,23 @@ local files = { 'p/CMakeLists.txt', 'p/src/CMakeLists.txt', 'p/src/deep/x.cpp', 
 for _, f in ipairs(files) do put(f) end
 local function rel(s) return (s:gsub(vim.pesc(T), '$T')) end
 local pick
-vim.notify = function(m, l) if l and l >= vim.log.levels.WARN then say('! ' .. m) end end
-vim.ui.select = function(items, _, cb) cb(items[pick]) end
+-- what it says, but its progress lines and :CMake info's lines
+vim.notify = function(m)
+	if not (m:match('%.%.%.$') or m:match(' ok$') or m:match('^root:') or m:match('^cpp: compiling')) then say('! ' .. rel(m)) end
+end
+vim.ui.select = function(items, _, cb) say('? select') cb(items[pick]) end
 vim.system = function(cmd, o, cb)
-	local a = {}
-	for i, s in ipairs(cmd) do a[i] = s == o.cwd and '.' or s == o.cwd .. '/build' and 'build' or s end
-	say(rel(o.cwd) .. '|' .. table.concat(a, ' '))
+	local a, cwd = {}, o.cwd or T
+	for i, s in ipairs(cmd) do a[i] = s == cwd and '.' or s == cwd .. '/build' and 'build' or rel(s) end
+	say((rel(cwd) .. '|' .. table.concat(a, ' ')):gsub('%-o %S+', '-o OUT'))
 	if cmd[2] == '-S' then put(rel(o.cwd):sub(4) .. '/build/CMakeCache.txt') end
 	cb({ code = 0, stdout = '', stderr = '' })
 end
+-- the program run in a terminal: an executable of the File API reply, or
+-- the file alone's (OUT)
+Snacks = { terminal = { open = function(cmd, o)
+	say(rel(o.cwd) .. '|' .. (cmd[1]:match('/cpp/') and 'OUT' or rel(cmd[1])))
+end } }
 rawset(vim.cmd, 'make', function()
 	say(rel(T) .. '|' .. rel(vim.bo.makeprg):gsub('%-o %S+', '-o OUT'):gsub('/Fe:.*', 'OUT'))
 end)
@@ -50,6 +60,11 @@ local function step(s)
 			vim.fn.writefile({ '#!/bin/sh' }, T .. '/bin/' .. w[i])
 			vim.fn.setfperm(T .. '/bin/' .. w[i], 'rwxr-xr-x')
 		end
+	elseif w[1] == 'files' then
+		for i = 2, #w do put(w[i]) end
+	elseif w[1] == 'write' or w[1] == 'exe' then
+		put(w[2])
+		vim.fn.writefile({ w[3] }, T .. '/' .. w[2])
 	elseif w[1] == 'edit' then
 		vim.cmd.edit(T .. '/' .. w[2])
 		dofile(my .. '/ftplugin/cpp.lua')
@@ -71,6 +86,24 @@ for _, s in ipairs({
 	'edit p/CMakeLists.txt', 'cmd clean', 'tools g++ gcc clang', 'edit r/w.cpp', 'cmd build', 'cmd', 'key m',
 	'edit r/z.c', 'key m', 'edit r/v.h', 'key m', 'tools cmake clang++ clang', 'edit r/w.cpp', 'key m',
 	'edit r/z.c', 'key m',
+	-- the File API reply: p has three targets, one a library, and an older
+	-- index naming no codemodel; q two configurations
+	'tools cmake ninja g++ gcc',
+	'write p/build/.cmake/api/v1/reply/index-2026-01-01T00-00-00-0000.json {"objects":[]}',
+	'write p/build/.cmake/api/v1/reply/index-2026-02-01T00-00-00-0000.json {"objects":[{"kind":"cache","jsonFile":"c.json"},{"kind":"codemodel","jsonFile":"m.json"}]}',
+	'write p/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"zeta","jsonFile":"t3.json"},{"name":"lib","jsonFile":"t2.json"},{"name":"hello","jsonFile":"t1.json"}]}]}',
+	'write p/build/.cmake/api/v1/reply/t1.json {"name":"hello","type":"EXECUTABLE","artifacts":[{"path":"src/hello"}]}',
+	'write p/build/.cmake/api/v1/reply/t2.json {"name":"lib","type":"STATIC_LIBRARY","artifacts":[{"path":"liblib.a"}]}',
+	'write p/build/.cmake/api/v1/reply/t3.json {"name":"zeta","type":"EXECUTABLE","artifacts":[{"path":"zeta"}]}',
+	'exe p/build/src/hello',
+	'write q/a/b/build/.cmake/api/v1/reply/index-1.json {"objects":[{"kind":"codemodel","jsonFile":"m.json"}]}',
+	'write q/a/b/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"qa","jsonFile":"a.json"}]},{"name":"MinSizeRel","targets":[{"name":"qb","jsonFile":"b.json"}]}]}',
+	'write q/a/b/build/.cmake/api/v1/reply/a.json {"name":"qa","type":"EXECUTABLE","artifacts":[{"path":"qa"}]}',
+	'write q/a/b/build/.cmake/api/v1/reply/b.json {"name":"qb","type":"EXECUTABLE","artifacts":[{"path":"bin/qb"}]}',
+	'exe q/a/b/build/bin/qb',
+	'edit p/src/deep/x.cpp', 'pick 1', 'key r', 'key r', 'pick 2', 'key t', 'key r', 'cmd target', 'pick 1', 'key t',
+	'key r', 'key g', 'pick 2', 'key r', 'edit q/a/b/y.cpp', 'key r', 'key t',
+	'files s/CMakeLists.txt s/a.cpp', 'edit s/a.cpp', 'key r', 'key t', 'edit r/w.cpp', 'key r',
 }) do
 	step(s)
 end

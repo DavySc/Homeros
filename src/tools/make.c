@@ -31,6 +31,7 @@ static struct {
 	Err *q; size_t nq, cap;    /* the quickfix list */
 	long cur;                  /* the entry ]q and [q left, -1 none yet */
 	int list;                  /* the buffer shows tools_locs' list, not the command's output */
+	void (*done)(Editor *e);   /* called once the command ends with 0 (make_run's), NULL on a rerun */
 } M = { .proc = -1, .cur = -1 };
 
 static Buf *buf(void) { return M.nr ? core_buf_find(M.e, M.nr) : NULL; }
@@ -122,6 +123,7 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 	int k = n ? snprintf(t, sizeof t, "\nCompilation exited abnormally with code %d\n", (int)n)
 	          : snprintf(t, sizeof t, "\nCompilation finished\n");
 	put(t, (size_t)k);
+	if (!n && M.done) M.done(M.e);
 }
 
 /* The buffer in a window below the current one, the cursor staying
@@ -156,11 +158,12 @@ static int run(void)
 	return -1;
 }
 
-int tools_make(Editor *e, const char *cmd) { return make_run(e, cmd, NULL); }
+int tools_make(Editor *e, const char *cmd) { return make_run(e, cmd, NULL, NULL); }
 
-int make_run(Editor *e, const char *cmd, const char *dir)
+int make_run(Editor *e, const char *cmd, const char *dir, void (*done)(Editor *e))
 {
 	M.e = e;
+	M.done = done;
 	if (cmd && *cmd) {
 		char *c = strdup(cmd), *d = dir ? strdup(dir) : NULL;
 		if (!c || (dir && !d)) { free(c); return -1; }
@@ -177,7 +180,7 @@ const char *tools_make_last(void) { return M.cmd; }
 
 void tools_written(Editor *e, Buf *b)
 {
-	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && !M.list && !show(e, 0)) run();
+	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && !M.list && !show(e, 0)) M.done = NULL, run();
 }
 
 void tools_locs(Editor *e, const LspLoc *v, int n, int list)
