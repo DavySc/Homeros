@@ -173,7 +173,7 @@ keys: SPC u p only turns conceal off (test_keys_map)~test TESTS=keys_map~~src/ke
 keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(*m != 'c' || is_ft(".org")) && ~
 keys: a map's edit joins the previous command's undo step (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */~
 keys: ciT steps forward as cit does (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~org_cycle(m[2] == 't' ? 1 : -1)~org_cycle(1)
-keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map)~test TESTS=keys_map~~src/keys/ops.c~		+ (l.tm_hour - g.tm_hour) * 60 + l.tm_min - g.tm_min;~		;
+keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map)~test TESTS=keys_map~~src/date/date.c~		+ (l.tm_hour - g.tm_hour) * 60 + l.tm_min - g.tm_min;~		;
 keys: @. counts as an executing register, so its yank does not flash (test_keys_flash)~test TESTS=keys_flash~~src/keys/ops.c~		typebuf_ins(k, n);¶		return 1;~		typebuf_ins(k, n);¶		E->ks.executing = regname;¶		return 1;
 keys: Ctrl-C does not stop a search or a :s (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~	if (!growth() || (!re_deadline && loop_breakcheck())) return -1;~	if (!growth()) return -1;
 keys: an interrupted search says E363, not Interrupted (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~core_msg(E, loop_int ? "Interrupted" : ~core_msg(E, 0 ? "Interrupted" : 
@@ -374,6 +374,8 @@ keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/ke
 keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: a 4-key map overflows the typed keys~test TESTS=keys_map~~src/keys/keys.c~static int lead[4], nlead;~static int lead[3], nlead;
+keys: SPC o a m runs the agenda unprompted~test TESTS=keys_map~~src/keys/keys.c~			if (m[3] == 'm' || m[3] == 'M') cmdline~			if (0) cmdline
 keys: Racket's body indent under a 'lispwords' word is lost (recorded traces)~test TESTS=~~src/keys/motion.c~&& lisp_match(s + i + 1)) return amount + 2;~&& lisp_match(s + i + 1)) return amount;
 keys: get_lisp_indent() ignores a line above at the same depth (recorded traces)~test TESTS=~~src/keys/motion.c~		if (parencount == 0) return get_indent(k);~		if (parencount == 1 << 30) return get_indent(k);
 keys: get_lisp_indent() aligns under the first element, not the second (recorded traces)~test TESTS=~~src/keys/motion.c~	return !s[i] || s[i] == ';' ? firsttry : amount;~	return firsttry;
@@ -401,6 +403,7 @@ keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test T
 keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
+keys: the replay after SPC o a and no agenda key copies three of its four keys (UBSan, PR 203 review) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~l[sizeof lead / sizeof *lead];~l[3];
 keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;~	else if (W->vc.ok) W->vc.v = (size_t)want;
 keys: a CTRL-O after the jump list dropped an entry before its index keeps the index (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		if (w->jumpidx == from) w->jumpidx = to;~		;
 keys: an undo step does not mark the jump (test_keys_ex)~test TESTS=keys_ex~~src/core/core.c~	core_setpcmark(e);¶	size_t n = core_lines(e);~	size_t n = core_lines(e);

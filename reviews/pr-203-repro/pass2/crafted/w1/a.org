@@ -1,0 +1,4 @@
+#+TODO: OPEN | SHUT
+* OPEN a
+* TODO b
+* SHUT c

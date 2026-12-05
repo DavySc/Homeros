@@ -1,7 +1,7 @@
 /* file.h and the core's save path: bytes survive a load and save unchanged
    (no final newline, CRLF, a BOM, invalid UTF-8, an empty file); an outside
    change since load is never overwritten unasked (Save.tla Check); :w!
-   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_root finds the project; file_remove removes; mode and symlinks kept; a new
+   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_list sorts as Emacs; file_root finds the project; file_remove removes; mode and symlinks kept; a new
    file follows the umask; the empty buffer writes nothing. */
 #include <dirent.h>
 #include <errno.h>
@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "str.h"
 
 static char dir[] = "/tmp/homeros-test-XXXXXX", path[256];
 
@@ -40,6 +41,9 @@ static int only_one_file(void)
 	return k == 1;
 }
 
+static int listed(void *ctx, const char *name, int kind) { return str_addf(ctx, "%s:%d,", name, kind); }
+static int stop(void *ctx, const char *name, int kind) { (void)ctx; (void)name; (void)kind; return 7; }
+
 static void roundtrip(const char *s, size_t n)
 {
 	Editor e;
@@ -67,6 +71,8 @@ int main(void)
 	file_stdpath(f, sizeof f, 2, "/s.md");
 	CHECK(!strcmp(f, "/h/.config/homeros/s.md"));
 	if (x) setenv("XDG_CONFIG_HOME", x, 1); else unsetenv("XDG_CONFIG_HOME");
+	/* file_home: $HOME, "" without it (USERPROFILE is Windows's only) */
+	CHECK(!strcmp(file_home(), "/h") && !unsetenv("HOME") && !strcmp(file_home(), ""));
 	if (h) setenv("HOME", h, 1);
 
 	roundtrip("a\nb\n", 4);
@@ -129,6 +135,25 @@ int main(void)
 	   a final CR stay */
 	char m[] = "a\r\nb\nc\rd\r\n\r";
 	CHECK(file_crlf(m, sizeof m - 1) == 9 && !memcmp(m, "a\nb\nc\rd\n\r", 9));
+
+	/* file_list: byte order, a directory's name as if '/' followed it (so
+	   "a-b/" "a.org" "a/"), a link to a directory kind 2 */
+	{
+		char q[300];
+		const char *mk[] = { "l/.h/x", "l/a/x", "l/a-b/x" };
+		for (int i = 0; i < 3; i++) { snprintf(q, sizeof q, "%s/%s", dir, mk[i]); file_mkdirs(q); }
+		const char *f[] = { "l/a.org", "l/b" };
+		for (int i = 0; i < 2; i++) { snprintf(q, sizeof q, "%s/%s", dir, f[i]); put(q, "", 0); }
+		snprintf(q, sizeof q, "%s/l/k", dir);
+		CHECK(!symlink("a", q));
+		Str got = { 0 };
+		snprintf(q, sizeof q, "%s/l", dir);
+		CHECK(file_list(q, listed, &got) == 0 && got.s && !strcmp(got.s, ".h:1,a-b:1,a.org:0,a:1,b:0,k:2,"));
+		CHECK(file_list(q, stop, NULL) == 7 && file_list("/nonexistent", stop, NULL) == -1);
+		str_free(&got);
+		const char *rm[] = { "l/k", "l/a.org", "l/b", "l/.h", "l/a", "l/a-b", "l" };
+		for (int i = 0; i < 7; i++) { snprintf(q, sizeof q, "%s/%s", dir, rm[i]); if (unlink(q)) rmdir(q); }
+	}
 
 	/* file_root: the nearest directory above with a mark, else the file's
 	   own (-1) */

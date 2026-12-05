@@ -1,0 +1,49 @@
+1 caught org-agenda: a deadline's warning prefix one column short
+2 caught org-agenda: a past scheduled entry's count unpadded
+3 caught org-agenda: a habit's graph without today's mark
+4 caught org-agenda: the time grid on every day
+5 caught org-agenda: the clock log's entries dropped
+6 caught org-agenda: a day's entries not in file order (the counting sort unstable)
+7 caught org-agenda: a match's entries not sorted by priority
+8 caught org-agenda: <> on times as not equal, not Org's =
+9 caught org-agenda: an empty piece between bars matches all, not Org's error
+10 caught org-agenda: a "nil" category kept as nil, not "???"
+11 caught org-agenda: archived subtrees shown
+12 caught org-agenda: commented subtrees shown
+13 caught org-agenda: no :: between inherited and own tags
+14 caught org-agenda: /! takes done entries too
+15 caught org-agenda: the TODO list takes done keywords
+16 caught org-agenda: hidden directories under the org directory read
+17 caught org-agenda: a directory's own files before its subdirectories'
+18 caught org-agenda: an open buffer's unsaved text not read
+19 caught org-agenda: f moves one day in the week view
+20 caught org-agenda: RET to the line's start, not the entry's marker
+21 caught org-agenda: the agenda opens on its header, not today's line
+22 caught org-agenda: an agenda with no entries copies from a NULL list
+23 caught org-agenda: vw from a day outside this week goes to today's week
+24 caught org-agenda: DOS line ends kept
+25 caught org-agenda: links to directories followed
+26 caught org-agenda: .ORG files not read
+27 caught org-agenda: RET on a date line goes to a file
+28 caught org-agenda: f and b in the TODO list taken
+29 caught org-agenda: r goes to today's line
+30 caught org-agenda: an unreadable file ends the list
+31 caught org-agenda: agenda keys taken in Visual mode
+32 caught org-agenda: a failed refresh keeps the old lines for RET
+33 caught org-agenda: warning days of a month 30, not 30.4
+34 caught org-agenda: hour repeater: closest date without the missed days
+35 caught org-agenda: prefer past never takes the later date
+36 caught org-agenda: habit urgency without the deadline-day bonus
+37 caught org-agenda: habit with deadline repeat equal to the repeat accepted
+38 caught org-agenda: time before a bracket taken out of the text
+39 caught org-agenda: ISO week from Wednesday
+40 caught org-agenda: default priority C in a match
+41 caught org-agenda: a month is 30 days in a match's time
+42 caught org-agenda: a link's hidden parts take columns in the habit graph
+43 caught org-agenda: sixteen file tags at most
+44 NOBUILD org-agenda: a link's hidden ]] counted in the habit graph's column
+45 caught org-agenda: a repeater's digits at the end of a file read past it (fuzz_org_agenda) | \3770 0-11-15 Sat 10:0\377\377\3770 .+1 / artifact_prefix='build/fuzz/'; Test unit written to build/fuzz/crash-584b8d1c9439da87e75c2d11f84d902090d83f33 / Base64: JIAAKmT///////8HYQAAKiBUT0RPIGEgOng6ClNDSEVEVUxFRDogPDQwNTAtMTEtMTUgU2F0IDEwOjD///8wIDAtMTEtMTUgU2F0IDEwOjD///8wIC4rMQ== / FAIL fuzz_org_agenda / 
+46 caught org-agenda: a too long match cut
+47 caught org-agenda: a headline's parent one before its own
+48 caught keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map) | FAIL test_keys_map / 
+49 caught keys: the replay after SPC o a and no agenda key copies three of its four keys (UBSan, PR 203 review) (test_keys_map) | FAIL test_keys_map / 

@@ -1,0 +1,6 @@
+#+FILETAGS: a b:c
+* TODO [#a] h :x::y:
+* TODO [#A] z
+* TODO [#7] q
+* TODO [#64] q
+* TODO [#65] q

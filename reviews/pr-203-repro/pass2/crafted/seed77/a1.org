@@ -1,0 +1,41 @@
+#+CATEGORY: a-very-long-category
+* [#C] [1/2] 8:00-9:30 [[a][b]] [[https://example.org/x][a long description of a link]] :é:x:
+SCHEDULED: <2025-11-07 Fri 17:00 +1d> :PROPERTIES:
+:PROPERTIES:
+:STYLE: habit
+:END:
+** WAIT COMMENT 24:30 Call
+SCHEDULED: <2025-11-03 Mon --3h>
+#+CATEGORY: inner
+:LOGBOOK:
+CLOCK: [2025-11-24 Mon 03:37]--[2025-11-24 Mon 18:49] =>  1:30
+- State "CANCELLED"  from "NEXT"       [2024-11-28 Thu]
+- State "NEXT"       from "NEXT"       [2025-11-24 Mon]
+:END:
+#+begin_src C
+<2025-11-04 Tue 15:15>---<2025-11-10 Mon 18:30>
+#+end_src
+* NEXT x
+SCHEDULED: <2025-11-10 Mon 1:30> :PROPERTIES:
+<2025-11-05 Wed>---<2025-11-07 Fri>
+CLOSED: [2026-08-27 Thu]
+x 10:00
+  see [2025-11-26 Wed 20:00] x
+** [#5] TODO :x:   :x:
+DEADLINE: <2025-08-02 Sat -3y>
+:LOGBOOK:
+CLOCK: [2025-11-19 Wed 06:47]--[2025-11-19 Wed 03:27] =>  1:30
+CLOCK: [2025-11-06 Thu 10:51]--[2025-11-06 Thu 07:56] =>  1:30
+- a note
+:END:
+* TODO   x
+  CLOSED: [2025-11-11 Tue] SCHEDULED: <2025-11-05 --3h> DEADLINE: <2025-11-15 Sat .+7y>
+** CANCELLED TODO 12:30pm  :x:
+DEADLINE: <2025-11-07 Fri 20:15 -3y>
+: <2025-11-24 Mon>
+# [2025-11-08 Sat]
+| a | <2025-11-07 Fri> |
+see <2025-11-03 Mon> x
+* [#B] 8:00-9:30 [#B] x:y	:x:ARCHIVE:
+- [2025-11-23 Sun] x
+: <2025-11-14 Fri>

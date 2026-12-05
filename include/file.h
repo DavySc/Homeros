@@ -75,6 +75,9 @@ int  file_watch_read(int fd, const char *path, const FileId *id);
    %LOCALAPPDATA%\homeros for config (an XDG variable set there wins, as in
    Neovim). */
 void file_stdpath(char *f, size_t n, int which, const char *name);
+/* The home directory, ~: $HOME, else on Windows %USERPROFILE% (Emacs's
+   w32 startup sets HOME from it); "" when neither is set, never NULL. */
+const char *file_home(void);
 /* mkdir -p of the directories in f (a file's path; '\\' also on Windows), mode
    0700; f is unchanged after.  A directory that cannot be made shows as the
    file's open failing. */
@@ -93,6 +96,13 @@ int  file_full(const char *path, char *out);
    above it holding one of marks (".git": lspconfig's root_pattern,
    projectile's root); 0, or -1 with out the file's own directory. */
 int  file_root(const char *file, const char *const *marks, char *out);
+/* fn(ctx, name, kind) for each entry of directory dir but . and .., kind 0
+   a file (or a link to one), 1 a directory, 2 a link to a directory, in
+   byte order with a directory's name as if '/' followed it, as Emacs's
+   file-name-all-completions names them and directory-files-recursively
+   sorts them (string<); a caller recurses itself.  0, -1 when dir cannot be
+   read, or fn's nonzero return, which stops the listing. */
+int  file_list(const char *dir, int (*fn)(void *ctx, const char *name, int kind), void *ctx);
 
 /* Crash journal (Vim's swap file; Neovim's place for it): the buffer as it
    was when journalling started (its base: the bytes, the core's state flags
