@@ -1,0 +1,21 @@
+caught        core: a change in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_ed
+caught        core: undo in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_edit(&
+caught        core: core_u_save records in a nomodifiable buffer: ==9970==ERROR: AddressSanitizer: requested allocation 
+caught        keys: Delete at the end of the last line keeps redo (recorded traces): 
+caught        keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (re
+caught        keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to
+caught        keys: o in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "
+caught        keys: O in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "
+caught        keys: i, a, A and I in a nomodifiable buffer go on to Insert mode: tests/test_tools_make.c:86: CHECK(strst
+caught        keys: R in a nomodifiable buffer goes on to Replace mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, 
+caught        keys: c, s and S in a nomodifiable buffer go on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e
+caught        keys: Insert mode in a nomodifiable buffer makes changes after E21 (stop_arrow): tests/test_tools_make.c:8
+caught        keys: Enter in Insert mode opens a line after E21: tests/test_tools_make.c:87: CHECK(e.win->line == at && 
+caught        keys: block A past a short line in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:9
+caught        keys: block I past the end in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:97: CH
+caught        keys: a refused block A leaves the cursor on the NUL: tests/test_tools_make.c:97: CHECK(strstr(e.msg, "E21
+caught        keys: stop_arrow lets a typed character through (insert_key): tests/test_tools_make.c:113: CHECK(e.win->li
+caught        keys: an empty change (op_delete's empty motion) reports success after E21: tests/test_tools_make.c:112: C
+caught        keys: c in an empty nomodifiable buffer goes on: tests/test_tools_make.c:200: CHECK(strstr(e.msg, "E21") &
+caught        keys: stop_arrow keeps refusing after a cursor key once E21 was given: tests/test_tools_make.c:113: CHECK(
+caught        keys: a refused linewise put moves the cursor past the last line: tests/test_tools_make.c:113: CHECK(e.win
