@@ -1,0 +1,6 @@
+ * tag ::  [ ]x tag ::
++ [x] [50%]  [@5]
+a. [X]  [ ]x [X]  [@5]
+   more [X] text
+3. [@5]  [X]  word [/]
+   more [X] text

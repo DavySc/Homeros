@@ -14,6 +14,8 @@
 #include "uni.h"
 #include "class.h"
 #include "grid.h"
+#include "match.h"
+#include "priv.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +37,8 @@ static size_t upto(size_t p, size_t e, int c)   /* the first c in [p, e), else e
 }
 static size_t eol(size_t p) { return upto(p, N, '\n'); }
 static size_t nextl(size_t p) { p = eol(p); return p < N ? p + 1 : N; }
-static size_t bol(size_t p) { while (p > 0 && S[p - 1] != '\n') p--; return p; }
+size_t org_bol(const char *s, size_t p) { while (p > 0 && s[p - 1] != '\n') p--; return p; }
+static size_t bol(size_t p) { return org_bol((const char *)S, p); }
 static size_t prevl(size_t p) { p = bol(p); return p > 0 ? bol(p - 1) : 0; }   /* forward-line -1 */
 static int ateol(size_t p) { return p >= N || S[p] == '\n'; }
 static int blank(size_t p) { return p < N && (S[p] == ' ' || S[p] == '\t'); }
@@ -48,16 +51,22 @@ static size_t back(size_t p) { while (p > 0 && ws(p - 1)) p--; return p; }
    (line-beginning-position)) */
 static size_t after(size_t p, size_t lim) { p = fwd(p, lim); return p >= N ? N : bol(p); }
 
-static int up(int c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+int org_up(int c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+static int alpha(size_t p) { return p < N && org_up(S[p]) >= 'A' && org_up(S[p]) <= 'Z'; }
 /* case-insensitive literal (case-fold-search t) */
 static int lit(size_t p, const char *k)
 {
-	for (; *k; k++, p++) if (p >= N || up(S[p]) != up((unsigned char)*k)) return 0;
+	for (; *k; k++, p++) if (p >= N || org_up(S[p]) != org_up((unsigned char)*k)) return 0;
+	return 1;
+}
+static int is(size_t p, const char *k)   /* a loop, not strlen and memcmp: most calls fail at once */
+{
+	for (; *k; k++, p++) if (p >= N || S[p] != (unsigned char)*k) return 0;
 	return 1;
 }
 static int same(size_t a, size_t b, size_t n)
 {
-	for (size_t i = 0; i < n; i++) if (up(S[a + i]) != up(S[b + i])) return 0;
+	for (size_t i = 0; i < n; i++) if (org_up(S[a + i]) != org_up(S[b + i])) return 0;
 	return 1;
 }
 /* whitespace syntax in Org's syntax table, measured: \t \n \f \r space,
@@ -79,15 +88,13 @@ static size_t key(size_t b, size_t e)
 	size_t z;
 	return b < e && S[b] == ':' && (z = run(b + 1)) >= b + 3 && S[z - 1] == ':' && (z == e || blank(z)) ? z : 0;
 }
-/* is c in a class.h table (sorted, disjoint ranges)? */
-static int in(const unsigned (*t)[2], size_t k, unsigned c)
+int org_class(const unsigned (*t)[2], size_t k, unsigned c)
 {
 	size_t lo = 0, hi = k;
 	if (c < 0x80) { while (lo < k && c > t[lo][1]) lo++; hi = lo; }   /* ASCII: the first few ranges */
 	while (lo < hi) { size_t m = lo + (hi - lo) / 2; if (c > t[m][1]) lo = m + 1; else hi = m; }
 	return lo < k && c >= t[lo][0];
 }
-#define IN(t, c) in(t, sizeof t / sizeof *t, c)
 /* bytes of the [-_[:word:]] character at p, else 0 */
 static size_t namec(size_t p)
 {
@@ -205,7 +212,7 @@ static int affl(size_t p)
 	if (!lit(p, "ATTR_")) return 0;
 	size_t q = p + 5;
 	while (q < N && (S[q] == '-' || S[q] == '_' || (S[q] >= '0' && S[q] <= '9') ||
-	                 (up(S[q]) >= 'A' && up(S[q]) <= 'Z'))) q++;
+	                 alpha(q))) q++;
 	return q > p + 5 && q < N && S[q] == ':';
 }
 /* org-property-drawer-re at p */
@@ -248,7 +255,7 @@ static size_t latexl(size_t p, size_t *name)
 	if (!lit(p, "\\begin{")) return 0;
 	size_t q = *name = p + 7;
 	while (q < N && (S[q] == '*' || (S[q] >= '0' && S[q] <= '9') ||
-	                 (up(S[q]) >= 'A' && up(S[q]) <= 'Z'))) q++;
+	                 alpha(q))) q++;
 	return q > *name && q < N && S[q] == '}' ? q : 0;
 }
 /* the first line from p (p itself if it starts one) before lim satisfying
@@ -398,7 +405,7 @@ static size_t counter(size_t p)
 {
 	size_t c = p;
 	if (digit(c)) while (digit(c)) c++;
-	else if (c < N && up(S[c]) >= 'A' && up(S[c]) <= 'Z') c++;
+	else if (c < N && org_up(S[c]) >= 'A' && org_up(S[c]) <= 'Z') c++;
 	return c > p && c < N && S[c] == ']' ? c + 1 : 0;
 }
 /* org-list-full-item-re at x, past a bullet's blanks: past the counter
@@ -940,14 +947,15 @@ static int ts(size_t p, int fold, OrgTs *t)
 	for (i = p; i < z; i++) {   /* \(\+\|\+\+\|\.\+\)\([0-9]+\)\([hdwmy]\)\(?:/\([0-9]+\)\([hdwmy]\)\)? */
 		static const char *const k[] = { "+", "++", ".+" };
 		int j;
+		size_t l = 0;
+		if (S[i] != '+' && S[i] != '.') continue;   /* the cheap test first: most bytes start none */
 		for (j = 0; j < 3; j++) {
-			size_t l = strlen(k[j]);
-			if (i + l > z || memcmp(S + i, k[j], l)) continue;
+			l = j ? 2 : 1;
+			if (i + l > z || !is(i, k[j])) continue;
 			a = digits(i + l, z);
 			if (a > i + l && unitc(a, z, fold)) break;
 		}
 		if (j == 3) continue;
-		size_t l = strlen(k[j]);
 		t->rep = "+#."[j]; t->rep_n = num(i + l, a); t->rep_unit = unit(S[a]);
 		if (a + 1 < z && S[a + 1] == '/' && (q = digits(a + 2, z)) > a + 2 && unitc(q, z, fold)) {
 			t->rep_dl_n = num(a + 2, q); t->rep_dl_unit = unit(S[q]);
@@ -978,10 +986,9 @@ int org_planning(const char *s, size_t n, const OrgNode *e, OrgTs t[3])
 	static const char *const k[] = { "CLOSED:", "DEADLINE:", "SCHEDULED:" };
 	int got = 0;
 	for (size_t p = e->begin; p < e->end; p++)
-		for (int j = 0; j < 3; j++) {
-			size_t l = strlen(k[j]);
-			if (p + l > e->end || memcmp(S + p, k[j], l)) continue;
-			p += l;
+		for (int j = 0; j < 3; j++) {   /* is(), not strlen and memcmp: most calls fail at once; no keyword crosses the line's end */
+			if (!is(p, k[j])) continue;
+			p = upto(p, e->end, ':') + 1;
 			while (p < e->end && blank(p)) p++;
 			if (ts(p, 0, &t[j])) got |= 1 << j;
 			else got &= ~(1 << j);
@@ -1014,7 +1021,7 @@ int org_clock(const char *s, size_t n, const OrgNode *e, OrgTs *t, size_t dur[2]
 static int prio(size_t x, size_t e, int fold, size_t *end)
 {
 	if (x + 3 >= e || S[x] != '[' || S[x + 1] != '#') return -1;
-	int c = fold ? up(S[x + 2]) : S[x + 2];
+	int c = fold ? org_up(S[x + 2]) : S[x + 2];
 	if (c >= 'A' && c <= 'Z' && S[x + 3] == ']') return *end = x + 4, S[x + 2];
 	if (digit(x + 2) && S[x + 3] == ']') return *end = x + 4, S[x + 2] - '0';
 	if (digit(x + 2) && digit(x + 3) && x + 4 < e && S[x + 4] == ']') {
@@ -1022,6 +1029,11 @@ static int prio(size_t x, size_t e, int fold, size_t *end)
 		if (v >= 10 && v <= 64) return *end = x + 5, v;
 	}
 	return -1;
+}
+int org_prio(const char *s, size_t n, size_t x, size_t e, int fold, size_t *end)
+{
+	S = (const unsigned char *)s, N = n;
+	return prio(x, e, fold, end);
 }
 /* [ \t]+\(:\([[:alnum:]_@#%:]+\):\)[ \t]*$ ending the line [q, e): the
    group's first colon (ORG_NONE when none) and in *z the end of its last */
@@ -1034,6 +1046,11 @@ static size_t tags(size_t q, size_t e, size_t *z)
 	for (x = a; x < *z && (S[x] == ':' || S[x] == '_' || S[x] == '@' || S[x] == '#' || S[x] == '%' ||
 	                       IN(ALNUM, uni_cp(S, N, x))); x += uni_len(S, N, x)) ;
 	return x == *z ? a : ORG_NONE;
+}
+size_t org_tags(const char *s, size_t n, size_t q, size_t e, size_t *z)
+{
+	S = (const unsigned char *)s, N = n;
+	return tags(q, e, z);
 }
 
 /* org-element--headline-parse-title */
@@ -1091,14 +1108,8 @@ static void set(size_t a, size_t b, int f)
 {
 	for (a = a < FA ? FA : a; a < b && a < FZ; a++) F[a - FA] = (unsigned char)f;
 }
-static int alpha(size_t p) { return p < N && up(S[p]) >= 'A' && up(S[p]) <= 'Z'; }
 static size_t letters(size_t p) { while (alpha(p)) p++; return p; }
 static int word(size_t p) { return p < N && IN(WORD, uni_cp(S, N, p)); }
-static int is(size_t p, const char *k)   /* a loop, not strlen and memcmp: most calls fail at once */
-{
-	for (; *k; k++, p++) if (p >= N || S[p] != (unsigned char)*k) return 0;
-	return 1;
-}
 static int one(size_t p, const char *k) { return p < N && S[p] && strchr(k, S[p]); }
 
 /* org-fontify-meta-lines-and-blocks-1's state at the line at: st 0
@@ -1138,7 +1149,7 @@ static int separate(size_t q, size_t z)
 	size_t b = blanks(q), x;
 	int (*k)(size_t, const char *) = FOLD ? lit : is;
 	if ((x = stars(q)) > q && x < z && S[x] == ' ') return 1;
-	if (is(q, "[fn:") && (x = names(q + 4)) > q + 4 && x < z && S[x] == ']') return 1;
+	if (k(q, "[fn:") && (x = names(q + 4)) > q + 4 && x < z && S[x] == ']') return 1;
 	if (is(q, "%%(") || b >= z || ateol(b) || S[b] == '|' || k(b, "\\begin{") || (k(b, "CLOCK:") && clockl(q, upto(q, z, '\n')))) return 1;   /* font-lock folds no case, forward-paragraph does */
 	x = b + 1;
 	if (S[b] == '#') {
@@ -1168,12 +1179,12 @@ static int separate(size_t q, size_t z)
 /* org-emphasis-regexp-components' post */
 static int post(size_t p) { return ateol(p) || sp(p) || one(p, "-.,:!?;'\")}\\["); }
 /* and its pre, before the marker at p */
-static int pre(size_t p) { return !p || sp(p - 1) || one(p - 1, "-('\"{"); }
+static int pre(size_t p) { return !p || sp(uni_prev(S, N, p)) || one(p - 1, "-('\"{"); }
 /* org-emph-re's and org-verbatim-re's closer for the marker at p, from c
    on: the first that fits, else e */
 static size_t fits(size_t p, size_t c, size_t e)
 {
-	while (c < e && !(S[c] == S[p] && !sp(c - 1) && post(c + 1))) c++;
+	while (c < e && !(S[c] == S[p] && !sp(uni_prev(S, N, c)) && post(c + 1))) c++;
 	return c;
 }
 
@@ -2124,10 +2135,13 @@ static char *W;        /* the text as org-todo changes it, step by step; S and N
 static size_t WC;
 static int oom;
 
+static size_t CUR;     /* a marker (insertion type nil) the structure commands carry through wrep */
 static void wrep(size_t a, size_t b, const char *x, size_t k)   /* [a, b) becomes x[0, k) */
 {
 	size_t m = N - (b - a) + k;
 	if (oom) return;
+	if (CUR >= b && (CUR > b || b > a)) CUR = CUR - (b - a) + k;   /* Emacs's markers: inside a replaced span to its start */
+	else if (CUR > a) CUR = a;
 	if (m > WC) {
 		char *w = realloc(W, m + m / 2 + 64);
 		if (!w) { oom = 1; return; }
@@ -2144,7 +2158,7 @@ static size_t heading(size_t p)   /* org-back-to-heading */
 	for (p = bol(p); !headline(p); p = prevl(p)) if (!p) return ORG_NONE;
 	return p;
 }
-static size_t next_head(size_t p) { do p = nextl(p); while (p < N && !headline(p)); return p; }
+static size_t next_head(size_t p) { do p = nextl(p); while (p < N && !headline(p)); return p; }   /* outline-next-heading */
 static size_t hlevel(size_t h) { return stars(h) - h; }
 
 /* org-todo's match at the space after a headline's stars: " +KW( +|[ \t]*$)",
@@ -2329,18 +2343,19 @@ static size_t tschange(size_t a, long n, char what, int nodelay)
 static OrgNode *entry(size_t h, size_t *k)
 {
 	size_t n = N;
+	const unsigned char *s = S;
 	OrgNode *e = org_parse((const char *)S + h, next_head(h) - h, k);
-	S = (const unsigned char *)W, N = n;
+	S = s, N = n;
 	if (!e) oom = 1;
 	return e;
 }
 
 /* the innermost element of the entry parse e (k nodes, the entry at h)
-   holding q; its type, -1 when none */
+   holding q, at the text's end the last one; its type, -1 when none */
 static int at_type(const OrgNode *e, size_t k, size_t h, size_t q)
 {
 	int t = -1;
-	for (size_t i = 0; i < k && e[i].begin + h <= q; i++) if (q < e[i].end + h) t = e[i].type;
+	for (size_t i = 0; i < k && e[i].begin + h <= q; i++) if (q < e[i].end + h || q == N) t = e[i].type;   /* org-element-at-point at eob */
 	return t;
 }
 /* org-at-timestamp-p 'agenda at q, in the stamp starting at a: a planning
@@ -2356,6 +2371,12 @@ static int agenda_ts(size_t h, size_t a, size_t q)
 	free(e);
 	return t == ORG_PLANNING || t == ORG_NODE_PROPERTY || t == ORG_PARAGRAPH || t == ORG_HEADLINE ||
 	       t == ORG_TABLE_ROW || t == ORG_VERSE_BLOCK;
+}
+int org_agenda_ts(const char *s, size_t n, size_t a, size_t q)
+{
+	S = (const unsigned char *)s, N = n;
+	size_t h = heading(a);
+	return agenda_ts(h == ORG_NONE ? 0 : h, a, q);
 }
 /* org-repeat-re from p on, bounded by lim: the stamp's start, the repeater
    [*r, *re) ([.+]?\+N[hdwmy], without a habit's /N, which nothing after
@@ -2411,23 +2432,33 @@ static void closed(size_t h, int add, const char *now)
 	if (!ateol(p + 8 + strlen(now))) wins(p + 8 + strlen(now), " ");
 }
 
-/* current-indentation, which indent-line-to and org-indent-line use: tab
-   stops every 8 (ind is org-element's, where a tab adds 8) */
-static size_t col(size_t p)
+static size_t next_col(size_t c, size_t x)   /* the column after the character at x, from c: tab stops every 8 */
+{
+	return S[x] == '\t' ? c / 8 * 8 + 8 : c + (size_t)uni_width(S, N, x);
+}
+static size_t ccol(size_t p)   /* current-column */
 {
 	size_t c = 0;
-	for (; blank(p); p++) c = S[p] == '\t' ? c / 8 * 8 + 8 : c + 1;
+	for (size_t x = bol(p); x < p; x += uni_len(S, N, x)) c = next_col(c, x);
 	return c;
 }
-/* indent-line-to c at p (indent-tabs-mode: tabs, then spaces); after it */
-static size_t indent(size_t p, size_t c)
+/* current-indentation of p's line, which indent-line-to and org-list.el
+   use (ind is org-element's, where a tab adds 8) */
+static size_t col(size_t p) { return ccol(blanks(p)); }   /* p a line's start */
+static size_t to_col(size_t x, size_t col)   /* move-to-column from x's line start */
 {
-	char b[64];
-	size_t k = 0;
-	for (; c >= 8 && k < 48; c -= 8) b[k++] = '\t';
-	while (c-- && k < 63) b[k++] = ' ';
-	wrep(p, p, b, k);
-	return p + k;
+	size_t c = 0;
+	for (x = bol(x); c < col && !ateol(x); x += uni_len(S, N, x)) c = next_col(c, x);
+	return x;
+}
+/* c of ch (a blank or a star) inserted at p, in pieces, so no depth is too
+   deep for a buffer; after them.  indent-to as Davy's indent-tabs-mode nil
+   does it: spaces */
+static size_t fill(size_t p, size_t c, char ch)
+{
+	static const char sp[] = "                ", st[] = "****************";
+	for (size_t k; c; c -= k, p += k) k = c < 16 ? c : 16, wrep(p, p, ch == '*' ? st : sp, k);
+	return p;
 }
 
 /* org-indent-line's column for line l of the entry at h: on an element's
@@ -2454,19 +2485,24 @@ static size_t sibling_ind(size_t h, size_t l)
 	return c;
 }
 
-/* org-end-of-meta-data, as the note is stored (case-fold-search on) */
-static size_t meta_end(size_t h)
+/* org-end-of-meta-data (case-fold-search on); full: t, also clock lines,
+   drawers and blank lines */
+static size_t meta_end(size_t h, int full)
 {
-	size_t m = after_planning(h, 1);
-	if (!propre(m, 1)) return m;
-	for (m = nextl(m); !drawer_end(m); m = nextl(m)) ;
-	return nextl(m);
+	size_t m = after_planning(h, 1), q;
+	if (propre(m, 1)) { for (m = nextl(m); !drawer_end(m); m = nextl(m)) {} m = nextl(m); }
+	if (!full || headline(m)) return m;
+	for (size_t lim = next_head(h); m < N; )
+		if (emptyl(m) || lit(blanks(m), "CLOCK:")) m = nextl(m);
+		else if (drawerl(m) && (q = search(nextl(m), lim, f_drawer_end, 0, 0)) != ORG_NONE) m = nextl(q);
+		else break;
+	return m;
 }
 /* org-store-log-note at org-log-beginning: the state line of a change from
    to, at the top of the LOGBOOK drawer, made when there is none */
 static void note(size_t h, int to, int from, const char *now)
 {
-	size_t m = meta_end(h), ee = m < N && headline(m) ? m : next_head(m), at = ORG_NONE, k;
+	size_t m = meta_end(h, 0), ee = m < N && headline(m) ? m : next_head(m), at = ORG_NONE, k;
 	OrgNode *e = entry(h, &k);
 	if (!e) return;
 	size_t p = m;   /* where a drawer is made: after the last :LOGBOOK: line that is none */
@@ -2483,12 +2519,12 @@ static void note(size_t h, int to, int from, const char *now)
 		wins(p, ":LOGBOOK:\n:END:");
 		if (blank_line || text_line) wins(p + 15, "\n");
 		c = sibling_ind(h, p);
-		at = indent(p, c) + 10;
-		indent(at, sibling_ind(h, at));   /* org-indent-region, a line at a time */
+		at = fill(p, c, ' ') + 10;
+		fill(at, sibling_ind(h, at), ' ');   /* org-indent-region, a line at a time */
 	}
 	if (at != bol(at)) wins(at++, "\n");
 	else if (!ateol(blanks(at))) wins(at, "\n");
-	at = indent(at, c);
+	at = fill(at, c, ' ');
 	char t[96], a[16], b[16] = "";
 	snprintf(a, sizeof a, "\"%s\"", org_todo[to]);
 	if (from >= 0) snprintf(b, sizeof b, "\"%s\"", org_todo[from]);
@@ -2504,8 +2540,8 @@ static void last_repeat(size_t h, const char *v)
 		q = p == bol(p) && p > 0 ? p - 1 : p;
 		int bob = q == 0;
 		if (!bob) wins(q++, "\n");
-		wins(q = indent(q, c), ":PROPERTIES:\n");
-		wins(q = indent(q + 13, c), ":END:");
+		wins(q = fill(q, c, ' '), ":PROPERTIES:\n");
+		wins(q = fill(q + 13, c, ' '), ":END:");
 		if (q + 5 == N || bob) wins(q + 5, "\n");
 		p = after_planning(h, 0);
 	}
@@ -2515,7 +2551,7 @@ static void last_repeat(size_t h, const char *v)
 		if (lit(c, ":LAST_REPEAT:") && (ateol(c + 13) || blank(c + 13))) { wrep(q, eol(q), "", 0); break; }
 	}
 	if (q == z) wins(z, "\n");
-	q = indent(q, col(prevl(q)));   /* as the property before it, or the drawer */
+	q = fill(q, col(prevl(q)), ' ');   /* as the property before it, or the drawer */
 	wins(q, ":LAST_REPEAT: ");
 	wins(q + 14, v);
 }
@@ -2606,18 +2642,37 @@ static void repeat(size_t h, int from, const char *nows, long now)
 	}
 }
 
-const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now, size_t *a, size_t *b, size_t *len)
+/* the text s into W, for the commands to change */
+static int wcopy(const char *s, size_t n)
 {
-	char nows[32], kw[16];
-	size_t h, i, j;
 	if (n + 64 > WC) {
 		char *w = realloc(W, n + 64);
-		if (!w) return NULL;
+		if (!w) return 0;
 		W = w, WC = n + 64;
 	}
 	memcpy(W, s, n);
 	S = (const unsigned char *)W, N = n, oom = err = 0;
-	if (pos > n || (h = heading(pos)) == ORG_NONE) return *a = *b = *len = 0, W;
+	return 1;
+}
+/* what W changed of s: [*a, *b) of s became *len bytes at the result */
+static const char *changed(const char *s, size_t n, size_t *a, size_t *b, size_t *len)
+{
+	size_t i, j;
+	for (i = 0; i < n && i < N && s[i] == W[i]; i++) ;
+	for (j = 0; j < n - i && j < N - i && s[n - 1 - j] == W[N - 1 - j]; j++) ;
+	*a = i, *b = n - j, *len = N - j - i;
+	return W + i;
+}
+
+static size_t back_heading(size_t p);   /* below, with the element parser's lineage */
+static void todo_stats(size_t h, int fold);
+
+const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now, size_t *a, size_t *b, size_t *len)
+{
+	char nows[32], kw[16];
+	size_t h;
+	if (!wcopy(s, n)) return NULL;
+	if (pos > n || (h = back_heading(pos)) == ORG_NONE) return *a = *b = *len = 0, oom ? NULL : W;
 	OrgHead hd;
 	org_head(W, N, h, &hd);
 	if (hd.commented) toggle_comment(h, 0);   /* back after the change; a blocked one leaves it out, as Org */
@@ -2633,12 +2688,9 @@ const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now
 		}
 		if (hd.commented && !err) toggle_comment(h, 1);
 		if (to >= 2 && !err) note(h, to, from, nows);
+		if (!err) todo_stats(h, 0);
 	}
-	if (oom) return NULL;
-	for (i = 0; i < n && i < N && s[i] == W[i]; i++) ;
-	for (j = 0; j < n - i && j < N - i && s[n - 1 - j] == W[N - 1 - j]; j++) ;
-	*a = i, *b = n - j, *len = N - j - i;
-	return W + i;
+	return oom ? NULL : changed(s, n, a, b, len);
 }
 
 /* ---- org-open-at-point (org.el, ol.el, org-footnote.el): where a link, a
@@ -2704,7 +2756,7 @@ static size_t rmatch(size_t y, size_t i)
 			while (a < z && S[a] == ' ') a++;
 			if (!sp(y)) return 0;
 			while (sp(y)) y = nextc(y);
-		} else if (y < N && up(S[y]) == up(S[a])) y++, a++;
+		} else if (y < N && org_up(S[y]) == org_up(S[a])) y++, a++;
 		else return 0;
 	return y;
 }
@@ -3085,7 +3137,7 @@ static size_t words_at(size_t x, int sep)
 		if (i && sep) { y = blanks(x); if (sep == 2 && y > x && is(y, "\n")) y = blanks(y + 1); }
 		else if (i) while (one(y, " \t\n")) y++;
 		if (i && y == x) return 0;
-		for (size_t j = 0; j < QW[i].n; j++, y++) if (y >= N || up(S[y]) != up((unsigned char)QW[i].s[j])) return 0;
+		for (size_t j = 0; j < QW[i].n; j++, y++) if (y >= N || org_up(S[y]) != org_up((unsigned char)QW[i].s[j])) return 0;
 		x = y;
 	}
 	return x;
@@ -3108,7 +3160,7 @@ static int words_are(size_t a, size_t z, int cookies)
 		} else {
 			if (!in && i >= QK) break;
 			if (!in) in = 1, j = 0;
-			if (j >= QW[i].n || up(S[x]) != up((unsigned char)QW[i].s[j])) break;
+			if (j >= QW[i].n || org_up(S[x]) != org_up((unsigned char)QW[i].s[j])) break;
 			j++, x++;
 		}
 	}
@@ -3118,7 +3170,10 @@ static int words_are(size_t a, size_t z, int cookies)
 static void say(OrgOpen *o, int kind, size_t pos, const char *fmt, const char *a)
 {
 	o->kind = kind; o->pos = pos;
-	snprintf(o->s, sizeof o->s, fmt, a);
+	if (snprintf(o->s, sizeof o->s, fmt, a) < (int)sizeof o->s) return;
+	size_t e = sizeof o->s - 1, j = e;   /* a cut message ends on a whole character */
+	while (j > 0 && (o->s[j - 1] & 0xC0) == 0x80) j--;
+	if (j > 0 && (unsigned char)o->s[j - 1] >= 0xC0 && j - 1 + ((unsigned char)o->s[j - 1] >= 0xF0 ? 4 : (unsigned char)o->s[j - 1] >= 0xE0 ? 3 : 2) > e) o->s[j - 1] = 0;
 }
 /* org-link-search for q, which holds no newline (a link's path) */
 static void lsearch(char *q, OrgOpen *o)
@@ -3514,4 +3569,906 @@ out:
 	free(e);
 	PE = NULL; PK = 0; N = NN; FOLD = 0;
 	return o->kind < 0 ? -1 : 0;
+}
+
+/* ---- structure editing: Org's commands behind kitty-org.el's keys ---- */
+
+/* the working text's elements into PE, until el_free; 0 out of memory */
+static int el_parse(void)
+{
+	return (PE = org_parse(W, N, &PK)) ? (NN = N, 1) : (PK = 0, oom = 1, 0);
+}
+static void el_free(void) { free((OrgNode *)PE), PE = NULL, PK = 0; }
+/* org-back-to-heading: the headline holding the element at p's line (its
+   lineage); ORG_NONE before the first, and in the blanks closing the text
+   that no element takes (after a planning or clock line) */
+static size_t back_heading(size_t p)
+{
+	size_t b = bol(p), el, h = ORG_NONE;
+	if (headline(b)) return b;
+	if (!el_parse()) return ORG_NONE;
+	el = fwd(0, nextl(b)) == nextl(b) ? ORG_NONE : at_point(b);
+	if (el != ORG_NONE && PE[el].type == ORG_PARAGRAPH && fwd(PE[el].begin, NN) == NN) el = ORG_NONE;
+	while (el != ORG_NONE && PE[el].type != ORG_HEADLINE) el = PE[el].parent;
+	if (el != ORG_NONE) h = PE[el].begin;
+	el_free();
+	return h;
+}
+static size_t olevel(size_t p) { size_t h = heading(p); return h == ORG_NONE ? 0 : hlevel(h); }   /* org-outline-level */
+static size_t fwd_head(size_t p)   /* re-search-forward "^\*+ " from p: the heading's start, else N */
+{
+	for (p = p == bol(p) ? p : nextl(p); p < N && !headline(p); p = nextl(p)) ;
+	return p;
+}
+static size_t bk_head(size_t p)   /* re-search-backward "^\*+ " from p (the match ends by p), else ORG_NONE */
+{
+	for (size_t l = bol(p);; l = bol(l - 1)) {
+		if (headline(l) && stars(l) + 1 <= p) return l;
+		if (!l) return ORG_NONE;
+	}
+}
+size_t org_bk_head(const char *s, size_t n, size_t p)
+{
+	S = (const unsigned char *)s, N = n;
+	return bk_head(p);
+}
+static size_t bk_move(size_t p) { return (p = bk_head(p)) == ORG_NONE ? 0 : p; }   /* with 'move */
+static size_t subtree_end(size_t h)   /* the headline element's end */
+{
+	size_t l = h;
+	do l = fwd_head(nextl(l)); while (l < N && hlevel(l) > hlevel(h));
+	return l;
+}
+/* org-todo-line-regexp on the headline at h: the stars' end, the keyword's (ORG_NONE without), the title's start */
+static size_t kwend(size_t h, size_t *title)
+{
+	size_t q = spaces(stars(h)), r;
+	*title = q;
+	return q > stars(h) && todo(q, eol(q), &r) >= 0 ? r : ORG_NONE;
+}
+
+/* org-do-promote and org-do-demote, kitty-org.el's << and >> on a heading */
+static const char *shift(size_t h, int up)
+{
+	size_t l = hlevel(h), k, t;
+	if (up && l == 1) return "Cannot promote to level 0.  UNDO to recover if necessary";
+	wrep(h, stars(h) + 1, " ", 1), fill(h, up ? l - 1 : l + 1, '*');   /* a cursor in the stars goes to their start */
+	k = kwend(h, &t);   /* org-fix-position-after-promote */
+	if (CUR == k && ateol(CUR)) wins(CUR, " ");   /* after the stars it only moves the cursor */
+	return NULL;
+}
+
+/* org-priority 'up or 'down with A to C, B the default (Davy's ciR, cir) */
+static const char *priority(size_t h, int up)
+{
+	size_t e = eol(h), c = h, z, k, t;
+	int v = -1;
+	while (c < e && (v = prio(c, e, 1, &z)) < 0) c++;   /* .*?\(\[#\(org-priority-value-regexp\)\] ?\), case folded */
+	if (v < 0) {
+		k = kwend(h, &t);
+		if (k != ORG_NONE) wins(k, " [#B]"); else wins(t, "[#B] ");
+		return NULL;
+	}
+	v += up ? -1 : 1;   /* org-priority-to-value: the number, else the character */
+	if (v < 'A' || v > 'C') wrep(c, z + (z < N && S[z] == ' '), "", 0);
+	else wrep(c + 2, z - 1, (char[]){ (char)v }, 1);
+	return NULL;
+}
+
+/* org-move-subtree-down past one sibling (dir 1) or up (-1) */
+static const char *move_subtree(size_t pos, int dir, size_t *cur)
+{
+	size_t col = ccol(pos), beg = back_heading(pos), end, l, p, q, k;
+	if (beg == ORG_NONE) return "Before first headline";
+	end = subtree_end(beg), l = hlevel(beg);
+	if (dir > 0) {   /* org-get-next-sibling */
+		for (p = next_head(beg); p < N && olevel(p) > l; p = next_head(p)) ;
+		if (p >= N || olevel(p) < l) return "Cannot move past superior level or buffer limit";
+		p = subtree_end(p);
+		q = back(p);
+		q = nextl(q) < p ? nextl(q) : p;   /* org-back-over-empty-lines */
+		if (q != bol(q)) wins(q, "\n"), p += q < p;
+	} else {         /* org-get-previous-sibling */
+		p = bk_move(beg);
+		if (p == beg || !headline(bol(p))) return "Cannot move past superior level or buffer limit";
+		while (olevel(p) > l && p) p = bk_move(p);
+		if (olevel(p) < l || !headline(p)) return "Cannot move past superior level or buffer limit";
+	}
+	k = end - beg;
+	char *txt = malloc(k ? k : 1);
+	if (!txt) return oom = 1, NULL;
+	memcpy(txt, S + beg, k);
+	wrep(beg, end, "", 0);
+	p = p >= end ? p - k : p > beg ? beg : p;
+	if (p != bol(p) && p < N && S[p] == '\n') p++;
+	wrep(p, p, txt, k);
+	free(txt);
+	if (p + k != bol(p + k)) wins(p + k, "\n");
+	q = fwd(p, N);   /* org-skip-whitespace */
+	*cur = to_col(q, col);
+	return NULL;
+}
+
+/* org-update-parent-todo-statistics for the heading at h: the [n/m] and
+   [n%] cookies of its parent count the children's TODO keywords */
+/* org-element-context at c, in the parse PE: 1 a statistics cookie, 2 in a keyword */
+static int cookie_at(size_t c)
+{
+	int k;
+	LO = 0, X = NULL, RN = 0, FOLD = 1;
+	k = context(c);
+	FOLD = 0;
+	return k ? OB[k - 1].t == O_COOKIE : EL != ORG_NONE && PE[EL].type == ORG_KEYWORD ? 2 : 0;
+}
+/* a statistics cookie's form at c, [ digits then %] or / digits ]: its
+   end, 0 when none; *pct for [n%] */
+static size_t stat_end(size_t c, int *pct)
+{
+	size_t x = c + 1, y;
+	if (!is(c, "[")) return 0;
+	while (digit(x)) x++;
+	if ((*pct = is(x, "%]"))) return x + 2;
+	return is(x, "/") && (y = digits(x + 1, N), is(y, "]")) ? y + 1 : 0;
+}
+static int stat_cookie(size_t c)   /* a statistics cookie, or in a keyword, as org-update-parent-todo-statistics asks */
+{
+	if (!el_parse()) return 0;
+	int ok = cookie_at(c);
+	el_free();
+	return ok;
+}
+/* a statistics cookie [a, z) says done of all, as "[n%]" (pct) or "[n/m]":
+   inserted, then the old deleted, so a cursor in it goes after the new
+   (org-update-parent-todo-statistics only when it differs, org-update-checkbox-count
+   always: same 0); the new end */
+static size_t put_cookie(size_t a, size_t z, int pct, long done, long all, int same)
+{
+	char b[48];
+	size_t k = pct ? (size_t)snprintf(b, sizeof b, "[%ld%%]", done * 100 / (all ? all : 1)) : (size_t)snprintf(b, sizeof b, "[%ld/%ld]", done, all);
+	if (!same || k != z - a || memcmp(b, S + a, k)) wrep(a, a, b, k), wrep(a + k, z + k, "", 0);
+	return a + k;
+}
+/* string-match "\\<w\\>" in the value [a, z) */
+static int has_word(size_t a, size_t z, const char *w, int fold)
+{
+	size_t k = strlen(w);
+	for (size_t x = a; x + k <= z; x++)
+		if ((fold ? lit(x, w) : is(x, w)) && (x == a || !word(uni_prev(S, N, x))) && (x + k == z || !word(x + k))) return 1;
+	return 0;
+}
+/* org-update-parent-todo-statistics; fold: case-fold-search, which org-todo binds to nil */
+static void todo_stats(size_t h, int fold)
+{
+	size_t l = hlevel(h), p = h, a, z, k, lim = 0;
+	int rec = 0;
+	for (size_t q = up_heading(h); q != ORG_NONE; q = up_heading(q))   /* COOKIE_DATA, inherited: where it is set is the limit */
+		if (prop(q, "COOKIE_DATA", &a, &z)) { rec = has_word(a, z, "recursive", fold), lim = q; break; }
+	for (int first = 1; (rec || first) && (p = up_heading(p)) != ORG_NONE && p >= lim; first = 0) {
+		if (prop(p, "COOKIE_DATA", &a, &z) && has_word(a, z, "checkbox", 1)) return;
+		for (size_t c = p, end; c < eol(p); c++) {
+			int pct;
+			if (!(end = stat_end(c, &pct)) || !stat_cookie(c)) continue;
+			long all = 0, done = 0;
+			for (size_t q = next_head(p); q < N && hlevel(q) > hlevel(p); q = next_head(q)) {
+				int kw = -1;   /* org-complex-heading-regexp: under case-fold-search "todo" is a keyword too */
+				if (rec || hlevel(q) == l) {
+					size_t w = spaces(stars(q));
+					for (int i = 0; w > stars(q) && kw < 0 && org_todo[i]; i++)
+						if (lit(w, org_todo[i]) && (k = w + strlen(org_todo[i]), ateol(blanks(k)) || S[k] == ' ' || (blank(k) && S[blanks(k)] == ':')))
+							kw = strncmp((const char *)S + w, org_todo[i], k - w) ? (fold ? 9 : -1) : i;
+				}
+				all += kw >= 0, done += kw >= org_done && kw < 9;
+			}
+			c = put_cookie(c, end, pct, done, all, 1) - 1;
+		}
+	}
+}
+
+static int blankl(size_t p) { return ateol(blanks(p)); }   /* "[ \t]*$" at p */
+static int prev_empty(size_t p) { return bol(p) && blankl(prevl(p)); }   /* org-previous-line-empty-p */
+/* org--blank-before-heading-p with org-blank-before-new-entry's auto */
+static int blank_before(size_t pos)
+{
+	size_t h = heading(pos);
+	if (h == ORG_NONE && (h = next_head(pos)) >= N) return 0;
+	if (h) return prev_empty(h);
+	if ((h = next_head(h)) < N) return prev_empty(h);
+	for (h = N; h > 0 && blank(h - 1); h--) ;
+	return h == bol(h) && prev_empty(h);
+}
+/* org-N-empty-lines-before-current at the line start p: the new p */
+static size_t empty_lines_before(size_t p, int n)
+{
+	if (p) {
+		size_t q = p;
+		while (q > 0 && (blank(q - 1) || S[q - 1] == '\n' || S[q - 1] == '\r')) q--;
+		q = eol(q);
+		wrep(q, p - 1, "", 0);
+		p = q + 1;
+	}
+	if (n) wins(p, "\n"), p++;
+	return p;
+}
+/* org-insert-heading under org-insert-heading-respect-content (Davy's):
+   a heading after the subtree at pos, the cursor after its stars; the
+   keyword org-insert-todo-heading gives it when todo */
+static size_t insert_heading(size_t pos, int td)
+{
+	int blank = blank_before(pos);
+	size_t lvl = olevel(pos), p = lvl ? back_heading(pos) : next_head(pos), h, k, t;
+	if (lvl && p == ORG_NONE) return ORG_NONE;
+	if (lvl) p = subtree_end(p);
+	char b[16];
+	if (p != bol(p)) wins(p, "\n"), p++;
+	if (blank && p && heading(p - 1) == ORG_NONE) wins(p, "\n");
+	if (!lvl && p < N && p) { if (headline(p)) wins(p, "\n"); else p--; }   /* the new line, else back onto the line before */
+	if (!(blank && prev_empty(p))) p = empty_lines_before(p, blank);
+	lvl = lvl ? lvl : 1;
+	wins(p, " \n"), fill(p, lvl, '*');
+	h = p, p += lvl + 1;
+	if (blank && eol(p) < N && headline(eol(p) + 1)) wins(eol(p) + 1, "\n");   /* the blank line before the next heading kept */
+	if (!td) return p;
+	size_t q = h;   /* org-forward-heading-same-level -1 */
+	for (size_t r = q; (r = bk_head(r)) != ORG_NONE && hlevel(r) >= hlevel(h); )
+		if (hlevel(r) == hlevel(h)) { q = r; break; }
+	int kw = (k = kwend(q, &t)) == ORG_NONE ? -1 : todo(t, eol(t), &k);
+	snprintf(b, sizeof b, "%s ", kw < 0 || kw >= org_done ? org_todo[0] : org_todo[kw]);
+	wins(p, b);
+	p += strlen(b);
+	CUR = p;
+	todo_stats(h, 1);
+	return CUR;
+}
+
+static int at_item_p(size_t b)   /* org-at-item-p at the line b */
+{
+	size_t j;
+	int r;
+	if (!iteml(b) || !el_parse()) return 0;
+	r = (j = at_point(b)) != ORG_NONE && (PE[j].type == ORG_ITEM || PE[j].type == ORG_PLAIN_LIST);
+	el_free();
+	return r;
+}
+/* org-toggle-heading on the line at pos; on an item Org's
+   org-list-to-subtree, which goes through its exporter, is not copied */
+static const char *toggle_heading(size_t pos)
+{
+	size_t b = bol(pos), e = eol(pos), l = olevel(pos);
+	char r[8];
+	while (b < N && ((blanks(b) < N && S[blanks(b)] == '#' && (blank(blanks(b) + 1) || ateol(blanks(b) + 1))))) b = nextl(b);
+	if (b >= e) return NULL;   /* Org skips blank lines here too: one that is left changes nothing below */
+	if (headline(b)) { wrep(b, stars(b) + 1, "", 0); return NULL; }
+	if (at_item_p(b)) return "list";
+	size_t x = blanks(b), k = x < N ? uni_len(S, N, x) : 0;
+	r[0] = ' ', memcpy(r + 1, S + x, k);
+	if (x < N && !sp(x))   /* the first character too: a cursor on it goes to the line's start */
+		wrep(b, x + k, r, k + 1), fill(b, l + 1, '*');
+	return NULL;
+}
+
+/* ---- lists: org-list.el's structures and their rewriting ---- */
+
+/* after the bullet of the item line q, before its blanks */
+static size_t bullet_end(size_t q)
+{
+	size_t u = blanks(q) + 1;
+	if (digit(u - 1)) { while (digit(u)) u++; u++; }
+	return u;
+}
+/* an item of a structure: its line, end, box (cb, the middle byte box, 0
+   none), indentation, parent (up), the end of its bullet's blanks (bz),
+   its counter's value [ca, cz) (ca 0: none), and the bullet the structure
+   gives it: bul, or the text's own while raw, bl long with its blanks */
+typedef struct { size_t pos, end, cb, ind, up, bz, ca, cz, bl; int box, raw; char bul[24]; } LItem;
+static LItem *LI, *LV;   /* the structure, and its copy before the fixes */
+static size_t LN, LCAP, LVCAP;
+typedef struct { size_t ind, pos; } LEnd;   /* an end candidate (org-list-struct's end-lst) */
+static LEnd *LE;
+static size_t LEN, LECAP;
+static int ladd(size_t p)
+{
+	if (!grow((void **)&LI, &LCAP, LN + 1, sizeof *LI)) return oom = 1, 0;
+	LI[LN++] = (LItem){ .pos = p };
+	return 1;
+}
+static int eadd(size_t i, size_t p)
+{
+	if (!grow((void **)&LE, &LECAP, LEN + 1, sizeof *LE)) return oom = 1, 0;
+	LE[LEN++] = (LEnd){ i, p };
+	return 1;
+}
+/* org-list-struct-assoc-end: each item ends at the first candidate after
+   it as little indented */
+static void assoc_end(void)
+{
+	size_t e = 0;
+	for (size_t i = 0; i < LN; i++) {
+		while (e < LEN && LE[e].pos <= LI[i].pos) e++;
+		size_t k = e;
+		while (k < LEN && LE[k].ind > LI[i].ind) k++;
+		LI[i].end = k < LEN ? LE[k].pos : N;
+	}
+}
+static size_t prev_item(size_t i)   /* org-list-get-prev-item: the first item ending where i starts */
+{
+	for (size_t k = 0; k < LN; k++) if (LI[k].end == LI[i].pos) return k;
+	return ORG_NONE;
+}
+static size_t next_item_of(size_t i)   /* org-list-get-next-item */
+{
+	for (size_t k = 0; k < LN; k++) if (prev_item(k) == i) return k;
+	return ORG_NONE;
+}
+/* the items LI[].pos as a structure: bullets, counters, boxes, and
+   org-list-parents-alist (by indentation alone; LI[LN..] holds its stack
+   of (ind, origin) as (ind, up)); in counts indentation: col for
+   org-list-struct, ind for org-element's :structure */
+static const char *big;   /* a list whose bullet or counter is too long to restructure */
+static void lfinish(size_t (*in)(size_t))
+{
+	size_t top = 0, c;
+	if (!LN || !grow((void **)&LI, &LCAP, 2 * LN, sizeof *LI)) { oom |= LN > 0; return; }
+	for (size_t i = 0; i < LN; i++) {
+		size_t p = LI[i].pos, z = blanks(bullet_end(p)), a = 0, y;
+		if (lit(z, "[@") && ((a = z + 8, lit(z + 2, "start:") && (y = counter(a))) || (a = z + 2, y = counter(a)))) ;
+		else a = y = 0;
+		cookies(z, 1, &c);
+		if (bullet_end(p) - blanks(p) > 22 || (y && y - a > 22)) big = "Bullet too long";   /* over 21 digits: Org's bignums, refused, not mangled */
+		LI[i] = (LItem){ p, LI[i].end, c, in(p), ORG_NONE, z, a, y ? y - 1 : 0, z - blanks(p), c == ORG_NONE ? 0 : S[c + 1], 1, "" };
+	}
+	LI[LN] = (LItem){ .ind = LI[0].ind, .up = ORG_NONE };
+	for (size_t i = 1; i < LN; i++) {
+		size_t d = LI[i].ind, k;
+		if (LI[LN + top].ind > d) {   /* a sublist is over: back to its indentation, else to the first less indented, else the top */
+			for (k = top + 1; k-- > 0 && LI[LN + k].ind != d; ) ;
+			if (k == ORG_NONE) for (k = top + 1; k-- > 0 && LI[LN + k].ind >= d; ) ;
+			if (k == ORG_NONE) LI[LN] = (LItem){ .ind = d, .up = ORG_NONE }, k = 0;
+			top = k;
+		} else if (LI[LN + top].ind < d) LI[LN + ++top] = (LItem){ .ind = d, .up = i - 1 };
+		LI[i].up = LI[LN + top].up;
+	}
+}
+static int f_drawer(size_t p, size_t a, size_t b) { (void)a; (void)b; return drawerl(p); }
+static int f_block(size_t p, size_t a, size_t b)   /* a 0: ^[ \t]*#\+(begin|end)_, 1: only end, 2: only begin */
+{
+	(void)b;
+	p = blanks(p);
+	return (a != 2 && lit(p, "#+END_")) || (a != 1 && lit(p, "#+BEGIN_"));
+}
+/* re-search-backward for a line f accepts, ending by p, starting at lim or after: the line, else ORG_NONE */
+static size_t bsearch_line(size_t p, size_t lim, int (*f)(size_t, size_t, size_t), size_t a)
+{
+	for (size_t l = bol(p); l > lim; ) if (f(l = bol(l - 1), a, 0) && l >= lim && eol(l) <= p) return l;
+	return ORG_NONE;
+}
+/* org-list-context at the line b: [*up, *down); 1 in a block lists may not be in */
+static int lcontext(size_t b, size_t *up, size_t *down)
+{
+	size_t x, y, h = heading(b), t;
+	*up = h == ORG_NONE ? 0 : h, *down = next_head(b);
+	if (!drawerl(b) && !drawer_end(b) && (x = bsearch_line(b, *up, f_drawer, 0)) != ORG_NONE) {   /* in a drawer */
+		y = search(x, *down, f_drawer_end, 0, 0);
+		if ((y = y == ORG_NONE ? *down : y ? y - 1 : 0) >= b) *up = nextl(x), *down = y;   /* y 0: the :END: it found is x, at the text's start */
+	}
+	if (!f_block(b, 0, 0) && (x = bsearch_line(b, *up, f_block, 0)) != ORG_NONE && lit(t = blanks(x), "#+BEGIN_") && !ws(t + 8)) {
+		y = search(nextl(x), *down, f_block, 0, 0);   /* in a block: the next begin or end line ends it */
+		if ((y == ORG_NONE ? *down : y - 1) >= b && (y == ORG_NONE ? lit(t + 8, "end") && ws(t + 11) : lit(blanks(y), "#+END_"))) {
+			*down = y == ORG_NONE ? *down : y - 1, *up = nextl(x);
+			return (lit(t + 8, "example") && ws(t + 15)) || (lit(t + 8, "verse") && ws(t + 13)) || (lit(t + 8, "src") && ws(t + 11)) ||
+			       (lit(t + 8, "export") && ws(t + 14));   /* org-list-forbidden-blocks */
+		}
+	}
+	return 0;
+}
+/* org-list-struct at the item line b (up from b to the list's top, then
+   down to its end) into LI, with each item's end; the bottom */
+static size_t lstruct(size_t b)
+{
+	size_t up, down, x, cell = b, tmin = 10000, p, first, bot;
+	lcontext(b, &up, &down);
+	LN = LEN = 0;
+	for (p = b;; ) {   /* 1. up: items and end candidates, read backwards (reversed below) */
+		size_t i = col(p);
+		if (p <= up) { if (iteml(p)) { if (!ladd(p)) return 0; cell = p; } break; }
+		if (listend(p)) break;
+		if (iteml(p)) {
+			if (!ladd(p) || !eadd(i, p)) return 0;
+			if (i < tmin) cell = p;
+			p = prevl(p);
+		} else if (lit(blanks(p), "#+END_") && (x = bsearch_line(p, up, f_block, 2)) != ORG_NONE) p = x;   /* to the begin line */
+		else if (drawer_end(p) && (x = bsearch_line(p, up, f_drawer, 0)) != ORG_NONE) p = x;
+		else if (emptyl(p)) p = prevl(p);
+		else if (!i) break;
+		else { if (i < tmin) tmin = i; if (!eadd(i, p)) return 0; p = prevl(p); }
+	}
+	for (size_t i = 0; i < LN / 2; i++) x = LI[i].pos, LI[i].pos = LI[LN - 1 - i].pos, LI[LN - 1 - i].pos = x;
+	for (size_t i = 0; i < LEN / 2; i++) { LEnd t = LE[i]; LE[i] = LE[LEN - 1 - i], LE[LEN - 1 - i] = t; }
+	for (first = 0; first < LN && LI[first].pos < cell; first++) ;   /* what was read above the top item goes */
+	memmove(LI, LI + first, (LN -= first) * sizeof *LI);
+	for (p = nextl(b);; p = nextl(p)) {   /* 2. down to the list's end */
+		size_t i = col(p);
+		if (p >= down || (!iteml(p) && !emptyl(p) && i <= col(cell))) { bot = nextl(back(p)) < down ? nextl(back(p)) : down; break; }
+		if (listend(p)) { bot = p; break; }
+		if (iteml(p)) { if (!ladd(p) || !eadd(i, p)) return 0; }
+		else if (!emptyl(p)) {
+			if (!eadd(i, p)) return 0;   /* Org keeps only those as little indented as the last item; a deeper one ends nothing */
+			if (lit(blanks(p), "#+BEGIN_") && (x = search(p, down, f_block, 1, 0)) != ORG_NONE) p = x;
+			else if (drawerl(p) && (x = search(p, down, f_drawer_end, 0, 0)) != ORG_NONE) p = x;
+		}
+	}
+	if (!eadd(0, bot)) return 0;
+	lfinish(col);
+	assoc_end();
+	return bot;
+}
+/* org-element--list-struct of the item node j: from its outermost list's
+   start to its container's end, into LI */
+static size_t lstruct_el(size_t j)
+{
+	size_t L = PE[j].parent, m = 0, c;
+	while (PE[L].parent != ORG_NONE && PE[PE[L].parent].type == ORG_ITEM) L = PE[PE[L].parent].parent;
+	c = PE[L].parent == ORG_NONE ? NN : PE[PE[L].parent].cend;
+	it = NULL, nit = cit = 0;   /* org_parse freed its own */
+	list_struct(PE[L].begin, c);
+	for (LN = 0; m < nit && ladd(it[m].pos); m++) LI[LN - 1].end = it[m].end;
+	free(it);
+	it = NULL, nit = cit = 0;
+	lfinish(ind);
+	return L;
+}
+/* org-list-struct-fix-box: a parent's box follows its children's; with
+   ordered no box is checked after an unchecked one: the first unchecked
+   item when it had to uncheck some, else ORG_NONE */
+static size_t fix_box(int ordered)
+{
+	size_t *pl = (size_t *)(LI + LN), np = 0, f, k;   /* the parents with a box, deepest first (Org's stable sort of them, last seen first) */
+	for (size_t i = 0; i < LN; i++) {
+		size_t u = LI[i].up;
+		if (u == ORG_NONE || !LI[u].box) continue;
+		for (k = 0; k < np && pl[k] != u; k++) ;
+		if (k == np) pl[np++] = u;
+	}
+	for (size_t i = 0; i < np / 2; i++) k = pl[i], pl[i] = pl[np - 1 - i], pl[np - 1 - i] = k;
+	for (size_t i = 1; i < np; i++)
+		for (size_t m = i; m > 0 && LI[pl[m - 1]].ind < LI[pl[m]].ind; m--) k = pl[m], pl[m] = pl[m - 1], pl[m - 1] = k;
+	for (size_t i = 0; i < np; i++) {
+		int sp = 0, x = 0, d = 0;
+		for (k = 0; k < LN; k++)
+			if (LI[k].up == pl[i]) sp |= LI[k].box == ' ', x |= LI[k].box == 'X', d |= LI[k].box == '-';
+		LI[pl[i]].box = (sp && x) || d ? '-' : x ? 'X' : sp ? ' ' : LI[pl[i]].box;
+	}
+	for (f = 0; f < LN && LI[f].box != ' '; f++) ;
+	for (k = f; k < LN && LI[k].box != 'X'; k++) ;
+	if (!ordered || k >= LN) return ORG_NONE;
+	for (k = f; k < LN; k++) if (LI[k].box) LI[k].box = ' ';
+	fix_box(0);
+	return f;
+}
+/* the bullet the structure gives item i with its one space
+   (org-list-bullet-string) into b; its length */
+static size_t new_bul(size_t i, char *b)
+{
+	size_t s = blanks(LI[i].pos), k = LI[i].raw ? bullet_end(LI[i].pos) - s : strlen(LI[i].bul);
+	if (k > 23) k = 23;   /* 21 digits counted on, or a list refused (big): in bounds */
+	memcpy(b, LI[i].raw ? (const char *)S + s : LI[i].bul, k);
+	b[k++] = ' ', b[k] = 0;
+	return k;
+}
+static size_t bul_len(size_t i) { return LI[i].raw ? LI[i].bl : strlen(LI[i].bul) + 1; }   /* (length (org-list-get-bullet i)) */
+static int bul_same(size_t i)   /* (equal old-bul new-bul) */
+{
+	char b[32];
+	size_t k = new_bul(i, b);
+	return k == LV[i].bl && !memcmp(b, LV[i].raw && LV[i].bul[0] ? LV[i].bul : (const char *)S + blanks(LI[i].pos), k);
+}
+/* org-list-struct-fix-bul: an ordered bullet one more than the one before
+   it in its sublist, a counter its own number, a list's first 1; the
+   others as the first (org-list-inc-bullet-maybe leaves them) */
+static void fix_bul(void)
+{
+	for (size_t i = 0; i < LN; i++) {
+		size_t pv = prev_item(i), d;
+		char b[32], n[24], *x;
+		new_bul(pv != ORG_NONE ? pv : i, b);
+		b[strlen(b) - 1] = 0;
+		for (x = b; *x && (*x < '0' || *x > '9'); x++) ;
+		for (d = 0; x[d] >= '0' && x[d] <= '9'; d++) ;
+		if (d) {
+			if (LI[i].ca && digit(LI[i].ca)) d = LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21, memcpy(n, S + LI[i].ca, d), n[d] = 0;
+			else if (pv == ORG_NONE) strcpy(n, "1");
+			else {   /* (1+ (string-to-number num)), a bignum: in decimal, leading zeros dropped */
+				size_t z = 0, m;
+				while (z + 1 < d && x[z] == '0') z++;
+				n[0] = '0', memcpy(n + 1, x + z, m = d - z), n[m + 1] = 0;
+				while (n[m] == '9') n[m--] = '0';
+				n[m]++;
+				if (n[0] == '0') memmove(n, n + 1, d - z + 1);
+			}
+			for (d = 0; x[d] >= '0' && x[d] <= '9'; d++) ;
+			memmove(x + strlen(n), x + d, strlen(x + d) + 1), memcpy(x, n, strlen(n));
+		}
+		memcpy(LI[i].bul, b, 23), LI[i].bul[23] = 0, LI[i].raw = 0;
+	}
+}
+/* org-list-struct-fix-ind: a child under its parent's text (bs: every
+   bullet that long), the rest at the top item's */
+static void fix_ind(size_t bs)
+{
+	for (size_t i = 1; i < LN; i++)
+		LI[i].ind = LI[i].up == ORG_NONE ? LI[0].ind : (bs ? bs : bul_len(LI[i].up)) + LI[LI[i].up].ind;
+}
+static size_t at_item(const LItem *L, size_t p)   /* (assq p struct) */
+{
+	for (size_t k = 0; k < LN; k++) if (L[k].pos == p) return k;
+	return ORG_NONE;
+}
+/* org-list-struct-fix-item-end: the ends again, from the new indentation */
+static void fix_item_end(void)
+{
+	LEN = 0;
+	for (size_t i = 0; i < LN; i++) {
+		size_t e = LI[i].end, k, up = ORG_NONE;
+		if (at_item(LI, e) == ORG_NONE) {
+			for (k = i; k-- > 0 && up == ORG_NONE; ) if (LI[k].end > e) up = k;   /* the last item ending after */
+			if (!eadd(up == ORG_NONE ? 0 : LI[up].ind + 2, e)) return;
+		}
+		if (!eadd(LI[i].ind, LI[i].pos)) return;
+	}
+	for (size_t i = 1; i < LEN; i++)   /* by position */
+		for (size_t m = i; m > 0 && LE[m - 1].pos > LE[m].pos; m--) { LEnd t = LE[m]; LE[m] = LE[m - 1], LE[m - 1] = t; }
+	assoc_end();
+}
+/* indent-line-to to on the line p, as indent-tabs-mode nil does it */
+static void indent_to(size_t p, size_t to)
+{
+	size_t x = p, c = 0, pc = 0;
+	if (col(p) < to) {   /* indent-line-to: its removal of the spaces before point and indent-to with spaces give this text */
+		fill(blanks(p), to - col(p), ' ');
+		return;
+	}
+	while (c < to) pc = c, c = next_col(c, x++);
+	if (c > to) fill(x - 1, to - pc, ' '), x += to - pc - 1;   /* move-to-column col t: the tab across col becomes spaces */
+	wrep(x, blanks(p), "", 0);
+}
+/* modify-item: item i's bullet, box and indentation as the structure
+   says. Its keep-space never applies here: apply-struct's point is the
+   list's bottom (org-toggle-checkbox) or the new item's line start
+   (org-insert-item), never a blank in a bullet */
+static void modify_item(size_t i)
+{
+	char b[32];
+	size_t p = LI[i].pos, s = blanks(p), k = new_bul(i, b), c;
+	if (!bul_same(i)) {
+		wrep(s, LV[i].bz, "", 0);
+		int at = CUR == s;
+		wrep(s, s, b, k);
+		if (at) CUR = s + k;   /* insert-before-markers */
+	}
+	cookies(blanks(bullet_end(p)), 1, &c);
+	if (c != ORG_NONE && LI[i].box && S[c + 1] != LI[i].box) wrep(c, c + 3, (char[]){ '[', (char)LI[i].box, ']' }, 3);
+	else if (c != ORG_NONE && !LI[i].box) { for (k = c; k > p && blank(k - 1); k--) {} wrep(k, c + 3, "", 0); }   /* a box the cut left at the line's end */
+	if (LI[i].ind != col(p)) wrep(p, blanks(p), "", 0), fill(p, LI[i].ind, ' ');
+}
+/* org-list-struct-apply-struct: the text from LV to LI, bottom up in
+   slices between items and ends: an item's body shifts with its bullet,
+   the rest of a slice under the item that ends there */
+static void apply_struct(void)
+{
+	size_t *A = malloc(2 * LN * sizeof *A), na = 0, up, down, i, k;
+	if (!A) { oom = 1; return; }
+	for (i = 0; i < LN; i++) A[na++] = LV[i].pos;
+	for (i = 0; i < LN; i++) {
+		for (k = 0; k < na && A[k] != LV[i].end; k++) ;
+		if (k == na) A[na++] = LV[i].end;
+	}
+	for (i = 1; i < na; i++) for (k = i; k > 0 && A[k - 1] > A[k]; k--) up = A[k], A[k] = A[k - 1], A[k - 1] = up;
+	for (size_t j = na - 1; j-- > 0; ) {
+		long delta, m = 0;
+		up = A[j], down = A[j + 1], i = at_item(LV, up);
+		if (i != ORG_NONE) delta = (long)(LI[i].ind + bul_len(i)) - (long)(LV[i].ind + LV[i].bl), m = (long)LI[i].ind + 1;
+		else {   /* the least indented line, drawers but their first line skipped, under the first item ending here
+			    (Org skips blocks too, but only at column 0, which ends the list) */
+			size_t mi = (size_t)-1, x;
+			for (k = 0; LV[k].end != up; k++) ;
+			for (size_t p = up; p < down; p = nextl(p)) {
+				if (emptyl(p)) continue;
+				if (col(p) < mi) mi = col(p);
+				if (drawerl(p))
+					for (x = p; x < down; x = nextl(x)) if (drawer_end(x)) { p = x; break; }
+			}
+			delta = mi == (size_t)-1 ? 0 : (long)LI[k].ind - (long)mi;
+		}
+		if (delta)   /* shift-body-ind, from the last line with text up */
+			for (size_t p = bol(back(down)); p > up || (p == up && !iteml(p)); p = prevl(p)) {
+				long c = (long)col(p) + delta;
+				if (!emptyl(p)) indent_to(p, (size_t)(c > m ? c : m));
+				if (!p) break;
+			}
+		if (i != ORG_NONE && (LI[i].ind != LV[i].ind || LI[i].box != LV[i].box || LI[i].end != LV[i].end ||
+		                      (!LI[i].raw && !bul_same(i))))
+			modify_item(i);   /* the cell changed */
+	}
+	free(A);
+}
+static int copy_lv(void)
+{
+	if (!grow((void **)&LV, &LVCAP, LN, sizeof *LV)) return oom = 1, 0;
+	memcpy(LV, LI, LN * sizeof *LV);
+	return 1;
+}
+/* org-list-write-struct */
+static void write_struct(void)
+{
+	if (!copy_lv()) return;
+	fix_ind(2), fix_item_end(), fix_bul(), fix_ind(0), fix_box(0);
+	apply_struct();
+}
+/* org-list-search-forward (org-item-beginning-re) from p, the match
+   ending by lim: the line, skipping blocks where lists are not
+   (org-list-forbidden-blocks); ORG_NONE */
+static size_t next_item(size_t p, size_t lim)
+{
+	for (p = p == bol(p) ? p : nextl(p); p < lim; p = nextl(p)) {
+		size_t e, t;
+		if (!iteml(p) || (e = bullet_end(p), blanks(e)) > lim) continue;
+		t = (e = at_point(p)) == ORG_NONE ? 0 : PE[e].type;
+		if (t != ORG_SRC_BLOCK && t != ORG_EXAMPLE_BLOCK && t != ORG_EXPORT_BLOCK && t != ORG_VERSE_BLOCK) return p;
+	}
+	return ORG_NONE;
+}
+/* org-update-checkbox-count for the section at pos: each [n/m] and [n%]
+   cookie counts the boxes of the lists it applies to */
+static void box_count(size_t pos)
+{
+	size_t h = back_heading(pos), from = h == ORG_NONE ? 0 : h, to = next_head(pos), x, a, z;
+	static struct Cookie { size_t a, z; long on, all; int pct; } *ck;   /* every one is counted before any is written: the parse holds positions */
+	static size_t cap;
+	size_t n = 0;
+	if (!el_parse()) return;
+	for (size_t c = from, end; c < to; c++) {
+		int pct, rec = 0;
+		if (!(end = stat_end(c, &pct))) continue;
+		size_t hc = heading(end), beg, lim, cont = ORG_NONE;
+		long on = 0, all = 0;
+		if (hc != ORG_NONE && prop(hc, "COOKIE_DATA", &a, &z)) {
+			if (has_word(a, z, "todo", 1)) continue;
+			rec = has_word(a, z, "recursive", 1);
+		}
+		if (cookie_at(end - 1) != 1) continue;
+		for (x = at_point(end - 1); x != ORG_NONE && cont == ORG_NONE; x = PE[x].parent) {   /* the container */
+			int t = PE[x].type;
+			if (t == ORG_DRAWER || t == ORG_CENTER_BLOCK || t == ORG_DYNAMIC_BLOCK || t == ORG_ITEM || t == ORG_QUOTE_BLOCK ||
+			    t == ORG_SPECIAL_BLOCK || t == ORG_VERSE_BLOCK) cont = x;
+		}
+		beg = cont != ORG_NONE ? PE[cont].cbeg : bk_move(c);
+		lim = cont != ORG_NONE ? PE[cont].cend : next_head(beg);
+		for (size_t p = beg; p < lim; ) {   /* box-re: a bullet, maybe a counter, a box; the item at its end, its list counted once */
+			size_t j, L, q = blanks(p), u = q, v, cb;
+			if (one(q, "-+*")) u = q + 1;
+			else if (digit(q) || alpha(q)) { for (u = q + 1; digit(u); u++) {} u = one(u, ".)") && (digit(q) || u == q + 1) ? u + 1 : q; }
+			if (u == q || !blank(u) || ((v = cookies(blanks(u), 1, &cb)), cb == ORG_NONE &&
+			    !(v = blanks(u), is(v, "[") && one(v + 1, " X-x") && is(v + 2, "]") && (cb = v))) ||
+			    cb + 3 > lim || (j = at_point(cb + 3)) == ORG_NONE || PE[j].type != ORG_ITEM) { p = nextl(p); continue; }
+			L = lstruct_el(j);
+			size_t ci = ORG_NONE, x = 0;   /* the container item in this structure */
+			if (cont != ORG_NONE && PE[cont].type == ORG_ITEM) for (ci = LN; ci-- > 0 && LI[ci].pos != PE[cont].begin; ) ;
+			for (size_t i = 0; i < LN; i++) {
+				int in = cont != ORG_NONE && PE[cont].type == ORG_ITEM
+				         ? ci != ORG_NONE && (rec ? i > ci && LI[i].pos < LI[ci].end : LI[i].up == ci)   /* its subtree, or its children */
+				         : rec || i == x;   /* all, or the top item's sublist: each next where the last ends (org-list-prevs-alist) */
+				if (!in) continue;
+				if (i == x) for (size_t y = i + 1, k; y < LN; y++)
+					if (LI[y].pos == LI[x].end) { for (k = 0; LI[k].end != LI[y].pos; k++) {} if (k == x) x = y; break; }
+				if (LI[i].box) all++, on += LI[i].box == 'X';
+			}
+			p = PE[L].end < lim ? PE[L].end : lim;
+		}
+		if (!grow((void **)&ck, &cap, n + 1, sizeof *ck)) { oom = 1; break; }
+		ck[n++] = (struct Cookie){ c, end, on, all, pct };
+	}
+	el_free();
+	while (n-- > 0) put_cookie(ck[n].a, ck[n].z, ck[n].pct, ck[n].on, ck[n].all, 0);
+}
+
+/* org-toggle-checkbox (C-SPC) without a prefix: the item's box, or on a
+   headline every box of the first list after its meta-data */
+static const char *toggle_box(size_t pos)
+{
+	static char err[80];
+	size_t b = bol(pos), h = back_heading(pos), lo, hi, q, a, z, blk;
+	int single = !headline(b), ordered = h != ORG_NONE && prop(h, "ORDERED", &a, &z), ref;
+	const char *r = NULL;
+	if (single && !at_item_p(b)) return "Not at an item or heading, and no active region";
+	if (!el_parse()) return NULL;
+	if (!single) lo = meta_end(b, 1), hi = next_head(b);
+	else lo = b, hi = eol(b);
+	if ((lo = next_item(lo, hi)) == ORG_NONE) { r = "No item in subtree"; goto out; }
+	cookies(blanks(bullet_end(lo)), 1, &q);
+	ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';   /* org-at-item-checkbox-p: blanks after the box */
+	for (size_t p = lo; p < hi && (q = next_item(p, hi)) != ORG_NONE; ) {
+		size_t n0 = N, bot = lstruct(q);
+		if (oom || !copy_lv()) goto out;
+		for (size_t i = 0; i < LN; i++) if (LI[i].box && LI[i].pos >= lo && LI[i].pos <= hi) LI[i].box = ref;
+		blk = fix_box(ordered);
+		if (single && blk != ORG_NONE && lo > LI[blk].pos) {
+			snprintf(err, sizeof err, "Checkbox blocked because of unchecked box at line %zu", lines(0, LI[blk].pos) + 1);
+			r = err;
+			goto out;
+		}
+		apply_struct();
+		p = bot + N - n0, hi += N - n0;   /* the text changed: lim-down a marker, the parse new */
+		el_free();
+		if (!el_parse()) return NULL;
+	}
+out:
+	el_free();
+	if (!r) box_count(CUR);   /* at the cursor, which save-excursion keeps */
+	return r;
+}
+
+static int at_table(size_t p)   /* org-at-table-p */
+{
+	int r = 0;
+	if (!is(blanks(bol(p)), "|") || !el_parse()) return 0;
+	for (size_t j = at_point(p); j != ORG_NONE && !r; j = PE[j].parent) r = PE[j].type == ORG_TABLE && PE[j].cbeg != ORG_NONE;
+	el_free();
+	return r;
+}
+static size_t count_blanks(size_t q)   /* the blank lines above q's line */
+{
+	size_t b = bol(q), y = nextl(back(b));
+	return y < b ? lines(y, b) : 0;
+}
+/* org-in-item-p at pos: its item's line, or ORG_NONE */
+static size_t in_item(size_t pos)
+{
+	size_t b = bol(pos), up, down, ref = emptyl(b) ? 10000 : col(b), p = b, x, i;
+	if (lcontext(b, &up, &down)) return ORG_NONE;
+	if (iteml(b)) return b;
+	for (x = prevl(prevl(b)); x <= b && x < N; x = nextl(x)) {   /* org-in-regexp org-list-end-re 2: above a blank pair the cursor is in */
+		size_t e = nextl(nextl(x));
+		if (!listend(x)) continue;
+		if (e > eol(nextl(nextl(b)))) break;
+		if (e >= b) { p = e > b ? prevl(x) : p; break; }
+		x = prevl(e);
+	}
+	for (;; ) {
+		i = col(p);
+		if (iteml(p) && i < ref) return p;
+		if (p <= up || listend(p)) return ORG_NONE;
+		if (lit(blanks(p), "#+END_") && (x = bsearch_line(p, up, f_block, 2)) != ORG_NONE) p = x;
+		else if (lit(blanks(p), ":END:") && (x = bsearch_line(p, up, f_drawer, 0)) != ORG_NONE) p = x;
+		else if (emptyl(p)) p = prevl(p);
+		else if (!i) return ORG_NONE;
+		else ref = i < ref ? i : ref, p = prevl(p);
+	}
+}
+/* org-list-full-item-re at the item line p: the end of its match, and
+   *t the tag's start (ORG_NONE: no tag) */
+static size_t item_match(size_t p, size_t *t)
+{
+	size_t c, x = cookies(blanks(bullet_end(p)), 1, &c), r = tagend(x);
+	*t = r == ORG_NONE ? r : x;
+	return r == ORG_NONE ? x : blanks(r + 3);
+}
+/* org-insert-item (checkbox: org-insert-todo-heading's) at pos: the new
+   item's text, or ORG_NONE when pos is not in an item */
+static size_t insert_item(size_t pos, int checkbox)
+{
+	size_t it0 = in_item(pos), item = ORG_NONE, f, t, iend, inb, blank_nb = 0, k, x, cut = 0, a;
+	if (it0 == ORG_NONE) return ORG_NONE;
+	lstruct(it0);
+	if (oom) return 0;
+	for (k = 0; k < LN && LI[k].pos <= pos; k++) if (LI[k].end >= pos) item = k;
+	if (item == ORG_NONE) item = LN - 1;
+	for (f = item; prev_item(f) != ORG_NONE; f = prev_item(f)) ;   /* the list's first: its type */
+	size_t s0 = blanks(LI[f].pos);
+	int ordered = digit(s0), desc = !ordered && (item_match(LI[f].pos, &t), t != ORG_NONE);
+	size_t ip = LI[item].pos, ind0 = LI[item].ind, me = item_match(ip, &t), nx = next_item_of(item), pv = prev_item(item);
+	char ob[24] = "";   /* the old item's bullet as the structure holds it, its blanks with it, and its box */
+	int obox = LI[item].box;
+	if (LI[item].bl < sizeof ob) memcpy(ob, S + blanks(ip), LI[item].bl);
+	int beforep = pos <= (t == ORG_NONE ? me : digit(blanks(ip)) ? t : tagend(t) + 1);
+	iend = LI[item].end, inb = eol(back(iend));
+	/* org-list-separating-blank-lines-number, auto */
+	if (nx != ORG_NONE || pv != ORG_NONE) blank_nb = count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);
+	else if (pos > inb && (blank_nb = count_blanks(pos))) ;
+	else for (x = LI[0].pos; x < inb && !blank_nb; x = nextl(x)) blank_nb = emptyl(x) && eol(x) <= inb;
+	char bul[32], *txt;
+	size_t bl = new_bul(item, bul), tl = 0;
+	if (!beforep) {   /* the text from the cursor on goes to the new item */
+		if (iend < pos) {   /* the blank lines after the item go, but not text: Org deletes a line as indented as the */
+			if (fwd(iend - 1, eol(pos)) == eol(pos)) wrep(iend - 1, eol(pos), "", 0);   /* top item, which ends the list, when the cursor on it is in the item */
+			pos = iend - 1;
+		}
+		cut = back(pos), tl = inb > cut ? inb - cut : 0;
+	}
+	size_t sep = blank_nb + 1, body = bl + (checkbox ? 4 : 0) + (desc ? 4 : 0);
+	if (!(txt = malloc(ind0 + body + tl + sep))) return oom = 1, 0;
+	memset(txt, ' ', ind0), memcpy(txt + ind0, bul, bl), k = ind0 + bl;
+	if (checkbox) memcpy(txt + k, "[ ] ", 4), k += 4;
+	if (desc) memcpy(txt + k, " :: ", 4), k += 4;
+	for (x = cut; x < cut + tl && blank(x); x++) ;   /* the cut text without its leading blanks */
+	memcpy(txt + k, S + x, cut + tl - x), k += cut + tl - x;
+	memset(txt + k, '\n', sep), k += sep;
+	if (tl) wrep(cut, cut + tl, "", 0);
+	a = ip;
+	wrep(a, a, txt, k);
+	free(txt);
+	CUR = a;
+	if (!beforep) {   /* org-list-swap-items: the old item first again, the blank lines at the end of each left in place */
+		size_t b = a + k, eanb = eol(back(b)), ebnb, ib;
+		lstruct(b);
+		if (oom || (ib = at_item(LI, b)) == ORG_NONE) return 0;
+		ebnb = eol(back(LI[ib].end));
+		size_t lb = ebnb - b, lm = b - eanb, la = eanb - a;
+		if (!(txt = malloc(lb + lm + la))) return oom = 1, 0;
+		memcpy(txt, S + b, lb), memcpy(txt + lb, S + eanb, lm), memcpy(txt + lb + lm, S + a, la);
+		wrep(a, ebnb, txt, lb + lm + la);
+		free(txt);
+		CUR = a + lb + lm;
+	}
+	lstruct(CUR);
+	if (oom || (k = at_item(LI, CUR)) == ORG_NONE) return 0;
+	LI[k].bl = bullet_end(CUR) - blanks(CUR) + 1;   /* the structure has the new item's bullet as written, one blank, */
+	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;   /* and no box or counter but its own, whatever the text moved into it reads as */
+	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE) LI[x].bl = strlen(ob), memcpy(LI[x].bul, ob, sizeof ob), LI[x].box = obox;   /* and the old item's from before the cut */
+	write_struct();
+	if (checkbox) box_count(CUR);
+	x = item_match(bol(CUR), &t);
+	return (t != ORG_NONE && digit(blanks(bol(CUR))) ? t : x) - desc;
+}
+
+int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e)
+{
+	size_t h, l, p;
+	if (!wcopy(s, n)) return -1;
+	if (pos > n) pos = n;
+	e->err = big = NULL, CUR = e->cur = pos;
+	h = heading(pos);
+	switch (cmd) {
+	case '<': case '>':
+		if (!headline(bol(pos))) return 1;   /* Vim's < and > */
+		e->err = shift(bol(pos), cmd == '<'), e->cur = CUR;
+		break;
+	case 'P': case 'p':
+		if ((h = back_heading(pos)) == ORG_NONE) e->err = "Before first headline";
+		else e->err = priority(h, cmd == 'P'), e->cur = CUR;
+		break;
+	case 'K': case 'J': e->err = move_subtree(pos, cmd == 'J' ? 1 : -1, &e->cur); break;
+	case 'h': case 't':
+		if ((e->cur = insert_heading(pos, cmd == 't')) == ORG_NONE) e->err = "Before first headline";
+		break;
+	case 'T': case 'M':   /* org-insert-todo-heading and org-meta-return: an item in a list */
+		if (cmd == 'M' && at_table(pos)) { e->err = "table"; break; }   /* Org's table editing is not Davy's (FEATURES.md) */
+		if ((e->cur = insert_item(pos, cmd == 'T')) != ORG_NONE) break;
+		if ((e->cur = insert_heading(pos, cmd == 'T')) == ORG_NONE) e->err = "Before first headline";
+		break;
+	case '*': e->err = toggle_heading(pos), e->cur = CUR; break;
+	case '}':   /* org-next-visible-heading */
+		e->cur = fwd_head(eol(pos) + (eol(pos) < N));
+		break;
+	case '{': e->cur = bk_move(bol(pos)); break;
+	case ']': case '[':   /* org-forward- and org-backward-heading-same-level */
+		if (h == ORG_NONE) { e->cur = cmd == ']' ? next_head(pos) : 0; break; }
+		if ((h = back_heading(pos)) == ORG_NONE) { e->err = "Before first headline"; break; }
+		l = hlevel(h), e->cur = cmd == ']' ? eol(h) : h;
+		for (p = e->cur; (p = cmd == ']' ? fwd_head(p) : bk_head(p)) < N && hlevel(p) >= l; p += cmd == ']')
+			if (hlevel(p) == l) { e->cur = p; break; }
+		e->cur = bol(e->cur);
+		break;
+	case 'u':   /* outline-up-heading */
+		if (h == ORG_NONE) { e->err = "Before first heading"; break; }
+		if ((l = hlevel(h)) <= 1) { e->err = "Already at top level of the outline"; break; }
+		for (p = h; p && olevel(p) >= l; ) p = bk_move(p);
+		e->cur = p;
+		break;
+	case 'x': e->err = toggle_box(pos), e->cur = CUR; break;
+	default: return 1;
+	}
+	if (oom) return -1;
+	if (big) e->err = big;
+	if (e->err) { e->a = e->b = e->len = 0, e->r = W, e->cur = pos; return 0; }
+	e->r = changed(s, n, &e->a, &e->b, &e->len);
+	return 0;
 }

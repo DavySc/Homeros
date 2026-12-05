@@ -261,6 +261,46 @@ def ts_todo(r, open_='<'):
     return t + {'<': '>', '[': ']'}[open_]
 
 
+STEPS = 'rrl<>KJPp}{][uhtxTM*'   # tools/org_todo.el's keys
+
+
+def gen_list(r):
+    """a list for the checkbox and item commands: nesting, boxes of every
+    kind, counters, tags, cookies on items, blank lines, drawers and blocks"""
+    out = []
+    for _ in range(r.randint(1, 6)):
+        ind = r.choice(['', '', '  ', '  ', '    ', ' ', '\t', ' \t', '\t  ', '      \t'])   # tabs after spaces: tab stops (PR 200 review)
+        bul = r.choice(['- ', '- ', '+ ', '1. ', '2) ', '* ', '-  '])
+        box = r.choice(['', '[ ] ', '[ ] ', '[X] ', '[-] ', '[x] ', '[X]', '[@3] [ ] '])
+        out.append(ind + bul + box + r.choice(['a', 'b [/]', 'c [%]', 'd :: e', 'f [0/0] g', '', 'h ~[/]~',
+                                               'a [ ] b', 'a [X] c', 'b [-] d', 'a [@5] c']))   # M before them (PR 200 review)
+        if r.random() < .2:
+            out.append(r.choice(['', ind + '  more', ind + '   \tmore', ':LOGBOOK:\n- [ ] x\n:END:', '#+begin_quote\n- [ ] q\n#+end_quote',
+                                 '#+begin_src c\n- [ ] s\n#+end_src', 'text']))
+    return '\n'.join(out)
+
+
+def gen_struct(r):
+    """outlines for the structure commands: siblings and children at mixed
+    levels, blank lines between and after them, priority cookies, lists"""
+    out = []
+    if r.random() < .3:
+        out.append(r.choice(['text before', '', '#+TITLE: x', '- item']))
+    for _ in range(r.randint(1, 8)):
+        h = '*' * r.choice([1, 1, 2, 2, 2, 3, 3, 4]) + r.choice([' ', ' ', ' ', '  '])
+        h += r.choice(['', '', 'TODO ', 'DONE ', 'NEXT', 'TODO']) + r.choice(['', '', '[#A] ', '[#B] ', '[#C] ', '[#a] ', '[#1] ', 'x [#B] y '])
+        h += r.choice(['a', 'b c', '', 'x :tag:', 'é ü', 'tab\there', 'Lattice', 'p [/]', 'q [%]', 'r [1/3] s [50%]', '[0/0]', 'todo x',
+                       '~[/]~ v', 'w :t[/]:'])
+        out.append(h.rstrip(' ') if r.random() < .8 else h)
+        for _ in range(r.choice([0, 0, 1, 2, 3])):
+            out.append(r.choice(['body', '', '', '  indented', '- [ ] item', '- [X] done', '  - [-] sub', '1. one', '\tx',
+                                 'SCHEDULED: <2026-11-20 Fri>', ':PROPERTIES:\n:A: 1\n:END:', '#+begin_src c\nint x;\n#+end_src',
+                                 '*bold* text', '*not a heading', '**', '* ', ':PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:',
+                                 ':PROPERTIES:\n:COOKIE_DATA: checkbox\n:END:', ':PROPERTIES:\n:ORDERED: t\n:END:',
+                                 ':PROPERTIES:\n:COOKIE_DATA: recursive\n:END:', gen_list(r)]))
+    return '\n'.join(out) + r.choice(['\n', '\n', '', '\n\n', '\n  ', '\n\n\n'])
+
+
 def gen_todo(r):
     """entries for org-todo: keywords, planning, drawers, children, repeaters.
     No source blocks: when a new LOGBOOK lands inside one (after a stray
@@ -276,7 +316,7 @@ def gen_todo(r):
         # and Org drops text ("* TODOx [#A] COMMENT x", left: "* [#A] x")
         h += k + r.choice(['a', 'task b', '', 'x :tag:', '[#A] y', 'COMMENT z', '<2026-11-20 Fri +1w> c'] +
                           (['[#A] COMMENT x'] if k.strip() in ('', 'TODO', 'NEXT', 'WAIT', 'DONE', 'CANCELLED') and '\t' not in k else []))
-        out.append(h.replace('\\t', '\t').rstrip(' ') if r.random() < .8 else h)
+        out.append(h.rstrip(' ') if r.random() < .8 else h)
         if r.random() < .5:
             k = r.sample(['SCHEDULED: ' + ts_todo(r), 'DEADLINE: ' + ts_todo(r), 'CLOSED: ' + ts_todo(r, '[')], r.randint(1, 3))
             out.append(r.choice(['', ' ', '  ']) + ' '.join(k) + r.choice(['', ' ']))
@@ -413,10 +453,19 @@ def gen_show(r):
 
 
 def run(driver, files, w):
-    el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + files,
-                        capture_output=True, stdin=subprocess.DEVNULL, env=dict(os.environ, TZ='UTC'))
-    if el.returncode:
-        sys.exit('emacs failed: ' + el.stderr[-2000:].decode('utf-8', 'replace'))
+    def emacs(fs, secs):
+        el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + fs,
+                            capture_output=True, stdin=subprocess.DEVNULL, env=dict(os.environ, TZ='UTC'), timeout=secs)
+        if el.returncode:
+            sys.exit('emacs failed: ' + el.stderr[-2000:].decode('utf-8', 'replace'))
+        return el.stdout
+    try:
+        out = emacs(files, 900)
+    except subprocess.TimeoutExpired:   # Org hangs on some texts (M at 20 in "  - c\n\t  - [ ] d\n     \tmore\n- z\n"): each alone, a hang no answer
+        out = b''
+        for f in files:
+            try: out += emacs([f], 60)
+            except subprocess.TimeoutExpired: out += ('== %s\n!error timeout\n' % os.path.basename(f)).encode()
     c = subprocess.run([driver] + (['-' + w] if w in ('t', 's', 'o') else ['-f', str(w)] if w else []) + files, capture_output=True)
     if c.returncode:
         sys.exit('driver failed: ' + c.stderr[-2000:].decode('utf-8', 'replace'))
@@ -435,7 +484,7 @@ def run(driver, files, w):
                 d[cur].append(l)
         return d
     # bytes: a title may hold \r or \f, which text mode would take for line ends
-    return split(el.stdout.decode('utf-8', 'replace')), split(c.stdout.decode('utf-8', 'replace'))
+    return split(out.decode('utf-8', 'replace')), split(c.stdout.decode('utf-8', 'replace'))
 
 
 def cells(rows, fmt):
@@ -499,16 +548,17 @@ def main():
         for i in range(n):
             p = os.path.join(tmp, 't%05d.org' % i)
             with open(p, 'w', encoding='utf-8', newline='') as g:
-                t = (gen_faces if faces else gen_todo if todo else gen_show if show else gen_open if opens else gen)(r)
+                t = (gen_faces if faces else (gen_struct if r.random() < .5 else gen_todo) if todo else gen_show if show else gen_open if opens else gen)(r)
                 g.write(t)
             if opens:   # org-open-at-point at 6 characters, most where an object or a link starts
                 b = t.encode()
                 at = [i for i, c in enumerate(b) if c in b'[<:h*/_+~=$\\@{^' and (c != 104 or b[i:i + 4] == b'http')] or [0]
                 with open(p + '.cmd', 'w') as g:
                     g.write(' '.join(str(r.choice(at) + r.choice([0, 0, 1, 3]) if r.random() < .7 else r.randint(0, len(b))) for _ in range(6)) + '\n')
-            if todo:   # org-todo at a random character, 1 to 4 times right or left
+            if todo:   # org-todo right or left, or a structure command, at a random character or before a [ (M there: PR 200 review), 1 to 4 times
+                at = [i for i, c in enumerate(t) if c == '['] if r.random() < .3 else []
                 with open(p + '.cmd', 'w') as g:
-                    g.write('%d %s\n' % (len(t[:r.randint(0, len(t))].encode()), ''.join(r.choice('rrl') for _ in range(r.randint(1, 4)))))
+                    g.write('%d %s\n' % (len(t[:r.choice(at) if at else r.randint(0, len(t))].encode()), ''.join(r.choice(STEPS) for _ in range(r.randint(1, 4)))))
             files.append(p)
         print('org_conform: %d texts, seed %d' % (n, seed))
     else:
@@ -521,12 +571,21 @@ def main():
         for p in part:
             name = os.path.basename(p)
             a, b = el.get(name), c.get(name)
+            # org_todo.el: Org's own list structure was stale at a step, or it
+            # deleted the user's text; that step and the ones after are Org's
+            # bug, the text before them still compared
+            k = next((k for k, l in enumerate(a or []) if l in ('!stale', '!lost')), None)
+            bug = None
+            if k is not None:
+                bug = max([j + 1 for j, l in enumerate(a[:k]) if l.startswith('--') and j < k - 1] or [0])
+                a = [l for l in a if l not in ('!stale', '!lost')]
             i = next((i for i, l in enumerate(a or []) if l.startswith('!error')), None)
             if i is not None and todo and any(re.search(r'[0-9]:(-|[0-9]{3})', l) for l in a[:i]):
                 errors += 1   # Org's org-modify-ts-extra carries a range end's minutes once only, writes
                 continue      # "18:-1395" for .+1h on a range with a delay, then fails to read it back
             if i is not None and todo:   # Org stopped: the text as it left it, then no more steps
                 a, b = a[:i], (b or [])[:i]
+                errors += 1   # the steps after are left out
             elif i is not None:
                 errors += 1   # no answer from Org to compare with
                 continue
@@ -551,6 +610,9 @@ def main():
                 while b and not b[-1]:
                     b.pop()
             if a == b:
+                continue
+            if bug is not None and a[:bug] == (b or [])[:bug]:   # differs only from Org's bug on: no answer
+                errors += 1
                 continue
             if opens:
                 with open(p, 'rb') as t:

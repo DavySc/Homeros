@@ -1,0 +1,9 @@
+head: rc 0 4008261 calls 
+lstruct: the deleted last-item test back      rc 0 differs on 0 of 4008261 calls; first:  
+col: bol back                                 rc 0 differs on 0 of 4008261 calls; first:  
+box_count: c = end - 1 back                   rc 0 differs on 0 of 4008261 calls; first:  
+toggle_heading: comment test back             rc 0 differs on 0 of 4008261 calls; first:  
+
+real	2m57.171s
+user	2m46.575s
+sys	0m7.226s
