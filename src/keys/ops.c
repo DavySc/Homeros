@@ -6,8 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include "k.h"
+#include "date.h"
 #include "loop.h"
 #include "org.h"
 #include "sqlfmt.h"
@@ -1890,16 +1890,7 @@ void org_cycle(int dir)
 	char *s = malloc(n + 1);
 	if (!s) { oom(); return; }
 	text_read(B->text, 0, s, n);
-	/* local minutes, timegm(localtime()) / 60 without timegm or
-	   tm_gmtoff (not on Windows): the fields' difference is the offset.
-	   mktime() of gmtime()'s fields is an hour off near a DST change
-	   (measured); this matched timegm in 7 zones over 8 years, every
-	   601 s (419,781 times each) */
-	time_t t = time(NULL);
-	struct tm l = *localtime(&t), g = *gmtime(&t);
-	long now = (long)(t / 60) + (l.tm_year != g.tm_year ? l.tm_year - g.tm_year : l.tm_yday - g.tm_yday) * 1440L
-		+ (l.tm_hour - g.tm_hour) * 60 + l.tm_min - g.tm_min;
-	const char *r = org_todo_step(s, n, core_line_start(E, W->line) + W->col, dir, now, &a, &z, &len);
+	const char *r = org_todo_step(s, n, core_line_start(E, W->line) + W->col, dir, date_now(), &a, &z, &len);
 	free(s);
 	if (r) replace(a, z, r, len);
 	else oom();

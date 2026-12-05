@@ -7,6 +7,7 @@
 #include <string.h>
 #include "core_int.h"
 #include "debug.h"
+#include "file.h"
 #include "fold.h"
 #include "git.h"
 #include "sql.h"
@@ -1195,8 +1196,8 @@ static void draw_tabline(Editor *e, Grid *g)
 			/* get_trans_bufname() with home_replace(), then shorten_dir():
 			   each directory to its first character, a leading ~ or . kept */
 			const Buf *b = (t == e->tab ? e->win : t->win)->buf;
-			const char *p = b->path ? b->path : "[No Name]", *home = getenv("HOME");
-			size_t hn = home && *home ? strlen(home) : 0, d = 0;
+			const char *p = b->path ? b->path : "[No Name]", *home = file_home();
+			size_t hn = strlen(home), d = 0;
 			if (b->path && hn && !strncmp(p, home, hn) && (p[hn] == '/' || !p[hn])) s[d++] = '~', p += hn;
 			const char *tail = strrchr(p, '/');
 			for (int keep = 1, last = 0; *p && d < sizeof s - 1; p++) {

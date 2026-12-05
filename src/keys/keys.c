@@ -17,6 +17,7 @@
 #include "k.h"
 #include "kitten.h"
 #include "loop.h"
+#include "org.h"
 #include "snip.h"
 #include "racket.h"
 #include "sql.h"
@@ -142,6 +143,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
+	{ " o", "+org" }, { " oa", "+agenda" }, { " oaa", "Agenda" }, { " oam", "Match tags" }, { " oaM", "Match TODO tags" },
+	{ " oat", "TODO list" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
@@ -152,7 +155,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
-static int lead[3], nlead;   /* the keys typed of a map not yet complete */
+static int lead[4], nlead;   /* the keys typed of a map not yet complete (SPC o a a is the longest) */
 static int frame;            /* SPC 5 m or n typed: the next key is a frame's letter */
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
@@ -427,6 +430,11 @@ static int map(Editor *e, int k)
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;
 		case 'i': org_cycle(m[2] == 't' ? 1 : -1); break;
+		/* Org's agenda dispatcher keys; a match is typed, as Org prompts */
+		case 'o':
+			if (m[3] == 'm' || m[3] == 'M') cmdline(':', m[3] == 'm' ? "OrgAgenda m " : "OrgAgenda M ");
+			else org_agenda_open(e, m[3], "");
+			break;
 		case 'D': dashboard(e); break;
 		/* C-x 5 2 make-frame, 5 f find-file-other-frame (the picker in a
 		   new frame), 5 o other-frame, 5 0 delete-frame, 5 1
@@ -461,7 +469,7 @@ static int map(Editor *e, int k)
 		if (lead[0] == ' ' && !hint) loop_timer(hint_show, NULL, 200);
 		return e->ks.pending = 1;   /* keys_input() sends the next keys here first */
 	}
-	int n = nlead, l[3];
+	int n = nlead, l[sizeof lead / sizeof *lead];   /* the replay may start a new lead */
 	memcpy(l, lead, sizeof l);
 	nlead = 0;
 	if (n == 1) return 0;
@@ -489,7 +497,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || org_agenda_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */
@@ -634,14 +642,15 @@ static void ex(void)
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name] and
 	   :Declare [@name type = value] (sql.h), :Debug {command line} and
-	   :Watch [expression] (debug.h) with the rest of the line their argument */
+	   :Watch [expression] (debug.h), :OrgAgenda {a|d|t|m|M} [match]
+	   (org.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
 	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
-	    watch = k == 5 && !strncmp(p, "Watch", 5),
+	    watch = k == 5 && !strncmp(p, "Watch", 5), agenda = k == 9 && !strncmp(p, "OrgAgenda", 9),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || decl || dbg || watch || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || decl || dbg || watch || edit || agenda) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -652,6 +661,7 @@ static void ex(void)
 		else if (conn) sql_connect(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (watch) debug_watch(E, a);
+		else if (agenda) org_agenda_open(E, *a ? *a : 'a', *a ? a + 1 + strspn(a + 1, " \t") : "");
 		else debug_start(E, a);
 		return;
 	}

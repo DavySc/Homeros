@@ -401,10 +401,8 @@ static int whole(Sess *s)
    A password in the file makes it refused unless only its owner can read
    it (libpq's rule for ~/.pgpass).  0 found, -1 msg set. */
 #ifdef _WIN32
-#define HOME "USERPROFILE"
 static int sep(char c) { return c == '\\' || c == '/'; }
 #else
-#define HOME "HOME"
 static int sep(char c) { return c == '/'; }
 #endif
 
@@ -454,8 +452,8 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				snprintf(a[2], sizeof a[2], "%.*s", (int)(fe - nm), nm);
 				for (fe = nm; fe > fs && match_space(fe[-1]);) fe--;
 				fs += strspn(fs, " 	");
-				const char *h = getenv(HOME);
-				int home = *fs == '~' && h;
+				const char *h = file_home();
+				int home = *fs == '~' && *h;
 				snprintf(t, sizeof t, "%s%.*s", home ? h : "", (int)(fe - fs - home), fs + home);
 				if (file_full(t, d)) snprintf(d, sizeof d, "%s", t);   /* the buffer's name's form (C:\ on Windows) */
 				size_t n = strlen(d);

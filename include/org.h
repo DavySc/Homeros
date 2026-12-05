@@ -109,6 +109,27 @@ size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap);
    replaced by the *len bytes returned (valid until the next call);
    *a == *b and *len == 0 when nothing changes; NULL when out of memory. */
 const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now, size_t *a, size_t *b, size_t *len);
+/* The agenda (src/org/agenda.c), as Org's org-agenda with Davy's settings
+   (kitty-org.el): f[0, nf) are the agenda files, name the path (its file
+   name without .org is the category when the file sets none); key 'a' the
+   week agenda holding day (days since 1970), 'd' that day, 't' the TODO
+   list, 'm' the headlines that match (Org's match syntax), 'M' the TODO
+   ones; now is local minutes since 1970.  The text, *len bytes, and for
+   each of its *lines lines where RET goes (Org's org-marker: file index
+   and byte, file -1 for none), valid until the next call; NULL when out
+   of memory or when Org signals an error. */
+typedef struct { const char *name, *s; size_t n; } OrgFile;
+typedef struct { int file; size_t pos; } OrgAt;
+const char *org_agenda(const OrgFile *f, int nf, int key, const char *match, long day, long now, size_t *len, const OrgAt **at, size_t *lines);
+/* The agenda buffer (src/org/view.c): org_agenda_open shows key's view
+   (as org_agenda, match for 'm' and 'M') over every .org file under ~/org
+   (as kitty-org.el's org-agenda-files; hidden directories skipped), an open
+   buffer read from its text; :OrgAgenda {a|d|t|m|M} [match], SPC o a a,
+   t, m, M.  org_agenda_key takes the agenda buffer's keys (f b . vd vw r q
+   RET TAB, Org's), 1 when it took the key; after git_key. */
+struct Editor;
+int org_agenda_open(struct Editor *e, int key, const char *match);
+int org_agenda_key(struct Editor *e, int key);
 /* Org's structure commands at pos, as kitty-org.el's keys run them: cmd
    '<' and '>' org-do-promote and org-do-demote (<< and >> on a heading
    line), 'K' and 'J' org-move-subtree-up and -down (SPC o K, SPC o J), 'P'

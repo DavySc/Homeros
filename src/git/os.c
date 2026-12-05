@@ -13,6 +13,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include "file.h"
 #include "loop.h"
 #include "gitint.h"
 
@@ -117,9 +118,9 @@ static int move(const char *src, const char *dst)
 int git_trash(const char *src)
 {
 	char dir[PATH_MAX], dst[3 * PATH_MAX], info[4 * PATH_MAX];
-	const char *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+	const char *xdg = getenv("XDG_DATA_HOME");
 	if (xdg && *xdg) snprintf(dir, sizeof dir, "%s/Trash", xdg);
-	else snprintf(dir, sizeof dir, "%s/.local/share/Trash", home ? home : "");
+	else snprintf(dir, sizeof dir, "%s/.local/share/Trash", file_home());
 	char d2[PATH_MAX + 8];
 	/* make-directory with parents */
 	for (char *s = dir + 1; (s = strchr(s, '/')); s++) { *s = 0; mkdir(dir, 0700); *s = '/'; }

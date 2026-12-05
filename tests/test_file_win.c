@@ -16,7 +16,7 @@
       a CR LF file loads as dos and saves byte for byte (several chunks of
       it), and its identity is the bytes written, so the next :w is allowed.
    6. file_remove: a non-ASCII name is removed, a missing one is ENOENT;
-      file_root takes '\\' as a separator.
+      file_root takes '\\' as a separator; file_list's order and kinds.
    Runs on Windows or under Wine (src/file/check.sh); elsewhere it says so. */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -413,6 +413,30 @@ static size_t written(int k, char *b, size_t n)
 	return slurp(jname, b, n);
 }
 
+/* file_list on Windows: '/' after a directory's name in the order, and a
+   directory is kind 1 */
+static int listed(void *ctx, const char *name, int kind)
+{
+	char *b = ctx;
+	size_t k = strlen(b);
+	snprintf(b + k, 256 - k, "%s:%d,", name, kind);
+	return 0;
+}
+
+static void lists(void)
+{
+	char d[MAX_PATH + 32];
+	const char *dirs[] = { "l", "l\\a", "l\\a-b" };
+	for (int i = 0; i < 3; i++) { snprintf(d, sizeof d, "%s\\%s", dir, dirs[i]); CHECK(CreateDirectoryA(d, NULL)); }
+	snprintf(d, sizeof d, "%s\\l\\a.org", dir);
+	HANDLE h = CreateFileA(d, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+	CHECK(h != INVALID_HANDLE_VALUE);
+	CloseHandle(h);
+	char got[256] = "";
+	snprintf(d, sizeof d, "%s\\l", dir);
+	CHECK(file_list(d, listed, got) == 0 && !strcmp(got, "a-b:1,a.org:0,a:1,"));
+}
+
 /* file_root takes '\\' as a separator */
 static void roots(void)
 {
@@ -482,6 +506,9 @@ int main(int argc, char **argv)
 	char st[MAX_PATH + 16];
 	snprintf(st, sizeof st, "%s\\state", dir);
 	CHECK(!_putenv_s("XDG_STATE_HOME", st));
+	/* file_home: HOME, else USERPROFILE (Emacs's w32 rule) */
+	CHECK(!_putenv_s("HOME", "C:\\h") && !_putenv_s("USERPROFILE", "C:\\u") && !strcmp(file_home(), "C:\\h"));
+	CHECK(!_putenv_s("HOME", "") && !strcmp(file_home(), "C:\\u"));
 	/* the name win.c gives it: the path lowercased, separators and ':' as '%' */
 	char full[MAX_PATH];
 	CHECK(GetFullPathNameA(path, MAX_PATH, full, NULL));
@@ -509,6 +536,7 @@ int main(int argc, char **argv)
 	line_ends();
 	removes();
 	roots();
+	lists();
 	puts("test_file_win: saves refuse outside changes and are never torn; the watch and the journal work; file_remove takes UTF-8");
 	return 0;
 }

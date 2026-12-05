@@ -1,0 +1,20 @@
+* CANCELLED [1/2]
+  DEADLINE: <2025-11-07 Fri> CLOSED: [2025-11-12 Wed 22:05-24:05]
+<2025-11-06 Thu +2m> x
+  see <2025-11-15 Sat 10:00>--<2025-11-15 Sat 12:00>
+* NEXT 3pm Bob [#A] 3pm :work:
+SCHEDULED: <2025-11-15 Sat>
+CLOSED: [2025-11-16 Sun]
+CLOSED: [2025-11-03 Mon]
+* [#5] TODO Bob	:a_b:ARCHIVE:urgent:
+  SCHEDULED: <2025-11-16 Sun 05:15-08:15 -9d> DEADLINE: <2025-11-21 Fri>
+- <2025-11-09 Sun>--<2025-11-11 Tue 23:30> x
+* WAIT [#5] 9am 3pm
+SCHEDULED: <2025-11-14 Fri +1w/4d>
+#+begin_src C
+<2025-13-40 Fri>
+#+end_src
+- see [2025-11-21 Fri ++2y] at 10:00
+#+begin_src C
+<2025-11-27 Thu 12:15>
+#+end_src

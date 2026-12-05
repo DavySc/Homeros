@@ -178,23 +178,23 @@ int main(void)
 	CHECK(!row_has(&g, 22, "SPC"));
 	CHECK(wait_hint(&e, &g) >= 190000000LL);
 	CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC"));
-	CHECK(!row_has(&g, 16, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
-	CHECK(row_has(&g, 17, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 18, "e \xe2\x9e\x9c File manager") && row_has(&g, 19, "r \xe2\x9e\x9c SQL results") && row_has(&g, 20, ", \xe2\x9e\x9c Buffers"));
-	CHECK(row_has(&g, 17, "5 \xe2\x9e\x9c +frame") && row_has(&g, 18, "c \xe2\x9e\x9c +compile") && row_has(&g, 19, "f \xe2\x9e\x9c +find") && row_has(&g, 20, "u \xe2\x9e\x9c +toggle"));
-	CHECK(face_at(&g, 17, 5) == FACE_NORMAL_FLOAT && face_at(&g, 17, 7) == FACE_WK_SEPARATOR && face_at(&g, 17, 9) == FACE_WK_DESC && face_at(&g, 17, 35) == FACE_WK_GROUP);
-	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[16 * 80].bg == FACE_NORMAL_FLOAT && g.c[15 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(!row_has(&g, 15, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
+	CHECK(row_has(&g, 16, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 17, "e \xe2\x9e\x9c File manager") && row_has(&g, 18, "r \xe2\x9e\x9c SQL results") && row_has(&g, 19, ", \xe2\x9e\x9c Buffers"));
+	CHECK(row_has(&g, 20, "5 \xe2\x9e\x9c +frame") && row_has(&g, 16, "c \xe2\x9e\x9c +compile") && row_has(&g, 17, "f \xe2\x9e\x9c +find") && row_has(&g, 18, "u \xe2\x9e\x9c +toggle") && row_has(&g, 16, "o \xe2\x9e\x9c +org"));
+	CHECK(face_at(&g, 16, 5) == FACE_NORMAL_FLOAT && face_at(&g, 16, 7) == FACE_WK_SEPARATOR && face_at(&g, 16, 9) == FACE_WK_DESC && face_at(&g, 16, 35) == FACE_WK_GROUP);
+	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[15 * 80].bg == FACE_NORMAL_FLOAT && g.c[14 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
 	/* the cursor under it (which-key's no_overlap): 2 rows below the cursor
 	   and over the command line, cut; at the bottom, 4 high over it */
 	g.crow = 15;
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 18, "5 \xe2\x9e\x9c") && !row_has(&g, 22, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 21;
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && row_has(&g, 21, "D \xe2\x9e\x9c") && row_has(&g, 22, "e \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	CHECK(g.c[20 * 80].bg == FACE_NORMAL_FLOAT && g.c[19 * 80].bg != FACE_NORMAL_FLOAT);
-	/* <c-d> and <c-u>: half the panel's 4 rows, within its 7 lines */
+	/* <c-d> and <c-u>: half the panel's 5 rows, within its 8 lines */
 	keys_input(&e, 4, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -202,11 +202,11 @@ int main(void)
 	keys_input(&e, 4, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && !row_has(&g, 22, "\xe2\x9e\x9c"));
+	CHECK(row_has(&g, 20, ", \xe2\x9e\x9c") && row_has(&g, 21, "5 \xe2\x9e\x9c") && !row_has(&g, 22, "\xe2\x9e\x9c"));
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 20, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c"));
+	CHECK(row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 22, ", \xe2\x9e\x9c"));
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -217,7 +217,7 @@ int main(void)
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches"));
 	keys_input(&e, KEY_BS, 0);
-	/* one column, 15 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
+	/* one column, 16 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
 	   ceil of -5/2), each clamped as typed; the rows above stay */
 	static Grid n;
 	CHECK(!grid_resize(&n, 24, 40));
@@ -235,16 +235,16 @@ int main(void)
 	keys_input(&e, 21, 0);
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 19, "g \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
+	CHECK(row_has(&n, 19, "h \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
 	n.crow = 0;                                /* now it fits: from its top */
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 9, "D \xe2\x9e\x9c"));
+	CHECK(row_has(&n, 8, "D \xe2\x9e\x9c"));
 	grid_free(&n);
 	g.crow = 14;
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 22, "<esc> close") && row_has(&g, 17, "D \xe2\x9e\x9c"));
+	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 17, "D \xe2\x9e\x9c"));
 	g.crow = 0;
 	feed(&e, "g");                             /* shown: at once */
 	grid_clear(&g);
@@ -253,7 +253,7 @@ int main(void)
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(e.ks.pending && row_has(&g, 20, "Buffers") && !row_has(&g, 22, "git"));
+	CHECK(e.ks.pending && row_has(&g, 19, "Buffers") && !row_has(&g, 22, "git"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -293,6 +293,17 @@ int main(void)
 	feed(&e, "\033");
 	grid_free(&small);
 	grid_free(&g);
+
+	/* SPC o a m: the command line, to type the match (Org prompts for it) */
+	feed(&e, " oam");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 12 && !memcmp(e.cmd, "OrgAgenda m ", 12));
+	feed(&e, "\033");
+	/* SPC o a and no agenda key: all four keys replayed (UBSan, PR 203's review) */
+	feed(&e, " oax");
+	CHECK(e.mode == MODE_INSERT);
+	feed(&e, "\033");
+	CHECK(at(&e, "acb\nax\n", 1));
+	feed(&e, "u");
 
 	/* after a count or a register the map runs and takes them, as a <Cmd>
 	   map does; an operator, Visual and Insert keep Space (Neovim, measured

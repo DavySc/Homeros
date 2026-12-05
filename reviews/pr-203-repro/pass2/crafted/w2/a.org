@@ -1,0 +1,4 @@
+#+PRIORITIES: A E C
+* TODO a
+* TODO [#D] b
+* TODO [#B] c
