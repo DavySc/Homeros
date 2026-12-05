@@ -1,0 +1,144 @@
+--- t.txt o|xa\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt o|xa\r
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt O|xa\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt O|xa\r
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt i|\r|\x1b
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- t.rkt i|\r|\x1b
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=2 mode=0 mod=0 msg=[]
+line=1 of 4 col=2 mode=0 mod=0 msg=[]
+--- t.txt r\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt r\r
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt GA|\r|\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt GA|\r|\r
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=3 of 4 col=0 mode=0 mod=0 msg=[]
+line=3 of 4 col=0 mode=0 mod=0 msg=[]
+--- t.txt i|\t|\x7f
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=0 mode=0 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt i|\t|\x7f
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 4 col=0 mode=0 mod=0 msg=[]
+line=0 of 4 col=0 mode=0 mod=0 msg=[]
+--- t.txt 3A|\r|\x1b
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- t.rkt 3A|\r|\x1b
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=2 mode=0 mod=0 msg=[]
+line=1 of 4 col=2 mode=0 mod=0 msg=[]
+--- t.txt GgI|\r|\r
+line=1 of 2 col=0 mode=1 mod=0 msg=[]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt GgI|\r|\r
+line=3 of 4 col=0 mode=1 mod=0 msg=[]
+line=3 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=3 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt gI|\x1b[Cx\x1b[Dy\r\x1b
+line=0 of 2 col=0 mode=1 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[No more valid diagnostics to move to]
+--- t.rkt gI|\x1b[Cx\x1b[Dy\r\x1b
+line=0 of 4 col=0 mode=1 mod=0 msg=[]
+line=0 of 4 col=0 mode=0 mod=0 msg=[No more valid diagnostics to move to]
+--- t.txt jS|\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt jS|\r
+line=1 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 4 col=2 mode=0 mod=0 msg=[]
+--- t.txt vjc|\r
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- t.rkt vjc|\r
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=2 mode=0 mod=0 msg=[]
+--- t.txt \x16jI|x\x1b
+line=0 of 2 col=0 mode=1 mod=0 msg=[]
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt \x16jI|x\x1b
+line=0 of 4 col=0 mode=1 mod=0 msg=[]
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt \x16j$A|x\x1b
+line=0 of 2 col=2 mode=1 mod=0 msg=[]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt \x16j$A|x\x1b
+line=0 of 4 col=13 mode=1 mod=0 msg=[]
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt Gyyp|w
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- t.rkt Gyyp|w
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=3 of 4 col=4 mode=0 mod=0 msg=[]
+--- t.txt Gyyp|di[
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt Gyyp|di[
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=3 of 4 col=0 mode=0 mod=0 msg=[]
+--- t.txt GyyP
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt GyyP
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt GVyp
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt GVyp
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt Gyy3p
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt Gyy3p
+line=3 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt yyp
+line=0 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt yyp
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt J|~|x|dd|u
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 2 col=1 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.rkt J|~|x|dd|u
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=0 of 4 col=12 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt ==
+line=0 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt ==
+line=0 of 4 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- t.txt j$gI|\x15|\r|\x14|\x04|\x1b
+line=1 of 2 col=0 mode=1 mod=0 msg=[]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- t.rkt j$gI|\x15|\r|\x14|\x04|\x1b
+line=1 of 4 col=0 mode=1 mod=0 msg=[]
+line=1 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=0 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 4 col=0 mode=0 mod=0 msg=[]
