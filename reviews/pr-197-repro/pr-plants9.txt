@@ -1,0 +1,23 @@
+core: a Markdown float's faces stay where the bytes were before the float's lines were rewritten (test_core_diag)~test TESTS=core_diag~~src/core/core.c~if (pf) memcpy(pf + m, face + (t - s), tn);~if (pf) memcpy(pf + (t - s), face + (t - s), tn);
+core: a Markdown float's newline keeps the face given to the byte there before (test_core_diag)~test TESTS=core_diag~~src/core/core.c~			if (pf) pf[m] = 0;¶~
+core: a float's leading newline is dropped but its face is not (test_core_diag)~test TESTS=core_diag~~src/core/core.c~	while (n && s[0] == '\n') s++, n--, face += face != NULL;~	while (n && s[0] == '\n') s++, n--;
+core: a thematic break in a Markdown float keeps the faces of the bytes that were there (test_core_diag)~test TESTS=core_diag~~src/core/core.c~				if (pf) memset(pf + last, 0, m - last);¶~
+core: core_float's faces are not drawn (test_core_diag)~test TESTS=core_diag~~src/core/core.c~		if (pop_face[i]) face[i - a] = pop_face[i];~		if (0 && pop_face[i]) face[i - a] = pop_face[i];
+keys: C-w C-d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': diag_float(); break;
+keys: C-w d colours every message as an error (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~FACE_DIAG_FLOAT_ERROR + g->sev - 1~FACE_DIAG_FLOAT_ERROR + 0 * g->sev
+keys: C-w d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': case 4: if (0) diag_float(); break;
+keys: C-w d leaves out the diagnostic's code (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (g->code) bad~if (0 && g->code) bad
+keys: C-w d takes a diagnostic ending at a line's start onto that line, not vim.diagnostic's extmark (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (a.lnum != z.lnum && !z.col) z.lnum--~if (0 && a.lnum != z.lnum && !z.col) z.lnum--
+keys: C-w d's header is not Bold (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_BOLD_TEXT);~bad |= fill(&f, s.n, 0);
+keys: C-w d's message lines after the first are indented in NormalFloat (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~			bad |= fill(&f, s.n, 0);¶			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");~			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");¶			bad |= fill(&f, s.n, 0);
+keys: C-w d's related lines are not indented (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= str_addf(&s, "\n%*s", pre, "");~bad |= str_addf(&s, "\n%*s", 0, "");
+keys: C-w d's related place ends at its first blank (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~(r[c] != ':' || r[c + 1] != ' ')~r[c] != ' '
+keys: C-w d's related places are not in @string.special.path (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);~bad |= fill(&f, s.n, 0);
+core: a join updates its folds only after the adjust (test_core_fold)~test TESTS=core_fold~~src/core/core.c~	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);~
+core: a click below a closed fold counts each of its lines as a row (test_core_fold)~test TESTS=core_fold~~src/core/move.c~		if (c > row) break;¶		folded(w, l, NULL, &l);~		if (c > row) break;
+core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			folded(w, t, &t, NULL);¶			w->top = t ? (size_t)t - 1 : 0;~			w->top = t ? (size_t)t - 1 : 0;
+core: a drag above a window whose top is in a fold from the first line wraps the top below 0 (test_core_fold)~test TESTS=core_fold~~src/core/move.c~w->top = t ? (size_t)t - 1 : 0;~w->top = (size_t)t - 1;
+core: a drag past a window's bottom scrolls a closed fold out one line at a time (test_core_fold)~test TESTS=core_fold~~src/core/move.c~			int f = folded(w, t, NULL, &t);~			int f = 0;
+core: a drag below the window leaves the top on the last line of a closed fold that ends the text (test_core_fold)~test TESTS=core_fold~~src/core/move.c~known difference) */¶	w->top = fold_first(w, w->top);~known difference) */
+core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;
+keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && W->fold && stuff_empty()) core_update(E);~	(void)0;
