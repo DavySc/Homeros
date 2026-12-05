@@ -63,7 +63,7 @@ for line in io.lines(IN) do
     if client then vim.lsp.buf_attach_client(buf, client)
     else
       vim.keymap.set('n', 'gd', vim.lsp.buf.definition)   -- Davy's
-      client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG }, root_dir = ROOT }) end
+      client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG, 'nvim' }, root_dir = ROOT }) end
     vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
     if not caps then caps = vim.fn.readfile(LOG .. '.init')[1]; r.caps = caps end
     vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
@@ -94,7 +94,7 @@ for line in io.lines(IN) do
     end
   elseif c.kind == 'hover' then
     if client then vim.lsp.buf_attach_client(buf, client)
-    else client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG }, root_dir = ROOT }) end
+    else client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG, 'nvim' }, root_dir = ROOT }) end
     vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
     vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
     vim.cmd('messages clear')
@@ -118,6 +118,70 @@ for line in io.lines(IN) do
       r.at = {p[1], p[2], vim.api.nvim_win_get_width(fw), vim.api.nvim_win_get_height(fw)}
       vim.api.nvim_win_close(fw, true)
     else r.msg = vim.trim(vim.fn.execute('messages')) end
+  elseif c.kind == 'sig' then
+    if client then vim.lsp.buf_attach_client(buf, client)
+    else client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG, 'nvim' }, root_dir = ROOT }) end
+    vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
+    vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
+    vim.cmd('messages clear')
+    vim.lsp.buf.signature_help()
+    local fw
+    vim.wait(5000, function()
+      for _, w in ipairs(vim.api.nvim_list_wins()) do
+        if vim.api.nvim_win_get_config(w).relative ~= '' then fw = w return true end
+      end
+      return vim.fn.execute('messages') ~= ''
+    end)
+    if fw then
+      vim.cmd('redraw')
+      local fb = vim.api.nvim_win_get_buf(fw)
+      r.lines = vim.api.nvim_buf_get_lines(fb, 0, -1, false)
+      local p = vim.api.nvim_win_get_position(fw)
+      r.at = {p[1], p[2], vim.api.nvim_win_get_width(fw), vim.api.nvim_win_get_height(fw)}
+      -- LspSignatureActiveParameter, as bytes of the lines joined by NL
+      local ns = vim.api.nvim_get_namespaces()['nvim.lsp.signature_help']
+      for _, m in ipairs(ns and vim.api.nvim_buf_get_extmarks(fb, ns, 0, -1, {details = true}) or {}) do
+        local off = function(row, col) local o = 0 for i = 1, row do o = o + #r.lines[i] + 1 end return o + col end
+        r.hl = {off(m[2], m[3]), off(m[4].end_row, m[4].end_col)}
+      end
+      vim.api.nvim_win_close(fw, true)
+    else r.msg = vim.trim(vim.fn.execute('messages')):match('[^\n]*$') end
+  elseif c.kind == 'edit' then
+    -- grn's rename (vim.lsp.buf.rename(name)), or gra's code action
+    -- (vim.lsp.buf.code_action(), vim.ui.select choosing pick); with late
+    -- 1 a line typed at the top before the answer, 2 after the pick (before
+    -- the command's applyEdit)
+    if client then vim.lsp.buf_attach_client(buf, client)
+    else client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG, 'nvim' }, root_dir = ROOT }) end
+    vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
+    if c.diags then vim.wait(5000, function() return #vim.diagnostic.get(buf) == #c.diags end) end
+    vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
+    vim.cmd('messages clear')
+    local n0 = #vim.fn.readfile(LOG)
+    vim.ui.select = function(items, opts, cb)
+      r.titles = {}
+      for i, it in ipairs(items) do r.titles[i] = opts.format_item(it) end
+      cb(items[c.pick + 1], c.pick + 1)
+      if c.late == 2 then vim.api.nvim_buf_set_lines(buf, 0, 0, false, {'late'}) end
+    end
+    if c.name then r.cword = vim.fn.expand('<cword>'); vim.lsp.buf.rename(c.name) else vim.lsp.buf.code_action() end
+    if c.late == 1 then vim.api.nvim_buf_set_lines(buf, 0, 0, false, {'late'}) end
+    vim.wait(5000, function() return next(vim.lsp.get_client_by_id(client).requests) == nil end)
+    vim.wait(300, function() return false end)
+    r.req = {}
+    for i, l in ipairs(vim.fn.readfile(LOG)) do if i > n0 then r.req[#r.req + 1] = l end end
+    r.msg = vim.trim(vim.fn.execute('messages')):match('[^\n]*$'):gsub(vim.pesc(vim.uri_from_fname(dir) .. '/'), 'ROOT/')
+    r.texts = {}
+    for n in pairs(c.files) do
+      local b = vim.fn.bufnr(dir .. '/' .. n)
+      if b > 0 and vim.api.nvim_buf_is_loaded(b) then r.texts[n] = table.concat(vim.api.nvim_buf_get_lines(b, 0, -1, false), '\n') end
+    end
+    local p = vim.api.nvim_win_get_cursor(0)
+    -- the character's start, as the screen shows a cursor inside one
+    r.at = {vim.fn.fnamemodify(vim.fn.bufname(), ':t'), p[1] - 1, p[2] + (p[2] < #vim.api.nvim_get_current_line() and vim.str_utf_start(vim.api.nvim_get_current_line(), p[2] + 1) or 0)}
+    vim.cmd('silent! undo')
+    r.undone = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
+  elseif c.kind == 'comp' then   -- cmp's, not in Neovim: the case says what it wants
   else
     local ns = vim.api.nvim_create_namespace('t')
     vim.diagnostic.reset(ns, buf)
@@ -278,6 +342,155 @@ def gen_hover(r, k):
     res = None if shape == 'null' else {} if shape == 'nocontents' else {'contents': c}
     return {'k': k, 'kind': 'hover', 'files': {'m.c': t}, 'cur': [cl, cc], 'result': res}
 
+def docs(r):
+    """a signature's or parameter's documentation: none, a string, Markdown, empty"""
+    return r.choice([None, None, lambda: r.choice(WORDS), lambda: {'kind': 'markdown', 'value': md(r)},
+                     lambda: {'kind': 'plaintext', 'value': r.choice(WORDS)}, lambda: '', lambda: {'kind': 'markdown', 'value': ''}])
+
+def gen_sig(r, k):
+    """signature help (insert C-s): signatures whose parameters are labels
+    found in the signature's (after a trigger character, once each) or
+    offsets in it; documentation of each kind; the active signature and
+    parameter there, out of range, or not said"""
+    t = 'int x;\nint y = f(1, 2);\n'
+    sigs = []
+    for _ in range(r.choice([0, 1, 1, 1, 2, 3])):
+        ps = [r.choice(['int a', 'char *b', 'é c', 'a', 'int']) for _ in range(r.choice([0, 1, 2, 3]))]
+        name = r.choice(['f', 'add', 'ä(x)', 'int'])
+        label = name + '(' + ', '.join(ps) + ')' + r.choice(['', ' -> int'])
+        sig = {'label': label, 'parameters': []}
+        at = label.index('(') + 1
+        for q in ps:
+            if r.random() < 0.3:
+                b = len(label.encode()[:label.encode().index(q.encode(), len(label[:at].encode()))])
+                sig['parameters'].append({'label': [b, b + len(q.encode())]})
+            else: sig['parameters'].append({'label': q})
+            d = docs(r)
+            if d: sig['parameters'][-1]['documentation'] = d()
+        d = docs(r)
+        if d: sig['documentation'] = d()
+        if r.random() < 0.3: sig['activeParameter'] = r.randint(-1, 3)
+        sigs.append(sig)
+    res = {'signatures': sigs}
+    if r.random() < 0.7: res['activeSignature'] = r.randint(0, 3)
+    if r.random() < 0.7: res['activeParameter'] = r.randint(0, 3)
+    if r.random() < 0.05: res = None
+    c = {'k': k, 'kind': 'sig', 'files': {'m.c': t}, 'cur': [1, r.randint(8, 15)], 'result': res}
+    if r.random() < 0.03: c['error'] = 'boom'
+    return c
+
+EDITS = ['nn', '', 'a\nb', 'λ', 'x y', '\n']
+
+def wsedit(r, files, names, versioned):
+    """edits to files names, a few in each, none overlapping, in any order"""
+    per = []
+    for n in names:
+        b = files[n].encode()
+        ps = [p for p in range(len(b) + 1) if p == len(b) or b[p] & 0xC0 != 0x80]
+        cuts = sorted(r.sample(ps, min(len(ps) // 2 * 2, r.choice([2, 2, 4, 6]))))
+        es = [{'range': {'start': u16(b, cuts[i]), 'end': u16(b, cuts[i + 1])}, 'newText': r.choice(EDITS)} for i in range(0, len(cuts) - 1, 2)]
+        if es and r.random() < 0.3:   # an insert where an edit starts: the tie goes by index
+            a = r.choice(es)['range']['start']
+            es.append({'range': {'start': a, 'end': a}, 'newText': r.choice(['t', 't\n'])})
+        r.shuffle(es)
+        per.append((n, es))
+    uri = lambda n: 'ROOT/' + urllib.parse.quote(n)
+    if versioned:
+        return {'documentChanges': [{'textDocument': {'uri': uri(n), 'version': 'CUR' if n == 'm.c' else None}, 'edits': es}
+                                    for n, es in per]}
+    return {'changes': {uri(n): es for n, es in per}}
+
+def gen_edit(r, k):
+    """grn (a rename's WorkspaceEdit: changes, or documentChanges with the
+    version the server saw or none, over the open file and others) or gra
+    (code actions: Commands, CodeActions with an edit, a command, both,
+    disabled; one picked; a command's edits come back as
+    workspace/applyEdit while it runs); sometimes a line typed before the
+    answer or the command's applyEdit (refused, versioned or not; the
+    recording names the version an unversioned edit was asked at, so that
+    Neovim refuses it as the core does: DESIGN.md's row)"""
+    files = {n: text(r).replace('\r\n', '\n') for n in ['m.c', 'o.c', 'sub dir/ö.h']}
+    lines = files['m.c'].split('\n')
+    cl = r.randrange(len(lines) - (len(lines) > 1 and lines[-1] == ''))
+    lb = lines[cl].encode()
+    cc = r.choice([i for i in range(len(lb)) if lb[i] & 0xC0 != 0x80] or [0])
+    c = {'k': k, 'kind': 'edit', 'files': files, 'cur': [cl, cc]}
+    names = lambda: r.sample(list(files), r.randint(1, 3))
+    if r.random() < 0.5:
+        c['name'] = 'nn'
+        if r.random() < 0.15: c['late'] = 1; c['result'] = wsedit(r, files, ['m.c'], r.random() < 0.5)
+        else: c['result'] = r.choice([lambda: wsedit(r, files, names(), r.random() < 0.5)] * 18 + [lambda: None, lambda: {}])()
+    else:
+        acts = []
+        for i in range(r.choice([0, 1, 2, 4])):
+            title = r.choice(['Fix', 'Add #include', 'two\nlines', 'cr\r\nlf', 'λ'])
+            cmd = {'title': title, 'command': r.choice(['x.apply'] * 4 + ['x.other']), 'arguments': ['ROOT/m.c', i]}
+            shape = r.choice(['command', 'edit', 'both', 'actcmd', 'disabled'])
+            if shape == 'command': acts.append(cmd); continue
+            a = {'title': title}
+            if shape in ('edit', 'both', 'disabled'): a['edit'] = wsedit(r, files, ['m.c'] + (['o.c'] if r.random() < 0.3 else []), r.random() < 0.5)
+            if shape in ('both', 'actcmd'): a['command'] = cmd
+            if shape == 'disabled': a['disabled'] = {'reason': 'not here'}
+            if r.random() < 0.3: a['kind'] = 'quickfix'
+            acts.append(a)
+        c['result'] = acts
+        if r.random() < 0.3: c['late'] = r.choice([1, 2])
+        c['pick'] = r.randrange(len(acts)) if acts else 0
+        c['cmdedit'] = wsedit(r, files, ['m.c'], r.random() < 0.5)
+        # a version older than the text: refused, and yet answered applied (Neovim's pcall saw no error)
+        if 'documentChanges' in c['cmdedit'] and r.random() < 0.3: c['cmdedit']['documentChanges'][0]['textDocument']['version'] = 'OLD'
+        # diagnostics the server sent, some at the cursor (sent back)
+        b = files['m.c'].encode()
+        ls = sum(len(x) + 1 for x in b.split(b'\n')[:cl])
+        c['diags'] = []
+        for _ in range(r.choice([0, 1, 3])):
+            a = r.choice([ls + cc, ls, r.randrange(len(b) + 1)])
+            while a < len(b) and b[a] & 0xC0 == 0x80: a += 1
+            z = min(len(b), a + r.choice([0, 1, 3, 9]))
+            while z < len(b) and b[z] & 0xC0 == 0x80: z += 1
+            d = {'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': r.randint(1, 4), 'message': r.choice(['m', 'unused x'])}
+            if r.random() < 0.5: d['code'] = r.choice(['-Wunused', 7])
+            if r.random() < 0.3: d['data'] = {'fixits': [1, 'é']}
+            c['diags'].append(d)
+    if r.random() < 0.03: c['error'] = 'boom'
+    return c
+
+
+def comps():
+    """Completion (cmp-nvim-lsp's, PR 205), which Neovim alone does not
+    have: each case types keys (C-y accepts the first item) and says the
+    text it wants, how many completion requests went out (incomplete lists
+    are asked again as the word grows) and what one of them held"""
+    pr = lambda **o: dict({'label': 'printf', 'insertText': 'printf', 'sortText': 'a'}, **o)
+    at = lambda l, c, t: {'range': {'start': {'line': l, 'character': c}, 'end': {'line': l, 'character': c}}, 'newText': t}
+    t = 'int x;\nint y;\n'
+    return [
+        # Davy's comparators (exact, score, length, order) leave sortText out: print first, then the server's order
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [pr(), {'label': 'print', 'sortText': 'b'}], 'want': 'int x;\nprint\nint y;\n', 'nreq': 1},
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [{'label': 'printb', 'sortText': 'b'}, {'label': 'printa', 'sortText': 'a'}],
+         'want': 'int x;\nprintb\nint y;\n', 'nreq': 1},
+        # a textEdit from the word's start
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'oval\x19', 'want': 'int x;\nvalue_t\nint y;\n',
+         'result': [{'label': 'value_t', 'textEdit': {'range': {'start': {'line': 1, 'character': 0}, 'end': {'line': 1, 'character': 3}}, 'newText': 'value_t'}}]},
+        # an additional edit above the word (clangd's #include), and one below
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [pr(additionalTextEdits=[at(0, 0, '#include <stdio.h>\n')])],
+         'want': '#include <stdio.h>\nint x;\nprintf\nint y;\n'},
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [pr(additionalTextEdits=[at(2, 0, '#include <z.h>\n')])],
+         'want': 'int x;\nprintf\n#include <z.h>\nint y;\n'},
+        # a snippet's placeholders
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'oad\x19', 'result': [{'label': 'add', 'insertTextFormat': 2, 'insertText': 'add(${1:a}, ${2:b})'}],
+         'want': 'int x;\nadd(a, b)\nint y;\n'},
+        # a request cancelled by the next (a trigger character's): its late answer is not taken
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'ox.\x19', 'result': [{'label': 'yy'}], 'want': 'int x;\nx.yy\nint y;\n', 'nreq': 2,
+         'hold': [{'label': 'zz'}]},
+        # an incomplete list is asked again on every key, a complete one once
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': {'isIncomplete': True, 'items': [pr()]}, 'want': 'int x;\nprintf\nint y;\n', 'nreq': 3},
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': {'isIncomplete': False, 'items': [pr()]}, 'want': 'int x;\nprintf\nint y;\n', 'nreq': 1},
+        # a trigger character JSON escapes, sent as itself
+        {'files': {'m.c': '#include \n'}, 'cur': [0, 0], 'keys': 'A"', 'result': [], 'want': '#include "\n', 'nreq': 1,
+         'req': '"triggerCharacter": "\\""'},
+    ]
+
 def run_nvim(cases):
     d = tempfile.mkdtemp()
     for c in cases:
@@ -306,7 +519,7 @@ def u16(b, p):
     s = b[p - col:p].decode()
     return {'line': l, 'character': sum(2 if ord(ch) > 0xFFFF else 1 for ch in s)}
 
-def serve(path, log):
+def serve(path, log, nvim):
     cases = [json.loads(l) for l in open(path)]
     i, o = sys.stdin.buffer, sys.stdout.buffer
     def send(m):
@@ -315,7 +528,24 @@ def serve(path, log):
         o.flush()
     def case(uri):
         u = uri.rsplit('/', 2)
+        if u[-2] == 'sub%20dir': u = uri.rsplit('/', 3)[:-1]
         return cases[int(u[-2])], u[0] + '/' + u[1] + '/'
+    ver, run, held, nc = {}, None, None, 0   # each file's version as last told; executeCommand running; a held completion
+    def place(x, root, c):
+        """an answer with its ROOT/ and the versions it names as now; for
+        Neovim a late case's edits name a version as the core's do (it
+        refuses unversioned ones and ones at the version it opened at:
+        DESIGN.md's row)"""
+        x = json.loads(json.dumps(x).replace('ROOT/', root))
+        for e in [x] if isinstance(x, dict) else [a['edit'] for a in x or [] if isinstance(a, dict) and isinstance(a.get('edit'), dict)]:
+            if nvim and c.get('late') and 'changes' in e:
+                e['documentChanges'] = [{'textDocument': {'uri': u, 'version': 'CUR'}, 'edits': es} for u, es in e.pop('changes').items()]
+            for d in e.get('documentChanges') or []:   # CUR: the version now; OLD: the one before
+                v, t = ver.get(d['textDocument']['uri']), d['textDocument']['version']
+                if t in ('CUR', 'OLD'): d['textDocument']['version'] = v if t == 'CUR' or v is None else max(v - 1, 0)
+                # Neovim opens at version 0, which it never checks; the core at 1
+                if nvim and c.get('late') and d['textDocument']['version'] == 0: d['textDocument']['version'] = 1
+        return x
     while True:
         n = 0
         while True:
@@ -331,26 +561,48 @@ def serve(path, log):
             open(log + '.init', 'w').write(json.dumps({k: t.get(k, {}).get(v) for k, v in [('definition', 'linkSupport'),
                 ('implementation', 'linkSupport'), ('typeDefinition', 'linkSupport'), ('documentSymbol', 'hierarchicalDocumentSymbolSupport')]},
                 sort_keys=True) + '\n')
-            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'capabilities': {k: True for k in (
-                'definitionProvider', 'referencesProvider', 'implementationProvider', 'typeDefinitionProvider', 'documentSymbolProvider', 'hoverProvider')}}})
-        elif m.get('method') == 'textDocument/didOpen':
+            caps = {k: True for k in ('definitionProvider', 'referencesProvider', 'implementationProvider', 'typeDefinitionProvider',
+                                      'documentSymbolProvider', 'hoverProvider', 'renameProvider', 'codeActionProvider')}
+            caps.update(textDocumentSync=2, signatureHelpProvider={'triggerCharacters': ['(', ',']}, executeCommandProvider={'commands': ['x.apply']},
+                        completionProvider={'triggerCharacters': ['.', '"', '>']})
+            send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'capabilities': caps}})
+        elif m.get('method') in ('textDocument/didOpen', 'textDocument/didChange'):
             td = p['textDocument']
+            ver[td['uri']] = td['version']
             c, _ = case(td['uri'])
+            if m['method'] == 'textDocument/didChange': continue
+            if c.get('diags') and c['kind'] == 'edit':
+                send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
+                    'uri': td['uri'], 'version': td['version'], 'diagnostics': c['diags']}})
             if c['kind'] == 'diag':
                 b = c['files']['m.c'].encode()
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'],
                     'diagnostics': [{'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': 1, 'message': 'm'}
                                     for a, z in c['diags']]}})
+        elif m.get('id') == 'apply' and 'method' not in m:   # the client's answer to applyEdit, then the command's
+            with open(log, 'a') as f: f.write(json.dumps(['applyEdit answered', m.get('result')], sort_keys=True) + '\n')
+            send({'jsonrpc': '2.0', 'id': run, 'result': None})
+        elif m.get('method') == 'workspace/executeCommand':
+            c, root = case(p['arguments'][0])
+            with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
+            run = m['id']
+            send({'jsonrpc': '2.0', 'id': 'apply', 'method': 'workspace/applyEdit', 'params': {'edit': place(c['cmdedit'], root, c)}})
         elif 'id' in m and 'method' in m:
             c, root = case((p.get('textDocument') or p)['uri'])
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
             # clangd's: the other file, a URI
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
                 c['by_line'][p['position']['line']] if 'by_line' in c else \
-                json.loads(json.dumps(c.get('result')).replace('ROOT/', root))
+                place(c.get('result'), root, c)
+            # hold: the first completion answered after the nreq-th, with
+            # hold's items (its request was cancelled: not taken)
+            if c.get('hold') and m['method'] == 'textDocument/completion':
+                nc += 1
+                if nc == 1: held = m['id']; continue
             send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c else
                  {'jsonrpc': '2.0', 'id': m['id'], 'result': res})
+            if c.get('hold') and nc == c['nreq']: send({'jsonrpc': '2.0', 'id': held, 'result': c['hold']})
 
 def edges(k):
     """A place the key cannot reach, rare at random: C-] past the file's end
@@ -374,7 +626,7 @@ def edges(k):
 
 def main():
     a = sys.argv[1:]
-    if a[0] == '--serve': return serve(a[1], a[2])
+    if a[0] == '--serve': return serve(a[1], a[2], len(a) > 3)
     n, seed = int(a[0]), int(a[1]) if len(a) > 1 and a[1][0] != '-' else 1
     r = random.Random(seed)
     cases = [gen_loc(r, k) if k % 2 else gen_diag(r, k) for k in range(n)]
@@ -392,6 +644,13 @@ def main():
         h('x', move=[1, 4], again=1, by_line=[{'contents': 'line 0'}, None]),
         h('x', cur=[0, 0], edit='o.c', files={'m.c': 'int x;\n', 'o.c': 'int z;\n'}), h('x', keys='dK'),
         h('d\n\n@param a x\n\n\nmore\n@return r\n\n    code\nz\n\n\nw')])]
+    # signature help, renames and code actions (PR 205), each from its own
+    # stream so the cases before stay as recorded
+    r = random.Random(seed + 2)
+    cases += [gen_sig(r, k) for k in range(len(cases), len(cases) + n // 2)]
+    r = random.Random(seed + 3)
+    cases += [gen_edit(r, k) for k in range(len(cases), len(cases) + n)]
+    cases += [dict(c, k=len(cases) + i, kind='comp') for i, c in enumerate(comps())]
     out = run_nvim(cases)
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):

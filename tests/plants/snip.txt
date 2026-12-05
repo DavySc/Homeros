@@ -116,3 +116,4 @@ snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip
 snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/snip/snip.c~ column, NULL) : tabs) sql_catalog(~ column, NULL) : 0) sql_catalog(
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/snip.c~		if (*CAND(here, i).kind == 'T') snprintf(q~		if (*CAND(here, i).kind == 'X') snprintf(q
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
+snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 

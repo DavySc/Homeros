@@ -33,13 +33,16 @@ extern const LspServer *lsp_servers;
    Diagnostics are sorted by a; sev is 1 error .. 4 hint.  Lean's file
    progress is the ranges still being elaborated.  fz: where Lean's
    fullRange ends (the range z is clipped from, lean.nvim's infoview shows
-   it); z for other servers.  It follows the edits as z does. */
+   it); z for other servers.  It follows the edits as z does.  raw: the
+   diagnostic's JSON as the server sent it (not Lean's), which a code
+   action request sends back as Neovim does (vim.diagnostic's
+   user_data.lsp): clangd finds its fix-its by it. */
 /* k: its place in the server's list (from 0), the order open_float()
    keeps; code: the server's code as text (a number as its digits), NULL
    without one; rel: its relatedInformation as open_float() writes it, one
    "file:line:col: message" per line, the file's base name, line and col
    (UTF-16 units) from 1; NULL without any */
-typedef struct { size_t a, z, fz; int sev, k; char *msg, *code, *rel; } LspDiag;
+typedef struct { size_t a, z, fz; int sev, k; char *msg, *code, *rel, *raw; } LspDiag;
 
 /* NULL: no server for path's type, or it could not start. */
 LspDoc *lsp_open(const char *path, const Text *t);
@@ -73,8 +76,10 @@ const char    *lsp_name(const LspDoc *d, int *work);
 /* Places a server names, as Neovim's quickfix entries
    (locations_to_items, symbols_to_items): the file, the line from 0 and
    the byte in it, and the text: the line's, or "[Kind] name" for a
-   symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader). */
-typedef struct { char *path, *text; size_t line, col; } LspLoc;
+   symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader).
+   a, z: signature help's active parameter, bytes [a, z) of text (a == z:
+   none); 0 otherwise. */
+typedef struct { char *path, *text; size_t line, col, a, z; } LspLoc;
 /* n -1: no answer: an error (v->text says it as Neovim's handlers do,
    "server: code: message") or the server died (v NULL).  v is freed
    after fn. */
@@ -89,9 +94,67 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
    it cannot be read).  textDocument/hover (vim.lsp.buf.hover()): one
    with path NULL, text the lines (convert_input_to_markdown_lines()),
    line 1 for Markdown, 0 for plain text; n 0 an empty answer, -1 none; fn
-   is not called once d's text changed (ctx_is_valid()).  0 asked, -1 no
-   server. */
+   is not called once d's text changed (ctx_is_valid()).
+   textDocument/signatureHelp (vim.lsp.buf.signature_help(), insert C-s)
+   answers as hover does, its text the active signature as
+   convert_signature_help_to_markdown_lines() makes it (under
+   signature_help()'s title when there are several), a and z its active
+   parameter.  0 asked, -1 no server. */
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx);
+
+/* A TextEdit a server asks for: in file path, from line l, UTF-16 column
+   c to line el, column ec (as the text was when the server answered)
+   becomes text.  In a list the edits of one file are together, in the
+   server's order. */
+typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
+/* The byte of line l, UTF-16 column c of t; a column past the line's end is
+   its end, a line past the last the text's end (LSP's rule) */
+size_t lsp_byte(const Text *t, size_t l, size_t c);
+/* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
+   does, for a rename, a code action and a server's workspace/applyEdit
+   request.  0 applied, -1 not.  n -1: v->text, a file's URI, changed since
+   the edits were made for it, whose edits were left out, after the other
+   files' went in (design/specs/LspEdits.tla). */
+extern int (*lsp_apply)(const LspEdit *v, int n);
+
+/* One completion item as nvim-cmp's LSP source takes it: word is matched
+   and shown (filterText, else label), kind CompletionItemKind's name, menu
+   the detail; insert goes in (textEdit's newText, insertText or the
+   label), a snippet in VS Code's syntax when snippet; with range,
+   edits[0] is the textEdit (its start replaced to the cursor); the
+   additionalTextEdits follow (clangd's #include). */
+typedef struct { char *word, *menu, *insert; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
+/* fn gets the items in the server's order (not sortText's: Davy's cmp
+   comparators leave it out), n -1 when there are
+   none (an error, a later request cancelled it, the server died), and
+   incomplete as the list said (asked again as the word grows).  A list
+   that comes after the text changed is still given: completion filters
+   the last list locally (DESIGN.md, the LSP row). */
+typedef void (*LspItemsFn)(void *ctx, const LspItem *v, int n, int incomplete);
+/* textDocument/completion at byte pos of d, typed trigger character trig
+   (0: invoked); the last one still pending is cancelled.  The items stay
+   valid until the next answer.  0 asked, -1 no server. */
+int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx);
+/* whether d's server lists c among its completionProvider.triggerCharacters */
+int lsp_trigger(const LspDoc *d, int c);
+
+/* an answer without edits: err "server: code: message" (Neovim's handlers'
+   words), "" when the server gave none */
+typedef void (*LspErrFn)(void *ctx, const char *err);
+/* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits go
+   to lsp_apply, an answer without to fn.  0 asked, -1 no server. */
+int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx);
+/* vim.lsp.buf.code_action() at byte at of d, with the diagnostics there
+   (diagnostic_contains_cursor()): fn gets the actions' titles as
+   format_item() shows them (none on an error, as Neovim), kept until the
+   next ask; lsp_action(i) then does action i: its edit through lsp_apply,
+   then its command (workspace/executeCommand), whose edits the server
+   sends back as workspace/applyEdit.  0 asked, -1 no server; lsp_action:
+   NULL done (or refused by lsp_apply, n -1), else what to say (a disabled
+   action's reason, a command the server does not list: "" after the first time, a failure). */
+typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n);
+int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx);
+const char *lsp_action(int i);
 
 /* When something shown changes (a reply comes in, the server dies) it
    sets core_changed (core.h). */
