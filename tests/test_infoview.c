@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.1 */
 /* Package 14: the infoview bridge (bridge.h), kittymax's webview tests
    (test/kitty-lean-test.el, kitty-lean-webview-*) on the real child and a
    fake Lean server, the test acting as the browser:

@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F1.5 */
 /* The command line against Neovim on random keys (src/keys/ex_oracle.lua):
    ex ranges and :<line>, then / ? n N * # g* g# with offsets, as motions
    and with operators, then :s (the c flag answered), with :noh and CTRL-L among the keys after.

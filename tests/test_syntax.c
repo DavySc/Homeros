@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.5 */
 /* Syntax colours against Neovim 0.12 (nvim --headless on PATH, running
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'

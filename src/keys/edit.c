@@ -147,23 +147,20 @@ static int inindent(void)
 	return i >= (long)W->col;
 }
 
-/* stop_arrow(): before a change; after a cursor key a new insert starts */
-static void stop_arrow(void)
+/* stop_arrow(): before a change; after a cursor key a new insert starts;
+   -1 while u_save_cursor() refuses (E21), and the change is not made */
+static int stop_arrow(void)
 {
 	if (arrow_used) {
 		Insstart = cur();
 		if (Insstart.col > Insstart_orig.col && !ins_need_undo) update_Insstart_orig = 0;
-		u_save_cursor();
-		arrow_used = 0;
-		ins_need_undo = 0;
+		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;
 		ai_col = 0;
 		redo_reset();
 		redo_add_str("1i");      /* pretend an insert started */
 		new_insert_skip = 2;
-	} else if (ins_need_undo) {
-		u_save_cursor();
-		ins_need_undo = 0;
-	}
+	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;
+	return arrow_used || ins_need_undo ? -1 : 0;
 }
 
 static void stop_insert(Pos end, int esc, int nomove);
@@ -333,16 +330,15 @@ static int open_line(int dir)
 	return 1;
 }
 
-/* o and O (n_opencmd()) */
+/* o and O (n_opencmd()): nothing when u_save() refuses (E21), as there */
 int open_cmd(int dir)
 {
-	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));   /* n_opencmd()'s u_save() */
-	return open_line(dir);
+	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);
 }
 
 static void ins_eol(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	if (replacing()) replace_push_nul();
 	/* on the NUL if coladd is past the last character (after CTRL-O) */
 	if (virtual_active() && cur().coladd > 0) coladvance(getviscol());
@@ -353,7 +349,7 @@ static void ins_eol(void)
 
 static int ins_tab(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return 0;
 	did_ai_flag = 0;
 	redo_append('\t');
 	/* smarttab in the indent uses 'shiftwidth', elsewhere 'softtabstop':
@@ -369,8 +365,7 @@ static int ins_tab(void)
 
 static int ins_bs(int c, int mode)
 {
-	if (is_empty_buf() || (W->line == 0 && W->col == 0)) return 0;
-	stop_arrow();
+	if (is_empty_buf() || (W->line == 0 && W->col == 0) || stop_arrow()) return 0;
 	int in_indent = inindent(), did = 0, fix = 0;
 	/* 'virtualedit': BS eats a virtual space, CTRL-W all of them, CTRL-U
 	   all of them and goes on */
@@ -483,7 +478,7 @@ static int ins_bs(int c, int mode)
    ('backspace' eol) joining without a space */
 static void ins_del(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	if (gchar_cursor() == 0) {
 		size_t col = W->col;
 		/* on the last line the join fails; stop_arrow() has made the undo
@@ -497,7 +492,7 @@ static void ins_del(void)
 /* CTRL-T and CTRL-D: change_indent() by one 'shiftwidth', rounded */
 static void ins_shift(int c)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	redo_append(c);
 	long l = (long)W->line;
 	if (c == 4 && (lastc == '0' || lastc == '^') && W->col > 0) {
@@ -702,14 +697,13 @@ static void insert_special(int c)
 		if (c > KEY_RIGHT && c != KEY_DEL) return;
 		const char *p = c == KEY_DEL ? "<Del>" : name[c - KEY_UP];
 		long n = (long)strlen(p) - 1;
-		stop_arrow();
+		if (stop_arrow()) return;
 		ins_bytes(p, n);
 		for (long i = 0; i < n; i++) redo_append(p[i]);
 		insertchar('>', 0, 0);
 		return;
 	}
-	stop_arrow();
-	insertchar(c, 0, 1);
+	if (!stop_arrow()) insertchar(c, 0, 1);
 }
 
 /* get_literal(), one key at a time: CTRL-V then a character, or a decimal
@@ -842,8 +836,7 @@ void insert_key(int k, int pending)
 		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
 		if (c >= KEY_UP) break;          /* the mouse and the wheel do nothing here */
 		if (c == ' ') inserted_space = 1;
-		stop_arrow();
-		insertchar(c, pending, 0);
+		if (!stop_arrow()) insertchar(c, pending, 0);
 	}
 post:
 	if (arrow_used) inserted_space = 0;

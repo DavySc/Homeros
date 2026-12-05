@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F2.2 */
 /* Package 13 and its keys: the places a server names (lsp_locs), the keys
    that ask for them (C-] grr gri grt gO: what the server is asked, what is
    said, the list or the jump and C-o back) and the diagnostic jumps ("]d"

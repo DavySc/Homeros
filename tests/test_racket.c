@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.6 */
 /* Racket's Run and interactions (racket.h) against a real racket: F5 runs
    the file with its main and test submodules in the file's folder, Enter
    evaluates in the module's namespace (or waits for the rest of an

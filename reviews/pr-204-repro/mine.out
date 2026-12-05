@@ -1,0 +1,20 @@
+caught? R1 the arrow on the innermost frame always :: tests/test_debug_front.c:307: CHECK(shows(&e, "  prog.exe!inner() Line 4\n\xe2\x86\x92 prog.exe!main() Line 2\n", 0)) failed FAIL test_debug_front 
+NOT CAUGHT    R2 more rows than ASK_MOST taken from an answer
+NOT CAUGHT    R3 more watches than WATCHES
+NOT CAUGHT    R4 the end leaves looking and again
+NOT CAUGHT    R5 a stale answer shown
+NOT CAUGHT    R6 an address does not open
+caught? R7 the count of rows past the last is of all :: tests/test_debug_front.c:296: CHECK(shows(&e, "  n     3       int\n  ... 68 more\nWatch 1\n", 0) && table[1].line == table[0].line + 4) failed FAIL test_debug_front 
+caught? R8 a member keeps its dot :: tests/test_debug_front.c:290: CHECK(shows(&e, "Locals\n\xe2\x96\xbe p     {1, 2}  Pair\n    a   1       int\n  n     3       int\nWatch 1\n", 0)) failed FAIL test_debug_front 
+NOT CAUGHT    R9 a module with its directory
+NOT CAUGHT    R10 columns of any width
+NOT CAUGHT    R11 the windows' keys in Visual and insert mode
+NOT CAUGHT    R12 a frame without a name has no address
+NOT CAUGHT    R13 the windows' buffer can be changed and has numbers
+NOT CAUGHT    R14 a frame without a line says Line 0
+NOT CAUGHT    R15 more frames than ASK_MOST taken
+NOT CAUGHT    R16 the open rows full: one more written past them
+NOT CAUGHT    R17 Delete on a part of a watch takes the watch
+caught? R18 a stop does not show the windows :: tests/test_debug_front.c:241: CHECK(strstr(e.msg, "no frame") && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1)) failed FAIL test_debug_front 
+caught? R19 a stop keeps the frame looked at :: tests/test_debug_front.c:331: CHECK(e.buf->nr != pane && e.win->line == 3 && cur == 0) failed FAIL test_debug_front 
+caught? R20 :Watch at a stop does not ask :: tests/test_debug_front.c:106: CHECK(command() == SESSION_ASK) failed FAIL test_debug_front 
