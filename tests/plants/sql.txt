@@ -247,9 +247,45 @@ sql: a commented connection in the picker (test_sql_editor)~test TESTS=sql_edito
 sql: a connection line with too few fields in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~round == 1 && k >= 5 && (all ||~round == 1 && (k >= 5 || all) && (all ||
 sql: :Connect cuts a database's name at its space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n = strcspn(name, " ");
 sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && st > 0 && !tools_term()) tools_pick~if (mine && st > 0) tools_pick
-sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
+sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp && !*name && !(all && hosts.n)) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp && !*name && !(all && hosts.n)) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 sql: the picker's live mark not cut by :Connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n -= 0;
+sql: a name no line has is no host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(round && !all && !host++ &&~(round && !all && !host++ && 0 &&
+sql: a host's line not a Windows login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -%s"~"%.*s mssql %.*s sa -%s"
+sql: a host :Connect took left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (0 && a >= z && str_add(&names, h + 1, strlen(h)))
+sql: a host a line names listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (str_add(&names, h + 1, strlen(h)))
+sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n)) {~if (!fp && !(all && hosts.n)) {
+sql: a name no host answers drops the connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (c.bare && net_known(c.host, why, sizeof why)) {~if (0 && c.bare && net_known(c.host, why, sizeof why)) {
+sql: :Connect host trust drops the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 0);
+sql: a picked host/db forgets its trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~tr || ((kh = known(want, wn)) && *kh == 'T')~tr || ((kh = known(want, wn)) && *kh == 'X')
+sql: the hosts' words mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strlen(a + 1) == len && !strncmp(a + 1, n, len)) return a;~if (!strncmp(a + 1, n, len)) return a;
+sql: SSMS's host,port not taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (cm) *cm = ':';~		(void)cm;
 sql: a server without TLS refused (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = 0)
 sql: a plain link read as TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 1,
 sql: 'N' taken without trust (test_sql)~test TESTS=sql~~src/sql/pg.c~p->in.s[0] == 'N' && p->trust)~p->in.s[0] == 'N')
 sql: any answer taken as 'N' (test_sql)~test TESTS=sql~~src/sql/pg.c~!(plain = p->in.s[0] == 'N' && p->trust)~!(plain = p->trust)
+sql: the Browser's port ignored (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e) return (int)tcp;~if (tcp > 0 && tcp < 65536 && p == e) return 1433;
+sql: a cut-short Browser reply read (test_sql)~test TESTS=sql~~src/sql/net.c~if (len < 0 || len > k - 3)~if (len < 0)
+sql: a named-pipes-only instance read as TCP (test_sql)~test TESTS=sql~~src/sql/net.c~long tcp = v - a == 3 && !strncmp(a, "tcp", 3) ? match_num(&p, e) : 0;~long tcp = match_num(&p, e);
+sql: the Browser not waited for (test_sql)~test TESTS=sql~~src/sql/net.h~enum { BROWSE_MS = 1000 };~enum { BROWSE_MS = 1 };
+sql: the wrong instance asked for (test_sql)~test TESTS=sql~~src/sql/net.c~int qn = snprintf(q, sizeof q, "\x04%s", inst) + 1~int qn = snprintf(q, sizeof q, "\x04%s", inst)
+sql: the instance never reaches the connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~*c->inst ? c->inst : NULL,~NULL,
+sql: a given port still asks the Browser (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (p) *o->inst = 0;~(void)0;
+sql: the instance left in the host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs) snprintf(o->inst, sizeof o->inst, "%.*s", (int)il, bs + 1), memmove(bs, bs + 1 + il, strlen(bs + 1 + il) + 1);~if (bs) snprintf(o->inst, sizeof o->inst, "%.*s", (int)il, bs + 1);
+sql: an empty instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && o->pg)
+sql: a PostgreSQL instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && !il)
+sql: a host typed again with trust keeps its old word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
+sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = tr || !strcmp(x, "trust");
+sql: no connections file said over a host list (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n))~if (!fp && !*name)
+sql: the Browser's port not used for the connect (test_sql)~test TESTS=sql~~src/sql/tds.c~if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;~if (inst && net_browse(host, 1434, inst, t->net.err, sizeof t->net.err) < 0) return -1;
+sql: the Browser asked on another port (test_sql)~test TESTS=sql~~src/sql/tds.c~net_browse(host, 1434, inst~net_browse(host, 1435, inst
+sql: a failed browse leaves fd 0 to close (test_sql)~test TESTS=sql~~src/sql/tds.c~.state = TDS_PRELOGIN, .net.fd = -1 };~.state = TDS_PRELOGIN };
+sql: any first byte taken as SVR_RESP (test_sql)~test TESTS=sql~~src/sql/net.c~k >= 3 && r[0] == 5 ?~k >= 3 ?
+sql: the Browser reply's length high byte dropped (test_sql)~test TESTS=sql~~src/sql/net.c~(unsigned char)r[1] | (unsigned char)r[2] << 8~(unsigned char)r[1]
+sql: a Browser port above 65535 taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && p == e)
+sql: a Browser port with letters after it taken (test_sql)~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && tcp < 65536)
+sql: a Browser key that only starts with tcp (test_sql)~test TESTS=sql~~src/sql/net.c~v - a == 3 && !strncmp(a, "tcp", 3)~!strncmp(a, "tcp", 3)
+sql: the Browser reply not ended at its length (test_sql)~test TESTS=sql~~src/sql/net.c~r[3 + len] = 0;~(void)0;
+sql: an instance name past 32 bytes sent (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (0) {
+sql: a signal ends the Browser wait (test_sql)~test TESTS=sql~~src/sql/net.c~< 0 && errno == EINTR;);~< 0 && 0;);
+sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (qn >= (int)sizeof q) {
+sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))

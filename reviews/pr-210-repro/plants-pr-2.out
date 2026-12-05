@@ -1,0 +1,7 @@
+caught        mine: no change (must pass): tests/test_sql_editor.c:256: CHECK(f5_once_idle() && strstr(until("Completion time"), one("seven", "7"))) failed
+caught        sql: the picker empty with no word why (test_sql_editor): tests/test_sql_editor.c:153: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC)) failed
+caught        sql: no host without a connections file (test_keys_map): tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught        sql: a host typed again with trust keeps its old word (test_sql_editor): tests/test_sql_editor.c:645: CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1, trust)")) failed
+caught        sql: :Connect line trust gives the line the word (test_sql_editor): tests/test_sql_editor.c:646: CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1)")) failed
+caught        sql: no connections file said over a host list (test_sql_editor): tests/test_sql_editor.c:650: CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf)) failed
+DONE

@@ -1,0 +1,8 @@
+CAUGHT  core: the status line runs a .v's content rule on every frame (test_core_status)  [tests/test_core_status.c:288: CHECK(!core_edit_file(&e, "m.v", 0) && e.buf->syn && !grid_resize(&g, 10, 120) &]
+CAUGHT  keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)  [tests/test_keys_gq.c:333: CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1))) failed]
+CAUGHT  keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)  [tests/test_keys_gq.c:352: CHECK(!strcmp(disk("a.sql"), want(0, sizeof SRC - 1))) failed]
+CAUGHT  keys: :Format does nothing on a .sql buffer (test_keys_gq)  [tests/test_keys_gq.c:308: CHECK(!strcmp(text(&e), want(0, sizeof SRC - 1))) failed]
+CAUGHT  keys: :w leaves a Zig file as typed (test_keys_gq, zig)  [tests/test_keys_gq.c:259: CHECK(!strcmp(disk(zf), F) && !strcmp(text(&e), F)) failed]
+CAUGHT  keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)  [tests/test_keys_gq.c:186: CHECK(!strcmp(text(&e), C)) failed]
+CAUGHT  keys: gq over several lines sends clang-format the first line only (test_keys_gq)  [tests/test_keys_gq.c:201: CHECK(!strcmp(text(&e), "int  a;\nint b;\nint c;\n")) failed]
+CAUGHT  syntax: every .v is Verilog, Coq and V too (test_syntax, .v files)  [tests/test_syntax.c:797: CHECK(!s == !!strcmp(ft, "verilog\n")) failed]
