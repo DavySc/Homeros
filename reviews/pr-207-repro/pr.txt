@@ -1,0 +1,5 @@
+sql: a name no line has is no host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(round && !all && !host++ &&~(round && !all && !host++ && 0 &&
+sql: a host's line not a Windows login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -"~"%.*s mssql %.*s sa -"
+sql: a server read but named by no line left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k->st == 2 && a >= z &&~if (0 && k->st == 2 && a >= z &&
+sql: a server named by a line listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k->st == 2 && a >= z &&~if (k->st == 2 &&
+sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name) {~if (!fp) {
