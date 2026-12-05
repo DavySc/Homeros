@@ -1,0 +1,7 @@
+* h
+:PROPERTIES:
+:ORDERED: t
+:END:
+- [ ] a
+- [ ] b
+- [X] c

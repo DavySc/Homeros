@@ -1,0 +1,16 @@
+** https://x.org/a :tag:x: 
+* head  onex  [fn:m: inline def]
+- [ ]  <<<Order theory>>> +s+
+#+CAPTION[[fn:n]]: order  theory<<<radio>>>
+#+end_comment
+* [[Order
+ theory]]
+http://a(b [[Tgt]] [[*Lattice]] {{{
+#+name: name
+#+TITLE: [%] <2026-11-27 Fri>
+*b* see [[HTéTPS:://x]] $x$ <<<rradio>>>
+\_ [[Task]] {{{m}}} https://x.org/a
+* head  one
+#+begin_src c
+a (ref:ref)
+ 

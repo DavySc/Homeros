@@ -1,0 +1,44 @@
+wrep marker inside span~	else if (CUR > a) CUR = a;~
+shift: keyword-end space~	if (CUR == k && ateol(CUR)) wins(CUR, " ");~
+priority: digits value~	v = (v < 0 ? S[c + 2] : v) + (up ? -1 : 1);~	v = S[c + 2] + (up ? -1 : 1);
+priority: space after cookie removed~wrep(c, z + 1 + (z + 1 < N && S[z + 1] == ' '), "", 0);~wrep(c, z + 1, "", 0);
+move: newline at text end~		if (q != bol(q)) wins(q, "\n"), p += q < p;~
+move: sibling below deeper skipped~		for (p = next_head(beg); p < N && olevel(p) > l; p = next_head(p)) ;~		p = next_head(beg);
+move: trailing newline after insert~	if (p + k != bol(p + k)) wins(p + k, "\n");~
+move up: lower-level stop~		if (olevel(p) < l || !headline(p)) return "Cannot move past superior level or buffer limit";~
+todo_stats: percent of zero~done * 100 / (all > 1 ? all : 1)~done * 100 / (all > 0 ? all : 1)
+todo_stats: cookie only when differs~	if (!same || k != z - a || memcmp(b, S + a, k)) wrap~
+has_word: word boundary after~ && (x + k == z || !word(x + k))) return 1;~) return 1;
+todo_stats: done counted~all += kw >= 0, done += kw >= org_done && kw < 9;~all += kw >= 0, done += kw >= org_done;
+insert_heading: blank kept before next~	if (blank && eol(p) < N && headline(eol(p) + 1)) wins(eol(p) + 1, "\n");~
+insert_heading: done sibling gives TODO~kw < 0 || kw >= org_done ? org_todo[0] : org_todo[kw]~kw < 0 ? org_todo[0] : org_todo[kw]
+insert_heading: stats after todo~	todo_stats(h, 1);¶	return CUR;~	return CUR;
+toggle_heading: comment lines skipped~	while (b < N && sp(b)) b++;¶	b = bol(b);~	b = bol(b);
+lfinish: back to first less indented~			if (k == ORG_NONE) for (k = top + 1; k-- > 0 && LI[LN + k].ind >= d; ) ;~
+lstruct: end candidates of text lines~			if (i <= ind(LI[LN - 1].pos) && !eadd(i, p)) return 0;~
+lstruct: drawer skipped going down~			else if (drawerl(p) && (x = search(p, down, f_drawer_end, 0, 0)) != ORG_NONE) p = x;~
+fix_box: deepest first~LI[pl[m - 1]].ind < LI[pl[m]].ind~LI[pl[m - 1]].ind > LI[pl[m]].ind
+fix_box: dash from mixed~(sp && x) || d ? '-'~(sp && x) ? '-'
+fix_bul: counter~if (LI[i].ca && digit(LI[i].ca))~if (0)
+fix_item_end: parent ind + 2~LI[up].ind + 2~LI[up].ind
+indent_to: spaces before tab removed~		if (col - ind(p) / 8 * 8 >= 8) { for (x = e; x > p && S[x - 1] == ' '; x--) {} wrep(x, e, "", 0), e = x; }~
+apply: block lines skipped in min~				if (lit(p, "#+BEGIN") && (is(p + 7, ":") || (is(p + 7, "_") && p + 8 < N && !ws(p + 8)))) {~				if (0) {
+apply: body floor~indent_to(p, (size_t)(c > m ? c : m));~indent_to(p, (size_t)(c > 0 ? c : 0));
+box_count: todo COOKIE_DATA~			if (has_word(a, z, "todo", 1)) continue;~
+box_count: container item children~rec ? i > ci && LI[i].pos < LI[ci].end : LI[i].up == ci~LI[i].up == ci
+box_count: list counted once~			p = PE[L].end < lim ? PE[L].end : lim;~			p = nextl(p);
+toggle_box: ref from first~ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';~ref = q != ORG_NONE && S[q + 1] == 'X' ? ' ' : 'X';
+toggle_box: heading range~		for (size_t i = 0; i < LN; i++) if (LI[i].box && LI[i].pos >= lo && LI[i].pos <= hi) LI[i].box = ref;~		for (size_t i = 0; i < LN; i++) if (LI[i].box && LI[i].pos >= lo) LI[i].box = ref;
+toggle_box: blocked only above~		if (single && blk != ORG_NONE && lo > LI[blk].pos) {~		if (single && blk != ORG_NONE) {
+in_item: list end pair~		if (p <= up || listend(p)) return ORG_NONE;~		if (p <= up) return ORG_NONE;
+insert_item: blank count from next~blank_nb = count_blanks(nx != ORG_NONE ? LI[nx].pos : ip);~blank_nb = count_blanks(ip);
+insert_item: text past item end pulled~		if (iend < pos) wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;~
+insert_item: swap keeps cursor~		CUR = a + lb + lm;~		CUR = a + lb;
+insert_item: cut leading blanks~	for (x = cut; x < cut + tl && blank(x); x++) ;~	x = cut;
+insert_item: new bullet length~	LI[k].bl = bullet_end(CUR) - blanks(CUR) + 1;~
+org_struct: error resets cursor~	if (e->err) { e->a = e->b = e->len = 0, e->r = W, e->cur = pos; return 0; }~	if (e->err) { e->a = e->b = e->len = 0, e->r = W; return 0; }
+same-level: stop at shallower~(p = cmd == ']' ? fwd_head(p) : bk_head(p)) < N && hlevel(p) >= l~(p = cmd == ']' ? fwd_head(p) : bk_head(p)) < N
+up-heading: before first~		if (h == ORG_NONE) { e->err = "Before first heading"; break; }~		if (h == ORG_NONE) { e->cur = 0; break; }
+at_table: M in table~		if (cmd == 'M' && at_table(pos)) { e->err = "table"; break; }~
+star on item~	if (at_item_p(b)) return "list";~
+meta_end full: clock lines~if (emptyl(m) || lit(blanks(m), "CLOCK:")) m = nextl(m);~if (emptyl(m)) m = nextl(m);
