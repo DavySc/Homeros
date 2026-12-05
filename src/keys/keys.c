@@ -182,7 +182,7 @@ static void found(void *ctx, const LspLoc *v, int n)
 	int k = (int)((const char *const *)ctx - what);
 	if (k == 4 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
 	if (k == 4) n < 0 ? core_msg(E, "No information available") : !n ? core_msg(E, "Empty hover response")
-	                  : core_float(E, v->text, strlen(v->text), (int)v->line);
+	                  : core_float(E, v->text, strlen(v->text), (int)v->line, NULL);
 	else if (k == 3 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
 	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);
 	else if (n <= 0) core_msg(E, "No %s found", what[k]);
