@@ -196,6 +196,11 @@ Face faces[FACES] = {
 	{ {249, 226, 175}, {51, 49, 58}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt warn: DiagnosticVirtualTextWarn */
 	{ {137, 220, 235}, {40, 48, 64}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt info: DiagnosticVirtualTextInfo */
 	{ {148, 226, 213}, {41, 49, 62}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt hint: DiagnosticVirtualTextHint */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },  /* diag float error: DiagnosticFloatingError */
+	{ {249, 226, 175}, {0, 0, 0}, FACE_FG, {0} },  /* diag float warn: DiagnosticFloatingWarn */
+	{ {137, 220, 235}, {0, 0, 0}, FACE_FG, {0} },  /* diag float info: DiagnosticFloatingInfo */
+	{ {148, 226, 213}, {0, 0, 0}, FACE_FG, {0} },  /* diag float hint: DiagnosticFloatingHint */
+	{ {0, 0, 0}, {0, 0, 0}, FACE_BOLD, {0} },  /* bold text: Bold */
 	/* catppuccin's integrations/dap.lua */
 	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapBreakpoint: red */
 	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped: maroon */

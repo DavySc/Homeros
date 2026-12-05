@@ -1,0 +1,22 @@
+on a9184aed
+P210 long: sql: 127.0.0.1\AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)
+P210 freeze: sql_connect took 1000 ms
+P210 freeze: after :Connect: longest loop_once(10) 13 ms of 3014; then F5 itself took 1000 ms; msg: 
+P210 freeze: sql_connect took 1000 ms
+P210 freeze: after :Connect: longest loop_once(10) 11 ms of 2993; then F5 itself took 1000 ms; msg: 
+P210 freeze: sql_connect took 1000 ms
+P210 freeze: after :Connect: longest loop_once(10) 16 ms of 3015; then F5 itself took 1000 ms; msg: 
+P210 e2e port 1433: status 'ni ✓' msg 'sql: ni (127.0.0.1, trust)'
+results:
+  │ answer │ s           
+──┼────────┼─────────────
+1 │ 42     │ 0a0446675bb1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+P210 e2e port 1: status 'ni' msg 'sql: ni (127.0.0.1, trust)'
+results:
+── Messages ────────
+send: Connection refused
+
