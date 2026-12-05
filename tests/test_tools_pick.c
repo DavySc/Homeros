@@ -217,6 +217,35 @@ static void projects(void)
 	rows(got, sizeof got);
 	CHECK(!strcmp(got, "long-name-599.c|"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* no git, fd or rg, outside a project (the Windows zip): our own walk
+	   by fd's rules, files and links, not hidden ones, not into links;
+	   40,000 files take more than one of its steps.  A file made after one look
+	   shows in the next (Davy, 2026-12-02) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p plain/sub plain/.hid plain/m && cd plain && touch a.c sub/b.c .dot .hid/x.c && ln -sf sub ln"
+	                               " && cd m && seq -f f%g 0 39999 | xargs touch"));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("plain"));
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn("40003/40003"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* closed before the walk's next step: the step finds no walk */
+	CHECK(!tools_pick(&e, PICK_FILES));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	settle();
+	expect_set(PICK_FILES, "sub/", "sub/b.c|");
+	FILE *nf = fopen("sub/new.c", "w");
+	CHECK(nf && !fclose(nf));
+	expect_set(PICK_FILES, "sub/", "sub/b.c|sub/new.c|");
+	expect_set(PICK_FILES, "ln", "ln|");   /* listed, not followed */
+	/* past the walk's bounds (64 folders deep, PATH_MAX long): left out,
+	   not overrun (review of PR 206) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p deep/s && touch deep/s/z && cd deep && mkdir -p"
+	      " $(printf 'd/%.0s' $(seq 70)) && touch $(printf 'd/%.0s' $(seq 70))z"));
+	CHECK(!system("cd deep && python3 -c \"import os\nfor i in range(24): os.mkdir('L' * 200); os.chdir('L' * 200)\nopen('z', 'w')\""));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("deep") && !tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn(" 1/1 "));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);
 	/* SPC p p opens the projects */

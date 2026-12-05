@@ -237,8 +237,12 @@ int  core_modified(const Buf *b);
 /* Writes buffer b (:w on e->buf, or each of :wa).  0 written, -1 not (msg set). */
 int  core_write(Editor *e, Buf *b, int force);
 /* A buffer's watch fd is readable: an outside change is noted, and warned
-   at the buffer's next edit (W11). */
+   at the buffer's next edit (W11); the file manager reads its directories
+   again (tools_watch). */
 void core_watch(Editor *e, int fd);
+/* b's watch on path's directory (file_watch), read by core_watch; a NULL
+   path gives it back.  0, or -1 with no watch. */
+int  core_buf_watch(Editor *e, Buf *b, const char *path);
 void core_msg(Editor *e, const char *fmt, ...);
 /* Screen column where byte col of line l starts. */
 size_t core_vcol(Editor *e, size_t l, size_t col);
@@ -313,6 +317,8 @@ void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 /* The first window showing buffer nr, as its number in window order (the
    count of core_win_goto(e, 'w', count)), 0 if none: Neovim's bufwinnr(). */
 long core_buf_shown(const Editor *e, int nr);
+/* The windows on b in every tab page (b_nwindows). */
+int  core_buf_nwindows(const Editor *e, const Buf *b);
 /* The Visual area's bytes [*a, *z), as Neovim's getregion(): with v from
    one end to the other, the last character whole; with V and CTRL-V the
    whole lines with the last one's break (none after the text's end). */

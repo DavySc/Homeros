@@ -70,7 +70,9 @@ static int wpath(const char *p, wchar_t *w)
 }
 
 typedef struct { HANDLE h; WIN32_FIND_DATAW f; int more; } DIR;
-struct dirent { char d_name[MAX_PATH * 3]; };
+/* d_type as Linux's; hidden: the attribute, which fd counts as a dot */
+struct dirent { char d_name[MAX_PATH * 3]; unsigned char d_type; int hidden; };
+enum { DT_UNKNOWN, DT_DIR = 4, DT_REG = 8, DT_LNK = 10 };
 
 static DIR *w_opendir(const char *p)
 {
@@ -92,6 +94,9 @@ static struct dirent *w_readdir(DIR *d)
 	static struct dirent e;
 	for (; d->more; d->more = FindNextFileW(d->h, &d->f))
 		if (WideCharToMultiByte(CP_UTF8, 0, d->f.cFileName, -1, e.d_name, sizeof e.d_name, NULL, NULL)) {
+			DWORD a = d->f.dwFileAttributes;
+			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;
+			e.hidden = !!(a & FILE_ATTRIBUTE_HIDDEN);
 			d->more = FindNextFileW(d->h, &d->f);
 			return &e;
 		}
@@ -249,9 +254,8 @@ static int find(const char *dir, const char *name, size_t n)
 /* create_and_store_entry: a name already in the directory keeps its id.
    oil keeps its type too, so a file replaced by a directory outside the
    editor stays a file; that is not copied: the type is what is there now. */
-int oil_entry(const char *dir, const char *name, int type, const char *link, int linkdir)
+static int store(int i, const char *dir, const char *name, int type, const char *link, int linkdir)
 {
-	int i = find(dir, name, strlen(name));
 	if (i < 0) {
 		if (nE >= capE) {
 			int c = capE ? capE * 2 : 64;
@@ -272,15 +276,27 @@ int oil_entry(const char *dir, const char *name, int type, const char *link, int
 	return i;
 }
 
+int oil_entry(const char *dir, const char *name, int type, const char *link, int linkdir)
+{
+	return store(find(dir, name, strlen(name)), dir, name, type, link, linkdir);
+}
+
+/* a directory's ids by name: a search per entry read, not a scan of the
+   cache (20,000 entries took 1.8 s that way, review of PR 206) */
+static int by_name(const void *a, const void *b) { return strcmp(E[*(const int *)a].name, E[*(const int *)b].name); }
+static int to_name(const void *k, const void *b) { return strcmp(k, E[*(const int *)b].name); }
+
 int oil_list(const char *dir)
 {
 	DIR *d = opendir(dir);
 	if (!d && errno != ENOENT) return -1;
 	/* begin_update_url */
-	for (int i = 1; i < nE; i++) if (E[i].dir && !strcmp(E[i].dir, dir)) E[i].old = 1;
+	int *ids = malloc((size_t)nE * sizeof *ids), *f, k = 0, rc = ids ? 0 : -1;
+	for (int i = 1; i < nE && ids; i++) if (E[i].dir && !strcmp(E[i].dir, dir)) E[i].old = 1, ids[k++] = i;
+	if (k) qsort(ids, (size_t)k, sizeof *ids, by_name);
 	char p[4096], t[4096];
 	/* a directory that does not exist lists as empty (files.lua's list) */
-	for (struct dirent *de; d && (de = readdir(d));) {
+	for (struct dirent *de; rc == 0 && d && (de = readdir(d));) {
 		if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
 		struct stat st;
 		snprintf(p, sizeof p, "%s%s", dir, de->d_name);
@@ -292,16 +308,69 @@ int oil_list(const char *dir)
 			t[k > 0 ? k : 0] = 0;
 			link = t;
 		}
-		if (oil_entry(dir, de->d_name, type, link, type != OIL_LINK ? 0 : stat(p, &st) ? -1 : S_ISDIR(st.st_mode)) < 0) {
-			closedir(d);
-			return -1;
-		}
+		f = k ? bsearch(de->d_name, ids, (size_t)k, sizeof *ids, to_name) : NULL;
+		if (store(f ? *f : -1, dir, de->d_name, type, link, type != OIL_LINK ? 0 : stat(p, &st) ? -1 : S_ISDIR(st.st_mode)) < 0) rc = -1;
 	}
 	if (d) closedir(d);
+	free(ids);
+	if (rc) return -1;
 	/* end_update_url */
 	for (int i = 1; i < nE; i++)
 		if (E[i].dir && E[i].old) { free(E[i].dir); E[i].dir = NULL; E[i].old = 0; }
 	return 0;
+}
+
+/* The picker's finder when there is none (fd's rules): the files and
+   links under root, not hidden ones and not into links, by their path
+   below it in the system's separators; a step of n entries at a time. */
+enum { WALK_DEPTH = 64 };
+/* the system's own, as fd and the recent files give it, so the smart
+   picker sees one name once */
+#ifdef _WIN32
+#define SEP '\\'
+#else
+#define SEP '/'
+#endif
+struct OilWalk { size_t root; int depth; struct { DIR *d; size_t len; } s[WALK_DEPTH]; char p[PATH_MAX]; };
+
+OilWalk *oil_walk_open(const char *root)
+{
+	OilWalk *w = calloc(1, sizeof *w);
+	size_t n = strlen(root);
+	if (!w || n + 2 > sizeof w->p || !(w->s[0].d = opendir(root))) { free(w); return NULL; }
+	memcpy(w->p, root, n);
+	w->p[n++] = SEP;
+	w->root = w->s[0].len = n;
+	w->depth = 1;
+	return w;
+}
+
+int oil_walk(OilWalk *w, int n, void (*fn)(const char *s, size_t n))
+{
+	while (w->depth && n-- > 0) {
+		struct dirent *de = readdir(w->s[w->depth - 1].d);
+		size_t k = w->s[w->depth - 1].len, m;
+		if (!de) { closedir(w->s[--w->depth].d); continue; }
+#ifdef _WIN32
+		if (de->hidden) continue;
+#endif
+		if (de->d_name[0] == '.' || k + (m = strlen(de->d_name)) + 2 > sizeof w->p) continue;
+		memcpy(w->p + k, de->d_name, m + 1);
+		int t = de->d_type;
+		struct stat st;
+		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK : S_ISREG(st.st_mode) ? DT_REG : t;
+		if (t == DT_DIR && w->depth < WALK_DEPTH && (w->s[w->depth].d = opendir(w->p))) {
+			w->p[k + m] = SEP;
+			w->s[w->depth++].len = k + m + 1;
+		} else if (t == DT_REG || t == DT_LNK) fn(w->p + w->root, k + m - w->root);
+	}
+	return w->depth > 0;
+}
+
+void oil_walk_close(OilWalk *w)
+{
+	while (w && w->depth) closedir(w->s[--w->depth].d);
+	free(w);
 }
 
 /* columns.lua's name sort value with natural_order "fast" (up to 5,000
@@ -1045,11 +1114,29 @@ int oil_follow(const OilAction *a, char *path, size_t cap)
 /* an oil buffer's directory, NULL for any other buffer */
 static const char *dir_of(const Buf *b) { return b->path && !strncmp(b->path, "oil://", 6) ? b->path + 6 : NULL; }
 
+/* watch_for_changes while shown, the watch taken before the read so no
+   change falls between; its first look reads b (tools_watch).  0, or -1
+   with no watch: oil's drive list (/ on Windows) has none. */
+static int watch(Editor *e, Buf *b)
+{
+	const char *d = dir_of(b);
+	char os[PATH_MAX];
+	os_path(d, os, sizeof os);
+#ifdef _WIN32
+	if (!d[1]) return -1;
+#endif
+	return core_buf_watch(e, b, os);
+}
+
 /* constrain_cursor "editable": never left of the name */
 void tools_moved(Editor *e)
 {
 	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
 	static int was;
+	/* oil_dirty: a hidden buffer gives its watch back (a Windows watch is
+	   one of 64 handles) and is read when shown again */
+	for (Buf *b = e->bufs; b; b = b->next)
+		if (dir_of(b) && (b->watch >= 0) != (core_buf_nwindows(e, b) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
 	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
 	was = e->mode;
 	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
@@ -1059,7 +1146,8 @@ void tools_moved(Editor *e)
 }
 
 /* render_buffer: the directory from the cache (read again first if
-   fetch), the cursor on the entry called name if it is there (view.lua's
+   fetch; fetch 2 leaves a buffer that would not change as it is), the
+   cursor on the entry called name if it is there (view.lua's
    last_cursor_entry), else on the line it was on.  A fill drops the undo
    history, as oil's undolevels -1 around it does. */
 static int render(Editor *e, Buf *b, const char *name, int fetch)
@@ -1069,6 +1157,7 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	size_t n, line = SIZE_MAX, q;
 	if (fetch && oil_list(d)) core_msg(e, "%s: %s", oil_errname(errno), d);
 	if (oil_render(d, &s, &n)) { core_msg(e, "out of memory"); return -1; }
+	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }
 	for (size_t p = 0, l = 0, k; name && line == SIZE_MAX && p < n; p += k + 1, l++) {
 		k = strcspn(s + p, "\n");
 		long v = oil_head(s + p, k, &q);
@@ -1078,6 +1167,28 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	free(s);
 	if (e->buf == b) tools_moved(e);
 	return 0;
+}
+
+/* watch_for_changes (view.lua): a directory changed on disk.  An oil
+   buffer on screen (only those are watched) is read again, the cursor on
+   the entry and column it was on, which oil leaves to the line; a modified
+   one stays.  On Linux the watch is every directory's, so a listing that
+   is the same is left as it is. */
+static void refresh(Editor *e, Buf *b)
+{
+	char name[PATH_MAX] = "";
+	size_t n = 0, q = 0, off = 0;
+	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;
+	long v = l ? oil_head(l, n, &q) : 0;
+	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off = e->win->col > q ? e->win->col - q : 0;
+	render(e, b, *name ? name : NULL, 2);
+	if (v > 0 && (l = (const char *)core_line(e, e->win->line, &n)) && oil_head(l, n, &q) > 0) core_goto(e, e->win->line, q + off);
+}
+
+void tools_watch(Editor *e, int fd)
+{
+	for (Buf *b = e->bufs; b; b = b->next)
+		if (b->watch == fd && dir_of(b) && !core_modified(b)) refresh(e, b);
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */
@@ -1112,7 +1223,8 @@ static int show(Editor *e, const char *d, const char *name)
 		b->syn = syntax_open(url, b->text);
 		b->concealcursor = "nvic";
 	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */
-	return render(e, b, name, 1);
+	/* read (:e reads again), unless a new watch's first look just did */
+	return render(e, b, name, !(b->watch < 0 && !watch(e, b)));
 }
 
 int tools_oil(Editor *e, const char *dir)

@@ -414,6 +414,7 @@ int main(void)
 	   own handle); the editor started on the dashboard, with no file */
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
 	int wnr = 0;
+	char many[48];
 	CHECK(!core_open(&e, NULL));
 	for (int i = 0; i < 2; i++) {
 		CHECK(mkdtemp(dir[i]));
@@ -425,10 +426,19 @@ int main(void)
 		for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
 		CHECK(e.buf->changed);
 	}
+	/* a change waiting on the shared fd when another file is opened: that
+	   file's first look drains the fd, so the others are looked at first
+	   (core_buf_watch; review of PR 206) */
+	Buf *wb = e.buf;
+	wb->changed = 0;
+	snprintf(many, sizeof many, "%s/n", dir[0]);
+	CHECK((f = fopen(many, "w")) && !fclose(f));
+	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, many, 0) && wb->changed);
+	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
 	   loaded files leave the loop's 16 slots free for more (review of PR
 	   120: without buf_load's loop_unwatch each file takes one) */
-	char many[48];
 	for (int i = 0; i < 20; i++) {
 		snprintf(many, sizeof many, "%s/m%d", dir[0], i);
 		CHECK((f = fopen(many, "w")) && fputs("a\n", f) >= 0 && !fclose(f));

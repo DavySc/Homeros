@@ -583,14 +583,7 @@ static long check_links(Head *h)
 /* replace from by to at pos, only if the text holds from there */
 static int swap(Text *t, size_t pos, const char *from, size_t nf, const char *to, size_t nt)
 {
-	char b[256];
-	size_t len = text_len(t);
-	if (pos > len || nf > len - pos) return -1;
-	for (size_t i = 0; i < nf; i += sizeof b) {
-		size_t k = nf - i < sizeof b ? nf - i : sizeof b;
-		if (text_read(t, pos + i, b, k) != k || memcmp(b, from + i, k)) return -1;
-	}
-	return text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+	return !text_has(t, pos, from, nf) || text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
 }
 
 static int apply(Text *t, const Head *h, int undo)

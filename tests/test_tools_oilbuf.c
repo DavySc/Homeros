@@ -156,6 +156,77 @@ int main(void)
 	CHECK(o && !fclose(o) && !symlink("sub", "ln"));
 	type(":e\r");
 	CHECK(find("late") >= 0 && !core_modified(e.buf));
+
+	/* a file made or deleted outside shows when the watch reads it
+	   (watch_for_changes), the cursor on the entry and column it was on,
+	   in Insert mode too (review of PR 206); a rename to a name as long
+	   shows; a buffer not on screen gives its watch back and is read
+	   when shown again (oil_dirty); a changed buffer keeps its edits */
+	Buf *top = e.buf;
+	at("new.txt");
+	type("l");
+	CHECK((o = fopen("aaa", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win->line) + e.win->col, "ew.txt"));
+	/* a read with nothing changed there (the fd is every directory's)
+	   leaves the buffer and cursor as they are */
+	size_t col = e.win->col;
+	type("Ox\x1bu");   /* unmodified again, with a redo */
+	core_watch(&e, top->watch);
+	CHECK(e.win->col == col && !core_modified(top));
+	type("\x12");
+	CHECK(core_modified(top));
+	type("u");
+	type("A");
+	CHECK(!core_modified(top) && !rename("aaa", "aab"));
+	core_watch(&e, top->watch);
+	CHECK(find("aab") >= 0 && find("aaa") < 0);
+	type("xy\x1b");
+	CHECK(find("new.txtxy") >= 0);
+	type(":e!\r");
+	size_t len = text_len(top->text);
+	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aab"));
+	tools_moved(&e);
+	CHECK(top->watch < 0 && text_len(top->text) == len && !core_buf_enter(&e, top));
+	tools_moved(&e);
+	CHECK(top->watch >= 0 && text_len(top->text) < len && find("aab") < 0);
+	/* a window not current is read too and keeps its line: the entry
+	   under the cursor is the current window's (review of PR 206) */
+	at("new.txt");
+	CHECK((o = fopen("sub/late", "w")) && !fclose(o));
+	CHECK(!core_split(&e, 1, 0));
+	at("sub/");
+	type("\r");
+	at("late");
+	Win *ow = e.wins;
+	while (ow->buf != top) ow = ow->next;
+	size_t ol = ow->line;
+	len = text_len(top->text);
+	CHECK((o = fopen("zzz", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) > len && ow->line == ol && find("late") == (long)e.win->line);
+	/* shown again by -: watched before it is read */
+	CHECK(!remove("zzz") && !remove("sub/late"));
+	CHECK(!core_only(&e));
+	type("gg-");
+	CHECK(e.buf == top && top->watch >= 0 && find("zzz") < 0);
+	/* a frame (tab page) of its own on another file: the first frame still
+	   shows the buffer, which keeps its watch and follows (nvim_list_wins;
+	   review of PR 206) */
+	len = text_len(top->text);
+	CHECK(!core_tabnew(&e, "") && e.buf != top);
+	tools_moved(&e);
+	CHECK(top->watch >= 0 && (o = fopen("zzz", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) > len && !remove("zzz") && !core_close(&e, 0) && e.buf == top);
+	core_watch(&e, top->watch);
+	CHECK(text_len(top->text) == len);
+	type("Goedit\x1b");
+	CHECK((o = fopen("aaa", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	CHECK(find("aaa") < 0 && !strcmp(line(core_lines(&e) - 1), "edit") && core_modified(top) && !remove("aaa"));
+	type(":e!\r");
+	CHECK(find("aaa") < 0 && strcmp(line(core_lines(&e) - 1), "edit"));
 	for (int i = 0; i < 30; i++) {
 		char k[16];
 		snprintf(k, sizeof k, "Gof%02d\x1b", i);

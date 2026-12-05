@@ -347,6 +347,13 @@ int core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, siz
 
 void core_buf_append(Editor *e, Buf *b, const char *s, size_t n) { buf_edit(e, b, text_len(b->text), 0, s, n); }
 
+int core_buf_nwindows(const Editor *e, const Buf *b)
+{
+	int n = 0;
+	FOR_ALL_TAB_WINDOWS(e, w) n += w->buf == b;
+	return n;
+}
+
 long core_buf_shown(const Editor *e, int nr)
 {
 	long k = 1;
@@ -551,6 +558,27 @@ static void full_name(const char *path, char *full)
 
 static void on_watch(void *e, int fd) { core_watch(e, fd); }
 
+/* the buffer's directory watch, given back (file_unwatch) */
+static void buf_unwatch(Buf *b)
+{
+	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
+	b->watch = -1;
+}
+
+int core_buf_watch(Editor *e, Buf *b, const char *path)
+{
+	if (!path) { buf_unwatch(b); return 0; }
+	if ((b->watch = file_watch(path)) < 0) return -1;
+	/* the fd is every file's, so the others are looked at too */
+	core_watch(e, b->watch);
+	/* the loop calls core_watch when it is readable: once per fd
+	   (loop_watch would add it twice), which every file or, on
+	   Windows, every file of a directory shares */
+	loop_unwatch(b->watch);
+	loop_watch(b->watch, on_watch, e);
+	return 0;
+}
+
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
 	char *data = NULL, *name = NULL, full[PATH_MAX];
@@ -602,17 +630,8 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
 		if (j == 1) recover(b, rt, rs, &rid, data, n);
-		/* a change between the load and the watch has no event: look once
-		   (the fd is every file's, so the others are looked at too) */
-		if ((b->watch = file_watch(path)) >= 0) {
-			if (file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
-			core_watch(e, b->watch);
-			/* the loop calls core_watch when it is readable: once per fd
-			   (loop_watch would add it twice), which every file or, on
-			   Windows, every file of a directory shares */
-			loop_unwatch(b->watch);
-			loop_watch(b->watch, on_watch, e);
-		}
+		/* a change between the load and the watch has no event: look once */
+		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
@@ -751,13 +770,6 @@ static void clrallmarks(Buf *b)
 	for (int k = 0; k < MARK_N; k++)
 		if (k != MARK_LT && k != MARK_GT) b->mark[k] = (Mark){ 0 };
 	b->nchange = 0;
-}
-
-/* the buffer's directory watch, given back (file_unwatch) */
-static void buf_unwatch(Buf *b)
-{
-	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
-	b->watch = -1;
 }
 
 static void buf_unload(Buf *b)
@@ -1148,9 +1160,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 	/* buflist_new() reuses an empty, unchanged buffer without a name that
 	   no other window shows (curbuf_reusable()); the alternate becomes the
 	   buffer itself unless there was one */
-	int shown = 0;
-	FOR_ALL_TAB_WINDOWS(e, v) shown += v->buf == b;   /* b_nwindows */
-	if (!to && !b->path && shown <= 1 && buf_empty(b) && !core_modified(b)) {
+	if (!to && !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b)) {
 		clrallmarks(b);
 		if (*path) {
 			umarks_drop(b);            /* by address: the copy below would keep them */
@@ -1682,6 +1692,7 @@ void core_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
 		if (b->text && b->path && b->watch == fd && file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 1;
+	tools_watch(e, fd);
 }
 
 void core_msg(Editor *e, const char *fmt, ...)

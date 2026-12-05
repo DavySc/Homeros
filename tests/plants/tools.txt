@@ -30,7 +30,7 @@ oil: natural order kept above 5,000 entries~test TESTS=tools_oil~~src/tools/oil.
 picker: the frecency store read as all zeros~test TESTS=tools_pick~~src/shada/shada.c~			o->t = strtod(d + i, NULL);~			o->t = 0 * strtod(d + i, NULL);
 picker: grep drops the rg arguments after --~test TESTS=tools_pick~~src/tools/pick.c~	for (int i = 0; i < na; i++) argv[k++] = pa[i];~	for (int i = 0; i < na - na; i++) argv[k++] = pa[i];
 oil: a link target's icon ignores the trailing /~test TESTS=tools_oil~~src/tools/icons.c~if (!slash && (r = GET(ft_icons~if ((r = GET(ft_icons
-oil: a relisted name gets a new id~test TESTS=tools_oil~~src/tools/oil.c~	int i = find(dir, name, strlen(name));¶	if (i < 0) {~	int i = find(dir, name, strlen(name));¶	if (1) {
+oil: a relisted name gets a new id~test TESTS=tools_oil~~src/tools/oil.c~	if (i < 0) {¶		if (nE >= capE) {~	if (1) {¶		if (nE >= capE) {
 matcher: at most 16 terms~test TESTS=tools_match~~include/match.h~MATCH_TERMS = MATCH_MAX / 2,~MATCH_TERMS = 16,
 dashboard: an odd width's half column goes left~test TESTS=tools_dash~~src/tools/dash.c~	int col = (e->cols - WIDTH) / 2, r = top;~	int col = (e->cols - WIDTH + 1) / 2, r = top;
 dashboard: the footer centred on bytes, not cells~test TESTS=tools_dash~~src/tools/dash.c~(WIDTH - grid_width(foot, strlen(foot)))~(WIDTH - (int)strlen(foot))
@@ -51,7 +51,6 @@ files: smart's buffers listed too~test TESTS=tools_pick~~src/tools/pick.c~	if (w
 picker on Windows: a project's file visited as C:\p/sub\f, not as GetFullPathNameW spells it~win WIN=tools~~src/tools/pick.c~	if (n >= PATH_MAX && !file_full(path, out)) return strlen(out);~
 recent on Windows: '\' not a separator~win WIN=tools~~src/tools/pick.c~	if (c == '\\') return 1;~	if (c == '\\') return 0;
 recent on Windows: a drive letter path not absolute~win WIN=tools~~src/tools/pick.c~	if (f[0] == '\\' || (f[0] && f[1] == ':' && (f[2] == '\\' || f[2] == '/'))) return 1;~	if (f[0] == '\\') return 1;
-picker: find.exe run on Windows~win WIN=tools~~src/tools/pick.c~#ifndef _WIN32¶		{ "find"~#if 1¶		{ "find"
 dashboard: f opens another picker~test TESTS=tools_dash~~src/tools/dash.c~	case 'f': tools_pick(e, PICK_FILES); break;~	case 'f': tools_pick(e, PICK_RECENT); break;
 dashboard: g opens another picker~test TESTS=tools_dash~~src/tools/dash.c~	case 'g': tools_pick(e, PICK_GREP); break;~	case 'g': tools_pick(e, PICK_SMART); break;
 dashboard: stays when a second window opens~test TESTS=tools_dash~~src/tools/dash.c~ || e->wins->next~
@@ -155,3 +154,28 @@ file manager on Windows: a link counts as a directory, a delete goes through it~
 file manager on Windows: ERROR_ACCESS_DENIED named EIO~win WIN=tools~~src/tools/oil.c~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EPERM~	      : e == ERROR_ACCESS_DENIED || e == ERROR_PRIVILEGE_NOT_HELD ? EIO
 file manager on Windows: a read-only file not made writable before its delete~win WIN=tools~~src/tools/oil.c~	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(~	if (0) SetFileAttributesW(
 file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~src/tools/oil.c~(a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w))~DeleteFileW(w)
+oil: a directory changed outside not shown again (watch_for_changes)~test TESTS=tools_oilbuf~~src/tools/oil.c~	render(e, b, *name ? name : NULL, 2);~	if (0) render(e, b, *name ? name : NULL, 2);
+oil: no watch on a directory's buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~	return core_buf_watch(e, b, os);~	return (void)e, (void)b, (void)os, -1;
+oil: the watch reads only the current buffer again~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (b->watch == fd && dir_of(b)~		if (b == e->buf && b->watch == fd && dir_of(b)
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !core_modified(b)) refresh(e, b);¶}~dir_of(b)) refresh(e, b);¶}
+oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off~	if (0) snprintf(name, sizeof name, "%s", E[v].name), off
+oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
+picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
+picker: the walk stops after its first step~test TESTS=tools_pick~~src/tools/pick.c~	if (more) loop_timer(walk, ctx, 0);~	if (0 && more) loop_timer(walk, ctx, 0);
+picker: the walk leaves links out~test TESTS=tools_pick~~src/tools/oil.c~		} else if (t == DT_REG || t == DT_LNK) fn(~		} else if (t == DT_REG) fn(
+picker: the walk stays in the top folder~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth < 1
+picker: no walk without a finder~test TESTS=tools_pick~~src/tools/pick.c~	P.done = !(P.walk = oil_walk_open(P.cwd));~	P.done = 1;
+picker: win: the walk lists hidden files~win WIN=tools~~src/tools/oil.c~		if (de->hidden) continue;~		(void)0;
+picker: win: the walk takes every entry for a file~win WIN=tools~~src/tools/oil.c~			e.d_type = a & FILE_ATTRIBUTE_REPARSE_POINT ? DT_LNK : a & FILE_ATTRIBUTE_DIRECTORY ? DT_DIR : DT_REG;~			e.d_type = DT_REG;
+oil: the watch puts the cursor at the name's start, not its column (review of PR 206)~test TESTS=tools_oilbuf~~src/tools/oil.c~core_goto(e, e->win->line, q + off);~core_goto(e, e->win->line, q + 0 * off);
+oil: a hidden buffer keeps its watch (oil_dirty)~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? 0 : watch(e, b);
+oil: a buffer shown again not watched again~test TESTS=tools_oilbuf~~src/tools/oil.c~b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);~b->watch >= 0 ? core_buf_watch(e, b, NULL) : 0;
+oil: a listed name not found again, so it gets a new id~test TESTS=tools_oil~~src/tools/oil.c~		f = k ? bsearch(~		f = 0 ? bsearch(
+oil: the directory's ids searched unsorted~test TESTS=tools_oil~~src/tools/oil.c~	if (k) qsort(ids~	if (0) qsort(ids
+picker: the walk goes past its 64 folders~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth <= WALK_DEPTH
+picker: the walk's path past PATH_MAX~test TESTS=tools_pick~~src/tools/oil.c~ + 2 > sizeof w->p) continue;~ + 2 > sizeof w->p + 1000) continue;
+picker: a walk step after the picker closed~test TESTS=tools_pick~~src/tools/pick.c~	if (!P.walk) return;~	(void)0;
+oil: shown, never read: :e lists nothing new~test TESTS=tools_oilbuf~~src/tools/oil.c~	return render(e, b, name, !(b->watch < 0 && !watch(e, b)));~	return render(e, b, name, 0 * !(b->watch < 0 && !watch(e, b)));
+oil: the watch takes the cursor's entry from the current window for another buffer (review of PR 206, R11)~test TESTS=tools_oilbuf~~src/tools/oil.c~	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;~	const char *l = (const char *)core_line(e, e->win->line, &n);
+picker: the walk follows links into folders (review of PR 206, R10)~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK
+oil: a buffer shown only in another frame gives its watch back (review of PR 206, A)~test TESTS=tools_oilbuf~~src/tools/oil.c~(core_buf_nwindows(e, b) > 0)~(core_buf_shown(e, b->nr) > 0)

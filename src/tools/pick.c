@@ -54,6 +54,7 @@ static struct {
 	size_t sel, top;           /* the cursor in the list, the first row shown */
 	Match m;
 	int proc, gen, done;       /* the running finder, its generation, finished */
+	OilWalk *walk;             /* the walk when no finder is there */
 	Str part;                  /* a line not yet ended */
 	/* the preview: lines of the selected item's file around its line */
 	char pv[PREVIEW][256]; int pvn, pvfirst;
@@ -261,6 +262,8 @@ static void finder_stop(void)
 {
 	if (P.proc >= 0) proc_kill(P.proc);
 	P.proc = -1;
+	oil_walk_close(P.walk);
+	P.walk = NULL;
 	P.gen++;
 	P.part.n = 0;
 }
@@ -297,6 +300,16 @@ static void line(void *ctx, char *s, size_t n)
 	if (P.what == PICK_GREP && P.nit >= LIMIT_LIVE) { finder_stop(); P.done = 1; }
 }
 
+/* items came after the first at: sorted, previewed, drawn */
+static void shown(size_t at)
+{
+	if (P.nshown != at) {
+		if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
+		preview();
+		core_changed = 1;
+	}
+}
+
 static void on_out(void *ctx, int stream, const char *b, size_t n)
 {
 	if ((intptr_t)ctx != P.gen || !P.open) return;
@@ -306,7 +319,7 @@ static void on_out(void *ctx, int stream, const char *b, size_t n)
 		return;
 	}
 	if (stream != 1) return;
-	size_t before = P.nshown;
+	size_t at = P.nshown;
 	if (P.what == PICK_GREP || P.finder) str_lines(&P.part, b, n, line, NULL);
 	else for (char c[4096]; n; ) {   /* git's -z: a NUL ends each name */
 		size_t k = n < sizeof c ? n : sizeof c;
@@ -317,11 +330,7 @@ static void on_out(void *ctx, int stream, const char *b, size_t n)
 		str_lines(&P.part, c, k, line, NULL);
 		b += k, n -= k;
 	}
-	if (P.nshown != before) {
-		if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
-		preview();
-		core_changed = 1;
-	}
+	shown(at);
 }
 
 static int spawn(char *const argv[])
@@ -331,12 +340,25 @@ static int spawn(char *const argv[])
 	return P.proc;
 }
 
-/* source/files.lua: the first of fd, fdfind, rg and find there is.  It
-   means to skip find on Windows, where find.exe searches text, but tests
-   has("win-32"), which is never set; this skips it.  In a git project git
-   lists its files first, as projectile's alien indexing does: it needs no
-   fd or rg (Windows has git, not them) and keeps git's own ignore rules;
-   when it fails (git refusing an unsafe directory) the others follow. */
+/* the walk a step of about 4 ms at a time from the loop, so keys and
+   drawing go on; a time, not a count, bounds a step on a slow disk */
+static void walk(void *ctx)
+{
+	size_t at = P.nshown;
+	int more = 1;
+	if (!P.walk) return;
+	for (long long end = loop_now() + 4000000; more && loop_now() < end;) more = oil_walk(P.walk, 256, item);
+	if (more) loop_timer(walk, ctx, 0);
+	else finder_stop(), P.done = 1, core_changed = 1;
+	shown(at);
+}
+
+/* source/files.lua: the first of fd, fdfind, rg and find there is.  In a
+   git project git lists its files first, as projectile's alien indexing
+   does, keeping git's own ignore rules; when it fails (git refusing an
+   unsafe directory) the others follow.  For find, which Windows lacks
+   (its find.exe searches text), a walk of our own (Davy, 2026-12-02:
+   SPC ff in a folder outside git on Windows listed no new file). */
 static void files(int from)
 {
 	static char *cmd[][12] = {
@@ -344,17 +366,10 @@ static void files(int from)
 		{ "fd", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "fdfind", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "rg", "--files", "--no-messages", "--color", "never", "-g", "!.git", NULL },
-#ifndef _WIN32
-		{ "find", ".", "-type", "f", "-not", "-path", "*/.git/*", "-not", "-path", "*/.*", NULL },
-#endif
 	};
 	for (P.finder = from; (size_t)P.finder < sizeof cmd / sizeof *cmd; P.finder++) if (spawn(cmd[P.finder]) >= 0) return;
-	P.done = 1;
-#ifdef _WIN32
-	core_msg(P.e, "No supported finder found: `fd` `fdfind` `rg`");
-#else
-	core_msg(P.e, "No supported finder found: `fd` `fdfind` `rg` `find`");
-#endif
+	P.done = !(P.walk = oil_walk_open(P.cwd));
+	walk(NULL);
 }
 
 /* util.parse: "pattern -- rg args" (^(.-)%s+%-%-%s*(.*)$); the args,

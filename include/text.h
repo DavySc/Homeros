@@ -18,6 +18,8 @@ int    text_insert(Text *t, size_t pos, const char *s, size_t n);
 int    text_delete(Text *t, size_t pos, size_t n);
 /* Copies up to n bytes from pos into out; returns how many were copied. */
 size_t text_read(const Text *t, size_t pos, char *out, size_t n);
+/* 1 if the n bytes from pos are s[0, n), else 0 (also past the end) */
+int    text_has(const Text *t, size_t pos, const char *s, size_t n);
 size_t text_lines(const Text *t);                 /* number of '\n' */
 size_t text_line_start(const Text *t, size_t l);  /* l <= text_lines(); else text_len */
 size_t text_line_of(const Text *t, size_t pos);   /* number of '\n' before pos */
