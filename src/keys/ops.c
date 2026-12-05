@@ -378,7 +378,8 @@ int op_delete(Oparg *oap)
 {
 	extern int did_ai_flag;
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
-	if (oap->empty) { u_save_cursor(); return 1; }
+	if (oap->empty) return !u_save_cursor();
+	if (!core_modifiable(E)) return 0;
 	/* mb_adjust_opend() */
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
@@ -497,8 +498,7 @@ int op_change(Oparg *oap)
 {
 	long l = oap->start.col;
 	if (oap->motion_type == MLINE) l = 0;
-	if (is_empty_buf()) u_save_cursor();
-	else if (!op_delete(oap)) return 0;
+	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;
 	if (l > (long)W->col && !lineempty((long)W->line) && !virtual_op) inc_cursor();
 	change_block.active = 0;
 	if (oap->motion_type == MBLOCK) {
@@ -839,7 +839,7 @@ void op_insert(Oparg *oap, long count1)
 	if (oap->motion_type == MBLOCK) {
 		/* 'virtualedit': the spaces go in before block_prep() looks */
 		if (cur().coladd > 0) {
-			u_save_cursor();
+			if (u_save_cursor()) return;
 			coladvance_force(oap->op_type == OP_APPEND ? oap->end_vcol + 1 : getviscol());
 			if (oap->op_type == OP_APPEND) W->col--;
 		}
@@ -857,7 +857,8 @@ void op_insert(Oparg *oap, long count1)
 			set_curswant = 1;
 			while (gchar_cursor() != 0 && (long)W->col < bd.textcol + bd.textlen) W->col++;
 			if (bd.is_short && !bd.is_MAX) {
-				u_save_cursor();
+				/* off the NUL, as Neovim ends up (measured) */
+				if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }
 				char sp[256];
 				memset(sp, ' ', sizeof sp);
 				long k = bd.endspaces < 256 ? bd.endspaces : 256;
@@ -1120,15 +1121,15 @@ void do_put(int regname, int dir, long count, int flags)
 	} else reg = put_override ? put_override : get_reg(regname, 0);
 	long a, b;
 	/* do_put(): linewise, after or before a closed fold whole, and
-	   u_save(lnum - 1, lnum) at the line put before.  Its first
-	   u_save(cursor, cursor + 1) saves nothing but makes u put the cursor
-	   back where it was, which matters only when the fold moved it */
+	   u_save(lnum - 1, lnum) at the line put before; E21 ends it there
+	   (goto end).  Its first u_save(cursor, cursor + 1) saves nothing but
+	   makes u put the cursor back where it was, which matters only when
+	   the fold moved it */
 	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && has_folding((long)W->line, &a, &b)) {
 		u_save(W->line + 1, W->line + 1);
 		W->line = (size_t)(dir == FORWARD ? b : a);
 	}
-	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf()) u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));
-	else u_save_cursor();
+	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ? u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) : u_save_cursor()) goto end;
 	y_type = reg->type;
 	y_width = reg->width;
 	long y_size = reg_lines(reg);

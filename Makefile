@@ -63,6 +63,10 @@ endef
 $(eval $(call objects,san,gcc,SAN))
 $(eval $(call objects,fuzz,clang,FUZZ))
 $(eval $(call objects,tsan,gcc,TSAN))
+STACK = -O2 -fcallgraph-info=su
+$(eval $(call objects,stack,gcc,STACK))
+MCDC = -O0 -g --coverage -fcondition-coverage
+$(eval $(call objects,mcdc,gcc-14,MCDC))
 # in parallel, as they are independent; the checks that use them stay in order
 J ?= $(shell nproc)
 san-objs fuzz-objs tsan-objs: $(OBJS) ; @$(MAKE) -s -j$(J) $(call o,$(@:-objs=),$(SRCS))
@@ -187,15 +191,17 @@ lean: | build
 	lean design/proofs/Undo.lean 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
-# kernels with result contracts: every goal must prove
+# kernels with result contracts: every goal must prove.  mcdc exempts
+# PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
+PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of
 frama: | build
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
 	  -cpp-extra-args="-Iinclude" $(FRAMA_FILES) | tee build/frama.log
 	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama.log
 	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 20 \
-	  -wp-fct nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of \
+	  -wp-fct $(PROVED_TEXT) \
 	  -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c | tee build/frama-text.log
 	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-text.log
 ifneq ($(wildcard src/lsp/u16.c),)
@@ -227,12 +233,51 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes
+check: compilers test tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes stack mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
 dupes:
 	@python3 tools/dupes.py
+
+# every requirement in design/FEATURES.md has a test that names its id, or
+# is on tests/trace-known.txt, which only shrinks (DO-178C's traceability)
+trace:
+	@python3 tools/trace.py
+
+# MC/DC (DO-178C level A's structural coverage) of the modules whose fault
+# loses or corrupts text or misreads a server: their tests, and their
+# fuzzers on their committed seeds, each decision's conditions shown to act
+# alone; tools/mcdc.py lists the gaps, which tests/mcdc-known.txt holds and
+# which only shrink.  gcc 14's condition coverage, as clang 18's MC/DC
+# leaves out a decision with a nested one or over 6 conditions.  Only what
+# is the same for any build: not test_sql (a live server's timing moved one
+# gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
+# addresses: 400 unrelated functions linked in moved json.c's gaps, review
+# of PR 194, measured); tests run with SEED=1
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
+MCDC_FUZZ = sql_tds sql_pg
+# (umask 0 and a writable build/mcdc: under root test_file_save's child
+# runs as nobody, and its counters count too)
+mcdc: $(OBJS) | build/mcdc
+	@$(MAKE) -s -j$(J) $(call o,mcdc,$(SRCS))
+	@rm -rf build/state; find build/mcdc -name '*.gcda' -delete
+	@chmod -R a+rwX build/mcdc; umask 0; for t in $(MCDC_TESTS); do \
+	  gcc-14 $(WARN) $(CPPFLAGS) $(MCDC) -o build/mcdc/test_$$t tests/test_$$t.c $(call o,mcdc,$(SRCS)) $(OBJS) $(LIBS) || exit 1; \
+	  SEED=1 ./build/mcdc/test_$$t >/dev/null || { echo "FAIL test_$$t"; exit 1; }; done
+	@for f in $(MCDC_FUZZ); do \
+	  clang $(WARN) $(CPPFLAGS) -fsanitize=fuzzer -o build/mcdc/fuzz_$$f tests/fuzz_$$f.c $(call o,mcdc,$(LIB_SRCS)) $(OBJS) $(LIBS) $$(gcc-14 -print-file-name=libgcov.a) || exit 1; \
+	  ./build/mcdc/fuzz_$$f tests/fuzz_$$f/* >/dev/null 2>&1 || { echo "FAIL fuzz_$$f"; exit 1; }; done
+	@python3 tools/mcdc.py --proved src/text/text.c:$(PROVED_TEXT) $(LEVEL_A)
+
+# the deepest stack from main and the engine thread, from gcc's call graph
+# with frame sizes, counting one call through a pointer a path (hypothesis
+# that it is close: tools/stack.py says what it misses)
+# (DO-178C's stack usage objective)
+stack: $(OBJS)
+	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS) src/main.c)
+	@python3 tools/stack.py $(patsubst %.c,build/stack/o/%.ci,$(SRCS) src/main.c)
 
 # every function defined, file:line and signature: grep it before writing one
 index:
@@ -254,4 +299,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean

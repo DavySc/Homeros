@@ -4,7 +4,7 @@ keys: Lean symbols are word characters again (recorded traces)~test TESTS=~~src/
 keys: the cursor steps one byte, into a character (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/keys/buf.c~		p->col += clen(ring[i].s, ring[i].n, p->col);~		p->col += 1;
 keys: the cursor steps one byte, into a character (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/buf.c~		p->col += clen(ring[i].s, ring[i].n, p->col);~		p->col += 1;
 keys: Delete while typing a count is x (recorded traces)~test TESTS=~~src/keys/normal.c~if (c == KEY_DEL) ca.count0 /= 10;~if (c == KEY_DEL) ca.count0 *= 1;
-keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo) {¶		u_save_cursor();~	} else if (ins_need_undo) {¶		(void)0;
+keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;~	} else if (ins_need_undo) ins_need_undo = 0;
 keys: tilde steps one byte, into a character (recorded traces)~test TESTS=~~src/keys/normal.c~		inc_cursor();¶		if (gchar_cursor() == 0) break;~		W->col++;¶		if (gchar_cursor() == 0) break;
 keys: a long count is not folded, so its keys overflow the pending command (recorded traces)~test TESTS=~~src/keys/normal.c~else if (cnt_from >= 0 && npend - cnt_from > 9) {~else if (0) {
 keys: commands step by code point, not by grapheme cluster (recorded traces)~test TESTS=~~src/keys/buf.c~	return i < n ? (int)uni_glen((const unsigned char *)s, (size_t)n, (size_t)i) : 1;~	return i < n ? (int)uni_len((const unsigned char *)s, (size_t)n, (size_t)i) : 1;
@@ -30,8 +30,8 @@ keys: gj and gk move by text lines with 'wrap' on (test_core_screens)~test TESTS
 keys: CTRL-W s in Visual mode keeps Visual mode on (recorded traces)~test TESTS=~~src/keys/normal.c~		if (VIsual_active) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {~		if (0) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {
 keys: CTRL-W w to a window on the same buffer leaves the Visual cursor behind (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && E->win != ow) {~	if (0) {
 keys: CTRL-D and CTRL-U that cannot scroll do not beep, so a macro goes on (recorded traces)~test TESTS=~~src/keys/normal.c~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < 0) beep();~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < -1) beep();
-keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));~	u_save(W->line, W->line);
-keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf())~if (0)
+keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
+keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
 keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
 keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
@@ -352,6 +352,7 @@ keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map)~test TESTS
 keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }~int normal_pending(void) { return npend > 0; }
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
+keys: :Watch goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (watch) debug_watch(E, a);¶~
 keys: :Debug is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~dbg = k == 5 && !strncmp(p, "Debug", 5)~dbg = 0
 keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "c") ? 4
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "." : ".slang"
@@ -404,6 +405,21 @@ keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/m
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: the replay after SPC o a and no agenda key copies three of its four keys (UBSan, PR 203 review) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~l[sizeof lead / sizeof *lead];~l[3];
+keys: o in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));¶	return open_line(dir);
+keys: O in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return (dir == BACKWARD || !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD))) && open_line(dir);
+keys: i, a, A and I in a nomodifiable buffer go on to Insert mode~test TESTS=tools_make~~src/keys/normal.c~	if (!core_modifiable(E)) { clearop(cap->oap); return; }¶~
+keys: R in a nomodifiable buffer goes on to Replace mode~test TESTS=tools_make~~src/keys/normal.c~	if (checkclearopq(cap->oap) || !core_modifiable(E)) return;~	if (checkclearopq(cap->oap)) return;
+keys: c, s and S in a nomodifiable buffer go on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~	if (!core_modifiable(E)) return 0;¶~
+keys: Insert mode in a nomodifiable buffer makes changes after E21 (stop_arrow)~test TESTS=tools_make~~src/keys/edit.c~	return arrow_used || ins_need_undo ? -1 : 0;~	return 0;
+keys: Enter in Insert mode opens a line after E21~test TESTS=tools_make~~src/keys/edit.c~	if (stop_arrow()) return;¶	if (replacing()) replace_push_nul();~	stop_arrow();¶	if (replacing()) replace_push_nul();
+keys: block A past a short line in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~u_save_cursor();
+keys: block I past the end in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~			if (u_save_cursor()) return;¶			coladvance_force~			u_save_cursor();¶			coladvance_force
+keys: a refused block A leaves the cursor on the NUL~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~if (u_save_cursor()) return;
+keys: stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (!stop_arrow()) insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
+keys: an empty change (op_delete's empty motion) reports success after E21~test TESTS=tools_make~~src/keys/ops.c~	if (oap->empty) return !u_save_cursor();~	if (oap->empty) { u_save_cursor(); return 1; }
+keys: c in an empty nomodifiable buffer goes on~test TESTS=tools_make~~src/keys/ops.c~	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;~	if (is_empty_buf()) u_save_cursor();¶	else if (!op_delete(oap)) return 0;
+keys: stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;
+keys: a refused linewise put moves the cursor past the last line~test TESTS=tools_make~~src/keys/ops.c~ : u_save_cursor()) goto end;~ : u_save_cursor()) (void)0;
 keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;~	else if (W->vc.ok) W->vc.v = (size_t)want;
 keys: a CTRL-O after the jump list dropped an entry before its index keeps the index (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		if (w->jumpidx == from) w->jumpidx = to;~		;
 keys: an undo step does not mark the jump (test_keys_ex)~test TESTS=keys_ex~~src/core/core.c~	core_setpcmark(e);¶	size_t n = core_lines(e);~	size_t n = core_lines(e);

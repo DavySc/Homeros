@@ -1,0 +1,65 @@
+# recursion: gcc's title (file:function, an extern function bare) depth why (tools/stack.py).  depth "input" is a
+# recursion only its input bounds: costed once, reported, and this list's
+# "input" lines only shrink (each is a follow-up for its package).  Bounds
+# are read from the code (hypothesis) unless marked measured.
+src/text/text.c:ins 14 text: the rope's height, below 14 for any text under 2^40 bytes (MEASURED.md)
+src/text/text.c:del 14 text: the rope's height
+src/text/text.c:drop 14 text: the rope's height
+src/undo/undo.c:check_links 1001 undo: headers at most UNDO_LEVELS + 1, read refuses more; the walk mark stops cycles
+src/undo/undo.c:freebranch 1001 undo: headers at most UNDO_LEVELS + 1
+src/undo/undo.c:check_text 1001 undo: headers at most UNDO_LEVELS + 1
+src/undo/undo.c:put_branch 1001 undo: headers at most UNDO_LEVELS + 1
+src/syntax/lmatch.c:match 200 syntax/lmatch: MAXDEPTH, Lua's MAXCCALLS
+src/org/org.c:uri 33 org: capped at 32 levels
+src/org/org.c:fix_box 2 org: fix_box(ordered) calls fix_box(0) once, and with ordered 0 it returns before that call
+j_skip 2 infoview: recurses only for a string inside a container
+src/lsp/json.c:value 513 lsp/json: DEPTH 512
+src/lsp/lsp.c:mdlines 513 lsp: over JSON the reader parsed, nested at most DEPTH
+src/lsp/lsp.c:symbols 513 lsp: over JSON the reader parsed, nested at most DEPTH
+src/lsp/lsp.c:tagged 513 lsp: over JSON the reader parsed, nested at most DEPTH
+src/tools/match.c:sort 64 tools/match: recurses on the smaller half, so at most log2 of the count
+layout_free 512 core: frames nest only on a change of direction, each taking 2 rows or columns of a grid under 1024 x 1024
+src/core/win.c:comp_pos 512 core: frame depth, as layout_free
+src/core/win.c:minsize 512 core: frame depth, as layout_free
+src/core/win.c:new_size 512 core: frame depth, as layout_free
+src/core/win.c:setsize 512 core: frame depth, as layout_free
+src/core/win.c:has_win 512 core: frame depth, as layout_free
+src/core/win.c:equal_rec 512 core: frame depth, as layout_free
+src/core/win.c:set_vsep 512 core: frame depth, as layout_free
+src/git/os.c:watch_dir 66 git: stops past 64 directories deep
+src/git/write.c:finish 3 git: each git_start_write takes one of QMAX (2) queued writes
+src/keys/keys.c:key 2 keys: :Declare feeds a command line, which never runs a query again
+src/keys/keys.c:map 2 keys: keys_input feeds a which-key list's remaining keys once
+src/fold/fold.c:copy 21 fold: folds nest at most MAX_LEVEL (20) deep
+src/fold/fold.c:deepest 21 fold: MAX_LEVEL
+src/fold/fold.c:open_nested 21 fold: MAX_LEVEL
+src/fold/fold.c:clear 21 fold: MAX_LEVEL
+src/fold/fold.c:adjust 21 fold: MAX_LEVEL
+src/fold/fold.c:merge 21 fold: MAX_LEVEL
+src/fold/fold.c:remove_ 21 fold: MAX_LEVEL
+src/fold/fold.c:recurse 21 fold: MAX_LEVEL
+pg_io 2 sql: calls itself only with readable 0, which returns before the read
+src/debug/engine/eval.c:arith 2 debug: swaps its operands once
+src/debug/engine/conv.c:type_of 2 debug: a pointer's id is id & 0xff, a basic type
+src/debug/engine/conv.c:record_type 2 debug: a forward reference resolves to a full definition, one deep
+src/debug/engine/view.c:walk input debug: one level per open child in the watch view
+src/debug/engine/view.c:type_text input debug: a const or pointer chain in the debug info; a cyclic one does not end
+src/debug/engine/view.c:show input debug: the value's children nested in the data
+src/debug/engine/eval.c:unary input debug: an expression's nesting as typed
+src/sql/tds.c:put_val input sql/tds: an sql_variant inside an sql_variant, which the server never sends
+src/syntax/syntax.c:parse input syntax: injections nested in the text (a markdown fence in a fence)
+src/syntax/syntax.c:edit_ltree input syntax: the injection tree's depth
+src/syntax/syntax.c:free_ltree input syntax: the injection tree's depth
+src/syntax/syntax.c:faces_tree input syntax: the injection tree's depth
+src/syntax/syntax.c:widen input syntax: the injection tree's depth
+src/syntax/syntax.c:fold_tree input syntax: the injection tree's depth
+src/keys/regex.c:alts input keys/regex: \%( groups nested in a pattern
+src/keys/regex.c:m input keys/regex: the pattern's nesting
+src/snip/snip.c:parse input snip: placeholders nested in a snippet (LSP sends snippets)
+tools_oil 2 tools/oil: :e on a listing lists it again through show, which opens a new buffer with core_edit_file(""), never the listing again
+src/tools/oil.c:leaf input tools/oil: a chain of dependent actions in one edit
+src/tools/oil.c:cp_r input tools/oil: the depth of a directory copied
+src/tools/oil.c:rm_r input tools/oil: the depth of a directory deleted
+# frames gcc cannot bound (variable-length arrays): title bytesB why
+paint 8192B paint: shift's two row hashes, 16 bytes a row, under 512 rows
+src/wl/wl.c:wl_present 512B wl: a dirty byte a row, under 512 rows

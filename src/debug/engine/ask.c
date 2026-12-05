@@ -109,9 +109,10 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 	memcpy(out, &total, 8);
 	for (uint32_t i = 0; i < shown; i += 1) {
 		const char *error;
-		to[i].row = rows[i];
+		EvalValue v = eval(e, &frames->at, rows[i].text, &error);
+		to[i].row = rows[i], to[i].parts = v.kind ? view_parts(eval_shape(v.type)) : 0;   /* as view_rows opens it */
 		view_value(e, &frames->at, rows[i].text, to[i].value, sizeof to[i].value);
-		view_type(eval(e, &frames->at, rows[i].text, &error).type, to[i].type, sizeof to[i].type);
+		view_type(v.type, to[i].type, sizeof to[i].type);
 	}
 	return 8 + shown * (uint32_t)sizeof *to;
 }

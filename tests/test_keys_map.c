@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F1.1 F7.1 */
 /* Davy's Normal-mode maps (FEATURES.md 4), fed through keys_input() as
    main.c feeds keys.  Neovim with nnoremap <Space>ff <Nop> and <Space>fg <Nop>
    on "abcb" (measured once, 2026-11-19, nvim --headless, feedkeys 'xt'):
@@ -126,6 +127,10 @@ int main(void)
 	CHECK(!strncmp(e.msg, "sql: ", 5));
 	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
 	CHECK(!strncmp(e.msg, "debug: ", 7));
+	Buf *here = e.buf;
+	e.msg[0] = 0;
+	feed(&e, ":Watch x\r");   /* its :Watch: Watch 1 shown below, the cursor staying, nothing said */
+	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect 127.0.0.1:1\r");
 	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */

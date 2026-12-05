@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# requirements (design/FEATURES.md): F1.2 F1.7 F1.10
 """Screen traces of the editor core against Neovim (package 4).
 usage: test_core_screens.py N [seed] [--record FILE] [--drv DRIVER]
 Makes N random cases (files, a screen size, a sequence of window, buffer,
