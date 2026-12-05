@@ -196,9 +196,10 @@ void coladvance(long want)
 	/* set_valid_virtcol() when coladvance2() reached want (OK), unseen as a
 	   move until the cursor leaves where it was last validated; not after
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
-	   too, so curs_columns() recomputes it anyway */
-	if (W->vc.ok && want < MAXCOL && v == want) W->vc.v = (size_t)want;
-	else W->vc.ok = 0;
+	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
+	   as it was (coladvance()) */
+	if (want >= MAXCOL || v != want) W->vc.ok = 0;
+	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does

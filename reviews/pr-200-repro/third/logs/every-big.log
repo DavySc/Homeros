@@ -1,0 +1,2716 @@
+OURERROR big1.org 0 x
+DIFF big1.org 0 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 0' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 1 x
+DIFF big1.org 1 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 1' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 2 x
+DIFF big1.org 2 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 2' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 3 x
+DIFF big1.org 3 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 3' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 9 x
+DIFF big1.org 9 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 9' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 9 T
+DIFF big1.org 9 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 9 M
+DIFF big1.org 9 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 10 x
+DIFF big1.org 10 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 10' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 10 T
+DIFF big1.org 10 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 10 M
+DIFF big1.org 10 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 11 x
+DIFF big1.org 11 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 11' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 11 T
+DIFF big1.org 11 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 11 M
+DIFF big1.org 11 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 12 x
+DIFF big1.org 12 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 12 T
+DIFF big1.org 12 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 12 M
+DIFF big1.org 12 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 13 x
+DIFF big1.org 13 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 13' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 13 T
+DIFF big1.org 13 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 13 M
+DIFF big1.org 13 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 14 x
+DIFF big1.org 14 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 14' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 14 T
+DIFF big1.org 14 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 14 M
+DIFF big1.org 14 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 15 x
+DIFF big1.org 15 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 15' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 15 T
+DIFF big1.org 15 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 15 M
+DIFF big1.org 15 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 16 x
+DIFF big1.org 16 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 16 T
+DIFF big1.org 16 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 16 M
+DIFF big1.org 16 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 17 x
+DIFF big1.org 17 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 17' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 17 T
+DIFF big1.org 17 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 17 M
+DIFF big1.org 17 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 18 x
+DIFF big1.org 18 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 18' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 18 T
+DIFF big1.org 18 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 18 M
+DIFF big1.org 18 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 19 x
+DIFF big1.org 19 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 19' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 19 T
+DIFF big1.org 19 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 19 M
+DIFF big1.org 19 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 20 x
+DIFF big1.org 20 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 20' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 20 T
+DIFF big1.org 20 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 20 M
+DIFF big1.org 20 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 21 x
+DIFF big1.org 21 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 21' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 21 T
+DIFF big1.org 21 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 21 M
+DIFF big1.org 21 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 22 x
+DIFF big1.org 22 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 22' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 22 T
+DIFF big1.org 22 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 22 M
+DIFF big1.org 22 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 23 x
+DIFF big1.org 23 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 23' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 23 T
+DIFF big1.org 23 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 23 M
+DIFF big1.org 23 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 24 x
+DIFF big1.org 24 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 24' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 24 T
+DIFF big1.org 24 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 24 M
+DIFF big1.org 24 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 25 x
+DIFF big1.org 25 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 25' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 25 T
+DIFF big1.org 25 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 25 M
+DIFF big1.org 25 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 26 x
+DIFF big1.org 26 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 26' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 26 T
+DIFF big1.org 26 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 26 M
+DIFF big1.org 26 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 27 x
+DIFF big1.org 27 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 27' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 27 T
+DIFF big1.org 27 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 27 M
+DIFF big1.org 27 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 28 x
+DIFF big1.org 28 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 28' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 28 T
+DIFF big1.org 28 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 28 M
+DIFF big1.org 28 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 29 x
+DIFF big1.org 29 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 29' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 29 T
+DIFF big1.org 29 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 29 M
+DIFF big1.org 29 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 30 x
+DIFF big1.org 30 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 30' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 30 T
+DIFF big1.org 30 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 30 M
+DIFF big1.org 30 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 31 x
+DIFF big1.org 31 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 31' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 31 T
+DIFF big1.org 31 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 31 M
+DIFF big1.org 31 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 32 x
+DIFF big1.org 32 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 32' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 32 T
+DIFF big1.org 32 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 32 M
+DIFF big1.org 32 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 33 x
+DIFF big1.org 33 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 33' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 33 T
+DIFF big1.org 33 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 33 M
+DIFF big1.org 33 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 34 x
+DIFF big1.org 34 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 34' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 34 T
+DIFF big1.org 34 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 34 M
+DIFF big1.org 34 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 35 x
+DIFF big1.org 35 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 35' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 35 T
+DIFF big1.org 35 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 35 M
+DIFF big1.org 35 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 36 x
+DIFF big1.org 36 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 36' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 36 T
+DIFF big1.org 36 T 
+  org : '* H\ntext\n1. [ ] \n2. a\n3. b\n* H2\n- c\n  - d\n-- 16' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 36 M
+DIFF big1.org 36 M 
+  org : '* H\ntext\n1. \n2. a\n3. b\n* H2\n- c\n  - d\n-- 12' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 37 x
+DIFF big1.org 37 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 37' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 37 T
+DIFF big1.org 37 T 
+  org : '* H\ntext\n1. a\n2. [ ] \n3. b\n* H2\n- c\n  - d\n-- 21' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 37 M
+DIFF big1.org 37 M 
+  org : '* H\ntext\n1. a\n2. \n3. b\n* H2\n- c\n  - d\n-- 17' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 38 x
+DIFF big1.org 38 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 38' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 38 T
+DIFF big1.org 38 T 
+  org : '* H\ntext\n1. a\n2. [ ] \n3. b\n* H2\n- c\n  - d\n-- 21' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 38 M
+DIFF big1.org 38 M 
+  org : '* H\ntext\n1. a\n2. \n3. b\n* H2\n- c\n  - d\n-- 17' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 39 x
+DIFF big1.org 39 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 39' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 39 T
+DIFF big1.org 39 T 
+  org : '* H\ntext\n1. a\n2. [ ] \n3. b\n* H2\n- c\n  - d\n-- 21' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 39 M
+DIFF big1.org 39 M 
+  org : '* H\ntext\n1. a\n2. \n3. b\n* H2\n- c\n  - d\n-- 17' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 40 x
+DIFF big1.org 40 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 40' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 40 T
+DIFF big1.org 40 T 
+  org : '* H\ntext\n1. a\n2. [ ] \n3. b\n* H2\n- c\n  - d\n-- 21' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 40 M
+DIFF big1.org 40 M 
+  org : '* H\ntext\n1. a\n2. \n3. b\n* H2\n- c\n  - d\n-- 17' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 41 x
+DIFF big1.org 41 x 
+  org : '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- 41' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 41 T
+DIFF big1.org 41 T 
+  org : '* H\ntext\n1. a\n2. b\n3. [ ] \n* H2\n- c\n  - d\n-- 26' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR big1.org 41 M
+DIFF big1.org 41 M 
+  org : '* H\ntext\n1. a\n2. b\n3. \n* H2\n- c\n  - d\n-- 22' 
+  ours: '* H\ntext\n1234567890123456789012345. a\n- b\n* H2\n- c\n  - d\n-- error'
+OURERROR c22.org 0 x
+DIFF c22.org 0 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 0' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 0 T
+DIFF c22.org 0 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 0 M
+DIFF c22.org 0 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 1 x
+DIFF c22.org 1 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 1' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 1 T
+DIFF c22.org 1 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 1 M
+DIFF c22.org 1 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 2 x
+DIFF c22.org 2 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 2' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 2 T
+DIFF c22.org 2 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 2 M
+DIFF c22.org 2 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 3 x
+DIFF c22.org 3 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 3 T
+DIFF c22.org 3 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 3 M
+DIFF c22.org 3 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 4 x
+DIFF c22.org 4 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 4' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 4 T
+DIFF c22.org 4 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 4 M
+DIFF c22.org 4 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 5 x
+DIFF c22.org 5 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 5' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 5 T
+DIFF c22.org 5 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 5 M
+DIFF c22.org 5 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 6 x
+DIFF c22.org 6 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 6' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 6 T
+DIFF c22.org 6 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 6 M
+DIFF c22.org 6 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 7 x
+DIFF c22.org 7 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 7 T
+DIFF c22.org 7 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 7 M
+DIFF c22.org 7 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 8 x
+DIFF c22.org 8 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 8' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 8 T
+DIFF c22.org 8 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 8 M
+DIFF c22.org 8 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 9 x
+DIFF c22.org 9 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 9' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 9 T
+DIFF c22.org 9 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 9 M
+DIFF c22.org 9 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 10 x
+DIFF c22.org 10 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 10' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 10 T
+DIFF c22.org 10 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 10 M
+DIFF c22.org 10 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 11 x
+DIFF c22.org 11 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 11' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 11 T
+DIFF c22.org 11 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 11 M
+DIFF c22.org 11 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 12 x
+DIFF c22.org 12 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 12' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 12 T
+DIFF c22.org 12 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 12 M
+DIFF c22.org 12 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 13 x
+DIFF c22.org 13 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 13' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 13 T
+DIFF c22.org 13 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 13 M
+DIFF c22.org 13 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 14 x
+DIFF c22.org 14 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 14' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 14 T
+DIFF c22.org 14 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 14 M
+DIFF c22.org 14 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 15 x
+DIFF c22.org 15 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 15' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 15 T
+DIFF c22.org 15 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 15 M
+DIFF c22.org 15 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 16 x
+DIFF c22.org 16 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 16' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 16 T
+DIFF c22.org 16 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 16 M
+DIFF c22.org 16 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 17 x
+DIFF c22.org 17 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 17' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 17 T
+DIFF c22.org 17 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 17 M
+DIFF c22.org 17 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 18 x
+DIFF c22.org 18 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 18' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 18 T
+DIFF c22.org 18 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 18 M
+DIFF c22.org 18 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 19 x
+DIFF c22.org 19 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 19' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 19 T
+DIFF c22.org 19 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 19 M
+DIFF c22.org 19 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 20 x
+DIFF c22.org 20 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 20' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 20 T
+DIFF c22.org 20 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 20 M
+DIFF c22.org 20 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 21 x
+DIFF c22.org 21 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 21' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 21 T
+DIFF c22.org 21 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 21 M
+DIFF c22.org 21 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 22 x
+DIFF c22.org 22 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 22' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 22 T
+DIFF c22.org 22 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 22 M
+DIFF c22.org 22 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 23 x
+DIFF c22.org 23 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 23' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 23 T
+DIFF c22.org 23 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 23 M
+DIFF c22.org 23 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 24 x
+DIFF c22.org 24 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 24' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 24 T
+DIFF c22.org 24 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 24 M
+DIFF c22.org 24 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 25 x
+DIFF c22.org 25 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 25' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 25 T
+DIFF c22.org 25 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 25 M
+DIFF c22.org 25 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 26 x
+DIFF c22.org 26 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 26' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 26 T
+DIFF c22.org 26 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 26 M
+DIFF c22.org 26 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 27 x
+DIFF c22.org 27 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 27' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 27 T
+DIFF c22.org 27 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 27 M
+DIFF c22.org 27 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 28 x
+DIFF c22.org 28 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 28' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 28 T
+DIFF c22.org 28 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 28 M
+DIFF c22.org 28 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 29 x
+DIFF c22.org 29 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 29' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 29 T
+DIFF c22.org 29 T 
+  org : '1. [ ] \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 29 M
+DIFF c22.org 29 M 
+  org : '1. \n1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 30 x
+DIFF c22.org 30 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 30' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 30 T
+DIFF c22.org 30 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 80' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 30 M
+DIFF c22.org 30 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 76' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 31 x
+DIFF c22.org 31 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 31' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 31 T
+DIFF c22.org 31 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 80' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 31 M
+DIFF c22.org 31 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 76' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 32 x
+DIFF c22.org 32 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 32' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 32 T
+DIFF c22.org 32 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 80' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 32 M
+DIFF c22.org 32 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 76' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 33 x
+DIFF c22.org 33 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 33' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 33 T
+DIFF c22.org 33 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 80' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 33 M
+DIFF c22.org 33 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 76' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 34 x
+DIFF c22.org 34 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 34' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 34 T
+DIFF c22.org 34 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 80' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 34 M
+DIFF c22.org 34 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 76' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 35 x
+DIFF c22.org 35 x 
+  org : '1. [@1234567890123456789012] a\n2. b\n-- 35' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 35 T
+DIFF c22.org 35 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. [ ] \n-- 106' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 35 M
+DIFF c22.org 35 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. \n-- 102' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 36 T
+DIFF c22.org 36 T 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. [ ] \n-- 106' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR c22.org 36 M
+DIFF c22.org 36 M 
+  org : '1234567890123456789012. [@1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. \n-- 102' 
+  ours: '1. [@1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 0 x
+DIFF cs22.org 0 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 0' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 0 T
+DIFF cs22.org 0 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 0 M
+DIFF cs22.org 0 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 1 x
+DIFF cs22.org 1 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 1' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 1 T
+DIFF cs22.org 1 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 1 M
+DIFF cs22.org 1 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 2 x
+DIFF cs22.org 2 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 2' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 2 T
+DIFF cs22.org 2 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 2 M
+DIFF cs22.org 2 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 3 x
+DIFF cs22.org 3 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 3 T
+DIFF cs22.org 3 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 3 M
+DIFF cs22.org 3 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 4 x
+DIFF cs22.org 4 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 4' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 4 T
+DIFF cs22.org 4 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 4 M
+DIFF cs22.org 4 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 5 x
+DIFF cs22.org 5 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 5' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 5 T
+DIFF cs22.org 5 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 5 M
+DIFF cs22.org 5 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 6 x
+DIFF cs22.org 6 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 6' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 6 T
+DIFF cs22.org 6 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 6 M
+DIFF cs22.org 6 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 7 x
+DIFF cs22.org 7 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 7 T
+DIFF cs22.org 7 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 7 M
+DIFF cs22.org 7 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 8 x
+DIFF cs22.org 8 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 8' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 8 T
+DIFF cs22.org 8 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 8 M
+DIFF cs22.org 8 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 9 x
+DIFF cs22.org 9 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 9' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 9 T
+DIFF cs22.org 9 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 9 M
+DIFF cs22.org 9 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 10 x
+DIFF cs22.org 10 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 10' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 10 T
+DIFF cs22.org 10 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 10 M
+DIFF cs22.org 10 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 11 x
+DIFF cs22.org 11 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 11' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 11 T
+DIFF cs22.org 11 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 11 M
+DIFF cs22.org 11 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 12 x
+DIFF cs22.org 12 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 12' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 12 T
+DIFF cs22.org 12 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 12 M
+DIFF cs22.org 12 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 13 x
+DIFF cs22.org 13 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 13' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 13 T
+DIFF cs22.org 13 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 13 M
+DIFF cs22.org 13 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 14 x
+DIFF cs22.org 14 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 14' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 14 T
+DIFF cs22.org 14 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 14 M
+DIFF cs22.org 14 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 15 x
+DIFF cs22.org 15 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 15' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 15 T
+DIFF cs22.org 15 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 15 M
+DIFF cs22.org 15 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 16 x
+DIFF cs22.org 16 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 16' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 16 T
+DIFF cs22.org 16 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 16 M
+DIFF cs22.org 16 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 17 x
+DIFF cs22.org 17 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 17' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 17 T
+DIFF cs22.org 17 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 17 M
+DIFF cs22.org 17 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 18 x
+DIFF cs22.org 18 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 18' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 18 T
+DIFF cs22.org 18 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 18 M
+DIFF cs22.org 18 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 19 x
+DIFF cs22.org 19 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 19' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 19 T
+DIFF cs22.org 19 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 19 M
+DIFF cs22.org 19 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 20 x
+DIFF cs22.org 20 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 20' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 20 T
+DIFF cs22.org 20 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 20 M
+DIFF cs22.org 20 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 21 x
+DIFF cs22.org 21 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 21' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 21 T
+DIFF cs22.org 21 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 21 M
+DIFF cs22.org 21 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 22 x
+DIFF cs22.org 22 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 22' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 22 T
+DIFF cs22.org 22 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 22 M
+DIFF cs22.org 22 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 23 x
+DIFF cs22.org 23 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 23' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 23 T
+DIFF cs22.org 23 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 23 M
+DIFF cs22.org 23 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 24 x
+DIFF cs22.org 24 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 24' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 24 T
+DIFF cs22.org 24 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 24 M
+DIFF cs22.org 24 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 25 x
+DIFF cs22.org 25 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 25' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 25 T
+DIFF cs22.org 25 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 25 M
+DIFF cs22.org 25 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 26 x
+DIFF cs22.org 26 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 26' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 26 T
+DIFF cs22.org 26 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 26 M
+DIFF cs22.org 26 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 27 x
+DIFF cs22.org 27 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 27' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 27 T
+DIFF cs22.org 27 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 27 M
+DIFF cs22.org 27 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 28 x
+DIFF cs22.org 28 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 28' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 28 T
+DIFF cs22.org 28 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 28 M
+DIFF cs22.org 28 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 29 x
+DIFF cs22.org 29 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 29' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 29 T
+DIFF cs22.org 29 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 29 M
+DIFF cs22.org 29 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 30 x
+DIFF cs22.org 30 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 30' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 30 T
+DIFF cs22.org 30 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 30 M
+DIFF cs22.org 30 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 31 x
+DIFF cs22.org 31 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 31' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 31 T
+DIFF cs22.org 31 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 31 M
+DIFF cs22.org 31 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 32 x
+DIFF cs22.org 32 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 32' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 32 T
+DIFF cs22.org 32 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 32 M
+DIFF cs22.org 32 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 33 x
+DIFF cs22.org 33 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 33' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 33 T
+DIFF cs22.org 33 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 33 M
+DIFF cs22.org 33 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 34 x
+DIFF cs22.org 34 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 34' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 34 T
+DIFF cs22.org 34 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 34 M
+DIFF cs22.org 34 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 35 x
+DIFF cs22.org 35 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 35' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 35 T
+DIFF cs22.org 35 T 
+  org : '1. [ ] \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 7' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 35 M
+DIFF cs22.org 35 M 
+  org : '1. \n1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n-- 3' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 36 x
+DIFF cs22.org 36 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 36' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 36 T
+DIFF cs22.org 36 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 86' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 36 M
+DIFF cs22.org 36 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 82' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 37 x
+DIFF cs22.org 37 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 37' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 37 T
+DIFF cs22.org 37 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 86' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 37 M
+DIFF cs22.org 37 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 82' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 38 x
+DIFF cs22.org 38 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 38' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 38 T
+DIFF cs22.org 38 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 86' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 38 M
+DIFF cs22.org 38 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 82' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 39 x
+DIFF cs22.org 39 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 39' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 39 T
+DIFF cs22.org 39 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 86' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 39 M
+DIFF cs22.org 39 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 82' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 40 x
+DIFF cs22.org 40 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 40' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 40 T
+DIFF cs22.org 40 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. [ ] \n1234567890123456789014. b\n-- 86' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 40 M
+DIFF cs22.org 40 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. \n1234567890123456789014. b\n-- 82' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 41 x
+DIFF cs22.org 41 x 
+  org : '1. [@start:1234567890123456789012] a\n2. b\n-- 41' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 41 T
+DIFF cs22.org 41 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. [ ] \n-- 112' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 41 M
+DIFF cs22.org 41 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. \n-- 108' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 42 T
+DIFF cs22.org 42 T 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. [ ] \n-- 112' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR cs22.org 42 M
+DIFF cs22.org 42 M 
+  org : '1234567890123456789012. [@start:1234567890123456789012] a\n1234567890123456789013. b\n1234567890123456789014. \n-- 108' 
+  ours: '1. [@start:1234567890123456789012] a\n2. b\n-- error'
+OURERROR d22.org 0 x
+DIFF d22.org 0 x 
+  org : '1234567890123456789012. a\n- b\n-- 0' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 0 T
+DIFF d22.org 0 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 0 M
+DIFF d22.org 0 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 1 x
+DIFF d22.org 1 x 
+  org : '1234567890123456789012. a\n- b\n-- 1' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+DIFF d22.org 1 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7\n' 
+  ours: '1234567890123456789012. a\n- b\n-- error\n'
+OURERROR d22.org 1 M
+DIFF d22.org 1 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 2 x
+DIFF d22.org 2 x 
+  org : '1234567890123456789012. a\n- b\n-- 2' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 2 T
+DIFF d22.org 2 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 2 M
+DIFF d22.org 2 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 3 x
+DIFF d22.org 3 x 
+  org : '1234567890123456789012. a\n- b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 3 T
+DIFF d22.org 3 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 3 M
+DIFF d22.org 3 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 4 x
+DIFF d22.org 4 x 
+  org : '1234567890123456789012. a\n- b\n-- 4' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 4 T
+DIFF d22.org 4 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 4 M
+DIFF d22.org 4 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 5 x
+DIFF d22.org 5 x 
+  org : '1234567890123456789012. a\n- b\n-- 5' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 5 T
+DIFF d22.org 5 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 5 M
+DIFF d22.org 5 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 6 x
+DIFF d22.org 6 x 
+  org : '1234567890123456789012. a\n- b\n-- 6' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 6 T
+DIFF d22.org 6 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 6 M
+DIFF d22.org 6 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 7 x
+DIFF d22.org 7 x 
+  org : '1234567890123456789012. a\n- b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 7 T
+DIFF d22.org 7 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 7 M
+DIFF d22.org 7 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 8 x
+DIFF d22.org 8 x 
+  org : '1234567890123456789012. a\n- b\n-- 8' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 8 T
+DIFF d22.org 8 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 8 M
+DIFF d22.org 8 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 9 x
+DIFF d22.org 9 x 
+  org : '1234567890123456789012. a\n- b\n-- 9' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 9 T
+DIFF d22.org 9 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 9 M
+DIFF d22.org 9 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 10 x
+DIFF d22.org 10 x 
+  org : '1234567890123456789012. a\n- b\n-- 10' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 10 T
+DIFF d22.org 10 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 10 M
+DIFF d22.org 10 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 11 x
+DIFF d22.org 11 x 
+  org : '1234567890123456789012. a\n- b\n-- 11' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 11 T
+DIFF d22.org 11 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 11 M
+DIFF d22.org 11 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 12 x
+DIFF d22.org 12 x 
+  org : '1234567890123456789012. a\n- b\n-- 12' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 12 T
+DIFF d22.org 12 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 12 M
+DIFF d22.org 12 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 13 x
+DIFF d22.org 13 x 
+  org : '1234567890123456789012. a\n- b\n-- 13' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 13 T
+DIFF d22.org 13 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 13 M
+DIFF d22.org 13 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 14 x
+DIFF d22.org 14 x 
+  org : '1234567890123456789012. a\n- b\n-- 14' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 14 T
+DIFF d22.org 14 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 14 M
+DIFF d22.org 14 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 15 x
+DIFF d22.org 15 x 
+  org : '1234567890123456789012. a\n- b\n-- 15' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 15 T
+DIFF d22.org 15 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 15 M
+DIFF d22.org 15 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 16 x
+DIFF d22.org 16 x 
+  org : '1234567890123456789012. a\n- b\n-- 16' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 16 T
+DIFF d22.org 16 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 16 M
+DIFF d22.org 16 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 17 x
+DIFF d22.org 17 x 
+  org : '1234567890123456789012. a\n- b\n-- 17' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 17 T
+DIFF d22.org 17 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 17 M
+DIFF d22.org 17 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 18 x
+DIFF d22.org 18 x 
+  org : '1234567890123456789012. a\n- b\n-- 18' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 18 T
+DIFF d22.org 18 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 18 M
+DIFF d22.org 18 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 19 x
+DIFF d22.org 19 x 
+  org : '1234567890123456789012. a\n- b\n-- 19' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 19 T
+DIFF d22.org 19 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 19 M
+DIFF d22.org 19 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 20 x
+DIFF d22.org 20 x 
+  org : '1234567890123456789012. a\n- b\n-- 20' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 20 T
+DIFF d22.org 20 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 20 M
+DIFF d22.org 20 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 21 x
+DIFF d22.org 21 x 
+  org : '1234567890123456789012. a\n- b\n-- 21' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 21 T
+DIFF d22.org 21 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 21 M
+DIFF d22.org 21 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 22 x
+DIFF d22.org 22 x 
+  org : '1234567890123456789012. a\n- b\n-- 22' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 22 T
+DIFF d22.org 22 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 22 M
+DIFF d22.org 22 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 23 x
+DIFF d22.org 23 x 
+  org : '1234567890123456789012. a\n- b\n-- 23' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 23 T
+DIFF d22.org 23 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 23 M
+DIFF d22.org 23 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 24 x
+DIFF d22.org 24 x 
+  org : '1234567890123456789012. a\n- b\n-- 24' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 24 T
+DIFF d22.org 24 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 24 M
+DIFF d22.org 24 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 25 x
+DIFF d22.org 25 x 
+  org : '1234567890123456789012. a\n- b\n-- 25' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 25 T
+DIFF d22.org 25 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 25 M
+DIFF d22.org 25 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 26 x
+DIFF d22.org 26 x 
+  org : '1234567890123456789012. a\n- b\n-- 26' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 26 T
+DIFF d22.org 26 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 26 M
+DIFF d22.org 26 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 27 x
+DIFF d22.org 27 x 
+  org : '1234567890123456789012. a\n- b\n-- 27' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 27 T
+DIFF d22.org 27 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 27 M
+DIFF d22.org 27 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 28 x
+DIFF d22.org 28 x 
+  org : '1234567890123456789012. a\n- b\n-- 28' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 28 T
+DIFF d22.org 28 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 28 M
+DIFF d22.org 28 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 29 x
+DIFF d22.org 29 x 
+  org : '1234567890123456789012. a\n- b\n-- 29' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 29 T
+DIFF d22.org 29 T 
+  org : '1. a\n2. b\n3. [ ] \n-- 17' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 29 M
+DIFF d22.org 29 M 
+  org : '1. a\n2. b\n3. \n-- 13' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 30 T
+DIFF d22.org 30 T 
+  org : '1. a\n2. b\n3. [ ] \n-- 17' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR d22.org 30 M
+DIFF d22.org 30 M 
+  org : '1. a\n2. b\n3. \n-- 13' 
+  ours: '1234567890123456789012. a\n- b\n-- error'
+OURERROR sub.org 0 x
+DIFF sub.org 0 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 0' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 0 T
+DIFF sub.org 0 T 
+  org : '- [ ] \n- a\n  1. deep\n- [ ] b\n-- 6' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 0 M
+DIFF sub.org 0 M 
+  org : '- \n- a\n  1. deep\n- [ ] b\n-- 2' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 1 x
+DIFF sub.org 1 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 1' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 1 T
+DIFF sub.org 1 T 
+  org : '- [ ] \n- a\n  1. deep\n- [ ] b\n-- 6' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 1 M
+DIFF sub.org 1 M 
+  org : '- \n- a\n  1. deep\n- [ ] b\n-- 2' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 2 x
+DIFF sub.org 2 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 2' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 2 T
+DIFF sub.org 2 T 
+  org : '- [ ] \n- a\n  1. deep\n- [ ] b\n-- 6' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 2 M
+DIFF sub.org 2 M 
+  org : '- \n- a\n  1. deep\n- [ ] b\n-- 2' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 3 x
+DIFF sub.org 3 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 3' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+NOANSWER texts/sub.org 3 T !error (args-out-of-range 0 25)
+OURERROR sub.org 3 M
+DIFF sub.org 3 M 
+  org : '- a\n- \n  1. deep\n- [ ] b\n-- 6' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 4 x
+DIFF sub.org 4 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 4' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 4 T
+DIFF sub.org 4 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 4 M
+DIFF sub.org 4 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 5 x
+DIFF sub.org 5 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 5' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 5 T
+DIFF sub.org 5 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 5 M
+DIFF sub.org 5 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 6 x
+DIFF sub.org 6 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 6' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 6 T
+DIFF sub.org 6 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 6 M
+DIFF sub.org 6 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 7 x
+DIFF sub.org 7 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 7' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 7 T
+DIFF sub.org 7 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 7 M
+DIFF sub.org 7 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 8 x
+DIFF sub.org 8 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 8' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 8 T
+DIFF sub.org 8 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 8 M
+DIFF sub.org 8 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 9 x
+DIFF sub.org 9 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 9 T
+DIFF sub.org 9 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 9 M
+DIFF sub.org 9 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 10 x
+DIFF sub.org 10 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 10' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 10 T
+DIFF sub.org 10 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 10 M
+DIFF sub.org 10 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 11 x
+DIFF sub.org 11 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 11' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 11 T
+DIFF sub.org 11 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 11 M
+DIFF sub.org 11 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 12 x
+DIFF sub.org 12 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 12' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 12 T
+DIFF sub.org 12 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 12 M
+DIFF sub.org 12 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 13 x
+DIFF sub.org 13 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 13 T
+DIFF sub.org 13 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 13 M
+DIFF sub.org 13 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 14 x
+DIFF sub.org 14 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 14' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 14 T
+DIFF sub.org 14 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 14 M
+DIFF sub.org 14 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 15 x
+DIFF sub.org 15 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 15' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 15 T
+DIFF sub.org 15 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 15 M
+DIFF sub.org 15 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 16 x
+DIFF sub.org 16 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 16 T
+DIFF sub.org 16 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 16 M
+DIFF sub.org 16 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 17 x
+DIFF sub.org 17 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 17' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 17 T
+DIFF sub.org 17 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 17 M
+DIFF sub.org 17 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 18 x
+DIFF sub.org 18 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 18' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 18 T
+DIFF sub.org 18 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 18 M
+DIFF sub.org 18 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 19 x
+DIFF sub.org 19 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 19' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 19 T
+DIFF sub.org 19 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 19 M
+DIFF sub.org 19 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 20 x
+DIFF sub.org 20 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 20 T
+DIFF sub.org 20 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 20 M
+DIFF sub.org 20 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 21 x
+DIFF sub.org 21 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 21' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 21 T
+DIFF sub.org 21 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 21 M
+DIFF sub.org 21 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 22 x
+DIFF sub.org 22 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 22' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 22 T
+DIFF sub.org 22 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 22 M
+DIFF sub.org 22 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 23 x
+DIFF sub.org 23 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 23' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 23 T
+DIFF sub.org 23 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 23 M
+DIFF sub.org 23 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 24 x
+DIFF sub.org 24 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 24' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 24 T
+DIFF sub.org 24 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 24 M
+DIFF sub.org 24 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 25 x
+DIFF sub.org 25 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 25' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 25 T
+DIFF sub.org 25 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 25 M
+DIFF sub.org 25 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 26 x
+DIFF sub.org 26 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 26' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 26 T
+DIFF sub.org 26 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 26 M
+DIFF sub.org 26 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 27 x
+DIFF sub.org 27 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 27' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 27 T
+DIFF sub.org 27 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 27 M
+DIFF sub.org 27 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 28 x
+DIFF sub.org 28 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 28' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 28 T
+DIFF sub.org 28 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 28 M
+DIFF sub.org 28 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 29 x
+DIFF sub.org 29 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 29' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 29 T
+DIFF sub.org 29 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 29 M
+DIFF sub.org 29 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 30 x
+DIFF sub.org 30 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 30' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 30 T
+DIFF sub.org 30 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 30 M
+DIFF sub.org 30 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 31 x
+DIFF sub.org 31 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 31' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 31 T
+DIFF sub.org 31 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 31 M
+DIFF sub.org 31 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 32 x
+DIFF sub.org 32 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 32' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 32 T
+DIFF sub.org 32 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 32 M
+DIFF sub.org 32 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 33 x
+DIFF sub.org 33 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 33' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 33 T
+DIFF sub.org 33 T 
+  org : '- a\n  1. [ ] \n  2. deep\n- [ ] b\n-- 13' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 33 M
+DIFF sub.org 33 M 
+  org : '- a\n  1. \n  2. deep\n- [ ] b\n-- 9' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 34 x
+DIFF sub.org 34 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 34' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 34 T
+DIFF sub.org 34 T 
+  org : '- a\n  1. d\n  2. [ ] eep\n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 34 M
+DIFF sub.org 34 M 
+  org : '- a\n  1. d\n  2. eep\n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 35 x
+DIFF sub.org 35 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 35' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 35 T
+DIFF sub.org 35 T 
+  org : '- a\n  1. de\n  2. [ ] ep\n- [ ] b\n-- 21' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 35 M
+DIFF sub.org 35 M 
+  org : '- a\n  1. de\n  2. ep\n- [ ] b\n-- 17' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 36 x
+DIFF sub.org 36 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 36' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 36 T
+DIFF sub.org 36 T 
+  org : '- a\n  1. dee\n  2. [ ] p\n- [ ] b\n-- 22' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 36 M
+DIFF sub.org 36 M 
+  org : '- a\n  1. dee\n  2. p\n- [ ] b\n-- 18' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 37 x
+DIFF sub.org 37 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- 37' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 37 T
+DIFF sub.org 37 T 
+  org : '- a\n  1. deep\n  2. [ ] \n- [ ] b\n-- 23' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 37 M
+DIFF sub.org 37 M 
+  org : '- a\n  1. deep\n  2. \n- [ ] b\n-- 19' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 38 x
+DIFF sub.org 38 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 38' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 38 T
+DIFF sub.org 38 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 38 M
+DIFF sub.org 38 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 39 x
+DIFF sub.org 39 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 39' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 39 T
+DIFF sub.org 39 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 39 M
+DIFF sub.org 39 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 40 x
+DIFF sub.org 40 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 40' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 40 T
+DIFF sub.org 40 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 40 M
+DIFF sub.org 40 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 41 x
+DIFF sub.org 41 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 40' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 41 T
+DIFF sub.org 41 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 41 M
+DIFF sub.org 41 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 42 x
+DIFF sub.org 42 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 40' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 42 T
+DIFF sub.org 42 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 42 M
+DIFF sub.org 42 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 43 x
+DIFF sub.org 43 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 43' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 43 T
+DIFF sub.org 43 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 43 M
+DIFF sub.org 43 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 44 x
+DIFF sub.org 44 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 44' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 44 T
+DIFF sub.org 44 T 
+  org : '- a\n  1. deep\n- [ ] \n- [ ] b\n-- 20' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 44 M
+DIFF sub.org 44 M 
+  org : '- a\n  1. deep\n- \n- [ ] b\n-- 16' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 45 x
+DIFF sub.org 45 x 
+  org : '- a\n  1234567890123456789012345. deep\n- [X] b\n-- 45' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 45 T
+DIFF sub.org 45 T 
+  org : '- a\n  1. deep\n- [ ] b\n- [ ] \n-- 28' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 45 M
+DIFF sub.org 45 M 
+  org : '- a\n  1. deep\n- [ ] b\n- \n-- 24' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 46 T
+DIFF sub.org 46 T 
+  org : '- a\n  1. deep\n- [ ] b\n- [ ] \n-- 28' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR sub.org 46 M
+DIFF sub.org 46 M 
+  org : '- a\n  1. deep\n- [ ] b\n- \n-- 24' 
+  ours: '- a\n  1234567890123456789012345. deep\n- [ ] b\n-- error'
+OURERROR uc.org 0 x
+DIFF uc.org 0 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 0' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 0 T
+DIFF uc.org 0 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 0 M
+DIFF uc.org 0 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 1 x
+DIFF uc.org 1 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 1' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 1 T
+DIFF uc.org 1 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 1 M
+DIFF uc.org 1 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 2 x
+DIFF uc.org 2 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 2 T
+DIFF uc.org 2 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 2 M
+DIFF uc.org 2 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 3 x
+DIFF uc.org 3 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 3' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 3 T
+DIFF uc.org 3 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 3 M
+DIFF uc.org 3 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 4 x
+DIFF uc.org 4 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 4' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 4 T
+DIFF uc.org 4 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 4 M
+DIFF uc.org 4 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 5 x
+DIFF uc.org 5 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 5' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 5 T
+DIFF uc.org 5 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 5 M
+DIFF uc.org 5 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 6 x
+DIFF uc.org 6 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 6 T
+DIFF uc.org 6 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 6 M
+DIFF uc.org 6 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 7 x
+DIFF uc.org 7 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 7' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 7 T
+DIFF uc.org 7 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 7 M
+DIFF uc.org 7 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 8 x
+DIFF uc.org 8 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 8' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 8 T
+DIFF uc.org 8 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 8 M
+DIFF uc.org 8 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 9 x
+DIFF uc.org 9 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 9' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 9 T
+DIFF uc.org 9 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 9 M
+DIFF uc.org 9 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 10 x
+DIFF uc.org 10 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 10' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 10 T
+DIFF uc.org 10 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 10 M
+DIFF uc.org 10 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 11 x
+DIFF uc.org 11 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 11' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 11 T
+DIFF uc.org 11 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 11 M
+DIFF uc.org 11 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 12 x
+DIFF uc.org 12 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 12' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 12 T
+DIFF uc.org 12 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 12 M
+DIFF uc.org 12 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 13 x
+DIFF uc.org 13 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 13' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 13 T
+DIFF uc.org 13 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 13 M
+DIFF uc.org 13 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 14 x
+DIFF uc.org 14 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 14' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 14 T
+DIFF uc.org 14 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 14 M
+DIFF uc.org 14 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 15 x
+DIFF uc.org 15 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 15' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 15 T
+DIFF uc.org 15 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 15 M
+DIFF uc.org 15 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 16 x
+DIFF uc.org 16 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 16' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 16 T
+DIFF uc.org 16 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 16 M
+DIFF uc.org 16 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 17 x
+DIFF uc.org 17 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 17' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 17 T
+DIFF uc.org 17 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 17 M
+DIFF uc.org 17 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 18 x
+DIFF uc.org 18 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 18' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 18 T
+DIFF uc.org 18 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 18 M
+DIFF uc.org 18 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 19 x
+DIFF uc.org 19 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 19' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 19 T
+DIFF uc.org 19 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+DIFF uc.org 19 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2\n' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error\n'
+OURERROR uc.org 20 x
+DIFF uc.org 20 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 20' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 20 T
+DIFF uc.org 20 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 20 M
+DIFF uc.org 20 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 21 x
+DIFF uc.org 21 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 21' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 21 T
+DIFF uc.org 21 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 21 M
+DIFF uc.org 21 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 22 x
+DIFF uc.org 22 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 22' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 22 T
+DIFF uc.org 22 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 22 M
+DIFF uc.org 22 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 23 x
+DIFF uc.org 23 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 23' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 23 T
+DIFF uc.org 23 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 23 M
+DIFF uc.org 23 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 24 x
+DIFF uc.org 24 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 24' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 24 T
+DIFF uc.org 24 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 24 M
+DIFF uc.org 24 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 25 x
+DIFF uc.org 25 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 25' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 25 T
+DIFF uc.org 25 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 25 M
+DIFF uc.org 25 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 26 x
+DIFF uc.org 26 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 26' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 26 T
+DIFF uc.org 26 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 26 M
+DIFF uc.org 26 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 27 x
+DIFF uc.org 27 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 27' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 27 T
+DIFF uc.org 27 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 27 M
+DIFF uc.org 27 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 28 x
+DIFF uc.org 28 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 28' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 28 T
+DIFF uc.org 28 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 28 M
+DIFF uc.org 28 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 29 x
+DIFF uc.org 29 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 29' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 29 T
+DIFF uc.org 29 T 
+  org : '- [ ] \n- [@99999999999999999999999] a\n- b\n-- 6' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 29 M
+DIFF uc.org 29 M 
+  org : '- \n- [@99999999999999999999999] a\n- b\n-- 2' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 30 x
+DIFF uc.org 30 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 30' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 30 T
+DIFF uc.org 30 T 
+  org : '- [@99999999999999999999999] a\n- [ ] \n- b\n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 30 M
+DIFF uc.org 30 M 
+  org : '- [@99999999999999999999999] a\n- \n- b\n-- 33' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 31 x
+DIFF uc.org 31 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 31' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 31 T
+DIFF uc.org 31 T 
+  org : '- [@99999999999999999999999] a\n- [ ] \n- b\n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 31 M
+DIFF uc.org 31 M 
+  org : '- [@99999999999999999999999] a\n- \n- b\n-- 33' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 32 x
+DIFF uc.org 32 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 32' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 32 T
+DIFF uc.org 32 T 
+  org : '- [@99999999999999999999999] a\n- [ ] \n- b\n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 32 M
+DIFF uc.org 32 M 
+  org : '- [@99999999999999999999999] a\n- \n- b\n-- 33' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 33 x
+DIFF uc.org 33 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 33' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 33 T
+DIFF uc.org 33 T 
+  org : '- [@99999999999999999999999] a\n- [ ] \n- b\n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 33 M
+DIFF uc.org 33 M 
+  org : '- [@99999999999999999999999] a\n- \n- b\n-- 33' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 34 x
+DIFF uc.org 34 x 
+  org : '- [@99999999999999999999999] a\n- b\n-- 34' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 34 T
+DIFF uc.org 34 T 
+  org : '- [@99999999999999999999999] a\n- b\n- [ ] \n-- 41' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 34 M
+DIFF uc.org 34 M 
+  org : '- [@99999999999999999999999] a\n- b\n- \n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 35 T
+DIFF uc.org 35 T 
+  org : '- [@99999999999999999999999] a\n- b\n- [ ] \n-- 41' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+OURERROR uc.org 35 M
+DIFF uc.org 35 M 
+  org : '- [@99999999999999999999999] a\n- b\n- \n-- 37' 
+  ours: '- [@99999999999999999999999] a\n- b\n-- error'
+679 of 6273 differ, no answer 1, stale and differ 0, stale and equal 1, lost 0 (Org lost nothing 0, Homeros lost ink 0), Homeros error where Org none 677

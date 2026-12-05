@@ -1,0 +1,1 @@
+t(){ printf -- "$1" > dbg/a.org; echo "$2 $3" > dbg/a.org.cmd; echo "--- $(cat -A dbg/a.org | tr '\n' '|') @$2 $3"; echo " org : $(TZ=UTC emacs -Q --batch -l ${EL:-REPO/tools/org_todo.el} dbg/a.org | tail -n +2 | cat -A | tr '\n' '|')"; echo " ours: $(REPO/build/san/org_drv -t dbg/a.org | tail -n +2| cat -A | tr '\n' '|')"; }

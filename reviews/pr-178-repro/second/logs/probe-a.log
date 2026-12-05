@@ -1,0 +1,4 @@
+/tmp/claude-0/rr/fail/a51-t00367.org 
+  org:  b'51 goto 64'
+  ours: b'51 goto 388'
+a seed 51: 1 of 600 differ (and 2 only when Org is asked in a row, 2 Org's stale tags match)

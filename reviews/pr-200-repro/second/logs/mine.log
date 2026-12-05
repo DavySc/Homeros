@@ -1,0 +1,26 @@
+SURVIVED lstruct_el: box counting on tab stops | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED lstruct down: flat indentation | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED lstruct down: last item flat | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED indent_to: grow test flat | 0 of 1000 differ (no answer from Org on 7)
+caught(test_org) modify_item: flat compare | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED apply: drawer lines not skipped | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED in_item: walk flat | 0 of 1000 differ (no answer from Org on 7)
+caught(test_org) bul_same: old bullet ignored | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) stat_end: needs digits before percent | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED box_count: cookie rescanned inside | 0 of 1000 differ (no answer from Org on 7)
+caught(test_org) priority: space after cookie | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED fill: piece size | 0 of 1000 differ (no answer from Org on 7)
+caught(conform only) box_count: grow fails silently | 1 of 1000 differ (no answer from Org on 7)
+SURVIVED lstruct up: flat indentation | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED lstruct down: cell flat | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED fix_bul: leading zeros kept | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED indent_to: grow amount flat | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED apply: least indentation flat | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED in_item: ref flat | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED insert_item: old bullet kept also before | 0 of 1000 differ (no answer from Org on 7)
+caught(conform only) shift: cursor in stars kept | 4 of 1000 differ (no answer from Org on 7)
+caught(test_org) stat_end: slash form needs leading digits | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED toggle_heading: comment first char | 0 of 1000 differ (no answer from Org on 7)
+NOBUILD priority: down from none mp/claude-0/-home-claude/3d637812-0cb3-5552-8ce0-6875d17bb075/scratchpad/mut/w1/org.c:3632:43: error: unused parameter ‘up’ [-Werror=unused-parameter]  3632 | static const char *priority(size_t h, int up)       |                                       ~~~~^~ cc1: all warnings being treated as errors 
+SURVIVED col: of the given position not line | 0 of 1000 differ (no answer from Org on 7)
+SURVIVED insert_item: long bullet | 0 of 1000 differ (no answer from Org on 7)
