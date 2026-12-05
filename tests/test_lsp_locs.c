@@ -479,6 +479,9 @@ int main(int argc, char **argv)
 			   completion requests went out, one of them */
 			int cur = json_get(line, tk, 0, "cur"), nr = json_get(line, tk, 0, "nreq"), rq = json_get(line, tk, 0, "req");
 			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
+			/* the server's capabilities first (its trigger characters): a
+			   loaded runner starts it slower than the keys come */
+			for (int t = 0; t < 1000 && !lsp_trigger(e.buf->lsp, '.'); t++) loop_once(10);
 			size_t n0, n;
 			free(log_read(&n0));
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
