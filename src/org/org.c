@@ -4426,7 +4426,8 @@ static size_t insert_item(size_t pos, int checkbox)
 	}
 	lstruct(CUR);
 	if (oom || (k = at_item(LI, CUR)) == ORG_NONE) return 0;
-	LI[k].bl = bullet_end(CUR) - blanks(CUR) + 1;   /* the structure has the new item's bullet as written, one blank */
+	LI[k].bl = bullet_end(CUR) - blanks(CUR) + 1;   /* the structure has the new item's bullet as written, one blank, */
+	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;   /* and no box or counter but its own, whatever the text moved into it reads as */
 	if (!beforep && ob[0] && (x = at_item(LI, a)) != ORG_NONE) LI[x].bl = strlen(ob), memcpy(LI[x].bul, ob, sizeof ob), LI[x].box = obox;   /* and the old item's from before the cut */
 	write_struct();
 	if (checkbox) box_count(CUR);

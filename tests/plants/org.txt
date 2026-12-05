@@ -59,7 +59,7 @@ org: todo: LAST_REPEAT matched by prefix (PR 93 review)~test TESTS=org~~src/org/
 org: todo: a new drawer's first line not indented as the drawer it is in (PR 93 review)~test TESTS=org~~src/org/org.c~		else if (e[i].parent != ORG_NONE && e[e[i].parent].type == ORG_DRAWER) c = col(e[e[i].parent].begin + h);¶~¶
 org: todo: a line inside an element indented as the element, not the line above~test TESTS=org~~src/org/org.c~ ? e[i].begin + h : prevl(l));~ ? e[i].begin + h : e[i].begin + h);
 org: todo: an outer drawer's :END: indented as the line above~test TESTS=org~~src/org/org.c~col(e[i].type == ORG_DRAWER || e[i].type == ORG_PROPERTY_DRAWER ? e[i].begin + h : prevl(l));~col(e[i].type == ORG_DRAWER ? e[i].begin + h : prevl(l));
-org: todo: an hour repeater without a time goes on where Org stops (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (what == 'h' && !hm) { err = 1; break; }~
+org: todo: an hour repeater without a time goes on where Org stops~test TESTS=org~~src/org/org.c~		if (what == 'h' && !hm) { err = 1; break; }~
 org: todo: a stamp Org cannot read back goes on where Org stops~test TESTS=org~~src/org/org.c~if ((ts = ts_around(re)) == ORG_NONE) { err = 1; break; }~if ((ts = ts_around(re)) == ORG_NONE) break;
 org: show: an entity's {} left showing (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~hide(p, is(x, "{}") ? x + 2 : x, u);~hide(p, x, u);
 org: show: the character after an entity hidden with it when it takes two bytes (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~hide(p, is(x, "{}") ? x + 2 : x, u);~hide(p, e == x + 2 ? e : x, u);
@@ -293,3 +293,9 @@ org: list: an :END: at the text's start is no drawer (fuzz, PR 200 second pass)~
 org: list: a bullet over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~	if (big) e->err = big;¶~¶
 org: list: a counter over 21 digits refused (PR 200 second pass)~test TESTS=org~~src/org/org.c~ > 22 || (y && y - a > 22)) big~ > 22) big
 org: list: a counter of 21 digits copied whole (PR 200 second pass)~test TESTS=org~~src/org/org.c~d = LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~d = LI[i].cz - LI[i].ca < 20 ? LI[i].cz - LI[i].ca : 20
+org: struct: M gives the new item the box its text reads as~test TESTS=org~~src/org/org.c~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].ca = 0;
+org: struct: M gives the new item the counter its text reads as~test TESTS=org~~src/org/org.c~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~	LI[k].box = checkbox ? ' ' : 0;
+org: struct: refusal: bullet limit one byte up (PR 200 third review)~test TESTS=org~~src/org/org.c~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 23 || (y
+org: struct: refusal: bullet limit one byte down (PR 200 third review)~test TESTS=org~~src/org/org.c~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 21 || (y
+org: struct: new_bul: no cut (PR 200 third review)~test TESTS=org~~src/org/org.c~	if (k > 23) k = 23;~
+org: struct: fix_bul: counter cut at 22 (PR 200 third review)~test TESTS=org~~src/org/org.c~LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~LI[i].cz - LI[i].ca < 22 ? LI[i].cz - LI[i].ca : 22

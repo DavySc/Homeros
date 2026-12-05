@@ -28,7 +28,8 @@
 ;; the user's text ("\t- a\n  - c\n     \tmore", M in "more").  Homeros keeps
 ;; it: "!lost" marks the step as "!stale" does.
 ;; A list with a bullet or counter over 21 digits, which Org counts on in
-;; bignums, Homeros refuses with an error (test_org holds it).
+;; bignums, Homeros refuses with an error (test_org holds it); x on a
+;; heading whose subtree holds such a list is refused with it.
 (defvar org-stale nil)
 (advice-add 'org-list-insert-item :before   ; its own choice of item, then its test before the deletion
             (lambda (pos struct &rest _)
