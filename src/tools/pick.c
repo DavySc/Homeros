@@ -62,8 +62,7 @@ static struct {
 	double now;                /* the frecency's clock, read once per picker */
 } P = { .proc = -1, .pvfor = -1 };
 
-/* an absolute path: /x, or on Windows C:\x, C:/x or \\server */
-static int absolute(const char *f)
+int path_abs(const char *f)
 {
 #ifdef _WIN32
 	if (f[0] == '\\' || (f[0] && f[1] == ':' && (f[2] == '\\' || f[2] == '/'))) return 1;
@@ -84,7 +83,7 @@ static int sep(char c)
 static size_t full(const char *path, char *out, size_t n)
 {
 	char j[2 * PATH_MAX];
-	if (!absolute(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;
+	if (!path_abs(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;
 #ifdef _WIN32
 	/* GetFullPathNameW: '\' only, as v:oldfiles spells them */
 	if (n >= PATH_MAX && !file_full(path, out)) return strlen(out);
@@ -199,7 +198,7 @@ static double score(Item *i)
 	if (s && P.what == PICK_SMART && i->flen) {
 		if (i->frecency < 0) i->frecency = frecency(i, P.now);
 		r += (1 - 1 / (1 + i->frecency)) * 8;
-		if (!absolute(P.a + i->file) || (i->flen > P.cwdlen && !memcmp(P.a + i->file, P.cwd, P.cwdlen) && sep(P.a[i->file + P.cwdlen])))
+		if (!path_abs(P.a + i->file) || (i->flen > P.cwdlen && !memcmp(P.a + i->file, P.cwd, P.cwdlen) && sep(P.a[i->file + P.cwdlen])))
 			r += 10;
 	}
 	return i->score = r;
@@ -228,8 +227,8 @@ static void rematch(void)
 /* Do two paths, each absolute or relative to cwd, name the same file? */
 static int same(const char *a, size_t an, const char *b, size_t bn)
 {
-	if (absolute(a) == absolute(b)) return an == bn && !memcmp(a, b, an);
-	if (absolute(b)) { const char *t = a; a = b; b = t; size_t n = an; an = bn; bn = n; }
+	if (path_abs(a) == path_abs(b)) return an == bn && !memcmp(a, b, an);
+	if (path_abs(b)) { const char *t = a; a = b; b = t; size_t n = an; an = bn; bn = n; }
 	return an == P.cwdlen + 1 + bn && !memcmp(a, P.cwd, P.cwdlen) && sep(a[P.cwdlen]) && !memcmp(a + P.cwdlen + 1, b, bn);
 }
 

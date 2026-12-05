@@ -141,7 +141,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
-	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
+	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" },
+	{ " mg", "C++: configure" }, { " mm", "C++: build" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
@@ -586,6 +587,7 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
+		case 'm': tools_cmake(e, m[2] == 'm' ? NULL : m[2] == 'g' ? "configure" : "type"); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -777,14 +779,16 @@ static void ex(void)
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name] and
 	   :Declare [@name type = value] (sql.h), :Debug {command line} and
-	   :Watch [expression] (debug.h) with the rest of the line their argument */
+	   :Watch [expression] (debug.h), :CMake [sub] (tools.h) with the rest
+	   of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
 	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5),
+	    cmk = k == 5 && !strncmp(p, "CMake", 5),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || decl || dbg || ren || watch || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || decl || dbg || ren || watch || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -796,6 +800,7 @@ static void ex(void)
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);
+		else if (cmk) tools_cmake(E, a);
 		else debug_start(E, a);
 		return;
 	}

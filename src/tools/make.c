@@ -2,7 +2,8 @@
    it comes in a buffer of its own as Emacs's M-x compile shows it, and run
    again on every write while that buffer is in a window (focus's runner,
    github.com/jamii/focus, focus-core/src/page/runner.rs).  One command at a
-   time; the shell runs it in the current directory, as :make does. */
+   time; the shell runs it in the current directory, as :make does, or in
+   the directory make_run names (cmake.c's project root). */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +25,7 @@ typedef struct { size_t file, msg; long line, col; size_t at; } Err;
 
 static struct {
 	Editor *e;
-	char *cmd;                 /* the last command: :make alone and every write run it */
+	char *cmd, *dir;           /* the last command and its directory (NULL the current one): :make alone and every write run it */
 	int proc, gen, nr;         /* the command running (-1 none), its generation, the buffer */
 	Str part, a;               /* the output line not ended; the arena */
 	Err *q; size_t nq, cap;    /* the quickfix list */
@@ -53,7 +54,8 @@ static int entry(Err *r, const char *file, long line, long col, const char *msg,
 /* The error a line reports, as the compilers write them: the first
    path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n) or
    path(line[,col]) (MSVC, dotnet) whose file exists, a drive letter
-   (C:\x) part of the path.  The rest of the line is its message. */
+   (C:\x) part of the path, a relative one in M.dir.  The rest of the line
+   is its message. */
 static int scan(const char *s, size_t n, Err *r)
 {
 	for (size_t i = 0; i < n; ) {
@@ -74,7 +76,8 @@ static int scan(const char *s, size_t n, Err *r)
 		if (l > 0) {
 			char path[4096];
 			struct stat st;
-			snprintf(path, sizeof path, "%.*s", (int)(fz - f), s + f);
+			int rel = M.dir && !path_abs(s + f);
+			snprintf(path, sizeof path, "%s%s%.*s", rel ? M.dir : "", rel ? "/" : "", (int)(fz - f), s + f);
 			if (!stat(path, &st) && S_ISREG(st.st_mode)) {
 				while (p < e && (*p == ':' || *p == ' ')) p++;
 				return entry(r, path, l, c > 0 ? c : 1, p, (size_t)(e - p));
@@ -148,19 +151,23 @@ static int run(void)
 {
 	put(M.cmd, strlen(M.cmd));
 	put("\n\n", 2);
-	if ((M.proc = proc_shell(M.cmd, NULL, out, (void *)(intptr_t)M.gen)) >= 0) return 0;
+	if ((M.proc = proc_shell(M.cmd, M.dir, out, (void *)(intptr_t)M.gen)) >= 0) return 0;
 	core_msg(M.e, "make: cannot run the shell");
 	return -1;
 }
 
-int tools_make(Editor *e, const char *cmd)
+int tools_make(Editor *e, const char *cmd) { return make_run(e, cmd, NULL); }
+
+int make_run(Editor *e, const char *cmd, const char *dir)
 {
 	M.e = e;
 	if (cmd && *cmd) {
-		char *c = strdup(cmd);
-		if (!c) return -1;
+		char *c = strdup(cmd), *d = dir ? strdup(dir) : NULL;
+		if (!c || (dir && !d)) { free(c); return -1; }
 		free(M.cmd);
+		free(M.dir);
 		M.cmd = c;
+		M.dir = d;
 	}
 	if (!M.cmd) { core_msg(e, "E471: Argument required"); return -1; }
 	return show(e, 0) ? -1 : run();

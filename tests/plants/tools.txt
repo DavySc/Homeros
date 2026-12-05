@@ -156,3 +156,16 @@ file manager on Windows: ERROR_ACCESS_DENIED named EIO~win WIN=tools~~src/tools/
 file manager on Windows: a read-only file not made writable before its delete~win WIN=tools~~src/tools/oil.c~	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(~	if (0) SetFileAttributesW(
 file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~src/tools/oil.c~(a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w))~DeleteFileW(w)
 tools: the picked code action not the one run (test_lsp_locs)~test TESTS=lsp_locs~~src/tools/pick.c~		selfn(e, (int)it.idx - 1);~		selfn(e, 0);
+cmake: the nearest CMakeLists.txt is the root, not the chain's top~test TESTS=tools_cmake~~src/tools/cmake.c~	while (!file_root(r, marks, up) &&~	while (0 && !file_root(r, marks, up) &&
+cmake: the chain followed past a directory without CMakeLists.txt~test TESTS=tools_cmake~~src/tools/cmake.c~(file_root(r, none, dir), !strcmp(up, dir))~(file_root(r, none, dir), 1)
+cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.c~	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}~	for (cur = 0; cur + 1 < np; cur++) {}
+cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
+cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
+cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub == 'b' && fresh())~	if (0)
+cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].type = i;~	(void)i;
+cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
+cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
+cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
+cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean")) {~	if (0) {
+make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~			int rel = M.dir && !path_abs(s + f);~			int rel = 0;
+make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);

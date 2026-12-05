@@ -1,0 +1,53 @@
+# What my-nvim runs (tests/test_tools_cmake.lua; my-nvim 695e3d7, NVIM v0.12.6); do not edit.
+> files p/CMakeLists.txt p/src/CMakeLists.txt p/src/deep/x.cpp q/CMakeLists.txt q/a/b/CMakeLists.txt q/a/b/y.cpp r/z.c r/w.cpp r/v.h
+> tools cmake ninja g++ gcc
+> edit p/src/deep/x.cpp
+> cmd build
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -G Ninja
+$T/p|cmake --build build --config Debug
+> cmd
+$T/p|cmake --build build --config Debug
+> key m
+$T/p|cmake --build build --config Debug
+> pick 3
+> key b
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> cmd clean
+$T/p|cmake --build build --config Release --target clean
+> key g
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> cmd bogus
+! cmake: unknown subcommand 'bogus'
+> edit q/a/b/y.cpp
+> tools cmake
+> key g
+$T/q/a/b|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> key m
+$T/q/a/b|cmake --build build --config Debug
+> pick 4
+> cmd type
+$T/q/a/b|cmake -S . -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> edit p/CMakeLists.txt
+> cmd clean
+$T/p|cmake --build build --config Release --target clean
+> tools g++ gcc clang
+> edit r/w.cpp
+> cmd build
+! cmake: no CMakeLists.txt above this buffer
+> cmd
+! cmake: no CMakeLists.txt above this buffer
+> key m
+$T|g++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
+> edit r/z.c
+> key m
+$T|gcc -std=c23 -Wall -Wextra -g $T/r/z.c -o OUT
+> edit r/v.h
+> key m
+$T|g++ -std=c++23 -Wall -Wextra -g $T/r/v.h -o OUT
+> tools cmake clang++ clang
+> edit r/w.cpp
+> key m
+$T|clang++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
+> edit r/z.c
+> key m
+$T|clang -std=c23 -Wall -Wextra -g $T/r/z.c -o OUT
