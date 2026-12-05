@@ -531,6 +531,19 @@ int main(void)
 	grid_free(&gf);
 	core_free(&d);
 	unlink(path);
+	/* a move onto a Tab leaves w_virtcol as it was (coladvance()), so the
+	   curswant a window option sets is the Tab's last cell: in nvim 0.12
+	   4G 4H :set wrap j ends on 5,7 (measured) */
+	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	fd = mkstemp(path);
+	static const char tab[] = "a\nb\nc\n\t \nabcdefghijkl 5\nabcdefghijkl 6\n";
+	CHECK(fd >= 0 && write(fd, tab, sizeof tab - 1) == sizeof tab - 1 && !close(fd) && !core_open(&d, path));
+	for (const char *k = "4G4H"; *k; k++) keys_input(&d, *k, 0), core_update(&d);
+	core_set_wrap(&d, 1);
+	keys_input(&d, 'j', 0);
+	CHECK(d.win->line == 4 && d.win->col == 7);
+	core_free(&d);
+	unlink(path);
 	puts("test_keys_map: ok");
 	return 0;
 }

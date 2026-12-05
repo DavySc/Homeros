@@ -1,0 +1,10 @@
+(require 'org)
+(setq-default indent-tabs-mode nil)
+(advice-add 'org-list-insert-item :filter-return
+  (lambda (struct)
+    (let ((ends (lambda (st) (mapcar (lambda (e) (list (car e) (nth 1 e) (nth 6 e))) st))))
+      (princ (format "arith %S\nread  %S\n" (funcall ends struct) (funcall ends (save-excursion (goto-char (caar struct)) (org-list-struct))))))
+    struct))
+(with-temp-buffer (insert (car command-line-args-left)) (org-mode) (goto-char (1+ (string-to-number (cadr command-line-args-left))))
+  (if (equal (nth 2 command-line-args-left) "T") (org-insert-todo-heading nil) (org-meta-return)) (princ (buffer-string)))
+(setq command-line-args-left nil)

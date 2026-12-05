@@ -1,0 +1,7 @@
++ [ ]  [ ] [1/2]
+   more [X] text
+ * [x]
+   more [X] text
++ [@5]  [ ] ::  [ ]
+   more [X] text
++ two words two words [-] [X]
