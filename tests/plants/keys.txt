@@ -433,3 +433,13 @@ keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/m
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~	    edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && W->fold && stuff_empty()) core_update(E);~	(void)0;
+keys: C-w d leaves out the diagnostic's code (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (g->code) bad~if (0 && g->code) bad
+keys: C-w d takes a diagnostic ending at a line's start onto that line, not vim.diagnostic's extmark (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (a.lnum != z.lnum && !z.col) z.lnum--~if (0 && a.lnum != z.lnum && !z.col) z.lnum--
+keys: C-w d's message lines after the first are indented in NormalFloat (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~			bad |= fill(&f, s.n, 0);¶			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");~			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");¶			bad |= fill(&f, s.n, 0);
+keys: C-w d's header is not Bold (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_BOLD_TEXT);~bad |= fill(&f, s.n, 0);
+keys: C-w d colours every message as an error (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~FACE_DIAG_FLOAT_ERROR + g->sev - 1~FACE_DIAG_FLOAT_ERROR + 0 * g->sev
+keys: C-w d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': case 4: if (0) diag_float(); break;
+keys: C-w C-d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': diag_float(); break;
+keys: C-w d's related places are not in @string.special.path (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);~bad |= fill(&f, s.n, 0);
+keys: C-w d's related place ends at its first blank (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~(r[c] != ':' || r[c + 1] != ' ')~r[c] != ' '
+keys: C-w d's related lines are not indented (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= str_addf(&s, "\n%*s", pre, "");~bad |= str_addf(&s, "\n%*s", 0, "");
