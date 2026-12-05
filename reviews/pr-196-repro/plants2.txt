@@ -1,0 +1,8 @@
+rv3 stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (!stop_arrow()) insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
+rv4 Tab in Insert mode goes on after E21~test TESTS=tools_make~~src/keys/edit.c~	if (stop_arrow()) return 0;¶	did_ai_flag = 0;~	stop_arrow();¶	did_ai_flag = 0;
+rv5 Backspace in Insert mode goes on after E21~test TESTS=tools_make~~src/keys/edit.c~ || (W->line == 0 && W->col == 0) || stop_arrow()) return 0;~ || (W->line == 0 && W->col == 0)) return 0;¶	stop_arrow();
+rv6 Delete in Insert mode goes on after E21~test TESTS=tools_make~~src/keys/edit.c~	if (stop_arrow()) return;¶	if (gchar_cursor() == 0) {~	stop_arrow();¶	if (gchar_cursor() == 0) {
+rv7 CTRL-T in Insert mode goes on after E21~test TESTS=tools_make~~src/keys/edit.c~	if (stop_arrow()) return;¶	redo_append(c);~	stop_arrow();¶	redo_append(c);
+rv8 an empty change (op_delete's empty motion) reports success after E21~test TESTS=tools_make~~src/keys/ops.c~	if (oap->empty) return !u_save_cursor();~	if (oap->empty) { u_save_cursor(); return 1; }
+rv9 c in an empty nomodifiable buffer goes on~test TESTS=tools_make~~src/keys/ops.c~	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;~	if (is_empty_buf()) u_save_cursor();¶	else if (!op_delete(oap)) return 0;
+rv10 stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;

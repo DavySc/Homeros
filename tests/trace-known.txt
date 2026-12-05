@@ -1,0 +1,22 @@
+# requirements no test cites yet (tools/trace.py): this list only shrinks
+F1.3
+F1.8
+F1.11
+F3.1
+F3.2
+F3.3
+F3.4
+F3.5
+F3.6
+F3.7
+F3.8
+F3.9
+F4.3
+F4.4
+F4.5
+F4.6
+F4.10
+F4.11
+F4.12
+F4.13
+F4.16
