@@ -27,8 +27,8 @@
 #define eval_members t_eval_members
 #define eval_registers t_eval_registers
 #define eval_shape t_eval_shape
+#define view_parts t_view_parts
 #define view_rows t_view_rows
 #define view_stack t_view_stack
-#define view_toggle t_view_toggle
 #define view_type t_view_type
 #define view_value t_view_value

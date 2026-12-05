@@ -52,22 +52,6 @@ static uint64_t mix(uint64_t parent, uint64_t child)
 	return x ^ x >> 31;
 }
 
-static uint32_t opened(const View *view, uint64_t parent, uint64_t child)
-{
-	uint32_t i = 0;
-	while (i < view->count && (view->open[i].parent != parent || view->open[i].child != child)) i += 1;
-	return i;
-}
-
-bool view_toggle(View *view, const ViewRow *row)
-{
-	uint32_t i = opened(view, row->parent, row->child);
-	if (i < view->count) return view->open[i] = view->open[--view->count], true;
-	if (view->count == VIEW_OPEN) return false;
-	view->open[view->count].parent = row->parent, view->open[view->count++].child = row->child;
-	return true;
-}
-
 typedef struct { const View *view; const Engine *e; const EvalFrame *frame;
 								 uint64_t at, first; ViewRow *rows; uint32_t most, n; } Walk;
 
@@ -86,8 +70,7 @@ static ViewRow child(const char *text, EvalShape s, uint64_t key, uint64_t i, ui
 	return row;
 }
 
-/* How many rows a row of this shape opens into: a record's members, an array's elements, what an address leads to. */
-static uint64_t children(EvalShape s)
+uint64_t view_parts(EvalShape s)
 {
 	uint64_t count = 0;
 	RdiSpan members = s.form == EVAL_RECORD ? eval_members(s) : (RdiSpan){0};
@@ -117,7 +100,7 @@ static uint32_t show(const Show *w, const char *expression, uint32_t at)
 	EvalShape s = eval_shape(v.type);
 	if (v.kind && (s.form == EVAL_RECORD || (s.form == EVAL_ROW && !characters(s.to)))) {   /* each part is the expression of its row */
 		at = put(text, n, at, s.form == EVAL_ROW ? "[" : "{");
-		for (uint64_t i = 0, count = children(s); i < count && at < n - 1; i += 1) at = show(w, child(expression, s, 0, i, 0).text, put(text, n, at, "%s", i ? ", " : ""));
+		for (uint64_t i = 0, count = view_parts(s); i < count && at < n - 1; i += 1) at = show(w, child(expression, s, 0, i, 0).text, put(text, n, at, "%s", i ? ", " : ""));
 		return put(text, n, at, s.form == EVAL_ROW ? "]" : "}");
 	}
 	if (v.kind) v = eval_load(w->e, w->frame, v, &error), s = eval_shape(v.type);
@@ -172,7 +155,7 @@ static void walk(Walk *w, const char *text, uint64_t key, uint32_t depth)
 	const char *error;
 	EvalValue v = eval(w->e, w->frame, text, &error);
 	EvalShape s = eval_shape(v.type);
-	uint64_t count = v.kind ? children(s) : 0;
+	uint64_t count = v.kind ? view_parts(s) : 0;
 	for (uint64_t i = 0; i < count;) {
 		uint64_t next = count;   /* the first open one from i on */
 		for (uint32_t k = 0; k < w->view->count; k += 1)
@@ -194,7 +177,7 @@ uint64_t view_rows(const View *view, const Engine *e, const EvalFrame *frame, co
 		put(row.text, VIEW_TEXT, 0, "%s", roots[r]);
 		if (w.at >= first && w.n < most) rows[w.n++] = row;
 		w.at += 1;
-		if (opened(view, 0, row.child) == view->count) continue;
+		if (view_opened(view, 0, row.child) == view->count) continue;
 		/* what the rows below add comes after the root in brackets: (root).member, (root)[1] */
 		char text[VIEW_TEXT];
 		put(text, VIEW_TEXT, 0, "(%s)", roots[r]);
