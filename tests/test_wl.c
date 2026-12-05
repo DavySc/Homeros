@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F8.1 */
 /* Package 8: the Wayland backend end to end.  Under headless sway (wlroots
    with the pixman renderer; like Hyprland it has a seat, text-input-v3,
    cursor-shape, fractional scale and data-control): configure size, scale,

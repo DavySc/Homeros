@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F1.1 F7.1 */
 /* Davy's Normal-mode maps (FEATURES.md 4), fed through keys_input() as
    main.c feeds keys.  Neovim with nnoremap <Space>ff <Nop> and <Space>fg <Nop>
    on "abcb" (measured once, 2026-11-19, nvim --headless, feedkeys 'xt'):

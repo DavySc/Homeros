@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.2 */
 /* :make (tools.h): the output as it comes in its buffer, the errors the
    compilers' formats name (gcc, rustc, Lean, dotnet; a missing file, a
    time of day and a URL are not errors), ]q [q and Enter on them, and a
