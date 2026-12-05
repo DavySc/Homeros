@@ -1,0 +1,373 @@
+DIFF l13.org 71 T 
+  org : '- [X]no space\n- [ ]  two\n- [x] lower\n- [@2] [X] c\n- [ ] wide\n- [ ]\n-\n- [ ] \n-- 75' 
+  ours: '- [X]no space\n- [ ]  two\n- [x] lower\n- [@2] [X] c\n- [ ] wide\n- [ ]\n- \n- [ ] \n-- 76'
+DIFF l13.org 71 M 
+  org : '- [X]no space\n- [ ]  two\n- [x] lower\n- [@2] [X] c\n- [ ] wide\n- [ ]\n-\n- \n-- 71' 
+  ours: '- [X]no space\n- [ ]  two\n- [x] lower\n- [@2] [X] c\n- [ ] wide\n- [ ]\n- \n- \n-- 72'
+DIFF l8.org 28 T 
+  org : '- a\n  #+begin_src c\n  - not\n- [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 34' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 36'
+DIFF l8.org 28 M 
+  org : '- a\n  #+begin_src c\n  - not\n- \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 30' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 32'
+DIFF l8.org 29 T 
+  org : '- a\n  #+begin_src c\n  - not\n- [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 34' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 36'
+DIFF l8.org 29 M 
+  org : '- a\n  #+begin_src c\n  - not\n- \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 30' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 32'
+DIFF l8.org 30 T 
+  org : '- a\n  #+begin_src c\n  - not\n- [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 34' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - [ ] \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 36'
+DIFF l8.org 30 M 
+  org : '- a\n  #+begin_src c\n  - not\n- \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 30' 
+  ours: '- a\n  #+begin_src c\n  - not\n  - \n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END:\n- c\n-- 32'
+DIFF l8.org 70 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- [ ] \n  :END:\n- c\n-- 76' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - [ ] \n  :END:\n- c\n-- 78'
+DIFF l8.org 70 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- \n  :END:\n- c\n-- 72' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - \n  :END:\n- c\n-- 74'
+DIFF l8.org 71 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- [ ] \n  :END:\n- c\n-- 76' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - [ ] \n  :END:\n- c\n-- 78'
+DIFF l8.org 71 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- \n  :END:\n- c\n-- 72' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - \n  :END:\n- c\n-- 74'
+DIFF l8.org 72 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- [ ] \n  :END:\n- c\n-- 76' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - [ ] \n  :END:\n- c\n-- 78'
+DIFF l8.org 72 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n- \n  :END:\n- c\n-- 72' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  - \n  :END:\n- c\n-- 74'
+DIFF l8.org 73 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :\n- [ ] END:\n- c\n-- 80' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :\n  - [ ] END:\n  - c\n-- 82'
+DIFF l8.org 73 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :\n- END:\n- c\n-- 76' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :\n  - END:\n  - c\n-- 78'
+DIFF l8.org 74 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :E\n- [ ] ND:\n- c\n-- 81' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :E\n  - [ ] ND:\n  - c\n-- 83'
+DIFF l8.org 74 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :E\n- ND:\n- c\n-- 77' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :E\n  - ND:\n  - c\n-- 79'
+DIFF l8.org 75 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :EN\n- [ ] D:\n- c\n-- 82' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :EN\n  - [ ] D:\n  - c\n-- 84'
+DIFF l8.org 75 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :EN\n- D:\n- c\n-- 78' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :EN\n  - D:\n  - c\n-- 80'
+DIFF l8.org 76 T 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END\n- [ ] :\n- c\n-- 83' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END\n  - [ ] :\n  - c\n-- 85'
+DIFF l8.org 76 M 
+  org : '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END\n- :\n- c\n-- 79' 
+  ours: '- a\n  #+begin_src c\n  - not\n  #+end_src\n- b\n  :LOGBOOK:\n  - in drawer\n  :END\n  - :\n  - c\n-- 81'
+DIFF l9.org 0 T 
+  org : '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 14' 
+  ours: '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 14'
+DIFF l9.org 0 M 
+  org : '        - \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 10' 
+  ours: '        - \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 10'
+DIFF l9.org 1 T 
+  org : '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 14' 
+  ours: '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 14'
+DIFF l9.org 1 M 
+  org : '        - \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 10' 
+  ours: '        - \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 10'
+DIFF l9.org 2 T 
+  org : '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 14' 
+  ours: '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 14'
+DIFF l9.org 2 M 
+  org : '        - \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 10' 
+  ours: '        - \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 10'
+DIFF l9.org 3 T 
+  org : '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 14' 
+  ours: '        - [ ] \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 14'
+DIFF l9.org 3 M 
+  org : '        - \n\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 10' 
+  ours: '        - \n\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 10'
+DIFF l9.org 4 T 
+  org : '\t- t\n        - [ ] ab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 19' 
+  ours: '\t- t\n        - [ ] ab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 19'
+DIFF l9.org 4 M 
+  org : '\t- t\n        - ab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 15' 
+  ours: '\t- t\n        - ab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 15'
+DIFF l9.org 5 T 
+  org : '\t- ta\n        - [ ] b item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 20' 
+  ours: '\t- ta\n        - [ ] b item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 20'
+DIFF l9.org 5 M 
+  org : '\t- ta\n        - b item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 16' 
+  ours: '\t- ta\n        - b item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 16'
+DIFF l9.org 6 T 
+  org : '\t- tab\n        - [ ] item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 21' 
+  ours: '\t- tab\n        - [ ] item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 21'
+DIFF l9.org 6 M 
+  org : '\t- tab\n        - item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 17' 
+  ours: '\t- tab\n        - item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 17'
+DIFF l9.org 7 T 
+  org : '\t- tab\n        - [ ] item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 21' 
+  ours: '\t- tab\n        - [ ] item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 21'
+DIFF l9.org 7 M 
+  org : '\t- tab\n        - item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 17' 
+  ours: '\t- tab\n        - item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 17'
+DIFF l9.org 8 T 
+  org : '\t- tab i\n        - [ ] tem\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 23' 
+  ours: '\t- tab i\n        - [ ] tem\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 23'
+DIFF l9.org 8 M 
+  org : '\t- tab i\n        - tem\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 19' 
+  ours: '\t- tab i\n        - tem\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 19'
+DIFF l9.org 9 T 
+  org : '\t- tab it\n        - [ ] em\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 24' 
+  ours: '\t- tab it\n        - [ ] em\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 24'
+DIFF l9.org 9 M 
+  org : '\t- tab it\n        - em\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 20' 
+  ours: '\t- tab it\n        - em\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 20'
+DIFF l9.org 10 T 
+  org : '\t- tab ite\n        - [ ] m\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 25' 
+  ours: '\t- tab ite\n        - [ ] m\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 25'
+DIFF l9.org 10 M 
+  org : '\t- tab ite\n        - m\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 21' 
+  ours: '\t- tab ite\n        - m\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 21'
+DIFF l9.org 11 T 
+  org : '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 26' 
+  ours: '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 26'
+DIFF l9.org 11 M 
+  org : '\t- tab item\n        - \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 22' 
+  ours: '\t- tab item\n        - \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 22'
+DIFF l9.org 12 T 
+  org : '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 26' 
+  ours: '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 26'
+DIFF l9.org 12 M 
+  org : '\t- tab item\n        - \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 22' 
+  ours: '\t- tab item\n        - \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 22'
+DIFF l9.org 13 T 
+  org : '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 26' 
+  ours: '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 26'
+DIFF l9.org 13 M 
+  org : '\t- tab item\n        - \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 22' 
+  ours: '\t- tab item\n        - \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 22'
+DIFF l9.org 14 T 
+  org : '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 26' 
+  ours: '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 26'
+DIFF l9.org 14 M 
+  org : '\t- tab item\n        - \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 22' 
+  ours: '\t- tab item\n        - \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 22'
+DIFF l9.org 15 T 
+  org : '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 26' 
+  ours: '\t- tab item\n        - [ ] \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 26'
+DIFF l9.org 15 M 
+  org : '\t- tab item\n        - \n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 22' 
+  ours: '\t- tab item\n        - \n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 22'
+DIFF l9.org 16 T 
+  org : '\t- tab item\n\t  b\n        - [ ] ody\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 31' 
+  ours: '\t- tab item\n\t  b\n        - [ ] ody\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 31'
+DIFF l9.org 16 M 
+  org : '\t- tab item\n\t  b\n        - ody\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 27' 
+  ours: '\t- tab item\n\t  b\n        - ody\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 27'
+DIFF l9.org 17 T 
+  org : '\t- tab item\n\t  bo\n        - [ ] dy\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 32' 
+  ours: '\t- tab item\n\t  bo\n        - [ ] dy\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 17 M 
+  org : '\t- tab item\n\t  bo\n        - dy\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 28' 
+  ours: '\t- tab item\n\t  bo\n        - dy\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 28'
+DIFF l9.org 18 T 
+  org : '\t- tab item\n\t  bod\n        - [ ] y\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 33' 
+  ours: '\t- tab item\n\t  bod\n        - [ ] y\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 33'
+DIFF l9.org 18 M 
+  org : '\t- tab item\n\t  bod\n        - y\n  \t- mixed\n          - m2\n\t- [ ] box\n-- 29' 
+  ours: '\t- tab item\n\t  bod\n        - y\n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 29'
+DIFF l9.org 19 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 34'
+DIFF l9.org 19 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n        - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 30'
+DIFF l9.org 20 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 20 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 21 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 21 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 22 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 22 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 23 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 23 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 24 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 24 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 25 T 
+  org : '\t- tab item\n\t  body\n        - [ ] \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 34' 
+  ours: '\t- tab item\n\t  body\n          - [ ] \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 36'
+DIFF l9.org 25 M 
+  org : '\t- tab item\n\t  body\n        - \n  \t- mixed\n          - m2\n\t- [ ] box\n-- 30' 
+  ours: '\t- tab item\n\t  body\n          - \n  \t- mixed\n \t - m2\n\t- [ ] box\n-- 32'
+DIFF l9.org 26 T 
+  org : '\t- tab item\n\t  body\n  \t- m\n          - [ ] ixed\n \t   - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- m\n          - [ ] ixed\n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 26 M 
+  org : '\t- tab item\n\t  body\n  \t- m\n        - ixed\n          - m2\n\t- [ ] box\n-- 37' 
+  ours: '\t- tab item\n\t  body\n  \t- m\n          - ixed\n \t - m2\n\t- [ ] box\n-- 39'
+DIFF l9.org 27 T 
+  org : '\t- tab item\n\t  body\n  \t- mi\n          - [ ] xed\n \t   - m2\n\t- [ ] box\n-- 44' 
+  ours: '\t- tab item\n\t  body\n  \t- mi\n          - [ ] xed\n \t - m2\n\t- [ ] box\n-- 44'
+DIFF l9.org 27 M 
+  org : '\t- tab item\n\t  body\n  \t- mi\n        - xed\n          - m2\n\t- [ ] box\n-- 38' 
+  ours: '\t- tab item\n\t  body\n  \t- mi\n          - xed\n \t - m2\n\t- [ ] box\n-- 40'
+DIFF l9.org 28 T 
+  org : '\t- tab item\n\t  body\n  \t- mix\n          - [ ] ed\n \t   - m2\n\t- [ ] box\n-- 45' 
+  ours: '\t- tab item\n\t  body\n  \t- mix\n          - [ ] ed\n \t - m2\n\t- [ ] box\n-- 45'
+DIFF l9.org 28 M 
+  org : '\t- tab item\n\t  body\n  \t- mix\n        - ed\n          - m2\n\t- [ ] box\n-- 39' 
+  ours: '\t- tab item\n\t  body\n  \t- mix\n          - ed\n \t - m2\n\t- [ ] box\n-- 41'
+DIFF l9.org 29 T 
+  org : '\t- tab item\n\t  body\n  \t- mixe\n          - [ ] d\n \t   - m2\n\t- [ ] box\n-- 46' 
+  ours: '\t- tab item\n\t  body\n  \t- mixe\n          - [ ] d\n \t - m2\n\t- [ ] box\n-- 46'
+DIFF l9.org 29 M 
+  org : '\t- tab item\n\t  body\n  \t- mixe\n        - d\n          - m2\n\t- [ ] box\n-- 40' 
+  ours: '\t- tab item\n\t  body\n  \t- mixe\n          - d\n \t - m2\n\t- [ ] box\n-- 42'
+DIFF l9.org 30 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t   - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 30 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n        - \n          - m2\n\t- [ ] box\n-- 41' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 31 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 31 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 32 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 32 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 33 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 33 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 34 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 34 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 35 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 35 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 36 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n          - m2\n\t- [ ] box\n-- 47' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - [ ] \n \t - m2\n\t- [ ] box\n-- 47'
+DIFF l9.org 36 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - \n          - m2\n\t- [ ] box\n-- 43' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n          - \n \t - m2\n\t- [ ] box\n-- 43'
+DIFF l9.org 37 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m\n          - [ ] 2\n\t- [ ] box\n-- 61' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m\n          - [ ] 2\n\t- [ ] box\n-- 54'
+DIFF l9.org 37 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m\n          - 2\n\t- [ ] box\n-- 57' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m\n          - 2\n\t- [ ] box\n-- 50'
+DIFF l9.org 38 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n          - [ ] \n\t- [ ] box\n-- 62' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n          - [ ] \n\t- [ ] box\n-- 55'
+DIFF l9.org 38 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n          - \n\t- [ ] box\n-- 58' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n          - \n\t- [ ] box\n-- 51'
+DIFF l9.org 39 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 39 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 40 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 40 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 41 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 41 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 42 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 42 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 43 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 43 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 44 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 44 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 45 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 45 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 46 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - [ ] \n\t- [ ] box\n-- 60' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - [ ] \n\t- [ ] box\n-- 53'
+DIFF l9.org 46 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n        - \n\t- [ ] box\n-- 56' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n        - \n\t- [ ] box\n-- 49'
+DIFF l9.org 47 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] b\n        - [ ] ox\n-- 69' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] b\n        - [ ] ox\n-- 62'
+DIFF l9.org 47 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] b\n        - ox\n-- 65' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] b\n        - ox\n-- 58'
+DIFF l9.org 48 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] bo\n        - [ ] x\n-- 70' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] bo\n        - [ ] x\n-- 63'
+DIFF l9.org 48 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] bo\n        - x\n-- 66' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] bo\n        - x\n-- 59'
+DIFF l9.org 49 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n        - [ ] \n-- 71' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n        - [ ] \n-- 64'
+DIFF l9.org 49 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n        - \n-- 67' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n        - \n-- 60'
+DIFF l9.org 50 T 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n        - [ ] \n-- 71' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n        - [ ] \n-- 64'
+DIFF l9.org 50 M 
+  org : '\t- tab item\n\t  body\n  \t- mixed\n          - m2\n\t- [ ] box\n        - \n-- 67\n' 
+  ours: '\t- tab item\n\t  body\n  \t- mixed\n \t - m2\n\t- [ ] box\n        - \n-- 60\n'
+124 of 3138 differ, no answer 0

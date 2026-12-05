@@ -1,0 +1,194 @@
+DIFF g0048.org 22 T 
+  org : ' \t- [X] d :: e\n        -\n        - [ ]  :: h ~[/]~\n        - [-] c [0%]\n   more\n1. [X]h ~[/]~\n      \t-  [ ] f [0/0] g\n  2) [ ] a-- 39' 
+  ours: ' \t- [X] d :: e\n        - [X]\n        - [ ]  :: h ~[/]~\n        - [-] c [0%]\n   more\n1. [X]h ~[/]~\n      \t-  [ ] f [0/0] g\n  2) [ ] a-- 43'
+DIFF g0048.org 22 M 
+  org : ' \t- [X] d :: e\n        -\n        -  :: h ~[/]~\n        - [-] c [%]\n   more\n1. [X]h ~[/]~\n      \t-  [ ] f [0/0] g\n  2) [ ] a-- 35' 
+  ours: ' \t- [X] d :: e\n        - [X]\n        -  :: h ~[/]~\n        - [-] c [%]\n   more\n1. [X]h ~[/]~\n      \t-  [ ] f [0/0] g\n  2) [ ] a-- 39'
+STALEDIFF g0048.org 45 T
+STALEDIFF g0048.org 45 M
+STALEDIFF g0048.org 46 T
+STALEDIFF g0048.org 46 M
+STALEDIFF g0048.org 47 T
+STALEDIFF g0048.org 47 M
+STALEDIFF g0048.org 48 T
+STALEDIFF g0048.org 48 M
+STALEDIFF g0048.org 49 T
+STALEDIFF g0048.org 49 M
+STALEDIFF g0048.org 50 T
+STALEDIFF g0048.org 50 M
+STALEDIFF g0048.org 51 T
+STALEDIFF g0048.org 51 M
+STALEDIFF g0048.org 56 T
+STALEDIFF g0048.org 57 T
+STALEDIFF g0048.org 58 T
+STALEDIFF g0048.org 58 M
+STALEDIFF g0048.org 59 T
+STALEDIFF g0048.org 60 T
+STALEDIFF g0048.org 61 T
+STALEDIFF g0048.org 62 T
+STALEDIFF g0048.org 63 T
+STALEDIFF g0048.org 64 T
+STALEDIFF g0048.org 65 T
+STALEDIFF g0061.org 54 T
+STALEDIFF g0061.org 54 M
+STALEDIFF g0061.org 55 T
+STALEDIFF g0061.org 55 M
+STALEDIFF g0061.org 56 T
+STALEDIFF g0061.org 56 M
+STALEDIFF g0061.org 57 T
+STALEDIFF g0061.org 57 M
+STALEDIFF g0061.org 58 T
+STALEDIFF g0061.org 58 M
+STALEDIFF g0061.org 59 T
+STALEDIFF g0061.org 59 M
+STALEDIFF g0061.org 60 T
+STALEDIFF g0061.org 60 M
+STALEDIFF g0061.org 61 T
+STALEDIFF g0061.org 61 M
+STALEDIFF g0061.org 62 T
+STALEDIFF g0061.org 62 M
+STALEDIFF g0061.org 63 T
+STALEDIFF g0061.org 63 M
+STALEDIFF g0068.org 78 T
+STALEDIFF g0068.org 79 T
+STALEDIFF g0068.org 80 T
+STALEDIFF g0068.org 81 T
+STALEDIFF g0068.org 82 T
+DIFF g0068.org 91 T 
+  org : '*** [#A] w :t[0/5]:\n*not a heading\n \t- [ ] h ~[/]~\ntext\n  + [ ] d :: e\n  + [ ] b [0/1]\n    -\n    - [ ] f [0/0] g\n  + [ ] h ~[/]~\n  + [ ] h ~[/]~\n*** TODO[#a] x :tag:\n      \t- h ~[/]~\n  + [-] c [%]\n    more\n\t  + [-] a\n* [X]f [0/0] g\n\tx\n*** TODO[#a] [0/0]\n  indented\nSCHEDULED: <2026-11-20 Fri>\n  - [-] sub\n*** TODO [#C] [0/0]\n- [ ] \n \t- [-] c [%]\n+ [@3] [ ] h ~[/]~\n  + [ ] h ~[/]~\n#+begin_src c\n- [ ] s\n#+end_src\n    1. [x] a\n:LOGBOOK:\n- [ ] x\n:END:\n:PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:\n*bold* text\n*** NEXT[#1] ~[/]~ v\n\n\n-- 103' 
+  ours: '*** [#A] w :t[0/5]:\n*not a heading\n \t- [ ] h ~[/]~\ntext\n  + [ ] d :: e\n  + [-] b [1/2]\n    - [X]\n    - [ ] f [0/0] g\n  + [ ] h ~[/]~\n  + [ ] h ~[/]~\n*** TODO[#a] x :tag:\n      \t- h ~[/]~\n  + [-] c [%]\n    more\n\t  + [-] a\n* [X]f [0/0] g\n\tx\n*** TODO[#a] [0/0]\n  indented\nSCHEDULED: <2026-11-20 Fri>\n  - [-] sub\n*** TODO [#C] [0/0]\n- [ ] \n \t- [-] c [%]\n+ [@3] [ ] h ~[/]~\n  + [ ] h ~[/]~\n#+begin_src c\n- [ ] s\n#+end_src\n    1. [x] a\n:LOGBOOK:\n- [ ] x\n:END:\n:PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:\n*bold* text\n*** NEXT[#1] ~[/]~ v\n\n\n-- 107'
+DIFF g0068.org 91 M 
+  org : '*** [#A] w :t[/]:\n*not a heading\n \t- [ ] h ~[/]~\ntext\n  + [ ] d :: e\n  + [X] b [/]\n    -\n    - f [0/0] g\n  + [ ] h ~[/]~\n  + [ ] h ~[/]~\n*** TODO[#a] x :tag:\n      \t- h ~[/]~\n  + [-] c [%]\n    more\n\t  + [-] a\n* [X]f [0/0] g\n\tx\n*** TODO[#a] [0/0]\n  indented\nSCHEDULED: <2026-11-20 Fri>\n  - [-] sub\n*** TODO [#C] [0/0]\n- [ ] \n \t- [-] c [%]\n+ [@3] [ ] h ~[/]~\n  + [ ] h ~[/]~\n#+begin_src c\n- [ ] s\n#+end_src\n    1. [x] a\n:LOGBOOK:\n- [ ] x\n:END:\n:PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:\n*bold* text\n*** NEXT[#1] ~[/]~ v\n\n\n-- 95' 
+  ours: '*** [#A] w :t[/]:\n*not a heading\n \t- [ ] h ~[/]~\ntext\n  + [ ] d :: e\n  + [X] b [/]\n    - [X]\n    - f [0/0] g\n  + [ ] h ~[/]~\n  + [ ] h ~[/]~\n*** TODO[#a] x :tag:\n      \t- h ~[/]~\n  + [-] c [%]\n    more\n\t  + [-] a\n* [X]f [0/0] g\n\tx\n*** TODO[#a] [0/0]\n  indented\nSCHEDULED: <2026-11-20 Fri>\n  - [-] sub\n*** TODO [#C] [0/0]\n- [ ] \n \t- [-] c [%]\n+ [@3] [ ] h ~[/]~\n  + [ ] h ~[/]~\n#+begin_src c\n- [ ] s\n#+end_src\n    1. [x] a\n:LOGBOOK:\n- [ ] x\n:END:\n:PROPERTIES:\n:COOKIE_DATA: todo recursive\n:END:\n*bold* text\n*** NEXT[#1] ~[/]~ v\n\n\n-- 99'
+STALEDIFF g0068.org 183 T
+STALEDIFF g0068.org 183 M
+STALEDIFF g0068.org 184 T
+STALEDIFF g0068.org 184 M
+STALEDIFF g0068.org 185 T
+STALEDIFF g0068.org 185 M
+STALEDIFF g0068.org 186 T
+STALEDIFF g0068.org 186 M
+STALEDIFF g0068.org 187 T
+STALEDIFF g0068.org 187 M
+STALEDIFF g0068.org 188 T
+STALEDIFF g0068.org 188 M
+STALEDIFF g0068.org 189 T
+STALEDIFF g0068.org 189 M
+STALEDIFF g0068.org 190 T
+STALEDIFF g0068.org 190 M
+DIFF g0111.org 14 T 
+  org : '\t1. \n        2.\n        3. [ ] c [0%]\n        4. h ~[/]~\n   \tmore\n - [ ] h ~[/]~-- 31' 
+  ours: '\t1. \n        2. [X]\n        3. [ ] c [0%]\n        4. h ~[/]~\n   \tmore\n - [ ] h ~[/]~-- 35'
+DIFF g0111.org 14 M 
+  org : '\t1. \n        2.\n        3. c [%]\n        4. h ~[/]~\n   \tmore\n - [ ] h ~[/]~-- 27' 
+  ours: '\t1. \n        2. [X]\n        3. c [%]\n        4. h ~[/]~\n   \tmore\n - [ ] h ~[/]~-- 31'
+STALEDIFF g0111.org 32 T
+STALEDIFF g0111.org 32 M
+STALEDIFF g0111.org 33 T
+STALEDIFF g0111.org 33 M
+STALEDIFF g0111.org 34 T
+STALEDIFF g0111.org 34 M
+STALEDIFF g0111.org 35 T
+STALEDIFF g0111.org 35 M
+STALEDIFF g0111.org 36 T
+STALEDIFF g0111.org 36 M
+STALEDIFF g0111.org 37 T
+STALEDIFF g0111.org 37 M
+STALEDIFF g0111.org 38 T
+STALEDIFF g0111.org 38 M
+STALEDIFF g0111.org 39 T
+STALEDIFF g0111.org 39 M
+STALEDIFF g0324.org 9 T
+STALEDIFF g0324.org 10 T
+STALEDIFF g0324.org 11 T
+STALEDIFF g0324.org 12 T
+STALEDIFF g0324.org 13 T
+STALEDIFF g0324.org 14 T
+STALEDIFF g0324.org 15 T
+STALEDIFF g0324.org 16 T
+STALEDIFF g0324.org 17 T
+STALEDIFF g0329.org 98 T
+STALEDIFF g0329.org 99 T
+STALEDIFF g0329.org 100 T
+STALEDIFF g0329.org 101 T
+STALEDIFF g0329.org 102 T
+NOANSWER corpus/g0329.org 128 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 129 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 130 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 131 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0329.org 147 T
+STALEDIFF g0329.org 148 T
+STALEDIFF g0329.org 149 T
+STALEDIFF g0329.org 150 T
+STALEDIFF g0329.org 151 T
+STALEDIFF g0329.org 152 T
+STALEDIFF g0329.org 153 T
+STALEDIFF g0329.org 154 T
+STALEDIFF g0329.org 155 T
+STALEDIFF g0329.org 156 T
+STALEDIFF g0329.org 157 T
+STALEDIFF g0329.org 158 T
+STALEDIFF g0329.org 159 T
+STALEDIFF g0329.org 160 T
+STALEDIFF g0329.org 161 T
+STALEDIFF g0329.org 162 T
+STALEDIFF g0376.org 77 T
+STALEDIFF g0376.org 78 T
+STALEDIFF g0376.org 79 T
+STALEDIFF g0376.org 80 T
+STALEDIFF g0376.org 81 T
+STALEDIFF g0376.org 122 T
+STALEDIFF g0376.org 123 T
+STALEDIFF g0376.org 124 T
+STALEDIFF g0376.org 125 T
+STALEDIFF g0376.org 126 T
+STALEDIFF g0376.org 127 T
+STALEDIFF g0376.org 128 T
+STALEDIFF g0376.org 129 T
+STALEDIFF g0376.org 130 T
+NOANSWER corpus/g0376.org 217 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0376.org 218 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0376.org 219 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0416.org 177 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 178 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 179 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 180 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 181 T !error (args-out-of-range 0 1)
+STALEDIFF g0416.org 215 T
+STALEDIFF g0416.org 216 T
+STALEDIFF g0416.org 217 T
+DIFF g0416.org 217 M 
+  org : '**** TODO [#C] [0/0]\n2) [@3] [ ] b [/]\n**  TODO[#B] p [/]\nbody\n  - [-] sub\n*** DONE [0/0]\n\t  2) [@3] [ ] b [/]\n \t1. [x] c [%]\n \t+ [ ] f [0/0] g\n    - [X] h ~[/]~\n  2) [@3] [ ] c [%]\n    2) a\n* [#A] p [/]\n      \t1)\n        2) d :: e\n           1) \n        3) [@3] [ ] c [%]\n    more-- 225' 
+  ours: '**** TODO [#C] [0/0]\n2) [@3] [ ] b [/]\n**  TODO[#B] p [/]\nbody\n  - [-] sub\n*** DONE [0/0]\n\t  2) [@3] [ ] b [/]\n \t1. [x] c [%]\n \t+ [ ] f [0/0] g\n    - [X] h ~[/]~\n  2) [@3] [ ] c [%]\n    2) a\n* [#A] p [/]\n      \t1) [X]\n        2) d :: e\n           1) \n        3) [@3] [ ] c [%]\n    more-- 229'
+STALEDIFF g0416.org 218 T
+STALEDIFF g0416.org 219 T
+STALEDIFF g0416.org 220 T
+STALEDIFF g0416.org 221 T
+STALEDIFF g0416.org 222 T
+STALEDIFF g0416.org 223 T
+STALEDIFF g0561.org 64 T
+STALEDIFF g0561.org 64 M
+STALEDIFF g0561.org 65 T
+STALEDIFF g0561.org 65 M
+STALEDIFF g0561.org 66 T
+STALEDIFF g0561.org 66 M
+STALEDIFF g0561.org 67 T
+STALEDIFF g0561.org 67 M
+STALEDIFF g0561.org 68 T
+STALEDIFF g0561.org 68 M
+STALEDIFF g0561.org 69 T
+STALEDIFF g0561.org 69 M
+STALEDIFF g0564.org 8 T
+STALEDIFF g0564.org 9 T
+STALEDIFF g0564.org 10 T
+STALEDIFF g0564.org 11 T
+STALEDIFF g0564.org 12 T
+STALEDIFF g0564.org 13 T
+STALEDIFF g0564.org 14 T
+STALEDIFF g0564.org 15 T
+STALEDIFF g0564.org 16 T
+STALEDIFF g0564.org 17 T
+STALEDIFF g0564.org 18 T
+STALEDIFF g0564.org 19 T
+STALEDIFF g0564.org 20 T
+7 of 4844 differ, no answer 12, stale and differ 160, stale and equal 300
