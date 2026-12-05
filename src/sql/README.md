@@ -59,12 +59,38 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  server  host[:port]  user  database  [trust]  [pass=...]
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
 work    mssql   sql01.corp   davy  Sales     trust    pass=secret
 local   pg      localhost    davy  postgres
 dir ~/work/sql work
 dir ~/notes/db local
 ```
+
+A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
+`host,port`, `host/db`) on the Windows login, alone unless a database
+follows: SSMS's Connect with only a Server name and Windows Authentication
+(Davy, 2026-12-02). `trust` after it is a line's word (`:Connect sql01
+trust`, `:Connect sql01/My Db trust`); the word is cut from every name, so
+a database whose name ends in ` trust` is reached only by a line that names
+it in its fifth field, never as `name/db`. Typed again with the word, a host
+keeps it for the run; after a line's name the word changes nothing. A host that does not resolve leaves the connection
+as it was. The picker lists the hosts taken while Homeros runs after the
+lines, and a picked `host/db` keeps its host's `trust`. A Windows login
+needs Windows; off it the connection says so. Not taken yet: `tcp:host`
+and `.` or `(local)`; a line's `host:port` reaches them. A `host,port`
+works in a line too.
+
+A named instance, `host\INSTANCE` (Davy, 2026-12-03: some of his servers
+have one), in a line or after `:Connect`, gets its port at each connect
+from the host's SQL Browser (UDP 1434, MC-SQLR's CLNT_UCAST_INST), as SSMS
+does, so a port the instance changes on restart is followed. The connect
+waits in place for the Browser's answer, as it waits for DNS, up to a
+second: a firewall that drops the question (Windows's does by default)
+holds the editor that second at each `:Connect` and F5, and so does a host
+without a Browser under Wine (on Linux that one is refused at once); the
+choice is DESIGN.md's (New approaches). An instance without TCP says so.
+An instance name has at most 32 bytes (MC-SQLR). With a port (`host\INSTANCE,1450`) the Browser is
+not asked. PostgreSQL has no instances.
 
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):

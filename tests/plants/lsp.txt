@@ -146,3 +146,10 @@ lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)~t
 lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~if (desc || !noblank || !blank || code)~if (desc || !noblank || !blank || (code && 0))
 lsp: csharp-ls rooted at the nearest .sln (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_roots[] = { ".git", NULL }~csls_roots[] = { ".sln", NULL }
 lsp: csharp-ls given Lean's options (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~csls_argv, csls_roots, 0 }~csls_argv, csls_roots, 1 }
+lsp: a diagnostic's code that is a number is dropped (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~strchr("-0123456789", m[tk[i].a])~strchr("", m[tk[i].a])
+lsp: a diagnostic's code is not read (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		g.code = str(m, json_get(m, tk, e, "code"));¶~
+lsp: diagnostics keep position order, not the server's (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		g.k = v->n;~		g.k = (int)g.a;
+lsp: a diagnostic's relatedInformation is not read (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		g.rel = related(~		if (0) g.rel = related(
+lsp: relatedInformation is not declared (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~\"versionSupport\":true,\"relatedInformation\":true}~\"versionSupport\":true}
+lsp: a related place shows its whole path (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		b = b ? b + 1 : p;~		b = p;
+lsp: a related place of another scheme than file shows no name (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~f ? f : u ? u : ""~f ? f : ""

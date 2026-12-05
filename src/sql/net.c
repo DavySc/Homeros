@@ -12,10 +12,13 @@
 #else
 #include <netdb.h>
 #include <unistd.h>
+#include <poll.h>
 #include <sys/socket.h>
 #endif
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include "loop.h"
+#include "match.h"
 #include "uni.h"
 
 #ifdef _WIN32
@@ -168,18 +171,74 @@ static int drain(Net *c, Str *out)   /* what TLS wants sent */
 	return 0;
 }
 
-int net_open(Net *c, const char *host, int port, int trust)
+/* host's addresses, or -1 with err set */
+static int addrs(const char *host, int port, int type, struct addrinfo **ai, char *err, size_t n)
 {
-	*c = (Net){ .fd = -1 };
-	struct addrinfo hint = { .ai_socktype = SOCK_STREAM, .ai_flags = AI_CANONNAME }, *ai;
+	struct addrinfo hint = { .ai_socktype = type, .ai_flags = AI_CANONNAME };
 	char ps[16];
 	snprintf(ps, sizeof ps, "%d", port);
 #ifdef _WIN32
 	static WSADATA up;   /* once; the process's end cleans up */
 	int e = up.wVersion ? 0 : WSAStartup(MAKEWORD(2, 2), &up);
-	if (e) { snprintf(c->err, sizeof c->err, "Winsock: %s", say(e)); return -1; }
+	if (e) { snprintf(err, n, "Winsock: %s", say(e)); return -1; }
 #endif
-	if (getaddrinfo(host, ps, &hint, &ai)) { snprintf(c->err, sizeof c->err, "unknown host %s", host); return -1; }
+	if (getaddrinfo(host, ps, &hint, ai)) { snprintf(err, n, "unknown host %s", host); return -1; }
+	return 0;
+}
+
+int net_known(const char *host, char *err, size_t n)
+{
+	struct addrinfo *ai;
+	if (addrs(host, 0, SOCK_STREAM, &ai, err, n)) return -1;
+	freeaddrinfo(ai);
+	return 0;
+}
+
+/* MC-SQLR's CLNT_UCAST_INST, as SqlClient's SSRP: one datagram each way,
+   waited for in place as getaddrinfo's DNS round trip just before it is;
+   the reply is ";"-separated pairs, the TCP port after "tcp" */
+int net_browse(const char *host, int port, const char *inst, char *err, size_t n)
+{
+	struct addrinfo *ai;
+	char q[34], r[1100];
+	int qn = snprintf(q, sizeof q, "\x04%s", inst) + 1, k = -1;
+	if (qn > (int)sizeof q) { snprintf(err, n, "%s: an instance name has at most 32 bytes (MC-SQLR)", inst); return -1; }
+	if (addrs(host, port, SOCK_DGRAM, &ai, err, n)) return -1;
+#ifdef _WIN32
+	SOCKET s = socket(ai->ai_family, SOCK_DGRAM, 0);
+	WSAPOLLFD p = { .fd = s, .events = POLLIN };
+	if (s != INVALID_SOCKET && !connect(s, ai->ai_addr, (int)ai->ai_addrlen) && send(s, q, qn, 0) == qn && WSAPoll(&p, 1, BROWSE_MS) > 0) k = recv(s, r, sizeof r - 1, 0);
+	if (s != INVALID_SOCKET) closesocket(s);
+#else
+	int s = socket(ai->ai_family, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+	struct pollfd p = { .fd = s, .events = POLLIN };
+	/* the loop's SIGCHLD cuts poll short: wait on for the time left */
+	long long end = loop_now() + BROWSE_MS * 1000000LL;
+	int w = 0;
+	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn)   /* the clock read once a round: never a negative timeout (PR 210's review) */
+		for (long long left; (left = end - loop_now()) > 0 && (w = poll(&p, 1, (int)(left / 1000000))) < 0 && errno == EINTR;);
+	if (w > 0) k = (int)recv(s, r, sizeof r - 1, 0);
+	if (s >= 0) close(s);
+#endif
+	freeaddrinfo(ai);
+	/* 0x05, the length (2 bytes, little-endian), the text */
+	int len = k >= 3 && r[0] == 5 ? (unsigned char)r[1] | (unsigned char)r[2] << 8 : -1;
+	if (len < 0 || len > k - 3) { snprintf(err, n, "the SQL Browser on %s did not answer for %s", host, inst); return -1; }
+	r[3 + len] = 0;
+	for (char *a = r + 3, *v, *e; (v = strchr(a, ';')) && (e = strchr(v + 1, ';')); a = e + 1) {
+		const char *p = v + 1;
+		long tcp = v - a == 3 && !strncmp(a, "tcp", 3) ? match_num(&p, e) : 0;
+		if (tcp > 0 && tcp < 65536 && p == e) return (int)tcp;
+	}
+	snprintf(err, n, "%s\\%s takes no TCP connections (SQL Server Configuration Manager turns them on)", host, inst);
+	return -1;
+}
+
+int net_open(Net *c, const char *host, int port, int trust)
+{
+	*c = (Net){ .fd = -1 };
+	struct addrinfo *ai;
+	if (addrs(host, port, SOCK_STREAM, &ai, c->err, sizeof c->err)) return -1;
 	/* a dotless name grows its domain, as FreeTDS's tds_get_spn: Kerberos knows the server by it */
 	snprintf(c->name, sizeof c->name, "%s", !strchr(host, '.') && ai->ai_canonname && strchr(ai->ai_canonname, '.') ? ai->ai_canonname : host);
 #ifdef _WIN32
