@@ -1,0 +1,7 @@
+* a [50%] [0/0]
+:PROPERTIES:
+:COOKIE_DATA: todo recursive
+:END:
+** TODO b
+*** DONE c
+** NEXT d

@@ -160,10 +160,13 @@ static const char *const MTOK[] = { "ma", "mb", "m'", "m`", "m<", "m>", "m\"", "
 /* first these, each once: what random sequences reach too rarely (PR 116's
    review): an undo's '[ and one inside Insert, '] of an exclusive yank from column 0,
    ~ and r, gv with one end or none, a bare ',
-   '{ '( at the ends, m[ m], Enter at column 0 of an indented line, [( and ]) as jumps */
+   '{ '( at the ends, m[ m], Enter at column 0 of an indented line, [( and ]) as jumps,
+   a second CTRL-O after the list dropped an entry before its index (cleanup_jumplist),
+   the wanted column after guu and CTRL-V Esc on a Tab,
+   an undo marking the jump (u_undoredo()) */
 static const char *const MFIX[] = { "Gicd\x0fuef\x1b`]", "jvjy`]", "jy0`]", "jjyl`]", "yjrx`]", "jm<gvd", "jm>gvd", "m<jm>gvd",
                                     ":'\r", ":'\rx", "'{", "`(", "G'}", "G`)", "jwm[gg`[", "jjm]gg`]", "jwma0i\r\x1b`a", "jwma0li\r\x1b`a", "jjixy\x1bggyyu`[", "Ggg7jdd\x0f", "Ggg6jdj\x0f",
-                                    "j6l[(``", "j6l])``" };
+                                    "j6l[(``", "j6l])``", "3G5G3G5G\x0f\x0f", "5Gguuggj", "5Gl\x16j\x1bk", "oab\x1bicd\x0fu\x1b", "}ddu\x0f", "Gxu''" };
 static void marks(char *k)
 {
 	static unsigned fixed;
@@ -226,7 +229,8 @@ static const char *const FTOK[] = { "zo", "zc", "za", "zR", "zM", "2zc", "2zo", 
    blank line inside one, Visual zo over a nested fold, >>, the motions
    that open one (b f ) ( [{ ][ ?), but not after Insert's CTRL-O or from a
    macro (stuffed), u included; u after p or P over a closed fold; o below one; a
-   fold the edit before made; a mark jump that stays put */
+   fold the edit before made; a mark jump that stays put; folds per
+   window across frames (CTRL-W T, gt) */
 static const char *const FFIX[] = { "3G\1zc\1ix\033\1j", "3G\1zc\1x\1u\1j", "5G\1zo\1x\1zc\1u\1j", "zM\1""5G\1Vj\1zo\1""5G\1j",
                                     "5G\1zc\1}", "5G\1zc\1{", "8G\1{", "2G\1""2zc\1}", "j\1zc\1>>\1j", "yy\1j\1zc\1p\1u",
                                     "yy\1""3G\1zc\1P\1u", "j\1zc\1""9G\1zc\1k\1dd\1u", "zM\1""9G\1b\1j",
@@ -234,7 +238,8 @@ static const char *const FFIX[] = { "3G\1zc\1ix\033\1j", "3G\1zc\1x\1u\1j", "5G\
                                     "j\1zc\1i\x0fzc\033\1j", "j\1zc\1qal\1q\1zc\1@a\1j", "zM\1?b\r\1j", "j\1zc\1ox\033\1j", "3G$\1zc\1?b\r",
                                     "Oint q() {\r}\033\1zc\1k",
                                     "j\1ma\1zc\1`a\1j", "j\1x\1zc\1qau\1q\1\x12\1zc\1@a\1j",
-                                    "3G\1x\1x\1zc\1qau\1q\1zc\1@a\1j", "j\1x\1qau\1q\1\x12\1zc\1@a\1j" };
+                                    "3G\1x\1x\1zc\1qau\1q\1zc\1@a\1j", "j\1x\1qau\1q\1\x12\1zc\1@a\1j",
+                                    "2G\1\x17s\1\x17T\1zc\1gt\1j", "2G\1\x17s\1\x17T\1zc\1gt\1j\1gt\1j", "2G\1zc\1\x17s\1\x17T\1zo\1gt\1j" };
 static void foldkeys(char *k)
 {
 	static unsigned fixed;

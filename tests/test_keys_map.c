@@ -128,8 +128,8 @@ int main(void)
 	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
 	CHECK(!strncmp(e.msg, "debug: ", 7));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
-	feed(&e, ":Connect dev\r");
-	CHECK(!strncmp(e.msg, "sql: no connections file", 24));
+	feed(&e, ":Connect 127.0.0.1:1\r");
+	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */
 	/* SPC i s, the snippet picker, also in Visual mode (around the area);
 	   no other map there: Space is its motion */
 	feed(&e, " is");
@@ -530,6 +530,19 @@ int main(void)
 	core_draw(&d, first, &gf);
 	CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y"));
 	grid_free(&gf);
+	core_free(&d);
+	unlink(path);
+	/* a move onto a Tab leaves w_virtcol as it was (coladvance()), so the
+	   curswant a window option sets is the Tab's last cell: in nvim 0.12
+	   4G 4H :set wrap j ends on 5,7 (measured) */
+	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	fd = mkstemp(path);
+	static const char tab[] = "a\nb\nc\n\t \nabcdefghijkl 5\nabcdefghijkl 6\n";
+	CHECK(fd >= 0 && write(fd, tab, sizeof tab - 1) == sizeof tab - 1 && !close(fd) && !core_open(&d, path));
+	for (const char *k = "4G4H"; *k; k++) keys_input(&d, *k, 0), core_update(&d);
+	core_set_wrap(&d, 1);
+	keys_input(&d, 'j', 0);
+	CHECK(d.win->line == 4 && d.win->col == 7);
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

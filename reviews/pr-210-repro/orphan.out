@@ -1,0 +1,16 @@
+  after it: 1434 free
+caught        sql: the Browser's port not used for the connect (test_sql): tests/test_sql.c:300: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", 
+  after it: 1434 busy, 1 orphan test_sql
+caught        sql: the Browser asked on another port (test_sql): tests/test_sql.c:220: CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsock
+  after it: 1434 busy, 1 orphan test_sql
+caught        sql: a failed browse leaves fd 0 to close (test_sql): tests/test_sql.c:220: CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !gets
+  after it: 1434 busy, 1 orphan test_sql
+unplanted:
+tests/test_sql.c:220: CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsockname(u, (struct sockaddr *)&a, &al)) failed
+FAIL test_sql
+orphans killed; unplanted again:
+0
+  after it: 1434 free
+caught        sql: the Browser asked on another port (test_sql): tests/test_sql.c:300: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "master", 1) && !run(&d, T
+caught        sql: a failed browse leaves fd 0 to close (test_sql): tests/test_sql.c:311: CHECK(fcntl(0, F_GETFD) >= 0) failed
+each from a clean start

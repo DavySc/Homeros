@@ -986,7 +986,7 @@ static void draw_pop(Editor *e, Grid *g)
 	Win *p = e->pop;
 	if (!p) return;
 	if (e->win != core_popat.w || e->win->buf != core_popat.b || e->win->line != core_popat.line || e->win->col != core_popat.col) {
-		core_float(e, NULL, 0, 0);
+		core_float(e, NULL, 0, 0, NULL);
 		return;
 	}
 	for (int r = 0; r < p->h; r++)

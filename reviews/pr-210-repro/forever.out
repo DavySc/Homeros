@@ -1,0 +1,3 @@
+poll #1: timeout 999 ms
+poll #2: timeout -2 ms  <- negative: poll(2) waits for ever
+net_browse: -1

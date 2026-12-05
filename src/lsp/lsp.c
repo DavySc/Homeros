@@ -22,6 +22,7 @@
 #include "json.h"
 #include "loop.h"
 #include "lsp.h"
+#include "sqlfmt.h"
 #include "syntax.h"
 
 static const char *const lean_argv[] = { "lake", "serve", NULL };
@@ -46,6 +47,11 @@ static const char *const slang_roots[] = { ".git", ".slang", NULL };
    references, 425 MB against 519 (research/csharp.md) */
 static const char *const csls_argv[] = { "csharp-ls", NULL };
 static const char *const csls_roots[] = { ".git", NULL };
+/* Davy's Bombus, built in (sqlfmt.h): no process; its findings when the
+   file opens, is saved and 400 ms after a change, as its VS Code
+   extension shows them; no roots: one per folder */
+static const char *const bombus_argv[] = { "bombus", NULL };
+static const char *const no_roots[] = { NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -54,6 +60,7 @@ static const LspServer table[] = {
 	{ "cs", "csharp", csls_argv, csls_roots, 0 },
 	{ "systemverilog", "systemverilog", slang_argv, slang_roots, 0 },
 	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
+	{ "sql", "sql", bombus_argv, no_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -64,7 +71,7 @@ typedef struct { LspDiag *v; int n, cap; long ver; } Set;   /* ver: the version 
    while the document was version v. */
 typedef struct { size_t l, c; } Pos;
 typedef struct { long v; Pos s, e, i; } Ed;
-enum { LOG = 4096 };
+enum { LOG = 4096, EDITS = 8 };
 
 typedef struct Srv {
 	const LspServer *def;
@@ -100,6 +107,7 @@ struct LspDoc {
 };
 
 static Srv *srvs;
+static int builtin(const Srv *s) { return s->def->argv == bombus_argv; }
 void (*lsp_tap)(int out, const char *msg, size_t n);
 /* lsp_send's requests waiting for their answers */
 typedef struct Raw { Srv *s; long id; LspRawFn fn; void *ctx; struct Raw *link; } Raw;
@@ -217,6 +225,7 @@ static int put_text(const Text *t)
 }
 
 static void cancel(LspDoc *d, long *id);
+static void clear(Set *v);
 
 /* The semantic tokens of d's text as sent, the last request cancelled
    (Neovim's semantic_tokens: a new version, a new request).  No 200 ms
@@ -236,8 +245,20 @@ static void tokens(LspDoc *d)
 	send(d->s);
 }
 
+/* Bombus's findings on d's text as it is now (the built-in server) */
+static void lint(void *ctx)
+{
+	LspDoc *d = ctx;
+	LspDiag *v;
+	int n = sqlfmt_check(d->t, &v);
+	clear(&d->diag);
+	if (n >= 0) free(d->diag.v), d->diag = (Set){ v, n, n, d->ver };
+	core_changed = 1;
+}
+
 static void open_doc(LspDoc *d)
 {
+	if (builtin(d->s)) { lint(d); return; }
 	begin("textDocument/didOpen");
 	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\",\"languageId\":\"%s\",\"version\":%ld,\"text\":\"",
 	         d->uri, d->s->def->lang, d->ver);
@@ -253,7 +274,7 @@ static void start(Srv *s)
 	s->in.n = s->held.n = 0;
 	s->next = 1;
 	s->work = -1;
-	s->proc = proc_spawn((char *const *)s->def->argv, s->root, out, s);
+	s->proc = builtin(s) ? -1 : proc_spawn((char *const *)s->def->argv, s->root, out, s);
 	if (s->proc < 0) return;
 	char *u = uri(s->root);
 	o.n = 0;
@@ -263,7 +284,7 @@ static void start(Srv *s)
 	/* Lean: incremental diagnostics (else 420 MB of JSON, measured in
 	   kittymax) and widgets (the infoview, package 14); $/progress for the
 	   status line (lualine's lsp_status) */
-	str_lit(&o, "\",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true},"
+	str_lit(&o, "\",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
 	        "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"synchronization\":{\"didSave\":true},"
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"
@@ -279,9 +300,11 @@ static void start(Srv *s)
 
 static void gpoke(const LspDoc *d);
 
+static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); }
+
 static void clear(Set *v)
 {
-	for (int i = 0; i < v->n; i++) free(v->v[i].msg);
+	for (int i = 0; i < v->n; i++) dfree(&v->v[i]);
 	v->n = 0;
 }
 
@@ -341,7 +364,7 @@ static void shift_set(Set *v, size_t pos, size_t ndel, size_t nins)
 	int k = 0;
 	for (int i = 0; i < v->n; i++)
 		if (shift(&v->v[i], pos, ndel, nins)) v->v[k++] = v->v[i];
-		else free(v->v[i].msg);
+		else dfree(&v->v[i]);
 	if (k != v->n) core_changed = 1;
 	v->n = k;
 }
@@ -371,7 +394,7 @@ LspDoc *lsp_open(const char *path, const Text *t)
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
 		start(s);
-		if (s->proc < 0) { free(root); free(s); free(d); free(u); return NULL; }
+		if (s->proc < 0 && !builtin(s)) { free(root); free(s); free(d); free(u); return NULL; }
 		s->link = srvs; srvs = s;
 	} else free(root);
 	d->s = s; d->uri = u; d->t = t;
@@ -393,6 +416,7 @@ void lsp_close(LspDoc *d)
 {
 	if (!d) return;
 	Srv *s = d->s;
+	if (builtin(s)) loop_timer(lint, d, -1);
 	begin("textDocument/didClose");
 	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
 	end(s);
@@ -420,10 +444,16 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 {
 	if (!d) return;
 	d->t = t;
+	/* Bombus's findings are made again 400 ms after the command (chg.n
+	   counts its edits): past a few edits they are dropped, not moved, as
+	   moving every finding through each edit of a :%s costs edits times
+	   findings (PR 214's review: 499 ms against 27 on sp_Blitz.sql) */
+	if (builtin(d->s) && ++d->chg.n > EDITS) { clear(&d->diag); return; }
 	shift_set(&d->diag, pos, ndel, nins);
 	shift_set(&d->prog, pos, ndel, nins);
 	shift_set(&d->done, pos, ndel, nins);
 	shift_set(&d->tok, pos, ndel, nins);
+	if (builtin(d->s)) return;
 	Ed e = { d->ver, { 0, 0 }, { 0, 0 }, { 0, 0 } };
 	where(t, pos, &e.s.l, &e.s.c);
 	where(t, pos + ndel, &e.e.l, &e.e.c);
@@ -461,6 +491,9 @@ void lsp_flush(LspDoc *d)
 {
 	if (!d || !d->chg.n) return;
 	d->ver++;
+	/* Bombus's extension checks 400 ms after the last change (a check
+	   of a 585 KB script takes 34 ms: too long for every key) */
+	if (builtin(d->s)) { d->chg.n = 0; loop_timer(lint, d, 400); return; }
 	begin("textDocument/didChange");
 	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\",\"version\":%ld},\"contentChanges\":[", d->uri, d->ver);
 	if (d->bad) {
@@ -478,6 +511,7 @@ void lsp_saved(LspDoc *d)
 {
 	if (!d) return;
 	lsp_flush(d);
+	if (builtin(d->s)) { loop_timer(lint, d, -1); lint(d); return; }   /* the extension's onDidSave */
 	begin("textDocument/didSave");
 	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
 	end(d->s);
@@ -506,9 +540,11 @@ static int current(const LspDoc *d, long ver) { return ver == d->ver && !d->chg.
 
 /* --- receiving ------------------------------------------------------------- */
 
+/* string i decoded, or number i's digits (a diagnostic's code), malloc'd;
+   NULL for anything else */
 static char *str(const char *m, int i)
 {
-	if (i < 0 || tk[i].type != 's') return NULL;
+	if (i < 0 || (tk[i].type != 's' && !(tk[i].type == 'p' && strchr("-0123456789", m[tk[i].a])))) return NULL;
 	char *b = malloc(tk[i].z - tk[i].a + 1);
 	if (b) json_str(m, tk, i, b);
 	return b;
@@ -556,6 +592,27 @@ static int cmp(const void *x, const void *y)
 	return (a->a > b->a) - (a->a < b->a);
 }
 
+/* open_float()'s lines for relatedInformation arr: vim.fs.basename() of
+   the place's file, its start's line and UTF-16 column from 1, the
+   message; NULL for none */
+static char *related(const char *m, int arr)
+{
+	Str o = { 0 };
+	for (int k = 0, e; (e = json_at(tk, arr, k)) >= 0; k++) {
+		int l = json_get(m, tk, e, "location"), st = json_get(m, tk, json_get(m, tk, l, "range"), "start");
+		char *u = str(m, json_get(m, tk, l, "uri")), *f = u ? lsp_fname(u) : NULL, *msg = str(m, json_get(m, tk, e, "message"));
+		/* vim.uri_to_fname() keeps a URI of another scheme */
+		const char *p = f ? f : u ? u : "", *b = strrchr(p, '/');
+		b = b ? b + 1 : p;
+		int bad = str_addf(&o, "%s%s:%ld:%ld: %s", k ? "\n" : "", b, json_int(m, tk, json_get(m, tk, st, "line")) + 1,
+		                   json_int(m, tk, json_get(m, tk, st, "character")) + 1, msg ? msg : "");
+		free(u); free(f); free(msg);
+		if (bad) { o.n = 0; break; }
+	}
+	if (!o.n) str_free(&o);
+	return o.n ? o.s : NULL;
+}
+
 /* A set of ranges for version ver of d from array arr: replaces v, or
    with add (Lean's incremental diagnostics) extends it.  The server goes
    through the versions in order, so nothing older than ver comes again:
@@ -581,7 +638,7 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		}
 		Pos a = pos(m, json_get(m, tk, r, "start")), z = pos(m, json_get(m, tk, r, "end"));
 		int point = !before(a, z), f = json_get(m, tk, json_get(m, tk, e, "fullRange"), "end");
-		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), NULL };
+		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL };
 		g.z = point ? g.a : byte(d, &z, ver, 1);
 		/* all of it deleted since; a range past its line's end only
 		   becomes a point there (LSP: a column past the end is the end) */
@@ -591,6 +648,9 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		if (g.fz < g.z) g.fz = g.z;
 		if (g.sev < 1 || g.sev > 4) g.sev = 1;
 		g.msg = str(m, json_get(m, tk, e, "message"));
+		g.code = str(m, json_get(m, tk, e, "code"));
+		g.k = v->n;
+		g.rel = related(m, json_get(m, tk, e, "relatedInformation"));
 		v->v[v->n++] = g;
 	}
 	if (v->n > 1) qsort(v->v, (size_t)v->n, sizeof *v->v, cmp);
@@ -667,7 +727,7 @@ static void decode(LspDoc *d, const char *m, int arr)
 		pb += lsp_u16_byte(b + pb, n - pb, c - pc);
 		pc = c;
 		size_t a = ls + pb, z = a + lsp_u16_byte(b + pb, n - pb, (size_t)v[2]);
-		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], NULL };
+		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL };
 	}
 }
 

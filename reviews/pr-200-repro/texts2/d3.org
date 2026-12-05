@@ -1,0 +1,5 @@
+- [ ] a
+  :LOGBOOK:
+ - [X] x
+  :END:
+- [ ] b
