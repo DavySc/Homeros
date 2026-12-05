@@ -57,6 +57,18 @@ void tools_dash(struct Editor *e, long long start_ns);
    buffer is in a window every write does too (focus's runner).  0 ok, -1
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
+/* SPC m m (sub NULL), :CMake sub (Davy's my-nvim, lua/config/cmake.lua
+   and ftplugin/cpp.lua): "build" (or ""; configuring first without
+   build/CMakeCache.txt), "configure" (cmake -S . -B build with the build
+   type and compile_commands.json, -G Ninja for a new build directory when
+   ninja is on $PATH), "clean", "type" (a picker of the four build types,
+   then configure; Debug at first, per project), "info", for the project:
+   the topmost directory of the unbroken chain of CMakeLists.txt above the
+   buffer.  They run as tools_make does, in that directory.  Outside a
+   project SPC m m compiles the file alone (gcc/clang/cl, C23 or C++23,
+   warnings, -g) into a binary under stdpath("state")/cpp.  0 ok, -1 msg
+   set. */
+int  tools_cmake(struct Editor *e, const char *sub);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */
 const char *tools_make_last(void);
