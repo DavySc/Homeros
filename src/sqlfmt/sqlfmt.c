@@ -95,7 +95,7 @@ int sqlfmt_check(const Text *t, LspDiag **v)
 		else str_addz(&m, f[i].msg);
 		if (f[i].fix) str_addf(&m, "; fix: %s", f[i].fix);
 		if (!m.s) break;
-		d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL }, n++;
+		d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;
 	}
 	bm_free_findings(NULL, f);
 	if (!d && nf) return -1;

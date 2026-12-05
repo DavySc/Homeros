@@ -29,7 +29,7 @@ sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=s
 sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? 0
 sql: a Db2 for i connection is dialled (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2) {~if (0) {
 sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_OPT_DB2~d == 'd' ? 0
-sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL }, n++;
+sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;
 sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? BM_OPT_DB2
 sql: a buffer gets the dialect of another buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return~if (b && (b->text == t || 1)) return
 lsp: the eighth edit of a command drops the findings (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n >= EDITS
