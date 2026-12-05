@@ -21,7 +21,7 @@ typedef struct { uint32_t kind, thread, frame, roots, most, tag; uint64_t first;
 
 /* name: the function's, cut to fit (empty: none known); module, file: the ends of their paths that fit. */
 typedef struct { uint64_t addr; uint32_t line; char name[92], module[32], file[256]; } AskFrame;
-typedef struct { ViewRow row; char value[128], type[64]; } AskRow;
+typedef struct { ViewRow row; uint64_t parts; char value[128], type[64]; } AskRow;   /* parts: the rows it opens into (view_parts) */
 enum { ASK_MOST = 64 };   /* frames or rows in one answer, where the room allows them */
 
 /* The answer to the ask of n bytes, written to out (aligned for a uint64_t); its length, which is at most cap (as many whole

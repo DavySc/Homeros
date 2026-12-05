@@ -359,14 +359,14 @@ int main(void)
 	for (uint32_t i = 0; i < sizeof below / sizeof *below; i += 1) {
 		EvalShape s = eval_shape(below[i].type);
 		ViewRow row = child("x", s, 77, below[i].i, 3);
-		if (children(s) != below[i].count || (below[i].want && (strcmp(row.text, below[i].want) || row.parent != 77 || row.child != below[i].i || row.depth != 3 || row.label != 1)))
-			printf("test_eval: a row of type %u opens into %llu rows, number %llu is %s: not %llu and %s\n", i, (unsigned long long)children(s), (unsigned long long)below[i].i, row.text, (unsigned long long)below[i].count, below[i].want ? below[i].want : "none"), failed = 1;
+		if (view_parts(s) != below[i].count || (below[i].want && (strcmp(row.text, below[i].want) || row.parent != 77 || row.child != below[i].i || row.depth != 3 || row.label != 1)))
+			printf("test_eval: a row of type %u opens into %llu rows, number %llu is %s: not %llu and %s\n", i, (unsigned long long)view_parts(s), (unsigned long long)below[i].i, row.text, (unsigned long long)below[i].count, below[i].want ? below[i].want : "none"), failed = 1;
 	}
 	static View opens;   /* VIEW_OPEN rows open and no more; an open one closes */
 	ViewRow one = {0};
 	for (one.child = 0; one.child <= VIEW_OPEN; one.child += 1) if (view_toggle(&opens, &one) != (one.child < VIEW_OPEN)) printf("test_eval: opening row %llu of %d is %s\n", (unsigned long long)one.child, VIEW_OPEN, one.child < VIEW_OPEN ? "refused" : "taken"), failed = 1;
 	one.child = 7;
-	if (opens.count != VIEW_OPEN || !view_toggle(&opens, &one) || opens.count != VIEW_OPEN - 1 || opened(&opens, 0, 7) != opens.count || opened(&opens, 0, 8) == opens.count) printf("test_eval: closing a row of a full table leaves %u open\n", opens.count), failed = 1;
+	if (opens.count != VIEW_OPEN || !view_toggle(&opens, &one) || opens.count != VIEW_OPEN - 1 || view_opened(&opens, 0, 7) != opens.count || view_opened(&opens, 0, 8) == opens.count) printf("test_eval: closing a row of a full table leaves %u open\n", opens.count), failed = 1;
 	char parent[VIEW_TEXT];   /* a row whose text has no room is empty: cut off it would be another expression */
 	for (uint32_t n = VIEW_TEXT - 6; n <= VIEW_TEXT - 4; n += 1) {
 		memset(parent, 'p', n), parent[n] = 0;
