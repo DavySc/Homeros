@@ -1,0 +1,11 @@
+:Connect ms/tempdb                    rc=0    0.1 ms  at once: sql: ms/tempdb (127.0.0.1, trust)
+                                         after: sql: ms/tempdb (127.0.0.1, trust) | status: ms/tempdb
+after F5: status ms/tempdb ✓
+:Connect mss/tempdb                   rc=-1    1.4 ms  at once: sql: mss/tempdb: no line names it, and as a host: unknown host mss
+                                         after: sql: mss/tempdb: no line names it, and as a host: unknown host mss | status: ms/tempdb ✓
+:Connect ms/tempdb                    rc=0    0.6 ms  at once: sql: ms/tempdb (127.0.0.1, trust)
+                                         after: sql: ms/tempdb (127.0.0.1, trust) | status: ms/tempdb
+second F5 (create table #t again): ── Messages ────────
+
+Completion time: 13 ms
+

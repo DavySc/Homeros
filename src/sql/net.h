@@ -26,6 +26,12 @@ typedef struct {
    psql sslmode=require; for PostgreSQL trust also takes a server without
    TLS in plain text, as sslmode=prefer: pg.c). */
 int  net_open(Net *c, const char *host, int port, int trust);
+/* host\\inst's TCP port from the SQL Browser at host:port (1434), waiting
+   up to BROWSE_MS for its answer (a firewall drops the datagram unanswered;
+   a host without a Browser refuses it at once on Linux, but takes the whole
+   wait under Wine); -1 with the reason in err */
+enum { BROWSE_MS = 1000 };
+int  net_browse(const char *host, int port, const char *inst, char *err, size_t n);
 /* 0 if host resolves, else -1 with its reason in err (as net_open's) */
 int  net_known(const char *host, char *err, size_t n);
 /* Sealed once tls.  The caller flushes once the message is queued, as

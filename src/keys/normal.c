@@ -8,6 +8,7 @@
 #include "fold.h"
 #include "k.h"
 #include "lsp.h"
+#include "str.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -1431,6 +1432,72 @@ static void nv_zet(Cmdarg *cap)
 }
 
 /* do_window(): the CTRL-W keys FEATURES.md lists */
+/* vim.diagnostic.open_float() with its defaults (Neovim 0.12's C-w d):
+   under "Diagnostics:" (Bold) the cursor line's diagnostics (scope
+   "line": the lines from its start to its end, not the end's when it
+   ends at column 0, as get_logical_pos() gives them), each "N. " and its message, the message's lines
+   after the first indented as far, " [code]" after the last; the message
+   DiagnosticFloating<severity>, the rest NormalFloat */
+static int fill(Str *f, size_t n, unsigned char face)   /* faces up to byte n */
+{
+	int bad = 0;
+	while (f->n < n) bad |= str_add(f, (const char *)&face, 1);
+	return bad;
+}
+
+static void diag_float(void)
+{
+	static Str s, f;
+	int n, k = 0;
+	const LspDiag *v = lsp_diags(B->lsp, &n);
+	long l = (long)W->line;
+	s.n = f.n = 0;
+	int bad = str_addz(&s, "Diagnostics:");
+	bad |= fill(&f, s.n, FACE_BOLD_TEXT);
+	/* open_float() keeps the server's order (k) */
+	for (int last = -1;;) {
+		const LspDiag *g = NULL;
+		for (int i = 0; i < n; i++) {
+			if (v[i].k <= last || (g && v[i].k > g->k)) continue;
+			Pos a = diag_raw(v[i].a), z = diag_raw(v[i].z);
+			/* vim.diagnostic.set()'s extmark: one ending at a line's start ends
+			   at the end of the line before */
+			if (a.lnum != z.lnum && !z.col) z.lnum--, z.col = ml_len(z.lnum);
+			if (l < a.lnum || l > z.lnum || (a.lnum != z.lnum && l == z.lnum && !z.col)) continue;
+			g = &v[i];
+		}
+		if (!g) break;
+		last = g->k;
+		size_t p = s.n;
+		bad |= str_addf(&s, "\n%d. ", ++k);
+		int pre = (int)(s.n - p - 1);
+		for (const char *m0 = g->msg ? g->msg : "", *m = m0;; m++) {
+			size_t e = strcspn(m, "\n");
+			bad |= fill(&f, s.n, 0);
+			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");   /* a later line's indent: the message's */
+			bad |= str_add(&s, m, e);
+			bad |= fill(&f, s.n, (unsigned char)(FACE_DIAG_FLOAT_ERROR + g->sev - 1));
+			if (!m[e]) break;
+			bad |= str_add(&s, "\n", 1);
+			m += e;
+		}
+		if (g->code) bad |= str_addf(&s, " [%s]", g->code);
+		/* its related places: the file:line:col up to the first ": " */
+		for (const char *r = g->rel; r && *r; r += *r == '\n') {
+			size_t e = strcspn(r, "\n"), c = 0;
+			while (c + 1 < e && (r[c] != ':' || r[c + 1] != ' ')) c++;
+			bad |= str_addf(&s, "\n%*s", pre, "");
+			bad |= fill(&f, s.n, 0);
+			bad |= str_add(&s, r, c);
+			bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);
+			bad |= str_add(&s, r + c, e - c);
+			r += e;
+		}
+	}
+	bad |= fill(&f, s.n, 0);
+	if (k && !bad) core_float(E, s.s, s.n, 0, (const unsigned char *)f.s);
+}
+
 static void nv_window(Cmdarg *cap)
 {
 	int c = cap->nchar;
@@ -1474,6 +1541,7 @@ static void nv_window(Cmdarg *cap)
 	case '>': core_resize(E, 1, n1, 0); break;
 	case '<': core_resize(E, 1, -n1, 0); break;
 	case '|': core_resize(E, 1, n, 1); break;
+	case 'd': case 4: diag_float(); break;
 	default: r = -1;
 	}
 	/* win_goto() and win_exchange(): Visual mode ends in the window left when the buffer

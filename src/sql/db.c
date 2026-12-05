@@ -1,9 +1,9 @@
 #include "db.h"
 
-int db_open(Db *d, int pg, const char *host, int port, const char *user, const char *pass, const char *db, int trust)
+int db_open(Db *d, int pg, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
 {
 	d->pg = pg;
-	return pg ? pg_open(&d->g, host, port, user, pass, db, trust) : tds_open(&d->t, host, port, user, pass, db, trust);
+	return pg ? pg_open(&d->g, host, port, user, pass, db, trust) : tds_open(&d->t, host, port, inst, user, pass, db, trust);
 }
 int db_query(Db *d, const char *sql) { return d->pg ? pg_query(&d->g, sql) : tds_batch(&d->t, sql); }
 int db_cancel(Db *d) { return d->pg ? pg_cancel(&d->g) : tds_cancel(&d->t); }
