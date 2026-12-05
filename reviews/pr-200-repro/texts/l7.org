@@ -1,0 +1,10 @@
+ - a
+   body a
+
+ - b
+
+   para b
+ - c
+
+
+after

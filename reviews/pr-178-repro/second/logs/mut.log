@@ -1,0 +1,13 @@
+ 0 rr: bpara: no shortcut on a blank line before           differs on    0 of 4500 texts  
+ 1 rr: bpara: no margin line                               differs on    2 of 4500 texts  c00945.org | tree: 160 error No match for fuzzy expression: ttps://x.org/a | mutant: 160 error No link found
+ 2 rr: bpara: start reached is not checked for a separator differs on    0 of 4500 texts  
+ 4 rr: lines: a last partial line not counted              differs on   18 of 4500 texts  b00562.org | tree: 113 link https //x.org/a | mutant: 113 error No link found
+ 5 rr: global: forward half dropped                        differs on   71 of 4500 texts  b00367.org | tree: 65 error No match for fuzzy expression: ́https://x.org/a | mutant: 65 error No link found
+ 7 rr: global: forward lines from the line's start         differs on    0 of 4500 texts  
+ 8 rr: global: backward lines to the line's start          differs on   18 of 4500 texts  b00562.org | tree: 113 link https //x.org/a | mutant: 113 error No link found
+ 9 rr: cookies: colours fold start:                        differs on    0 of 4500 texts  
+10 rr: cookies: parser folds no start:                     differs on    0 of 4500 texts  
+18 rr: title: text glued to the keyword is a title         differs on    1 of 4500 texts  b00928.org | tree: 89 error No match for fuzzy expression: Lattice | mutant: 89 goto 241
+20 rr: title: tags end not given                           differs on    3 of 4500 texts  b00239.org | tree: 26 offer | mutant: 26 tags
+22 rr: none: any last element                              differs on    0 of 4500 texts  
+24 rr: itag: checkbox part of the tag                      differs on    0 of 4500 texts  

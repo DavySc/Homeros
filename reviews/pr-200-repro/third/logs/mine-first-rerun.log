@@ -1,0 +1,44 @@
+caught wrep marker inside span | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD shift: keyword-end space /home/claude/logs/mut/org.c: In function ‘shift’: /home/claude/logs/mut/org.c:3633:31: error: variable ‘k’ set but not used [-Werror=unused-but-set-variable]  3633 |         size_t l = hlevel(h), k, t;       |                               ^ cc1: all warnings being treated as errors 
+NOAPPLY 0 priority: digits value
+NOAPPLY 0 priority: space after cookie removed
+caught move: newline at text end | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught move: sibling below deeper skipped | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED move: trailing newline after insert | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught move up: lower-level stop | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 todo_stats: percent of zero
+NOAPPLY 0 todo_stats: cookie only when differs
+caught has_word: word boundary after | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught todo_stats: done counted | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught insert_heading: blank kept before next | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED insert_heading: done sibling gives TODO | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught insert_heading: stats after todo | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 toggle_heading: comment lines skipped
+caught lfinish: back to first less indented | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 lstruct: end candidates of text lines
+caught lstruct: drawer skipped going down | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught fix_box: deepest first | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED fix_box: dash from mixed | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught fix_bul: counter | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught fix_item_end: parent ind + 2 | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 indent_to: spaces before tab removed
+NOAPPLY 0 apply: block lines skipped in min
+NOBUILD apply: body floor /home/claude/logs/mut/org.c: In function ‘apply_struct’: /home/claude/logs/mut/org.c:4166:29: error: variable ‘m’ set but not used [-Werror=unused-but-set-variable]  4166 |                 long delta, m = 0;       |                             ^ cc1: all warnings being treated as errors 
+caught box_count: todo COOKIE_DATA | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught box_count: container item children | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD box_count: list counted once org.c: In function ‘box_count’: /home/claude/logs/mut/org.c:4246:35: error: variable ‘L’ set but not used [-Werror=unused-but-set-variable]  4246 |                         size_t j, L, q = blanks(p), u = q, v, cb;       |                                   ^ cc1: all warnings being treated as errors 
+caught toggle_box: ref from first | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught toggle_box: heading range | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught toggle_box: blocked only above | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught in_item: list end pair | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught insert_item: blank count from next | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 insert_item: text past item end pulled
+caught insert_item: swap keeps cursor | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught insert_item: cut leading blanks | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught insert_item: new bullet length | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org_struct: error resets cursor | tests/test_org.c:2358: CHECK(o && steps(o, b, m, sizeof b, todos[i].pos, todos[i].dirs) >= 0) failed
+caught same-level: stop at shallower | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught up-heading: before first | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD at_table: M in table /home/claude/logs/mut/org.c:4309:12: error: ‘at_table’ defined but not used [-Werror=unused-function]  4309 | static int at_table(size_t p)   /* org-at-table-p */       |            ^~~~~~~~ cc1: all warnings being treated as errors 
+caught star on item | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught meta_end full: clock lines | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed

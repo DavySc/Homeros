@@ -1,0 +1,11 @@
+* a
+  SCHEDULED: <2026-11-20 Fri>
+  :PROPERTIES:
+  :ORDERED: t
+  :END:
+  - [ ] one
+  - [X] two
+  - [ ] three
+* b [/]
+- [X] x
+- [ ] y
