@@ -92,7 +92,7 @@ sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~
 sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
-sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !*o->pass && strcmp(o->user, "-"))~if (0)
+sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-"))~if (0)
 sql: [IPv6] keeps its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *h = a[2] + (a[2][0] == '[')~char *h = a[2] + 0
 specs: SqlSess's cancelled run goes on with its batches~specs~find design/specs -name '*.cfg' ! -name SqlSess_ok.cfg -delete~design/specs/SqlSess_ok.cfg~Variant = "ok"~Variant = "keep"
 sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	drop(s);   /* the server ends the session~	(void)0;   /* the server ends the session

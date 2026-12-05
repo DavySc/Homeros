@@ -1,0 +1,5 @@
+3. [ ] [ ] ::
+ * [-] [/] [1/2] [ ]x
+   more [X] text
+  1. word
+   more [X] text

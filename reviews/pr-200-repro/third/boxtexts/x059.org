@@ -1,0 +1,5 @@
+1) tag ::  [@5]  [ ]x
+ * [X] word [/]
+  1. [ ]x two words [X]
+   more [X] text
+  - [-] [1/2] [50%] [/]
