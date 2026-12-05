@@ -12,7 +12,7 @@ _Static_assert((int)TDS_READY == (int)PG_READY && (int)TDS_BUSY == (int)PG_BUSY
 
 typedef struct { int pg; union { Tds t; Pg g; }; } Db;
 
-int  db_open(Db *d, int pg, const char *host, int port, const char *user, const char *pass, const char *db, int trust);
+int  db_open(Db *d, int pg, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust);
 int  db_query(Db *d, const char *sql);
 int  db_cancel(Db *d);
 int  db_pending(const Db *d);

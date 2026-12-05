@@ -1,0 +1,11 @@
+:Connect sql trust                    rc=0   14.1 ms  at once: sql: sql (sql, trust): its databases come in the picker
+                                         after: sql: no connections file C:\users\root\AppData\Local\Temp/p207lgdibW\homeros/sql (src/sql/README.md) | status: sql
+picker: [sql] [sql/master] [sql/model] [sql/msdb] [sql/tempdb] 
+:Connect sql,1433/tempdb              rc=0    0.1 ms  at once: sql: sql,1433/tempdb (sql)
+                                         after: sql: sql,1433/tempdb (sql) | status: sql,1433/tempdb
+after F5: msg sql: sql,1433/tempdb (sql) | status sql,1433/tempdb
+results:
+── Messages ────────
+TLS: certificate verify failed (certificate: self-signed certificate)
+
+picker: [sql] [sql/master] [sql/model] [sql/msdb] [sql/tempdb] [sql,1433] 

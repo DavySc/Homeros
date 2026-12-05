@@ -1,0 +1,6 @@
+mine: no change (must pass)~test TESTS=sql_editor~~src/sql/net.c~/* 0x05, the length (2 bytes, little-endian), the text */~/* 0x05, the length (2 bytes, little-endian), the text  */
+sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp && !*name && !(all && hosts.n)) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp && !*name && !(all && hosts.n)) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
+sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n)) {~if (!fp && !(all && hosts.n)) {
+sql: a host typed again with trust keeps its old word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
+sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = tr || !strcmp(x, "trust");
+sql: no connections file said over a host list (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n))~if (!fp && !*name)
