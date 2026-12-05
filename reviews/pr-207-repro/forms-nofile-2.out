@@ -1,0 +1,84 @@
+:Connect 127.0.0.1                    rc=0   82.9 ms  at once: sql: 127.0.0.1: a Windows login needs Windows
+                                         after: sql: 127.0.0.1: a Windows login needs Windows | status: 127.0.0.1
+:Connect 127.0.0.1:1433               rc=0   69.7 ms  at once: sql: 127.0.0.1:1433: a Windows login needs Windows
+                                         after: sql: 127.0.0.1:1433: a Windows login needs Windows | status: 127.0.0.1:1433
+:Connect 127.0.0.1,1433               rc=0   86.2 ms  at once: sql: 127.0.0.1,1433: a Windows login needs Windows
+                                         after: sql: 127.0.0.1,1433: a Windows login needs Windows | status: 127.0.0.1,1433
+:Connect localhost\SQLEXPRESS         rc=-1    1.4 ms  at once: sql: localhost\SQLEXPRESS: no line names it, and as a host: unknown host localhost\SQLEXPRESS
+                                         after: sql: localhost\SQLEXPRESS: no line names it, and as a host: unknown host localhost\SQLEXPRESS | status: 127.0.0.1,1433
+:Connect tcp:127.0.0.1                rc=-1    0.1 ms  at once: sql: tcp:127.0.0.1: the port in tcp:127.0.0.1 is not a number from 1 to 65535
+                                         after: sql: tcp:127.0.0.1: the port in tcp:127.0.0.1 is not a number from 1 to 65535 | status: 127.0.0.1,1433
+:Connect .                            rc=-1    1.2 ms  at once: sql: .: no line names it, and as a host: unknown host .
+                                         after: sql: .: no line names it, and as a host: unknown host . | status: 127.0.0.1,1433
+:Connect (local)                      rc=-1    0.1 ms  at once: sql: (local): no line names it, and as a host: unknown host (local)
+                                         after: sql: (local): no line names it, and as a host: unknown host (local) | status: 127.0.0.1,1433
+:Connect localhost                    rc=0   61.9 ms  at once: sql: localhost: a Windows login needs Windows
+                                         after: sql: localhost: a Windows login needs Windows | status: localhost
+:Connect [::1]                        rc=0    0.1 ms  at once: sql: [::1]: connect: Address family not supported by protocol
+                                         after: sql: [::1]: connect: Address family not supported by protocol | status: [::1]
+:Connect [::1]:1433                   rc=0    0.1 ms  at once: sql: [::1]:1433: connect: Address family not supported by protocol
+                                         after: sql: [::1]:1433: connect: Address family not supported by protocol | status: [::1]:1433
+:Connect [::1]/master                 rc=0    0.1 ms  at once: sql: [::1]/master (::1)
+                                         after: sql: [::1]/master (::1) | status: [::1]/master
+:Connect 127.0.0.1/master             rc=0    0.1 ms  at once: sql: 127.0.0.1/master (127.0.0.1)
+                                         after: sql: 127.0.0.1/master (127.0.0.1) | status: 127.0.0.1/master
+:Connect 127.0.0.1:99999              rc=-1    0.1 ms  at once: sql: 127.0.0.1:99999: the port in 127.0.0.1:99999 is not a number from 1 to 65535
+                                         after: sql: 127.0.0.1:99999: the port in 127.0.0.1:99999 is not a number from 1 to 65535 | status: 127.0.0.1/master
+:Connect 127.0.0.1:                   rc=-1    0.1 ms  at once: sql: 127.0.0.1:: the port in 127.0.0.1: is not a number from 1 to 65535
+                                         after: sql: 127.0.0.1:: the port in 127.0.0.1: is not a number from 1 to 65535 | status: 127.0.0.1/master
+:Connect 127.0.0.1/                   rc=0    0.1 ms  at once: sql: 127.0.0.1/ (127.0.0.1)
+                                         after: sql: 127.0.0.1/ (127.0.0.1) | status: 127.0.0.1/
+:Connect /master                      rc=-1    0.1 ms  at once: sql: no connection /master in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection /master in /tmp/p207Olsxdw/homeros/sql | status: 127.0.0.1/
+:Connect a b                          rc=-1    0.1 ms  at once: sql: no connection a b in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection a b in /tmp/p207Olsxdw/homeros/sql | status: 127.0.0.1/
+:Connect x pass=y                     rc=-1    0.1 ms  at once: sql: no connection x pass=y in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection x pass=y in /tmp/p207Olsxdw/homeros/sql | status: 127.0.0.1/
+:Connect #x                           rc=-1    0.1 ms  at once: sql: no connection #x in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection #x in /tmp/p207Olsxdw/homeros/sql | status: 127.0.0.1/
+:Connect 127.0.0.1 trust              rc=0    1.1 ms  at once: sql: 127.0.0.1: a Windows login needs Windows
+                                         after: sql: 127.0.0.1: a Windows login needs Windows | status: 127.0.0.1
+:Connect 127.0.0.1/my db trust        rc=0    0.1 ms  at once: sql: 127.0.0.1/my db (127.0.0.1, trust)
+                                         after: sql: 127.0.0.1/my db (127.0.0.1, trust) | status: 127.0.0.1/my db
+:Connect 127.0.0.1/my db              rc=0    0.1 ms  at once: sql: 127.0.0.1/my db (127.0.0.1, trust)
+                                         after: sql: 127.0.0.1/my db (127.0.0.1, trust) | status: 127.0.0.1/my db
+:Connect 127.0.0.1,1433 trust         rc=0    1.2 ms  at once: sql: 127.0.0.1,1433: a Windows login needs Windows
+                                         after: sql: 127.0.0.1,1433: a Windows login needs Windows | status: 127.0.0.1,1433
+:Connect [::1],1433                   rc=0    0.1 ms  at once: sql: [::1],1433: connect: Address family not supported by protocol
+                                         after: sql: [::1],1433: connect: Address family not supported by protocol | status: [::1],1433
+:Connect 127.0.0.1,                   rc=-1    0.1 ms  at once: sql: 127.0.0.1,: the port in 127.0.0.1: is not a number from 1 to 65535
+                                         after: sql: 127.0.0.1,: the port in 127.0.0.1: is not a number from 1 to 65535 | status: [::1],1433
+:Connect 127.0.0.1,x                  rc=-1    0.1 ms  at once: sql: 127.0.0.1,x: the port in 127.0.0.1:x is not a number from 1 to 65535
+                                         after: sql: 127.0.0.1,x: the port in 127.0.0.1:x is not a number from 1 to 65535 | status: [::1],1433
+:Connect nosuchhost.invalid trust     rc=-1    1.1 ms  at once: sql: nosuchhost.invalid: no line names it, and as a host: unknown host nosuchhost.invalid
+                                         after: sql: nosuchhost.invalid: no line names it, and as a host: unknown host nosuchhost.invalid | status: [::1],1433
+:Connect ms trust                     rc=-1    1.3 ms  at once: sql: ms: no line names it, and as a host: unknown host ms
+                                         after: sql: ms: no line names it, and as a host: unknown host ms | status: [::1],1433
+:Connect ms/ends in trust             rc=-1    1.4 ms  at once: sql: ms/ends in: no line names it, and as a host: unknown host ms
+                                         after: sql: ms/ends in: no line names it, and as a host: unknown host ms | status: [::1],1433
+:Connect  trust                       rc=-1    0.1 ms  at once: sql: no connection  trust in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection  trust in /tmp/p207Olsxdw/homeros/sql | status: [::1],1433
+:Connect trust                        rc=-1    1.2 ms  at once: sql: trust: no line names it, and as a host: unknown host trust
+                                         after: sql: trust: no line names it, and as a host: unknown host trust | status: [::1],1433
+:Connect 127.0.0.1  trust             rc=-1    0.1 ms  at once: sql: no connection 127.0.0.1  in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection 127.0.0.1  in /tmp/p207Olsxdw/homeros/sql | status: [::1],1433
+:Connect 127.0.0.1 TRUST              rc=-1    0.1 ms  at once: sql: no connection 127.0.0.1 TRUST in /tmp/p207Olsxdw/homeros/sql
+                                         after: sql: no connection 127.0.0.1 TRUST in /tmp/p207Olsxdw/homeros/sql | status: [::1],1433
+:Connect 127.0.0.1 ✓                rc=0    1.0 ms  at once: sql: 127.0.0.1: a Windows login needs Windows
+                                         after: sql: 127.0.0.1: a Windows login needs Windows | status: 127.0.0.1
+:Connect dir                          rc=-1    1.2 ms  at once: sql: dir: no line names it, and as a host: unknown host dir
+                                         after: sql: dir: no line names it, and as a host: unknown host dir | status: 127.0.0.1
+:Connect win                          rc=-1    1.4 ms  at once: sql: win: no line names it, and as a host: unknown host win
+                                         after: sql: win: no line names it, and as a host: unknown host win | status: 127.0.0.1
+:Connect notrust                      rc=-1    1.2 ms  at once: sql: notrust: no line names it, and as a host: unknown host notrust
+                                         after: sql: notrust: no line names it, and as a host: unknown host notrust | status: 127.0.0.1
+:Connect hhh…(699 h) rc=-1    0.1 ms  at once: sql: no connection hhh…(699 h)
+                                         after: sql: no connection hhh…(699 h) | status: 127.0.0.1
+:Connect nosuchhost.invalid           rc=-1    9.3 ms  at once: sql: nosuchhost.invalid: no line names it, and as a host: unknown host nosuchhost.invalid
+                                         after: sql: nosuchhost.invalid: no line names it, and as a host: unknown host nosuchhost.invalid | status: 127.0.0.1
+:Connect sr                           rc=-1    1.4 ms  at once: sql: sr: no line names it, and as a host: unknown host sr
+                                         after: sql: sr: no line names it, and as a host: unknown host sr | status: 127.0.0.1
+:Connect MS                           rc=-1    1.0 ms  at once: sql: MS: no line names it, and as a host: unknown host MS
+                                         after: sql: MS: no line names it, and as a host: unknown host MS | status: 127.0.0.1
+:Connect 127.0.0.1/my db              rc=0    0.1 ms  at once: sql: 127.0.0.1/my db (127.0.0.1, trust)
+                                         after: sql: 127.0.0.1/my db (127.0.0.1, trust) | status: 127.0.0.1/my db

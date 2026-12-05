@@ -1,0 +1,18 @@
+:Connect sql.homeros.test trust       rc=0   12.1 ms  at once: sql: sql.homeros.test (sql.homeros.test, trust): its databases come in the picker
+                                         after: sql: no connections file C:\users\root\AppData\Local\Temp/p207UJU1pa\homeros/sql (src/sql/README.md) | status: sql.homeros.test
+picker: [sql.homeros.test] [sql.homeros.test/master] [sql.homeros.test/model] [sql.homeros.test/msdb] [sql.homeros.test/tempdb] 
+:Connect sql.homeros.test/msdb        rc=0    0.1 ms  at once: sql: sql.homeros.test/msdb (sql.homeros.test, trust)
+                                         after: sql: sql.homeros.test/msdb (sql.homeros.test, trust) | status: sql.homeros.test/msdb
+after F5: msg sql: sql.homeros.test/msdb (sql.homeros.test, trust) | status sql.homeros.test/msdb ✓
+results:
+  │ auth_scheme │ encrypt_option │ who           │ db  
+──┼─────────────┼────────────────┼───────────────┼─────
+1 │ KERBEROS    │ TRUE           │ HOMEROS\\davy │ msdb
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 52 ms
+
+picker: [sql.homeros.test] [sql.homeros.test/master] [sql.homeros.test/model] [sql.homeros.test/msdb ✓] [sql.homeros.test/tempdb] 

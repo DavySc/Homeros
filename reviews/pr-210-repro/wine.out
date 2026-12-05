@@ -1,0 +1,9 @@
+wprobe.exe (net_browse built for Windows with zig cc, UBSan traps) under Wine 11, against browser.py on the same loopback
+ok (3 runs; the first was lost to Wine's prefix start):   port 49731 after 2 ms, 1 ms, 0 ms; request b'\x04INST1\x00'
+ok, answer 300 ms late (1 run):                           port 49731 after 301 ms
+named pipes only (1 run):                                 port -1 after 1 ms "127.0.0.1\INST1 takes no TCP connections ..."
+silent (3 runs):                                          port -1 after 1001 ms each "the SQL Browser on 127.0.0.1 did not answer for INST1"
+nothing listens (3 runs):                                 port -1 after 1001 ms each (Linux: 0 ms)
+instance name of 50 letters (1 run): port 49731; the request the Browser got:
+  b'\x04AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\x00\x03\x00\x00\x00\x00\x00\x00\x00\xf0\xf8\x0f\xff'
+  (38 letters, the terminator, then 12 bytes that are not the name: the stack after q[40])

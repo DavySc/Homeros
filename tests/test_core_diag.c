@@ -2,7 +2,9 @@
    tests/test_core_diag.py recorded (a text, its diagnostics, a window, the
    cursor, 'leftcol') and compares the view, each window row's characters
    and each cell's diagnostic highlight (u underline, v virtual text, s
-   sign; 1 error .. 4 hint; "u3/u2" either: tied underlines).  The diagnostics come from a fake language
+   sign; 1 error .. 4 hint; "u3/u2" either: tied underlines), then what
+   C-w d's float (vim.diagnostic.open_float()) shows: its text and each
+   byte's highlight group.  The diagnostics come from a fake language
    server (test_core_diag.py --serve), as from a real one.
    usage: test_core_diag [FILE] (default the .txt), -v prints every
    difference */
@@ -12,8 +14,10 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "keys.h"
 #include "loop.h"
 #include "lsp.h"
+#include "syntax.h"
 #include "../src/core/core_int.h"
 
 static char line[1 << 16];
@@ -99,7 +103,7 @@ int main(int argc, char **argv)
 	Text *kt = text_new("", 0);
 	LspDoc *keep = lsp_open(file, kt);
 	CHECK(kt && keep);
-	static char want[200][4096], codes[200][1 << 14];
+	static char want[200][4096], codes[200][1 << 14], fwant[1 << 14], fhl[1 << 14];
 	int rows = 0, cols = 0, wrap = 0, n = 0, nd = 0, ncase = 0, bad = 0;
 	size_t cl = 0, cc = 0, left = 0, top = 0, wleft = 0, skip = 0, pl = 0, pc = 0;
 	FILE *f = fopen(path, "r");
@@ -108,8 +112,10 @@ int main(int argc, char **argv)
 		line[strcspn(line, "\n")] = 0;
 		if (line[0] == 'C') {
 			CHECK(sscanf(line, "C %d %d %d %zu %zu %zu", &rows, &cols, &wrap, &cl, &cc, &left) == 6);
-			n = 0, nd = 0;
+			n = 0, nd = 0, fwant[0] = 0;
 		} else if (line[0] == 'D') nd++;
+		else if (line[0] == 'P') hex(line + 2, NULL, fwant);
+		else if (line[0] == 'H') { CHECK(strlen(line + 2) < sizeof fhl); strcpy(fhl, line + 2); }
 		else if (line[0] == 'W') CHECK(sscanf(line, "W %zu %zu %zu %zu %zu", &top, &wleft, &skip, &pl, &pc) == 5);
 		else if (line[0] == 'F') {
 			snprintf(file, sizeof file, "%s/%d.txt", dir, ncase);
@@ -167,6 +173,25 @@ int main(int argc, char **argv)
 				if ((strcmp(got, want[r]) || !same(gcodes, codes[r])) && (!differ++ || verbose))
 					fprintf(stderr, "case %d (%dx%d%s, cursor %zu,%zu) row %d:\n  nvim [%s]\n  core [%s]\n  nvim %s\n  core %s\n",
 					        ncase, rows, cols, wrap ? " wrap" : "", cl, cc, r, want[r], got, codes[r], gcodes);
+			}
+			/* C-w d: the float's lines and each byte's group (B Bold,
+			   1..4 the severities, '.' NormalFloat), or none */
+			keys_feed(&e, 23, 0);
+			keys_feed(&e, ncase % 2 ? 4 : 'd', 0);   /* C-w d and C-w C-d */
+			if (!e.pop != !fwant[0]) differ++, fprintf(stderr, "case %d: C-w d float %s, nvim's %s\n", ncase, e.pop ? "shown" : "none", fwant[0] ? "shown" : "none");
+			else if (e.pop) {
+				static char got[1 << 14], ghl[1 << 14];
+				static unsigned char fc[1 << 14];
+				size_t k = text_len(e.pop->buf->text) - 1;
+				CHECK(k < sizeof got);
+				text_read(e.pop->buf->text, 0, got, k);
+				got[k] = 0;
+				e.pop->buf->faces(e.pop->buf, 0, k, fc);
+				for (size_t i = 0; i < k; i++)
+					ghl[i] = fc[i] == FACE_BOLD_TEXT ? 'B' : fc[i] == FACE_STRING_SPECIAL_PATH ? 'P' : fc[i] >= FACE_DIAG_FLOAT_ERROR && fc[i] <= FACE_DIAG_FLOAT_HINT ? (char)('1' + fc[i] - FACE_DIAG_FLOAT_ERROR) : '.';
+				ghl[k] = 0;
+				if (strcmp(got, fwant) || strcmp(ghl, fhl))
+					differ++, fprintf(stderr, "case %d C-w d:\n  nvim [%s]\n  core [%s]\n  nvim %s\n  core %s\n", ncase, fwant, got, fhl, ghl);
 			}
 			bad += differ > 0;
 			core_free(&e);
@@ -252,6 +277,21 @@ int main(int argc, char **argv)
 			if (!memcmp(grid_text(&g.c[e.win->y * g.cols + e.win->x + c]), "\xe2\x96\xa0", 3)) sq = c;
 		CHECK(sq >= 4);
 		for (int c = sq - 4; c < sq; c++) CHECK(g.c[e.win->y * g.cols + e.win->x + c].bg == FACE_CURSOR_LINE);
+		/* core_float's faces in a Markdown float follow its lines past a
+		   leading newline (dropped) and a thematic break, which keeps
+		   Markdown's, as do the newlines whatever face they were given */
+		static const char md[] = "\na\n\n---\n\nb";
+		unsigned char fa[sizeof md - 1] = { FACE_DIAG_FLOAT_INFO, FACE_BOLD_TEXT, FACE_DIAG_FLOAT_WARN }, got[512], syn[512];
+		fa[sizeof md - 2] = FACE_DIAG_FLOAT_HINT;
+		core_float(&e, md, sizeof md - 1, 1, fa);
+		CHECK(e.pop);
+		Buf *pb = e.pop->buf;
+		size_t pn = text_len(pb->text);
+		CHECK(pn <= sizeof got && pn > 4);
+		pb->faces(pb, 0, pn, got);
+		syntax_faces(pb->syn, 0, pn, syn);
+		CHECK(got[0] == FACE_BOLD_TEXT && got[pn - 2] == FACE_DIAG_FLOAT_HINT && !memcmp(got + 1, syn + 1, pn - 3));
+		core_float(&e, NULL, 0, 0, NULL);
 		close_diag(&e, &g, file);
 	}
 	/* a diagnostic over an Org entity: its concealed character is not
