@@ -1,0 +1,19 @@
+/tmp/claude-0/rr/fail/c53-t00088.org 
+  org:  b'129 goto 72'
+  ours: b'129 offer'
+/tmp/claude-0/rr/fail/c53-t00182.org 
+  org:  b'212 error No link found'
+  ours: b'212 link https //x.org/a'
+/tmp/claude-0/rr/fail/c53-t00217.org 
+  org:  b'697 link https //x.org/aclock: [0999-12-12 -2d]# b# c'
+  ours: b'697 error No link found'
+/tmp/claude-0/rr/fail/c53-t00240.org 
+  org:  b'326 link https //x.org/a'
+  ours: b'326 error No link found'
+/tmp/claude-0/rr/fail/c53-t00363.org 
+  org:  b'144 error No link found'
+  ours: b'144 link https //x.org/a'
+/tmp/claude-0/rr/fail/c53-t00435.org 
+  org:  b'829 goto 64'
+  ours: b'829 goto 487'
+c seed 53: 6 of 600 differ (and 3 only when Org is asked in a row, 10 Org's stale tags match)

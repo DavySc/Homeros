@@ -39,6 +39,8 @@ static int resel_VIsual_mode;
 static long resel_VIsual_vcol, resel_VIsual_line_count;
 static struct { int mode; long vcol, line_count, count; int arg; } redo_VIsual;
 static int redo_VIsual_busy;
+/* w_prev_pcmark lives one command, so the keys keep it */
+static Mark prev_pcmark;
 
 Pos visual_end(void) { return vis(1); }
 long visual_last_line(void) { return vis(0).lnum > vis(1).lnum ? vis(0).lnum : vis(1).lnum; }
@@ -1030,7 +1032,8 @@ static void nv_undo(Cmdarg *cap)
 	   check_cursor_col() lets the cursor stay past the end (restart_edit),
 	   which core_clamp() allows in Insert mode */
 	long n = cap->count1;
-	while (n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0) n--;
+	/* a step marks the jump (u_undoredo() calls setpcmark()) */
+	for (Mark p = W->pcmark; n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0; p = W->pcmark) n--, prev_pcmark = p;
 	if (n) beep();
 	opmarks(1);
 	/* u_undo_end(), after a step undone only: 'foldopen' "undo" */
@@ -1562,9 +1565,7 @@ static void nv_window(Cmdarg *cap)
 
 /* ---- marks and the jump list (mark.c) ---- */
 
-/* w_prev_pcmark lives one command, so the keys keep it; keepjumps is
-   listcmd_busy while '{ '} '( ') look for their place */
-static Mark prev_pcmark;
+/* keepjumps is listcmd_busy while '{ '} '( ') look for their place */
 static int keepjumps;
 void setpcmark(void)
 {

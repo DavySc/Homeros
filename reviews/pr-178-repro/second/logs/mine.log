@@ -1,0 +1,30 @@
+rr: bpara: no shortcut on a blank line before                                            NOT CAUGHT
+rr: bpara: no margin line                                                                NOT CAUGHT
+rr: bpara: start reached is not checked for a separator                                  NOT CAUGHT
+rr: bpara: separators before point not skipped                                           caught: 
+rr: lines: a last partial line not counted                                               NOT CAUGHT
+rr: global: forward half dropped                                                         NOT CAUGHT
+rr: global: min of the halves                                                            caught: tests/test_org.c:1212: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GO
+rr: global: forward lines from the line's start                                          NOT CAUGHT
+rr: global: backward lines to the line's start                                           NOT CAUGHT
+rr: cookies: colours fold start:                                                         NOT CAUGHT
+rr: cookies: parser folds no start:                                                      NOT CAUGHT
+rr: cookies: colours take [x]                                                            NOT CAUGHT
+rr: cookies: parser takes no [x]                                                         NOT CAUGHT
+rr: cookies: checkbox glued to text                                                      NOT CAUGHT
+rr: cookies: counter's blanks not skipped                                                NOT CAUGHT
+rr: tagend: :: glued to text after                                                       NOT CAUGHT
+rr: tagend: first :: not the last                                                        NOT CAUGHT
+rr: item: an ordered item's tag is a tag                                                 caught: tests/test_org.c:1147: CHECK(!strcmp(got, cases[i].want)) failed
+rr: title: text glued to the keyword is a title                                          NOT CAUGHT
+rr: title: blanks before the tags kept                                                   NOT CAUGHT
+rr: title: tags end not given                                                            NOT CAUGHT
+rr: none: blanks before pos only                                                         caught: tests/test_org.c:1182: CHECK(!org_open(l, 614, 0, &r) && r.kind == ORG_OPEN_ERROR && !strcmp(r.s, "Link too lo
+rr: none: any last element                                                               NOT CAUGHT
+rr: none: paragraph begin not asked                                                      NOT CAUGHT
+rr: itag: checkbox part of the tag                                                       NOT CAUGHT
+rr: global: loop runs to pos only below N                                                NOT CAUGHT
+
+real	10m11.021s
+user	13m6.939s
+sys	0m12.537s

@@ -93,9 +93,9 @@ void keys_input(struct Editor *e, int key, int pending);
    200 ms after it began waiting (core_changed then says so).  main.c,
    after tools_draw (over the start screen).  No allocation. */
 void keys_draw(struct Editor *e, Grid *g);
-/* BufWritePre, Davy's after/ftplugin/sql.lua: a .sql buffer is formatted
-   when a sqldiff.toml is in its directory or one above, a SystemVerilog
-   or Verilog buffer (Verible) when a .slang is.  core_write calls
+/* BufWritePre, Davy's after/ftplugin/sql.lua: every .sql buffer is
+   formatted (Bombus; Davy, 2026-12-04), a SystemVerilog or Verilog buffer
+   (Verible) when a .slang is in its directory or one above.  core_write calls
    it first, so every write of the current buffer formats, whoever writes
    (:w can write no other; a later :wa needs the buffer made current). */
 struct Buf;

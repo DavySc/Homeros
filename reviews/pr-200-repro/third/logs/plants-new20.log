@@ -1,0 +1,20 @@
+caught org: list: blank lines after the list go | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: boxes counted at the flat width, a tab as 8 (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: an item read going up at its tab-stop column (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a line read going down at its tab-stop column (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: the top item's column ends the list going down (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a body line grows when its column is short (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a body line grows by columns (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: the least indented body line by columns (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a drawer's lines skipped for the least indentation (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: in-item's reference column at an #+END_ line (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: in-item's walk up by columns (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: the old bullet kept only when the cursor is after the item's text (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: the old bullet kept when three bytes long (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a counter's leading zeros dropped (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: M keeps the text Org deletes below the item (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a box the cut leaves at the line's end goes (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: an :END: at the text's start is no drawer (fuzz, PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a bullet over 21 digits refused (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a counter over 21 digits refused (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: list: a counter of 21 digits copied whole (PR 200 second pass) | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
