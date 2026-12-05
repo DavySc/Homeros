@@ -22,7 +22,7 @@ lsp: the timed check does not redraw (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~sr
 lsp: a save leaves the pending check to run too (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ lint(d); return; }
 lsp: a command without edits checks again (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ d->chg.n = 0; loop_timer(lint, d, 400); return; }~{ loop_timer(lint, d, 400); return; }
 lsp: every edit of a long command moves every finding (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n > 1 << 30
-sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~&& S[i]->spec.name[0]) return kind(&S[i]->spec);~&& S[i]->spec.name[0]) return 0;
+sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return kind(&S[i]->spec);~if (b && b->text == t) return 0;
 sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&s->spec)) lsp_restart(b->lsp);~if (0) lsp_restart(b->lsp);
 sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
 sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~.db2 = a[1][0] == 'd',~.db2 = 0,
@@ -30,3 +30,8 @@ sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sq
 sql: a Db2 for i connection is dialled (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2) {~if (0) {
 sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_OPT_DB2~d == 'd' ? 0
 sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n++] = (LspDiag){ a, z, z, sev, m.s };~z += z == len, d[n++] = (LspDiag){ a, z, z, sev, m.s };
+sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? BM_OPT_DB2
+sql: a buffer gets the dialect of another buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return~if (b && (b->text == t || 1)) return
+lsp: the eighth edit of a command drops the findings (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n >= EDITS
+sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_edit(s, len, out, on, NULL, dialect(t),~bm_edit(s, len, out, on, NULL, 0,
+sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, NULL, dialect(t),~bm_statements(s, len, NULL, 0,

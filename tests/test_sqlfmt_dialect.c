@@ -3,7 +3,8 @@
    with different connections, each formatted and checked in its own
    (Davy, 2026-12-04: T-SQL, PostgreSQL, Db2 for i).  `fetch first 1 rows
    only` parses in PostgreSQL and Db2 for i, not in T-SQL; `||` is newer
-   T-SQL (a version finding) only in T-SQL. */
+   T-SQL (a version finding) only in T-SQL; `::` and `limit` parse in
+   PostgreSQL alone. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +17,7 @@
 #include "sqlfmt.h"
 
 static Editor e;
-static const char Q[] = "select a || b from t fetch first 1 rows only\n";
+static const char Q[] = "select a || b from t fetch first 1 rows only\n", P[] = "select a::int from t limit 1\n";
 
 static void put(const char *path, const char *s)
 {
@@ -75,6 +76,24 @@ int main(void)
 	/* each in its own, at once (the open's check was T-SQL's) */
 	found(nr[0], 0, 0), found(nr[1], 0, 0), found(nr[2], 1, 1);
 	CHECK(kept(nr[0]) == 0 && kept(nr[1]) == 0 && kept(nr[2]) == 1);
+	for (int i = 0; i < 2; i++) CHECK(!core_buf_goto(&e, nr[i]) && !core_edit(&e, 0, text_len(e.buf->text), P, sizeof P - 1));
+	CHECK(kept(nr[0]) == 0 && kept(nr[1]) == 1);
+	/* a selection's edit and the statements read the text in the
+	   dialect: e'' and $$ are strings in PostgreSQL alone (in T-SQL the
+	   first is unclosed, so nothing changes) */
+	static const char E1[] = "select e'a\\'  b' ,x  ,y from t;\n", D[] = "do $$ begin perform 1; perform 2; end $$;\nselect 1;\n";
+	const char *r;
+	size_t a, z, n, (*u)[2];
+	for (int i = 0; i < 3; i += 2) {
+		CHECK(!core_buf_goto(&e, nr[i]) && !core_edit(&e, 0, text_len(e.buf->text), E1, sizeof E1 - 1));
+		CHECK((a = 0, z = 21, sqlfmt(e.buf->text, &a, &z, &r, &n)) >= 0);
+		CHECK(i ? a == z && !n : a == 16 && z == 18 && n == 2 && !memcmp(r, ", ", 2));
+		CHECK(!core_edit(&e, 0, text_len(e.buf->text), D, sizeof D - 1));
+		n = sqlfmt_units(e.buf->text, &u);
+		CHECK(i ? n == 5 && u[0][0] == 0 && u[0][1] == 22 : n == 3 && u[0][0] == 12 && u[0][1] == 22 && u[2][0] == 42 && u[2][1] == 51);
+	}
+	CHECK(!core_edit(&e, 0, text_len(e.buf->text), Q, sizeof Q - 1));
+	lsp_saved(e.buf->lsp);   /* checked at once, as on :w */
 	/* :Connect gives another, and the check follows it */
 	CHECK(!sql_connect(&e, "m") && sql_dialect(e.buf->text) == 0);
 	found(nr[2], 1, 1);
@@ -85,6 +104,15 @@ int main(void)
 	CHECK(!core_buf_goto(&e, nr[1]));
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	CHECK(shown("Db2 for i runs no queries yet"));
+	/* :e! makes a new text: the dialect stays, with no status line between */
+	CHECK(!core_buf_goto(&e, nr[0]) && !core_edit_file(&e, NULL, 1) && sql_dialect(e.buf->text) == 'p');
+	/* a deleted buffer's dialect is no new buffer's, whatever its text's
+	   address (the reviewer saw it with ASan's quarantine off) */
+	CHECK(!core_buf_delete(&e, nr[0], 1));
+	for (int i = 0; i < 40; i++) {
+		CHECK(!core_edit_file(&e, "m/a.sql", 0) && !sql_dialect(e.buf->text));
+		CHECK(!core_buf_delete(&e, e.buf->nr, 1));
+	}
 	core_free(&e);
 	for (int i = 0; i < 3; i++) unlink(file[i]);
 	unlink("m/a.sql"), unlink("homeros/sql");

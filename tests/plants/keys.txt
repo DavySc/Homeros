@@ -363,7 +363,7 @@ keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
 keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
-keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 3 || !k || (!save && k != 4)) return k;~if (k == 3 || !k || !save) return k;
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
 keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
 keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : 0~0
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~

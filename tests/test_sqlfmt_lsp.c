@@ -53,8 +53,10 @@ int main(void)
 	wait(600);
 	CHECK(lsp_diags(d, &n) == v);
 
-	/* 9 edits in one command: dropped until the check */
+	/* 8 edits in one command move the findings; the 9th drops them until
+	   the check */
 	for (int i = 0; i < 9; i++) {
+		CHECK(lsp_diags(d, &n) && n > 0);
 		lsp_edit(d, t, 0, 0, " ", 1);
 		CHECK(!text_insert(t, 0, " ", 1));
 	}

@@ -27,7 +27,6 @@ typedef struct { char name[NAME], host[256], user[256], pass[256], db[NAME]; int
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
-	const Text *t;          /* the query buffer's text, for sql_dialect (never read through) */
 	Spec spec;              /* the connection, spec.name[0] 0 until one is found */
 	Db db;
 	int fd, kill;           /* what the loop watches: db_net's and Postgres's cancel, -1 none */
@@ -820,7 +819,7 @@ int sql_connect(Editor *e, const char *name)
 	if (k) uncat(k, 0);   /* read again at its next login: the file may name another server now */
 	drop(s);
 	int was = kind(&s->spec);
-	s->spec = c, s->t = e->buf->text;
+	s->spec = c;
 	if (kind(&c) != was) lsp_restart(e->buf->lsp);   /* checked again in its dialect */
 	core_msg(e, "sql: %s (%s%s)%s", c.name, c.host, c.trust ? ", trust" : "", c.alone ? ": its databases come in the picker" : "");
 	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), catread(&c);
@@ -845,7 +844,6 @@ static Sess *conn(const Buf *b)
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
 	char m[sizeof E->msg];
 	Spec c;
-	if (s) s->t = b->text;
 	if (s && !s->spec.name[0] && !s->looked) {
 		memcpy(m, E->msg, sizeof m);
 		if (!lookup("", b->full, &c, NULL)) s->spec = c;
@@ -964,6 +962,10 @@ int sql_declare(Editor *e, const char *arg)
 
 int sql_dialect(const Text *t)
 {
-	for (size_t i = 0; i < nS; i++) if (S[i]->t == t && S[i]->spec.name[0]) return kind(&S[i]->spec);
+	/* through the live buffer: a deleted one's text may be another's now */
+	for (size_t i = 0; i < nS; i++) {
+		const Buf *b = core_buf_find(E, S[i]->nr);
+		if (b && b->text == t) return kind(&S[i]->spec);
+	}
 	return 0;
 }

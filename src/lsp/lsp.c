@@ -446,7 +446,7 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 	   counts its edits): past a few edits they are dropped, not moved, as
 	   moving every finding through each edit of a :%s costs edits times
 	   findings (PR 214's review: 499 ms against 27 on sp_Blitz.sql) */
-	if (builtin(d->s) && ++d->chg.n > EDITS) { if (d->diag.n) clear(&d->diag), core_changed = 1; return; }
+	if (builtin(d->s) && ++d->chg.n > EDITS) { clear(&d->diag); return; }
 	shift_set(&d->diag, pos, ndel, nins);
 	shift_set(&d->prog, pos, ndel, nins);
 	shift_set(&d->done, pos, ndel, nins);
