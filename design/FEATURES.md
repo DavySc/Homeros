@@ -53,7 +53,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys |
 | [F4.10](#F4.10) SPC a Claude | planned |  |  |
 | [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
-| [F4.12](#F4.12) SPC m local | partial |  | SPC m a in C and C++ |
+| [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++ |
 | [F4.13](#F4.13) Emacs-only groups | partial |  | SPC pp and SPC i s; no SPC b s n t q H |
 | [F4.14](#F4.14) Git UI (magit) | built | tests/test_git.c | P17 |
 | [F4.15](#F4.15) Debugger | partial | tests/test_debug_front.c | P23 |
@@ -61,7 +61,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.17](#F4.17) RSS | out |  |  |
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
 | [F5.1](#F5.1) Lean | paused | tests/test_infoview.c | see the Lean row of the languages |
-| [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a, :make, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215 |
+| [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
 | [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid; no statement objects or K object info |
 | [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
 | [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
