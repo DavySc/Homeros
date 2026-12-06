@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-# requirements (design/FEATURES.md): F1.4 F1.9 F1.11 F2.1 F2.3 F2.4
+# requirements (design/FEATURES.md): F1.4 F1.9 F1.11 F2.1 F2.3 F2.4 F2.5
 """Differential test of the Vim keys against Neovim (DESIGN.md, Sources of truth).
 usage: conform.py DRIVER N [seed] [--record FILE | --replay FILE]
 Generates N random key sequences from the supported set on random text, runs
 each in nvim --headless (FEATURES.md settings, swapfile off) and in DRIVER
-(tests/conform_drv), and compares the lines and the cursor.  --record also
+(tests/conform_drv), and compares the lines and the cursor.  N/5 more mix
+the left button's press, drag and release at random cells of Neovim's 80 x 24
+screen into them (<LeftMouse:row,col>, <LeftDrag:..>, <LeftRelease:..>):
+Neovim reads a mouse key's cell from mouse_row and mouse_col when it runs
+it, so a <Cmd> that sets them (nvim_input_mouse's move) goes in right after
+the mouse key before (where no operator is pending, which a <Cmd> would
+end), and the multi-clicks are written as check_multiclick() counts them
+with no time limit (<2-LeftMouse>); the driver's clicks all come within
+'mousetime'.  --record also
 saves the cases with Neovim's results, so `make test` can replay them without
 Neovim (--replay).  Exit 1 on any difference.
 
@@ -155,6 +163,59 @@ def command(r, keys, depth=0):
         count(r, keys)
         motion(r, keys, False)
 
+# The mouse: clicks, multi-clicks (the same cell again), drags and their
+# release, with an operator before a click, Visual operators after a drag
+# and clicks in Insert mode; on longer texts, so a drag past the window's
+# top or bottom row scrolls, in one window or two (CTRL-W s, v).  A press
+# misses the status lines, the separator and the command line below them
+# (Neovim's on 80 x 24: rows 22 and 23, 10 after CTRL-W s, column 39
+# after CTRL-W v), since dragging them to resize a window is not built; a
+# drag goes anywhere.
+MOUSE = ['<LeftMouse:%d,%d>', '<LeftDrag:%d,%d>', '<LeftRelease:%d,%d>']
+def cell(r, split=None):
+    while True:
+        p = (r.choice([0, 0, 21, 22, 23, r.randint(0, 23), r.randint(0, 23)]),
+             r.choice([0, 79, r.randint(0, 79), r.randint(0, 20), r.randint(0, 20)]))
+        if split is None or not (p[0] >= 22 or (split == 's' and p[0] == 10) or (split == 'v' and p[1] == 39)):
+            return p
+
+def gesture(r, keys, split):
+    x, p = r.random(), cell(r, split)
+    if x < .25: keys += [MOUSE[0] % p, MOUSE[2] % p]
+    elif x < .8:
+        if x < .4:
+            for _ in range(r.randint(2, 4)): keys += [MOUSE[0] % p, MOUSE[2] % p]
+        else:
+            if r.random() < .3: keys += [MOUSE[0] % p, MOUSE[2] % p]   # a multi-click drag
+            keys.append(MOUSE[0] % p)
+            for _ in range(r.randint(1, 5)):
+                p = cell(r)
+                keys.append(MOUSE[1] % p)
+            if r.random() < .9: keys.append(MOUSE[2] % p)
+        if r.random() < .6: keys.append(r.choice(VOPS[:12] + ['y', 'y', 'd']))
+        if keys[-1] in ('c', 'I', 'A'): insert(r, keys, False)
+    elif x < .9:
+        keys += [r.choice(['d', 'y', 'c', 'gU']), MOUSE[0] % p, MOUSE[2] % p]
+        if keys[-3] == 'c': insert(r, keys, False)
+    else:
+        keys += [r.choice(['i', 'a', 'o']), r.choice(INS), MOUSE[0] % p]
+        if r.random() < .5: keys.append(MOUSE[1] % cell(r))
+        keys += [MOUSE[2] % p, r.choice(INS), '<Esc>']
+
+def gen_mouse(r):
+    lines = []
+    for _ in range(r.randint(1, 60)):
+        lines.append(r.choice(['', '    ', '\t']) + ' '.join(r.choice(WORDS) for _ in range(r.randint(0, 8))))
+    split = r.choice(['s', 'v']) if r.random() < .3 else ''
+    keys = ['<C-w>' + split] if split else []
+    for _ in range(r.randint(1, 8)):
+        if r.random() < .6: gesture(r, keys, split)
+        else:   # command() writes Normal mode's keys: a gesture's Visual mode ends first
+            keys.append('<Esc>')
+            command(r, keys, 1)
+    # go is Davy's gg (FEATURES.md), which Neovim gets as gg
+    return {'text': '\n'.join(lines) + '\n', 'keys': ['gg' if k == 'go' else k for k in keys]}
+
 def gen_case(r):
     global RKT
     RKT = r.random() < .25
@@ -190,7 +251,20 @@ for i, c in ipairs(cases) do
   -- go is gg (Davy, FEATURES.md): sent as gg, since after a beep Neovim
   -- drops the next mapped key, which a map would make go
   local ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k end, c.keys))
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(ks, true, true, true), 'xt', false)
+  -- the core always shows numbers; with the mouse they place the cells
+  local mouse = c.feed ~= nil and c.feed ~= vim.NIL
+  vim.wo.number, vim.wo.relativenumber = mouse, mouse
+  -- a window is found under the mouse only once the screen is drawn
+  -- (mouse_find_win()), as it is before a person clicks
+  if mouse then vim.cmd('redraw!') end
+  -- a person sees the screen drawn after each command, the core's model
+  -- (normal_check()); feedkeys()'s 'x' draws nothing, so each key draws
+  -- first, which also sets the w_botline a scroll uses; nvim__redraw, as
+  -- :redraw would clear KeyTyped (measured: c in Visual mode begun from
+  -- Insert mode then went back to Insert mode, as a key from a mapping)
+  local ns = mouse and vim.on_key(function() vim.api.nvim__redraw({flush = true}) end)
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(mouse and c.feed or ks, true, true, true), 'xt', false)
+  if ns then vim.on_key(nil, ns) end
   local cur = vim.api.nvim_win_get_cursor(0)
   out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = cur}
 end
@@ -199,7 +273,34 @@ vim.cmd('qa!')
 '''
 SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent smarttab '
          'nostartofline backspace=indent,eol,start tabstop=8 virtualedit=block nowrap shortmess+=I'
+         ' splitbelow splitright'
          ' scrolloff=6')   # FEATURES.md's scrolloff, which the core keeps
+
+MOUSE_KEY = re.compile(r'<Left(Mouse|Drag|Release):(\d+),(\d+)>$')
+
+def mouse_feed(keys):
+    if not any(MOUSE_KEY.match(k) for k in keys): return None
+    out, at, last, n = [], 0, None, 0
+    if keys[0].startswith('<C-w>'):   # a window's offset on the screen is set when it is drawn (win_grid_alloc())
+        out, at, keys = [keys[0], '<Cmd>redraw<CR>'], 2, keys[1:]
+    for k in keys:
+        m = MOUSE_KEY.match(k)
+        if not m:
+            out.append('<lt>' if k == '<' else k)
+            continue
+        p = (int(m[2]), int(m[3]))
+        if m[1] == 'Mouse': n = n + 1 if p == last and n != 4 else 1
+        last = p
+        out.insert(at, '<Cmd>lua vim.api.nvim_input_mouse("move", "", "", 0, %d, %d)<CR>' % p)
+        # drags and releases keep the count.  do_mouse() reads the key after
+        # a drag, to merge drags, and puts it back: an <Ignore> with the
+        # count is that key, as no key follows at once from a person, so
+        # the drag keeps its count and no key is lost when feedkeys()'s
+        # 'x' stops at the put-back one
+        c = '%d-' % n if n > 1 else ''
+        out.append('<%sLeft%s>' % (c, m[1]) + ('<%sIgnore>' % c if m[1] == 'Drag' else ''))
+        at = len(out)
+    return ''.join(out)
 
 def nvim1(cases):
   with tempfile.TemporaryDirectory() as d:   # one per case: 2,000 a run
@@ -218,12 +319,18 @@ def nvim1(cases):
 # redo buffer, the last insert and the last f/t are global in Neovim.
 def nvim(cases):
     with ThreadPoolExecutor(os.cpu_count()) as x:
-        return [w for r in x.map(lambda c: nvim1([c]), cases) for w in r]
+        return [w for r in x.map(lambda c: nvim1([dict(c, feed=mouse_feed(c['keys']))]), cases) for w in r]
+
+def code(t):
+    m = MOUSE_KEY.match(t)
+    if m:   # conform_drv.c packs it with key_mouse()
+        return '%d %s %s' % (-1 - ['Mouse', 'Drag', 'Release'].index(m[1]), m[2], m[3])
+    return str(CODES[t]) if t in CODES else str(ord(t))
 
 def ours(drv, c):
     with tempfile.NamedTemporaryFile('w', suffix=c.get('ext', '.txt'), delete=False) as f:
         f.write(c['text'])
-    keys = ' '.join(str(CODES[t]) if t in CODES else str(ord(t)) for k in c['keys'] for t in re.findall('<[^<>]+>|.', k))
+    keys = ' '.join(code(t) for k in c['keys'] for t in re.findall('<[^<>]+>|.', k))
     try: p = subprocess.run([drv, f.name], input=keys.encode(), capture_output=True, timeout=20)
     except subprocess.TimeoutExpired: return {'error': 'timeout after 20 s'}   # a hang differs too
     finally: os.unlink(f.name)
@@ -256,6 +363,9 @@ def main():
         n, seed = int(a[1]), int(a[2]) if len(a) > 2 and a[2][0] != '-' else 1
         r = random.Random(seed)
         cases = [gen_case(r) for _ in range(n)]
+        rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
+        cases += [gen_mouse(rm) for _ in range(n // 5)]
+        n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]
     bad = nknown = 0

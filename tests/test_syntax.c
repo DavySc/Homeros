@@ -866,8 +866,15 @@ int main(void)
 	int len = snprintf(cmd, sizeof cmd, "nvim --headless --clean -l tests/test_syntax.lua %s/out %s", dir, dir);
 	size_t bytes = 0;
 	int n = CASES * NL;
+	unsigned long long seed = rng;
 	for (int c = 0; c < n; c++) {
 		int lang = c % NL;
+		/* each window from its own seed: the C corpus is the repo's own
+		   sources, and its texts change how much of the stream a window
+		   takes, so one shared stream gave every later window, Neovim's
+		   GLSL ones too, new text with each change to ref/ or tests/
+		   (PR 197's review: a GLSL window Neovim never finished) */
+		rng = (seed ^ (unsigned long long)(c + 1)) * 0x9E3779B97F4A7C15ULL | 1;
 		/* fixed and unedited, so the final check sees them: case 2, inline
 		   captures across block quote markers, which the highlighter colours
 		   only inside the inline tree's ranges, so the second "> " stays

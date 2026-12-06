@@ -133,8 +133,10 @@ static void follow(int was)
 }
 
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
-   KEY_CLOSE closes its window's tab page, the last one as :qa (keys); any
-   other key acts on the current tab page, wherever it was typed. */
+   KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a
+   mouse key's cell is in its window's layout, so one from a tab page not
+   current (before its focus change arrives) is dropped; any other key acts
+   on the current tab page, wherever it was typed. */
 static void key(int k, int w)
 {
 	int was = e.tab->id, i = 0;
@@ -150,6 +152,7 @@ static void key(int k, int w)
 		core_tab_enter(&e, t);
 		return;
 	}
+	if (k >= KEY_MOUSE && t != e.tab) return;
 	if (k == KEY_CLOSE && t && e.tabs->next && !e.tabline) core_tabclose(&e, t);
 	else keys_input(&e, k, qn > 0);
 	while (i < nfr && fr[i].id != e.tab->id) i++;

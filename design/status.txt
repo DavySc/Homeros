@@ -64,6 +64,7 @@ F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spel
 F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
 F2.3 | built | go is gg | |
 F2.4 | built | % | |
+F2.5 | partial | Mouse | | click, drag, double, triple and fourth click select in text windows, copied on release; not yet in the terminal, floats, command line or messages
 F3.1 | planned | Surround | |
 F3.2 | planned | Align | |
 F3.3 | planned | Comment | |
