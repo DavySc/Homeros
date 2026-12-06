@@ -9,6 +9,68 @@ Davy's rule for this list: derive it from the two configs; nothing he does not u
 
 Tags: **nvim** = in my-nvim, **emacs** = in kittymax, **both**.
 
+## Status on main
+
+<!-- status:features -->
+Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy's scope decision.
+
+| Requirement | State | Test | On main |
+|---|---|---|---|
+| [F1.1](#F1.1) Leader / local leader | partial | tests/test_keys_map.c | Space maps with which-key hints; no backslash (local leader) maps yet |
+| [F1.2](#F1.2) Line numbers | built | tests/test_core_screens.py |  |
+| [F1.3](#F1.3) Wrap | partial |  | off by default; no toggle key |
+| [F1.4](#F1.4) Indent | built | tools/conform.py |  |
+| [F1.5](#F1.5) Search case | built | tests/test_keys_ex.c |  |
+| [F1.6](#F1.6) Undo | partial | tests/test_undo_file.c | the tree, 1,000 levels; not kept across restarts (P2) |
+| [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
+| [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
+| [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
+| [F1.10](#F1.10) Splits | built | tests/test_core_screens.py |  |
+| [F1.11](#F1.11) Y | built | tools/conform.py |  |
+| [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
+| [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
+| [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/flow_lean.txt | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
+| [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
+| [F2.4](#F2.4) % | built | tools/conform.py |  |
+| [F3.1](#F3.1) Surround | planned |  |  |
+| [F3.2](#F3.2) Align | planned |  |  |
+| [F3.3](#F3.3) Comment | planned |  |  |
+| [F3.4](#F3.4) mini.ai text objects | planned |  |  |
+| [F3.5](#F3.5) Syntax-node selection | planned |  |  |
+| [F3.6](#F3.6) Jump anywhere | planned |  |  |
+| [F3.7](#F3.7) Multiple cursors | planned |  |  |
+| [F3.8](#F3.8) Markdown keys | planned |  |  |
+| [F3.9](#F3.9) SQL motions and K | planned |  |  |
+| [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
+| [F4.2](#F4.2) SPC f find | partial | tests/flow_project.txt | ff fg fr, terminal on Ctrl+.; no Emacs extras |
+| [F4.3](#F4.3) SPC u toggles | partial |  | uk and up; no uu uz uh |
+| [F4.4](#F4.4) SPC x diagnostics | planned |  |  |
+| [F4.5](#F4.5) SPC c code | partial |  | ca, cc, cC; no cs cl cf cR co |
+| [F4.6](#F4.6) SPC r refactor | partial |  | grn renames; SPC r is the SQL results toggle |
+| [F4.7](#F4.7) SPC g git | partial | tests/flow_project.txt | gg gs gl gL gd gb gB; no gh gH |
+| [F4.8](#F4.8) SPC h hunks | built | tests/test_git_signs.c |  |
+| [F4.9](#F4.9) SPC d debug | partial | tests/flow_project.txt | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys |
+| [F4.10](#F4.10) SPC a Claude | planned |  |  |
+| [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
+| [F4.12](#F4.12) SPC m local | partial |  | SPC m a in C and C++ |
+| [F4.13](#F4.13) Emacs-only groups | partial |  | SPC pp and SPC i s; no SPC b s n t q H |
+| [F4.14](#F4.14) Git UI (magit) | built | tests/flow_project.txt | P17 |
+| [F4.15](#F4.15) Debugger | partial | tests/flow_project.txt | P23 |
+| [F4.16](#F4.16) Claude integration | planned |  |  |
+| [F4.17](#F4.17) RSS | out |  |  |
+| [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
+| [F5.1](#F5.1) Lean | paused | tests/flow_lean.txt | see the Lean row of the languages |
+| [F5.2](#F5.2) C/C++ | partial | tests/test_tools_make.c | SPC m a, :make, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215 |
+| [F5.3](#F5.3) SQL | partial | tests/flow_sql.txt | SSMS's F5 and grid; no statement objects or K object info |
+| [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
+| [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
+| [F5.5](#F5.5) Other languages | partial | tests/test_syntax.c | see the languages |
+| [F6.1](#F6.1) Org | paused | tests/flow_org.txt | P16 |
+| [F7.1](#F7.1) Look and UI | partial | tests/test_keys_map.c | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode |
+| [F7.2](#F7.2) Start screen | built | tests/flow_project.txt |  |
+| [F8.1](#F8.1) Platforms | built | tests/test_win.c | Hyprland and Windows (tested under Wine and on Davy's laptop) |
+<!-- status:end -->
+
 ## 1. Settings (both)
 
 | Setting | Value |

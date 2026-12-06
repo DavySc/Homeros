@@ -1,0 +1,103 @@
+# What main implements: the one source of the status tables in README.md,
+# design/DESIGN.md and design/FEATURES.md.  Edit here, then run
+# python3 tools/trace.py --write; make trace fails while a table differs.
+# A row: id | state | name | directories (packages only) | what is on main.
+# The states are defined in the legend above each table (tools/trace.py).
+# A requirement no test names (tests/trace-known.txt) cannot be built; a
+# package lists every src/ directory it owns, and every src/ directory
+# belongs to one.  Name an open PR in one note only.
+
+[packages]
+P0 | built | Thin editor, headers, harness | src/str src/date src/paint src/kitten src/shada | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files
+P1 | built | Text rope | src/text | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189)
+P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys
+P3 | built | Unicode kernels | src/uni | graphemes, widths, UTF-16, with Frama-C result contracts
+P4 | built | Editor core | src/core | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim
+P5 | partial | Vim keys | src/keys | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3
+P6 | built | Grid and terminal backend | src/grid src/tty | changed cells in a synchronized update
+P7 | built | Fonts and shaping | src/font | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures
+P8 | built | Wayland backend | src/wl | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine
+P9 | built | Win32 backend | src/win | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop
+P10 | built | Loop and processes | src/loop | one poll loop, timers, child processes, Ctrl-C polling
+P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206)
+P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig
+P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean
+P14 | paused | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean
+P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
+P16 | paused | Org | src/org | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export
+P17 | built | Git (magit) | src/git | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs
+P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i
+P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion
+P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
+P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
+P22 | partial | SQL client | src/sql | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel; Db2 for i runs no queries; no query plans
+P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet
+P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
+
+[languages]
+sql | partial | SQL | | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9)
+cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; no SPC m m/g/b/r/t (F5.2)
+sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
+lean | paused | Lean | | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys
+racket | paused | Racket | | P24
+zig | paused | Zig | | colours, folds, zig fmt on every :w, in-process
+org | paused | Org | | P16
+md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
+cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
+rust | built | Rust | | colours, folds, rust-analyzer
+other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
+
+[features]
+F1.1 | partial | Leader / local leader | | Space maps with which-key hints; no backslash (local leader) maps yet
+F1.2 | built | Line numbers | |
+F1.3 | partial | Wrap | | off by default; no toggle key
+F1.4 | built | Indent | |
+F1.5 | built | Search case | |
+F1.6 | partial | Undo | | the tree, 1,000 levels; not kept across restarts (P2)
+F1.7 | built | scrolloff | |
+F1.8 | planned | :s preview | | :s works; no inccommand preview
+F1.9 | built | Visual block | |
+F1.10 | built | Splits | |
+F1.11 | built | Y | |
+F1.12 | built | Ligatures | |
+F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spell or :norm
+F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
+F2.3 | built | go is gg | |
+F2.4 | built | % | |
+F3.1 | planned | Surround | |
+F3.2 | planned | Align | |
+F3.3 | planned | Comment | |
+F3.4 | planned | mini.ai text objects | |
+F3.5 | planned | Syntax-node selection | |
+F3.6 | planned | Jump anywhere | |
+F3.7 | planned | Multiple cursors | |
+F3.8 | planned | Markdown keys | |
+F3.9 | planned | SQL motions and K | |
+F4.1 | partial | SPC top keys | | SPC , e pv and -; no SPC R or SPC M
+F4.2 | partial | SPC f find | | ff fg fr, terminal on Ctrl+.; no Emacs extras
+F4.3 | partial | SPC u toggles | | uk and up; no uu uz uh
+F4.4 | planned | SPC x diagnostics | |
+F4.5 | partial | SPC c code | | ca, cc, cC; no cs cl cf cR co
+F4.6 | partial | SPC r refactor | | grn renames; SPC r is the SQL results toggle
+F4.7 | partial | SPC g git | | gg gs gl gL gd gb gB; no gh gH
+F4.8 | built | SPC h hunks | |
+F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys
+F4.10 | planned | SPC a Claude | |
+F4.11 | paused | SPC o org | | cit and ciT only
+F4.12 | partial | SPC m local | | SPC m a in C and C++
+F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
+F4.14 | built | Git UI (magit) | | P17
+F4.15 | partial | Debugger | | P23
+F4.16 | planned | Claude integration | |
+F4.17 | out | RSS | |
+F4.18 | out | eshell, M-x, eval | |
+F5.1 | paused | Lean | | see the Lean row of the languages
+F5.2 | partial | C/C++ | | SPC m a, :make, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215
+F5.3 | partial | SQL | | SSMS's F5 and grid; no statement objects or K object info
+F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
+F5.6 | paused | Racket | | P24
+F5.5 | partial | Other languages | | see the languages
+F6.1 | paused | Org | | P16
+F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode
+F7.2 | built | Start screen | |
+F8.1 | built | Platforms | | Hyprland and Windows (tested under Wine and on Davy's laptop)
