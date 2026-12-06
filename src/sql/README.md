@@ -105,6 +105,18 @@ A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):
 its default database, Postgres's `postgres`.
 
+The picker also manages the file (Davy, 2026-12-06: server management
+inside the editor, the file still the one truth). After the connections
+come `Save host as a connection` for each host `:Connect` took that no
+line names, `Use name for folder` when the buffer's connection, set by
+`:Connect`, is not its folder's, and `Edit connections` last. Each opens
+the file as an ordinary buffer (made first if missing, owner-only, with
+the format above as comments); Save adds `host mssql host - -` (with
+`trust` when the host has it) and Use adds `dir folder name`, as an edit
+at the end with the cursor on it, so the name can be changed before `:w`
+keeps it, as oil applies its buffer. A name in the file has no space, so
+no item is a connection's name.
+
 `:Connect` alone opens the connections picker: each connection, then, for
 each server whose catalog has been read, its databases as `name/db`. A
 connection a buffer is logged in on is marked ✓. Picking a server alone

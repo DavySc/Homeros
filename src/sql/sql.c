@@ -856,6 +856,46 @@ int sql_results(Editor *e)
 /* the dialect of connection c (sql_dialect) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
 
+/* The picker's own items after the connections: server management in the
+   editor, the connections file still the one truth (Davy, 2026-12-06).
+   A name in the file has no space, so none of these is one. */
+static const char EDIT[] = "Edit connections", SAVE[] = " as a connection", FOR[] = " for ";
+
+/* name is one of the picker's own items: done (0 ok, -1 msg set), else 1.
+   Edit opens the file (made first, owner-only, with the README's format
+   as comments); Save adds a line for a host :Connect took, named after
+   it, Use a dir line for the buffer's folder, each as an edit at its end
+   that :w keeps (oil's way: the buffer is the change) */
+static int own(const char *name)
+{
+	char f[4096], l[4096 + NAME + 32] = "";
+	size_t n = strlen(name), sn = sizeof SAVE - 1;
+	const char *fo = strstr(name, FOR);
+	if (n > 5 + sn && !strncmp(name, "Save ", 5) && !strcmp(name + n - sn, SAVE)) {
+		const char *h = known(name + 5, n - 5 - sn);
+		snprintf(l, sizeof l, "%.*s mssql %.*s - -%s\n", (int)(n - 5 - sn), name + 5, (int)(n - 5 - sn), name + 5, h && *h == 'T' ? " trust" : "");
+	} else if (!strncmp(name, "Use ", 4) && fo) snprintf(l, sizeof l, "dir %s %.*s\n", fo + sizeof FOR - 1, (int)(fo - name - 4), name + 4);
+	else if (strcmp(name, EDIT)) return 1;
+	file_stdpath(f, sizeof f, 2, "/sql");
+	FILE *fp = fopen(f, "r");
+	if (!fp) {
+		file_mkdirs(f);
+		int w = !(fp = fopen(f, "w")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
+		if (fp && fclose(fp)) w = 1;
+		if (w) { core_msg(E, "sql: %s could not be made", f); return -1; }
+#ifndef _WIN32
+		chmod(f, 0600);   /* it may come to hold a password */
+#endif
+	} else fclose(fp);
+	if (core_edit_file(E, f, 0)) return -1;
+	if (!*l) return 0;
+	size_t z = text_len(E->buf->text);   /* its last line's newline is there, read or not (noeol) */
+	if (core_edit(E, z, 0, l, strlen(l))) { core_msg(E, "sql: out of memory"); return -1; }
+	core_goto(E, text_line_of(E->buf->text, z), 0);
+	core_msg(E, "sql: :w keeps the line");
+	return 0;
+}
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
@@ -866,6 +906,8 @@ int sql_connect(Editor *e, const char *name)
 	n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;   /* a picker item's mark: a database's name may hold spaces */
 	snprintf(nm, sizeof nm, "%.*s", (int)n, name);
 	name = nm;
+	int r = own(name);
+	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
 	char why[256];
@@ -944,6 +986,7 @@ const char *sql_pick(Editor *e, int i)
 		char d[NAME];
 		items.n = at = n = names.n = 0;
 		lookup("", NULL, NULL, &names);   /* none, or no file: the hosts still */
+		size_t nf = names.n;
 		for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1) {   /* after the lines, unless one names it now */
 			const char *a = names.s, *z = a + names.n;
 			while (a < z && strcmp(a, h + 1)) a += strlen(a) + 1;
@@ -958,6 +1001,21 @@ const char *sql_pick(Editor *e, int i)
 			for (size_t j = 0, nt = k ? k->tabs.n / sizeof *o : 0; j < nt && !k->cols.s[o[j]]; j++)
 				if (str_add(&items, d, (size_t)snprintf(d, sizeof d, "%s/%.512s", a, k->cols.s + o[j] + 1) + 1)) break;
 		}
+		for (const char *a = names.s + nf, *z = names.s + names.n; a < z; a += strlen(a) + 1)   /* the hosts no line names */
+			if (str_addf(&items, "Save %s%s", a, SAVE) || str_add(&items, "", 1)) return NULL;
+		Sess *s = sess(e->buf->nr, 0);   /* a connection :Connect set that the folder's is not */
+		const char *full = e->buf->full;
+		size_t dn = full ? strlen(full) : 0;
+		while (dn && !sep(full[dn - 1])) dn--;
+		if (s && s->spec.name[0] && dn > 1) {
+			char m[sizeof E->msg];
+			Spec c;
+			memcpy(m, E->msg, sizeof m);
+			int other = lookup("", full, &c, NULL) || strcmp(c.name, s->spec.name);
+			memcpy(E->msg, m, sizeof m);
+			if (other && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
+		}
+		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;
 	}
 	for (; n < (size_t)i && at < items.n; n++) at += strlen(items.s + at) + 1;
 	if (n != (size_t)i || at >= items.n) return NULL;

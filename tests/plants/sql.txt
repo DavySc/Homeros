@@ -300,3 +300,14 @@ sql: the query shown nowhere: Enter does not show it (test_sql_editor)~test TEST
 sql: a batch's mark replaced by the next's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };~	if (m && r) s->mk = m, s->nmk = 1, m[0] = (struct Mark){ text_len(r->text), b.a };
 sql: a run's marks kept from the last run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = 0,~	s->ng = s->nsp = s->ncut = 0,
 sql: a procedure's error not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~				|| (*pr.p && (str_add~				|| (0 && (str_add
+sql: no Save item for a host no line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&items, "Save %s%s", a, SAVE)~str_addf(&items, "Saved %s%s", a, SAVE)
+sql: Save offered for a host a line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		for (const char *a = names.s + nf, *z~		for (const char *a = names.s + 0 * nf, *z
+sql: Use offered though the folder's connection is the buffer's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			int other = lookup("", full, &c, NULL) || strcmp(c.name, s->spec.name);~			int other = lookup("", full, &c, NULL) || 1;
+sql: no Use item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s && s->spec.name[0] && dn > 1) {~		if (0) {
+sql: no Edit item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;~
+sql: Save's line loses the host's trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~h && *h == 'T' ? " trust" : "");~h && *h == 't' ? " trust" : "");
+sql: an added line glued to the last line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (core_edit(E, z, 0, l, strlen(l)))~	if (core_edit(E, z ? z - 1 : 0, 0, l, strlen(l)))
+sql: the cursor not on the added line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	core_goto(E, text_line_of(E->buf->text, z), 0);~
+sql: Use's dir line names the folder wrong (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"dir %s %.*s\n", fo + sizeof FOR - 1~"dir %s %.*s\n", fo + sizeof FOR
+sql: a made connections file others can read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		chmod(f, 0600);   /* it may come to hold a password */~
+sql: no connections file made for Edit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "w"))~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "r"))
