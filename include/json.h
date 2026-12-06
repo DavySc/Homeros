@@ -1,8 +1,9 @@
-/* JSON for the LSP pipe: a reader that indexes a message in place (one
-   token per value, jsmn's shape) and the escaping the writer needs.
-   Private to src/lsp/; fuzzed by tests/fuzz_lsp_json.c. */
-#ifndef LSP_JSON_H
-#define LSP_JSON_H
+/* JSON (package 13, src/lsp/json.c): a reader that indexes a message in
+   place (one token per value, jsmn's shape) and the escaping the writer
+   needs.  The one JSON reader: the LSP pipe and CMake's File API reply
+   (src/tools) use it.  Fuzzed by tests/fuzz_lsp_json.c. */
+#ifndef JSON_H
+#define JSON_H
 #include <stddef.h>
 #include "str.h"
 
