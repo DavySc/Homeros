@@ -46,3 +46,5 @@ font-find | \b(FcFontSort|FcCharSetHasChar|MapCharacters|HasCharacter|CreateFont
 utf16-encode | 0xD800 *\+ | src/uni/*
 # FNV-1a: one hash (str_hash), the journal's sums, the grid's store, paint's rows (C/C++ thread, 2026-12-06)
 fnv-hash | 16777619 | src/str/*
+# a mouse key's cell packed into the key (key_mouse() and its parts)
+mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h

@@ -1,0 +1,11 @@
+R2 batch start not clamped to the query's length~x~~src/sql/sql.c~a = m.a < z ? m.a : z, line~a = m.a, line
+R5 line off by one~x~~src/sql/sql.c~line += (size_t)ln - 1;~line += (size_t)ln;
+R6 pg char loop off by one~x~~src/sql/sql.c~for (long k = 1; k < c && a < z; k++) {~for (long k = 0; k < c && a < z; k++) {
+R7 pg read past end bound dropped~x~~src/sql/sql.c~k < c && a < z; k++~k < c; k++
+R8 all marks at results start~x~~src/sql/sql.c~(struct Mark){ text_len(r->text), b.a }~(struct Mark){ 0, b.a }
+R9 Enter taken in the query buffer too~x~~src/sql/sql.c~s && s->res == e->buf->nr && e->mode == MODE_NORMAL~s && e->mode == MODE_NORMAL
+R10 Line 0 taken~x~~src/sql/sql.c~if ((ln <= 0 && c <= 0) || !lo~if ((ln < 0 && c < 0) || !lo
+R11 procedure line: no message~x~~src/sql/sql.c~return core_msg(E, "sql: a line in the procedure, not in the query"), 1;~return 1;
+S1 error face of any span, not the one at the line~x~~src/sql/sql.c~if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;~if (lo >= s->nsp || s->sp[lo].f != FACE_DIAG_ERROR) return 0;
+S2 pg takes the line under~x~~src/sql/sql.c~	if (!pg && ln < 0 && l &&~	if (ln < 0 && l &&
+S3 span search off by one~x~~src/sql/sql.c~if (s->sp[m].a + s->sp[m].n <= ls) lo = m + 1;~if (s->sp[m].a + s->sp[m].n < ls) lo = m + 1;

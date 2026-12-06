@@ -920,7 +920,7 @@ src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->n
 src/sql/tds.c token: condition 1 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
-src/sql/tds.c token: condition 1 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+src/sql/tds.c token: condition 0 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 1 never true alone: if (n && !col) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
@@ -931,7 +931,7 @@ src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->ne
 src/sql/tds.c token: condition 1 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 2 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
-src/sql/tds.c token: condition 2 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+src/sql/tds.c token: condition 1 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 2 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 2 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
@@ -940,9 +940,9 @@ src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->n
 src/sql/tds.c token: condition 3 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 4 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 4 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+src/sql/tds.c token: condition 3 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 5 never true alone: if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+src/sql/tds.c token: condition 4 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: not run: Str o = {0};
 src/sql/tds.c token: not run: case 0x79: take(c, 4); return 0; /* RETURNSTATUS */
 src/sql/tds.c token: not run: case 0xAD: case 0xA9: case 0xA4: case 0xA5: /* LOGINACK, ORDER, TABNAME, COLINFO */

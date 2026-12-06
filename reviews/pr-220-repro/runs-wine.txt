@@ -1,0 +1,40 @@
+=== wine p220w.exe
+config folder: C:\users\root\AppData\Local\Temp\p220w32
+sql_connect(&e, "localhost trust") = 0   msg: sql: localhost: Windows login: error 0xC0000001
+  item 0: localhost
+  item 1: Save localhost as a connection
+  item 2: Use localhost for C:\users\root\AppData\Local\Temp\p220w32\ms
+  item 3: Edit connections
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+--- buffer C:\users\root\AppData\Local\Temp\p220w32\homeros/sql (modified 1, cursor line 2)
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
+# dir folder name
+localhost mssql localhost - - trust
+---
+core_write(&e, e.buf, 0) = 0   msg: "C:\users\root\AppData\Local\Temp\p220w32\homeros/sql" 3L, 133B written
+--- the file, 133 bytes: # name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]\r\n
+# dir folder name\r\n
+localhost mssql localhost - - trust\r\n
+---
+core_edit_file(&e, "ms/a.sql", 0) = 0   msg: 
+  item 0: localhost
+  item 1: Use localhost for C:\users\root\AppData\Local\Temp\p220w32\ms
+  item 2: Edit connections
+sql_connect(&e, f) = 0   msg: sql: :w keeps the line
+--- buffer C:\users\root\AppData\Local\Temp\p220w32\homeros/sql (modified 0, cursor line 3)
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
+# dir folder name
+localhost mssql localhost - - trust
+dir C:\users\root\AppData\Local\Temp\p220w32\ms localhost
+---
+core_write(&e, e.buf, 0) = 0   msg: "C:\users\root\AppData\Local\Temp\p220w32\homeros/sql" 4L, 192B written
+--- the file, 192 bytes: # name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]\r\n
+# dir folder name\r\n
+localhost mssql localhost - - trust\r\n
+dir C:\users\root\AppData\Local\Temp\p220w32\ms localhost\r\n
+---
+core_edit_file(&e, "ms/b.sql", 0) = 0   msg: "ms/b.sql" [unix] 1L, 9B
+b.sql's connection (same folder): localhost   want: localhost
+  item 0: localhost
+  item 1: Edit connections
+p220w: done
