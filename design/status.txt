@@ -2,11 +2,10 @@
 # design/DESIGN.md and design/FEATURES.md.  Edit here, then run
 # python3 tools/trace.py --write; make trace fails while a table differs.
 # A row: id | state | name | directories (packages only) | what is on main.
-# States: built (on main and tested), partial (on main, the note says what
-# is missing), planned (nothing on main), paused (Davy paused the work; the
-# note says what is on main), out (Davy's scope decision).  A requirement
-# no test names (tests/trace-known.txt) cannot be built; a package lists
-# every src/ directory it owns, and every src/ directory belongs to one.
+# The states are defined in the legend above each table (tools/trace.py).
+# A requirement no test names (tests/trace-known.txt) cannot be built; a
+# package lists every src/ directory it owns, and every src/ directory
+# belongs to one.  Name an open PR in one note only.
 
 [packages]
 P0 | built | Thin editor, headers, harness | src/str src/date src/paint src/kitten src/shada | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files
@@ -14,7 +13,7 @@ P1 | built | Text rope | src/text | rope, differential fuzzing against an array,
 P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys
 P3 | built | Unicode kernels | src/uni | graphemes, widths, UTF-16, with Frama-C result contracts
 P4 | built | Editor core | src/core | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim
-P5 | partial | Vim keys | src/keys | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :sp, :vs, :b, the ! = and gc operators (= only for Racket) and all of section 3 (src/keys/README)
+P5 | partial | Vim keys | src/keys | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3
 P6 | built | Grid and terminal backend | src/grid src/tty | changed cells in a synchronized update
 P7 | built | Fonts and shaping | src/font | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures
 P8 | built | Wayland backend | src/wl | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine
@@ -37,7 +36,7 @@ P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with intera
 
 [languages]
 sql | partial | SQL | | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9)
-cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215
+cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; no SPC m m/g/b/r/t (F5.2)
 sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
 lean | paused | Lean | | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys
 racket | paused | Racket | | P24
@@ -49,7 +48,7 @@ rust | built | Rust | | colours, folds, rust-analyzer
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]
-F1.1 | built | Leader / local leader | | Space maps with which-key hints; no backslash maps yet (Lean's, paused)
+F1.1 | partial | Leader / local leader | | Space maps with which-key hints; no backslash (local leader) maps yet
 F1.2 | built | Line numbers | |
 F1.3 | partial | Wrap | | off by default; no toggle key
 F1.4 | built | Indent | |
@@ -62,7 +61,7 @@ F1.10 | built | Splits | |
 F1.11 | built | Y | |
 F1.12 | built | Ligatures | |
 F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spell or :norm
-F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gr*, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, gx, gD
+F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
 F2.3 | built | go is gg | |
 F2.4 | built | % | |
 F3.1 | planned | Surround | |

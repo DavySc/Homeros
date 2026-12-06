@@ -16,7 +16,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 
 | Requirement | State | Test | On main |
 |---|---|---|---|
-| [F1.1](#F1.1) Leader / local leader | built | tests/test_keys_map.c | Space maps with which-key hints; no backslash maps yet (Lean's, paused) |
+| [F1.1](#F1.1) Leader / local leader | partial | tests/test_keys_map.c | Space maps with which-key hints; no backslash (local leader) maps yet |
 | [F1.2](#F1.2) Line numbers | built | tests/test_core_screens.py |  |
 | [F1.3](#F1.3) Wrap | partial |  | off by default; no toggle key |
 | [F1.4](#F1.4) Indent | built | tools/conform.py |  |
@@ -29,7 +29,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
-| [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gr*, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, gx, gD |
+| [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
 | [F2.4](#F2.4) % | built | tools/conform.py |  |
 | [F3.1](#F3.1) Surround | planned |  |  |

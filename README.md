@@ -18,7 +18,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
 | 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
 | 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
-| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :sp, :vs, :b, the ! = and gc operators (= only for Racket) and all of section 3 (src/keys/README) |
+| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3 |
 | 6. Grid and terminal backend | `src/grid` `src/tty` | built | changed cells in a synchronized update |
 | 7. Fonts and shaping | `src/font` | built | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures |
 | 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
@@ -46,7 +46,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Language | State | On main |
 |---|---|---|
 | SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9) |
-| C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215 |
+| C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; no SPC m m/g/b/r/t (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
 | Lean | paused | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys |
 | Racket | paused | P24 |

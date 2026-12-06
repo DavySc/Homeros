@@ -33,15 +33,18 @@ bad += [f'trace: FAIL {i} has a test now ({cited[i]}), so off tests/trace-known.
 rows, sec = {'packages': [], 'languages': [], 'features': []}, None
 for l in open('design/status.txt'):
     if l.startswith('['): sec = l.strip()[1:-1]
-    elif l.strip() and l[0] != '#': rows[sec].append([x.strip() for x in l.split('|')])
-st = {r[0]: r[1] for v in rows.values() for r in v}
-bad += [f'trace: FAIL status.txt: {r[0]} has {len(r)} fields, not 5, or state {r[1]!r}' for v in rows.values() for r in v
+    elif l.strip() and l[0] != '#': rows.setdefault(sec, []).append([x.strip() for x in l.split('|')])
+bad += [f'trace: FAIL status.txt: no section [{k}]' for k in rows if k not in ('packages', 'languages', 'features')]
+bad += [f'trace: FAIL status.txt: {r[0]} has {len(r)} fields, not 5, or state {r[1:2]}' for v in rows.values() for r in v
         if len(r) != 5 or r[1] not in ('built', 'partial', 'planned', 'paused', 'out')]
+rows = {k: [r for r in v if len(r) == 5] for k, v in rows.items()}
+st, every = {r[0]: r[1] for v in rows.values() for r in v}, [r[0] for v in rows.values() for r in v]
+bad += [f'trace: FAIL status.txt has {i} twice' for i in sorted({i for i in every if every.count(i) > 1})]
 fs = [r[0] for r in rows['features']]
 bad += [f'trace: FAIL status.txt lacks {i}' for i in ids if i not in fs]
-bad += [f'trace: FAIL status.txt has {i}, which design/FEATURES.md lacks, or has it twice' for i in fs if i not in ids or fs.count(i) > 1]
-bad += [f'trace: FAIL status.txt: {i} is built, but no test names it' for i in fs if st.get(i) == 'built' and i not in cited]
-bad += [f'trace: FAIL status.txt: {i} is out in design/FEATURES.md' for i in out if st.get(i) != 'out']
+bad += [f'trace: FAIL status.txt has {i}, which design/FEATURES.md lacks' for i in fs if i not in ids]
+bad += [f'trace: FAIL status.txt: {i} is built, but no test names it' for i in fs if st[i] == 'built' and i not in cited]
+bad += [f'trace: FAIL status.txt: {i} is out in one of status.txt and design/FEATURES.md only' for i in ids if (st.get(i) == 'out') != (i in out)]
 owned = [d for r in rows['packages'] for d in r[3].split()]
 mods = sorted(os.path.dirname(d) for d in glob.glob('src/*/') if glob.glob(d + '*.c'))
 bad += [f'trace: FAIL status.txt: no package owns {d}, or two do' for d in mods if owned.count(d) != 1]
@@ -54,10 +57,10 @@ render = {
     'languages': table(['Language', 'State', 'On main'], [[r[2], r[1], r[4]] for r in rows['languages']]),
     'features': legend + table(['Requirement', 'State', 'Test', 'On main'], [[f'[{r[0]}](#{r[0]}) {r[2]}', r[1], cited.get(r[0], ''), r[4]] for r in rows['features']]),
 }
-for doc in ('README.md', 'design/DESIGN.md', 'design/FEATURES.md'):
+for doc, names in (('README.md', ('packages', 'languages')), ('design/DESIGN.md', ('packages',)), ('design/FEATURES.md', ('features',))):
     s = open(doc).read()
-    new = re.sub(r'(<!-- status:(\w+) -->\n).*?(<!-- status:end -->)', lambda m: m[1] + render[m[2]] + m[3], s, flags=re.S)
-    if new == s and '<!-- status:' not in s: bad.append(f'trace: FAIL {doc} has no status table')
+    new = re.sub(r'(<!-- status:(\w+) -->\n).*?(<!-- status:end -->)', lambda m: m[1] + render[m[2]] + m[3] if m[2] in render else m[0], s, flags=re.S)
+    bad += [f'trace: FAIL {doc} has no {n} status table' for n in names if s.count(f'<!-- status:{n} -->') != 1]
     if new != s and '--write' in sys.argv: open(doc, 'w').write(new)
     elif new != s: bad.append(f'trace: FAIL {doc}\'s status table differs from design/status.txt (python3 tools/trace.py --write)')
 
