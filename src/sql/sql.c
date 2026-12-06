@@ -54,6 +54,8 @@ typedef struct {
 	struct Grid { size_t line, rows; int rn, n, *w; } *g;
 	struct Span { size_t a; unsigned n; unsigned char f; } *sp;
 	struct Cut { size_t at, p, n; } *cut;   /* a cut cell's first byte in the results, its whole value in whole */
+	struct Mark { size_t at, a; } *mk;   /* each batch sent: its first byte in the results, in the query at F5 (DECLAREs go on its first line) */
+	size_t nmk;
 } Sess;
 
 static Editor *E;
@@ -297,7 +299,7 @@ static void clear(Sess *s)
 	core_buf_fill(E, core_buf_find(E, s->res), "", 0, 0);
 	for (size_t i = 0; i < s->ng; i++) free(s->g[i].w);
 	snprintf(s->status, sizeof s->status, "Executing query... \xc2\xb7 %.*s / %s", (int)strcspn(s->spec.name, "/"), s->spec.name, s->spec.db);
-	s->ng = s->nsp = s->ncut = 0, s->in = s->bad = s->said = s->err = 0, s->part.n = s->held.n = s->msgs.n = s->whole.n = 0;
+	s->ng = s->nsp = s->ncut = s->nmk = 0, s->in = s->bad = s->said = s->err = 0, s->part.n = s->held.n = s->msgs.n = s->whole.n = 0;
 }
 
 /* the grid line l is in (its names' line or after), or NULL */
@@ -353,6 +355,54 @@ static void rfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->sp[m].a + s->sp[m].n <= a) lo = m + 1; else hi = m; }
 	for (; lo < s->nsp && s->sp[lo].a < z; lo++)
 		for (size_t j = s->sp[lo].a > a ? s->sp[lo].a : a, e = s->sp[lo].a + s->sp[lo].n; j < e && j < z; j++) f[j - a] = s->sp[lo].f;
+}
+
+/* the number after the line's last w (w[0] found from the end), -1 none */
+static long after(const char *t, size_t n, const char *w)
+{
+	const char *p = t + n, *e = p;
+	size_t k = strlen(w);
+	while (p > t && *--p != *w) ;
+	if ((size_t)(e - p) <= k || memcmp(p, w, k)) return -1;
+	p += k;
+	return match_num(&p, e);
+}
+
+/* Enter on an error's "Msg .., Line n" or the line under it, or on
+   Postgres's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
+   names, counted from the batch the message came in (SSMS's double-click
+   on an error); the query's window, else the previous one (else this one)
+   shows it.  1 taken, 0 not such a line. */
+static int at(Sess *s)
+{
+	size_t l = E->win->line, n, lo = 0, hi = s->nsp, ls = core_line_start(E, l);
+	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->sp[m].a + s->sp[m].n <= ls) lo = m + 1; else hi = m; }
+	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
+	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
+	if (!t) return 0;
+	int pg = s->spec.pg;
+	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	size_t commas = 0;
+	for (size_t i = 0; ln >= 0 && i < n; i++) commas += t[i] == ',';
+	if (commas > 3) return core_msg(E, "sql: a line in the procedure, not in the query"), 1;   /* "Procedure p, " before Line */
+	for (lo = 0, hi = s->nmk; lo < hi;) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
+	Buf *q = core_buf_find(E, s->nr);
+	if ((ln <= 0 && c <= 0) || !lo || !q) return 0;
+	struct Mark m = s->mk[lo - 1];
+	size_t z = text_len(q->text), a = m.a < z ? m.a : z, line = text_line_of(q->text, a), col = 0;
+	if (ln > 0) line += (size_t)ln - 1;
+	else {   /* Postgres counts characters, not bytes */
+		for (long k = 1; k < c && a < z; k++) {
+			unsigned char u[4];
+			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);
+		}
+		line = text_line_of(q->text, a), col = a - text_line_start(q->text, line);
+	}
+	long k = core_buf_shown(E, s->nr);
+	if (k ? core_win_goto(E, 'w', k) : (core_win_goto(E, 'p', 1), core_buf_goto(E, s->nr))) return 1;   /* no other window: this one */
+	core_goto(E, line, col);
+	return 1;
 }
 
 /* Enter on a row's cell: its whole value, unescaped, in the one Cell value
@@ -636,6 +686,9 @@ static void next(Sess *s)
 	if (str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
+	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);
+	Buf *r = core_buf_find(E, s->res);
+	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
 	if (db_query(&s->db, s->sql.s)) { fail(s, db_net(&s->db)->err); drop(s); return; }
 	loop_write(s->fd, db_pending(&s->db));
 }
@@ -667,10 +720,14 @@ static void wake(void *ctx, int fd)
 
 /* The results in a split below the query (make.c's window); another
    query's results shown give their window up first (one results split, as
-   SSMS has one per query window).  The cursor stays.  0 ok, -1 msg set. */
-static int show(Sess *s)
+   SSMS has one per query window).  The cursor stays.  With any, results
+   shown in another frame are left there, written in place (Davy,
+   2026-12-06: F5 writes there and stays put).  0 ok, -1 msg set. */
+static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
+	for (Tab *t = any && !E->tabline ? E->tabs : NULL; t; t = t->next)   /* the terminal shows one tab page */
+		for (Win *w = t == E->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == s->res) return 0;
 	long k = 0;
 	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
 	if (k && (core_win_goto(E, 'w', k) || core_close(E, 0) || core_win_goto(E, 'w', core_buf_shown(E, s->nr)))) return -1;
@@ -751,7 +808,7 @@ static int run(Sess *s, size_t a, size_t z)
 	for (size_t p = a, k; !oom && p < z; p += k)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) core_msg(E, "sql: out of memory");
-	if (oom || show(s)) { s->q.n = 0; return -1; }
+	if (oom || show(s, 1)) { s->q.n = 0; return -1; }
 	clear(s);
 	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
 	if (s->fd >= 0) { next(s); return 0; }
@@ -765,7 +822,7 @@ int sql_key(Editor *e, int key)
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER) return 0;
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
-	if (key == KEY_ENTER) return s && s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending && whole(s);   /* as make_key */
+	if (key == KEY_ENTER) return s && s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending && (whole(s) || at(s));   /* as make_key */
 	if (key != KEY_F5) {
 		/* Ctrl-C cancels as Alt+Break, which a terminal cannot send (Davy,
 		   2026-11-24); with no run to cancel it stays Vim's */
@@ -795,11 +852,52 @@ int sql_results(Editor *e)
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
-	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s);
+	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s, 0);
 }
 
 /* the dialect of connection c (sql_dialect) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
+
+/* The picker's own items after the connections: server management in the
+   editor, the connections file still the one truth (Davy, 2026-12-06).
+   A name in the file has no space, so none of these is one. */
+static const char EDIT[] = "Edit connections", SAVE[] = " as a connection", FOR[] = " for ";
+
+/* name is one of the picker's own items: done (0 ok, -1 msg set), else 1.
+   Edit opens the file (made first, owner-only, with the README's format
+   as comments); Save adds a line for a host :Connect took, named after
+   it, Use a dir line for the buffer's folder, each as an edit at its end
+   that :w keeps (oil's way: the buffer is the change) */
+static int own(const char *name)
+{
+	char f[4096], l[4096 + NAME + 32] = "";
+	size_t n = strlen(name), sn = sizeof SAVE - 1;
+	const char *fo = strstr(name, FOR);
+	if (n > 5 + sn && !strncmp(name, "Save ", 5) && !strcmp(name + n - sn, SAVE)) {
+		const char *h = known(name + 5, n - 5 - sn);
+		snprintf(l, sizeof l, "%.*s mssql %.*s - -%s\n", (int)(n - 5 - sn), name + 5, (int)(n - 5 - sn), name + 5, h && *h == 'T' ? " trust" : "");
+	} else if (!strncmp(name, "Use ", 4) && fo) snprintf(l, sizeof l, "dir %s %.*s\n", fo + sizeof FOR - 1, (int)(fo - name - 4), name + 4);
+	else if (strcmp(name, EDIT)) return 1;
+	file_stdpath(f, sizeof f, 2, "/sql");
+	FILE *fp = fopen(f, "r");
+	if (fp) fclose(fp);
+	else {   /* x: a file there that could not be read is not made again */
+		file_mkdirs(f);
+		int w = !(fp = fopen(f, "wx")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
+		if (fp && fclose(fp)) w = 1;
+		if (w) { core_msg(E, "sql: %s could not be made", f); return -1; }
+	}
+#ifndef _WIN32
+	chmod(f, 0600);   /* it may come to hold a password, typed in this buffer */
+#endif
+	if (core_edit_file(E, f, 0)) return -1;
+	if (!*l) return 0;
+	size_t z = text_len(E->buf->text);   /* its last line's newline is there, read or not (noeol) */
+	if (core_edit(E, z, 0, l, strlen(l))) { core_msg(E, "sql: out of memory"); return -1; }
+	core_goto(E, text_line_of(E->buf->text, z), 0);
+	core_msg(E, "sql: :w keeps the line");
+	return 0;
+}
 
 int sql_connect(Editor *e, const char *name)
 {
@@ -811,6 +909,8 @@ int sql_connect(Editor *e, const char *name)
 	n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;   /* a picker item's mark: a database's name may hold spaces */
 	snprintf(nm, sizeof nm, "%.*s", (int)n, name);
 	name = nm;
+	int r = own(name);
+	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
 	char why[256];
@@ -842,18 +942,24 @@ int sql_disconnect(Editor *e)
 	return 0;
 }
 
-/* b's session with its connection, or NULL; the folder's looked up once,
-   with no message (completion or the status line asked, not Davy) */
+/* path's folder's connection into c, with no message (completion, the
+   status line or the picker asked, not Davy).  0 found. */
+static int folder(const char *path, Spec *c)
+{
+	char m[sizeof E->msg];
+	memcpy(m, E->msg, sizeof m);
+	int r = lookup("", path, c, NULL);
+	memcpy(E->msg, m, sizeof m);
+	return r;
+}
 
+/* b's session with its connection, or NULL; the folder's looked up once */
 static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
-	char m[sizeof E->msg];
 	Spec c;
 	if (s && !s->spec.name[0] && !s->looked) {
-		memcpy(m, E->msg, sizeof m);
-		if (!lookup("", b->full, &c, NULL)) s->spec = c;
-		memcpy(E->msg, m, sizeof m);
+		if (!folder(b->full, &c)) s->spec = c;
 		s->looked = 1;
 		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
 	}
@@ -889,6 +995,7 @@ const char *sql_pick(Editor *e, int i)
 		char d[NAME];
 		items.n = at = n = names.n = 0;
 		lookup("", NULL, NULL, &names);   /* none, or no file: the hosts still */
+		size_t nf = names.n;
 		for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1) {   /* after the lines, unless one names it now */
 			const char *a = names.s, *z = a + names.n;
 			while (a < z && strcmp(a, h + 1)) a += strlen(a) + 1;
@@ -903,6 +1010,17 @@ const char *sql_pick(Editor *e, int i)
 			for (size_t j = 0, nt = k ? k->tabs.n / sizeof *o : 0; j < nt && !k->cols.s[o[j]]; j++)
 				if (str_add(&items, d, (size_t)snprintf(d, sizeof d, "%s/%.512s", a, k->cols.s + o[j] + 1) + 1)) break;
 		}
+		for (const char *a = names.s + nf, *z = names.s + names.n; a < z; a += strlen(a) + 1)   /* the hosts no line names */
+			if (str_addf(&items, "Save %s%s", a, SAVE) || str_add(&items, "", 1)) return NULL;
+		Sess *s = sess(e->buf->nr, 0);   /* a connection :Connect set that the folder's is not */
+		const char *full = e->buf->full;
+		size_t dn = full ? strlen(full) : 0;
+		while (dn && !sep(full[dn - 1])) dn--;
+		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dn > 1) {   /* a dir line's name is its last word */
+			Spec c;
+			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
+		}
+		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;
 	}
 	for (; n < (size_t)i && at < items.n; n++) at += strlen(items.s + at) + 1;
 	if (n != (size_t)i || at >= items.n) return NULL;
