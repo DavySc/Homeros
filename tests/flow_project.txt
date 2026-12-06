@@ -5,7 +5,7 @@
 # staging), and the debugger's breakpoint and start.  The debugger's engine
 # runs programs on Windows only (DESIGN.md row 23), so here :Debug ends
 # with its message, through the engine thread and back.
-$ mkdir p && cd p && git init -q && git config user.email t@t && git config user.name t && printf 'int add(int a, int b);\n\nint main(void)\n{\n\treturn add(1, 2) - 3;\n}\n' > main.c && printf 'int add(int a, int b)\n{\n\treturn a + b;\n}\n' > add.c && git add . && git commit -qm init
+$ mkdir p && cd p && git init -q -b master && git config user.email t@t && git config user.name t && printf 'int add(int a, int b);\n\nint main(void)\n{\n\treturn add(1, 2) - 3;\n}\n' > main.c && printf 'int add(int a, int b)\n{\n\treturn a + b;\n}\n' > add.c && git add . && git commit -qm init
 cd p
 start
 see Recent Files

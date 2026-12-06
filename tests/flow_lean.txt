@@ -23,8 +23,8 @@ see Diagnostics:
 # the fix: Lean checks the file again, the sign goes, no goals are left
 keys <Esc>wciwhq<Esc>
 see No goals.
-see 4     exact hq
-not E 4
+# the sign gone: no E before the line number
+see   4     exact hq
 keys ]d
 see 6:27
 # (the goals window stays once the Lean window closes, so :q! twice)

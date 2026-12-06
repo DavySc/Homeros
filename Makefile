@@ -108,7 +108,6 @@ build/san/homeros: $(OBJS) san-objs | build/san
 # as tests/flow_<name>.txt (CLAUDE.md, "The check")
 FLOWS = $(wildcard tests/flow_*.txt)
 flows: build/san/homeros
-	@rm -rf build/state
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/flow tests/flow.c $(call o,san,$(call pick,uni))
 	@for f in $(FLOWS); do ./build/san/flow build/san/homeros $$f || { echo "FAIL $$f"; exit 1; }; done
 
