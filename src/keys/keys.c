@@ -141,7 +141,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
-	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" },
+	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
@@ -520,6 +520,7 @@ static int map(Editor *e, int k)
 	}
 	if (!nlead && (e->mode != MODE_NORMAL || !normal_mappable(0))) return 0;
 	E = e;   /* for is_ft() and the maps that edit */
+	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
 	/* which-key's <c-d> and <c-u> scroll the panel half its height
 	   (state.lua); any other key shows a list from its top */
 	if (hint && (k == 4 || k == 21)) {

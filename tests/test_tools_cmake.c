@@ -305,6 +305,22 @@ int main(void)
 	keys_input(&e, '\r', 0);
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 8);
+	/* F5 with no debugging session, in a C or C++ file, is SPC m d: the
+	   build, then the target and :CMake debug's arguments under the
+	   debugger (here the engine says it is Windows only) */
+	put("e/notes.txt", "");
+	CHECK(!core_edit_file(&e, "e/notes.txt", 0));
+	keys_input(&e, KEY_F5, 0);   /* not in other files */
+	for (int i = 0; i < 20; i++) loop_once(10);
+	CHECK(strncmp(e.msg, "debug: ", 7) && !core_edit_file(&e, "e/src/main.cpp", 0));
+	for (int k = 0; k < 2; k++) {
+		k ? feed(":CMake debug a  b\r") : keys_input(&e, KEY_F5, 0);
+		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+		snprintf(path, sizeof path, "debug: starting '%s/e/build/src/hi'%s", T, k ? " a  b" : " ");
+		if (strcmp(e.msg, path)) { fprintf(stderr, "F5: %s\n", e.msg); CHECK(0); }
+		for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
+		CHECK(!strcmp(e.msg, "debug: debugging is Windows only for now"));
+	}
 
 	/* a file outside a project, its name quoted for the shell, into
 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
@@ -333,6 +349,14 @@ int main(void)
 	CHECK(!stat(deep, &st));
 	snprintf(path, sizeof path, "cd '%s/homeros/cpp' && [ $(/bin/ls | /bin/grep -cE '^(it.s a|a%%b|b)-[0-9a-f]{8}$') = 3 ] && [ $(/bin/ls | /bin/grep -c '^w-') = 2 ]", T);
 	CHECK(!system(path));
+	/* and F5 on a file alone builds it, then debugs its binary */
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	CHECK(!tools_term() && !core_edit_file(&e, "r/a%b.cpp", 0));
+	keys_input(&e, KEY_F5, 0);
+	for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+	snprintf(path, sizeof path, "debug: starting '%s/homeros/cpp/a%%b-", T);
+	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
+	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
 
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);

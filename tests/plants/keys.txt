@@ -445,3 +445,5 @@ keys: the cursor left past its line's end after an edit at its place (test_lsp_l
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
 keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k == 5 && !strncmp(p, "CMake", 5),~	    cmk = 0,
 keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
+keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
+keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return~	if (!nlead && k == KEY_F5) return

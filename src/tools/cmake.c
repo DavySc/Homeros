@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "tools.h"
 #include "core.h"
+#include "debug.h"
 #include "file.h"
 #include "json.h"
 #include "make.h"
@@ -39,6 +40,7 @@ static struct Exe { char name[256], path[PATH_MAX]; } *X;
 static const char **XN;      /* their names, for the picker */
 static size_t nx;
 static int running;          /* the target picker runs its choice (M.run), not only keeps it */
+static int debugs;           /* that run is under the debugger (M.debug) */
 static size_t runp;          /* the project SPC m r builds: its build's end runs its target */
 static char single[PATH_MAX], singledir[PATH_MAX];   /* the file alone's binary and directory (cpp_run) */
 static char args[1024];      /* :CMake run's words after "run", the program's arguments */
@@ -181,6 +183,14 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
    terminal.open), args its arguments, split at blanks as :CMake's fargs */
 static void exec(Editor *e, const char *dir, const char *exe)
 {
+	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
+		Str c = { 0 };
+		quote(&c, exe);
+		str_addf(&c, " %s", args);
+		if (c.s) debug_start(e, c.s + 1);
+		str_free(&c);
+		return;
+	}
 	char a[sizeof args], *argv[64] = { (char *)exe };
 	int n = 1;
 	strcpy(a, args);
@@ -297,13 +307,14 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
 		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 't' ? "target" : "type");
-	int r = !strcmp(sub, "run");
-	if (r) snprintf(args, sizeof args, "%s", rest);   /* only a run's: another :CMake during its build leaves them */
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : "type");
+	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
+	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
-		   writes it first, then compiles it, then runs it where it is */
-		if ((key == 'm' || key == 'r') && e->buf->path) {
+		   writes it first, then compiles it, then runs it where it is (or
+		   debugs it: my-nvim's debug takes the binary :make built) */
+		if (key && (key == 'm' || r) && e->buf->path) {
 			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 			return alone(e, e->buf->full, r ? ran : NULL);
 		}

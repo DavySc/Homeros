@@ -197,6 +197,11 @@ int main(void)
 	got[n] = 0;
 	if (fp) fclose(fp);
 	if (strcmp(got, "1") || tools_term()) { fprintf(stderr, "cmake run: %s / %s\n", got, e.msg); CHECK(0); }
+	/* SPC m d (F5) on "sp ace.cpp": built again, then its binary, quoted
+	   for CreateProcess, run under the debugger to its end */
+	CHECK(!core_edit_file(&e, "sp ace.cpp", 0) && !tools_cmake(&e, 'd', NULL));
+	for (int i = 0; i < 3000 && !strstr(e.msg, "ended"); i++) loop_once(10);
+	if (strcmp(e.msg, "debug: the program ended with code 0")) { fprintf(stderr, "cmake debug: %s\n", e.msg); CHECK(0); }
 	CHECK(!_putenv("PATH=C:\\windows\\system32"));
 	/* the terminal: cmd.exe (COMSPEC) answers what it is typed, and exit
 	   closes it */
@@ -270,7 +275,7 @@ int main(void)
 	CHECK(!tools_oil(&e, "C:\\") && !strcmp(e.buf->path, "oil:///C/") && ends("indows/") >= 0);
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; SPC m g, m, r for cmd.exe; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; SPC m g, m, r, d for cmd.exe; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
 	return 0;
 }
 #else
