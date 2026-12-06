@@ -309,10 +309,14 @@ int main(void)
 	   build, then the target and :CMake debug's arguments under the
 	   debugger (here the engine says it is Windows only) */
 	put("e/notes.txt", "");
-	CHECK(!core_edit_file(&e, "e/notes.txt", 0));
-	keys_input(&e, KEY_F5, 0);   /* not in other files */
-	for (int i = 0; i < 20; i++) loop_once(10);
-	CHECK(strncmp(e.msg, "debug: ", 7) && !core_edit_file(&e, "e/src/main.cpp", 0));
+	put("e/q.sql", "SELECT 1\n");
+	for (const char *const *f = (const char *const[]){ "e/notes.txt", "e/q.sql", NULL }; *f; f++) {
+		CHECK(!core_edit_file(&e, *f, 0));
+		keys_input(&e, KEY_F5, 0);   /* not in other files; in a .sql one it is SQL's */
+		for (int i = 0; i < 20; i++) loop_once(10);
+		if (!strncmp(e.msg, "debug: ", 7) || (f[1] ? 0 : !strstr(e.msg, "onnect"))) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
+	}
+	CHECK(!core_edit_file(&e, "e/src/main.cpp", 0));
 	for (int k = 0; k < 2; k++) {
 		k ? feed(":CMake debug a  b\r") : keys_input(&e, KEY_F5, 0);
 		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
