@@ -196,6 +196,20 @@ int main(void)
 	CHECK(strstr(until("Completion time"), one("two", "2")) && e.tabs->next->wins->buf == r);
 	core_tab_enter(&e, e.tabs);
 	CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next));
+	/* the results a frame's second window; the terminal's tab pages are not
+	   seen at once, so there F5 splits here; another frame on another
+	   buffer does not count */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_win_to_tab(&e, 0) && !core_new(&e, 0) && !core_win_move(&e, 'r', 1) && e.wins->next->buf == r);
+	core_tab_enter(&e, e.tabs);
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q);
+	core_tab_enter(&e, e.tabs->next);
+	CHECK(strstr(until("Completion time"), one("two", "2")));
+	core_tab_enter(&e, e.tabs);
+	e.tabline = 1;
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")));
+	e.tabline = 0;
+	CHECK(!core_tabclose(&e, e.tabs->next) && !core_tabnew(&e, "") && (core_tab_enter(&e, e.tabs), !core_win_goto(&e, 'w', 2)) && !core_close(&e, 0));
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")) && !core_tabclose(&e, e.tabs->next));
 	/* Alt+Break: the run ends, SSMS's line, and the connection runs the next */
 	put("ms/b.sql", "select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/b.sql", 0) && sql_key(&e, KEY_F5) == 1);

@@ -673,7 +673,7 @@ static void wake(void *ctx, int fd)
 static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
-	for (Tab *t = any ? E->tabs : NULL; t; t = t->next)
+	for (Tab *t = any && !E->tabline ? E->tabs : NULL; t; t = t->next)   /* the terminal shows one tab page */
 		for (Win *w = t == E->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == s->res) return 0;
 	long k = 0;
 	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
