@@ -31,7 +31,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		'p', 'P', 'J', 'u', 'U', '~', 'r', 'R', 'i', 'I', 'a', 'A', 'o', 'O', 'v', 'V', '.', '<', '>', '"',
 		'\'', '`', 'm', 'q', 'z', 'H', 'M', 'L', 'n', 'p', '1', '2', '3', '_', '-', ' ', '(', '"', '\'', '<',
 		KEY_ESC, KEY_ESC, KEY_ENTER, KEY_BS, KEY_TAB, KEY_CTRL_R, 22, 1, 24, 15, 23, 20, 4, 21, 5, 25,
-		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_DEL, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
+		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_DEL, KEY_MOUSE_LEFT, KEY_MOUSE_LEFT, KEY_MOUSE_DRAG,
+		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
 	};
 	static char before[1 << 16], after[1 << 16], now[1 << 16];
 	static Editor e;
@@ -54,6 +55,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	for (size_t i = 0; i < n && text_len(e.buf->text) < 30000; i++) {
 		int k = keys[d[i] % (sizeof keys / sizeof *keys)];
 		if (k >= '0' && k <= '9' && prev >= '0' && prev <= '9') continue;
+		/* a mouse key takes its cell from the next two bytes, past the
+		   screen too (a drag goes on outside the window) */
+		if (k == KEY_MOUSE_LEFT || k == KEY_MOUSE_DRAG || k == KEY_MOUSE_RELEASE || k == KEY_WHEEL_UP) {
+			int row = i + 1 < n ? d[++i] % 32 : 0;
+			k = key_mouse(k, row, i + 1 < n ? d[++i] : 0);
+		}
 		/* once CTRL-V may have put a literal CTRL-A in an insert, an Insert
 		   mode CTRL-A can type itself again for ever, in Neovim too
 		   (measured: "i s Left C-v C-a Left C-a" and "a Right C-v o C-a
@@ -102,7 +109,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
 	static const struct { const char *s; size_t n; } found[] = {
 		/* a block change whose text has a Del past the last line */
-		{ "\xc0\xc0\xc4\x17\x09\xff\xd2\x98\x6c\xba\x01\x90\x51\x00\x00", 15 },
+		{ "\x03\x0e\x02\x57\x01\x23\x45\x65\x51", 9 },
 		/* i CTRL-V U EEEEEEEE: past U+10FFFF */
 		{ "\x31\x57\x2d\x0c\x0c\x0c\x0c\x0c\x0c\x0c\x0c", 11 },
 	};

@@ -700,6 +700,19 @@ int core_win_goto(Editor *e, int how, long count)
 	return 0;
 }
 
+/* core.h; mouse_find_win_inner() */
+Win *core_mouse_win(Editor *e, int *row, int *col)
+{
+	*row -= e->layout->top;
+	if (*row < 0) return NULL;
+	Frame *f = e->layout;
+	while (f->layout != FR_LEAF) {
+		int a = f->layout == FR_ROW ? COLS : ROWS, *v = a == COLS ? col : row;
+		for (f = f->child; f->next && *v >= f->size[a]; f = f->next) *v -= f->size[a];
+	}
+	return f->win;
+}
+
 /* win_exchange() */
 static void exchange(Editor *e, long count)
 {
