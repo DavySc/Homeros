@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "grid.h"
+#include "str.h"
 #include "uni.h"
 
 /* The cluster store: an open-addressed hash table (linear probing) whose
@@ -25,8 +26,7 @@ static int is_cont(unsigned char b) { return b >= 0x80 && b < 0xC0; }
 /* the cluster's slot, -1 if the store is full */
 static long intern(const unsigned char *s, size_t n)
 {
-	unsigned h = 2166136261u;                       /* FNV-1a */
-	for (size_t i = 0; i < n; i++) h = (h ^ s[i]) * 16777619u;
+	uint32_t h = str_hash(STR_HASH0, s, n);
 	for (h %= SLOTS; store[h].len; h = (h + 1) % SLOTS)
 		if (store[h].len == n && !memcmp(store[h].b, s, n)) return h;
 	if (used == SLOTS - 1) return -1;               /* one slot stays empty: probes end */

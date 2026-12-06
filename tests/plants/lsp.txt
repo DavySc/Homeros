@@ -130,7 +130,7 @@ lsp: a symbol's deprecated tag ignored~test TESTS=lsp_locs~~src/lsp/lsp.c~dep |=
 lsp: an open file's line read with its newline~test TESTS=lsp_locs~~src/lsp/lsp.c~			len = text_line_start(d->t, h->p.l + 1) - 1 - a;~			len = text_line_start(d->t, h->p.l + 1) - a;
 lsp: a closed file's lines counted off by one~test TESTS=lsp_locs~~src/lsp/lsp.c~for (size_t k = 0; k < h->p.l && a < dn; k++)~for (size_t k = 1; k < h->p.l && a < dn; k++)
 lsp: a file:// URI's %XX not decoded~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (l) { *d++ = (char)((h - hex) % 16 * 16 + (l - hex) % 16); u += 2; }~		if (l && 0) { }
-lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag;~w->sort = !tag || 1;
+lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = (!tag || 1) && !w->calls;
 lsp: a Location alone taken as references~test TESTS=lsp_locs~~src/lsp/lsp.c~	w->one = strcmp(method, "textDocument/references") != 0;~	w->one = 1;
 lsp: an error answer's words without the server's name~test TESTS=lsp_locs~~src/lsp/lsp.c~	str_addf(&t, "%s: %.*s: %s", name ? name : "",~	str_addf(&t, "%.0s%.*s: %s", name ? name : "",
 lsp: a place in a file that cannot be read reads no file (undefined behaviour)~test TESTS=lsp_locs~~src/lsp/lsp.c~		} else if (dn) {~		} else if (!d) {
@@ -172,3 +172,16 @@ lsp: workspace/applyEdit not checked against the command's version (test_lsp_loc
 lsp: a refused file's neighbours dropped too (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));~	int ok = u || !neds || (lsp_apply && !lsp_apply(eds, neds));
 lsp: a code action's command not run after its edit was refused (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!ok) return "Code action failed";~	if (ok < 1) return ok ? NULL : "Code action failed";
 lsp: completion: a cancelled request's answer taken (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
+lsp: calls sorted, not in the server's order (make_call_hierarchy_handler)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = !tag;
+lsp: an outgoing call's range in the callee's file, not the asking one~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? str(m, json_get(m, tk, f, "uri")) : strdup(w->uri)~str(m, json_get(m, tk, f, "uri"))
+lsp: an outgoing call read as incoming ("from" for "to")~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? "from" : "to"~"from"
+lsp: a call's line's text, not its function's name~test TESTS=lsp_locs~~src/lsp/lsp.c~start_of(m, x), str(m, json_get(m, tk, f, "name")));~start_of(m, x), NULL);
+lsp: a call's column turned to bytes (Neovim takes the server's)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (w->calls) { v[nv++]~		if (0) { v[nv++]
+lsp: calls of null shown as an empty list~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (w->calls && r >= 0 && tk[r].type != 'a') { ask_free(w); return; }~	if (0) { ask_free(w); return; }
+lsp: no item: "No item resolved" not said~test TESTS=lsp_locs~~src/lsp/lsp.c~if (it < 0) w->loc(w->ctx, &(LspLoc){ .text = "No item resolved" }, -1), ask_free(w);~if (it < 0) ask_free(w);
+lsp: the item's name sent back, not the whole item~test TESTS=lsp_locs~~src/lsp/lsp.c~putraw(&q, m, it);~putraw(&q, m, json_get(m, tk, it, "name"));
+lsp: the calls of the last item, not the first~test TESTS=lsp_locs~~src/lsp/lsp.c~json_at(tk, r, 0) : -1;~json_at(tk, r, tk[r].n - 1) : -1;
+lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }~		if (!d) { ask_free(w); return; }
+lsp: workspace/symbol asked without the query~test TESTS=lsp_locs~~src/lsp/lsp.c~str_addq(&q, query, strlen(query));~str_addq(&q, query, 0);
+lsp: SPC s s takes the answer to a query asked from another file before~test TESTS=lsp_locs~~src/lsp/lsp.c~ || w != sym) { ask_free~) { ask_free
+lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
