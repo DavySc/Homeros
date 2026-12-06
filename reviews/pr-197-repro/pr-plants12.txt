@@ -1,0 +1,25 @@
+dupes: a mouse key's cell unpacked outside keys.h~dupes~~src/tools/term.c~	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;~	int m = k >= KEY_MOUSE ? KEY_MOUSE_LEFT + (k - KEY_MOUSE) % 32 + 0 * ((k - KEY_MOUSE) / 32 / 4096) : 0;
+terminal: a slot the shown frame holds is reused, leaving its cells in the old colours~test TESTS=tools_term~~src/tools/term.c~T.used[k] + 1 < T.frame~T.used[k] < T.frame
+terminal: cursor keys ignore DECCKM~test TESTS=tools_term~~src/tools/term.c~u[1] = m.value ? 'O' : '[';~u[1] = '[';
+terminal: inverse is not swapped~test TESTS=tools_term~~src/tools/term.c~	if (st.flags & GHOSTTY_STYLE_FLAG_INVERSE) {~	if (0) {
+terminal: a hidden terminal still takes keys~test TESTS=tools_term~~src/tools/term.c~	if (T.open < 0 || k == KEY_RESIZE) return 0;¶	Pane *p = &T.p[T.open];~	if (!T.p[0].t || k == KEY_RESIZE) return 0;¶	Pane *p = &T.p[T.open < 0 ? 0 : T.open];
+terminal: the shell is not told the new size~test TESTS=tools_term~~src/tools/term.c~		if (p->id >= 0) proc_resize(p->id, p->rows, p->cols);¶~
+terminal: a wide character takes one cell~test TESTS=tools_term~~src/tools/term.c~wide == GHOSTTY_CELL_WIDE_WIDE ? 2 : 1~1
+terminal: the shell's exit leaves it open~test TESTS=tools_term~~src/tools/term.c~	if (T.open == p - T.p) T.open = -1;¶~
+terminal: xterm's ANSI colours, not Catppuccin's~test TESTS=tools_term~~src/tools/term.c~memcpy(pal, ansi, sizeof ansi);~memcpy(pal, ansi, 0);
+terminal: a full slot table recolours a slot in use~test TESTS=tools_term~~src/tools/term.c~		else if (old) k = old;~		else if (1) k = SLOT0;
+terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.flags & GHOSTTY_STYLE_FLAG_INVISIBLE) { fg = hasbg ? bg : col->background; hasfg = 1; }~
+terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
+terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
+terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
+terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
+terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
+terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
+terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
+terminal: bold dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_BOLD ? FACE_BOLD : 0~0
+terminal: cursor shape ignored~test TESTS=tools_term~~src/tools/term.c~cur.visual_style == GHOSTTY_CURSOR_STYLE_BAR ? CURSOR_BAR~0 ? CURSOR_BAR
+terminal: the slot memo trusted without comparing the slot's face~test TESTS=tools_term~~src/tools/term.c~if (k < SLOT0 || memcmp(&faces[k], f, sizeof *f)) {~if (k < SLOT0) {
+term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
+term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (1) drop(p);
+term: a program that ended with 0 leaves its terminal open~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
+term: an older program's end closes the new one~test TESTS=tools_cmake~~src/tools/term.c~	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;¶~
