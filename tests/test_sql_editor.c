@@ -9,7 +9,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef _WIN32   /* src/sql/check.sh builds it for Windows */
+#ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
 #include <direct.h>
 #define mkdir(p, m) _mkdir(p)
 #define setenv(k, v, o) _putenv_s(k, v)
@@ -207,6 +207,20 @@ int main(void)
 	CHECK(strstr(until("Completion time"), one("two", "2")) && e.tabs->next->wins->buf == r);
 	core_tab_enter(&e, e.tabs);
 	CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next));
+	/* the results a frame's second window; the terminal's tab pages are not
+	   seen at once, so there F5 splits here; another frame on another
+	   buffer does not count */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_win_to_tab(&e, 0) && !core_new(&e, 0) && !core_win_move(&e, 'r', 1) && e.wins->next->buf == r);
+	core_tab_enter(&e, e.tabs);
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q);
+	core_tab_enter(&e, e.tabs->next);
+	CHECK(strstr(until("Completion time"), one("two", "2")));
+	core_tab_enter(&e, e.tabs);
+	e.tabline = 1;
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")));
+	e.tabline = 0;
+	CHECK(!core_tabclose(&e, e.tabs->next) && !core_tabnew(&e, "") && (core_tab_enter(&e, e.tabs), !core_win_goto(&e, 'w', 2)) && !core_close(&e, 0));
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")) && !core_tabclose(&e, e.tabs->next));
 	/* Alt+Break: the run ends, SSMS's line, and the connection runs the next */
 	put("ms/b.sql", "select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/b.sql", 0) && sql_key(&e, KEY_F5) == 1);
@@ -232,18 +246,27 @@ int main(void)
 	CHECK(!core_edit_file(&e, "pg/p.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)"));
 	q = e.buf;
 	CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));   /* Windows's loop watches 64 at most */
-	put("ms/m.sql", "print 'see, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from nosuch\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
+	put("ms/m.sql", "print 'Msg 1, Level 1, State 1, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from [nosuch, Line 9 (at character 3)]\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Msg 208, Level 16, State 1, Line 3\n"));
 	q = e.buf;
 	CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0);
 	CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") && enter_at("Msg 8134", 0) == 1 && strstr(e.msg, "procedure") && e.buf != q);
-	CHECK(enter_at("(1 row)", 0) == 0 && enter_at("see, Line 3", 0) == 0);   /* not an error's line */
+	CHECK(enter_at("(1 row)", 0) == 0 && enter_at("Msg 1, Level", 0) == 0);   /* not an error's line: a PRINT's */
 	CHECK(!core_only(&e) && enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && nwins() == 1);   /* the query shown nowhere: this window */
 	core_goto(&e, 3, 0);   /* a later run's batches, not the last run's */
 	keys_visual(&e, 'V', 5);
-	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Line 3\n") && !strstr(res, "see,"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Line 3\n") && !strstr(res, "Msg 1, Level"));
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disconnect(&e));
+	/* an error that is its batch's first line; the query's own window
+	   before the previous one; with the query gone Enter is not taken */
+	put("ms/m2.sql", "print 'a'\ngo\nselect * from nosuch\ngo\nraiserror('x\ny (at character 3)', 16, 1)\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/m2.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "a\nMsg 208"));
+	q = e.buf;
+	CHECK(enter_at("y (at character 3)", 0) == 0);   /* Postgres's form, SQL Server's error */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_new(&e, 0) && nwins() == 3);   /* a scratch window below the results: the previous one */
+	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->next->next->buf != q);
+	CHECK(!core_win_goto(&e, 'w', 3) && !core_close(&e, 1) && !core_buf_delete(&e, q->nr, 1) && nwins() == 1 && enter_at("Msg 208", 0) == 0 && !sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
@@ -715,6 +738,7 @@ int main(void)
 	char use[600] = "";
 	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
 	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
+	CHECK(!sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
 	f[strlen(f) - 1] = 0;
 	put(conf, f, 0600);   /* its last line with no newline gets one */
 	Buf *cn = e.buf;
@@ -730,16 +754,20 @@ int main(void)
 #endif
 	CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 && !memcmp(lt, "dir ", 4));
 	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use "));
-	/* Edit with no file makes it, owner-only, the format as comments */
-	snprintf(f, sizeof f, "%.4000s.off", conf);
-	CHECK(!rename(conf, f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
+	/* Edit opens the file as it is, made owner-only; with no file or folder
+	   it makes them, the format as comments */
+#ifndef _WIN32
+	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !stat(conf, &fs) && !(fs.st_mode & 077));
+#endif
+	snprintf(f, sizeof f, "%s/homeros.off", dir);
+	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
 	cf = fopen(conf, "r");
-	char head[64] = "";
-	CHECK(cf && fgets(head, sizeof head, cf) && !fclose(cf) && !strncmp(head, "# name  server  host", 20) && !stat(conf, &fs));
+	char head[128] = "", hd[64] = "";
+	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  server  host", 20) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
 #ifndef _WIN32
 	CHECK(!(fs.st_mode & 077));
 #endif
-	CHECK(!remove(conf) && !rename(f, conf));   /* Windows renames onto no file */
+	CHECK(!remove(conf) && !rmdir("homeros") && !rename(f, "homeros"));   /* Windows renames onto no folder */
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "x.txt", 0) && !sql_key(&e, KEY_F5));

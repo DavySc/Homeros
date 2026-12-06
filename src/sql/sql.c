@@ -369,22 +369,24 @@ static long after(const char *t, size_t n, const char *w)
 }
 
 /* Enter on an error's "Msg .., Line n" or the line under it, or on
-   Postgres's "(at character n)": the query's line or character the server
+   Postgres's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
    names, counted from the batch the message came in (SSMS's double-click
    on an error); the query's window, else the previous one (else this one)
    shows it.  1 taken, 0 not such a line. */
 static int at(Sess *s)
 {
-	size_t l = E->win->line, n, lo = 0, hi = s->nmk;
+	size_t l = E->win->line, n, lo = 0, hi = s->nsp, ls = core_line_start(E, l);
+	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->sp[m].a + s->sp[m].n <= ls) lo = m + 1; else hi = m; }
+	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
 	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
 	if (!t) return 0;
-	long c = after(t, n, "(at character "), ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
-	if (ln < 0 && c < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	int pg = s->spec.pg;
+	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	size_t commas = 0;
 	for (size_t i = 0; ln >= 0 && i < n; i++) commas += t[i] == ',';
 	if (commas > 3) return core_msg(E, "sql: a line in the procedure, not in the query"), 1;   /* "Procedure p, " before Line */
-	size_t ls = core_line_start(E, l);
-	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
+	for (lo = 0, hi = s->nmk; lo < hi;) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
 	Buf *q = core_buf_find(E, s->nr);
 	if ((ln <= 0 && c <= 0) || !lo || !q) return 0;
 	struct Mark m = s->mk[lo - 1];
@@ -724,7 +726,7 @@ static void wake(void *ctx, int fd)
 static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
-	for (Tab *t = any ? E->tabs : NULL; t; t = t->next)
+	for (Tab *t = any && !E->tabline ? E->tabs : NULL; t; t = t->next)   /* the terminal shows one tab page */
 		for (Win *w = t == E->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == s->res) return 0;
 	long k = 0;
 	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
@@ -878,15 +880,16 @@ static int own(const char *name)
 	else if (strcmp(name, EDIT)) return 1;
 	file_stdpath(f, sizeof f, 2, "/sql");
 	FILE *fp = fopen(f, "r");
-	if (!fp) {
+	if (fp) fclose(fp);
+	else {   /* x: a file there that could not be read is not made again */
 		file_mkdirs(f);
-		int w = !(fp = fopen(f, "w")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
+		int w = !(fp = fopen(f, "wx")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
 		if (fp && fclose(fp)) w = 1;
 		if (w) { core_msg(E, "sql: %s could not be made", f); return -1; }
+	}
 #ifndef _WIN32
-		chmod(f, 0600);   /* it may come to hold a password */
+	chmod(f, 0600);   /* it may come to hold a password, typed in this buffer */
 #endif
-	} else fclose(fp);
 	if (core_edit_file(E, f, 0)) return -1;
 	if (!*l) return 0;
 	size_t z = text_len(E->buf->text);   /* its last line's newline is there, read or not (noeol) */
@@ -939,18 +942,24 @@ int sql_disconnect(Editor *e)
 	return 0;
 }
 
-/* b's session with its connection, or NULL; the folder's looked up once,
-   with no message (completion or the status line asked, not Davy) */
+/* path's folder's connection into c, with no message (completion, the
+   status line or the picker asked, not Davy).  0 found. */
+static int folder(const char *path, Spec *c)
+{
+	char m[sizeof E->msg];
+	memcpy(m, E->msg, sizeof m);
+	int r = lookup("", path, c, NULL);
+	memcpy(E->msg, m, sizeof m);
+	return r;
+}
 
+/* b's session with its connection, or NULL; the folder's looked up once */
 static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
-	char m[sizeof E->msg];
 	Spec c;
 	if (s && !s->spec.name[0] && !s->looked) {
-		memcpy(m, E->msg, sizeof m);
-		if (!lookup("", b->full, &c, NULL)) s->spec = c;
-		memcpy(E->msg, m, sizeof m);
+		if (!folder(b->full, &c)) s->spec = c;
 		s->looked = 1;
 		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
 	}
@@ -1007,13 +1016,9 @@ const char *sql_pick(Editor *e, int i)
 		const char *full = e->buf->full;
 		size_t dn = full ? strlen(full) : 0;
 		while (dn && !sep(full[dn - 1])) dn--;
-		if (s && s->spec.name[0] && dn > 1) {
-			char m[sizeof E->msg];
+		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dn > 1) {   /* a dir line's name is its last word */
 			Spec c;
-			memcpy(m, E->msg, sizeof m);
-			int other = lookup("", full, &c, NULL) || strcmp(c.name, s->spec.name);
-			memcpy(E->msg, m, sizeof m);
-			if (other && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
+			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
 		}
 		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;
 	}
