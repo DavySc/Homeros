@@ -1,0 +1,9 @@
+caught        sql: no room for the split leaves the run set (test_sql_editor)   (make test TESTS=sql_editor): tests/test_sql_editor.c:320: CHECK(!core_only(&e) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), one("two", "2"))) failed
+caught        sql: F5 splits here though the results show in another frame (test_sql_editor)   (make test TESTS=sql_editor): tests/test_sql_editor.c:194: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r->text)) failed
+caught        sql: SPC r does not show results here that show in another frame (test_sql_editor)   (make test TESTS=sql_editor): tests/test_sql_editor.c:198: CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next)) failed
+caught        review 217: the current frame's kept window list read too (test_sql_editor)   (make test TESTS=sql_editor): ==23690==ERROR: AddressSanitizer: heap-use-after-free on address 0x51f000000080 at pc 0x563215fee9bb bp 0x7ffc08596cd0 sp 0x7ffc08596cc0
+NOT CAUGHT    review 217: any other frame counts as showing the results (test_sql_editor)   (make test TESTS=sql_editor passed)
+NOT CAUGHT    review 217: only another frame's first window looked at (test_sql_editor)   (make test TESTS=sql_editor passed)
+caught        review 217: only the first frame looked at (test_sql_editor)   (make test TESTS=sql_editor): tests/test_sql_editor.c:194: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r->text)) failed
+caught        review 217: results never cleared when shown in another frame (test_sql_editor)   (make test TESTS=sql_editor): tests/test_sql_editor.c:194: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r->text)) failed
+planted 1
