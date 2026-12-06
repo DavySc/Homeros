@@ -27,6 +27,7 @@
 #include "tools.h"
 
 static Editor e;
+int sql_plan(struct Editor *e, int actual);   /* sql.h's, once thread 0 adds it */
 static char res[1 << 16];
 
 /* the buffer shown below the query, as text: its last 64 KB */
@@ -273,6 +274,31 @@ int main(void)
 	CHECK(!core_win_goto(&e, 'w', 2) && !core_new(&e, 0) && nwins() == 3);   /* a scratch window below the results: the previous one */
 	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->next->next->buf != q);
 	CHECK(!core_win_goto(&e, 'w', 3) && !core_close(&e, 1) && !core_buf_delete(&e, q->nr, 1) && nwins() == 1 && enter_at("Msg 208", 0) == 0 && !sql_disconnect(&e));
+	/* SPC l: the selection's estimated plan as a tree, nothing run (SSMS's
+	   Ctrl+L); SPC L: F5 brings the actual plan too (Ctrl+M), the grid as
+	   it was; a cancel still turns the plans off */
+	put("ms/pl.sql", "create table ##pl (a int)\ninsert ##pl values (1)\ngo\nupdate ##pl set a = 2\nselect a from ##pl\n"
+		"select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pl.sql", 0));
+	core_goto(&e, 0, 0), keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 3, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && !strstr(res, "affected"));
+	CHECK(strstr(res, "\nupdate ##pl set a = 2\nCost  Est rows  Operator\n  0%         1  UPDATE\n") && strstr(res, "Table Update (Update)  [##pl]\n") && strstr(res, "Query 2: ") && strstr(res, "\n100%         1    Table Scan  [##pl]\n") && !strstr(res, "100%         1    Table Update"));   /* an operator's own cost */
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the UPDATE did not run */
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 3, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "actual plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(1 row affected)") && strstr(res, "\n1 \xe2\x94\x82 2\n"));
+	CHECK(strstr(res, "Cost  Est rows  Act rows  Operator\n") && strstr(res, "Table Scan  [##pl]\n") && !strstr(res, "Showplan"));
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 5, 0), keys_visual(&e, 'V', 5);
+	CHECK(sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 20; i++) loop_once(10);
+	CHECK(sql_key(&e, KEY_BREAK) == 1 && until("cancelled by user"));
+	for (int i = 0; i < 300 && !strstr(e.wins->next->buf->status, "canceled"); i++) loop_once(10);
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "Query 1:"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));

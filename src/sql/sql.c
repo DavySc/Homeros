@@ -19,6 +19,7 @@
 #include "uni.h"
 #include "db.h"
 #include "run.h"
+#include "plan.h"
 
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
@@ -46,7 +47,9 @@ typedef struct {
 	Str part, held, msgs, o, whole;
 	size_t at, line, lo, nheld, ng, nsp, csp, ncut;   /* at, line: o's first byte and line in the buffer; lo: o's bytes counted in line */
 	long long t1;           /* the open set's start */
-	int in;                 /* a result set is open: 1 its rows held, 2 laid out */
+	int in;                 /* a result set is open: 1 its rows held, 2 laid out, 3 a plan's */
+	int plan, on, act;      /* the run's plans (1 estimated, 2 actual), its SET sent; SPC L on */
+	int quiet;              /* a plan's set ended: its row count is not the query's (SSMS shows none) */
 	int said, err;          /* a message block is open (its rule out); an error's text is */
 	int looked;             /* the folder's connection looked up (conn) */
 	/* :Compare's: its place in the comparison (from 1; 0 a query's own);
@@ -100,6 +103,7 @@ static int is_sql(const Buf *b)
    a rule; one that comes inside a set waits for the set's end. */
 enum { CAP = 40, HOLD = 500, WAIT = 200 /* ms */ };
 #define NONAME "(No column name)"   /* SSMS's name for a column without one */
+#define SHOWPLAN "Microsoft SQL Server 2005 XML Showplan"   /* a plan's set: its one column */
 
 /* The bytes of p[0, n) that fit in w cells (whole graphemes), their cells
    in *c; a control byte takes 2 (^X, as the core draws it) */
@@ -239,9 +243,9 @@ static int endset(Sess *s)
 {
 	if (!s->in || (s->in == 1 && lay(s, 0))) return s->in ? -1 : 0;
 	char t[32];
-	size_t rows = s->g[s->ng - 1].rows, n = (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s");
-	int r = span(s, s->o.n, n - 1, FACE_ORG_TABLE) || add(s, t, n);
-	s->in = 0;
+	size_t rows = s->in < 3 ? s->g[s->ng - 1].rows : 0, n = s->in < 3 ? (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s") : 0;
+	int r = n && (span(s, s->o.n, n - 1, FACE_ORG_TABLE) || add(s, t, n));
+	s->quiet = s->in == 3, s->in = 0;
 	for (char *q = s->msgs.s, *e = q + s->msgs.n, *z; q < e && !r; q = z + 1) z = memchr(q, '\n', (size_t)(e - q)), r = say(s, q, (size_t)(z - q));
 	s->msgs.n = 0;
 	return r;
@@ -258,10 +262,13 @@ static void take(void *ctx, char *p, size_t n)
 	Sess *s = ctx;
 	unsigned char m = n ? (unsigned char)*p : 0;
 	int r = 0;
-	if (m == 0xFF && s->in) {
+	if (s->quiet && (s->quiet = 0, n == 16 && !memcmp(p, "(1 row affected)", 16))) return;
+	if (m == 0xFF && s->in == 3) r = plan_ms(p + 1, net_unesc(p + 1, n - 1), &s->o);
+	else if (m == 0xFF && s->in) {
 		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);
 		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && lay(s, 1));
-	} else if (m == 0xFE) {
+	} else if (m == 0xFE && n - 1 == sizeof SHOWPLAN - 1 && !memcmp(p + 1, SHOWPLAN, n - 1)) r = endset(s) || gap(s), s->in = 3;
+	else if (m == 0xFE) {
 		int k = 1, *w;
 		for (size_t i = 1; i < n; i++) k += p[i] == '\t';
 		struct Grid *g = (r = endset(s)) ? NULL : realloc(s->g, (s->ng + 1) * sizeof *g);
@@ -743,16 +750,37 @@ static void drop(Sess *s)   /* the connection, gone or replaced */
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
 	s->fd = s->kill = -1;
-	s->i = 0, s->cancel = 0;
+	s->i = 0, s->cancel = s->on = 0;
 	end(s);
+}
+
+static void send(Sess *s, const char *q)
+{
+	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); drop(s); return; }
+	loop_write(s->fd, db_pending(&s->db));
+}
+
+/* SSMS's plans: SET SHOWPLAN_XML (nothing runs) or STATISTICS XML ON in a
+   batch of its own before the run's, OFF after them, cancelled or not */
+static int set(Sess *s, int on)
+{
+	if (!s->plan || s->on == on || (on && s->i >= s->q.n)) return 0;
+	char q[40];
+	snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
+	s->on = on;
+	send(s, q);
+	return 1;
 }
 
 /* Sends the next batch that runs, or ends the run */
 static void next(Sess *s)
 {
+	if (set(s, 1)) return;
 	while (s->i < s->q.n && s->left <= 0) if (++s->i < s->q.n) s->left = s->q.b[s->i].count;
 	if (s->i >= s->q.n) {
-		if (s->q.n) {
+		if (set(s, 0)) return;
+		if (s->q.n && s->bad > 1) end(s);   /* cancelled: no time */
+		else if (s->q.n) {
 			char t[64];
 			putz(s, (snprintf(t, sizeof t, "\nCompletion time: %.0f ms\n", (double)(loop_now() - s->t0) / 1e6), t));
 			end(s);
@@ -767,8 +795,7 @@ static void next(Sess *s)
 	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);
 	Buf *r = core_buf_find(E, s->res);
 	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
-	if (db_query(&s->db, s->sql.s)) { fail(s, db_net(&s->db)->err); drop(s); return; }
-	loop_write(s->fd, db_pending(&s->db));
+	send(s, s->sql.s);
 }
 
 static void wake(void *ctx, int fd)
@@ -791,8 +818,8 @@ static void wake(void *ctx, int fd)
 	loop_write(s->fd, db_pending(&s->db));
 	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec);
 	if (db_state(&s->db) == DB_READY && was != DB_READY) {
-		if (s->cancel) s->cancel = 0, end(s);   /* the server answered the cancel: the run ends here (SqlSess.tla) */
-		else next(s);
+		if (s->cancel) s->cancel = 0, s->i = s->q.n;   /* the server answered the cancel: the run ends here (SqlSess.tla) */
+		next(s);
 	}
 }
 
@@ -871,11 +898,12 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 	return r;
 }
 
-static int run(Sess *s, size_t a, size_t z)
+static int run(Sess *s, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
 	if (!s->spec.name[0] && lookup("", b->full, &s->spec, NULL)) return -1;
+	if (plan == 1 && s->spec.pg) return core_msg(E, "sql: PostgreSQL's plans come next (SQL Server's first)"), -1;   /* EXPLAIN would run it */
 	long bad = 0;
 	s->q.n = 0;
 	if (s->spec.pg) { SqlBatch one = { .a = a, .z = z, .count = 1 }; if (!(s->q.b = realloc(s->q.b, sizeof one))) return -1; s->q.b[0] = one, s->q.n = 1; }
@@ -883,6 +911,7 @@ static int run(Sess *s, size_t a, size_t z)
 	if (bad < 0) return -1;
 	if (bad) core_msg(E, "sql: line %ld: a GO line sqlcmd refuses (Syntax error near command 'GO')", bad);
 	if (!s->q.n) return bad ? -1 : 0;
+	s->plan = s->spec.pg ? 0 : plan;   /* kept for the run a :Declare prompt's answer starts */
 	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
 	char t[4096];
@@ -897,6 +926,19 @@ static int run(Sess *s, size_t a, size_t z)
 	if (s->fd >= 0) { next(s); return 0; }
 	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
 	return 0;
+}
+
+/* F5's query (the selection, or the whole buffer; in the results their
+   query's, as SSMS) run with plan (-1: SPC L's).  0 not a SQL buffer, 1 taken */
+static int f5(Editor *e, Sess *s, int plan)
+{
+	Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;
+	if (!qb || !is_sql(qb)) return 0;
+	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
+	size_t a = 0, z = text_len(qb->text);
+	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
+	run(s, a, z, plan < 0 ? 2 * s->act : plan);
+	return 1;
 }
 
 int sql_key(Editor *e, int key)
@@ -921,13 +963,19 @@ int sql_key(Editor *e, int key)
 		putz(s, "Query was cancelled by user.\n");   /* SSMS's line, at once */
 		return 1;
 	}
-	Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;   /* F5 in the results runs their query, as SSMS */
-	if (!qb || !is_sql(qb)) return 0;
-	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
-	size_t a = 0, z = text_len(qb->text);
-	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
-	run(s, a, z);
-	return 1;
+	return f5(e, s, -1);
+}
+
+int sql_plan(Editor *e, int actual)
+{
+	E = e;
+	Sess *s = sess(e->buf->nr, 0);
+	if (!actual) return f5(e, s, 1) ? 0 : (core_msg(e, "sql: not a SQL buffer"), -1);
+	if (!s && is_sql(e->buf) && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), -1;
+	if (!s) return core_msg(e, "sql: not a SQL buffer"), -1;
+	s->act = !s->act;
+	core_msg(e, s->act ? "sql: F5 brings the actual plan too (SPC L again: no more)" : "sql: F5 brings no plan");
+	return 0;
 }
 
 int sql_results(Editor *e)
@@ -1065,7 +1113,7 @@ int sql_compare(Editor *e, const char *names)
 		dress(s);
 	}
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
-	for (int i = 0; i < n; i++) run(G.s[i], a, z);
+	for (int i = 0; i < n; i++) run(G.s[i], a, z, 0);
 	G.ready = 1;
 	finish();   /* every run may have ended at once (no connection) */
 	const Str *t = &G.s[0]->text;
@@ -1224,7 +1272,7 @@ int sql_declare(Editor *e, const char *arg)
 	if (W != s) return 0;
 	W = NULL;
 	size_t len = text_len(core_buf_find(e, s->nr)->text);   /* no key came between, but a reload from disk may have */
-	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len);   /* the F5 whose prompt this answers */
+	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len, s->plan);   /* the F5 whose prompt this answers */
 }
 
 int sql_dialect(const Text *t)
