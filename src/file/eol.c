@@ -15,9 +15,10 @@ enum { FIRST = 0 };   /* "unix,dos" */
 int file_eol(char *data, size_t *n)
 {
 	/* LF to LF with memchr, and unix at the first that has no CR, which in
-	   a unix file is the first: a byte at a time this was 60 ms of a
-	   100 MB file's 175 ms open (measured, callgrind and 3 runs) */
-	const char *e = data + *n, *p = *n ? memchr(data, '\n', *n) : NULL;   /* an empty file's data may be NULL */
+	   a unix file is the first: a byte at a time, a 100 MB file
+	   opened in 179 ms, now 126 (measured, 5 runs) */
+	if (!*n) return FIRST;   /* an empty file's data may be NULL, and NULL + 0 is undefined */
+	const char *e = data + *n, *p = memchr(data, '\n', *n);
 	if (!p) return FIRST;
 	for (; p; p = memchr(p + 1, '\n', (size_t)(e - p - 1)))
 		if (p == data || p[-1] != '\r') return 0;
