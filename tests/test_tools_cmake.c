@@ -326,6 +326,15 @@ int main(void)
 		CHECK(!strcmp(e.msg, "debug: debugging is Windows only for now"));
 	}
 
+	/* :CMake test: the build, then CTest, the rest its arguments */
+	put("e/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nenable_testing()\nadd_subdirectory(src)\n");
+	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\nadd_test(NAME two COMMAND hi a b)\nadd_test(NAME none COMMAND hi)\n");
+	put("e/src/main.cpp", "int main(int argc, char **) { return argc != 3; }\n");
+	feed(":CMake test\r");
+	until("Compilation exited abnormally with code 8");
+	feed(":CMake test -R two\r");
+	until("Compilation finished");
+
 	/* a file outside a project, its name quoted for the shell, into
 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
 	   paths differ only in a separator and %, and a path longer than a

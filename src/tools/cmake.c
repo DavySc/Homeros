@@ -330,10 +330,13 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
 	if (!strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
-	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
+	int ts = !strcmp(sub, "test");
+	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
 	/* M.build: configure first without a cache */
 	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
 	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
+	/* test: then CTest, the rest of cmd its arguments (Visual Studio's Run All Tests) */
+	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);
 	runp = cur;
 	return run(e, &c, P[cur].root, r ? built : NULL);
 }

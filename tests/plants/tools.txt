@@ -213,3 +213,5 @@ cmake: a file alone run on Windows where the editor is, not where it is~win WIN=
 cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs = 0;
 cmake: :CMake debug's arguments not passed to the debugger~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addf(&c, " %s", args);¶~
 cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || key == 'r') && e->buf->path) {
+tools: :CMake test builds only, no CTest~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest~	if (0) str_addf(&c, " && ctest
+tools: :CMake test drops its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~--output-on-failure %s", t, rest);~--output-on-failure %s", t, "");
