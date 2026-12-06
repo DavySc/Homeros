@@ -27,7 +27,13 @@
 
 static const char *const lean_argv[] = { "lake", "serve", NULL };
 static const char *const lean_roots[] = { "lakefile.lean", "lakefile.toml", "lean-toolchain", NULL };
-static const char *const clangd_argv[] = { "clangd", NULL };
+/* Davy's flags (my-nvim lua/lang/c.lua) but -j (half the cores there,
+   clangd's own default here: hypothesis that it makes no difference to
+   him); its init_options are not sent (hypothesis: --function-arg-placeholders
+   covers usePlaceholders, and clangdFileStatus only feeds a status line) */
+static const char *const clangd_argv[] = { "clangd", "--background-index", "--clang-tidy", "--completion-style=detailed",
+	"--all-scopes-completion", "--function-arg-placeholders", "--header-insertion=iwyu", "--header-insertion-decorators",
+	"--fallback-style=llvm", "--enable-config", "--pch-storage=memory", NULL };
 static const char *const clangd_roots[] = { "compile_commands.json", "compile_flags.txt", ".git", NULL };
 static const char *const ra_argv[] = { "rust-analyzer", NULL };
 static const char *const ra_roots[] = { "Cargo.toml", NULL };
@@ -81,8 +87,10 @@ typedef struct Srv {
 	int closing;            /* its last file closed: freed once it exits */
 	Str in, held;           /* bytes read and not yet handled; messages waiting for ready */
 	Str init;               /* a Lean server's answer to initialize, for a bridge opened later */
+	Str cmds;               /* executeCommandProvider.commands, each NUL-ended */
 	unsigned char legend[32];   /* the face of each semantic token type; ntypes 0: it has none */
 	int ntypes;
+	char trig[16], sig[16]; /* completionProvider's and signatureHelpProvider's triggerCharacters (one byte each) */
 	int work;               /* $/progress tokens begun and not ended; -1 before any */
 	long next;              /* request ids; 0 is initialize */
 	LspDoc *docs;
@@ -99,7 +107,8 @@ struct LspDoc {
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
 	Set tok;                /* semantic tokens, sev their face */
 	long tokid, tokver;     /* the tokens asked for at tokver; id 0: none pending */
-	long hovid;             /* the hover pending (lsp_locs), cancelled by the next */
+	long hovid;             /* the hover or signature pending (lsp_locs), cancelled by the next */
+	long compid;            /* the completion pending, cancelled by the next */
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
 	long floor;             /* the oldest version the log can map from */
@@ -289,8 +298,14 @@ static void start(Srv *s)
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"
 	        "\"documentSymbol\":{\"hierarchicalDocumentSymbolSupport\":true},"
-	        "\"semanticTokens\":{\"requests\":{\"full\":true},\"tokenTypes\":[],\"tokenModifiers\":[],\"formats\":[\"relative\"]}},"
-	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
+	        "\"semanticTokens\":{\"requests\":{\"full\":true},\"tokenTypes\":[],\"tokenModifiers\":[],\"formats\":[\"relative\"]},"
+	        /* cmp_nvim_lsp's default_capabilities() (snippets for LuaSnip),
+	           Neovim's signature help, rename and code action */
+	        "\"completion\":{\"completionItem\":{\"snippetSupport\":true}},"
+	        "\"signatureHelp\":{\"signatureInformation\":{\"activeParameterSupport\":true,\"parameterInformation\":{\"labelOffsetSupport\":true}}},"
+	        "\"rename\":{},\"codeAction\":{\"isPreferredSupport\":true,\"codeActionLiteralSupport\":{\"codeActionKind\":{\"valueSet\":"
+	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
+	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
 	str_lit(&o, "}}");
 	frame(s, 1);
@@ -300,7 +315,7 @@ static void start(Srv *s)
 
 static void gpoke(const LspDoc *d);
 
-static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); }
+static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); free(g->raw); }
 
 static void clear(Set *v)
 {
@@ -386,7 +401,9 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (ok) file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
-	if (d) d->prog.ver = -1;                 /* no $/lean/fileProgress yet */
+	/* no $/lean/fileProgress yet; versions from 1, since a version 0 an
+	   edit names is no version to Neovim (apply_text_document_edit()) */
+	if (d) d->prog.ver = -1, d->ver = 1;
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
 	Srv *s = srvs;
 	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
@@ -409,7 +426,7 @@ static void drop(Srv *s)
 	Srv **q = &srvs;
 	while (*q != s) q = &(*q)->link;
 	*q = s->link;
-	free(s->root); free(s->in.s); free(s->held.s); free(s->init.s); free(s);
+	free(s->root); free(s->in.s); free(s->held.s); free(s->init.s); free(s->cmds.s); free(s);
 }
 
 void lsp_close(LspDoc *d)
@@ -550,6 +567,14 @@ static char *str(const char *m, int i)
 	return b;
 }
 
+/* Value i's JSON text as it came (an object or array whole), NUL-ended */
+static char *raw(const char *m, int i)
+{
+	Str s = { 0 };
+	if (i >= 0) putraw(&s, m, i);
+	return s.s;
+}
+
 /* Whether token i is the string (or number) w. */
 static int is(const char *m, int i, const char *w)
 {
@@ -578,12 +603,16 @@ static Pos after(Pos p, const Ed *e, int end)
 static size_t byte(const LspDoc *d, Pos *p, long v, int end)
 {
 	for (int k = 0; k < d->nlog; k++) if (d->log[k].v >= v) *p = after(*p, &d->log[k], end);
-	const Text *t = d->t;
-	if (p->l > text_lines(t)) return text_len(t);
-	size_t a = text_line_start(t, p->l);
-	size_t n = (p->l < text_lines(t) ? text_line_start(t, p->l + 1) - 1 : text_len(t)) - a;
+	return lsp_byte(d->t, p->l, p->c);
+}
+
+size_t lsp_byte(const Text *t, size_t l, size_t c)
+{
+	if (l > text_lines(t)) return text_len(t);
+	size_t a = text_line_start(t, l);
+	size_t n = (l < text_lines(t) ? text_line_start(t, l + 1) - 1 : text_len(t)) - a;
 	const unsigned char *b = bytes(t, a, &n);
-	return a + lsp_u16_byte(b, n, p->c);
+	return a + lsp_u16_byte(b, n, c);
 }
 
 static int cmp(const void *x, const void *y)
@@ -638,7 +667,7 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		}
 		Pos a = pos(m, json_get(m, tk, r, "start")), z = pos(m, json_get(m, tk, r, "end"));
 		int point = !before(a, z), f = json_get(m, tk, json_get(m, tk, e, "fullRange"), "end");
-		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL };
+		LspDiag g = { byte(d, &a, ver, 0), 0, 0, (int)json_int(m, tk, json_get(m, tk, e, "severity")), 0, NULL, NULL, NULL, NULL };
 		g.z = point ? g.a : byte(d, &z, ver, 1);
 		/* all of it deleted since; a range past its line's end only
 		   becomes a point there (LSP: a column past the end is the end) */
@@ -651,6 +680,7 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 		g.code = str(m, json_get(m, tk, e, "code"));
 		g.k = v->n;
 		g.rel = related(m, json_get(m, tk, e, "relatedInformation"));
+		if (!d->s->def->lean) g.raw = raw(m, e);
 		v->v[v->n++] = g;
 	}
 	if (v->n > 1) qsort(v->v, (size_t)v->n, sizeof *v->v, cmp);
@@ -727,7 +757,7 @@ static void decode(LspDoc *d, const char *m, int arr)
 		pb += lsp_u16_byte(b + pb, n - pb, c - pc);
 		pc = c;
 		size_t a = ls + pb, z = a + lsp_u16_byte(b + pb, n - pb, (size_t)v[2]);
-		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL };
+		if (a < z) d->tok.v[d->tok.n++] = (LspDiag){ a, z, z, d->s->legend[v[3]], 0, NULL, NULL, NULL, NULL };
 	}
 }
 
@@ -741,15 +771,36 @@ void lsp_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
 		for (size_t j = v->v[i].a > a ? v->v[i].a : a; j < v->v[i].z && j < z; j++) face[j - a] = (unsigned char)v->v[i].sev;
 }
 
+static int apply(const char *m, int we, const char *uri, long ver);
+static char *cmduri;   /* executeCommand's file while it runs, and its version */
+static long cmdver;
+
+/* the strings of array arr that are one byte once unescaped (clangd's
+   "\"") into to, NUL-ended */
+static void chars(char to[16], const char *m, int arr)
+{
+	char b[8];
+	int n = 0;
+	for (int k = 0, x; (x = json_at(tk, arr, k)) >= 0 && n < 15; k++)
+		if (tk[x].type == 's' && tk[x].z - tk[x].a < sizeof b && json_str(m, tk, x, b) == 1) to[n++] = b[0];
+	to[n] = 0;
+}
+
 static void handle(Srv *s, const char *m, size_t n)
 {
 	if (json_parse(m, n, &tk, &ntk) < 0) return;
 	int id = json_get(m, tk, 0, "id"), meth = json_get(m, tk, 0, "method"), p = json_get(m, tk, 0, "params");
 	if (meth >= 0 && id >= 0) {                 /* a request from the server */
+		/* workspace/applyEdit (a code action's command, clangd's tweaks):
+		   applied as Neovim's handler does, answered applied unless it
+		   failed (refused as newer than the edits still is: its pcall saw
+		   no error) */
+		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) != 0 : -1;
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);
-		str_lit(&o, ",\"result\":null}");
+		if (ok < 0) str_lit(&o, ",\"result\":null}");
+		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 		send(s);
 		/* Lean answers with what it has elaborated, then asks again
 		   (Neovim's semantic_tokens: refresh, a new request) */
@@ -795,6 +846,15 @@ static void handle(Srv *s, const char *m, size_t n)
 	if (rid == 0) {                              /* initialize answered */
 		if (s->def->lean) { s->init.n = 0; str_add(&s->init, m, n); }
 		legend(s, m);
+		int cap = json_get(m, tk, json_get(m, tk, 0, "result"), "capabilities");
+		chars(s->trig, m, json_get(m, tk, json_get(m, tk, cap, "completionProvider"), "triggerCharacters"));
+		chars(s->sig, m, json_get(m, tk, json_get(m, tk, cap, "signatureHelpProvider"), "triggerCharacters"));
+		int cs = json_get(m, tk, json_get(m, tk, cap, "executeCommandProvider"), "commands");
+		for (int k = 0, x; (x = json_at(tk, cs, k)) >= 0; k++) {
+			char *c = str(m, x);
+			if (c) str_add(&s->cmds, c, strlen(c) + 1);
+			free(c);
+		}
 		if (lsp_tap && s->def->lean) lsp_tap(0, m, n);
 		s->ready = 1;
 		begin("initialized");
@@ -888,7 +948,35 @@ int lsp_send(const char *u, const char *method, const char *params, size_t n, Ls
 
 /* --- places (lsp_locs) ------------------------------------------------------- */
 
-typedef struct { LspLocFn fn; void *ctx; char *uri; long ver, id; int sort, one, hover; } Want;
+/* a request's caller, and the file it is about */
+typedef struct {
+	void *ctx;
+	char *uri;
+	long id, ver;   /* the request's, and the version it was sent at */
+	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2 */
+	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+} Ask;
+
+static Ask *ask(const LspDoc *d, void *ctx)
+{
+	Ask *a = d ? calloc(1, sizeof *a) : NULL;
+	if (a && !(a->uri = strdup(d->uri))) { free(a); a = NULL; }
+	if (a) a->ctx = ctx;
+	return a;
+}
+
+static void ask_free(Ask *a) { free(a->uri); free(a); }
+
+/* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
+   keeps the version it was sent at */
+static int asked(const char *method, LspRawFn fn, Ask *a)
+{
+	LspDoc *d = doc_of(a->uri);
+	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
+	ask_free(a);
+	return -1;
+}
+
 typedef struct { char *uri, *text; Pos p; } Hit;
 static Hit *hits;
 static int nhits, caphits;
@@ -1001,15 +1089,77 @@ static void mdlines(Str *o, const char *m, int c)
 	}
 }
 
+/* vim.lsp.buf.signature_help() of one answer (Neovim 0.12.6): the active
+   signature as convert_signature_help_to_markdown_lines() writes it, its
+   label as a code block in the file's type, "---" and its documentation,
+   its active parameter's documentation, under a title when there are
+   several; v->a, v->z the active parameter's bytes in the label (its
+   LspSignatureActiveParameter); -1 none ("No signature help available").
+   The float is not entered, so C-s does not cycle (hypothesis: a title
+   says how many there are). */
+static int signature(const LspDoc *d, const char *m, int r, LspLoc *v)
+{
+	int ss = json_get(m, tk, r, "signatures"), n = ss >= 0 && tk[ss].type == 'a' ? tk[ss].n : 0, w;
+	if (!n) return -1;
+	/* process_signature_help_results(): the active one, the first when it
+	   names none there; each takes the answer's activeParameter */
+	long k = json_int(m, tk, json_get(m, tk, r, "activeSignature"));
+	if (k < 0 || k >= n) k = 0;
+	int s = json_at(tk, ss, (int)k), lb = json_get(m, tk, s, "label"), doc = json_get(m, tk, s, "documentation");
+	int ps = json_get(m, tk, s, "parameters"), np = ps >= 0 && tk[ps].type == 'a' ? tk[ps].n : 0;
+	long ap = json_int(m, tk, json_get(m, tk, s, "activeParameter"));
+	if (ap < 0) ap = json_int(m, tk, json_get(m, tk, r, "activeParameter"));
+	Str o = { 0 };
+	/* signature_help(): a title line over several (no 'winborder') */
+	if (n > 1) str_addf(&o, "# Signature Help: %s (%ld/%d) (<C-s> to cycle)\n", lsp_name(d, &w), k + 1, n);
+	str_addf(&o, "```%s\n", d->s->def->ft);
+	size_t at = o.n;
+	split(&o, m, lb, 0);
+	str_lit(&o, "```\n");
+	/* convert_signature_help_to_markdown_lines(): "---" before documentation
+	   that is not empty, the active parameter's after it */
+	int dv = doc >= 0 && tk[doc].type == 'o' ? json_get(m, tk, doc, "value") : doc;
+	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");
+	if (doc >= 0) mdlines(&o, m, doc);
+	*v = (LspLoc){ NULL, NULL, 1, 0, 0, 0 };
+	if (ap >= 0 && ap < np) {
+		int p = json_at(tk, ps, (int)ap), pl = json_get(m, tk, p, "label"), pd = json_get(m, tk, p, "documentation");
+		long a = -1, z = -1;
+		if (pl >= 0 && tk[pl].type == 'a') a = json_int(m, tk, json_at(tk, pl, 0)), z = json_int(m, tk, json_at(tk, pl, 1));
+		else {
+			/* the labels in turn, from the first trigger character found */
+			char *t = str(m, lb), *f = t;
+			for (const char *c = d->s->sig; t && *c; c++) {
+				char *x = strchr(t, *c);
+				if (x && (f == t || x < f)) f = x;   /* Neovim's test, the label's start being "none yet" */
+			}
+			for (int i = 0; f && i <= ap; i++) {
+				char *pt = str(m, json_get(m, tk, json_at(tk, ps, i), "label"));
+				f = pt ? strstr(f, pt) : NULL;
+				if (f && i == ap) a = f - t, z = a + (long)strlen(pt);
+				if (f) f += strlen(pt) + (f[strlen(pt)] != 0);
+				free(pt);
+			}
+			free(t);
+		}
+		if (pd >= 0) mdlines(&o, m, pd);
+		/* get_pos_from_offset() finds no line for offset 0 */
+		if (a > 0 && a <= z) v->a = at + (size_t)a, v->z = at + (size_t)z;
+	}
+	v->text = o.s;
+	return 1;
+}
+
 /* vim.lsp.buf.hover()'s answer in v: -2 none once the text changed
    (ctx_is_valid()) or a later hover cancelled it, -1 none ("No information available"), 0 empty ("Empty
    hover response"), 1 its lines (Markdown, or plain text) */
-static int hover(const Want *w, const char *m, int r, LspLoc *v)
+static int hover(const Ask *w, const char *m, int r, LspLoc *v)
 {
 	LspDoc *d = doc_of(w->uri);
 	if (!d || d->hovid != w->id) return -2;
 	d->hovid = 0;
 	if (!current(d, w->ver)) return -2;
+	if (w->hover == 2) return signature(d, m, r, v);
 	int c = r >= 0 ? json_get(m, tk, r, "contents") : -1, e = c >= 0 && tk[c].type == 'a' ? json_at(tk, c, 0) : -1;
 	if (c < 0) return -1;
 	/* valid: the first value (MarkupContent's, MarkedString[]'s) not empty */
@@ -1022,35 +1172,39 @@ static int hover(const Want *w, const char *m, int r, LspLoc *v)
 	Str o = { 0 };
 	if (plain) o.s = str(m, x);
 	else mdlines(&o, m, c), str_lit(&o, "");
-	*v = (LspLoc){ NULL, o.s, !plain, 0 };
+	*v = (LspLoc){ NULL, o.s, !plain, 0, 0, 0 };
 	return 1;
+}
+
+/* an error answer as Neovim's handlers say it: the server's name, the
+   code, the message; NULL when m holds none */
+static char *failed(const char *m, const char *uri)
+{
+	int e = json_get(m, tk, 0, "error"), c = json_get(m, tk, e, "code"), wk;
+	if (e < 0) return NULL;
+	Str t = { 0 };
+	char *s = str(m, json_get(m, tk, e, "message"));
+	const char *name = lsp_name(doc_of(uri), &wk);
+	str_addf(&t, "%s: %.*s: %s", name ? name : "", c < 0 ? 0 : (int)(tk[c].z - tk[c].a), c < 0 ? "" : m + tk[c].a, s ? s : "");
+	free(s);
+	return t.s;
 }
 
 static void located(void *ctx, const char *m, size_t n)
 {
-	Want *w = ctx;
-	int ok = m && json_parse(m, n, &tk, &ntk) >= 0, r = ok ? json_get(m, tk, 0, "result") : -1, nv = -1, e = -1, wk;
+	Ask *w = ctx;
+	int ok = m && json_parse(m, n, &tk, &ntk) >= 0, r = ok ? json_get(m, tk, 0, "result") : -1, nv = -1;
 	LspLoc *v = NULL, err = { 0 };
 	nhits = 0;
 	if (w->hover) {
 		LspLoc l;
 		int k = hover(w, m, r, &l);
-		if (k > -2) w->fn(w->ctx, &l, k);
+		if (k > -2) w->loc(w->ctx, &l, k);
 		if (k > 0) free(l.text);
-		free(w->uri); free(w);
+		ask_free(w);
 		return;
 	}
-	/* an error as Neovim's handlers say it: the server's name, the code,
-	   the message */
-	if (ok && r < 0 && (e = json_get(m, tk, 0, "error")) >= 0) {
-		Str t = { 0 };
-		int c = json_get(m, tk, e, "code");
-		char *s = str(m, json_get(m, tk, e, "message"));
-		const char *name = lsp_name(doc_of(w->uri), &wk);
-		str_addf(&t, "%s: %.*s: %s", name ? name : "", c < 0 ? 0 : (int)(tk[c].z - tk[c].a), c < 0 ? "" : m + tk[c].a, s ? s : "");
-		free(s);
-		err.text = t.s;
-	}
+	if (ok && r < 0) err.text = failed(m, w->uri);
 	if (r >= 0) {
 		/* a Location, Location[], LocationLink[], a symbol list, or
 		   switchSourceHeader's URI */
@@ -1088,7 +1242,7 @@ static void located(void *ctx, const char *m, size_t n)
 		free(at);
 		at = h->uri;
 		LspLoc *l = &v[nv++];
-		*l = (LspLoc){ f, h->text, h->p.l, 0 };
+		*l = (LspLoc){ f, h->text, h->p.l, 0, 0, 0 };
 		if (h->p.l == (size_t)-1) continue;
 		const unsigned char *b = (const unsigned char *)"";
 		size_t len = 0;
@@ -1110,19 +1264,18 @@ static void located(void *ctx, const char *m, size_t n)
 	}
 	free(at); free(data);
 	if (!v) for (int i = 0; i < nhits; i++) { free(hits[i].uri); free(hits[i].text); }
-	w->fn(w->ctx, err.text ? &err : v, nv);
+	w->loc(w->ctx, err.text ? &err : v, nv);
 	for (int i = 0; i < nv; i++) { free(v[i].path); free(v[i].text); }
-	free(v); free(err.text); free(w->uri); free(w);
+	free(v); free(err.text); ask_free(w);
 }
 
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx)
 {
-	Want *w = d ? malloc(sizeof *w) : NULL;
-	if (!w || !(w->uri = strdup(d->uri))) { free(w); return -1; }
-	w->fn = fn; w->ctx = ctx; w->sort = !tag;
+	Ask *w = ask(d, ctx);
+	if (!w) return -1;
+	w->loc = fn; w->sort = !tag;
 	w->one = strcmp(method, "textDocument/references") != 0;
-	w->ver = d->ver;
-	w->hover = !strcmp(method, "textDocument/hover");
+	w->hover = !strcmp(method, "textDocument/hover") ? 1 : !strcmp(method, "textDocument/signatureHelp") ? 2 : 0;
 	q.n = 0;
 	if (!strcmp(method, "textDocument/switchSourceHeader")) str_addf(&q, "{\"uri\":\"%s\"}", d->uri);
 	else {
@@ -1133,12 +1286,322 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 	}
 	/* DESIGN.md: a new hover cancels the last, whose reply is dropped */
 	if (w->hover) cancel(d, &d->hovid);
-	if (!lsp_send(d->uri, method, q.s, q.n, located, w)) {
-		if (w->hover) d->hovid = w->id = d->s->next - 1;
-		return 0;
+	if (asked(method, located, w)) return -1;
+	if (w->hover) d->hovid = w->id;
+	return 0;
+}
+
+/* --- edits: rename, code actions, completion ------------------------------- */
+
+/* the edits of the answer being read */
+static LspEdit *eds;
+static int neds, capeds;
+
+static void edits_free(void)
+{
+	for (int i = 0; i < neds; i++) free(eds[i].path), free(eds[i].text);
+	neds = 0;
+}
+
+/* TextEdit e of m in file f (copied) */
+static void edit_add(const char *f, const char *m, int e)
+{
+	if (neds == capeds) {
+		int c = capeds ? 2 * capeds : 16;
+		LspEdit *v = realloc(eds, (size_t)c * sizeof *v);
+		if (!v) return;
+		eds = v; capeds = c;
 	}
-	free(w->uri); free(w);
-	return -1;
+	int r = json_get(m, tk, e, "range");
+	Pos a = start_of(m, r), z = pos(m, json_get(m, tk, r, "end"));
+	char *t = str(m, json_get(m, tk, e, "newText")), *p = strdup(f);
+	if (t && p && a.l != (size_t)-1 && z.l != (size_t)-1) eds[neds++] = (LspEdit){ p, t, a.l, a.c, z.l, z.c };
+	else free(t), free(p);
+}
+
+/* the TextEdits of array arr in the file of uri token u, made for its
+   version named (0: not named; then, for file uri, ver, the version it
+   was asked at, -1 none).  Its URI instead when it is open and changed
+   since (LspEdits.tla; vim.lsp.util's "newer than edits") */
+static const char *edits_of(const char *m, int u, int arr, long named, const char *uri, long ver)
+{
+	char *s = str(m, u), *f = s ? lsp_fname(s) : NULL;
+	LspDoc *d = s ? doc_of(s) : NULL;
+	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;
+	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;
+	for (int k = 0, e; !r && f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
+	free(s); free(f);
+	return r;
+}
+
+/* A WorkspaceEdit's text edits into eds, as apply_workspace_edit() takes
+   them: documentChanges' TextDocumentEdits when it has them (a file
+   created, renamed or deleted there is not done: no resourceOperations
+   are offered), else changes, file by file.  A file that changed since
+   is left out, the others kept, as apply_workspace_edit() goes on past
+   it; NULL, or the last such file's URI (edits_of) */
+static const char *wsedit(const char *m, int we, const char *uri, long ver)
+{
+	int dc = json_get(m, tk, we, "documentChanges"), ch = json_get(m, tk, we, "changes");
+	const char *r = NULL, *s;
+	edits_free();
+	for (int k = 0, x; (x = json_at(tk, dc, k)) >= 0; k++) {
+		int td = json_get(m, tk, x, "textDocument"), v = json_get(m, tk, td, "version");
+		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver))) r = s;
+	}
+	if (dc < 0 && ch >= 0 && tk[ch].type == 'o')
+		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, uri, ver))) r = s;
+	return r;
+}
+
+/* WorkspaceEdit we of m through lsp_apply, asked for file uri at version
+   ver (NULL: not asked): 1 applied (also when it holds no edits), 0 not,
+   -1 a file refused (changed since; lsp_apply was told, after the
+   others) */
+static int apply(const char *m, int we, const char *uri, long ver)
+{
+	const char *u = wsedit(m, we, uri, ver);
+	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
+	edits_free();
+	if (u && lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
+	return u ? -1 : ok;
+}
+
+/* the answer's result, its parse in tk; *err the error it holds (NULL:
+   none) */
+static int result(const char *m, size_t n, const Ask *a, char **err)
+{
+	int ok = m && json_parse(m, n, &tk, &ntk) >= 0;
+	*err = ok ? failed(m, a->uri) : NULL;
+	return ok ? json_get(m, tk, 0, "result") : -1;
+}
+
+static void renamed(void *ctx, const char *m, size_t n)
+{
+	Ask *a = ctx;
+	char *err;
+	int r = result(m, n, a, &err);
+	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->uri, a->ver);
+	else a->ed(a->ctx, err ? err : "");
+	free(err); ask_free(a);
+}
+
+int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx)
+{
+	Ask *a = ask(d, ctx);
+	if (!a) return -1;
+	a->ed = fn;
+	q.n = 0;
+	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
+	putpos(&q, d->t, pos);
+	str_lit(&q, ",\"newName\":\"");
+	str_addq(&q, name, strlen(name));
+	str_lit(&q, "\"}");
+	return asked("textDocument/rename", renamed, a);
+}
+
+/* the last code actions' answer (its result, as JSON), their file and
+   the version they were asked at */
+static Str acts;
+static char *actsuri;
+static long actsver;
+
+static void acted(void *ctx, const char *m, size_t n)
+{
+	Ask *a = ctx;
+	char *err;
+	int r = result(m, n, a, &err), k = 0;
+	acts.n = 0;
+	free(actsuri);
+	actsuri = a->uri;
+	actsver = a->ver;
+	a->uri = NULL;
+	if (r >= 0 && tk[r].type == 'a') putraw(&acts, m, r);
+	const char **t = calloc(r >= 0 && tk[r].type == 'a' ? (size_t)tk[r].n + 1 : 1, sizeof *t);
+	/* format_item(): line breaks shown as \r\n and \n, " (disabled)" */
+	for (int x; t && (x = json_at(tk, r, k)) >= 0; k++) {
+		char *s = str(m, json_get(m, tk, x, "title"));
+		Str f = { 0 };
+		for (const char *c = s ? s : ""; *c; c++)
+			if (*c == '\r' && c[1] == '\n') str_lit(&f, "\\r\\n"), c++;
+			else if (*c == '\n') str_lit(&f, "\\n");
+			else str_add(&f, c, 1);
+		if (json_get(m, tk, x, "disabled") >= 0) str_lit(&f, " (disabled)");
+		str_add(&f, "", 0);
+		t[k] = f.s ? f.s : strdup("");
+		free(s);
+	}
+	a->ac(a->ctx, t, k);   /* an error answer is none (on_code_action_results()) */
+	for (int i = 0; t && i < k; i++) free((char *)t[i]);
+	free(t); free(err); ask_free(a);
+}
+
+int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
+{
+	Ask *a = ask(d, ctx);
+	if (!a) return -1;
+	a->ac = fn;
+	q.n = 0;
+	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"range\":{\"start\":", d->uri);
+	putpos(&q, d->t, at);
+	str_lit(&q, ",\"end\":");
+	putpos(&q, d->t, at);
+	/* code_action()'s: vim.diagnostic.get() on the cursor's line, those
+	   that hold the cursor (diagnostic_contains_cursor()), in the server's
+	   order, as it sent them */
+	str_lit(&q, "},\"context\":{\"diagnostics\":[");
+	size_t l = text_line_of(d->t, at);
+	for (int last = -1, c = 0;; c++) {
+		const LspDiag *g = NULL;
+		for (int i = 0; i < d->diag.n; i++) {
+			const LspDiag *x = &d->diag.v[i];
+			if (x->k > last && (!g || x->k < g->k) && x->raw && text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z) && (x->a == x->z ? at == x->a : x->a <= at && at < x->z)) g = x;
+		}
+		if (!g) break;
+		last = g->k;
+		if (c) str_lit(&q, ",");
+		str_addz(&q, g->raw);
+	}
+	str_lit(&q, "],\"triggerKind\":1}}");
+	return asked("textDocument/codeAction", acted, a);
+}
+
+/* the command answered: a later applyEdit was not asked for */
+static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; free(cmduri); cmduri = NULL; }
+
+/* the CodeAction's edit, then its command; an element that is a Command
+   itself is run (Neovim's on_code_action_results(), Client:exec_cmd()) */
+static Str said, once;
+static int in(const Str *set, const char *s)   /* set: strings after each other, each with its NUL */
+{
+	for (size_t k = 0; k < set->n; k += strlen(set->s + k) + 1) if (!strcmp(set->s + k, s)) return 1;
+	return 0;
+}
+const char *lsp_action(int i)
+{
+	int x = acts.n && json_parse(acts.s, acts.n, &tk, &ntk) >= 0 ? json_at(tk, 0, i) : -1;
+	if (x < 0) return "Code action failed";
+	const char *m = acts.s;
+	int c = json_get(m, tk, x, "command"), e = json_get(m, tk, x, "edit"), off = json_get(m, tk, x, "disabled");
+	if (c >= 0 && tk[c].type == 's') c = x;
+	char *why = off >= 0 && !(c == x) ? str(m, json_get(m, tk, off, "reason")) : NULL, *name = c >= 0 ? str(m, json_get(m, tk, c, "command")) : NULL;
+	said.n = 0;
+	if (why) str_addz(&said, why);
+	/* a command the server does not list: vim.notify_once()'s warning */
+	const Srv *s = doc_of(actsuri)->s;
+	int unknown = !why && name && !in(&s->cmds, name);
+	if (unknown) {   /* not run; said once (vim.notify_once()) */
+		str_addf(&said, "Language server `%s` does not support command `%s`. This command may require a client extension.", lsp_name(doc_of(actsuri), &(int){ 0 }), name);
+		if (in(&once, said.s)) said.s[said.n = 0] = 0;
+		else str_add(&once, said.s, said.n + 1);
+	}
+	free(why); free(name);
+	if (said.n && off >= 0 && c != x) return said.s;   /* disabled: nothing done */
+	/* the command's params first: applying the edit may parse again */
+	q.n = 0;
+	if (c >= 0) {
+		str_lit(&q, "{\"command\":");
+		putraw(&q, m, json_get(m, tk, c, "command"));
+		int args = json_get(m, tk, c, "arguments");
+		if (args >= 0) str_lit(&q, ",\"arguments\":"), putraw(&q, m, args);
+		str_lit(&q, "}");
+	}
+	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
+	if (!ok) return "Code action failed";
+	if (c < 0) return NULL;   /* refused or not, the command runs (apply_action()) */
+	if (unknown) return said.s;
+	free(cmduri);
+	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
+	cmdver = doc_of(cmduri)->ver;
+	return NULL;
+}
+
+int lsp_trigger(const LspDoc *d, int c) { return d && c > 0 && c < 128 && strchr(d->s->trig, c); }
+
+/* CompletionItemKind's names, as cmp shows them */
+static const char *const kinds[] = { "Text", "Method", "Function", "Constructor", "Field", "Variable", "Class", "Interface",
+	"Module", "Property", "Unit", "Value", "Enum", "Keyword", "Snippet", "Color", "File", "Reference", "Folder", "EnumMember",
+	"Constant", "Struct", "Event", "Operator", "TypeParameter" };
+
+/* the last answer's items, kept until the next (lsp.h) */
+static LspItem *items;
+static int nitems;
+
+static void items_free(void)
+{
+	for (int i = 0; i < nitems; i++) {
+		for (int k = 0; k < items[i].nedits; k++) free(items[i].edits[k].path), free(items[i].edits[k].text);
+		free(items[i].word); free(items[i].menu); free(items[i].insert); free(items[i].edits);
+	}
+	free(items);
+	items = NULL;
+	nitems = 0;
+}
+
+static void completed(void *ctx, const char *m, size_t n)
+{
+	Ask *a = ctx;
+	LspDoc *d = doc_of(a->uri);
+	char *err;
+	int r = result(m, n, a, &err), arr = r >= 0 && tk[r].type == 'o' ? json_get(m, tk, r, "items") : r;
+	int inc = json_true(m, tk, json_get(m, tk, r, "isIncomplete")), cnt = arr >= 0 && tk[arr].type == 'a' ? tk[arr].n : 0;
+	free(err);
+	/* cancelled by a later request: its answer is that one's */
+	if (!d || d->compid != a->id) { ask_free(a); return; }
+	d->compid = 0;
+	items_free();
+	char *f = lsp_fname(d->uri);   /* the edits' file, as lsp_apply takes them */
+	items = calloc((size_t)cnt + 1, sizeof *items);
+	for (int k = 0, x; items && (x = json_at(tk, arr, k)) >= 0; k++) {
+		LspItem *it = &items[nitems];
+		int te = json_get(m, tk, x, "textEdit"), add = json_get(m, tk, x, "additionalTextEdits");
+		long kd = json_int(m, tk, json_get(m, tk, x, "kind"));
+		char *label = str(m, json_get(m, tk, x, "label")), *l = label;
+		it->word = str(m, json_get(m, tk, x, "filterText"));
+		if (!it->word && label) it->word = strdup(label);
+		/* clangd's detailed label holds the signature after the name, its
+		   decorator (•, an #include it will add) and indent before it */
+		while (l && (*l == ' ' || !strncmp(l, "\xE2\x80\xA2", 3))) l += *l == ' ' ? 1 : 3;
+		it->menu = str(m, json_get(m, tk, x, "detail"));
+		if (l && it->word && strcmp(l, it->word)) free(it->menu), it->menu = strdup(l);
+		it->kind = kd >= 1 && kd <= 25 ? kinds[kd - 1] : NULL;
+		it->snippet = json_int(m, tk, json_get(m, tk, x, "insertTextFormat")) == 2;
+		it->insert = str(m, te >= 0 ? json_get(m, tk, te, "newText") : json_get(m, tk, x, "insertText"));
+		if (!it->insert && label) it->insert = strdup(label);
+		free(label);
+		if (!it->word || !it->insert) { free(it->word); free(it->menu); free(it->insert); continue; }
+		neds = 0;
+		if ((it->range = te >= 0 && f)) edit_add(f, m, te);
+		for (int j = 0, e; f && (e = json_at(tk, add, j)) >= 0; j++) edit_add(f, m, e);
+		if (neds && (it->edits = malloc((size_t)neds * sizeof *eds))) memcpy(it->edits, eds, (size_t)neds * sizeof *eds), it->nedits = neds;
+		else edits_free();
+		neds = 0;   /* the item owns them now */
+		nitems++;
+	}
+	free(f);
+	a->it(a->ctx, items, r < 0 || !items ? -1 : nitems, inc);
+	ask_free(a);
+}
+
+int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx)
+{
+	Ask *a = ask(d, ctx);
+	if (!a) return -1;
+	a->it = fn;
+	cancel(d, &d->compid);
+	q.n = 0;
+	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
+	putpos(&q, d->t, pos);
+	/* cmp's context: invoked, or by the trigger character typed */
+	if (trig) {
+		char c = (char)trig;
+		str_lit(&q, ",\"context\":{\"triggerKind\":2,\"triggerCharacter\":\"");
+		str_addq(&q, &c, 1);
+		str_lit(&q, "\"}}");
+	} else str_lit(&q, ",\"context\":{\"triggerKind\":1}}");
+	if (asked("textDocument/completion", completed, a)) return -1;
+	d->compid = a->id;
+	return 0;
 }
 
 /* --- the goals window (lean.nvim's infoview as text, lsp.h) ---------------- */

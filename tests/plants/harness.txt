@@ -72,3 +72,15 @@ mcdc: a closed gap left on the known list~mcdc~~tests/mcdc-known.txt~this list o
 stack: a recursion under a listed function's name in another file (review of PR 194)~stack~~src/loop/timer.c~long long timer_run(void)¶{¶	long long tn = loop_now();~static int drop(long long n) { volatile char b[4096]; b[0] = (char)n; return n ? drop(n - 1) + b[0] : 0; }¶¶long long timer_run(void)¶{¶	long long tn = loop_now();¶	tn += drop(tn);
 stack: a size for a frame that is not dynamic~stack~~tests/stack-known.txt~src/wl/wl.c:wl_present 512B~src/wl/wl.c:wl_present 512B wl: a dirty byte a row, under 512 rows¶src/loop/timer.c:timer_run 16B
 trace: a requirement id twice in FEATURES.md~trace~~design/FEATURES.md~<a id="F1.2"></a>~<a id="F1.1"></a>
+status: a package's state changed in design/status.txt, its tables not made again~trace~~design/status.txt~P20 | built | Folds~P20 | partial | Folds
+status: a requirement called built that no test names~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.3 | partial | Wrap~F1.3 | built | Wrap
+status: a src/ directory no package owns~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten |
+status: a src/ directory two packages own~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten src/shada src/text |
+status: a package directory with no .c file~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten src/shada src/nothing |
+status: a requirement with no row~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |¶~
+status: a row for a requirement FEATURES.md lacks~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff | |¶F1.99 | planned | Nothing | |
+status: out in status.txt, not in FEATURES.md~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F3.1 | planned | Surround~F3.1 | out | Surround
+status: out in FEATURES.md, not in status.txt~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F4.17 | out | RSS~F4.17 | planned | RSS
+status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~P3 | built | Unicode kernels | src/uni |~P3 | built | Unicode kernels | src/uni |¶P3 | built | Unicode kernels | |
+status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
+status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
