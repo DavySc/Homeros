@@ -1029,7 +1029,7 @@ static int buf_switch(Editor *e, Buf *b, int how)
 	return enter_buffer(e, b, how);
 }
 
-static Buf *buf_by_path(Editor *e, const char *path)
+Buf *core_buf_path(Editor *e, const char *path)
 {
 	/* buflist_findname(): by full name, so "a" and its full path are one */
 	char full[PATH_MAX];
@@ -1161,7 +1161,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 		core_msg(e, "\"%s\"%s %zuL, %zuB", b->path, ff(b, 0), n ? buf_lines(b) : 0, bytes);
 		return 0;
 	}
-	Buf *to = *path ? buf_by_path(e, path) : NULL, *prev_alt = w->alt;
+	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
 	if (to == b) return 0;
 	/* buflist_new() reuses an empty, unchanged buffer without a name that
 	   no other window shows (curbuf_reusable()); the alternate becomes the
