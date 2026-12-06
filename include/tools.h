@@ -57,7 +57,8 @@ void tools_dash(struct Editor *e, long long start_ns);
    buffer is in a window every write does too (focus's runner).  0 ok, -1
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
-/* SPC m and its key (m build, g configure, b build type, r run, t target)
+/* SPC m and its key (m build, g configure, b build type, r run, d debug,
+   t target; F5 with no debugging session is SPC m d, Visual Studio's F5)
    in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
    lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
    (or none; configuring first without build/CMakeCache.txt), configure
@@ -67,13 +68,15 @@ int  tools_make(struct Editor *e, const char *cmd);
    project), target (the executables of CMake's File API reply: the only
    one, or a picker; kept until the next configure), run (build, then the
    target, the rest of cmd its arguments, on a pseudo-terminal of its own
-   below the windows, in the project's root) or info, for the project: the
-   topmost directory of the unbroken chain of CMakeLists.txt above the
-   buffer.  They run as tools_make does, in that directory; a write or
-   SPC c C builds again without running.  Outside a project SPC m m and
-   m r compile the file alone (gcc/clang/cl, C23 or C++23, warnings, -g)
-   into stdpath("state")/cpp/<name>-<hash of its path>; m r writes it
-   first and runs it in its directory.  0 ok, -1 msg set. */
+   below the windows, in the project's root), debug (as run, but the target
+   and its arguments go to debug_start, in the editor's directory) or info,
+   for the project: the topmost directory of the unbroken chain of
+   CMakeLists.txt above the buffer.  They run as tools_make does, in that directory; a write or
+   SPC c C builds again without running.  Outside a project SPC m m,
+   m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
+   warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
+   and m d write it first, m r runs it in its directory, m d debugs it.
+   0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */
