@@ -201,6 +201,7 @@ Face faces[FACES] = {
 	{ {137, 220, 235}, {0, 0, 0}, FACE_FG, {0} },  /* diag float info: DiagnosticFloatingInfo */
 	{ {148, 226, 213}, {0, 0, 0}, FACE_FG, {0} },  /* diag float hint: DiagnosticFloatingHint */
 	{ {0, 0, 0}, {0, 0, 0}, FACE_BOLD, {0} },  /* bold text: Bold */
+	{ {0, 0, 0}, {49, 50, 68}, FACE_BOLD | FACE_BG, {0} },  /* LspSignatureActiveParameter: surface0, bold */
 	/* catppuccin's integrations/dap.lua */
 	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapBreakpoint: red */
 	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped: maroon */

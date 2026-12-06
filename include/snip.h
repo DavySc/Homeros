@@ -10,13 +10,15 @@
    INTO, UPDATE, DELETE, MERGE or TABLE the file's tables, after @ the
    variables, elsewhere T-SQL's words, the statement's tables, aliases and
    their columns, then the snippets; matched by word parts and ranked as
-   nvim-cmp does. */
+   nvim-cmp does.  In a buffer with a language server the popup offers its
+   completion items as cmp-nvim-lsp does (lsp_complete). */
 #ifndef SNIP_H
 #define SNIP_H
 #include <stddef.h>
 struct Editor;
 /* main.c offers each key here after tools_key and git_key: 1 taken.  While a
-   snippet is active or the popup can open (Insert mode in a .sql buffer),
+   snippet is active or the popup can open (Insert mode in a .sql buffer
+   or one with a language server),
    snip_key runs the key through keys_feed itself, since the mirrors and the
    popup follow the text the key made.  pending is keys_feed's: passing it on
    keeps insertchar()'s batching of typeahead for a paste.  In a snippet

@@ -180,8 +180,7 @@ void tools_locs(Editor *e, const LspLoc *v, int n, int list)
 		   past the end fails in nvim_win_set_cursor(), the file shown
 		   where nvim_win_set_buf() put it: as :e does, but a new buffer at
 		   1,0 (:b), not on its first non-blank */
-		Buf *b = e->bufs;
-		while (b && !(b->path && !strcmp(b->path, v->path))) b = b->next;
+		Buf *b = core_buf_path(e, v->path);
 		if (b == e->buf) core_setpcmark(e);
 		else if (core_edit_file(e, v->path, 0)) return;
 		if (v->line == (size_t)-1) return;
