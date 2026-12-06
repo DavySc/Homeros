@@ -141,6 +141,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
+	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
@@ -587,6 +588,7 @@ static int map(Editor *e, int k)
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
+		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
 			if (m[2] == 'C') { tools_make(e, NULL); break; }

@@ -27,7 +27,6 @@
 #include "tools.h"
 
 static Editor e;
-int sql_plan(struct Editor *e, int actual);   /* sql.h's, once thread 0 adds it */
 static char res[1 << 16];
 
 /* the buffer shown below the query, as text: its last 64 KB */
