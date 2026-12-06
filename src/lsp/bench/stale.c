@@ -30,7 +30,7 @@
 #include <unistd.h>
 #include "loop.h"
 #include "lsp.h"
-#include "../json.h"
+#include "json.h"
 #include "text.h"
 #include "bench.h"
 

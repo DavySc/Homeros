@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "check.h"
-#include "../src/lsp/json.h"
+#include "json.h"
 
 static const char *s, *e;
 
