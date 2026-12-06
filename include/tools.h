@@ -1,6 +1,7 @@
 /* Daily tools (package 15, src/tools/): the pickers (snacks.picker in
    Davy's Neovim config: SPC ff smart, fg grep, "," buffers, fr registers,
-   the dashboard's files and recent; SPC pp projects), over the
+   the dashboard's files and recent; SPC pp projects; SPC s s the
+   server's workspace symbols, live), over the
    current file's git project (projectile's root), else the cwd; the
    dashboard and the
    file manager (oil.nvim: SPC e (Davy's dired), -, SPC pv); later the
@@ -13,7 +14,7 @@
 struct Editor;
 struct Buf;
 
-enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS, PICK_SELECT };
+enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS, PICK_SELECT, PICK_SYMBOLS };
 int  tools_pick(struct Editor *e, int what);        /* 0 ok, -1 msg set */
 /* vim.ui.select as snacks' picker takes it over (ui_select, on in Davy's
    config): the n items in order under title, matched as typed; Enter calls
@@ -69,7 +70,9 @@ int  tools_make(struct Editor *e, const char *cmd);
    one, or a picker; kept until the next configure), run (build, then the
    target, the rest of cmd its arguments, on a pseudo-terminal of its own
    below the windows, in the project's root), debug (as run, but the target
-   and its arguments go to debug_start, in the editor's directory) or info,
+   and its arguments go to debug_start, in the editor's directory), test
+   (build, then ctest --output-on-failure, the rest of cmd its arguments)
+   or info,
    for the project: the topmost directory of the unbroken chain of
    CMakeLists.txt above the buffer.  They run as tools_make does, in that directory; a write or
    SPC c C builds again without running.  Outside a project SPC m m,
