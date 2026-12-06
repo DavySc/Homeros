@@ -57,18 +57,24 @@ void tools_dash(struct Editor *e, long long start_ns);
    buffer is in a window every write does too (focus's runner).  0 ok, -1
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
-/* SPC m m (sub NULL), :CMake sub (Davy's my-nvim, lua/config/cmake.lua
-   and ftplugin/cpp.lua): "build" (or ""; configuring first without
-   build/CMakeCache.txt), "configure" (cmake -S . -B build with the build
-   type and compile_commands.json, -G Ninja for a new build directory when
-   ninja is on $PATH), "clean", "type" (a picker of the four build types,
-   then configure; Debug at first, per project), "info", for the project:
-   the topmost directory of the unbroken chain of CMakeLists.txt above the
-   buffer.  They run as tools_make does, in that directory.  Outside a
-   project SPC m m compiles the file alone (gcc/clang/cl, C23 or C++23,
-   warnings, -g) into a binary under stdpath("state")/cpp.  0 ok, -1 msg
-   set. */
-int  tools_cmake(struct Editor *e, const char *sub);
+/* SPC m and its key (m build, g configure, b build type, r run, t target)
+   in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
+   lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
+   (or none; configuring first without build/CMakeCache.txt), configure
+   (cmake -S . -B build with the build type and compile_commands.json, -G
+   Ninja for a new build directory when ninja is on $PATH), clean, type (a
+   picker of the four build types, then configure; Debug at first, per
+   project), target (the executables of CMake's File API reply: the only
+   one, or a picker; kept until the next configure), run (build, then the
+   target, the rest of cmd its arguments, on a pseudo-terminal of its own
+   below the windows, in the project's root) or info, for the project: the
+   topmost directory of the unbroken chain of CMakeLists.txt above the
+   buffer.  They run as tools_make does, in that directory; a write or
+   SPC c C builds again without running.  Outside a project SPC m m and
+   m r compile the file alone (gcc/clang/cl, C23 or C++23, warnings, -g)
+   into stdpath("state")/cpp/<name>-<hash of its path>; m r writes it
+   first and runs it in its directory.  0 ok, -1 msg set. */
+int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */
 const char *tools_make_last(void);
