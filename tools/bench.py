@@ -13,21 +13,25 @@ usage: bench.py [-n RUNS] [-t TEST,...] [-o OUT.json] [-k NAME=KEYS] [-w NAME=CO
   then C-g to leave repeat-mode, where o repeats C-x o), as it opens its
   start screen beside a file named on its command line and selects it.
   -w: NAME's command for the window test.
-  Runs alternate between editors (A B C A B C ...), as CLAUDE.md asks.
+  Each run goes through every test, and each test through every editor, so
+  editors alternate (A B C A B C ...) as CLAUDE.md asks, and so does the floor.
+  Latencies print p50 and p99 of all keys pooled, with the range of the
+  per-run p50s and p99s; other numbers the median and range of the runs.
   Davy's three, as measured on 2026-12-06 (pyte from tools.nix):
     tools/bench.py -o out.json -k 'kittymax=\x18o\x07' homeros="./homeros -t" \
       my-nvim=nvim kittymax="kittymax -nw"
   and in a window, under sway with wtype:
     tools/bench.py -t window -k 'kittymax=\x18o\x07' -w homeros=./homeros \
-      -w kittymax=kittymax homeros=x kittymax=x
+      -w kittymax=kittymax homeros="./homeros -t" kittymax="kittymax -nw"
 
 Tests (each run starts the editor afresh in a new temporary directory):
-  floor    the harness and pty's own key-to-screen time: type's keys sent to
-           cat in raw mode instead of an editor (the same for every NAME);
-           the editors' typing, scroll and gd times all contain it
-  start    a 200-line text file: time to its first line on screen; time to
+  floor    the pty's own key-to-screen time, once per run (as "pty"): type's
+           keys sent to cat in raw mode; the editors' typing, scroll and gd
+           times all contain it
+  start    a 200-line text file, warm cache (written just before, binaries
+           warm after run 1): time to its first line on screen; time to
            the last output before 1 s of quiet ("settled"); then RSS, PSS
-           and threads; then 10 s idle: CPU time and context switches
+           and threads; then 20 s idle: CPU time and context switches
   empty    no file: time to 20 words on screen, settled (5 s cap: an
            animated start screen never settles), RSS, idle as above
   type     300 letters typed on new lines of the text file (Enter after
@@ -35,22 +39,25 @@ Tests (each run starts the editor afresh in a new temporary directory):
            key to screen, per key
   scroll   80 Ctrl-D through a 2,300-line C file: key to the next page's
            function names on screen
-  big      a 100 MB text file: time to its first line, settled, RSS; then G:
+  big      a 100 MB text file, warm cache: time to its first line, settled, RSS; then G:
            key to the last line on screen (Emacs first asks "really open?":
            y is sent and the times count from it)
-  sql      a T-SQL file saved with :w (format on save): key to the
-           formatted text on disk
-  clangd   a C project with compile_commands.json: gd, repeated every 0.5 s
-           from the moment the file is on screen, until the definition (in
-           another file) is on screen, timed from the first gd and from start;
-           then 20 warm gd (Ctrl-O back between them); RSS of the editor
+  sql      a T-SQL file changed and saved with :w (format on save): key to
+           the formatted text on disk, polled every 2 ms or more
+  clangd   a C project with compile_commands.json: the cursor put on a call
+           (0.6 s), then gd, repeated every 0.5 s until the definition (in
+           another file) is on screen, timed from the first gd: not a cold
+           start, clangd has had those 0.6 s; then 20 warm gd (Ctrl-O back between them); RSS of the editor
            alone and with its children (clangd)
   window   (only with -t window, for editors given -w NAME=COMMAND, under a
            running Wayland compositor with wtype, e.g. headless sway) the
            editor's own WAYLAND_DEBUG log: start to the first commit with a
            buffer; 10 s idle (after the -k keys); 100 letters typed 50 ms
-           apart: the key's arrival (wl_keyboard.key) to the next commit,
-           which may wait for the compositor's frame callback
+           apart: the key's arrival (wl_keyboard.key, as the client logs it
+           on dispatch) to the next commit, which may wait for the
+           compositor's frame callback.  This compares editors; DESIGN.md's
+           window gates are measured by src/wl/test/bench.c, on the
+           editor's own loop and without the logging's cost
 """
 import fcntl, json, os, pty, random, re, select, shlex, shutil, signal, statistics
 import struct, subprocess, sys, tempfile, termios, time
@@ -58,7 +65,7 @@ import pyte
 
 ROWS, COLS = 50, 160
 QUIET = 1.0          # seconds of no output that count as settled
-IDLE = 10.0          # seconds of idle measured
+IDLE = 20.0          # seconds of idle measured: DESIGN.md's target is 0 wake-ups in 20 s
 
 # ---------------------------------------------------------------- processes
 
@@ -100,11 +107,12 @@ def counters(pids):
 
 # ---------------------------------------------------------------- the pty
 
-AFTER = {}   # editor argv[0] -> keys sent once a file is on screen (-k)
+AFTER = {}   # NAME -> keys sent once a file is on screen (-k)
+NOW = ""     # the NAME being measured
 
 class Ed:
     def __init__(self, argv, cwd):
-        self.after = AFTER.get(argv[0], b"")
+        self.after = AFTER.get(NOW, b"")
         self.t0 = time.monotonic()
         pid, fd = pty.fork()
         if pid == 0:
@@ -146,8 +154,7 @@ class Ed:
         read and timestamped raw, and parsed only once 20 ms pass without
         output; the time returned is that of the chunk after which pred held"""
         end = time.monotonic() + limit
-        if pred(): return time.monotonic()
-        pending = []
+        pending, asked = [], False
         while True:
             left = end - time.monotonic()
             if left <= 0 and not pending: return None
@@ -160,6 +167,12 @@ class Ed:
                 t = time.monotonic()
                 if not b: self.dead = True; continue
                 self.answer(b); pending.append((t, b)); continue
+            if not pending and not asked:
+                # already true?  Asked only in a quiet gap: a screen read
+                # (2 ms) between the key and the first read would be timed
+                asked = True
+                if pred(): return time.monotonic()
+                continue
             hit = None
             for t, b in pending:
                 self.stream.feed(b); self.last = t
@@ -407,11 +420,13 @@ def t_clangd(argv, d, warm=20):
         ed.send(b":9\r"); ed.until(lambda: False, 0.3); ed.send(b"^ww"); ed.until(lambda: False, 0.3)
         in_util = lambda: "UTILMARK" in ed.text() and "MAINMARK" not in ed.text()
         in_main = lambda: "MAINMARK" in ed.text()
+        # not a cold start: the server has had the 0.6 s of placing the
+        # cursor (and kittymax 2.9 s more of -k keys); a gd sent before it
+        # is ready is sent again every 0.5 s
         cold = None; end = time.monotonic() + 60; first = None
         while time.monotonic() < end and cold is None:
             t = ed.send(b"gd"); first = first or t; cold = ed.until(in_util, 0.5)
-        # from start (includes -k waits: about 2.9 s for kittymax) and from the first gd
-        r = dict(cold_gd_ms=ms(cold, first), start_to_gd_ms=ms(cold, ed.t0))
+        r = dict(first_gd_ms=ms(cold, first))
         if cold is None: return r
         ed.settle(5)
         lat, miss = [], 0
@@ -430,7 +445,7 @@ def t_clangd(argv, d, warm=20):
     finally: ed.kill()
 
 def t_floor(argv, d):
-    """the pty's own round trip, whatever the editor: cat echoing in raw mode"""
+    """the pty's own round trip: cat echoing in raw mode, once per run"""
     r = t_type(FLOOR, d); return dict(floor_ms=r["type_ms"])
 
 # ---------------------------------------------------------------- window mode
@@ -447,13 +462,13 @@ def wl_now():
     return (int(t * 1e6) % 2**32) / 1000.0, ((lt.tm_hour * 60 + lt.tm_min) * 60 + lt.tm_sec + t % 1) * 1000
 
 def wl_log(path, off=0):
-    """(ms, sent, message) from offset off of the log"""
+    """(ms, sent, message, new format?) from offset off of the log"""
     with open(path, errors="replace") as f: f.seek(off); data = f.read()
     for l in data.splitlines():
         m = WL_LINE.match(l)
         if m: yield (float(m.group(1)) if m.group(1) else
                      ((int(m.group(2)) * 60 + int(m.group(3))) * 60 + float(m.group(4))) * 1000,
-                     bool(m.group(5)), m.group(6).replace("#", "@"))
+                     bool(m.group(5)), m.group(6).replace("#", "@"), m.group(1) is None)
 
 def wtype(keys):
     """keys as -k gives them, through wtype; a control byte is Ctrl with its letter"""
@@ -469,18 +484,18 @@ def t_window(argv, d, n=100):
     p = subprocess.Popen(argv + ["a.txt"], cwd=d, env=dict(os.environ, WAYLAND_DEBUG="1"),
                          stdout=subprocess.DEVNULL, stderr=open(log, "w"), start_new_session=True)
     try:
-        time.sleep(4); wtype(AFTER.get(argv[0], b""))
+        time.sleep(4); wtype(AFTER.get(NOW, b""))
         pids = tree(p.pid); c0 = counters(pids); time.sleep(IDLE); c1 = counters(pids)
         mark = os.path.getsize(log)
         rnd = random.Random(3)      # one wtype, so one keymap upload; 50 ms apart
         wtype(b"o"); subprocess.run(["wtype", "-d", "50", "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(n))])
         time.sleep(0.5)
         ev = list(wl_log(log))
-        first = next((t for i, (t, out, m) in enumerate(ev) if out and m.endswith(".commit()")
-                      and any(o and ".attach(wl_buffer" in x for _, o, x in ev[max(0, i - 12):i])), None)
-        t0 = new if first is not None and first > 4e6 else old
+        first = next((t for i, (t, out, m, _) in enumerate(ev) if out and m.endswith(".commit()")
+                      and any(o and ".attach(wl_buffer" in x for _, o, x, _ in ev[max(0, i - 12):i])), None)
+        t0 = new if ev and ev[0][3] else old
         lat, pending = [], []
-        for t, out, m in wl_log(log, mark):
+        for t, out, m, _ in wl_log(log, mark):
             if not out and "wl_keyboard" in m and ".key(" in m and m.endswith(", 1)"): pending.append(t)
             elif out and m.endswith(".commit()"): lat += [t - k for k in pending]; pending = []
         return dict(first_ms=None if first is None else (first - t0) % (2**32 / 1000.0),
@@ -500,13 +515,13 @@ def stat(vals):
     return "%.1f (%.1f-%.1f)" % (statistics.median(vals), vals[0], vals[-1])
 
 def lat_stat(lists):
-    """per-key lists from several runs: median and p99 of all, and the range of per-run p99"""
+    """per-key lists from several runs: median and p99 of all, and the ranges of per-run p50 and p99"""
     allv = sorted(v for l in lists for v in l)
     if not allv: return "-"
     p = lambda v, q: sorted(v)[min(len(v) - 1, int(q * len(v)))]
-    p99s = [p(l, 0.99) for l in lists if l]
-    return "p50 %.2f p99 %.2f (run p99 %.2f-%.2f) n=%d" % (
-        statistics.median(allv), p(allv, 0.99), min(p99s), max(p99s), len(allv))
+    p50s = [statistics.median(l) for l in lists if l]; p99s = [p(l, 0.99) for l in lists if l]
+    return "p50 %.2f (run %.2f-%.2f) p99 %.2f (run %.2f-%.2f) n=%d" % (
+        statistics.median(allv), min(p50s), max(p50s), p(allv, 0.99), min(p99s), max(p99s), len(allv))
 
 def report(results):
     for test, per in results.items():
@@ -541,17 +556,17 @@ def main():
         elif o == "-k":
             n, k = a.pop(0).split("=", 1); AFTER[n] = k.encode().decode("unicode_escape").encode("latin-1")
     eds = [(x.split("=", 1)[0], shlex.split(x.split("=", 1)[1])) for x in a]
-    for n, argv in eds:     # -k names the editor; the table is keyed by its program
-        if n in AFTER:
-            k = AFTER.pop(n); AFTER[argv[0]] = k
-            if n in WIN: AFTER[WIN[n][0]] = k
-    results = {t: {n: [] for n, _ in eds} for t in tests}
-    for t in tests:
-        for i in range(runs):
-            for name, argv in eds:
+    global NOW
+    for n, argv in eds:
+        if not shutil.which(argv[0]): sys.exit("bench.py: %s: no %s" % (n, argv[0]))
+    results = {t: {n: [] for n, _ in ([("pty", FLOOR)] if t == "floor" else eds)} for t in tests}
+    for i in range(runs):       # each run goes through every test, so the floor alternates with them
+        for t in tests:
+            for name, argv in ([("pty", FLOOR)] if t == "floor" else eds):
                 if t == "window":
                     if name not in WIN: continue
                     argv = WIN[name]
+                NOW = name
                 d = tempfile.mkdtemp(prefix="bench-", dir="/var/tmp")
                 try: r = TESTS[t](argv, d)
                 except Exception as e: r = dict(error=repr(e))
