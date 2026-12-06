@@ -342,12 +342,16 @@ static int token(Tds *t, Cur *c)
 		unsigned no = (unsigned)num(&m, 4), state = (unsigned)num(&m, 1), cls = (unsigned)num(&m, 1);
 		size_t tn = (size_t)num(&m, 2) * 2;
 		const uint8_t *tx = take(&m, tn);
-		name(&m, 0, NULL), name(&m, 0, NULL);   /* server, procedure */
+		name(&m, 0, NULL);   /* server */
+		Cur pr = m;          /* the procedure, named as SSMS does: its Line is the procedure's, not the batch's */
+		name(&m, 0, NULL);
 		unsigned line = (unsigned)num(&m, 4);
 		if (m.bad) { snprintf(t->net.err, sizeof t->net.err, "a message token shorter than its fields"); return -1; }
 		if (t->quiet && no == 3980) return 0;   /* our own cancel aborting a procedure (as Postgres's 57014) */
 		size_t mark = t->out.n;
-		if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
+		if ((k == 0xAA && (str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, ", no, cls, state)
+				|| (*pr.p && (str_add(&t->out, "Procedure ", 10) || (name(&pr, 0, &t->out), str_add(&t->out, ", ", 2))))
+				|| str_addf(&t->out, "Line %u\n", line)))
 			|| put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 		if (t->state == TDS_LOGIN && k == 0xAA)
 			snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);

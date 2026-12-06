@@ -48,6 +48,17 @@ static const char *until(const char *s)
 	return res;
 }
 
+/* Enter on the results' first line holding s, down lines below it: what sql_key says */
+static int enter_at(const char *s, size_t down)
+{
+	const char *m = strstr(results(), s);
+	Win *w = e.wins;
+	while (w && !w->buf->nonumber) w = w->next;
+	if (!m || !w || core_win_goto(&e, 'w', core_buf_shown(&e, w->buf->nr))) return -1;
+	core_goto(&e, text_line_of(w->buf->text, text_len(w->buf->text) - strlen(res) + (size_t)(m - res)) + down, 0);
+	return sql_key(&e, KEY_ENTER);
+}
+
 static void typed(const char *s)   /* keys as main.c gives them */
 {
 	for (; *s; s++) keys_input(&e, (unsigned char)*s, 0);
@@ -214,7 +225,26 @@ int main(void)
 	put("pg/d.sql", "select 'pg' as x; select 1/0\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\nERROR 22012: division by zero\n"));
-	CHECK(!sql_connect(&e, "ms") && strstr(e.msg, "ms"));
+	/* Enter on an error: the line the server names, counted from its batch's
+	   first; Postgres's position in characters, not bytes; a procedure's
+	   line is its own */
+	put("pg/p.sql", "select '\xc3\xa9' as x;\nselect nosuch\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/p.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)"));
+	q = e.buf;
+	CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));   /* Windows's loop watches 64 at most */
+	put("ms/m.sql", "print 'see, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from nosuch\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Msg 208, Level 16, State 1, Line 3\n"));
+	q = e.buf;
+	CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0);
+	CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") && enter_at("Msg 8134", 0) == 1 && strstr(e.msg, "procedure") && e.buf != q);
+	CHECK(enter_at("(1 row)", 0) == 0 && enter_at("see, Line 3", 0) == 0);   /* not an error's line */
+	CHECK(!core_only(&e) && enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && nwins() == 1);   /* the query shown nowhere: this window */
+	core_goto(&e, 3, 0);   /* a later run's batches, not the last run's */
+	keys_visual(&e, 'V', 5);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Line 3\n") && !strstr(res, "see,"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disconnect(&e));
+	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
 	/* a run sends the text as it was at F5: an edit while batch 1 waits
@@ -451,6 +481,8 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @a int = 3", 18));
 	typed("\r");
 	CHECK(e.mode == MODE_NORMAL && strstr(until("Completion time"), "\n1 \xe2\x94\x82 6 \xe2\x94\x82 @b\n") && strstr(res, "Line 2") && strstr(res, "\n1 \xe2\x94\x82 10\n"));
+	Buf *pa = e.buf;   /* its DECLARE went on the batch's first line: Line 2 is the selection's second */
+	CHECK(enter_at("Msg 8134", 0) == 1 && e.buf == pa && e.win->line == 2);
 	CHECK(!sql_declare(&e, "@A  int = 5") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));   /* replaced, case ignored */
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);

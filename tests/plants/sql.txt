@@ -291,3 +291,12 @@ sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net
 sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))
 sql: F5 splits here though the results show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (oom || show(s, 1)) {~	if (oom || show(s, 0)) {
 sql: SPC r does not show results here that show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_below(e, &s->res, -1) : show(s, 0);~core_below(e, &s->res, -1) : show(s, 1);
+sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(q->text, a, (char *)u, 1);
+sql: an error's line counted from the run's first batch (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	struct Mark m = s->mk[lo - 1];~	struct Mark m = s->mk[0];
+sql: a procedure's line taken as the query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (commas > 3) return~	if (commas > 9) return
+sql: any line with ", Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	long c = after(t, n, "(at character "), ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;~	long c = after(t, n, "(at character "), ln = after(t, n, ", Line ");
+sql: the line under an error's Msg line not taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ln < 0 && c < 0 && l && (t = text(E->buf, l - 1, &n)))~	if (0 && l && (t = text(E->buf, l - 1, &n)))
+sql: the query shown nowhere: Enter does not show it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(core_win_goto(E, 'p', 1), core_buf_goto(E, s->nr))) return 1;~core_win_goto(E, 'p', 1)) return 1;
+sql: a batch's mark replaced by the next's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };~	if (m && r) s->mk = m, s->nmk = 1, m[0] = (struct Mark){ text_len(r->text), b.a };
+sql: a run's marks kept from the last run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = 0,~	s->ng = s->nsp = s->ncut = 0,
+sql: a procedure's error not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~				|| (*pr.p && (str_add~				|| (0 && (str_add
