@@ -1,0 +1,13 @@
+diff --git a/tests/fuzz_keys_all.c b/tests/fuzz_keys_all.c
+index 26fdf197..4b984532 100644
+--- a/tests/fuzz_keys_all.c
++++ b/tests/fuzz_keys_all.c
+@@ -109,7 +109,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
+ {
+ 	static const struct { const char *s; size_t n; } found[] = {
+ 		/* a block change whose text has a Del past the last line */
+-		{ "\xc0\xc0\xc4\x17\x09\xff\xd2\x98\x6c\xba\x01\x90\x51\x00\x00", 15 },
++		{ "\x03\x0e\x02\x57\x01\x23\x45\x65\x51", 9 },
+ 		/* i CTRL-V U EEEEEEEE: past U+10FFFF */
+ 		{ "\x31\x57\x2d\x0c\x0c\x0c\x0c\x0c\x0c\x0c\x0c", 11 },
+ 	};
