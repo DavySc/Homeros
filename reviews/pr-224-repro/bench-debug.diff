@@ -1,0 +1,5 @@
+--- a/src/wl/test/bench.c
++++ b/src/wl/test/bench.c
+@@
+-			else if (tkey && nf < MAXF) { pres[nf] = z - p; frames[nf++] = z - a; }
++			else if (tkey && nf < MAXF) { if (z - a > 1) fprintf(stderr, "slow frame %d: %.3f ms (present %.3f)\n", nf, z - a, z - p); pres[nf] = z - p; frames[nf++] = z - a; }
