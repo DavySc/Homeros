@@ -88,17 +88,29 @@ TESTS = $(patsubst tests/test_%.c,%,$(wildcard tests/test_*.c))
 tests = @for t in $(1); do \
 	  gcc $(WARN) $(CPPFLAGS) $(2) -o build/$(3)/test_$$t tests/test_$$t.c $(call o,$(3),$(SRCS)) $(OBJS) $(LIBS) || exit 1; \
 	  ./build/$(3)/test_$$t || { echo "FAIL test_$$t"; exit 1; }; done
-test: $(OBJS) san-objs | build/san
+test: build/san/homeros
 	@rm -rf build/state
 	$(call tests,$(TESTS),$(SAN),san)
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
-	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/homeros $(call o,san,$(SRCS)) src/main.c $(OBJS) $(LIBS)
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
 	@python3 tests/hup.py build/san/homeros || { echo "FAIL hup"; exit 1; }
 	@python3 tests/start.py build/san/homeros || { echo "FAIL start"; exit 1; }
 	@python3 tests/ctrlz.py build/san/homeros || { echo "FAIL ctrlz"; exit 1; }
 	@python3 tests/watch.py build/san/homeros || { echo "FAIL watch"; exit 1; }
+
+# the editor under ASan and UBSan, for the tests that drive the binary
+build/san/homeros: $(OBJS) san-objs | build/san
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -o $@ $(call o,san,$(SRCS)) src/main.c $(OBJS) $(LIBS)
+
+# end-to-end flows (tests/flow.c): the editor in a terminal, used as Davy
+# uses it, across every module a task touches; a big feature adds its flow
+# as tests/flow_<name>.txt (CLAUDE.md, "The check")
+FLOWS = $(wildcard tests/flow_*.txt)
+flows: build/san/homeros
+	@rm -rf build/state
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/flow tests/flow.c $(call o,san,$(call pick,uni))
+	@for f in $(FLOWS); do ./build/san/flow build/san/homeros $$f || { echo "FAIL $$f"; exit 1; }; done
 
 # libFuzzer, each target against a simple model, FUZZ_SECONDS each; an input
 # that runs 20 s is a hang and fails (a planted bug once spun 20 min).  A
@@ -231,7 +243,7 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes stack mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes stack mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
@@ -297,4 +309,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean

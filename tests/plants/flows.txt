@@ -1,0 +1,7 @@
+# The end-to-end flows' plants (tests/flow.c, format in tools/planted.sh): each breaks the glue between modules that only a flow crosses
+flows: main.c no longer asks Lean for the goals after a key~flows FLOWS=tests/flow_lean.txt~~src/main.c~				bridge_update(&e);¶				lsp_goals(&e);~				bridge_update(&e);
+flows: the keys no longer give F5 to the SQL buffer~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~git_key(e, k) || sql_key(e, k) ||~git_key(e, k) ||
+flows: the keys no longer give SPC g s to Git~flows FLOWS=tests/flow_project.txt~~src/keys/keys.c~tools_key(e, k) || git_key(e, k) ||~tools_key(e, k) ||
+flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
+flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		if (!ev->asked) stopped(e, &ev->stop);~		if (!ev->asked && 0) stopped(e, &ev->stop);
+flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;

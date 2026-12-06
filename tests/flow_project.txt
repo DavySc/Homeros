@@ -1,0 +1,41 @@
+# requirements (design/FEATURES.md): F4.2 F4.7 F4.9 F4.14 F4.15 F7.2
+# Open a project, navigate its files, debug a process and inspect a Git
+# change (Davy, 2026-12-06): the start screen in a repository, SPC ff and
+# the file manager, an edit seen by the built-in magit (status, the hunk,
+# staging), and the debugger's breakpoint and start.  The debugger's engine
+# runs programs on Windows only (DESIGN.md row 23), so here :Debug ends
+# with its message, through the engine thread and back.
+$ mkdir p && cd p && git init -q && git config user.email t@t && git config user.name t && printf 'int add(int a, int b);\n\nint main(void)\n{\n\treturn add(1, 2) - 3;\n}\n' > main.c && printf 'int add(int a, int b)\n{\n\treturn a + b;\n}\n' > add.c && git add . && git commit -qm init
+cd p
+start
+see Recent Files
+# the project's files in the picker, one opened
+keys <Space>ff
+see main.c
+keys add<CR>
+see return a + b
+see ⎇ master
+# the file manager on its folder lists the others
+keys <Space>e
+see main.c
+keys <Esc>:e add.c<CR>
+see return a + b
+# a change, written: Git's status shows it, Tab its hunk, s stages it
+keys jjcwb + a<Esc>:w<CR>
+see written
+keys <Space>gs
+see Unstaged changes (1)
+see modified   add.c
+keys /modified<CR><Tab>
+see @@ -1,4 +1,4 @@
+see b + a
+keys s
+see Staged changes (1)
+$ git diff --cached --quiet add.c; test $? = 1
+# F9 on a line of main.c: the breakpoint's sign; :Debug starts the engine
+keys q:e main.c<CR>4j<F9>
+see ● 5
+keys :Debug ./prog<CR>
+see debug: debugging is Windows only for now
+keys :q!<CR>
+end
