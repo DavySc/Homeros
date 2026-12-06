@@ -56,11 +56,12 @@ typedef struct {
 	   the clients' text of its run, laid out again once every run is in
 	   with the widths fix (one Grid per set) the runs share */
 	int cmp, nfix;
-	Str raw;
+	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
+	size_t di;
 	struct Grid *fix;
 	int bad;                /* the run's worst: 1 an error, 2 cancelled */
 	char status[2 * NAME + 100];   /* the results' status line (Buf.status), SSMS's bar under the query */
-	struct Grid { size_t line, rows; int rn, n, *w; } *g;
+	struct Grid { size_t line, rows, fill; int rn, n, *w; } *g;   /* fill: align's lines for keys the run lacks */
 	struct Span { size_t a; unsigned n; unsigned char f; } *sp;
 	struct Cut { size_t at, p, n; } *cut;   /* a cut cell's first byte in the results, its whole value in whole */
 	struct Mark { size_t at, a; } *mk;   /* each batch sent: its first byte in the results, in the query at F5 (DECLAREs go on its first line) */
@@ -140,7 +141,7 @@ static int span(Sess *s, size_t a, size_t n, int f)   /* face f on the bytes [a,
    than w but within CAP whole, pushing the row's later cells right (an id
    that gains a digit after the first rows stays readable); a longer one cut
    at w with the ... in another face, kept whole for Enter */
-static int cell(Sess *s, const char *p, size_t n, int w, int last)
+static int cell(Sess *s, const char *p, size_t n, int w, int last, int diff)
 {
 	int null = n && (unsigned char)*p == 0xFD;
 	p += null, n -= (size_t)null;
@@ -153,26 +154,35 @@ static int cell(Sess *s, const char *p, size_t n, int w, int last)
 		if (str_add(&s->whole, p, n)) return -1;
 		k = fit(p, n, (size_t)w - 1, &c), c++;
 	}
-	return (null && span(s, s->o.n, n, FACE_DIAG_WARN)) || add(s, p, k)
+	int f = diff ? diff : null ? FACE_DIAG_WARN : 0;
+	return (f && span(s, s->o.n, k, f)) || add(s, p, k)
 		|| (cut && (span(s, s->o.n, 3, FACE_NUMBER) || add(s, "\xe2\x80\xa6", 3)))
 		|| (last < 2 && pad(s, (c < (size_t)w ? (size_t)w - c : 0) + !last));
 }
 
 /* a line of cells (the names or a row, without its mark): the row number
    (none for the names), then each cell after a |; the names fill their
-   last cell, so their bar is as wide as the rule */
+   last cell, so their bar is as wide as the rule.  A comparison's (align):
+   a key the run lacks an empty line, as Neovim's diff filler; a row with a
+   key some run lacks its number marked, as DiffAdd; a cell that differs
+   marked, as DiffText */
 static int line(Sess *s, struct Grid *g, const char *p, size_t n, size_t nr)
 {
 	char t[32];
-	int r = add(s, t, (size_t)(nr ? snprintf(t, sizeof t, "%*zu ", g->rn, nr) : snprintf(t, sizeof t, "%*s ", g->rn, "")));
+	int fill = nr && (unsigned char)p[-1] == 0xFA;   /* the row's mark, before p */
+	const unsigned char *d = nr && !fill && s->di < s->dif.n ? (const unsigned char *)s->dif.s + s->di : NULL;
+	size_t a = s->o.n;
+	g->fill += (size_t)fill, s->di += d ? 1 + (size_t)g->n : 0;
+	int r = add(s, t, (size_t)(nr && !fill ? snprintf(t, sizeof t, "%*zu ", g->rn, nr - g->fill) : snprintf(t, sizeof t, "%*s ", g->rn, "")))
+		|| (d && *d && span(s, a, (size_t)g->rn, FACE_DIFF_PLUS));
 	for (int i = 0; i < g->n && !r; i++) {
 		const char *e = memchr(p, '\t', n);
 		size_t k = e ? (size_t)(e - p) : n;
 		int last = i < g->n - 1 ? 0 : nr ? 2 : 1;
-		r = add(s, "\xe2\x94\x82 ", 4) || cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1, g->w[i], last);
+		r = add(s, "\xe2\x94\x82 ", 4) || cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1, g->w[i], last, d && d[1 + i] ? FACE_DIFF_DELTA : 0);
 		p += k + !!e, n -= k + !!e;
 	}
-	return r || add(s, "\n", 1);
+	return r || (fill && span(s, a, s->o.n - a, FACE_DIFF_MINUS)) || add(s, "\n", 1);
 }
 
 /* the cells line q (its mark first, to z) needs in g: the names' (head) or a row's */
@@ -243,7 +253,7 @@ static int endset(Sess *s)
 {
 	if (!s->in || (s->in == 1 && lay(s, 0))) return s->in ? -1 : 0;
 	char t[32];
-	size_t rows = s->in < 3 ? s->g[s->ng - 1].rows : 0, n = s->in < 3 ? (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s") : 0;
+	size_t rows = s->in < 3 ? s->g[s->ng - 1].rows - s->g[s->ng - 1].fill : 0, n = s->in < 3 ? (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s") : 0;
 	int r = n && (span(s, s->o.n, n - 1, FACE_ORG_TABLE) || add(s, t, n));
 	s->quiet = s->in == 3, s->in = 0;
 	for (char *q = s->msgs.s, *e = q + s->msgs.n, *z; q < e && !r; q = z + 1) z = memchr(q, '\n', (size_t)(e - q)), r = say(s, q, (size_t)(z - q));
@@ -264,7 +274,7 @@ static void take(void *ctx, char *p, size_t n)
 	int r = 0;
 	if (s->quiet && (s->quiet = 0, n == 16 && !memcmp(p, "(1 row affected)", 16))) return;
 	if (m == 0xFF && s->in == 3) r = plan_ms(p + 1, net_unesc(p + 1, n - 1), &s->o);
-	else if (m == 0xFF && s->in) {
+	else if ((m == 0xFF || m == 0xFA) && s->in) {
 		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);
 		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && lay(s, 1));
 	} else if (m == 0xFE && n - 1 == sizeof SHOWPLAN - 1 && !memcmp(p + 1, SHOWPLAN, n - 1)) r = endset(s) || gap(s), s->in = 3;
@@ -320,12 +330,15 @@ static void end(Sess *s)
 /* :Compare's runs, ready once all have started */
 static struct { int n, ready; Sess *s[8]; } G;
 
+/* the end of w's line at q, NULL past its last */
+static char *eol(const Str *w, char *q) { return q < w->s + w->n ? memchr(q, '\n', (size_t)(w->s + w->n - q)) : NULL; }
+
 /* the widths s's run needs, set by set, widened into (*w)[0, *nw), grown */
 static int measure(Sess *s, struct Grid **w, int *nw)
 {
 	int k = -1;
 	size_t rows = 0;
-	for (char *q = s->raw.s, *e = q + s->raw.n, *z; q < e && (z = memchr(q, '\n', (size_t)(e - q))); q = z + 1) {
+	for (char *q = s->raw.s, *z; (z = eol(&s->raw, q)); q = z + 1) {
 		unsigned char m = (unsigned char)*q;
 		if (m != 0xFE && (m != 0xFF || k < 0)) continue;
 		if (m == 0xFE) {
@@ -352,6 +365,96 @@ static int measure(Sess *s, struct Grid **w, int *nw)
 
 static void clear(Sess *s);
 
+/* A comparison's row: run i's, in its set k, at byte at of its text; its
+   key (its first cell, kn bytes) and the how-many-th with that key there */
+typedef struct { const char *p; size_t n, kn, at; int i, k, occ; } Row;
+
+static int integer(const char *p, size_t n) { size_t i = 0; while (i < n && p[i] >= '0' && p[i] <= '9') i++; return n && i == n; }
+static int same(const Row *a, const Row *b) { return a->k == b->k && a->kn == b->kn && !memcmp(a->p, b->p, a->kn); }
+static int bykey(const void *x, const void *y)
+{
+	const Row *a = x, *b = y;
+	int c = memcmp(a->p, b->p, a->kn < b->kn ? a->kn : b->kn);
+	if (a->k != b->k) return a->k < b->k ? -1 : 1;
+	if (a->kn != b->kn && (!c || (integer(a->p, a->kn) && integer(b->p, b->kn)))) return a->kn < b->kn ? -1 : 1;   /* 9 before 10 */
+	if (c) return c;
+	return a->occ != b->occ ? (a->occ < b->occ ? -1 : 1) : a->i != b->i ? (a->i < b->i ? -1 : 1) : (a->at > b->at) - (a->at < b->at);
+}
+
+/* cell j of the row p[0, n) at *c, its length; -1 when the row has none */
+static size_t nth(const char *p, size_t n, int j, const char **c)
+{
+	for (const char *t; j > 0; j--, n -= (size_t)(t - p) + 1, p = t + 1) if (!(t = memchr(p, '\t', n))) return (size_t)-1;
+	const char *t = memchr(p, '\t', n);
+	*c = p;
+	return t ? (size_t)(t - p) : n;
+}
+
+/* Each run's rows paired by key, set by set (Davy, 2026-12-06: rows
+   matched by a key column, as SSMS's Data Compare): the first column the
+   key, each set's rows in the keys' order, a key a run lacks a filler
+   there (a line marked 0xFA, which UTF-8 never holds), so a key is on the same line in every run's results; dif
+   the marks line reads: a key some run lacks, each cell some run's
+   differs from */
+static int align(void)
+{
+	Row *r = NULL;
+	size_t nr = 0, cr = 0;
+	int nk[8], bad = 0;
+	for (int i = 0; i < G.n && !bad; i++) {
+		int k = -1;
+		const Str *w = &G.s[i]->raw;
+		for (char *q = w->s, *z; !bad && (z = eol(w, q)); q = z + 1) {
+			unsigned char m = (unsigned char)*q;
+			k += m == 0xFE;
+			if (m != 0xFF || k < 0) continue;
+			if (nr == cr) {
+				Row *x = realloc(r, (cr = cr ? 2 * cr : 256) * sizeof *x);
+				if (!(bad = !x)) r = x; else continue;
+			}
+			const char *c;
+			r[nr++] = (Row){ q + 1, (size_t)(z - q - 1), nth(q + 1, (size_t)(z - q - 1), 0, &c), (size_t)(q - w->s), i, k, 0 };
+		}
+		nk[i] = k + 1;
+	}
+	if (nr) qsort(r, nr, sizeof *r, bykey);
+	for (size_t j = 1; j < nr; j++) if (r[j].i == r[j - 1].i && same(&r[j], &r[j - 1])) r[j].occ = r[j - 1].occ + 1;
+	if (nr) qsort(r, nr, sizeof *r, bykey);
+	Str o[8] = {{0}};   /* the rows point into the old texts until every new one is made */
+	for (int i = 0; i < G.n && !bad; i++) {
+		Sess *s = G.s[i];
+		int k = -1, nc = 0;
+		size_t g = 0;
+		s->dif.n = 0;
+		for (char *q = s->raw.s, *z; !bad && (z = eol(&s->raw, q)); q = z + 1) {
+			unsigned char m = (unsigned char)*q;
+			if ((m == 0xFF && k >= 0) || (bad = str_add(&o[i], q, (size_t)(z - q + 1))) || m != 0xFE) continue;
+			for (nc = 1, k++; q < z; q++) nc += *q == '\t';
+			int hk = 0;
+			for (int j = 0; j < G.n; j++) hk += nk[j] > k;
+			while (g < nr && r[g].k < k) g++;
+			for (size_t h = g, me; !bad && g < nr && r[g].k == k; g = h) {
+				for (me = nr; h < nr && same(&r[h], &r[g]) && r[h].occ == r[g].occ; h++) if (r[h].i == i) me = h;
+				if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }
+				char d = (char)(h - g < (size_t)hk);
+				bad = str_add(&o[i], r[me].p - 1, r[me].n + 2) || str_add(&s->dif, &d, 1);
+				for (int j = 0; j < nc && !bad; j++) {
+					const char *a = NULL, *b = NULL;
+					size_t an = nth(r[me].p, r[me].n, j, &a), bn;
+					d = 0;
+					for (size_t x = g; x < h; x++) d |= (bn = nth(r[x].p, r[x].n, j, &b)) != an || (an != (size_t)-1 && memcmp(a, b, an));
+					bad = str_add(&s->dif, &d, 1);
+				}
+			}
+		}
+	}
+	for (int i = 0; i < G.n; i++)
+		if (bad) str_free(&o[i]), G.s[i]->dif.n = 0;   /* each its own rows, unmarked */
+		else str_free(&G.s[i]->raw), G.s[i]->raw = o[i];
+	free(r);
+	return bad ? -1 : 0;
+}
+
 /* Every run of the comparison in: each laid out again from its own text
    with the widest widths of them all, set by set, so the grids line up row
    for row (Davy, 2026-12-06: the same view across databases, diffed) */
@@ -359,7 +462,7 @@ static void finish(void)
 {
 	for (int i = 0; i < G.n; i++) if (!G.ready || G.s[i]->q.n) return;
 	struct Grid *w = calloc(1, sizeof *w);   /* never NULL while laid out: fix marks the replay */
-	int nw = 0, oom = !w;
+	int nw = 0, oom = !w || align();
 	for (int i = 0; i < G.n && !oom; i++) oom = measure(G.s[i], &w, &nw);
 	for (int i = 0; i < G.n && !oom; i++) {
 		Sess *s = G.s[i];
@@ -367,9 +470,9 @@ static void finish(void)
 		Str r = s->raw;
 		memcpy(st, s->status, sizeof st);
 		s->raw = (Str){0}, clear(s), s->raw = r;
-		s->fix = w, s->nfix = nw;
+		s->fix = w, s->nfix = nw, s->di = 0;
 		put(s, r.s, r.n);
-		s->fix = NULL, s->nfix = 0;
+		s->fix = NULL, s->nfix = 0, s->dif.n = 0;
 		memcpy(s->status, st, sizeof st);
 	}
 	if (oom) core_msg(E, "sql: out of memory (the comparison's widths are each run's own)");
@@ -1115,10 +1218,6 @@ int sql_compare(Editor *e, const char *names)
 	for (int i = 0; i < n; i++) run(G.s[i], a, z, 0);
 	G.ready = 1;
 	finish();   /* every run may have ended at once (no connection) */
-	const Str *t = &G.s[0]->text;
-	int ob = 0;
-	for (size_t i = 0; !ob && i + 8 <= t->n; i++) ob = !strncasecmp(t->s + i, "order by", 8);
-	if (!ob && !e->msg[0]) core_msg(e, "sql: no ORDER BY: each server returns its rows in its own order");
 	return 0;
 }
 

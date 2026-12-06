@@ -461,20 +461,39 @@ int main(void)
 	   query on each connection named, each into results of its own, side
 	   by side below it in the order named, the cursor staying; once all are
 	   in, each laid out again with the widest widths and row numbers of
-	   them all, so the grids line up row for row */
-	put("ms/cmp.sql", "select top (case db_name() when 'master' then @n else 3 end) db_name() as d from sys.all_objects\n", 0600);
+	   them all, its rows paired with the others' by key (the first column,
+	   10 after 9), a key it lacks an empty line, so a key is on the same
+	   line in each: a key some lack has its number marked, a cell that
+	   differs is marked, a filler line is (Davy, 2026-12-06: rows matched by
+	   a key column) */
+	put("ms/cmp.sql", "select top (case db_name() when 'master' then @n else 3 end) row_number() over (order by (select 1)) + case db_name() when 'master' then 0 else 10 end as k, db_name() as d from sys.all_objects\n"
+		"select x as k, db_name() as d from (values (1), (1)) v(x)\n", 0600);   /* a key twice: first with first, second with second */
 	CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "ms") && strstr(e.msg, "2 to 8"));
 	Buf *cq = e.buf;
 	CHECK(!sql_declare(&e, "@n int = 12"));   /* each run takes the query's values */
-	CHECK((*e.msg = 0, !sql_compare(&e, "ms cs")) && e.buf == cq && nwins() == 3 && strstr(e.msg, "ORDER BY"));
+	CHECK((*e.msg = 0, !sql_compare(&e, "ms cs")) && e.buf == cq && nwins() == 3);
 	Buf *c1 = e.wins->next->buf, *c2 = e.wins->next->next->buf;
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
-	CHECK(strstr(c1->status, "12 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, "3 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
-	CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n12 \xe2\x94\x82 master\n"));
-	CHECK(strstr(text_of(c2), "\n   \xe2\x94\x82 d     \n") && strstr(text_of(c2), "\n 3 \xe2\x94\x82 hcs\n(3 rows)\n") && strstr(text_of(c2), "Completion time"));
+	CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
+#define FILL "   \xe2\x94\x82    \xe2\x94\x82 \n"
+	CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x82 1  \xe2\x94\x82 master\n 2 \xe2\x94\x82 2  \xe2\x94\x82 master\n") && strstr(text_of(c1), "\n12 \xe2\x94\x82 12 \xe2\x94\x82 master\n" FILL "(12 rows)\n"));
+	const char *t2 = text_of(c2), *x = strstr(t2, "\xe2\x94\x80\n" FILL FILL FILL FILL FILL FILL FILL FILL FILL FILL " 1 \xe2\x94\x82 11 \xe2\x94\x82 hcs\n 2 \xe2\x94\x82 12 \xe2\x94\x82 hcs\n 3 \xe2\x94\x82 13 \xe2\x94\x82 hcs\n(3 rows)\n");
+	CHECK(x && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n(2 rows)\n"));
+	unsigned char dc[32];
+	const char *lf = strstr(x + 1, FILL), *l11 = strstr(x, " 1 \xe2\x94\x82 11"), *l13 = strstr(x, " 3 \xe2\x94\x82 13");
+	c2->faces(c2, (size_t)(lf - t2), (size_t)(lf - t2) + 14, dc);
+	CHECK(dc[0] == FACE_DIFF_MINUS && dc[13] == FACE_DIFF_MINUS);
+	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* key 11: in both, its d differs */
+	CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA);
+	c2->faces(c2, (size_t)(l13 - t2), (size_t)(l13 - t2) + 17, dc);   /* key 13: only here */
+	CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE);
+#undef FILL
 	CHECK(!sql_compare(&e, "ms cs") && nwins() == 3 && e.wins->next->buf == c1);   /* again: the same results, this run's alone */
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)"));
+	t2 = text_of(c2), l11 = strstr(t2, " 1 \xe2\x94\x82 11");
+	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* the marks again */
+	CHECK(dc[14] == FACE_DIFF_DELTA);
 	CHECK(!core_win_goto(&e, 'w', 2) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 3) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);

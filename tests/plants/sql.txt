@@ -134,7 +134,7 @@ sql: a laid out set's later rows dropped~test TESTS=sql_editor~~src/sql/sql.c~		
 sql: a column without a name blank~test TESTS=sql_editor~~src/sql/sql.c~cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1,~cell(s, p, k,
 sql: the results' | in no face~test TESTS=sql_editor~~src/sql/sql.c~j < ls + k + 3; j++) f[j - a] = FACE_ORG_TABLE;~j < ls + k + 3; j++) f[j - a] = FACE_NONE;
 sql: a span's faces from its start, not the window's~test TESTS=sql_editor~~src/sql/sql.c~s->sp[lo].a > a ? s->sp[lo].a : a~s->sp[lo].a
-sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~(null && span(s, s->o.n, n, FACE_DIAG_WARN))~(null && 0)
+sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~diff ? diff : null ? FACE_DIAG_WARN : 0;~diff;
 sql: an error message in no face~test TESTS=sql_editor~~src/sql/sql.c~if (s->err) r = span(s, a, s->o.n - a, FACE_DIAG_ERROR);~if (s->err) r = span(s, a, s->o.n - a, FACE_NONE);
 sql: the messages held after the run~test TESTS=sql_editor~~src/sql/sql.c~	s->q.n = 0, put(s, "", 0);~	s->q.n = 0;
 sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~	s->nsp = s->ncut = s->nmk = s->raw.n = 0,
@@ -326,7 +326,6 @@ sql: :Compare lays out before every run is in (test_sql_editor)~test TESTS=sql_e
 sql: :Compare with one connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 1 || n > 8)
 sql: :Compare's runs not recorded for the replay (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->cmp && !s->fix && str_add(&s->raw, p, n))~(s->cmp && s->fix && str_add(&s->raw, p, n))
 sql: :Compare's replay loses the status line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		memcpy(s->status, st, sizeof st);¶~
-sql: :Compare's missing ORDER BY not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!ob && !e->msg[0]) core_msg~if (0 && !ob && !e->msg[0]) core_msg
 sql: :Compare replays the last run's text too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nmk = s->raw.n = 0,~s->nmk = 0,
 sql: Edit adds an empty edit and says :w keeps it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!*l) return 0;~	if (0) return 0;
 sql: the connections file's folder not made (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w~		int w
@@ -356,3 +355,17 @@ sql: results never cleared when shown in another frame (test_sql_editor)~test TE
 sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, ' ') && dn > 0
 sql: Edit makes the target of a link to nowhere (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int w = !(fp = fopen(f, "wx"))~int w = !(fp = fopen(f, "w"))
 sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strpbrk(s->spec.name, " /") && dn > 1
+sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~integer(a->p, a->kn) && integer(b->p, b->kn)))~integer(a->p, a->kn) && integer(b->p, b->kn) && 0))
+sql: :Compare's key a run lacks: no filler (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }~if (me == nr) continue;
+sql: :Compare's key some run lacks not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char d = (char)(h - g < (size_t)hk);~char d = 0;
+sql: :Compare's differing cells not found (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t x = g; x < h; x++) d |=~for (size_t x = g; x < g; x++) d |=
+sql: :Compare's repeated key all in one pair (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~r[j].occ = r[j - 1].occ + 1;~r[j].occ = 0;
+sql: :Compare's fillers numbered (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~g->rn, nr - g->fill)~g->rn, nr)
+sql: :Compare's fillers counted under the grid (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->g[s->ng - 1].rows - s->g[s->ng - 1].fill : 0~s->g[s->ng - 1].rows : 0
+sql: :Compare's filler not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(fill && span(s, a, s->o.n - a, FACE_DIFF_MINUS)) || ~
+sql: :Compare's row number not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		|| (d && *d && span(s, a, (size_t)g->rn, FACE_DIFF_PLUS));~;
+sql: :Compare's differing cell not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d && d[1 + i] ? FACE_DIFF_DELTA : 0~0
+sql: :Compare's paired rows not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~else str_free(&G.s[i]->raw), G.s[i]->raw = o[i];~else str_free(&o[i]);
+sql: :Compare's filler taken as a message (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(m == 0xFF || m == 0xFA) && s->in~m == 0xFF && s->in
+sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nfix = nw, s->di = 0;~s->nfix = nw;
+sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
