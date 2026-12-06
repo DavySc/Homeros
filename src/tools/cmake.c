@@ -156,8 +156,7 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 	size_t dn = n, x = n;
 	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
 	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
-	unsigned h = 2166136261u;
-	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
+	unsigned h = str_hash(STR_HASH0, f, n);
 	char out[PATH_MAX], name[300];
 	snprintf(name, sizeof name, "/cpp/%.*s-%08x" EXE, (int)(x > dn ? x - 1 - dn : n - dn) < 200 ? (int)(x > dn ? x - 1 - dn : n - dn) : 200, f + dn, h);
 	file_stdpath(out, sizeof out, 1, name);

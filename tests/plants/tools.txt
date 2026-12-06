@@ -199,7 +199,7 @@ cmake: the build's end runs the project looked at last, not its own~test TESTS=t
 cmake: an absolute artifact path joined to build/~test TESTS=tools_cmake~~src/tools/cmake.c~			if (path_abs(v)) snprintf~			if (0) snprintf
 cmake: :CMake run's arguments not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *t = strtok(a, " \t"); t && n < 63;~	for (char *t = NULL; t && n < 63;
 cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || r) && e->buf->path) {
-cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;¶~
+cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	unsigned h = str_hash(STR_HASH0, f, n);~	unsigned h = STR_HASH0;
 cmake: :CMake reads its whole argument as the subcommand~test TESTS=tools_cmake~~src/tools/cmake.c~		size_t n = strcspn(cmd, " \t");~		size_t n = strlen(cmd);
 term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (1) drop(p);
 term: a program that ended with 0 leaves its terminal open~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
