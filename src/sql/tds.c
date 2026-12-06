@@ -349,10 +349,13 @@ static int token(Tds *t, Cur *c)
 		if (m.bad) { snprintf(t->net.err, sizeof t->net.err, "a message token shorter than its fields"); return -1; }
 		if (t->quiet && no == 3980) return 0;   /* our own cancel aborting a procedure (as Postgres's 57014) */
 		size_t mark = t->out.n;
-		if ((k == 0xAA && (str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, ", no, cls, state)
-				|| (*pr.p && (str_add(&t->out, "Procedure ", 10) || (name(&pr, 0, &t->out), str_add(&t->out, ", ", 2))))
-				|| str_addf(&t->out, "Line %u\n", line)))
-			|| put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+		int r = 0;   /* out of memory: one condition below, not one a call (make mcdc) */
+		if (k == 0xAA) {
+			r = str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, ", no, cls, state);
+			if (*pr.p) r |= str_add(&t->out, "Procedure ", 10), name(&pr, 0, &t->out), r |= str_add(&t->out, ", ", 2);
+			r |= str_addf(&t->out, "Line %u\n", line);
+		}
+		if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 		if (t->state == TDS_LOGIN && k == 0xAA)
 			snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
 		return 0;
