@@ -69,6 +69,6 @@ int str_lines(Str *part, const char *b, size_t n, void (*fn)(void *ctx, char *li
 
 uint32_t str_hash(uint32_t h, const void *p, size_t n)
 {
-	for (size_t i = 0; i < n; i++) h = (h ^ ((const unsigned char *)p)[i]) * 16777619u;
+	for (size_t i = 0; i < n; i++) h = STR_HASH_STEP(h, ((const unsigned char *)p)[i]);
 	return h;
 }

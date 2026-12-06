@@ -181,5 +181,7 @@ lsp: calls of null shown as an empty list~test TESTS=lsp_locs~~src/lsp/lsp.c~	if
 lsp: no item: "No item resolved" not said~test TESTS=lsp_locs~~src/lsp/lsp.c~if (it < 0) w->loc(w->ctx, &(LspLoc){ .text = "No item resolved" }, -1), ask_free(w);~if (it < 0) ask_free(w);
 lsp: the item's name sent back, not the whole item~test TESTS=lsp_locs~~src/lsp/lsp.c~putraw(&q, m, it);~putraw(&q, m, json_get(m, tk, it, "name"));
 lsp: the calls of the last item, not the first~test TESTS=lsp_locs~~src/lsp/lsp.c~json_at(tk, r, 0) : -1;~json_at(tk, r, tk[r].n - 1) : -1;
-lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (!d || d->hovid != w->id) { ask_free(w); return; }~		if (!d) { ask_free(w); return; }
+lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }~		if (!d) { ask_free(w); return; }
 lsp: workspace/symbol asked without the query~test TESTS=lsp_locs~~src/lsp/lsp.c~str_addq(&q, query, strlen(query));~str_addq(&q, query, 0);
+lsp: SPC s s takes the answer to a query asked from another file before~test TESTS=lsp_locs~~src/lsp/lsp.c~ || w != sym) { ask_free~) { ask_free
+lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;

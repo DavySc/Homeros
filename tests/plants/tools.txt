@@ -219,3 +219,7 @@ tools: SPC s s keeps every kind of symbol (snacks' filter)~test TESTS=lsp_locs~~
 tools: SPC s s shows the symbols' files, not their names~test TESTS=lsp_locs~~src/tools/pick.c~		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol~		if (0) {   /* format lsp_symbol
 tools: SPC s s's Enter goes to the line's start~test TESTS=lsp_locs~~src/tools/pick.c~(long)v[i].line + 1, (long)v[i].col, 0, 0);~(long)v[i].line + 1, 0, 0, 0);
 tools: SPC s s asks once, not as typed~test TESTS=lsp_locs~~src/tools/pick.c~	if (P.what == PICK_SYMBOLS) { symbols(); return; }¶	match_init~	if (0) { symbols(); return; }¶	match_init
+tools: the list's buffer may be a file another editor gave its number~test TESTS=lsp_locs~~src/tools/make.c~	return b && !b->full ? b : NULL;~	return b;
+make: any command with the same first letter runs where the last ran~test TESTS=tools_cmake~~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strncmp(cmd, M.cmd, 1)) dir = M.dir;
+cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s %s", t, rest);
+cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;

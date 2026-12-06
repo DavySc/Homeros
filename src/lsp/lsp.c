@@ -958,6 +958,7 @@ typedef struct {
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
 	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
 } Ask;
+static const Ask *sym;   /* the last workspace/symbol asked, from any file */
 
 static Ask *ask(const LspDoc *d, void *ctx)
 {
@@ -1200,7 +1201,7 @@ static void located(void *ctx, const char *m, size_t n)
 	nhits = 0;
 	if (w->hover == 3) {
 		LspDoc *d = doc_of(w->uri);
-		if (!d || d->hovid != w->id) { ask_free(w); return; }
+		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }   /* (sym: asked in another file since) */
 		d->hovid = 0;
 	} else if (w->hover) {
 		LspLoc l;
@@ -1329,7 +1330,7 @@ int lsp_symbols(LspDoc *d, const char *query, LspLocFn fn, void *ctx)
 	str_lit(&q, "{\"query\":\""); str_addq(&q, query, strlen(query)); str_lit(&q, "\"}");
 	cancel(d, &d->hovid);
 	if (asked("workspace/symbol", located, w)) return -1;
-	d->hovid = w->id;
+	d->hovid = w->id, sym = w;
 	return 0;
 }
 

@@ -194,10 +194,27 @@ static int key_case(Editor *e, const char *m)
    lsp_symbols filter keeps, each its text and file, and Enter goes to the
    first; the server was last asked what Neovim asked */
 static Grid wg;
+/* the picker's list rows, drawn */
+static void rows(Editor *e, Str *have)
+{
+	if (!wg.rows) CHECK(!grid_resize(&wg, 24, 80));
+	tools_draw(e, &wg);
+	for (int y = 0; y < wg.rows; y++) {
+		char row[1024];
+		size_t n = 0;
+		for (int c = 0; c < wg.cols && n + 8 < sizeof row; c++) { const Cell *x = &wg.c[y * wg.cols + c]; memcpy(row + n, grid_text(x), x->len); n += x->len; }
+		row[n] = 0;
+		char *a = strstr(row, "\xe2\x94\x82 ["), *z = a ? strstr(a + 3, "\xe2\x94\x82") : NULL;   /* the list's │ */
+		if (!z) continue;
+		while (z[-1] == ' ') z--;
+		str_addf(have, "%.*s\n", (int)(z - a - 4), a + 4);
+	}
+}
+
 static int wsym_case(Editor *e, const char *m)
 {
 	char *q = str(m, json_get(m, tk, 0, "query"));
-	int ls = json_get(m, tk, 0, "list");
+	int ls = json_get(m, tk, 0, "list"), bad = 0;
 	size_t n0;
 	free(log_read(&n0));
 	type(e, " ss", 0);   /* asks for "" at once; typed before its answer, each answer but the last is dropped */
@@ -227,18 +244,10 @@ static int wsym_case(Editor *e, const char *m)
 		}
 		free(f); free(t);
 	}
-	if (!wg.rows) CHECK(!grid_resize(&wg, 24, 80));
-	tools_draw(e, &wg);
-	for (int y = 0; y < wg.rows; y++) {
-		char row[1024];
-		size_t n = 0;
-		for (int c = 0; c < wg.cols && n + 8 < sizeof row; c++) { const Cell *x = &wg.c[y * wg.cols + c]; memcpy(row + n, grid_text(x), x->len); n += x->len; }
-		row[n] = 0;
-		char *a = strstr(row, "\xe2\x94\x82 ["), *z = a ? strstr(a + 3, "\xe2\x94\x82") : NULL;   /* the list's │ */
-		if (!z) continue;
-		while (z[-1] == ' ') z--;
-		str_addf(&have, "%.*s\n", (int)(z - a - 4), a + 4);
-	}
+	Str list = { 0 };
+	str_add(&list, "", 0);
+	rows(e, &list);
+	str_add(&have, list.s, list.n);
 	tools_key(e, '\r');
 	size_t g0 = got.n;
 	/* symbols_to_items() takes another file's column from the current
@@ -256,9 +265,32 @@ static int wsym_case(Editor *e, const char *m)
 		if (strcmp(ff + strlen(ff) - 4, "/m.c")) fc = atol(sp + 1);
 		str_addf(&want, "%s %ld %ld\n", ff, fl, fc), str_add(&have, got.s + g0, got.n - g0), got.n = g0;
 	}
-	int bad = strcmp(have.s, want.s) != 0;
+	/* once: asked in m.c, closed, asked in z.c before the first answer
+	   came: that answer is dropped (lsp.h), not added to the list */
+	static int stale;
+	if (!stale && fl >= 0 && *q) {
+		stale = 1;
+		char z[PATH_MAX];
+		snprintf(z, sizeof z, "%s/%ld/z.c", dir, json_int(m, tk, json_get(m, tk, 0, "k")));
+		FILE *o = fopen(z, "w");
+		CHECK(o && !fclose(o));
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+		CHECK(!core_edit_file(e, z, 0) && e->buf->lsp);
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		Str again = { 0 };
+		str_add(&again, "", 0);
+		rows(e, &again);
+		if (strcmp(again.s, list.s)) bad = 1, fprintf(stderr, "SPC s s asked again in another file:\n%s", again.s);
+		str_free(&again);
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+	}
+	bad |= strcmp(have.s, want.s) != 0;
 	if (bad) fprintf(stderr, "case %ld (SPC s s %s):\nnvim:\n%score:\n%s", json_int(m, tk, json_get(m, tk, 0, "k")), q, want.s, have.s);
-	str_free(&want); str_free(&have); free(q);
+	str_free(&want); str_free(&have); str_free(&list); free(q);
 	return bad;
 }
 
@@ -356,8 +388,11 @@ int main(int argc, char **argv)
 			CHECK((o = fopen(file, "wb")) && fputs(body, o) >= 0 && !fclose(o));
 			free(name); free(body);
 		}
-		snprintf(file, sizeof file, "%sm.c", sub);
+		int before = json_get(line, tk, 0, "before"), after = json_get(line, tk, 0, "after");
+		snprintf(file, sizeof file, "%s%s", sub, before >= 0 ? "c.c" : "m.c");   /* (gen_dlist2's only file before) */
 		CHECK(!core_open(&e, file) && e.buf->lsp);
+		snprintf(file, sizeof file, "%sm.c", sub);
+		CHECK(before < 0 || !core_edit_file(&e, file, 0));
 		char *kind = str(line, json_get(line, tk, 0, "kind"));
 		if (!strcmp(kind, "loc")) {
 			want.n = 0;
@@ -605,10 +640,18 @@ int main(int argc, char **argv)
 					str_addf(&want, "%.*s:%ld:%ld: %.*s: %s\n", (int)(b - q), q, strtol(b + 1, NULL, 10), strtol(cl + 5, NULL, 10), (int)(t - ty), ty, t + 2);
 					free(q);
 				}
+				for (int i = 0, x; (x = json_at(tk, after, i)) >= 0; i++) {
+					char *a = str(line, x);
+					snprintf(file, sizeof file, "%s%s", sub, a);
+					CHECK(!core_edit_file(&e, file, 0));
+					for (int t = 0, h = 0; t < 1000 && !strcmp(a, "n.c") && h < nd; t++) { loop_once(10); lsp_diags(e.buf->lsp, &h); }
+					free(a);
+				}
+				Buf *was = e.buf;
 				type(&e, " xx", 0);
 				got.n = 0;
-				text_of(&got, e.buf);
-				if (got.n) str_addz(&got, "\n");
+				str_add(&got, "", 0);
+				if (e.buf != was) text_of(&got, e.buf), str_addz(&got, "\n");   /* none opened: cwindow's */
 				if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (SPC x x):\nnvim:\n%score:\n%s", k, want.s, got.s);
 				ndlist++;
 				goto next;

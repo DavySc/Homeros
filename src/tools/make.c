@@ -34,7 +34,13 @@ static struct {
 	void (*done)(Editor *e);   /* called once the command ends with 0 (make_run's), NULL on a rerun */
 } M = { .proc = -1, .cur = -1 };
 
-static Buf *buf(void) { return M.nr ? core_buf_find(M.e, M.nr) : NULL; }
+/* the list's buffer has no file: a number that names one is another
+   editor's (the tests make one after another) */
+static Buf *buf(void)
+{
+	Buf *b = M.nr ? core_buf_find(M.e, M.nr) : NULL;
+	return b && !b->full ? b : NULL;
+}
 
 static void put(const char *s, size_t n)
 {
@@ -132,6 +138,7 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 static int show(Editor *e, int go)
 {
 	M.e = e;
+	if (!buf()) M.nr = 0;
 	if (core_below(e, &M.nr, go)) return -1;
 	Buf *b = buf();
 	b->nonumber = b->nomodifiable = 1;

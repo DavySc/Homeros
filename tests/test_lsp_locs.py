@@ -28,7 +28,10 @@ ranges each), as "loc"'s key.
 file opened last.
 "dlist" (SPC x x, from SEED + 4): diagnostics of every severity and
 some messages of several lines, sent in no order; "qf" the lines of
-Neovim's quickfix window after vim.diagnostic.setqflist()'s items.
+Neovim's quickfix window after vim.diagnostic.setqflist()'s items, none
+when its cwindow opens none.  From SEED + 7 (N / 10) more files: "before"
+opened before m.c, "after" after it; c.c and d.c have no diagnostics,
+n.c is m.c's text with its diagnostics.
 "diag": a text, diagnostics [a, z) as lsp.h keeps them, the cursor, keys
 from Neovim's default maps ("]d" "[d" with a count, "]D" "[D"); "pos"
 the cursor after them, "back" after C-o and "more" 0 when Neovim said
@@ -49,6 +52,7 @@ local out = io.open(OUT, 'w')
 for line in io.lines(IN) do
   local c = vim.json.decode(line)
   local dir = ROOT .. '/' .. c.k
+  for _, n in ipairs(c.before or {}) do vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/' .. n)) end
   vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/m.c'))
   local buf = vim.api.nvim_get_current_buf()
   local r = {}
@@ -200,13 +204,16 @@ for line in io.lines(IN) do
   elseif c.kind == 'comp' then   -- cmp's, not in Neovim: the case says what it wants
   elseif c.kind == 'dlist' then   -- the quickfix window of this file's diagnostics, as setqflist() fills it
     local ns = vim.api.nvim_create_namespace('t')
-    vim.diagnostic.reset(ns, buf)
+    vim.diagnostic.reset()   -- the earlier cases' too: the list takes every buffer's
     vim.diagnostic.set(ns, buf, c.nd)
-    vim.fn.setqflist(vim.diagnostic.toqflist(vim.diagnostic.get(buf)), 'r')
-    vim.cmd('copen')
-    r.qf = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    for _, n in ipairs(c.after or {}) do
+      vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/' .. n))
+      if n == 'n.c' then vim.diagnostic.set(ns, 0, vim.deepcopy(c.nd)) end
+    end
+    vim.diagnostic.setqflist()   -- every buffer's, then botright cwindow
+    if vim.bo.buftype == 'quickfix' then r.qf = vim.api.nvim_buf_get_lines(0, 0, -1, false) else r.qf = {} end
     vim.cmd('cclose')
-    vim.diagnostic.reset(ns, buf)
+    vim.diagnostic.reset(ns)
   else
     local ns = vim.api.nvim_create_namespace('t')
     vim.diagnostic.reset(ns, buf)
@@ -394,6 +401,15 @@ def gen_dlist(r, k):
     c['diags'], c['nd'] = [d for d, _ in both], [n for _, n in both]
     del c['keys'], c['cur']
     return dict(c, kind='dlist')
+
+def gen_dlist2(r, k):
+    """SPC x x over several files, a clean one first; some diagnostics
+    without a severity (an error, as vim.diagnostic.set() takes one)"""
+    c = gen_dlist(r, k)
+    for d in c['nd']:
+        if r.random() < 0.2: del d['severity']
+    c['files'].update({'c.c': text(r), 'd.c': text(r), 'n.c': c['files']['m.c']})
+    return dict(c, before=['c.c'], after=r.choice([['d.c', 'n.c'], ['n.c', 'd.c'], ['n.c'], []]))
 
 def md(r):
     """hover's Markdown: headings, blank lines in a row, thematic breaks,
@@ -660,12 +676,12 @@ def serve(path, log, nvim):
             if c.get('diags') and c['kind'] == 'edit':
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'], 'diagnostics': c['diags']}})
-            if c['kind'] in ('diag', 'dlist'):
+            if c['kind'] in ('diag', 'dlist') and td['uri'][-4:] not in ('/c.c', '/d.c'):
                 b = c['files']['m.c'].encode()
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'],
-                    'diagnostics': [{'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': c.get('sev', [1] * len(c['diags']))[i],
-                                     'message': c.get('msg', ['m'] * len(c['diags']))[i]} for i, (a, z) in enumerate(c['diags'])]}})
+                    'diagnostics': [{k: v for k, v in {'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': c.get('sev', [1] * len(c['diags']))[i],
+                                     'message': c.get('msg', ['m'] * len(c['diags']))[i]}.items() if v is not None} for i, (a, z) in enumerate(c['diags'])]}})
         elif m.get('id') == 'apply' and 'method' not in m:   # the client's answer to applyEdit, then the command's
             with open(log, 'a') as f: f.write(json.dumps(['applyEdit answered', m.get('result')], sort_keys=True) + '\n')
             send({'jsonrpc': '2.0', 'id': run, 'result': None})
@@ -744,10 +760,12 @@ def main():
     cases += [gen_calls(r, k) for k in range(len(cases), len(cases) + n // 2)]
     r = random.Random(seed + 6)
     cases += [gen_wsym(r, k) for k in range(len(cases), len(cases) + n // 10)]
+    r = random.Random(seed + 7)
+    cases += [gen_dlist2(r, k) for k in range(len(cases), len(cases) + n // 10)]
     out = run_nvim(cases)
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):
-            if c['kind'] == 'dlist': c['sev'], c['msg'] = [d['severity'] for d in c['nd']], [d['message'] for d in c['nd']]
+            if c['kind'] == 'dlist': c['sev'], c['msg'] = [d.get('severity') for d in c['nd']], [d['message'] for d in c['nd']]
             c.pop('nd', None)
             c.update(o)
             f.write(json.dumps(c, ensure_ascii=False) + '\n')

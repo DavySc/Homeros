@@ -145,8 +145,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
-	{ " r", "SQL results" },
-	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */   /* the split below the query (sql.h; Davy, 2026-11-23) */
+	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
+	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ " x", "+diagnostics" }, { " xx", "Diagnostics (Trouble)" },
 	{ "-", "Open parent directory (oil)" },
@@ -255,13 +255,14 @@ static void diag_list(Editor *e)
 	for (Buf *b = e->bufs; b; b = b->next) {
 		int nd;
 		const LspDiag *d = lsp_diags(b->lsp, &nd);
-		LspLoc *w = nd ? realloc(v, (size_t)(n + nd) * sizeof *v) : v;
+		if (!nd) continue;
+		LspLoc *w = realloc(v, (size_t)(n + nd) * sizeof *v);
 		if (!w) break;
 		v = w;
 		for (int i = 0; i < nd; i++, n++) {
 			size_t l = text_line_of(b->text, d[i].a);
 			v[n] = (LspLoc){ .path = b->full, .line = l, .col = d[i].a - text_line_start(b->text, l), .a = t.n };
-			str_addf(&t, "%s: ", type[d[i].sev >= 1 && d[i].sev <= 4 ? d[i].sev - 1 : 0]);
+			str_addf(&t, "%s: ", type[d[i].sev - 1]);
 			for (const char *m = d[i].msg + strspn(d[i].msg, " \t"); *m; m++)
 				if (*m != '\n') str_add(&t, m, 1);
 				else for (str_add(&t, " ", 1); m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}
@@ -269,7 +270,7 @@ static void diag_list(Editor *e)
 		}
 	}
 	for (int i = 0; i < n && t.s; i++) v[i].text = t.s + v[i].a, v[i].a = 0;
-	tools_locs(e, v, t.s ? n : 0, 1);
+	if (t.s) tools_locs(e, v, n, 1);   /* botright cwindow: none for none */
 	free(v);
 	str_free(&t);
 }

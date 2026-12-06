@@ -447,7 +447,7 @@ keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k 
 keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
 keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
 keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return~	if (!nlead && k == KEY_F5) return
-keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/keys/keys.c~d[i].sev >= 1 && d[i].sev <= 4 ? d[i].sev - 1 : 0]~d[i].sev >= 1 && d[i].sev <= 3 ? d[i].sev : 0]
+keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/keys/keys.c~type[d[i].sev - 1]~type[d[i].sev % 4]
 keys: SPC x x keeps a message's line breaks~test TESTS=lsp_locs~~src/keys/keys.c~				if (*m != '\n') str_add(&t, m, 1);~				if (1) str_add(&t, m, 1);
 keys: SPC x x keeps the blanks after a message's line break~test TESTS=lsp_locs~~src/keys/keys.c~m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}~0; m++) {}
 keys: SPC x x keeps a message's leading blanks~test TESTS=lsp_locs~~src/keys/keys.c~d[i].msg + strspn(d[i].msg, " \t"); *m; m++)~d[i].msg; *m; m++)
@@ -458,3 +458,6 @@ keys: grc's error not said (the default handler's)~test TESTS=lsp_locs~~src/keys
 keys: grC asks for incoming calls~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'C' ? "callHierarchy/outgoingCalls"~m[2] == 'C' ? "callHierarchy/incomingCalls"
 keys: grc asks for references~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'c' ? "callHierarchy/incomingCalls"~m[2] == 'c' ? "textDocument/references"
 keys: SPC s s opens the snippets~test TESTS=lsp_locs~~src/keys/keys.c~m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS~PICK_SNIPPETS
+keys: SPC x x stops at a file without diagnostics~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;~		if (!nd) break;
+keys: SPC x x stops at a file without diagnostics while nothing is collected~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;¶		LspLoc *w = realloc(v, (size_t)(n + nd) * sizeof *v);~		LspLoc *w = nd ? realloc(v, (size_t)(n + nd) * sizeof *v) : v;
+keys: SPC x x opens an empty list~test TESTS=lsp_locs~~src/keys/keys.c~	if (t.s) tools_locs(e, v, n, 1);~	tools_locs(e, v, t.s ? n : 0, 1);

@@ -89,6 +89,22 @@ static void until(const char *s)
 	CHECK(!"the make buffer never ended in the line expected");
 }
 
+/* the make buffer holds s */
+static int has(const char *s)
+{
+	for (Win *w = e.wins; w; w = w->next)
+		if (w->buf->nonumber) {
+			size_t n = text_len(w->buf->text);
+			char *t = malloc(n + 1);
+			CHECK(t && text_read(w->buf->text, 0, t, n) == n);
+			t[n] = 0;
+			int k = strstr(t, s) != NULL;
+			free(t);
+			return k;
+		}
+	return 0;
+}
+
 int main(void)
 {
 	FILE *f = fopen("tests/test_tools_cmake.txt", "r");
@@ -273,6 +289,9 @@ int main(void)
 	until("Compilation finished");
 	feed(" cc --verbose\r");
 	until("Compilation finished");
+	/* another command, though it begins as the offered one: here, as :make */
+	feed(":make cmake --build build\r");
+	until("Compilation exited abnormally with code 1");
 	/* one that ends with 0: its terminal closes by itself; :CMake run's
 	   arguments reach it though another :CMake came during its build */
 	put("e/src/main.cpp", "#include <stdio.h>\nint main(int argc, char **) { FILE *f = fopen(\"ran\", \"a\"); return argc != 3 || !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
@@ -329,9 +348,10 @@ int main(void)
 	/* :CMake test: the build, then CTest, the rest its arguments */
 	put("e/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nenable_testing()\nadd_subdirectory(src)\n");
 	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\nadd_test(NAME two COMMAND hi a b)\nadd_test(NAME none COMMAND hi)\n");
-	put("e/src/main.cpp", "int main(int argc, char **) { return argc != 3; }\n");
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(int argc, char **) { return argc != 3 && puts(\"no arguments\"); }\n");
 	feed(":CMake test\r");
 	until("Compilation exited abnormally with code 8");
+	CHECK(has("no arguments"));   /* the failed test's output */
 	feed(":CMake test -R two\r");
 	until("Compilation finished");
 
@@ -365,11 +385,13 @@ int main(void)
 	/* and F5 on a file alone builds it, then debugs its binary */
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 	CHECK(!tools_term() && !core_edit_file(&e, "r/a%b.cpp", 0));
+	CHECK(!core_edit(&e, 0, 0, "\n", 1) && core_modified(e.buf));   /* written first */
 	keys_input(&e, KEY_F5, 0);
 	for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
 	snprintf(path, sizeof path, "debug: starting '%s/homeros/cpp/a%%b-", T);
 	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
 	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
+	CHECK(!core_modified(e.buf));
 
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);
