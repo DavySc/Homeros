@@ -6,6 +6,7 @@
    cmake, ninja and g++ build a project and a file, their errors (a CMake
    one relative to the project) the quickfix list. */
 #include <limits.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -266,24 +267,39 @@ int main(void)
 	until("Compilation finished");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2);
-	/* SPC c c offers it unchanged: Enter runs it in the project, not here */
+	/* SPC c c offers it: Enter runs it in the project, not here, unchanged
+	   or with words added to its end */
 	feed(" cc\r");
 	until("Compilation finished");
-	/* one that ends with 0: its terminal closes by itself */
-	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
-	feed(" mr");
+	feed(" cc --verbose\r");
+	until("Compilation finished");
+	/* one that ends with 0: its terminal closes by itself; :CMake run's
+	   arguments reach it though another :CMake came during its build */
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(int argc, char **) { FILE *f = fopen(\"ran\", \"a\"); return argc != 3 || !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
+	feed(":CMake run a b\r:CMake info\r");
 	until("Compilation finished");
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 4 || tools_term()); i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4);
-	/* run again while it waits for a line: the older one's end, killed,
-	   leaves the new one's terminal alone, which takes the keys till Enter */
-	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); if (!f || fputs(\"x\\n\", f) < 0 || fclose(f)) return 1; for (int c; (c = getchar()) != EOF && c != '\\n';); }\n");
+	/* run again while it waits for a line: the first is stopped, its end
+	   leaves the new one's terminal alone, which takes the keys till Enter;
+	   Ctrl+. goes to the shell, hides, and brings the program back */
+	put("e/src/main.cpp", "#include <stdio.h>\n#include <unistd.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); if (!f || fprintf(f, \"%d\\n\", (int)getpid() % 10) < 0 || fclose(f)) return 1; if (!(f = fopen(\"pids\", \"a\")) || fprintf(f, \"%d\\n\", (int)getpid()) < 0 || fclose(f)) return 1; for (int c; (c = getchar()) != EOF && c != '\\n';); }\n");
 	feed(" mr");
 	until("Compilation finished");
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 6); i++) loop_once(10);
 	tools_cmake(&e, 'r', NULL);
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 8); i++) loop_once(10);
+	FILE *pf = fopen("e/pids", "r");
+	int pid = 0;
+	CHECK(pf && fscanf(pf, "%d", &pid) == 1 && !fclose(pf) && pid > 0);
+	for (int i = 0; i < 500 && !kill(pid, 0); i++) loop_once(10);
+	CHECK(kill(pid, 0));
 	for (int i = 0; i < 50; i++) loop_once(10);
+	keys_input(&e, KEY_CTRL_DOT, 0);
+	CHECK(tools_term());
+	keys_input(&e, KEY_CTRL_DOT, 0);
+	CHECK(!tools_term());
+	keys_input(&e, KEY_CTRL_DOT, 0);
 	keys_input(&e, 'q', 0);
 	CHECK(tools_term());
 	keys_input(&e, '\r', 0);

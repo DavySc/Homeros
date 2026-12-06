@@ -290,17 +290,16 @@ static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
+	const char *rest = "";
 	if (!key) {   /* :CMake's first word; the rest the program's arguments */
 		cmd += strspn(cmd, " \t");
 		size_t n = strcspn(cmd, " \t");
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
-		snprintf(args, sizeof args, "%s", cmd + n + strspn(cmd + n, " \t"));
+		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else {
-		args[0] = 0;
-		strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 't' ? "target" : "type");
-	}
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 't' ? "target" : "type");
 	int r = !strcmp(sub, "run");
+	if (r) snprintf(args, sizeof args, "%s", rest);   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
 		   writes it first, then compiles it, then runs it where it is */

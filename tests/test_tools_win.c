@@ -170,8 +170,9 @@ int main(void)
 	for (int i = 0; i < 500 && tools_qf(&e, 1); i++) loop_once(10);
 	if (!strstr(e.buf->path, "zqd.txt") || strcmp(strstr(e.msg, "(1 of 1)"), "(1 of 1): error CS3: quoted")) { fprintf(stderr, "make quoted: %s / %s\n", e.buf->path, e.msg); CHECK(0); }
 	/* SPC m g with no ninja on PATH: a warning and CMake's own generator;
-	   SPC m m on a file alone: g++.exe (an empty stand-in) found on PATH,
-	   the file quoted for cmd.exe, the binary named .exe */
+	   SPC m m on a file alone: g++.exe (gxx_win.c) found on PATH, the file
+	   quoted for cmd.exe, the binary named .exe; SPC m r runs it where the
+	   file is, on a pseudo-console, and its pane closes when it ends with 0 */
 	_mkdir("cm");
 	put("cm\\CMakeLists.txt", "project(x)\n");
 	put("cm\\a.cpp", "");
@@ -179,9 +180,7 @@ int main(void)
 	if (strcmp(tools_make_last(), "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON") || !strstr(e.msg, "ninja not found")
 	    || GetFileAttributesA("cm\\build\\.cmake\\api\\v1\\query\\codemodel-v2") == INVALID_FILE_ATTRIBUTES) { fprintf(stderr, "cmake configure: %s / %s\n", tools_make_last(), e.msg); CHECK(0); }
 	for (int i = 0; i < 500 && !strstr(e.msg, "Compilation"); i++) loop_once(10);
-	_mkdir("gx");
-	put("gx\\g++.exe", "");
-	snprintf(st, sizeof st, "PATH=%s\\gx;C:\\windows\\system32", d);
+	snprintf(st, sizeof st, "PATH=%s;C:\\windows\\system32", getenv("GITBIN"));
 	CHECK(!_putenv(st));
 	put("sp ace.cpp", "");
 	CHECK(!core_edit_file(&e, "sp ace.cpp", 0) && !tools_cmake(&e, 'm', NULL));
@@ -189,6 +188,15 @@ int main(void)
 	const char *mk = tools_make_last();
 	if (strncmp(mk, f, strlen(f)) || strlen(mk) != strlen(f) + 13 || strcmp(mk + strlen(f) + 8, ".exe\"")) { fprintf(stderr, "cmake alone: %s\n", mk); CHECK(0); }
 	for (int i = 0; i < 500 && !strstr(e.msg, "Compilation"); i++) loop_once(10);
+	DeleteFileA("sub\\ran");
+	put("sub\\r.cpp", "");
+	CHECK(!core_edit_file(&e, "sub\\r.cpp", 0) && !tools_cmake(&e, 'r', NULL));
+	for (int i = 0; i < 500 && (GetFileAttributesA("sub\\ran") == INVALID_FILE_ATTRIBUTES || tools_term()); i++) loop_once(10);
+	fp = fopen("sub\\ran", "rb");
+	n = fp ? fread(got, 1, sizeof got - 1, fp) : 0;
+	got[n] = 0;
+	if (fp) fclose(fp);
+	if (strcmp(got, "1") || tools_term()) { fprintf(stderr, "cmake run: %s / %s\n", got, e.msg); CHECK(0); }
 	CHECK(!_putenv("PATH=C:\\windows\\system32"));
 	/* the terminal: cmd.exe (COMSPEC) answers what it is typed, and exit
 	   closes it */
@@ -262,7 +270,7 @@ int main(void)
 	CHECK(!tools_oil(&e, "C:\\") && !strcmp(e.buf->path, "oil:///C/") && ends("indows/") >= 0);
 	grid_free(&g);
 	core_free(&e);
-	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; SPC m g, SPC m m for cmd.exe; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
+	printf("test_tools_win: recent files relative to C:\\..., listed once, frecency written and read; no find.exe; a git project's names in \\ once; :make's C:\\ errors, quoted paths; SPC m g, m, r for cmd.exe; the terminal runs cmd.exe; the file manager on C:\\ paths\n");
 	return 0;
 }
 #else

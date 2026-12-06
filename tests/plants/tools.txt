@@ -205,3 +205,8 @@ term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/too
 term: a program that ended with 0 leaves its terminal open~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
 term: an older program's end closes the new one~test TESTS=tools_cmake~~src/tools/term.c~	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;¶~
 cmake: a file's name quoted for sh on Windows~win WIN=tools~~src/tools/cmake.c~#ifdef _WIN32¶	str_addf(c, " \"%s\"", s);¶#else~#if 0¶	str_addf(c, " \"%s\"", s);¶#else
+make: SPC c c with words added runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strcmp(cmd, M.cmd)) dir = M.dir;
+cmake: any :CMake during a run's build takes its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	if (r) snprintf(args, sizeof args, "%s", rest);~	snprintf(args, sizeof args, "%s", rest);
+term: Ctrl+. never brings the program's pane back~test TESTS=tools_cmake~~src/tools/term.c~		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;~		int to = T.open < 0 ? 0 : -1;
+term: a second run leaves the first program running~test TESTS=tools_cmake~~src/tools/term.c~	if (T.p[1].id >= 0) proc_kill(T.p[1].id);¶~
+cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, NULL, single); }
