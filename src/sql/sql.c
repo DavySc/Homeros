@@ -667,10 +667,14 @@ static void wake(void *ctx, int fd)
 
 /* The results in a split below the query (make.c's window); another
    query's results shown give their window up first (one results split, as
-   SSMS has one per query window).  The cursor stays.  0 ok, -1 msg set. */
-static int show(Sess *s)
+   SSMS has one per query window).  The cursor stays.  With any, results
+   shown in another frame are left there, written in place (Davy,
+   2026-12-06: F5 writes there and stays put).  0 ok, -1 msg set. */
+static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
+	for (Tab *t = any ? E->tabs : NULL; t; t = t->next)
+		for (Win *w = t == E->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == s->res) return 0;
 	long k = 0;
 	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
 	if (k && (core_win_goto(E, 'w', k) || core_close(E, 0) || core_win_goto(E, 'w', core_buf_shown(E, s->nr)))) return -1;
@@ -751,7 +755,7 @@ static int run(Sess *s, size_t a, size_t z)
 	for (size_t p = a, k; !oom && p < z; p += k)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) core_msg(E, "sql: out of memory");
-	if (oom || show(s)) { s->q.n = 0; return -1; }
+	if (oom || show(s, 1)) { s->q.n = 0; return -1; }
 	clear(s);
 	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
 	if (s->fd >= 0) { next(s); return 0; }
@@ -795,7 +799,7 @@ int sql_results(Editor *e)
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
-	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s);
+	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s, 0);
 }
 
 /* the dialect of connection c (sql_dialect) */

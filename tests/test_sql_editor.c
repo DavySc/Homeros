@@ -186,6 +186,16 @@ int main(void)
 	/* SPC r closes the results and opens them again, the cursor staying in the query */
 	CHECK(!sql_results(&e) && nwins() == 1 && !e.buf->nonumber);
 	CHECK(!sql_results(&e) && nwins() == 2 && !e.buf->nonumber);
+	/* results in another frame: F5 writes there, the cursor and the frame
+	   stay (Davy, 2026-12-06); SPC r still shows them here */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_win_to_tab(&e, 0) && e.tab != e.tabs);
+	core_tab_enter(&e, e.tabs);
+	Buf *q = e.buf, *r = e.tabs->next->wins->buf;
+	CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r->text));
+	core_tab_enter(&e, e.tabs->next);
+	CHECK(strstr(until("Completion time"), one("two", "2")) && e.tabs->next->wins->buf == r);
+	core_tab_enter(&e, e.tabs);
+	CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next));
 	/* Alt+Break: the run ends, SSMS's line, and the connection runs the next */
 	put("ms/b.sql", "select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/b.sql", 0) && sql_key(&e, KEY_F5) == 1);
