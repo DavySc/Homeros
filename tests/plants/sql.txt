@@ -351,5 +351,5 @@ sql: &#xA; kept as text~test TESTS=sql_plan~~src/sql/plan.c~if (j < v.n && v.p[j
 sql: a statement with no closing tag lost~test TESTS=sql_plan~~src/sql/plan.c~			if (in) r = stmt(o, ++q, batch, &st, nd, nn, &mi);¶~¶
 sql: the batch's cost one statement's~test TESTS=sql_plan~~src/sql/plan.c~batch += num(~batch = num(
 sql: a plan's last statement read past the bytes (fuzz)~fuzz FUZZERS=sql_plan FUZZ_SECONDS=60~~src/sql/plan.c~(size_t)(e - p) > 12 && !memcmp(p, "<StmtSimple ", 12)~(size_t)(e - p) > 2 && !memcmp(p, "<StmtSimple ", 12)
-sql: F5 splits here though another frame shows the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;~if (0 && s->res && core_buf_elsewhere(E, s->res)) return 0;
+sql: F5 splits here though another frame shows the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;~if (any < 0 && s->res && core_buf_elsewhere(E, s->res)) return 0;
 sql: results never cleared when shown in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_buf_elsewhere(E, s->res)) return 0;~core_buf_elsewhere(E, s->res)) return -1;
