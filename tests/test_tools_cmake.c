@@ -44,7 +44,9 @@ static void norm(char *out, const char *s)
    program run from it as OUT */
 static int logged(char l[][512], int max)
 {
-	FILE *f = fopen("log", "r");
+	char lp[PATH_MAX + 8];
+	snprintf(lp, sizeof lp, "%s/log", T);
+	FILE *f = fopen(lp, "r");
 	int n = 0;
 	for (char s[512], m[600]; f && n < max && fgets(s, sizeof s, f); n++) {
 		s[strcspn(s, "\n")] = 0;
@@ -82,6 +84,7 @@ static void until(const char *s)
 			}
 		loop_once(10);
 	}
+	printf("never: %s (%s)\n", s, e.msg);
 	CHECK(!"the make buffer never ended in the line expected");
 }
 
@@ -130,20 +133,27 @@ int main(void)
 		}
 		for (int i = 0; i < 10; i++) loop_once(10);
 		CHECK(logged(got, 24) == j);   /* nothing more ran */
-		if (tools_term()) keys_input(&e, KEY_CTRL_DOT, 0);   /* hidden, the shell kept */
 		nw = 0;
-		remove("log");
+		snprintf(path, sizeof path, "%s/log", T);
+		remove(path);
 		if (!more) break;
 		steps++;
 		char *a = s + 2, *w = strchr(a, ' ');
 		if (w) *w++ = 0;
 		e.msg[0] = 0;
 		if (!strcmp(a, "files")) for (char *t = strtok(w, " "); t; t = strtok(NULL, " ")) put(t, "");
-		else if (!strcmp(a, "write")) { char *c = strchr(w, ' '); *c++ = 0; put(w, c); }
-		else if (!strcmp(a, "exe")) {
-			put(w, "#!/bin/sh\necho \"$PWD|$0\" >> \"$T/log\"\n");
+		else if (!strcmp(a, "write")) {
+			char *c = strchr(w, ' '), x[1024] = "", *t;
+			*c++ = 0;
+			for (; (t = strstr(c, "$T")); c = t + 2) strcat(strncat(x, c, (size_t)(t - c)), T);
+			put(w, strcat(x, c));
+		} else if (!strcmp(a, "exe")) {
+			put(w, "#!/bin/sh\necho \"$PWD|$0\" \"$@\" >> \"$T/log\"\n");
 			CHECK(!chmod(w, 0755));
-		} else if (!strcmp(a, "tools")) {
+		} else if (!strcmp(a, "dir")) CHECK(!mkdir(w, 0700));
+		else if (!strcmp(a, "cd")) { snprintf(path, sizeof path, "%s/%s", T, w); CHECK(!chdir(path)); }
+		else if (!strcmp(a, "new")) CHECK(!core_edit_file(&e, "", 0));
+		else if (!strcmp(a, "tools")) {
 			CHECK(!system("/bin/rm -rf bin && /bin/mkdir bin"));
 			for (char *t = strtok(w, " "); t; t = strtok(NULL, " ")) {
 				snprintf(path, sizeof path, "bin/%s", t);
@@ -162,12 +172,42 @@ int main(void)
 		else feed(" m"), feed(w);
 	}
 	fclose(f);
-	CHECK(steps > 30);
+	CHECK(steps > 80);
 	/* each project keeps its build type (Release, picked above) */
 	CHECK(!core_edit_file(&e, "p/src/deep/x.cpp", 0));
 	feed(":CMake info\r");
-	snprintf(path, sizeof path, "root: %s/p  build: %s/p/build  type: Release  target: zeta", T, T);
+	snprintf(path, sizeof path, "root: %s/p  build: %s/p/build  type: Release  target: hello", T, T);
 	CHECK(!strcmp(e.msg, path));
+
+	/* where this differs from my-nvim: an executable outside build/ (an
+	   absolute path in the reply; my-nvim joins it to build/ and says it
+	   does not exist) runs, and a target name too long to keep is left out */
+	put("v/CMakeLists.txt", "");
+	put("v/build/CMakeCache.txt", "");
+	put("v/build/.cmake/api/v1/reply/index-1.json", "{\"objects\":[{\"kind\":\"codemodel\",\"jsonFile\":\"m.json\"}]}");
+	put("v/build/.cmake/api/v1/reply/m.json", "{\"configurations\":[{\"name\":\"Debug\",\"targets\":"
+	    "[{\"name\":\"long\",\"jsonFile\":\"l.json\"},{\"name\":\"out\",\"jsonFile\":\"o.json\"}]}]}");
+	char json[PATH_MAX + 400];
+	snprintf(json, sizeof json, "{\"name\":\"%0300d\",\"type\":\"EXECUTABLE\",\"artifacts\":[{\"path\":\"x\"}]}", 0);
+	put("v/build/.cmake/api/v1/reply/l.json", json);
+	snprintf(json, sizeof json, "{\"name\":\"out\",\"type\":\"EXECUTABLE\",\"artifacts\":[{\"path\":\"%s/v/bin/out\"}]}", T);
+	put("v/build/.cmake/api/v1/reply/o.json", json);
+	put("v/bin/out", "#!/bin/sh\necho \"$PWD|$0\" \"$@\" >> \"$T/log\"\n");
+	CHECK(!chmod("v/bin/out", 0755));
+	put("v/a.cpp", "");
+	CHECK(!core_edit_file(&e, "v/a.cpp", 0));
+	feed(" mr");
+	/* another project looked up while the build runs: the build's end
+	   still runs its own project's target (MakeRun.tla) */
+	CHECK(!core_edit_file(&e, "p/src/deep/x.cpp", 0));
+	feed(":CMake info\r");
+	snprintf(path, sizeof path, "$T/v|$T/v/bin/out");
+	for (int i = 0; i < 500 && logged(got, 24) < 2; i++) loop_once(10);
+	CHECK(logged(got, 24) == 2 && !strcmp(got[1], path));
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	CHECK(!tools_term());
+	snprintf(path, sizeof path, "%s/log", T);
+	remove(path);
 
 	/* no compiler on $PATH: gcc, which then says so (pick_compiler()) */
 	setenv("PATH", "/nonexistent", 1);
@@ -184,7 +224,7 @@ int main(void)
 	setenv("PATH", path0, 1);
 	put("e/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nadd_subdirectory(src)\n");
 	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\n");
-	put("e/src/main.cpp", "int main() { return 0; }\n");
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
 	put("e/src/a.h", "");
 	CHECK(!core_edit_file(&e, "e/src/a.h", 0));
 	feed(" mm");
@@ -209,12 +249,15 @@ int main(void)
 	until("Compilation exited abnormally with code 1");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!tools_term() && stat("e/ran", &st));
-	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
+	/* a program that fails: its terminal stays until a key */
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f) || 3; }\n");
 	feed(" mr");
 	until("Compilation finished");
 	for (int i = 0; i < 500 && stat("e/ran", &st); i++) loop_once(10);
+	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2);
-	keys_input(&e, KEY_CTRL_DOT, 0);
+	keys_input(&e, 'q', 0);
+	CHECK(!tools_term());
 	CHECK(!core_write(&e, e.buf, 0));   /* a write runs the build again, not the program */
 	until("Compilation finished");
 	for (int i = 0; i < 50; i++) loop_once(10);
@@ -223,18 +266,57 @@ int main(void)
 	until("Compilation finished");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2);
+	/* SPC c c offers it unchanged: Enter runs it in the project, not here */
+	feed(" cc\r");
+	until("Compilation finished");
+	/* one that ends with 0: its terminal closes by itself */
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
+	feed(" mr");
+	until("Compilation finished");
+	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 4 || tools_term()); i++) loop_once(10);
+	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4);
+	/* run again while it waits for a line: the older one's end, killed,
+	   leaves the new one's terminal alone, which takes the keys till Enter */
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); if (!f || fputs(\"x\\n\", f) < 0 || fclose(f)) return 1; for (int c; (c = getchar()) != EOF && c != '\\n';); }\n");
+	feed(" mr");
+	until("Compilation finished");
+	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 6); i++) loop_once(10);
+	tools_cmake(&e, 'r', NULL);
+	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 8); i++) loop_once(10);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	keys_input(&e, 'q', 0);
+	CHECK(tools_term());
+	keys_input(&e, '\r', 0);
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 8);
 
 	/* a file outside a project, its name quoted for the shell, into
-	   stdpath("state")/cpp under its whole path */
+	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
+	   paths differ only in a separator and %, and a path longer than a
+	   file name may be, each get their own; SPC m r writes the file first,
+	   then runs it in its own directory */
 	put("r/it's a.cpp", "int main() { return 3; }\n");
-	CHECK(!core_edit_file(&e, "r/it's a.cpp", 0));
-	feed(" mm");
+	put("r/a%b.cpp", "int main() { return 0; }\n");
+	put("r/a/b.cpp", "int main() { return 0; }\n");
+	char deep[400] = "r/";
+	for (int i = 0; i < 4; i++) strcat(deep, "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/");
+	strcat(deep, "w.cpp");
+	put(deep, "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fclose(f); }\n");
+	for (const char *const *k = (const char *const[]){ "r/it's a.cpp", "r/a%b.cpp", "r/a/b.cpp", deep, NULL }; *k; k++) {
+		CHECK(!core_edit_file(&e, *k, 0));
+		feed(" mm");
+		until("Compilation finished");
+	}
+	CHECK(!core_edit(&e, 0, 0, "\n", 1) && core_modified(e.buf));
+	feed(" mr");
 	until("Compilation finished");
-	char out[4 * PATH_MAX];
-	snprintf(path, sizeof path, "%s/r/it's a.cpp", T);
-	for (char *c = path; *c; c++) if (*c == '/') *c = '%';
-	snprintf(out, sizeof out, "%s/homeros/cpp/%.4000s", T, path);
-	CHECK(!stat(out, &st) && (st.st_mode & S_IXUSR));
+	CHECK(!core_modified(e.buf));
+	snprintf(path, sizeof path, "%s/r/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", T);
+	strcpy(deep + strlen(deep) - 5, "ran");
+	for (int i = 0; i < 500 && stat(deep, &st); i++) loop_once(10);
+	CHECK(!stat(deep, &st));
+	snprintf(path, sizeof path, "cd '%s/homeros/cpp' && [ $(/bin/ls | /bin/grep -cE '^(it.s a|a%%b|b)-[0-9a-f]{8}$') = 3 ] && [ $(/bin/ls | /bin/grep -c '^w-') = 2 ]", T);
+	CHECK(!system(path));
 
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);

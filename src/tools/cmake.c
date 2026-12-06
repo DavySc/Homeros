@@ -39,7 +39,9 @@ static struct Exe { char name[256], path[PATH_MAX]; } *X;
 static const char **XN;      /* their names, for the picker */
 static size_t nx;
 static int running;          /* the target picker runs its choice (M.run), not only keeps it */
+static size_t runp;          /* the project SPC m r builds: its build's end runs its target */
 static char single[PATH_MAX], singledir[PATH_MAX];   /* the file alone's binary and directory (cpp_run) */
+static char args[1024];      /* :CMake run's words after "run", the program's arguments */
 
 /* vim.fn.executable(name): a file of that name in a directory of $PATH */
 static int on_path(const char *name)
@@ -140,23 +142,25 @@ static void typed(Editor *e, int i)
 }
 
 /* ftplugin/cpp.lua's makeprg: file f alone, by the first compiler on
-   $PATH, into a binary out of the tree named after f's whole path (as
-   Vim's 'undodir' names files; my-nvim adds a hash of it instead) */
+   $PATH, into a binary out of the tree named as scratch_binary() names it,
+   f's name and 8 hex digits of a hash of its whole path (FNV-1a here,
+   SHA-256's first 8 there): no path separator, % or length limit to meet */
 static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 {
 	size_t n = strlen(f);
 	int c = n > 2 && !strcmp(f + n - 2, ".c"), i = 0;
 	const char *const *k = c ? (const char *const[]){ "gcc", "clang", "cl" } : (const char *const[]){ "g++", "clang++", "cl" };
 	while (i < 3 && !on_path(k[i])) i++;
-	char out[PATH_MAX], name[PATH_MAX + 8] = "/cpp/";
-	size_t j = 5;
-	for (const char *p = f; *p && j < PATH_MAX; p++) name[j++] = *p == '/' || *p == '\\' || *p == ':' ? '%' : *p;
-	strcpy(name + j, EXE);
+	size_t dn = n, x = n;
+	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
+	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
+	unsigned h = 2166136261u;
+	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
+	char out[PATH_MAX], name[300];
+	snprintf(name, sizeof name, "/cpp/%.*s-%08x" EXE, (int)(x > dn ? x - 1 - dn : n - dn) < 200 ? (int)(x > dn ? x - 1 - dn : n - dn) : 200, f + dn, h);
 	file_stdpath(out, sizeof out, 1, name);
 	file_mkdirs(out);
 	snprintf(single, sizeof single, "%s", out);
-	size_t dn = n;
-	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
 	snprintf(singledir, sizeof singledir, "%.*s", (int)(dn > 1 ? dn - 1 : dn), f);
 	Str s = { 0 };
 	str_addz(&s, k[i % 3]);
@@ -173,21 +177,16 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 	return run(e, &s, NULL, done);
 }
 
-/* program exe started in the terminal's shell in directory dir */
+/* program exe started in dir on a pseudo-terminal of its own (snacks'
+   terminal.open), args its arguments, split at blanks as :CMake's fargs */
 static void exec(Editor *e, const char *dir, const char *exe)
 {
-	Str c = { 0 };
-#ifdef _WIN32
-	str_addz(&c, "cd /d");
-#else
-	str_addz(&c, "cd");
-#endif
-	quote(&c, dir);
-	str_addz(&c, " &&");
-	quote(&c, exe);
-	str_addz(&c, "\r");
-	if (c.s) term_type(e, c.s);
-	str_free(&c);
+	char a[sizeof args], *argv[64] = { (char *)exe };
+	int n = 1;
+	strcpy(a, args);
+	for (char *t = strtok(a, " \t"); t && n < 63; t = strtok(NULL, " \t")) argv[n++] = t;
+	argv[n] = NULL;
+	if (term_run(e, argv, dir)) core_msg(e, "cmake: cannot start %s", exe);
 }
 
 static void ran(Editor *e) { exec(e, singledir, single); }
@@ -240,7 +239,7 @@ static void targets(void)
 			if (load(&c, reply, get(&b, r, "jsonFile", v, sizeof v)) || strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")) continue;
 			int art = json_at(c.t, json_get(c.s, c.t, 0, "artifacts"), 0);
 			char name[256];
-			if (art < 0 || !*get(&c, 0, "name", name, sizeof name) || !*get(&c, art, "path", v, sizeof v)) continue;
+			if (!*get(&c, 0, "name", name, sizeof name) || !*get(&c, art, "path", v, sizeof v)) continue;
 			size_t x = 0;
 			while (x < nx && strcmp(X[x].name, name)) x++;
 			if (x < nx) continue;
@@ -250,7 +249,8 @@ static void targets(void)
 			if (qn) XN = qn;
 			if (!q || !qn) return;
 			strcpy(X[nx].name, name);
-			snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
+			if (path_abs(v)) snprintf(X[nx++].path, sizeof X->path, "%s", v);   /* outside build/, e.g. CMAKE_RUNTIME_OUTPUT_DIRECTORY */
+			else snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
 		}
 	}
 	qsort(X, nx, sizeof *X, byname);
@@ -283,19 +283,35 @@ static void with_target(Editor *e)
 	else tools_select(e, "CMake target", XN, (int)nx, picked);
 }
 
-static void built(Editor *e) { running = 1; with_target(e); }
+/* SPC m r's build ended with 0: its own project's target, whatever
+   project was looked up since (MakeRun.tla) */
+static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
 
-int tools_cmake(Editor *e, const char *sub)
+int tools_cmake(Editor *e, int key, const char *cmd)
 {
-	int r = sub && !strcmp(sub, "run");   /* SPC m r */
+	char sub[16] = "";
+	if (!key) {   /* :CMake's first word; the rest the program's arguments */
+		cmd += strspn(cmd, " \t");
+		size_t n = strcspn(cmd, " \t");
+		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
+		snprintf(args, sizeof args, "%s", cmd + n + strspn(cmd + n, " \t"));
+		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
+	} else {
+		args[0] = 0;
+		strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 't' ? "target" : "type");
+	}
+	int r = !strcmp(sub, "run");
 	if (project(e)) {
-		/* cpp_run: written first, then compiled, then run where it is */
-		if (r && e->buf->path && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
-		if ((!sub || r) && e->buf->path) return alone(e, e->buf->full, r ? ran : NULL);
+		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
+		   writes it first, then compiles it, then runs it where it is */
+		if ((key == 'm' || key == 'r') && e->buf->path) {
+			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+			return alone(e, e->buf->full, r ? ran : NULL);
+		}
 		core_msg(e, "cmake: no CMakeLists.txt above this buffer");
 		return -1;
 	}
-	if (!sub || !*sub) sub = "build";
+	if (!*sub) strcpy(sub, "build");
 	const char *t = types[P[cur].type];
 	Str c = { 0 };
 	if (!strcmp(sub, "type")) return tools_select(e, "CMake build type", types, 4, typed);
@@ -309,5 +325,6 @@ int tools_cmake(Editor *e, const char *sub)
 	/* M.build: configure first without a cache */
 	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
 	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
+	runp = cur;
 	return run(e, &c, P[cur].root, r ? built : NULL);
 }

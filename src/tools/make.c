@@ -165,6 +165,8 @@ int make_run(Editor *e, const char *cmd, const char *dir, void (*done)(Editor *e
 	M.e = e;
 	M.done = done;
 	if (cmd && *cmd) {
+		/* the same command again (SPC c c, Enter) runs where it ran */
+		if (!dir && M.cmd && !strcmp(cmd, M.cmd)) dir = M.dir;
 		char *c = strdup(cmd), *d = dir ? strdup(dir) : NULL;
 		if (!c || (dir && !d)) { free(c); return -1; }
 		free(M.cmd);

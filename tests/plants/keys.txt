@@ -443,6 +443,5 @@ keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_
 keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~newer than edits.", v->text);~newer than edits.", v->text); if (0)
 keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
-keys: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/keys/keys.c~m[2] == 't' ? "target" : "type")~m[2] == 't' ? "target" : "configure")
 keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k == 5 && !strncmp(p, "CMake", 5),~	    cmk = 0,
-keys: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/keys/keys.c~m[2] == 't' ? "target"~m[2] == 't' ? "run"
+keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);

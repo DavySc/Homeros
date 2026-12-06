@@ -56,7 +56,8 @@ $T|clang -std=c23 -Wall -Wextra -g $T/r/z.c -o OUT
 > tools cmake ninja g++ gcc
 > write p/build/.cmake/api/v1/reply/index-2026-01-01T00-00-00-0000.json {"objects":[]}
 > write p/build/.cmake/api/v1/reply/index-2026-02-01T00-00-00-0000.json {"objects":[{"kind":"cache","jsonFile":"c.json"},{"kind":"codemodel","jsonFile":"m.json"}]}
-> write p/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"zeta","jsonFile":"t3.json"},{"name":"lib","jsonFile":"t2.json"},{"name":"hello","jsonFile":"t1.json"}]}]}
+> write p/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"zeta","jsonFile":"t3.json"},{"name":"lib","jsonFile":"t2.json"},{"name":"hello","jsonFile":"t1.json"},{"name":"hello","jsonFile":"t1.json"},{"name":"none","jsonFile":"t5.json"}]}]}
+> write p/build/.cmake/api/v1/reply/t5.json {"name":"none","type":"EXECUTABLE"}
 > write p/build/.cmake/api/v1/reply/t1.json {"name":"hello","type":"EXECUTABLE","artifacts":[{"path":"src/hello"}]}
 > write p/build/.cmake/api/v1/reply/t2.json {"name":"lib","type":"STATIC_LIBRARY","artifacts":[{"path":"liblib.a"}]}
 > write p/build/.cmake/api/v1/reply/t3.json {"name":"zeta","type":"EXECUTABLE","artifacts":[{"path":"zeta"}]}
@@ -99,6 +100,17 @@ $T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMA
 $T/p|cmake --build build --config Release
 ? select
 ! cmake: $T/p/build/zeta does not exist
+> pick 1
+> cmd target
+? select
+! cmake: target hello
+> cmd run one  two
+$T/p|cmake --build build --config Release
+$T/p|$T/p/build/src/hello one two
+> cmd build extra
+$T/p|cmake --build build --config Release
+> cmd build 
+$T/p|cmake --build build --config Release
 > edit q/a/b/y.cpp
 > key r
 $T/q/a/b|cmake --build build --config MinSizeRel
@@ -117,3 +129,19 @@ $T/s|cmake --build build --config Debug
 > key r
 $T|g++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
 $T/r|OUT
+> cmd run
+! cmake: no CMakeLists.txt above this buffer
+> cd q
+> new
+> cmd build
+$T/q|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -G Ninja
+$T/q|cmake --build build --config Debug
+> cd .
+> tools cmake
+> dir bin/ninja
+> files u/CMakeLists.txt u/a.cpp
+> edit u/a.cpp
+> cmd clean
+$T/u|cmake --build build --config Debug --target clean
+> key g
+$T/u|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON

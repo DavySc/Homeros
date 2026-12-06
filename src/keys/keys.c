@@ -587,7 +587,7 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
-		case 'm': tools_cmake(e, m[2] == 'm' ? NULL : m[2] == 'g' ? "configure" : m[2] == 'r' ? "run" : m[2] == 't' ? "target" : "type"); break;
+		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -800,7 +800,7 @@ static void ex(void)
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);
-		else if (cmk) tools_cmake(E, a);
+		else if (cmk) tools_cmake(E, 0, a);
 		else debug_start(E, a);
 		return;
 	}
