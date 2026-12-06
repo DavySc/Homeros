@@ -9,7 +9,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef _WIN32   /* src/sql/check.sh builds it for Windows */
+#ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
 #include <direct.h>
 #define mkdir(p, m) _mkdir(p)
 #define setenv(k, v, o) _putenv_s(k, v)
@@ -729,6 +729,45 @@ int main(void)
 	put(conf, f, 0600);
 	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
 	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	/* server management in the editor (Davy, 2026-12-06): after the
+	   connections, Save for each host no line names, Use for a connection
+	   :Connect set that the folder's is not, then Edit; each opens the file,
+	   Save and Use with their line added at its end, which :w keeps */
+	CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connection ") && !strstr(picked(), "Save 127.0.0.1 ")
+		&& strstr(picked(), " Use 127.0.0.1\\NOPE,1433 for ") && !strcmp(picked() + strlen(picked()) - 17, "Edit connections "));
+	char use[600] = "";
+	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
+	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
+	CHECK(!sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
+	f[strlen(f) - 1] = 0;
+	put(conf, f, 0600);   /* its last line with no newline gets one */
+	Buf *cn = e.buf;
+	size_t ln;
+	const unsigned char *lt;
+	CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w")
+		&& (lt = core_line(&e, 3, &ln)) && ln == 45 && !memcmp(lt, "127.0.0.1,1433 mssql 127.0.0.1,1433 - - trust", 45));
+	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && e.buf == cn && !strstr(picked(), "Save 127.0.0.1,1433 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	struct stat fs;
+	CHECK(!stat(conf, &fs));
+#ifndef _WIN32
+	CHECK(!(fs.st_mode & 077));
+#endif
+	CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 && !memcmp(lt, "dir ", 4));
+	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use "));
+	/* Edit opens the file as it is, made owner-only; with no file or folder
+	   it makes them, the format as comments */
+#ifndef _WIN32
+	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !stat(conf, &fs) && !(fs.st_mode & 077));
+#endif
+	snprintf(f, sizeof f, "%s/homeros.off", dir);
+	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
+	cf = fopen(conf, "r");
+	char head[128] = "", hd[64] = "";
+	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  server  host", 20) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
+#ifndef _WIN32
+	CHECK(!(fs.st_mode & 077));
+#endif
+	CHECK(!remove(conf) && !rmdir("homeros") && !rename(f, "homeros"));   /* Windows renames onto no folder */
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "x.txt", 0) && !sql_key(&e, KEY_F5));
