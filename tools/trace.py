@@ -20,7 +20,7 @@ for line in open('design/FEATURES.md'):
         ids.append(i)
         if re.match(r'- <a id="F[\d.]+"></a>[^|]*: \*\*out\*\*', line): out.add(i)   # a whole item out, not a key in a row
 cited = {}
-for f in sorted(glob.glob('tests/*.[ch]') + glob.glob('tests/*.py') + glob.glob('tests/*.lua') + glob.glob('tests/flow_*.txt') + ['tools/conform.py']):
+for f in sorted(glob.glob('tests/*.[ch]') + glob.glob('tests/*.py') + glob.glob('tests/*.lua') + ['tools/conform.py']) + sorted(glob.glob('tests/flow_*.txt')):
     for i in re.findall(r'\bF\d+\.\d+\b', open(f, errors='replace').read()):
         cited.setdefault(i, f)
 known = {l.split()[0] for l in open('tests/trace-known.txt') if l.strip() and l[0] != '#'}
