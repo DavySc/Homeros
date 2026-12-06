@@ -59,6 +59,12 @@ static int enter_at(const char *s, size_t down)
 	return sql_key(&e, KEY_ENTER);
 }
 
+static const char *text_of(const Buf *b)   /* b's text, its first 64 KB */
+{
+	static char t[1 << 16];
+	return t[text_read(b->text, 0, t, sizeof t - 1)] = 0, t;
+}
+
 static void typed(const char *s)   /* keys as main.c gives them */
 {
 	for (; *s; s++) keys_input(&e, (unsigned char)*s, 0);
@@ -403,6 +409,21 @@ int main(void)
 	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
 	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
+	/* :Compare (Davy, 2026-12-06: the same view across databases): the
+	   query on each connection named, each into results of its own, side
+	   by side below it in the order named, the cursor staying; once all are
+	   in, each laid out again with the widest widths and row numbers of
+	   them all, so the grids line up row for row */
+	put("ms/cmp.sql", "select top (case db_name() when 'master' then 12 else 3 end) db_name() as d from sys.all_objects\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "ms") && strstr(e.msg, "2 to 8"));
+	Buf *cq = e.buf;
+	CHECK(!sql_compare(&e, "ms cs") && e.buf == cq && nwins() == 3 && strstr(e.msg, "ORDER BY"));
+	Buf *c1 = e.wins->next->buf, *c2 = e.wins->next->next->buf;
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(c1->status, "12 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, "3 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
+	CHECK(!strncmp(text_of(c1), "   \xe2\x94\x82 d     \n", 15) && strstr(text_of(c1), "\n12 \xe2\x94\x82 master\n"));
+	CHECK(!strncmp(text_of(c2), "   \xe2\x94\x82 d     \n", 15) && strstr(text_of(c2), "\n 3 \xe2\x94\x82 hcs\n(3 rows)\n") && strstr(text_of(c2), "Completion time"));
+	CHECK(!core_win_goto(&e, 'w', 2) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 3) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && !sql_catalog(&e, e.buf, NULL, NULL, NULL));
