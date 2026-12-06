@@ -958,7 +958,7 @@ typedef struct {
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
 	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
 } Ask;
-static const Ask *sym;   /* the last workspace/symbol asked, from any file */
+static const Ask *sym;   /* the last workspace/symbol asked, from any file, while it waits */
 
 static Ask *ask(const LspDoc *d, void *ctx)
 {
@@ -968,7 +968,7 @@ static Ask *ask(const LspDoc *d, void *ctx)
 	return a;
 }
 
-static void ask_free(Ask *a) { free(a->uri); free(a); }
+static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a); }
 
 /* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
    keeps the version it was sent at */
