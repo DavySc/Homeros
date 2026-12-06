@@ -880,15 +880,16 @@ static int own(const char *name)
 	else if (strcmp(name, EDIT)) return 1;
 	file_stdpath(f, sizeof f, 2, "/sql");
 	FILE *fp = fopen(f, "r");
-	if (!fp) {
+	if (fp) fclose(fp);
+	else {   /* x: a file there that could not be read is not made again */
 		file_mkdirs(f);
-		int w = !(fp = fopen(f, "w")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
+		int w = !(fp = fopen(f, "wx")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
 		if (fp && fclose(fp)) w = 1;
 		if (w) { core_msg(E, "sql: %s could not be made", f); return -1; }
+	}
 #ifndef _WIN32
-		chmod(f, 0600);   /* it may come to hold a password */
+	chmod(f, 0600);   /* it may come to hold a password, typed in this buffer */
 #endif
-	} else fclose(fp);
 	if (core_edit_file(E, f, 0)) return -1;
 	if (!*l) return 0;
 	size_t z = text_len(E->buf->text);   /* its last line's newline is there, read or not (noeol) */
@@ -1015,7 +1016,7 @@ const char *sql_pick(Editor *e, int i)
 		const char *full = e->buf->full;
 		size_t dn = full ? strlen(full) : 0;
 		while (dn && !sep(full[dn - 1])) dn--;
-		if (s && s->spec.name[0] && dn > 1) {
+		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dn > 1) {   /* a dir line's name is its last word */
 			Spec c;
 			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
 		}
