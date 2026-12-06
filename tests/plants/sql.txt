@@ -353,3 +353,6 @@ sql: the batch's cost one statement's~test TESTS=sql_plan~~src/sql/plan.c~batch 
 sql: a plan's last statement read past the bytes (fuzz)~fuzz FUZZERS=sql_plan FUZZ_SECONDS=60~~src/sql/plan.c~(size_t)(e - p) > 12 && !memcmp(p, "<StmtSimple ", 12)~(size_t)(e - p) > 2 && !memcmp(p, "<StmtSimple ", 12)
 sql: F5 splits here though another frame shows the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;~if (any < 0 && s->res && core_buf_elsewhere(E, s->res)) return 0;
 sql: results never cleared when shown in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_buf_elsewhere(E, s->res)) return 0;~core_buf_elsewhere(E, s->res)) return -1;
+sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, ' ') && dn > 0
+sql: Edit makes the target of a link to nowhere (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int w = !(fp = fopen(f, "wx"))~int w = !(fp = fopen(f, "w"))
+sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strpbrk(s->spec.name, " /") && dn > 1

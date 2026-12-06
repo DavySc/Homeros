@@ -788,7 +788,12 @@ int main(void)
 	char use[600] = "";
 	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
 	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
-	CHECK(!sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
+	CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ")   /* a database is a connection the folder can use */
+		&& !sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
+#ifndef _WIN32
+	Buf *was = e.buf;   /* a file in the root folder: no folder to name */
+	CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && strstr(picked(), " Save ") && !strstr(picked(), " Use ") && !core_buf_goto(&e, was->nr));
+#endif
 	f[strlen(f) - 1] = 0;
 	put(conf, f, 0600);   /* its last line with no newline gets one */
 	Buf *cn = e.buf;
@@ -816,6 +821,11 @@ int main(void)
 	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  server  host", 20) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
 #ifndef _WIN32
 	CHECK(!(fs.st_mode & 077));
+#endif
+#ifndef _WIN32
+	/* a name there that cannot be read is not made (x): a link to nowhere
+	   would make its target */
+	CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connections") < 0 && strstr(e.msg, "could not be made") && access("homeros/gone", F_OK));
 #endif
 	CHECK(!remove(conf) && !rmdir("homeros") && !rename(f, "homeros"));   /* Windows renames onto no folder */
 	/* not a SQL buffer: F5 is not ours */
