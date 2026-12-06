@@ -3,8 +3,16 @@ requirement in design/FEATURES.md carries an id (<a id="F2.3"></a>), and a
 test that checks one names it (F2.3) in tests/ or tools/conform.py.  Fails
 on a cited id FEATURES.md lacks, on a requirement no test cites unless
 tests/trace-known.txt lists it (that list only shrinks), and on a listed id
-a test now cites.  A requirement marked **out** as a whole (a scope decision) needs no test."""
-import glob, re, sys
+a test now cites.  A requirement marked **out** as a whole (a scope decision) needs no test.
+
+What main implements has one source, design/status.txt: a row for every
+requirement, package and language.  The status tables of README.md,
+design/DESIGN.md and design/FEATURES.md (between <!-- status:NAME --> and
+<!-- status:end -->) are made from it; this fails while one differs, and
+--write rewrites them.  It also fails on a built requirement no test names,
+on a src/ directory no package or two claim, and on a package directory
+that is not there."""
+import glob, os, re, sys
 
 ids, out = [], set()
 for line in open('design/FEATURES.md'):
@@ -21,7 +29,40 @@ bad += [f'trace: FAIL {f} cites {i}, which design/FEATURES.md lacks' for i, f in
 bad += [f'trace: FAIL {i} has no test' for i in ids if i not in cited and i not in known and i not in out]
 bad += [f'trace: FAIL tests/trace-known.txt lists {i}, which design/FEATURES.md lacks' for i in sorted(known) if i not in ids]
 bad += [f'trace: FAIL {i} has a test now ({cited[i]}), so off tests/trace-known.txt' for i in sorted(known) if i in cited]
+
+rows, sec = {'packages': [], 'languages': [], 'features': []}, None
+for l in open('design/status.txt'):
+    if l.startswith('['): sec = l.strip()[1:-1]
+    elif l.strip() and l[0] != '#': rows[sec].append([x.strip() for x in l.split('|')])
+st = {r[0]: r[1] for v in rows.values() for r in v}
+bad += [f'trace: FAIL status.txt: {r[0]} has {len(r)} fields, not 5, or state {r[1]!r}' for v in rows.values() for r in v
+        if len(r) != 5 or r[1] not in ('built', 'partial', 'planned', 'paused', 'out')]
+fs = [r[0] for r in rows['features']]
+bad += [f'trace: FAIL status.txt lacks {i}' for i in ids if i not in fs]
+bad += [f'trace: FAIL status.txt has {i}, which design/FEATURES.md lacks, or has it twice' for i in fs if i not in ids or fs.count(i) > 1]
+bad += [f'trace: FAIL status.txt: {i} is built, but no test names it' for i in fs if st.get(i) == 'built' and i not in cited]
+bad += [f'trace: FAIL status.txt: {i} is out in design/FEATURES.md' for i in out if st.get(i) != 'out']
+owned = [d for r in rows['packages'] for d in r[3].split()]
+mods = sorted(os.path.dirname(d) for d in glob.glob('src/*/') if glob.glob(d + '*.c'))
+bad += [f'trace: FAIL status.txt: no package owns {d}, or two do' for d in mods if owned.count(d) != 1]
+bad += [f'trace: FAIL status.txt: {d} has no .c file' for d in owned if d not in mods]
+
+def table(head, body): return '| ' + ' | '.join(head) + ' |\n|' + '---|' * len(head) + '\n' + ''.join('| ' + ' | '.join(r) + ' |\n' for r in body)
+legend = 'Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy\'s scope decision.\n\n'
+render = {
+    'packages': legend + table(['Package', 'Directories', 'State', 'On main'], [[r[0][1:] + '. ' + r[2], ' '.join(f'`{d}`' for d in r[3].split()), r[1], r[4]] for r in rows['packages']]),
+    'languages': table(['Language', 'State', 'On main'], [[r[2], r[1], r[4]] for r in rows['languages']]),
+    'features': legend + table(['Requirement', 'State', 'Test', 'On main'], [[f'[{r[0]}](#{r[0]}) {r[2]}', r[1], cited.get(r[0], ''), r[4]] for r in rows['features']]),
+}
+for doc in ('README.md', 'design/DESIGN.md', 'design/FEATURES.md'):
+    s = open(doc).read()
+    new = re.sub(r'(<!-- status:(\w+) -->\n).*?(<!-- status:end -->)', lambda m: m[1] + render[m[2]] + m[3], s, flags=re.S)
+    if new == s and '<!-- status:' not in s: bad.append(f'trace: FAIL {doc} has no status table')
+    if new != s and '--write' in sys.argv: open(doc, 'w').write(new)
+    elif new != s: bad.append(f'trace: FAIL {doc}\'s status table differs from design/status.txt (python3 tools/trace.py --write)')
+
 need = [i for i in ids if i not in out]
-print(f'trace: {sum(i in cited for i in need)} of {len(need)} requirements are named by a test')
+print(f'trace: {sum(i in cited for i in need)} of {len(need)} requirements are named by a test; ' +
+      ', '.join(f'{sum(r[1] == s for r in rows["features"])} {s}' for s in ('built', 'partial', 'planned', 'paused', 'out')))
 for b in bad: print(b)
 sys.exit(1 if bad else 0)

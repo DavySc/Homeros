@@ -306,6 +306,40 @@ You will run development as a Claude project, with a coordinator and one thread 
 | 22. SQL client (moved from 15 by Davy's approved SQL plan, 2026-11-21): our own SQL Server, PostgreSQL and Db2 for i clients on one socket and TLS module, the result grid, catalog and refactors | src/sql/ | sql.h | every value against the server's own text (value oracles), fuzzed wire readers, recorded SSMS behaviour; login and 100k rows no slower than the plan's bake-off | 10 | 4, 10 |
 | 23. Debugger (moved from 15 when Davy said "Do it" to starting it, 2026-11-28; its prototype branch never merges): native, no DAP; Visual Studio's keys, breakpoints and stepping first, C on Windows | src/debug/, its engine thread's side in src/debug/engine/ | debug.h | the six rules of "The one exception" (the queue model checked by TLC, tests under ThreadSanitizer, the directory check with its plant); stepping and breakpoints against Visual Studio's recorded behaviour | 10 | 4, 10 |
 
+What main implements, package by package (README.md has the languages, FEATURES.md each requirement):
+
+<!-- status:packages -->
+Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy's scope decision.
+
+| Package | Directories | State | On main |
+|---|---|---|---|
+| 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
+| 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
+| 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
+| 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
+| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :sp, :vs, :b, the ! = and gc operators (= only for Racket) and all of section 3 (src/keys/README) |
+| 6. Grid and terminal backend | `src/grid` `src/tty` | built | changed cells in a synchronized update |
+| 7. Fonts and shaping | `src/font` | built | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures |
+| 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
+| 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
+| 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
+| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
+| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
+| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
+| 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
+| 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
+| 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
+| 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
+| 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
+| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
+| 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
+| 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel; Db2 for i runs no queries; no query plans |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
+| 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
+<!-- status:end -->
+
 Rules for the threads, to put in the project instructions: a header changes only through thread 0; a package never edits another package's directory; every merge runs the whole check; each package gets a Fable 5.2 review in its own thread before merging, and the review reproduces what it reports; measurements are recorded with their run count, as here. For a choice where one attempt could lock in the wrong shape (the rope, the Wayland backend, the org parser), two threads build it independently and the better one wins on the package's own checks, which is pstack's arena idea run as threads.
 
 ## New approaches and their risk

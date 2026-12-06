@@ -2,11 +2,65 @@
 
 A native text editor for one person, Davy. The design, its evidence and its build plan are in [`design/`](design/README.md); the rules every agent follows are in [`CLAUDE.md`](CLAUDE.md).
 
-## Status: package 0 (thin editor, headers, harness)
+Build and run: `make && ./homeros FILE` (without FILE it opens on the start screen; `-t` runs it in the terminal).
 
-DESIGN.md splits the work into 18 packages. Package 0 is done: it gives every later package the headers it codes against, a reference implementation to replace, and a check that a merge must pass. Its acceptance rule is "the thin editor opens, edits and saves a file; every check runs and fails on a planted bug".
+## Status on main
 
-The thin editor runs in a terminal: `make && ./homeros FILE` (without FILE it opens on the start screen). It has the text in one array, undo as a list, code-point Unicode, a terminal grid sent as changed cells inside a synchronized update, and these Vim keys with Davy's settings (expandtab, sw=4, sts=4, autoindent, smarttab): counts, `h j k l 0 ^ $ w b gg G x dd i a I A o O u Ctrl-R :`, Esc, Backspace, Enter and Tab in insert mode, and `:w :w! :q :q! :wq :x`. Saving follows Save2.tla's "exchange" variant: a temp file in the same directory, fsync, `renameat2(RENAME_EXCHANGE)`, a check of what came out, fsync of the directory; it refuses to overwrite a file changed outside since it was read (`:w!` overrides).
+Requirement by requirement: [design/FEATURES.md](design/FEATURES.md#status-on-main).
+
+<!-- status:packages -->
+Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy's scope decision.
+
+| Package | Directories | State | On main |
+|---|---|---|---|
+| 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
+| 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
+| 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
+| 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
+| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :sp, :vs, :b, the ! = and gc operators (= only for Racket) and all of section 3 (src/keys/README) |
+| 6. Grid and terminal backend | `src/grid` `src/tty` | built | changed cells in a synchronized update |
+| 7. Fonts and shaping | `src/font` | built | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures |
+| 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
+| 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
+| 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
+| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
+| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
+| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
+| 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
+| 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
+| 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
+| 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
+| 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
+| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
+| 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
+| 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel; Db2 for i runs no queries; no query plans |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
+| 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
+<!-- status:end -->
+
+### Languages
+
+<!-- status:languages -->
+| Language | State | On main |
+|---|---|---|
+| SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9) |
+| C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215 |
+| SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
+| Lean | paused | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys |
+| Racket | paused | P24 |
+| Zig | paused | colours, folds, zig fmt on every :w, in-process |
+| Org | paused | P16 |
+| Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
+| C# | built | colours, folds, csharp-ls, dotnet format through :Format |
+| Rust | built | colours, folds, rust-analyzer |
+| Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
+<!-- status:end -->
+
+## Package 0 (thin editor, headers, harness)
+
+Package 0 gave every later package the headers it codes against, a reference implementation to replace, and a check that a merge must pass. Its acceptance rule was "the thin editor opens, edits and saves a file; every check runs and fails on a planted bug". The thin editor ran in a terminal. It had the text in one array, undo as a list, code-point Unicode, a terminal grid sent as changed cells inside a synchronized update, and these Vim keys with Davy's settings (expandtab, sw=4, sts=4, autoindent, smarttab): counts, `h j k l 0 ^ $ w b gg G x dd i a I A o O u Ctrl-R :`, Esc, Backspace, Enter and Tab in insert mode, and `:w :w! :q :q! :wq :x`. Saving follows Save2.tla's "exchange" variant: a temp file in the same directory, fsync, `renameat2(RENAME_EXCHANGE)`, a check of what came out, fsync of the directory; it refuses to overwrite a file changed outside since it was read (`:w!` overrides).
 
 ## The check
 
@@ -49,7 +103,3 @@ Tags as CLAUDE.md asks.
 - The crash journal lives in `$XDG_STATE_HOME/homeros/journal/` (Neovim's swap directory), not next to the file as DESIGN.md's "Crash recovery" says: no litter in work trees, and read-only directories work (package 11's choice, copying Neovim; **hypothesis** that it is better, nothing measured).
 - A hard-linked file is refused on save (the exchange would split the link); package 11 decides.
 - Not yet: undo size cap, undo file, crash journal (packages 2 and 11); escape sequences split across reads (package 6); a loop callback that unwatches another fd during the same pass may skip it (package 10).
-
-## Next
-
-The headers now also hold what packages 2, 4, 5, 7, 8, 9, 10, 11 and 12 asked for before writing code: the undo tree's time travel and undo file, the key state, `font.h`, the backend as a table (terminal, or the window with `-t` choosing the terminal) with clipboard and mouse, the loop's timer, Ctrl-C polling and processes, the crash journal and file watch, and `syntax.h` with faces in the grid (drawn in Catppuccin Mocha by the terminal). Packages 1 to 12 can start now (13, 15, 16 and 17 after the loop, package 10; 14 after 13), each in its own thread, owning `src/<module>/`. Packages 13 to 17 start by asking thread 0 for their header. Some declared functions have no reference implementation yet, so a caller merges after their owner: `loop_timer`, `loop_breakcheck` and `proc_*` (package 10), `undo_time` to `undo_read` (2), `file_watch*` and `journal_*` (11), `font_*` (7). A package adds its tests and fuzzers as files (`tests/test_<module>*.c`, `tests/fuzz_<module>*.c`) and replaces `tests/plants/<module>.txt` with plants for its own code; the Makefile finds them, so no package edits a shared file. The rope, the Wayland backend and the org parser are built twice, independently, and the smaller and faster passing version wins. Every package is reviewed by a separate agent before it merges.
