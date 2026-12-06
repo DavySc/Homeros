@@ -62,6 +62,24 @@ again from its own text with the widest column widths and row numbers of
 them all, set by set, so the grids line up row for row. Without an ORDER BY
 it says so: each server returns rows in its own order.
 
+SPC l shows the estimated plan of the selection, or the whole buffer, in the
+results, as SSMS's Ctrl+L: `SET SHOWPLAN_XML ON` goes in a batch of its own
+before the run's batches and `OFF` after them, so nothing runs (an UPDATE
+leaves its rows as they were). SPC L turns on, and again off, the actual
+plan for every later F5 (SSMS's Ctrl+M: `SET STATISTICS XML`); the grid is
+as before, each statement's plan after its rows, and a cancel still turns
+the setting off. A plan is Plan Explorer's tree grid rather than SSMS's
+canvas (`plan.c`, from the server's showplan XML): per statement SSMS's
+`Query n: Query cost (relative to the batch)` line and the statement's first
+line, then one operator a line, indented by depth, with its share of the
+statement's cost (its subtree's cost less its children's, as SSMS), its
+estimated rows for all executions, the actual rows (summed over threads),
+and a `!` with the reason where SSMS shows a warning or the estimate is off
+by 10 times or more; then SSMS's green banner for each missing index, its
+CREATE INDEX on one line to yank. Rounding against SSMS's own numbers is
+not yet compared (**hypothesis**: SSMS rounds to whole percents).
+PostgreSQL's plans (EXPLAIN, ANALYZE of DML rolled back) come next.
+
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
 as SSMS's IntelliSense does: an index of each table's first row makes a
