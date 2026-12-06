@@ -8,6 +8,7 @@
 #include "paint.h"
 #include "font.h"
 #include "image.h"
+#include "str.h"
 
 enum { ROW = 4096 };                /* the most bytes and glyphs one row shapes (4 bytes a cell) */
 static int cw, ch, cb;              /* the font's cell and baseline, in pixels */
@@ -181,13 +182,13 @@ int paint_span(const Grid *g, int r, const Grid *b, int q, int *lo, int *hi)
    and the background layer, which the cursor line keeps on its row */
 static unsigned long row_hash(const Grid *g, int r)
 {
-	unsigned long h = 2166136261u;
+	uint32_t h = STR_HASH0;
 	for (const Cell *x = &g->c[r * g->cols], *e = x + g->cols; x < e; x++) {
 		if (x->attr == ATTR_DIM) continue;
-		h = (h ^ x->len) * 16777619u;
-		h = (h ^ x->attr) * 16777619u;
-		h = (h ^ x->face) * 16777619u;
-		for (int i = 0; i < x->len && i < 4; i++) h = (h ^ x->ch[i]) * 16777619u;   /* a long cluster: its number, as grid_cell_eq */
+		h = str_hash(h, &x->len, sizeof x->len);
+		h = str_hash(h, &x->attr, sizeof x->attr);
+		h = str_hash(h, &x->face, sizeof x->face);
+		h = str_hash(h, x->ch, (size_t)(x->len < 4 ? x->len : 4) * sizeof *x->ch);   /* a long cluster: its number, as grid_cell_eq */
 	}
 	return h;
 }
