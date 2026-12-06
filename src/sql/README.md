@@ -53,6 +53,15 @@ it, and `:Declare` lists them. The kept value wins over an edited
 that ran (Davy, 2026-11-27). `tests/test_sql_vars.py` checked which
 variables a batch lacks against the server's own answer.
 
+`:Compare a b c` (2 to 8 connections; Davy, 2026-12-06: the same view
+across databases) runs the query, or the selection, on each one named, each
+into results of its own, side by side below the query in the order named;
+the cursor stays. Each run has its own session beside the query's own and
+takes the query's `:Declare` values. Once every run is in, each is laid out
+again from its own text with the widest column widths and row numbers of
+them all, set by set, so the grids line up row for row. Without an ORDER BY
+it says so: each server returns rows in its own order.
+
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
 as SSMS's IntelliSense does: an index of each table's first row makes a
