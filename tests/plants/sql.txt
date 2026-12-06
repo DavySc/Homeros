@@ -330,3 +330,4 @@ sql: the connections file's folder not made (test_sql_editor)~test TESTS=sql_edi
 sql: the made file lacks the dir line's format (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~\n# dir folder name\n", fp)~\n", fp)
 sql: Use offered for a name a dir line cannot hold (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~dn > 1
 sql: the connections file, made or found, left readable by others (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	chmod(f, 0600);   /* it may come to hold a password, typed~	if (0) chmod(f, 0600);   /* it may come to hold a password, typed
+sql: SCRAM: any iteration count run (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 0x7FFFFFFF)

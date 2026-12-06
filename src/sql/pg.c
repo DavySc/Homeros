@@ -93,7 +93,10 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 		int sn = (int)strcspn(sa + 3, ",");
 		uint8_t salt[128], ck[32], sk[32], sig[32];
 		int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1;   /* 128 bytes hold its decoding */
-		if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+		/* at most 100000 rounds, as pgjdbc (CVE-2026-42198) and libpq's proposed
+		   scram_max_iterations: a server asking more holds the one thread for
+		   minutes (Postgres's default is 4096) */
+		if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 		sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '=');   /* EVP_DecodeBlock counts the padding */
 		if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 		memset(p->pass, 0, sizeof p->pass);
