@@ -369,22 +369,24 @@ static long after(const char *t, size_t n, const char *w)
 }
 
 /* Enter on an error's "Msg .., Line n" or the line under it, or on
-   Postgres's "(at character n)": the query's line or character the server
+   Postgres's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
    names, counted from the batch the message came in (SSMS's double-click
    on an error); the query's window, else the previous one (else this one)
    shows it.  1 taken, 0 not such a line. */
 static int at(Sess *s)
 {
-	size_t l = E->win->line, n, lo = 0, hi = s->nmk;
+	size_t l = E->win->line, n, lo = 0, hi = s->nsp, ls = core_line_start(E, l);
+	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->sp[m].a + s->sp[m].n <= ls) lo = m + 1; else hi = m; }
+	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
 	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
 	if (!t) return 0;
-	long c = after(t, n, "(at character "), ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
-	if (ln < 0 && c < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	int pg = s->spec.pg;
+	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
+	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	size_t commas = 0;
 	for (size_t i = 0; ln >= 0 && i < n; i++) commas += t[i] == ',';
 	if (commas > 3) return core_msg(E, "sql: a line in the procedure, not in the query"), 1;   /* "Procedure p, " before Line */
-	size_t ls = core_line_start(E, l);
-	while (lo < hi) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
+	for (lo = 0, hi = s->nmk; lo < hi;) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
 	Buf *q = core_buf_find(E, s->nr);
 	if ((ln <= 0 && c <= 0) || !lo || !q) return 0;
 	struct Mark m = s->mk[lo - 1];

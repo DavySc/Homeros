@@ -12,7 +12,7 @@ sql: negative money shown as its two's complement~test TESTS=sql~~src/sql/tds.c~
 sql: tinyint read as signed~test TESTS=sql~~src/sql/tds.c~int neg = n > 1 && s[n - 1] >= 128;~int neg = s[n - 1] >= 128;
 sql: a (max) value keeps the previous row's chunks~test TESTS=sql~~src/sql/tds.c~		plp->n = 0;¶~
 sql: sql_variant's scale from the wrong property byte~test TESTS=sql~~src/sql/tds.c~&& pb >= 2 ? s[3]~&& pb >= 2 ? s[2]
-sql: an error's head without its line~test TESTS=sql~~src/sql/tds.c~"Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line~"Msg %u, Level %u, State %u\n", no, cls, state + 0 * line
+sql: an error's head without its line~test TESTS=sql~~src/sql/tds.c~|| str_addf(&t->out, "Line %u\n", line)))~|| str_addf(&t->out, "\n%.0u", line)))
 sql: a rollback keeps the transaction's descriptor~test TESTS=sql~~src/sql/tds.c~		if (ty == 9 || ty == 10) t->txn = 0;¶~
 sql: a cancelled run ends at the first final DONE (SqlRun firstdone)~test TESTS=sql~~src/sql/tds.c~(t->state == TDS_CANCEL && st & 0x20)~t->state == TDS_CANCEL
 sql: a cancel while no batch runs (SqlRun noguard)~test TESTS=sql~~src/sql/tds.c~	if (t->state != TDS_BUSY) return 0;¶	static const char h[8]~	static const char h[8]
@@ -137,7 +137,7 @@ sql: a span's faces from its start, not the window's~test TESTS=sql_editor~~src/
 sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~(null && span(s, s->o.n, n, FACE_DIAG_WARN))~(null && 0)
 sql: an error message in no face~test TESTS=sql_editor~~src/sql/sql.c~if (s->err) r = span(s, a, s->o.n - a, FACE_DIAG_ERROR);~if (s->err) r = span(s, a, s->o.n - a, FACE_NONE);
 sql: the messages held after the run~test TESTS=sql_editor~~src/sql/sql.c~	s->q.n = 0, put(s, "", 0);~	s->q.n = 0;
-sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = 0,~	s->nsp = s->ncut = 0,
+sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = 0,~	s->nsp = s->ncut = s->nmk = 0,
 sql: the status line's rows not counted~test TESTS=sql_editor~~src/sql/sql.c~rows += s->g[i].rows;~rows += 0 * s->g[i].rows;
 sql: the status line misses an error~test TESTS=sql_editor~~src/sql/sql.c~s->err = !s->err, s->bad |= 1, a = s->o.n;~s->err = !s->err, a = s->o.n;
 sql: the status line misses a cancel~test TESTS=sql_editor~~src/sql/sql.c~		s->bad = 2;¶~
@@ -174,7 +174,7 @@ sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if
 rv2: a trickling set never laid out early~test TESTS=sql_editor~~src/sql/sql.c~	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);~	else if (0) r = lay(s, 1);
 rv2: SQL Server's statement end unmarked (editor)~test TESTS=sql_editor~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
 rv2: a blank first line~test TESTS=sql_editor~~src/sql/sql.c~return (s->at || s->o.n) && add(s, "\n", 1);~return add(s, "\n", 1);
-rv2: a new run keeps the last one's cut values~test TESTS=sql_editor~~src/sql/sql.c~s->ng = s->nsp = s->ncut = 0,~s->ng = s->nsp = 0,
+rv2: a new run keeps the last one's cut values~test TESTS=sql_editor~~src/sql/sql.c~s->ng = s->nsp = s->ncut = s->nmk = 0,~s->ng = s->nsp = s->nmk = 0,
 rv2: Enter on a later cell shows the first~test TESTS=sql_editor~~src/sql/sql.c~	for (int i = 0; i < g->n - 1 && over(g, i, t, n, k) <= E->win->col; i++) k = over(g, i, t, n, k) + 4;¶~
 sql: pass= ends at a space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~pw[strcspn(pw, "\r\n")] = 0~pw[strcspn(pw, " \r\n")] = 0
 sql: pass= keeps a Windows editor's CR (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~pw[strcspn(pw, "\r\n")] = 0~pw[strcspn(pw, "\n")] = 0
@@ -294,9 +294,14 @@ sql: SPC r does not show results here that show in another frame (test_sql_edito
 sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(q->text, a, (char *)u, 1);
 sql: an error's line counted from the run's first batch (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	struct Mark m = s->mk[lo - 1];~	struct Mark m = s->mk[0];
 sql: a procedure's line taken as the query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (commas > 3) return~	if (commas > 9) return
-sql: any line with ", Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	long c = after(t, n, "(at character "), ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;~	long c = after(t, n, "(at character "), ln = after(t, n, ", Line ");
-sql: the line under an error's Msg line not taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ln < 0 && c < 0 && l && (t = text(E->buf, l - 1, &n)))~	if (0 && l && (t = text(E->buf, l - 1, &n)))
+sql: any line with ", Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;~ln = !pg ? after(t, n, ", Line ") : -1;
+sql: the line under an error's Msg line not taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n)))~	if (0 && l && (t = text(E->buf, l - 1, &n)))
 sql: the query shown nowhere: Enter does not show it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(core_win_goto(E, 'p', 1), core_buf_goto(E, s->nr))) return 1;~core_win_goto(E, 'p', 1)) return 1;
 sql: a batch's mark replaced by the next's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };~	if (m && r) s->mk = m, s->nmk = 1, m[0] = (struct Mark){ text_len(r->text), b.a };
 sql: a run's marks kept from the last run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = 0,~	s->ng = s->nsp = s->ncut = 0,
 sql: a procedure's error not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~				|| (*pr.p && (str_add~				|| (0 && (str_add
+sql: an error that is its batch's first line taken as the batch before's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->mk[m].at <= ls) lo = m + 1;~if (s->mk[m].at < ls) lo = m + 1;
+sql: Enter after the query is gone reads it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| !lo || !q) return 0;~|| !lo) return 0;
+sql: the query's own window not preferred (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k ? core_win_goto(E, 'w', k) : (core_win_goto~	if (0 ? core_win_goto(E, 'w', k) : (core_win_goto
+sql: a PRINT's "Msg .., Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;~
+sql: a SQL Server error's "(at character n)" taken as Postgres's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	long c = pg ? after(t, n, "(at character ") : -1~	long c = after(t, n, "(at character ")
