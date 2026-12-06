@@ -1,0 +1,4 @@
+# from the repository's root: make -f reviews/pr-220-repro/Makefile.rv rvprobe
+include Makefile
+rvprobe:
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -Itests -o build/p220 reviews/pr-220-repro/p220.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS)

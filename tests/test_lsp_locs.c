@@ -1,6 +1,6 @@
 /* requirements (design/FEATURES.md): F2.2 */
 /* Package 13 and its keys: the places a server names (lsp_locs), the keys
-   that ask for them (C-] grr gri grt gO: what the server is asked, what is
+   that ask for them (C-] grr gri grt gO, and grc grC for calls: what the server is asked, what is
    said, the list or the jump and C-o back) and the diagnostic jumps ("]d"
    "[d" "]D" "[D", C-o back) and K's float, against what Neovim made of the same answers
    and diagnostics (tests/test_lsp_locs.py recorded them; it is also the
@@ -189,6 +189,111 @@ static int key_case(Editor *e, const char *m)
 	return bad;
 }
 
+/* SPC s s and the case's query typed into the picker at once: the list it shows
+   is Neovim's vim.lsp.buf.workspace_symbol() list, of the kinds snacks'
+   lsp_symbols filter keeps, each its text and file, and Enter goes to the
+   first; the server was last asked what Neovim asked */
+static Grid wg;
+/* the picker's list rows, drawn */
+static void rows(Editor *e, Str *have)
+{
+	if (!wg.rows) CHECK(!grid_resize(&wg, 24, 80));
+	tools_draw(e, &wg);
+	for (int y = 0; y < wg.rows; y++) {
+		char row[1024];
+		size_t n = 0;
+		for (int c = 0; c < wg.cols && n + 8 < sizeof row; c++) { const Cell *x = &wg.c[y * wg.cols + c]; memcpy(row + n, grid_text(x), x->len); n += x->len; }
+		row[n] = 0;
+		char *a = strstr(row, "\xe2\x94\x82 ["), *z = a ? strstr(a + 3, "\xe2\x94\x82") : NULL;   /* the list's │ */
+		if (!z) continue;
+		while (z[-1] == ' ') z--;
+		str_addf(have, "%.*s\n", (int)(z - a - 4), a + 4);
+	}
+}
+
+static int wsym_case(Editor *e, const char *m)
+{
+	char *q = str(m, json_get(m, tk, 0, "query"));
+	int ls = json_get(m, tk, 0, "list"), bad = 0;
+	size_t n0;
+	free(log_read(&n0));
+	type(e, " ss", 0);   /* asks for "" at once; typed before its answer, each answer but the last is dropped */
+	core_changed = 0;
+	for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+	for (int t = 0; t < 1000 && !core_changed; t++) loop_once(10);
+	for (int t = 0; t < 20; t++) loop_once(10);
+	Str want = { 0 }, have = { 0 };
+	str_add(&want, "", 0); str_add(&have, "", 0);
+	char *r = str(m, json_at(tk, json_get(m, tk, 0, "req"), 0));
+	str_addf(&want, "%s\n", r);
+	free(r);
+	size_t n1;
+	char *l = log_read(&n1);
+	const char *last = l + n0;
+	for (const char *x = l + n0; x < l + n1; x = strchr(x, '\n') + 1) last = x;
+	str_add(&have, last, (size_t)(l + n1 - last));
+	free(l);
+	long fl = -1, fc = 0;
+	char ff[PATH_MAX] = "";
+	for (int i = 0, x; ls >= 0 && (x = json_at(tk, ls, i)) >= 0; i++) {
+		char *f = str(m, json_at(tk, x, 0)), *t = str(m, json_at(tk, x, 3)), k[40];
+		snprintf(k, sizeof k, " %.*s ", (int)strcspn(t + 1, "]"), t + 1);
+		if (strstr(" Class Constructor Enum Field Function Interface Method Module Namespace Package Property Struct Trait ", k)) {
+			str_addf(&want, "%s %s\n", t, f);
+			if (fl < 0) fl = json_int(m, tk, json_at(tk, x, 1)) - 1, fc = json_int(m, tk, json_at(tk, x, 2)) - 1, snprintf(ff, sizeof ff, "%s", f);
+		}
+		free(f); free(t);
+	}
+	Str list = { 0 };
+	str_add(&list, "", 0);
+	rows(e, &list);
+	str_add(&have, list.s, list.n);
+	tools_key(e, '\r');
+	size_t g0 = got.n;
+	/* symbols_to_items() takes another file's column from the current
+	   buffer's line; snacks reads it in the symbol's own file, as here */
+	if (fl >= 0) {
+		here(e);
+		char *sp = strrchr(got.s + g0, ' ');
+		/* a place past the file's end: its last line (nvim_win_set_cursor()'s) */
+		char *t = str(m, json_get(m, tk, json_get(m, tk, 0, "files"), strchr(ff, '/') + 1));
+		long nl = 0;
+		for (const char *c = t; c && *c; c++) nl += *c == '\n' || (*c == '\r' && c[1] != '\n');
+		if (t && *t && t[strlen(t) - 1] != '\n' && t[strlen(t) - 1] != '\r') nl++;
+		if (fl >= nl) fl = nl ? nl - 1 : 0, fc = atol(sp + 1);
+		free(t);
+		if (strcmp(ff + strlen(ff) - 4, "/m.c")) fc = atol(sp + 1);
+		str_addf(&want, "%s %ld %ld\n", ff, fl, fc), str_add(&have, got.s + g0, got.n - g0), got.n = g0;
+	}
+	/* once: asked in m.c, closed, asked in z.c before the first answer
+	   came: that answer is dropped (lsp.h), not added to the list */
+	static int stale;
+	if (!stale && fl >= 0 && *q) {
+		stale = 1;
+		char z[PATH_MAX];
+		snprintf(z, sizeof z, "%s/%ld/z.c", dir, json_int(m, tk, json_get(m, tk, 0, "k")));
+		FILE *o = fopen(z, "w");
+		CHECK(o && !fclose(o));
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+		CHECK(!core_edit_file(e, z, 0) && e->buf->lsp);
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		Str again = { 0 };
+		str_add(&again, "", 0);
+		rows(e, &again);
+		if (strcmp(again.s, list.s)) bad = 1, fprintf(stderr, "SPC s s asked again in another file:\n%s", again.s);
+		str_free(&again);
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+	}
+	bad |= strcmp(have.s, want.s) != 0;
+	if (bad) fprintf(stderr, "case %ld (SPC s s %s):\nnvim:\n%score:\n%s", json_int(m, tk, json_get(m, tk, 0, "k")), q, want.s, have.s);
+	str_free(&want); str_free(&have); str_free(&list); free(q);
+	return bad;
+}
+
 /* Once, on a case with places: SPC m a opens clangd's other file and C-o
    goes back; with a list in :make's window a write does not run the :make
    it showed before, after :make again it does */
@@ -265,7 +370,7 @@ int main(int argc, char **argv)
 	CHECK(o && !fclose(o) && (o = fopen(logf, "w")) && !fclose(o));
 	FILE *f = fopen(path, "r");
 	CHECK(f && !chdir(dir));   /* Neovim's: names in lists relative to it */
-	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0;
+	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0, ndlist = 0, ncalls = 0, nwsym = 0;
 	Str want = { 0 };
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
@@ -283,8 +388,11 @@ int main(int argc, char **argv)
 			CHECK((o = fopen(file, "wb")) && fputs(body, o) >= 0 && !fclose(o));
 			free(name); free(body);
 		}
-		snprintf(file, sizeof file, "%sm.c", sub);
+		int before = json_get(line, tk, 0, "before"), after = json_get(line, tk, 0, "after");
+		snprintf(file, sizeof file, "%s%s", sub, before >= 0 ? "c.c" : "m.c");   /* (gen_dlist2's only file before) */
 		CHECK(!core_open(&e, file) && e.buf->lsp);
+		snprintf(file, sizeof file, "%sm.c", sub);
+		CHECK(before < 0 || !core_edit_file(&e, file, 0));
 		char *kind = str(line, json_get(line, tk, 0, "kind"));
 		if (!strcmp(kind, "loc")) {
 			want.n = 0;
@@ -307,6 +415,12 @@ int main(int argc, char **argv)
 			if (!keyed && res >= 0 && tk[res].type == 'a' && tk[it].n > 0 && json_get(line, tk, 0, "error") < 0) keyed_case(&e);
 			free(m);
 			nloc++;
+		} else if (!strcmp(kind, "wsym")) {
+			bad += wsym_case(&e, line);
+			nwsym++;
+		} else if (!strcmp(kind, "calls")) {   /* grc, grC: what loc's key is checked for */
+			bad += key_case(&e, line);
+			ncalls++;
 		} else if (!strcmp(kind, "hover")) {
 			/* the float's lines and place, or the message */
 			int cur = json_get(line, tk, 0, "cur"), at = json_get(line, tk, 0, "at"), ls = json_get(line, tk, 0, "lines");
@@ -511,6 +625,37 @@ int main(int argc, char **argv)
 			int d = json_get(line, tk, 0, "diags"), have = 0, nd = tk[d].n;
 			for (int t = 0; t < 1000 && have < nd; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
 			CHECK(have == nd);
+			if (!strcmp(kind, "dlist")) {
+				/* SPC x x: Neovim's quickfix window "file|l col c[-e] type| text" as
+				   the list's "file:l:c: type: text" */
+				int qf = json_get(line, tk, 0, "qf");
+				want.n = 0;
+				str_add(&want, "", 0);
+				for (int i = 0, x; (x = json_at(tk, qf, i)) >= 0; i++) {
+					char *q = str(line, x), *b = strchr(q, '|'), *t = b ? strchr(b + 1, '|') : NULL;
+					if (!*q) { free(q); continue; }   /* an empty list's window */
+					char *cl = b ? strstr(b, " col ") : NULL, *ty = t;   /* "l[-el] col c[-ec] type" */
+					CHECK(cl && t);
+					while (ty[-1] != ' ') ty--;
+					str_addf(&want, "%.*s:%ld:%ld: %.*s: %s\n", (int)(b - q), q, strtol(b + 1, NULL, 10), strtol(cl + 5, NULL, 10), (int)(t - ty), ty, t + 2);
+					free(q);
+				}
+				for (int i = 0, x; (x = json_at(tk, after, i)) >= 0; i++) {
+					char *a = str(line, x);
+					snprintf(file, sizeof file, "%s%s", sub, a);
+					CHECK(!core_edit_file(&e, file, 0));
+					for (int t = 0, h = 0; t < 1000 && !strcmp(a, "n.c") && h < nd; t++) { loop_once(10); lsp_diags(e.buf->lsp, &h); }
+					free(a);
+				}
+				Buf *was = e.buf;
+				type(&e, " xx", 0);
+				got.n = 0;
+				str_add(&got, "", 0);
+				if (e.buf != was) text_of(&got, e.buf), str_addz(&got, "\n");   /* none opened: cwindow's */
+				if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (SPC x x):\nnvim:\n%score:\n%s", k, want.s, got.s);
+				ndlist++;
+				goto next;
+			}
 			int cur = json_get(line, tk, 0, "cur"), pos = json_get(line, tk, 0, "pos");
 			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
 			e.msg[0] = 0;
@@ -528,6 +673,7 @@ int main(int argc, char **argv)
 			free(keys);
 			ndiag++;
 		}
+	next:
 		free(kind);
 		core_free(&e);
 		memset(&e, 0, sizeof e);
@@ -537,8 +683,8 @@ int main(int argc, char **argv)
 	str_free(&got);
 	CHECK(keyed && nlist && indented);
 	str_free(&titles);
-	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp); return 1; }
-	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps and %d renames and code actions as Neovim's, %d completions as cmp's\n",
-	       nloc, ndiag, nhover, nsig, nedit, ncomp);
+	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls + nwsym); return 1; }
+	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists, %d call hierarchies and %d workspace symbol lists as Neovim's, %d completions as cmp's\n",
+	       nloc, ndiag, nhover, nsig, nedit, ndlist, ncalls, nwsym, ncomp);
 	return 0;
 }

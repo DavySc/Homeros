@@ -66,7 +66,7 @@ fixed here: the seat's capabilities arrive in the bind's roundtrip, so a
 listener added after it lost the keyboard (3 of 10 runs failed); and a
 keyboard or pointer that goes away must be released and fetched again.
 
-**measured**: `tests/plants/wl.txt` has 40 plants (frame callback, repeat,
+**measured**: `tests/plants/wl.txt` has 43 plants (frame callback, repeat,
 Backspace, seat listener, clipboard short send, clipboard past max, input
 method text, preedit redraw, scale, size, text cursor, mouse cell, wheel,
 touchpad step, close, changed cells, cursor move, damage, scroll source,
@@ -79,7 +79,7 @@ without the blank before it, ligature in its last cell's colours under
 the cursor, whole glyph in its first cell's colours, earlier cells in the
 colours of the one before the last, a part ending half a cell late, only
 the cursor's own cell coloured per cell, a spill reversed with its symbol,
-a right half not its left half's cell, the second buffer's copy without its pixels, its cursor or its cells); each was run and each fails the test. Copying a scroll against
+a right half not its left half's cell, the second buffer's copy without its pixels, its cursor or its cells, mouse drag, release and leave with the button held); each was run and each fails the test. Copying a scroll against
 its direction has no plant: a row is copied only where the cells it shows
 equal the source's, so the screen stays right and only the copy is lost.
 

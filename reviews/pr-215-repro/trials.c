@@ -118,6 +118,40 @@ int main(int argc, char **argv)
 			if (rand() % 8) { snprintf(f, sizeof f, "cp pristine/%s %s", names[k], g); CHECK(!system(f)); }
 		}
 		printf("fuzz seed %u: %d iterations, %d ended in a message, %d in a picker\n", seed, iters, msgs, pickers);
+	} else if (!strcmp(t, "args2")) {
+		/* :CMake run one two, then :CMake info while it builds: are the arguments kept? */
+		put("A/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nadd_executable(hiA main.cpp)\n");
+		put("A/main.cpp", "#include <cstdio>\n#include <regex>\n#include <iostream>\nstd::regex r(\"a+\");\nint main(int c, char **v) { FILE *f = fopen(\"ran-args\", \"w\"); for (int i = 1; i < c; i++) fprintf(f, \"[%s]\", v[i]); fclose(f); return 1; }\n");
+		CHECK(!core_edit_file(&e, "A/main.cpp", 0));
+		feed(":CMake run one two\r"); spin(20);
+		if (argc > 2) feed(":CMake info\r");
+		for (int i = 0; i < 3000 && stat("A/ran-args", &st); i++) loop_once(10);
+		spin(50); CHECK(!system("echo \"args seen: $(cat A/ran-args)\""));
+		screen("after the run (exit 1: pane stays)");
+	} else if (!strcmp(t, "ccedit")) {
+		proj("A", "hiA", "", "");
+		put("o/x.txt", "");
+		CHECK(!chdir("o") && !core_edit_file(&e, "../A/main.cpp", 0));
+		feed(" mm"); spin(600);
+		feed(" cc\r"); spin(300); makebuf("SPC c c, Enter");
+		feed(" cc --verbose\r"); spin(300); makebuf("SPC c c, ' --verbose' typed after the offered command, Enter");
+	} else if (!strcmp(t, "hide")) {
+		put("o/ask.cpp", "#include <cstdio>\nint main() { char b[200]; std::puts(\"name?\"); while (std::fgets(b, 200, stdin)) std::printf(\"got %s\", b); }\n");
+		CHECK(!core_edit_file(&e, "o/ask.cpp", 0));
+		feed(" mr"); spin(500); screen("SPC m r, program waits");
+		keys_input(&e, KEY_CTRL_DOT, 0); spin(20); screen("Ctrl+.");
+		CHECK(!system("echo \"after Ctrl+.: programs running: $(pgrep -c ask-)\""));
+		keys_input(&e, KEY_CTRL_DOT, 0); spin(100); screen("Ctrl+. again");
+		keys_input(&e, KEY_CTRL_DOT, 0); spin(20);
+		feed(" mr"); spin(500); screen("SPC m r again");
+		CHECK(!system("echo \"programs running: $(pgrep -c ask-)\""));
+	} else if (!strcmp(t, "fast")) {
+		proj("A", "hiA", "", "");
+		CHECK(!core_edit_file(&e, "A/main.cpp", 0));
+		feed(" mr");
+		for (int i = 0; i < 3000 && stat("A/ran-hiA", &st); i++) loop_once(10);
+		spin(100); screen("SPC m r on a program that prints one line and exits 0");
+		printf("terminal shown: %d\n", tools_term());
 	} else if (!strcmp(t, "outdir")) {
 		proj("O", "hiO", "set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)\n", "");
 		CHECK(!core_edit_file(&e, "O/main.cpp", 0));

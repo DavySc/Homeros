@@ -25,17 +25,25 @@ The editor is for one person, so every feature must be one you use, and every li
 
 | Target | Value | Reference measured here |
 | --- | --- | --- |
-| Frame ready after a key (or after the compositor's frame callback, if a key came while waiting) | under 2 ms, p99 | the prototype redraws the whole 1600x1000 window in 0.66 to 1.21 ms on the CPU (measured, review) |
+| Frame ready after a key (or after the compositor's frame callback, if a key came while waiting) | under 2 ms p99; typed letters also under 0.5 ms p50 | the prototype redraws the whole 1600x1000 window in 0.66 to 1.21 ms on the CPU (measured, review); src/wl/test/bench.c on main bf7b5bed, 100 typed letters: p50 0.31 to 0.35 ms, p99 0.48 to 4.0 ms, 2 of 5 runs over 2 ms (measured, 5 runs, headless sway, 2026-12-06); 100 `j` down the same file: p50 1.00 to 1.10 ms, p99 3.9 to 5.4 ms, every run over 2 ms (measured, 4 runs, PR 223's review) |
+| Key to screen, terminal | under 0.75 ms p50, under 2 ms p99, pty included | Homeros p50 0.44 to 0.58 ms, p99 0.98 to 2.77 ms, 2 of 5 runs over 2 ms; my-nvim 1.41 ms, kittymax 2.22 ms; a raw-mode cat 0.26 ms (measured, tools/bench.py, 5 runs, cloud VM, 2026-12-06); a 0.3 ms sleep planted before each flush gave 0.89 ms, so the target catches it |
+| Page down (Ctrl-D) in C, terminal | under 1.5 ms p50, under 3 ms p99 | Homeros p50 0.85 to 1.11 ms, p99 1.42 to 3.36 ms, 2 of 5 runs over 3 ms; my-nvim and kittymax 9.1 ms p50 (measured, tools/bench.py, 5 runs) |
 | Key to screen | within one display refresh | prototype without frame callbacks: p99 16.6 ms on weston pixman, 1.9 ms on weston GL but drawing 1,950 frames for 2,000 keys (review) |
-| First frame committed after start (window) | under 10 ms; on screen at the compositor's next repaint | prototype 5.0 to 5.8 ms committed, on screen 18.0 and 22.6 ms; SDL3 74 to 86 ms committed (measured, review) |
+| First frame committed after start (window) | under 10 ms; on screen at the compositor's next repaint | prototype 5.0 to 5.8 ms committed, on screen 18.0 and 22.6 ms; SDL3 74 to 86 ms committed (measured, review); src/wl/test/bench.c on main bf7b5bed: median 7.85 ms, 7.21 to 11.59, 2 of 5 runs over 10 ms (measured, 2026-12-06) |
+| A file's first line on screen after start, terminal | under 8 ms | Homeros 5.2 ms (4.5 to 6.7), my-nvim 53 ms, kittymax 924 ms (measured, tools/bench.py, 5 runs, warm cache) |
 | Frames drawn that are never shown | 0 | Present.tla: frame callbacks pass, drawing on a free buffer fails with GL compositors and hidden windows |
-| Idle CPU | 0 wake-ups in 20 s with no server running | Neovim 1, Helix 0, Emacs 1, raw Wayland 0, SDL3 7 (measured) |
-| RSS at start, no file | under 15 MB | raw Wayland prototype 10.7 to 11.7 MB without font fallback, Helix 19 MB, my-nvim 30 MB, kittymax 286 MB |
-| RSS with a 100 MB file | under 1.1 x file size + 15 MB | Neovim 135 MB, Helix 130 MB, Emacs 141 MB (measured) |
-| Open a 100 MB file | under 0.3 s | Helix 0.34 s, Neovim 0.45 s (measured, includes tmux); building a ropey rope alone took 0.30 s (review), so this target is at risk |
+| Idle CPU | 0 wake-ups in 20 s with no server running; the one exception is the start screen's animation, which runs for 300 s after it opens, as my-nvim's splash.lua does (your decision, 2026-12-06) | Neovim 1, Helix 0, Emacs 1, raw Wayland 0, SDL3 7 (measured); 2026-12-06 with a file: Homeros 0, my-nvim 704, kittymax 63 context switches; on the start screen Homeros 57, from its animation (measured, tools/bench.py, 5 runs) |
+| RSS at start, no file | under 15 MB in a window, not counting the window's two pixel buffers (the process's shared memory, RssShmem in /proc/PID/status: they grow with the window's size, Davy's decision 2026-12-06), under 10 MB in a terminal | raw Wayland prototype 10.7 to 11.7 MB without font fallback, Helix 19 MB, my-nvim 30 MB, kittymax 286 MB; 2026-12-06: Homeros 7.3 MB in a terminal (my-nvim 31, kittymax 141); in a window under headless sway 21.1 to 21.3 MB, of which the pixel buffers are 8.0 MB, so 13.1 to 13.3 MB without them (measured, 5 runs each) |
+| Editor RSS beside clangd, clangd excluded | under 12 MB | Homeros 9.7 MB, my-nvim 43 MB, kittymax 167 MB (measured, tools/bench.py, 5 runs) |
+| RSS with a 100 MB file | under 1.0 x file size + 16 MB | Neovim 135 MB, Helix 130 MB, Emacs 141 MB (measured); 2026-12-06: Homeros 115 MB, my-nvim 149 MB, kittymax 242 MB (measured, tools/bench.py, 5 runs) |
+| Open a 100 MB file | under 0.2 s | Helix 0.34 s, Neovim 0.45 s (measured, includes tmux); building a ropey rope alone took 0.30 s (review); 2026-12-06, first line on screen: Homeros 0.179 to 0.218 s, 1 of 5 runs over 0.2 s, my-nvim 0.46 s, kittymax 0.51 s (measured, tools/bench.py, 5 runs, warm cache) |
+| Go to definition with clangd, warm | under 2 ms p50, key to screen | Homeros 0.95 ms, my-nvim 7.35 ms, kittymax 6.73 ms (measured, tools/bench.py, 5 runs of 20) |
+| SQL format on save | under 10 ms per 100 lines | Homeros (Bombus, in process) 4.5 to 9.0 ms, my-nvim (sqldiff fmt) 47 to 51 ms, kittymax (sqlfluff) 7.2 to 9.3 s (measured, tools/bench.py, 5 runs) |
 | Edits on a 100 MB file | O(log n) per edit | ropey 50k edits in 0.23 s; flat piece table 2.2 s (measured) |
 | Week agenda over your org files | under 20 ms (hypothesis) | Emacs 0.49 to 0.59 s over 600 headings (measured, review) |
 | Lean server load | never more than one per project | kittymax bug fixed in PR 6 (two servers raced at start-up) |
+
+Your decision of 2026-12-06: kittymax and my-nvim are a floor, not the goal, so where Homeros beats them by a lot the target moves to just above what Homeros measures. The rows dated 2026-12-06 come from that: the terminal rows are measured with tools/bench.py, the window rows with src/wl/test/bench.c, both on a cloud VM; rerun them on your machines before a target is judged there. A target is met when every one of 5 runs meets it, so each cell gives the range across runs, not a figure pooled over them.
 
 In scope since 2026-11-17, by your decision: org-mode, an undo tree, Windows, and a window of its own. The full feature list, derived from my-nvim and kittymax, is FEATURES.md in the design package. Not goals: a plugin or scripting system (configuration is source code; changing it means a rebuild), mail, RSS (your call), macOS, and a GUI toolkit (the editor draws its window itself, see Architecture). Git is in, as an integrated magit (your call).
 
@@ -306,6 +314,40 @@ You will run development as a Claude project, with a coordinator and one thread 
 | 17. Git (magit) | src/git/ | git.h; Git.tla | recorded magit traces (evil-collection keys) reproduced on a scratch repository; a refresh runs at most 5 git processes; reads never take index.lock; Git.tla passes | 10 | 4, 10 |
 | 22. SQL client (moved from 15 by Davy's approved SQL plan, 2026-11-21): our own SQL Server, PostgreSQL and Db2 for i clients on one socket and TLS module, the result grid, catalog and refactors | src/sql/ | sql.h | every value against the server's own text (value oracles), fuzzed wire readers, recorded SSMS behaviour; login and 100k rows no slower than the plan's bake-off | 10 | 4, 10 |
 | 23. Debugger (moved from 15 when Davy said "Do it" to starting it, 2026-11-28; its prototype branch never merges): native, no DAP; Visual Studio's keys, breakpoints and stepping first, C on Windows | src/debug/, its engine thread's side in src/debug/engine/ | debug.h | the six rules of "The one exception" (the queue model checked by TLC, tests under ThreadSanitizer, the directory check with its plant); stepping and breakpoints against Visual Studio's recorded behaviour | 10 | 4, 10 |
+
+What main implements, package by package (README.md has the languages, FEATURES.md each requirement):
+
+<!-- status:packages -->
+Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy's scope decision.
+
+| Package | Directories | State | On main |
+|---|---|---|---|
+| 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
+| 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
+| 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
+| 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
+| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3 |
+| 6. Grid and terminal backend | `src/grid` `src/tty` | built | changed cells in a synchronized update |
+| 7. Fonts and shaping | `src/font` | built | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures |
+| 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
+| 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
+| 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
+| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
+| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
+| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
+| 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
+| 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
+| 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
+| 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
+| 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
+| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
+| 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
+| 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel; Db2 for i runs no queries; no query plans |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
+| 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
+<!-- status:end -->
 
 Rules for the threads, to put in the project instructions: a header changes only through thread 0; a package never edits another package's directory; every merge runs the whole check; each package gets a Fable 5.2 review in its own thread before merging, and the review reproduces what it reports; measurements are recorded with their run count, as here. For a choice where one attempt could lock in the wrong shape (the rope, the Wayland backend, the org parser), two threads build it independently and the better one wins on the package's own checks, which is pstack's arena idea run as threads.
 

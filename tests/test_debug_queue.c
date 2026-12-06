@@ -47,6 +47,16 @@ int main(int argc, char **argv)
 	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	(void)argv;
 	uint32_t total = argc > 2 ? (uint32_t)atoi(argv[2]) : 20000, sent = 0, seq = 0, part = 0, got = 0;
+	/* the edge the stress reaches only by chance: a message that leaves no room for its length
+	   is refused, one that just fits goes in whole */
+	static Queue q;
+	static uint8_t in[QUEUE_BYTES], out[QUEUE_BYTES];
+	for (uint32_t i = 0; i < QUEUE_BYTES; i += 1) in[i] = (uint8_t)(i * 7 + 1);
+	queue_init(&q, 0, 0);
+	uint32_t room = QUEUE_BYTES - 2 * sizeof room - 100;
+	if (!queue_push(&q, in, 100, false) || queue_push(&q, in, room + 1, false) || !queue_push(&q, in + 1, room, false)
+	    || queue_pop(&q, out, sizeof out, false) != 100 || memcmp(out, in, 100) || queue_pop(&q, out, sizeof out, false) != room
+	    || memcmp(out, in + 1, room)) { fprintf(stderr, "a full queue's edge wrong\n"); return 1; }
 	int fd = eventfd(0, EFD_NONBLOCK);
 	queue_init(&cmds, 0, 0);
 	queue_init(&events, wake, &fd);

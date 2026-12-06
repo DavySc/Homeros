@@ -1,0 +1,29 @@
+== line 1
+E   1 Diagnostics:
+W   2 1. C sent first
+    3    a: b.c:5:3: name with colon blank
+E   4    y.h:1:1: second: with colon
+E   5 2. A sent second
+~        line two [c2]
+~        untitled:U-1:10:10:
+~        :2:2: folder
+~     3. B sent third
+== line 2
+W   1 Diagnostics:
+    2 1. same start, sent first
+E   3 2. same start, sent second
+== line 3
+    1 Diagnostics:
+E   2 1. ends at line start
+E   3    z.c:1:70001: big col
+~        漢.h:4:2: 漢 note
+== line 4
+== line 5
+E   1 Diagnostics:
+~     1. rel msg newline
+~        n.c:1:1: one
+~        two
+== line 6
+~     Diagnostics:
+~     1. rel without location range
+~        q.c:3:4: ok
