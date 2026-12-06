@@ -107,7 +107,7 @@ struct LspDoc {
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
 	Set tok;                /* semantic tokens, sev their face */
 	long tokid, tokver;     /* the tokens asked for at tokver; id 0: none pending */
-	long hovid;             /* the hover or signature pending (lsp_locs), cancelled by the next */
+	long hovid;             /* the hover, signature or workspace symbols pending, cancelled by the next */
 	long compid;            /* the completion pending, cancelled by the next */
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
@@ -953,7 +953,8 @@ typedef struct {
 	void *ctx;
 	char *uri;
 	long id, ver;   /* the request's, and the version it was sent at */
-	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2 */
+	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2;
+	                           3 workspace symbols, the last asked only, as a hover */
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
 	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
 } Ask;
@@ -1197,7 +1198,11 @@ static void located(void *ctx, const char *m, size_t n)
 	int ok = m && json_parse(m, n, &tk, &ntk) >= 0, r = ok ? json_get(m, tk, 0, "result") : -1, nv = -1;
 	LspLoc *v = NULL, err = { 0 };
 	nhits = 0;
-	if (w->hover) {
+	if (w->hover == 3) {
+		LspDoc *d = doc_of(w->uri);
+		if (!d || d->hovid != w->id) { ask_free(w); return; }
+		d->hovid = 0;
+	} else if (w->hover) {
 		LspLoc l;
 		int k = hover(w, m, r, &l);
 		if (k > -2) w->loc(w->ctx, &l, k);
@@ -1312,6 +1317,19 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 	if (w->hover) cancel(d, &d->hovid);
 	if (asked(w->calls ? "textDocument/prepareCallHierarchy" : method, located, w)) return -1;
 	if (w->hover) d->hovid = w->id;
+	return 0;
+}
+
+int lsp_symbols(LspDoc *d, const char *query, LspLocFn fn, void *ctx)
+{
+	Ask *w = ask(d, ctx);
+	if (!w) return -1;
+	w->loc = fn; w->hover = 3;
+	q.n = 0;
+	str_lit(&q, "{\"query\":\""); str_addq(&q, query, strlen(query)); str_lit(&q, "\"}");
+	cancel(d, &d->hovid);
+	if (asked("workspace/symbol", located, w)) return -1;
+	d->hovid = w->id;
 	return 0;
 }
 

@@ -457,3 +457,4 @@ keys: grc's empty answer: a message, not the empty quickfix list~test TESTS=lsp_
 keys: grc's error not said (the default handler's)~test TESTS=lsp_locs~~src/keys/keys.c~(k == 2 || k == 3) && v && n < 0~k == 2 && v && n < 0
 keys: grC asks for incoming calls~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'C' ? "callHierarchy/outgoingCalls"~m[2] == 'C' ? "callHierarchy/incomingCalls"
 keys: grc asks for references~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'c' ? "callHierarchy/incomingCalls"~m[2] == 'c' ? "textDocument/references"
+keys: SPC s s opens the snippets~test TESTS=lsp_locs~~src/keys/keys.c~m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS~PICK_SNIPPETS

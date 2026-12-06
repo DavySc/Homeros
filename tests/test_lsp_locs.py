@@ -23,6 +23,9 @@ C-o; the first such case has "caps", what the client said it takes.
 "calls" (grc, grC, from SEED + 5): the items the server names (none,
 one, two, null, an error) and its calls (null, none, an error, several
 ranges each), as "loc"'s key.
+"wsym" (SPC s s, from SEED + 6, N / 10): a query's workspace symbols,
+"list" Neovim's vim.lsp.buf.workspace_symbol(); the server answers the
+file opened last.
 "dlist" (SPC x x, from SEED + 4): diagnostics of every severity and
 some messages of several lines, sent in no order; "qf" the lines of
 Neovim's quickfix window after vim.diagnostic.setqflist()'s items.
@@ -49,7 +52,7 @@ for line in io.lines(IN) do
   vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/m.c'))
   local buf = vim.api.nvim_get_current_buf()
   local r = {}
-  if c.kind == 'loc' or c.kind == 'calls' then
+  if c.kind == 'loc' or c.kind == 'calls' or c.kind == 'wsym' then
     if c.kind == 'loc' then
     local res = vim.json.decode((vim.json.encode(c.result):gsub('ROOT/', vim.uri_from_fname(dir) .. '/')), {luanil = {object = true, array = true}})
     local items
@@ -362,6 +365,24 @@ def gen_calls(r, k):
         c['error'], c['errat'] = 'boom', r.choice(['textDocument/prepareCallHierarchy', c['method']])
     return c
 
+def gen_wsym(r, k):
+    """SPC s s: workspace/symbol's SymbolInformation[] for a query (the
+    picker's list is Neovim's vim.lsp.buf.workspace_symbol() quickfix list,
+    of the kinds snacks keeps)"""
+    c = gen_loc(r, k)
+    files, uri = c['files'], lambda n: 'ROOT/' + urllib.parse.quote(n)
+    res = []
+    for _ in range(r.randint(0, 8)):
+        n = r.choice(NAMES)
+        s = {'name': r.choice(['add', 'main', 'λ', 'twice']), 'kind': r.choice([5, 6, 12, 12, 13, 23, 26]), 'location': {'uri': uri(n), 'range': rng(r, files[n])}}
+        if r.random() < 0.3: s['containerName'] = 'ns'
+        res.append(s)
+    q = r.choice(['a', 'ma', 'x'])
+    c.update(kind='wsym', result=r.choice([res] * 6 + [None]), query=q, method='workspace/symbol',
+             key='<Cmd>lua vim.lsp.buf.workspace_symbol("%s")<CR>' % q)
+    c.pop('error', None)
+    return c
+
 def gen_dlist(r, k):
     """SPC x x: diagnostics of each severity, some messages of several
     lines or with leading blanks, none at the same place"""
@@ -594,6 +615,7 @@ def serve(path, log, nvim):
         if u[-2] == 'sub%20dir': u = uri.rsplit('/', 3)[:-1]
         return cases[int(u[-2])], u[0] + '/' + u[1] + '/'
     ver, run, held, nc = {}, None, None, 0   # each file's version as last told; executeCommand running; a held completion
+    last = None
     def place(x, root, c):
         """an answer with its ROOT/ and the versions it names as now; for
         Neovim a late case's edits name a version as the core's do (it
@@ -624,13 +646,14 @@ def serve(path, log, nvim):
             open(log + '.init', 'w').write(json.dumps({k: t.get(k, {}).get(v) for k, v in [('definition', 'linkSupport'),
                 ('implementation', 'linkSupport'), ('typeDefinition', 'linkSupport'), ('documentSymbol', 'hierarchicalDocumentSymbolSupport')]},
                 sort_keys=True) + '\n')
-            caps = {k: True for k in ('definitionProvider', 'referencesProvider', 'implementationProvider', 'typeDefinitionProvider',
+            caps = {k: True for k in ('workspaceSymbolProvider', 'definitionProvider', 'referencesProvider', 'implementationProvider', 'typeDefinitionProvider',
                                       'documentSymbolProvider', 'hoverProvider', 'renameProvider', 'codeActionProvider', 'callHierarchyProvider')}
             caps.update(textDocumentSync=2, signatureHelpProvider={'triggerCharacters': ['(', ',']}, executeCommandProvider={'commands': ['x.apply']},
                         completionProvider={'triggerCharacters': ['.', '"', '>']})
             send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'capabilities': caps}})
         elif m.get('method') in ('textDocument/didOpen', 'textDocument/didChange'):
             td = p['textDocument']
+            if m['method'] == 'textDocument/didOpen': last = case(td['uri'])   # workspace/symbol names no file
             ver[td['uri']] = td['version']
             c, _ = case(td['uri'])
             if m['method'] == 'textDocument/didChange': continue
@@ -652,7 +675,7 @@ def serve(path, log, nvim):
             run = m['id']
             send({'jsonrpc': '2.0', 'id': 'apply', 'method': 'workspace/applyEdit', 'params': {'edit': place(c['cmdedit'], root, c)}})
         elif 'id' in m and 'method' in m:
-            c, root = case((p.get('textDocument') or p.get('item') or p)['uri'])
+            c, root = case((p.get('textDocument') or p.get('item') or p)['uri']) if 'query' not in p else last
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
             # clangd's: the other file, a URI
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
@@ -719,6 +742,8 @@ def main():
     cases += [gen_dlist(r, k) for k in range(len(cases), len(cases) + n // 2)]
     r = random.Random(seed + 5)
     cases += [gen_calls(r, k) for k in range(len(cases), len(cases) + n // 2)]
+    r = random.Random(seed + 6)
+    cases += [gen_wsym(r, k) for k in range(len(cases), len(cases) + n // 10)]
     out = run_nvim(cases)
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):
