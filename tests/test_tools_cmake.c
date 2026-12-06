@@ -6,6 +6,7 @@
    cmake, ninja and g++ build a project and a file, their errors (a CMake
    one relative to the project) the quickfix list. */
 #include <limits.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -266,29 +267,73 @@ int main(void)
 	until("Compilation finished");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2);
-	/* SPC c c offers it unchanged: Enter runs it in the project, not here */
+	/* SPC c c offers it: Enter runs it in the project, not here, unchanged
+	   or with words added to its end */
 	feed(" cc\r");
 	until("Compilation finished");
-	/* one that ends with 0: its terminal closes by itself */
-	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); return !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
-	feed(" mr");
+	feed(" cc --verbose\r");
+	until("Compilation finished");
+	/* one that ends with 0: its terminal closes by itself; :CMake run's
+	   arguments reach it though another :CMake came during its build */
+	put("e/src/main.cpp", "#include <stdio.h>\nint main(int argc, char **) { FILE *f = fopen(\"ran\", \"a\"); return argc != 3 || !f || fputs(\"x\\n\", f) < 0 || fclose(f); }\n");
+	feed(":CMake run a b\r:CMake info\r");
 	until("Compilation finished");
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 4 || tools_term()); i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4);
-	/* run again while it waits for a line: the older one's end, killed,
-	   leaves the new one's terminal alone, which takes the keys till Enter */
-	put("e/src/main.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); if (!f || fputs(\"x\\n\", f) < 0 || fclose(f)) return 1; for (int c; (c = getchar()) != EOF && c != '\\n';); }\n");
+	/* run again while it waits for a line: the first is stopped, its end
+	   leaves the new one's terminal alone, which takes the keys till Enter;
+	   Ctrl+. goes to the shell, hides, and brings the program back */
+	put("e/src/main.cpp", "#include <stdio.h>\n#include <unistd.h>\nint main(void) { FILE *f = fopen(\"ran\", \"a\"); if (!f || fprintf(f, \"%d\\n\", (int)getpid() % 10) < 0 || fclose(f)) return 1; if (!(f = fopen(\"pids\", \"a\")) || fprintf(f, \"%d\\n\", (int)getpid()) < 0 || fclose(f)) return 1; for (int c; (c = getchar()) != EOF && c != '\\n';); }\n");
 	feed(" mr");
 	until("Compilation finished");
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 6); i++) loop_once(10);
 	tools_cmake(&e, 'r', NULL);
 	for (int i = 0; i < 500 && (stat("e/ran", &st) || st.st_size < 8); i++) loop_once(10);
+	FILE *pf = fopen("e/pids", "r");
+	int pid = 0;
+	CHECK(pf && fscanf(pf, "%d", &pid) == 1 && !fclose(pf) && pid > 0);
+	for (int i = 0; i < 500 && !kill(pid, 0); i++) loop_once(10);
+	CHECK(kill(pid, 0));
 	for (int i = 0; i < 50; i++) loop_once(10);
+	keys_input(&e, KEY_CTRL_DOT, 0);
+	CHECK(tools_term());
+	keys_input(&e, KEY_CTRL_DOT, 0);
+	CHECK(!tools_term());
+	keys_input(&e, KEY_CTRL_DOT, 0);
 	keys_input(&e, 'q', 0);
 	CHECK(tools_term());
 	keys_input(&e, '\r', 0);
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 8);
+	/* F5 with no debugging session, in a C or C++ file, is SPC m d: the
+	   build, then the target and :CMake debug's arguments under the
+	   debugger (here the engine says it is Windows only) */
+	put("e/notes.txt", "");
+	put("e/q.sql", "SELECT 1\n");
+	for (const char *const *f = (const char *const[]){ "e/notes.txt", "e/q.sql", NULL }; *f; f++) {
+		CHECK(!core_edit_file(&e, *f, 0));
+		keys_input(&e, KEY_F5, 0);   /* not in other files; in a .sql one it is SQL's */
+		for (int i = 0; i < 20; i++) loop_once(10);
+		if (!strncmp(e.msg, "debug: ", 7) || (f[1] ? 0 : !strstr(e.msg, "onnect"))) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
+	}
+	CHECK(!core_edit_file(&e, "e/src/main.cpp", 0));
+	for (int k = 0; k < 2; k++) {
+		k ? feed(":CMake debug a  b\r") : keys_input(&e, KEY_F5, 0);
+		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+		snprintf(path, sizeof path, "debug: starting '%s/e/build/src/hi'%s", T, k ? " a  b" : " ");
+		if (strcmp(e.msg, path)) { fprintf(stderr, "F5: %s\n", e.msg); CHECK(0); }
+		for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
+		CHECK(!strcmp(e.msg, "debug: debugging is Windows only for now"));
+	}
+
+	/* :CMake test: the build, then CTest, the rest its arguments */
+	put("e/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nenable_testing()\nadd_subdirectory(src)\n");
+	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\nadd_test(NAME two COMMAND hi a b)\nadd_test(NAME none COMMAND hi)\n");
+	put("e/src/main.cpp", "int main(int argc, char **) { return argc != 3; }\n");
+	feed(":CMake test\r");
+	until("Compilation exited abnormally with code 8");
+	feed(":CMake test -R two\r");
+	until("Compilation finished");
 
 	/* a file outside a project, its name quoted for the shell, into
 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
@@ -317,6 +362,14 @@ int main(void)
 	CHECK(!stat(deep, &st));
 	snprintf(path, sizeof path, "cd '%s/homeros/cpp' && [ $(/bin/ls | /bin/grep -cE '^(it.s a|a%%b|b)-[0-9a-f]{8}$') = 3 ] && [ $(/bin/ls | /bin/grep -c '^w-') = 2 ]", T);
 	CHECK(!system(path));
+	/* and F5 on a file alone builds it, then debugs its binary */
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	CHECK(!tools_term() && !core_edit_file(&e, "r/a%b.cpp", 0));
+	keys_input(&e, KEY_F5, 0);
+	for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+	snprintf(path, sizeof path, "debug: starting '%s/homeros/cpp/a%%b-", T);
+	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
+	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
 
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);

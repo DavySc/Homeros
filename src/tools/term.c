@@ -141,8 +141,9 @@ int term_run(Editor *e, char *const argv[], const char *dir)
 int term_key(Editor *e, int k)
 {
 	char *sh[] = { (char *)proc_shell_path(), NULL };
-	if (k == KEY_CTRL_DOT) {
-		T.open = T.open < 0 && (T.p[0].t || !start(0, sh, NULL, box(e, 0))) ? 0 : -1;
+	if (k == KEY_CTRL_DOT) {   /* hidden, the program's pane while it has one, the shell's, hidden */
+		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;
+		T.open = to || T.p[0].t || !start(0, sh, NULL, box(e, 0)) ? to : -1;
 		return 1;
 	}
 	if (T.open < 0 || k == KEY_RESIZE) return 0;

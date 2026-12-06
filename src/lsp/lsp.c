@@ -107,7 +107,7 @@ struct LspDoc {
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
 	Set tok;                /* semantic tokens, sev their face */
 	long tokid, tokver;     /* the tokens asked for at tokver; id 0: none pending */
-	long hovid;             /* the hover or signature pending (lsp_locs), cancelled by the next */
+	long hovid;             /* the hover, signature or workspace symbols pending, cancelled by the next */
 	long compid;            /* the completion pending, cancelled by the next */
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
@@ -953,7 +953,9 @@ typedef struct {
 	void *ctx;
 	char *uri;
 	long id, ver;   /* the request's, and the version it was sent at */
-	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2 */
+	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2;
+	                           3 workspace symbols, the last asked only, as a hover */
+	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
 	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
 } Ask;
 
@@ -1196,7 +1198,11 @@ static void located(void *ctx, const char *m, size_t n)
 	int ok = m && json_parse(m, n, &tk, &ntk) >= 0, r = ok ? json_get(m, tk, 0, "result") : -1, nv = -1;
 	LspLoc *v = NULL, err = { 0 };
 	nhits = 0;
-	if (w->hover) {
+	if (w->hover == 3) {
+		LspDoc *d = doc_of(w->uri);
+		if (!d || d->hovid != w->id) { ask_free(w); return; }
+		d->hovid = 0;
+	} else if (w->hover) {
 		LspLoc l;
 		int k = hover(w, m, r, &l);
 		if (k > -2) w->loc(w->ctx, &l, k);
@@ -1204,12 +1210,32 @@ static void located(void *ctx, const char *m, size_t n)
 		ask_free(w);
 		return;
 	}
+	if (w->calls > 0) {
+		/* vim.lsp.buf's hierarchy(): the item's calls; of several items
+		   (Neovim's vim.ui.select()) the first, as clangd names one */
+		int it = r >= 0 && tk[r].type == 'a' ? json_at(tk, r, 0) : -1;
+		if (it < 0) w->loc(w->ctx, &(LspLoc){ .text = "No item resolved" }, -1), ask_free(w);
+		else {
+			q.n = 0;
+			str_lit(&q, "{\"item\":"); putraw(&q, m, it); str_lit(&q, "}");
+			w->calls = -w->calls;
+			asked(w->calls == -1 ? "callHierarchy/incomingCalls" : "callHierarchy/outgoingCalls", located, w);
+		}
+		return;
+	}
 	if (ok && r < 0) err.text = failed(m, w->uri);
+	if (w->calls && r >= 0 && tk[r].type != 'a') { ask_free(w); return; }   /* no list for none */
 	if (r >= 0) {
 		/* a Location, Location[], LocationLink[], a symbol list, or
 		   switchSourceHeader's URI */
 		int one = tk[r].type == 'o', e0 = one ? r : json_at(tk, r, 0), sym = e0 >= 0 && json_get(m, tk, e0, "name") >= 0;
-		if (tk[r].type == 's') hit(str(m, r), (Pos){ (size_t)-1, 0 }, NULL);
+		if (w->calls)   /* make_call_hierarchy_handler(): each range named by its function, the caller's file or this */
+			for (int k = 0, c; (c = json_at(tk, r, k)) >= 0; k++) {
+				int f = json_get(m, tk, c, w->calls == -1 ? "from" : "to"), g = json_get(m, tk, c, "fromRanges");
+				for (int j = 0, x; (x = json_at(tk, g, j)) >= 0; j++)
+					hit(w->calls == -1 ? str(m, json_get(m, tk, f, "uri")) : strdup(w->uri), start_of(m, x), str(m, json_get(m, tk, f, "name")));
+			}
+		else if (tk[r].type == 's') hit(str(m, r), (Pos){ (size_t)-1, 0 }, NULL);
 		else if (sym) symbols(m, r, w->uri);
 		/* a Location alone: none for references (vim.lsp.buf.references()
 		   takes a list) */
@@ -1233,6 +1259,8 @@ static void located(void *ctx, const char *m, size_t n)
 		Hit *h = &hits[i];
 		char *f = lsp_fname(h->uri);
 		if (!f) { free(h->text); free(h->uri); continue; }
+		/* a call's column is the server's, taken as the byte */
+		if (w->calls) { v[nv++] = (LspLoc){ f, h->text, h->p.l, h->p.c, 0, 0 }; free(h->uri); continue; }
 		if (!at || strcmp(at, h->uri)) {
 			free(data); data = NULL; dn = 0;
 			d = doc_of(h->uri);
@@ -1273,7 +1301,8 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 {
 	Ask *w = ask(d, ctx);
 	if (!w) return -1;
-	w->loc = fn; w->sort = !tag;
+	w->calls = !strncmp(method, "callHierarchy/", 14) ? 1 + (method[14] == 'o') : 0;
+	w->loc = fn; w->sort = !tag && !w->calls;
 	w->one = strcmp(method, "textDocument/references") != 0;
 	w->hover = !strcmp(method, "textDocument/hover") ? 1 : !strcmp(method, "textDocument/signatureHelp") ? 2 : 0;
 	q.n = 0;
@@ -1286,8 +1315,21 @@ int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, vo
 	}
 	/* DESIGN.md: a new hover cancels the last, whose reply is dropped */
 	if (w->hover) cancel(d, &d->hovid);
-	if (asked(method, located, w)) return -1;
+	if (asked(w->calls ? "textDocument/prepareCallHierarchy" : method, located, w)) return -1;
 	if (w->hover) d->hovid = w->id;
+	return 0;
+}
+
+int lsp_symbols(LspDoc *d, const char *query, LspLocFn fn, void *ctx)
+{
+	Ask *w = ask(d, ctx);
+	if (!w) return -1;
+	w->loc = fn; w->hover = 3;
+	q.n = 0;
+	str_lit(&q, "{\"query\":\""); str_addq(&q, query, strlen(query)); str_lit(&q, "\"}");
+	cancel(d, &d->hovid);
+	if (asked("workspace/symbol", located, w)) return -1;
+	d->hovid = w->id;
 	return 0;
 }
 

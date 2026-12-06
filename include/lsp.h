@@ -99,8 +99,18 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
    answers as hover does, its text the active signature as
    convert_signature_help_to_markdown_lines() makes it (under
    signature_help()'s title when there are several), a and z its active
-   parameter.  0 asked, -1 no server. */
+   parameter.  callHierarchy/incomingCalls and outgoingCalls
+   (vim.lsp.buf.incoming_calls(), outgoing_calls()): asked of the item
+   textDocument/prepareCallHierarchy names at pos (the first of several),
+   each call's ranges in the server's order, text the function's name,
+   col the server's character (make_call_hierarchy_handler()); an item
+   that is none is v->text "No item resolved" with n -1, a null list
+   no call of fn.  0 asked, -1 no server. */
 int lsp_locs(LspDoc *d, const char *method, size_t pos, int tag, LspLocFn fn, void *ctx);
+/* workspace/symbol for query (snacks' lsp_workspace_symbols, live): the
+   symbols as lsp_locs gives documentSymbol's, in the server's order; an
+   answer to an earlier ask is dropped.  0 asked, -1 no server. */
+int lsp_symbols(LspDoc *d, const char *query, LspLocFn fn, void *ctx);
 
 /* A TextEdit a server asks for: in file path, from line l, UTF-16 column
    c to line el, column ec (as the text was when the server answered)
