@@ -166,7 +166,7 @@ cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~
 cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
 cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
 cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
-cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) {~	if (0) {
+cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) {~	if (0) {
 make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~			int rel = M.dir && !path_abs(s + f);~			int rel = 0;
 make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);
 cmake: the oldest index-*.json read, not the newest~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, idx) > 0~(!*idx || strcmp(de->d_name, idx) < 0)
