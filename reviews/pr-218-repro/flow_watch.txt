@@ -1,0 +1,22 @@
+# tests/watch.py as a flow
+$ printf 'hello\n' > a.txt && printf 'hello\n' > b.txt
+start a.txt
+see hello
+keys j
+$ printf 'outside\n' >> a.txt && sleep 0.8
+keys x
+see W11
+keys <CR>:q!<CR>
+end
+start
+see Recent Files
+keys f
+see b.txt
+keys b.txt<CR>
+see hello
+keys j
+$ printf 'outside\n' >> b.txt && sleep 0.8
+keys x
+see W11
+keys <CR>:q!<CR>
+end

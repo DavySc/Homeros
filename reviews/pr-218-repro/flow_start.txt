@@ -1,0 +1,22 @@
+# requirements (design/FEATURES.md): F7.2
+# tests/start.py as a flow
+$ printf 'alpha\n' > alpha.txt
+start alpha.txt
+see alpha
+keys :Dashboard<CR>
+see Recent Files
+see loaded in
+not loaded in 0.0ms
+keys n<Esc><Space>D
+see Recent Files
+not loaded in 0.0ms
+keys q
+end
+start
+see Recent Files
+keys <Space>
+see +toggle
+keys <Esc>r
+see alpha.txt
+keys <Esc><Esc>q
+end
