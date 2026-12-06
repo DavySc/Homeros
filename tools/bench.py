@@ -478,6 +478,8 @@ def wtype(keys):
         subprocess.run(["wtype"] + args); time.sleep(0.3)
 
 def t_window(argv, d, n=100):
+    sock = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), os.environ.get("WAYLAND_DISPLAY", "-"))
+    if not os.path.exists(sock): raise RuntimeError("no Wayland compositor at " + sock)
     text_file(os.path.join(d, "a.txt"), 200)
     log = os.path.join(d, "wl.log")
     old, new = wl_now()
