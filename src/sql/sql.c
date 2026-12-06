@@ -73,9 +73,11 @@ static void *W;
 static Sess **S;
 static size_t nS;
 
+/* nr's session or the one whose results nr is; a query's own comes before its
+   :Compare runs' (sql_compare makes it first), which share its nr */
 static Sess *sess(int nr, int make)
 {
-	for (size_t i = 0; i < nS; i++) if ((S[i]->nr == nr && !S[i]->cmp) || S[i]->res == nr) return S[i];
+	for (size_t i = 0; i < nS; i++) if (S[i]->nr == nr || S[i]->res == nr) return S[i];
 	Sess **s = make ? realloc(S, (nS + 1) * sizeof *S) : NULL;
 	if (!s || !(s[nS] = calloc(1, sizeof **s))) { S = s ? s : S; return NULL; }
 	S = s;
@@ -258,7 +260,7 @@ static void take(void *ctx, char *p, size_t n)
 	int r = 0;
 	if (m == 0xFF && s->in) {
 		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);
-		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && !s->cmp && lay(s, 1));
+		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && lay(s, 1));
 	} else if (m == 0xFE) {
 		int k = 1, *w;
 		for (size_t i = 1; i < n; i++) k += p[i] == '\t';
@@ -281,7 +283,7 @@ static void put(Sess *s, const char *p, size_t n)
 	s->o.n = s->lo = 0, s->at = text_len(b->text), s->line = text_lines(b->text);
 	int r = (s->cmp && !s->fix && str_add(&s->raw, p, n)) || str_lines(&s->part, p, n, take, s);
 	if (!r && s->in && !s->q.n) r = endset(s);   /* the run is over */
-	else if (!r && s->in == 1 && !s->cmp && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);
+	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);
 	if (r) core_msg(E, "sql: out of memory (the results are cut)");
 	if (s->o.n) core_buf_append(E, b, s->o.s, s->o.n);
 }
@@ -979,6 +981,16 @@ static int own(const char *name)
 	return 0;
 }
 
+/* name's connection into c: a line's, else a host that answers; a name
+   neither leaves the connection as it was (PR 207's review).  0 ok, -1 msg set. */
+static int named(const char *name, Spec *c)
+{
+	char why[256];
+	if (lookup(name, NULL, c, NULL)) return -1;
+	if (c->bare && net_known(c->host, why, sizeof why)) { core_msg(E, "sql: %s: no line names it, and as a host: %s", c->name, why); return -1; }
+	return 0;
+}
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
@@ -993,10 +1005,7 @@ int sql_connect(Editor *e, const char *name)
 	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
-	char why[256];
-	if (lookup(name, NULL, &c, NULL)) return -1;
-	/* a name no line has and no host answers: the connection stays (PR 207's review) */
-	if (c.bare && net_known(c.host, why, sizeof why)) { core_msg(e, "sql: %s: no line names it, and as a host: %s", c.name, why); return -1; }
+	if (named(name, &c)) return -1;
 	size_t bl = strcspn(c.name, "/");
 	const char *h = c.bare ? known(c.name, bl) : NULL;
 	if (h) *(char *)h = c.trust ? 'T' : '-';
@@ -1034,12 +1043,10 @@ int sql_compare(Editor *e, const char *names)
 	for (int i = 0; i < n; i++) {   /* each connection's session, its own beside the query's */
 		Sess *s = NULL;
 		Spec c;
-		char why[256];
 		for (size_t j = 0; j < nS && !s; j++) if (S[j]->nr == qb->nr && S[j]->cmp == i + 1) s = S[j];
 		if (!s && (s = sess(-1, 1))) s->nr = qb->nr, s->cmp = i + 1;
 		if (!s) { core_msg(e, "sql: out of memory"); return -1; }
-		if (lookup(nm[i], NULL, &c, NULL)) return -1;
-		if (c.bare && net_known(c.host, why, sizeof why)) { core_msg(e, "sql: %s: no line names it, and as a host: %s", c.name, why); return -1; }
+		if (named(nm[i], &c)) return -1;
 		if (strcmp(s->spec.name, c.name)) drop(s);
 		s->spec = c, s->vars.n = 0;
 		if (str_add(&s->vars, m->vars.s, m->vars.n)) { core_msg(e, "sql: out of memory"); return -1; }   /* the query's :Declare values */

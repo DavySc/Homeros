@@ -446,6 +446,9 @@ int main(void)
 	CHECK(strstr(c1->status, "12 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, "3 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
 	CHECK(!strncmp(text_of(c1), "   \xe2\x94\x82 d     \n", 14) && strstr(text_of(c1), "\n12 \xe2\x94\x82 master\n"));
 	CHECK(!strncmp(text_of(c2), "   \xe2\x94\x82 d     \n", 14) && strstr(text_of(c2), "\n 3 \xe2\x94\x82 hcs\n(3 rows)\n") && strstr(text_of(c2), "Completion time"));
+	CHECK(!sql_compare(&e, "ms cs") && nwins() == 3 && e.wins->next->buf == c1);   /* again: the same results, this run's alone */
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)"));
 	CHECK(!core_win_goto(&e, 'w', 2) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 3) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);
