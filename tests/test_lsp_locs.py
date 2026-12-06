@@ -20,6 +20,12 @@ last, then "list" the quickfix or location list's [file, line, col,
 text] (file relative to the current directory) and "row" the cursor in
 it, or "at" the file, line and column after the key and "back" after
 C-o; the first such case has "caps", what the client said it takes.
+"calls" (grc, grC, from SEED + 5): the items the server names (none,
+one, two, null, an error) and its calls (null, none, an error, several
+ranges each), as "loc"'s key.
+"dlist" (SPC x x, from SEED + 4): diagnostics of every severity and
+some messages of several lines, sent in no order; "qf" the lines of
+Neovim's quickfix window after vim.diagnostic.setqflist()'s items.
 "diag": a text, diagnostics [a, z) as lsp.h keeps them, the cursor, keys
 from Neovim's default maps ("]d" "[d" with a count, "]D" "[D"); "pos"
 the cursor after them, "back" after C-o and "more" 0 when Neovim said
@@ -43,7 +49,8 @@ for line in io.lines(IN) do
   vim.cmd('silent edit ' .. vim.fn.fnameescape(dir .. '/m.c'))
   local buf = vim.api.nvim_get_current_buf()
   local r = {}
-  if c.kind == 'loc' then
+  if c.kind == 'loc' or c.kind == 'calls' then
+    if c.kind == 'loc' then
     local res = vim.json.decode((vim.json.encode(c.result):gsub('ROOT/', vim.uri_from_fname(dir) .. '/')), {luanil = {object = true, array = true}})
     local items
     if type(res) ~= 'table' or vim.tbl_isempty(res) then items = {}
@@ -58,19 +65,25 @@ for line in io.lines(IN) do
     for _, it in ipairs(items) do
       r.items[#r.items + 1] = {it.filename:sub(#dir + 2), it.lnum, it.col, it.text}
     end
+    end
     -- the key, against this file as the server (it logs what it is asked),
     -- named as the core names one: its program's name
     if client then vim.lsp.buf_attach_client(buf, client)
     else
       vim.keymap.set('n', 'gd', vim.lsp.buf.definition)   -- Davy's
+      vim.keymap.set('n', 'grc', vim.lsp.buf.incoming_calls)
+      vim.keymap.set('n', 'grC', vim.lsp.buf.outgoing_calls)
       client = vim.lsp.start({ name = 'python3', cmd = { 'python3', PY, '--serve', IN, LOG, 'nvim' }, root_dir = ROOT }) end
     vim.wait(5000, function() return vim.lsp.buf_is_attached(buf, client) and vim.lsp.get_client_by_id(client).initialized end)
     if not caps then caps = vim.fn.readfile(LOG .. '.init')[1]; r.caps = caps end
     vim.api.nvim_win_set_cursor(0, {c.cur[1] + 1, c.cur[2]})
     vim.cmd('messages clear | clearjumps')
     local n0 = #vim.fn.readfile(LOG)
+    local sel = vim.ui.select   -- of several items the first, as the core takes it
+    if type(c.prep) == 'table' and #c.prep > 1 then vim.ui.select = function(it, _, f) f(it[1]) end end
     local ok, err = pcall(vim.api.nvim_feedkeys, vim.api.nvim_replace_termcodes(c.key, true, false, true), 'x', false)
     vim.wait(5000, function() return next(vim.lsp.get_client_by_id(client).requests) == nil end)
+    vim.ui.select = sel
     vim.wait(20)
     r.req = {}
     for i, l in ipairs(vim.fn.readfile(LOG)) do if i > n0 then r.req[#r.req + 1] = l end end
@@ -182,6 +195,15 @@ for line in io.lines(IN) do
     vim.cmd('silent! undo')
     r.undone = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
   elseif c.kind == 'comp' then   -- cmp's, not in Neovim: the case says what it wants
+  elseif c.kind == 'dlist' then   -- the quickfix window of this file's diagnostics, as setqflist() fills it
+    local ns = vim.api.nvim_create_namespace('t')
+    vim.diagnostic.reset(ns, buf)
+    vim.diagnostic.set(ns, buf, c.nd)
+    vim.fn.setqflist(vim.diagnostic.toqflist(vim.diagnostic.get(buf)), 'r')
+    vim.cmd('copen')
+    r.qf = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    vim.cmd('cclose')
+    vim.diagnostic.reset(ns, buf)
   else
     local ns = vim.api.nvim_create_namespace('t')
     vim.diagnostic.reset(ns, buf)
@@ -310,6 +332,47 @@ def gen_diag(r, k):
         (l, c), (el, ec) = lc(b, a), lc(b, z)
         nd.append({'lnum': l, 'col': c, 'end_lnum': el, 'end_col': ec, 'severity': 1, 'message': 'm'})
     return {'k': k, 'kind': 'diag', 'files': {'m.c': t}, 'diags': ds, 'nd': nd, 'cur': [cl, cc], 'keys': keys}
+
+def gen_calls(r, k):
+    """grc and grC: prepareCallHierarchy's items, then the calls of the
+    first (of several, vim.ui.select() made to pick the first, as the
+    core does), from (incoming) another file or to (outgoing) this one"""
+    c = gen_loc(r, k)
+    files, uri = c['files'], lambda n: 'ROOT/' + urllib.parse.quote(n)
+    def item():
+        n = GONE if r.random() < 0.05 else r.choice(NAMES)
+        it = {'name': r.choice(['add', 'main', 'λ', 'twice']), 'kind': 12, 'uri': uri(n), 'range': rng(r, files.get(n, '')),
+              'selectionRange': rng(r, files.get(n, ''))}
+        if r.random() < 0.5: it['detail'] = 'int (int)'
+        if r.random() < 0.5: it['data'] = 'ID%d' % r.randrange(99)   # clangd's
+        return it
+    out = r.random() < 0.5
+    prep = r.choice([[item()]] * 6 + [None, [], [item(), item()]])
+    res = r.choice([None, []] + ['calls'] * 6)
+    if res == 'calls':
+        res = []
+        for _ in range(r.randint(1, 4)):
+            it = item()
+            on = files['m.c'] if out else files.get(urllib.parse.unquote(it['uri'][5:]), '')
+            res.append({'to' if out else 'from': it, 'fromRanges': [rng(r, on) for _ in range(r.randint(0, 3))]})
+    c.update(kind='calls', prep=prep, result=res, key='grC' if out else 'grc',
+             method='callHierarchy/' + ('outgoing' if out else 'incoming') + 'Calls')
+    c.pop('error', None)
+    if r.random() < 0.15:   # the server's answer to one of the two an error
+        c['error'], c['errat'] = 'boom', r.choice(['textDocument/prepareCallHierarchy', c['method']])
+    return c
+
+def gen_dlist(r, k):
+    """SPC x x: diagnostics of each severity, some messages of several
+    lines or with leading blanks, none at the same place"""
+    c = gen_diag(r, k)
+    msgs = ['m', '  lead', 'two\nlines', 'a\n\n   b\n', 'tab\tin', 'é 漢字']
+    for d in c['nd']: d['severity'], d['message'] = r.randint(1, 4), r.choice(msgs)
+    both = list(zip(c['diags'], c['nd']))   # the server's order is not the list's
+    r.shuffle(both)
+    c['diags'], c['nd'] = [d for d, _ in both], [n for _, n in both]
+    del c['keys'], c['cur']
+    return dict(c, kind='dlist')
 
 def md(r):
     """hover's Markdown: headings, blank lines in a row, thematic breaks,
@@ -562,7 +625,7 @@ def serve(path, log, nvim):
                 ('implementation', 'linkSupport'), ('typeDefinition', 'linkSupport'), ('documentSymbol', 'hierarchicalDocumentSymbolSupport')]},
                 sort_keys=True) + '\n')
             caps = {k: True for k in ('definitionProvider', 'referencesProvider', 'implementationProvider', 'typeDefinitionProvider',
-                                      'documentSymbolProvider', 'hoverProvider', 'renameProvider', 'codeActionProvider')}
+                                      'documentSymbolProvider', 'hoverProvider', 'renameProvider', 'codeActionProvider', 'callHierarchyProvider')}
             caps.update(textDocumentSync=2, signatureHelpProvider={'triggerCharacters': ['(', ',']}, executeCommandProvider={'commands': ['x.apply']},
                         completionProvider={'triggerCharacters': ['.', '"', '>']})
             send({'jsonrpc': '2.0', 'id': m['id'], 'result': {'capabilities': caps}})
@@ -574,12 +637,12 @@ def serve(path, log, nvim):
             if c.get('diags') and c['kind'] == 'edit':
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'], 'diagnostics': c['diags']}})
-            if c['kind'] == 'diag':
+            if c['kind'] in ('diag', 'dlist'):
                 b = c['files']['m.c'].encode()
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'],
-                    'diagnostics': [{'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': 1, 'message': 'm'}
-                                    for a, z in c['diags']]}})
+                    'diagnostics': [{'range': {'start': u16(b, a), 'end': u16(b, z)}, 'severity': c.get('sev', [1] * len(c['diags']))[i],
+                                     'message': c.get('msg', ['m'] * len(c['diags']))[i]} for i, (a, z) in enumerate(c['diags'])]}})
         elif m.get('id') == 'apply' and 'method' not in m:   # the client's answer to applyEdit, then the command's
             with open(log, 'a') as f: f.write(json.dumps(['applyEdit answered', m.get('result')], sort_keys=True) + '\n')
             send({'jsonrpc': '2.0', 'id': run, 'result': None})
@@ -589,10 +652,11 @@ def serve(path, log, nvim):
             run = m['id']
             send({'jsonrpc': '2.0', 'id': 'apply', 'method': 'workspace/applyEdit', 'params': {'edit': place(c['cmdedit'], root, c)}})
         elif 'id' in m and 'method' in m:
-            c, root = case((p.get('textDocument') or p)['uri'])
+            c, root = case((p.get('textDocument') or p.get('item') or p)['uri'])
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
             # clangd's: the other file, a URI
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
+                place(c['prep'], root, c) if m['method'] == 'textDocument/prepareCallHierarchy' else \
                 c['by_line'][p['position']['line']] if 'by_line' in c else \
                 place(c.get('result'), root, c)
             # hold: the first completion answered after the nreq-th, with
@@ -600,7 +664,7 @@ def serve(path, log, nvim):
             if c.get('hold') and m['method'] == 'textDocument/completion':
                 nc += 1
                 if nc == 1: held = m['id']; continue
-            send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c else
+            send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c and c.get('errat', m['method']) == m['method'] else
                  {'jsonrpc': '2.0', 'id': m['id'], 'result': res})
             if c.get('hold') and nc == c['nreq']: send({'jsonrpc': '2.0', 'id': held, 'result': c['hold']})
 
@@ -651,9 +715,14 @@ def main():
     r = random.Random(seed + 3)
     cases += [gen_edit(r, k) for k in range(len(cases), len(cases) + n)]
     cases += [dict(c, k=len(cases) + i, kind='comp') for i, c in enumerate(comps())]
+    r = random.Random(seed + 4)
+    cases += [gen_dlist(r, k) for k in range(len(cases), len(cases) + n // 2)]
+    r = random.Random(seed + 5)
+    cases += [gen_calls(r, k) for k in range(len(cases), len(cases) + n // 2)]
     out = run_nvim(cases)
     with open(a[a.index('--record') + 1], 'w') as f:
         for c, o in zip(cases, out):
+            if c['kind'] == 'dlist': c['sev'], c['msg'] = [d['severity'] for d in c['nd']], [d['message'] for d in c['nd']]
             c.pop('nd', None)
             c.update(o)
             f.write(json.dumps(c, ensure_ascii=False) + '\n')

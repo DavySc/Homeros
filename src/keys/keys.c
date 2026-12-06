@@ -20,6 +20,7 @@
 #include "snip.h"
 #include "racket.h"
 #include "sql.h"
+#include "str.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -146,9 +147,11 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
+	{ " x", "+diagnostics" }, { " xx", "Diagnostics (Trouble)" },
 	{ "-", "Open parent directory (oil)" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
+	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
 	{ "grn", "vim.lsp.buf.rename()" }, { "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
 };
@@ -170,11 +173,12 @@ static int usable(const char *m)
    tag jump takes the first match; none or no server: the tag not found),
    gd (Davy's: vim.lsp.buf.definition()) and SPC m a (clangd's switch between source and header): what the
    server says about the cursor goes to tools_locs, a list for references
-   and symbols; an error answer is none (vim.lsp.buf's get_locations()
-   reads only results), but for symbols (the default handler's); K's
+   and symbols, always one for calls (grc, grC: the quickfix list even
+   empty); an error answer is none (vim.lsp.buf's get_locations()
+   reads only results), but for symbols and calls (the default handler's); K's
    hover to the float, while the cursor is where K was typed
    (ctx_is_valid(); lsp_locs drops a hover the next K cancelled) */
-static const char *const what[] = { "locations", "references", "document symbols", "locations", "hover", "signature help" };
+static const char *const what[] = { "locations", "references", "document symbols", "calls", "locations", "hover", "signature help" };
 static void unsupported(const char *method);
 static char tagname[256];
 static struct { Buf *b; size_t line, col; } asked;
@@ -182,19 +186,19 @@ static struct { Buf *b; size_t line, col; } asked;
 static void found(void *ctx, const LspLoc *v, int n)
 {
 	int k = (int)((const char *const *)ctx - what);
-	if (k >= 4 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
-	if (k >= 4 && n > 0) {
+	if (k >= 5 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
+	if (k >= 5 && n > 0) {
 		/* the active parameter in LspSignatureActiveParameter */
 		size_t len = strlen(v->text);
 		unsigned char *f = v->a < v->z && v->z <= len ? calloc(len, 1) : NULL;
 		if (f) memset(f + v->a, FACE_LSP_SIG_ACTIVE, v->z - v->a);
 		core_float(E, v->text, len, (int)v->line, f);
 		free(f);
-	} else if (k >= 4) core_msg(E, n < 0 ? k == 4 ? "No information available" : "No signature help available" : "Empty hover response");
-	else if (k == 3 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
-	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);
-	else if (n <= 0) core_msg(E, "No %s found", what[k]);
-	else if (k < 3) tools_locs(E, v, n, k > 0);
+	} else if (k >= 5) core_msg(E, n < 0 ? k == 5 ? "No information available" : "No signature help available" : "Empty hover response");
+	else if (k == 4 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
+	else if ((k == 2 || k == 3) && v && n < 0) core_msg(E, "%s", v->text);
+	else if (n < 0 || (n == 0 && k != 3)) core_msg(E, "No %s found", what[k]);
+	else if (k < 4) tools_locs(E, v, n, k > 0);
 	else if (stat(v->path, &(struct stat){ 0 })) core_msg(E, "E429: File \"%s\" does not exist", v->path);
 	else {
 		/* jumpto_tag(): the place's pattern /\%l\%c/ not in the file as
@@ -226,14 +230,47 @@ static void found(void *ctx, const LspLoc *v, int n)
 
 void lsp_go(const char *method, const char *tag)
 {
-	int k = tag ? 3 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
-	      : !strcmp(method, "textDocument/hover") ? 4 : !strcmp(method, "textDocument/signatureHelp") ? 5 : 0;
-	if (k >= 4) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	int k = tag ? 4 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
+	      : !strncmp(method, "callHierarchy/", 14) ? 3 : !strcmp(method, "textDocument/hover") ? 5 : !strcmp(method, "textDocument/signatureHelp") ? 6 : 0;
+	if (k >= 5) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
 	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
 	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
-		if (tag) found((void *)(what + 3), NULL, 0);
+		if (tag) found((void *)(what + 4), NULL, 0);
 		else unsupported(method);
 	}
+}
+
+/* SPC x x (Davy's Trouble diagnostics): every open file's diagnostics as
+   the quickfix list, as vim.diagnostic.setqflist() makes it (toqflist():
+   by buffer, then place, as lsp.h keeps them), each message after its
+   type's word as a compiler writes it ("error: "), its lines joined
+   (qf_fmt_text()) and its leading blanks left out (skipwhite()) */
+static void diag_list(Editor *e)
+{
+	static const char *const type[] = { "error", "warning", "info", "note" };
+	LspLoc *v = NULL;
+	Str t = { 0 };
+	int n = 0;
+	for (Buf *b = e->bufs; b; b = b->next) {
+		int nd;
+		const LspDiag *d = lsp_diags(b->lsp, &nd);
+		LspLoc *w = nd ? realloc(v, (size_t)(n + nd) * sizeof *v) : v;
+		if (!w) break;
+		v = w;
+		for (int i = 0; i < nd; i++, n++) {
+			size_t l = text_line_of(b->text, d[i].a);
+			v[n] = (LspLoc){ .path = b->full, .line = l, .col = d[i].a - text_line_start(b->text, l), .a = t.n };
+			str_addf(&t, "%s: ", type[d[i].sev >= 1 && d[i].sev <= 4 ? d[i].sev - 1 : 0]);
+			for (const char *m = d[i].msg + strspn(d[i].msg, " \t"); *m; m++)
+				if (*m != '\n') str_add(&t, m, 1);
+				else for (str_add(&t, " ", 1); m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}
+			str_add(&t, "", 1);
+		}
+	}
+	for (int i = 0; i < n && t.s; i++) v[i].text = t.s + v[i].a, v[i].a = 0;
+	tools_locs(e, v, t.s ? n : 0, 1);
+	free(v);
+	str_free(&t);
 }
 
 /* vim.lsp.util.apply_workspace_edit() (lsp.h's lsp_apply): a file's edits
@@ -561,6 +598,7 @@ static int map(Editor *e, int k)
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
 			       : m[2] == 'i' ? "textDocument/implementation" : m[2] == 't' ? "textDocument/typeDefinition"
+			       : m[2] == 'c' ? "callHierarchy/incomingCalls" : m[2] == 'C' ? "callHierarchy/outgoingCalls"
 			       : "textDocument/switchSourceHeader", NULL);
 			return 1;
 		}
@@ -589,6 +627,7 @@ static int map(Editor *e, int k)
 			break;
 		case 's': tools_pick(e, PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
+		case 'x': diag_list(e); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':

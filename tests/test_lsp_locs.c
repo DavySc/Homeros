@@ -1,6 +1,6 @@
 /* requirements (design/FEATURES.md): F2.2 */
 /* Package 13 and its keys: the places a server names (lsp_locs), the keys
-   that ask for them (C-] grr gri grt gO: what the server is asked, what is
+   that ask for them (C-] grr gri grt gO, and grc grC for calls: what the server is asked, what is
    said, the list or the jump and C-o back) and the diagnostic jumps ("]d"
    "[d" "]D" "[D", C-o back) and K's float, against what Neovim made of the same answers
    and diagnostics (tests/test_lsp_locs.py recorded them; it is also the
@@ -265,7 +265,7 @@ int main(int argc, char **argv)
 	CHECK(o && !fclose(o) && (o = fopen(logf, "w")) && !fclose(o));
 	FILE *f = fopen(path, "r");
 	CHECK(f && !chdir(dir));   /* Neovim's: names in lists relative to it */
-	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0;
+	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0, ndlist = 0, ncalls = 0;
 	Str want = { 0 };
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
@@ -307,6 +307,9 @@ int main(int argc, char **argv)
 			if (!keyed && res >= 0 && tk[res].type == 'a' && tk[it].n > 0 && json_get(line, tk, 0, "error") < 0) keyed_case(&e);
 			free(m);
 			nloc++;
+		} else if (!strcmp(kind, "calls")) {   /* grc, grC: what loc's key is checked for */
+			bad += key_case(&e, line);
+			ncalls++;
 		} else if (!strcmp(kind, "hover")) {
 			/* the float's lines and place, or the message */
 			int cur = json_get(line, tk, 0, "cur"), at = json_get(line, tk, 0, "at"), ls = json_get(line, tk, 0, "lines");
@@ -511,6 +514,29 @@ int main(int argc, char **argv)
 			int d = json_get(line, tk, 0, "diags"), have = 0, nd = tk[d].n;
 			for (int t = 0; t < 1000 && have < nd; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
 			CHECK(have == nd);
+			if (!strcmp(kind, "dlist")) {
+				/* SPC x x: Neovim's quickfix window "file|l col c[-e] type| text" as
+				   the list's "file:l:c: type: text" */
+				int qf = json_get(line, tk, 0, "qf");
+				want.n = 0;
+				str_add(&want, "", 0);
+				for (int i = 0, x; (x = json_at(tk, qf, i)) >= 0; i++) {
+					char *q = str(line, x), *b = strchr(q, '|'), *t = b ? strchr(b + 1, '|') : NULL;
+					if (!*q) { free(q); continue; }   /* an empty list's window */
+					char *cl = b ? strstr(b, " col ") : NULL, *ty = t;   /* "l[-el] col c[-ec] type" */
+					CHECK(cl && t);
+					while (ty[-1] != ' ') ty--;
+					str_addf(&want, "%.*s:%ld:%ld: %.*s: %s\n", (int)(b - q), q, strtol(b + 1, NULL, 10), strtol(cl + 5, NULL, 10), (int)(t - ty), ty, t + 2);
+					free(q);
+				}
+				type(&e, " xx", 0);
+				got.n = 0;
+				text_of(&got, e.buf);
+				if (got.n) str_addz(&got, "\n");
+				if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (SPC x x):\nnvim:\n%score:\n%s", k, want.s, got.s);
+				ndlist++;
+				goto next;
+			}
 			int cur = json_get(line, tk, 0, "cur"), pos = json_get(line, tk, 0, "pos");
 			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
 			e.msg[0] = 0;
@@ -528,6 +554,7 @@ int main(int argc, char **argv)
 			free(keys);
 			ndiag++;
 		}
+	next:
 		free(kind);
 		core_free(&e);
 		memset(&e, 0, sizeof e);
@@ -537,8 +564,8 @@ int main(int argc, char **argv)
 	str_free(&got);
 	CHECK(keyed && nlist && indented);
 	str_free(&titles);
-	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp); return 1; }
-	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps and %d renames and code actions as Neovim's, %d completions as cmp's\n",
-	       nloc, ndiag, nhover, nsig, nedit, ncomp);
+	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls); return 1; }
+	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists and %d call hierarchies as Neovim's, %d completions as cmp's\n",
+	       nloc, ndiag, nhover, nsig, nedit, ndlist, ncalls, ncomp);
 	return 0;
 }
