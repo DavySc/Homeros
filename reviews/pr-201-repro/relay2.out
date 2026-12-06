@@ -1,0 +1,35 @@
+== /home/claude/wt-plants relay trust=0: client: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+   path: answered SSLRequest with N
+== /home/claude/wt-plants relay trust=1: client: tls=0 þ?column?|?column? ÿsalary|4200 û (SELECT 1) 
+   path: answered SSLRequest with N
+   path: READ startup: user postgres database postgres application_name homeros client_encoding UTF8 DateStyle ISO  
+   path: READ query: select 'salary', 4200
+   path: READ row: salary4200
+== /home/claude/wt-plants relay trust=0: client: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+   path: answered SSLRequest with N
+== /home/claude/wt-plants relay trust=1: client: tls=0 þ?column?|?column? ÿsalary|4200 û (SELECT 1) 
+   path: answered SSLRequest with N
+   path: READ startup: user postgres database postgres application_name homeros client_encoding UTF8 DateStyle ISO  
+   path: READ query: select 'salary', 4200
+   path: READ row: salary4200
+== /home/claude/wt-plants relay trust=0: client: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+   path: answered SSLRequest with N
+== /home/claude/wt-plants relay trust=1: client: tls=0 þ?column?|?column? ÿsalary|4200 û (SELECT 1) 
+   path: answered SSLRequest with N
+   path: READ startup: user postgres database postgres application_name homeros client_encoding UTF8 DateStyle ISO  
+   path: READ query: select 'salary', 4200
+   path: READ row: salary4200
+== /home/claude/wt-plants relay trust=0: client: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+   path: answered SSLRequest with N
+== /home/claude/wt-plants relay trust=1: client: tls=0 þ?column?|?column? ÿsalary|4200 û (SELECT 1) 
+   path: answered SSLRequest with N
+   path: READ startup: user postgres database postgres application_name homeros client_encoding UTF8 DateStyle ISO  
+   path: READ query: select 'salary', 4200
+   path: READ row: salary4200
+== /home/claude/wt-plants relay trust=0: client: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+   path: answered SSLRequest with N
+== /home/claude/wt-plants relay trust=1: client: tls=0 þ?column?|?column? ÿsalary|4200 û (SELECT 1) 
+   path: answered SSLRequest with N
+   path: READ startup: user postgres database postgres application_name homeros client_encoding UTF8 DateStyle ISO  
+   path: READ query: select 'salary', 4200
+   path: READ row: salary4200

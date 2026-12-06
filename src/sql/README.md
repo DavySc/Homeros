@@ -23,7 +23,11 @@ columns as wide as the names and the first 500 rows (40 cells at most, a
 longer value cut with a …; Enter on a cell opens its whole value in a
 split), row numbers, NULL in its own colour, each set's row count; the
 messages as they come, under a Messages rule, errors in red (one that comes
-inside a set waits for the set's end). A set's rows show once 500 are in or
+inside a set waits for the set's end). When the results show in another
+frame (a tab page), F5 writes there and the cursor and frame stay where
+they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
+one tab page at a time, so there they split here.
+A set's rows show once 500 are in or
 200 ms have passed. The split's status line is SSMS's bar: success or
 errors, the rows, the time, the connection. The clients mark names, rows,
 NULLs, errors and each statement's end with bytes UTF-8 never holds
