@@ -3,6 +3,7 @@
 #ifndef STR_H
 #define STR_H
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct { char *s; size_t n, cap; } Str;
 /* 0, or -1 when out of memory (s unchanged) */
@@ -10,6 +11,11 @@ int  str_add(Str *s, const char *p, size_t n);
 int  str_addz(Str *s, const char *p);
 int  str_addf(Str *s, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 void str_free(Str *s);
+/* FNV-1a, 32 bits, over p[0, n) from h (STR_HASH0 to start): the one
+   hash, for the journal's sums, the grid's cluster store and the rows a
+   scroll compares.  Not against an attacker. */
+#define STR_HASH0 2166136261u
+uint32_t str_hash(uint32_t h, const void *p, size_t n);
 /* A child's output comes in pieces cut anywhere (loop.h): appends b[0, n)
    to part and calls fn with each line it completes, without its '\n' and
    NUL-terminated in part's memory; what follows the last '\n' stays in part

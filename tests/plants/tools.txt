@@ -185,7 +185,7 @@ make: the callback called after a failed command~test TESTS=tools_cmake~~src/too
 term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
 cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "target" : "configure");
 cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "run" : "type");
-make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strcmp(cmd, M.cmd)) dir = M.dir;¶~
+make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;¶~
 make: a plain :make keeps the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
 cmake: SPC m r on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶~
 cmake: SPC m t keeps the old target without asking~test TESTS=tools_cmake~~src/tools/cmake.c~{ P[cur].target[0] = 0; running = 0; with_target(e); return 0; }~{ running = 0; with_target(e); return 0; }
@@ -198,10 +198,24 @@ cmake: on_path takes a directory of that name~test TESTS=tools_cmake~~src/tools/
 cmake: the build's end runs the project looked at last, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; running = 1;~static void built(Editor *e) { running = 1;
 cmake: an absolute artifact path joined to build/~test TESTS=tools_cmake~~src/tools/cmake.c~			if (path_abs(v)) snprintf~			if (0) snprintf
 cmake: :CMake run's arguments not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *t = strtok(a, " \t"); t && n < 63;~	for (char *t = NULL; t && n < 63;
-cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if ((key == 'm' || key == 'r') && e->buf->path) {~		if ((!key || key == 'm' || key == 'r') && e->buf->path) {
-cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;¶~
+cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || r) && e->buf->path) {
+cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	unsigned h = str_hash(STR_HASH0, f, n);~	unsigned h = STR_HASH0;
 cmake: :CMake reads its whole argument as the subcommand~test TESTS=tools_cmake~~src/tools/cmake.c~		size_t n = strcspn(cmd, " \t");~		size_t n = strlen(cmd);
 term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (1) drop(p);
 term: a program that ended with 0 leaves its terminal open~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
 term: an older program's end closes the new one~test TESTS=tools_cmake~~src/tools/term.c~	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;¶~
 cmake: a file's name quoted for sh on Windows~win WIN=tools~~src/tools/cmake.c~#ifdef _WIN32¶	str_addf(c, " \"%s\"", s);¶#else~#if 0¶	str_addf(c, " \"%s\"", s);¶#else
+make: SPC c c with words added runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strcmp(cmd, M.cmd)) dir = M.dir;
+cmake: any :CMake during a run's build takes its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;~	snprintf(args, sizeof args, "%s", rest), debugs = d;
+term: Ctrl+. never brings the program's pane back~test TESTS=tools_cmake~~src/tools/term.c~		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;~		int to = T.open < 0 ? 0 : -1;
+term: a second run leaves the first program running~test TESTS=tools_cmake~~src/tools/term.c~	if (T.p[1].id >= 0) proc_kill(T.p[1].id);¶~
+cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, NULL, single); }
+cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs = 0;
+cmake: :CMake debug's arguments not passed to the debugger~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addf(&c, " %s", args);¶~
+cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || key == 'r') && e->buf->path) {
+tools: :CMake test builds only, no CTest~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest~	if (0) str_addf(&c, " && ctest
+tools: :CMake test drops its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~--output-on-failure %s", t, rest);~--output-on-failure %s", t, "");
+tools: SPC s s keeps every kind of symbol (snacks' filter)~test TESTS=lsp_locs~~src/tools/pick.c~		if (strstr(" Class Constructor~		if (1 || strstr(" Class Constructor
+tools: SPC s s shows the symbols' files, not their names~test TESTS=lsp_locs~~src/tools/pick.c~		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol~		if (0) {   /* format lsp_symbol
+tools: SPC s s's Enter goes to the line's start~test TESTS=lsp_locs~~src/tools/pick.c~(long)v[i].line + 1, (long)v[i].col, 0, 0);~(long)v[i].line + 1, 0, 0, 0);
+tools: SPC s s asks once, not as typed~test TESTS=lsp_locs~~src/tools/pick.c~	if (P.what == PICK_SYMBOLS) { symbols(); return; }¶	match_init~	if (0) { symbols(); return; }¶	match_init

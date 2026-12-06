@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "tools.h"
 #include "core.h"
+#include "debug.h"
 #include "file.h"
 #include "json.h"
 #include "make.h"
@@ -39,6 +40,7 @@ static struct Exe { char name[256], path[PATH_MAX]; } *X;
 static const char **XN;      /* their names, for the picker */
 static size_t nx;
 static int running;          /* the target picker runs its choice (M.run), not only keeps it */
+static int debugs;           /* that run is under the debugger (M.debug) */
 static size_t runp;          /* the project SPC m r builds: its build's end runs its target */
 static char single[PATH_MAX], singledir[PATH_MAX];   /* the file alone's binary and directory (cpp_run) */
 static char args[1024];      /* :CMake run's words after "run", the program's arguments */
@@ -154,8 +156,7 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 	size_t dn = n, x = n;
 	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
 	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
-	unsigned h = 2166136261u;
-	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
+	unsigned h = str_hash(STR_HASH0, f, n);
 	char out[PATH_MAX], name[300];
 	snprintf(name, sizeof name, "/cpp/%.*s-%08x" EXE, (int)(x > dn ? x - 1 - dn : n - dn) < 200 ? (int)(x > dn ? x - 1 - dn : n - dn) : 200, f + dn, h);
 	file_stdpath(out, sizeof out, 1, name);
@@ -181,6 +182,14 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
    terminal.open), args its arguments, split at blanks as :CMake's fargs */
 static void exec(Editor *e, const char *dir, const char *exe)
 {
+	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
+		Str c = { 0 };
+		quote(&c, exe);
+		str_addf(&c, " %s", args);
+		if (c.s) debug_start(e, c.s + 1);
+		str_free(&c);
+		return;
+	}
 	char a[sizeof args], *argv[64] = { (char *)exe };
 	int n = 1;
 	strcpy(a, args);
@@ -290,21 +299,21 @@ static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
+	const char *rest = "";
 	if (!key) {   /* :CMake's first word; the rest the program's arguments */
 		cmd += strspn(cmd, " \t");
 		size_t n = strcspn(cmd, " \t");
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
-		snprintf(args, sizeof args, "%s", cmd + n + strspn(cmd + n, " \t"));
+		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else {
-		args[0] = 0;
-		strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 't' ? "target" : "type");
-	}
-	int r = !strcmp(sub, "run");
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : "type");
+	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
+	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
-		   writes it first, then compiles it, then runs it where it is */
-		if ((key == 'm' || key == 'r') && e->buf->path) {
+		   writes it first, then compiles it, then runs it where it is (or
+		   debugs it: my-nvim's debug takes the binary :make built) */
+		if (key && (key == 'm' || r) && e->buf->path) {
 			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 			return alone(e, e->buf->full, r ? ran : NULL);
 		}
@@ -321,10 +330,13 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
 	if (!strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
-	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
+	int ts = !strcmp(sub, "test");
+	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
 	/* M.build: configure first without a cache */
 	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
 	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
+	/* test: then CTest, the rest of cmd its arguments (Visual Studio's Run All Tests) */
+	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);
 	runp = cur;
 	return run(e, &c, P[cur].root, r ? built : NULL);
 }
