@@ -319,9 +319,30 @@ static void test_sway(void)
 		show();
 	}
 	cmd("grim -t ppm %s/1.ppm # %s", dir);
+	/* and away and back, so sway composites the whole buffer shown, not
+	   only its damage: what a buffer holds outside its damage is right
+	   too (one that starts as the other's copy, frame_done) */
+	run(SWAYMSG "workspace 2");
+	pump(50);
+	run(SWAYMSG "workspace 1");
+	pump(50);
+	cmd("grim -t ppm %s/3.ppm # %s", dir);
 	grid_free(&shown);              /* as after a suspend: redrawn whole */
 	show();
 	cmd("grim -t ppm %s/2.ppm && cmp -s %s/1.ppm %s/2.ppm && ! cmp -s %s/0.ppm %s/1.ppm", dir);
+	cmd("cmp -s %s/3.ppm %s/2.ppm", dir);
+	/* that copy has the cursor where the other buffer drew it: the next
+	   frame, which moves only the cursor, takes the old block away */
+	g.crow = (g.crow + 1) % g.rows;
+	show();
+	run(SWAYMSG "workspace 2");
+	pump(50);
+	run(SWAYMSG "workspace 1");
+	pump(50);
+	cmd("grim -t ppm %s/4.ppm # %s", dir);
+	grid_free(&shown);
+	show();
+	cmd("grim -t ppm %s/5.ppm && cmp -s %s/4.ppm %s/5.ppm", dir);
 
 	/* a row back as it was two frames ago is drawn already in the buffer
 	   drawn into, but the screen shows the other buffer's row: it still

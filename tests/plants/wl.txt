@@ -36,3 +36,5 @@ wl: the title waits for the next frame (test_wl)~test TESTS=wl~~src/wl/wl.c~	if 
 wl: no title~test TESTS=wl~~src/wl/wl.c~	if (w) xdg_toplevel_set_title(w->top, s);~	if (0) xdg_toplevel_set_title(w->top, s);
 wl: F10 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F10: return KEY_F10;¶~
 wl: Shift+F11 sends F11~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_SHIFT) ? KEY_S_F11 : KEY_F11~KEY_F11
+wl: a buffer's first frame not copied from the other~test TESTS=wl~~src/wl/wl.c~	memcpy(b->px, o->px, (size_t)w->pw * (size_t)w->ph * 4);~
+wl: the copied buffer's cursor not copied~test TESTS=wl~~src/wl/wl.c~	b->g = o->g;¶	b->g.c = c;~

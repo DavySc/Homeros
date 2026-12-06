@@ -706,11 +706,26 @@ static void wall_make(struct win *w)
 
 /* ---- backend.h ---- */
 
+/* A buffer the compositor still holds at its frame callback (wlroots'
+   pixman renderer reads it in place until the next commit) means the
+   next frame goes to the other buffer, which then starts as its copy,
+   here, between frames: painting it whole into untouched pages under the
+   next key took that key 3.0 to 4.1 ms (src/wl/test/bench.c).  A
+   compositor that copies the buffer (GL) has released it by now, and the
+   other is never touched. */
 static void frame_done(void *d, struct wl_callback *cb, uint32_t t)
 {
 	(void)t;
+	struct win *w = d;
 	wl_callback_destroy(cb);
-	((struct win *)d)->frame = NULL;
+	w->frame = NULL;
+	struct buf *o = w->on, *b = w->bufs + (o == w->bufs);
+	if (!o || !o->busy || b->g.rows || !o->g.rows || grid_resize(&b->g, o->g.rows, o->g.cols)) return;
+	memcpy(b->px, o->px, (size_t)w->pw * (size_t)w->ph * 4);
+	Cell *c = b->g.c;
+	memcpy(c, o->g.c, sizeof *c * (size_t)o->g.rows * (size_t)o->g.cols);
+	b->g = o->g;
+	b->g.c = c;
 }
 static const struct wl_callback_listener frame_l = { frame_done };
 
