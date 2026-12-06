@@ -42,6 +42,13 @@ const char *sql_status(struct Editor *e, const struct Buf *b);
    temp tables and rolls back an open transaction, as when an SSMS query
    window closes); the next F5 logs in again.  0 ok, -1 msg set. */
 int  sql_disconnect(struct Editor *e);
+/* :Compare name name ...: the current SQL buffer's selection, or the
+   whole buffer, run on each connection named (as :Connect takes them,
+   separated by spaces), each one's results in a buffer of its own, side
+   by side, their columns as wide as the widest across them so the grids
+   line up row for row (Davy, 2026-12-06: the same interface view across
+   databases).  Two names at least.  0 ok, -1 msg set. */
+int  sql_compare(struct Editor *e, const char *names);
 /* The tables and views on b's connection and their columns (SSMS's
    IntelliSense cache), for completion: with table NULL fn gets each
    table once (column NULL), in schema and table order; else the columns

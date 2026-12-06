@@ -832,6 +832,14 @@ int sql_connect(Editor *e, const char *name)
 	return 0;
 }
 
+int sql_compare(Editor *e, const char *names)
+{
+	size_t n = 0;
+	for (const char *p = names; *p; n++) p += strspn(p, " \t"), p += strcspn(p, " \t"), p += strspn(p, " \t");
+	core_msg(e, n < 2 ? "sql: :Compare needs two connections or more" : "sql: :Compare is not built yet");
+	return -1;
+}
+
 int sql_disconnect(Editor *e)
 {
 	E = e;
