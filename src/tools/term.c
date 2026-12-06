@@ -148,10 +148,11 @@ int term_key(Editor *e, int k)
 	if (T.open < 0 || k == KEY_RESIZE) return 0;
 	Pane *p = &T.p[T.open];
 	if (p->id < 0) { drop(p); return 1; }   /* the program ended: a key closes it */
-	if (k == KEY_WHEEL_UP || k == KEY_WHEEL_DOWN)
+	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;
+	if (m == KEY_WHEEL_UP || m == KEY_WHEEL_DOWN)
 		ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA,
-		                                                                       .value = { .delta = k == KEY_WHEEL_UP ? -3 : 3 } });
-	else if (k != KEY_MOUSE_LEFT && k != KEY_CLOSE) send(p, k);
+		                                                                       .value = { .delta = m == KEY_WHEEL_UP ? -3 : 3 } });
+	else if (k != KEY_CLOSE) send(p, k);   /* send() drops a mouse key */
 	return k != KEY_CLOSE;
 }
 

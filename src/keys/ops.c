@@ -333,6 +333,15 @@ static void unflash(void *e)
 	core_changed = 1;
 }
 
+/* k.h: the Visual area's text to the clipboard alone */
+void op_clip(Oparg *oap)
+{
+	Reg t = { 0 };
+	yank_into(oap, &t, 0);
+	set_clipboard('+', &t);
+	free(t.s);
+}
+
 int op_yank(Oparg *oap)
 {
 	if (oap->regname == '_') return 1;
@@ -729,12 +738,13 @@ void op_tilde(Oparg *oap)
 {
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
 	if (oap->motion_type == MBLOCK) {
 		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
-			swapchars(oap->op_type, &pos, bd.textlen);
+			did |= swapchars(oap->op_type, &pos, bd.textlen);
 		}
 	} else {
 		if (oap->motion_type == MLINE) {
@@ -743,13 +753,14 @@ void op_tilde(Oparg *oap)
 			oap->end.col = ml_len(oap->end.lnum);
 			if (oap->end.col) oap->end.col--;
 		} else if (!oap->inclusive) dec(&oap->end);
-		if (pos.lnum == oap->end.lnum) swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
+		if (pos.lnum == oap->end.lnum) did = swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
 		else
 			for (;;) {
-				swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
+				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
 				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
 			}
 	}
+	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }

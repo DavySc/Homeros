@@ -206,6 +206,27 @@ static int no_tls(const char *answer, int trust)
 	return ok;
 }
 
+/* no_tls through db_open, as sql.c opens a line: its trust reaches pg_io
+   (PR 201's review); a listener of ours answers 'N'; 1 if the startup
+   message came in plain text */
+static int opened(int trust)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	socklen_t al = sizeof a;
+	int l = socket(AF_INET, SOCK_STREAM, 0), c;
+	char got[256];
+	CHECK(l >= 0 && !bind(l, (struct sockaddr *)&a, al) && !getsockname(l, (struct sockaddr *)&a, &al) && !listen(l, 1));
+	Db d = { 0 };
+	CHECK(!db_open(&d, 1, "127.0.0.1", ntohs(a.sin_port), NULL, "postgres", "x", "postgres", trust) && (c = accept(l, NULL, NULL)) >= 0);
+	CHECK(write(c, "N", 1) == 1);
+	int ok = !run(&d, PG_AUTH, 0);
+	long n = ok ? read(c, got, sizeof got - 1) : 0;
+	CHECK(ok ? n >= 29 && !memcmp(got + 16, "user\0postgres", 13) : strstr(db_net(&d)->err, "trust on its line") != NULL);
+	db_close(&d);
+	close(c), close(l);
+	return ok;
+}
+
 /* A SQL Browser of our own on port (0: a free one, in bport), in a child, as
    net_browse waits in place: it answers each CLNT_UCAST_INST for INST1,
    after ms, with SVR_RESP's byte first, a length of text's minus cut (cut
@@ -493,6 +514,7 @@ int main(int argc, char **argv)
 	close_notify();
 	/* only trust takes 'N' (a relay could answer it: PR 201's review); no other answer */
 	CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1));
+	CHECK(opened(1) && !opened(0));
 	browser();
 	named(getenv("SQL_SA_PASSWORD"));
 #endif

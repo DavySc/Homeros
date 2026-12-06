@@ -1,0 +1,32 @@
+# requirements (design/FEATURES.md): F5.1 F2.2
+# Open a Lean file, interact with the goals and navigate the diagnostics
+# (Davy, 2026-12-06): Lean's server (lake serve, lsp.h) from the editor's
+# loop, the goals window (lean.nvim's infoview as text), the diagnostics'
+# signs, ]d [d and C-w d, and an edit that Lean checks again.
+$ printf 'theorem t (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n  exact hp\n  exact hp\n\nexample : 1 + 1 = 3 := by rfl\n' > a.lean
+start a.lean
+# both errors signed (the cursor on line 1: relative numbers)
+see E   3   exact hp
+see E   5 example
+# ]d: the first error, its message at the line's end and in the goals window
+keys ]d
+see 4:3
+see ■ Type mismatch
+see 4:3-4:11: error:
+see case right
+see ⊢ q
+keys ]d
+see 6:27
+see Tactic `rfl` failed
+keys [d<C-w>d
+see Diagnostics:
+# the fix: Lean checks the file again, the sign goes, no goals are left
+keys <Esc>wciwhq<Esc>
+see No goals.
+# the sign gone: no E before the line number
+see   4     exact hq
+keys ]d
+see 6:27
+# (the goals window stays once the Lean window closes, so :q! twice)
+keys :q!<CR>:q!<CR>
+end

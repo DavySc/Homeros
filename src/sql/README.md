@@ -23,7 +23,18 @@ columns as wide as the names and the first 500 rows (40 cells at most, a
 longer value cut with a …; Enter on a cell opens its whole value in a
 split), row numbers, NULL in its own colour, each set's row count; the
 messages as they come, under a Messages rule, errors in red (one that comes
-inside a set waits for the set's end). A set's rows show once 500 are in or
+inside a set waits for the set's end). When the results show in another
+frame (a tab page), F5 writes there and the cursor and frame stay where
+they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
+one tab page at a time, so there they split here. Enter on an error's
+`Msg .., Line n` line, or the line under it, goes to that line of the
+query, counted from the first line of the batch the error came in, as
+SSMS's double-click; on PostgreSQL's `(at character n)` to that character
+of the query. A line in a procedure (`Procedure p, Line n`, SSMS's form) is
+the procedure's, so Enter only says so. Lines count in the query as it is
+now. If the query is shown nowhere in this frame, the previous window shows
+it.
+A set's rows show once 500 are in or
 200 ms have passed. The split's status line is SSMS's bar: success or
 errors, the rows, the time, the connection. The clients mark names, rows,
 NULLs, errors and each statement's end with bytes UTF-8 never holds
@@ -95,6 +106,18 @@ not asked. PostgreSQL has no instances.
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):
 its default database, Postgres's `postgres`.
+
+The picker also manages the file (Davy, 2026-12-06: server management
+inside the editor, the file still the one truth). After the connections
+come `Save host as a connection` for each host `:Connect` took that no
+line names, `Use name for folder` when the buffer's connection, set by
+`:Connect`, is not its folder's, and `Edit connections` last. Each opens
+the file as an ordinary buffer (made first if missing, owner-only, with
+the format above as comments); Save adds `host mssql host - -` (with
+`trust` when the host has it) and Use adds `dir folder name`, as an edit
+at the end with the cursor on it, so the name can be changed before `:w`
+keeps it, as oil applies its buffer. A name in the file has no space, so
+no item is a connection's name.
 
 `:Connect` alone opens the connections picker: each connection, then, for
 each server whose catalog has been read, its databases as `name/db`. A
