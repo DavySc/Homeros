@@ -46,7 +46,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Language | State | On main |
 |---|---|---|
 | SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9) |
-| C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; no SPC m m/g/b/r/t (F5.2) |
+| C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
 | Lean | paused | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys |
 | Racket | paused | P24 |

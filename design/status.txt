@@ -36,7 +36,7 @@ P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with intera
 
 [languages]
 sql | partial | SQL | | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9)
-cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a, the debugger on Windows; no SPC m m/g/b/r/t (F5.2)
+cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2)
 sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
 lean | paused | Lean | | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys
 racket | paused | Racket | | P24
@@ -84,7 +84,7 @@ F4.8 | built | SPC h hunks | |
 F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
-F4.12 | partial | SPC m local | | SPC m a in C and C++
+F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++
 F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
 F4.14 | built | Git UI (magit) | | P17
 F4.15 | partial | Debugger | | P23
@@ -92,7 +92,7 @@ F4.16 | planned | Claude integration | |
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
 F5.1 | paused | Lean | | see the Lean row of the languages
-F5.2 | partial | C/C++ | | SPC m a, :make, the debugger on Windows; SPC m m/g/b/r/t wait in PR 215
+F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
 F5.3 | partial | SQL | | SSMS's F5 and grid; no statement objects or K object info
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
