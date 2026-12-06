@@ -79,7 +79,7 @@ without the blank before it, ligature in its last cell's colours under
 the cursor, whole glyph in its first cell's colours, earlier cells in the
 colours of the one before the last, a part ending half a cell late, only
 the cursor's own cell coloured per cell, a spill reversed with its symbol,
-a right half not its left half's cell); each was run and each fails the test. Copying a scroll against
+a right half not its left half's cell, the second buffer's copy without its pixels, its cursor or its cells); each was run and each fails the test. Copying a scroll against
 its direction has no plant: a row is copied only where the cells it shows
 equal the source's, so the screen stays right and only the copy is lost.
 
@@ -105,7 +105,7 @@ wtype:
 | frame ready p50, typing | 0.27 ms | 0.24 to 0.28 ms | |
 | frame ready p99, scrolling (400 lines at 10 ms) | 2.06 ms | 1.39 to 2.31 ms | under 2 ms: 2 of 5 runs |
 | frame ready p50, scrolling | 0.84 ms | 0.81 to 0.97 ms | |
-| frame ready max | 4.6 ms | 4.2 to 6.1 ms | (typing; the first frame into the second buffer, drawn whole) |
+| frame ready max, typing | 0.92 ms | 0.65 to 4.89 ms | 100 letters into a 200-line C file, headless sway pixman, 19 runs (the review of PR 224); 5.3 ms (4.35 to 7.97, 12 runs) when the first frame into the second buffer was drawn whole |
 | frames for 2,000 keys at 1 ms | 689 | 687 to 690 | one per compositor repaint |
 | wake-ups in 20 s idle | 0 | 0 to 0 | 0 |
 | RSS idle, empty file | 12.0 MB | 11.98 to 12.10 MB | under 15 MB |
@@ -133,10 +133,21 @@ What the numbers come from:
   **measured**, 10 alternating runs each, faster in 9 of 10 pairs; the ranges
   overlap. `mix` equals dividing each channel by 255 for every input
   (**proved**, exhaustive: 33,554,432 cases, all three channels).
-- Starting a new buffer from the other buffer's picture instead of drawing
-  it whole: **measured**, no measurable difference (typing p99 2.4 ms
-  against 2.4 ms, max 3.3 against 4.0 with overlapping ranges, 5 runs
-  each), so not kept.
+- The second buffer starts as a copy of the first (pixels, cells and
+  cursor), made at the frame callback, between frames, when the compositor
+  still holds the buffer shown (wlroots' pixman renderer; weston's GL
+  renderer had released it, 3 of 3 runs, so no copy runs there).
+  **measured**: the worst key, which was the first frame into the second
+  buffer, 3.6 to 5.5 ms before and 0.49 to 0.63 ms after (5 alternating
+  runs); the review of PR 224 measured 5.3 ms (4.35 to 7.97, 12 runs)
+  against 0.92 ms (0.65 to 4.89, 19 runs), p99 under 2 ms in 19 of 19 runs
+  against 10 of 12. Made under a key instead, the copy saved nothing (typing
+  p99 2.4 ms against 2.4 ms, 5 runs each): the time moved, it did not go.
+  It is not free: it runs inside `backend_wl.input`, before
+  `src/wl/test/bench.c` starts a key's clock, so the bench does not see it
+  (1.1 to 1.7 ms at 800x600, 2.2 to 2.8 ms at 1276x693, the review); a key
+  that arrives during it waits that long. Under sway the first copy, at
+  800x600, is thrown away by the resize that follows.
 
 **pending** (needs Davy's machine): the same on Hyprland with NVIDIA, key to
 screen within one refresh, and the first frame there (Hyprland may configure

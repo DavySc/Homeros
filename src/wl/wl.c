@@ -710,7 +710,7 @@ static void wall_make(struct win *w)
    pixman renderer reads it in place until the next commit) means the
    next frame goes to the other buffer, which then starts as its copy,
    here, between frames: painting it whole into untouched pages under the
-   next key took that key 3.0 to 4.1 ms (src/wl/test/bench.c).  A
+   next key took that key 3.6 to 5.5 ms (src/wl/test/bench.c, 5 runs).  A
    compositor that copies the buffer (GL) has released it by now, and the
    other is never touched. */
 static void frame_done(void *d, struct wl_callback *cb, uint32_t t)
