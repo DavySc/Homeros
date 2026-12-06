@@ -801,6 +801,13 @@ int sql_results(Editor *e)
 /* the dialect of connection c (sql_dialect) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
 
+int sql_plan(Editor *e, int actual)
+{
+	(void)actual;
+	core_msg(e, "sql: plans are not built yet");
+	return -1;
+}
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
