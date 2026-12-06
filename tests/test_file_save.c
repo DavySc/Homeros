@@ -336,7 +336,9 @@ static void fallbacks(void)
 		CHECK(!load(&id) && save(s2, &id, kept) == SAVE_OK && is(path, OLD));    /* read-only directory */
 		CHECK(count_backups(st2) == 0);
 		CHECK(!chmod(dir, 0700));
-		_exit(0);
+		text_free(s2);
+		text_free(t);
+		exit(0);   /* not _exit: make mcdc counts this child's lines (gcov writes at exit) */
 	}
 	int w;
 	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && WEXITSTATUS(w) == 0);

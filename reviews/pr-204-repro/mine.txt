@@ -1,0 +1,20 @@
+R1 the arrow on the innermost frame always~test TESTS=debug_front~~src/debug/debug.c~i == cur ? "\xe2\x86\x92" : " "~i == 0 ? "\xe2\x86\x92" : " "
+R2 more rows than ASK_MOST taken from an answer~test TESTS=debug_front~~src/debug/debug.c~table[t].n = (n - 8) / (uint32_t)sizeof(AskRow) < ASK_MOST ? (n - 8) / (uint32_t)sizeof(AskRow) : ASK_MOST;~table[t].n = (n - 8) / (uint32_t)sizeof(AskRow);
+R3 more watches than WATCHES~test TESTS=debug_front~~src/debug/debug.c~	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }¶~
+R4 the end leaves looking and again~test TESTS=debug_front~~src/debug/debug.c~			looking = again = 0;¶~
+R5 a stale answer shown~test TESTS=debug_front~~src/debug/debug.c~if (state == STOPPED && !ev->stale) tabled~if (state == STOPPED) tabled
+R6 an address does not open~test TESTS=debug_front~~src/debug/debug.c~ || strchr(r->type, '*'); }~; }
+R7 the count of rows past the last is of all~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(table[t].all - table[t].n)), line += 1;~(unsigned long long)(table[t].all)), line += 1;
+R8 a member keeps its dot~test TESTS=debug_front~~src/debug/debug.c~			name += *name == '.';¶~
+R9 a module with its directory~test TESTS=debug_front~~src/debug/debug.c~		for (const char *c = m; *c; c += 1) if (*c == '/' || *c == '\\') m = c + 1;¶~
+R10 columns of any width~test TESTS=debug_front~~src/debug/debug.c~	wide = wide < 40 ? wide : 40, value = value < 60 ? value : 60;   /* a longer one pushes its type on */¶~
+R11 the windows' keys in Visual and insert mode~test TESTS=debug_front~~src/debug/debug.c~ && e->mode == MODE_NORMAL && !e->ks.visual) return pane_key~) return pane_key
+R12 a frame without a name has no address~test TESTS=debug_front~~src/debug/debug.c~else str_addf(&s, "0x%llx", (unsigned long long)f->addr);~
+R13 the windows' buffer can be changed and has numbers~test TESTS=debug_front~~src/debug/debug.c~	b->nonumber = b->nomodifiable = 1;¶~
+R14 a frame without a line says Line 0~test TESTS=debug_front~~src/debug/debug.c~		if (f->line) str_addf(&s, " Line %u", f->line);~		str_addf(&s, " Line %u", f->line);
+R15 more frames than ASK_MOST taken~test TESTS=debug_front~~src/debug/debug.c~nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;~nframes = n / (uint32_t)sizeof *frames, cur = 0;
+R16 the open rows full: one more written past them~test TESTS=debug_front~~src/debug/debug.c~else if (key == KEY_ENTER && v->count < VIEW_OPEN) v->open~else if (key == KEY_ENTER) v->open
+R17 Delete on a part of a watch takes the watch~test TESTS=debug_front~~src/debug/debug.c~(r->depth || !t || strcmp(watches[w], r->text))~(!t || strncmp(watches[w], r->text, strlen(watches[w])))
+R18 a stop does not show the windows~test TESTS=debug_front~~src/debug/debug.c~	stood(e, nframes ? frames : NULL);¶	show(e);~	stood(e, nframes ? frames : NULL);
+R19 a stop keeps the frame looked at~test TESTS=debug_front~~src/debug/debug.c~ : ASK_MOST, cur = 0;~ : ASK_MOST;
+R20 :Watch at a stop does not ask~test TESTS=debug_front~~src/debug/debug.c~	if (state == STOPPED && nframes) look();¶	else fill(e);~	fill(e);

@@ -1,0 +1,38 @@
+--- tools/stack.py	2026-12-01 07:29:48.111635687 +0000
++++ /tmp/stack_short.py	2026-12-01 07:42:38.046467197 +0000
+@@ -81,29 +81,17 @@
+     else: listed.update(n for n in names if n in known)
+ bad += [f'tests/stack-known.txt lists {n}, which no longer recurses' for n in known if n not in listed]
+ 
+-memo = {}
+-def worst(i):   # the deepest stack from entering cycle i (or function), sccs come out callees first
+-    if i in memo: return memo[i]
+-    c = sccs[i]
+-    names = [base(v) for v in c]
+-    depth = next((known[n] for n in names if n in known), 1)
+-    out = max([worst(scc_of[w]) for v in c for w in graph.get(v, []) if w != '__indirect_call' and scc_of[w] != i] + [0])
+-    memo[i] = depth * sum(frame[v] for v in c) + out
+-    return memo[i]
+-for i in range(len(sccs)): worst(i)
+-anyfn = max(memo.values())
+ @functools.cache
+-def total(i):   # with every indirect call costed as the deepest function
++def total(i, ind):   # the deepest stack from entering cycle i (or function), an indirect call costing ind
+     c = sccs[i]
+-    names = [base(v) for v in c]
+-    depth = next((known[n] for n in names if n in known), 1)
+-    ind = any('__indirect_call' in graph.get(v, []) for v in c)
+-    out = max([total(scc_of[w]) for v in c for w in graph.get(v, []) if w != '__indirect_call' and scc_of[w] != i] + [anyfn if ind else 0])
+-    return depth * sum(frame[v] for v in c) + out
++    depth = next((known[base(v)] for v in c if base(v) in known), 1)
++    out = [total(scc_of[w], ind) if w != '__indirect_call' else ind for v in c for w in graph.get(v, []) if scc_of.get(w) != i]
++    return depth * sum(frame[v] for v in c) + max(out + [0])
++anyfn = max(total(i, 0) for i in range(len(sccs)))   # every indirect call costed as the deepest function
+ for e, what in ENTRIES.items():
+     t = resolve(e)
+     if not t: bad.append(f'no {e} ({what})'); continue
+-    n = total(scc_of[t])
++    n = total(scc_of[t], anyfn)
+     print(f'stack: {what}: {n} bytes at most (limit {LIMIT}), past {unbounded} recursions bounded only by input')
+     if n > LIMIT: bad.append(f'{what}: {n} bytes passes {LIMIT}')
+ for b in bad: print('stack: FAIL ' + b)
