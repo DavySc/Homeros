@@ -110,6 +110,12 @@ int main(void)
 	Text *t = r_new(model, mn);
 	CHECK(t && t->h >= 2);
 	same(t);
+	/* bytes after a short root leaf that overflow it: a split, not a
+	   second leaf beside one under half full */
+	Text *u = r_new("ab", 2);
+	CHECK(u && !r_insert(u, 2, model, B));
+	shape(&u->r, u->h, 1);
+	r_free(u);
 	int deepest = 0;
 	for (int i = 0; i < 20000; i++) {
 		size_t pos = rnd((unsigned)mn + 1), big = !rnd(100), n = big ? rnd(1 << 18) : rnd(12);
