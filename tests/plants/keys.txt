@@ -443,3 +443,4 @@ keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_
 keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~newer than edits.", v->text);~newer than edits.", v->text); if (0)
 keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
+keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~cmp = k == 7 && !strncmp(p, "Compare", 7)~cmp = 0

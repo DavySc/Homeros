@@ -114,8 +114,8 @@ int main(void)
 	CHECK(!strcmp(e.msg, "Kitten on save: on"));
 	/* SQL (package 22): SPC r opens the results split, :Connect opens the
 	   connections picker (Esc shuts it), :Disconnect ends its session,
-	   :Declare lists or sets its variables (here no results, no file and
-	   no session) */
+	   :Declare lists or sets its variables, :Compare runs on several (here
+	   no results, no file and no session) */
 	feed(&e, " r");
 	CHECK(!strcmp(e.msg, "sql: no results yet (F5 runs the query)") && !e.ks.pending);
 	feed(&e, ":Connect\r");
@@ -124,6 +124,9 @@ int main(void)
 	CHECK(!strncmp(e.msg, "sql: ", 5));
 	e.msg[0] = 0;
 	feed(&e, ":Declare\r");
+	CHECK(!strncmp(e.msg, "sql: ", 5));
+	e.msg[0] = 0;
+	feed(&e, ":Compare a\r");
 	CHECK(!strncmp(e.msg, "sql: ", 5));
 	feed(&e, ":Debug a.exe\r");   /* the debugger (package 23) */
 	CHECK(!strncmp(e.msg, "debug: ", 7));
