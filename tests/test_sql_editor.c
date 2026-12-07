@@ -253,7 +253,8 @@ int main(void)
 	q = e.buf;
 	CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));   /* Windows's loop watches 64 at most */
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)"));   /* EXPLAIN's prefix not counted */
-	CHECK(enter_at("(at character 8)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));
+	CHECK(enter_at("(at character 8)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)") && !sql_disconnect(&e));   /* F5 after it: nothing taken off */
 	put("ms/m.sql", "print 'Msg 1, Level 1, State 1, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from [nosuch, Line 9 (at character 3)]\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Msg 208, Level 16, State 1, Line 3\n"));
 	q = e.buf;

@@ -259,21 +259,21 @@ src/sql/pg.c message: condition 1 never true alone: if (k == 'E' && p->state < P
 src/sql/pg.c message: condition 1 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
 src/sql/pg.c message: condition 1 never true alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
 src/sql/pg.c message: condition 1 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
-src/sql/pg.c message: condition 1 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 1 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 2 never false alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
 src/sql/pg.c message: condition 2 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
 src/sql/pg.c message: condition 2 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
 src/sql/pg.c message: condition 2 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
-src/sql/pg.c message: condition 2 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 2 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 3 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
 src/sql/pg.c message: condition 3 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
-src/sql/pg.c message: condition 3 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 3 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 4 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
-src/sql/pg.c message: condition 4 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
-src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
-src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
-src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
-src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 4 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: not run: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
 src/sql/pg.c message: not run: return 0; /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
 src/sql/pg.c pg_cancel: condition 0 never false alone: if (p->state != PG_BUSY) return 0;

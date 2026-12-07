@@ -197,34 +197,37 @@ int plan_pg(char *j, size_t n, int q, const char *sql, size_t sn, Str *o)
 	int cap = 0, nt = json_parse(j, n, &t, &cap), nn = 0, cur = -1, r = 0;
 	Node *nd = nt > 0 ? malloc((size_t)nt * sizeof *nd) : NULL;
 	int *ti = nt > 0 ? malloc((size_t)nt * sizeof *ti) : NULL;   /* a node's object's token */
-	double *lp = nt > 0 ? malloc((size_t)nt * sizeof *lp) : NULL;   /* its executions, estimated */
+	double *lp = nt > 0 ? malloc((size_t)nt * sizeof *lp) : NULL;   /* its estimated executions in one process */
 	if (nt > 0 && (!nd || !ti || !lp)) r = -1;
 	/* the tokens in order: an object with a Node Type is an operator, its
 	   parent the nearest open one (no recursion: the depth is the input's).
-	   Costs and rows are one execution's: times its estimated executions,
-	   SSMS's "for all executions" (a nested loop's inner side once a row
-	   of its outer side, explain.dalibo's rule; ANALYZE's loops for the
-	   actual rows only).  Under a Gather a worker's rows are the total
-	   over Postgres's parallel divisor (costsize.c's get_parallel_divisor,
-	   the leader taking part): times it again, its costs not */
+	   Costs are the server's: a nested loop's holds its inner side's
+	   reruns (PEV2's calculateExclusives).  Rows are one execution's:
+	   times its executions, SSMS's "for all executions": ANALYZE's loops;
+	   estimated, a nested loop's inner side once a row of its outer side
+	   (explain.dalibo's rule), but below a Materialize or Memoize as often
+	   as the loop around it (the server reruns only what they hold).
+	   Under a Gather a process's rows are the total over Postgres's
+	   parallel divisor (costsize.c's get_parallel_divisor, the leader
+	   taking part): times it, over the processes ANALYZE ran */
 	for (int i = 0; !r && i < nt; i++) {
 		while (cur >= 0 && i >= t[ti[cur]].end) cur = nd[cur].parent;
 		if (t[i].type != 'o' || json_get(j, t, i, "Node Type") < 0) continue;
 		int act = json_get(j, t, i, "Actual Rows") >= 0, rel = json_get(j, t, i, "Parent Relationship");
-		double pd = 1;
+		double g = 1;
 		for (int k = cur; k >= 0; k = nd[k].parent)
 			if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {
 				double w = jnum(j, t, ti[k], "Workers Planned"), l = 1 - 0.3 * w;
-				pd *= w + (l > 0 ? l : 0);
+				g *= (w + (l > 0 ? l : 0)) / (act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1);
 			}
-		lp[nn] = cur < 0 ? 1 : lp[cur];
+		lp[nn] = cur < 0 ? 1 : (is(nd[cur].op, "Materialize") || is(nd[cur].op, "Memoize")) && nd[cur].parent >= 0 ? lp[nd[cur].parent] : lp[cur];
 		if (cur >= 0 && is(nd[cur].op, "Nested Loop") && rel >= 0 && is((Sv){ j + t[rel].a, (size_t)(t[rel].z - t[rel].a) }, "Inner"))
 			for (int k = nn - 1; k > cur; k--)   /* its outer side: the child before it (explain.c's ExplainNode lists InitPlans first) */
-				if (nd[k].parent == cur) { lp[nn] = nd[k].est / pd; break; }
+				if (nd[k].parent == cur) { lp[nn] = nd[k].est / g; break; }
 		nd[nn] = (Node){ .parent = cur, .act = act, .depth = cur >= 0 ? nd[cur].depth + 1 : 1, .op = jstr(j, t, i, "Node Type"),
 			.lop = jstr(j, t, i, json_get(j, t, i, "Join Type") >= 0 ? "Join Type" : "Operation"), .tab = jstr(j, t, i, "Relation Name"),
-			.ix = jstr(j, t, i, "Index Name"), .sub = jnum(j, t, i, "Total Cost") * lp[nn], .est = jnum(j, t, i, "Plan Rows") * lp[nn] * pd,
-			.rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops") };
+			.ix = jstr(j, t, i, "Index Name"), .sub = jnum(j, t, i, "Total Cost"),
+			.est = jnum(j, t, i, "Plan Rows") * (act ? jnum(j, t, i, "Actual Loops") : lp[nn]) * g, .rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops") };
 		ti[nn] = i, cur = nn++;
 	}
 	Sv txt = { sql, sn }, type = { sql, 0 };

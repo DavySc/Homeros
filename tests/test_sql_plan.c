@@ -82,7 +82,7 @@ static const struct { const char *file, *want; } T[] = {
 		" 21%       118                Index Seek  [syscolpars].[nc]\n"
 		" 20%       118            Clustered Index Seek  [sysobjvalues].[clst]\n"
 		"\n" },
-	{ "pg-estimated",   /* PostgreSQL 17's EXPLAIN (FORMAT JSON): the inner side once a row of its outer side */
+	{ "pg-estimated",   /* PostgreSQL 17's EXPLAIN (FORMAT JSON): the inner side's rows once a row of its outer side, its costs the server's */
 		"Query 2: Total cost 119.02\n"
 		PGQ "\n"
 		"Cost  Est rows  Operator\n"
@@ -90,12 +90,12 @@ static const struct { const char *file, *want; } T[] = {
 		"  0%         5    Limit\n"
 		"  1%        71      Sort\n"
 		"  3%        71        Aggregate\n"
-		"  4%       474          Nested Loop (Inner)\n"
+		" 79%       474          Nested Loop (Inner)\n"
 		" 16%        71            Seq Scan  pg_class\n"
-		" 76%       568            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
+		"  1%       568            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
 		"\n"
 	},
-	{ "pg-actual",   /* EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): actual rows times the loops, estimates times the estimated executions */
+	{ "pg-actual",   /* EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): rows, estimated and actual, times the loops */
 		"Query 2: Total cost 119.02\n"
 		PGQ "\n"
 		"Cost  Est rows  Act rows  Operator\n"
@@ -103,9 +103,9 @@ static const struct { const char *file, *want; } T[] = {
 		"  0%         5         5    Limit\n"
 		"  1%        71         5      ! Sort   estimate off by 14x\n"
 		"  3%        71        72        Aggregate\n"
-		"  4%       474      1061          Nested Loop (Inner)\n"
+		" 79%       474      1061          Nested Loop (Inner)\n"
 		" 16%        71        72            Seq Scan  pg_class\n"
-		" 76%       568      1080            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
+		"  1%       576      1080            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
 		"\n"
 	},
 	{ "pg-synthetic",   /* by hand: Operation, a Join Type, an escaped name, never executed (0 loops) */
@@ -116,8 +116,8 @@ static const struct { const char *file, *want; } T[] = {
 		" 21%         0         0    ModifyTable (Insert)  o\"k\n"
 		" 31%       2.5       300      ! Hash Join (Left)   estimate off by 120x\n"
 		" 19%        10        10        Seq Scan  t\n"
-		"  0%         4         0        Hash\n"
-		" 29%         4         0          Index Scan  u.u_pkey\n"
+		"  0%         0         0        Hash\n"
+		" 29%         0         0          Index Scan  u.u_pkey\n"
 		"\n"
 	},
 	{ "pg-limit",   /* PostgreSQL 17, a LIMIT over a scan dearer than itself: no share over 100%, the costliest subtree the whole (PEV2) */
@@ -129,7 +129,7 @@ static const struct { const char *file, *want; } T[] = {
 		"100%    200000      Seq Scan  pbig\n"
 		"\n"
 	},
-	{ "pg-parallel",   /* EXPLAIN ANALYZE, a Sort over a Gather: a worker's rows times the parallel divisor (2.4 for 2 workers), its costs not */
+	{ "pg-parallel",   /* EXPLAIN ANALYZE, a Sort over a Gather: a process's estimate times the parallel divisor (2.4 for 2 workers) over the 3 processes that ran it */
 		"Query 2: Total cost 11913.52\n"
 		PGQ "\n"
 		"Cost  Est rows  Act rows  Operator\n"
@@ -145,11 +145,61 @@ static const struct { const char *file, *want; } T[] = {
 		PGQ "\n"
 		"Cost  Est rows  Operator\n"
 		"  0%       667  select\n"
-		"  0%       667    Nested Loop (Inner)\n"
+		" 99%       667    Nested Loop (Inner)\n"
 		"  0%         1      Result\n"
 		"  1%       667      Seq Scan  pso\n"
-		" 57%       667      Bitmap Heap Scan  pbig\n"
-		" 42%       667        Bitmap Index Scan\n"
+		"  0%       667      Bitmap Heap Scan  pbig\n"
+		"  0%       667        Bitmap Index Scan\n"
+		"\n"
+	},
+	{ "pg-materialize",   /* EXPLAIN ANALYZE, a nested loop over a Materialize: the scan below it runs once, the loop holds the reruns' cost (the server's) */
+		"Query 2: Total cost 63410.34\n"
+		PGQ "\n"
+		"Cost  Est rows  Act rows  Operator\n"
+		"  0%         1            select\n"
+		"  5%         1         1    Aggregate\n"
+		" 95%   1333333   1999000      Nested Loop (Inner)\n"
+		"  0%      2000      2000        Seq Scan  hm\n"
+		"  0%   4000000   4000000        Materialize\n"
+		"  0%      2000      2000          Seq Scan  hm\n"
+		"\n"
+	},
+	{ "pg-memoize",   /* EXPLAIN ANALYZE, a Memoize: the scan below it runs once a miss, ANALYZE's loops */
+		"Query 2: Total cost 3094.80\n"
+		PGQ "\n"
+		"Cost  Est rows  Act rows  Operator\n"
+		"  0%         1            select\n"
+		"  4%         1         1    Aggregate\n"
+		" 42%     50237     49500      Nested Loop (Inner)\n"
+		" 54%     50237     49999        Index Scan  pbig.pbig_a\n"
+		"  0%     49999     49999        Memoize\n"
+		"  0%       100       100          Index Only Scan  pbig.pbig_a\n"
+		"\n"
+	},
+	{ "pg-gather-nl",   /* a nested loop under a Gather Merge: its inner side once a row of its outer side, the divisor once */
+		"Query 2: Total cost 18198.43\n"
+		PGQ "\n"
+		"Cost  Est rows  Operator\n"
+		"  0%     29551  select\n"
+		"  1%     29551    Gather Merge\n"
+		" 12%     50237      Sort\n"
+		" 78%     50237        Nested Loop (Inner)\n"
+		"  8%     50237          Index Scan  pbig.pbig_a\n"
+		"  0%     50237          Index Only Scan  pbig.pbig_a\n"
+		"\n"
+	},
+	{ "pg-rerun",   /* by hand, estimated: below a Memoize or Materialize as often as the loop around it */
+		"Query 2: Total cost 100.00\n"
+		PGQ "\n"
+		"Cost  Est rows  Operator\n"
+		"  0%        50  select\n"
+		" 95%        50    Nested Loop (Inner)\n"
+		"  1%        10      Seq Scan  a\n"
+		"  0%        20      Memoize\n"
+		"  1%         2        Nested Loop (Inner)\n"
+		"  1%         2          Seq Scan  b\n"
+		"  0%         6          Materialize\n"
+		"  2%         3            Seq Scan  c\n"
 		"\n"
 	},
 };
