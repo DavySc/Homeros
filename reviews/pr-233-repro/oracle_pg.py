@@ -30,25 +30,30 @@ Q += ["select count(*) from hbig join ho on ho.a = hbig.a", "select count(*) fro
       "update ho set a = a + 1 where a in (select a from hbig where b < 3)", "delete from ho where a = 1", "insert into ho select a from hbig where b = 0",
       "select * from generate_series(1, 10) g join ho on ho.a = g", "values (1), (2)", "select 1",
       "select grouping(relkind), count(*) from pg_class group by rollup (relkind, relnamespace)",
-      "select * from hbig x join hbig y on y.a = x.b where x.a < 1000"]
+      "select * from hbig x join hbig y on y.a = x.b where x.a < 1000", "select count(*) from hm x, hm y where x.a < y.a",
+      "select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000", "select count(*) from ho2 join hbig on hbig.a = ho2.a"]
 def psql(q):
     return subprocess.run(['docker', 'exec', 'pg', 'psql', '-U', 'postgres', '-XAtc', 'set max_parallel_workers_per_gather = ' + PW + '; begin; ' + q + '; rollback'], capture_output=True, text=True)
-def walk(p, depth, lp, pd, out, parent):
-    # second pass (91a6bb02): the README's new rule.  lp: estimated executions; pd: the parallel divisors of the Gathers above
+def walk(p, depth, lp, g, out, parent, grand):
+    # third pass (d342ff43): costs the server's; rows for all executions.  lp: estimated executions in one process;
+    # g: the parallel divisors of the Gathers above, over the processes ANALYZE ran
+    act = 'Actual Rows' in p
     l = lp
+    if parent is not None and parent['Node Type'] in ('Materialize', 'Memoize') and grand is not None: l = grand['_lp']
     if parent is not None and parent['Node Type'] == 'Nested Loop' and p.get('Parent Relationship') == 'Inner':
         outer = [c for c in parent['Plans'] if c.get('Parent Relationship') == 'Outer']
-        if outer: l = outer[0]['Plan Rows'] * lp
+        if outer: l = outer[0]['Plan Rows'] * outer[0]['_lp']
+    p['_lp'] = l
     name = p['Node Type']
     lop = p.get('Join Type', p.get('Operation'))
     if lop and lop != name: name += f' ({lop})'
     if 'Relation Name' in p: name += '  ' + p['Relation Name'] + ('.' + p['Index Name'] if 'Index Name' in p else '')
-    me = dict(depth=depth, name=name, est=p['Plan Rows'] * l * pd, rows=p.get('Actual Rows', 0) * p.get('Actual Loops', 0), sub=p['Total Cost'] * l, kids=[])
+    me = dict(depth=depth, name=name, est=p['Plan Rows'] * (p['Actual Loops'] if act else l) * g, rows=p.get('Actual Rows', 0) * p.get('Actual Loops', 0), sub=p['Total Cost'], kids=[])
     out.append(me)
     if name.startswith('Gather'):
         w = p.get('Workers Planned', 0)
-        pd *= w + max(0, 1 - 0.3 * w)
-    for c in p.get('Plans', []): me['kids'].append(walk(c, depth + 1, l, pd, out, p))
+        g *= (w + max(0, 1 - 0.3 * w)) / ((p.get('Workers Launched', 0) + 1) if act else 1)
+    for c in p.get('Plans', []): me['kids'].append(walk(c, depth + 1, l, g, out, p, parent))
     return me
 def fmt(v): return ('%8.1f' if v < 100 and v != int(v) else '%8.0f') % v
 bad = nodes = plans = over = 0; overq = set()
@@ -59,7 +64,7 @@ for q in Q:
     open('/tmp/oracle.json', 'w').write(js)
     got = subprocess.run([sys.argv[1], '/tmp/oracle.json'], capture_output=True, text=True).stdout.split('\n')
     want = []
-    root = walk(json.loads(js)[0]['Plan'], 1, 1, 1, want, None)
+    root = walk(json.loads(js)[0]['Plan'], 1, 1, 1, want, None, None)
     top = max(w['sub'] for w in want)
     plans += 1; nodes += len(want)
     lines = got[4:4 + len(want)]
