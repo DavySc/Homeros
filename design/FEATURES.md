@@ -50,7 +50,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.6](#F4.6) SPC r refactor | partial |  | grn renames; SPC r is the SQL results toggle |
 | [F4.7](#F4.7) SPC g git | partial | tests/test_git.c | gg gs gl gL gd gb gB; no gh gH |
 | [F4.8](#F4.8) SPC h hunks | built | tests/test_git_signs.c |  |
-| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys |
+| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); no SPC d keys |
 | [F4.10](#F4.10) SPC a Claude | planned |  |  |
 | [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
 | [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++ |

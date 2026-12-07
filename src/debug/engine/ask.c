@@ -22,6 +22,14 @@ static bool ends(const char *path, uint64_t len, const char *end, uint64_t n)
 	return true;
 }
 
+/* The function addr is in, as one number (its module's and its procedure's); 0: none known */
+static uint64_t function(const Engine *e, uint64_t addr)
+{
+	const EngineModule *m = engine_module(e, addr);
+	uint32_t p = m ? rdi_at(&m->rdi, RDI_SCOPES, RdiScope, rdi_vmap(&m->rdi, RDI_SCOPE_VMAP, addr - m->image.base))->proc : 0;
+	return p ? (uint64_t)(m - e->modules + 1) << 32 | p : 0;
+}
+
 uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, uint32_t cap)
 {
 	Ask ask;
@@ -49,7 +57,16 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 		return used;
 	}
 	if (ask.kind == ASK_THREADS) return 4 * target_threads(e->target, out, cap / 4);
-	if (ask.kind > ASK_MEMORY || !target_regs(e->target, ask.thread, &regs)) return 0;
+	if ((ask.kind > ASK_MEMORY && ask.kind != ASK_GOTO) || !target_regs(e->target, ask.thread, &regs)) return 0;
+
+	if (ask.kind == ASK_GOTO) {   /* within its function only, as Visual Studio: another's frame is not on the stack */
+		uint64_t to;
+		if (n < sizeof ask + 8 || !cap) return 0;
+		memcpy(&to, more, 8);
+		if (!function(e, to) || function(e, to) != function(e, regs.rip) || (to != regs.rip && !target_goto(e->target, ask.thread, to))) return 0;
+		for (uint32_t i = 0; i < e->thread_count; i += 1) if (e->threads[i].id == ask.thread) e->threads[i].told = to;
+		return *(char *)out = 1, 1;
+	}
 
 	if (ask.kind == ASK_STACK) {
 		AskFrame *to = out;
