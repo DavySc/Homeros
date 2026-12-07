@@ -1,7 +1,7 @@
 /* The pickers, as my-nvim's snacks.picker (folke/snacks.nvim at 882c996):
    SPC ff smart (open buffers, recent files, then the files fd or rg lists),
-   SPC fg live grep (rg), SPC , buffers, and the dashboard's files and
-   recent.  One picker at a time, drawn as snacks' float
+   SPC fg live grep (rg), SPC , buffers, SPC s s the language server's
+   workspace symbols (live), and the dashboard's files and recent.  One picker at a time, drawn as snacks' float
    over the windows: a prompt, the list, a preview.  The comments name the
    snacks file each rule comes from. */
 #include <limits.h>
@@ -413,6 +413,32 @@ static void grep(void)
 	if (spawn(argv) < 0) { P.done = 1; core_msg(P.e, "No supported finder found: `rg`"); }
 }
 
+/* source/lsp/init.lua's symbols, live: the server's answer to the prompt,
+   in its order, of the kinds config/sources.lua's filter keeps */
+static void found(void *ctx, const LspLoc *v, int n)
+{
+	(void)ctx;
+	if (!P.open || P.what != PICK_SYMBOLS) return;
+	for (int i = 0; i < n; i++) {
+		size_t k = strcspn(v[i].text, "]");
+		char kind[32];
+		snprintf(kind, sizeof kind, " %.*s ", (int)(k - 1), v[i].text + 1);
+		if (strstr(" Class Constructor Enum Field Function Interface Method Module Namespace Package Property Struct Trait ", kind))
+			add(v[i].text, strlen(v[i].text), v[i].path, strlen(v[i].path), (long)v[i].line + 1, (long)v[i].col, 0, 0);
+	}
+	preview();
+	core_changed = 1;
+}
+
+static void symbols(void)
+{
+	char q[PROMPT + 1];
+	snprintf(q, sizeof q, "%.*s", (int)P.plen, P.prompt);
+	P.nit = P.nshown = P.an = 0;
+	P.sel = P.top = 0;
+	lsp_symbols(P.e->buf->lsp, q, found, NULL);   /* no server: the list stays empty, as snacks' */
+}
+
 const char *path_rel(const char *cwd, size_t k, const char *f, size_t *n)
 {
 	if (*n > k && !memcmp(f, cwd, k) && sep(f[k])) { *n -= k + 1; return f + k + 1; }
@@ -521,6 +547,7 @@ static int pick(Editor *e, int what, const char *dir, int git)
 		}
 	}
 	if (what == PICK_GREP) return 0;
+	if (what == PICK_SYMBOLS) { symbols(); return 0; }
 	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();
 	if (what == PICK_SMART || what == PICK_BUFFERS) buffers(e);
 	if (what == PICK_SMART || what == PICK_RECENT || what == PICK_PROJECTS) recent(e);
@@ -563,6 +590,7 @@ static void close_picker(void)
 static void changed(void)
 {
 	if (P.what == PICK_GREP) { grep(); return; }
+	if (P.what == PICK_SYMBOLS) { symbols(); return; }
 	match_init(&P.m, P.prompt, P.plen);
 	if (P.what == PICK_SNIPPETS) snippets();
 	else rematch();
@@ -817,7 +845,7 @@ static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle };
+	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle, " LSP Workspace Symbols " };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
@@ -844,6 +872,13 @@ static void pick_draw(Editor *e, Grid *g)
 			char nr[16];
 			snprintf(nr, sizeof nr, "%d ", it->buf);
 			c = grid_puts(g, row, c + 1, end, nr, strlen(nr), a ? a : ATTR_DIM, FACE_NONE);
+		}
+		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol: the symbol, then its file dimmed */
+			size_t fn = it->flen;
+			const char *f = path_rel(P.cwd, P.cwdlen, P.a + it->file, &fn);
+			c = grid_puts(g, row, c + 1, end, P.a + it->text, it->tlen, a, FACE_NONE);
+			grid_puts(g, row, c + 1, end, f, fn, a ? a : ATTR_DIM, FACE_NONE);
+			continue;
 		}
 		/* format "file": the directory dimmed, then the name */
 		size_t fn = it->flen ? it->flen : it->tlen;

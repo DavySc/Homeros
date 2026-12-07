@@ -115,6 +115,24 @@ static void cmd(const char *fmt, const char *arg)
 	run(b);
 }
 
+#define SWAYMSG "SWAYSOCK=$(echo $XDG_RUNTIME_DIR/sway-ipc.*) swaymsg -q "
+static void show(void);
+
+/* After a frame: away and back, so sway composites the whole buffer shown,
+   not only its damage (away.ppm), must look as a whole redraw does
+   (whole.ppm). */
+static void whole(void)
+{
+	run(SWAYMSG "workspace 2");
+	pump(50);
+	run(SWAYMSG "workspace 1");
+	pump(50);
+	cmd("grim -t ppm %s/away.ppm # %s", dir);
+	grid_free(&shown);              /* as after a suspend: redrawn whole */
+	show();
+	cmd("grim -t ppm %s/whole.ppm && cmp -s %s/away.ppm %s/whole.ppm", dir);
+}
+
 static int count(int k, int from)
 {
 	int n = 0;
@@ -123,7 +141,6 @@ static int count(int k, int from)
 }
 
 /* Draws a frame of the backend's size and waits for its frame callback. */
-static void show(void);
 static void draw(void)
 {
 	int r, c;
@@ -195,7 +212,6 @@ static void size_is(int lw, int lh, int scale120)
 	CHECK(r == bh / cellh() && c == bw / cellw());
 }
 
-#define SWAYMSG "SWAYSOCK=$(echo $XDG_RUNTIME_DIR/sway-ipc.*) swaymsg -q "
 /* Do a.ppm and b.ppm (40x40 screenshots) differ in their first rows? */
 static int above(int rows)
 {
@@ -319,9 +335,21 @@ static void test_sway(void)
 		show();
 	}
 	cmd("grim -t ppm %s/1.ppm # %s", dir);
-	grid_free(&shown);              /* as after a suspend: redrawn whole */
+	/* what a buffer holds outside its damage is right too (one that
+	   starts as the other's copy, frame_done) */
+	whole();
+	cmd("cmp -s %s/1.ppm %s/whole.ppm && ! cmp -s %s/0.ppm %s/1.ppm", dir);
+	/* that copy has the cursor where the other buffer drew it: the next
+	   frame, which moves only the cursor, takes the old block away */
+	g.crow = (g.crow + 1) % g.rows;
 	show();
-	cmd("grim -t ppm %s/2.ppm && cmp -s %s/1.ppm %s/2.ppm && ! cmp -s %s/0.ppm %s/1.ppm", dir);
+	whole();
+	/* and its cells: a cell blanked in the next frame is painted out */
+	cmd("cp %s/whole.ppm %s/5.ppm", dir);
+	grid_blank(&g, 0, 0, 8, 20);
+	show();
+	whole();
+	cmd("! cmp -s %s/5.ppm %s/whole.ppm", dir);
 
 	/* a row back as it was two frames ago is drawn already in the buffer
 	   drawn into, but the screen shows the other buffer's row: it still

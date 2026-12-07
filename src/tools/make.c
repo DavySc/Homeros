@@ -34,7 +34,13 @@ static struct {
 	void (*done)(Editor *e);   /* called once the command ends with 0 (make_run's), NULL on a rerun */
 } M = { .proc = -1, .cur = -1 };
 
-static Buf *buf(void) { return M.nr ? core_buf_find(M.e, M.nr) : NULL; }
+/* the list's buffer has no file: a number that names one is another
+   editor's (the tests make one after another) */
+static Buf *buf(void)
+{
+	Buf *b = M.nr ? core_buf_find(M.e, M.nr) : NULL;
+	return b && !b->full ? b : NULL;
+}
 
 static void put(const char *s, size_t n)
 {
@@ -132,6 +138,7 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 static int show(Editor *e, int go)
 {
 	M.e = e;
+	if (!buf()) M.nr = 0;
 	if (core_below(e, &M.nr, go)) return -1;
 	Buf *b = buf();
 	b->nonumber = b->nomodifiable = 1;
@@ -165,8 +172,9 @@ int make_run(Editor *e, const char *cmd, const char *dir, void (*done)(Editor *e
 	M.e = e;
 	M.done = done;
 	if (cmd && *cmd) {
-		/* the same command again (SPC c c, Enter) runs where it ran */
-		if (!dir && M.cmd && !strcmp(cmd, M.cmd)) dir = M.dir;
+		/* the last command again (SPC c c, Enter), or with words added to
+		   its end (` --verbose`), runs where it ran */
+		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;
 		char *c = strdup(cmd), *d = dir ? strdup(dir) : NULL;
 		if (!c || (dir && !d)) { free(c); return -1; }
 		free(M.cmd);

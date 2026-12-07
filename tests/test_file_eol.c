@@ -205,6 +205,13 @@ int main(void)
 	snprintf(path, sizeof path, "%s/f", dir);
 	snprintf(jname, sizeof jname, "%s/homeros/journal/%s", st, path);
 	for (char *c = jname + strlen(st) + 17; *c; c++) if (*c == '/') *c = '%';
+	/* a block exactly the file's size, so ASan sees a read past its end
+	   (file_load allocates one byte more) */
+	char *b = malloc(6);
+	size_t n = 6;
+	memcpy(b, "a\r\nb\r\n", 6);
+	CHECK(file_eol(b, &n) == 1 && n == 4 && !memcmp(b, "a\nb\n", 4));
+	free(b);
 	against_nvim();
 	journal();
 	snprintf(cmd, sizeof cmd, "rm -rf %s", dir);

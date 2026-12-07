@@ -5,7 +5,8 @@
    " x" gives "acb" at column 1, " fb" stays "abcb" at column 3, "  ffx"
    gives "acb" at column 1: a key that completes no map runs Space's own
    motion, then the keys, each checked for a map again.  (Here SPC ff opens
-   a picker, which would take the x, so x comes after it closes.) */
+   a picker, which would take the x, so x comes after it closes; SPC x is
+   Davy's diagnostics group, so a lone Space is tried with X.) */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -72,8 +73,8 @@ int main(void)
 	CHECK(!core_open(&e, path));
 
 	/* no map: Space's motion, then the keys */
-	feed(&e, " x");
-	CHECK(at(&e, "acb\n", 1));
+	feed(&e, " X");
+	CHECK(at(&e, "bcb\n", 0));
 	feed(&e, "u0 fb");
 	CHECK(at(&e, "abcb\n", 3));
 	/* a lone operator or register is half typed too (keys.h): the keys
@@ -186,23 +187,23 @@ int main(void)
 	CHECK(!row_has(&g, 22, "SPC"));
 	CHECK(wait_hint(&e, &g) >= 190000000LL);
 	CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC"));
-	CHECK(!row_has(&g, 13, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
-	CHECK(row_has(&g, 14, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 15, "e \xe2\x9e\x9c File manager") && row_has(&g, 16, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 17, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 18, "r \xe2\x9e\x9c SQL results") && row_has(&g, 19, ", \xe2\x9e\x9c Buffers"));
-	CHECK(row_has(&g, 20, "5 \xe2\x9e\x9c +frame") && row_has(&g, 14, "c \xe2\x9e\x9c +compile") && row_has(&g, 15, "f \xe2\x9e\x9c +find") && row_has(&g, 20, "u \xe2\x9e\x9c +toggle"));
-	CHECK(face_at(&g, 14, 5) == FACE_NORMAL_FLOAT && face_at(&g, 14, 7) == FACE_WK_SEPARATOR && face_at(&g, 14, 9) == FACE_WK_DESC && face_at(&g, 14, 49) == FACE_WK_GROUP);
-	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[13 * 80].bg == FACE_NORMAL_FLOAT && g.c[12 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
+	CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 16, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 17, "r \xe2\x9e\x9c SQL results") && row_has(&g, 18, ", \xe2\x9e\x9c Buffers"));
+	CHECK(row_has(&g, 19, "5 \xe2\x9e\x9c +frame") && row_has(&g, 20, "c \xe2\x9e\x9c +compile") && row_has(&g, 13, "f \xe2\x9e\x9c +find") && row_has(&g, 19, "u \xe2\x9e\x9c +toggle") && row_has(&g, 20, "x \xe2\x9e\x9c +diagnostics") && row_has(&g, 18, "s \xe2\x9e\x9c +search"));
+	CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) == FACE_WK_DESC && face_at(&g, 13, 49) == FACE_WK_GROUP);
+	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[12 * 80].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
 	/* the cursor under it (which-key's no_overlap): 2 rows below the cursor
-	   and over the command line, cut; at the bottom, 4 high over it */
+	   and over the command line; at the bottom, 4 high over it, cut */
 	g.crow = 15;
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "c \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "f \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 21;
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && row_has(&g, 21, "D \xe2\x9e\x9c") && row_has(&g, 22, "e \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	CHECK(g.c[20 * 80].bg == FACE_NORMAL_FLOAT && g.c[19 * 80].bg != FACE_NORMAL_FLOAT);
-	/* <c-d> and <c-u>: half the panel's 3 rows, within its 7 lines */
+	/* <c-d> and <c-u>: half the panel's rows, within its 8 lines */
 	keys_input(&e, 4, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -216,6 +217,7 @@ int main(void)
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c"));
 	keys_input(&e, 21, 0);
+	keys_input(&e, 21, 0);                     /* past its top: stays there */
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c"));
@@ -225,7 +227,7 @@ int main(void)
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches"));
 	keys_input(&e, KEY_BS, 0);
-	/* one column, 17 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
+	/* one column, 19 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
 	   ceil of -5/2), each clamped as typed; the rows above stay */
 	static Grid n;
 	CHECK(!grid_resize(&n, 24, 40));
@@ -243,11 +245,11 @@ int main(void)
 	keys_input(&e, 21, 0);
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 19, "g \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
+	CHECK(row_has(&n, 19, "h \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
 	n.crow = 0;                                /* now it fits: from its top */
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 7, "D \xe2\x9e\x9c"));
+	CHECK(row_has(&n, 5, "D \xe2\x9e\x9c"));
 	grid_free(&n);
 	g.crow = 14;
 	grid_clear(&g);
@@ -261,7 +263,7 @@ int main(void)
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(e.ks.pending && row_has(&g, 19, "Buffers") && !row_has(&g, 22, "git"));
+	CHECK(e.ks.pending && row_has(&g, 18, "Buffers") && !row_has(&g, 22, "git"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -277,9 +279,9 @@ int main(void)
 	CHECK(wait_hint(&e, &g) < 0);              /* a map run stops the delay */
 	feed(&e, " uk ");
 	CHECK(wait_hint(&e, &g) > 0);
-	feed(&e, "x");                             /* no map: Space, x; the panel goes */
+	feed(&e, "X");                             /* no map: Space, X; the panel goes */
 	keys_draw(&e, &g);
-	CHECK(at(&e, "ab\n", 1) && wait_hint(&e, &g) < 0);
+	CHECK(at(&e, "cb\n", 0) && wait_hint(&e, &g) < 0);
 	feed(&e, "u0v ");                          /* Visual: SPC i s only */
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
@@ -318,8 +320,8 @@ int main(void)
 	CHECK(!tools_key(&e, KEY_ESC) && at(&e, "cb\n", 0));
 	feed(&e, "u0i ff\x1b");
 	CHECK(!tools_key(&e, KEY_ESC) && at(&e, " ffabcb\n", 2));
-	feed(&e, "2 x");                            /* no map: the count is Space's */
-	CHECK(at(&e, " ffacb\n", 4));
+	feed(&e, "2 X");                            /* no map: the count is Space's */
+	CHECK(at(&e, " ffbcb\n", 3));
 
 	/* a register's name is read unmapped: "-p puts the small delete
 	   register, while "a- runs the map (Neovim's normal_cmd_get_more_chars()

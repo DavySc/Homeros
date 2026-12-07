@@ -189,9 +189,11 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *out)
 
 void target_swallow(Target *t) { t->held_status = DBG_CONTINUE; }
 
+/* SuspendThread only asks: GetThreadContext returns once the thread has stopped (DebugRun.tla, Run_nowait) */
 void target_halt(Target *t)
 {
 	for (uint32_t i = 0; i < t->thread_count; i += 1) SuspendThread(t->threads[i].handle);
+	for (uint32_t i = 0; i < t->thread_count; i += 1) GetThreadContext(t->threads[i].handle, &(CONTEXT){.ContextFlags = CONTEXT_CONTROL});
 	stop(t);
 }
 
