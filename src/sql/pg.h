@@ -19,6 +19,7 @@ typedef struct {
 	char host[256], pass[128], nonce[32], first[256];   /* where a cancel goes; SCRAM: the password, our first message */
 	int port, trust;     /* trust: the line's word (net_open), which also lets a server without TLS in */
 	uint8_t salted[32];
+	char asked;          /* SCRAM's server-first answered: its PBKDF2 ran */
 	uint32_t pid, key;   /* BackendKeyData, for a cancel */
 	char txn;            /* ReadyForQuery: I idle, T in a transaction, E a failed transaction */
 	uint64_t rows, sets; /* rows rendered, result sets */
