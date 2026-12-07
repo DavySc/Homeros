@@ -1,0 +1,147 @@
+# What my-nvim runs (tests/test_tools_cmake.lua; my-nvim 695e3d7, NVIM v0.12.6); do not edit.
+> files p/CMakeLists.txt p/src/CMakeLists.txt p/src/deep/x.cpp q/CMakeLists.txt q/a/b/CMakeLists.txt q/a/b/y.cpp r/z.c r/w.cpp r/v.h
+> tools cmake ninja g++ gcc
+> edit p/src/deep/x.cpp
+> cmd build
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -G Ninja
+$T/p|cmake --build build --config Debug
+> cmd
+$T/p|cmake --build build --config Debug
+> key m
+$T/p|cmake --build build --config Debug
+> pick 3
+> key b
+? select
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> cmd clean
+$T/p|cmake --build build --config Release --target clean
+> key g
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> cmd bogus
+! cmake: unknown subcommand 'bogus'
+> edit q/a/b/y.cpp
+> tools cmake
+> key g
+$T/q/a/b|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> key m
+$T/q/a/b|cmake --build build --config Debug
+> pick 4
+> cmd type
+? select
+$T/q/a/b|cmake -S . -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> edit p/CMakeLists.txt
+> cmd clean
+$T/p|cmake --build build --config Release --target clean
+> tools g++ gcc clang
+> edit r/w.cpp
+> cmd build
+! cmake: no CMakeLists.txt above this buffer
+> cmd
+! cmake: no CMakeLists.txt above this buffer
+> key m
+$T|g++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
+> edit r/z.c
+> key m
+$T|gcc -std=c23 -Wall -Wextra -g $T/r/z.c -o OUT
+> edit r/v.h
+> key m
+$T|g++ -std=c++23 -Wall -Wextra -g $T/r/v.h -o OUT
+> tools cmake clang++ clang
+> edit r/w.cpp
+> key m
+$T|clang++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
+> edit r/z.c
+> key m
+$T|clang -std=c23 -Wall -Wextra -g $T/r/z.c -o OUT
+> tools cmake ninja g++ gcc
+> write p/build/.cmake/api/v1/reply/index-2026-01-01T00-00-00-0000.json {"objects":[]}
+> write p/build/.cmake/api/v1/reply/index-2026-02-01T00-00-00-0000.json {"objects":[{"kind":"cache","jsonFile":"c.json"},{"kind":"codemodel","jsonFile":"m.json"}]}
+> write p/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"zeta","jsonFile":"t3.json"},{"name":"lib","jsonFile":"t2.json"},{"name":"hello","jsonFile":"t1.json"},{"name":"hello","jsonFile":"t1.json"},{"name":"none","jsonFile":"t5.json"}]}]}
+> write p/build/.cmake/api/v1/reply/t5.json {"name":"none","type":"EXECUTABLE"}
+> write p/build/.cmake/api/v1/reply/t1.json {"name":"hello","type":"EXECUTABLE","artifacts":[{"path":"src/hello"}]}
+> write p/build/.cmake/api/v1/reply/t2.json {"name":"lib","type":"STATIC_LIBRARY","artifacts":[{"path":"liblib.a"}]}
+> write p/build/.cmake/api/v1/reply/t3.json {"name":"zeta","type":"EXECUTABLE","artifacts":[{"path":"zeta"}]}
+> exe p/build/src/hello
+> write q/a/b/build/.cmake/api/v1/reply/index-1.json {"objects":[{"kind":"codemodel","jsonFile":"m.json"}]}
+> write q/a/b/build/.cmake/api/v1/reply/m.json {"configurations":[{"name":"Debug","targets":[{"name":"qa","jsonFile":"a.json"}]},{"name":"MinSizeRel","targets":[{"name":"qb","jsonFile":"b.json"}]}]}
+> write q/a/b/build/.cmake/api/v1/reply/a.json {"name":"qa","type":"EXECUTABLE","artifacts":[{"path":"qa"}]}
+> write q/a/b/build/.cmake/api/v1/reply/b.json {"name":"qb","type":"EXECUTABLE","artifacts":[{"path":"bin/qb"}]}
+> exe q/a/b/build/bin/qb
+> edit p/src/deep/x.cpp
+> pick 1
+> key r
+$T/p|cmake --build build --config Release
+? select
+$T/p|$T/p/build/src/hello
+> key r
+$T/p|cmake --build build --config Release
+$T/p|$T/p/build/src/hello
+> pick 2
+> key t
+? select
+! cmake: target zeta
+> key r
+$T/p|cmake --build build --config Release
+! cmake: $T/p/build/zeta does not exist
+> cmd target
+? select
+! cmake: target zeta
+> pick 1
+> key t
+? select
+! cmake: target hello
+> key r
+$T/p|cmake --build build --config Release
+$T/p|$T/p/build/src/hello
+> key g
+$T/p|cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+> pick 2
+> key r
+$T/p|cmake --build build --config Release
+? select
+! cmake: $T/p/build/zeta does not exist
+> pick 1
+> cmd target
+? select
+! cmake: target hello
+> cmd run one  two
+$T/p|cmake --build build --config Release
+$T/p|$T/p/build/src/hello one two
+> cmd build extra
+$T/p|cmake --build build --config Release
+> cmd build 
+$T/p|cmake --build build --config Release
+> edit q/a/b/y.cpp
+> key r
+$T/q/a/b|cmake --build build --config MinSizeRel
+$T/q/a/b|$T/q/a/b/build/bin/qb
+> key t
+! cmake: target qb
+> files s/CMakeLists.txt s/a.cpp
+> edit s/a.cpp
+> key r
+$T/s|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -G Ninja
+$T/s|cmake --build build --config Debug
+! cmake: no executable targets (run :CMake configure)
+> key t
+! cmake: no executable targets (run :CMake configure)
+> edit r/w.cpp
+> key r
+$T|g++ -std=c++23 -Wall -Wextra -g $T/r/w.cpp -o OUT
+$T/r|OUT
+> cmd run
+! cmake: no CMakeLists.txt above this buffer
+> cd q
+> new
+> cmd build
+$T/q|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -G Ninja
+$T/q|cmake --build build --config Debug
+> cd .
+> tools cmake
+> dir bin/ninja
+> files u/CMakeLists.txt u/a.cpp
+> edit u/a.cpp
+> cmd clean
+$T/u|cmake --build build --config Debug --target clean
+> key g
+$T/u|cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON

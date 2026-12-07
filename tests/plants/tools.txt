@@ -72,10 +72,10 @@ dashboard: q quits over a file changed before :Dashboard~test TESTS=tools_dash~~
 terminal: a slot the shown frame holds is reused, leaving its cells in the old colours~test TESTS=tools_term~~src/tools/term.c~T.used[k] + 1 < T.frame~T.used[k] < T.frame
 terminal: cursor keys ignore DECCKM~test TESTS=tools_term~~src/tools/term.c~u[1] = m.value ? 'O' : '[';~u[1] = '[';
 terminal: inverse is not swapped~test TESTS=tools_term~~src/tools/term.c~	if (st.flags & GHOSTTY_STYLE_FLAG_INVERSE) {~	if (0) {
-terminal: a hidden terminal still takes keys~test TESTS=tools_term~~src/tools/term.c~	if (!T.open || k == KEY_RESIZE) return 0;~	if (!T.t || k == KEY_RESIZE) return 0;
-terminal: the shell is not told the new size~test TESTS=tools_term~~src/tools/term.c~		proc_resize(T.id, T.rows, T.cols);¶~¶
+terminal: a hidden terminal still takes keys~test TESTS=tools_term~~src/tools/term.c~	if (T.open < 0 || k == KEY_RESIZE) return 0;¶	Pane *p = &T.p[T.open];~	if (!T.p[0].t || k == KEY_RESIZE) return 0;¶	Pane *p = &T.p[T.open < 0 ? 0 : T.open];
+terminal: the shell is not told the new size~test TESTS=tools_term~~src/tools/term.c~		if (p->id >= 0) proc_resize(p->id, p->rows, p->cols);¶~
 terminal: a wide character takes one cell~test TESTS=tools_term~~src/tools/term.c~wide == GHOSTTY_CELL_WIDE_WIDE ? 2 : 1~1
-terminal: the shell's exit leaves it open~test TESTS=tools_term~~src/tools/term.c~		T.id = -1;¶		T.open = 0;~		T.id = -1;
+terminal: the shell's exit leaves it open~test TESTS=tools_term~~src/tools/term.c~	if (T.open == p - T.p) T.open = -1;¶~
 terminal: xterm's ANSI colours, not Catppuccin's~test TESTS=tools_term~~src/tools/term.c~memcpy(pal, ansi, sizeof ansi);~memcpy(pal, ansi, 0);
 terminal: a full slot table recolours a slot in use~test TESTS=tools_term~~src/tools/term.c~		else if (old) k = old;~		else if (1) k = SLOT0;
 tools: the Windows terminal runs sh, not cmd.exe~win WIN=tools~~src/loop/win.c~return sh && *sh ? sh : "cmd.exe";~return sh && *sh ? "sh" : "sh";
@@ -94,11 +94,11 @@ terminal: pty: the environment copy leaks~test TESTS="loop tools_term"~~src/loop
 terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.flags & GHOSTTY_STYLE_FLAG_INVISIBLE) { fg = hasbg ? bg : col->background; hasfg = 1; }~
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
-terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~k == KEY_WHEEL_UP ? -3 : 3~k == KEY_WHEEL_UP ? 3 : -3
+terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
 terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
-terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });~
+terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
-terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open || !stream) core_changed = 1;~core_changed = 1;
+terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
 terminal: bold dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_BOLD ? FACE_BOLD : 0~0
 terminal: cursor shape ignored~test TESTS=tools_term~~src/tools/term.c~cur.visual_style == GHOSTTY_CURSOR_STYLE_BAR ? CURSOR_BAR~0 ? CURSOR_BAR
 terminal: the slot memo trusted without comparing the slot's face~test TESTS=tools_term~~src/tools/term.c~if (k < SLOT0 || memcmp(&faces[k], f, sizeof *f)) {~if (k < SLOT0) {
@@ -108,7 +108,7 @@ tools: a tab is not a blank (Lua's %s)~test TESTS=tools_match~~src/tools/match.c
 main: which-key's panel under the start screen (start.py)~test TESTS=shada~~src/main.c~tools_draw(&e, g), keys_draw(&e, g)~keys_draw(&e, g), tools_draw(&e, g)
 picker: git never lists a project's files~test TESTS=tools_pick~~src/tools/pick.c~files(!git);~files(1 + 0 * git);
 picker: a failing git lists nothing~test TESTS=tools_pick~~src/tools/pick.c~		if (P.what != PICK_GREP && !P.finder && n) files(1);~		(void)0;
-picker: a project's file opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	if (!absolute(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;~	(void)j;
+picker: a project's file opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	if (!path_abs(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;~	(void)j;
 picker: CTRL-S and CTRL-V split the other way~test TESTS=tools_pick~~src/tools/pick.c~core_split(e, k == 22, 0)~core_split(e, k == 19, 0)
 picker: the cwd, not the current file's project~test TESTS=tools_pick~~src/tools/pick.c~	int git = !file_root(e->buf->path ? e->buf->full : f, git_mark, r);~	int git = !file_root(f, git_mark, r);
 picker: CTRL-T opens no frame~test TESTS=tools_pick~~src/tools/pick.c~k == 20 ? core_tabnew(e, NULL) : 0~0
@@ -156,3 +156,52 @@ file manager on Windows: ERROR_ACCESS_DENIED named EIO~win WIN=tools~~src/tools/
 file manager on Windows: a read-only file not made writable before its delete~win WIN=tools~~src/tools/oil.c~	if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(~	if (0) SetFileAttributesW(
 file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~src/tools/oil.c~(a & FILE_ATTRIBUTE_DIRECTORY ? RemoveDirectoryW(w) : DeleteFileW(w))~DeleteFileW(w)
 tools: the picked code action not the one run (test_lsp_locs)~test TESTS=lsp_locs~~src/tools/pick.c~		selfn(e, (int)it.idx - 1);~		selfn(e, 0);
+cmake: the nearest CMakeLists.txt is the root, not the chain's top~test TESTS=tools_cmake~~src/tools/cmake.c~	while (!file_root(r, marks, up) &&~	while (0 && !file_root(r, marks, up) &&
+cmake: the chain followed past a directory without CMakeLists.txt~test TESTS=tools_cmake~~src/tools/cmake.c~(file_root(r, none, dir), !strcmp(up, dir))~(file_root(r, none, dir), 1)
+cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.c~	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}~	for (cur = 0; cur + 1 < np; cur++) {}
+cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
+cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
+cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
+cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].type = i;~	(void)i;
+cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
+cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
+cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
+cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r) {~	if (0) {
+make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~			int rel = M.dir && !path_abs(s + f);~			int rel = 0;
+make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);
+cmake: the oldest index-*.json read, not the newest~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, idx) > 0~(!*idx || strcmp(de->d_name, idx) < 0)
+cmake: every configuration's targets, not the build type's~test TESTS=tools_cmake~~src/tools/cmake.c~		if (b.t[cs].n > 1 && strcmp(~		if (0 && strcmp(
+cmake: a library offered as a target~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")~!*get(&c, 0, "type", v, sizeof v)
+cmake: targets in the reply's order, not by name~test TESTS=tools_cmake~~src/tools/cmake.c~	qsort(X, nx, sizeof *X, byname);¶~	(void)byname;¶
+cmake: the target kept across a configure~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].target[0] = 0;   /* the target list may have changed */¶~
+cmake: one target picked from a list of one~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (nx == 1) picked(e, 0);¶~
+cmake: a missing executable run anyway~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (stat(P[cur].exe, &st))~	else if (0 && stat(P[cur].exe, &st))
+cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, P[cur].root, r ? built : NULL);~	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
+cmake: the program run in the editor's directory, not the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	else exec(e, P[cur].root, P[cur].exe);~	else exec(e, ".", P[cur].exe);
+cmake: a file alone run in the editor's directory, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, ".", single); }
+cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].target[0] = 0; running = 0; with_target(e);~P[cur].target[0] = 0; running = 1; with_target(e);
+make: a rerun calls the first run's callback~test TESTS=tools_cmake~~src/tools/make.c~!show(e, 0)) M.done = NULL, run();~!show(e, 0)) run();
+make: the callback called after a failed command~test TESTS=tools_cmake~~src/tools/make.c~	if (!n && M.done) M.done(M.e);~	if (M.done) M.done(M.e);
+term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
+cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "target" : "configure");
+cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "run" : "type");
+make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strcmp(cmd, M.cmd)) dir = M.dir;¶~
+make: a plain :make keeps the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
+cmake: SPC m r on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶~
+cmake: SPC m t keeps the old target without asking~test TESTS=tools_cmake~~src/tools/cmake.c~{ P[cur].target[0] = 0; running = 0; with_target(e); return 0; }~{ running = 0; with_target(e); return 0; }
+cmake: a reply string longer than its buffer copied anyway~test TESTS=tools_cmake~~src/tools/cmake.c~ && j->t[i].z - j->t[i].a < n) json_str~ && n) json_str
+cmake: a target named twice offered twice~test TESTS=tools_cmake~~src/tools/cmake.c~			if (x < nx) continue;¶~
+cmake: an unnamed buffer has no project (not the current directory's)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;~	if (!e->buf->path || file_root(e->buf->full, marks, r)) return -1;
+cmake: clean without a cache configures first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (fresh())
+cmake: on_path reads only the first directory of $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~		p += n;¶	}¶	return 0;~		break;¶	}¶	return 0;
+cmake: on_path takes a directory of that name~test TESTS=tools_cmake~~src/tools/cmake.c~ && S_ISREG(st.st_mode)) return 1;~) return 1;
+cmake: the build's end runs the project looked at last, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; running = 1;~static void built(Editor *e) { running = 1;
+cmake: an absolute artifact path joined to build/~test TESTS=tools_cmake~~src/tools/cmake.c~			if (path_abs(v)) snprintf~			if (0) snprintf
+cmake: :CMake run's arguments not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *t = strtok(a, " \t"); t && n < 63;~	for (char *t = NULL; t && n < 63;
+cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if ((key == 'm' || key == 'r') && e->buf->path) {~		if ((!key || key == 'm' || key == 'r') && e->buf->path) {
+cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	for (const char *p = f; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;¶~
+cmake: :CMake reads its whole argument as the subcommand~test TESTS=tools_cmake~~src/tools/cmake.c~		size_t n = strcspn(cmd, " \t");~		size_t n = strlen(cmd);
+term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (1) drop(p);
+term: a program that ended with 0 leaves its terminal open~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
+term: an older program's end closes the new one~test TESTS=tools_cmake~~src/tools/term.c~	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;¶~
+cmake: a file's name quoted for sh on Windows~win WIN=tools~~src/tools/cmake.c~#ifdef _WIN32¶	str_addf(c, " \"%s\"", s);¶#else~#if 0¶	str_addf(c, " \"%s\"", s);¶#else

@@ -14,8 +14,8 @@ win: Left sent as Right~win WIN=win~~src/win/backend.c~case VK_LEFT: put(KEY_LEF
 win: Right sent as Left~win WIN=win~~src/win/backend.c~case VK_RIGHT: put(KEY_RIGHT, x->id);~case VK_RIGHT: put(KEY_LEFT, x->id);
 win: Delete sends nothing~win WIN=win~~src/win/backend.c~case VK_DELETE: put(KEY_DEL, x->id); return 0;~case VK_DELETE: break;
 win: Down sent as Up~win WIN=win~~src/win/backend.c~case VK_DOWN: put(KEY_DOWN, x->id);~case VK_DOWN: put(KEY_UP, x->id);
-win: mouse row taken from x~win WIN=win~~src/win/backend.c~mrow = GET_Y_LPARAM(l) / x->ch;~mrow = GET_X_LPARAM(l) / x->ch;
-win: wheel up sent as down~win WIN=win~~src/win/backend.c~put(KEY_WHEEL_UP, x->id);~put(KEY_WHEEL_DOWN, x->id);
+win: mouse row taken from x~win WIN=win~~src/win/backend.c~int row = py / x->ch,~int row = px / x->ch + 0 * py,
+win: wheel up sent as down~win WIN=win~~src/win/backend.c~mouse(x, KEY_WHEEL_UP, pt.x, pt.y);~mouse(x, KEY_WHEEL_DOWN, pt.x, pt.y);
 win: wheel position left in screen coordinates~win WIN=win~~src/win/backend.c~		ScreenToClient(h, &pt);¶~
 win: clipboard set without CRLF~win WIN=win~~src/win/backend.c~		if (u[i] == '\n') u[j++] = '\r';¶~
 win: clipboard got with CRLF~win WIN=win~~src/win/backend.c~			if (u[i] == '\r' && u[i + 1] == '\n') continue;¶~
@@ -74,3 +74,5 @@ remote: files handed out newest first~win WIN=win~~src/win/remote.c~char *s = q[
 win: no title~win WIN=win~~src/win/backend.c~ SetWindowTextW(w->h, u);~ (void)u;
 win: F10 left to the system (its menu)~win WIN=win~~src/win/backend.c~if (w == VK_PAUSE || w == VK_F10)~if (w == VK_PAUSE)
 win: Shift+F11 sends F11~win WIN=win~~src/win/backend.c~put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11~put(KEY_F11
+win: every mouse move with the button down is a drag~win WIN=win~~src/win/backend.c~	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;¶~
+win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(

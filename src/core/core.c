@@ -1047,6 +1047,24 @@ Buf *core_buf_path(Editor *e, const char *path)
 	return NULL;
 }
 
+/* changed_common(): a change at or before a window's cursor makes its
+   view be looked at again; the windows on b (core_buf_fill changes a
+   buffer no window may be current on) */
+static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
+{
+	FOR_ALL_TAB_WINDOWS(e, w) {
+		if (w->buf != b) continue;
+		WinState *ws = &w->frame->s;
+		int bv = ws->bv;
+		if (w->line > L || (w->line == L && w->col >= col)) win_invalidate(w);
+		/* w_botline at or below the change: lines removed invalidate it,
+		   else it is kept as an approximation (inserted lines push others
+		   below it); measured, c_open_below */
+		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
+	}
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1450,7 +1468,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 {
 	if (reloading) return;
 	if (d) {
-		if (at_start && whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
+		if (whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
 		else {
 			/* op_delete(): del_lines() of the lines between moves the
 			   ONE_ADJUST_NODEL marks on them to the last line, which
@@ -1514,24 +1532,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 		b->syn = syntax_open(b->path, b->text);
 	}
 	e->win->vc.ok = 0;
-	/* changed_common(): a change at or before a window's cursor makes its
-	   view be looked at again */
-	if (!r)
-		FOR_ALL_TAB_WINDOWS(e, w) {
-			if (w->buf != b) continue;
-			WinState *ws = &w->frame->s;
-			int bv = ws->bv;
-			if (w->line > L || (w->line == L && w->col >= pos - text_line_start(b->text, L))) win_invalidate(w);
-			/* w_botline at or below the change: lines removed invalidate
-			   it, else it is kept as an approximation (inserted lines push
-			   others below it); measured, c_open_below */
-			ws->bv = ws->bot < L ? bv : newlines(del, ndel) > newlines(ins, nins) ? 0 : bv & ~BOT_EXACT;
-		}
+	if (!r) changed_lines(b, e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
 	/* a join (do_join(), and op_delete()'s over lines) updates the line
 	   it keeps before its other lines go: changed_lines() precedes
 	   del_lines() there */
-	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
+	/* whole lines go as del_lines(), unless keys said it joins: a charwise
+	   delete from a line's start to one's end is op_delete()'s truncate,
+	   del_lines() between and do_join() all the same */
+	int whole = at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
+	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
