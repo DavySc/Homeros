@@ -140,6 +140,12 @@ int main(void)
 	static char lng[256];
 	memcpy(lng, "select ", 7), memset(lng + 7, 'a', 194), lng[201] = '\n';
 	finding(lng, 202, 0, 6, 2, "long: a line over 150 characters (201); fix: ");
+	/* nested past Bombus's limit: an error, and the statement kept */
+	static char deep[609];
+	memcpy(deep, "select ", 7), memset(deep + 7, '(', 300), deep[307] = '1', memset(deep + 308, ')', 300);
+	finding(deep, 608, 206, 207, 1, "depth: ");
+	got = fmt(deep, 608, 0, 608, &n);
+	CHECK(kept == 1 && eq(got, n, deep));
 
 	/* one statement kept, though Bombus reports its parse problem twice */
 	const char *open = "SELECT 1\nBEGIN\nSELECT 2\nSELECT 'x";

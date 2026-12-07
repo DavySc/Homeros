@@ -16,12 +16,14 @@ static char *src, *out;          /* the last call's text; bm_format's result for
 static size_t cap;
 static size_t (*units)[2];       /* bm_statements's for it */
 
-/* Bombus's options for t: its buffer's dialect (sql.h; the call is one
-   way: sql never calls the formatter) */
-static unsigned dialect(const Text *t)
+/* Bombus's options for t, valid until the next call: its buffer's
+   dialect (sql.h; the call is one way: sql never calls the formatter) */
+static const BmOptions *opts(const Text *t)
 {
+	static BmOptions o = BM_OPTIONS_INIT;
 	int d = sql_dialect(t);
-	return d == 'p' ? BM_OPT_PG : d == 'd' ? BM_OPT_DB2 : 0;
+	o.dialect = d == 'p' ? BM_PG : d == 'd' ? BM_DB2 : BM_TSQL;
+	return &o;
 }
 
 /* t's bytes, in src; NULL out of memory */
@@ -43,15 +45,15 @@ int sqlfmt(const Text *t, size_t *a, size_t *z, const char **res, size_t *n)
 	BmFinding *f;
 	const char *s = load(t, &len);
 	bm_free_text(NULL, out), out = NULL;
-	if (!s || bm_format(s, len, NULL, dialect(t), &out, &on, &f, &nf)) return -1;
-	/* a statement kept as written has a parse or format finding at its
-	   start (a statement that does not parse may have two there) */
+	if (!s || bm_format(s, len, opts(t), &out, &on, &f, &nf)) return -1;
+	/* a statement kept as written has a parse, format or depth finding at
+	   its start (a statement that does not parse may have two there) */
 	int kept = 0;
 	for (size_t i = 0; i < nf; i++)
-		if ((f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT) && f[i].at != at) kept++, at = f[i].at;
+		if ((f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH) && f[i].at != at) kept++, at = f[i].at;
 	bm_free_findings(NULL, f);
-	if (bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz)) return -1;
-	*res = out ? out + oa : "", *n = oz - oa;   /* an empty result may have no bytes */
+	if (bm_edit(s, len, out, on, opts(t), a, z, &oa, &oz)) return -1;
+	*res = out + oa, *n = oz - oa;
 	return kept;
 }
 
@@ -61,7 +63,7 @@ size_t sqlfmt_units(const Text *t, size_t (**u)[2])
 	const char *s = load(t, &len);
 	bm_free_spans(NULL, units), units = NULL;
 	*u = NULL;
-	if (!s || bm_statements(s, len, NULL, dialect(t), &units, &n)) return 0;
+	if (!s || bm_statements(s, len, opts(t), &units, &n)) return 0;
 	*u = units;
 	return n;
 }
@@ -76,7 +78,7 @@ int sqlfmt_check(const Text *t, LspDiag **v)
 	size_t len, nf;
 	BmFinding *f;
 	const char *s = load(t, &len);
-	if (!s || bm_check(s, len, NULL, dialect(t), &f, &nf, NULL)) return -1;
+	if (!s || bm_check(s, len, opts(t), &f, &nf, NULL)) return -1;
 	LspDiag *d = nf ? malloc(nf * sizeof *d) : NULL;
 	int n = 0;
 	for (size_t i = 0; d && i < nf; i++) {
@@ -86,7 +88,7 @@ int sqlfmt_check(const Text *t, LspDiag **v)
 		/* the extension's severities: what does not parse an error, lint
 		   (what only the author can change) a warning, the rest (what
 		   formatting fixes; newer T-SQL) information */
-		int r = f[i].rule, sev = r <= BM_ENCODING || r == BM_FORMAT ? 1 : bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3;
+		int r = f[i].rule, sev = r <= BM_DEPTH ? 1 : bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3;
 		Str m = { 0 };
 		/* the command's line (tools/bombus.c) after its position */
 		str_addf(&m, "%s: ", bm_rule_name(r));

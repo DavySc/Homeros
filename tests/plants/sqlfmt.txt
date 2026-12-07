@@ -4,7 +4,7 @@
 sqlfmt: lint shown as information, not a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3~bm_rule_is_lint(r) && r != BM_VERSION ? 3 : 3
 sqlfmt: a finding covers one byte, not its word (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~while (z < len && word((unsigned char)s[z])) z++;~if (z < len && word((unsigned char)s[z])) z++;
 sqlfmt: a statement with two parse findings counted twice as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~&& f[i].at != at) kept++~&& (f[i].at != at || 1)) kept++
-sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, NULL, dialect(t), a, z, &oa, &oz))) return -1;
+sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, opts(t), a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, opts(t), a, z, &oa, &oz))) return -1;
 sqlfmt: the message lacks its fix (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (f[i].fix) str_addf(&m, "; fix: %s", f[i].fix);~
 sqlfmt: no statements for completion (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~*u = units;~*u = NULL;
 lsp: a .sql buffer is not checked again after a change (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~loop_timer(lint, d, 400); return; }~loop_timer(lint, d, -1); return; }
@@ -12,7 +12,7 @@ lsp: a .sql buffer is checked on every change, not 400 ms after the last (test_s
 lsp: a save does not check at once (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ return; }
 lsp: a closed file's pending check still runs (test_sqlfmt_lsp, ASan)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	if (builtin(s)) loop_timer(lint, d, -1);~
 lsp: no built-in server for .sql (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	{ "sql", "sql", bombus_argv, no_roots, 0 },~	{ "nosql", "sql", bombus_argv, no_roots, 0 },
-sqlfmt: a text with NUL bytes is not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r <= BM_ENCODING || r == BM_FORMAT ? 1~r <= BM_UNCLOSED || r == BM_FORMAT ? 1
+sqlfmt: a text with NUL bytes is not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r <= BM_DEPTH ? 1~r <= BM_UNCLOSED || r == BM_FORMAT || r == BM_DEPTH ? 1
 sqlfmt: newer T-SQL shown as a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2~bm_rule_is_lint(r) ? 2
 sqlfmt: a word stops at a letter past ASCII (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '#' || c >= 0x80; }~c == '#'; }
 sqlfmt: a word stops at @ (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '_' || c == '@' ||~c == '_' ||
@@ -26,12 +26,14 @@ sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test T
 sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&s->spec)) lsp_restart(b->lsp);~if (0) lsp_restart(b->lsp);
 sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
 sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~.db2 = a[1][0] == 'd',~.db2 = 0,
-sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? 0
+sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_TSQL
 sql: a Db2 for i connection is dialled (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2) {~if (0) {
-sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_OPT_DB2~d == 'd' ? 0
+sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_DB2~d == 'd' ? BM_TSQL
 sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;
-sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_OPT_PG~d == 'p' ? BM_OPT_DB2
+sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_DB2
 sql: a buffer gets the dialect of another buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return~if (b && (b->text == t || 1)) return
 lsp: the eighth edit of a command drops the findings (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n >= EDITS
-sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_edit(s, len, out, on, NULL, dialect(t),~bm_edit(s, len, out, on, NULL, 0,
-sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, NULL, dialect(t),~bm_statements(s, len, NULL, 0,
+sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_edit(s, len, out, on, opts(t),~bm_edit(s, len, out, on, NULL,
+sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, opts(t),~bm_statements(s, len, NULL,
+sqlfmt: a statement nested past Bombus's limit is shown as information, not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev = r <= BM_DEPTH ? 1~sev = r <= BM_FORMAT ? 1
+sqlfmt: a statement nested past Bombus's limit is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~ || f[i].rule == BM_DEPTH) && f[i].at~) && f[i].at
