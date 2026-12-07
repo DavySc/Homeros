@@ -1,0 +1,320 @@
+=== draw
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+F5 line 1 -> 1 msg='"ms/a.sql" 2L, 109B'
+after F5: wins here 1, tabs 2, cur buf is query 1, tab is first 1
+--- frame 1 after small F5
+ 0|  1 select top 3000 a.object_id, a.name from sys.all_objects a, sys.all_objects
+ 1|2   select 42 as answer
+ 2|~
+ 3|~
+ 4|~
+ 5|~
+ 6|~
+ 7|~
+ 8|~
+ 9|~
+10|~
+11|~
+12|~
+13|~
+14|~
+15|~
+16|~
+17|~
+18|~
+19|~
+--- frame 2 after small F5 (not entered)
+ 0|  │ answer
+ 1|──┼───────
+ 2|1 │ 42
+ 3|(1 row)
+ 4|
+ 5|── Messages ────────
+ 6|(1 row affected)
+ 7|
+ 8|Completion time: 1 ms
+ 9|~
+10|~
+11|~
+t2 win line 0 top 0
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+--- frame 2 after long F5 (not entered)
+ 0|        │ object_id   │ name
+ 1|────────┼─────────────┼───────────────────────────
+ 2|      1 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 3|      2 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 4|      3 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 5|      4 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 6|      5 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 7|      6 │ -1073624922 │ sp_MSalreadyhavegeneration
+t2 win line 0 top 0 of 3008
+done draw
+exit 0
+=== tty
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0| m/a.sql  [No Name]                                                            X
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+F5 line 1 -> 1 msg='"ms/a.sql" 2L, 109B'
+after F5: wins here 1, tabs 2, cur buf is query 1, tab is first 1
+--- frame 1 after small F5
+ 0| m/a.sql  [No Name]                                                            X
+ 1|  1 select top 3000 a.object_id, a.name from sys.all_objects a, sys.all_objects
+ 2|2   select 42 as answer
+ 3|~
+ 4|~
+ 5|~
+ 6|~
+ 7|~
+ 8|~
+ 9|~
+10|~
+11|~
+12|~
+13|~
+14|~
+15|~
+16|~
+17|~
+18|~
+19|~
+--- frame 2 after small F5 (not entered)
+ 0|
+ 1|  │ answer
+ 2|──┼───────
+ 3|1 │ 42
+ 4|(1 row)
+ 5|
+ 6|── Messages ────────
+ 7|(1 row affected)
+ 8|
+ 9|Completion time: 1 ms
+10|~
+11|~
+t2 win line 0 top 0
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+--- frame 2 after long F5 (not entered)
+ 0|
+ 1|        │ object_id   │ name
+ 2|────────┼─────────────┼───────────────────────────
+ 3|      1 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 4|      2 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 5|      3 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 6|      4 │ -1073624922 │ sp_MSalreadyhavegeneration
+ 7|      5 │ -1073624922 │ sp_MSalreadyhavegeneration
+t2 win line 0 top 0 of 3008
+done tty
+exit 0
+=== bd
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+bd -> 0 msg='"ms/a.sql" 2L, 109B' tabs 1 found 0
+F5 line 1 -> 1 msg='"ms/a.sql" 2L, 109B'
+after F5: wins here 2 tabs 1
+--- frame 1
+ 0|  1 select top 3000 a.object_id, a.name from sys.all_objects a, sys.all_objects
+ 1|2   select 42 as answer
+ 2|~
+ 3|~
+ 4|~
+ 5|~
+ 6|~
+ 7|~
+ 8|~
+ 9|~
+10| NORMAL  a.sql  ms ✓                              sql · utf-8    2:1   Bot 
+11|  │ answer
+12|──┼───────
+13|1 │ 42
+14|(1 row)
+15|
+16|── Messages ────────
+17|(1 row affected)
+18|
+19|Completion time: 1 ms
+done bd
+exit 0
+=== both
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+SPC r -> 0 wins 2
+F5 line 1 -> 1 msg='"ms/a.sql" 2L, 109B'
+wins 2; here line 8, there line 0, lines 9
+SPC r -> 0 wins 1
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+wins 1 tabs 2 lines 3008
+done both
+exit 0
+=== other
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+F5 c -> 1 wins 2
+F5 line 1 -> 1 msg='"ms/c.sql" 1L, 18B'
+wins here 2, second shows c's results 1, tabs 2
+SPC r -> 0 wins 2 second shows a's 1
+done other
+exit 0
+=== close
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+tabclose -> 0
+wins 1 tabs 1 lines 3008
+F5 line 1 -> 1 msg='"ms/a.sql" 2L, 109B'
+wins 2 tabs 1
+done close
+exit 0
+=== enter
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+results lines 3008
+--- frame 2 before, at the end
+ 0|   2985 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 1|   2986 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 2|   2987 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 3|   2988 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 4|   2989 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 5|   2990 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 6|   2991 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 7|   2992 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 8|   2993 │ -1072815163 │ sp_MSwritemergeperfcounter
+ 9|   2994 │ -1072815163 │ sp_MSwritemergeperfcounter
+10|   2995 │ -1072815163 │ sp_MSwritemergeperfcounter
+11|   2996 │ -1072815163 │ sp_MSwritemergeperfcounter
+12|   2997 │ -1072815163 │ sp_MSwritemergeperfcounter
+13|   2998 │ -1072815163 │ sp_MSwritemergeperfcounter
+14|   2999 │ -1072815163 │ sp_MSwritemergeperfcounter
+15|   3000 │ -1072815163 │ sp_MSwritemergeperfcounter
+16|(3000 rows)
+17|
+18|── Messages ────────
+19|(3000 rows affected)
+F5 line 0 -> 1 msg='"ms/a.sql" 2L, 109B'
+in frame 2: line 3007 of 3008
+F5 in results -> 1 msg='"ms/a.sql" 2L, 109B'
+done enter
+exit 0

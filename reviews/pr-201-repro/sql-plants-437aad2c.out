@@ -1,0 +1,57 @@
+caught        sql: decimal point one digit early | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: dates a day late | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: datetime's 1/300 s truncated, not rounded | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: code page 1252's euro sign wrong | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: surrogate pairs from the server combined wrong | tests/test_sql.c:297: CHECK(is(&d, "select N'\U0001F600é' x", "x\n\U0001F600é\n(1 row affected)\n")) failed
+caught        sql: floats at 15 digits, not the shortest that reads back | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: datetimeoffset's sign swapped | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: NBCROW's null bits read from the top | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: negative money shown as its two's complement | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: tinyint read as signed | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: a (max) value keeps the previous row's chunks | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: sql_variant's scale from the wrong property byte | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: an error's head without its line | tests/test_sql.c:303: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_
+caught        sql: a rollback keeps the transaction's descriptor | tests/test_sql.c:330: CHECK(!batch(&d, "rollback", 0) && !d.t.txn) failed
+caught        sql: a cancelled run ends at the first final DONE (SqlRun firstdone) | tests/test_sql.c:315: CHECK(is(&d, "select 2 as two", "two\n2\n(1 row affected)\n")) failed
+caught        sql: a cancel while no batch runs (SqlRun noguard) | tests/test_sql.c:306: CHECK(!db_cancel(&d) && db_state(&d) == DB_READY && !db_pending(&d)) failed
+caught        sql: a refused login's reason lost | tests/test_sql.c:141: CHECK(login(&d, pg, 1) && strstr(db_net(&d)->err, why)) failed
+caught        sql: the certificate never checked | tests/test_sql.c:146: CHECK(login(&d, pg, 0) && strstr(db_net(&d)->err, "certificate verify failed")) failed
+caught        sql: a packet's header sealed apart from its body | test_sql: no SQL Server on 127.0.0.1:1433 (the server closed the connection): start it as src/sql/README.md says
+caught        sql: every packet of a long batch marked last | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: tab not escaped in a value | tests/test_sql.c:299: CHECK(is(&d, "print 'a' + char(9) + 'b' + char(10) + 'c'; select 'a' + char(9) + 'b' + char(10) + 
+caught        sql: a message's tab and newline escaped | tests/test_sql.c:299: CHECK(is(&d, "print 'a' + char(9) + 'b' + char(10) + 'c'; select 'a' + char(9) + 'b' + char(10) + 
+caught        sql: no ARITHABORT, unlike SSMS | tests/test_sql.c:295: CHECK(is(&d, "select @@options o", "o\n5496\n(1 row affected)\n")) failed
+caught        sql: Postgres values not escaped | tests/test_sql.c:345: CHECK(is(&d, "do $$ begin raise notice 'a\tb'; end $$; select E'a\\tb' x", "NOTICE 00000: a\\tb\n(
+caught        sql: Postgres NULL shown as empty | tests/test_sql.c:346: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET
+caught        sql: the command tag's NUL shown | tests/test_sql.c:344: CHECK(is(&d, "select '\U0001F600é' x", "x\n\U0001F600é\n(SELECT 1)\n")) failed
+caught        sql: Postgres notices dropped | tests/test_sql.c:345: CHECK(is(&d, "do $$ begin raise notice 'a\tb'; end $$; select E'a\\tb' x", "NOTICE 00000: a\\tb\n(
+caught        sql: our own Postgres cancel shown as an error | tests/test_sql.c:353: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "ERROR") && d.g.rows >= 1000 && d.g.rows 
+caught        sql: the Postgres cancel carries the wrong key | tests/test_sql.c:353: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "ERROR") && d.g.rows >= 1000 && d.g.rows 
+caught        sql: the Postgres transaction state not read | tests/test_sql.c:365: CHECK(!batch(&d, "begin", 0) && d.g.txn == 'T') failed
+caught        sql: a refused login's reason lost to the server's close_notify | tests/test_sql.c:141: CHECK(login(&d, pg, 1) && strstr(db_net(&d)->err, why)) failed
+caught        sql: a refused connect's reason lost | tests/test_sql.c:334: CHECK((tds_open(&d.t, "127.0.0.1", 1, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr
+caught        sql: a Windows login tried off Windows | tests/test_sql.c:337: CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Win
+caught        sql: a batch ending in EXEC never ends (DONEPROC) | tests/test_sql.c:323: CHECK(is(&d, "exec sp_executesql N'select 1 a'", "a\n1\n(1 row affected)\n")) failed
+caught        sql: our own cancel of a procedure shown as an error | tests/test_sql.c:218: CHECK(t.state == TDS_READY && !t.quiet && !t.out.n) failed
+caught        sql: the socket inherited by child processes | tests/test_sql.c:292: CHECK(fcntl(db_net(&d)->fd, F_GETFD) & FD_CLOEXEC && fcntl(db_net(&d)->fd, F_GETFL) & O_NONBLOCK) 
+caught        sql: the next Postgres query sent before the cancel is done | tests/test_sql.c:362: CHECK(is(&d, "select pg_sleep(0.05), 2 x", "pg_sleep\tx\n\t2\n(SELECT 1)\n")) failed
+caught        sql: SCRAM: the server's proof never checked | tests/test_sql.c:386: CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh=")) failed
+caught        sql: SCRAM: the server's nonce need not extend ours | test_sql: no PostgreSQL on 127.0.0.1:5432 (SCRAM: bad server message): start it as src/sql/README.md says
+caught        sql: the host name never checked | tests/test_sql.c:396: CHECK(login(&d, 1, 0) && strstr(db_net(&d)->err, "mismatch")) failed
+caught        sql: SQL Server column names not escaped | tests/test_sql.c:301: CHECK(is(&d, "select 1 as [a\tb]", "a\\tb\n1\n(1 row affected)\n")) failed
+caught        sql: Postgres column names not escaped | tests/test_sql.c:372: CHECK(is(&d, "select 1 as \"a\tb\"", "a\\tb\n1\n(SELECT 1)\n")) failed
+caught        sql: Postgres 57014 hidden outside a cancel too | tests/test_sql.c:369: CHECK(!batch(&d, "set statement_timeout = 10; select pg_sleep(1)", 0) && strstr(db_out(&d)->s, "ER
+caught        sql: the Postgres password kept after the login | tests/test_sql.c:373: CHECK(!d.g.pass[0]) failed
+caught        sql: the SQL Server login message kept after its sending | tests/test_sql.c:284: CHECK(d.t.pkt == 4096 && !d.t.login.s) failed
+caught        sql: a cancel's ready never cleared, so it ends a later cancel early | tests/test_sql.c:183: CHECK(!pg_io(&p, 0) && p.kill.fd < 0 && p.state == (i ? PG_CANCEL : PG_READY)) failed
+caught        sql: the socket blocks | tests/test_sql.c:292: CHECK(fcntl(db_net(&d)->fd, F_GETFD) & FD_CLOEXEC && fcntl(db_net(&d)->fd, F_GETFL) & O_NONBLOCK) 
+caught        sql: a NULL without its mark | tests/test_sql.c:303: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_
+caught        sql: Postgres's rows without their mark | tests/test_sql.c:346: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET
+caught        sql: Postgres's error not closed | tests/test_sql.c:346: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET
+caught        sql: the marks' plain text keeps an error's mark | tests/test_sql.c:276: CHECK(!system(cmd)) failed
+caught        sql: SQL Server's statement end without its mark | tests/test_sql.c:303: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_
+caught        sql: Postgres's statement end without its mark | tests/test_sql.c:346: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET
+caught        sql: the marks' plain text keeps a statement end's line | tests/test_sql.c:295: CHECK(is(&d, "select @@options o", "o\n5496\n(1 row affected)\n")) failed
+caught        sql: a server without TLS refused (test_sql) | tests/test_sql.c:198: CHECK(!str_add(&p.start, "\0\3\0\0user\0\0", 10) && !pg_io(&p, 1)) failed
+caught        sql: a plain link read as TLS (test_sql) | ==16137==ABORTING
+56 of 56 caught
