@@ -17,7 +17,7 @@ enum {
 	KEY_S_TAB,           /* Shift-Tab: a snippet's previous stop, else a Tab in insert mode */
 	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
-	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11,   /* the debugger's (debug_key; Visual Studio) */
+	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10,   /* the debugger's (debug_key; Visual Studio) */
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
 	   Windows' Ctrl-C, and a terminal sends no key for it */

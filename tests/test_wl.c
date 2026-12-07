@@ -478,10 +478,10 @@ static void test_sway(void)
 
 	/* keys, with the Control transformation and the keys keys.h names */
 	k0 = nkeys;
-	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift");
+	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -M shift -k F10 -m shift -m ctrl");
 	pump(50);
 	int want[] = { 'a', 0xE9, KEY_ESC, KEY_BS, KEY_CTRL_R, KEY_UP, KEY_ENTER, KEY_TAB, KEY_S_TAB, KEY_S_TAB, KEY_CTRL_DOT, '.', KEY_F5, KEY_BREAK, KEY_BREAK,
-	              KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11 };
+	              KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
 	int nw = (int)(sizeof want / sizeof *want);
 	if (nkeys - k0 != nw)
 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);
