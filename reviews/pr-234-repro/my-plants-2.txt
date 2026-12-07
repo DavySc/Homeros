@@ -1,0 +1,11 @@
+S1 the cursor's line kept for the runs after its stop~win WIN=debug STEP=editor~~src/debug/debug.c~	ahead = 0;¶	if (cursor && !other) said[0] = 0;~	if (cursor && !other) said[0] = 0;
+S4 a dropped answer leaves the cursor's keys dead~test TESTS=debug_front~~src/debug/debug.c~			placing = 0;¶			if (state != STOPPED) continue;~			if (state != STOPPED) continue;¶			placing = 0;
+S5 placing kept past the session's end~test TESTS=debug_front~~src/debug/debug.c~state = NONE, ahead = 0, placing = 0, core_changed = 1;~state = NONE, ahead = 0, core_changed = 1;
+S6 Set Next Statement takes the last place's answer, in the function or not~win WIN=debug STEP=editor~~src/debug/engine/ask.c~for (uint32_t i = 0; here && !to && i + 8 <= n - sizeof ask; i += 8) {~for (uint32_t i = 0; here && i + 8 <= n - sizeof ask; i += 8) {
+S9 a move keeps the last stop's word~win WIN=debug STEP=editor~~src/debug/debug.c~			else said[0] = 0, ask(~			else ask(
+S9f a move keeps the last stop's word (front)~test TESTS=debug_front~~src/debug/debug.c~			else said[0] = 0, ask(~			else ask(
+S13 Run To Cursor moves instead~test TESTS=debug_front~~src/debug/debug.c~placing = key == KEY_C_F10 ? 1 : 2,~placing = 2,
+S14 a refused move said nothing~test TESTS=debug_front~~src/debug/debug.c~			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");¶			else said~			if (!ev->answer) (void)0;¶			else said
+S15 no code said nothing~test TESTS=debug_front~~src/debug/debug.c~			if (!k) core_msg(e, "debug: no code at this line");~			if (!k) (void)0;
+S16 the engine reads one place past the ask's end~win WIN=debug STEP=editor~~src/debug/engine/ask.c~i + 8 <= n - sizeof ask; i += 8~i <= n - sizeof ask; i += 8
+S17 a place in no function known taken when the thread is in none~win WIN=debug STEP=editor~~src/debug/engine/ask.c~for (uint32_t i = 0; here && !to~for (uint32_t i = 0; !to

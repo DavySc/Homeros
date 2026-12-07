@@ -23,7 +23,9 @@ for f in sys.argv[2:]:
             cmd = 'make -s -f Makefile -f reviews/pr-222-repro/one.mk one T=' + target.split('=')[1]
         elif target == 'win WIN=debug STEP=editor': cmd = 'STEP=editor bash src/debug/check.sh'
         elif target == 'win WIN=win': cmd = 'bash src/win/check.sh'
-        elif target == 'specs': cmd = '! (cd design/specs && tlc -deadlock -metadir /tmp/st234 -config DebugHit_ok.cfg DebugHit.tla | grep -q "No error has been found") && echo "DebugHit_ok FAIL: violated"; test $? = 1'
+        elif target == 'specs':
+            cfg = os.path.basename(path); spec = cfg.split('_')[0] + '.tla'
+            cmd = '! (cd design/specs && tlc -deadlock -metadir /tmp/st234 -config %s %s | grep -q "No error has been found") && echo "%s FAIL: violated"; test $? = 1' % (cfg, spec, cfg)
         else: cmd = 'make -s ' + target
         try: rc, out = run(cmd)
         except subprocess.TimeoutExpired: rc, out = 1, 'TIMEOUT'
