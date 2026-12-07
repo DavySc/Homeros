@@ -35,7 +35,7 @@ static Session s;
 static int state, wakefd = -1, loader, asks;
 static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
-static int going;   /* the cursor's line asked for: 1 to run to it, 0 to move there */
+static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
 static struct { char *path; size_t line; } bp[BREAKPOINTS], at;   /* at: where the program stands (path NULL: no line) */
 static int nbp;
 static char said[64];   /* why it stopped, said once the frame is in */
@@ -135,7 +135,7 @@ static void stood(Editor *e, const AskFrame *f)
 	/* a file not on disk (built elsewhere, the C runtime's) is no source: :e would make it a new, empty file */
 	if (f && f->line && !stat(f->file, &st) && !core_edit_file(e, f->file, 0)) {
 		core_goto(e, f->line - 1, 0);
-		at.path = strdup(e->buf->path), at.line = f->line - 1;
+		free(at.path), at.path = strdup(e->buf->path), at.line = f->line - 1;   /* a move (Set Next Statement) asks for the frames again, with no run between */
 		if (*said) core_msg(e, "debug: %s", said);
 		else e->msg[0] = 0;   /* a step: the last stop's word goes */
 	} else if (f)
@@ -320,7 +320,7 @@ static void woke(void *ctx, int fd)
 		const SessionEvent *ev = &in.ev;
 		if (ev->gone) {
 			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
-			state = NONE, core_changed = 1;
+			state = NONE, ahead = 0, placing = 0, core_changed = 1;   /* a run to the cursor that ended without a stop ends here */
 			forget(&at.path);
 			nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
 			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
@@ -331,16 +331,17 @@ static void woke(void *ctx, int fd)
 			looking -= looking > 0;
 			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
-		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the first */
-			uint32_t k = ev->answer / 8 < sizeof run.m.at / 8 ? ev->answer / 8 : (uint32_t)(sizeof run.m.at / 8);
-			state = STOPPED;
+		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
+			uint32_t k = ev->answer / 8 < sizeof run.m.at / 8 ? ev->answer / 8 : (uint32_t)(sizeof run.m.at / 8), p = (uint32_t)placing;
+			placing = 0;
+			if (state != STOPPED) continue;
 			if (!k) core_msg(e, "debug: no code at this line");
-			else if (going) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
-			else state = BUSY, ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8);
-		} else if (ev->tag == GOTO) {   /* moved, or not: the frames again, as at a step's stop */
-			state = STOPPED, said[0] = 0;
+			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
+			else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
+		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
+			if (state != STOPPED) continue;
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
-			else ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
+			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 		} else {   /* a breakpoint's addresses: the run goes once all are in */
 			uint32_t room = (uint32_t)(sizeof run.m.at / 8) - run.m.c.count, k = ev->answer / 8 < room ? ev->answer / 8 : room;
 			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), run.m.c.count += k;
@@ -395,7 +396,7 @@ int debug_key(Editor *e, int key)
 	if (key == KEY_F9) return toggle(e), 1;
 	/* Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement: the cursor's line's code asked for first */
 	if ((key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE) {
-		if (state == STOPPED && e->buf->path) going = key == KEY_C_F10, state = BUSY, ask_line(e->buf->path, e->win->line, CURSOR);
+		if (state == STOPPED && e->buf->path && !placing) placing = key == KEY_C_F10 ? 1 : 2, ask_line(e->buf->path, e->win->line, CURSOR);
 		return 1;
 	}
 	if ((key == KEY_ENTER || key == KEY_DEL) && state == STOPPED && pane && e->buf->nr == pane && e->mode == MODE_NORMAL && !e->ks.visual) return pane_key(e, key);

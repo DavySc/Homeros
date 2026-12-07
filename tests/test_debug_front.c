@@ -29,6 +29,9 @@
       (a char [8] does, a void * does not), Delete on a watch's part, a frame
       without a name or a line, a module's directory, the 40 and 60 column
       caps, the keys in Visual and insert mode, a read-only buffer.
+   7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
+      asked and run, and their answers taken only while the program still
+      stands still (design/specs/DebugLook.tla, Cursor).
       The whole test has 300 s (a lost wake hangs it). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -172,7 +175,7 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F9));
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && t_debug_sign(e.buf, 1) == 1 && t_debug_sign(e.buf, 3) == 1 && !t_debug_sign(e.buf, 2));
-	CHECK(!t_debug_key(&e, KEY_F5) && !t_debug_key(&e, KEY_F10));   /* no session: not the debugger's (F5 stays SQL's elsewhere) */
+	CHECK(!t_debug_key(&e, KEY_F5) && !t_debug_key(&e, KEY_F10) && !t_debug_key(&e, KEY_C_F10) && !t_debug_key(&e, KEY_CS_F10));   /* no session: not the debugger's (F5 stays SQL's elsewhere) */
 	CHECK(t_debug_start(&e, "") == -1 && !strcmp(e.msg, "E471: Argument required") && state == NONE);
 	char huge[1100];
 	memset(huge, 'x', sizeof huge - 1), huge[sizeof huge - 1] = 0;
@@ -246,6 +249,100 @@ int main(void)
 	CHECK(command() == SESSION_ASK);
 	event((SessionEvent){.asked = true, .tag = STACK}, "", 0);   /* no frame: no tables asked, the windows empty */
 	CHECK(strstr(e.msg, "no frame") && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1));
+
+	/* 7: Ctrl+F10 Run To Cursor: the cursor's line's places first in that run, one ask out at a time; its stop says
+	   nothing, as a step; with no breakpoint the run carries the cursor's places alone */
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10) && t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 6, 0xF80);
+	event((SessionEvent){.stop = {.kind = TARGET_TRAP, .thread = 7, .addr = 0xFC0}}, "", 0);
+	frame(path, 3);
+	CHECK(!e.msg[0] && e.win->line == 2 && t_debug_sign(e.buf, 2) == 2);
+	core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 5, 0x5000);
+	ran(ENGINE_RUN, 2, 0x5000);
+	event((SessionEvent){.stop = {.kind = TARGET_TRAP, .thread = 7, .addr = 0x5000}}, "", 0);
+	frame(path, 5);
+	CHECK(!e.msg[0] && e.win->line == 4);
+	/* Ctrl+Shift+F10 Set Next Statement: all of the line's places go (a template's line is in each instance; the
+	   engine takes the one in the thread's function), then the stack again; refused, it says so and asks nothing */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 2, 0x2000);
+	CHECK(command() == SESSION_ASK);
+	const Ask *to = more();
+	CHECK(to->kind == ASK_GOTO && to->thread == 7 && got_n == sizeof got.c + sizeof *to + 16 && ((const uint64_t *)(to + 1))[0] == 0x2000 && ((const uint64_t *)(to + 1))[1] == 0x2040);
+	event((SessionEvent){.asked = true, .tag = to->tag}, "\1", 1);
+	frame(path, 2);
+	CHECK(!e.msg[0] && e.win->line == 1 && t_debug_sign(e.buf, 1) == 2);
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 4, 0x2000);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO);
+	event((SessionEvent){.asked = true, .tag = ((const Ask *)more())->tag}, "", 0);
+	CHECK(strstr(e.msg, "within the current function") && state == STOPPED && command() == (uint32_t)-1);
+	/* F10 before the move's answer: the answer then asks for nothing (the step's stop will) */
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 4, 0x2000);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO && t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.asked = true, .tag = GOTO}, "\1", 1);
+	CHECK(state == BUSY && command() == (uint32_t)-1);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	frame(path, 4);
+	/* typed before a stop's frame is in, and before its tables are: both still count (DebugLook.tla, Cursor) */
+	AskFrame f3 = {.addr = 0x1000, .line = 3};
+	memcpy(f3.file, path, strlen(path) + 1);
+	CHECK(t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	stack(&f3, 1);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(strstr(e.msg, "no code") && e.win->line == 2 && t_debug_sign(e.buf, 2) == 2 && state == STOPPED);
+	CHECK(t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	stack(&f3, 1);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	AskRow v = {.row = {.child = 21, .text = "v"}, .value = "5", .type = "int"};
+	rows(0, LOCALS, (uint32_t)-1, NULL, &v, 1, 1), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	CHECK(strstr(e.msg, "no code") && table[0].n == 1 && state == STOPPED);
+	/* a run to the cursor that ends without reaching it: the next session's runs do not carry its places */
+	core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 6, 0xF80);
+	stop(TARGET_EXIT, 0);
+	gone();
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	/* Shift+F5 before the cursor's answer: the answer sends nothing and "ended" stays */
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, (uint64_t[]){0x5000}, 8);
+	CHECK(state == ENDING && strstr(e.msg, "ended") && command() == (uint32_t)-1);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
@@ -297,6 +394,7 @@ int main(void)
 	/* Enter on p opens it (its key sent), and again closes it; outside the windows Enter stays Vim's */
 	CHECK(!t_debug_key(&e, KEY_ENTER));
 	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)) && e.buf->nr == pane);
+	CHECK(t_debug_key(&e, KEY_C_F10) && t_debug_key(&e, KEY_CS_F10) && command() == (uint32_t)-1);   /* a buffer without a file: nothing asked */
 	core_goto(&e, table[0].line, 0);
 	CHECK(t_debug_key(&e, KEY_ENTER) && table[0].open.count == 1 && table[0].open.open[0].parent == 0 && table[0].open.open[0].child == 11);
 	rows(0, LOCALS, 1, NULL, (AskRow[]){p, pa, n}, 3, 3), rows(0, WATCH, 0, NULL, NULL, 0, 0);
@@ -478,6 +576,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement\n");
 	return 0;
 }

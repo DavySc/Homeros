@@ -127,7 +127,7 @@ if on editor; then
 	. tools/winpass.sh
 	if [ -n "${EDITOR_EXE:-}" ]; then cp "$EDITOR_EXE" "$b/editor.exe"; else winlink "$b/editor.exe" $C/editor.c; fi || exit 2
 	mkdir -p "$b/Other" && cp $C/subjects/tour.c "$b/Tour.c" && sed 's/twice/thrice/g' $C/subjects/tour.c > "$b/Other/Tour.c" &&
-	  msvc "$b/Tour.c" -O0 tour
+	  msvc "$b/Tour.c" -O0 tour && cp $C/subjects/tmpl.cpp "$b/Tmpl.cpp" && msvc "$b/Tmpl.cpp" -O0 tmpl
 	(cd "$b" && pass 300 ./editor.exe "${WINE:-wine}") || fail "the editor's side with the engine thread"
 fi
 if on front; then

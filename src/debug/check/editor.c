@@ -6,7 +6,9 @@
       main(), and Enter on main's frame opens Tour.c at 13 with total in Locals; F5 to the end;
    2. a breakpoint in Other/Tour.c is not one of the program's: it runs to its end;
    3. the program's source gone from the disk: the stop says "no source" and opens no empty buffer;
-   4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after.
+   4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
+   5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in the second, Ctrl+Shift+F10 moves
+      within it, not refused for the first's place.
    In 1, before F5: Ctrl+F10 (Run To Cursor) and Ctrl+Shift+F10 (Set Next Statement), as the steps there say. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,6 +97,8 @@ int main(int argc, char **argv)
 	WANT(!core_edit_file(&e, "Tour.c", 0));
 	press(KEY_CS_F10, 15);
 	WANT(strstr(e.msg, "within the current function"));
+	press(KEY_CS_F10, 4);   /* the line it stands on: it stays, twice()'s frame shown */
+	WANT(!e.msg[0] && e.win->line == 4 && shown("\xe2\x86\x92 tour.exe!twice() Line 5"));
 	press(KEY_C_F10, 15);
 	WANT(!e.msg[0] && e.win->line == 15 && debug_sign(e.buf, 15) == 2 && shown("tour.exe!main() Line 16"));
 	press(KEY_CS_F10, 12);
@@ -148,7 +152,22 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
 	WANT(!debug_key(&e, KEY_F5));
+	/* 5 */
+	WANT(!core_edit_file(&e, "Tmpl.cpp", 0));
+	core_goto(&e, 3, 0);
+	WANT(debug_key(&e, KEY_F9));
+	WANT(!debug_start(&e, ".\\tmpl.exe"));
+	until("debug: breakpoint");
+	e.msg[0] = 0;
+	WANT(debug_key(&e, KEY_F5));
+	until("debug: breakpoint");   /* in twice<long long> */
+	press(KEY_CS_F10, 4);
+	WANT(!e.msg[0] && e.win->line == 4);
+	press(KEY_CS_F10, 3);
+	WANT(!e.msg[0] && e.win->line == 3);
+	WANT(debug_key(&e, KEY_S_F5));
+	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in a template's second instance\n");
 	return 0;
 }

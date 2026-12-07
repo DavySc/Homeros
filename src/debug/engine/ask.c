@@ -60,10 +60,12 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 	if ((ask.kind > ASK_MEMORY && ask.kind != ASK_GOTO) || !target_regs(e->target, ask.thread, &regs)) return 0;
 
 	if (ask.kind == ASK_GOTO) {   /* within its function only, as Visual Studio: another's frame is not on the stack */
-		uint64_t to;
-		if (n < sizeof ask + 8 || !cap) return 0;
-		memcpy(&to, more, 8);
-		if (!function(e, to) || function(e, to) != function(e, regs.rip) || (to != regs.rip && !target_goto(e->target, ask.thread, to))) return 0;
+		uint64_t to = 0, here = function(e, regs.rip);
+		for (uint32_t i = 0; here && !to && i + 8 <= n - sizeof ask; i += 8) {   /* a template's line has code in each instance */
+			memcpy(&to, more + i, 8);
+			to = function(e, to) == here ? to : 0;
+		}
+		if (!to || !cap || (to != regs.rip && !target_goto(e->target, ask.thread, to))) return 0;
 		for (uint32_t i = 0; i < e->thread_count; i += 1) if (e->threads[i].id == ask.thread) e->threads[i].told = to;
 		return *(char *)out = 1, 1;
 	}

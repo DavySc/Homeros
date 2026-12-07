@@ -1191,7 +1191,7 @@ debug front: the wake's descriptor never closed (PR 183's review, r2)~test TESTS
 debug front: the wake stays watched after the end (PR 183's review, r3)~test TESTS=debug_front~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			pthread_join(s.thread, NULL), shut();
 debug front: a frame without a line opened as a file (PR 183's review, r11)~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && !stat(~	if (f && !stat(
 debug front: Shift+F5 leaves the keys live (PR 183's review, r15)~test TESTS=debug_front~~src/debug/debug.c~		state = ENDING;¶		core_msg(e, "debug: ended");~		core_msg(e, "debug: ended");
-debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~			state = NONE, core_changed = 1;~			state = NONE;
+debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~			state = NONE, ahead = 0, placing = 0, core_changed = 1;~			state = NONE, ahead = 0, placing = 0;
 debug front: a stop with no source says nothing (PR 183's review, r20)~test TESTS=debug_front~~src/debug/debug.c~%s%s, no source", said~%s%s", said
 debug front: a stop asks for the innermost frame alone, so Call Stack has one (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}~	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = 1, .tag = STACK}
 debug front: Switch To Frame keeps looking at the innermost frame (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~cur = (uint32_t)l - 1, *said = 0;~*said = 0;
@@ -1235,8 +1235,21 @@ debug eval: every row with a value has one part (zoo_check, PR 204)~win WIN=debu
 debug editor: Run To Cursor runs without the cursor's line (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~ahead = k, start_run(ENGINE_RUN);~ahead = 0, start_run(ENGINE_RUN);
 debug editor: Run To Cursor's stop called a breakpoint (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (cursor && !other) said[0] = 0;~	if (0) said[0] = 0;
 debug editor: a breakpoint on the cursor's line not called one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~*(i < ahead ? &cursor : &other) = 1;~*(i < ahead + 64 ? &cursor : &other) = 1;
-debug editor: Set Next Statement runs instead (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~going = key == KEY_C_F10,~going = 1,
-debug editor: Set Next Statement out of its function (check/editor.c)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~function(e, to) != function(e, regs.rip) || ~
+debug editor: Set Next Statement runs instead (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~placing = key == KEY_C_F10 ? 1 : 2,~placing = 1,
+debug editor: Set Next Statement out of its function (check/editor.c)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~to = function(e, to) == here ? to : 0;~to = function(e, to) ? to : 0;
 debug editor: Set Next Statement onto a breakpoint stops there at once (check/editor.c, DebugHit.tla "untold")~win WIN=debug STEP=editor~~src/debug/engine/ask.c~if (e->threads[i].id == ask.thread) e->threads[i].told = to;~if (e->threads[i].id == ask.thread) (void)to;
 debug editor: a line with no code of the program's answered as one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~			if (!k) core_msg(e, "debug: no code at this line");~			if (!k && 0) core_msg(e, "debug: no code at this line");
 specs: DebugHit with Set Next Statement leaving told as it was~specs~find design/specs -name '*.cfg' ! -name DebugHit_ok.cfg -delete~design/specs/DebugHit_ok.cfg~ Variant = "ok"~ Variant = "untold"
+debug front: a run to the cursor that ended without a stop carries its places into the next session (test_debug_front, PR 234's review 1)~test TESTS=debug_front~~src/debug/debug.c~state = NONE, ahead = 0, placing = 0,~state = NONE, placing = 0,
+debug front: the cursor's answer taken after Shift+F5 (test_debug_front, DebugLook.tla "busy")~test TESTS=debug_front~~src/debug/debug.c~			placing = 0;¶			if (state != STOPPED) continue;¶~			placing = 0;¶
+debug front: the move's answer taken while it runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			if (state != STOPPED) continue;¶			if (!ev->answer)~			if (!ev->answer)
+debug front: a second Ctrl+F10 while the first's ask is out (test_debug_front, PR 234's review R9)~test TESTS=debug_front~~src/debug/debug.c~e->buf->path && !placing)~e->buf->path)
+debug front: Set Next Statement sends only the line's first place (test_debug_front, PR 234's review 2)~test TESTS=debug_front~~src/debug/debug.c~ev + 1, 8 * k);~ev + 1, 8);
+debug front: Run To Cursor with no breakpoint runs without the cursor's places (test_debug_front, PR 234's review R2)~test TESTS=debug_front~~src/debug/debug.c~push(&run.m, sizeof run.m.c + 8 * (size_t)ahead);~push(&run.m, sizeof run.m.c);
+debug front: only the first of the cursor's places counts as the cursor's (test_debug_front, PR 234's review R11)~test TESTS=debug_front~~src/debug/debug.c~8 * (size_t)k), ahead = k,~8 * (size_t)k), ahead = 1,
+debug front: the cursor's keys in a buffer without a file (test_debug_front, PR 234's review R5)~test TESTS=debug_front~~src/debug/debug.c~state == STOPPED && e->buf->path && !placing~state == STOPPED && !placing
+debug front: the cursor's keys taken with no session (test_debug_front, PR 234's review R4)~test TESTS=debug_front~~src/debug/debug.c~(key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE~(key == KEY_C_F10 || key == KEY_CS_F10)
+debug front: a move's frames leak the last place (test_debug_front under ASan)~test TESTS=debug_front~~src/debug/debug.c~free(at.path), at.path = strdup~at.path = strdup
+debug editor: Set Next Statement takes the line's first place only (check/editor.c part 5, PR 234's review 2)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~i + 8 <= n - sizeof ask;~i + 8 <= 8 && i + 8 <= n - sizeof ask;
+debug editor: Set Next Statement on the line it stands on refused (check/editor.c, PR 234's review R6)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~(to != regs.rip && !target_goto(~(!target_goto(
+specs: DebugLook with the editor busy while the cursor's ask is out (PR 234 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "busy"
