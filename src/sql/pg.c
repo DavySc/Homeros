@@ -85,9 +85,9 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 	}
 	if (step == 11) {   /* r=nonce,s=salt,i=iterations */
 		char sf[256], *r, *sa, *it;
-		/* the password is wiped after its one PBKDF2: a second server-first
-		   message costs nothing (libpq's state has moved on; PR 229's review) */
-		if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
+		/* one PBKDF2 a login: a second server-first message costs nothing
+		   (libpq's state has moved on; PR 229's review) */
+		if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 		memcpy(sf, s, n), sf[n] = 0;
 		if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 		const char *ip = it + 3;
@@ -101,7 +101,7 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 		if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 		sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '=');   /* EVP_DecodeBlock counts the padding */
 		if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
-		memset(p->pass, 0, sizeof p->pass);
+		memset(p->pass, 0, sizeof p->pass), p->asked = 1;
 		char fin[160], auth[640], pr[48];
 		snprintf(fin, sizeof fin, "c=biws,r=%.*s", (int)strcspn(r + 2, ","), r + 2);
 		int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
