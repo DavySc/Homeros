@@ -252,6 +252,8 @@ int main(void)
 	CHECK(!core_edit_file(&e, "pg/p.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)"));
 	q = e.buf;
 	CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));   /* Windows's loop watches 64 at most */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)"));   /* EXPLAIN's prefix not counted */
+	CHECK(enter_at("(at character 8)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));
 	put("ms/m.sql", "print 'Msg 1, Level 1, State 1, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from [nosuch, Line 9 (at character 3)]\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Msg 208, Level 16, State 1, Line 3\n"));
 	q = e.buf;
@@ -321,17 +323,24 @@ int main(void)
 	put("pg/pl.sql", "update hpl set a = a + 1;\nselect a from hpl where a > 0;\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Total cost ") && !strstr(res, "Query 3"));
 	CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !strstr(res, "EXPLAIN") && strstr(res, "ModifyTable (Update)  hpl\n") && strstr(res, "Query 2: ") && strstr(res, "Seq Scan  hpl\n") && !strstr(res, "BEGIN") && !strstr(res, "ROLLBACK"));
-	core_goto(&e, 1, 0), keys_visual(&e, 'V', 1);   /* the selection's statements only */
-	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr(res, "\nselect a from hpl") && !strstr(res, "Query 2"));
+	core_goto(&e, 1, 16), keys_visual(&e, 'v', 1);   /* the selection's statements only, cut to it */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr(res, "\nselect a from hpl\nCost") && !strstr(res, "Query 2"));
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "rolled back") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !sql_disconnect(&e));
 	CHECK(strstr(f5("pg/p1.sql", "select a from hpl\n"), "\n1 \xe2\x94\x82 1\n") && !sql_disconnect(&e));   /* neither ran: the UPDATE rolled back */
-	put("pg/p2.sql", "begin;\n", 0600);
 #define SET(t) (!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, t, strlen(t)))
+	put("pg/p3.sql", "explain select 1\n", 0600);   /* SPC L before any run: Postgres's word */
+	CHECK(!core_edit_file(&e, "pg/p3.sql", 0) && !sql_plan(&e, 1) && strstr(e.msg, "rolled back") && !sql_plan(&e, 1));
+	CHECK(strstr(f5("pg/p3.sql", "explain select 1\n"), "QUERY PLAN") && strstr(res, "Result") && !strstr(res, "Total cost"));   /* F5's own EXPLAIN: its rows */
+	CHECK(SET("select 1/0;\n") && !sql_plan(&e, 0) && strstr(until("Completion time"), "division by zero"));   /* an error in a plan's run: our BEGIN rolled back still */
+	CHECK(SET("select 2 as two\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "25P02") && !sql_disconnect(&e));
+	CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "no statement"));   /* Bombus passes over it: said */
+	put("pg/p2.sql", "begin;\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !strstr(res, "ERROR") && !strstr(res, "WARNING"));
 	CHECK(SET("select a from hpl; select 1/0\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the transaction open, the UPDATE undone; now failed */
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02"));   /* EXPLAIN fails there, the transaction left as it was */
+	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
 	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !sql_disconnect(&e));
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));

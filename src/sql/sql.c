@@ -899,8 +899,9 @@ static void next(Sess *s)
 		return;
 	}
 	SqlBatch b = s->q.b[s->i];   /* from the text at F5: edits since do not change the run (SqlSess.tla's Snapshot) */
-	const char *x = !s->spec.pg || !s->plan ? "" : s->plan == 1 ? "EXPLAIN (FORMAT JSON) " : "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ";
+	const char *x = !s->spec.pg || !s->plan ? "" : s->plan == 1 ? "EXPLAIN (FORMAT JSON) " : "EXPLAIN (ANALYZE, FORMAT JSON) ";
 	s->sql.n = 0;
+	if (s->spec.pg) s->db.g.skip = (long)strlen(x);   /* the server counts the prefix in an error's place */
 	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
@@ -1026,7 +1027,10 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	} else bad = sql_split(b->text, a, z, &s->q);
 	if (bad < 0) return -1;
 	if (bad) core_msg(E, "sql: line %ld: a GO line sqlcmd refuses (Syntax error near command 'GO')", bad);
-	if (!s->q.n) return bad ? -1 : 0;
+	if (!s->q.n) {
+		if (plan && !bad) core_msg(E, "sql: no statement here to explain");   /* Bombus passes over some (CREATE VIEW) */
+		return bad ? -1 : 0;
+	}
 	s->plan = plan;   /* kept for the run a :Declare prompt's answer starts */
 	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }

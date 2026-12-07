@@ -95,7 +95,7 @@ static const struct { const char *file, *want; } T[] = {
 		" 76%       568            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
 		"\n"
 	},
-	{ "pg-actual",   /* EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): rows and estimates times the loops */
+	{ "pg-actual",   /* EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): actual rows times the loops, estimates times the estimated executions */
 		"Query 2: Total cost 119.02\n"
 		PGQ "\n"
 		"Cost  Est rows  Act rows  Operator\n"
@@ -103,9 +103,9 @@ static const struct { const char *file, *want; } T[] = {
 		"  0%         5         5    Limit\n"
 		"  1%        71         5      ! Sort   estimate off by 14x\n"
 		"  3%        71        72        Aggregate\n"
-		"  3%       474      1061          Nested Loop (Inner)\n"
+		"  4%       474      1061          Nested Loop (Inner)\n"
 		" 16%        71        72            Seq Scan  pg_class\n"
-		" 77%       576      1080            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
+		" 76%       568      1080            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
 		"\n"
 	},
 	{ "pg-synthetic",   /* by hand: Operation, a Join Type, an escaped name, never executed (0 loops) */
@@ -114,10 +114,42 @@ static const struct { const char *file, *want; } T[] = {
 		"Cost  Est rows  Act rows  Operator\n"
 		"  0%         0            select\n"
 		" 21%         0         0    ModifyTable (Insert)  o\"k\n"
-		" 60%       2.5       300      ! Hash Join (Left)   estimate off by 120x\n"
+		" 31%       2.5       300      ! Hash Join (Left)   estimate off by 120x\n"
 		" 19%        10        10        Seq Scan  t\n"
-		"  0%         0         0        Hash\n"
-		"  0%         0         0          Index Scan  u.u_pkey\n"
+		"  0%         4         0        Hash\n"
+		" 29%         4         0          Index Scan  u.u_pkey\n"
+		"\n"
+	},
+	{ "pg-limit",   /* PostgreSQL 17, a LIMIT over a scan dearer than itself: no share over 100%, the costliest subtree the whole (PEV2) */
+		"Query 2: Total cost 0.14\n"
+		PGQ "\n"
+		"Cost  Est rows  Operator\n"
+		"  0%        10  select\n"
+		"  0%        10    Limit\n"
+		"100%    200000      Seq Scan  pbig\n"
+		"\n"
+	},
+	{ "pg-parallel",   /* EXPLAIN ANALYZE, a Sort over a Gather: a worker's rows times the parallel divisor (2.4 for 2 workers), its costs not */
+		"Query 2: Total cost 11913.52\n"
+		PGQ "\n"
+		"Cost  Est rows  Act rows  Operator\n"
+		"  0%     99267            select\n"
+		" 12%     99267    100000    WindowAgg\n"
+		" 71%     99267    100000      Sort\n"
+		"  0%     99267    100000        Gather\n"
+		" 16%     99266     99999          Seq Scan  pbig\n"
+		"\n"
+	},
+	{ "pg-initplan",   /* a nested loop with an InitPlan before its outer side: the inner side once a row of the child before it, its own child too */
+		"Query 2: Total cost 4674.99\n"
+		PGQ "\n"
+		"Cost  Est rows  Operator\n"
+		"  0%       667  select\n"
+		"  0%       667    Nested Loop (Inner)\n"
+		"  0%         1      Result\n"
+		"  1%       667      Seq Scan  pso\n"
+		" 57%       667      Bitmap Heap Scan  pbig\n"
+		" 42%       667        Bitmap Index Scan\n"
 		"\n"
 	},
 };
@@ -137,6 +169,8 @@ int main(void)
 	}
 	Str o = { 0 };
 	CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\""), 1, "", 0, &o) && o.n == 16 && !memcmp(o.s, "sql: not a plan\n", 16));   /* cut short: said, not shown */
+	o.n = 0;
+	CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\": {\"Node Type\": \"Result\"}}]"), 1, "select '&amp;'", 14, &o) && memmem(o.s, o.n, "\nselect '&amp;'\n", 16));   /* the statement as typed: no XML here */
 	str_free(&o);
 	return 0;
 }

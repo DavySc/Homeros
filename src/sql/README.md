@@ -93,7 +93,7 @@ not yet compared (**hypothesis**: SSMS rounds to whole percents).
 On PostgreSQL, as pgAdmin's Explain: SPC l sends each statement of the
 selection (Bombus's statements, `sqlfmt_units`; EXPLAIN takes one) as
 `EXPLAIN (FORMAT JSON)`, and with SPC L on, F5 sends each as
-`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`, which runs it but returns the
+`EXPLAIN (ANALYZE, FORMAT JSON)`, which runs it but returns the
 plan, not its rows. Either way the statements go between `BEGIN` and
 `ROLLBACK` (a savepoint and `ROLLBACK TO` inside a transaction already
 open), so ANALYZE's changes are undone (Davy, 2026-12-06), and so is a
@@ -101,11 +101,21 @@ statement Bombus might read as two; in a failed transaction nothing is
 added and EXPLAIN fails with the server's error. The same tree grid, with
 `Query n: Total cost` (pgAdmin's; Postgres plans each statement alone, so
 there is no batch to share), the statement, and per operator its node type
-(with its join type or operation), table and index; costs and rows are per
-execution in Postgres, so each is multiplied by its executions: ANALYZE's
-loops, and estimated, the inner side of a nested loop once per row of its
-outer side (explain.dalibo's rule). The BEGIN, ROLLBACK and EXPLAIN tags
-are not shown.
+(with its join type or operation), table and index. Costs and rows are
+per execution in Postgres, so each is multiplied by its estimated
+executions: the inner side of a nested loop once per row of its Outer
+child (explain.dalibo's rule; an InitPlan listed first is not it). Under a
+Gather the rows are one worker's, the total over Postgres's parallel
+divisor (costsize.c's `get_parallel_divisor`: 2.4 for 2 workers, the
+leader taking part), so they are multiplied by it, the costs not. Actual
+rows are times ANALYZE's loops; costs never are, being estimates. A child
+may cost more than its parent (a LIMIT stops it early), so a share is of
+the costliest subtree, not of the statement (PEV2's rule), and none is
+over 100% (**proved** by the arithmetic: an operator's own cost is at most
+its subtree's, which is at most the costliest). An error's place has
+EXPLAIN's prefix taken off, so Enter lands on the query's character. A
+selection holding no statement Bombus reads (CREATE VIEW) says so. The
+BEGIN, ROLLBACK and EXPLAIN tags are not shown.
 
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
