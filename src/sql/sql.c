@@ -938,9 +938,10 @@ static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
 	if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;
-	long k = 0;
-	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
-	if (k && (core_win_goto(E, 'w', k) || core_close(E, 0) || core_win_goto(E, 'w', core_buf_shown(E, s->nr)))) return -1;
+	long k, one = 0;   /* one results split; the query's comparison, all of it (Davy, 2026-12-07) */
+	for (size_t i = 0; i < nS; i++)
+		if (S[i]->res && (k = core_buf_shown(E, S[i]->res)) && (!one++ || (S[i]->cmp && S[i]->nr == s->nr)) && (core_win_goto(E, 'w', k) || core_close(E, 0))) return -1;
+	if (one && core_win_goto(E, 'w', core_buf_shown(E, s->nr))) return -1;
 	if (core_below(E, &s->res, 1)) return -1;
 	dress(s);
 	return core_win_goto(E, 'p', 1);

@@ -71,6 +71,8 @@ from another run's is marked (DiffText's), and a filler line is marked
 second. The row numbers and `(n rows)` count the run's own rows; with the
 fillers every run has as many lines, so their numbers are as wide.
 `:Disconnect` in the query logs out of its comparison's connections too.
+F5 or SPC l in the query closes the whole comparison, every window of it,
+and runs into the query's own results (Davy, 2026-12-07).
 
 SPC l shows the estimated plan of the selection, or the whole buffer, in the
 results, as SSMS's Ctrl+L: `SET SHOWPLAN_XML ON` goes in a batch of its own

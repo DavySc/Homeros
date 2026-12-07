@@ -7,3 +7,4 @@ flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_proj
 flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;
 flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~else if (cmp) sql_compare(E, a);~else if (cmp) (void)a;
 flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;
+flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flow_sql_compare.txt~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++

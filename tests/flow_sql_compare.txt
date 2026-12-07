@@ -15,8 +15,9 @@ see tm / tempdb
 see 2 │ 2 │ master
 see 1 │ 1 │ tempdb
 see (1 row)
-# the query alone again; SPC l: a plan instead of a run
-keys <C-w>o<Space>l
+# SPC l: a plan instead of a run, in the query's own results; the comparison closes
+keys <Space>l
+not tm / tempdb
 see Query 1: Query cost (relative to the batch): 100%
 see Constant Scan
 # SPC L: F5 brings the rows and the actual plan

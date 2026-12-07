@@ -515,6 +515,8 @@ int main(void)
 	CHECK(!sql_compare(&e, "cs ms"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
+	/* F5 in the query: its own results, the comparison closed, all of it (Davy, 2026-12-07) */
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") && e.wins->next->buf != c1 && e.wins->next->buf != c2);
 	/* keys of digits and of other text: digits first, so a key both hold
 	   pairs whatever order each sends (PR 230's review) */
 	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "select k, 'same' as v from (values ('0'),('1'),('2'),('9'),('19'),('4b'),('6'),('8'),('56'),('78'),('97'),('036'),('270'),('277'),('314'),('327'),('392'),('727'),('7a0'),('803'),('812'),('922'),('a06'),('a9'),('a91'),('b65')) v(k) order by case db_name() when 'master' then k else reverse(k) end\n", 296));
