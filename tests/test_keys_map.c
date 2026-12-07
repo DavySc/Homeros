@@ -221,6 +221,11 @@ int main(void)
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c"));
+	for (int i = 0; i < 4; i++) keys_input(&e, 4, 0);   /* past its end: stays there, so <c-u> from it */
+	keys_input(&e, 21, 0);
+	grid_clear(&g);
+	keys_draw(&e, &g);
+	CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c"));
 	keys_input(&e, 4, 0);                      /* another level: from its top */
 	feed(&e, "g");
 	grid_clear(&g);
@@ -255,7 +260,16 @@ int main(void)
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 17, "D \xe2\x9e\x9c"));
+	g.crow = 11;                               /* the row above it: it moves too */
+	grid_clear(&g);
+	keys_draw(&e, &g);
+	CHECK(row_has(&g, 14, "D \xe2\x9e\x9c") && g.c[12 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 0;
+	feed(&e, "f");                             /* short ones: which-key's columns of 20 at least */
+	grid_clear(&g);
+	keys_draw(&e, &g);
+	CHECK(row_has(&g, 19, "f \xe2\x9e\x9c Find Files            r \xe2\x9e\x9c Registers"));
+	keys_input(&e, KEY_BS, 0);
 	feed(&e, "g");                             /* shown: at once */
 	grid_clear(&g);
 	keys_draw(&e, &g);
