@@ -116,6 +116,14 @@ int main(void)
 	CHECK(u && !r_insert(u, 2, model, B));
 	shape(&u->r, u->h, 1);
 	r_free(u);
+	/* the same at the edges of "half full", on either side */
+	static const size_t edge[][2] = { { B / 2 - 1, B / 2 + 2 }, { B / 2, B / 2 + 1 }, { B, B / 2 - 1 }, { B, B / 2 } };
+	for (int c = 0; c < 4; c++) {
+		u = r_new(model, edge[c][0]);
+		CHECK(u && !r_insert(u, edge[c][0], model, edge[c][1]) && u->h == 1);
+		shape(&u->r, u->h, 1);
+		r_free(u);
+	}
 	int deepest = 0;
 	for (int i = 0; i < 20000; i++) {
 		size_t pos = rnd((unsigned)mn + 1), big = !rnd(100), n = big ? rnd(1 << 18) : rnd(12);
