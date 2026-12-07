@@ -1,0 +1,7 @@
+==== T:create view hv as select a from hpl;
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5nw
+F5 = 1
+==== w:800
+msg "sql: no statement here to explain"

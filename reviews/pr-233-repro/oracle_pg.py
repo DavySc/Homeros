@@ -3,15 +3,17 @@
 (docker container pg), each tree plan_pg draws against the server's JSON read by
 Python: every Plan node once, in order, at its depth, with its name, and the
 rows and cost share by the README's rule (times its executions).
-usage: oracle_pg.py ./planpg [actual]"""
+usage: oracle_pg.py ./planpg [actual] [w=WORKERS]"""
 import json, subprocess, sys, re
-actual = len(sys.argv) > 2
+actual = 'actual' in sys.argv[2:]
+PW = ([a[2:] for a in sys.argv[2:] if a.startswith('w=')] + ['2'])[0]
 T = ['pg_class', 'pg_attribute', 'pg_type', 'pg_proc', 'pg_namespace', 'pg_index', 'pg_stats', 'pg_tables', 'pg_indexes', 'information_schema.columns', 'information_schema.tables', 'pg_settings', 'pg_roles', 'hbig', 'ho']
 Q = []
 for t in T:
     Q += [f"select count(*) from {t}", f"select * from {t} order by 1 desc limit 5", f"select *, row_number() over () from {t}",
           f"select * from {t} a where exists (select 1 from {t} b where b::text > a::text) limit 3"]
-Q += ["select c.relname, a.attname from pg_class c join pg_attribute a on a.attrelid = c.oid",
+Q += ["select count(*) from hbig join ho on ho.a = hbig.a", "select count(*) from hbig x join hbig y on y.a = x.a where x.b < 50", "select * from hbig where b = 3 order by a", "select b, count(*) from hbig group by b order by 2",
+      "select c.relname, a.attname from pg_class c join pg_attribute a on a.attrelid = c.oid",
       "select c.relname, a.attname from pg_class c left join pg_attribute a on a.attrelid = c.oid where a.attname like 'a%'",
       "select relname from pg_class union select attname from pg_attribute",
       "select relname from pg_class union all select attname from pg_attribute order by 1",
@@ -30,37 +32,41 @@ Q += ["select c.relname, a.attname from pg_class c join pg_attribute a on a.attr
       "select grouping(relkind), count(*) from pg_class group by rollup (relkind, relnamespace)",
       "select * from hbig x join hbig y on y.a = x.b where x.a < 1000"]
 def psql(q):
-    return subprocess.run(['docker', 'exec', 'pg', 'psql', '-U', 'postgres', '-XAtc', 'set max_parallel_workers_per_gather = 2; begin; ' + q + '; rollback'], capture_output=True, text=True)
-def walk(p, depth, lp, out, parent):
-    act = 'Actual Rows' in p
-    if act: l = p['Actual Loops']
-    elif parent is None: l = 1
-    elif parent['Node Type'] == 'Nested Loop' and p.get('Parent Relationship') == 'Inner' and parent['Plans'][0] is not p: l = parent['Plans'][0]['Plan Rows'] * lp   # the README's rule: once per row of the outer side
-    else: l = lp
+    return subprocess.run(['docker', 'exec', 'pg', 'psql', '-U', 'postgres', '-XAtc', 'set max_parallel_workers_per_gather = ' + PW + '; begin; ' + q + '; rollback'], capture_output=True, text=True)
+def walk(p, depth, lp, pd, out, parent):
+    # second pass (91a6bb02): the README's new rule.  lp: estimated executions; pd: the parallel divisors of the Gathers above
+    l = lp
+    if parent is not None and parent['Node Type'] == 'Nested Loop' and p.get('Parent Relationship') == 'Inner':
+        outer = [c for c in parent['Plans'] if c.get('Parent Relationship') == 'Outer']
+        if outer: l = outer[0]['Plan Rows'] * lp
     name = p['Node Type']
     lop = p.get('Join Type', p.get('Operation'))
     if lop and lop != name: name += f' ({lop})'
     if 'Relation Name' in p: name += '  ' + p['Relation Name'] + ('.' + p['Index Name'] if 'Index Name' in p else '')
-    me = dict(depth=depth, name=name, est=p['Plan Rows'] * l, rows=p.get('Actual Rows', 0) * l, sub=p['Total Cost'] * l, kids=[])
+    me = dict(depth=depth, name=name, est=p['Plan Rows'] * l * pd, rows=p.get('Actual Rows', 0) * p.get('Actual Loops', 0), sub=p['Total Cost'] * l, kids=[])
     out.append(me)
-    for c in p.get('Plans', []): me['kids'].append(walk(c, depth + 1, l, out, p))
+    if name.startswith('Gather'):
+        w = p.get('Workers Planned', 0)
+        pd *= w + max(0, 1 - 0.3 * w)
+    for c in p.get('Plans', []): me['kids'].append(walk(c, depth + 1, l, pd, out, p))
     return me
 def fmt(v): return ('%8.1f' if v < 100 and v != int(v) else '%8.0f') % v
 bad = nodes = plans = over = 0; overq = set()
 for q in Q:
-    r = psql(('explain (analyze, buffers, format json) ' if actual else 'explain (format json) ') + q)
+    r = psql(('explain (analyze, format json) ' if actual else 'explain (format json) ') + q)
     js = r.stdout[r.stdout.find('['):r.stdout.rfind(']') + 1]
     if not js: print('NO PLAN', q, r.stderr.strip()[:100]); bad += 1; continue
     open('/tmp/oracle.json', 'w').write(js)
     got = subprocess.run([sys.argv[1], '/tmp/oracle.json'], capture_output=True, text=True).stdout.split('\n')
     want = []
-    root = walk(json.loads(js)[0]['Plan'], 1, 1, want, None)
+    root = walk(json.loads(js)[0]['Plan'], 1, 1, 1, want, None)
+    top = max(w['sub'] for w in want)
     plans += 1; nodes += len(want)
     lines = got[4:4 + len(want)]
     ok = len([l for l in got[4:] if l.strip()]) == len(want)
     for w, l in zip(want, lines):
         own = w['sub'] - sum(k['sub'] for k in w['kids'])
-        pct = 100 * own / root['sub'] if root['sub'] > 0 and own > 0 else 0
+        pct = 100 * own / top if own > 0 else 0
         if pct > 100.5: over += 1; overq.add(q)
         exp = '%3.0f%%  ' % pct + fmt(w['est']) + (('  ' + fmt(w['rows'])) if actual else '') + '  ' + '  ' * w['depth']
         l2 = l.replace('! ', '', 1) if '! ' in l else l
