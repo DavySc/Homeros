@@ -1,0 +1,499 @@
+caught        core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map): tests/test_keys_map.c:449: CHECK(d.tab == d.tabs->next && !d.tab->next) failed
+caught        core: a new tab page skips the status line's win_new_height() (test_keys_map): tests/test_keys_map.c:511: CHECK(d.win->top == 43 && d.win->line == 49) failed
+caught        core: :bd leaves the buffer's windows in other tab pages (test_keys_map): tests/test_keys_map.c:493: CHECK(!core_buf_delete(&d, nr, 0) && !d.tabs->next) failed
+caught        core: marks move only in the current tab page's windows (test_keys_map): tests/test_keys_map.c:447: CHECK(d.tabs->wins->line == 1) failed
+caught        core: entering a tab page forgets its previous window (CTRL-W p after gt): tests/test_keys_map.c:520: CHECK(d.tab == d.tabs && d.win == was) failed
+caught        core: another frame drawn with the command line and mode: tests/test_keys_map.c:540: CHECK(!vis && !inc && row_has(&gf, 0, "hello") && !row_has(&gf, 0, "X") && !row_has(&gf, gf.rows - 1, ":")) faile
+caught        core: a window moved by SPC 5 m does not take its view: tests/test_keys_map.c:516: CHECK(d.tab == d.tabs && d.win->line == 59 && d.wins->next) failed
+caught        core: the tabline drawn in an OS window too: tests/test_keys_map.c:529: CHECK(row_has(&gf, 0, "hello")) failed
+caught        core: another frame drawn with the typing frame's Visual area and yank flash: tests/test_keys_map.c:540: CHECK(!vis && !inc && row_has(&gf, 0, "hello") && !row_has(&gf, 0, "X") && !row_has(&gf, gf.rows - 1, ":")) faile
+caught        core: a refill clamps the current frame's windows only: tests/test_keys_map.c:559: CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y")) failed
+caught        core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map): tests/test_keys_map.c:463: CHECK(!strcmp(ks, "abcdeghijklpqrstuvwxyz0")) failed
+caught        snip: SPC i s not in Visual mode: tests/test_keys_map.c:151: CHECK(picked(&e) && e.ks.visual) failed
+caught        snip: no SPC i s map: tests/test_keys_map.c:149: CHECK(picked(&e)) failed
+caught        snip: SPC i s runs git's leader: tests/test_keys_map.c:149: CHECK(picked(&e)) failed
+caught        keys: a SPC that completes no map drops Space's own motion (test_keys_map): tests/test_keys_map.c:77: CHECK(at(&e, "bcb\n", 0)) failed
+caught        keys: the keys after a failed map skip the pickers, git and the maps, so SPC SPC ff moves and the dashboard's q records a macro (test_keys_map): tests/test_keys_map.c:89: CHECK(e.ks.pending && at(&e, "abcb\n", 1)) failed
+caught        keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map): tests/test_keys_map.c:153: CHECK(!tools_key(&e, KEY_ESC)) failed
+caught        keys: a map that runs leaves the count typed before it for the next command (test_keys_map): tests/test_keys_map.c:330: CHECK(at(&e, "bcb\n", 0)) failed
+caught        keys: SPC after an operator starts a map instead of being its motion (test_keys_map): tests/test_keys_map.c:332: CHECK(!tools_key(&e, KEY_ESC) && at(&e, "bcb\n", 0)) failed
+caught        keys: an incomplete map does not keep the next key, so a picker or git can take it (test_keys_map): tests/test_keys_map.c:89: CHECK(e.ks.pending && at(&e, "abcb\n", 1)) failed
+caught        keys: a register's name is taken as a map's first key, so "-p opens oil (test_keys_map): tests/test_keys_map.c:344: CHECK(at(&e, "bacb\n", 1)) failed
+caught        keys: <leader>uk does not turn the save kitten off (test_keys_map): tests/test_keys_map.c:113: CHECK(!strcmp(e.msg, "Kitten on save: off")) failed
+caught        keys: :KittenPaw does not play the kitten (test_keys_map): tests/test_keys_map.c:174: CHECK(drawn) failed
+caught        keys: SPC u p only turns conceal off (test_keys_map): tests/test_keys_map.c:167: CHECK(e.win->conceal == 2) failed
+caught        keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map): tests/test_keys_map.c:420: CHECK(d.mode == MODE_NORMAL && at(&d, "* TODO a\n", 0)) failed
+caught        keys: a map's edit joins the previous command's undo step (test_keys_map): tests/test_keys_map.c:388: CHECK(at(&d, "* NEXT a b\n", 9)) failed
+caught        keys: ciT steps forward as cit does (test_keys_map): tests/test_keys_map.c:386: CHECK(at(&d, "* TODO a b\n", 9)) failed
+caught        keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map): tests/test_keys_map.c:415: CHECK(!strncmp(got, want[0], strlen(want[0])) || !strncmp(got, want[1], strlen(want[1]))) failed
+caught        keys: keys_visual(e, 0) leaves Visual mode on (test_keys_map): tests/test_keys_map.c:355: CHECK(!e.ks.visual && e.buf->mark[MARK_GT].set) failed
+caught        keys: keys_visual() keeps the other end's column (test_keys_map): tests/test_keys_map.c:359: CHECK(e.ks.visual == 'v' && !e.ks.vline && !e.ks.vcol) failed
+caught        keys: keys_visual() leaves e->ks as it was (test_keys_map): tests/test_keys_map.c:355: CHECK(!e.ks.visual && e.buf->mark[MARK_GT].set) failed
+caught        keys: gT goes forward (test_keys_map): tests/test_keys_map.c:443: CHECK(d.tab == d.tabs->next) failed
+caught        keys: SPC 5 m moves into the frame after the letter's (test_keys_map): tests/test_keys_map.c:437: CHECK(d.tab == d.tabs->next && d.wins->next && !d.tabs->wins->next) failed
+caught        keys: a focus change leaves insert mode on (test_keys_map): tests/test_keys_map.c:499: CHECK(d.mode == MODE_NORMAL && at(&d, "aabcb\n", 0)) failed
+caught        keys: which-key's panel shows after 20 ms, not its 200 (test_keys_map): tests/test_keys_map.c:188: CHECK(wait_hint(&e, &g) >= 190000000LL) failed
+caught        keys: <BS> in which-key's panel closes it instead of going up a level (test_keys_map): tests/test_keys_map.c:244: CHECK(row_has(&n, 19, "l \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c") && !row_has(&n, 17, "\xe2\x9e\x9c")) 
+caught        keys: <Esc> in which-key's panel keeps the count typed before Space (test_keys_map): tests/test_keys_map.c:284: CHECK(!e.ks.pending && !row_has(&g, 22, "SPC") && at(&e, "acb\n", 0)) failed
+caught        keys: a group's row (SPC g, +git) runs as a map (test_keys_map): tests/test_keys_map.c:79: CHECK(at(&e, "abcb\n", 3)) failed
+caught        keys: which-key's panel fills rows first, not columns (test_keys_map): tests/test_keys_map.c:191: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g
+caught        keys: which-key's trail names a group by its key, not its name (test_keys_map): tests/test_keys_map.c:276: CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19,
+caught        keys: which-key's panel stays shown after it closes, so the next Space shows it at once (test_keys_map): tests/test_keys_map.c:290: CHECK(!row_has(&g, 22, "SPC")) failed
+caught        keys: which-key's panel has no NormalFloat background (test_keys_map): tests/test_keys_map.c:194: CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[12 * 80].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg != FAC
+caught        keys: which-key's panel also opens after Org's c (test_keys_map): tests/test_keys_map.c:397: CHECK(wait_hint(&d, &g) < 0) failed
+caught        keys: a failed map leaves which-key's panel shown (test_keys_map): tests/test_keys_map.c:300: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !
+caught        keys: closing which-key's panel leaves its delay running (test_keys_map): tests/test_keys_map.c:293: CHECK(wait_hint(&e, &g) < 0) failed
+caught        keys: which-key's groups in the description's face (test_keys_map): tests/test_keys_map.c:193: CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) ==
+caught        keys: which-key's separator in the key's face (test_keys_map): tests/test_keys_map.c:193: CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) ==
+caught        keys: which-key's panel lists maps this mode cannot run (test_keys_map): tests/test_keys_map.c:190: CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c")) failed
+caught        keys: which-key's panel is not cut to the screen (test_keys_map): tests/test_keys_map.c:306: CHECK(wait_hint(&e, &small) > 0 && row_has(&small, 4, "SPC") && row_has(&small, 1, "D \xe2\x9e\x9c") && row_has(&
+caught        keys: <BS> and <Esc> after Org's c act as which-key's, not as Vim's (test_keys_map): tests/test_keys_map.c:400: CHECK(at(&d, "* NEXTXc b\n", 6)) failed
+caught        keys: which-key's panel puts groups first (test_keys_map): tests/test_keys_map.c:191: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g
+caught        keys: which-key's panel puts punctuation keys first (test_keys_map): tests/test_keys_map.c:191: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g
+caught        keys: which-key's panel puts upper case first (test_keys_map): tests/test_keys_map.c:191: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g
+caught        keys: which-key's panel covers the command line (test_keys_map): tests/test_keys_map.c:188: CHECK(wait_hint(&e, &g) >= 190000000LL) failed
+caught        keys: which-key's panel has no blank row under the list (test_keys_map): tests/test_keys_map.c:189: CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC")) failed
+caught        keys: which-key's list may be 1 row high (test_keys_map): tests/test_keys_map.c:271: CHECK(row_has(&g, 19, "f \xe2\x9e\x9c Find Files            r \xe2\x9e\x9c Registers")) failed
+caught        keys: which-key's panel covers the cursor (test_keys_map): tests/test_keys_map.c:200: CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") &&
+caught        keys: which-key's panel moves for a cursor on the row above it too late (test_keys_map): tests/test_keys_map.c:266: CHECK(row_has(&g, 14, "D \xe2\x9e\x9c") && g.c[12 * 80].bg != FACE_NORMAL_FLOAT) failed
+caught        keys: which-key's panel moved for the cursor starts on the row under it (test_keys_map): tests/test_keys_map.c:200: CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") &&
+caught        keys: which-key's columns 10 wide, not its 20 (test_keys_map): tests/test_keys_map.c:271: CHECK(row_has(&g, 19, "f \xe2\x9e\x9c Find Files            r \xe2\x9e\x9c Registers")) failed
+caught        keys: z then a key past 255 reads past nv_zet()'s table (test_keys_map): src/keys/normal.c:1435:22: runtime error: index 5 out of bounds for type 'int [5]'
+caught        keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map): ==15209==ERROR: AddressSanitizer: heap-use-after-free on address 0x516000041530 at pc 0x560417ce8528 bp 0x7ffea86775f0 sp 0x7ffea86775e0
+caught        keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map): tests/test_keys_map.c:210: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "
+caught        keys: which-key's <c-u> scrolls down (test_keys_map): tests/test_keys_map.c:218: CHECK(row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c")) failed
+caught        keys: which-key's <c-d> scrolls the whole height (test_keys_map): tests/test_keys_map.c:210: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "
+caught        keys: which-key's panel scrolls past its last line (test_keys_map): tests/test_keys_map.c:228: CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c")
+caught        keys: which-key's panel scrolls above its first line (test_keys_map): tests/test_keys_map.c:223: CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c")) 
+caught        keys: which-key's next level keeps the scroll (test_keys_map): tests/test_keys_map.c:233: CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches")) failed
+caught        keys: which-key's help does not offer <c-d>/<c-u> on a cut panel (test_keys_map): tests/test_keys_map.c:204: CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && r
+caught        keys: which-key's list is drawn under its footer (test_keys_map): tests/test_keys_map.c:223: CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c")) 
+caught        keys: which-key's <c-u> scrolls ceil(H/2) on an odd height, not its floor (test_keys_map): tests/test_keys_map.c:248: CHECK(row_has(&n, 19, "D \xe2\x9e\x9c")) failed
+caught        keys: which-key's scroll step from the list's height, not the panel's (test_keys_map): tests/test_keys_map.c:210: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "
+caught        keys: which-key's scrolled-off rows are drawn above the panel (test_keys_map): tests/test_keys_map.c:244: CHECK(row_has(&n, 19, "l \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c") && !row_has(&n, 17, "\xe2\x9e\x9c")) 
+caught        keys: which-key's cut panel's help is centred as the short one (test_keys_map): tests/test_keys_map.c:204: CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && r
+caught        keys: which-key's <c-d>/<c-u> are taken when no panel shows (test_keys_map): tests/test_keys_map.c:182: CHECK(!e.ks.pending) failed
+caught        keys: which-key's help offers scroll on a panel that fits (test_keys_map): tests/test_keys_map.c:189: CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC")) failed
+caught        keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map): tests/test_keys_map.c:257: CHECK(row_has(&n, 5, "D \xe2\x9e\x9c")) failed
+caught        keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map): ==16647==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55a4c712b283 at pc 0x55a4c6aebc6c bp 0x7ffff83316b0 sp 0x7ffff83316a0
+caught        keys: which-key's scroll stops one line early (test_keys_map): tests/test_keys_map.c:190: CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c")) failed
+caught        keys: SPC r runs nothing (test_keys_map): tests/test_keys_map.c:121: CHECK(!strcmp(e.msg, "sql: no results yet (F5 runs the query)") && !e.ks.pending) failed
+caught        keys: :Connect is not a command (test_keys_map): tests/test_keys_map.c:123: CHECK(tools_key(&e, KEY_ESC) == 1 && tools_key(&e, KEY_ESC) == 1 && !tools_key(&e, KEY_ESC)) failed
+caught        keys: :Disconnect is not a command (test_keys_map): tests/test_keys_map.c:125: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught        keys: a focus change keeps Visual mode: tests/test_keys_map.c:546: CHECK(!d.ks.visual) failed
+caught        keys: a focus change leaves which-key's panel up: tests/test_keys_map.c:550: CHECK(wait_hint(&d, &gf) == -1) failed
+caught        keys: SPC 5 n gives SPC 5 f's letter (test_keys_map): tests/test_keys_map.c:468: CHECK(d.tab->key == 'c') failed
+caught        keys: SPC 5 n gives a key past z (test_keys_map): tests/test_keys_map.c:482: CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending) failed
+caught        keys: SPC 5 m Ctrl-@ moves into the frame with no letter (test_keys_map): tests/test_keys_map.c:466: CHECK(d.tab == d.tabs->next->next && d.tab->wins) failed
+caught        keys: SPC 5 m with no frame's letter moves anyway (test_keys_map): tests/test_keys_map.c:439: CHECK(d.tab == d.tabs->next && d.wins->next) failed
+caught        keys: SPC 5 n gives another frame's letter (test_keys_map): tests/test_keys_map.c:468: CHECK(d.tab->key == 'c') failed
+caught        keys: SPC 5 n changes nothing (test_keys_map): tests/test_keys_map.c:459: CHECK(d.tab->key == 'a') failed
+caught        keys: SPC 5 {letter} enters the frame after it (test_keys_map): tests/test_keys_map.c:466: CHECK(d.tab == d.tabs->next->next && d.tab->wins) failed
+caught        keys: SPC 5 with no frame's key runs Space, 5 and the key (test_keys_map): tests/test_keys_map.c:482: CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending) failed
+caught        keys: Visual SPC 5 {motion} beeps (test_keys_map): tests/test_keys_map.c:480: CHECK(at(&d, "abcdefghij\n", 6)) failed
+caught        keys: a map or SPC 5 {letter} keeps the count typed before (test_keys_map): tests/test_keys_map.c:330: CHECK(at(&e, "bcb\n", 0)) failed
+caught        keys: a map or SPC 5 {letter} leaves which-key's panel up (test_keys_map): tests/test_keys_map.c:293: CHECK(wait_hint(&e, &g) < 0) failed
+caught        keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map): tests/test_keys_map.c:97: CHECK(picked(&e) && !e.ks.pending) failed
+caught        keys: a lone operator or register is not pending (test_keys_map): tests/test_keys_map.c:83: CHECK(e.ks.pending) failed
+caught        keys: a lone register is not pending (test_keys_map): tests/test_keys_map.c:85: CHECK(e.ks.pending) failed
+caught        keys: :Declare is not a command (test_keys_map): tests/test_keys_map.c:128: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught        keys: :Watch goes to :Debug (test_keys_map): tests/test_keys_map.c:142: CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == 
+caught        keys: :Debug is not a command (test_keys_map): tests/test_keys_map.c:138: CHECK(!strncmp(e.msg, "debug: ", 7)) failed
+caught        keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map): tests/test_keys_map.c:573: CHECK(d.win->line == 4 && d.win->col == 7) failed
+caught        keys: :Compare is not a command (test_keys_map): tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught        keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map): tests/test_keys_map.c:133: CHECK(!strncmp(e.msg, "sql: ", 5) && !e.ks.pending) failed
+caught        sql: no host without a connections file (test_keys_map): tests/test_keys_map.c:145: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught        file: file_unwatch says it closed inotify's fd: tests/test_core_contract.c:454: CHECK(e.buf->changed) failed
+caught        core: :bd searches the jump list from its oldest entry (test_core_contract): tests/test_core_contract.c:184: CHECK(!core_buf_delete(&e, 0, 0) && !strcmp(e.buf->path, fn[2])) failed
+caught        core: a split forgets the alternate buffer (test_core_contract): tests/test_core_contract.c:182: CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3)
+caught        core: CTRL-D and CTRL-F never report that they could not move (no beep) (test_core_contract): tests/test_core_contract.c:78: CHECK(core_scroll_half(&e, -1, 0) == want[i].r[1]) failed
+caught        core: gj and gk never fail at the first or last screen line (test_core_contract): tests/test_core_contract.c:85: CHECK(core_screen_move(&e, -1) == want[i].r[5]) failed
+caught        core: closing the last window quits with unsaved changes (test_core_contract): tests/test_core_contract.c:153: CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E37")) failed
+caught        core: the command line is drawn one cell to the right (test_core_contract): tests/test_core_contract.c:105: CHECK(c[0].len == 1 && c[0].ch[0] == ':' && c[1].ch[0] == 's' && c[2].len == 2 && c[3].ch[0] == 'x') failed
+caught        core: the selected popup item is not highlighted (test_core_contract): tests/test_core_contract.c:126: CHECK(p->face == FACE_PMENU_SEL) failed
+caught        core: a save leaves the outside-change flag set (test_core_contract): tests/test_core_contract.c:215: CHECK(!core_edit(&e, 0, 0, "z", 1) && !strstr(e.msg, "W11")) failed
+caught        core: core_vcol counts a byte inside a cluster to its end (test_core_contract): tests/test_core_contract.c:135: CHECK(core_vcol(&e, 0, 1) == 0 && core_vcol(&e, 0, 2) == 0 && core_vcol(&e, 0, 3) == 1 && core_vcol(&e, 0, 4
+caught        core: H and L apply scrolloff under an operator (test_core_contract): tests/test_core_contract.c:92: CHECK(core_screen_line(&e, 'H', 1, 0) == e.win->top && core_screen_line(&e, 'H', 1, 1) == e.win->top + 6) fai
+caught        core: CTRL-W > in a shrunk terminal grows past its row of windows (test_core_contract): tests/test_core_contract.c:231: CHECK(k < 5 && w->w == wd[k]) failed
+caught        core: an overlay's cell past a grid smaller than its window is written (test_core_contract): src/core/draw.c:86:12: runtime error: member access within null pointer of type 'struct Cell'
+caught        core: a heading's background drawn past a grid smaller than its window (test_core_contract): src/core/draw.c:272:95: runtime error: member access within null pointer of type 'struct Cell'
+caught        core: the view is looked at again only when drawn (test_core_contract): tests/test_core_contract.c:264: CHECK(e.wins->next && e.wins->next->top == 2) failed
+caught        core: no blank cell where the area starts at a line's end (test_core_contract): tests/test_core_contract.c:282: CHECK(e.win->top <= 2 && g.c[(e.win->y + 2 - (int)e.win->top) * g.cols + e.win->x + win_numw(e.win) + 1].bg 
+caught        core: -- REPLACE -- shows as -- INSERT -- (test_core_contract): tests/test_core_contract.c:112: CHECK(c[0].ch[0] == '-' && c[3].ch[0] == 'R' && c[9].ch[0] == 'E' && c[11].ch[0] == '-') failed
+caught        core: a window on the same buffer shows no Visual area (test_core_contract): tests/test_core_contract.c:271: CHECK(w->top <= 5 && g.c[(w->y + 5 - (int)w->top) * g.cols + w->x + win_numw(w)].bg == FACE_VISUAL) failed
+caught        core: another window follows the Visual tab rule (test_core_contract): tests/test_core_contract.c:147: CHECK(win_vcol(&e, e.win, NULL, NULL) == 1 && win_vcol(&e, o, NULL, NULL) == 7) failed
+caught        core: the status line's backgrounds written past a shrunk grid (test_core_contract): ==19446==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x516000000676 at pc 0x565249b657e9 bp 0x7fff770888c0 sp 0x7fff770888b0
+caught        core: buffers found by the name as typed, so a relative and a full name are two (test_core_contract): tests/test_core_contract.c:178: CHECK(!chdir("/tmp") && !core_edit_file(&e, strrchr(fn[3], '/') + 1, 0) && e.buf == same) failed
+caught        core: the yank flash in every window on the buffer (test_core_contract): tests/test_core_contract.c:369: CHECK((z->bg == FACE_INC_SEARCH) == (w == e.win)) failed
+caught        core: the yank flash takes a cell at an empty line's end (test_core_contract): tests/test_core_contract.c:384: CHECK(e.win->top == 0 && g.c[g.cols + win_numw(e.win)].bg == FACE_CURSOR_LINE) failed
+caught        core: the c flag's match (ks.inc) not drawn (test_core_contract): tests/test_core_contract.c:391: CHECK(g.c[2 * g.cols + win_numw(e.win)].bg == FACE_INC_SEARCH && g.c[2 * g.cols + win_numw(e.win) + 1].bg !=
+caught        core: the yank flash drawn over 'hlsearch' matches (test_core_contract): tests/test_keys_map.c:145: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught        core: a file opened after start-up is not watched (test_core_contract): tests/test_core_contract.c:433: CHECK(e.buf->changed) failed
+caught        core: a split forgets 'conceallevel' (test_core_contract): tests/test_core_contract.c:182: CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3)
+caught        core: a nonumber buffer keeps its number column (test_core_contract): tests/test_core_contract.c:241: CHECK(win_numw(e.win) == 0 && g.c[0].len == 1 && *grid_text(&g.c[0]) == 'x' && *grid_text(&g.c[g.cols]) == '
+caught        core: a nonumber buffer draws its numbers over its text (test_core_contract): tests/test_core_contract.c:241: CHECK(win_numw(e.win) == 0 && g.c[0].len == 1 && *grid_text(&g.c[0]) == 'x' && *grid_text(&g.c[g.cols]) == '
+caught        core: core_goto leaves a cursor past the end (test_core_contract): tests/test_core_contract.c:63: CHECK(e.win->line == 99 && e.win->col == 2 && e.win->want == 2) failed
+caught        core: a change in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1) failed
+caught        core: undo in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1) failed
+caught        core: :e! refused in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:69: CHECK(text_read(e.buf->text, 0, &c0, 1) == 1 && c0 == '1' && !core_edit_file(&e, NULL, 1)) failed
+caught        core_buf_fill: the line is not clamped to the new text (test_core_contract): tests/test_core_contract.c:310: CHECK(w->line == 3) failed
+caught        core_buf_fill: SIZE_MAX moves every window to the last line (test_core_contract): tests/test_core_contract.c:313: CHECK(e.wins->line == 1 && e.wins->next->line == 2 && e.win->col == 0 && e.wins->top == 1 && e.wins->next->t
+caught        core_buf_fill: top left below the cursor (test_core_contract): tests/test_core_contract.c:313: CHECK(e.wins->line == 1 && e.wins->next->line == 2 && e.win->col == 0 && e.wins->top == 1 && e.wins->next->t
+caught        core: :bd leaves the closed language server document on the buffer (test_core_contract): ==20850==ERROR: AddressSanitizer: heap-use-after-free on address 0x511000000180 at pc 0x560a925ac488 bp 0x7ffe7e361760 sp 0x7ffe7e361750
+caught        core: buf_load watches the shared fd again for every file (test_core_contract): tests/test_core_contract.c:445: CHECK(!pipe(pp) && !loop_watch(pp[0], NULL, NULL)) failed
+caught        core: core_buf_append leaves a window on the last line behind (test_core_contract): tests/test_core_contract.c:321: CHECK(e.wins->line == 3 && e.wins->col == 0 && e.wins->next->line == 0 && buf_lines(nb) == 4) failed
+caught        core: core_buf_shown counts windows from 0 (test_core_contract): tests/test_core_contract.c:348: CHECK(core_buf_shown(&e, (int)nr2) == k && core_buf_shown(&e, nb->nr) == 3 - k && !core_buf_shown(&e, 9999))
+caught        core: core_visual's v ends inside the last character (test_core_contract): tests/test_core_contract.c:330: CHECK(e.buf == nb && va == 1 && vz == 8) failed
+caught        core: core_visual's V reaches past the text's end (test_core_contract): tests/test_core_contract.c:342: CHECK(va == 0 && vz == 0) failed
+caught        core: a dropped buffer entry keeps its folds (test_core_contract): ==21241==ERROR: LeakSanitizer: detected memory leaks
+caught        core: a nofile buffer counts as unsaved (test_core_contract): tests/test_core_contract.c:157: CHECK(!core_close(&e, 0) && e.quit) failed
+caught        core: core_below goes into a buffer already shown (test_core_contract): tests/test_core_contract.c:465: CHECK(!core_below(&e, &bn, 0) && e.win == top && e.prev == mid && core_buf_shown(&e, bn)) failed
+caught        core: core_buf_edit leaves the last line's window behind (test_core_contract): tests/test_core_contract.c:321: CHECK(e.wins->line == 3 && e.wins->col == 0 && e.wins->next->line == 0 && buf_lines(nb) == 4) failed
+caught        core: core_buf_edit moves a window above the last line to the end (test_core_contract): tests/test_core_contract.c:487: CHECK(at2->line == 2 && end->line == 3 && e.win == cur && cur->line == cl) failed
+caught        core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract): tests/test_core_contract.c:510: CHECK(e.win->line == 1) failed
+caught        core: core_buf_fill revalidates only the current window (test_core_contract): tests/test_core_contract.c:510: CHECK(e.win->line == 1) failed
+caught        core: core_buf_elsewhere counts the current tab page's windows (test_core_contract): tests/test_core_contract.c:355: CHECK(!core_tabclose(&e, NULL) && !core_buf_elsewhere(&e, nb->nr)) failed
+caught        core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract): tests/test_core_contract.c:353: CHECK(!core_buf_elsewhere(&e, nb->nr)) failed
+caught        sql: a plan's operator cost its subtree's: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's actual rows one thread's: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's estimate per execution: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's estimate off unmarked: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's warning attribute not read: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's statement warning dropped: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a missing index's inequality columns dropped: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's statement cut at no line break: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: &#xA; kept as text: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a statement with no closing tag lost: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: the batch's cost one statement's: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's warning named by its child's child: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's warning named by its last child: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: decimal point one digit early: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: dates a day late: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: datetime's 1/300 s truncated, not rounded: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: code page 1252's euro sign wrong: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: surrogate pairs from the server combined wrong: tests/test_sql.c:430: CHECK(is(&d, "select N'\U0001F600é' x", "x\n\U0001F600é\n(1 row affected)\n")) failed
+caught        sql: floats at 15 digits, not the shortest that reads back: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: datetimeoffset's sign swapped: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: NBCROW's null bits read from the top: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: negative money shown as its two's complement: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: tinyint read as signed: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: a (max) value keeps the previous row's chunks: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: sql_variant's scale from the wrong property byte: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: an error's head without its line: tests/test_sql.c:436: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(
+caught        sql: a rollback keeps the transaction's descriptor: tests/test_sql.c:463: CHECK(!batch(&d, "rollback", 0) && !d.t.txn) failed
+caught        sql: a cancelled run ends at the first final DONE (SqlRun firstdone): tests/test_sql.c:448: CHECK(is(&d, "select 2 as two", "two\n2\n(1 row affected)\n")) failed
+caught        sql: a cancel while no batch runs (SqlRun noguard): tests/test_sql.c:439: CHECK(!db_cancel(&d) && db_state(&d) == DB_READY && !db_pending(&d)) failed
+caught        sql: a refused login's reason lost: tests/test_sql.c:144: CHECK(login(&d, pg, 1) && strstr(db_net(&d)->err, why)) failed
+caught        sql: the certificate never checked: tests/test_sql.c:149: CHECK(login(&d, pg, 0) && strstr(db_net(&d)->err, "certificate verify failed")) failed
+caught        sql: a packet's header sealed apart from its body: FAIL test_sql
+caught        sql: every packet of a long batch marked last: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: tab not escaped in a value: tests/test_sql.c:432: CHECK(is(&d, "print 'a' + char(9) + 'b' + char(10) + 'c'; select 'a' + char(9) + 'b' + char(10) + 'c' x", "a\tb\nc\nx\
+caught        sql: a message's tab and newline escaped: tests/test_sql.c:432: CHECK(is(&d, "print 'a' + char(9) + 'b' + char(10) + 'c'; select 'a' + char(9) + 'b' + char(10) + 'c' x", "a\tb\nc\nx\
+caught        sql: no ARITHABORT, unlike SSMS: tests/test_sql.c:428: CHECK(is(&d, "select @@options o", "o\n5496\n(1 row affected)\n")) failed
+caught        sql: Postgres values not escaped: tests/test_sql.c:478: CHECK(is(&d, "do $$ begin raise notice 'a\tb'; end $$; select E'a\\tb' x", "NOTICE 00000: a\\tb\n(DO)\nx\na\\tb\n(SELE
+caught        sql: Postgres NULL shown as empty: tests/test_sql.c:479: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(SELECT 1)\n" 
+caught        sql: the command tag's NUL shown: tests/test_sql.c:477: CHECK(is(&d, "select '\U0001F600é' x", "x\n\U0001F600é\n(SELECT 1)\n")) failed
+caught        sql: Postgres notices dropped: tests/test_sql.c:478: CHECK(is(&d, "do $$ begin raise notice 'a\tb'; end $$; select E'a\\tb' x", "NOTICE 00000: a\\tb\n(DO)\nx\na\\tb\n(SELE
+caught        sql: our own Postgres cancel shown as an error: tests/test_sql.c:486: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "ERROR") && d.g.rows >= 1000 && d.g.rows < 20000000) failed
+caught        sql: the Postgres cancel carries the wrong key: tests/test_sql.c:486: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "ERROR") && d.g.rows >= 1000 && d.g.rows < 20000000) failed
+caught        sql: the Postgres transaction state not read: tests/test_sql.c:498: CHECK(!batch(&d, "begin", 0) && d.g.txn == 'T') failed
+caught        sql: a refused login's reason lost to the server's close_notify: tests/test_sql.c:144: CHECK(login(&d, pg, 1) && strstr(db_net(&d)->err, why)) failed
+caught        sql: a refused connect's reason lost: tests/test_sql.c:467: CHECK((tds_open(&d.t, "127.0.0.1", 1, NULL, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, 
+caught        sql: a Windows login tried off Windows: tests/test_sql.c:470: CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Windows")) failed
+caught        sql: a batch ending in EXEC never ends (DONEPROC): tests/test_sql.c:456: CHECK(is(&d, "exec sp_executesql N'select 1 a'", "a\n1\n(1 row affected)\n")) failed
+caught        sql: our own cancel of a procedure shown as an error: tests/test_sql.c:351: CHECK(t.state == TDS_READY && !t.quiet && !t.out.n) failed
+caught        sql: the socket inherited by child processes: tests/test_sql.c:425: CHECK(fcntl(db_net(&d)->fd, F_GETFD) & FD_CLOEXEC && fcntl(db_net(&d)->fd, F_GETFL) & O_NONBLOCK) failed
+caught        sql: the next Postgres query sent before the cancel is done: tests/test_sql.c:495: CHECK(is(&d, "select pg_sleep(0.05), 2 x", "pg_sleep\tx\n\t2\n(SELECT 1)\n")) failed
+caught        sql: SCRAM: the server's proof never checked: tests/test_sql.c:524: CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh=", pf)) failed
+caught        sql: SCRAM: the server's nonce need not extend ours: FAIL test_sql
+caught        sql: the host name never checked: tests/test_sql.c:539: CHECK(login(&d, 1, 0) && strstr(db_net(&d)->err, "mismatch")) failed
+caught        sql: SQL Server column names not escaped: tests/test_sql.c:434: CHECK(is(&d, "select 1 as [a\tb]", "a\\tb\n1\n(1 row affected)\n")) failed
+caught        sql: Postgres column names not escaped: tests/test_sql.c:505: CHECK(is(&d, "select 1 as \"a\tb\"", "a\\tb\n1\n(SELECT 1)\n")) failed
+caught        sql: Postgres 57014 hidden outside a cancel too: tests/test_sql.c:502: CHECK(!batch(&d, "set statement_timeout = 10; select pg_sleep(1)", 0) && strstr(db_out(&d)->s, "ERROR 57014")) failed
+caught        sql: the Postgres password kept after the login: tests/test_sql.c:506: CHECK(!d.g.pass[0]) failed
+caught        sql: the SQL Server login message kept after its sending: tests/test_sql.c:417: CHECK(d.t.pkt == 4096 && !d.t.login.s) failed
+caught        sql: a cancel's ready never cleared, so it ends a later cancel early: tests/test_sql.c:186: CHECK(!pg_io(&p, 0) && p.kill.fd < 0 && p.state == (i ? PG_CANCEL : PG_READY)) failed
+caught        sql: the socket blocks: tests/test_sql.c:425: CHECK(fcntl(db_net(&d)->fd, F_GETFD) & FD_CLOEXEC && fcntl(db_net(&d)->fd, F_GETFL) & O_NONBLOCK) failed
+caught        sql: a NULL without its mark: tests/test_sql.c:436: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(
+caught        sql: Postgres's rows without their mark: tests/test_sql.c:479: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(SELECT 1)\n" 
+caught        sql: Postgres's error not closed: tests/test_sql.c:479: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(SELECT 1)\n" 
+caught        sql: the marks' plain text keeps an error's mark: tests/test_sql.c:409: CHECK(!system(cmd)) failed
+caught        sql: SQL Server's statement end without its mark: tests/test_sql.c:436: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(
+caught        sql: Postgres's statement end without its mark: tests/test_sql.c:479: CHECK(raw(&d, "select 1 a, null b; select nope", NET_HEAD "a\tb\n" NET_ROW "1\t" NET_NULL "\n" NET_END "(SELECT 1)\n" 
+caught        sql: the marks' plain text keeps a statement end's line: tests/test_sql.c:428: CHECK(is(&d, "select @@options o", "o\n5496\n(1 row affected)\n")) failed
+caught        sql: a server without TLS refused (test_sql): tests/test_sql.c:516: CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1)) failed
+caught        sql: a plain link read as TLS (test_sql): ==31548==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000030 (pc 0x7fbb8ebd7764 bp 0x7ffe7ba5b990 sp 0x7ffe7ba5b930 T0)
+caught        sql: 'N' taken without trust (test_sql): tests/test_sql.c:516: CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1)) failed
+caught        sql: any answer taken as 'N' (test_sql): tests/test_sql.c:516: CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1)) failed
+caught        sql: the Browser's port ignored (test_sql): tests/test_sql.c:276: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: a cut-short Browser reply read (test_sql): tests/test_sql.c:284: CHECK(browse(ok, -1, 5, err) < 0 && strstr(err, "did not answer") && browse(ok, 0, 6, err) < 0 && strstr(err, "did not
+caught        sql: a named-pipes-only instance read as TCP (test_sql): tests/test_sql.c:280: CHECK(browse("ServerName;4242;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;np;\\\\DB1\\p;;", 0, 5, err) < 0 &
+caught        sql: the Browser not waited for (test_sql): tests/test_sql.c:276: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: the wrong instance asked for (test_sql): tests/test_sql.c:276: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: the Browser's port not used for the connect (test_sql): tests/test_sql.c:323: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "master", 1) && !run(&d, TDS_READY, 0)) failed
+caught        sql: the Browser asked on another port (test_sql): tests/test_sql.c:323: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "master", 1) && !run(&d, TDS_READY, 0)) failed
+caught        sql: a failed browse leaves fd 0 to close (test_sql): tests/test_sql.c:334: CHECK(fcntl(0, F_GETFD) >= 0) failed
+caught        sql: any first byte taken as SVR_RESP (test_sql): tests/test_sql.c:284: CHECK(browse(ok, -1, 5, err) < 0 && strstr(err, "did not answer") && browse(ok, 0, 6, err) < 0 && strstr(err, "did not
+caught        sql: the Browser reply's length high byte dropped (test_sql): tests/test_sql.c:286: CHECK(browse(big, 0, 5, err) == 49731) failed
+caught        sql: a Browser port above 65535 taken (test_sql): tests/test_sql.c:281: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && br
+caught        sql: a Browser port with letters after it taken (test_sql): tests/test_sql.c:281: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && br
+caught        sql: a Browser key that only starts with tcp (test_sql): tests/test_sql.c:281: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && br
+caught        sql: the Browser reply not ended at its length (test_sql): tests/test_sql.c:282: CHECK(browse("ServerName;DB1;tcp;1433;;", 10, 5, err) < 0 && strstr(err, "takes no TCP connections")) failed
+caught        sql: an instance name past 32 bytes sent (test_sql): ==4292==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f84f6a048a2 at pc 0x7f84f9e91073 bp 0x7ffd81abc950 sp 0x7ffd81abc0f8
+caught        sql: a signal ends the Browser wait (test_sql): tests/test_sql.c:303: CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) == 49731) failed
+caught        sql: an instance name of 32 bytes refused (test_sql): tests/test_sql.c:290: CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "did not 
+caught        sql: a signal starts the Browser's second again (test_sql): tests/test_sql.c:312: CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 < 1400) failed
+caught        sql: a line's trust dropped on the way to pg (test_sql): FAIL test_sql
+caught        sql: every pg connection opened with trust (test_sql): tests/test_sql.c:149: CHECK(login(&d, pg, 0) && strstr(db_net(&d)->err, "certificate verify failed")) failed
+caught        sql: pg_open forgets the line's trust for a server without TLS (test_sql): tests/test_sql.c:517: CHECK(opened(1) && !opened(0)) failed
+caught        sql: pg_open takes a server without TLS whatever the line says (test_sql): tests/test_sql.c:517: CHECK(opened(1) && !opened(0)) failed
+caught        sql: SCRAM: any iteration count run (test_sql): tests/test_sql.c:167: CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, proof) && !p.pass[0]) failed
+caught        sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql): tests/test_sql.c:526: CHECK(!scram(sf, sf, pf)) failed
+caught        sql: SCRAM: fewer rounds than 100000 taken (test_sql): tests/test_sql.c:528: CHECK(scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100000", "v=/MpoEGUB6Bx
+caught        sql: a password in a connections file others can read is used (test_sql_editor): tests/test_sql_editor.c:183: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed
+caught        sql: GO n runs its batch once (test_sql_editor): tests/test_sql_editor.c:193: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: F5 runs the whole buffer, not the selection (test_sql_editor): tests/test_sql_editor.c:201: CHECK(!strncmp(until("Completion time"), one("two", "2"), strlen(one("two", "2"))) && strstr(res, "(1 row affec
+caught        sql: :Connect does not change the buffer's connection (test_sql_editor): tests/test_sql_editor.c:320: CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until(
+caught        sql: a refused GO line not named (test_sql_editor): tests/test_sql_editor.c:242: CHECK(!core_edit_file(&e, "ms/c.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "line 4")) failed
+caught        sql: SPC r never closes the results (test_sql_editor): tests/test_sql_editor.c:204: CHECK(!sql_results(&e) && nwins() == 1 && !e.buf->nonumber) failed
+caught        sql: Alt+Break's line not written (test_sql_editor): tests/test_sql_editor.c:234: CHECK(sql_key(&e, KEY_BREAK) == 1 && strstr(until("cancelled by user"), "Query was cancelled by user.\n")) fail
+caught        sql: a batch read from the buffer as it is when sent, not as it was at F5 (test_sql_editor): tests/test_sql_editor.c:327: CHECK(strstr(until("Completion time"), one("id", "1042"))) failed
+caught        sql: Alt+Break ends the run before the server answers the cancel (test_sql_editor): tests/test_sql_editor.c:236: CHECK(!strncmp(e.wins->next->buf->status, "Query was canceled by user \xc2\xb7 ", 30)) failed
+caught        sql: a cancelled run's later batches still run (test_sql_editor): tests/test_sql_editor.c:359: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL
+caught        sql: no room for the split leaves the run set (test_sql_editor): tests/test_sql_editor.c:421: CHECK(!core_only(&e) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), one("two", "2"))) failed
+caught        sql: a second F5 during a run is not refused (test_sql_editor): tests/test_sql_editor.c:340: CHECK(sql_key(&e, KEY_BREAK) == 1 && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "not answered the cancel")) fail
+caught        sql: the login's messages shown in the results (test_sql_editor): tests/test_sql_editor.c:193: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: the last dir line wins, not the longest (test_sql_editor): tests/test_sql_editor.c:389: CHECK(!core_edit_file(&e, "ms/deep/l.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "
+caught        sql: dir /a/ms holds /a/msx (test_sql_editor): tests/test_sql_editor.c:393: CHECK(!core_edit_file(&e, "msx/n.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "no connection for this 
+caught        sql: a tilde in a dir line not HOME (test_sql_editor): tests/test_sql_editor.c:183: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed
+caught        sql: a dir folder ends at its first space (test_sql_editor): tests/test_sql_editor.c:391: CHECK(!core_edit_file(&e, "a b/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Micr
+caught        sql: Alt+Break while logging in sends a cancel (test_sql_editor): tests/test_sql_editor.c:349: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "three")) failed
+caught        sql: Postgres's port by default not 5432 (test_sql_editor): tests/test_sql_editor.c:247: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\nERROR 22012: division by z
+caught        sql: GO 0 runs its batch once (test_sql_editor): tests/test_sql_editor.c:193: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: a connection the server ended kept (test_sql_editor): tests/test_sql_editor.c:375: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("1 row)"), one("five", "5"))) failed
+caught        sql: the results modifiable (test_sql_editor): tests/test_sql_editor.c:196: CHECK(e.wins->next && e.wins->next->buf->nomodifiable && e.wins->next->line == text_lines(e.wins->next->buf->te
+caught        sql: F5 in the results is not their query's (test_sql_editor): tests/test_sql_editor.c:414: CHECK(!sql_results(&e) && !core_win_goto(&e, 'w', 2) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion ti
+caught        sql: a wrong port used (test_sql_editor): tests/test_sql_editor.c:395: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_connect(&e, "letters") && strst
+caught        sql: no pass= sends an empty password (test_sql_editor): tests/test_sql_editor.c:396: CHECK(sql_connect(&e, "nopass") && strstr(e.msg, "no pass=")) failed
+caught        sql: [IPv6] keeps its brackets (test_sql_editor): tests/test_sql_editor.c:397: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed
+caught        sql: :Disconnect keeps the session (test_sql_editor): tests/test_sql_editor.c:425: CHECK(!sql_disconnect(&e) && strstr(e.msg, "disconnected from ms") && sql_disconnect(&e) && strstr(e.msg, "not 
+caught        sql: a second F5 during a run starts another (test_sql_editor): tests/test_sql_editor.c:354: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "a query is running")) failed
+caught        sql: the cancel flag outlives its answer (test_sql_editor): tests/test_sql_editor.c:362: CHECK(f5_once_idle() && strstr(until("Completion time"), one("c", "3"))) failed
+caught        sql: a port with letters after it is taken (test_sql_editor): tests/test_sql_editor.c:395: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_connect(&e, "letters") && strst
+caught        sql: Ctrl-C does not cancel a run (test_sql_editor): tests/test_sql_editor.c:357: CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0) failed
+caught        sql: Ctrl-C taken from Vim with no run to cancel (test_sql_editor): tests/test_sql_editor.c:357: CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0) failed
+caught        sql: the catalog's header line taken as a row (test_sql_editor): tests/test_sql_editor.c:475: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat ")) failed
+caught        sql: the catalog takes the login's own batch for its rows (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: the catalog not read again on NULL (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: one catalog for every connection (test_sql_editor): tests/test_sql_editor.c:460: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) > 0 && !strcm
+caught        sql: :Connect keeps the connection's catalog (test_sql_editor): tests/test_sql_editor.c:452: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog(&e, e.buf, "hcat", hcat, (*ca
+caught        sql: the catalog's lookup leaves its message (test_sql_editor): tests/test_sql_editor.c:538: CHECK(!core_edit_file(&e, "msx/o.sql", 0) && strcpy(e.msg, "kept") && !sql_catalog(&e, e.buf, "hcat", hcat, cat
+caught        sql: F5's open error lost before it is shown (test_sql_editor): tests/test_sql_editor.c:429: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(un
+caught        sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor): tests/test_sql_editor.c:474: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q ")) 
+caught        sql: the catalog's columns by name, not position (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: Postgres's own schemas in the catalog (test_sql_editor): tests/test_sql_editor.c:459: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat ")) failed
+caught        sql: a failed catalog not read again at the next login (test_sql_editor): tests/test_sql_editor.c:467: CHECK(catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hc
+caught        sql: the catalog of a buffer that is not .sql (test_sql_editor): tests/test_sql_editor.c:536: CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat)) failed
+caught        sql: the catalog's connection left open once read (test_sql_editor): tests/test_sql_editor.c:448: CHECK(same) failed
+caught        sql: a catalog's dead connection kept (test_sql_editor): tests/test_sql_editor.c:467: CHECK(catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hc
+caught        sql: a name's escaped tab kept escaped in the catalog (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: the catalog not read at a login (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: a dropped catalog keeps its rows (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: the results' widths not capped: ==11300==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55f7c549d6ca at pc 0x7f18cfcfb42e bp 0x7ffca0dd5980 sp 0x7ffca0dd5128
+caught        sql: a cut value's last cell not kept for its ...: tests/test_sql_editor.c:681: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) && strstr(g, "\n1 \xe2\x94\x82 N
+caught        sql: a long set's row numbers as wide as its first rows': tests/test_sql_editor.c:778: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(res, "\n      2 \xe2\x94\x82") &
+caught        sql: a long set held to its end: tests/test_sql_editor.c:795: CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 longer \xe2\x94\x82 7\n") && str
+caught        sql: a laid out set's later rows dropped: tests/test_sql_editor.c:784: CHECK(strstr(until("Completion time"), "\n      3 \xe2\x94\x82 3 ") && strstr(res, "\n(3 rows)\n")) failed
+caught        sql: a column without a name blank: tests/test_sql_editor.c:681: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) && strstr(g, "\n1 \xe2\x94\x82 N
+caught        sql: the results' | in no face: tests/test_sql_editor.c:695: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && fc[11] == FACE_ORG_TABLE && fc[
+caught        sql: a span's faces from its start, not the window's: ==11892==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f408130047f at pc 0x5602bb47893a bp 0x7ffca0062040 sp 0x7ffca0062030
+caught        sql: a NULL in no face: tests/test_sql_editor.c:695: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && fc[11] == FACE_ORG_TABLE && fc[
+caught        sql: an error message in no face: tests/test_sql_editor.c:254: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_discon
+caught        sql: the messages held after the run: tests/test_sql_editor.c:790: CHECK(strstr(until("57P01"), "\n(2 rows)\n\n" MSGS "FATAL 57P01: terminating connection")) failed
+caught        sql: a new run keeps the last one's grids: ==12219==ERROR: AddressSanitizer: attempting double-free on 0x50200001c1f0 in thread T0:
+caught        sql: the status line's rows not counted: tests/test_sql_editor.c:195: CHECK(e.wins->next && strstr(e.wins->next->buf->status, "\xe2\x9c\x93 Query executed successfully \xc2\xb7 2 ro
+caught        sql: the status line misses an error: tests/test_sql_editor.c:430: CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31)) failed
+caught        sql: the status line misses a cancel: tests/test_sql_editor.c:236: CHECK(!strncmp(e.wins->next->buf->status, "Query was canceled by user \xc2\xb7 ", 30)) failed
+caught        sql: the status line redone with no run: tests/test_sql_editor.c:687: CHECK(!sql_disconnect(&e) && !strcmp(rb->status, st)) failed
+caught        sql: the results without their status line: src/sql/sql.c:926:25: error: unused parameter 's' [-Werror=unused-parameter]
+caught        sql: the Messages rule in no face (review): tests/test_sql_editor.c:711: CHECK(fc[0] == FACE_ORG_TABLE && fc[6] == FACE_ORG_TABLE && fc[7] == FACE_NONE && fc[9] == FACE_FUNCTION) faile
+caught        sql: the row count in no face (review): tests/test_sql_editor.c:711: CHECK(fc[0] == FACE_ORG_TABLE && fc[6] == FACE_ORG_TABLE && fc[7] == FACE_NONE && fc[9] == FACE_FUNCTION) faile
+caught        sql: a later grid's faces at the first one's line (review): tests/test_sql_editor.c:504: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA) fa
+caught        sql: the lines before a grid counted twice: tests/test_sql_editor.c:742: CHECK(m && fc[0] == FACE_PMENU_SEL && fc[3] == FACE_PMENU_SEL) failed
+caught        sql: the running status line's text (review): tests/test_sql_editor.c:771: CHECK(!strncmp(e.wins->next->buf->status, "Executing query... \xc2\xb7 ms / master", 26)) failed
+caught        sql: a wide character counted as one cell (review): tests/test_sql_editor.c:747: CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n")) failed
+caught        sql: a control byte counted as one cell (review): tests/test_sql_editor.c:747: CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n")) failed
+caught        sql: an empty set shows no grid (review): tests/test_sql_editor.c:681: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) && strstr(g, "\n1 \xe2\x94\x82 N
+caught        sql: Postgres's error without its mark (editor: status) (review): tests/test_sql_editor.c:254: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_discon
+caught        sql: a message inside a set laid out in the grid: tests/test_sql_editor.c:681: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) && strstr(g, "\n1 \xe2\x94\x82 N
+caught        sql: messages held to the run's end: tests/test_sql_editor.c:193: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: a set's end not taken: tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        sql: the client's own error not marked: tests/test_sql_editor.c:430: CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31)) failed
+caught        sql: a waiting set's rows not shown: tests/test_sql_editor.c:778: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(res, "\n      2 \xe2\x94\x82") &
+caught        sql: the names' bar shorter than the rule: tests/test_sql_editor.c:247: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\nERROR 22012: division by z
+caught        sql: Enter shows a cut value as cut: tests/test_sql_editor.c:721: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50) failed
+caught        sql: Enter's value not unescaped: tests/test_sql_editor.c:750: CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 3 && !memcmp(cat, "a\tb", 3)
+caught        sql: Enter on a row number opens a cell: tests/test_sql_editor.c:727: CHECK(sql_key(&e, KEY_ENTER) == 0) failed
+caught        sql: Enter on the names opens a cell: tests/test_sql_editor.c:729: CHECK(sql_key(&e, KEY_ENTER) == 0 && !core_win_goto(&e, 'k', 1)) failed
+caught        sql: Enter taken in insert mode: tests/test_sql_editor.c:781: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INSERT, sql_key(&e, KEY_ENTER) ==
+caught        sql: Enter taken in a half typed command: tests/test_sql_editor.c:781: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INSERT, sql_key(&e, KEY_ENTER) ==
+caught        sql: Enter taken outside the results: tests/test_sql_editor.c:752: CHECK(sql_key(&e, KEY_ENTER) == 0) failed
+caught        sql: a value wider than its column but within the cap cut: tests/test_sql_editor.c:795: CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 longer \xe2\x94\x82 7\n") && str
+caught        sql: a wider value's row cells taken at the column's width: tests/test_sql_editor.c:695: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && fc[11] == FACE_ORG_TABLE && fc[
+caught        sql: each Enter a new Cell value buffer: tests/test_sql_editor.c:725: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len(e.buf->text) == 4 && !core_cl
+caught        rv2: a trickling set never laid out early: tests/test_sql_editor.c:778: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(res, "\n      2 \xe2\x94\x82") &
+caught        rv2: SQL Server's statement end unmarked (editor): tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        rv2: a blank first line: tests/test_sql_editor.c:193: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        rv2: a new run keeps the last one's cut values: tests/test_sql_editor.c:734: CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 40 && !core_close(&e, 1) && !core_win_goto(&e, 'k
+caught        rv2: Enter on a later cell shows the first: tests/test_sql_editor.c:721: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50) failed
+caught        sql: pass= ends at a space (test_sql_editor): tests/test_sql_editor.c:402: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e, KEY_F5) == 1 && !strncmp(unt
+caught        sql: pass= keeps a Windows editor's CR (test_sql_editor): tests/test_sql_editor.c:402: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e, KEY_F5) == 1 && !strncmp(unt
+caught        sql: a table's columns asked for in its own case only (test_sql_editor): tests/test_sql_editor.c:534: CHECK(sql_catalog(&e, e.buf, "HCAT", hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q ")) fail
+caught        sql: the catalog's tables indexed by schema only (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: the table list gives a table once per column (test_sql_editor): tests/test_sql_editor.c:445: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat ")) failed
+caught        sql: the catalog read again at every login (test_sql_editor): tests/test_sql_editor.c:451: CHECK(catalog(cat) > 0 && !strstr(cat, ".z ")) failed
+caught        sql: the catalog dialled on NULL before the buffer's login (test_sql_editor): tests/test_sql_editor.c:533: CHECK(!sql_catalog(&e, e.buf, "hcat", hcat, cat) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && cat
+caught        sql: pass= found inside a word (test_sql_editor): tests/test_sql_editor.c:406: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY_F5) == 1 && !strnc
+caught        sql: only a space before pass=, not a tab (test_sql_editor): tests/test_sql_editor.c:406: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY_F5) == 1 && !strnc
+caught        sql: trust on for every connection (test_sql_editor): tests/test_sql_editor.c:397: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed
+caught        sql: the password's trailing spaces dropped (test_sql_editor): tests/test_sql_editor.c:406: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY_F5) == 1 && !strnc
+caught        sql: a variable declared after its use asked for (test_sql_editor): tests/test_sql_editor.c:663: CHECK(strstr(f5("ms/pb.sql", "select @q as q\ndeclare @q int\n"), "Must declare the scalar variable \"@q\"") &&
+caught        sql: a procedure's parameters asked for (test_sql_editor): tests/test_sql_editor.c:669: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Completion time"), "\n1 \xe2\x94\x82 
+caught        sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor): tests/test_sql_editor.c:606: CHECK(e.mode == MODE_NORMAL && strstr(until("Completion time"), "\n1 \xe2\x94\x82 6 \xe2\x94\x82 @b\n") && strs
+caught        sql: a kept value asked for again (test_sql_editor): tests/test_sql_editor.c:307: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 5\n") && !sql_disconnect(&
+caught        sql: :Declare keeps the old value beside the new (test_sql_editor): tests/test_sql_editor.c:609: CHECK(!sql_declare(&e, "@A  int = 5") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;")) failed
+caught        sql: Postgres's @x asked for (test_sql_editor): tests/test_sql_editor.c:661: CHECK(strstr(f5("pg/pd.sql", "select @n as a from (select -3 as n) t\n"), "\n1 \xe2\x94\x82 3\n") && e.mode != 
+caught        sql: the file's own DECLARE not the prompt's default (test_sql_editor): tests/test_sql_editor.c:604: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @a int = 
+caught        sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor): tests/test_sql_editor.c:642: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @s ", 11)) failed
+caught        sql: a default the command line cannot hold typed cut (test_sql_editor): tests/test_sql_editor.c:644: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @t ", 11)) failed
+caught        sql: the default typed byte by byte, not as characters (test_sql_editor): tests/test_sql_editor.c:640: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 38 && !memcmp(e.cmd, "Declare @n nvarchar(20) = N'caf\xc3\xa9 \xe2\
+caught        sql: Esc leaves the F5 waiting, so a :Declare typed later runs it (test_sql_editor): tests/test_sql_editor.c:620: CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_declare(&e, "") && !strcmp(e.m
+caught        sql: a :Declare by hand runs the session's last F5 (test_sql_editor): tests/test_sql_editor.c:620: CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_declare(&e, "") && !strcmp(e.m
+caught        sql: the defaults read across GO (test_sql_editor): tests/test_sql_editor.c:673: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @k int = 
+caught        sql: a comma inside ( ) ends a DECLARE item (test_sql_editor): tests/test_sql_editor.c:644: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @t ", 11)) failed
+caught        sql: a ; does not end a DECLARE item (test_sql_editor): tests/test_sql_editor.c:638: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @m int = 
+caught        sql: a default's tokens run together, no space for a gap or a comment (test_sql_editor): tests/test_sql_editor.c:604: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @a int = 
+caught        sql: a table's lookup runs on into the tables after it (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: a lookup matches a table its name begins (test_sql_editor): tests/test_sql_editor.c:444: CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_ca
+caught        sql: a lookup matches a table that begins its name (test_sql_editor): tests/test_sql_editor.c:442: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !
+caught        sql: the index splits tables by name only, not schema (test_sql_editor): tests/test_sql_editor.c:475: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat ")) failed
+caught        sql: a lookup stops at the first schema's table (test_sql_editor): tests/test_sql_editor.c:474: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q ")) 
+caught        sql: the empty name matches every table (test_sql_editor): tests/test_sql_editor.c:444: CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_ca
+caught        sql: a default of 253 to 255 bytes typed, and keys cuts it (test_sql_editor): tests/test_sql_editor.c:655: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @w ", 11)
+caught        sql: the results do not say which kept value ran (test_sql_editor): tests/test_sql_editor.c:612: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Completion time"), MSGS "DECLARE @a i
+caught        sql: name/db looked up as a name of its own (test_sql_editor): tests/test_sql_editor.c:555: CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\
+caught        sql: name/db keeps the line's database (test_sql_editor): tests/test_sql_editor.c:555: CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\
+caught        sql: a server alone logs in to database - (test_sql_editor): tests/test_sql_editor.c:567: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(picked(), "srv/my db ") && !str
+caught        sql: a Postgres server alone not on postgres (test_sql_editor): tests/test_sql_editor.c:596: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") 
+caught        sql: the catalog lists databases as tables (test_sql_editor): tests/test_sql_editor.c:475: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat ")) failed
+caught        sql: the databases' names in the server's collation (test_sql_editor): tests/test_sql_editor.c:474: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q ")) 
+caught        sql: the picker does not open again with a server's databases (test_sql_editor): tests/test_sql_editor.c:568: CHECK(!strcmp(sql_status(&e, e.buf), "srv") && strstr(screen(), " Connections ")) failed
+caught        sql: a server that cannot be reached says nothing (test_sql_editor): tests/test_sql_editor.c:592: CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && !strstr(screen(), " Connections ")) fa
+caught        sql: a key before the databases come keeps the picker waiting (test_sql_editor): tests/test_sql_editor.c:592: CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && !strstr(screen(), " Connections ")) fa
+caught        sql: a server alone reads no databases (test_sql_editor): tests/test_sql_editor.c:567: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(picked(), "srv/my db ") && !str
+caught        sql: no mark while live (test_sql_editor): tests/test_sql_editor.c:546: CHECK(!strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93") && strstr(screen(), " ms \xe2\x9c\x93 ") && strstr(pick
+caught        sql: the picker's databases missing (test_sql_editor): tests/test_sql_editor.c:544: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked(), "pgs ") && !strstr(picked(
+caught        sql: :Connect alone does not open the picker (test_sql_editor): tests/test_sql_editor.c:171: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && t
+caught        sql: the status line without the connection (test_sql_editor): tests/test_sql_editor.c:543: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !strcmp(sql_status(&e, e.buf), "ms") && strstr(screen(), " cn.sql 
+caught        sql: the picker's Enter connects nothing (test_sql_editor): tests/test_sql_editor.c:567: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(picked(), "srv/my db ") && !str
+caught        sql: the picker lists no connections (test_sql_editor): tests/test_sql_editor.c:171: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && t
+caught        sql: a name matches a longer name's start (test_sql_editor): tests/test_sql_editor.c:558: CHECK(!sql_disconnect(&e) && sql_connect(&e, "sr") && strstr(e.msg, "unknown host sr") && !strstr(picked(), " s
+caught        sql: name/db on a server-alone line counts as alone (test_sql_editor): tests/test_sql_editor.c:571: CHECK(!strcmp(sql_status(&e, e.buf), "srv/hcs") && !strstr(screen(), " Connections ") && sql_key(&e, KEY_F5) ==
+caught        sql: every database of a live connection marked (test_sql_editor): tests/test_sql_editor.c:572: CHECK(strstr(picked(), " srv/hcs \xe2\x9c\x93 ") && !strstr(picked(), " srv/master \xe2\x9c\x93") && !strstr(pi
+caught        sql: a connection lists another's databases whose name it starts (test_sql_editor): tests/test_sql_editor.c:589: CHECK(strstr(picked(), " pgms/master ") && strstr(picked(), " pg/postgres ") && !strstr(picked(), " pg/master")
+caught        sql: Postgres's templates in the picker (test_sql_editor): tests/test_sql_editor.c:596: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") 
+caught        sql: the folder's connection looked up at every frame (test_sql_editor): tests/test_sql_editor.c:552: CHECK(cf && fprintf(cf, "dir %s/msx ms\n", dir) > 0 && !fclose(cf) && !sql_status(&e, e.buf) && !strstr(screen(
+caught        sql: a commented connection in the picker (test_sql_editor): tests/test_sql_editor.c:544: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked(), "pgs ") && !strstr(picked(
+caught        sql: a connection line with too few fields in the picker (test_sql_editor): tests/test_sql_editor.c:544: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked(), "pgs ") && !strstr(picked(
+caught        sql: :Connect cuts a database's name at its space (test_sql_editor): tests/test_sql_editor.c:576: CHECK(!sql_connect(&e, "") && (typed("srv/my db\r"), !strcmp(sql_status(&e, e.buf), "srv/my db")) && sql_key(&e
+caught        sql: the picker opens under the terminal (test_sql_editor): tests/test_sql_editor.c:585: CHECK(tools_term() && strstr(picked(), "srv/hcs") && !strstr(screen(), " Connections ") && (keys_input(&e, KEY_
+caught        sql: the picker empty with no word why (test_sql_editor): tests/test_sql_editor.c:171: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && t
+caught        sql: the picker's live mark not cut by :Connect (test_sql_editor): tests/test_sql_editor.c:573: CHECK(!sql_connect(&e, "srv/hcs \xe2\x9c\x93") && !strcmp(sql_status(&e, e.buf), "srv/hcs")) failed
+caught        sql: a name no line has is no host (test_sql_editor): tests/test_sql_editor.c:557: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names it, and as a host: unknown
+caught        sql: a host's line not a Windows login (test_sql_editor): tests/test_sql_editor.c:557: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names it, and as a host: unknown
+caught        sql: a host :Connect took left out of the picker (test_sql_editor): tests/test_sql_editor.c:831: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(
+caught        sql: a host a line names listed twice (test_sql_editor): tests/test_sql_editor.c:831: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(
+caught        sql: a name no host answers drops the connection (test_sql_editor): tests/test_sql_editor.c:557: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names it, and as a host: unknown
+caught        sql: :Connect host trust drops the word (test_sql_editor): tests/test_sql_editor.c:806: CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/my db") && strstr(
+caught        sql: a picked host/db forgets its trust (test_sql_editor): tests/test_sql_editor.c:807: CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1
+caught        sql: the hosts' words mixed (test_sql_editor): tests/test_sql_editor.c:807: CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1
+caught        sql: SSMS's host,port not taken (test_sql_editor): tests/test_sql_editor.c:803: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1,1433")) failed
+caught        sql: the instance never reaches the connect (test_sql_editor): tests/test_sql_editor.c:822: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE")) failed
+caught        sql: a given port still asks the Browser (test_sql_editor): tests/test_sql_editor.c:825: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login")) failed
+caught        sql: the instance left in the host (test_sql_editor): tests/test_sql_editor.c:820: CHECK(!sql_connect(&e, "127.0.0.1\\NOPE")) failed
+caught        sql: an empty instance taken (test_sql_editor): tests/test_sql_editor.c:826: CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\")) failed
+caught        sql: a PostgreSQL instance taken (test_sql_editor): tests/test_sql_editor.c:830: CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances")) failed
+caught        sql: a host typed again with trust keeps its old word (test_sql_editor): tests/test_sql_editor.c:811: CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127
+caught        sql: :Connect line trust gives the line the word (test_sql_editor): tests/test_sql_editor.c:812: CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1)")) failed
+caught        sql: no connections file said over a host list (test_sql_editor): tests/test_sql_editor.c:816: CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf)) failed
+caught        sql: F5 splits here though the results show in another frame (test_sql_editor): tests/test_sql_editor.c:211: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r-
+caught        sql: SPC r does not show results here that show in another frame (test_sql_editor): tests/test_sql_editor.c:215: CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next)) failed
+caught        sql: Postgres's position counted in bytes (test_sql_editor): tests/test_sql_editor.c:254: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_discon
+caught        sql: an error's line counted from the run's first batch (test_sql_editor): tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        sql: a procedure's line taken as the query's (test_sql_editor): tests/test_sql_editor.c:259: CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") && enter_at("Msg 8134", 0) == 1 
+caught        sql: any line with ", Line n" taken as an error's (test_sql_editor): tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        sql: the line under an error's Msg line not taken (test_sql_editor): tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        sql: the query shown nowhere: Enter does not show it (test_sql_editor): tests/test_sql_editor.c:261: CHECK(!core_only(&e) && enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && nwins() == 1) failed
+caught        sql: a batch's mark replaced by the next's (test_sql_editor): tests/test_sql_editor.c:258: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught        sql: a run's marks kept from the last run (test_sql_editor): tests/test_sql_editor.c:266: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disconnect(&e)) failed
+caught        sql: a procedure's error not named (test_sql_editor): tests/test_sql_editor.c:259: CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") && enter_at("Msg 8134", 0) == 1 
+caught        sql: no Save item for a host no line names (test_sql_editor): tests/test_sql_editor.c:836: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a
+caught        sql: Save offered for a host a line names (test_sql_editor): tests/test_sql_editor.c:831: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(
+caught        sql: Use offered though the folder's connection is the buffer's (test_sql_editor): tests/test_sql_editor.c:861: CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use ")) failed
+caught        sql: no Use item (test_sql_editor): tests/test_sql_editor.c:836: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a
+caught        sql: no Edit item (test_sql_editor): tests/test_sql_editor.c:836: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a
+caught        sql: Save's line loses the host's trust (test_sql_editor): tests/test_sql_editor.c:852: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.ms
+caught        sql: an added line glued to the last line (test_sql_editor): tests/test_sql_editor.c:852: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.ms
+caught        sql: the cursor not on the added line (test_sql_editor): tests/test_sql_editor.c:852: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.ms
+caught        sql: Use's dir line names the folder wrong (test_sql_editor): tests/test_sql_editor.c:860: CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(
+caught        sql: no connections file made for Edit (test_sql_editor): tests/test_sql_editor.c:868: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e
+caught        sql: an error that is its batch's first line taken as the batch before's (test_sql_editor): tests/test_sql_editor.c:274: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->next->next->buf != q) failed
+caught        sql: Enter after the query is gone reads it (test_sql_editor): src/sql/sql.c:578:23: runtime error: member access within null pointer of type 'struct Buf'
+caught        sql: the query's own window not preferred (test_sql_editor): tests/test_sql_editor.c:274: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->next->next->buf != q) failed
+caught        sql: a PRINT's "Msg .., Line n" taken as an error's (test_sql_editor): tests/test_sql_editor.c:260: CHECK(enter_at("(1 row)", 0) == 0 && enter_at("Msg 1, Level", 0) == 0) failed
+caught        sql: a SQL Server error's "(at character n)" taken as Postgres's (test_sql_editor): tests/test_sql_editor.c:272: CHECK(enter_at("y (at character 3)", 0) == 0) failed
+caught        sql: :Compare's results not in the order named (test_sql_editor): tests/test_sql_editor.c:494: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+caught        sql: :Compare's shared widths not applied (test_sql_editor): tests/test_sql_editor.c:498: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(
+caught        sql: :Compare lays out before every run is in (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare with one connection (test_sql_editor): tests/test_sql_editor.c:488: CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "ms") && strstr(e.msg, "2 to 8"
+caught        sql: :Compare's runs not recorded for the replay (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's replay loses the status line (test_sql_editor): tests/test_sql_editor.c:494: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+caught        sql: :Compare replays the last run's text too (test_sql_editor): tests/test_sql_editor.c:510: CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)")) faile
+caught        sql: Edit adds an empty edit and says :w keeps it (test_sql_editor): tests/test_sql_editor.c:865: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w
+caught        sql: the connections file's folder not made (test_sql_editor): tests/test_sql_editor.c:868: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e
+caught        sql: the made file lacks the dir line's format (test_sql_editor): tests/test_sql_editor.c:871: CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  
+caught        sql: Use offered for a name a dir line cannot hold (test_sql_editor): tests/test_sql_editor.c:841: CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ") && !sql_connect(&e, "ms/My Db") 
+caught        sql: the connections file, made or found, left readable by others (test_sql_editor): tests/test_sql_editor.c:865: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w
+caught        sql: :Compare's runs without the query's :Declare values (test_sql_editor): tests/test_sql_editor.c:494: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+caught        sql: the estimated plan runs the query (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: a cancel leaves the plans on (test_sql_editor): tests/test_sql_editor.c:298: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+caught        sql: a plan's set laid out as a grid (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: a plan's row count shown (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: SPC L turns the actual plan on only (test_sql_editor): tests/test_sql_editor.c:298: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+caught        sql: F5 splits here though another frame shows the results (test_sql_editor): tests/test_sql_editor.c:211: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r-
+caught        sql: results never cleared when shown in another frame (test_sql_editor): tests/test_sql_editor.c:211: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r-
+caught        sql: Use offered for a file in the root folder (test_sql_editor): tests/test_sql_editor.c:845: CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && strstr(picked(), " Save ") && !s
+caught        sql: Edit makes the target of a link to nowhere (test_sql_editor): tests/test_sql_editor.c:878: CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connections") < 0 && strstr(e.msg, "coul
+caught        sql: Use hidden for a connection to a database (test_sql_editor): tests/test_sql_editor.c:841: CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ") && !sql_connect(&e, "ms/My Db") 
+caught        sql: :Compare's keys as text, 10 before 9 (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's key a run lacks: no filler (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's key some run lacks not marked (test_sql_editor): tests/test_sql_editor.c:506: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE) failed
+caught        sql: :Compare's differing cells not found (test_sql_editor): tests/test_sql_editor.c:504: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA) fa
+caught        sql: :Compare's repeated key all in one pair (test_sql_editor): tests/test_sql_editor.c:498: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(
+caught        sql: :Compare's fillers numbered (test_sql_editor): tests/test_sql_editor.c:498: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(
+caught        sql: :Compare's fillers counted under the grid (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's filler not marked (test_sql_editor): tests/test_sql_editor.c:502: CHECK(dc[0] == FACE_DIFF_MINUS && dc[13] == FACE_DIFF_MINUS) failed
+caught        sql: :Compare's row number not marked (test_sql_editor): tests/test_sql_editor.c:506: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE) failed
+caught        sql: :Compare's differing cell not marked (test_sql_editor): tests/test_sql_editor.c:504: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA) fa
+caught        sql: :Compare's paired rows not kept (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's filler taken as a message (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's marks read on from the last comparison (test_sql_editor): tests/test_sql_editor.c:513: CHECK(dc[14] == FACE_DIFF_DELTA) failed
+caught        sql: :Compare's sets mixed (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor): tests/test_sql_editor.c:525: CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82")) failed
+caught        sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor): tests/test_sql_editor.c:528: CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected")
+caught        sql: SPC l on PostgreSQL runs the query (test_sql_editor): tests/test_sql_editor.c:317: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(e.msg, "PostgreSQL's plans")) failed
+caught        sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor): tests/test_sql_editor.c:307: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 5\n") && !sql_disconnect(&
+caught        sql: a dropped connection still counts its SET as sent (test_sql_editor): tests/test_sql_editor.c:313: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 7\n"))
+caught        sql: :Compare with another name keeps the old connection (test_sql_editor): tests/test_sql_editor.c:517: CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text
+caught        sql: F5 in the query closes one of its comparison's windows (test_sql_editor): tests/test_sql_editor.c:519: CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") &
+caught        sql: F5 leaves another query's results split open (test_sql_editor): tests/test_sql_editor.c:238: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), one("t
