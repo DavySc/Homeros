@@ -22,6 +22,6 @@ int main(int argc, char **argv)
 		a = now() - a, held += a;
 		if (a > worst) worst = a;
 	}
-	printf("state %s; the client's calls held the thread %.0f ms in all, %.0f ms in the longest one\n", db_state(&d) == DB_DEAD ? "dead" : "alive", held, worst);
+	printf("state %s (%s); the client's calls held the thread %.0f ms in all, %.0f ms in the longest one\n", db_state(&d) == DB_DEAD ? "dead" : "alive", db_net(&d)->err, held, worst);
 	return 0;
 }
