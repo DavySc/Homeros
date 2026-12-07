@@ -4,6 +4,7 @@
    the server's showplan never holds. */
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 #include "plan.h"
 
 typedef struct { const char *p; size_t n; } Sv;
@@ -71,7 +72,8 @@ static int rows(Str *o, double v)   /* a row count as Plan Explorer prints it: w
 typedef struct { Sv txt, type, warn; double cost, est; int act; } Stmt;
 static int stmt(Str *o, int q, double batch, const Stmt *st, const Node *nd, int nn, const Str *mi)
 {
-	int act = st->act, r = str_addf(o, "Query %d: Query cost (relative to the batch): %.0f%%\n", q, batch > 0 ? 100 * st->cost / batch : 100)
+	int act = st->act, r = (batch < 0 ? str_addf(o, "Query %d: Total cost %.2f\n", q, st->cost)   /* Postgres's: one statement a plan (pgAdmin's total) */
+		: str_addf(o, "Query %d: Query cost (relative to the batch): %.0f%%\n", q, batch > 0 ? 100 * st->cost / batch : 100))
 		|| text(o, st->txt, 1) || str_addf(o, "\nCost  Est rows%s  Operator\n", act ? "  Act rows" : "")
 		|| str_add(o, "  0%  ", 6) || rows(o, st->est) || (act && str_add(o, "          ", 10)) || str_add(o, "  ", 2)
 		|| str_add(o, st->warn.p ? "! " : "", st->warn.p ? 2 : 0) || text(o, st->type, 0)
@@ -169,5 +171,53 @@ int plan_ms(const char *x, size_t n, Str *o)
 	}
 	if (!r && in) r = stmt(o, ++q, batch, &st, nd, nn, &mi);
 	free(nd), str_free(&l[0]), str_free(&l[1]), str_free(&l[2]), str_free(&mi);
+	return r ? -1 : 0;
+}
+
+/* a number member of object i, 0 when it has none */
+static double jnum(const char *j, const Jtok *t, int i, const char *key)
+{
+	int k = json_get(j, t, i, key);
+	return k >= 0 && t[k].type == 'p' ? strtod(j + t[k].a, NULL) : 0;
+}
+
+/* a string member of object i decoded in place (decoding never grows it) */
+static Sv jstr(char *j, const Jtok *t, int i, const char *key)
+{
+	int k = json_get(j, t, i, key);
+	return k >= 0 && t[k].type == 's' ? (Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) } : (Sv){ NULL, 0 };
+}
+
+int plan_pg(char *j, size_t n, int q, const char *sql, size_t sn, Str *o)
+{
+	Jtok *t = NULL;
+	int cap = 0, nt = json_parse(j, n, &t, &cap), nn = 0, cur = -1, r = 0;
+	Node *nd = nt > 0 ? malloc((size_t)nt * sizeof *nd) : NULL;
+	int *end = nt > 0 ? malloc((size_t)nt * sizeof *end) : NULL;   /* a node's object's end token */
+	double *lp = nt > 0 ? malloc((size_t)nt * sizeof *lp) : NULL;   /* its executions */
+	if (nt > 0 && (!nd || !end || !lp)) r = -1;
+	/* the tokens in order: an object with a Node Type is an operator, its
+	   parent the nearest open one (no recursion: the depth is the input's).
+	   Costs and rows are per execution: times its executions, as SSMS's
+	   (ANALYZE's loops; estimated, a nested loop's inner side once a row
+	   of its outer side, explain.dalibo's rule) */
+	for (int i = 0; !r && i < nt; i++) {
+		while (cur >= 0 && i >= end[cur]) cur = nd[cur].parent;
+		if (t[i].type != 'o' || json_get(j, t, i, "Node Type") < 0) continue;
+		int act = json_get(j, t, i, "Actual Rows") >= 0, rel = json_get(j, t, i, "Parent Relationship");
+		lp[nn] = act ? jnum(j, t, i, "Actual Loops") : cur < 0 ? 1
+			: is(nd[cur].op, "Nested Loop") && rel >= 0 && is((Sv){ j + t[rel].a, t[rel].z - t[rel].a }, "Inner") && nn > cur + 1 ? nd[cur + 1].est : lp[cur];
+		nd[nn] = (Node){ .parent = cur, .act = act, .depth = cur >= 0 ? nd[cur].depth + 1 : 1, .op = jstr(j, t, i, "Node Type"),
+			.lop = jstr(j, t, i, json_get(j, t, i, "Join Type") >= 0 ? "Join Type" : "Operation"), .tab = jstr(j, t, i, "Relation Name"),
+			.ix = jstr(j, t, i, "Index Name"), .sub = jnum(j, t, i, "Total Cost") * lp[nn], .est = jnum(j, t, i, "Plan Rows") * lp[nn],
+			.rows = jnum(j, t, i, "Actual Rows") * lp[nn] };
+		end[nn] = t[i].end, cur = nn++;
+	}
+	Sv txt = { sql, sn }, type = { sql, 0 };
+	while (type.n < sn && sql[type.n] > ' ') type.n++;   /* the statement's first word: SSMS's statement type */
+	Stmt st = { txt, type, { 0 }, nn ? nd[0].sub : 0, nn ? nd[0].est : 0, nn && nd[0].act };
+	Str mi = { 0 };
+	if (!r) r = nt < 1 ? str_add(o, "sql: not a plan\n", 16) : stmt(o, q, -1, &st, nd, nn, &mi);
+	free(t), free(nd), free(end), free(lp);
 	return r ? -1 : 0;
 }

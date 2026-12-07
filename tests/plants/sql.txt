@@ -370,7 +370,6 @@ sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TE
 sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
 sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
-sql: SPC l on PostgreSQL runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == 1 && s->spec.pg) return~if (plan == 9 && s->spec.pg) return
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
@@ -381,3 +380,20 @@ sql: F5 leaves another query's results split open (test_sql_editor)~test TESTS=s
 sql: SCRAM: any iteration count run (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 0x7FFFFFFF)
 sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql)~test TESTS=sql~~src/sql/pg.c~if (p->asked || n >= sizeof sf)~if (n >= sizeof sf)
 sql: SCRAM: fewer rounds than 100000 taken (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 99999)
+sql: SPC l on PostgreSQL runs the statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "EXPLAIN (FORMAT JSON) "~s->plan == 1 ? ""
+sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~RELEASE homeros" : "ROLLBACK");~RELEASE homeros" : "COMMIT");
+sql: a plan inside an open Postgres transaction ends it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;~int sp = on ? 0 : s->on == 2;
+sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (s->spec.pg && s->db.g.txn == 'E')~
+sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */¶~¶
+sql: Postgres's plan shown as a grid of JSON (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10)~s->spec.pg && n == 12 && !memcmp(p + 1, "QUERY PLAN", 10)
+sql: Postgres's plan tag shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (n == 9 && !memcmp(p, "(EXPLAIN)", 9))~
+sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!plan) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
+sql: Postgres's plan of statements outside the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (u[i][1] > a && u[i][0] < z)~if (u[i][0] < z)
+sql: SPC L's message on Postgres SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!s->act ? "sql: F5 brings no plan" : s->spec.pg ?~!s->act ? "sql: F5 brings no plan" : 0 ?
+sql: Postgres's rows per loop~test TESTS=sql_plan~~src/sql/plan.c~.rows = jnum(j, t, i, "Actual Rows") * lp[nn]~.rows = jnum(j, t, i, "Actual Rows")
+sql: Postgres's estimated inner side run once~test TESTS=sql_plan~~src/sql/plan.c~nn > cur + 1 ? nd[cur + 1].est : lp[cur]~nn > cur + 1 ? lp[cur] : lp[cur]
+sql: Postgres's costs per loop~test TESTS=sql_plan~~src/sql/plan.c~.sub = jnum(j, t, i, "Total Cost") * lp[nn]~.sub = jnum(j, t, i, "Total Cost")
+sql: Postgres's modify operation dropped~test TESTS=sql_plan~~src/sql/plan.c~"Join Type" : "Operation"~"Join Type" : "Join Type"
+sql: Postgres's names not decoded~test TESTS=sql_plan~~src/sql/plan.c~(Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) }~(Sv){ j + t[k].a, t[k].z - t[k].a }
+sql: Postgres's plan cut short taken as out of memory~test TESTS=sql_plan~~src/sql/plan.c~if (nt > 0 && (!nd~if ((!nd
+sql: Postgres's operators' parents not closed~test TESTS=sql_plan~~src/sql/plan.c~while (cur >= 0 && i >= end[cur]) cur = nd[cur].parent;~

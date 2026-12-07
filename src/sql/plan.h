@@ -14,4 +14,9 @@
    index SQL Server suggests as a CREATE INDEX line.  0 ok, -1 out of
    memory. */
 int plan_ms(const char *x, size_t n, Str *o);
+/* PostgreSQL's EXPLAIN (FORMAT JSON) j[0, n) (its one row; ANALYZE's too),
+   the plan of statement q, sql[0, sn), in the same tree grid, its first
+   line "Query q: Total cost" (pgAdmin's); rows and estimates of every
+   loop.  j's strings are decoded in place.  0 ok, -1 out of memory. */
+int plan_pg(char *j, size_t n, int q, const char *sql, size_t sn, Str *o);
 #endif

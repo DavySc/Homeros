@@ -20,6 +20,7 @@
 #include "db.h"
 #include "run.h"
 #include "plan.h"
+#include "sqlfmt.h"
 
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
@@ -48,8 +49,8 @@ typedef struct {
 	size_t at, line, lo, nheld, ng, nsp, csp, ncut;   /* at, line: o's first byte and line in the buffer; lo: o's bytes counted in line */
 	long long t1;           /* the open set's start */
 	int in;                 /* a result set is open: 1 its rows held, 2 laid out, 3 a plan's */
-	int plan, on, act;      /* the run's plans (1 estimated, 2 actual), its SET sent; SPC L on */
-	int quiet;              /* a plan's set ended: its row count is not the query's (SSMS shows none) */
+	int plan, on, act;      /* the run's plans (1 estimated, 2 actual), its SET sent (Postgres: 2 a savepoint); SPC L on */
+	int quiet;              /* a plan's set ended: its row count or tag is not the query's (SSMS, pgAdmin show none) */
 	int said, err;          /* a message block is open (its rule out); an error's text is */
 	int looked;             /* the folder's connection looked up (conn) */
 	/* :Compare's: its place in the comparison (from 1; 0 a query's own);
@@ -271,12 +272,16 @@ static void take(void *ctx, char *p, size_t n)
 	Sess *s = ctx;
 	unsigned char m = n ? (unsigned char)*p : 0;
 	int r = 0;
-	if (s->quiet && (s->quiet = 0, n == 16 && !memcmp(p, "(1 row affected)", 16))) return;
-	if (m == 0xFF && s->in == 3) r = plan_ms(p + 1, net_unesc(p + 1, n - 1), &s->o);
+	if (s->quiet && (s->quiet = 0, (n == 16 && !memcmp(p, "(1 row affected)", 16)) || (n == 9 && !memcmp(p, "(EXPLAIN)", 9)))) return;
+	if (m == 0xFF && s->in == 3 && s->spec.pg) {
+		SqlBatch b = s->q.b[s->i];
+		r = plan_pg(p + 1, net_unesc(p + 1, n - 1), (int)s->i + 1, s->text.s + (b.a - s->base), b.z - b.a, &s->o);
+	} else if (m == 0xFF && s->in == 3) r = plan_ms(p + 1, net_unesc(p + 1, n - 1), &s->o);
 	else if ((m == 0xFF || m == 0xFA) && s->in) {
 		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);
 		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && lay(s, 1));
-	} else if (m == 0xFE && n - 1 == sizeof SHOWPLAN - 1 && !memcmp(p + 1, SHOWPLAN, n - 1)) r = endset(s) || gap(s), s->in = 3;
+	} else if (m == 0xFE && ((n - 1 == sizeof SHOWPLAN - 1 && !memcmp(p + 1, SHOWPLAN, n - 1)) || (s->plan && s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10))))
+		r = endset(s) || gap(s), s->in = 3;
 	else if (m == 0xFE) {
 		int k = 1, *w;
 		for (size_t i = 1; i < n; i++) k += p[i] == '\t';
@@ -861,14 +866,20 @@ static void send(Sess *s, const char *q)
 }
 
 /* SSMS's plans: SET SHOWPLAN_XML (nothing runs) or STATISTICS XML ON in a
-   batch of its own before the run's, OFF after them, cancelled or not */
+   batch of its own before the run's, OFF after them, cancelled or not.
+   Postgres's EXPLAIN in a transaction rolled back after them, a savepoint
+   in one already open: ANALYZE's changes undone (Davy, 2026-12-06), and a
+   statement misread as two too; in a failed one EXPLAIN fails anyway */
 static int set(Sess *s, int on)
 {
-	if (!s->plan || s->on == on || (on && s->i >= s->q.n)) return 0;
-	char q[40];
-	snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
-	s->on = on;
+	if (!s->plan || !s->on == !on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
+	char q[64];
+	int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;
+	if (s->spec.pg) snprintf(q, sizeof q, "%s", on ? (sp ? "SAVEPOINT homeros" : "BEGIN") : sp ? "ROLLBACK TO homeros; RELEASE homeros" : "ROLLBACK");
+	else snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
+	s->on = on ? 1 + sp : 0;
 	send(s, q);
+	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */
 	return 1;
 }
 
@@ -888,8 +899,9 @@ static void next(Sess *s)
 		return;
 	}
 	SqlBatch b = s->q.b[s->i];   /* from the text at F5: edits since do not change the run (SqlSess.tla's Snapshot) */
+	const char *x = !s->spec.pg || !s->plan ? "" : s->plan == 1 ? "EXPLAIN (FORMAT JSON) " : "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ";
 	s->sql.n = 0;
-	if (str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
+	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
 	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);
@@ -1003,15 +1015,19 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	Buf *b = core_buf_find(E, s->nr);
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
 	if (!s->spec.name[0] && lookup("", b->full, &s->spec, NULL)) return -1;
-	if (plan == 1 && s->spec.pg) return core_msg(E, "sql: PostgreSQL's plans come next (SQL Server's first)"), -1;   /* EXPLAIN would run it */
 	long bad = 0;
 	s->q.n = 0;
-	if (s->spec.pg) { SqlBatch one = { .a = a, .z = z, .count = 1 }; if (!(s->q.b = realloc(s->q.b, sizeof one))) return -1; s->q.b[0] = one, s->q.n = 1; }
-	else bad = sql_split(b->text, a, z, &s->q);
+	if (s->spec.pg) {   /* one batch; a plan's statements one by one, as EXPLAIN takes one */
+		size_t (*u)[2], nu = plan ? sqlfmt_units(b->text, &u) : 0;
+		if (!(s->q.b = realloc(s->q.b, (nu + 1) * sizeof *s->q.b))) return -1;
+		if (!plan) s->q.b[s->q.n++] = (SqlBatch){ .a = a, .z = z, .count = 1 };
+		for (size_t i = 0; i < nu; i++)
+			if (u[i][1] > a && u[i][0] < z) s->q.b[s->q.n++] = (SqlBatch){ .a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z, .count = 1 };
+	} else bad = sql_split(b->text, a, z, &s->q);
 	if (bad < 0) return -1;
 	if (bad) core_msg(E, "sql: line %ld: a GO line sqlcmd refuses (Syntax error near command 'GO')", bad);
 	if (!s->q.n) return bad ? -1 : 0;
-	s->plan = s->spec.pg ? 0 : plan;   /* kept for the run a :Declare prompt's answer starts */
+	s->plan = plan;   /* kept for the run a :Declare prompt's answer starts */
 	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
 	char t[4096];
@@ -1074,7 +1090,8 @@ int sql_plan(Editor *e, int actual)
 	if (!s && is_sql(e->buf) && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), -1;
 	if (!s) return core_msg(e, "sql: not a SQL buffer"), -1;
 	s->act = !s->act;
-	core_msg(e, s->act ? "sql: F5 brings the actual plan too (SPC L again: no more)" : "sql: F5 brings no plan");
+	if (!s->spec.name[0]) lookup("", core_buf_find(e, s->nr)->full, &s->spec, NULL);   /* the dialect: what F5 brings */
+	core_msg(e, !s->act ? "sql: F5 brings no plan" : s->spec.pg ? "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)" : "sql: F5 brings the actual plan too (SPC L again: no more)");
 	return 0;
 }
 

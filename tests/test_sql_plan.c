@@ -4,12 +4,16 @@
    and SET STATISTICS XML, SQL Server 2022) and one written by hand (two
    threads' actual rows summed, a rebind, a warning as an attribute and as
    an element, an estimate 100 times off, a missing index's three column
-   groups, entities, a statement with no plan), each against its lines. */
+   groups, entities, a statement with no plan), each against its lines;
+   PostgreSQL's EXPLAIN JSON the same way (plan_pg), two from the test
+   server and one by hand. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "check.h"
 #include "../src/sql/plan.h"
+
+#define PGQ "select c.relname, count(*) from pg_class c join pg_attribute a on a.attrelid = c.oid where c.relkind = 'r' group by c.relname order by 2 desc limit 5"
 
 static const struct { const char *file, *want; } T[] = {
 	{ "synthetic",
@@ -78,6 +82,44 @@ static const struct { const char *file, *want; } T[] = {
 		" 21%       118                Index Seek  [syscolpars].[nc]\n"
 		" 20%       118            Clustered Index Seek  [sysobjvalues].[clst]\n"
 		"\n" },
+	{ "pg-estimated",   /* PostgreSQL 17's EXPLAIN (FORMAT JSON): the inner side once a row of its outer side */
+		"Query 2: Total cost 119.02\n"
+		PGQ "\n"
+		"Cost  Est rows  Operator\n"
+		"  0%         5  select\n"
+		"  0%         5    Limit\n"
+		"  1%        71      Sort\n"
+		"  3%        71        Aggregate\n"
+		"  4%       474          Nested Loop (Inner)\n"
+		" 16%        71            Seq Scan  pg_class\n"
+		" 76%       568            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
+		"\n"
+	},
+	{ "pg-actual",   /* EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON): rows and estimates times the loops */
+		"Query 2: Total cost 119.02\n"
+		PGQ "\n"
+		"Cost  Est rows  Act rows  Operator\n"
+		"  0%         5            select\n"
+		"  0%         5         5    Limit\n"
+		"  1%        71         5      ! Sort   estimate off by 14x\n"
+		"  3%        71        72        Aggregate\n"
+		"  3%       474      1061          Nested Loop (Inner)\n"
+		" 16%        71        72            Seq Scan  pg_class\n"
+		" 77%       576      1080            Index Only Scan  pg_attribute.pg_attribute_relid_attnum_index\n"
+		"\n"
+	},
+	{ "pg-synthetic",   /* by hand: Operation, a Join Type, an escaped name, never executed (0 loops) */
+		"Query 2: Total cost 10.50\n"
+		PGQ "\n"
+		"Cost  Est rows  Act rows  Operator\n"
+		"  0%         0            select\n"
+		" 21%         0         0    ModifyTable (Insert)  o\"k\n"
+		" 60%       2.5       300      ! Hash Join (Left)   estimate off by 120x\n"
+		" 19%        10        10        Seq Scan  t\n"
+		"  0%         0         0        Hash\n"
+		"  0%         0         0          Index Scan  u.u_pkey\n"
+		"\n"
+	},
 };
 
 int main(void)
@@ -89,9 +131,12 @@ int main(void)
 		FILE *f = fopen(p, "rb");
 		size_t n = f ? fread(x, 1, sizeof x, f) : 0;
 		Str o = { 0 };
-		CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want, o.n));
+		CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PGQ, strlen(PGQ), &o)) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want, o.n));
 		if (o.n != strlen(T[i].want) || memcmp(o.s, T[i].want, o.n)) fprintf(stderr, "%s:\n%.*s", p, (int)o.n, o.s);
 		str_free(&o);
 	}
+	Str o = { 0 };
+	CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\""), 1, "", 0, &o) && o.n == 16 && !memcmp(o.s, "sql: not a plan\n", 16));   /* cut short: said, not shown */
+	str_free(&o);
 	return 0;
 }

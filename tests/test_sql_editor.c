@@ -313,8 +313,27 @@ int main(void)
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 7\n"));
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(!sql_disconnect(&e));
-	put("pg/pl.sql", "select 1 as one\n", 0600);
-	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(e.msg, "PostgreSQL's plans"));
+	/* PostgreSQL (pgAdmin's EXPLAIN, JSON): SPC l explains each statement
+	   in a transaction rolled back, nothing run; SPC L: F5 brings ANALYZE's
+	   plan, its changes rolled back (Davy, 2026-12-06), in a savepoint
+	   inside a transaction already open; in a failed one left as it is */
+	CHECK(strstr(f5("pg/p0.sql", "drop table if exists hpl; create table hpl (a int); insert into hpl values (1)\n"), "Completion") && !sql_disconnect(&e));
+	put("pg/pl.sql", "update hpl set a = a + 1;\nselect a from hpl where a > 0;\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Total cost ") && !strstr(res, "Query 3"));
+	CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !strstr(res, "EXPLAIN") && strstr(res, "ModifyTable (Update)  hpl\n") && strstr(res, "Query 2: ") && strstr(res, "Seq Scan  hpl\n") && !strstr(res, "BEGIN") && !strstr(res, "ROLLBACK"));
+	core_goto(&e, 1, 0), keys_visual(&e, 'V', 1);   /* the selection's statements only */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr(res, "\nselect a from hpl") && !strstr(res, "Query 2"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "rolled back") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !sql_disconnect(&e));
+	CHECK(strstr(f5("pg/p1.sql", "select a from hpl\n"), "\n1 \xe2\x94\x82 1\n") && !sql_disconnect(&e));   /* neither ran: the UPDATE rolled back */
+	put("pg/p2.sql", "begin;\n", 0600);
+#define SET(t) (!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, t, strlen(t)))
+	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !strstr(res, "ERROR") && !strstr(res, "WARNING"));
+	CHECK(SET("select a from hpl; select 1/0\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the transaction open, the UPDATE undone; now failed */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02"));   /* EXPLAIN fails there, the transaction left as it was */
+	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !sql_disconnect(&e));
+#undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
