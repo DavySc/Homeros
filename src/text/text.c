@@ -140,13 +140,22 @@ static int ins(Text *t, Kid *k, int h, size_t pos, const char *s, size_t n, size
 		x->n += m;
 		return 0;
 	}
-	char tmp[2 * B];
-	memcpy(tmp, x->b, at * z);
-	memcpy(tmp + at * z, it, m * z);
-	memcpy(tmp + (at + m) * z, x->b + at * z, (x->n - at) * z);
 	r->p = t->spare[--t->ns];
-	spread(x, r->p, tmp, x->n + m, z);
-	sum(r, h);
+	if (at == x->n && x->n >= c / 2 && m >= c / 2) {
+		/* appended past the end with both halves half full: the new items
+		   alone are the right half, as a B-tree's rightmost split, so a
+		   file read in (text_new) is copied once, not five times; only a
+		   leaf comes here (an inner node gets 1 item, under K / 2) */
+		memcpy(r->p->b, s, n);
+		r->p->n = r->len = n; r->nl = nl;
+	} else {
+		char tmp[2 * B];
+		memcpy(tmp, x->b, at * z);
+		memcpy(tmp + at * z, it, m * z);
+		memcpy(tmp + (at + m) * z, x->b + at * z, (x->n - at) * z);
+		spread(x, r->p, tmp, x->n + m, z);
+		sum(r, h);
+	}
 	k->len -= r->len; k->nl -= r->nl;
 	return 1;
 }
