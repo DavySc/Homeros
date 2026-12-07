@@ -85,8 +85,9 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 	}
 	if (step == 11) {   /* r=nonce,s=salt,i=iterations */
 		char sf[256], *r, *sa, *it;
-		if (!*p->pass) return dead(p, "SCRAM: asked again, or no password");   /* answered once: its PBKDF2 per login, not per message (libpq's state moves on) */
-		if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+		/* the password is wiped after its one PBKDF2: a second server-first
+		   message costs nothing (libpq's state has moved on; PR 229's review) */
+		if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 		memcpy(sf, s, n), sf[n] = 0;
 		if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 		const char *ip = it + 3;

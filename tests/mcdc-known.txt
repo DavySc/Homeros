@@ -420,10 +420,9 @@ src/sql/pg.c sasl: condition 0 never false alone: for (int i = 0; i < 32; i++) c
 src/sql/pg.c sasl: condition 0 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 0 never false alone: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: condition 0 never false alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: condition 0 never false alone: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+src/sql/pg.c sasl: condition 0 never false alone: if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 src/sql/pg.c sasl: condition 0 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
 src/sql/pg.c sasl: condition 0 never false alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: condition 0 never false alone: if (step == 10) { /* the server's mechanisms, NUL-terminated names */
 src/sql/pg.c sasl: condition 0 never false alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
 src/sql/pg.c sasl: condition 0 never false alone: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: condition 0 never false alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
@@ -434,9 +433,8 @@ src/sql/pg.c sasl: condition 0 never true alone: for (int i = 0; i < 32; i++) ck
 src/sql/pg.c sasl: condition 0 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 0 never true alone: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: condition 0 never true alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: condition 0 never true alone: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+src/sql/pg.c sasl: condition 1 never false alone: if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 src/sql/pg.c sasl: condition 0 never true alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: condition 0 never true alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
 src/sql/pg.c sasl: condition 0 never true alone: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: condition 0 never true alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
 src/sql/pg.c sasl: condition 0 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
@@ -480,9 +478,8 @@ src/sql/pg.c sasl: not run: hmac(sk, auth, (size_t)al, sig);
 src/sql/pg.c sasl: not run: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: not run: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: not run: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: not run: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+src/sql/pg.c sasl: condition 1 never true alone: if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 src/sql/pg.c sasl: not run: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: not run: if (step == 11) { /* r=nonce,s=salt,i=iterations */
 src/sql/pg.c sasl: not run: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: not run: int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
 src/sql/pg.c sasl: not run: int k = snprintf(p->first, sizeof p->first, "n=,r=%s", p->nonce);
