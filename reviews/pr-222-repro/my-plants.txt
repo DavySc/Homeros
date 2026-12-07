@@ -21,3 +21,5 @@ M19 cmake: F5 on a file alone does not write it first~tools_cmake~src/tools/cmak
 M21 str_hash: another start value (journals written before are refused)~file_journal~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
 M22 str_hash: another prime~file_journal~src/str/str.c~[i]) * 16777619u;~[i]) * 16777621u;
 M30 queue: a message that fills the queue exactly refused~debug_queue~src/debug/engine/queue.c~	while (q->used + sizeof n + n > QUEUE_BYTES) {~	while (q->used + sizeof n + n >= QUEUE_BYTES) {
+M34 symbols: sym not cleared when its ask is freed~lsp_locs~src/lsp/lsp.c~static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a); }~static void ask_free(Ask *a) { free(a->uri); free(a); }
+M32 symbols: only the last asked in its own file dropped~lsp_locs~src/lsp/lsp.c~		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }~		if (!d || d->hovid != w->id) { ask_free(w); return; }
