@@ -1,0 +1,84 @@
+setup: ── Messages ────────
+
+Completion time: 16 ms
+
+== the same 26 keys in both databases: 3 windows, msg ""ms/m.sql" 2L, 296B"
+-- window 1 (current) buffer 3 status: 
+select k, 'same' as v from (values ('0'),('1'),('2'),('9'),('19'),('4b'),('6'),('8'),('56'),('78'),('97'),('036'),('270'),('277'),('314'),('327'),('392'),('727'),('7a0'),('803'),('812'),('922'),('a06'),('a9'),('a91'),('b65')) v(k)
+order by case db_name() when 'master' then k else reverse(k) end
+
+-- window 2 buffer 4 status: ✓ Query executed successfully · 26 rows · 00:00:00.014 · ms / master
+   │ k   │ v   
+───┼─────┼─────
+ 1 │ 0   │ same
+ 2 │ 1   │ same
+ 3 │ 2   │ same
+ 4 │ 19  │ same
+   │     │ 
+ 5 │ 314 │ same
+ 6 │ 327 │ same
+ 7 │ 392 │ same
+ 8 │ 4b  │ same
+ 9 │ 6   │ same
+10 │ 8   │ same
+11 │ 9   │ same
+12 │ 56  │ same
+13 │ 78  │ same
+14 │ 97  │ same
+15 │ 036 │ same
+16 │ 270 │ same
+17 │ 277 │ same
+18 │ 727 │ same
+19 │ 7a0 │ same
+20 │ 803 │ same
+21 │ 812 │ same
+22 │ 922 │ same
+23 │ a06 │ same
+24 │ a9  │ same
+25 │ a91 │ same
+26 │ b65 │ same
+(26 rows)
+
+── Messages ────────
+(26 rows affected)
+
+Completion time: 14 ms
+
+-- window 3 buffer 5 status: ✓ Query executed successfully · 26 rows · 00:00:00.013 · cs / hcs
+   │ k   │ v   
+───┼─────┼─────
+ 1 │ 0   │ same
+ 2 │ 1   │ same
+ 3 │ 2   │ same
+ 4 │ 19  │ same
+ 5 │ 277 │ same
+ 6 │ 314 │ same
+ 7 │ 327 │ same
+ 8 │ 392 │ same
+ 9 │ 4b  │ same
+10 │ 6   │ same
+11 │ 8   │ same
+12 │ 9   │ same
+13 │ 56  │ same
+14 │ 78  │ same
+15 │ 97  │ same
+16 │ 036 │ same
+17 │ 270 │ same
+   │     │ 
+18 │ 727 │ same
+19 │ 7a0 │ same
+20 │ 803 │ same
+21 │ 812 │ same
+22 │ 922 │ same
+23 │ a06 │ same
+24 │ a9  │ same
+25 │ a91 │ same
+26 │ b65 │ same
+(26 rows)
+
+── Messages ────────
+(26 rows affected)
+
+Completion time: 13 ms
+
+RESULT mixed: filler lines: 1 in window 2, 1 in window 3 (0 expected: no key is missing)
