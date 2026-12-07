@@ -1,0 +1,17 @@
+# The reviewer's plants for PR 228, in tests/plants format (all in src/text/text.c).
+# Run with both text tests built as make test builds them (gcc, ASan+UBSan), after a clean pass.
+# caught:
+copy one byte short~test TESTS=text~~src/text/text.c~memcpy(r->p->b, s, n);~memcpy(r->p->b, s, n - 1);
+new leaf one item short~test TESTS=text_rope~~src/text/text.c~r->p->n = n;~r->p->n = n - 1;
+left half keeps the new lines~test TESTS=text~~src/text/text.c~k->len -= n; k->nl -= nl;~k->len -= n;
+left half keeps the new length~test TESTS=text~~src/text/text.c~k->len -= n; k->nl -= nl;~k->nl -= nl;
+right half one byte short~test TESTS=text~~src/text/text.c~r->len = n; r->nl = nl;~r->len = n - 1; r->nl = nl;
+any position, not only the end~test TESTS=text~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~x->n >= c / 2 && m >= c / 2
+no bound on the new items~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2
+no bound on the new bytes of a leaf~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2 && (!h || m >= c / 2)
+# caught only as a test that never ends (test_text spins; stopped by hand):
+spare node not taken~test TESTS=text~~src/text/text.c~		r->p = t->spare[--t->ns];¶		memcpy(r->p->b, s, n);~		r->p = t->spare[t->ns - 1];¶		memcpy(r->p->b, s, n);
+# NOT caught at e3ae9514 (finding 1); all three caught with edge-test.diff applied:
+new bytes a quarter full~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2 && m >= c / 4
+new bytes one under half~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2 && m >= c / 2 - 1
+old leaf one under half~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2 - 1 && m >= c / 2
