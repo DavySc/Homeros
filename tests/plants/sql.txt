@@ -61,7 +61,7 @@ sql: the host name never checked~test TESTS=sql~~src/sql/net.c~ || !SSL_set1_hos
 sql: SQL Server column names not escaped~test TESTS=sql~~src/sql/tds.c~if (s && out) put_u16(out, s, n, 0);~if (s && out) put_u16(out, s, n, 1);
 sql: Postgres column names not escaped~test TESTS=sql~~src/sql/pg.c~|| net_esc(o, s, (size_t)(z - s))))~|| str_add(o, s, (size_t)(z - s))))
 sql: Postgres 57014 hidden outside a cancel too~test TESTS=sql~~src/sql/pg.c~if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0;~if (f['C'] && !strcmp(f['C'], "57014")) return 0;
-sql: the Postgres password kept after the login~test TESTS=sql~~src/sql/pg.c~		memset(p->pass, 0, sizeof p->pass);~		memset(p->pass, 0, 0);
+sql: the Postgres password kept after the login~test TESTS=sql~~src/sql/pg.c~memset(p->pass, 0, sizeof p->pass), p->asked~memset(p->pass, 0, 0), p->asked
 sql: the SQL Server login message kept after its sending~test TESTS=sql~~src/sql/tds.c~memset(t->login.s, 0, t->login.n), str_free(&t->login);~memset(t->login.s, 0, t->login.n);
 specs: PgCancel's run over at ReadyForQuery~specs~find design/specs -name '*.cfg' ! -name PgCancel_ok.cfg -delete~design/specs/PgCancel_ok.cfg~Variant = "ok"~Variant = "noclose"
 sql: a cancel's ready never cleared, so it ends a later cancel early~test TESTS=sql~~src/sql/pg.c~p->state = PG_READY, p->quiet = 0, p->ready = 0;~p->state = PG_READY, p->quiet = 0;
