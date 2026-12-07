@@ -216,8 +216,6 @@ src/lsp/json.c value: not run: while (digit(p)) p->i++;
 src/lsp/json.c ws: condition 2 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 src/lsp/json.c ws: condition 3 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 src/lsp/json.c ws: condition 4 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
-src/sql/pg.c b64: not run: static int b64(char *d, const uint8_t *s, int n) { return EVP_EncodeBlock((unsigned char *)d, s, n); }
-src/sql/pg.c hmac: not run: static void hmac(const uint8_t *k, const void *s, size_t n, uint8_t out[32]) { unsigned l = 32; HMAC(EVP_sha256(), k, 32, s, n, out, &l); }
 src/sql/pg.c message: condition 0 never false alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
 src/sql/pg.c message: condition 0 never false alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
 src/sql/pg.c message: condition 0 never false alone: const char *msg = f['M'] ? f['M'] : "";
@@ -415,105 +413,52 @@ src/sql/pg.c pg_query: not run: if (p->state != PG_READY) return -1;
 src/sql/pg.c pg_query: not run: int pg_query(Pg *p, const char *sql)
 src/sql/pg.c pg_query: not run: p->state = PG_BUSY;
 src/sql/pg.c pg_query: not run: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
-src/sql/pg.c put32: not run: static int put32(Str *b, uint32_t v) { char s[4] = {(char)(v >> 24), (char)(v >> 16), (char)(v >> 8), (char)v}; return str_add(b, s, 4); }
-src/sql/pg.c sasl: condition 0 never false alone: for (int i = 0; i < 32; i++) ck[i] ^= sig[i];
-src/sql/pg.c sasl: condition 0 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
-src/sql/pg.c sasl: condition 0 never false alone: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: condition 0 never false alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: condition 0 never false alone: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
 src/sql/pg.c sasl: condition 0 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
-src/sql/pg.c sasl: condition 0 never false alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: condition 0 never false alone: if (step == 10) { /* the server's mechanisms, NUL-terminated names */
 src/sql/pg.c sasl: condition 0 never false alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
 src/sql/pg.c sasl: condition 0 never false alone: if (step == 12) { /* v=the server's signature: it knew the password too */
 src/sql/pg.c sasl: condition 0 never false alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
 src/sql/pg.c sasl: condition 0 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 0 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 0 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
-src/sql/pg.c sasl: condition 0 never true alone: for (int i = 0; i < 32; i++) ck[i] ^= sig[i];
 src/sql/pg.c sasl: condition 0 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 0 never true alone: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: condition 0 never true alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: condition 0 never true alone: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
-src/sql/pg.c sasl: condition 0 never true alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: condition 0 never true alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
+src/sql/pg.c sasl: condition 0 never true alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 0 never true alone: if (step == 12) { /* v=the server's signature: it knew the password too */
-src/sql/pg.c sasl: condition 0 never true alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
 src/sql/pg.c sasl: condition 0 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
-src/sql/pg.c sasl: condition 0 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
-src/sql/pg.c sasl: condition 0 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 0 never true alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
-src/sql/pg.c sasl: condition 1 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 1 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
-src/sql/pg.c sasl: condition 1 never false alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 1 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
 src/sql/pg.c sasl: condition 1 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
 src/sql/pg.c sasl: condition 1 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 1 never true alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
-src/sql/pg.c sasl: condition 1 never true alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+src/sql/pg.c sasl: condition 1 never true alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 1 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
-src/sql/pg.c sasl: condition 1 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
-src/sql/pg.c sasl: condition 1 never true alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
-src/sql/pg.c sasl: condition 2 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
-src/sql/pg.c sasl: condition 2 never false alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 2 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: condition 2 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
 src/sql/pg.c sasl: condition 2 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
-src/sql/pg.c sasl: condition 2 never true alone: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
 src/sql/pg.c sasl: condition 2 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
-src/sql/pg.c sasl: condition 3 never false alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 3 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
 src/sql/pg.c sasl: condition 3 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 src/sql/pg.c sasl: condition 3 never true alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
-src/sql/pg.c sasl: not run: SHA256(ck, 32, sk);
 src/sql/pg.c sasl: not run: b64(p->nonce, r, sizeof r);
-src/sql/pg.c sasl: not run: b64(pr, ck, 32);
 src/sql/pg.c sasl: not run: b64(v, p->salted, 32);
-src/sql/pg.c sasl: not run: const char *ip = it + 3;
-src/sql/pg.c sasl: not run: for (int i = 0; i < 32; i++) ck[i] ^= sig[i];
-src/sql/pg.c sasl: not run: hmac(p->salted, "Client Key", 10, ck);
-src/sql/pg.c sasl: not run: hmac(p->salted, "Server Key", 10, sk); /* kept to check the server's proof */
-src/sql/pg.c sasl: not run: hmac(sk, auth, (size_t)al, p->salted);
-src/sql/pg.c sasl: not run: hmac(sk, auth, (size_t)al, sig);
-src/sql/pg.c sasl: not run: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
-src/sql/pg.c sasl: not run: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
 src/sql/pg.c sasl: not run: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
-src/sql/pg.c sasl: not run: if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
-src/sql/pg.c sasl: not run: if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
-src/sql/pg.c sasl: not run: if (step == 11) { /* r=nonce,s=salt,i=iterations */
+src/sql/pg.c sasl: condition 1 never true alone: if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 src/sql/pg.c sasl: not run: if (step == 12) { /* v=the server's signature: it knew the password too */
-src/sql/pg.c sasl: not run: int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
 src/sql/pg.c sasl: not run: int k = snprintf(p->first, sizeof p->first, "n=,r=%s", p->nonce);
-src/sql/pg.c sasl: not run: int l = snprintf(m, sizeof m, "%s,p=%s", fin, pr);
 src/sql/pg.c sasl: not run: int l = snprintf(m, sizeof m, "SCRAM-SHA-256%c%c%c%c%cn,,%s", 0, 0, 0, 0, k + 3, p->first);
-src/sql/pg.c sasl: not run: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
-src/sql/pg.c sasl: not run: int sn = (int)strcspn(sa + 3, ",");
-src/sql/pg.c sasl: not run: long iter = match_num(&ip, sf + n);
-src/sql/pg.c sasl: not run: memcpy(sf, s, n), sf[n] = 0;
-src/sql/pg.c sasl: not run: memset(p->pass, 0, sizeof p->pass);
 src/sql/pg.c sasl: not run: return dead(p, "unsupported authentication (only SCRAM-SHA-256)");
 src/sql/pg.c sasl: not run: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
 src/sql/pg.c sasl: not run: return send_msg(&p->net, 'p', m, (size_t)l);
-src/sql/pg.c sasl: not run: return send_msg(&p->net, 'p', m, (size_t)l);
-src/sql/pg.c sasl: not run: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
-src/sql/pg.c sasl: not run: snprintf(fin, sizeof fin, "c=biws,r=%.*s", (int)strcspn(r + 2, ","), r + 2);
 src/sql/pg.c send_msg: condition 0 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: condition 0 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: condition 1 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
 src/sql/pg.c send_msg: condition 1 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: condition 2 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
 src/sql/pg.c send_msg: condition 2 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: condition 3 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
 src/sql/pg.c send_msg: condition 3 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: condition 4 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
 src/sql/pg.c send_msg: condition 4 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: not run: Str b = {0};
-src/sql/pg.c send_msg: not run: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
-src/sql/pg.c send_msg: not run: return r;
-src/sql/pg.c send_msg: not run: static int send_msg(Net *c, char type, const char *s, size_t n)
-src/sql/pg.c send_msg: not run: str_free(&b);
 src/sql/tds.c fixed: not run: case INT1: case BIT: return 1;
 src/sql/tds.c fixed: not run: case INT2: return 2;
 src/sql/tds.c fixed: not run: case NUL: return 0;
