@@ -1,0 +1,29 @@
+==== T:set enable_mergejoin = off; set enable_hashjoin = off;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+(SET)
+(SET)
+Completion time: 33 ms
+==== T:select hbig.b from ho join hbig on hbig.a = ho.a where ho.a > (select 5);\nselect hbig.b from ho join hbig on hbig.a = ho.a where ho.a > 5;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+Query 1: Total cost 59452.87
+select hbig.b from ho join hbig on hbig.a = ho.a where ho.a > (select 5);
+Cost  Est rows  Operator
+  0%     13484  select
+ 99%     13484    Nested Loop (Inner)
+  0%         1      Result
+  1%     13484      Seq Scan  ho
+  0%         1      Index Scan  hbig.hbig_a
+Query 2: Total cost 76617.84
+select hbig.b from ho join hbig on hbig.a = ho.a where ho.a > 5;
+Cost  Est rows  Operator
+  0%     40440  select
+  0%     40440    Nested Loop (Inner)
+  1%     40440      Seq Scan  ho
+ 99%     40440      Index Scan  hbig.hbig_a
+── Messages ────────
+Completion time: 4 ms
