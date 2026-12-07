@@ -1,0 +1,23 @@
+M1 symbols: the pending id not kept (every answer dropped)~lsp_locs~src/lsp/lsp.c~	if (asked("workspace/symbol", located, w)) return -1;¶	d->hovid = w->id;~	if (asked("workspace/symbol", located, w)) return -1;
+M3 calls: an item that is no list taken~lsp_locs~src/lsp/lsp.c~		int it = r >= 0 && tk[r].type == 'a' ? json_at(tk, r, 0) : -1;~		int it = r >= 0 ? json_at(tk, r, 0) : -1;
+M6 SPC x x: a severity out of range named warning~lsp_locs~src/keys/keys.c~d[i].sev >= 1 && d[i].sev <= 4 ? d[i].sev - 1 : 0]~d[i].sev >= 1 && d[i].sev <= 4 ? d[i].sev - 1 : 1]
+M8 SPC x x: lines joined without a blank~lsp_locs~src/keys/keys.c~				else for (str_add(&t, " ", 1);~				else for (;
+M9 SPC s s: an answer taken with the picker closed~lsp_locs~src/tools/pick.c~	if (!P.open || P.what != PICK_SYMBOLS) return;¶~
+M10 SPC s s: the selection kept over a new answer~lsp_locs~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
+M11 SPC s s: the list sorted by the matcher, not the server's order~lsp_locs~src/tools/pick.c~P.what != PICK_GREP && P.what != PICK_SYMBOLS && (P.m.ng~P.what != PICK_GREP && (P.m.ng
+M12 SPC s s: Enter goes one line up~lsp_locs~src/tools/pick.c~(long)v[i].line + 1, (long)v[i].col, 0, 0);~(long)v[i].line, (long)v[i].col, 0, 0);
+M23 calls: an incoming call in the asking file~lsp_locs~src/lsp/lsp.c~w->calls == -1 ? str(m, json_get(m, tk, f, "uri")) : strdup(w->uri)~strdup(w->uri)
+M24 calls: the second step asks the other direction~lsp_locs~src/lsp/lsp.c~asked(w->calls == -1 ? "callHierarchy/incomingCalls" : "callHierarchy/outgoingCalls", located, w);~asked(w->calls == -2 ? "callHierarchy/incomingCalls" : "callHierarchy/outgoingCalls", located, w);
+M27 symbols: the earlier query not cancelled~lsp_locs~src/lsp/lsp.c~	str_lit(&q, "{\"query\":\""); str_addq(&q, query, strlen(query)); str_lit(&q, "\"}");¶	cancel(d, &d->hovid);~	str_lit(&q, "{\"query\":\""); str_addq(&q, query, strlen(query)); str_lit(&q, "\"}");
+M28 SPC x x: stops at a buffer without diagnostics even after some~lsp_locs~src/keys/keys.c~		if (!w) break;~		if (!w || !nd) break;
+M29 calls: the list sorted when there is one range per call~lsp_locs~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = !tag && w->calls >= 0;
+M13 cmake: a run after a debug still debugs~tools_cmake~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs |= d;
+M14 cmake: the debugger's command line starts with a blank~tools_cmake~src/tools/cmake.c~		if (c.s) debug_start(e, c.s + 1);~		if (c.s) debug_start(e, c.s);
+M15 cmake: ctest without --output-on-failure~tools_cmake~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s %s", t, rest);
+M16 term: Ctrl+. from the program's pane hides it, never the shell~tools_cmake~src/tools/term.c~T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;~T.open < 0 && T.p[1].t ? 1 : T.open >= 0 ? -1 : 0;
+M17 make: any command with the same first letter runs where the last ran~tools_cmake~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strncmp(cmd, M.cmd, 1)) dir = M.dir;
+M18 cmake: ctest for another build type~tools_cmake~src/tools/cmake.c~ && ctest --test-dir build -C %s --output-on-failure %s", t, rest);~ && ctest --test-dir build -C %s --output-on-failure %s", "Debug", rest);
+M19 cmake: F5 on a file alone does not write it first~tools_cmake~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+M21 str_hash: another start value (journals written before are refused)~file_journal~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
+M22 str_hash: another prime~file_journal~src/str/str.c~[i]) * 16777619u;~[i]) * 16777621u;
+M30 queue: a message that fills the queue exactly refused~debug_queue~src/debug/engine/queue.c~	while (q->used + sizeof n + n > QUEUE_BYTES) {~	while (q->used + sizeof n + n >= QUEUE_BYTES) {

@@ -1,0 +1,11 @@
+mine: unversioned edits never refused (the spec's neovim variant)~test TESTS=lsp_locs~~src/lsp/lsp.c~	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;~	long b = named > 0 ? named : (void)uri, (void)ver, -1;
+mine: an additional edit below the word moves it~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (ea <= ez) d += 
+mine: a code action's own edit not checked against its version~test TESTS=lsp_locs~~src/lsp/lsp.c~apply(m, e, actsuri, actsver);~apply(m, e, NULL, -1);
+mine: applyEdit not checked against the command's version~test TESTS=lsp_locs~~src/lsp/lsp.c~cmduri, cmdver) != 0 : -1;~NULL, -1) != 0 : -1;
+mine: completion items in the server's order, sortText ignored~test TESTS=lsp_locs~~src/lsp/lsp.c~	return c ? c : i - j;~	return (void)c, i - j;
+mine: a cancelled completion's answer taken~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
+mine: signature help without the --- line~test TESTS=lsp_locs~~src/lsp/lsp.c~ str_lit(&o, "---\n");~ str_lit(&o, "");
+mine: edits of one file applied first to last~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
+mine: the list's Enter with nothing matched~test TESTS=lsp_locs~~src/tools/pick.c~	if (want < 0 || P.what == PICK_SQL || P.what == PICK_SELECT) return;~	if (want < 0 || P.what == PICK_SQL) return;
+mine: unversioned edits never refused (the spec's neovim variant)~test TESTS=lsp_locs~~src/lsp/lsp.c~	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;~	long b = named > 0 ? named : ((void)uri, (void)ver, -1L);
+mine: a refused edit redrawn (control: the message is set, the screen is not told)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Buffer  %s  newer than edits.", v->text);~		core_msg(E, "Buffer  %s  newer than edits.", v->text); core_changed = 0;

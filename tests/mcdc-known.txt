@@ -143,8 +143,8 @@ src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(bas
 src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
 src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: condition 1 never true alone: if (!r.ok || memcmp(m, MAGIC, 8) || pl > r.n) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != sum(SUM0, at, (size_t)(r.p - 4 - at))) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != sum(SUM0, b, (size_t)(r.p - 4 - b))) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, b, (size_t)(r.p - 4 - b))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: not run: *t = NULL;

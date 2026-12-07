@@ -11,7 +11,7 @@ file: hard link split by the swap~test TESTS=file_save~~src/file/file.c~	if (now
 file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno == EACCES || errno == EPERM) && !access(real, W_OK))~(errno == EACCES || errno == EPERM) && !access(real, W_OK) && 0)
 file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~	if (inotify_add_watch(fd, dirname(dir),~	if (dirname(dir) && inotify_add_watch(fd, real,
 file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
-journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != sum(SUM0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != sum(SUM0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
+journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
 journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)end)) {}~
 journal: no lock~test TESTS=file_journal~~src/file/state.c~	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;~
 journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, 0)) {}¶	j->based = 0;¶}~	if (ftruncate(j->fd, 0)) {}¶}

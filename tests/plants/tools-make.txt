@@ -22,7 +22,7 @@ make: ]q past the end stays put~test TESTS=tools_make~~src/tools/make.c~		i = n 
 make: :mak is not :make~test TESTS=tools_make~~src/keys/keys.c~int make = k >= 3 && k <= 4 && !strncmp(p, "make", k)~int make = k == 4 && !strncmp(p, "make", k)
 make: a range is ignored~test TESTS=tools_make~~src/keys/keys.c~		if (n) core_msg(E, "E481: No range allowed");~		if (n && nohl) core_msg(E, "E481: No range allowed");
 make: owners.txt: a second shell choice outside src/loop~dupes~~src/tools/make.c~static Buf *buf(void)~static const char *sh(void) { return getenv("SHELL"); }¶static Buf *buf(void)
-make: owners.txt: a second buffer-by-number loop outside src/core~dupes~~src/tools/make.c~static Buf *buf(void) { return M.nr ? core_buf_find(M.e, M.nr) : NULL; }~static Buf *buf(void) { for (Buf *b = M.e->bufs; b; b = b->next) if (b->nr == M.nr) return b; return NULL; }
+make: owners.txt: a second buffer-by-number loop outside src/core~dupes~~src/tools/make.c~	Buf *b = M.nr ? core_buf_find(M.e, M.nr) : NULL;~	Buf *b = NULL;¶	for (Buf *x = M.e->bufs; x; x = x->next) if (x->nr == M.nr) b = x;
 make: a write runs :make again over grr's list~test TESTS=lsp_locs~~src/tools/make.c~M.nr) && !M.list && !show(e, 0)) M.done = NULL, run();~M.nr) && !show(e, 0)) M.done = NULL, run();
 make: grr's list leaves the cursor where it was (not botright copen)~test TESTS=lsp_locs~~src/tools/make.c~	if (show(e, 1)) return;~	if (show(e, 0)) return;
 make: grr's list keeps each line's indent~test TESTS=lsp_locs~~src/tools/make.c~		while (*t == ' ' || *t == '\t') t++;      /* qf_list_entry(): skipwhite() */~
