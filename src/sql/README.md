@@ -58,16 +58,19 @@ across databases) runs the query, or the selection, on each one named, each
 into results of its own, side by side below the query in the order named;
 the cursor stays. Each run has its own session beside the query's own and
 takes the query's `:Declare` values. Once every run is in, each is laid out
-again from its own text with the widest column widths and row numbers of
-them all, set by set, and its rows paired with the others' by key (Davy,
+again from its own text with the widest column widths of them all, set by
+set, and its rows paired with the others' by key (Davy,
 2026-12-06: rows matched by a key column, as SSMS's Data Compare): the first
-column is the key, rows go in the keys' order (numbers as numbers, so 9
-before 10), a key a run lacks is an empty line there, as Neovim's diff
+column is the key, rows go in the keys' order (keys of digits only first, as
+numbers, so 9 before 10; then the others by their bytes, so `-5`, `2.5` and
+`007` go as text), a key a run lacks is an empty line there, as Neovim's diff
 filler, so each key is on the same line in every window. A row whose key
 some run lacks has its number marked (DiffAdd's colour), a cell that differs
 from another run's is marked (DiffText's), and a filler line is marked
 (DiffDelete's). A key that repeats pairs in order: the second with the
-second. The row numbers and `(n rows)` count the run's own rows.
+second. The row numbers and `(n rows)` count the run's own rows; with the
+fillers every run has as many lines, so their numbers are as wide.
+`:Disconnect` in the query logs out of its comparison's connections too.
 
 SPC l shows the estimated plan of the selection, or the whole buffer, in the
 results, as SSMS's Ctrl+L: `SET SHOWPLAN_XML ON` goes in a batch of its own

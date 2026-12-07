@@ -95,7 +95,7 @@ sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if
 sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-"))~if (0)
 sql: [IPv6] keeps its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *h = a[2] + (a[2][0] == '[')~char *h = a[2] + 0
 specs: SqlSess's cancelled run goes on with its batches~specs~find design/specs -name '*.cfg' ! -name SqlSess_ok.cfg -delete~design/specs/SqlSess_ok.cfg~Variant = "ok"~Variant = "keep"
-sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	drop(s);   /* the server ends the session~	(void)0;   /* the server ends the session
+sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : S[i], drop(S[i]);~d = d ? d : S[i];
 sql: a second F5 during a run starts another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->q.n) { core_msg(E, s->cancel ?~if (s->cancel) { core_msg(E, s->cancel ?
 sql: the cancel flag outlives its answer (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, s->i = s->q.n;~if (s->cancel) s->i = s->q.n;
 sql: a port with letters after it is taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~port > 65535 || (p && *p))~port > 65535)
@@ -321,7 +321,6 @@ sql: pg_open forgets the line's trust for a server without TLS (test_sql)~test T
 sql: pg_open takes a server without TLS whatever the line says (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust };~.port = port, .trust = 1 };
 sql: :Compare's results not in the order named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		Sess *s = G.s[i];¶		if (!i ? core_below~		Sess *s = G.s[n - 1 - i];¶		if (!i ? core_below
 sql: :Compare's shared widths not applied (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];~if (s->fix[k].w[i] > g->w[i]) g->w[i] = g->w[i];
-sql: :Compare's row numbers each run's own width (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k < s->nfix && s->fix[k].rn > g->rn) g->rn = s->fix[k].rn;¶~
 sql: :Compare lays out before every run is in (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!G.ready || G.s[i]->q.n) return;~if (!G.ready) return;
 sql: :Compare with one connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 1 || n > 8)
 sql: :Compare's runs not recorded for the replay (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->cmp && !s->fix && str_add(&s->raw, p, n))~(s->cmp && s->fix && str_add(&s->raw, p, n))
@@ -355,7 +354,7 @@ sql: results never cleared when shown in another frame (test_sql_editor)~test TE
 sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, ' ') && dn > 0
 sql: Edit makes the target of a link to nowhere (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int w = !(fp = fopen(f, "wx"))~int w = !(fp = fopen(f, "w"))
 sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strpbrk(s->spec.name, " /") && dn > 1
-sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~integer(a->p, a->kn) && integer(b->p, b->kn)))~integer(a->p, a->kn) && integer(b->p, b->kn) && 0))
+sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a->kn != b->kn && (!c || na))~if (a->kn != b->kn && !c)
 sql: :Compare's key a run lacks: no filler (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }~if (me == nr) continue;
 sql: :Compare's key some run lacks not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char d = (char)(h - g < (size_t)hk);~char d = 0;
 sql: :Compare's differing cells not found (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t x = g; x < h; x++) d |=~for (size_t x = g; x < g; x++) d |=
@@ -369,3 +368,11 @@ sql: :Compare's paired rows not kept (test_sql_editor)~test TESTS=sql_editor~~sr
 sql: :Compare's filler taken as a message (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(m == 0xFF || m == 0xFA) && s->in~m == 0xFF && s->in
 sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nfix = nw, s->di = 0;~s->nfix = nw;
 sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
+sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
+sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
+sql: SPC l on PostgreSQL runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == 1 && s->spec.pg) return~if (plan == 9 && s->spec.pg) return
+sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
+sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
+sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)

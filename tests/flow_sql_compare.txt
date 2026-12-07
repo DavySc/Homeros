@@ -1,0 +1,28 @@
+# requirements (design/FEATURES.md): F5.3
+# Compare one query across databases and read its plans (Davy, 2026-12-06:
+# the same view across several databases; SSMS's Ctrl+L and Ctrl+M as
+# SPC l and SPC L), against the SQL Server test server (src/sql/README.md):
+# :Compare runs it on each connection named, side by side, rows paired by
+# the first column; SPC l shows the estimated plan and runs nothing; SPC L
+# makes F5 bring the actual plan with the grid.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ms mssql 127.0.0.1 sa master trust pass=%s\ntm mssql 127.0.0.1 sa tempdb trust pass=%s\ndir %s ms\n' "$SQL_SA_PASSWORD" "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select n as k, db_name() as d from (values (1), (2)) v(n) where n < case db_name() when 'master' then 3 else 2 end\n" > c.sql
+start c.sql
+see select n as k
+keys :Compare ms tm<CR>
+see ms / master
+see tm / tempdb
+see 2 │ 2 │ master
+see 1 │ 1 │ tempdb
+see (1 row)
+# the query alone again; SPC l: a plan instead of a run
+keys <C-w>o<Space>l
+see Query 1: Query cost (relative to the batch): 100%
+see Constant Scan
+# SPC L: F5 brings the rows and the actual plan
+keys <Space>L
+see F5 brings the actual plan
+keys <F5>
+see Act rows
+keys :q!<CR>:q!<CR>
+end

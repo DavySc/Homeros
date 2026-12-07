@@ -5,3 +5,5 @@ flows: the keys no longer reach the Git status buffer (Tab shows no hunk)~flows 
 flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
 flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		if (!ev->asked) stopped(e, &ev->stop);~		if (!ev->asked && 0) stopped(e, &ev->stop);
 flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;
+flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~else if (cmp) sql_compare(E, a);~else if (cmp) (void)a;
+flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;

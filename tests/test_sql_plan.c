@@ -1,6 +1,6 @@
 /* requirements (design/FEATURES.md): F5.3 */
 /* SQL Server's showplan XML as a tree (src/sql/plan.c): the plans
-   tests/fuzz_sql_plan/ holds, three from the test server (SET SHOWPLAN_XML
+   tests/fuzz_sql_plan/ holds, four from the test server (SET SHOWPLAN_XML
    and SET STATISTICS XML, SQL Server 2022) and one written by hand (two
    threads' actual rows summed, a rebind, a warning as an attribute and as
    an element, an estimate 100 times off, a missing index's three column
@@ -49,6 +49,17 @@ static const struct { const char *file, *want; } T[] = {
 		" 26%      69.8        Sort\n"
 		" 74%      69.8          Clustered Index Scan  [po].[PK__po__3213E83F34CC24A0]\n"
 		"Missing Index (Impact 95.1436): CREATE NONCLUSTERED INDEX [<Name of Missing Index, sysname,>] ON [dbo].[po] ([v],[c]) INCLUDE ([t])\n"
+		"\n" },
+	{ "no-statistics",   /* a warning's reason is the element under Warnings, not its ColumnReference (PR 230's review) */
+		"Query 1: Query cost (relative to the batch): 100%\n"
+		"select x.a from nst x join nst y on x.b = y.b where x.a = 5 option (use hint('FORCE_LEGACY_CARDINALITY_ESTIMATION'))\n"
+		"Cost  Est rows  Operator\n"
+		"  0%   1458120  SELECT\n"
+		" 40%   1458120    Merge Join (Inner Join)\n"
+		" 53%     12405      Sort\n"
+		"  2%     12405        ! Table Scan  [nst]   ColumnsWithNoStatistics\n"
+		"  2%      1175      Sort\n"
+		"  2%      1175        ! Table Scan  [nst]   ColumnsWithNoStatistics\n"
 		"\n" },
 	{ "estimated",
 		"Query 1: Query cost (relative to the batch): 100%\n"

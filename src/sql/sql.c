@@ -210,7 +210,6 @@ static int lay(Sess *s, int open)
 	g->rn = digits(open ? 1000000 : s->nheld);   /* the row numbers' width: a set still coming may pass its first rows' */
 	int k = (int)s->ng - 1;   /* a comparison's widths */
 	for (int i = 0; k < s->nfix && i < g->n && i < s->fix[k].n; i++) if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];
-	if (k < s->nfix && s->fix[k].rn > g->rn) g->rn = s->fix[k].rn;
 	int r = gap(s);
 	for (char *q = s->o.s + s->lo; q < s->o.s + s->o.n; q++) s->line += *q == '\n';   /* the lines before it */
 	s->lo = s->o.n, g->line = s->line, s->said = 0;
@@ -337,7 +336,6 @@ static char *eol(const Str *w, char *q) { return q < w->s + w->n ? memchr(q, '\n
 static int measure(Sess *s, struct Grid **w, int *nw)
 {
 	int k = -1;
-	size_t rows = 0;
 	for (char *q = s->raw.s, *z; (z = eol(&s->raw, q)); q = z + 1) {
 		unsigned char m = (unsigned char)*q;
 		if (m != 0xFE && (m != 0xFF || k < 0)) continue;
@@ -355,10 +353,8 @@ static int measure(Sess *s, struct Grid **w, int *nw)
 				if (!x) return -1;
 				memset(x + g->n, 0, (size_t)(c - g->n) * sizeof *x), g->w = x, g->n = c;
 			}
-			rows = 0;
-		} else rows++;
+		}
 		widen(&(*w)[k], q, z, m == 0xFE);
-		if (digits(rows) > (*w)[k].rn) (*w)[k].rn = digits(rows);
 	}
 	return 0;
 }
@@ -374,9 +370,10 @@ static int same(const Row *a, const Row *b) { return a->k == b->k && a->kn == b-
 static int bykey(const void *x, const void *y)
 {
 	const Row *a = x, *b = y;
-	int c = memcmp(a->p, b->p, a->kn < b->kn ? a->kn : b->kn);
+	int na = integer(a->p, a->kn), nb = integer(b->p, b->kn), c = memcmp(a->p, b->p, a->kn < b->kn ? a->kn : b->kn);
 	if (a->k != b->k) return a->k < b->k ? -1 : 1;
-	if (a->kn != b->kn && (!c || (integer(a->p, a->kn) && integer(b->p, b->kn)))) return a->kn < b->kn ? -1 : 1;   /* 9 before 10 */
+	if (na != nb) return na ? -1 : 1;   /* whole numbers before other keys: an order (PR 230's review: 9 < 10 < 1a < 9 was not) */
+	if (a->kn != b->kn && (!c || na)) return a->kn < b->kn ? -1 : 1;   /* 9 before 10 */
 	if (c) return c;
 	return a->occ != b->occ ? (a->occ < b->occ ? -1 : 1) : a->i != b->i ? (a->i < b->i ? -1 : 1) : (a->at > b->at) - (a->at < b->at);
 }
@@ -1224,10 +1221,11 @@ int sql_compare(Editor *e, const char *names)
 int sql_disconnect(Editor *e)
 {
 	E = e;
-	Sess *s = sess(e->buf->nr, 0);
-	if (!s || s->fd < 0) { core_msg(e, "sql: not connected"); return -1; }
-	drop(s);   /* the server ends the session: its temp tables, an open transaction rolled back */
-	core_msg(e, "sql: disconnected from %s (F5 connects again)", s->spec.name);
+	Sess *s = sess(e->buf->nr, 0), *d = NULL;
+	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
+		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
+	if (!d) { core_msg(e, "sql: not connected"); return -1; }
+	core_msg(e, "sql: disconnected from %s (F5 connects again)", d->spec.name);
 	return 0;
 }
 

@@ -109,7 +109,7 @@ int plan_ms(const char *x, size_t n, Str *o)
 		}
 	Node *nd = NULL;
 	Stmt st = { 0 };
-	int nn = 0, cn = 0, cur = -1, q = 0, in = 0, warn = 0, mx = 0, use = 0, r = 0;   /* in: a statement open; mx: in a MissingIndex; use: its ColumnGroup's */
+	int nn = 0, cn = 0, cur = -1, q = 0, in = 0, warn = 0, mx = 0, use = 0, r = 0;   /* in: a statement open; warn: in a Warnings, 2 and up below its child; mx: in a MissingIndex; use: its ColumnGroup's */
 	Sv sch = { 0 }, tab = { 0 }, imp = { 0 };
 	Str l[3] = { { 0 } }, mi = { 0 };   /* a missing index's EQUALITY, INEQUALITY and INCLUDE columns; the statement's banners */
 	for (const char *p = x, *z; !r && p < e && (p = memchr(p, '<', (size_t)(e - p))) && (z = memchr(p, '>', (size_t)(e - p))); p = z + 1) {
@@ -122,6 +122,7 @@ int plan_ms(const char *x, size_t n, Str *o)
 		if (close) {
 			if (is(name, "RelOp") && cur >= 0) cur = nd[cur].parent;
 			else if (is(name, "Warnings")) warn = 0;
+			else if (warn > 1) warn--;
 			else if (is(name, "MissingIndex") && mx) {   /* SSMS's green banner, on one line to yank */
 				mx = 0;
 				r = str_addf(&mi, "Missing Index (Impact %.*s): CREATE NONCLUSTERED INDEX [<Name of Missing Index, sysname,>] ON ", (int)imp.n, imp.p)
@@ -131,8 +132,9 @@ int plan_ms(const char *x, size_t n, Str *o)
 			} else if (is(name, "StmtSimple") && in) r = stmt(o, ++q, batch, &st, nd, nn, &mi), in = 0;
 			continue;
 		}
-		if (warn) {   /* a warning's element: its name is the reason */
-			if (cur >= 0) nd[cur].warn = name; else st.warn = name;
+		if (warn) {   /* a warning's element, directly under Warnings: its name is the reason (not a ColumnReference under it) */
+			if (warn == 1) { if (cur >= 0) nd[cur].warn = name; else st.warn = name; }
+			warn += !self;
 		} else if (is(name, "Warnings")) {
 			Sv a = { t + k + 1, 0 };   /* <Warnings NoJoinPredicate="true"/>: the first attribute's name */
 			while (k < tn && a.p + a.n < z && a.p[a.n] != '=') a.n++;

@@ -298,6 +298,23 @@ int main(void)
 	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "Query 1:"));
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(!sql_disconnect(&e));
+	/* SPC l runs nothing however the run starts or ends (PR 230's review):
+	   the run a :Declare prompt's answer starts; one after a drop mid-run,
+	   whose SET the new login never saw; on PostgreSQL, refused */
+	put("ms/pd.sql", "select @v as v\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pd.sql", 0) && !sql_plan(&e, 0) && e.mode == MODE_CMDLINE);
+	typed("int = 5\r");
+	CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 5\n") && !sql_disconnect(&e));
+	static char pe[200 * 12 + 19];
+	for (int i = 0; i < 200; i++) memcpy(pe + 12 * i, "select 1\ngo\n", 12);
+	put("ms/pe.sql", strcpy(pe + 2400, "select 7 as seven\n") - 2400, 0600);
+	CHECK(!core_edit_file(&e, "ms/pe.sql", 0) && !sql_plan(&e, 0) && until("Query 1:") && !sql_disconnect(&e));
+	core_goto(&e, 400, 0), keys_visual(&e, 'V', 400);
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 7\n"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_disconnect(&e));
+	put("pg/pl.sql", "select 1 as one\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(e.msg, "PostgreSQL's plans"));
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
@@ -460,8 +477,8 @@ int main(void)
 	/* :Compare (Davy, 2026-12-06: the same view across databases): the
 	   query on each connection named, each into results of its own, side
 	   by side below it in the order named, the cursor staying; once all are
-	   in, each laid out again with the widest widths and row numbers of
-	   them all, its rows paired with the others' by key (the first column,
+	   in, each laid out again with the widest widths of them all, its rows
+	   paired with the others' by key (the first column,
 	   10 after 9), a key it lacks an empty line, so a key is on the same
 	   line in each: a key some lack has its number marked, a cell that
 	   differs is marked, a filler line is (Davy, 2026-12-06: rows matched by
@@ -478,7 +495,7 @@ int main(void)
 #define FILL "   \xe2\x94\x82    \xe2\x94\x82 \n"
 	CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x82 1  \xe2\x94\x82 master\n 2 \xe2\x94\x82 2  \xe2\x94\x82 master\n") && strstr(text_of(c1), "\n12 \xe2\x94\x82 12 \xe2\x94\x82 master\n" FILL "(12 rows)\n"));
 	const char *t2 = text_of(c2), *x = strstr(t2, "\xe2\x94\x80\n" FILL FILL FILL FILL FILL FILL FILL FILL FILL FILL " 1 \xe2\x94\x82 11 \xe2\x94\x82 hcs\n 2 \xe2\x94\x82 12 \xe2\x94\x82 hcs\n 3 \xe2\x94\x82 13 \xe2\x94\x82 hcs\n(3 rows)\n");
-	CHECK(x && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n(2 rows)\n"));
+	CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n(2 rows)\n"));
 	unsigned char dc[32];
 	const char *lf = strstr(x + 1, FILL), *l11 = strstr(x, " 1 \xe2\x94\x82 11"), *l13 = strstr(x, " 3 \xe2\x94\x82 13");
 	c2->faces(c2, (size_t)(lf - t2), (size_t)(lf - t2) + 14, dc);
@@ -494,7 +511,19 @@ int main(void)
 	t2 = text_of(c2), l11 = strstr(t2, " 1 \xe2\x94\x82 11");
 	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* the marks again */
 	CHECK(dc[14] == FACE_DIFF_DELTA);
-	CHECK(!core_win_goto(&e, 'w', 2) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 3) && !sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
+	/* other names: each run's old connection goes (PR 230's review) */
+	CHECK(!sql_compare(&e, "cs ms"));
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
+	/* keys of digits and of other text: digits first, so a key both hold
+	   pairs whatever order each sends (PR 230's review) */
+	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "select k, 'same' as v from (values ('0'),('1'),('2'),('9'),('19'),('4b'),('6'),('8'),('56'),('78'),('97'),('036'),('270'),('277'),('314'),('327'),('392'),('727'),('7a0'),('803'),('812'),('922'),('a06'),('a9'),('a91'),('b65')) v(k) order by case db_name() when 'master' then k else reverse(k) end\n", 296));
+	CHECK(!sql_compare(&e, "ms cs"));
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
+	/* :Disconnect in the query logs out of its comparison's connections,
+	   which hold logins and may hold transactions (PR 230's review) */
+	CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected") && !core_win_goto(&e, 'w', 3) && sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && !sql_catalog(&e, e.buf, NULL, NULL, NULL));
