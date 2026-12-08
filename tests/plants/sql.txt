@@ -418,3 +418,4 @@ sql: Postgres's rows under a Gather not over the processes ANALYZE ran~test TEST
 sql: Postgres's Gather Merge taken as no Gather~test TESTS=sql_plan~~src/sql/plan.c~if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {~if (is(nd[k].op, "Gather")) {
 sql: Postgres's estimates in ANALYZE's plans not times the loops~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, i, "Actual Loops") : lp[nn])~(lp[nn])
 sql: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.pg) s->db.g.skip = (long)strlen(x);~if (s->spec.pg && s->plan) s->db.g.skip = (long)strlen(x);
+sql: an operator with no name compared through a null pointer~test TESTS=sql_plan~~src/sql/plan.c~(!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))~(!memcmp(d->lop.p, d->op.p, d->op.n))

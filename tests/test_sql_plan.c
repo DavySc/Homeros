@@ -217,7 +217,9 @@ int main(void)
 		if (o.n != strlen(T[i].want) || memcmp(o.s, T[i].want, o.n)) fprintf(stderr, "%s:\n%.*s", p, (int)o.n, o.s);
 		str_free(&o);
 	}
-	Str o = { 0 };
+	Str o = { 0 };   /* an operator with no PhysicalOp and an empty LogicalOp: no name (PR 233's fuzzer) */
+	CHECK(!plan_ms(x, (size_t)sprintf(x, "<StmtSimple StatementText=\"s\" StatementSubTreeCost=\"1\"><RelOp LogicalOp=\"\" EstimatedTotalSubtreeCost=\"1\"></RelOp></StmtSimple>"), &o) && memmem(o.s, o.n, "100%", 4));
+	o.n = 0;
 	CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\""), 1, "", 0, &o) && o.n == 16 && !memcmp(o.s, "sql: not a plan\n", 16));   /* cut short: said, not shown */
 	o.n = 0;
 	CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\": {\"Node Type\": \"Result\"}}]"), 1, "select '&amp;'", 14, &o) && memmem(o.s, o.n, "\nselect '&amp;'\n", 16));   /* the statement as typed: no XML here */
