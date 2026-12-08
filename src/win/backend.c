@@ -183,10 +183,11 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		   Tab gives 9 with Shift too */
 		put(w == 8 && GetKeyState(VK_CONTROL) >= 0 ? KEY_BS : w == 9 && GetKeyState(VK_SHIFT) < 0 ? KEY_S_TAB : (int)w, x->id);
 		return 0;
-	/* Alt+Break, and F10, which Windows sends as a system key (the menu's);
-	   every other Alt key stays the system's (Alt+F4) */
+	/* Alt+Break, and F10, which Windows sends as a system key (the menu's),
+	   with Control too; every other Alt key stays the system's (Alt+F4) */
 	case WM_SYSKEYDOWN:
-		if (w == VK_PAUSE || w == VK_F10) { put(w == VK_PAUSE ? KEY_BREAK : KEY_F10, x->id); return 0; }
+		if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }
+		if (w == VK_F10) { put(GetKeyState(VK_CONTROL) >= 0 ? KEY_F10 : GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10 : KEY_C_F10, x->id); return 0; }
 		break;
 	case WM_KEYDOWN:
 		switch (w) {

@@ -345,14 +345,20 @@ int main(void)
 		CHECK(!strcmp(e.msg, "debug: debugging is Windows only for now"));
 	}
 
-	/* :CMake test: the build, then CTest, the rest its arguments */
+	/* :CMake test: the build, then CTest, the rest its arguments, for the build type */
 	put("e/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(e CXX)\nenable_testing()\nadd_subdirectory(src)\n");
-	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\nadd_test(NAME two COMMAND hi a b)\nadd_test(NAME none COMMAND hi)\n");
+	put("e/src/CMakeLists.txt", "add_executable(hi main.cpp)\nadd_test(NAME two COMMAND hi a b)\nadd_test(NAME none COMMAND hi CONFIGURATIONS Debug)\n");
 	put("e/src/main.cpp", "#include <stdio.h>\nint main(int argc, char **) { return argc != 3 && puts(\"no arguments\"); }\n");
 	feed(":CMake test\r");
 	until("Compilation exited abnormally with code 8");
 	CHECK(has("no arguments"));   /* the failed test's output */
 	feed(":CMake test -R two\r");
+	until("Compilation finished");
+	/* CTest for the project's build type: in Release, the Debug-only test is none of its */
+	feed(":CMake type\r");
+	for (int k = 0; k < 500 && !picking(); k++) loop_once(10);
+	keys_input(&e, 14, 0), keys_input(&e, 14, 0), keys_input(&e, '\r', 0);   /* C-n twice: Release */
+	feed(":CMake test\r");
 	until("Compilation finished");
 
 	/* a file outside a project, its name quoted for the shell, into

@@ -106,6 +106,8 @@ static bool thread_at(HANDLE thread, const uint64_t *rip, bool step)
 	return SetThreadContext(thread, &c) && moved;
 }
 
+bool target_goto(Target *t, uint32_t thread, uint64_t rip) { return thread_at(thread_handle(t, thread), &rip, false); }
+
 /* All own bytes are read before any trap is written, so an address named twice keeps its own byte. */
 void target_resume(Target *t, const uint64_t *traps, uint32_t count, uint32_t step_thread)
 {
@@ -218,6 +220,7 @@ void target_halt(Target *t) { (void)t; }
 bool target_read(Target *t, uint64_t addr, void *bytes, uint32_t n) { return (void)t, (void)addr, (void)bytes, (void)n, false; }
 bool target_write(Target *t, uint64_t addr, const void *bytes, uint32_t n) { return (void)t, (void)addr, (void)bytes, (void)n, false; }
 bool target_regs(Target *t, uint32_t thread, TargetRegs *regs) { return (void)t, (void)thread, (void)regs, false; }
+bool target_goto(Target *t, uint32_t thread, uint64_t rip) { return (void)t, (void)thread, (void)rip, false; }
 uint32_t target_threads(const Target *t, uint32_t *ids, uint32_t room) { return (void)t, (void)ids, (void)room, 0; }
 void target_close(Target *t) { (void)t; }
 #endif

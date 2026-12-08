@@ -38,7 +38,7 @@ win: Shift-Tab sends Tab~win WIN=win~~src/win/backend.c~w == 9 && GetKeyState(VK
 win: Ctrl+. is lost~win WIN=win~~src/win/backend.c~if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; }~if (GetKeyState(VK_CONTROL) > 0) { put(KEY_CTRL_DOT, x->id); return 0; }
 win: every row sent every frame~win WIN=win~~src/win/backend.c~paint(w->bits, w->dw, w->wbits, w->dw, g, shown, all, dirty);~paint(w->bits, w->dw, w->wbits, w->dw, g, shown, 1, dirty);
 win: F5 sends nothing~win WIN=win~~src/win/backend.c~case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;~case VK_F5: break;
-win: Alt+Break sends nothing~win WIN=win~~src/win/backend.c~if (w == VK_PAUSE || w == VK_F10)~if (w == VK_F10)
+win: Alt+Break sends nothing~win WIN=win~~src/win/backend.c~		if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }¶~
 win: every Alt key taken from the system~win WIN=win~~src/win/backend.c~		break;¶	case WM_KEYDOWN:~	case WM_KEYDOWN:
 win: a changed row not sent to the window~win WIN=win~~src/win/backend.c~if (dirty[r]) BitBlt~if (dirty[r] && r < 0) BitBlt
 win: a whole redraw not sent to the window~win WIN=win~~src/win/backend.c~if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);~if (all) {}
@@ -72,7 +72,8 @@ remote: a launch the editor refused becomes a second editor~win WIN=win~~src/win
 remote: empty data taken~win WIN=win~~src/win/remote.c~!cd->cbData || ~
 remote: files handed out newest first~win WIN=win~~src/win/remote.c~char *s = q[0];~char *s = q[qn - 1]; q[qn - 1] = q[0];
 win: no title~win WIN=win~~src/win/backend.c~ SetWindowTextW(w->h, u);~ (void)u;
-win: F10 left to the system (its menu)~win WIN=win~~src/win/backend.c~if (w == VK_PAUSE || w == VK_F10)~if (w == VK_PAUSE)
+win: F10 left to the system (its menu)~win WIN=win~~src/win/backend.c~if (w == VK_F10) {~if (0) {
 win: Shift+F11 sends F11~win WIN=win~~src/win/backend.c~put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11~put(KEY_F11
 win: every mouse move with the button down is a drag~win WIN=win~~src/win/backend.c~	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;¶~
 win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
+win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
