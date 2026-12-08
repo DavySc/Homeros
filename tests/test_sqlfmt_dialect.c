@@ -97,6 +97,12 @@ int main(void)
 		CHECK(!core_edit(&e, 0, text_len(e.buf->text), S, sizeof S - 1));
 		CHECK((a = 0, z = sizeof S - 1, sqlfmt(e.buf->text, &a, &z, &r, &n)) == (i ? 2 : 0));
 		CHECK(i ? a == z : a == 0 && z == 3 && n == 3 && !memcmp(r, "set", 3));
+		/* a SET line is recased whole, names after schema or to keep theirs
+		   (4597cb1 left SERIALIZABLE and the like as typed) */
+		static const char T[] = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nSET ROLE MyRole;\n";
+		CHECK(!core_edit(&e, 0, text_len(e.buf->text), T, sizeof T - 1));
+		static const char W[] = "set transaction isolation level serializable;\nset role";
+		CHECK(i || ((a = 0, z = sizeof T - 1, sqlfmt(e.buf->text, &a, &z, &r, &n)) == 0 && a == 0 && z == sizeof W - 1 && n == z && !memcmp(r, W, n)));
 	}
 	CHECK(!core_edit(&e, 0, text_len(e.buf->text), Q, sizeof Q - 1));
 	lsp_saved(e.buf->lsp);   /* checked at once, as on :w */
