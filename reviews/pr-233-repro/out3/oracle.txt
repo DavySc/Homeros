@@ -1,0 +1,18 @@
+== oracle_pg.py 
+in 0 plans, 0 of them without LIMIT:
+93 plans, 610 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py actual
+in 0 plans, 0 of them without LIMIT:
+93 plans, 610 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py w=4
+in 0 plans, 0 of them without LIMIT:
+93 plans, 612 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py actual w=4
+in 0 plans, 0 of them without LIMIT:
+93 plans, 612 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py w=1
+in 0 plans, 0 of them without LIMIT:
+93 plans, 610 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py actual w=0
+in 0 plans, 0 of them without LIMIT:
+93 plans, 595 operators, 0 differ; 0 operators with a cost share over 100%
