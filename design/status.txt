@@ -82,7 +82,7 @@ F4.5 | partial | SPC c code | | ca, cc, cC; no cs cl cf cR co
 F4.6 | partial | SPC r refactor | | grn renames; SPC r is the SQL results toggle
 F4.7 | partial | SPC g git | | gg gs gl gL gd gb gB; no gh gH
 F4.8 | built | SPC h hunks | |
-F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11); no SPC d keys
+F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); no SPC d keys
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++

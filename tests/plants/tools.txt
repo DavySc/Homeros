@@ -222,4 +222,5 @@ tools: SPC s s asks once, not as typed~test TESTS=lsp_locs~~src/tools/pick.c~	if
 tools: the list's buffer may be a file another editor gave its number~test TESTS=lsp_locs~~src/tools/make.c~	return b && !b->full ? b : NULL;~	return b;
 make: any command with the same first letter runs where the last ran~test TESTS=tools_cmake~~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strncmp(cmd, M.cmd, 1)) dir = M.dir;
 cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s %s", t, rest);
+cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
