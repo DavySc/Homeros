@@ -37,3 +37,4 @@ sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TE
 sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, opts(t),~bm_statements(s, len, NULL,
 sqlfmt: a statement nested past Bombus's limit is shown as information, not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev = r <= BM_DEPTH ? 1~sev = r <= BM_FORMAT ? 1
 sqlfmt: a statement nested past Bombus's limit is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~ || f[i].rule == BM_DEPTH) && f[i].at~) && f[i].at
+sqlfmt: a text kept whole for its size is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH~f[i].rule == BM_PARSE || f[i].rule == BM_DEPTH
