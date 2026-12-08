@@ -142,7 +142,7 @@ sql: the status line's rows not counted~test TESTS=sql_editor~~src/sql/sql.c~row
 sql: the status line misses an error~test TESTS=sql_editor~~src/sql/sql.c~s->err = !s->err, s->bad |= 1, a = s->o.n;~s->err = !s->err, a = s->o.n;
 sql: the status line misses a cancel~test TESTS=sql_editor~~src/sql/sql.c~		s->bad = 2;¶~
 sql: the status line redone with no run~test TESTS=sql_editor~~src/sql/sql.c~	if (!ran) return;~	if (ran < 0) return;
-sql: the results without their status line~test TESTS=sql_editor~~src/sql/sql.c~E->buf->status = s->status;~E->buf->status = "";
+sql: the results without their status line~test TESTS=sql_editor~~src/sql/sql.c~E->buf->status = s->status;~E->buf->status = s->status + strlen(s->status);
 sql: the Messages rule in no face (review)~test TESTS=sql_editor~~src/sql/sql.c~sizeof h - 2, FACE_FUNCTION~sizeof h - 2, FACE_NONE
 sql: the row count in no face (review)~test TESTS=sql_editor~~src/sql/sql.c~span(s, s->o.n, n - 1, FACE_ORG_TABLE)~span(s, s->o.n, n - 1, FACE_NONE)
 sql: a later grid's faces at the first one's line (review)~test TESTS=sql_editor~~src/sql/sql.c~s->line += *q == '\n';~s->line += 0;
