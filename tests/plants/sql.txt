@@ -381,3 +381,4 @@ sql: F5 leaves another query's results split open (test_sql_editor)~test TESTS=s
 sql: SCRAM: any iteration count run (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 0x7FFFFFFF)
 sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql)~test TESTS=sql~~src/sql/pg.c~if (p->asked || n >= sizeof sf)~if (n >= sizeof sf)
 sql: SCRAM: fewer rounds than 100000 taken (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 99999)
+sql: an operator with no name compared through a null pointer~test TESTS=sql_plan~~src/sql/plan.c~(!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))~(!memcmp(d->lop.p, d->op.p, d->op.n))

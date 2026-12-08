@@ -85,7 +85,7 @@ static int stmt(Str *o, int q, double batch, const Stmt *st, const Node *nd, int
 		r = str_addf(o, "%3.0f%%  ", st->cost > 0 && own > 0 ? 100 * own / st->cost : 0) || rows(o, d->est)
 			|| (act && (str_add(o, "  ", 2) || (d->act ? rows(o, d->rows) : str_add(o, "        ", 8))))
 			|| str_addf(o, "  %*s%s", (int)(2 * d->depth), "", d->warn.p || off ? "! " : "") || text(o, d->op, 0)
-			|| (d->lop.p && !(d->lop.n == d->op.n && !memcmp(d->lop.p, d->op.p, d->op.n)) && (str_add(o, " (", 2) || text(o, d->lop, 0) || str_add(o, ")", 1)))
+			|| (d->lop.p && !(d->lop.n == d->op.n && (!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))) && (str_add(o, " (", 2) || text(o, d->lop, 0) || str_add(o, ")", 1)))
 			|| (d->tab.p && (str_add(o, "  ", 2) || text(o, d->tab, 0) || (d->ix.p && (str_add(o, ".", 1) || text(o, d->ix, 0)))))
 			|| (d->warn.p ? str_add(o, "   ", 3) || text(o, d->warn, 0) : off && str_addf(o, "   estimate off by %.0fx", hi / (lo > 1 ? lo : 1)))
 			|| str_add(o, "\n", 1);

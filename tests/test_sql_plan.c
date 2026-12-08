@@ -93,5 +93,8 @@ int main(void)
 		if (o.n != strlen(T[i].want) || memcmp(o.s, T[i].want, o.n)) fprintf(stderr, "%s:\n%.*s", p, (int)o.n, o.s);
 		str_free(&o);
 	}
+	Str o = { 0 };   /* an operator with no PhysicalOp and an empty LogicalOp: no name (PR 233's fuzzer) */
+	CHECK(!plan_ms(x, (size_t)sprintf(x, "<StmtSimple StatementText=\"s\" StatementSubTreeCost=\"1\"><RelOp LogicalOp=\"\" EstimatedTotalSubtreeCost=\"1\"></RelOp></StmtSimple>"), &o) && memmem(o.s, o.n, "100%", 4));
+	str_free(&o);
 	return 0;
 }
