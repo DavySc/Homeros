@@ -1,0 +1,18 @@
+setup: ── Messages ────────
+
+Completion time: 15 ms
+
+RESULT big: window 2: 2208 lines, 700 fillers, status ✓ Query executed successfully · 1500 rows · 00:00:00.051 · ms / master, tail: (1500 rows)
+
+── Messages ────────
+(1500 rows affected)
+
+Completion time: 51 ms
+
+RESULT big: window 3: 2208 lines, 700 fillers, status ✓ Query executed successfully · 1500 rows · 00:00:00.050 · cs / hcs, tail: (1500 rows)
+
+── Messages ────────
+(1500 rows affected)
+
+Completion time: 50 ms
+

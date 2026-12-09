@@ -347,4 +347,6 @@ core: a window with folds draws as one without (concealed() 0) (test_core_concea
 core: a cursor line without spans takes the concealed line's cursor rule (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = cur;
 core: span characters drawn over a wrapped line's "<<<" (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != r || c >= cover) put_cell~put_cell
 core: core_buf_fill revalidates only the current window (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
+core: core_buf_elsewhere counts the current tab page's windows (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Win *w = t == e->tab ? NULL : t->wins;~for (const Win *w = t->wins;
+core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Tab *t = e->tabline ? NULL : e->tabs;~for (const Tab *t = e->tabs;
 core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;

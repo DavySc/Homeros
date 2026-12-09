@@ -1,0 +1,58 @@
+setup: ── Messages ────────
+
+Completion time: 19 ms
+
+-- SPC l:
+Query 1: Query cost (relative to the batch): 80%
+update ##q set a = a + 1
+Cost  Est rows  Operator
+  0%         1  UPDATE
+ 75%         1    Table Update (Update)  [##q]
+  0%         1      Compute Scalar
+ 25%         1        Table Scan  [##q]
+
+Query 2: Query cost (relative to the batch): 20%
+select a from ##q
+Cost  Est rows  Operator
+  0%         1  SELECT
+100%         1    Table Scan  [##q]
+
+
+── Messages ────────
+
+Completion time: 13 ms
+
+RESULT planf5: F5 in the plan's results:
+── Messages ────────
+(1 row affected)
+
+  │ a
+──┼──
+1 │ 2
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 2 ms
+
+-- SPC l in the results:
+Query 1: Query cost (relative to the batch): 80%
+update ##q set a = a + 1
+Cost  Est rows  Operator
+  0%         1  UPDATE
+ 75%         1    Table Update (Update)  [##q]
+  0%         1      Compute Scalar
+ 25%         1        Table Scan  [##q]
+
+Query 2: Query cost (relative to the batch): 20%
+select a from ##q
+Cost  Est rows  Operator
+  0%         1  SELECT
+100%         1    Table Scan  [##q]
+
+
+── Messages ────────
+
+Completion time: 3 ms
+

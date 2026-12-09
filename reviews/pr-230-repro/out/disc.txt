@@ -1,0 +1,31 @@
+setup: ── Messages ────────
+
+Completion time: 21 ms
+
+sessions before:   │ n
+──┼──
+1 │ 3
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 17 ms
+
+:Disconnect in the query after :Compare: -1, msg "sql: not connected"
+RESULT disc: sessions after :Compare and :Disconnect, with their open transactions:
+  │ session_id │ db     │ open_tran
+──┼────────────┼────────┼──────────
+1 │ 64         │ master │ 0
+2 │ 65         │ master │ 0
+3 │ 66         │ master │ 1
+4 │ 70         │ master │ 0
+5 │ 71         │ hcs    │ 1
+6 │ 72         │ master │ 0
+(6 rows)
+
+── Messages ────────
+(6 rows affected)
+
+Completion time: 13 ms
+

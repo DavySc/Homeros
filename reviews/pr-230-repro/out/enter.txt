@@ -1,0 +1,42 @@
+setup: ── Messages ────────
+
+Completion time: 17 ms
+
+F5's results: Enter on Msg 208 says 1, now in buffer 5 line 1
+== compare, master lacks the table: 3 windows, msg ""ms/e.sql" 2L, 43B"
+-- window 1 (current) buffer 5 status: 
+select 1 as k
+select * from hcs_only_table
+
+-- window 2 buffer 7 status: ✗ Query completed with errors · 1 row · 00:00:00.010 · ms / master
+  │ k
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+Msg 208, Level 16, State 1, Line 2
+Invalid object name 'hcs_only_table'.
+
+Completion time: 10 ms
+
+-- window 3 buffer 8 status: ✓ Query executed successfully · 1 row · 00:00:00.008 · cs / hcs
+  │ k
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ k
+──┼──
+(0 rows)
+
+── Messages ────────
+(0 rows affected)
+
+Completion time: 9 ms
+
+RESULT enter: in :Compare's results Enter on Msg 208 says 0 (F5's said 1), now in buffer 7 line 7

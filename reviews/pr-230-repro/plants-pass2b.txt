@@ -1,0 +1,3 @@
+flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flow_sql_compare.txt~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
+sql: F5 in the query closes one of its comparison's windows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
+sql: F5 leaves another query's results split open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp~((!one++ && 0) || (S[i]->cmp

@@ -1,0 +1,6 @@
+NOT CAUGHT    rv8b: a key marked as lacking by runs without that set
+caught        rv17: the estimated plan with a :Declare value still to ask runs nothing (control: SET sent twice): tests/test_sql_editor.c:286: CHECK(strstr(res, "\nupdate ##pl set a = 2\nCost  Est rows  Operator\n  0%         1  UPDATE\n") && strstr(res,
+NOT CAUGHT    rv7: :Compare runs the whole buffer, not the selection
+NOT CAUGHT    rv16: more than 8 names taken
+NOT CAUGHT    sql: :Compare's shared widths not applied (test_sql_editor)
+NOT CAUGHT    sql: :Compare's row numbers each run's own width (test_sql_editor)

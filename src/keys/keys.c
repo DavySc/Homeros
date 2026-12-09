@@ -142,6 +142,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
+	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
@@ -631,6 +632,7 @@ static int map(Editor *e, int k)
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
+		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
 			if (m[2] == 'C') { tools_make(e, NULL); break; }
@@ -819,18 +821,18 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name] and
-	   :Declare [@name type = value] (sql.h), :Debug {command line} and
-	   :Watch [expression] (debug.h), :CMake [sub] (tools.h) with the rest
-	   of the line their argument */
+	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name],
+	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
+	   :Debug {command line} and :Watch [expression] (debug.h), :CMake [sub]
+	   (tools.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
-	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
+	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || decl || dbg || ren || watch || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || cmp || decl || dbg || ren || watch || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -839,6 +841,7 @@ static void ex(void)
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
+		else if (cmp) sql_compare(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);

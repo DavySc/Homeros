@@ -354,6 +354,13 @@ long core_buf_shown(const Editor *e, int nr)
 	return 0;
 }
 
+int core_buf_elsewhere(const Editor *e, int nr)
+{
+	for (const Tab *t = e->tabline ? NULL : e->tabs; t; t = t->next)
+		for (const Win *w = t == e->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == nr) return 1;
+	return 0;
+}
+
 void core_visual(Editor *e, size_t *a, size_t *z)
 {
 	size_t l1 = e->ks.vline, c1 = e->ks.vcol, l2 = e->win->line, c2 = e->win->col, len;

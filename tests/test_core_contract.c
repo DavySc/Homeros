@@ -346,6 +346,13 @@ int main(void)
 	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, "", 1) && e.buf != nb);
 	long k = e.wins == e.win ? 1 : 2, nr2 = e.buf->nr;   /* the current window's number, its buffer */
 	CHECK(core_buf_shown(&e, (int)nr2) == k && core_buf_shown(&e, nb->nr) == 3 - k && !core_buf_shown(&e, 9999));
+	/* core_buf_elsewhere: another tab page's windows, which a frame shows
+	   and the terminal's tabline does not; never the current tab page's */
+	CHECK(!core_buf_elsewhere(&e, nb->nr) && !core_tabnew(&e, NULL) && core_buf_elsewhere(&e, nb->nr) && core_buf_elsewhere(&e, (int)nr2));
+	e.tabline = 1;
+	CHECK(!core_buf_elsewhere(&e, nb->nr));
+	e.tabline = 0;
+	CHECK(!core_tabclose(&e, NULL) && !core_buf_elsewhere(&e, nb->nr));
 	CHECK(!core_only(&e) && !core_buf_alt(&e) && e.buf == nb && !core_buf_delete(&e, (int)nr2, 1));
 	core_buf_fill(&e, nb, "z\n", 2, 0);
 	int nr = nb->nr;

@@ -53,6 +53,45 @@ it, and `:Declare` lists them. The kept value wins over an edited
 that ran (Davy, 2026-11-27). `tests/test_sql_vars.py` checked which
 variables a batch lacks against the server's own answer.
 
+`:Compare a b c` (2 to 8 connections; Davy, 2026-12-06: the same view
+across databases) runs the query, or the selection, on each one named, each
+into results of its own, side by side below the query in the order named;
+the cursor stays. Each run has its own session beside the query's own and
+takes the query's `:Declare` values. Once every run is in, each is laid out
+again from its own text with the widest column widths of them all, set by
+set, and its rows paired with the others' by key (Davy,
+2026-12-06: rows matched by a key column, as SSMS's Data Compare): the first
+column is the key, rows go in the keys' order (keys of digits only first, as
+numbers, so 9 before 10; then the others by their bytes, so `-5`, `2.5` and
+`007` go as text), a key a run lacks is an empty line there, as Neovim's diff
+filler, so each key is on the same line in every window. A row whose key
+some run lacks has its number marked (DiffAdd's colour), a cell that differs
+from another run's is marked (DiffText's), and a filler line is marked
+(DiffDelete's). A key that repeats pairs in order: the second with the
+second. The row numbers and `(n rows)` count the run's own rows; with the
+fillers every run has as many lines, so their numbers are as wide.
+`:Disconnect` in the query logs out of its comparison's connections too.
+F5 or SPC l in the query closes the whole comparison, every window of it,
+and runs into the query's own results (Davy, 2026-12-07).
+
+SPC l shows the estimated plan of the selection, or the whole buffer, in the
+results, as SSMS's Ctrl+L: `SET SHOWPLAN_XML ON` goes in a batch of its own
+before the run's batches and `OFF` after them, so nothing runs (an UPDATE
+leaves its rows as they were). SPC L turns on, and again off, the actual
+plan for every later F5 (SSMS's Ctrl+M: `SET STATISTICS XML`); the grid is
+as before, each statement's plan after its rows, and a cancel still turns
+the setting off. A plan is Plan Explorer's tree grid rather than SSMS's
+canvas (`plan.c`, from the server's showplan XML): per statement SSMS's
+`Query n: Query cost (relative to the batch)` line and the statement's first
+line, then one operator a line, indented by depth, with its share of the
+statement's cost (its subtree's cost less its children's, as SSMS), its
+estimated rows for all executions, the actual rows (summed over threads),
+and a `!` with the reason where SSMS shows a warning or the estimate is off
+by 10 times or more; then SSMS's green banner for each missing index, its
+CREATE INDEX on one line to yank. Rounding against SSMS's own numbers is
+not yet compared (**hypothesis**: SSMS rounds to whole percents).
+PostgreSQL's plans (EXPLAIN, ANALYZE of DML rolled back) come next.
+
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
 as SSMS's IntelliSense does: an index of each table's first row makes a

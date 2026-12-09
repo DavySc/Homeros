@@ -474,6 +474,8 @@ keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_
 keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~newer than edits.", v->text);~newer than edits.", v->text); if (0)
 keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
+keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~cmp = k == 7 && !strncmp(p, "Compare", 7)~cmp = 0
+keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;¶~
 keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k == 5 && !strncmp(p, "CMake", 5),~	    cmk = 0,
 keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
 keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;

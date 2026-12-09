@@ -19,6 +19,7 @@
 #include "uni.h"
 #include "db.h"
 #include "run.h"
+#include "plan.h"
 
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
@@ -46,12 +47,21 @@ typedef struct {
 	Str part, held, msgs, o, whole;
 	size_t at, line, lo, nheld, ng, nsp, csp, ncut;   /* at, line: o's first byte and line in the buffer; lo: o's bytes counted in line */
 	long long t1;           /* the open set's start */
-	int in;                 /* a result set is open: 1 its rows held, 2 laid out */
+	int in;                 /* a result set is open: 1 its rows held, 2 laid out, 3 a plan's */
+	int plan, on, act;      /* the run's plans (1 estimated, 2 actual), its SET sent; SPC L on */
+	int quiet;              /* a plan's set ended: its row count is not the query's (SSMS shows none) */
 	int said, err;          /* a message block is open (its rule out); an error's text is */
 	int looked;             /* the folder's connection looked up (conn) */
+	/* :Compare's: its place in the comparison (from 1; 0 a query's own);
+	   the clients' text of its run, laid out again once every run is in
+	   with the widths fix (one Grid per set) the runs share */
+	int cmp, nfix;
+	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
+	size_t di;
+	struct Grid *fix;
 	int bad;                /* the run's worst: 1 an error, 2 cancelled */
 	char status[2 * NAME + 100];   /* the results' status line (Buf.status), SSMS's bar under the query */
-	struct Grid { size_t line, rows; int rn, n, *w; } *g;
+	struct Grid { size_t line, rows, fill; int rn, n, *w; } *g;   /* fill: align's lines for keys the run lacks */
 	struct Span { size_t a; unsigned n; unsigned char f; } *sp;
 	struct Cut { size_t at, p, n; } *cut;   /* a cut cell's first byte in the results, its whole value in whole */
 	struct Mark { size_t at, a; } *mk;   /* each batch sent: its first byte in the results, in the query at F5 (DECLAREs go on its first line) */
@@ -67,6 +77,8 @@ static void *W;
 static Sess **S;
 static size_t nS;
 
+/* nr's session or the one whose results nr is; a query's own comes before its
+   :Compare runs' (sql_compare makes it first), which share its nr */
 static Sess *sess(int nr, int make)
 {
 	for (size_t i = 0; i < nS; i++) if (S[i]->nr == nr || S[i]->res == nr) return S[i];
@@ -92,6 +104,7 @@ static int is_sql(const Buf *b)
    a rule; one that comes inside a set waits for the set's end. */
 enum { CAP = 40, HOLD = 500, WAIT = 200 /* ms */ };
 #define NONAME "(No column name)"   /* SSMS's name for a column without one */
+#define SHOWPLAN "Microsoft SQL Server 2005 XML Showplan"   /* a plan's set: its one column */
 
 /* The bytes of p[0, n) that fit in w cells (whole graphemes), their cells
    in *c; a control byte takes 2 (^X, as the core draws it) */
@@ -128,7 +141,7 @@ static int span(Sess *s, size_t a, size_t n, int f)   /* face f on the bytes [a,
    than w but within CAP whole, pushing the row's later cells right (an id
    that gains a digit after the first rows stays readable); a longer one cut
    at w with the ... in another face, kept whole for Enter */
-static int cell(Sess *s, const char *p, size_t n, int w, int last)
+static int cell(Sess *s, const char *p, size_t n, int w, int last, int diff)
 {
 	int null = n && (unsigned char)*p == 0xFD;
 	p += null, n -= (size_t)null;
@@ -141,27 +154,51 @@ static int cell(Sess *s, const char *p, size_t n, int w, int last)
 		if (str_add(&s->whole, p, n)) return -1;
 		k = fit(p, n, (size_t)w - 1, &c), c++;
 	}
-	return (null && span(s, s->o.n, n, FACE_DIAG_WARN)) || add(s, p, k)
+	int f = diff ? diff : null ? FACE_DIAG_WARN : 0;
+	return (f && span(s, s->o.n, k, f)) || add(s, p, k)
 		|| (cut && (span(s, s->o.n, 3, FACE_NUMBER) || add(s, "\xe2\x80\xa6", 3)))
 		|| (last < 2 && pad(s, (c < (size_t)w ? (size_t)w - c : 0) + !last));
 }
 
 /* a line of cells (the names or a row, without its mark): the row number
    (none for the names), then each cell after a |; the names fill their
-   last cell, so their bar is as wide as the rule */
+   last cell, so their bar is as wide as the rule.  A comparison's (align):
+   a key the run lacks an empty line, as Neovim's diff filler; a row with a
+   key some run lacks its number marked, as DiffAdd; a cell that differs
+   marked, as DiffText */
 static int line(Sess *s, struct Grid *g, const char *p, size_t n, size_t nr)
 {
 	char t[32];
-	int r = add(s, t, (size_t)(nr ? snprintf(t, sizeof t, "%*zu ", g->rn, nr) : snprintf(t, sizeof t, "%*s ", g->rn, "")));
+	int fill = nr && (unsigned char)p[-1] == 0xFA;   /* the row's mark, before p */
+	const unsigned char *d = nr && !fill && s->di < s->dif.n ? (const unsigned char *)s->dif.s + s->di : NULL;
+	size_t a = s->o.n;
+	g->fill += (size_t)fill, s->di += d ? 1 + (size_t)g->n : 0;
+	int r = add(s, t, (size_t)(nr && !fill ? snprintf(t, sizeof t, "%*zu ", g->rn, nr - g->fill) : snprintf(t, sizeof t, "%*s ", g->rn, "")))
+		|| (d && *d && span(s, a, (size_t)g->rn, FACE_DIFF_PLUS));
 	for (int i = 0; i < g->n && !r; i++) {
 		const char *e = memchr(p, '\t', n);
 		size_t k = e ? (size_t)(e - p) : n;
 		int last = i < g->n - 1 ? 0 : nr ? 2 : 1;
-		r = add(s, "\xe2\x94\x82 ", 4) || cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1, g->w[i], last);
+		r = add(s, "\xe2\x94\x82 ", 4) || cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1, g->w[i], last, d && d[1 + i] ? FACE_DIFF_DELTA : 0);
 		p += k + !!e, n -= k + !!e;
 	}
-	return r || add(s, "\n", 1);
+	return r || (fill && span(s, a, s->o.n - a, FACE_DIFF_MINUS)) || add(s, "\n", 1);
 }
+
+/* the cells line q (its mark first, to z) needs in g: the names' (head) or a row's */
+static void widen(struct Grid *g, const char *q, const char *z, int head)
+{
+	for (int i = 0; i < g->n && q < z; i++) {
+		const char *t = memchr(q + 1, '\t', (size_t)(z - q - 1));
+		size_t c, k = (size_t)((t ? t : z) - q - 1), nul = k && (unsigned char)q[1] == 0xFD;
+		fit(q + 1 + nul, k - nul, CAP, &c);
+		if (head && !k) c = sizeof NONAME - 1;
+		if ((int)c > g->w[i]) g->w[i] = (int)c;
+		q = t ? t : z;
+	}
+}
+
+static int digits(size_t n) { int d = 1; for (; n >= 10; n /= 10) d++; return d; }
 
 /* The held set laid out (open: more rows may come): the widths, the names
    on their rule, the rows */
@@ -169,20 +206,10 @@ static int lay(Sess *s, int open)
 {
 	struct Grid *g = &s->g[s->ng - 1];
 	char *p = s->held.s, *e = p + s->held.n, *z;
-	for (char *q = p; q < e; q = z + 1) {   /* each line: its mark, then cells */
-		z = memchr(q, '\n', (size_t)(e - q));
-		int head = q == p;
-		for (int i = 0; i < g->n && q < z; i++) {
-			char *t = memchr(q + 1, '\t', (size_t)(z - q - 1));
-			size_t c, k = (size_t)((t ? t : z) - q - 1), nul = k && (unsigned char)q[1] == 0xFD;
-			fit(q + 1 + nul, k - nul, CAP, &c);
-			if (head && !k) c = sizeof NONAME - 1;
-			if ((int)c > g->w[i]) g->w[i] = (int)c;
-			q = t ? t : z;
-		}
-	}
-	g->rn = 1;   /* the row numbers' width: a set still coming may pass its first rows' */
-	for (size_t k = open ? 1000000 : s->nheld; k >= 10; k /= 10) g->rn++;
+	for (char *q = p; q < e; q = z + 1) z = memchr(q, '\n', (size_t)(e - q)), widen(g, q, z, q == p);   /* each line: its mark, then cells */
+	g->rn = digits(open ? 1000000 : s->nheld);   /* the row numbers' width: a set still coming may pass its first rows' */
+	int k = (int)s->ng - 1;   /* a comparison's widths */
+	for (int i = 0; k < s->nfix && i < g->n && i < s->fix[k].n; i++) if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];
 	int r = gap(s);
 	for (char *q = s->o.s + s->lo; q < s->o.s + s->o.n; q++) s->line += *q == '\n';   /* the lines before it */
 	s->lo = s->o.n, g->line = s->line, s->said = 0;
@@ -225,9 +252,9 @@ static int endset(Sess *s)
 {
 	if (!s->in || (s->in == 1 && lay(s, 0))) return s->in ? -1 : 0;
 	char t[32];
-	size_t rows = s->g[s->ng - 1].rows, n = (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s");
-	int r = span(s, s->o.n, n - 1, FACE_ORG_TABLE) || add(s, t, n);
-	s->in = 0;
+	size_t rows = s->in < 3 ? s->g[s->ng - 1].rows - s->g[s->ng - 1].fill : 0, n = s->in < 3 ? (size_t)snprintf(t, sizeof t, "(%zu row%s)\n", rows, rows == 1 ? "" : "s") : 0;
+	int r = n && (span(s, s->o.n, n - 1, FACE_ORG_TABLE) || add(s, t, n));
+	s->quiet = s->in == 3, s->in = 0;
 	for (char *q = s->msgs.s, *e = q + s->msgs.n, *z; q < e && !r; q = z + 1) z = memchr(q, '\n', (size_t)(e - q)), r = say(s, q, (size_t)(z - q));
 	s->msgs.n = 0;
 	return r;
@@ -244,10 +271,13 @@ static void take(void *ctx, char *p, size_t n)
 	Sess *s = ctx;
 	unsigned char m = n ? (unsigned char)*p : 0;
 	int r = 0;
-	if (m == 0xFF && s->in) {
+	if (s->quiet && (s->quiet = 0, n == 16 && !memcmp(p, "(1 row affected)", 16))) return;
+	if (m == 0xFF && s->in == 3) r = plan_ms(p + 1, net_unesc(p + 1, n - 1), &s->o);
+	else if ((m == 0xFF || m == 0xFA) && s->in) {
 		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);
 		else r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1) || (++s->nheld == HOLD && lay(s, 1));
-	} else if (m == 0xFE) {
+	} else if (m == 0xFE && n - 1 == sizeof SHOWPLAN - 1 && !memcmp(p + 1, SHOWPLAN, n - 1)) r = endset(s) || gap(s), s->in = 3;
+	else if (m == 0xFE) {
 		int k = 1, *w;
 		for (size_t i = 1; i < n; i++) k += p[i] == '\t';
 		struct Grid *g = (r = endset(s)) ? NULL : realloc(s->g, (s->ng + 1) * sizeof *g);
@@ -267,7 +297,7 @@ static void put(Sess *s, const char *p, size_t n)
 	Buf *b = s->res ? core_buf_find(E, s->res) : NULL;
 	if (!b) return;
 	s->o.n = s->lo = 0, s->at = text_len(b->text), s->line = text_lines(b->text);
-	int r = str_lines(&s->part, p, n, take, s);
+	int r = (s->cmp && !s->fix && str_add(&s->raw, p, n)) || str_lines(&s->part, p, n, take, s);
 	if (!r && s->in && !s->q.n) r = endset(s);   /* the run is over */
 	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);
 	if (r) core_msg(E, "sql: out of memory (the results are cut)");
@@ -278,6 +308,8 @@ static void putz(Sess *s, const char *z) { put(s, z, strlen(z)); }
 
 /* a line of the client's own (net.err, out of memory) as an error */
 static void fail(Sess *s, const char *m) { putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }
+
+static void finish(void);
 
 /* the run is over: what it left held goes out, its status line */
 static void end(Sess *s)
@@ -291,6 +323,159 @@ static void end(Sess *s)
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
 		s->bad > 1 ? "Query was canceled by user" : s->bad ? "\xe2\x9c\x97 Query completed with errors" : "\xe2\x9c\x93 Query executed successfully",
 		rows, rows == 1 ? "" : "s", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, ms % 1000, (int)strcspn(s->spec.name, "/"), s->spec.name, s->spec.db);   /* name/db's name, then its database */
+	if (s->cmp) finish();
+}
+
+/* :Compare's runs, ready once all have started */
+static struct { int n, ready; Sess *s[8]; } G;
+
+/* the end of w's line at q, NULL past its last */
+static char *eol(const Str *w, char *q) { return q < w->s + w->n ? memchr(q, '\n', (size_t)(w->s + w->n - q)) : NULL; }
+
+/* the widths s's run needs, set by set, widened into (*w)[0, *nw), grown */
+static int measure(Sess *s, struct Grid **w, int *nw)
+{
+	int k = -1;
+	for (char *q = s->raw.s, *z; (z = eol(&s->raw, q)); q = z + 1) {
+		unsigned char m = (unsigned char)*q;
+		if (m != 0xFE && (m != 0xFF || k < 0)) continue;
+		if (m == 0xFE) {
+			int c = 1;
+			for (char *t = q + 1; t < z; t++) c += *t == '\t';
+			if (++k >= *nw) {
+				struct Grid *g = realloc(*w, (size_t)(k + 1) * sizeof *g);
+				if (!g) return -1;
+				*w = g, g[k] = (struct Grid){0}, *nw = k + 1;
+			}
+			struct Grid *g = &(*w)[k];
+			if (c > g->n) {
+				int *x = realloc(g->w, (size_t)c * sizeof *x);
+				if (!x) return -1;
+				memset(x + g->n, 0, (size_t)(c - g->n) * sizeof *x), g->w = x, g->n = c;
+			}
+		}
+		widen(&(*w)[k], q, z, m == 0xFE);
+	}
+	return 0;
+}
+
+static void clear(Sess *s);
+
+/* A comparison's row: run i's, in its set k, at byte at of its text; its
+   key (its first cell, kn bytes) and the how-many-th with that key there */
+typedef struct { const char *p; size_t n, kn, at; int i, k, occ; } Row;
+
+static int integer(const char *p, size_t n) { size_t i = 0; while (i < n && p[i] >= '0' && p[i] <= '9') i++; return n && i == n; }
+static int same(const Row *a, const Row *b) { return a->k == b->k && a->kn == b->kn && !memcmp(a->p, b->p, a->kn); }
+static int bykey(const void *x, const void *y)
+{
+	const Row *a = x, *b = y;
+	int na = integer(a->p, a->kn), nb = integer(b->p, b->kn), c = memcmp(a->p, b->p, a->kn < b->kn ? a->kn : b->kn);
+	if (a->k != b->k) return a->k < b->k ? -1 : 1;
+	if (na != nb) return na ? -1 : 1;   /* whole numbers before other keys: an order (PR 230's review: 9 < 10 < 1a < 9 was not) */
+	if (a->kn != b->kn && (!c || na)) return a->kn < b->kn ? -1 : 1;   /* 9 before 10 */
+	if (c) return c;
+	return a->occ != b->occ ? (a->occ < b->occ ? -1 : 1) : a->i != b->i ? (a->i < b->i ? -1 : 1) : (a->at > b->at) - (a->at < b->at);
+}
+
+/* cell j of the row p[0, n) at *c, its length; -1 when the row has none */
+static size_t nth(const char *p, size_t n, int j, const char **c)
+{
+	for (const char *t; j > 0; j--, n -= (size_t)(t - p) + 1, p = t + 1) if (!(t = memchr(p, '\t', n))) return (size_t)-1;
+	const char *t = memchr(p, '\t', n);
+	*c = p;
+	return t ? (size_t)(t - p) : n;
+}
+
+/* Each run's rows paired by key, set by set (Davy, 2026-12-06: rows
+   matched by a key column, as SSMS's Data Compare): the first column the
+   key, each set's rows in the keys' order, a key a run lacks a filler
+   there (a line marked 0xFA, which UTF-8 never holds), so a key is on the same line in every run's results; dif
+   the marks line reads: a key some run lacks, each cell some run's
+   differs from */
+static int align(void)
+{
+	Row *r = NULL;
+	size_t nr = 0, cr = 0;
+	int nk[8], bad = 0;
+	for (int i = 0; i < G.n && !bad; i++) {
+		int k = -1;
+		const Str *w = &G.s[i]->raw;
+		for (char *q = w->s, *z; !bad && (z = eol(w, q)); q = z + 1) {
+			unsigned char m = (unsigned char)*q;
+			k += m == 0xFE;
+			if (m != 0xFF || k < 0) continue;
+			if (nr == cr) {
+				Row *x = realloc(r, (cr = cr ? 2 * cr : 256) * sizeof *x);
+				if (!(bad = !x)) r = x; else continue;
+			}
+			const char *c;
+			r[nr++] = (Row){ q + 1, (size_t)(z - q - 1), nth(q + 1, (size_t)(z - q - 1), 0, &c), (size_t)(q - w->s), i, k, 0 };
+		}
+		nk[i] = k + 1;
+	}
+	if (nr) qsort(r, nr, sizeof *r, bykey);
+	for (size_t j = 1; j < nr; j++) if (r[j].i == r[j - 1].i && same(&r[j], &r[j - 1])) r[j].occ = r[j - 1].occ + 1;
+	if (nr) qsort(r, nr, sizeof *r, bykey);
+	Str o[8] = {{0}};   /* the rows point into the old texts until every new one is made */
+	for (int i = 0; i < G.n && !bad; i++) {
+		Sess *s = G.s[i];
+		int k = -1, nc = 0;
+		size_t g = 0;
+		s->dif.n = 0;
+		for (char *q = s->raw.s, *z; !bad && (z = eol(&s->raw, q)); q = z + 1) {
+			unsigned char m = (unsigned char)*q;
+			if ((m == 0xFF && k >= 0) || (bad = str_add(&o[i], q, (size_t)(z - q + 1))) || m != 0xFE) continue;
+			for (nc = 1, k++; q < z; q++) nc += *q == '\t';
+			int hk = 0;
+			for (int j = 0; j < G.n; j++) hk += nk[j] > k;
+			while (g < nr && r[g].k < k) g++;
+			for (size_t h = g, me; !bad && g < nr && r[g].k == k; g = h) {
+				for (me = nr; h < nr && same(&r[h], &r[g]) && r[h].occ == r[g].occ; h++) if (r[h].i == i) me = h;
+				if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }
+				char d = (char)(h - g < (size_t)hk);
+				bad = str_add(&o[i], r[me].p - 1, r[me].n + 2) || str_add(&s->dif, &d, 1);
+				for (int j = 0; j < nc && !bad; j++) {
+					const char *a = NULL, *b = NULL;
+					size_t an = nth(r[me].p, r[me].n, j, &a), bn;
+					d = 0;
+					for (size_t x = g; x < h; x++) d |= (bn = nth(r[x].p, r[x].n, j, &b)) != an || (an != (size_t)-1 && memcmp(a, b, an));
+					bad = str_add(&s->dif, &d, 1);
+				}
+			}
+		}
+	}
+	for (int i = 0; i < G.n; i++)
+		if (bad) str_free(&o[i]), G.s[i]->dif.n = 0;   /* each its own rows, unmarked */
+		else str_free(&G.s[i]->raw), G.s[i]->raw = o[i];
+	free(r);
+	return bad ? -1 : 0;
+}
+
+/* Every run of the comparison in: each laid out again from its own text
+   with the widest widths of them all, set by set, so the grids line up row
+   for row (Davy, 2026-12-06: the same view across databases, diffed) */
+static void finish(void)
+{
+	for (int i = 0; i < G.n; i++) if (!G.ready || G.s[i]->q.n) return;
+	struct Grid *w = calloc(1, sizeof *w);   /* never NULL while laid out: fix marks the replay */
+	int nw = 0, oom = !w || align();
+	for (int i = 0; i < G.n && !oom; i++) oom = measure(G.s[i], &w, &nw);
+	for (int i = 0; i < G.n && !oom; i++) {
+		Sess *s = G.s[i];
+		char st[sizeof s->status];
+		Str r = s->raw;
+		memcpy(st, s->status, sizeof st);
+		s->raw = (Str){0}, clear(s), s->raw = r;
+		s->fix = w, s->nfix = nw, s->di = 0;
+		put(s, r.s, r.n);
+		s->fix = NULL, s->nfix = 0, s->dif.n = 0;
+		memcpy(s->status, st, sizeof st);
+	}
+	if (oom) core_msg(E, "sql: out of memory (the comparison's widths are each run's own)");
+	for (int k = 0; k < nw; k++) free(w[k].w);
+	free(w);
+	G.ready = 0;
 }
 
 /* a new run's empty results */
@@ -299,7 +484,7 @@ static void clear(Sess *s)
 	core_buf_fill(E, core_buf_find(E, s->res), "", 0, 0);
 	for (size_t i = 0; i < s->ng; i++) free(s->g[i].w);
 	snprintf(s->status, sizeof s->status, "Executing query... \xc2\xb7 %.*s / %s", (int)strcspn(s->spec.name, "/"), s->spec.name, s->spec.db);
-	s->ng = s->nsp = s->ncut = s->nmk = 0, s->in = s->bad = s->said = s->err = 0, s->part.n = s->held.n = s->msgs.n = s->whole.n = 0;
+	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0, s->in = s->bad = s->said = s->err = 0, s->part.n = s->held.n = s->msgs.n = s->whole.n = 0;
 }
 
 /* the grid line l is in (its names' line or after), or NULL */
@@ -665,16 +850,37 @@ static void drop(Sess *s)   /* the connection, gone or replaced */
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
 	s->fd = s->kill = -1;
-	s->i = 0, s->cancel = 0;
+	s->i = 0, s->cancel = s->on = 0;
 	end(s);
+}
+
+static void send(Sess *s, const char *q)
+{
+	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); drop(s); return; }
+	loop_write(s->fd, db_pending(&s->db));
+}
+
+/* SSMS's plans: SET SHOWPLAN_XML (nothing runs) or STATISTICS XML ON in a
+   batch of its own before the run's, OFF after them, cancelled or not */
+static int set(Sess *s, int on)
+{
+	if (!s->plan || s->on == on || (on && s->i >= s->q.n)) return 0;
+	char q[40];
+	snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
+	s->on = on;
+	send(s, q);
+	return 1;
 }
 
 /* Sends the next batch that runs, or ends the run */
 static void next(Sess *s)
 {
+	if (set(s, 1)) return;
 	while (s->i < s->q.n && s->left <= 0) if (++s->i < s->q.n) s->left = s->q.b[s->i].count;
 	if (s->i >= s->q.n) {
-		if (s->q.n) {
+		if (set(s, 0)) return;
+		if (s->q.n && s->bad > 1) end(s);   /* cancelled: no time */
+		else if (s->q.n) {
 			char t[64];
 			putz(s, (snprintf(t, sizeof t, "\nCompletion time: %.0f ms\n", (double)(loop_now() - s->t0) / 1e6), t));
 			end(s);
@@ -689,8 +895,7 @@ static void next(Sess *s)
 	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);
 	Buf *r = core_buf_find(E, s->res);
 	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
-	if (db_query(&s->db, s->sql.s)) { fail(s, db_net(&s->db)->err); drop(s); return; }
-	loop_write(s->fd, db_pending(&s->db));
+	send(s, s->sql.s);
 }
 
 static void wake(void *ctx, int fd)
@@ -713,9 +918,15 @@ static void wake(void *ctx, int fd)
 	loop_write(s->fd, db_pending(&s->db));
 	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec);
 	if (db_state(&s->db) == DB_READY && was != DB_READY) {
-		if (s->cancel) s->cancel = 0, end(s);   /* the server answered the cancel: the run ends here (SqlSess.tla) */
-		else next(s);
+		if (s->cancel) s->cancel = 0, s->i = s->q.n;   /* the server answered the cancel: the run ends here (SqlSess.tla) */
+		next(s);
 	}
+}
+
+static void dress(Sess *s)   /* the current buffer, s's results */
+{
+	E->buf->nonumber = E->buf->nomodifiable = 1;
+	E->buf->faces = rfaces, E->buf->status = s->status;
 }
 
 /* The results in a split below the query (make.c's window); another
@@ -726,14 +937,13 @@ static void wake(void *ctx, int fd)
 static int show(Sess *s, int any)
 {
 	if (s->res && core_buf_shown(E, s->res)) return 0;
-	for (Tab *t = any && !E->tabline ? E->tabs : NULL; t; t = t->next)   /* the terminal shows one tab page */
-		for (Win *w = t == E->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == s->res) return 0;
-	long k = 0;
-	for (size_t i = 0; i < nS && !k; i++) if (S[i]->res) k = core_buf_shown(E, S[i]->res);
-	if (k && (core_win_goto(E, 'w', k) || core_close(E, 0) || core_win_goto(E, 'w', core_buf_shown(E, s->nr)))) return -1;
+	if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;
+	long k, one = 0;   /* one results split; the query's comparison, all of it (Davy, 2026-12-07) */
+	for (size_t i = 0; i < nS; i++)
+		if (S[i]->res && (k = core_buf_shown(E, S[i]->res)) && (!one++ || (S[i]->cmp && S[i]->nr == s->nr)) && (core_win_goto(E, 'w', k) || core_close(E, 0))) return -1;
+	if (one && core_win_goto(E, 'w', core_buf_shown(E, s->nr))) return -1;
 	if (core_below(E, &s->res, 1)) return -1;
-	E->buf->nonumber = E->buf->nomodifiable = 1;
-	E->buf->faces = rfaces, E->buf->status = s->status;
+	dress(s);
 	return core_win_goto(E, 'p', 1);
 }
 
@@ -788,11 +998,12 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 	return r;
 }
 
-static int run(Sess *s, size_t a, size_t z)
+static int run(Sess *s, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
 	if (!s->spec.name[0] && lookup("", b->full, &s->spec, NULL)) return -1;
+	if (plan == 1 && s->spec.pg) return core_msg(E, "sql: PostgreSQL's plans come next (SQL Server's first)"), -1;   /* EXPLAIN would run it */
 	long bad = 0;
 	s->q.n = 0;
 	if (s->spec.pg) { SqlBatch one = { .a = a, .z = z, .count = 1 }; if (!(s->q.b = realloc(s->q.b, sizeof one))) return -1; s->q.b[0] = one, s->q.n = 1; }
@@ -800,6 +1011,7 @@ static int run(Sess *s, size_t a, size_t z)
 	if (bad < 0) return -1;
 	if (bad) core_msg(E, "sql: line %ld: a GO line sqlcmd refuses (Syntax error near command 'GO')", bad);
 	if (!s->q.n) return bad ? -1 : 0;
+	s->plan = s->spec.pg ? 0 : plan;   /* kept for the run a :Declare prompt's answer starts */
 	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
 	char t[4096];
@@ -814,6 +1026,19 @@ static int run(Sess *s, size_t a, size_t z)
 	if (s->fd >= 0) { next(s); return 0; }
 	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
 	return 0;
+}
+
+/* F5's query (the selection, or the whole buffer; in the results their
+   query's, as SSMS) run with plan (-1: SPC L's).  0 not a SQL buffer, 1 taken */
+static int f5(Editor *e, Sess *s, int plan)
+{
+	Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;
+	if (!qb || !is_sql(qb)) return 0;
+	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
+	size_t a = 0, z = text_len(qb->text);
+	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
+	run(s, a, z, plan < 0 ? 2 * s->act : plan);
+	return 1;
 }
 
 int sql_key(Editor *e, int key)
@@ -838,13 +1063,19 @@ int sql_key(Editor *e, int key)
 		putz(s, "Query was cancelled by user.\n");   /* SSMS's line, at once */
 		return 1;
 	}
-	Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;   /* F5 in the results runs their query, as SSMS */
-	if (!qb || !is_sql(qb)) return 0;
-	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
-	size_t a = 0, z = text_len(qb->text);
-	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
-	run(s, a, z);
-	return 1;
+	return f5(e, s, -1);
+}
+
+int sql_plan(Editor *e, int actual)
+{
+	E = e;
+	Sess *s = sess(e->buf->nr, 0);
+	if (!actual) return f5(e, s, 1) ? 0 : (core_msg(e, "sql: not a SQL buffer"), -1);
+	if (!s && is_sql(e->buf) && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), -1;
+	if (!s) return core_msg(e, "sql: not a SQL buffer"), -1;
+	s->act = !s->act;
+	core_msg(e, s->act ? "sql: F5 brings the actual plan too (SPC L again: no more)" : "sql: F5 brings no plan");
+	return 0;
 }
 
 int sql_results(Editor *e)
@@ -899,6 +1130,16 @@ static int own(const char *name)
 	return 0;
 }
 
+/* name's connection into c: a line's, else a host that answers; a name
+   neither leaves the connection as it was (PR 207's review).  0 ok, -1 msg set. */
+static int named(const char *name, Spec *c)
+{
+	char why[256];
+	if (lookup(name, NULL, c, NULL)) return -1;
+	if (c->bare && net_known(c->host, why, sizeof why)) { core_msg(E, "sql: %s: no line names it, and as a host: %s", c->name, why); return -1; }
+	return 0;
+}
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
@@ -913,10 +1154,7 @@ int sql_connect(Editor *e, const char *name)
 	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
-	char why[256];
-	if (lookup(name, NULL, &c, NULL)) return -1;
-	/* a name no line has and no host answers: the connection stays (PR 207's review) */
-	if (c.bare && net_known(c.host, why, sizeof why)) { core_msg(e, "sql: %s: no line names it, and as a host: %s", c.name, why); return -1; }
+	if (named(name, &c)) return -1;
 	size_t bl = strcspn(c.name, "/");
 	const char *h = c.bare ? known(c.name, bl) : NULL;
 	if (h) *(char *)h = c.trust ? 'T' : '-';
@@ -932,13 +1170,63 @@ int sql_connect(Editor *e, const char *name)
 	return 0;
 }
 
+int sql_compare(Editor *e, const char *names)
+{
+	E = e;
+	Buf *qb = e->buf;
+	char nm[8][NAME];
+	int n = 0;
+	for (const char *p = names + strspn(names, " \t"); *p && n <= 8; p += strspn(p, " \t")) {
+		size_t k = strcspn(p, " \t");
+		if (n < 8) snprintf(nm[n], NAME, "%.*s", (int)k, p);
+		n++, p += k;
+	}
+	if (!is_sql(qb)) { core_msg(e, "sql: :Compare runs a SQL buffer"); return -1; }
+	if (n < 2 || n > 8) { core_msg(e, "sql: :Compare takes 2 to 8 connections"); return -1; }
+	for (int i = 0; i < G.n; i++) if (G.s[i]->q.n) { core_msg(e, "sql: a comparison is running (Ctrl-C in its results cancels one)"); return -1; }
+	Sess *m = sess(qb->nr, 1);
+	if (!m) { core_msg(e, "sql: out of memory"); return -1; }
+	size_t a = 0, z = text_len(qb->text);
+	if (e->ks.visual) core_visual(e, &a, &z);   /* the selection, as F5 */
+	G.n = G.ready = 0;
+	for (int i = 0; i < n; i++) {   /* each connection's session, its own beside the query's */
+		Sess *s = NULL;
+		Spec c;
+		for (size_t j = 0; j < nS && !s; j++) if (S[j]->nr == qb->nr && S[j]->cmp == i + 1) s = S[j];
+		if (!s && (s = sess(-1, 1))) s->nr = qb->nr, s->cmp = i + 1;
+		if (!s) { core_msg(e, "sql: out of memory"); return -1; }
+		if (named(nm[i], &c)) return -1;
+		if (strcmp(s->spec.name, c.name)) drop(s);
+		s->spec = c, s->vars.n = 0;
+		if (str_add(&s->vars, m->vars.s, m->vars.n)) { core_msg(e, "sql: out of memory"); return -1; }   /* the query's :Declare values */
+		G.s[G.n++] = s;
+	}
+	/* below the query, side by side in the order named (splitright) */
+	long k;
+	for (size_t j = 0; j < nS; j++)
+		if (S[j]->nr == qb->nr && S[j]->res && (k = core_buf_shown(E, S[j]->res)) && (core_win_goto(E, 'w', k) || core_close(E, 0))) return -1;
+	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
+	for (int i = 0; i < n; i++) {
+		Sess *s = G.s[i];
+		if (!i ? core_below(E, &s->res, 1) : s->res && core_buf_find(E, s->res) ? core_split(E, 1, 0) || core_buf_goto(E, s->res) : core_new(E, 1)) return -1;
+		s->res = E->buf->nr;
+		dress(s);
+	}
+	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
+	for (int i = 0; i < n; i++) run(G.s[i], a, z, 0);
+	G.ready = 1;
+	finish();   /* every run may have ended at once (no connection) */
+	return 0;
+}
+
 int sql_disconnect(Editor *e)
 {
 	E = e;
-	Sess *s = sess(e->buf->nr, 0);
-	if (!s || s->fd < 0) { core_msg(e, "sql: not connected"); return -1; }
-	drop(s);   /* the server ends the session: its temp tables, an open transaction rolled back */
-	core_msg(e, "sql: disconnected from %s (F5 connects again)", s->spec.name);
+	Sess *s = sess(e->buf->nr, 0), *d = NULL;
+	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
+		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
+	if (!d) { core_msg(e, "sql: not connected"); return -1; }
+	core_msg(e, "sql: disconnected from %s (F5 connects again)", d->spec.name);
 	return 0;
 }
 
@@ -1081,7 +1369,7 @@ int sql_declare(Editor *e, const char *arg)
 	if (W != s) return 0;
 	W = NULL;
 	size_t len = text_len(core_buf_find(e, s->nr)->text);   /* no key came between, but a reload from disk may have */
-	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len);   /* the F5 whose prompt this answers */
+	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len, s->plan);   /* the F5 whose prompt this answers */
 }
 
 int sql_dialect(const Text *t)
