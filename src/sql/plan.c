@@ -4,6 +4,7 @@
    the server's showplan never holds. */
 #include <stdlib.h>
 #include <string.h>
+#include "json.h"
 #include "plan.h"
 
 typedef struct { const char *p; size_t n; } Sv;
@@ -33,19 +34,20 @@ static Sv attr(const char *t, size_t n, const char *a)
 }
 
 /* v with its entities undone (the five, and &#xA; the server writes for a
-   line break); line: its first line, the breaks before it skipped */
-static int text(Str *o, Sv v, int line)
+   line break); how 1: its first line, the breaks before it skipped; 2 and
+   3: the same, as it is (Postgres's JSON, decoded already) */
+static int text(Str *o, Sv v, int how)
 {
 	static const char *const ent[][2] = { { "&lt;", "<" }, { "&gt;", ">" }, { "&amp;", "&" }, { "&quot;", "\"" }, { "&apos;", "'" } };
 	size_t at = o->n;
 	for (size_t i = 0, k; i < v.n; i += k) {
 		char c = v.p[i];
 		k = 1;
-		for (size_t j = 0; j < sizeof ent / sizeof *ent && k == 1; j++) {
+		for (size_t j = 0; j < sizeof ent / sizeof *ent && k == 1 && how < 2; j++) {
 			size_t m = strlen(ent[j][0]);
 			if (m <= v.n - i && !memcmp(v.p + i, ent[j][0], m)) c = *ent[j][1], k = m;
 		}
-		if (k == 1 && c == '&' && v.n - i > 3 && v.p[i + 1] == '#' && (v.p[i + 2] == 'x' || v.p[i + 2] == 'X')) {
+		if (how < 2 && k == 1 && c == '&' && v.n - i > 3 && v.p[i + 1] == '#' && (v.p[i + 2] == 'x' || v.p[i + 2] == 'X')) {
 			static const char hx[] = "0123456789abcdef0123456789ABCDEF";
 			const char *f;
 			size_t j = i + 3;
@@ -53,7 +55,7 @@ static int text(Str *o, Sv v, int line)
 			while (j < v.n && h < 128 && (f = memchr(hx, v.p[j], 32))) h = 16 * h + (unsigned)((f - hx) % 16), j++;
 			if (j < v.n && v.p[j] == ';' && h < 128) c = (char)h, k = j + 1 - i;
 		}
-		if (line && (c == '\n' || c == '\r' || ((c == ' ' || c == '\t') && o->n == at))) {
+		if (how % 2 && (c == '\n' || c == '\r' || ((c == ' ' || c == '\t') && o->n == at))) {
 			if (o->n > at && c != ' ' && c != '\t') break;
 			continue;
 		}
@@ -68,26 +70,29 @@ static int rows(Str *o, double v)   /* a row count as Plan Explorer prints it: w
 }
 
 /* one statement's lines: its query line, its first line, its operators */
-typedef struct { Sv txt, type, warn; double cost, est; int act; } Stmt;
+typedef struct { Sv txt, type, warn; double cost, est; int act, raw; } Stmt;   /* raw: text() as it is */
 static int stmt(Str *o, int q, double batch, const Stmt *st, const Node *nd, int nn, const Str *mi)
 {
-	int act = st->act, r = str_addf(o, "Query %d: Query cost (relative to the batch): %.0f%%\n", q, batch > 0 ? 100 * st->cost / batch : 100)
-		|| text(o, st->txt, 1) || str_addf(o, "\nCost  Est rows%s  Operator\n", act ? "  Act rows" : "")
+	double top = st->cost;   /* the costliest subtree: a Postgres child may cost more than its parent, a LIMIT stopping it early (PEV2's maxTotalCost) */
+	for (int i = 0; i < nn; i++) if (nd[i].sub > top) top = nd[i].sub;
+	int x = 2 * st->raw, act = st->act, r = (batch < 0 ? str_addf(o, "Query %d: Total cost %.2f\n", q, st->cost)   /* Postgres's: one statement a plan (pgAdmin's total) */
+		: str_addf(o, "Query %d: Query cost (relative to the batch): %.0f%%\n", q, batch > 0 ? 100 * st->cost / batch : 100))
+		|| text(o, st->txt, 1 + x) || str_addf(o, "\nCost  Est rows%s  Operator\n", act ? "  Act rows" : "")
 		|| str_add(o, "  0%  ", 6) || rows(o, st->est) || (act && str_add(o, "          ", 10)) || str_add(o, "  ", 2)
-		|| str_add(o, st->warn.p ? "! " : "", st->warn.p ? 2 : 0) || text(o, st->type, 0)
-		|| (st->warn.p && (str_add(o, "   ", 3) || text(o, st->warn, 0))) || str_add(o, "\n", 1);
+		|| str_add(o, st->warn.p ? "! " : "", st->warn.p ? 2 : 0) || text(o, st->type, x)
+		|| (st->warn.p && (str_add(o, "   ", 3) || text(o, st->warn, x))) || str_add(o, "\n", 1);
 	for (int i = 0; i < nn && !r; i++) {
 		const Node *d = &nd[i];
 		double own = d->sub;   /* the subtree's cost less its children's (SSMS's operator cost) */
 		for (int j = i + 1; j < nn; j++) if (nd[j].parent == i) own -= nd[j].sub;
 		double hi = d->rows > d->est ? d->rows : d->est, lo = d->rows > d->est ? d->est : d->rows;
 		int off = d->act && hi >= 10 * (lo > 1 ? lo : 1);
-		r = str_addf(o, "%3.0f%%  ", st->cost > 0 && own > 0 ? 100 * own / st->cost : 0) || rows(o, d->est)
+		r = str_addf(o, "%3.0f%%  ", own > 0 ? 100 * own / top : 0) || rows(o, d->est)
 			|| (act && (str_add(o, "  ", 2) || (d->act ? rows(o, d->rows) : str_add(o, "        ", 8))))
-			|| str_addf(o, "  %*s%s", (int)(2 * d->depth), "", d->warn.p || off ? "! " : "") || text(o, d->op, 0)
-			|| (d->lop.p && !(d->lop.n == d->op.n && (!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))) && (str_add(o, " (", 2) || text(o, d->lop, 0) || str_add(o, ")", 1)))
-			|| (d->tab.p && (str_add(o, "  ", 2) || text(o, d->tab, 0) || (d->ix.p && (str_add(o, ".", 1) || text(o, d->ix, 0)))))
-			|| (d->warn.p ? str_add(o, "   ", 3) || text(o, d->warn, 0) : off && str_addf(o, "   estimate off by %.0fx", hi / (lo > 1 ? lo : 1)))
+			|| str_addf(o, "  %*s%s", (int)(2 * d->depth), "", d->warn.p || off ? "! " : "") || text(o, d->op, x)
+			|| (d->lop.p && !(d->lop.n == d->op.n && (!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))) && (str_add(o, " (", 2) || text(o, d->lop, x) || str_add(o, ")", 1)))
+			|| (d->tab.p && (str_add(o, "  ", 2) || text(o, d->tab, x) || (d->ix.p && (str_add(o, ".", 1) || text(o, d->ix, x)))))
+			|| (d->warn.p ? str_add(o, "   ", 3) || text(o, d->warn, x) : off && str_addf(o, "   estimate off by %.0fx", hi / (lo > 1 ? lo : 1)))
 			|| str_add(o, "\n", 1);
 	}
 	return r || str_add(o, mi->s, mi->n) || str_add(o, "\n", 1);
@@ -144,7 +149,7 @@ int plan_ms(const char *x, size_t n, Str *o)
 			if (in) r = stmt(o, ++q, batch, &st, nd, nn, &mi);
 			in = 1, nn = 0, cur = -1, mi.n = 0;
 			st = (Stmt){ attr(t, tn, "StatementText"), attr(t, tn, "StatementType"), { 0 },
-				num(attr(t, tn, "StatementSubTreeCost")), num(attr(t, tn, "StatementEstRows")), 0 };
+				num(attr(t, tn, "StatementSubTreeCost")), num(attr(t, tn, "StatementEstRows")), 0, 0 };
 		} else if (is(name, "RelOp") && in) {
 			if (nn == cn) {
 				Node *m = realloc(nd, (size_t)(cn = cn ? 2 * cn : 16) * sizeof *m);
@@ -169,5 +174,67 @@ int plan_ms(const char *x, size_t n, Str *o)
 	}
 	if (!r && in) r = stmt(o, ++q, batch, &st, nd, nn, &mi);
 	free(nd), str_free(&l[0]), str_free(&l[1]), str_free(&l[2]), str_free(&mi);
+	return r ? -1 : 0;
+}
+
+/* a number member of object i, 0 when it has none */
+static double jnum(const char *j, const Jtok *t, int i, const char *key)
+{
+	int k = json_get(j, t, i, key);
+	return k >= 0 && t[k].type == 'p' ? strtod(j + t[k].a, NULL) : 0;
+}
+
+/* a string member of object i decoded in place (decoding never grows it) */
+static Sv jstr(char *j, const Jtok *t, int i, const char *key)
+{
+	int k = json_get(j, t, i, key);
+	return k >= 0 && t[k].type == 's' ? (Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) } : (Sv){ NULL, 0 };
+}
+
+int plan_pg(char *j, size_t n, int q, const char *sql, size_t sn, Str *o)
+{
+	Jtok *t = NULL;
+	int cap = 0, nt = json_parse(j, n, &t, &cap), nn = 0, cur = -1, r = 0;
+	Node *nd = nt > 0 ? malloc((size_t)nt * sizeof *nd) : NULL;
+	int *ti = nt > 0 ? malloc((size_t)nt * sizeof *ti) : NULL;   /* a node's object's token */
+	double *lp = nt > 0 ? malloc((size_t)nt * sizeof *lp) : NULL;   /* its estimated executions in one process */
+	if (nt > 0 && (!nd || !ti || !lp)) r = -1;
+	/* the tokens in order: an object with a Node Type is an operator, its
+	   parent the nearest open one (no recursion: the depth is the input's).
+	   Costs are the server's: a nested loop's holds its inner side's
+	   reruns (PEV2's calculateExclusives).  Rows are one execution's:
+	   times its executions, SSMS's "for all executions": ANALYZE's loops;
+	   estimated, a nested loop's inner side once a row of its outer side
+	   (explain.dalibo's rule), but below a Materialize or Memoize as often
+	   as the loop around it (the server reruns only what they hold).
+	   Under a Gather a process's rows are the total over Postgres's
+	   parallel divisor (costsize.c's get_parallel_divisor, the leader
+	   taking part): times it, over the processes ANALYZE ran */
+	for (int i = 0; !r && i < nt; i++) {
+		while (cur >= 0 && i >= t[ti[cur]].end) cur = nd[cur].parent;
+		if (t[i].type != 'o' || json_get(j, t, i, "Node Type") < 0) continue;
+		int act = json_get(j, t, i, "Actual Rows") >= 0, rel = json_get(j, t, i, "Parent Relationship");
+		double g = 1;
+		for (int k = cur; k >= 0; k = nd[k].parent)
+			if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {
+				double w = jnum(j, t, ti[k], "Workers Planned"), l = 1 - 0.3 * w;
+				g *= (w + (l > 0 ? l : 0)) / (act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1);
+			}
+		lp[nn] = cur < 0 ? 1 : (is(nd[cur].op, "Materialize") || is(nd[cur].op, "Memoize")) && nd[cur].parent >= 0 ? lp[nd[cur].parent] : lp[cur];
+		if (cur >= 0 && is(nd[cur].op, "Nested Loop") && rel >= 0 && is((Sv){ j + t[rel].a, (size_t)(t[rel].z - t[rel].a) }, "Inner"))
+			for (int k = nn - 1; k > cur; k--)   /* its outer side: the child before it (explain.c's ExplainNode lists InitPlans first) */
+				if (nd[k].parent == cur) { lp[nn] = nd[k].est / g; break; }
+		nd[nn] = (Node){ .parent = cur, .act = act, .depth = cur >= 0 ? nd[cur].depth + 1 : 1, .op = jstr(j, t, i, "Node Type"),
+			.lop = jstr(j, t, i, json_get(j, t, i, "Join Type") >= 0 ? "Join Type" : "Operation"), .tab = jstr(j, t, i, "Relation Name"),
+			.ix = jstr(j, t, i, "Index Name"), .sub = jnum(j, t, i, "Total Cost"),
+			.est = jnum(j, t, i, "Plan Rows") * (act ? jnum(j, t, i, "Actual Loops") : lp[nn]) * g, .rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops") };
+		ti[nn] = i, cur = nn++;
+	}
+	Sv txt = { sql, sn }, type = { sql, 0 };
+	while (type.n < sn && sql[type.n] > ' ') type.n++;   /* the statement's first word: SSMS's statement type */
+	Stmt st = { txt, type, { 0 }, nn ? nd[0].sub : 0, nn ? nd[0].est : 0, nn && nd[0].act, 1 };
+	Str mi = { 0 };
+	if (!r) r = nt < 1 ? str_add(o, "sql: not a plan\n", 16) : stmt(o, q, -1, &st, nd, nn, &mi);
+	free(t), free(nd), free(ti), free(lp);
 	return r ? -1 : 0;
 }

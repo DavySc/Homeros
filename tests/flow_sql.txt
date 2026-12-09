@@ -28,6 +28,10 @@ keys <C-w>k<Space>r
 not Completion time
 keys <Space>r
 see 2 │ 3 │ 9
+# SPC l: its plan (EXPLAIN in a transaction rolled back), nothing run
+keys <Space>l
+see Query 1: Total cost
+see Function Scan
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist

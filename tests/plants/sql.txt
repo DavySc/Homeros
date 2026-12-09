@@ -370,7 +370,6 @@ sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TE
 sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
 sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
-sql: SPC l on PostgreSQL runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == 1 && s->spec.pg) return~if (plan == 9 && s->spec.pg) return
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
@@ -381,4 +380,42 @@ sql: F5 leaves another query's results split open (test_sql_editor)~test TESTS=s
 sql: SCRAM: any iteration count run (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 0x7FFFFFFF)
 sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql)~test TESTS=sql~~src/sql/pg.c~if (p->asked || n >= sizeof sf)~if (n >= sizeof sf)
 sql: SCRAM: fewer rounds than 100000 taken (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 99999)
+sql: SPC l on PostgreSQL runs the statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "EXPLAIN (FORMAT JSON) "~s->plan == 1 ? ""
+sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~RELEASE homeros" : "ROLLBACK");~RELEASE homeros" : "COMMIT");
+sql: a plan inside an open Postgres transaction ends it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;~int sp = on ? 0 : s->on == 2;
+sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (s->spec.pg && s->db.g.txn == 'E')~
+sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */¶~¶
+sql: Postgres's plan shown as a grid of JSON (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10)~s->spec.pg && n == 12 && !memcmp(p + 1, "QUERY PLAN", 10)
+sql: Postgres's plan tag shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (n == 9 && !memcmp(p, "(EXPLAIN)", 9))~
+sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!plan) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
+sql: Postgres's plan of statements outside the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (u[i][1] > a && u[i][0] < z)~if (u[i][0] < z)
+sql: SPC L's message on Postgres SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!s->act ? "sql: F5 brings no plan" : s->spec.pg ?~!s->act ? "sql: F5 brings no plan" : 0 ?
+sql: Postgres's rows per loop~test TESTS=sql_plan~~src/sql/plan.c~.rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops")~.rows = jnum(j, t, i, "Actual Rows")
+sql: Postgres's modify operation dropped~test TESTS=sql_plan~~src/sql/plan.c~"Join Type" : "Operation"~"Join Type" : "Join Type"
+sql: Postgres's names not decoded~test TESTS=sql_plan~~src/sql/plan.c~(Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) }~(Sv){ j + t[k].a, t[k].z - t[k].a }
+sql: Postgres's plan cut short taken as out of memory~test TESTS=sql_plan~~src/sql/plan.c~if (nt > 0 && (!nd~if ((!nd
+sql: Postgres's operators' parents not closed~test TESTS=sql_plan~~src/sql/plan.c~while (cur >= 0 && i >= t[ti[cur]].end) cur = nd[cur].parent;~
+sql: Postgres's shares over the statement's cost, a LIMIT's child over 100%~test TESTS=sql_plan~~src/sql/plan.c~	for (int i = 0; i < nn; i++) if (nd[i].sub > top) top = nd[i].sub;¶~
+sql: Postgres's nested loop's outer side an InitPlan before it~test TESTS=sql_plan~~src/sql/plan.c~for (int k = nn - 1; k > cur; k--)~for (int k = cur + 1; k < nn; k++)
+sql: Postgres's statement line read as XML~test TESTS=sql_plan~~src/sql/plan.c~nn && nd[0].act, 1 };~nn && nd[0].act, 0 };
+sql: Postgres's error place counts EXPLAIN's prefix (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~ - p->skip))~))
+sql: EXPLAIN's prefix not told to the Postgres client (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->db.g.skip = (long)strlen(x);~s->db.g.skip = 0;
+sql: the plan's savepoint never released (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ROLLBACK TO homeros; RELEASE homeros"~"ROLLBACK TO homeros"
+sql: a selection's statement explained whole, not cut to it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z~.a = u[i][0], .z = u[i][1]
+sql: SPC L before any run: SQL Server's message on Postgres (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->spec.name[0]) lookup("", core_buf_find(e, s->nr)->full, &s->spec, NULL);   /* the dialect: what F5 brings */¶~
+sql: F5's own EXPLAIN on Postgres read as a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(s->spec.pg && n == 11
+sql: an error in a plan's run leaves our BEGIN open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))~((on && s->i >= s->q.n) || (s->spec.pg && s->db.g.txn == 'E'))
+sql: SPC l with no statement says nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (plan && !bad) core_msg(E, "sql: no statement here to explain");   /* Bombus passes over some (CREATE VIEW) */¶~
+sql: Postgres's estimated inner side run once~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / g; break; }~{ break; }
+sql: Postgres's inner side under a Gather times the divisor twice~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / g; break; }~{ lp[nn] = nd[k].est; break; }
+sql: Postgres's costs times the estimated executions~test TESTS=sql_plan~~src/sql/plan.c~.sub = jnum(j, t, i, "Total Cost"),~.sub = jnum(j, t, i, "Total Cost") * lp[nn],
+sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~src/sql/plan.c~? lp[nd[cur].parent] : lp[cur];~? lp[nd[cur].parent] : 1;
+sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~(is(nd[cur].op, "Materialize") || ~(
+sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
+sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
+sql: Postgres's rows under a Gather without the leader's part~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (w + 0 * (l > 0 ? l : 0)) /
+sql: Postgres's rows under a Gather not over the processes ANALYZE ran~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1)~(act ? 1 : 1)
+sql: Postgres's Gather Merge taken as no Gather~test TESTS=sql_plan~~src/sql/plan.c~if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {~if (is(nd[k].op, "Gather")) {
+sql: Postgres's estimates in ANALYZE's plans not times the loops~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, i, "Actual Loops") : lp[nn])~(lp[nn])
+sql: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.pg) s->db.g.skip = (long)strlen(x);~if (s->spec.pg && s->plan) s->db.g.skip = (long)strlen(x);
 sql: an operator with no name compared through a null pointer~test TESTS=sql_plan~~src/sql/plan.c~(!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))~(!memcmp(d->lop.p, d->op.p, d->op.n))

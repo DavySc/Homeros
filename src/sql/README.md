@@ -90,7 +90,40 @@ and a `!` with the reason where SSMS shows a warning or the estimate is off
 by 10 times or more; then SSMS's green banner for each missing index, its
 CREATE INDEX on one line to yank. Rounding against SSMS's own numbers is
 not yet compared (**hypothesis**: SSMS rounds to whole percents).
-PostgreSQL's plans (EXPLAIN, ANALYZE of DML rolled back) come next.
+On PostgreSQL, as pgAdmin's Explain: SPC l sends each statement of the
+selection (Bombus's statements, `sqlfmt_units`; EXPLAIN takes one) as
+`EXPLAIN (FORMAT JSON)`, and with SPC L on, F5 sends each as
+`EXPLAIN (ANALYZE, FORMAT JSON)`, which runs it but returns the
+plan, not its rows. Either way the statements go between `BEGIN` and
+`ROLLBACK` (a savepoint and `ROLLBACK TO` inside a transaction already
+open), so ANALYZE's changes are undone (Davy, 2026-12-06), and so is a
+statement Bombus might read as two; in a failed transaction nothing is
+added and EXPLAIN fails with the server's error. The same tree grid, with
+`Query n: Total cost` (pgAdmin's; Postgres plans each statement alone, so
+there is no batch to share), the statement, and per operator its node type
+(with its join type or operation), table and index. Costs are the
+server's, one execution's: a nested loop's own cost holds its inner side's
+reruns, as PEV2 draws it (copied from its plan-service.ts,
+`calculateExclusives`). A child may cost more than its parent (a LIMIT
+stops it early), so a share is of the costliest subtree (PEV2's
+`maxTotalCost`), and none is over 100% (**proved** by the arithmetic: an
+operator's own cost is at most its subtree's, which is at most the
+costliest). Rows are for all executions, as SSMS's: ANALYZE's loops for
+both columns; in an estimated plan, a nested loop's inner side once a row
+of the child before it (explain.dalibo's rule; explain.c lists an InitPlan
+first), except below a Materialize or Memoize, which run as often as the
+loop around them. Under a Gather a process's rows are the total over
+Postgres's parallel divisor (costsize.c's `get_parallel_divisor`: 2.4 for 2
+workers, the leader taking part), so they are times it, over the processes
+ANALYZE ran (Workers Launched and the leader). Against the server's own
+numbers: tests/test_sql_plan.c's goldens hold eight plans from PostgreSQL
+17; the Materialize and Memoize ones agree with the server's `EXPLAIN
+ANALYZE` text (the nested loop 95%, the outer scan 54%, every row count as
+rows times loops; **measured**, 1 run each); the reviewer's oracle (`reviews/pr-233-repro/oracle_pg.py`) is
+the broader check (**hypothesis** until it runs on this rule). An error's place has
+EXPLAIN's prefix taken off, so Enter lands on the query's character. A
+selection holding no statement Bombus reads (CREATE VIEW) says so. The
+BEGIN, ROLLBACK and EXPLAIN tags are not shown.
 
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
