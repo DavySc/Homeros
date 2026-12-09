@@ -464,6 +464,9 @@ int main(void)
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "begin tran\n", 11));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN") && strstr(screen(), " ms \xe2\x9c\x93 TRAN "));
 	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN"));
+	CHECK(!core_only(&e) && core_close(&e, 0) && !e.quit && strstr(e.msg, "p.sql\" holds an open transaction"));   /* :q keeps it */
+	CHECK(!core_close(&e, 1) && e.quit);   /* :q! goes; the server rolls it back */
+	e.quit = 0;
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "rollback\n", 9));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93") && !sql_disconnect(&e));
 	/* F5 on a server that cannot be opened says why */

@@ -424,3 +424,4 @@ sql: a failed Postgres transaction taken as none (test_sql_editor)~test TESTS=sq
 sql: a Postgres plan's own BEGIN taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !(s->spec.pg && s->on == 1); }~; }
 sql: :Disconnect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && txn(S[i])) { core_msg(e, "sql: a transaction is open~ && 0) { core_msg(e, "sql: a transaction is open
 sql: the status line without TRAN (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
+sql: quitting drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/core/win.c~return sql_txn(e) ? -1 : 0;~return 0;
