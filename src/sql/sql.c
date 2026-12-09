@@ -1240,6 +1240,8 @@ int sql_compare(Editor *e, const char *names)
 	return 0;
 }
 
+int sql_txn(Editor *e) { (void)e; return 0; }
+
 int sql_disconnect(Editor *e)
 {
 	E = e;
