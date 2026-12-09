@@ -191,6 +191,14 @@ at the end with the cursor on it, so the name can be changed before `:w`
 keeps it, as oil applies its buffer. A name in the file has no space, so
 no item is a connection's name.
 
+An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
+ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
+status line, and `:Disconnect` and quitting the editor (`:q`, `:wq`, `:x`,
+the close button) refuse with a message until a COMMIT or ROLLBACK ends it;
+`:q!` quits and the server rolls it back (Davy, 2026-12-06: SSMS asks
+before a query window with one closes; Vim's E37 refuses). A Postgres
+plan's own `BEGIN` is not one.
+
 `:Connect` alone opens the connections picker: each connection, then, for
 each server whose catalog has been read, its databases as `name/db`. A
 connection a buffer is logged in on is marked ✓. Picking a server alone

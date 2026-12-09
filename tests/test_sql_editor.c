@@ -336,13 +336,17 @@ int main(void)
 	CHECK(SET("select 1/0;\n") && !sql_plan(&e, 0) && strstr(until("Completion time"), "division by zero"));   /* an error in a plan's run: our BEGIN rolled back still */
 	CHECK(SET("select 2 as two\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "25P02") && !sql_disconnect(&e));
 	CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "no statement"));   /* Bombus passes over it: said */
+	CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 40; i++) { loop_once(10); CHECK(!strstr(sql_status(&e, e.buf), "TRAN")); }   /* a plan's own BEGIN: not Davy's */
+	CHECK(until("Completion time") && !sql_plan(&e, 1));
 	put("pg/p2.sql", "begin;\n", 0600);
-	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && strstr(sql_status(&e, e.buf), "\xe2\x9c\x93 TRAN"));
+	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open"));
 	CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !strstr(res, "ERROR") && !strstr(res, "WARNING"));
 	CHECK(SET("select a from hpl; select 1/0\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the transaction open, the UPDATE undone; now failed */
-	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02"));   /* EXPLAIN fails there, the transaction left as it was */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql_status(&e, e.buf), " TRAN"));   /* EXPLAIN fails there, the transaction left as it was: failed, still open */
 	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
-	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !sql_disconnect(&e));
+	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !strstr(sql_status(&e, e.buf), "TRAN") && !sql_disconnect(&e));
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
@@ -454,6 +458,14 @@ int main(void)
 	CHECK(!sql_disconnect(&e) && strstr(e.msg, "disconnected from ms") && sql_disconnect(&e) && strstr(e.msg, "not connected"));
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select * from #d\n", 17));
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Invalid object name '#d'"));
+	/* an open transaction (step 6, Davy 2026-12-06): TRAN on the status
+	   line, :Disconnect refused until COMMIT or ROLLBACK (SSMS asks before
+	   it goes; Vim's E37 refuses) */
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "begin tran\n", 11));
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN") && strstr(screen(), " ms \xe2\x9c\x93 TRAN "));
+	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN"));
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "rollback\n", 9));
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93") && !sql_disconnect(&e));
 	/* F5 on a server that cannot be opened says why */
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("nohost.invalid"), "nohost.invalid"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));

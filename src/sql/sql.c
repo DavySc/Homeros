@@ -1240,10 +1240,24 @@ int sql_compare(Editor *e, const char *names)
 	return 0;
 }
 
+/* s holds a transaction Davy opened: not a Postgres plan's own BEGIN */
+static int txn(const Sess *s) { return s->fd >= 0 && db_txn(&s->db) && !(s->spec.pg && s->on == 1); }
+
+int sql_txn(Editor *e)
+{
+	for (size_t i = 0; i < nS; i++) {
+		Buf *b = core_buf_find(e, S[i]->nr);
+		if (txn(S[i]) && b) return core_msg(e, "sql: \"%s\" holds an open transaction: COMMIT or ROLLBACK it (:q! rolls it back)", b->path ? b->path : "[No Name]"), 1;
+	}
+	return 0;
+}
+
 int sql_disconnect(Editor *e)
 {
 	E = e;
 	Sess *s = sess(e->buf->nr, 0), *d = NULL;
+	for (size_t i = 0; s && i < nS; i++)   /* SSMS asks before a query window's transaction goes; Vim's E37 refuses */
+		if ((S[i] == s || S[i]->nr == e->buf->nr) && txn(S[i])) { core_msg(e, "sql: a transaction is open: COMMIT or ROLLBACK it first"); return -1; }
 	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
 		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
 	if (!d) { core_msg(e, "sql: not connected"); return -1; }
@@ -1288,7 +1302,9 @@ const char *sql_status(Editor *e, const Buf *b)
 {
 	E = e;
 	Sess *s = conn(b);
-	return s ? marked(s->spec.name, up(s)) : NULL;
+	static char m[NAME + 12];
+	const char *n = s ? marked(s->spec.name, up(s)) : NULL;
+	return n && txn(s) ? (snprintf(m, sizeof m, "%s TRAN", n), m) : n;   /* an open transaction shown, as SSMS's close prompt would find it */
 }
 
 /* The picker's items as name\0, rebuilt at item 0: each connection in the
