@@ -5,7 +5,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "grid.h"
 #include "sec.h"
+
+/* the one list's marks: staged, partly staged, not staged */
+#define STAGED "\xe2\x9c\x93"
+#define PART "\xe2\x97\x90"
+#define NOT "\xe2\x97\x8b"
 
 void view_clear(View *v)
 {
@@ -19,7 +25,7 @@ void view_clear(View *v)
 void view_free(View *v)
 {
 	str_free(&v->pool);
-	str_free(&v->text);
+	str_free(&v->text); str_free(&v->face);
 	free(v->ln); free(v->sec); free(v->vis);
 	*v = (View){ .cache = v->cache };
 }
@@ -106,7 +112,7 @@ int sec_line(View *v, const char *s, size_t n)
 	/* a newline in a file's name would end the line: shown as NUL (^@),
 	   as Vim swaps the two in memory */
 	for (char *p = v->pool.s + off; (p = memchr(p, '\n', (size_t)(v->pool.s + off + n - p))); ) *p = 0;
-	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1 };
+	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0 };
 	return 0;
 }
 
@@ -156,11 +162,33 @@ int sec_child_count(View *v, int i)
 	return r;
 }
 
+/* the faces of line l, n bytes from s, into v->face */
+static int paint(View *v, size_t l, const char *s, size_t n)
+{
+	int i = v->ln[l].sec, top = i >= 0 && v->sec[i].parent == 0 && v->sec[i].start == l;
+	int hunk = i >= 0 && v->sec[i].type == T_HUNK, file = i >= 0 && v->sec[i].type == T_FILE && v->sec[i].start == l;
+	size_t k = 0, mark = 0;
+	unsigned char m = FACE_NONE;
+	/* the one list's marks: "  ✓ " on a staged line, a file's state first */
+	if (n >= 6 && !memcmp(s, "  " STAGED " ", 6)) { mark = 6; m = FACE_DIFF_PLUS; }
+	else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_DIFF_PLUS; }
+	else if (file && n >= 3 && !memcmp(s, PART, 3)) { mark = 3; m = FACE_MARKUP_HEADING_3; }
+	else if (file && n >= 3 && !memcmp(s, NOT, 3)) { mark = 3; m = FACE_COMMENT; }
+	else if (hunk && v->ln[l].src && n >= 4) mark = 4;
+	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;
+	char c = k < n ? s[k] : 0;
+	unsigned char f = top ? FACE_MARKUP_HEADING : !hunk ? FACE_NONE
+		: v->sec[i].start == l || (c == '@' && v->ln[l].src && k + 1 < n && s[k + 1] == '@') ? FACE_DIFF_DELTA
+		: c == '+' ? FACE_DIFF_PLUS : c == '-' ? FACE_DIFF_MINUS : FACE_NONE;
+	for (; k < n; k++) if (str_add(&v->face, (const char *)&f, 1)) return -1;
+	return 0;
+}
+
 /* A line is hidden when a hidden section holds it below its heading
    (magit-section-hide makes the content invisible, not the heading). */
 int sec_render(View *v)
 {
-	v->text.n = 0;
+	v->text.n = v->face.n = 0;
 	v->nvis = 0;
 	for (size_t l = 0; l < v->nln; l++) {
 		int shown = 1;
@@ -169,12 +197,13 @@ int sec_render(View *v)
 		if (!shown) continue;
 		if (grow((void **)&v->vis, &v->cvis, v->nvis + 1, sizeof *v->vis)) return -1;
 		v->vis[v->nvis++] = l;
+		size_t t0 = v->text.n;
 		if (str_add(&v->text, v->pool.s + v->ln[l].off, v->ln[l].len)) return -1;
 		int i = v->ln[l].sec;
 		/* magit-section-visibility-indicators in a terminal: "…" */
 		if (i >= 0 && v->sec[i].start == l && v->sec[i].hidden && sec_has_body(v, i)
 		    && str_addz(&v->text, "\xe2\x80\xa6")) return -1;
-		if (str_add(&v->text, "\n", 1)) return -1;
+		if (str_add(&v->text, "\n", 1) || paint(v, l, v->text.s + t0, v->text.n - t0)) return -1;
 	}
 	return 0;
 }
@@ -439,6 +468,251 @@ int parse_diff(View *v, const char *s, size_t n, int file_hidden, int cached, co
 out:
 	str_free(&file); str_free(&orig); str_free(&hdr); str_free(&t); str_free(&modes); str_free(&rename);
 	return r;
+}
+
+/* --- the one list of changes ------------------------------------------------- */
+
+char sec_sign(const View *v, size_t l)
+{
+	const char *s = v->pool.s + v->ln[l].off;
+	size_t n = v->ln[l].len, k = !v->ln[l].src ? 0 : n >= 6 && !memcmp(s, "  " STAGED " ", 6) ? 6 : 4;
+	return k < n ? s[k] : ' ';
+}
+
+int sec_top(const View *v, int type)
+{
+	for (int i = 1; i < v->nsec; i = v->sec[i].after) if (v->sec[i].type == type) return i;
+	return -1;
+}
+
+int sec_file(const View *v, int t, const char *path)
+{
+	if (t < 0) return -1;
+	for (int i = t + 1; i < v->sec[t].after; i = v->sec[i].after)
+		if (v->sec[i].type == T_FILE && !strcmp(sec_value(v, i), path)) return i;
+	return -1;
+}
+
+/* A diff line in the index's lines: in gap k (before index line k: a
+   line the index lost, or the work tree gained) or on index line k.  nl:
+   the "\ No newline" line after it, 0 none; seq: its order in its diff. */
+typedef struct { size_t k, l, nl, seq; int gap, staged; } Ent;
+/* a hunk's index lines [lo, hi) and its gaps lo..hi; its change in the
+   other side's line count (new - old) */
+typedef struct { size_t lo, hi; long grow; int h, staged; } Run_;
+
+static const char *at(const View *v, size_t l) { return v->pool.s + v->ln[l].off; }
+static char sign(const View *v, size_t l) { return v->ln[l].len ? at(v, l)[0] : ' '; }
+
+void sec_counts(const char *s, long *a, long *b, long *c, long *d)
+{
+	*b = *d = 1;
+	const char *m = strchr(s, '-'), *p = strchr(s, '+');
+	*a = m ? strtol(m + 1, NULL, 10) : 0;
+	*c = p ? strtol(p + 1, NULL, 10) : 0;
+	const char *x = m ? strchr(m, ',') : NULL;
+	if (x && x < p) *b = strtol(x + 1, NULL, 10);
+	x = p ? strchr(p, ',') : NULL;
+	if (x && x < strstr(p, " @@")) *d = strtol(x + 1, NULL, 10);
+}
+
+/* hunk h of src into ents: staged (H to index: its new side is the index)
+   or not (index to work tree: its old side is) */
+static int place(const View *src, int h, int staged, Ent **e, size_t *n, size_t *cap, Run_ *r)
+{
+	long a, b, c, d;
+	sec_counts(sec_value(src, h), &a, &b, &c, &d);
+	long start = staged ? c : a, cnt = staged ? d : b;
+	size_t k = (size_t)(cnt ? start : start + 1);
+	*r = (Run_){ k, k, staged ? b - d : d - b, h, staged };
+	char in = staged ? '+' : '-', out = staged ? '-' : '+';
+	for (size_t l = src->sec[h].start + 1; l < src->sec[h].end; l++) {
+		char s = sign(src, l);
+		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }
+		if (grow((void **)e, cap, *n + 1, sizeof **e)) return -1;
+		(*e)[*n] = (Ent){ k, l, 0, *n, s == out, staged };
+		++*n;
+		if (s == ' ' || s == in) k++;
+	}
+	r->hi = k;
+	return 0;
+}
+
+static int runcmp(const void *x, const void *y)
+{
+	const Run_ *a = x, *b = y;
+	return a->lo < b->lo ? -1 : a->lo > b->lo;
+}
+
+/* by index line; at one line its gap first (what the index lost, then
+   what the work tree gained), then the line */
+static int entcmp(const void *x, const void *y)
+{
+	const Ent *a = x, *b = y;
+	int ca = a->gap ? !a->staged : 2, cb = b->gap ? !b->staged : 2;
+	if (a->k != b->k) return a->k < b->k ? -1 : 1;
+	if (ca != cb) return ca < cb ? -1 : 1;
+	return a->seq < b->seq ? -1 : a->seq > b->seq;
+}
+
+/* one shown diff line: src's line l, marked "✓" when staged; *w: the
+   work tree's next line, past it when the line is the work tree's */
+static int show(View *v, const View *src, size_t l, int staged, int inw, size_t *w, int *ns, int *nu)
+{
+	Str t = { 0 };
+	int r = str_addz(&t, staged ? "  " STAGED " " : "    ") || str_add(&t, at(src, l), src->ln[l].len)
+		|| sec_line(v, t.s, t.n) ? -1 : 0;
+	str_free(&t);
+	if (r) return -1;
+	v->ln[v->nln - 1].src = l + 1;
+	v->ln[v->nln - 1].wl = *w;
+	char s = sign(src, l);
+	*w += inw && s != '\\';
+	if (s == '+' || s == '-') ++*(staged ? ns : nu);
+	return 0;
+}
+
+static int show_ent(View *v, const View *src, const Ent *x, int staged, int inw, size_t *w, int *ns, int *nu)
+{
+	return show(v, src, x->l, staged, inw, w, ns, nu) || (x->nl && show(v, src, x->nl, staged, inw, w, ns, nu)) ? -1 : 0;
+}
+
+/* the hunks of one file: from fs (staged, or -1) and fu (unstaged, or -1) */
+static int compose(View *v, const View *src, int fs, int fu, int *ns, int *nu)
+{
+	Ent *e = NULL;
+	Run_ *run = NULL;
+	size_t n = 0, ce = 0, nr = 0, cr = 0;
+	int rc = -1, f[2] = { fs, fu };
+	Str t = { 0 };
+	/* a hunk that is not a "@@ -" one (a mode change, a rename, a merge's
+	   combined diff) is shown as it is */
+	for (int s = 0; s < 2; s++)
+		for (int h = f[s] + 1; f[s] >= 0 && h < src->sec[f[s]].after; h = src->sec[h].after) {
+			if (!strncmp(at(src, src->sec[h].start), "@@ -", 4)) {
+				if (grow((void **)&run, &cr, nr + 1, sizeof *run) || place(src, h, !s, &e, &n, &ce, &run[nr])) goto out;
+				nr++;
+				continue;
+			}
+			if (sec_open(v, T_HUNK, sec_value(src, h), strlen(sec_value(src, h)), 0) < 0) goto out;
+			size_t w = 0;
+			for (size_t l = src->sec[h].start; l < src->sec[h].end; l++) if (show(v, src, l, !s, 0, &w, ns, nu)) goto out;
+			sec_close(v);
+		}
+	if (nr) qsort(run, nr, sizeof *run, runcmp);
+	if (n) qsort(e, n, sizeof *e, entcmp);
+	long offh = 0, offw = 0;            /* the hunks before: H's and the work tree's lines past the index's */
+	size_t x = 0;
+	for (size_t g = 0; g < nr; ) {
+		/* the hunks whose index lines touch: one shown hunk */
+		size_t lo = run[g].lo, hi = run[g].hi, z = g + 1;
+		while (z < nr && run[z].lo <= hi) { if (run[z].hi > hi) hi = run[z].hi; z++; }
+		while (x < n && e[x].k < lo) x++;
+		size_t y = x;
+		long hc = 0, wc = 0;               /* H's lines and the work tree's shown */
+		for (; y < n && (e[y].k < hi || (e[y].k == hi && e[y].gap)); y++) if (e[y].gap) ++*(e[y].staged ? &hc : &wc);
+		/* an index line is in H unless staged added it, in the work tree
+		   unless the work tree took it away */
+		for (size_t k = lo, i = x; k < hi; k++) {
+			int sa = 0, ur = 0;
+			for (; i < y && e[i].k <= k; i++)
+				if (e[i].k == k && !e[i].gap) { sa |= e[i].staged && sign(src, e[i].l) == '+'; ur |= !e[i].staged && sign(src, e[i].l) == '-'; }
+			hc += !sa; wc += !ur;
+		}
+		char num[96];
+		long hs = (long)lo + offh, ws = (long)lo + offw;
+		const char *about = strstr(sec_value(src, run[g].h) + 2, "@@");
+		t.n = 0;
+		if (str_addz(&t, "  ") || str_add(&t, num, (size_t)snprintf(num, sizeof num, "@@ -%ld,%ld +%ld,%ld @@",
+		            hc ? hs : hs - 1, hc, wc ? ws : ws - 1, wc))
+		    || (about && str_addz(&t, about + 2))
+		    || sec_open(v, T_HUNK, t.s + 2, t.n - 2, 0) < 0 || sec_line(v, t.s, t.n)) goto out;
+		size_t w = (size_t)ws;
+		for (; x < y; ) {
+			/* in the gap: what the index lost (not the work tree's), what the work tree gained */
+			if (e[x].gap) { if (show_ent(v, src, &e[x], e[x].staged, !e[x].staged, &w, ns, nu)) goto out; x++; continue; }
+			/* index line k: its staged state, then its unstaged one */
+			const Ent *si = NULL, *ui = NULL;
+			for (size_t k = e[x].k; x < y && e[x].k == k && !e[x].gap; x++) *(e[x].staged ? &si : &ui) = &e[x];
+			int sa = si && sign(src, si->l) == '+', ur = ui && sign(src, ui->l) == '-';
+			if (sa && show_ent(v, src, si, 1, !ur, &w, ns, nu)) goto out;
+			if (ur && show_ent(v, src, ui, 0, 0, &w, ns, nu)) goto out;
+			if (!sa && !ur && show_ent(v, src, ui ? ui : si, 0, 1, &w, ns, nu)) goto out;
+		}
+		sec_close(v);
+		for (; g < z; g++) *(run[g].staged ? &offh : &offw) += run[g].grow;
+	}
+	rc = 0;
+out:
+	str_free(&t);
+	free(e); free(run);
+	return rc;
+}
+
+#define KEYS "Keys:     s stage  u unstage  x discard  V select lines  Tab fold  c commit  ? all keys"
+
+/* line l: how many files a commit takes (a conflict, an intent to add: none) */
+static int commit_line(View *v, size_t l, int n)
+{
+	char c[64];
+	return line_set(v, l, c, (size_t)snprintf(c, sizeof c, n ? "Commit:   %d file%s staged" : "Commit:   nothing staged", n, n > 1 ? "s" : ""));
+}
+
+int build_changes(View *v, const View *src, const Branch *b)
+{
+	int ts = sec_top(src, T_STAGED), tu = sec_top(src, T_UNSTAGED);
+	int i = ts < 0 ? -1 : ts + 1, j = tu < 0 ? -1 : tu + 1;
+	const char *p = b->untracked.s;
+	int nu = b->nuntracked < 100 ? b->nuntracked : 100, nst = 0, k = sec_open(v, T_INFO, "keys", 4, 0);
+	/* what a commit would take (set once the files are), and the keys
+	   (Davy, 2026-12-11: the workflow in view) */
+	if (k < 0 || sec_line(v, "", 0) || sec_line(v, KEYS, sizeof KEYS - 1) || sec_line(v, "", 0)) return -1;
+	sec_close(v);
+	size_t cl = v->sec[k].start;
+	if ((i < 0 || i >= src->sec[ts].after) && (j < 0 || j >= src->sec[tu].after) && !nu) return commit_line(v, cl, 0);
+	int top = sec_open(v, T_CHANGES, NULL, 0, 0);
+	if (top < 0 || sec_line(v, "Changes:", 8)) return -1;
+	for (;;) {
+		const char *a = i >= 0 && i < src->sec[ts].after ? sec_value(src, i) : NULL;
+		const char *c = j >= 0 && j < src->sec[tu].after ? sec_value(src, j) : NULL;
+		const char *u = nu ? p : NULL, *m = a;
+		if (!m || (c && strcmp(c, m) < 0)) m = c;
+		if (!m || (u && strcmp(u, m) < 0)) m = u;
+		if (!m) break;
+		int fs = a && !strcmp(a, m) ? i : -1, fu = c && !strcmp(c, m) ? j : -1, un = u && !strcmp(u, m);
+		if (fs >= 0) i = src->sec[i].after;
+		if (fu >= 0) j = src->sec[j].after;
+		if (un) { p += strlen(p) + 1; nu--; }
+		/* magit's heading for it, a mark before: staged ✓, part ◐, not ○ */
+		int one = fs >= 0 ? fs : fu, hide = one >= 0 && strstr(at(src, src->sec[one].start), "deleted ") == at(src, src->sec[one].start);
+		int f = sec_open(v, T_FILE, m, strlen(m), hide);
+		if (f < 0 || sec_line(v, "", 0)) return -1;
+		size_t head = v->nln - 1;
+		int ns = 0, nn = 0;
+		if (!un && compose(v, src, fs, fu, &ns, &nn)) return -1;
+		Str t = { 0 };
+		/* by its lines when it has any: an unmerged file is in both diffs */
+		int sd = ns + nn ? !nn : fs >= 0 && fu < 0 && !un, part = ns + nn ? ns && nn : fs >= 0 && !sd;
+		nst += sd || part;
+		char num[64];
+		int r = str_addz(&t, part ? PART " " : sd ? STAGED " " : NOT " ")
+			|| (un ? str_addz(&t, "untracked  ") || str_addz(&t, m)
+			       : str_add(&t, at(src, src->sec[one].start), src->ln[src->sec[one].start].len))
+			|| (part && ns + nn && str_add(&t, num, (size_t)snprintf(num, sizeof num, "  (%d of %d staged)", ns, ns + nn)))
+			|| line_set(v, head, t.s, t.n);
+		str_free(&t);
+		if (r) return -1;
+		sec_close(v);
+	}
+	if (b->nuntracked > 100) {
+		char h[64];
+		if (sec_open(v, T_INFO, NULL, 0, 0) < 0
+		    || sec_line(v, h, (size_t)snprintf(h, sizeof h, "%d untracked files not listed", b->nuntracked - 100))) return -1;
+		sec_close(v);
+	}
+	if (sec_line(v, "", 0) || commit_line(v, cl, nst)) return -1;
+	sec_close(v);
+	return sec_child_count(v, top);
 }
 
 /* --- git log --format=%m%x1f%h%x1f%D%x1f%s ------------------------------------ */

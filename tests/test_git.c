@@ -32,6 +32,7 @@
 #include "check.h"
 #include "core.h"
 #include "git.h"
+#include "grid.h"
 #include "keyname.h"
 #include "keys.h"
 #include "loop.h"
@@ -192,6 +193,15 @@ static const char *echo_of(const char *s)
 	return s;
 }
 
+/* The one list says what s, u and x did, where magit says nothing, and
+   asks about the lines a hunk's x takes, where magit asks about the hunk */
+static int one_echo(const char *got, const char *magit)
+{
+	int said = !strncmp(got, "Staged ", 7) || !strncmp(got, "Unstaged ", 9) || !strncmp(got, "Discarded ", 10);
+	size_t n = strlen(magit);
+	return (said && (!*magit || (n >= 10 && !strcmp(magit + n - 10, "(y or n) y"))))
+		|| (!strncmp(magit, "Discard hunk?", 13) && !strncmp(got, "Discard ", 8) && strstr(got, " line"));
+}
 
 /* the commit message buffer, typed by hand: i text Esc, then ZZ or ZQ */
 static struct { int insert, z; char text[256]; size_t n; } msg;
@@ -238,6 +248,21 @@ static void motion(size_t *cur, const View *v, int k)
 
 static int top_row[2];             /* the window's first line (status, other), from the cursors */
 
+/* The status buffer shows its changes as one list (Davy, 2026-12-11), not
+   as magit's Untracked, Unstaged and Staged sections: the status is
+   compared without them (tests of the one list: one_check) and without
+   the Commit and Keys lines.  keep[i]: line i of magit's is compared. */
+static int magit_change(const char *l)
+{
+	return !strncmp(l, "Untracked files", 15) || !strncmp(l, "Unstaged changes", 16) || !strncmp(l, "Staged changes", 14);
+}
+
+static int magit_kept(const char *l)
+{
+	return !strncmp(l, "Stashes", 7) || !strncmp(l, "Recent commits", 14) || !strncmp(l, "Unmerged into", 13)
+		|| !strncmp(l, "Unpulled from", 13) || !strncmp(l, "Merging", 7);
+}
+
 static void compare_view(const char *sc, const Step *st, const TWin *w, View *v, size_t cur, int log, int which)
 {
 	char **l;
@@ -245,9 +270,27 @@ static void compare_view(const char *sc, const Step *st, const TWin *w, View *v,
 	while (n && !l[n - 1][0]) free(l[--n]);
 	if (w->row >= 0) top_row[which] = (int)cur - w->row;
 	int top = top_row[which] < 0 ? 0 : top_row[which];
-	if (w->row >= 0 && (int)cur - top != w->row) fail(sc, st->keys, "cursor on row %d, magit's on %d", (int)cur - top, w->row);
-	for (int i = 0; i < w->n || (top + i < n && i < 58); i++) {
-		const char *a = top + i < n ? l[top + i] : "", *b = i < w->n ? w->line[i] : "";
+	/* the status: the lines both show, magit's from its first */
+	const char *mine[256], *theirs[MAXL];
+	int nm = 0, nt = 0, crow = -1, wrow = -1;
+	for (int i = which ? top : 0; i < n && nm < 256; i++) {
+		int t = which ? -1 : sec_at(v, v->vis[i]);
+		while (t > 0 && v->sec[t].parent > 0) t = v->sec[t].parent;
+		if (t > 0 && (v->sec[t].type == T_CHANGES || (v->sec[t].type == T_INFO && !strcmp(sec_value(v, t), "keys")))) continue;
+		if ((size_t)i == cur) crow = nm;
+		mine[nm++] = l[i];
+	}
+	for (int i = 0, drop = 0; i < w->n; i++) {
+		if (!which && magit_change(w->line[i])) drop = 1;
+		else if (!which && magit_kept(w->line[i])) drop = 0;
+		if (drop) continue;
+		if (i == w->row) wrow = nt;
+		theirs[nt++] = w->line[i];
+	}
+	if (which) crow = (int)cur - top, wrow = w->row;
+	if (wrow >= 0 && crow != wrow) fail(sc, st->keys, "cursor on row %d, magit's on %d", crow, wrow);
+	for (int i = 0; i < nt || (i < nm && i < 58); i++) {
+		const char *a = i < nm ? mine[i] : "", *b = i < nt ? theirs[i] : "";
 		char x[512], y[512];
 		snprintf(x, sizeof x, "%s", a);
 		snprintf(y, sizeof y, "%s", b);
@@ -258,7 +301,7 @@ static void compare_view(const char *sc, const Step *st, const TWin *w, View *v,
 			for (size_t k = strlen(x); k && x[k - 1] == ' '; ) x[--k] = 0;
 			for (size_t k = strlen(y); k && y[k - 1] == ' '; ) y[--k] = 0;
 		}
-		if (i >= w->n && !x[0]) continue;
+		if (i >= nt && !x[0]) continue;
 		/* magit shows a selection's hunk heading with the counts of the
 		   lines selected (magit-diff-update-hunk-region); not copied */
 		if (e.ks.visual && !strncmp(x, "@@", 2) && !strncmp(y, "@@", 2)) continue;
@@ -266,6 +309,33 @@ static void compare_view(const char *sc, const Step *st, const TWin *w, View *v,
 	}
 	for (int i = 0; i < n; i++) free(l[i]);
 	free(l);
+}
+
+/* the one list against git's own status after the step: each path a
+   file of the list, and the Commit line */
+static void commit_line(const char *sc, const Step *st, const char *status)
+{
+	const View *v = &R()->st;
+	int n = 0, t = sec_top(v, T_CHANGES);
+	for (const char *l = status; *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : l + strlen(l)) {
+		n += (l[0] == '1' || l[0] == '2') && l[1] == ' ' && l[2] != '.';
+		/* porcelain v2: the path after 8 fields ("1"), 9 ("2"), 10 ("u"),
+		   1 ("?": or its directory, past 100 not listed); quoted ones quoted */
+		const char *p = l;
+		for (int k = *l == '1' ? 8 : *l == '2' ? 9 : *l == 'u' ? 10 : *l == '?' ? 1 : -1; k > 0 && p; k--) p = strchr(p, ' '), p = p ? p + 1 : p;
+		if (!p || p == l || *p == '"' || (*l == '?' && strstr(v->text.s, "untracked files not listed"))) continue;
+		char path[256];
+		int found = 0, m = (int)strcspn(p, "\t\n");
+		for (int k = 1; k <= m && !found; k++)
+			if (k == m || (*l == '?' && p[k - 1] == '/')) {
+				snprintf(path, sizeof path, "%.*s", k, p);
+				found = sec_file(v, t, path) >= 0;
+			}
+		if (!found) fail(sc, st->keys, "%.*s not in the list", m, p);
+	}
+	char want[64];
+	snprintf(want, sizeof want, n ? "Commit:   %d file%s staged" : "Commit:   nothing staged", n, n > 1 ? "s" : "");
+	if (!R()->st.text.s || !strstr(R()->st.text.s, want)) fail(sc, st->keys, "no \"%s\" line in\n%s", want, R()->st.text.s);
 }
 
 static void check_step(const char *sc, Step *st, const Step *next, char *state[7], int visit_ok, const char *visit_buf, size_t visit_row)
@@ -299,10 +369,12 @@ static void check_step(const char *sc, Step *st, const Step *next, char *state[7
 			Step s2 = *next;
 			s2.keys = st->keys;
 			compare_view(sc, &s2, &next->w[0], &r->st, r->cur, 0, 0);
+			commit_line(sc, st, state[5]);
 		}
 	} else if (w && !strncmp(w->buf, "magit:", 6)) {
 		if (a) fail(sc, st->keys, "in a log or diff buffer, magit in the status buffer");
 		else compare_view(sc, st, w, &r->st, r->cur, 0, 0);
+		commit_line(sc, st, state[5]);
 	} else if (w) {
 		/* a visited file */
 		if (!visit_ok || strcmp(visit_buf, w->buf) || (w->row >= 0 && (size_t)w->row != visit_row))
@@ -313,7 +385,7 @@ static void check_step(const char *sc, Step *st, const Step *next, char *state[7
 		char got[sizeof e.msg];
 		snprintf(got, sizeof got, "%s", e.msg);
 		for (size_t k = strlen(got); k && got[k - 1] == ' '; ) got[--k] = 0;
-		if (strcmp(got, want)) fail(sc, st->keys, "echo \"%s\", magit's \"%s\"", e.msg, want);
+		if (!one_echo(got, want) && strcmp(got, want)) fail(sc, st->keys, "echo \"%s\", magit's \"%s\"", e.msg, want);
 	}
 	for (int k = 0; k < 7; k++) {
 		/* without optional locks, so the check itself changes nothing git watches */
@@ -404,7 +476,7 @@ static void scenario(const char *name, const char *setup, Step *steps, int n, ch
 				View *v = a ? &a->v : &r->st;
 				size_t *cur = a ? &a->cur : &r->cur;
 				if (k == KEY_ENTER && !git_prompt())
-					visit_ok = !git_visit_target(v, *cur, -1, visit_buf, sizeof visit_buf, &visit_row);
+					visit_ok = !git_visit_target(v, *cur, visit_buf, sizeof visit_buf, &visit_row);
 				if (!git_key(&e, k)) motion(cur, v, k);
 				settle();
 			}
@@ -598,8 +670,13 @@ static void unmerged_check(void)
 	CHECK(git_status(&e, repo) == 0);
 	settle();
 	const View *v = &R()->st;
+	/* a conflict is the work tree's to settle: unstaged (magit lists it there) */
+	int a = sec_file(v, sec_top(v, T_CHANGES), "a.txt");
+	if (a < 0 || strncmp(v->pool.s + v->ln[v->sec[a].start].off, "\xe2\x97\x8b unmerged   a.txt", 20))
+		fail("discard-staged-unmerged", "", "a.txt not shown as an unstaged conflict");
+	if (!strstr(v->text.s, "Commit:   1 file staged")) fail("discard-staged-unmerged", "", "the conflict counted as staged");
 	for (size_t k = 0; k < v->nvis; k++)
-		if (!strncmp(v->pool.s + v->ln[v->vis[k]].off, "modified   b.txt", 16)) R()->cur = k;
+		if (v->ln[v->vis[k]].len >= 16 && !strncmp(v->pool.s + v->ln[v->vis[k]].off + v->ln[v->vis[k]].len - 16, "modified   b.txt", 16)) R()->cur = k;
 	git_key(&e, 'x'); git_key(&e, 'y');
 	settle();
 	char *o = run("cd '%s' && '%s' --no-optional-locks diff --cached --name-only", repo, realgit);
@@ -608,6 +685,106 @@ static void unmerged_check(void)
 	git_free();
 }
 #ifndef _WIN32
+/* the visible line of v whose text is t, or the last if none */
+static size_t vis_line(const View *v, const char *t)
+{
+	size_t k = 0;
+	while (k + 1 < v->nvis && (v->ln[v->vis[k]].len != strlen(t) || memcmp(v->pool.s + v->ln[v->vis[k]].off, t, strlen(t)))) k++;
+	return k;
+}
+
+/* a.txt with two changes in one hunk, b.txt with one, 0.txt clean; the
+   unstaged diff buffer (d u) open, its other end and point on lines f and t */
+static const View *diff_setup(const char *f, const char *t)
+{
+	free(run("rm -rf '%s' && mkdir -p '%s' && cd '%s' && git init -q -b main --template= . && git config user.name T "
+	         "&& git config user.email t@e && seq 1 5 > a.txt && seq 1 5 > b.txt && echo 0 > 0.txt && git add . && git commit -qm five "
+	         "&& sed -i 's/^2$/two/; s/^4$/four/' a.txt && sed -i 's/^3$/three/' b.txt", repo, repo, repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	git_key(&e, 'd'); git_key(&e, 'u');
+	settle();
+	CHECK(git_ha);
+	const View *v = &git_ha->v;
+	keys_visual(&e, f ? 'V' : 0, f ? vis_line(v, f) : 0);
+	git_ha->cur = vis_line(v, t);
+	return v;
+}
+
+static void diff_staged(const char *what, const char *want)
+{
+	settle();
+	keys_visual(&e, 0, 0);
+	char *o = run("cd '%s' && '%s' --no-optional-locks diff --cached -U0 | grep '^[-+][^-+]'", repo, realgit);
+	if (strcmp(o, want)) fail("diff-region", what, "staged:\n%s", o);
+	free(o);
+	git_free();
+}
+
+/* s in the unstaged diff buffer (magit-apply-region; the status's one
+   list: one_check): on one line of a hunk that line alone, the removal
+   beside it not; on a selection from one file's heading to another's
+   both; from a hunk of one file to a hunk of another (not siblings) the
+   hunk at point.  An outside change reads it again with point on its line. */
+static void diff_region_check(void)
+{
+	diff_setup("+two", "+two");
+	git_key(&e, 's');
+	diff_staged("V s on +two", "+two\n");
+	diff_setup("modified   a.txt", "modified   b.txt");
+	git_key(&e, 's');
+	diff_staged("V s from a.txt to b.txt", "-2\n+two\n-4\n+four\n-3\n+three\n");
+	diff_setup("@@ -1,5 +1,5 @@", "@@ -1,5 +1,5 @@ 2");
+	const View *v = &git_ha->v;
+	git_ha->cur = v->nvis - 1;
+	while (git_ha->cur && v->ln[v->vis[git_ha->cur]].len < 2) git_ha->cur--;
+	while (git_ha->cur && memcmp(v->pool.s + v->ln[v->vis[git_ha->cur]].off, "@@", 2)) git_ha->cur--;
+	git_key(&e, 's');
+	diff_staged("V s from a.txt's hunk to b.txt's", "-3\n+three\n");
+	/* read again after a write (s on a.txt in the status), 0.txt changed
+	   outside since: lines come and go above point */
+	v = diff_setup(NULL, "+three");
+	free(run("cd '%s' && echo changed > 0.txt", repo));
+	settle();
+	Aux *a = git_ha;
+	git_ha = NULL;
+	R()->cur = vis_line(&R()->st, "\xe2\x97\x8b modified   a.txt");
+	git_key(&e, 's');
+	git_ha = a;
+	settle();
+	if (git_ha->cur >= v->nvis || strncmp(v->pool.s + v->ln[v->vis[git_ha->cur]].off, "+three", 6))
+		fail("diff-reread", "s on a.txt", "point left +three");
+	git_free();
+}
+
+/* A selection in the one list through a change outside it (0.txt, above
+   it in the list): on, its ends on their lines, in keys' own copy too
+   (one more key through keys_feed); a write then ends it there too. */
+static void visual_check(void)
+{
+	free(run("rm -rf '%s' && mkdir -p '%s' && cd '%s' && git init -q -b main --template= . && git config user.name T "
+	         "&& git config user.email t@e && seq 1 5 > a.txt && echo 0 > 0.txt && git add . && git commit -qm five "
+	         "&& sed -i 's/^2$/two/; s/^4$/four/' a.txt", repo, repo, repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	View *v = &R()->st;
+	keys_visual(&e, 'V', vis_line(v, "    +two"));
+	R()->cur = vis_line(v, "    -4");
+	free(run("cd '%s' && echo changed > 0.txt", repo));
+	settle();
+	keys_feed(&e, 'j', 0);
+	const char *a = e.ks.vline < v->nvis ? v->pool.s + v->ln[v->vis[e.ks.vline]].off : "";
+	if (!e.ks.visual || strncmp(a, "    +two", 8) || strncmp(v->pool.s + v->ln[v->vis[R()->cur]].off, "    -4", 6))
+		fail("visual-outside", "$ echo changed > 0.txt", "Visual %d from \"%.8s\"", e.ks.visual, a);
+	git_key(&e, 's');
+	settle();
+	keys_feed(&e, 'j', 0);
+	if (e.ks.visual) fail("visual-outside", "s", "Visual mode is still on after a write");
+	keys_visual(&e, 0, 0);
+	git_free();
+}
 
 /* an event on the work tree's own directory (touch .) after one that does
    not count: the directory's change counts, as any other in the tree */
@@ -670,13 +847,22 @@ static void stale_check(void)
 }
 
 #ifndef _WIN32
-/* Line staging (magit-apply-region) against what it means: on random files
-   and edits, a random Visual selection inside a random hunk is staged,
-   unstaged or discarded (x y, from the unstaged or, with nothing unstaged,
-   the staged diff); then the side it changes must hold exactly the
-   selected changes applied or reverted, and the other side be untouched.
-   The model reads only the diff the status shows, not the patch the
-   editor makes.  GIT_REGION_N cases (100), seed SEED (1). */
+/* The one list (Davy, 2026-12-11) against git itself, on random files: a
+   file's base (HEAD), index and work tree each edited from the one before;
+   now and then a second file, staged whole or untracked.  After the
+   refresh and after each of a few random s, u or x (y) on a line, a hunk's
+   heading, a file's heading or a Visual selection:
+   - every changed line of git diff --cached and git diff is shown exactly
+     once, in its diff's order (build_changes);
+   - the shown hunks are a diff from HEAD to the work tree: their lines,
+     read as HEAD's (context, removed) and the work tree's (context, added,
+     a staged addition the work tree kept), applied by git apply to HEAD's
+     file give the work tree's (the headers' counts, each line's wl);
+   - the key moved the marks it should: s marks what it selected, u
+     unmarks it, x takes away the unstaged lines selected (the staged ones
+     with none); a line and its undoing cancel; per mark and text, the
+     added lines less the removed ones are what the key leaves.
+   GIT_ONE_N cases (60), seed SEED (1). */
 
 static void put(const char *name, const char *text)
 {
@@ -688,105 +874,270 @@ static void put(const char *name, const char *text)
 	fclose(f);
 }
 
-/* lines [k0, k1) of text: the byte offsets */
-static size_t at_line(const char *t, int k)
+/* text edited at random: lines dropped, changed, added */
+static void edit(const char *from, char *to, size_t n)
 {
-	size_t o = 0;
-	for (; k > 0 && t[o]; o++) if (t[o] == '\n') k--;
-	return o;
+	to[0] = 0;
+	for (const char *p = from; *p; ) {
+		const char *nl = strchr(p, '\n');
+		size_t len = nl ? (size_t)(nl - p) : strlen(p);
+		int k = (int)rnd(10), w = (int)rnd(100);
+		size_t o = strlen(to);
+		if (k == 0) {}                                                         /* dropped */
+		else if (k == 1) snprintf(to + o, n - o, "%.*sx\n", (int)len, p);      /* changed */
+		else snprintf(to + o, n - o, "%.*s\n", (int)len, p);
+		o = strlen(to);
+		if (k == 2) snprintf(to + o, n - o, "n%d\n", w);                      /* added */
+		p += len + (nl != NULL);
+	}
 }
 
-static void region_case(int mode)
+typedef struct { char mark, sign; char text[64]; } Chg;
+
+/* the changed lines shown for path: mark ('s' staged), sign, text */
+static int changes(const View *v, const char *path, Chg *c, int max)
 {
-	static const char *const word[] = { "a", "b", "c", "d", "e", "f" };
-	char base[2048] = "", mod[2048] = "";
-	int n = 4 + (int)rnd(30);
-	for (int i = 0; i < n; i++) {
-		const char *w = word[rnd(6)];
-		snprintf(base + strlen(base), sizeof base - strlen(base), "%s%d\n", w, i);
-		int k = rnd(8);
-		if (k == 0) continue;                                     /* deleted */
-		if (k == 1) snprintf(mod + strlen(mod), sizeof mod - strlen(mod), "%s%dx\n", w, i);   /* changed */
-		else snprintf(mod + strlen(mod), sizeof mod - strlen(mod), "%s%d\n", w, i);
-		if (k == 2) snprintf(mod + strlen(mod), sizeof mod - strlen(mod), "new%d\n", i);       /* added */
+	int n = 0, t = sec_top(v, T_CHANGES), f = sec_file(v, t, path);
+	for (size_t l = f < 0 ? 0 : v->sec[f].start + 1; f >= 0 && l < v->sec[f].end && n < max; l++) {
+		char g = sec_sign(v, l);
+		if (!v->ln[l].src || (g != '+' && g != '-')) continue;
+		const char *s = v->pool.s + v->ln[l].off;
+		size_t k = s[2] == ' ' ? 5 : 7;
+		c[n].mark = s[2] == ' ' ? ' ' : 's';
+		c[n].sign = g;
+		snprintf(c[n].text, sizeof c[n].text, "%.*s", (int)(v->ln[l].len - k), s + k);
+		n++;
 	}
-	if (!strcmp(base, mod)) return;
+	return n;
+}
+
+/* per mark and text: added less removed */
+static int net(const Chg *c, int n, char mark, const char *text)
+{
+	int k = 0;
+	for (int i = 0; i < n; i++) if (c[i].mark == mark && !strcmp(c[i].text, text)) k += c[i].sign == '+' ? 1 : -1;
+	return k;
+}
+
+static void one_views(const char *what, const char *head, const char *wt)
+{
+	Repo *r = R();
+	const View *v = &r->st, *src = &r->src;
+	/* every changed line of both diffs once, in its order */
+	size_t last[2] = { 0, 0 }, seen = 0, all = 0;
+	for (size_t l = 0; l < v->nln; l++) {
+		size_t x = v->ln[l].src;
+		if (!x--) continue;
+		int k = sec_at(src, x);
+		while (k >= 0 && src->sec[k].parent > 0) k = src->sec[k].parent;
+		int s = src->sec[k].type == T_STAGED;
+		if (x < last[s]) fail("one", what, "line %zu of the diff shown after line %zu", x, last[s]);
+		last[s] = x;
+		seen += sec_sign(src, x) == '+' || sec_sign(src, x) == '-';
+	}
+	for (size_t l = 0; l < src->nln; l++) {
+		int k = sec_at(src, l);
+		all += k >= 0 && src->sec[k].type == T_HUNK && (sec_sign(src, l) == '+' || sec_sign(src, l) == '-')
+			&& src->pool.s[src->ln[src->sec[k].start].off] == '@';
+	}
+	if (seen != all) fail("one", what, "%zu changed lines shown, the diffs have %zu", seen, all);
+	/* the faces (sec_render): a staged mark green, a sign its diff face */
+	for (size_t i = 0, o = 0; i < v->nvis; o = (size_t)(strchr(v->text.s + o, '\n') - v->text.s) + 1, i++) {
+		const Line *ln = &v->ln[v->vis[i]];
+		char g = sec_sign(v, v->vis[i]);
+		if (!ln->src || (g != '+' && g != '-')) continue;
+		int staged = v->pool.s[ln->off + 2] != ' ';
+		if (v->face.s[o + (staged ? 6 : 4)] != (g == '+' ? FACE_DIFF_PLUS : FACE_DIFF_MINUS) || (staged && v->face.s[o + 2] != FACE_DIFF_PLUS))
+			fail("one", what, "the faces of line %zu", i);
+	}
+	/* the shown hunks of f.txt as a diff from HEAD to the work tree */
+	int f = sec_file(v, sec_top(v, T_CHANGES), "f.txt");
+	if (f < 0) { if (strcmp(head, wt)) fail("one", what, "f.txt changed and not shown"); return; }
+	/* its heading's mark: ✓ all staged, ◐ some (n of m), ○ none */
+	Chg c[512];
+	int nc = changes(v, "f.txt", c, 512), ns = 0;
+	for (int i = 0; i < nc; i++) ns += c[i].mark == 's';
+	char want[64];
+	snprintf(want, sizeof want, ns == nc ? "\xe2\x9c\x93 " : ns ? "\xe2\x97\x90 " : "\xe2\x97\x8b ");
+	if (strncmp(v->pool.s + v->ln[v->sec[f].start].off, want, strlen(want))) fail("one", what, "f.txt's mark, %d of %d lines staged", ns, nc);
+	snprintf(want, sizeof want, "  (%d of %d staged)", ns, nc);
+	if ((ns && ns < nc) != (strstr(v->pool.s + v->ln[v->sec[f].start].off, want) != NULL)) fail("one", what, "f.txt's count, %d of %d", ns, nc);
+	Str p = { 0 };
+	str_addz(&p, "--- a/f.txt\n+++ b/f.txt\n");
+	for (int h = f + 1; h < v->sec[f].after; h = v->sec[h].after) {
+		long hs, hc = 1, ws, wc = 1;
+		const char *hd = sec_value(v, h), *pl = strchr(hd, '+'), *cm;
+		CHECK(sscanf(hd, "@@ -%ld", &hs) == 1 && pl && sscanf(pl, "+%ld", &ws) == 1);
+		if ((cm = strchr(hd + 3, ',')) && cm < pl) hc = strtol(cm + 1, NULL, 10);
+		if ((cm = strchr(pl, ',')) && cm < strstr(pl, " @@")) wc = strtol(cm + 1, NULL, 10);
+		size_t b = v->sec[h].start + 1, z = v->sec[h].end, wend = v->ln[b].wl + (size_t)wc;
+		long nh = 0, nw = 0;
+		char hdr[96];
+		snprintf(hdr, sizeof hdr, "@@ -%ld,%ld +%ld,%ld @@\n", hs, hc, ws, wc);
+		str_addz(&p, hdr);
+		for (size_t l = b; l < z; l++) {
+			const char *s = v->pool.s + v->ln[l].off;
+			char g = sec_sign(v, l);
+			int staged = s[2] != ' ';
+			int inw = l + 1 < z ? v->ln[l + 1].wl > v->ln[l].wl : v->ln[l].wl < wend;
+			int inh = g == ' ' || (g == '-' && staged)
+				|| (g == '-' && !(l > b && sec_sign(v, l - 1) == '+' && v->pool.s[v->ln[l - 1].off + 2] != ' ' && v->ln[l].wl == v->ln[l - 1].wl));
+			if (g == '+' && !staged && !inw) fail("one", what, "an unstaged addition not in the work tree");
+			/* as git diff: what went before what came */
+			if (g == '-' && staged && l > b && sec_sign(v, l - 1) == '+' && v->pool.s[v->ln[l - 1].off + 2] == ' ')
+				fail("one", what, "a staged removal after an unstaged addition");
+			if (!inh && !inw) continue;
+			nh += inh; nw += inw;
+			str_addz(&p, inh && inw ? " " : inh ? "-" : "+");
+			size_t k = staged ? 7 : 5;
+			str_add(&p, s + k, v->ln[l].len - k);
+			str_add(&p, "\n", 1);
+		}
+		if (nh != hc || nw != wc) fail("one", what, "hunk %s holds %ld and %ld lines", hd, nh, nw);
+	}
+	char d[PATH_MAX + 16];
+	snprintf(d, sizeof d, "%s/apply", tmp);
+	free(run("rm -rf '%s' && mkdir -p '%s'", d, d));
+	char fp[PATH_MAX + 32];
+	snprintf(fp, sizeof fp, "%s/f.txt", d);
+	FILE *o = fopen(fp, "w");
+	CHECK(o);
+	fputs(head, o);
+	fclose(o);
+	snprintf(fp, sizeof fp, "%s/p.diff", d);
+	o = fopen(fp, "w");
+	CHECK(o);
+	fwrite(p.s, 1, p.n, o);
+	fclose(o);
+	char *got = run("cd '%s' && '%s' apply p.diff 2>&1 && cat f.txt", d, realgit);
+	if (strcmp(got, wt)) fail("one", what, "the shown diff makes\n%s\nthe work tree is\n%s\ndiff\n%s", got, wt, p.s);
+	free(got);
+	str_free(&p);
+}
+
+static void one_case(int i)
+{
+	static char base[4096], idx[4096], wt[4096];
+	base[0] = 0;
+	int n = 3 + (int)rnd(25);
+	for (int k = 0; k < n; k++) snprintf(base + strlen(base), sizeof base - strlen(base), "%c%d\n", "abcdef"[rnd(6)], k);
+	edit(base, idx, sizeof idx);
+	edit(idx, wt, sizeof wt);
+	if (!strcmp(base, wt)) return;
 	free(run("rm -rf '%s' && mkdir -p '%s'", repo, repo));
 	free(run("cd '%s' && git init -q -b main --template= . && git config user.name T && git config user.email t@e", repo));
 	put("f.txt", base);
-	free(run("cd '%s' && git add f.txt && git commit -qm base", repo));
-	put("f.txt", mod);
-	int staged = mode == 1 || mode == 3;
-	if (staged) free(run("cd '%s' && git add f.txt", repo));
+	put("g.txt", "g\n");
+	free(run("cd '%s' && git add f.txt g.txt && git commit -qm base", repo));
+	put("f.txt", idx);
+	free(run("cd '%s' && git add f.txt", repo));
+	put("f.txt", wt);
+	int extra = (int)rnd(3);
+	if (extra == 1) { put("g.txt", "g\nh\n"); free(run("cd '%s' && git add g.txt", repo)); }
+	if (extra == 2) put("u.txt", "u\n");
 	git_free();
 	git_headless = 1;
 	keys_visual(&e, 0, 0);
 	CHECK(git_status(&e, repo) == 0);
 	settle();
-	Repo *r = R();
-	View *v = &r->st;
-	int t = 1;
-	while (t < v->nsec && v->sec[t].type != (staged ? T_STAGED : T_UNSTAGED)) t = v->sec[t].after;
-	CHECK(t < v->nsec);
-	r->cur = sec_vis_of(v, v->sec[t + 1].start);
-	git_key(&e, KEY_TAB);                    /* the file's hunks shown */
-	int hunks[64], nh = 0;
-	for (int h = t + 2; h < v->sec[t + 1].after && nh < 64; h = v->sec[h].after) hunks[nh++] = h;
-	CHECK(nh > 0);
-	int h = hunks[rnd((unsigned)nh)];
-	size_t s0 = v->sec[h].start, len = v->sec[h].end - s0 - 1;
-	size_t b = s0 + 1 + rnd((unsigned)len), z = b + rnd((unsigned)(v->sec[h].end - b));
-	/* the expected side: the side the diff starts from (staging) or ends
-	   on (the others), with the hunk's lines taken or put back */
-	int rev = mode != 0;
-	char *was = run("cd '%s' && git show :f.txt", repo), *wt = run("cat '%s/f.txt'", repo);
-	long a, c, na = 1, nc = 1;
-	const char *hd = v->pool.s + v->ln[s0].off;
-	CHECK(sscanf(hd, "@@ -%ld", &a) == 1);
-	const char *pc = strchr(hd + 3, '+');
-	CHECK(pc && sscanf(pc, "+%ld", &c) == 1);
-	const char *cm = strchr(hd + 3, ',');
-	if (cm && cm < pc) na = strtol(cm + 1, NULL, 10);
-	cm = strchr(pc, ',');
-	if (cm && cm < strstr(pc, " @@")) nc = strtol(cm + 1, NULL, 10);
-	const char *from = mode == 2 ? wt : was;
-	long st = rev ? c : a, cnt = rev ? nc : na;
-	if (cnt) st--;
-	Str want = { 0 };
-	size_t o0 = at_line(from, (int)st), o1 = at_line(from, (int)(st + cnt));
-	str_add(&want, from, o0);
-	for (size_t l = s0 + 1; l < v->sec[h].end; l++) {
-		const char *x = v->pool.s + v->ln[l].off;
-		size_t xn = v->ln[l].len;
-		int in = l >= b && l <= z;
-		char keep = rev ? '+' : '-', put_ = rev ? '-' : '+';
-		if (xn && (x[0] == ' ' || (x[0] == keep && !in) || (x[0] == put_ && in))) { str_add(&want, x + 1, xn - 1); str_add(&want, "\n", 1); }
+	char what[64];
+	snprintf(what, sizeof what, "case %d", i);
+	one_views(what, base, wt);
+	/* g.txt folded stays folded through the refreshes (magit-section-cache-visibility) */
+	int g = sec_file(&R()->st, sec_top(&R()->st, T_CHANGES), "g.txt");
+	if (g >= 0) { R()->cur = sec_vis_of(&R()->st, R()->st.sec[g].start); git_key(&e, KEY_TAB); settle(); }
+	for (int step = 0, f0 = fails; step < 3 && fails == f0; step++) {
+		Repo *r = R();
+		View *v = &r->st;
+		if (g >= 0 && ((g = sec_file(v, sec_top(v, T_CHANGES), "g.txt")) < 0 || !v->sec[g].hidden)) fail("one", what, "g.txt unfolded");
+		Chg before[512], after[512];
+		int nb = changes(v, "f.txt", before, 512);
+		int f = sec_file(v, sec_top(v, T_CHANGES), "f.txt");
+		if (f < 0) break;
+		/* where: 0 a line, 1 a hunk's heading, 2 the file's heading, 3 a selection */
+		int where = (int)rnd(4), key = "sux"[rnd(3)];
+		size_t b = v->sec[f].start, z = v->sec[f].end - 1;
+		if (where != 2) {
+			int h = f + 1 + 0, nh = 0, hs[64];
+			for (h = f + 1; h < v->sec[f].after && nh < 64; h = v->sec[h].after) hs[nh++] = h;
+			if (!nh) break;
+			h = hs[rnd((unsigned)nh)];
+			b = v->sec[h].start; z = v->sec[h].end - 1;
+			if (where != 1) {
+				b = v->sec[h].start + 1 + rnd((unsigned)(v->sec[h].end - v->sec[h].start - 1));
+				z = where == 0 ? b : b + rnd((unsigned)(v->sec[h].end - b));
+			}
+		}
+		/* the lines it selects, by their place among the changed lines */
+		int sel[512] = { 0 }, ci = 0, any = 0;
+		for (size_t l = v->sec[f].start; l < v->sec[f].end; l++) {
+			char g = sec_sign(v, l);
+			if (!v->ln[l].src || (g != '+' && g != '-')) continue;
+			sel[ci] = l >= b && l <= z && (where != 0 || l == b);
+			any |= sel[ci];
+			ci++;
+		}
+		r->cur = sec_vis_of(v, where == 3 ? z : b);
+		keys_visual(&e, where == 3 ? 'V' : 0, where == 3 ? sec_vis_of(v, b) : 0);
+		snprintf(what, sizeof what, "case %d step %d %c %s", i, step, key, (const char *[]){ "line", "hunk", "file", "lines" }[where]);
+		char *was = run("cd '%s' && '%s' --no-optional-locks diff --cached", repo, realgit), *wwas = run("cat '%s/f.txt'", repo);
+		char *vwas = strdup(v->text.s ? v->text.s : "");
+		e.msg[0] = 0;
+		git_key(&e, key);
+		if (git_prompt() == P_YN) git_key(&e, 'y');
+		settle();
+		char *now = run("cat '%s/f.txt'", repo), *idxnow = run("cd '%s' && '%s' --no-optional-locks diff --cached", repo, realgit);
+		/* magit-refresh-buffer deactivates the mark after a write; a key
+		   that did nothing leaves the selection to be changed */
+		if (e.ks.visual && (strcmp(was, idxnow) || strcmp(now, wwas))) fail("one", what, "Visual mode is still on after a write");
+		one_views(what, base, now);
+		int na = changes(&r->st, "f.txt", after, 512);
+		/* what each selected line becomes: x takes the unstaged ones
+		   away, or with none the staged ones */
+		int unst = 0, mixed = 0;
+		for (int k = 0; k < nb; k++) { unst |= sel[k] && before[k].mark == ' '; mixed |= before[k].mark == ' '; }
+		/* x on staged lines of a file with unstaged ones: magit-discard-apply
+		   reverts the index, then the work tree with --reject, which may
+		   keep it (a .rej beside): only the staged lines are known */
+		int loose = key == 'x' && !unst && mixed;
+		Chg want[512];
+		int nw = 0;
+		for (int k = 0; k < nb; k++) {
+			Chg c = before[k];
+			if (sel[k] || where == 2) {
+				if (key == 's') c.mark = 's';
+				else if (key == 'u') c.mark = ' ';
+				else if ((c.mark == ' ') == (unst != 0)) continue;
+			}
+			want[nw++] = c;
+		}
+		for (int k = 0; k < nw; k++)
+			for (const char *m = loose ? "s" : " s"; *m; m++)
+				if (net(want, nw, *m, want[k].text) != net(after, na, *m, want[k].text))
+					fail("one", what, "\"%s\" %s: %d net, the key should leave %d", want[k].text, *m == 's' ? "staged" : "unstaged",
+					     net(after, na, *m, want[k].text), net(want, nw, *m, want[k].text));
+		for (int k = 0; k < na && !loose; k++) {
+			int ok = 0;
+			for (int j = 0; j < nw && !ok; j++) ok = !strcmp(want[j].text, after[k].text);
+			if (!ok) fail("one", what, "\"%s\" is new", after[k].text);
+		}
+		if (!any && where != 2 && strcmp(was, idxnow) && key != 'x') fail("one", what, "nothing selected, the index changed");
+		if (!e.msg[0]) fail("one", what, "no message");
+		free(was); free(wwas); free(now); free(idxnow);
+		if (fails != f0)
+			fprintf(stderr, "base\n%s\nindex\n%s\nwork tree\n%s\nselected lines %zu-%zu of the view\n%s\nafter\n%s\n", base, idx, wt, b, z, vwas, r->st.text.s);
+		free(vwas);
+		if (fails != f0) break;
 	}
-	str_add(&want, from + o1, strlen(from + o1));
-	str_add(&want, "", 1);
-	unsigned down = rnd(2);
-	r->cur = sec_vis_of(v, down ? z : b);
-	keys_visual(&e, rnd(2) ? 'V' : 'v', sec_vis_of(v, down ? b : z));
-	git_key(&e, mode == 0 ? 's' : mode == 1 ? 'u' : 'x');
-	if (mode >= 2) git_key(&e, 'y');
-	settle();
-	keys_feed(&e, 'j', 0);                   /* keys' next key reads Visual back */
-	char *idx = run("cd '%s' && git show :f.txt", repo), *now = run("cat '%s/f.txt'", repo);
-	const char *wi = mode == 2 ? was : want.s, *ww = mode == 3 || mode == 2 ? want.s : wt;
-	static const char *const name[] = { "stage", "unstage", "discard", "discard staged" };
-	if (strcmp(idx, wi) || strcmp(now, ww) || e.ks.visual)
-		fail("region", name[mode], "lines %zu-%zu of hunk at %zu:\nbase\n%s\nmod\n%s\nindex\n%s\nwant\n%s\nwork tree\n%s\nwant\n%s\nvisual %d",
-		     b - s0, z - s0, s0, base, mod, idx, wi, now, ww, e.ks.visual);
-	free(was); free(wt); free(idx); free(now); str_free(&want);
 	git_free();
 }
 
-static void region_check(void)
+static void one_check(void)
 {
-	const char *sn = getenv("SEED"), *nn = getenv("GIT_REGION_N");
+	const char *sn = getenv("SEED"), *nn = getenv("GIT_ONE_N");
 	rng += sn ? strtoull(sn, NULL, 10) : 1;
-	int n = nn ? atoi(nn) : 100;
-	for (int i = 0; i < n && fails < 5; i++) region_case(i % 4);
+	int n = nn ? atoi(nn) : 60, f0 = fails;
+	for (int i = 0; i < n && fails - f0 < 5; i++) one_case(i);
 }
 #endif
 
@@ -948,7 +1299,9 @@ int main(void)
 #ifndef _WIN32
 		full_check();
 		top_check();
-		region_check();
+		one_check();
+		diff_region_check();
+		visual_check();
 #endif
 		unmerged_check();
 	}

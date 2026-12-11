@@ -11,6 +11,7 @@
 #include "git.h"
 #include "gitint.h"
 #include "keys.h"
+#include "grid.h"
 #include "text.h"
 
 static int linef(View *v, const char *a, const char *b, const char *c)
@@ -254,6 +255,8 @@ static void branch_of(Repo *r, const char *oid, Str *t)
 
 /* --- build ------------------------------------------------------------------- */
 
+/* the keys line: the one list's and the workflow's */
+
 int git_build_status(Repo *r)
 {
 	size_t was = cursor(r);
@@ -265,6 +268,11 @@ int git_build_status(Repo *r)
 	Str subj = { 0 }, t = { 0 }, recent = { 0 }, unpulled = { 0 };
 	int rc = -1;
 	view_clear(v);
+	view_free(&r->src);
+	if (sec_open(&r->src, T_STATUS, NULL, 0, 0) < 0
+	    || diffs(&r->src, T_UNSTAGED, "Unstaged changes:", &r->out[SLOT_DIFF], 0, b)
+	    || diffs(&r->src, T_STAGED, "Staged changes:", &r->out[SLOT_CACHED], 1, b)) goto out;
+	sec_close(&r->src);
 	if (sec_open(v, T_STATUS, NULL, 0, 0) < 0) goto out;
 	/* magit-insert-status-headers */
 	const Str *log = &r->out[SLOT_LOG];
@@ -313,10 +321,7 @@ int git_build_status(Repo *r)
 		                                  r->out[SLOT_DESCRIBE].n, 0, b)) goto out;
 	}
 body:
-	if (build_untracked(v, b)
-	    || diffs(v, T_UNSTAGED, "Unstaged changes:", &r->out[SLOT_DIFF], 0, b)
-	    || diffs(v, T_STAGED, "Staged changes:", &r->out[SLOT_CACHED], 1, b)
-	    || stashes(r, v)) goto out;
+	if (build_changes(v, &r->src, b) || stashes(r, v)) goto out;
 	char head[1024];
 	const char *up = b->upstream;
 	switch (r->logmode) {
@@ -343,9 +348,12 @@ body:
 	sec_close(v);
 	if (sec_render(v)) goto out;
 	if (!r->old.nln) {
-		/* magit-status-goto-initial-section: the section after the first */
-		int i = sec_at(v, 0), p = i >= 0 ? v->sec[i].parent : -1;
-		r->cur = p >= 0 && v->sec[i].after < v->sec[p].after ? sec_vis_of(v, v->sec[v->sec[i].after].start) : 0;
+		/* magit-status-goto-initial-section: the section after the first,
+		   past the keys; in the one list, its first file */
+		int i = sec_at(v, 0), p = i >= 0 ? v->sec[i].parent : -1, n = p >= 0 ? v->sec[i].after : -1;
+		if (n >= 0 && n < v->sec[p].after && v->sec[n].type == T_INFO) n = v->sec[n].after;
+		if (n >= 0 && n < v->sec[p].after && v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n++;
+		r->cur = n >= 0 && n < v->sec[p].after ? sec_vis_of(v, v->sec[n].start) : 0;
 	} else {
 		r->cur = git_successor(&r->old, was, v);
 		git_remark(r->bufnr, !git_ha, &r->old, v);
@@ -371,11 +379,26 @@ int git_on(int nr)
 	return e && nr && e->buf && e->buf->nr == nr;
 }
 
-/* every window on it gets the cursor line cur */
+/* the faces of a git buffer: its view's (sec_render) */
+static void view_faces(const Buf *b, size_t a, size_t z, unsigned char *f)
+{
+	const View *v = NULL;
+	for (Repo *r = git_repos; r && !v; r = r->next) {
+		if (r->bufnr == b->nr) v = &r->st;
+		for (Aux *x = r->aux; x && !v; x = x->next) if (x->bufnr == b->nr) v = &x->v;
+	}
+	for (size_t i = a; i < z; i++) f[i - a] = v && i < v->face.n ? (unsigned char)v->face.s[i] : FACE_NONE;
+}
+
+/* every window on it gets the cursor line cur; no line numbers, as
+   neogit's buffers, and magit's faces */
 void git_fill(int nr, View *v, size_t cur)
 {
 	Buf *b = git_buf(nr);
-	if (b) core_buf_fill(git_ed(), b, v->text.s, v->text.n, cur);
+	if (!b) return;
+	core_buf_fill(git_ed(), b, v->text.s, v->text.n, cur);
+	b->faces = view_faces;
+	b->nonumber = 1;
 }
 
 void git_show(Repo *r, View *v)

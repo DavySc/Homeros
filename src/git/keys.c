@@ -296,31 +296,7 @@ static int dtype(const Foc *f, int i)
 	return i > 0 ? f->v->sec[i].type : -1;
 }
 
-static int top(const View *v, int type)
-{
-	for (int i = 1; i < v->nsec; i = v->sec[i].after) if (v->sec[i].type == type) return i;
-	return -1;
-}
-
-/* the file section for path under top-level section t, or -1 */
-static int file_in(const View *v, int t, const char *path)
-{
-	if (t < 0) return -1;
-	for (int i = t + 1; i < v->sec[t].after; i = v->sec[i].after)
-		if (v->sec[i].type == T_FILE && !strcmp(sec_value(v, i), path)) return i;
-	return -1;
-}
-
 static int line_is(const View *v, size_t l, char c) { return v->ln[l].len && v->pool.s[v->ln[l].off] == c; }
-
-/* "@@ -a,b +c,d @@": a and c */
-static void hunk_starts(const View *v, int h, long *a, long *c)
-{
-	const char *s = v->pool.s + v->ln[v->sec[h].start].off;
-	const char *m = strchr(s, '-'), *p = strchr(s, '+');
-	*a = m ? strtol(m + 1, NULL, 10) : 0;
-	*c = p ? strtol(p + 1, NULL, 10) : 0;
-}
 
 /* The lines of a hunk the Visual selection holds (magit-apply-region),
    set by region(); re 0: whole hunks */
@@ -342,8 +318,8 @@ static int patch(const View *v, int h, int z, char op, Str *p)
 			const char *s = v->pool.s + v->ln[l].off;
 			size_t n = v->ln[l].len;
 			if (l == v->sec[k].start && !pseudo) {
-				long a, c;
-				hunk_starts(v, k, &a, &c);
+				long a, b, c, d;
+				sec_counts(sec_value(v, k), &a, &b, &c, &d);
 				if (k == h) off = c - a;
 				const char *pl = strchr(s, '+'), *e = pl + 1;
 				while (*e >= '0' && *e <= '9') e++;
@@ -459,7 +435,7 @@ static void do_stage_modified(Editor *e, Repo *r, const char *a)
 /* magit-stage-modified (S) */
 static void stage_modified(Editor *e, Repo *r)
 {
-	if (top(&r->st, T_STAGED) >= 0) confirm(e, r, do_stage_modified, "Stage all changes? (y or n) ");
+	if (sec_top(&r->src, T_STAGED) >= 0) confirm(e, r, do_stage_modified, "Stage all changes? (y or n) ");
 	else do_stage_modified(e, r, "");
 }
 
@@ -473,8 +449,8 @@ static void do_unstage_all(Editor *e, Repo *r, const char *a)
 /* magit-unstage-all (U) */
 static void unstage_all(Editor *e, Repo *r)
 {
-	if (top(&r->st, T_STAGED) < 0) { core_msg(e, "Nothing to unstage"); return; }
-	if (top(&r->st, T_UNSTAGED) >= 0 || top(&r->st, T_UNTRACKED) >= 0)
+	if (sec_top(&r->src, T_STAGED) < 0) { core_msg(e, "Nothing to unstage"); return; }
+	if (sec_top(&r->src, T_UNSTAGED) >= 0 || r->br.nuntracked)
 		confirm(e, r, do_unstage_all, "Unstage all changes? (y or n) ");
 	else do_unstage_all(e, r, "");
 }
@@ -505,6 +481,9 @@ static int pick(Editor *e, const Foc *f, int *t, int *d, int *s, int *z, Str *p)
 	return i;
 }
 
+static void one_stage(Editor *e, const Foc *f, int un);
+static void one_discard(Editor *e, const Foc *f);
+
 /* magit-stage (s on a change; un 0) and magit-unstage (u; un 1), else
    magit-stage-files and magit-unstage-files */
 static void stage(Editor *e, const Foc *f, int un)
@@ -513,6 +492,7 @@ static void stage(Editor *e, const Foc *f, int un)
 	Str p = { 0 }, in = { 0 };
 	int t, d, s, z, from = un ? T_STAGED : T_UNSTAGED;
 	pick(e, f, &t, &d, &s, &z, &p);
+	if (d == T_CHANGES || t == T_CHANGES) { str_free(&p); one_stage(e, f, un); return; }
 	if (t != T_FILE && t != T_HUNK && t != from && (un || t != T_UNTRACKED))
 		ask(e, f->r, P_TEXT, un ? unstage_paths : stage_paths, "[comma-separated list] %stage file,s: ", un ? "Uns" : "S");
 	else if (d == T_UNTRACKED && un) core_msg(e, "Cannot unstage untracked changes");
@@ -528,7 +508,7 @@ static void stage(Editor *e, const Foc *f, int un)
 	} else if (d == T_UNSTAGED) {
 		/* magit-unstage-intent: files added with --intent-to-add */
 		for (size_t k = 0; t == T_FILE && k < p.n; k += strlen(p.s + k) + 1)
-			if (file_in(&f->r->st, top(&f->r->st, T_STAGED), p.s + k) >= 0) str_add(&in, p.s + k, strlen(p.s + k) + 1);
+			if (sec_file(&f->r->src, sec_top(&f->r->src, T_STAGED), p.s + k) >= 0) str_add(&in, p.s + k, strlen(p.s + k) + 1);
 		if (in.n) { wpaths(unstage_cmd(f->r), &in); wsend(f->r, f, NULL); }
 		else core_msg(e, "Already unstaged");
 	} else if (d == T_STAGED) core_msg(e, "Already staged");
@@ -551,11 +531,11 @@ static void discard_next(Editor *e, Repo *r);
 /* magit-discard-apply for whole files under section t of the view */
 static void discard_apply_files(Repo *r, int t, const Str *paths)
 {
-	const View *v = &r->st;
+	const View *v = &r->src;
 	for (size_t i = 0; i < paths->n; i += strlen(paths->s + i) + 1) {
-		int fs = file_in(v, top(v, t), paths->s + i);
+		int fs = sec_file(v, sec_top(v, t), paths->s + i);
 		if (fs < 0 || fs + 1 >= v->sec[fs].after) continue;
-		if (t == T_STAGED && file_in(v, top(v, T_UNSTAGED), paths->s + i) >= 0) {
+		if (t == T_STAGED && sec_file(v, sec_top(v, T_UNSTAGED), paths->s + i) >= 0) {
 			apply(v, fs + 1, v->sec[fs].after, "--reverse", "--cached");
 			apply(v, fs + 1, v->sec[fs].after, "--reverse", "--reject");
 		} else apply(v, fs + 1, v->sec[fs].after, "--reverse", t == T_STAGED ? "--index" : NULL);
@@ -675,7 +655,7 @@ static void discard_hunk(Editor *e, Repo *r, const char *a)
 	if (t != T_HUNK) return;
 	const char *file = sec_value(v, v->sec[i].parent);
 	if (d == T_UNSTAGED) apply(v, s, z, "--reverse", NULL);
-	else if (file_in(&r->st, top(&r->st, T_UNSTAGED), file) >= 0) {
+	else if (sec_file(&r->src, sec_top(&r->src, T_UNSTAGED), file) >= 0) {
 		apply(v, s, z, "--reverse", "--cached");
 		apply(v, s, z, "--reverse", "--reject");
 	} else apply(v, s, z, "--reverse", "--index");
@@ -691,6 +671,7 @@ static void discard(Editor *e, const Foc *f)
 	Str p = { 0 };
 	int t, d, s, z, n = 0, i = pick(e, f, &t, &d, &s, &z, &p);
 	if (t == T_STASH) stash_drop(e, f);
+	else if (d == T_CHANGES || t == T_CHANGES) one_discard(e, f);
 	else if (t != T_FILE && t != T_HUNK && t != T_UNSTAGED && t != T_STAGED && t != T_UNTRACKED)
 		core_msg(e, "There is no thing at point that could be deleted");
 	else if (d != T_UNSTAGED && d != T_STAGED && d != T_UNTRACKED) core_msg(e, "Cannot discard committed changes");
@@ -704,6 +685,170 @@ static void discard(Editor *e, const Foc *f)
 		else if (line_is(v, v->sec[i].start, '@')) confirm(e, f->r, discard_hunk, "Discard hunk? (y or n) ");
 	}
 	str_free(&p);
+}
+
+/* --- the one list (Davy, 2026-12-11: every change once, direct) -------------------- */
+
+/* What s, u and x act on in the one list: the lines [*b, *e] of st (the
+   Visual selection, else the line at point; a hunk's heading: its lines),
+   or, when they hold a file's heading or a mode change or rename, the
+   files (paths into p, each with its NUL; 1 then).  -1: nothing there. */
+static int one_pick(Editor *e, const Foc *f, size_t *b, size_t *z, Str *p)
+{
+	const View *v = f->v;
+	size_t c = cur_get(e, f), a = e->ks.visual ? e->ks.vline : c;
+	if (c >= v->nvis || a >= v->nvis) return -1;
+	*b = v->vis[a < c ? a : c]; *z = v->vis[a < c ? c : a];
+	int i = sec_at(v, *b);
+	if (i < 0) return -1;
+	if (v->sec[i].type == T_CHANGES) {
+		/* its heading: every file */
+		for (int k = i + 1; k < v->sec[i].after; k = v->sec[k].after)
+			if (v->sec[k].type == T_FILE) str_add(p, sec_value(v, k), strlen(sec_value(v, k)) + 1);
+		return 1;
+	}
+	if (!e->ks.visual && v->sec[i].type == T_HUNK && v->sec[i].start == *b) { *b += 1; *z = v->sec[i].end - 1; }
+	int files = 0;
+	for (size_t l = *b; l <= *z; l++) {
+		int k = sec_at(v, l);
+		const Line *ln = &v->ln[l];
+		files |= k >= 0 && (v->sec[k].type == T_FILE
+		         || (v->sec[k].type == T_HUNK && ln->src && !line_is(&f->r->src, f->r->src.sec[sec_at(&f->r->src, ln->src - 1)].start, '@')));
+	}
+	if (!files) return 0;
+	for (size_t l = *b; l <= *z; l++) {
+		int k = sec_at(v, l);
+		while (k >= 0 && v->sec[k].type != T_FILE) k = v->sec[k].parent;
+		if (k >= 0 && (!p->n || strcmp(p->s + p->n - strlen(sec_value(v, k)) - 1, sec_value(v, k))))
+			str_add(p, sec_value(v, k), strlen(sec_value(v, k)) + 1);
+	}
+	return 1;
+}
+
+/* the diff lines of top t (T_UNSTAGED or T_STAGED) that st's lines [b, z]
+   show, as src's hunks [*h, *hz) and the selection rb..re of patch();
+   how many changed lines, 0 none */
+static int one_lines(const Repo *r, size_t b, size_t z, int t, int *h, int *hz)
+{
+	const View *v = &r->st, *s = &r->src;
+	int n = 0;
+	for (size_t l = b; l <= z; l++) {
+		size_t x = v->ln[l].src;
+		if (!x--) continue;
+		int k = sec_at(s, x);
+		if (k < 0 || s->sec[s->sec[k].parent].parent < 0 || s->sec[s->sec[s->sec[k].parent].parent].type != t
+		    || (!line_is(s, x, '+') && !line_is(s, x, '-'))) continue;
+		if (!n++) { rb = x; *h = k; }
+		re = x; *hz = s->sec[k].after;
+	}
+	return n;
+}
+
+/* "2 lines of a.c", "a.c", "3 files" */
+static void what(char *out, size_t n, int lines, const Str *p, const char *file)
+{
+	int nf = 0;
+	for (size_t k = 0; k < p->n; k += strlen(p->s + k) + 1) nf++;
+	if (lines) snprintf(out, n, "%d line%s of %s", lines, lines > 1 ? "s" : "", file);
+	else if (nf == 1) snprintf(out, n, "%s", p->s);
+	else snprintf(out, n, "%d files", nf);
+}
+
+/* s (un 0) and u (un 1) in the one list */
+static void one_stage(Editor *e, const Foc *f, int un)
+{
+	Repo *r = f->r;
+	const View *src = &r->src;
+	Str p = { 0 }, q = { 0 };
+	size_t b, z;
+	int h = 0, hz = 0, m = one_pick(e, f, &b, &z, &p), tu = sec_top(src, T_UNSTAGED), ts = sec_top(src, T_STAGED);
+	char ok[96], w[80];
+	if (m < 0) core_msg(e, "Nothing to %sstage here", un ? "un" : "");
+	else if (m) {
+		/* the files with something to move: git add takes the work tree's
+		   (an untracked file, a deletion too), git reset puts back HEAD's */
+		for (size_t k = 0; k < p.n; k += strlen(p.s + k) + 1) {
+			const char *x = p.s + k;
+			int fu = sec_file(src, tu, x), in = un ? sec_file(src, ts, x) >= 0
+				|| (fu >= 0 && strstr(src->pool.s + src->ln[src->sec[fu].start].off, "new file") == src->pool.s + src->ln[src->sec[fu].start].off)
+				: fu >= 0 || sec_file(src, ts, x) < 0;
+			if (in) str_add(&q, x, strlen(x) + 1);
+		}
+		if (!q.n) core_msg(e, un ? "Already unstaged" : "Already staged");
+		else {
+			wpaths(un ? unstage_cmd(r) : wgit("add", "--", NULL), &q);
+			what(w, sizeof w, 0, &q, NULL);
+			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);
+			wsend(r, f, ok);
+		}
+	} else {
+		int n = one_lines(r, b, z, un ? T_STAGED : T_UNSTAGED, &h, &hz);
+		if (!n) core_msg(e, one_lines(r, b, z, un ? T_UNSTAGED : T_STAGED, &h, &hz) ? (un ? "Already unstaged" : "Already staged")
+		                                                                     : "No change here");
+		else {
+			const char *file = sec_value(src, src->sec[h].parent);
+			if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--cached", un ? "--cached" : NULL))) goto out;
+			what(w, sizeof w, n, &p, file);
+			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);
+			wsend(r, f, ok);
+		}
+	}
+out:
+	re = 0;
+	str_free(&p); str_free(&q);
+}
+
+static struct { size_t b, z; Foc f; } X;
+
+/* the answer to x on lines: the unstaged ones go back to the index's;
+   with none, the staged ones go back to HEAD's (magit-discard-apply) */
+static void one_discard_lines(Editor *e, Repo *r, const char *a)
+{
+	(void)a;
+	const View *src = &r->src;
+	int h = 0, hz = 0, n = one_lines(r, X.b, X.z, T_UNSTAGED, &h, &hz);
+	char ok[96], w[80];
+	Str none = { 0 };
+	if (n) apply(src, h, hz, "--reverse", NULL);
+	else {
+		n = one_lines(r, X.b, X.z, T_STAGED, &h, &hz);
+		const char *file = sec_value(src, src->sec[h].parent);
+		if (sec_file(src, sec_top(src, T_UNSTAGED), file) >= 0) {
+			apply(src, h, hz, "--reverse", "--cached");
+			apply(src, h, hz, "--reverse", "--reject");
+		} else apply(src, h, hz, "--reverse", "--index");
+	}
+	what(w, sizeof w, n, &none, sec_value(src, src->sec[h].parent));
+	snprintf(ok, sizeof ok, "Discarded %s", w);
+	re = 0;
+	wsend(r, &X.f, ok);
+	(void)e;
+}
+
+/* x in the one list: the files as magit-discard-files, unstaged changes
+   first (a file staged whole: its staged ones); lines after a question */
+static void one_discard(Editor *e, const Foc *f)
+{
+	const View *src = &f->r->src;
+	Str p = { 0 }, q = { 0 };
+	int h, hz, m = one_pick(e, f, &X.b, &X.z, &p), tu = sec_top(src, T_UNSTAGED), ts = sec_top(src, T_STAGED);
+	if (m < 0) core_msg(e, "There is no thing at point that could be deleted");
+	else if (m) {
+		int unst = 0;
+		for (size_t k = 0; k < p.n; k += strlen(p.s + k) + 1) unst |= sec_file(src, ts, p.s + k) < 0 || sec_file(src, tu, p.s + k) >= 0;
+		for (size_t k = 0; k < p.n; k += strlen(p.s + k) + 1)
+			if (!unst || sec_file(src, ts, p.s + k) < 0 || sec_file(src, tu, p.s + k) >= 0) str_add(&q, p.s + k, strlen(p.s + k) + 1);
+		discard_files(e, f, unst ? T_UNSTAGED : T_STAGED, &q);
+	} else {
+		int n = one_lines(f->r, X.b, X.z, T_UNSTAGED, &h, &hz), st = !n;
+		if (!n) n = one_lines(f->r, X.b, X.z, T_STAGED, &h, &hz);
+		re = 0;
+		X.f = *f;
+		if (!n) core_msg(e, "No change here");
+		else confirm(e, f->r, one_discard_lines, "Discard %d %sline%s of %s? (y or n) ", n, st ? "staged " : "", n > 1 ? "s" : "",
+		             sec_value(src, src->sec[h].parent));
+	}
+	str_free(&p); str_free(&q);
 }
 
 /* --- the log and diff buffers -------------------------------------------------- */
@@ -808,6 +953,7 @@ static void aux_open(Editor *e, Repo *r, int type, int dt, Cmd *c)
 		if (core_edit_file(e, "", 0)) { if (split) core_close(e, 1); return; }
 		a->bufnr = e->buf->nr;
 		a->split = split;
+		e->buf->status = type == T_LOG ? "git log" : dt == T_COMMIT ? "git commit" : dt == T_STASH ? "git stash" : "git diff";
 	}
 	git_aux_fill(a);
 }
@@ -881,9 +1027,8 @@ static void bury(Editor *e, const Foc *f)
 
 /* magit-diff-visit-file's target: the file of the section at visible line
    vis and its line there (magit-diff-hunk-line); 0, or -1 if no file */
-int git_visit_target(const View *v, size_t vis, int dt, char *rel, size_t nrel, size_t *line)
+int git_visit_target(const View *v, size_t vis, char *rel, size_t nrel, size_t *line)
 {
-	(void)dt;
 	if (vis >= v->nvis) return -1;
 	size_t l = v->vis[vis];
 	int i = sec_at(v, l);
@@ -895,9 +1040,20 @@ int git_visit_target(const View *v, size_t vis, int dt, char *rel, size_t nrel, 
 	size_t n = strlen(rel);
 	if (n && rel[n - 1] == '/') rel[n - 1] = 0;
 	*line = 0;
+	int top = i;
+	while (top > 0 && v->sec[top].parent > 0) top = v->sec[top].parent;
+	if (h >= 0 && v->sec[top].type == T_CHANGES) {
+		/* the one list: the work tree's line kept when it was built; on a
+		   heading, its first change's */
+		size_t t = l;
+		if (t <= v->sec[h].start)
+			for (t = v->sec[h].start + 1; t + 1 < v->sec[h].end && !strchr("+-", sec_sign(v, t)); t++) {}
+		*line = v->ln[t].wl ? v->ln[t].wl - 1 : 0;
+		return 0;
+	}
 	if (h < 0 || !line_is(v, v->sec[h].start, '@')) return 0;
-	long a, c;
-	hunk_starts(v, h, &a, &c);
+	long a, b, c, d;
+	sec_counts(sec_value(v, h), &a, &b, &c, &d);
 	size_t t = l, s = v->sec[h].start + 1;
 	if (t < s || h != i) {
 		/* on a heading: the first changed line */
@@ -919,7 +1075,7 @@ static void visit(Editor *e, const Foc *f)
 	if (t == T_STASH) { show_open(e, f->r, sec_value(v, i), 1); return; }
 	char rel[PATH_MAX], path[PATH_MAX * 2];
 	size_t line;
-	if (git_visit_target(v, cur_get(e, f), dtype(f, i), rel, sizeof rel, &line)) {
+	if (git_visit_target(v, cur_get(e, f), rel, sizeof rel, &line)) {
 		core_msg(e, "There is no thing at point that could be visited");
 		return;
 	}
@@ -1217,13 +1373,28 @@ static int g_key(Editor *e, const Foc *f, int k)
 	}
 	case 'r': case 'R': refresh(f); break;
 	case 'z': jump(e, f, T_STASHES, "Stashes"); break;
-	case 'n': jump(e, f, T_UNTRACKED, "Untracked files"); break;
-	case 'u': jump(e, f, T_UNSTAGED, "Unstaged changes"); break;
-	case 's': jump(e, f, T_STAGED, "Staged changes"); break;
+	case 'n': case 'u': case 's': jump(e, f, T_CHANGES, "Changes"); break;
 	case 't': core_msg(e, "Section \"Tracked files\" wasn't found"); break;
 	}
 	return 1;
 }
+
+/* ? : every key, in a float (magit-dispatch, as a list) */
+static const char HELP[] =
+	"Each key acts on what is under the cursor: a line, a hunk (on its @@\n"
+	"line), a file (on its name), or the lines selected with V.\n"
+	"\n"
+	"s      stage                    S      stage every tracked file\n"
+	"u      unstage                  U      unstage everything\n"
+	"x      discard (asks first)     Enter  open the file at that line\n"
+	"Tab    fold or unfold           C-j    next section (C-k previous)\n"
+	"c      commit...                b      branch...\n"
+	"z      stash...                 l      log...\n"
+	"d      diff...                  f F p  fetch... pull... push...\n"
+	"g r    refresh                  q      close\n"
+	"\n"
+	"A key with ... asks for a second key, listed at the bottom.\n"
+	"\xe2\x9c\x93 a staged line   \xe2\x97\x90 a file partly staged   \xe2\x97\x8b nothing staged";
 
 int git_key(Editor *e, int k)
 {
@@ -1267,6 +1438,7 @@ int git_key(Editor *e, int k)
 	case 'f': popup(e, &f, &FETCH); return 1;
 	case 'F': popup(e, &f, &PULL); return 1;
 	case 'p': popup(e, &f, &PUSH); return 1;
+	case '?': core_float(e, HELP, sizeof HELP - 1, 0, NULL); return 1;
 	}
 	return !vim_key(k);
 }
@@ -1417,15 +1589,15 @@ static int hunk_leader(Editor *e, int k)
 		return 0;
 	}
 	/* gitsigns' stage_hunk and reset_hunk: the block of signs under the cursor */
-	int fs = file_in(&r->st, top(&r->st, T_UNSTAGED), o->rel);
+	int fs = sec_file(&r->src, sec_top(&r->src, T_UNSTAGED), o->rel);
 	Blk bk;
-	if (fs < 0 || (k != 's' && k != 'r') || !block_at(&r->st, fs, (long)e->win->line + 1, &bk)) {
+	if (fs < 0 || (k != 's' && k != 'r') || !block_at(&r->src, fs, (long)e->win->line + 1, &bk)) {
 		core_msg(e, "No hunk under the cursor");
 		return -1;
 	}
-	if (!strncmp(r->st.pool.s + r->st.sec[fs].aux, "diff --cc", 9)) { core_msg(e, "No hunk under the cursor"); return -1; }
+	if (!strncmp(r->src.pool.s + r->src.sec[fs].aux, "diff --cc", 9)) { core_msg(e, "No hunk under the cursor"); return -1; }
 	Cmd *c = wgit("apply", k == 's' ? "--cached" : "--reverse", "-p0", "--unidiff-zero", "-", NULL);
-	if (!c || block_patch(&r->st, fs, &bk, k == 's', &c->in)) { git_write_free(&W); return -1; }
+	if (!c || block_patch(&r->src, fs, &bk, k == 's', &c->in)) { git_write_free(&W); return -1; }
 	if (k == 's') { staged_last.n = 0; str_add(&staged_last, c->in.s, c->in.n); }
 	wsend(r, &f, NULL);
 	return 0;
@@ -1504,8 +1676,8 @@ static int sfile(const Buf *b)
 		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1; sch = 0;
 		if (!scr || !o->rel) return -1;
 		scgen = scr->gen;
-		const View *v = &scr->st;
-		scfs = file_in(v, top(v, T_UNSTAGED), o->rel);
+		const View *v = &scr->src;
+		scfs = sec_file(v, sec_top(v, T_UNSTAGED), o->rel);
 		for (int h = scfs + 1; scfs >= 0 && h < v->sec[scfs].after; h = v->sec[h].after) sch |= line_is(v, v->sec[h].start, '@');
 	}
 	return scfs;
@@ -1514,7 +1686,7 @@ static int sfile(const Buf *b)
 int git_sign(const Buf *b, size_t l)
 {
 	Blk bk;
-	return sfile(b) < 0 ? 0 : block_at(&scr->st, scfs, (long)l + 1, &bk);
+	return sfile(b) < 0 ? 0 : block_at(&scr->src, scfs, (long)l + 1, &bk);
 }
 
 int git_signs(const Buf *b) { sfile(b); return sch; }
@@ -1556,6 +1728,9 @@ int git_status(Editor *e, const char *dir)
 	else {
 		if (core_edit_file(e, "", 0)) return -1;
 		r->bufnr = e->buf->nr;
+		const char *base = strrchr(r->top, '/');
+		snprintf(r->name, sizeof r->name, "git: %s", base ? base + 1 : r->top);
+		e->buf->status = r->name;
 		if (r->st.nvis) git_fill(r->bufnr, &r->st, r->cur);
 	}
 	r->dirty = 1;                      /* magit-status refreshes the buffer */
