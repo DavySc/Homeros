@@ -18,6 +18,7 @@
 #include "file.h"
 #include "loop.h"
 #include "state.h"
+#include "str.h"
 
 enum { SYNC_MS = 1000 };   /* DESIGN.md: fsync at most once per second */
 static const char MAGIC[8] = { 'h', 'o', 'm', 'e', 'r', 'o', 's', 1 };
@@ -31,13 +32,6 @@ struct Journal {
 	char name[PATH_MAX], file[PATH_MAX];
 };
 
-/* FNV-1a, 32 bits: finds a torn tail, not an attacker */
-static uint32_t sum(uint32_t h, const void *p, size_t n)
-{
-	for (size_t i = 0; i < n; i++) h = (h ^ ((const unsigned char *)p)[i]) * 16777619u;
-	return h;
-}
-#define SUM0 2166136261u
 
 int file_same(const FileId *a, const FileId *b)
 {
@@ -50,7 +44,7 @@ typedef struct iovec Piece;   /* iov_base, iov_len */
 
 static uint32_t sums(uint32_t h, const Piece *v, int k)
 {
-	for (int i = 0; i < k; i++) h = sum(h, v[i].iov_base, v[i].iov_len);
+	for (int i = 0; i < k; i++) h = str_hash(h, v[i].iov_base, v[i].iov_len);
 	return h;
 }
 
@@ -103,7 +97,7 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 	const char *base = r.p;
 	r.p += len; r.n -= (size_t)len;
 	take(&r, &s, 4);
-	if (!r.ok || s != sum(SUM0, b, (size_t)(r.p - 4 - b))) return 0;
+	if (!r.ok || s != str_hash(STR_HASH0, b, (size_t)(r.p - 4 - b))) return 0;
 	if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
 	if (!(*t = text_new(base, (size_t)len))) return -1;
 	*id = (FileId){ (int)f[0], f[1], f[2], f[3], mt };
@@ -118,7 +112,7 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 		const char *ins = r.p;
 		r.p += e[2]; r.n -= (size_t)e[2];
 		take(&r, &s, 4);
-		if (!r.ok || s != sum(SUM0, at, (size_t)(r.p - 4 - at))) return 0;
+		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
 		/* a whole record that does not apply ends the journal like a torn
 		   one: only a bug writes it, and refusing it would keep the file
 		   without a journal for good */
@@ -176,7 +170,7 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	uint64_t n = text_len(t);
 	Piece head[] = { PIECE(MAGIC, 8), PIECE(&pl, 8), PIECE(j->file, pl), PIECE(f, sizeof f),
 	                 PIECE(&mt, 8), PIECE(&st, 4), PIECE(&n, 8) };
-	uint32_t h = sums(SUM0, head, 7);
+	uint32_t h = sums(STR_HASH0, head, 7);
 	char b[1 << 16];
 	if (ftruncate(j->fd, 0)) return -1;
 	if (append(j, head, 7)) goto fail;
@@ -206,7 +200,7 @@ int journal_edit(Journal *j, size_t pos, size_t ndel, const char *ins, size_t ni
 	   wrong text, so it waits for journal_base */
 	if (!j->based) { errno = EINVAL; return -1; }
 	Piece v[] = { PIECE(e, sizeof e), PIECE(&st, 4), PIECE(ins, nins), PIECE(&h, 4) };
-	h = sums(SUM0, v, 3);
+	h = sums(STR_HASH0, v, 3);
 	if (!append(j, v, 4)) return 0;
 	/* the change is not in the journal, so later ones would replay onto the
 	   wrong text: the next change writes a new base instead */

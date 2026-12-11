@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.3 */
 /* SQL buffers in the editor (sql.h) against the test servers (see
    test_sql.c): F5 on the whole buffer and on a selection, GO batches and
    GO n, the grids then their messages, Alt+Break, the
@@ -8,7 +9,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef _WIN32   /* src/sql/check.sh builds it for Windows */
+#ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
 #include <direct.h>
 #define mkdir(p, m) _mkdir(p)
 #define setenv(k, v, o) _putenv_s(k, v)
@@ -45,6 +46,23 @@ static const char *until(const char *s)
 	for (int i = 0; i < 3000 && !strstr(results(), s); i++) loop_once(10);
 	if (!strstr(res, s)) fprintf(stderr, "results:\n%s\nwant: %s\n", res, s);
 	return res;
+}
+
+/* Enter on the results' first line holding s, down lines below it: what sql_key says */
+static int enter_at(const char *s, size_t down)
+{
+	const char *m = strstr(results(), s);
+	Win *w = e.wins;
+	while (w && !w->buf->nonumber) w = w->next;
+	if (!m || !w || core_win_goto(&e, 'w', core_buf_shown(&e, w->buf->nr))) return -1;
+	core_goto(&e, text_line_of(w->buf->text, text_len(w->buf->text) - strlen(res) + (size_t)(m - res)) + down, 0);
+	return sql_key(&e, KEY_ENTER);
+}
+
+static const char *text_of(const Buf *b)   /* b's text, its first 64 KB */
+{
+	static char t[1 << 16];
+	return t[text_read(b->text, 0, t, sizeof t - 1)] = 0, t;
 }
 
 static void typed(const char *s)   /* keys as main.c gives them */
@@ -185,6 +203,30 @@ int main(void)
 	/* SPC r closes the results and opens them again, the cursor staying in the query */
 	CHECK(!sql_results(&e) && nwins() == 1 && !e.buf->nonumber);
 	CHECK(!sql_results(&e) && nwins() == 2 && !e.buf->nonumber);
+	/* results in another frame: F5 writes there, the cursor and the frame
+	   stay (Davy, 2026-12-06); SPC r still shows them here */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_win_to_tab(&e, 0) && e.tab != e.tabs);
+	core_tab_enter(&e, e.tabs);
+	Buf *q = e.buf, *r = e.tabs->next->wins->buf;
+	CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r->text));
+	core_tab_enter(&e, e.tabs->next);
+	CHECK(strstr(until("Completion time"), one("two", "2")) && e.tabs->next->wins->buf == r);
+	core_tab_enter(&e, e.tabs);
+	CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs->next));
+	/* the results a frame's second window; the terminal's tab pages are not
+	   seen at once, so there F5 splits here; another frame on another
+	   buffer does not count */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_win_to_tab(&e, 0) && !core_new(&e, 0) && !core_win_move(&e, 'r', 1) && e.wins->next->buf == r);
+	core_tab_enter(&e, e.tabs);
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q);
+	core_tab_enter(&e, e.tabs->next);
+	CHECK(strstr(until("Completion time"), one("two", "2")));
+	core_tab_enter(&e, e.tabs);
+	e.tabline = 1;
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")));
+	e.tabline = 0;
+	CHECK(!core_tabclose(&e, e.tabs->next) && !core_tabnew(&e, "") && (core_tab_enter(&e, e.tabs), !core_win_goto(&e, 'w', 2)) && !core_close(&e, 0));
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == q && strstr(until("Completion time"), one("two", "2")) && !core_tabclose(&e, e.tabs->next));
 	/* Alt+Break: the run ends, SSMS's line, and the connection runs the next */
 	put("ms/b.sql", "select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/b.sql", 0) && sql_key(&e, KEY_F5) == 1);
@@ -203,7 +245,106 @@ int main(void)
 	put("pg/d.sql", "select 'pg' as x; select 1/0\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\nERROR 22012: division by zero\n"));
-	CHECK(!sql_connect(&e, "ms") && strstr(e.msg, "ms"));
+	/* Enter on an error: the line the server names, counted from its batch's
+	   first; Postgres's position in characters, not bytes; a procedure's
+	   line is its own */
+	put("pg/p.sql", "select '\xc3\xa9' as x;\nselect nosuch\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/p.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)"));
+	q = e.buf;
+	CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7 && !sql_disconnect(&e));   /* Windows's loop watches 64 at most */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)"));   /* EXPLAIN's prefix not counted */
+	CHECK(enter_at("(at character 8)", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 25)") && !sql_disconnect(&e));   /* F5 after it: nothing taken off */
+	put("ms/m.sql", "print 'Msg 1, Level 1, State 1, Line 3'\nselect 1 as a\ngo\n\nselect 2 as b\nselect * from [nosuch, Line 9 (at character 3)]\ngo\ncreate procedure #p as select 1/0\ngo\nexec #p\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Msg 208, Level 16, State 1, Line 3\n"));
+	q = e.buf;
+	CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0);
+	CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") && enter_at("Msg 8134", 0) == 1 && strstr(e.msg, "procedure") && e.buf != q);
+	CHECK(enter_at("(1 row)", 0) == 0 && enter_at("Msg 1, Level", 0) == 0);   /* not an error's line: a PRINT's */
+	CHECK(!core_only(&e) && enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && nwins() == 1);   /* the query shown nowhere: this window */
+	core_goto(&e, 3, 0);   /* a later run's batches, not the last run's */
+	keys_visual(&e, 'V', 5);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Line 3\n") && !strstr(res, "Msg 1, Level"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disconnect(&e));
+	/* an error that is its batch's first line; the query's own window
+	   before the previous one; with the query gone Enter is not taken */
+	put("ms/m2.sql", "print 'a'\ngo\nselect * from nosuch\ngo\nraiserror('x\ny (at character 3)', 16, 1)\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/m2.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "a\nMsg 208"));
+	q = e.buf;
+	CHECK(enter_at("y (at character 3)", 0) == 0);   /* Postgres's form, SQL Server's error */
+	CHECK(!core_win_goto(&e, 'w', 2) && !core_new(&e, 0) && nwins() == 3);   /* a scratch window below the results: the previous one */
+	CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->next->next->buf != q);
+	CHECK(!core_win_goto(&e, 'w', 3) && !core_close(&e, 1) && !core_buf_delete(&e, q->nr, 1) && nwins() == 1 && enter_at("Msg 208", 0) == 0 && !sql_disconnect(&e));
+	/* SPC l: the selection's estimated plan as a tree, nothing run (SSMS's
+	   Ctrl+L); SPC L: F5 brings the actual plan too (Ctrl+M), the grid as
+	   it was; a cancel still turns the plans off */
+	put("ms/pl.sql", "create table ##pl (a int)\ninsert ##pl values (1)\ngo\nupdate ##pl set a = 2\nselect a from ##pl\n"
+		"select top 3000000 a.object_id from sys.all_objects a, sys.all_objects b, sys.all_objects c\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pl.sql", 0));
+	core_goto(&e, 0, 0), keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 3, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && !strstr(res, "affected"));
+	CHECK(strstr(res, "\nupdate ##pl set a = 2\nCost  Est rows  Operator\n  0%         1  UPDATE\n") && strstr(res, "Table Update (Update)  [##pl]\n") && strstr(res, "Query 2: ") && strstr(res, "\n100%         1    Table Scan  [##pl]\n") && !strstr(res, "100%         1    Table Update"));   /* an operator's own cost */
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the UPDATE did not run */
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 3, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "actual plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(1 row affected)") && strstr(res, "\n1 \xe2\x94\x82 2\n"));
+	CHECK(strstr(res, "Cost  Est rows  Act rows  Operator\n") && strstr(res, "Table Scan  [##pl]\n") && !strstr(res, "Showplan"));
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 5, 0), keys_visual(&e, 'V', 5);
+	CHECK(sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 20; i++) loop_once(10);
+	CHECK(sql_key(&e, KEY_BREAK) == 1 && until("cancelled by user"));
+	for (int i = 0; i < 300 && !strstr(e.wins->next->buf->status, "canceled"); i++) loop_once(10);
+	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "Query 1:"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_disconnect(&e));
+	/* SPC l runs nothing however the run starts or ends (PR 230's review):
+	   the run a :Declare prompt's answer starts; one after a drop mid-run,
+	   whose SET the new login never saw; on PostgreSQL, refused */
+	put("ms/pd.sql", "select @v as v\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pd.sql", 0) && !sql_plan(&e, 0) && e.mode == MODE_CMDLINE);
+	typed("int = 5\r");
+	CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 5\n") && !sql_disconnect(&e));
+	static char pe[200 * 12 + 19];
+	for (int i = 0; i < 200; i++) memcpy(pe + 12 * i, "select 1\ngo\n", 12);
+	put("ms/pe.sql", strcpy(pe + 2400, "select 7 as seven\n") - 2400, 0600);
+	CHECK(!core_edit_file(&e, "ms/pe.sql", 0) && !sql_plan(&e, 0) && until("Query 1:") && !sql_disconnect(&e));
+	core_goto(&e, 400, 0), keys_visual(&e, 'V', 400);
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 7\n"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_disconnect(&e));
+	/* PostgreSQL (pgAdmin's EXPLAIN, JSON): SPC l explains each statement
+	   in a transaction rolled back, nothing run; SPC L: F5 brings ANALYZE's
+	   plan, its changes rolled back (Davy, 2026-12-06), in a savepoint
+	   inside a transaction already open; in a failed one left as it is */
+	CHECK(strstr(f5("pg/p0.sql", "drop table if exists hpl; create table hpl (a int); insert into hpl values (1)\n"), "Completion") && !sql_disconnect(&e));
+	put("pg/pl.sql", "update hpl set a = a + 1;\nselect a from hpl where a > 0;\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Total cost ") && !strstr(res, "Query 3"));
+	CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !strstr(res, "EXPLAIN") && strstr(res, "ModifyTable (Update)  hpl\n") && strstr(res, "Query 2: ") && strstr(res, "Seq Scan  hpl\n") && !strstr(res, "BEGIN") && !strstr(res, "ROLLBACK"));
+	core_goto(&e, 1, 16), keys_visual(&e, 'v', 1);   /* the selection's statements only, cut to it */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr(res, "\nselect a from hpl\nCost") && !strstr(res, "Query 2"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "rolled back") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !sql_disconnect(&e));
+	CHECK(strstr(f5("pg/p1.sql", "select a from hpl\n"), "\n1 \xe2\x94\x82 1\n") && !sql_disconnect(&e));   /* neither ran: the UPDATE rolled back */
+#define SET(t) (!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, t, strlen(t)))
+	put("pg/p3.sql", "explain select 1\n", 0600);   /* SPC L before any run: Postgres's word */
+	CHECK(!core_edit_file(&e, "pg/p3.sql", 0) && !sql_plan(&e, 1) && strstr(e.msg, "rolled back") && !sql_plan(&e, 1));
+	CHECK(strstr(f5("pg/p3.sql", "explain select 1\n"), "QUERY PLAN") && strstr(res, "Result") && !strstr(res, "Total cost"));   /* F5's own EXPLAIN: its rows */
+	CHECK(SET("select 1/0;\n") && !sql_plan(&e, 0) && strstr(until("Completion time"), "division by zero"));   /* an error in a plan's run: our BEGIN rolled back still */
+	CHECK(SET("select 2 as two\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "25P02") && !sql_disconnect(&e));
+	CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "no statement"));   /* Bombus passes over it: said */
+	put("pg/p2.sql", "begin;\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !strstr(res, "ERROR") && !strstr(res, "WARNING"));
+	CHECK(SET("select a from hpl; select 1/0\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the transaction open, the UPDATE undone; now failed */
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02"));   /* EXPLAIN fails there, the transaction left as it was */
+	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
+	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !sql_disconnect(&e));
+#undef SET
+	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
 	/* a run sends the text as it was at F5: an edit while batch 1 waits
@@ -362,6 +503,58 @@ int main(void)
 	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
 	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
+	/* :Compare (Davy, 2026-12-06: the same view across databases): the
+	   query on each connection named, each into results of its own, side
+	   by side below it in the order named, the cursor staying; once all are
+	   in, each laid out again with the widest widths of them all, its rows
+	   paired with the others' by key (the first column,
+	   10 after 9), a key it lacks an empty line, so a key is on the same
+	   line in each: a key some lack has its number marked, a cell that
+	   differs is marked, a filler line is (Davy, 2026-12-06: rows matched by
+	   a key column) */
+	put("ms/cmp.sql", "select top (case db_name() when 'master' then @n else 3 end) row_number() over (order by (select 1)) + case db_name() when 'master' then 0 else 10 end as k, db_name() as d from sys.all_objects\n"
+		"select x as k, db_name() as d from (values (1), (1)) v(x)\n", 0600);   /* a key twice: first with first, second with second */
+	CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "ms") && strstr(e.msg, "2 to 8"));
+	Buf *cq = e.buf;
+	CHECK(!sql_declare(&e, "@n int = 12"));   /* each run takes the query's values */
+	CHECK((*e.msg = 0, !sql_compare(&e, "ms cs")) && e.buf == cq && nwins() == 3);
+	Buf *c1 = e.wins->next->buf, *c2 = e.wins->next->next->buf;
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
+#define FILL "   \xe2\x94\x82    \xe2\x94\x82 \n"
+	CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x82 1  \xe2\x94\x82 master\n 2 \xe2\x94\x82 2  \xe2\x94\x82 master\n") && strstr(text_of(c1), "\n12 \xe2\x94\x82 12 \xe2\x94\x82 master\n" FILL "(12 rows)\n"));
+	const char *t2 = text_of(c2), *x = strstr(t2, "\xe2\x94\x80\n" FILL FILL FILL FILL FILL FILL FILL FILL FILL FILL " 1 \xe2\x94\x82 11 \xe2\x94\x82 hcs\n 2 \xe2\x94\x82 12 \xe2\x94\x82 hcs\n 3 \xe2\x94\x82 13 \xe2\x94\x82 hcs\n(3 rows)\n");
+	CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n(2 rows)\n"));
+	unsigned char dc[32];
+	const char *lf = strstr(x + 1, FILL), *l11 = strstr(x, " 1 \xe2\x94\x82 11"), *l13 = strstr(x, " 3 \xe2\x94\x82 13");
+	c2->faces(c2, (size_t)(lf - t2), (size_t)(lf - t2) + 14, dc);
+	CHECK(dc[0] == FACE_DIFF_MINUS && dc[13] == FACE_DIFF_MINUS);
+	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* key 11: in both, its d differs */
+	CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA);
+	c2->faces(c2, (size_t)(l13 - t2), (size_t)(l13 - t2) + 17, dc);   /* key 13: only here */
+	CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE);
+#undef FILL
+	CHECK(!sql_compare(&e, "ms cs") && nwins() == 3 && e.wins->next->buf == c1);   /* again: the same results, this run's alone */
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)"));
+	t2 = text_of(c2), l11 = strstr(t2, " 1 \xe2\x94\x82 11");
+	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* the marks again */
+	CHECK(dc[14] == FACE_DIFF_DELTA);
+	/* other names: each run's old connection goes (PR 230's review) */
+	CHECK(!sql_compare(&e, "cs ms"));
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
+	/* F5 in the query: its own results, the comparison closed, all of it (Davy, 2026-12-07) */
+	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") && e.wins->next->buf != c1 && e.wins->next->buf != c2);
+	/* keys of digits and of other text: digits first, so a key both hold
+	   pairs whatever order each sends (PR 230's review) */
+	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "select k, 'same' as v from (values ('0'),('1'),('2'),('9'),('19'),('4b'),('6'),('8'),('56'),('78'),('97'),('036'),('270'),('277'),('314'),('327'),('392'),('727'),('7a0'),('803'),('812'),('922'),('a06'),('a9'),('a91'),('b65')) v(k) order by case db_name() when 'master' then k else reverse(k) end\n", 296));
+	CHECK(!sql_compare(&e, "ms cs"));
+	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
+	/* :Disconnect in the query logs out of its comparison's connections,
+	   which hold logins and may hold transactions (PR 230's review) */
+	CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected") && !core_win_goto(&e, 'w', 3) && sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && !sql_catalog(&e, e.buf, NULL, NULL, NULL));
@@ -440,6 +633,8 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !memcmp(e.cmd, "Declare @a int = 3", 18));
 	typed("\r");
 	CHECK(e.mode == MODE_NORMAL && strstr(until("Completion time"), "\n1 \xe2\x94\x82 6 \xe2\x94\x82 @b\n") && strstr(res, "Line 2") && strstr(res, "\n1 \xe2\x94\x82 10\n"));
+	Buf *pa = e.buf;   /* its DECLARE went on the batch's first line: Line 2 is the selection's second */
+	CHECK(enter_at("Msg 8134", 0) == 1 && e.buf == pa && e.win->line == 2);
 	CHECK(!sql_declare(&e, "@A  int = 5") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));   /* replaced, case ignored */
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);
@@ -663,6 +858,55 @@ int main(void)
 	put(conf, f, 0600);
 	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
 	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	/* server management in the editor (Davy, 2026-12-06): after the
+	   connections, Save for each host no line names, Use for a connection
+	   :Connect set that the folder's is not, then Edit; each opens the file,
+	   Save and Use with their line added at its end, which :w keeps */
+	CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connection ") && !strstr(picked(), "Save 127.0.0.1 ")
+		&& strstr(picked(), " Use 127.0.0.1\\NOPE,1433 for ") && !strcmp(picked() + strlen(picked()) - 17, "Edit connections "));
+	char use[600] = "";
+	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
+	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
+	CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ")   /* a database is a connection the folder can use */
+		&& !sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
+#ifndef _WIN32
+	Buf *was = e.buf;   /* a file in the root folder: no folder to name */
+	CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && strstr(picked(), " Save ") && !strstr(picked(), " Use ") && !core_buf_goto(&e, was->nr));
+#endif
+	f[strlen(f) - 1] = 0;
+	put(conf, f, 0600);   /* its last line with no newline gets one */
+	Buf *cn = e.buf;
+	size_t ln;
+	const unsigned char *lt;
+	CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w")
+		&& (lt = core_line(&e, 3, &ln)) && ln == 45 && !memcmp(lt, "127.0.0.1,1433 mssql 127.0.0.1,1433 - - trust", 45));
+	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && e.buf == cn && !strstr(picked(), "Save 127.0.0.1,1433 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	struct stat fs;
+	CHECK(!stat(conf, &fs));
+#ifndef _WIN32
+	CHECK(!(fs.st_mode & 077));
+#endif
+	CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 && !memcmp(lt, "dir ", 4));
+	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use "));
+	/* Edit opens the file as it is, made owner-only; with no file or folder
+	   it makes them, the format as comments */
+#ifndef _WIN32
+	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !stat(conf, &fs) && !(fs.st_mode & 077));
+#endif
+	snprintf(f, sizeof f, "%s/homeros.off", dir);
+	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
+	cf = fopen(conf, "r");
+	char head[128] = "", hd[64] = "";
+	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  server  host", 20) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
+#ifndef _WIN32
+	CHECK(!(fs.st_mode & 077));
+#endif
+#ifndef _WIN32
+	/* a name there that cannot be read is not made (x): a link to nowhere
+	   would make its target */
+	CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connections") < 0 && strstr(e.msg, "could not be made") && access("homeros/gone", F_OK));
+#endif
+	CHECK(!remove(conf) && !rmdir("homeros") && !rename(f, "homeros"));   /* Windows renames onto no folder */
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "x.txt", 0) && !sql_key(&e, KEY_F5));

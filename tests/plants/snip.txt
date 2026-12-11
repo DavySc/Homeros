@@ -48,7 +48,7 @@ snip: a heading's words after its '(' count~test TESTS=snip~~src/snip/snip.c~*p 
 snip: later lines of the area are not indented as the $0 line~test TESTS=snip~~src/snip/snip.c~(put(o, "\n", 1) || put(o, ind, w))~put(o, "\n", 1)
 snip: the picker's prompt filters the first list, not the popup's order~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	rematch();
 snip: the preview shows the description~test TESTS=snip~~src/tools/pick.c~		b += strlen(b) + 1;¶~¶
-snip: SPC i s runs git's leader~test TESTS=keys_map~~src/keys/keys.c~		case 's': tools_pick(e, PICK_SNIPPETS); break;¶~¶
+snip: SPC i s runs git's leader~test TESTS=keys_map~~src/keys/keys.c~		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;¶~¶
 snip: group() takes the last word, not the first~test TESTS=snip~~src/snip/snip.c~if (n == strlen(g[i]) && !strncmp(w, g[i], n)) return i == 8 ? "helpers" : g[i];~if (n == strlen(g[i]) && !strncmp(w, g[i], n) && !strchr(w + n, '_')) return i == 8 ? "helpers" : g[i];
 snip: a task file ranks no group first~test TESTS=snip~~src/snip/snip.c~"badge", "task", "trigger"~"badge", "tsk", "trigger"
 snip: a new prompt keeps the old preview~test TESTS=snip~~src/tools/pick.c~	P.pvfor = -1;¶	while ((n = sql ? sql_pick~	while ((n = sql ? sql_pick
@@ -116,3 +116,4 @@ snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip
 snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/snip/snip.c~ column, NULL) : tabs) sql_catalog(~ column, NULL) : 0) sql_catalog(
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/snip.c~		if (*CAND(here, i).kind == 'T') snprintf(q~		if (*CAND(here, i).kind == 'X') snprintf(q
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
+snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 

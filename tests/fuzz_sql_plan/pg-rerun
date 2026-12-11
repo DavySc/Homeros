@@ -1,0 +1,7 @@
+[{"Plan": {"Node Type": "Nested Loop", "Join Type": "Inner", "Total Cost": 100, "Plan Rows": 50,
+ "Plans": [{"Node Type": "Seq Scan", "Parent Relationship": "Outer", "Relation Name": "a", "Total Cost": 1, "Plan Rows": 10},
+  {"Node Type": "Memoize", "Parent Relationship": "Inner", "Total Cost": 4, "Plan Rows": 2,
+   "Plans": [{"Node Type": "Nested Loop", "Parent Relationship": "Outer", "Join Type": "Inner", "Total Cost": 4, "Plan Rows": 2,
+    "Plans": [{"Node Type": "Seq Scan", "Parent Relationship": "Outer", "Relation Name": "b", "Total Cost": 1, "Plan Rows": 2},
+     {"Node Type": "Materialize", "Parent Relationship": "Inner", "Total Cost": 2, "Plan Rows": 3,
+      "Plans": [{"Node Type": "Seq Scan", "Parent Relationship": "Outer", "Relation Name": "c", "Total Cost": 2, "Plan Rows": 3}]}]}]}]}}]

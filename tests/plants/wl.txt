@@ -34,5 +34,12 @@ wl: the keyboard's window kept after it closes (test_wl: a window opened at once
 wl: the preedit drawn in every window~test TESTS=wl~~src/wl/wl.c~	const Grid *g = w == twin ? overlay(cur) : cur;~	const Grid *g = overlay(cur);
 wl: the title waits for the next frame (test_wl)~test TESTS=wl~~src/wl/wl.c~	if (w) xdg_toplevel_set_title(w->top, s);¶	wl_display_flush(dpy);~	if (w) xdg_toplevel_set_title(w->top, s);
 wl: no title~test TESTS=wl~~src/wl/wl.c~	if (w) xdg_toplevel_set_title(w->top, s);~	if (0) xdg_toplevel_set_title(w->top, s);
-wl: F10 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F10: return KEY_F10;¶~
+wl: F10 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F10: return !held(XKB_MOD_NAME_CTRL) ? KEY_F10 : held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F10 : KEY_C_F10;¶~
 wl: Shift+F11 sends F11~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_SHIFT) ? KEY_S_F11 : KEY_F11~KEY_F11
+wl: a buffer's first frame not copied from the other~test TESTS=wl~~src/wl/wl.c~	memcpy(b->px, o->px, (size_t)w->pw * (size_t)w->ph * 4);~
+wl: the copied buffer's cursor not copied~test TESTS=wl~~src/wl/wl.c~	b->g = o->g;¶	b->g.c = c;~
+wl: the copied buffer's cells not copied~test TESTS=wl~~src/wl/wl.c~	memcpy(c, o->g.c, sizeof *c * (size_t)o->g.rows * (size_t)o->g.cols);~
+wl: every pointer motion with the button down is a drag~test TESTS=wl~~src/wl/wl.c~(my / cell_h != r || mx / cell_w != c)~(my / cell_h != r || mx / cell_w != c || 1)
+wl: the button's release is another press~test TESTS=wl~~src/wl/wl.c~mouse_key(down ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE);~mouse_key(KEY_MOUSE_LEFT);
+wl: a leave while the button is held keeps it down, so the next press here is lost (test_wl)~test TESTS=wl~~src/wl/wl.c~pwin = NULL; down = 0; }~pwin = NULL; }
+wl: Ctrl+F10 sends F10~test TESTS=wl~~src/wl/wl.c~return !held(XKB_MOD_NAME_CTRL) ? KEY_F10~return 1 ? KEY_F10

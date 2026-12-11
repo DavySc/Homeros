@@ -19,10 +19,12 @@ typedef struct {
 	char host[256], pass[128], nonce[32], first[256];   /* where a cancel goes; SCRAM: the password, our first message */
 	int port, trust;     /* trust: the line's word (net_open), which also lets a server without TLS in */
 	uint8_t salted[32];
+	char asked;          /* SCRAM's server-first answered: its PBKDF2 ran */
 	uint32_t pid, key;   /* BackendKeyData, for a cancel */
 	char txn;            /* ReadyForQuery: I idle, T in a transaction, E a failed transaction */
 	uint64_t rows, sets; /* rows rendered, result sets */
-	int quiet;           /* parse rows but render nothing (while cancelling) */
+	int quiet;           /* parse rows but render nothing (while cancelling); sql.c sets it for a tag that is its own (a plan's BEGIN) */
+	long skip;           /* characters sent before the user's text (sql.c's EXPLAIN): taken off an error's "at character" */
 	int ready;           /* ReadyForQuery came while the cancel's connection was still open */
 } Pg;
 

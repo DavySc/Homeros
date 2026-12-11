@@ -26,11 +26,12 @@ Pos VIsual;
 int finish_op;
 static Oparg oa;
 static long opcount;
-static int VIsual_reselect, VIsual_mode_orig;
+int VIsual_reselect;
+static int VIsual_mode_orig;
 /* what gv selects again (curbuf->b_visual): its ends are the buffer's '<
    and '> marks, so the core moves them as mark_adjust() and
    mark_col_adjust() move vi_start and vi_end */
-static struct { long coladd[2]; int mode; long curswant; } b_visual;
+static struct Bvis { long coladd[2]; int mode; long curswant; } b_visual;
 static Pos vis(int i) { Mark m = B->mark[MARK_LT + i]; return (Pos){ (long)m.line, (long)m.col, b_visual.coladd[i] }; }
 static void vis_set(int i, Pos p) { B->mark[MARK_LT + i] = (Mark){ (size_t)p.lnum, (size_t)p.col, 1 }; b_visual.coladd[i] = p.coladd; }
 /* what 1v and a repeated Visual operator select (resel_VIsual_*, redo_VIsual) */
@@ -38,6 +39,8 @@ static int resel_VIsual_mode;
 static long resel_VIsual_vcol, resel_VIsual_line_count;
 static struct { int mode; long vcol, line_count, count; int arg; } redo_VIsual;
 static int redo_VIsual_busy;
+/* w_prev_pcmark lives one command, so the keys keep it */
+static Mark prev_pcmark;
 
 Pos visual_end(void) { return vis(1); }
 long visual_last_line(void) { return vis(0).lnum > vis(1).lnum ? vis(0).lnum : vis(1).lnum; }
@@ -49,7 +52,7 @@ static long curswant(void) { return W->want == WANT_EOL ? MAXCOL : (long)W->want
 static void set_want(long v) { W->want = v >= MAXCOL ? WANT_EOL : (size_t)v; set_curswant = 0; }
 static void update_curswant_force(void) { set_curswant = 1; update_curswant(); }
 
-static void clearop(Oparg *oap)
+void clearop(Oparg *oap)
 {
 	oap->op_type = OP_NOP;
 	oap->regname = 0;
@@ -195,6 +198,7 @@ void start_redo_ins(void)
 void end_visual_mode(void)
 {
 	VIsual_active = 0;
+	E->dragging = 0;
 	vis_set(0, VIsual);
 	vis_set(1, cur());
 	b_visual.mode = VIsual_mode;
@@ -796,7 +800,7 @@ static void nv_Replace(Cmdarg *cap)
 		nv_operator(cap);
 		return;
 	}
-	if (checkclearopq(cap->oap)) return;
+	if (checkclearopq(cap->oap) || !core_modifiable(E)) return;
 	invoke_edit('R', cap->count1, 0);
 }
 
@@ -970,6 +974,7 @@ static void nv_edit(Cmdarg *cap)
 		nv_object(cap);
 		return;
 	}
+	if (!core_modifiable(E)) { clearop(cap->oap); return; }
 	if (checkclearopq(cap->oap)) return;
 	switch (cap->cmdchar) {
 	case 'A': W->col = (size_t)ml_len((long)W->line); set_curswant = 1; break;
@@ -1028,7 +1033,8 @@ static void nv_undo(Cmdarg *cap)
 	   check_cursor_col() lets the cursor stay past the end (restart_edit),
 	   which core_clamp() allows in Insert mode */
 	long n = cap->count1;
-	while (n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0) n--;
+	/* a step marks the jump (u_undoredo() calls setpcmark()) */
+	for (Mark p = W->pcmark; n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0; p = W->pcmark) n--, prev_pcmark = p;
 	if (n) beep();
 	opmarks(1);
 	/* u_undo_end(), after a step undone only: 'foldopen' "undo" */
@@ -1154,7 +1160,7 @@ static void nv_next(Cmdarg *cap)
 /* find_ident_at_pos(): the keyword under or after the cursor, else (str:
    FIND_STRING) the non-blank string; its start (-1 none) and end *z, *i 0
    for a keyword */
-static long find_ident(int str, long *z, int *ip)
+long find_ident(int str, long *z, int *ip)
 {
 	int i, cls = 0;
 	long l = (long)W->line, n = ml_len(l), col = 0;
@@ -1560,9 +1566,7 @@ static void nv_window(Cmdarg *cap)
 
 /* ---- marks and the jump list (mark.c) ---- */
 
-/* w_prev_pcmark lives one command, so the keys keep it; keepjumps is
-   listcmd_busy while '{ '} '( ') look for their place */
-static Mark prev_pcmark;
+/* keepjumps is listcmd_busy while '{ '} '( ') look for their place */
 static int keepjumps;
 void setpcmark(void)
 {
@@ -1735,7 +1739,8 @@ static int known(int c)
 	return has(" \"#$%&'()*+,-./0:;<=>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~", c) || c == 1 || c == 3 || c == 9 || c == 15
 	       || c == 8 || c == 10 || c == 13 || c == 14 || c == 16 || c == 22 || c == 24 || c == KEY_CTRL_R
 	       || c == 4 || c == 12 || c == 21 || c == 6 || c == 2 || c == 5 || c == 25 || c == 23 || c == 29
-	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL;
+	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL
+	       || c >= KEY_MOUSE;
 }
 
 static void execute(Cmdarg *cap)
@@ -1812,6 +1817,7 @@ static void execute(Cmdarg *cap)
 	case 'K': if (!checkclearopq(cap->oap)) { if (B->lsp) lsp_go("textDocument/hover", NULL); else clearopbeep(cap->oap); } break;
 	case 9: nv_pcmark(cap); break;
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
+	default: if (c >= KEY_MOUSE) do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }
 
@@ -1906,6 +1912,12 @@ static int run(void)
 	if (oa.op_type == OP_NOP) finish_op = 0;
 	opcount = ca.opcount;
 	checkpcmark();
+	/* normal_check(): update_topline() and validate_cursor() come before
+	   normal_check_folds(), so the view is looked at again (keys_feed's
+	   core_update(), normal_redraw()'s) when foldAdjustVisual() moves the
+	   cursor to another line: a drag onto a window's top row scrolls.
+	   Without folds it moves nothing, so the later one is enough */
+	if (VIsual_active && W->fold && stuff_empty()) core_update(E);
 	fold_adjust_visual();   /* normal_check_folds() */
 	/* mb_check_adjust_col(): ^ on a blank a combining mark is on lands
 	   inside the character */
@@ -1941,7 +1953,7 @@ int normal_mappable(int drop)
 	if (drop) { npend = 0; opcount = 0; clearop(&oa); }
 	return 1;
 }
-void normal_reset(void) { op_buf = NULL; search_reset(); sub_reset(); clearop(&oa); opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
+void normal_reset(void) { op_buf = NULL; search_reset(); sub_reset(); mouse_reset(); clearop(&oa); resel_VIsual_mode = 0; opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
 
 void normal_key(int k)
 {
@@ -1956,6 +1968,37 @@ void normal_key(int k)
 		for (int i = 0; i < n; i++) pend[cnt_from + i] = d[i];
 		npend = (int)cnt_from + n;
 	}
+}
+
+/* k.h: a mouse selection let go goes to the system clipboard (Davy,
+   2026-12-01: "As soon as I let go of the button"), as Vim's 'clipboard'
+   autoselect puts it in "*: y's text, with no register, mark or flash, and
+   Visual mode stays as it was.  Neovim has no autoselect, so without a
+   clipboard (the conform driver) nothing happens. */
+static int clip_only;
+void visual_clip(void)
+{
+	if (!E->clip_set || !VIsual_active) return;
+	Pos c = cur(), v = VIsual, ob[2] = { b_op_start, b_op_end };
+	Mark m[2] = { B->mark[MARK_LT], B->mark[MARK_GT] };
+	int mode = VIsual_mode, rm = resel_VIsual_mode, d = E->dragging, sel = VIsual_reselect, sc = set_curswant;
+	long rv = resel_VIsual_vcol, rl = resel_VIsual_line_count;
+	size_t want = W->want;
+	struct Bvis bv = b_visual;
+	Oparg o = { 0 };
+	Cmdarg ca = { 0 };
+	ca.oap = &o;
+	o.op_type = OP_YANK;
+	clip_only = 1;
+	do_pending_operator(&ca, 0);
+	clip_only = 0;
+	VIsual_active = 1, VIsual = v, VIsual_mode = mode, VIsual_reselect = sel;
+	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;
+	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];
+	b_op_start = ob[0], b_op_end = ob[1];
+	E->dragging = d, set_curswant = sc;
+	setcur(c);
+	W->want = want;
 }
 
 /* ---- do_pending_operator() ---- */
@@ -2113,6 +2156,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		redo_VIsual_busy = 0;
 		VIsual_active = 0;
+		E->dragging = 0;
 	}
 	if (oap->inclusive && oap->end.col < ml_len(oap->end.lnum)) {
 		int l = clen(ml_get(oap->end.lnum), ml_len(oap->end.lnum), oap->end.col);
@@ -2157,21 +2201,32 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		op_delete(oap);
 		break;
 	case OP_YANK:
-		op_yank(oap);
+		if (clip_only) op_clip(oap);
+		else op_yank(oap);
 		check_cursor_col();
 		break;
 	case OP_CHANGE:
 		VIsual_reselect = 0;
+		/* a new edit, not a restart: Visual mode begun from Insert mode
+		   (a drag, CTRL-O v) does not go back to it (typed keys keep no
+		   restart_edit_save) */
+		restart_edit = 0;
 		if (op_change(oap)) cap->retval |= CA_COMMAND_BUSY;
 		break;
 	case OP_TILDE: case OP_UPPER: case OP_LOWER:
 		op_tilde(oap);
 		check_cursor_col();
 		break;
-	case OP_INSERT: case OP_APPEND:
+	case OP_INSERT: case OP_APPEND: {
 		VIsual_reselect = 0;
+		/* a new edit, not a restart, after which Insert mode comes back
+		   (Visual mode begun from Insert mode: a drag, CTRL-O v) */
+		int r = restart_edit;
+		restart_edit = 0;
 		op_insert(oap, cap->count1);
+		edit_restart(r);
 		break;
+	}
 	case OP_REPLACE:
 		VIsual_reselect = 0;
 		op_replace(oap, cap->nchar);

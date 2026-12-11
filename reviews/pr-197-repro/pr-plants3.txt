@@ -1,0 +1,9 @@
+keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	if (VIsual_active && VIsual.col > ml_len(VIsual.lnum))~	if (0)
+keys: the copy on letting go loses whether the wanted column follows the cursor (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	E->dragging = d, (void)sc;
+keys: the copy on letting go changes the wanted column (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	W->want = want;¶}~	(void)want;¶}
+keys: the copy on letting go keeps the yank's '< '> marks and gv area (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];~	(void)bv; (void)m;
+keys: the copy on letting go keeps the yank's '[ '] marks (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_op_start = ob[0], b_op_end = ob[1];~	(void)ob;
+keys: the copy on letting go ends the drag (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	(void)d, set_curswant = sc;
+keys: the copy on letting go changes what 1v reselects (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;~	(void)rm; (void)rv; (void)rl;
+keys: a press copies too (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();~	if (!is_drag) visual_clip();
+wl: a leave while the button is held keeps it down, so the next press here is lost (test_wl)~test TESTS=wl~~src/wl/wl.c~pwin = NULL; down = 0; }~pwin = NULL; }

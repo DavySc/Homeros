@@ -1,0 +1,10 @@
+--- tools/bench.py	2026-12-06 12:37:34.014293075 +0000
++++ tools/bench.py	2026-12-06 13:04:18.642444363 +0000
+@@ -146,7 +146,6 @@
+         read and timestamped raw, and parsed only once 20 ms pass without
+         output; the time returned is that of the chunk after which pred held"""
+         end = time.monotonic() + limit
+-        if pred(): return time.monotonic()
+         pending = []
+         while True:
+             left = end - time.monotonic()

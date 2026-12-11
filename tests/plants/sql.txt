@@ -12,7 +12,7 @@ sql: negative money shown as its two's complement~test TESTS=sql~~src/sql/tds.c~
 sql: tinyint read as signed~test TESTS=sql~~src/sql/tds.c~int neg = n > 1 && s[n - 1] >= 128;~int neg = s[n - 1] >= 128;
 sql: a (max) value keeps the previous row's chunks~test TESTS=sql~~src/sql/tds.c~		plp->n = 0;¶~
 sql: sql_variant's scale from the wrong property byte~test TESTS=sql~~src/sql/tds.c~&& pb >= 2 ? s[3]~&& pb >= 2 ? s[2]
-sql: an error's head without its line~test TESTS=sql~~src/sql/tds.c~"Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line~"Msg %u, Level %u, State %u\n", no, cls, state + 0 * line
+sql: an error's head without its line~test TESTS=sql~~src/sql/tds.c~r |= str_addf(&t->out, "Line %u\n", line);~r |= str_addf(&t->out, "\n%.0u", line);
 sql: a rollback keeps the transaction's descriptor~test TESTS=sql~~src/sql/tds.c~		if (ty == 9 || ty == 10) t->txn = 0;¶~
 sql: a cancelled run ends at the first final DONE (SqlRun firstdone)~test TESTS=sql~~src/sql/tds.c~(t->state == TDS_CANCEL && st & 0x20)~t->state == TDS_CANCEL
 sql: a cancel while no batch runs (SqlRun noguard)~test TESTS=sql~~src/sql/tds.c~	if (t->state != TDS_BUSY) return 0;¶	static const char h[8]~	static const char h[8]
@@ -61,7 +61,7 @@ sql: the host name never checked~test TESTS=sql~~src/sql/net.c~ || !SSL_set1_hos
 sql: SQL Server column names not escaped~test TESTS=sql~~src/sql/tds.c~if (s && out) put_u16(out, s, n, 0);~if (s && out) put_u16(out, s, n, 1);
 sql: Postgres column names not escaped~test TESTS=sql~~src/sql/pg.c~|| net_esc(o, s, (size_t)(z - s))))~|| str_add(o, s, (size_t)(z - s))))
 sql: Postgres 57014 hidden outside a cancel too~test TESTS=sql~~src/sql/pg.c~if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0;~if (f['C'] && !strcmp(f['C'], "57014")) return 0;
-sql: the Postgres password kept after the login~test TESTS=sql~~src/sql/pg.c~		memset(p->pass, 0, sizeof p->pass);~		memset(p->pass, 0, 0);
+sql: the Postgres password kept after the login~test TESTS=sql~~src/sql/pg.c~memset(p->pass, 0, sizeof p->pass), p->asked~memset(p->pass, 0, 0), p->asked
 sql: the SQL Server login message kept after its sending~test TESTS=sql~~src/sql/tds.c~memset(t->login.s, 0, t->login.n), str_free(&t->login);~memset(t->login.s, 0, t->login.n);
 specs: PgCancel's run over at ReadyForQuery~specs~find design/specs -name '*.cfg' ! -name PgCancel_ok.cfg -delete~design/specs/PgCancel_ok.cfg~Variant = "ok"~Variant = "noclose"
 sql: a cancel's ready never cleared, so it ends a later cancel early~test TESTS=sql~~src/sql/pg.c~p->state = PG_READY, p->quiet = 0, p->ready = 0;~p->state = PG_READY, p->quiet = 0;
@@ -77,8 +77,8 @@ win: a dir line never matches a Windows buffer's name (C:\ and backslashes)~win 
 win: a password in the connections file refused on Windows (no mode bits there)~win WIN=sql~~src/sql/sql.c~	int open = 1;~	int open = 0;
 sql: a batch read from the buffer as it is when sent, not as it was at F5 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a)~(text_read(core_buf_find(E, s->nr)->text, b.a, s->text.s + (b.a - s->base), b.z - b.a), str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a))
 sql: Alt+Break ends the run before the server answers the cancel (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			s->cancel = 1;~			s->q.n = 0;
-sql: a cancelled run's later batches still run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, end(s);~if (s->cancel) s->cancel = 0, next(s);
-sql: no room for the split leaves the run set (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (oom || show(s)) { s->q.n = 0; return -1; }~	if (oom || show(s)) return -1;
+sql: a cancelled run's later batches still run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, s->i = s->q.n;~if (s->cancel) s->cancel = 0;
+sql: no room for the split leaves the run set (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (oom || show(s, 1)) { s->q.n = 0; return -1; }~	if (oom || show(s, 1)) return -1;
 sql: a second F5 during a run is not refused (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->q.n) { core_msg(E, s->cancel~	if (0) { core_msg(E, s->cancel
 sql: the login's messages shown in the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (was >= DB_READY) put(~if (1) put(
 sql: the last dir line wins, not the longest (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n > best && !strncmp(path~n + 0 * best > 0 && !strncmp(path
@@ -92,12 +92,12 @@ sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~
 sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
-sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !*o->pass && strcmp(o->user, "-"))~if (0)
+sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-"))~if (0)
 sql: [IPv6] keeps its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *h = a[2] + (a[2][0] == '[')~char *h = a[2] + 0
 specs: SqlSess's cancelled run goes on with its batches~specs~find design/specs -name '*.cfg' ! -name SqlSess_ok.cfg -delete~design/specs/SqlSess_ok.cfg~Variant = "ok"~Variant = "keep"
-sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	drop(s);   /* the server ends the session~	(void)0;   /* the server ends the session
+sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : S[i], drop(S[i]);~d = d ? d : S[i];
 sql: a second F5 during a run starts another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->q.n) { core_msg(E, s->cancel ?~if (s->cancel) { core_msg(E, s->cancel ?
-sql: the cancel flag outlives its answer (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, end(s);~if (s->cancel) end(s);
+sql: the cancel flag outlives its answer (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, s->i = s->q.n;~if (s->cancel) s->i = s->q.n;
 sql: a port with letters after it is taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~port > 65535 || (p && *p))~port > 65535)
 win: a socket that turned writable before the reset waits for ever (test_sql_wake)~win WIN=sql~~src/sql/net.c~if (woke(c) || net_flush(c)) return -1;~if (woke(c)) return -1;
 specs: Wake with the close's record reset with the event~specs~find design/specs -name '*.cfg' ! -name Wake_ok_close.cfg -delete~design/specs/Wake_ok_close.cfg~ Variant = "ok"~ Variant = "noclose"
@@ -128,21 +128,21 @@ sql: Postgres's error not closed~test TESTS=sql~~src/sql/pg.c~(k == 'E' && str_a
 sql: the marks' plain text keeps an error's mark~test TESTS=sql~~src/sql/net.c~if ((unsigned char)s[i] < 0xFC)~if ((unsigned char)s[i] < 0xFD)
 sql: the results' widths not capped~test TESTS=sql_editor~~src/sql/sql.c~fit(q + 1 + nul, k - nul, CAP, &c);~fit(q + 1 + nul, k - nul, (size_t)-1, &c);
 sql: a cut value's last cell not kept for its ...~test TESTS=sql_editor~~src/sql/sql.c~k = fit(p, n, (size_t)w - 1, &c), c++;~k = fit(p, n, (size_t)w, &c), c++;
-sql: a long set's row numbers as wide as its first rows'~test TESTS=sql_editor~~src/sql/sql.c~k = open ? 1000000 : s->nheld;~k = (size_t)open * 0 + s->nheld;
+sql: a long set's row numbers as wide as its first rows'~test TESTS=sql_editor~~src/sql/sql.c~digits(open ? 1000000 : s->nheld)~digits((size_t)open * 0 + s->nheld)
 sql: a long set held to its end~test TESTS=sql_editor~~src/sql/sql.c~(++s->nheld == HOLD && lay(s, 1))~(++s->nheld == 0 && lay(s, 1))
 sql: a laid out set's later rows dropped~test TESTS=sql_editor~~src/sql/sql.c~		if (s->in == 2) r = line(s, &s->g[s->ng - 1], p + 1, n - 1, ++s->g[s->ng - 1].rows);¶~		if (s->in == 2) r = 0;¶
 sql: a column without a name blank~test TESTS=sql_editor~~src/sql/sql.c~cell(s, nr || k ? p : NONAME, nr || k ? k : sizeof NONAME - 1,~cell(s, p, k,
 sql: the results' | in no face~test TESTS=sql_editor~~src/sql/sql.c~j < ls + k + 3; j++) f[j - a] = FACE_ORG_TABLE;~j < ls + k + 3; j++) f[j - a] = FACE_NONE;
 sql: a span's faces from its start, not the window's~test TESTS=sql_editor~~src/sql/sql.c~s->sp[lo].a > a ? s->sp[lo].a : a~s->sp[lo].a
-sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~(null && span(s, s->o.n, n, FACE_DIAG_WARN))~(null && 0)
+sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~diff ? diff : null ? FACE_DIAG_WARN : 0;~diff;
 sql: an error message in no face~test TESTS=sql_editor~~src/sql/sql.c~if (s->err) r = span(s, a, s->o.n - a, FACE_DIAG_ERROR);~if (s->err) r = span(s, a, s->o.n - a, FACE_NONE);
 sql: the messages held after the run~test TESTS=sql_editor~~src/sql/sql.c~	s->q.n = 0, put(s, "", 0);~	s->q.n = 0;
-sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = 0,~	s->nsp = s->ncut = 0,
+sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~	s->nsp = s->ncut = s->nmk = s->raw.n = 0,
 sql: the status line's rows not counted~test TESTS=sql_editor~~src/sql/sql.c~rows += s->g[i].rows;~rows += 0 * s->g[i].rows;
 sql: the status line misses an error~test TESTS=sql_editor~~src/sql/sql.c~s->err = !s->err, s->bad |= 1, a = s->o.n;~s->err = !s->err, a = s->o.n;
 sql: the status line misses a cancel~test TESTS=sql_editor~~src/sql/sql.c~		s->bad = 2;¶~
 sql: the status line redone with no run~test TESTS=sql_editor~~src/sql/sql.c~	if (!ran) return;~	if (ran < 0) return;
-sql: the results without their status line~test TESTS=sql_editor~~src/sql/sql.c~E->buf->status = s->status;~E->buf->status = "";
+sql: the results without their status line~test TESTS=sql_editor~~src/sql/sql.c~E->buf->status = s->status;~E->buf->status = s->status + strlen(s->status);
 sql: the Messages rule in no face (review)~test TESTS=sql_editor~~src/sql/sql.c~sizeof h - 2, FACE_FUNCTION~sizeof h - 2, FACE_NONE
 sql: the row count in no face (review)~test TESTS=sql_editor~~src/sql/sql.c~span(s, s->o.n, n - 1, FACE_ORG_TABLE)~span(s, s->o.n, n - 1, FACE_NONE)
 sql: a later grid's faces at the first one's line (review)~test TESTS=sql_editor~~src/sql/sql.c~s->line += *q == '\n';~s->line += 0;
@@ -174,7 +174,7 @@ sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if
 rv2: a trickling set never laid out early~test TESTS=sql_editor~~src/sql/sql.c~	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);~	else if (0) r = lay(s, 1);
 rv2: SQL Server's statement end unmarked (editor)~test TESTS=sql_editor~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
 rv2: a blank first line~test TESTS=sql_editor~~src/sql/sql.c~return (s->at || s->o.n) && add(s, "\n", 1);~return add(s, "\n", 1);
-rv2: a new run keeps the last one's cut values~test TESTS=sql_editor~~src/sql/sql.c~s->ng = s->nsp = s->ncut = 0,~s->ng = s->nsp = 0,
+rv2: a new run keeps the last one's cut values~test TESTS=sql_editor~~src/sql/sql.c~s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~s->ng = s->nsp = s->nmk = s->raw.n = 0,
 rv2: Enter on a later cell shows the first~test TESTS=sql_editor~~src/sql/sql.c~	for (int i = 0; i < g->n - 1 && over(g, i, t, n, k) <= E->win->col; i++) k = over(g, i, t, n, k) + 4;¶~
 sql: pass= ends at a space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~pw[strcspn(pw, "\r\n")] = 0~pw[strcspn(pw, " \r\n")] = 0
 sql: pass= keeps a Windows editor's CR (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~pw[strcspn(pw, "\r\n")] = 0~pw[strcspn(pw, "\n")] = 0
@@ -254,7 +254,7 @@ sql: a host's line not a Windows login (test_sql_editor)~test TESTS=sql_editor~~
 sql: a host :Connect took left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (0 && a >= z && str_add(&names, h + 1, strlen(h)))
 sql: a host a line names listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (str_add(&names, h + 1, strlen(h)))
 sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n)) {~if (!fp && !(all && hosts.n)) {
-sql: a name no host answers drops the connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (c.bare && net_known(c.host, why, sizeof why)) {~if (0 && c.bare && net_known(c.host, why, sizeof why)) {
+sql: a name no host answers drops the connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (c->bare && net_known(c->host, why, sizeof why)) {~if (0 && c->bare && net_known(c->host, why, sizeof why)) {
 sql: :Connect host trust drops the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 0);
 sql: a picked host/db forgets its trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~tr || ((kh = known(want, wn)) && *kh == 'T')~tr || ((kh = known(want, wn)) && *kh == 'X')
 sql: the hosts' words mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strlen(a + 1) == len && !strncmp(a + 1, n, len)) return a;~if (!strncmp(a + 1, n, len)) return a;
@@ -289,3 +289,133 @@ sql: an instance name past 32 bytes sent (test_sql)~test TESTS=sql~~src/sql/net.
 sql: a signal ends the Browser wait (test_sql)~test TESTS=sql~~src/sql/net.c~< 0 && errno == EINTR;);~< 0 && 0;);
 sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (qn >= (int)sizeof q) {
 sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))
+sql: F5 splits here though the results show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (oom || show(s, 1)) {~	if (oom || show(s, 0)) {
+sql: SPC r does not show results here that show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_below(e, &s->res, -1) : show(s, 0);~core_below(e, &s->res, -1) : show(s, 1);
+sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(q->text, a, (char *)u, 1);
+sql: an error's line counted from the run's first batch (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	struct Mark m = s->mk[lo - 1];~	struct Mark m = s->mk[0];
+sql: a procedure's line taken as the query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (commas > 3) return~	if (commas > 9) return
+sql: any line with ", Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;~ln = !pg ? after(t, n, ", Line ") : -1;
+sql: the line under an error's Msg line not taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n)))~	if (0 && l && (t = text(E->buf, l - 1, &n)))
+sql: the query shown nowhere: Enter does not show it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(core_win_goto(E, 'p', 1), core_buf_goto(E, s->nr))) return 1;~core_win_goto(E, 'p', 1)) return 1;
+sql: a batch's mark replaced by the next's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };~	if (m && r) s->mk = m, s->nmk = 1, m[0] = (struct Mark){ text_len(r->text), b.a };
+sql: a run's marks kept from the last run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~	s->ng = s->nsp = s->ncut = s->raw.n = 0,
+sql: a procedure's error not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~			if (*pr.p) r |=~			if (0) r |=
+sql: no Save item for a host no line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&items, "Save %s%s", a, SAVE)~str_addf(&items, "Saved %s%s", a, SAVE)
+sql: Save offered for a host a line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		for (const char *a = names.s + nf, *z~		for (const char *a = names.s + 0 * nf, *z
+sql: Use offered though the folder's connection is the buffer's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (~if ((folder(full, &c) || 1) && (
+sql: no Use item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s && s->spec.name[0] && !strchr~		if (0 && s->spec.name[0] && !strchr
+sql: no Edit item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;~
+sql: Save's line loses the host's trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~h && *h == 'T' ? " trust" : "");~h && *h == 't' ? " trust" : "");
+sql: an added line glued to the last line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (core_edit(E, z, 0, l, strlen(l)))~	if (core_edit(E, z ? z - 1 : 0, 0, l, strlen(l)))
+sql: the cursor not on the added line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	core_goto(E, text_line_of(E->buf->text, z), 0);~
+sql: Use's dir line names the folder wrong (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"dir %s %.*s\n", fo + sizeof FOR - 1~"dir %s %.*s\n", fo + sizeof FOR
+sql: no connections file made for Edit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "wx"))~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "r"))
+sql: an error that is its batch's first line taken as the batch before's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->mk[m].at <= ls) lo = m + 1;~if (s->mk[m].at < ls) lo = m + 1;
+sql: Enter after the query is gone reads it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| !lo || !q) return 0;~|| !lo) return 0;
+sql: the query's own window not preferred (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k ? core_win_goto(E, 'w', k) : (core_win_goto~	if (0 ? core_win_goto(E, 'w', k) : (core_win_goto
+sql: a PRINT's "Msg .., Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;~
+sql: a SQL Server error's "(at character n)" taken as Postgres's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	long c = pg ? after(t, n, "(at character ") : -1~	long c = after(t, n, "(at character ")
+sql: a line's trust dropped on the way to pg (test_sql)~test TESTS=sql~~src/sql/db.c~pg_open(&d->g, host, port, user, pass, db, trust)~pg_open(&d->g, host, port, user, pass, db, 0)
+sql: every pg connection opened with trust (test_sql)~test TESTS=sql~~src/sql/db.c~pg_open(&d->g, host, port, user, pass, db, trust)~pg_open(&d->g, host, port, user, pass, db, 1)
+sql: pg_open forgets the line's trust for a server without TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust };~.port = port, .trust = 0 };
+sql: pg_open takes a server without TLS whatever the line says (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust };~.port = port, .trust = 1 };
+sql: :Compare's results not in the order named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		Sess *s = G.s[i];¶		if (!i ? core_below~		Sess *s = G.s[n - 1 - i];¶		if (!i ? core_below
+sql: :Compare's shared widths not applied (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];~if (s->fix[k].w[i] > g->w[i]) g->w[i] = g->w[i];
+sql: :Compare lays out before every run is in (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!G.ready || G.s[i]->q.n) return;~if (!G.ready) return;
+sql: :Compare with one connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 1 || n > 8)
+sql: :Compare's runs not recorded for the replay (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->cmp && !s->fix && str_add(&s->raw, p, n))~(s->cmp && s->fix && str_add(&s->raw, p, n))
+sql: :Compare's replay loses the status line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		memcpy(s->status, st, sizeof st);¶~
+sql: :Compare replays the last run's text too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nmk = s->raw.n = 0,~s->nmk = 0,
+sql: Edit adds an empty edit and says :w keeps it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!*l) return 0;~	if (0) return 0;
+sql: the connections file's folder not made (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w~		int w
+sql: the made file lacks the dir line's format (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~\n# dir folder name\n", fp)~\n", fp)
+sql: Use offered for a name a dir line cannot hold (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~dn > 1
+sql: the connections file, made or found, left readable by others (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	chmod(f, 0600);   /* it may come to hold a password, typed~	if (0) chmod(f, 0600);   /* it may come to hold a password, typed
+sql: :Compare's runs without the query's :Declare values (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (str_add(&s->vars, m->vars.s, m->vars.n))~if (0 && str_add(&s->vars, m->vars.s, m->vars.n))
+sql: the estimated plan runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "SHOWPLAN_XML"~s->plan == 9 ? "SHOWPLAN_XML"
+sql: a cancel leaves the plans on (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, s->i = s->q.n;~if (s->cancel) s->cancel = 0, s->i = s->q.n, s->on = 0;
+sql: a plan's set laid out as a grid (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n - 1 == sizeof SHOWPLAN - 1 &&~n - 1 == sizeof SHOWPLAN &&
+sql: a plan's row count shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->quiet = s->in == 3, s->in = 0;~s->quiet = 0, s->in = 0;
+sql: SPC L turns the actual plan on only (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->act = !s->act;~	s->act = 1;
+sql: a plan's operator cost its subtree's~test TESTS=sql_plan~~src/sql/plan.c~if (nd[j].parent == i) own -= nd[j].sub;~if (nd[j].parent == i) own -= 0;
+sql: a plan's actual rows one thread's~test TESTS=sql_plan~~src/sql/plan.c~nd[cur].rows += num(attr(t, tn, "ActualRows"))~nd[cur].rows = num(attr(t, tn, "ActualRows"))
+sql: a plan's estimate per execution~test TESTS=sql_plan~~src/sql/plan.c~ * (1 + num(attr(t, tn, "EstimateRebinds")) + num(attr(t, tn, "EstimateRewinds")))~ * (1 + 0 * num(attr(t, tn, "EstimateRebinds")) + num(attr(t, tn, "EstimateRewinds")))
+sql: a plan's estimate off unmarked~test TESTS=sql_plan~~src/sql/plan.c~int off = d->act && hi >= 10 * (lo > 1 ? lo : 1);~int off = d->act && hi >= 1000 * (lo > 1 ? lo : 1);
+sql: a plan's warning attribute not read~test TESTS=sql_plan~~src/sql/plan.c~if (k < tn && a.n) {~if (k < tn && a.n && 0) {
+sql: a plan's statement warning dropped~test TESTS=sql_plan~~src/sql/plan.c~if (cur >= 0) nd[cur].warn = name; else st.warn = name;~if (cur >= 0) nd[cur].warn = name;
+sql: a missing index's inequality columns dropped~test TESTS=sql_plan~~src/sql/plan.c~is(u, "INEQUALITY") ? 1 : 2;~is(u, "INEQUALITY") ? 2 : 2;
+sql: a plan's statement cut at no line break~test TESTS=sql_plan~~src/sql/plan.c~			if (o->n > at && c != ' ' && c != '\t') break;~			if (0) break;
+sql: &#xA; kept as text~test TESTS=sql_plan~~src/sql/plan.c~if (j < v.n && v.p[j] == ';' && h < 128)~if (j < v.n && v.p[j] == ';' && h > 128)
+sql: a statement with no closing tag lost~test TESTS=sql_plan~~src/sql/plan.c~			if (in) r = stmt(o, ++q, batch, &st, nd, nn, &mi);¶~¶
+sql: the batch's cost one statement's~test TESTS=sql_plan~~src/sql/plan.c~batch += num(~batch = num(
+sql: a plan's last statement read past the bytes (fuzz)~fuzz FUZZERS=sql_plan FUZZ_SECONDS=60~~src/sql/plan.c~(size_t)(e - p) > 12 && !memcmp(p, "<StmtSimple ", 12)~(size_t)(e - p) > 2 && !memcmp(p, "<StmtSimple ", 12)
+sql: F5 splits here though another frame shows the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;~if (any < 0 && s->res && core_buf_elsewhere(E, s->res)) return 0;
+sql: results never cleared when shown in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_buf_elsewhere(E, s->res)) return 0;~core_buf_elsewhere(E, s->res)) return -1;
+sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, ' ') && dn > 0
+sql: Edit makes the target of a link to nowhere (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int w = !(fp = fopen(f, "wx"))~int w = !(fp = fopen(f, "w"))
+sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strpbrk(s->spec.name, " /") && dn > 1
+sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a->kn != b->kn && (!c || na))~if (a->kn != b->kn && !c)
+sql: :Compare's key a run lacks: no filler (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }~if (me == nr) continue;
+sql: :Compare's key some run lacks not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char d = (char)(h - g < (size_t)hk);~char d = 0;
+sql: :Compare's differing cells not found (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t x = g; x < h; x++) d |=~for (size_t x = g; x < g; x++) d |=
+sql: :Compare's repeated key all in one pair (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~r[j].occ = r[j - 1].occ + 1;~r[j].occ = 0;
+sql: :Compare's fillers numbered (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~g->rn, nr - g->fill)~g->rn, nr)
+sql: :Compare's fillers counted under the grid (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->g[s->ng - 1].rows - s->g[s->ng - 1].fill : 0~s->g[s->ng - 1].rows : 0
+sql: :Compare's filler not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(fill && span(s, a, s->o.n - a, FACE_DIFF_MINUS)) || ~
+sql: :Compare's row number not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		|| (d && *d && span(s, a, (size_t)g->rn, FACE_DIFF_PLUS));~;
+sql: :Compare's differing cell not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d && d[1 + i] ? FACE_DIFF_DELTA : 0~0
+sql: :Compare's paired rows not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~else str_free(&G.s[i]->raw), G.s[i]->raw = o[i];~else str_free(&o[i]);
+sql: :Compare's filler taken as a message (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(m == 0xFF || m == 0xFA) && s->in~m == 0xFF && s->in
+sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nfix = nw, s->di = 0;~s->nfix = nw;
+sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
+sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
+sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
+sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
+sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
+sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
+sql: F5 in the query closes one of its comparison's windows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
+sql: F5 leaves another query's results split open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp~((!one++ && 0) || (S[i]->cmp
+sql: SCRAM: any iteration count run (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 0x7FFFFFFF)
+sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql)~test TESTS=sql~~src/sql/pg.c~if (p->asked || n >= sizeof sf)~if (n >= sizeof sf)
+sql: SCRAM: fewer rounds than 100000 taken (test_sql)~test TESTS=sql~~src/sql/pg.c~iter < 1 || iter > 100000)~iter < 1 || iter > 99999)
+sql: SPC l on PostgreSQL runs the statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "EXPLAIN (FORMAT JSON) "~s->plan == 1 ? ""
+sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~RELEASE homeros" : "ROLLBACK");~RELEASE homeros" : "COMMIT");
+sql: a plan inside an open Postgres transaction ends it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;~int sp = on ? 0 : s->on == 2;
+sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (s->spec.pg && s->db.g.txn == 'E')~
+sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */¶~¶
+sql: Postgres's plan shown as a grid of JSON (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10)~s->spec.pg && n == 12 && !memcmp(p + 1, "QUERY PLAN", 10)
+sql: Postgres's plan tag shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (n == 9 && !memcmp(p, "(EXPLAIN)", 9))~
+sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!plan) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
+sql: Postgres's plan of statements outside the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (u[i][1] > a && u[i][0] < z)~if (u[i][0] < z)
+sql: SPC L's message on Postgres SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!s->act ? "sql: F5 brings no plan" : s->spec.pg ?~!s->act ? "sql: F5 brings no plan" : 0 ?
+sql: Postgres's rows per loop~test TESTS=sql_plan~~src/sql/plan.c~.rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops")~.rows = jnum(j, t, i, "Actual Rows")
+sql: Postgres's modify operation dropped~test TESTS=sql_plan~~src/sql/plan.c~"Join Type" : "Operation"~"Join Type" : "Join Type"
+sql: Postgres's names not decoded~test TESTS=sql_plan~~src/sql/plan.c~(Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) }~(Sv){ j + t[k].a, t[k].z - t[k].a }
+sql: Postgres's plan cut short taken as out of memory~test TESTS=sql_plan~~src/sql/plan.c~if (nt > 0 && (!nd~if ((!nd
+sql: Postgres's operators' parents not closed~test TESTS=sql_plan~~src/sql/plan.c~while (cur >= 0 && i >= t[ti[cur]].end) cur = nd[cur].parent;~
+sql: Postgres's shares over the statement's cost, a LIMIT's child over 100%~test TESTS=sql_plan~~src/sql/plan.c~	for (int i = 0; i < nn; i++) if (nd[i].sub > top) top = nd[i].sub;¶~
+sql: Postgres's nested loop's outer side an InitPlan before it~test TESTS=sql_plan~~src/sql/plan.c~for (int k = nn - 1; k > cur; k--)~for (int k = cur + 1; k < nn; k++)
+sql: Postgres's statement line read as XML~test TESTS=sql_plan~~src/sql/plan.c~nn && nd[0].act, 1 };~nn && nd[0].act, 0 };
+sql: Postgres's error place counts EXPLAIN's prefix (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~ - p->skip))~))
+sql: EXPLAIN's prefix not told to the Postgres client (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->db.g.skip = (long)strlen(x);~s->db.g.skip = 0;
+sql: the plan's savepoint never released (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ROLLBACK TO homeros; RELEASE homeros"~"ROLLBACK TO homeros"
+sql: a selection's statement explained whole, not cut to it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z~.a = u[i][0], .z = u[i][1]
+sql: SPC L before any run: SQL Server's message on Postgres (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->spec.name[0]) lookup("", core_buf_find(e, s->nr)->full, &s->spec, NULL);   /* the dialect: what F5 brings */¶~
+sql: F5's own EXPLAIN on Postgres read as a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(s->spec.pg && n == 11
+sql: an error in a plan's run leaves our BEGIN open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))~((on && s->i >= s->q.n) || (s->spec.pg && s->db.g.txn == 'E'))
+sql: SPC l with no statement says nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (plan && !bad) core_msg(E, "sql: no statement here to explain");   /* Bombus passes over some (CREATE VIEW) */¶~
+sql: Postgres's estimated inner side run once~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / g; break; }~{ break; }
+sql: Postgres's inner side under a Gather times the divisor twice~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / g; break; }~{ lp[nn] = nd[k].est; break; }
+sql: Postgres's costs times the estimated executions~test TESTS=sql_plan~~src/sql/plan.c~.sub = jnum(j, t, i, "Total Cost"),~.sub = jnum(j, t, i, "Total Cost") * lp[nn],
+sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~src/sql/plan.c~? lp[nd[cur].parent] : lp[cur];~? lp[nd[cur].parent] : 1;
+sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~(is(nd[cur].op, "Materialize") || ~(
+sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
+sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
+sql: Postgres's rows under a Gather without the leader's part~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (w + 0 * (l > 0 ? l : 0)) /
+sql: Postgres's rows under a Gather not over the processes ANALYZE ran~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1)~(act ? 1 : 1)
+sql: Postgres's Gather Merge taken as no Gather~test TESTS=sql_plan~~src/sql/plan.c~if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {~if (is(nd[k].op, "Gather")) {
+sql: Postgres's estimates in ANALYZE's plans not times the loops~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, i, "Actual Loops") : lp[nn])~(lp[nn])
+sql: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.pg) s->db.g.skip = (long)strlen(x);~if (s->spec.pg && s->plan) s->db.g.skip = (long)strlen(x);
+sql: an operator with no name compared through a null pointer~test TESTS=sql_plan~~src/sql/plan.c~(!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))~(!memcmp(d->lop.p, d->op.p, d->op.n))

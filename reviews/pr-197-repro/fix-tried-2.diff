@@ -1,0 +1,20 @@
+diff --git a/src/keys/normal.c b/src/keys/normal.c
+index 9ab7e54..f60e8de 100644
+--- a/src/keys/normal.c
++++ b/src/keys/normal.c
+@@ -1827,6 +1827,7 @@ void visual_clip(void)
+ 	int mode = VIsual_mode, rm = resel_VIsual_mode, re = restart_edit, d = E->dragging, sel = VIsual_reselect;
+ 	long rv = resel_VIsual_vcol, rl = resel_VIsual_line_count;
+ 	size_t want = W->want;
++	int sc = set_curswant;
+ 	struct Bvis bv = b_visual;
+ 	Oparg o = { 0 };
+ 	Cmdarg ca = { 0 };
+@@ -1842,6 +1843,7 @@ void visual_clip(void)
+ 	restart_edit = re, E->dragging = d;
+ 	setcur(c);
+ 	W->want = want;
++	set_curswant = sc;
+ }
+ 
+ /* ---- do_pending_operator() ---- */

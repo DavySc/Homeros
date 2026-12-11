@@ -1,0 +1,8 @@
+== oracle_pg.py 
+90 plans, 593 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py actual
+90 plans, 593 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py w=4
+90 plans, 595 operators, 0 differ; 0 operators with a cost share over 100%
+== oracle_pg.py actual w=4
+90 plans, 595 operators, 0 differ; 0 operators with a cost share over 100%

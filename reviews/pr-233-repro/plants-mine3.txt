@@ -1,0 +1,8 @@
+rw3: the inner side under a Gather times the divisor twice~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / pd; break; }~{ lp[nn] = nd[k].est; break; }
+rw5: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.pg) s->db.g.skip = (long)strlen(x);~if (s->spec.pg && s->plan) s->db.g.skip = (long)strlen(x);
+rw6: only the nearest Gather's divisor~test TESTS=sql_plan~~src/sql/plan.c~for (int k = cur; k >= 0; k = nd[k].parent)~for (int k = cur; k >= 0; k = -1)
+rw7: a Gather Merge is no Gather~test TESTS=sql_plan~~src/sql/plan.c~if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {~if (is(nd[k].op, "Gather")) {
+rw8: an operator's names read as XML~test TESTS=sql_plan~~src/sql/plan.c~ || text(o, d->op, x)~ || text(o, d->op, 0)
+rw9: rows under a Gather one worker's (the PR's plant in a form that compiles)~test TESTS=sql_plan~~src/sql/plan.c~pd *= w + (l > 0 ? l : 0);~pd *= 1 + 0 * (l > 0 ? l : 0);
+rw10: rows under a Gather without the leader's part (the PR's plant in a form that compiles)~test TESTS=sql_plan~~src/sql/plan.c~pd *= w + (l > 0 ? l : 0);~pd *= w + 0 * (l > 0 ? l : 0);
+rw11: the leader's part never under 0~test TESTS=sql_plan~~src/sql/plan.c~pd *= w + (l > 0 ? l : 0);~pd *= w + l;

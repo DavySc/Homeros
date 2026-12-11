@@ -14,7 +14,7 @@ lsp: messages sent before the initialize reply~test TESTS=lsp~~src/lsp/lsp.c~	if
 lsp: a new request does not cancel the last~test TESTS=lsp~~src/lsp/lsp.c~	if (w->hover) cancel(d, &d->hovid);¶~¶
 lsp: a hover's answer shown after the next K cancelled it~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->hovid != w->id) return -2;~	if (!d) return -2;
 lsp: a reopened file never gets didOpen~test TESTS=lsp~~src/lsp/lsp.c~	d->nlog = 0;¶	open_doc(d);~	d->nlog = 0;
-lsp: a request from the server left unanswered~test TESTS=lsp~~src/lsp/lsp.c~		str_lit(&o, ",\"result\":null}");¶		send(s);¶~		str_lit(&o, ",\"result\":null}");¶
+lsp: a request from the server left unanswered~test TESTS=lsp~~src/lsp/lsp.c~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");¶		send(s);~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 lsp: columns sent as bytes, not UTF-16~test TESTS=lsp~~src/lsp/lsp.c~	*c = lsp_u16(b, n);~	*c = n; (void)b;
 lsp: a column inside a surrogate pair goes to the next character~test TESTS=lsp~~src/lsp/u16.c~		if (c < u + w) return i;~		if (c <= u) return i;
 lsp: astral characters counted as one UTF-16 unit (Frama-C)~frama~~src/lsp/u16.c~		u += k == 4 ? 2 : 1;~		u += 1;
@@ -120,7 +120,7 @@ lsp: tokens: function linked to another face~test TESTS=lsp~~src/lsp/lsp.c~{ "fu
 lsp: tokens: a type past the legend read~test TESTS=lsp~~src/lsp/lsp.c~if (v[3] >= d->s->ntypes || !d->s->legend[v[3]]) continue;~if (!d->s->legend[v[3]]) continue;
 lsp: tokens: more than 32 types kept~test TESTS=lsp~~src/lsp/lsp.c~ && s->ntypes < (int)sizeof s->legend; i = tk[i].end~; i = tk[i].end
 lsp: tokens: not asked again on a refresh~test TESTS=lsp~~src/lsp/lsp.c~		if (is(m, meth, "workspace/semanticTokens/refresh")) for (LspDoc *d = s->docs; d; d = d->link) tokens(d);¶~
-lsp: tokens: no refreshSupport offered~test TESTS=lsp~~src/lsp/lsp.c~"\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true}},\"window\"~"\"window\"
+lsp: tokens: no refreshSupport offered~test TESTS=lsp~~src/lsp/lsp.c~"\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},~"\"workspace\":{
 lsp: tokens: each start counted from the line's~test TESTS=lsp~~src/lsp/lsp.c~	pb += lsp_u16_byte(b + pb, n - pb, c - pc);~	pb = lsp_u16_byte(b + pb, n - pb, c - pc);
 lsp: a place inside a surrogate pair at its start, not its end (str_byteindex)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (l->col < len && lsp_u16(b, l->col) != h->p.c) l->col~		if (0) l->col
 lsp: places not sorted by file and position (locations_to_items)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (!sym && w->sort && nhits > 1) qsort~		if (0) qsort
@@ -130,9 +130,9 @@ lsp: a symbol's deprecated tag ignored~test TESTS=lsp_locs~~src/lsp/lsp.c~dep |=
 lsp: an open file's line read with its newline~test TESTS=lsp_locs~~src/lsp/lsp.c~			len = text_line_start(d->t, h->p.l + 1) - 1 - a;~			len = text_line_start(d->t, h->p.l + 1) - a;
 lsp: a closed file's lines counted off by one~test TESTS=lsp_locs~~src/lsp/lsp.c~for (size_t k = 0; k < h->p.l && a < dn; k++)~for (size_t k = 1; k < h->p.l && a < dn; k++)
 lsp: a file:// URI's %XX not decoded~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (l) { *d++ = (char)((h - hex) % 16 * 16 + (l - hex) % 16); u += 2; }~		if (l && 0) { }
-lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag;~w->sort = !tag || 1;
+lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = (!tag || 1) && !w->calls;
 lsp: a Location alone taken as references~test TESTS=lsp_locs~~src/lsp/lsp.c~	w->one = strcmp(method, "textDocument/references") != 0;~	w->one = 1;
-lsp: an error answer's words without the server's name~test TESTS=lsp_locs~~src/lsp/lsp.c~		str_addf(&t, "%s: %.*s: %s", name ? name : "",~		str_addf(&t, "%.0s%.*s: %s", name ? name : "",
+lsp: an error answer's words without the server's name~test TESTS=lsp_locs~~src/lsp/lsp.c~	str_addf(&t, "%s: %.*s: %s", name ? name : "",~	str_addf(&t, "%.0s%.*s: %s", name ? name : "",
 lsp: a place in a file that cannot be read reads no file (undefined behaviour)~test TESTS=lsp_locs~~src/lsp/lsp.c~		} else if (dn) {~		} else if (!d) {
 lsp: a URI's #fragment kept in its file~test TESTS=lsp~~src/lsp/lsp.c~	for (; f && *u && *u != '#'; u++) {~	for (; f && *u; u++) {
 lsp: a drive's URI keeps the slash before it (/C:/x)~test TESTS=lsp~~src/lsp/lsp.c~	if (f && f[0] == '/' && isalpha((unsigned char)f[1]) && f[2] == ':') memmove(f, f + 1, strlen(f));~
@@ -153,3 +153,35 @@ lsp: a diagnostic's relatedInformation is not read (test_core_diag)~test TESTS=c
 lsp: relatedInformation is not declared (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~\"versionSupport\":true,\"relatedInformation\":true}~\"versionSupport\":true}
 lsp: a related place shows its whole path (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		b = b ? b + 1 : p;~		b = p;
 lsp: a related place of another scheme than file shows no name (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~f ? f : u ? u : ""~f ? f : ""
+lsp: a late edit applied to the text that moved on (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;~	const char *r = d && b >= 0 && !current(d, b) && 0 ? d->uri : NULL;
+lsp: signature help: "---" before empty documentation (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");~	if (doc >= 0 && !(0 && dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");
+lsp: signature help: the active parameter from the last trigger character (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~				if (x && (f == t || x < f)) f = x;~				if (x) f = x;
+lsp: code action titles' line breaks kept (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~			else if (*c == '\n') str_lit(&f, "\\n");~			else if (0) ;
+lsp: code action: a disabled action not marked (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (json_get(m, tk, x, "disabled") >= 0) str_lit(&f, " (disabled)");~
+lsp: code action: diagnostics off the cursor sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(x->a == x->z ? at == x->a : x->a <= at && at < x->z)) g = x;~1) g = x;
+lsp: code action: a disabled action run (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (said.n && off >= 0 && c != x) return said.s;~
+lsp: code action: a command the server does not list run silently (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	int unknown = !why && name && !in(&s->cmds, name);~	int unknown = 0 && !why && name && !in(&s->cmds, name);
+lsp: completion: a trigger character JSON escapes sent raw (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		str_addq(&q, &c, 1);~		str_add(&q, &c, 1);
+lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmduri, cmdver) != 0 : -1;~cmduri, cmdver) > 0 : -1;
+lsp: code action: the unknown command's warning said every time (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (in(&once, said.s)) said.s[said.n = 0] = 0;~		if (0) ;
+lsp: code action: a diagnostic over several lines not sent from its later lines (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z)~text_line_of(d->t, x->a) == l
+lsp: versions from 0, so a stale edit naming the first is applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (d) d->prog.ver = -1, d->ver = 1;~	if (d) d->prog.ver = -1, d->ver = 0;
+lsp: an unversioned late edit applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;~	long b = named > 0 ? named : ((void)uri, (void)ver, -1L);
+lsp: a code action's own late edit applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~apply(m, e, actsuri, actsver);~apply(m, e, NULL, -1);
+lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmduri, cmdver) != 0 : -1;~NULL, -1) != 0 : -1;
+lsp: a refused file's neighbours dropped too (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));~	int ok = u || !neds || (lsp_apply && !lsp_apply(eds, neds));
+lsp: a code action's command not run after its edit was refused (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!ok) return "Code action failed";~	if (ok < 1) return ok ? NULL : "Code action failed";
+lsp: completion: a cancelled request's answer taken (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
+lsp: calls sorted, not in the server's order (make_call_hierarchy_handler)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = !tag;
+lsp: an outgoing call's range in the callee's file, not the asking one~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? str(m, json_get(m, tk, f, "uri")) : strdup(w->uri)~str(m, json_get(m, tk, f, "uri"))
+lsp: an outgoing call read as incoming ("from" for "to")~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? "from" : "to"~"from"
+lsp: a call's line's text, not its function's name~test TESTS=lsp_locs~~src/lsp/lsp.c~start_of(m, x), str(m, json_get(m, tk, f, "name")));~start_of(m, x), NULL);
+lsp: a call's column turned to bytes (Neovim takes the server's)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (w->calls) { v[nv++]~		if (0) { v[nv++]
+lsp: calls of null shown as an empty list~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (w->calls && r >= 0 && tk[r].type != 'a') { ask_free(w); return; }~	if (0) { ask_free(w); return; }
+lsp: no item: "No item resolved" not said~test TESTS=lsp_locs~~src/lsp/lsp.c~if (it < 0) w->loc(w->ctx, &(LspLoc){ .text = "No item resolved" }, -1), ask_free(w);~if (it < 0) ask_free(w);
+lsp: the item's name sent back, not the whole item~test TESTS=lsp_locs~~src/lsp/lsp.c~putraw(&q, m, it);~putraw(&q, m, json_get(m, tk, it, "name"));
+lsp: the calls of the last item, not the first~test TESTS=lsp_locs~~src/lsp/lsp.c~json_at(tk, r, 0) : -1;~json_at(tk, r, tk[r].n - 1) : -1;
+lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }~		if (!d) { ask_free(w); return; }
+lsp: workspace/symbol asked without the query~test TESTS=lsp_locs~~src/lsp/lsp.c~str_addq(&q, query, strlen(query));~str_addq(&q, query, 0);
+lsp: SPC s s takes the answer to a query asked from another file before~test TESTS=lsp_locs~~src/lsp/lsp.c~ || w != sym) { ask_free~) { ask_free
+lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;

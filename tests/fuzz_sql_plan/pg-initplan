@@ -1,0 +1,68 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 2.94,
+      "Total Cost": 4674.99,
+      "Plan Rows": 667,
+      "Plan Width": 12,
+      "Inner Unique": true,
+      "Plans": [
+        {
+          "Node Type": "Result",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "InitPlan 1",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.00,
+          "Total Cost": 0.01,
+          "Plan Rows": 1,
+          "Plan Width": 4
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "pso",
+          "Alias": "pso",
+          "Startup Cost": 0.00,
+          "Total Cost": 46.00,
+          "Plan Rows": 667,
+          "Plan Width": 4,
+          "Filter": "(a < ((InitPlan 1).col1 * 100))"
+        },
+        {
+          "Node Type": "Bitmap Heap Scan",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "pbig",
+          "Alias": "pbig",
+          "Startup Cost": 2.93,
+          "Total Cost": 6.94,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Recheck Cond": "(a = (pso.a + 0))",
+          "Plans": [
+            {
+              "Node Type": "Bitmap Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Index Name": "pbig_a",
+              "Startup Cost": 0.00,
+              "Total Cost": 2.92,
+              "Plan Rows": 1,
+              "Plan Width": 0,
+              "Index Cond": "(a = (pso.a + 0))"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,57 @@
+caught        core: core_buf_elsewhere counts the current tab page's windows (test_core_contract): tests/test_core_contract.c:355: CHECK(!core_tabclose(&e, NULL) && !core_buf_elsewhere(&e, nb->nr)) failed
+caught        core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract): tests/test_core_contract.c:353: CHECK(!core_buf_elsewhere(&e, nb->nr)) failed
+caught        keys: :Compare is not a command (test_keys_map): tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught        keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map): tests/test_keys_map.c:133: CHECK(!strncmp(e.msg, "sql: ", 5) && !e.ks.pending) failed
+caught        sql: a cancelled run's later batches still run (test_sql_editor): tests/test_sql_editor.c:342: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL
+caught        sql: the cancel flag outlives its answer (test_sql_editor): tests/test_sql_editor.c:345: CHECK(f5_once_idle() && strstr(until("Completion time"), one("c", "3"))) failed
+caught        sql: a long set's row numbers as wide as its first rows': tests/test_sql_editor.c:747: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(res, "\n      2 \xe2\x94\x82") &
+caught        sql: a NULL in no face: tests/test_sql_editor.c:664: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && fc[11] == FACE_ORG_TABLE && fc[
+caught        sql: a new run keeps the last one's grids: ==15982==ERROR: AddressSanitizer: attempting double-free on 0x50200001c1f0 in thread T0:
+caught        rv2: a new run keeps the last one's cut values: tests/test_sql_editor.c:703: CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 40 && !core_close(&e, 1) && !core_win_goto(&e, 'k
+caught        sql: a name no host answers drops the connection (test_sql_editor): tests/test_sql_editor.c:526: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names it, and as a host: unknown
+caught        sql: a run's marks kept from the last run (test_sql_editor): tests/test_sql_editor.c:266: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disconnect(&e)) failed
+caught        sql: :Compare's results not in the order named (test_sql_editor): tests/test_sql_editor.c:477: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+NOT CAUGHT    sql: :Compare's shared widths not applied (test_sql_editor)
+NOT CAUGHT    sql: :Compare's row numbers each run's own width (test_sql_editor)
+caught        sql: :Compare lays out before every run is in (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare with one connection (test_sql_editor): tests/test_sql_editor.c:471: CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "ms") && strstr(e.msg, "2 to 8"
+caught        sql: :Compare's runs not recorded for the replay (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's replay loses the status line (test_sql_editor): tests/test_sql_editor.c:477: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+caught        sql: :Compare replays the last run's text too (test_sql_editor): tests/test_sql_editor.c:493: CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)")) faile
+caught        sql: :Compare's runs without the query's :Declare values (test_sql_editor): tests/test_sql_editor.c:477: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 ro
+caught        sql: the estimated plan runs the query (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: a cancel leaves the plans on (test_sql_editor): tests/test_sql_editor.c:298: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+caught        sql: a plan's set laid out as a grid (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: a plan's row count shown (test_sql_editor): tests/test_sql_editor.c:285: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (relative to the batch): ") && 
+caught        sql: SPC L turns the actual plan on only (test_sql_editor): tests/test_sql_editor.c:298: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+caught        sql: a plan's operator cost its subtree's: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's actual rows one thread's: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's estimate per execution: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's estimate off unmarked: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's warning attribute not read: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's statement warning dropped: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a missing index's inequality columns dropped: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's statement cut at no line break: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: &#xA; kept as text: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a statement with no closing tag lost: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: the batch's cost one statement's: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's last statement read past the bytes (fuzz): FAIL fuzz_sql_plan
+caught        sql: F5 splits here though another frame shows the results (test_sql_editor): tests/test_sql_editor.c:211: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r-
+caught        sql: results never cleared when shown in another frame (test_sql_editor): tests/test_sql_editor.c:211: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e.tab == e.tabs && !text_len(r-
+caught        sql: Use offered for a file in the root folder (test_sql_editor): tests/test_sql_editor.c:814: CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && strstr(picked(), " Save ") && !s
+caught        sql: Edit makes the target of a link to nowhere (test_sql_editor): tests/test_sql_editor.c:847: CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connections") < 0 && strstr(e.msg, "coul
+caught        sql: Use hidden for a connection to a database (test_sql_editor): tests/test_sql_editor.c:810: CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ") && !sql_connect(&e, "ms/My Db") 
+caught        sql: :Compare's keys as text, 10 before 9 (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's key a run lacks: no filler (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's key some run lacks not marked (test_sql_editor): tests/test_sql_editor.c:489: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE) failed
+caught        sql: :Compare's differing cells not found (test_sql_editor): tests/test_sql_editor.c:487: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA) fa
+caught        sql: :Compare's repeated key all in one pair (test_sql_editor): tests/test_sql_editor.c:481: CHECK(x && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \
+caught        sql: :Compare's fillers numbered (test_sql_editor): tests/test_sql_editor.c:481: CHECK(x && strstr(t2, "Completion time") && strstr(t2, "\n1 \xe2\x94\x82 1 \xe2\x94\x82 hcs\n2 \xe2\x94\x82 1 \
+caught        sql: :Compare's fillers counted under the grid (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's filler not marked (test_sql_editor): tests/test_sql_editor.c:485: CHECK(dc[0] == FACE_DIFF_MINUS && dc[13] == FACE_DIFF_MINUS) failed
+caught        sql: :Compare's row number not marked (test_sql_editor): tests/test_sql_editor.c:489: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE) failed
+caught        sql: :Compare's differing cell not marked (test_sql_editor): tests/test_sql_editor.c:487: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA && dc[16] == FACE_DIFF_DELTA) fa
+caught        sql: :Compare's paired rows not kept (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's filler taken as a message (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's marks read on from the last comparison (test_sql_editor): tests/test_sql_editor.c:496: CHECK(dc[14] == FACE_DIFF_DELTA) failed
+caught        sql: :Compare's sets mixed (test_sql_editor): tests/test_sql_editor.c:479: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x

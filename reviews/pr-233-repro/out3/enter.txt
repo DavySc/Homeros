@@ -1,0 +1,37 @@
+==== T:select a,\n  nope\nfrom hrv;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 13)
+Completion time: 30 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 1 col 2 (both from 0)
+==== T:select a,\n  nope\nfrom hrv;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 13)
+Completion time: 28 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 1 col 2 (both from 0)
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 13)
+Completion time: 1 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 1 col 2 (both from 0)
+==== T:select a,\n  nope\nfrom hrv;
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 13)
+Completion time: 23 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 1 col 2 (both from 0)

@@ -168,7 +168,7 @@ static int key_of(uint32_t key)
 	case XKB_KEY_ISO_Left_Tab: return KEY_S_TAB;   /* Shift-Tab in most layouts */
 	case XKB_KEY_F5: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F5 : KEY_F5;
 	case XKB_KEY_F9: return KEY_F9;
-	case XKB_KEY_F10: return KEY_F10;
+	case XKB_KEY_F10: return !held(XKB_MOD_NAME_CTRL) ? KEY_F10 : held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F10 : KEY_C_F10;
 	case XKB_KEY_F11: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F11 : KEY_F11;
 	case XKB_KEY_Pause: case XKB_KEY_Break: return KEY_BREAK;   /* Break: Ctrl+Pause */
 	case XKB_KEY_Tab:   /* and in a keymap whose Tab has one level (wtype's) */
@@ -249,10 +249,13 @@ static void kb_repeat(void *d, struct wl_keyboard *k, int32_t r, int32_t dl)
 
 static const struct wl_keyboard_listener kb_l = { kb_keymap, kb_enter, kb_leave, kb_key, kb_mods, kb_repeat };
 
-/* ---- pointer: the text cursor; a left click and the wheel are keys at
-   the pointer's cell (Neovim's <LeftMouse>, <ScrollWheelUp/Down>) ---- */
+/* ---- pointer: the text cursor; the left button and the wheel are keys
+   at the pointer's cell (Neovim's <LeftMouse>, <LeftDrag>, <LeftRelease>,
+   <ScrollWheelUp/Down>).  While the button is held the compositor's
+   implicit grab keeps the motion coming outside the window too ---- */
 
 static int mx, my, mrow, mcol;      /* pointer in buffer pixels; the cell of the last mouse key */
+static int down;                    /* the left button is down */
 static int finger, wheel;           /* this frame's scroll has no notches (touchpad); 256ths of a pixel or 120ths of a notch scrolled */
 
 static void mouse_key(int k)
@@ -260,14 +263,17 @@ static void mouse_key(int k)
 	if (use(pwin)) return;
 	mrow = my / cell_h;
 	mcol = mx / cell_w;
-	push(k, pwin);
+	push(key_mouse(k, mrow, mcol), pwin);
 }
 static void pt_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)
 {
 	(void)d; (void)p; (void)t;
 	if (!pwin) return;
+	int r = mrow, c = mcol;
 	mx = wl_fixed_to_int(x) * pwin->scale / 120;
 	my = wl_fixed_to_int(y) * pwin->scale / 120;
+	/* a drag only when the cell changes, as Neovim's check_multiclick() skips the rest */
+	if (down && !use(pwin) && (my / cell_h != r || mx / cell_w != c)) mouse_key(KEY_MOUSE_DRAG);
 }
 static void pt_enter(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *f, wl_fixed_t x, wl_fixed_t y)
 {
@@ -275,11 +281,16 @@ static void pt_enter(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfac
 	if (shape) wp_cursor_shape_device_v1_set_shape(shape, s, WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT);
 	pt_motion(d, p, 0, x, y);
 }
-static void pt_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *f) { (void)d; (void)p; (void)s; (void)f; pwin = NULL; }
+/* a leave while the button is held (the grab broken: the window unmapped
+   or hidden; sway keeps it over a workspace switch) sends the release to
+   the surface entered, so the next press here must count as one */
+static void pt_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *f) { (void)d; (void)p; (void)s; (void)f; pwin = NULL; down = 0; }
 static void pt_button(void *d, struct wl_pointer *p, uint32_t s, uint32_t t, uint32_t b, uint32_t st)
 {
 	(void)d; (void)p; (void)s; (void)t;
-	if (b == BTN_LEFT && st == WL_POINTER_BUTTON_STATE_PRESSED) mouse_key(KEY_MOUSE_LEFT);
+	if (b != BTN_LEFT || down == (st == WL_POINTER_BUTTON_STATE_PRESSED)) return;
+	down = !down;
+	mouse_key(down ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE);
 }
 /* A wheel key per notch (120); a touchpad's pixels give one per 3 rows,
    what a wheel key scrolls in Neovim, so the text follows the fingers. */
@@ -706,11 +717,26 @@ static void wall_make(struct win *w)
 
 /* ---- backend.h ---- */
 
+/* A buffer the compositor still holds at its frame callback (wlroots'
+   pixman renderer reads it in place until the next commit) means the
+   next frame goes to the other buffer, which then starts as its copy,
+   here, between frames: painting it whole into untouched pages under the
+   next key took that key 3.6 to 5.5 ms (src/wl/test/bench.c, 5 runs).  A
+   compositor that copies the buffer (GL) has released it by now, and the
+   other is never touched. */
 static void frame_done(void *d, struct wl_callback *cb, uint32_t t)
 {
 	(void)t;
+	struct win *w = d;
 	wl_callback_destroy(cb);
-	((struct win *)d)->frame = NULL;
+	w->frame = NULL;
+	struct buf *o = w->on, *b = w->bufs + (o == w->bufs);
+	if (!o || !o->busy || b->g.rows || !o->g.rows || grid_resize(&b->g, o->g.rows, o->g.cols)) return;
+	memcpy(b->px, o->px, (size_t)w->pw * (size_t)w->ph * 4);
+	Cell *c = b->g.c;
+	memcpy(c, o->g.c, sizeof *c * (size_t)o->g.rows * (size_t)o->g.cols);
+	b->g = o->g;
+	b->g.c = c;
 }
 static const struct wl_callback_listener frame_l = { frame_done };
 
@@ -980,7 +1006,6 @@ static void wl_present(int id, const Grid *cur, Grid *shown)
 
 static void wl_suspend(void) {}      /* a window has no terminal to give back */
 
-static void wl_mouse(int *row, int *col) { *row = mrow; *col = mcol; }
 static void wl_cell(int id, int *w, int *h)   /* thread 0's, agreed */
 {
 	int u = use(win_of(id));
@@ -998,5 +1023,5 @@ static void wl_title(int id, const char *s)
 
 const Backend backend_wl = {
 	wl_open, wl_close, wl_win_open, wl_win_close, wl_raise, wl_fds, wl_input, wl_size, wl_ready,
-	wl_present, wl_suspend, wl_clip_set, wl_clip_get, wl_mouse, wl_cell, wl_title
+	wl_present, wl_suspend, wl_clip_set, wl_clip_get, wl_cell, wl_title
 };

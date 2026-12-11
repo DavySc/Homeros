@@ -47,9 +47,6 @@ typedef struct {
 	   larger result means call again with more room), -1 none. */
 	int  (*clip_set)(const char *s, size_t n);
 	long (*clip_get)(char *buf, size_t max);
-	/* The cell of the last mouse key (KEY_MOUSE_LEFT, KEY_WHEEL_*) in the
-	   window input named for it, as Neovim keeps mouse_row and mouse_col. */
-	void (*mouse)(int *row, int *col);
 	/* A cell's size in pixels, for inline images (image.h); the terminal
 	   says 0 x 0, so the core places no image there and the link text
 	   stays, as Emacs in a terminal shows it. */

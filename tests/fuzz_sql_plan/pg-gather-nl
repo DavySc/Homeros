@@ -1,0 +1,73 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Gather Merge",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 17902.92,
+      "Total Cost": 18198.43,
+      "Plan Rows": 29551,
+      "Plan Width": 12,
+      "Workers Planned": 1,
+      "Plans": [
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 17902.91,
+          "Total Cost": 17976.79,
+          "Plan Rows": 29551,
+          "Plan Width": 12,
+          "Sort Key": ["y.a"],
+          "Plans": [
+            {
+              "Node Type": "Nested Loop",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 0.84,
+              "Total Cost": 15708.62,
+              "Plan Rows": 29551,
+              "Plan Width": 12,
+              "Inner Unique": true,
+              "Plans": [
+                {
+                  "Node Type": "Index Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": true,
+                  "Async Capable": false,
+                  "Scan Direction": "Forward",
+                  "Index Name": "pbig_a",
+                  "Relation Name": "pbig",
+                  "Alias": "x",
+                  "Startup Cost": 0.42,
+                  "Total Cost": 1457.71,
+                  "Plan Rows": 29551,
+                  "Plan Width": 8,
+                  "Index Cond": "(a < 50000)"
+                },
+                {
+                  "Node Type": "Index Only Scan",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Scan Direction": "Forward",
+                  "Index Name": "pbig_a",
+                  "Relation Name": "pbig",
+                  "Alias": "y",
+                  "Startup Cost": 0.42,
+                  "Total Cost": 0.48,
+                  "Plan Rows": 1,
+                  "Plan Width": 4,
+                  "Index Cond": "(a = x.b)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -154,17 +154,17 @@ static void refusals(int pg, const char *why)
 /* SCRAM-SHA-256 without a server: pg_parse fed the server's messages for a
    client nonce of RFC 7677's example ("n=," since Postgres ignores the
    name; the expected proofs computed with Python's hashlib) */
-static int scram(const char *server_first, const char *server_final)
+static int scram(const char *server_first, const char *server_final, const char *proof)
 {
 	Pg p = { .net.fd = -1, .kill.fd = -1, .state = PG_AUTH };
 	strcpy(p.nonce, "rOprNGfwEbeRWgbNEkqO"), strcpy(p.first, "n=,r=rOprNGfwEbeRWgbNEkqO"), strcpy(p.pass, "pencil");
 	const char *m[2] = {server_first, server_final};
 	for (int i = 0; i < 2 && p.state != PG_DEAD; i++) {
 		size_t n = strlen(m[i]);
-		char h[9] = {'R', 0, 0, (char)((n + 8) / 256), (char)(n + 8), 0, 0, 0, (char)(11 + i)};
+		char h[9] = {'R', 0, 0, (char)((n + 8) / 256), (char)(n + 8), 0, 0, 0, (char)(*m[i] == 'v' ? 12 : 11)};
 		CHECK(!str_add(&p.in, h, 9) && !str_add(&p.in, m[i], n));
 		pg_parse(&p);
-		if (i == 0 && p.state != PG_DEAD) CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k=") && !p.pass[0]);
+		if (i == 0 && p.state != PG_DEAD) CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, proof) && !p.pass[0]);
 	}
 	int ok = p.state != PG_DEAD;
 	pg_close(&p);
@@ -203,6 +203,27 @@ static int no_tls(const char *answer, int trust)
 	CHECK(ok || (r && p.state == PG_DEAD && strstr(p.net.err, "trust on its line")));
 	pg_close(&p);
 	close(s[1]);
+	return ok;
+}
+
+/* no_tls through db_open, as sql.c opens a line: its trust reaches pg_io
+   (PR 201's review); a listener of ours answers 'N'; 1 if the startup
+   message came in plain text */
+static int opened(int trust)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	socklen_t al = sizeof a;
+	int l = socket(AF_INET, SOCK_STREAM, 0), c;
+	char got[256];
+	CHECK(l >= 0 && !bind(l, (struct sockaddr *)&a, al) && !getsockname(l, (struct sockaddr *)&a, &al) && !listen(l, 1));
+	Db d = { 0 };
+	CHECK(!db_open(&d, 1, "127.0.0.1", ntohs(a.sin_port), NULL, "postgres", "x", "postgres", trust) && (c = accept(l, NULL, NULL)) >= 0);
+	CHECK(write(c, "N", 1) == 1);
+	int ok = !run(&d, PG_AUTH, 0);
+	long n = ok ? read(c, got, sizeof got - 1) : 0;
+	CHECK(ok ? n >= 29 && !memcmp(got + 16, "user\0postgres", 13) : strstr(db_net(&d)->err, "trust on its line") != NULL);
+	db_close(&d);
+	close(c), close(l);
 	return ok;
 }
 
@@ -493,13 +514,20 @@ int main(int argc, char **argv)
 	close_notify();
 	/* only trust takes 'N' (a relay could answer it: PR 201's review); no other answer */
 	CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1));
+	CHECK(opened(1) && !opened(0));
 	browser();
 	named(getenv("SQL_SA_PASSWORD"));
 #endif
 	cancel_tokens();
-	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));
-	CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh="));
-	CHECK(!scram("r=xOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096", "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));
+	const char *pf = "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k=";
+	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
+	CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh=", pf));
+	CHECK(!scram("r=xOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096", "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
+	CHECK(!scram(sf, sf, pf));   /* a second server-first: one PBKDF2 a login, not one a message (PR 229's review) */
+	/* at most 100000 rounds, pgjdbc's default (proofs from Python's hashlib) */
+	CHECK(scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100000", "v=/MpoEGUB6BxYH7to5fxCGe79oNmYEdklbFEMZTcTEDI=",
+		"c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=RkQfrr7InCFRmhEitjRlXg/zlxNBkUKUSG7CJ6X8WP4="));
+	CHECK(!scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100001", "v=/MpoEGUB6BxYH7to5fxCGe79oNmYEdklbFEMZTcTEDI=", pf));
 #ifndef _WIN32   /* Windows trusts its ROOT store, not SSL_CERT_FILE; the name check is the same code */
 	/* the host name: with the test server's own certificate trusted, a
 	   checked login to 127.0.0.1 still fails, on the name */

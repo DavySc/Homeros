@@ -1,0 +1,28 @@
+setup: ── Messages ────────
+
+Completion time: 21 ms
+
+sessions before:   │ n
+──┼──
+1 │ 3
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 14 ms
+
+:Disconnect in the query after :Compare: 0, msg "sql: disconnected from ms (F5 connects again)"
+RESULT disc: sessions after :Compare and :Disconnect, with their open transactions:
+  │ session_id │ db     │ open_tran
+──┼────────────┼────────┼──────────
+1 │ 74         │ master │ 0
+2 │ 75         │ master │ 0
+3 │ 76         │ master │ 0
+(3 rows)
+
+── Messages ────────
+(3 rows affected)
+
+Completion time: 11 ms
+

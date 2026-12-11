@@ -20,6 +20,7 @@
 #include "snip.h"
 #include "racket.h"
 #include "sql.h"
+#include "str.h"
 #include "tools.h"
 #include "uni.h"
 
@@ -132,7 +133,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	/* Emacs's C-x 5 frame keys, as SPC 5 (C-x is Vim's decrement) */
 	{ " 5", "+frame" }, { " 50", "Delete frame" }, { " 51", "Delete other frames" }, { " 52", "New frame" },
 	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
-	{ " c", "+compile" }, { " cc", "Compile" }, { " cC", "Recompile" },
+	{ " c", "+compile" }, { " ca", "Code action" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
 	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
@@ -141,14 +142,19 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
-	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" },
+	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
+	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
+	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
+	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
+	{ " x", "+diagnostics" }, { " xx", "Diagnostics (Trouble)" },
 	{ "-", "Open parent directory (oil)" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
-	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gri", "vim.lsp.buf.implementation()" },
-	{ "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
+	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
+	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
+	{ "grn", "vim.lsp.buf.rename()" }, { "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
@@ -169,24 +175,32 @@ static int usable(const char *m)
    tag jump takes the first match; none or no server: the tag not found),
    gd (Davy's: vim.lsp.buf.definition()) and SPC m a (clangd's switch between source and header): what the
    server says about the cursor goes to tools_locs, a list for references
-   and symbols; an error answer is none (vim.lsp.buf's get_locations()
-   reads only results), but for symbols (the default handler's); K's
+   and symbols, always one for calls (grc, grC: the quickfix list even
+   empty); an error answer is none (vim.lsp.buf's get_locations()
+   reads only results), but for symbols and calls (the default handler's); K's
    hover to the float, while the cursor is where K was typed
    (ctx_is_valid(); lsp_locs drops a hover the next K cancelled) */
-static const char *const what[] = { "locations", "references", "document symbols", "locations", "hover" };
+static const char *const what[] = { "locations", "references", "document symbols", "calls", "locations", "hover", "signature help" };
+static void unsupported(const char *method);
 static char tagname[256];
 static struct { Buf *b; size_t line, col; } asked;
 
 static void found(void *ctx, const LspLoc *v, int n)
 {
 	int k = (int)((const char *const *)ctx - what);
-	if (k == 4 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
-	if (k == 4) n < 0 ? core_msg(E, "No information available") : !n ? core_msg(E, "Empty hover response")
-	                  : core_float(E, v->text, strlen(v->text), (int)v->line, NULL);
-	else if (k == 3 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
-	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);
-	else if (n <= 0) core_msg(E, "No %s found", what[k]);
-	else if (k < 3) tools_locs(E, v, n, k > 0);
+	if (k >= 5 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
+	if (k >= 5 && n > 0) {
+		/* the active parameter in LspSignatureActiveParameter */
+		size_t len = strlen(v->text);
+		unsigned char *f = v->a < v->z && v->z <= len ? calloc(len, 1) : NULL;
+		if (f) memset(f + v->a, FACE_LSP_SIG_ACTIVE, v->z - v->a);
+		core_float(E, v->text, len, (int)v->line, f);
+		free(f);
+	} else if (k >= 5) core_msg(E, n < 0 ? k == 5 ? "No information available" : "No signature help available" : "Empty hover response");
+	else if (k == 4 && n <= 0) core_msg(E, "E426: Tag not found: %s", tagname);
+	else if ((k == 2 || k == 3) && v && n < 0) core_msg(E, "%s", v->text);
+	else if (n < 0 || (n == 0 && k != 3)) core_msg(E, "No %s found", what[k]);
+	else if (k < 4) tools_locs(E, v, n, k > 0);
 	else if (stat(v->path, &(struct stat){ 0 })) core_msg(E, "E429: File \"%s\" does not exist", v->path);
 	else {
 		/* jumpto_tag(): the place's pattern /\%l\%c/ not in the file as
@@ -218,14 +232,182 @@ static void found(void *ctx, const LspLoc *v, int n)
 
 void lsp_go(const char *method, const char *tag)
 {
-	int k = tag ? 3 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
-	      : !strcmp(method, "textDocument/hover") ? 4 : 0;
-	if (k == 4) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	int k = tag ? 4 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
+	      : !strncmp(method, "callHierarchy/", 14) ? 3 : !strcmp(method, "textDocument/hover") ? 5 : !strcmp(method, "textDocument/signatureHelp") ? 6 : 0;
+	if (k >= 5) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
 	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
 	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
-		if (tag) found((void *)(what + 3), NULL, 0);
-		else core_msg(E, "vim.lsp: method \"%s\" is not supported by any server activated for this buffer", method);
+		if (tag) found((void *)(what + 4), NULL, 0);
+		else unsupported(method);
 	}
+}
+
+/* SPC x x (Davy's Trouble diagnostics): every open file's diagnostics as
+   the quickfix list, as vim.diagnostic.setqflist() makes it (toqflist():
+   by buffer, then place, as lsp.h keeps them), each message after its
+   type's word as a compiler writes it ("error: "), its lines joined
+   (qf_fmt_text()) and its leading blanks left out (skipwhite()) */
+static void diag_list(Editor *e)
+{
+	static const char *const type[] = { "error", "warning", "info", "note" };
+	LspLoc *v = NULL;
+	Str t = { 0 };
+	int n = 0;
+	for (Buf *b = e->bufs; b; b = b->next) {
+		int nd;
+		const LspDiag *d = lsp_diags(b->lsp, &nd);
+		if (!nd) continue;
+		LspLoc *w = realloc(v, (size_t)(n + nd) * sizeof *v);
+		if (!w) break;
+		v = w;
+		for (int i = 0; i < nd; i++, n++) {
+			size_t l = text_line_of(b->text, d[i].a);
+			v[n] = (LspLoc){ .path = b->full, .line = l, .col = d[i].a - text_line_start(b->text, l), .a = t.n };
+			str_addf(&t, "%s: ", type[d[i].sev - 1]);
+			for (const char *m = d[i].msg + strspn(d[i].msg, " \t"); *m; m++)
+				if (*m != '\n') str_add(&t, m, 1);
+				else for (str_add(&t, " ", 1); m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}
+			str_add(&t, "", 1);
+		}
+	}
+	for (int i = 0; i < n && t.s; i++) v[i].text = t.s + v[i].a, v[i].a = 0;
+	if (t.s) tools_locs(e, v, n, 1);   /* botright cwindow: none for none */
+	free(v);
+	str_free(&t);
+}
+
+/* vim.lsp.util.apply_workspace_edit() (lsp.h's lsp_apply): a file's edits
+   go in last first, so the places the server named hold, as one undo step
+   per file; a file that is not current is opened in the current window,
+   which then goes back to its buffer, the cursor kept on its text (it moves
+   with an edit before it; inside one it goes to the edit's start).  Neovim
+   loads such a file into a hidden buffer: here the window's alternate file
+   changes too (hypothesis: no worse for Davy). */
+/* an edit's start and end (swapped if reversed) and place in the list;
+   apply_text_edits() applies them last first, each where the text then is */
+typedef struct { size_t l, c, el, ec; int i; } Span;
+static int later(const void *x, const void *y)
+{
+	const Span *a = x, *b = y;
+	return a->l != b->l ? (a->l < b->l) - (a->l > b->l) : a->c != b->c ? (a->c < b->c) - (a->c > b->c) : b->i - a->i;
+}
+
+static int apply_edits(const LspEdit *v, int n)
+{
+	/* apply_text_document_edit()'s print() */
+	if (n < 0) {
+		core_msg(E, "Buffer  %s  newer than edits.", v->text);
+		core_changed = 1;
+		return -1;
+	}
+	Buf *home = B;
+	size_t l = W->line, c = W->col;
+	int r = 0, away = 0;
+	for (int i = 0, j; i < n && !r; i = j) {
+		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
+		Span *s = core_buf_path(E, v[i].path) == B || (away = 1, !core_edit_file(E, v[i].path, 0)) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
+		if (!s) { r = -1; break; }
+		for (int k = i; k < j; k++) {
+			const LspEdit *x = &v[k];
+			int rev = x->el < x->l || (x->el == x->l && x->ec < x->c);
+			s[k - i] = rev ? (Span){ x->el, x->ec, x->l, x->c, k } : (Span){ x->l, x->c, x->el, x->ec, k };
+		}
+		qsort(s, (size_t)(j - i), sizeof *s, later);
+		int eol = 0;
+		for (int k = 0; k < j - i && !r; k++) {
+			const Span *p = &s[k];
+			const char *t = v[p->i].text;
+			size_t a = lsp_byte(B->text, p->l, p->c), z = lsp_byte(B->text, p->el, p->ec), m = strlen(t), at = B == home ? core_line_start(E, l) + c : 0;
+			/* apply_text_edits(): an end past the last line is the last
+			   line's end, an edit starting there adds lines, and the last
+			   line left empty goes; a newline put past a line's end stands
+			   for the line's own (clangd on Windows counts its CR), the
+			   column compared as bytes */
+			int add = p->l >= core_lines(E);
+			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;
+			else if (m && t[m - 1] == '\n' && p->ec > z - core_line_start(E, p->el)) m--;
+			r = core_edit(E, a, z - a, t, m) || (add && core_edit(E, a, 0, "\n", 1));
+			if (B != home) continue;
+			/* nvim_buf_set_text()'s fix_cursor_cols(): past the text
+			   replaced the cursor moves with it; inside, it keeps its line
+			   and column while the new text reaches them, else goes to the
+			   new text's end, onto its last byte if its last line has one;
+			   then check_cursor_col() keeps it on its line */
+			if (at > a || at >= z) {
+				size_t to = at >= z ? at - (z - a) + m : a + m, el = text_line_of(B->text, to), ec = to - text_line_start(B->text, el);
+				if (at >= z) l = el, c = ec;
+				else if (l > el || (l == el && c > ec)) l = el, c = ec - (m && t[m - 1] != '\n');
+			}
+			core_goto(E, l, c);
+			l = W->line, c = W->col;
+		}
+		if (!r && eol && core_lines(E) > 1 && !core_line_len(E, core_lines(E) - 1)) r = core_delete_lines(E, core_lines(E) - 1, core_lines(E));
+		free(s);
+	}
+	/* Neovim loads another file hidden (bufload()), saying nothing: not
+	   its "file" NL, NB message (PR 205's review) */
+	if (B != home) r |= core_buf_enter(E, home);
+	if (away && !r) core_msg(E, "");
+	core_goto(E, l, c);
+	core_changed = 1;
+	return r;
+}
+int (*lsp_apply)(const LspEdit *v, int n) = apply_edits;
+
+static void unsupported(const char *method)
+{
+	core_msg(E, "vim.lsp: method \"%s\" is not supported by any server activated for this buffer", method);
+}
+
+/* grn: vim.lsp.buf.rename() asks the new name with input(), the word under
+   the cursor its default; here the command line holds ":Rename word",
+   as SPC cc holds ":make ..." (a prompt of its own is the core's to add) */
+static void rename_ask(void)
+{
+	long z, col;
+	int i;
+	if (!B->lsp) { unsupported("textDocument/rename"); return; }
+	char c[sizeof E->cmd];
+	col = find_ident(1, &z, &i);
+	snprintf(c, sizeof c, "Rename %.*s", col < 0 ? 0 : (int)(z - col), col < 0 ? "" : ml_get((long)W->line) + col);
+	cmdline(':', c);
+}
+
+static void renamed(void *ctx, const char *err)
+{
+	(void)ctx;
+	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");
+	core_changed = 1;
+}
+
+/* :Rename {name}: an empty name does nothing, as an empty input() */
+static void rename_to(const char *name)
+{
+	if (*name && lsp_rename(B->lsp, core_line_start(E, W->line) + W->col, name, renamed, NULL)) unsupported("textDocument/rename");
+}
+
+/* gra and SPC ca: vim.lsp.buf.code_action() at the cursor, its actions
+   picked in a list ("Code actions", snacks' ui_select) */
+static void chosen(Editor *e, int i)
+{
+	E = e;
+	const char *m = lsp_action(i);
+	if (m) core_msg(E, "%s", m);
+	core_changed = 1;
+}
+
+static void offered(void *ctx, const char *const *t, int n)
+{
+	(void)ctx;
+	if (!n) core_msg(E, "No code actions available");
+	else tools_select(E, "Code actions", t, n, chosen);
+	core_changed = 1;
+}
+
+static void code_action(void)
+{
+	size_t at = core_line_start(E, W->line) + W->col;
+	if (lsp_actions(B->lsp, at, offered, NULL)) unsupported("textDocument/codeAction");
 }
 
 /* how many of the typed keys m starts with */
@@ -378,6 +560,7 @@ static int map(Editor *e, int k)
 	}
 	if (!nlead && (e->mode != MODE_NORMAL || !normal_mappable(0))) return 0;
 	E = e;   /* for is_ft() and the maps that edit */
+	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
 	/* which-key's <c-d> and <c-u> scroll the panel half its height
 	   (state.lua); any other key shows a list from its top */
 	if (hint && (k == 4 || k == 21)) {
@@ -413,9 +596,12 @@ static int map(Editor *e, int k)
 		if (*maps[i].desc == '+') continue;
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
+		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
+		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
 			       : m[2] == 'i' ? "textDocument/implementation" : m[2] == 't' ? "textDocument/typeDefinition"
+			       : m[2] == 'c' ? "callHierarchy/incomingCalls" : m[2] == 'C' ? "callHierarchy/outgoingCalls"
 			       : "textDocument/switchSourceHeader", NULL);
 			return 1;
 		}
@@ -442,8 +628,11 @@ static int map(Editor *e, int k)
 			default: frame = m[2]; e->ks.pending = 1;
 			}
 			break;
-		case 's': tools_pick(e, PICK_SNIPPETS); break;
+		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
+		case 'm': tools_cmake(e, m[2], NULL); break;
+		case 'x': diag_list(e); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
+		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
 			if (m[2] == 'C') { tools_make(e, NULL); break; }
@@ -538,16 +727,17 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* k.h: the formatter that runs now.  conform.nvim's conditions in
    Davy's config: clang-format only under a .clang-format (gq, :Format and
-   :w alike), sqldiff and verible on :w only under their sqldiff.toml or
-   .slang, zig fmt always, dotnet format on gq and :Format only */
+   :w alike), verible on :w only under a .slang, Bombus and zig fmt
+   always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
+   format on gq and :Format only */
 int fmt_on(int save)
 {
 	char d[4096];
 	size_t n = 0;
 	int k = fmt_kind();
 	if (k == 5 && save) return 0;
-	if (k == 3 || !k || (!save && k != 4)) return k;
-	const char *mark = k == 1 ? "sqldiff.toml" : k == 4 ? ".clang-format" : ".slang";
+	if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;
+	const char *mark = k == 4 ? ".clang-format" : ".slang";
 	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
 		n = strlen(d);
@@ -631,15 +821,18 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name] and
-	   :Declare [@name type = value] (sql.h), :Debug {command line}
-	   (debug.h) with the rest of the line their argument */
+	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name],
+	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
+	   :Debug {command line} and :Watch [expression] (debug.h), :CMake [sub]
+	   (tools.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
-	    decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
+	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
+	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5),
+	    cmk = k == 5 && !strncmp(p, "CMake", 5),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || decl || dbg || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || cmp || decl || dbg || ren || watch || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -648,7 +841,11 @@ static void ex(void)
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
+		else if (cmp) sql_compare(E, a);
 		else if (decl) sql_declare(E, a);
+		else if (ren) rename_to(a);
+		else if (watch) debug_watch(E, a);
+		else if (cmk) tools_cmake(E, 0, a);
 		else debug_start(E, a);
 		return;
 	}

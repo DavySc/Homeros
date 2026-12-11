@@ -361,6 +361,13 @@ long core_buf_shown(const Editor *e, int nr)
 	return 0;
 }
 
+int core_buf_elsewhere(const Editor *e, int nr)
+{
+	for (const Tab *t = e->tabline ? NULL : e->tabs; t; t = t->next)
+		for (const Win *w = t == e->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == nr) return 1;
+	return 0;
+}
+
 void core_visual(Editor *e, size_t *a, size_t *z)
 {
 	size_t l1 = e->ks.vline, c1 = e->ks.vcol, l2 = e->win->line, c2 = e->win->col, len;
@@ -1041,7 +1048,7 @@ static int buf_switch(Editor *e, Buf *b, int how)
 	return enter_buffer(e, b, how);
 }
 
-static Buf *buf_by_path(Editor *e, const char *path)
+Buf *core_buf_path(Editor *e, const char *path)
 {
 	/* buflist_findname(): by full name, so "a" and its full path are one */
 	char full[PATH_MAX];
@@ -1052,6 +1059,24 @@ static Buf *buf_by_path(Editor *e, const char *path)
 	return NULL;
 }
 
+/* changed_common(): a change at or before a window's cursor makes its
+   view be looked at again; the windows on b (core_buf_fill changes a
+   buffer no window may be current on) */
+static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
+{
+	FOR_ALL_TAB_WINDOWS(e, w) {
+		if (w->buf != b) continue;
+		WinState *ws = &w->frame->s;
+		int bv = ws->bv;
+		if (w->line > L || (w->line == L && w->col >= col)) win_invalidate(w);
+		/* w_botline at or below the change: lines removed invalidate it,
+		   else it is kept as an approximation (inserted lines push others
+		   below it); measured, c_open_below */
+		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
+	}
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1155,7 +1180,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 		core_msg(e, "\"%s\"%s %zuL, %zuB", b->path, ff(b, 0), n ? buf_lines(b) : 0, bytes);
 		return 0;
 	}
-	Buf *to = *path ? buf_by_path(e, path) : NULL, *prev_alt = w->alt;
+	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
 	if (to == b) return 0;
 	/* buflist_new() reuses an empty, unchanged buffer without a name that
 	   no other window shows (curbuf_reusable()); the alternate becomes the
@@ -1453,7 +1478,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 {
 	if (reloading) return;
 	if (d) {
-		if (at_start && whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
+		if (whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
 		else {
 			/* op_delete(): del_lines() of the lines between moves the
 			   ONE_ADJUST_NODEL marks on them to the last line, which
@@ -1471,7 +1496,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 
 /* Neovim's undo_allowed(), which every change asks (u_savecommon()) and
    undo and redo too (u_doit()); :e reloads it all the same */
-static int modifiable(Editor *e)
+int core_modifiable(Editor *e)
 {
 	if (!e->buf->nomodifiable || reloading) return 1;
 	core_msg(e, "E21: Cannot make changes, 'modifiable' is off");
@@ -1484,7 +1509,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	/* nothing changes, so nothing is recorded: x on an empty line and dd
 	   in an empty buffer leave the buffer unmodified, as in Neovim */
 	if (!ndel && !nins && after == b->flags) return 0;
-	if (!modifiable(e)) return -1;
+	if (!core_modifiable(e)) return -1;
 	char *del = malloc(ndel ? ndel : 1);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
 	/* the state after: an empty file saves empty until it gets a line of
@@ -1517,24 +1542,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 		b->syn = syntax_open(b->path, b->text);
 	}
 	e->win->vc.ok = 0;
-	/* changed_common(): a change at or before a window's cursor makes its
-	   view be looked at again */
-	if (!r)
-		FOR_ALL_TAB_WINDOWS(e, w) {
-			if (w->buf != b) continue;
-			WinState *ws = &w->frame->s;
-			int bv = ws->bv;
-			if (w->line > L || (w->line == L && w->col >= pos - text_line_start(b->text, L))) win_invalidate(w);
-			/* w_botline at or below the change: lines removed invalidate
-			   it, else it is kept as an approximation (inserted lines push
-			   others below it); measured, c_open_below */
-			ws->bv = ws->bot < L ? bv : newlines(del, ndel) > newlines(ins, nins) ? 0 : bv & ~BOT_EXACT;
-		}
+	if (!r) changed_lines(b, e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
 	/* a join (do_join(), and op_delete()'s over lines) updates the line
 	   it keeps before its other lines go: changed_lines() precedes
 	   del_lines() there */
-	if (!r && newlines(del, ndel) && !(at_start && del[ndel - 1] == '\n')) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
+	/* whole lines go as del_lines(), unless keys said it joins: a charwise
+	   delete from a line's start to one's end is op_delete()'s truncate,
+	   del_lines() between and do_join() all the same */
+	int whole = at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
+	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
@@ -1550,14 +1567,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	return r;
 }
 
-void core_u_save(Editor *e, size_t line)
+int core_u_save(Editor *e, size_t line)
 {
+	if (!core_modifiable(e)) return -1;
 	Buf *b = e->buf;
 	Mark snap[28];
 	marks_snap(b, snap);
 	unsigned long seq = undo_seq(b->undo);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
 	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);
+	return 0;
 }
 
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
@@ -1590,7 +1609,7 @@ int core_undo(Editor *e, int redo)
 	Mark namedm[28];
 	marks_snap(b, namedm);
 	unsigned js = jstate(b);
-	if (!modifiable(e)) return -1;
+	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
 	int r = redo ? undo_redo(b->undo, b->text, &w) : undo_undo(b->undo, b->text, &w);
 	if (redo) seq = undo_seq(b->undo);                 /* the group redone */
@@ -1598,6 +1617,9 @@ int core_undo(Editor *e, int redo)
 		core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
 		return -1;
 	}
+	/* u_undoredo(): a step that does something marks the jump before it
+	   changes anything; the adjust below moves the entry */
+	core_setpcmark(e);
 	size_t n = core_lines(e);
 	size_t first = text_line_of(e->buf->text, w.lo), last;
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == e->buf) win_invalidate(v);

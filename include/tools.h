@@ -1,6 +1,7 @@
 /* Daily tools (package 15, src/tools/): the pickers (snacks.picker in
    Davy's Neovim config: SPC ff smart, fg grep, "," buffers, fr registers,
-   the dashboard's files and recent; SPC pp projects), over the
+   the dashboard's files and recent; SPC pp projects; SPC s s the
+   server's workspace symbols, live), over the
    current file's git project (projectile's root), else the cwd; the
    dashboard and the
    file manager (oil.nvim: SPC e (Davy's dired), -, SPC pv); later the
@@ -13,8 +14,13 @@
 struct Editor;
 struct Buf;
 
-enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
+enum { PICK_SMART, PICK_GREP, PICK_BUFFERS, PICK_REGISTERS, PICK_FILES, PICK_RECENT, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS, PICK_SELECT, PICK_SYMBOLS };
 int  tools_pick(struct Editor *e, int what);        /* 0 ok, -1 msg set */
+/* vim.ui.select as snacks' picker takes it over (ui_select, on in Davy's
+   config): the n items in order under title, matched as typed; Enter calls
+   fn with the item's index, closing calls nothing.  The items are copied.
+   0 ok, -1 msg set. */
+int  tools_select(struct Editor *e, const char *title, const char *const *item, int n, void (*fn)(struct Editor *e, int i));
 /* Every key goes here first (main.c), except while a command is half typed
    (e->ks.pending): 1 if an open picker took it (or :make's buffer, Enter),
    0 at once otherwise. */
@@ -52,6 +58,29 @@ void tools_dash(struct Editor *e, long long start_ns);
    buffer is in a window every write does too (focus's runner).  0 ok, -1
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
+/* SPC m and its key (m build, g configure, b build type, r run, d debug,
+   t target; F5 with no debugging session is SPC m d, Visual Studio's F5)
+   in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
+   lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
+   (or none; configuring first without build/CMakeCache.txt), configure
+   (cmake -S . -B build with the build type and compile_commands.json, -G
+   Ninja for a new build directory when ninja is on $PATH), clean, type (a
+   picker of the four build types, then configure; Debug at first, per
+   project), target (the executables of CMake's File API reply: the only
+   one, or a picker; kept until the next configure), run (build, then the
+   target, the rest of cmd its arguments, on a pseudo-terminal of its own
+   below the windows, in the project's root), debug (as run, but the target
+   and its arguments go to debug_start, in the editor's directory), test
+   (build, then ctest --output-on-failure, the rest of cmd its arguments)
+   or info,
+   for the project: the topmost directory of the unbroken chain of
+   CMakeLists.txt above the buffer.  They run as tools_make does, in that directory; a write or
+   SPC c C builds again without running.  Outside a project SPC m m,
+   m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
+   warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
+   and m d write it first, m r runs it in its directory, m d debugs it.
+   0 ok, -1 msg set. */
+int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */
 const char *tools_make_last(void);

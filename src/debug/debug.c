@@ -1,15 +1,18 @@
 /* Package 23, the editor's side of the debugger (debug.h): the keys, the
-   breakpoints, the signs.  It reaches the engine thread only through the two
+   breakpoints, the signs, and Visual Studio's Call Stack, Locals and Watch 1
+   windows.  It reaches the engine thread only through the two
    queues (engine/session.h, engine/ask.h; DESIGN.md "The one exception",
    rule 4) and never waits: it pushes a command and takes the events when the
    thread wakes its loop.  The engine keeps nothing between commands, so the
    breakpoints, the thread looked at and where it stands are kept here, and a
    run carries the breakpoints' addresses, asked of the engine just before it
-   (knowledge base 09, "What the editor asks"). */
+   (knowledge base 09, "What the editor asks"); so are the frame looked at, the
+   rows open and what is watched, sent with each ask for rows (ask.h). */
 #include "debug.h"
 #include "core.h"
 #include "keys.h"
 #include "loop.h"
+#include "str.h"
 #include "tools.h"
 #include "engine/ask.h"
 #include "engine/session.h"
@@ -24,18 +27,30 @@
 #include <sys/eventfd.h>
 #endif
 
-enum { BREAKPOINTS = 64, FRAME = BREAKPOINTS };   /* an ask's tag: a breakpoint's number, or the frame of a stop */
-enum { NONE, BUSY, STOPPED };   /* no session; a command is out and its event not in; the program stands still */
+enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, STACK, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, the stack of a stop, a table's rows */
+enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
+enum { WATCHES = 32 };
 
 static Session s;
 static int state, wakefd = -1, loader, asks;
-static uint32_t thread, how;   /* the thread that stopped (a halt names none: it stays); the run the asks are for */
+static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
+                                        its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
+static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
 static struct { char *path; size_t line; } bp[BREAKPOINTS], at;   /* at: where the program stands (path NULL: no line) */
 static int nbp;
 static char said[64];   /* why it stopped, said once the frame is in */
 /* the run being made: its head, then the addresses the answers bring */
 static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint64_t at[(QUEUE_BYTES - 4 - sizeof(SessionCommand)) / 8]; } m; } run;
 static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the event last taken, with its answer */
+/* The windows (Visual Studio's debugging layout has them below the code): one buffer, numbered pane, 0 before the first
+   stop.  The stop's frames and the one looked at (Call Stack's Switch To Frame; a stop looks at the innermost again); for
+   Locals (table 0) and Watch 1 (table 1) the rows last answered, of all there are, the rows open (kept by name, so they stay
+   open as the program runs on, as Visual Studio keeps them) and the buffer line of the first row; what is watched */
+static AskFrame frames[ASK_MOST];
+static uint32_t nframes, cur;
+static struct { View open; AskRow rows[ASK_MOST]; uint32_t n; uint64_t all; size_t line; } table[2];
+static char *watches[WATCHES];
+static int nwatch, pane, looking, again;   /* looking: the tables' answers still out; again: a look asked meanwhile */
 
 /* Visual Studio's word for each stop (its Output window's), and what is said for an end */
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
@@ -74,30 +89,35 @@ static void shut(void)
 	wakefd = -1;
 }
 
-static void ask(Ask a, const char *text)
+/* An ask and the n bytes it brings (a place's text; the open rows and what is watched: at most 13 kB) */
+static void ask(Ask a, const void *more, size_t n)
 {
-	struct { SessionCommand c; Ask a; char text[1100]; } m = {.c.kind = SESSION_ASK, .a = a};
-	size_t n = (size_t)snprintf(m.text, sizeof m.text, "%s", text) + 1;
-	push(&m, sizeof m - sizeof m.text + (n < sizeof m.text ? n : sizeof m.text));
+	static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; Ask a; char more[QUEUE_BYTES / 2]; } m; } q;
+	q.m.c = (SessionCommand){.kind = SESSION_ASK}, q.m.a = a;
+	memcpy(q.m.more, more, n);
+	push(&q.m, sizeof q.m - sizeof q.m.more + n);
 }
 
 static void forget(char **p) { free(*p), *p = NULL; }
 
+/* Where a line's code is, asked: a file under the current directory by its path from there, else by its whole path: the
+   engine matches the end of the debug information's path part by part, so Other/Tour.c is not Proj/Tour.c, and a tree
+   built elsewhere is found */
+static void ask_line(const char *path, size_t line, uint32_t tag)
+{
+	char cwd[1024], place[1100];
+	size_t n = strlen(path);
+	const char *f = getcwd(cwd, sizeof cwd) ? path_rel(cwd, strlen(cwd), path, &n) : path;
+	size_t k = (size_t)snprintf(place, sizeof place, "%.*s:%zu", (int)n, f, line + 1) + 1;
+	ask((Ask){.kind = ASK_PLACES, .tag = tag}, place, k < sizeof place ? k : sizeof place);
+}
+
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
 static void go(void)
 {
-	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread};
-	if (!(asks = nbp)) push(&run.m, sizeof run.m.c);
-	char cwd[1024], place[1100];
-	int here = getcwd(cwd, sizeof cwd) != NULL;
-	/* a file under the current directory by its path from there, else by its whole path: the engine matches the end of
-	   the debug information's path part by part, so Other/Tour.c is not Proj/Tour.c, and a tree built elsewhere is found */
-	for (int i = 0; i < nbp; i += 1) {
-		size_t n = strlen(bp[i].path);
-		const char *f = here ? path_rel(cwd, strlen(cwd), bp[i].path, &n) : bp[i].path;
-		snprintf(place, sizeof place, "%.*s:%zu", (int)n, f, bp[i].line + 1);
-		ask((Ask){.kind = ASK_PLACES, .tag = (uint32_t)i}, place);
-	}
+	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
+	if (!(asks = nbp)) push(&run.m, sizeof run.m.c + 8 * (size_t)ahead);
+	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].line, (uint32_t)i);
 	forget(&at.path);
 }
 
@@ -110,10 +130,12 @@ static void stood(Editor *e, const AskFrame *f)
 	/* Visual mode and insert mode end first (git's views end Visual so): a key typed next acts in the stop's file */
 	if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);
 	keys_visual(e, 0, 0);
+	/* from the windows the code opens where it was, as the quickfix window opens an error (tools/make.c jump()) */
+	if (pane && e->buf->nr == pane) core_win_goto(e, 'p', 1);
 	/* a file not on disk (built elsewhere, the C runtime's) is no source: :e would make it a new, empty file */
 	if (f && f->line && !stat(f->file, &st) && !core_edit_file(e, f->file, 0)) {
 		core_goto(e, f->line - 1, 0);
-		at.path = strdup(e->buf->path), at.line = f->line - 1;
+		free(at.path), at.path = strdup(e->buf->path), at.line = f->line - 1;   /* a move (Set Next Statement) asks for the frames again, with no run between */
 		if (*said) core_msg(e, "debug: %s", said);
 		else e->msg[0] = 0;   /* a step: the last stop's word goes */
 	} else if (f)
@@ -122,8 +144,146 @@ static void stood(Editor *e, const AskFrame *f)
 	core_changed = 1;
 }
 
+/* The tables at the frame looked at: the variables in its scopes (Locals) and what is watched (Watch 1), each with its
+   open rows; their answers come in that order, after any asked before.  One look at a time: keys faster than the
+   engine answers would fill the commands' queue, which push() does not survive; the last one asked meanwhile goes
+   when the answers are in */
+static void look(void)
+{
+	static char m[sizeof(View) + WATCHES * VIEW_TEXT];
+	if (looking) { again = 1; return; }
+	again = 0, looking = 2;
+	for (uint32_t t = 0; t < 2; t += 1) {
+		size_t n = sizeof(View);
+		memcpy(m, &table[t].open, n);
+		for (int i = 0; t && i < nwatch; i += 1) n += (size_t)sprintf(m + n, "%s", watches[i]) + 1;
+		ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = t ? ASK_TEXTS : ASK_LOCALS, .most = ASK_MOST, .tag = LOCALS + t}, m, n);
+	}
+}
+
+/* The windows' buffer in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
+static int show(Editor *e)
+{
+	if (core_below(e, &pane, 0)) return -1;
+	Buf *b = core_buf_find(e, pane);
+	b->nonumber = b->nomodifiable = 1;
+	return 0;
+}
+
+/* The windows as text, into their buffer when it is there (not named draw: test_debug_front builds core/draw.c with
+   this file).  Call Stack's frames as Visual Studio writes them (module!function() Line n), the one looked at with the
+   arrow the sign column has for a stop; Locals' and Watch 1's rows each as Name, Value and Type in columns, a row's
+   parts below it indented and named by what they add (a member, [index]), with ▸ on a row that opens (▾ while open)
+   and the count of the rows past the last that fits an answer */
+static void fill(Editor *e)
+{
+	static const char *const title[] = {"Locals", "Watch 1"};
+	Buf *b = pane ? core_buf_find(e, pane) : NULL;
+	Str s = {0};
+	int wide = 0, value = 0;
+	size_t line = nframes + 1;
+	if (!b) return;
+	for (int t = 0; t < 2; t += 1)
+		for (uint32_t i = 0; i < table[t].n; i += 1) {
+			const AskRow *r = &table[t].rows[i];
+			int k = 2 * (int)r->row.depth + (int)strlen(r->row.text + r->row.label) - (r->row.text[r->row.label] == '.'), v = (int)strlen(r->value);
+			wide = k > wide ? k : wide, value = v > value ? v : value;
+		}
+	wide = wide < 40 ? wide : 40, value = value < 60 ? value : 60;   /* a longer one pushes its type on */
+	str_addz(&s, "Call Stack\n");
+	for (uint32_t i = 0; i < nframes; i += 1) {
+		const AskFrame *f = &frames[i];
+		const char *m = f->module;   /* its name without the directory, as Visual Studio's */
+		for (const char *c = m; *c; c += 1) if (*c == '/' || *c == '\\') m = c + 1;
+		str_addf(&s, "%s %s%s", i == cur ? "\xe2\x86\x92" : " ", m, *m ? "!" : "");
+		if (*f->name) str_addf(&s, "%s()", f->name); else str_addf(&s, "0x%llx", (unsigned long long)f->addr);
+		if (f->line) str_addf(&s, " Line %u", f->line);
+		str_addz(&s, "\n");
+	}
+	for (int t = 0; t < 2; t += 1) {
+		str_addf(&s, "%s\n", title[t]);
+		table[t].line = ++line;
+		for (uint32_t i = 0; i < table[t].n; i += 1) {
+			const AskRow *r = &table[t].rows[i];
+			const char *name = r->row.text + r->row.label;
+			name += *name == '.';
+			str_addf(&s, "%*s%s %-*s  %-*s  %s\n", 2 * (int)r->row.depth, "", !r->parts ? " " : view_opened(&table[t].open, r->row.parent, r->row.child) < table[t].open.count ? "\xe2\x96\xbe" : "\xe2\x96\xb8",
+			         wide - 2 * (int)r->row.depth, name, value, r->value, r->type);
+		}
+		line += table[t].n;
+		if (table[t].all > table[t].n) str_addf(&s, "  ... %llu more\n", (unsigned long long)(table[t].all - table[t].n)), line += 1;
+	}
+	if (s.s) core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
+	str_free(&s);
+	core_changed = 1;
+}
+
+/* No rows in either table (open ones stay open) */
+static void empty(Editor *e)
+{
+	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;
+	fill(e);
+}
+
+/* A stop's frames: the code at the innermost, the windows shown, their tables asked for (none without a frame) */
+static void framed(Editor *e, const void *answer, uint32_t n)
+{
+	nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;
+	memcpy(frames, answer, nframes * sizeof *frames);
+	stood(e, nframes ? frames : NULL);
+	show(e);
+	if (nframes) look();
+	else empty(e);
+}
+
+/* A table's answer: the count of all its rows, then the rows that fit */
+static void tabled(Editor *e, int t, const char *answer, uint32_t n)
+{
+	table[t].n = 0, table[t].all = 0;
+	if (n >= 8) {
+		memcpy(&table[t].all, answer, 8);
+		table[t].n = (n - 8) / (uint32_t)sizeof(AskRow) < ASK_MOST ? (n - 8) / (uint32_t)sizeof(AskRow) : ASK_MOST;
+		memcpy(table[t].rows, answer + 8, table[t].n * sizeof(AskRow));
+	}
+	fill(e);
+}
+
+/* Visual Studio's keys in the windows, on the cursor's line: Enter on a frame looks at it (Switch To Frame: the code at its
+   line, Locals of its scopes); on a row of Locals or Watch 1 opens it or closes it (its ▸); Delete on a watched expression
+   takes it away.  1 taken. */
+static int pane_key(Editor *e, int key)
+{
+	size_t l = e->win->line;
+	if (l >= 1 && l <= nframes) {
+		if (key != KEY_ENTER) return 0;
+		cur = (uint32_t)l - 1, *said = 0;
+		forget(&at.path);
+		stood(e, &frames[cur]);
+		look();
+		return 1;
+	}
+	for (int t = 0; t < 2; t += 1) {
+		if (l < table[t].line || l >= table[t].line + table[t].n) continue;
+		View *v = &table[t].open;
+		const AskRow *a = &table[t].rows[l - table[t].line];
+		const ViewRow *r = &a->row;
+		if (key == KEY_ENTER) {
+			if (!a->parts || !view_toggle(v, r)) return 1;   /* nothing below it, or VIEW_OPEN rows open already */
+		} else {   /* Delete on a watch's own row: the parts below it are not watches */
+			int w = 0;
+			while (w < nwatch && (r->depth || !t || strcmp(watches[w], r->text))) w += 1;
+			if (w == nwatch) return 1;
+			free(watches[w]), memmove(watches + w, watches + w + 1, (size_t)(--nwatch - w) * sizeof *watches);
+		}
+		look();
+		return 1;
+	}
+	return 0;
+}
+
 static void stopped(Editor *e, const TargetEvent *t)
 {
+	if (state == ENDING) return;   /* sent before the quit was taken: no stop counts now (DebugLook.tla, "stopafterquit") */
 	if (t->kind == TARGET_EXIT) {
 		core_msg(e, loader > 1 ? NO_START : "debug: the program ended with code %llu", (unsigned long long)t->code);
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
@@ -137,8 +297,14 @@ static void stopped(Editor *e, const TargetEvent *t)
 		return;
 	}
 	loader = 0, state = STOPPED;
-	snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind] ? why[t->kind] : "stopped", (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
-	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = 1, .tag = FRAME}, "");
+	/* the cursor's line reached, and no breakpoint there: no word, as a step (Visual Studio says none) */
+	int cursor = 0, other = 0;
+	for (uint32_t i = 0; t->kind == TARGET_TRAP && i < run.m.c.count; i += 1)
+		if (run.m.at[i] == t->addr) *(i < ahead ? &cursor : &other) = 1;
+	ahead = 0;
+	if (cursor && !other) said[0] = 0;
+	else snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind] ? why[t->kind] : "stopped", (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
+	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 }
 
 /* The engine thread's events, taken when it woke the loop: cleared first, then all taken, so none is left behind a wake (DebugQueue.tla) */
@@ -154,13 +320,29 @@ static void woke(void *ctx, int fd)
 		const SessionEvent *ev = &in.ev;
 		if (ev->gone) {
 			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
-			state = NONE, core_changed = 1;
+			state = NONE, ahead = 0, placing = 0, core_changed = 1;   /* a run to the cursor that ended without a stop ends here */
 			forget(&at.path);
-			return;
+			nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
+			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
 		}
 		if (!ev->asked) stopped(e, &ev->stop);
-		else if (ev->tag == FRAME) { if (state == STOPPED) stood(e, ev->answer ? (const AskFrame *)(ev + 1) : NULL); }   /* a key may have run it on meanwhile */
-		else {   /* a breakpoint's addresses: the run goes once all are in */
+		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
+		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
+			looking -= looking > 0;
+			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
+			if (!looking && again && state == STOPPED) look();
+		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
+			uint32_t k = ev->answer / 8 < sizeof run.m.at / 8 ? ev->answer / 8 : (uint32_t)(sizeof run.m.at / 8), p = (uint32_t)placing;
+			placing = 0;
+			if (state != STOPPED) continue;
+			if (!k) core_msg(e, "debug: no code at this line");
+			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
+			else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
+		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
+			if (state != STOPPED) continue;
+			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
+			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
+		} else {   /* a breakpoint's addresses: the run goes once all are in */
 			uint32_t room = (uint32_t)(sizeof run.m.at / 8) - run.m.c.count, k = ev->answer / 8 < room ? ev->answer / 8 : room;
 			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), run.m.c.count += k;
 			if (--asks == 0) push(&run.m, sizeof run.m.c + 8 * (size_t)run.m.c.count);
@@ -212,9 +394,15 @@ int debug_key(Editor *e, int key)
 {
 	static const struct { int key; uint32_t how; } runs[] = {{KEY_F5, ENGINE_RUN}, {KEY_F10, ENGINE_STEP_OVER_LINE}, {KEY_F11, ENGINE_STEP_INTO_LINE}, {KEY_S_F11, ENGINE_STEP_OUT}};
 	if (key == KEY_F9) return toggle(e), 1;
+	/* Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement: the cursor's line's code asked for first */
+	if ((key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE) {
+		if (state == STOPPED && e->buf->path && !placing) placing = key == KEY_C_F10 ? 1 : 2, ask_line(e->buf->path, e->win->line, CURSOR);
+		return 1;
+	}
+	if ((key == KEY_ENTER || key == KEY_DEL) && state == STOPPED && pane && e->buf->nr == pane && e->mode == MODE_NORMAL && !e->ks.visual) return pane_key(e, key);
 	if (key == KEY_S_F5 && state != NONE) {
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
-		state = BUSY;
+		state = ENDING;
 		core_msg(e, "debug: ended");
 		return 1;
 	}
@@ -223,6 +411,18 @@ int debug_key(Editor *e, int key)
 			if (state == STOPPED) start_run(runs[i].how), core_changed = 1;   /* while it runs, the keys wait for a stop (Visual Studio greys them) */
 			return 1;
 		}
+	return 0;
+}
+
+int debug_watch(Editor *e, const char *expression)
+{
+	if (strlen(expression) >= VIEW_TEXT) { core_msg(e, "debug: the expression is too long"); return -1; }
+	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }
+	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
+	nwatch += *expression != 0;
+	if (show(e)) return -1;
+	if (state == STOPPED && nframes) look();
+	else fill(e);
 	return 0;
 }
 

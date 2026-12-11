@@ -1,0 +1,70 @@
+setup: ── Messages ────────
+
+Completion time: 19 ms
+
+after :Compare ms cs ns: 4 windows
+== then F5 in the query: 4 windows, msg ""ms/f.sql" 1L, 30B"
+-- window 1 (current) buffer 3 status: 
+select 1 as k, db_name() as d
+
+-- window 2 buffer 7 status: ✓ Query executed successfully · 1 row · 00:00:00.010 · ms / master
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ master
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 10 ms
+
+-- window 3 buffer 5 status: ✓ Query executed successfully · 1 row · 00:00:00.024 · cs / hcs
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ hcs
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 24 ms
+
+-- window 4 buffer 6 status: ✓ Query executed successfully · 1 row · 00:00:00.016 · ns / hns
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ hns
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 16 ms
+
+then SPC r: 0, msg "ms/f.sql" 1L, 30B
+== after SPC r: 3 windows, msg ""ms/f.sql" 1L, 30B"
+-- window 1 (current) buffer 3 status: 
+select 1 as k, db_name() as d
+
+-- window 2 buffer 5 status: ✓ Query executed successfully · 1 row · 00:00:00.024 · cs / hcs
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ hcs
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 24 ms
+
+-- window 3 buffer 6 status: ✓ Query executed successfully · 1 row · 00:00:00.016 · ns / hns
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ hns
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 16 ms
+
+RESULT f5after: 3 windows

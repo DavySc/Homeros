@@ -31,6 +31,21 @@ static void same(const Text *t)
 
 int main(void)
 {
+	/* a leaf that overflows when bytes come at its end: the new bytes alone
+	   make the right half only when both halves are then half full (B is
+	   1016 on 64 bits); and in the middle, the usual split */
+	static const size_t split[][3] = { { 1000, 1000, 1000 }, { 10, 10, 1010 }, { 1000, 1000, 100 }, { 1000, 0, 1000 } };
+	for (int c = 0; c < 4; c++) {
+		size_t n0 = split[c][0], pos = split[c][1], n = split[c][2];
+		char s[1010];
+		for (size_t i = 0; i < n; i++) s[i] = "xy\n"[i % 3];
+		for (size_t i = 0; i < n0; i++) model[i] = "ab\n"[i % 3];
+		Text *u = text_new(model, n0);
+		CHECK(u && !text_insert(u, pos, s, n));
+		memmove(model + pos + n, model + pos, n0 - pos); memcpy(model + pos, s, n); mn = n0 + n;
+		same(u);
+		text_free(u);
+	}
 	Text *t = text_new("ab\ncd", 5);
 	CHECK(t);
 	memcpy(model, "ab\ncd", 5); mn = 5;

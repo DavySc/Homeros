@@ -11,13 +11,13 @@
 enum {
 	KEY_UP = 0x110000, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
 	KEY_RESIZE,
-	KEY_MOUSE_LEFT, KEY_WHEEL_UP, KEY_WHEEL_DOWN,   /* at the cell Backend.mouse gives */
+	KEY_MOUSE_LEFT, KEY_WHEEL_UP, KEY_WHEEL_DOWN,   /* what a mouse key is (key_mouse) */
 	KEY_CLOSE,           /* a window was asked to close (its X button, Alt-F4): :tabclose for its tab page, :qa for the last */
 	KEY_DEL,             /* x in normal mode; in insert mode ins_del() */
 	KEY_S_TAB,           /* Shift-Tab: a snippet's previous stop, else a Tab in insert mode */
 	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
-	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11,   /* the debugger's (debug_key; Visual Studio) */
+	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10,   /* the debugger's (debug_key; Visual Studio) */
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
 	   Windows' Ctrl-C, and a terminal sends no key for it */
@@ -32,9 +32,24 @@ enum {
 	   SetForegroundWindow); main.c then knows a KEY_FOCUS left is the user's
 	   (Focus.tla) */
 	KEY_RAISED,
+	KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE,   /* the left button moved while held, let go */
+	/* the first mouse key: each carries its cell, as Neovim's input
+	   carries <LeftMouse><col,row>, since keys queued before a draw would
+	   otherwise all find the last one */
+	KEY_MOUSE = 0x200000,
 	KEY_CTRL_C = 3, KEY_TAB = 9, KEY_ENTER = 13, KEY_CTRL_R = 18,
 	KEY_CTRL_Z = 26, KEY_ESC = 27, KEY_BS = 127
 };
+
+/* The mouse key of what (KEY_MOUSE_LEFT, KEY_WHEEL_*, KEY_MOUSE_DRAG,
+   KEY_MOUSE_RELEASE) at cell row, col of the window input names, each kept
+   to 0 to 4095 (a drag goes on outside the window; the core keeps it to
+   the screen), and its parts */
+static inline int mouse_cell(int v) { return v < 0 ? 0 : v > 4095 ? 4095 : v; }
+static inline int key_mouse(int what, int row, int col) { return KEY_MOUSE + ((mouse_cell(row) * 4096 + mouse_cell(col)) * 32 + what - KEY_MOUSE_LEFT); }
+static inline int mouse_what(int k) { return KEY_MOUSE_LEFT + (k - KEY_MOUSE) % 32; }
+static inline int mouse_row(int k) { return (k - KEY_MOUSE) / 32 / 4096; }
+static inline int mouse_col(int k) { return (k - KEY_MOUSE) / 32 % 4096; }
 
 /* The key state the core draws (one per editor: Neovim has one typeahead).  Visual mode is
    MODE_NORMAL with a selection and replace mode is MODE_INSERT that
@@ -78,9 +93,9 @@ void keys_input(struct Editor *e, int key, int pending);
    200 ms after it began waiting (core_changed then says so).  main.c,
    after tools_draw (over the start screen).  No allocation. */
 void keys_draw(struct Editor *e, Grid *g);
-/* BufWritePre, Davy's after/ftplugin/sql.lua: a .sql buffer is formatted
-   when a sqldiff.toml is in its directory or one above, a SystemVerilog
-   or Verilog buffer (Verible) when a .slang is.  core_write calls
+/* BufWritePre, Davy's after/ftplugin/sql.lua: every .sql buffer is
+   formatted (Bombus; Davy, 2026-12-04), a SystemVerilog or Verilog buffer
+   (Verible) when a .slang is in its directory or one above.  core_write calls
    it first, so every write of the current buffer formats, whoever writes
    (:w can write no other; a later :wa needs the buffer made current). */
 struct Buf;

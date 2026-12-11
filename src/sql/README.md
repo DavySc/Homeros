@@ -23,7 +23,18 @@ columns as wide as the names and the first 500 rows (40 cells at most, a
 longer value cut with a …; Enter on a cell opens its whole value in a
 split), row numbers, NULL in its own colour, each set's row count; the
 messages as they come, under a Messages rule, errors in red (one that comes
-inside a set waits for the set's end). A set's rows show once 500 are in or
+inside a set waits for the set's end). When the results show in another
+frame (a tab page), F5 writes there and the cursor and frame stay where
+they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
+one tab page at a time, so there they split here. Enter on an error's
+`Msg .., Line n` line, or the line under it, goes to that line of the
+query, counted from the first line of the batch the error came in, as
+SSMS's double-click; on PostgreSQL's `(at character n)` to that character
+of the query. A line in a procedure (`Procedure p, Line n`, SSMS's form) is
+the procedure's, so Enter only says so. Lines count in the query as it is
+now. If the query is shown nowhere in this frame, the previous window shows
+it.
+A set's rows show once 500 are in or
 200 ms have passed. The split's status line is SSMS's bar: success or
 errors, the rows, the time, the connection. The clients mark names, rows,
 NULLs, errors and each statement's end with bytes UTF-8 never holds
@@ -41,6 +52,78 @@ it, and `:Declare` lists them. The kept value wins over an edited
 `DECLARE` in the file, so each batch's results start with the `DECLARE` line
 that ran (Davy, 2026-11-27). `tests/test_sql_vars.py` checked which
 variables a batch lacks against the server's own answer.
+
+`:Compare a b c` (2 to 8 connections; Davy, 2026-12-06: the same view
+across databases) runs the query, or the selection, on each one named, each
+into results of its own, side by side below the query in the order named;
+the cursor stays. Each run has its own session beside the query's own and
+takes the query's `:Declare` values. Once every run is in, each is laid out
+again from its own text with the widest column widths of them all, set by
+set, and its rows paired with the others' by key (Davy,
+2026-12-06: rows matched by a key column, as SSMS's Data Compare): the first
+column is the key, rows go in the keys' order (keys of digits only first, as
+numbers, so 9 before 10; then the others by their bytes, so `-5`, `2.5` and
+`007` go as text), a key a run lacks is an empty line there, as Neovim's diff
+filler, so each key is on the same line in every window. A row whose key
+some run lacks has its number marked (DiffAdd's colour), a cell that differs
+from another run's is marked (DiffText's), and a filler line is marked
+(DiffDelete's). A key that repeats pairs in order: the second with the
+second. The row numbers and `(n rows)` count the run's own rows; with the
+fillers every run has as many lines, so their numbers are as wide.
+`:Disconnect` in the query logs out of its comparison's connections too.
+F5 or SPC l in the query closes the whole comparison, every window of it,
+and runs into the query's own results (Davy, 2026-12-07).
+
+SPC l shows the estimated plan of the selection, or the whole buffer, in the
+results, as SSMS's Ctrl+L: `SET SHOWPLAN_XML ON` goes in a batch of its own
+before the run's batches and `OFF` after them, so nothing runs (an UPDATE
+leaves its rows as they were). SPC L turns on, and again off, the actual
+plan for every later F5 (SSMS's Ctrl+M: `SET STATISTICS XML`); the grid is
+as before, each statement's plan after its rows, and a cancel still turns
+the setting off. A plan is Plan Explorer's tree grid rather than SSMS's
+canvas (`plan.c`, from the server's showplan XML): per statement SSMS's
+`Query n: Query cost (relative to the batch)` line and the statement's first
+line, then one operator a line, indented by depth, with its share of the
+statement's cost (its subtree's cost less its children's, as SSMS), its
+estimated rows for all executions, the actual rows (summed over threads),
+and a `!` with the reason where SSMS shows a warning or the estimate is off
+by 10 times or more; then SSMS's green banner for each missing index, its
+CREATE INDEX on one line to yank. Rounding against SSMS's own numbers is
+not yet compared (**hypothesis**: SSMS rounds to whole percents).
+On PostgreSQL, as pgAdmin's Explain: SPC l sends each statement of the
+selection (Bombus's statements, `sqlfmt_units`; EXPLAIN takes one) as
+`EXPLAIN (FORMAT JSON)`, and with SPC L on, F5 sends each as
+`EXPLAIN (ANALYZE, FORMAT JSON)`, which runs it but returns the
+plan, not its rows. Either way the statements go between `BEGIN` and
+`ROLLBACK` (a savepoint and `ROLLBACK TO` inside a transaction already
+open), so ANALYZE's changes are undone (Davy, 2026-12-06), and so is a
+statement Bombus might read as two; in a failed transaction nothing is
+added and EXPLAIN fails with the server's error. The same tree grid, with
+`Query n: Total cost` (pgAdmin's; Postgres plans each statement alone, so
+there is no batch to share), the statement, and per operator its node type
+(with its join type or operation), table and index. Costs are the
+server's, one execution's: a nested loop's own cost holds its inner side's
+reruns, as PEV2 draws it (copied from its plan-service.ts,
+`calculateExclusives`). A child may cost more than its parent (a LIMIT
+stops it early), so a share is of the costliest subtree (PEV2's
+`maxTotalCost`), and none is over 100% (**proved** by the arithmetic: an
+operator's own cost is at most its subtree's, which is at most the
+costliest). Rows are for all executions, as SSMS's: ANALYZE's loops for
+both columns; in an estimated plan, a nested loop's inner side once a row
+of the child before it (explain.dalibo's rule; explain.c lists an InitPlan
+first), except below a Materialize or Memoize, which run as often as the
+loop around them. Under a Gather a process's rows are the total over
+Postgres's parallel divisor (costsize.c's `get_parallel_divisor`: 2.4 for 2
+workers, the leader taking part), so they are times it, over the processes
+ANALYZE ran (Workers Launched and the leader). Against the server's own
+numbers: tests/test_sql_plan.c's goldens hold eight plans from PostgreSQL
+17; the Materialize and Memoize ones agree with the server's `EXPLAIN
+ANALYZE` text (the nested loop 95%, the outer scan 54%, every row count as
+rows times loops; **measured**, 1 run each); the reviewer's oracle (`reviews/pr-233-repro/oracle_pg.py`) is
+the broader check (**hypothesis** until it runs on this rule). An error's place has
+EXPLAIN's prefix taken off, so Enter lands on the query's character. A
+selection holding no statement Bombus reads (CREATE VIEW) says so. The
+BEGIN, ROLLBACK and EXPLAIN tags are not shown.
 
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
@@ -95,6 +178,18 @@ not asked. PostgreSQL has no instances.
 A database `-` is the server alone (Davy, 2026-11-28: "just connect to a
 server and see all of the available databases", SSMS's Object Explorer):
 its default database, Postgres's `postgres`.
+
+The picker also manages the file (Davy, 2026-12-06: server management
+inside the editor, the file still the one truth). After the connections
+come `Save host as a connection` for each host `:Connect` took that no
+line names, `Use name for folder` when the buffer's connection, set by
+`:Connect`, is not its folder's, and `Edit connections` last. Each opens
+the file as an ordinary buffer (made first if missing, owner-only, with
+the format above as comments); Save adds `host mssql host - -` (with
+`trust` when the host has it) and Use adds `dir folder name`, as an edit
+at the end with the cursor on it, so the name can be changed before `:w`
+keeps it, as oil applies its buffer. A name in the file has no space, so
+no item is a connection's name.
 
 `:Connect` alone opens the connections picker: each connection, then, for
 each server whose catalog has been read, its databases as `name/db`. A

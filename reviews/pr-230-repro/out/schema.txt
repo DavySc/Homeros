@@ -1,0 +1,56 @@
+setup: ── Messages ────────
+
+Completion time: 21 ms
+
+== RESULT schema: 3 windows, msg ""ms/s.sql" 3L, 182B"
+-- window 1 (current) buffer 3 status: 
+if db_name() = 'master' select 1 as k, 'x' as a else select 1 as k, 'x' as a, 'y' as b
+select 2 as only_one_set where db_name() = 'master'
+if db_name() <> 'master' select 5 as third
+
+-- window 2 buffer 4 status: ✓ Query executed successfully · 2 rows · 00:00:00.016 · ms / master
+  │ k │ a
+──┼───┼──
+1 │ 1 │ x
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ only_one_set
+──┼─────────────
+1 │ 2
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 16 ms
+
+-- window 3 buffer 5 status: ✓ Query executed successfully · 2 rows · 00:00:00.012 · cs / hcs
+  │ k │ a │ b
+──┼───┼───┼──
+1 │ 1 │ x │ y
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ only_one_set
+──┼─────────────
+  │ 
+(0 rows)
+
+── Messages ────────
+(0 rows affected)
+
+  │ third
+──┼──────
+1 │ 5
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 13 ms
+

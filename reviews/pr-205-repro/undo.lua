@@ -1,0 +1,11 @@
+vim.cmd('edit c.c')
+vim.api.nvim_win_set_cursor(0, { 3, 45 })
+local u = vim.uri_from_bufnr(0)
+local function r(l, c, el, ec) return { start = { line = l, character = c }, ['end'] = { line = el, character = ec } } end
+vim.lsp.util.apply_workspace_edit({ changes = { [u] = { { range = r(0, 4, 0, 10), newText = 'common' }, { range = r(2, 23, 2, 29), newText = 'common' } } } }, 'utf-16')
+local a = vim.api.nvim_win_get_cursor(0)
+vim.cmd('undo')
+local b = vim.api.nvim_win_get_cursor(0)
+vim.cmd('redo')
+local c = vim.api.nvim_win_get_cursor(0)
+io.write(('after edit %d:%d, after u %d:%d, after C-r %d:%d\n'):format(a[1], a[2] + 1, b[1], b[2] + 1, c[1], c[2] + 1))

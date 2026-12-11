@@ -180,6 +180,9 @@ typedef struct Editor {
 	Win *pop;                  /* the float core_float shows, or NULL */
 	unsigned char *lb;         /* scratch copy of one line */
 	size_t lbcap;
+	/* Neovim's mouse_dragging: while the mouse drags Visual mode on (keys
+	   set it), 'scrolloff' is dragging - 1 where update_topline() looks */
+	int dragging;
 	/* the system clipboard, the backend's (backend.h); NULL: none, as
 	   Neovim without a clipboard provider (tests, the conform driver) */
 	int  (*clip_set)(const char *s, size_t n);
@@ -210,8 +213,12 @@ int  core_delete_lines(Editor *e, size_t a, size_t z);
 /* Neovim's u_save(line - 1, line): an undo step starts at line (0-based)
    even if nothing changes, saving no text.  A new group saves a-z, < and >
    as they are now, for undo to bring back (u_savecommon()).  Keys call it
-   for u_save_cursor() and u_save_gap(). */
-void core_u_save(Editor *e, size_t line);
+   for u_save_cursor() and u_save_gap().  -1 with E21 in a 'nomodifiable'
+   buffer (u_savecommon()'s undo_allowed()), else 0. */
+int  core_u_save(Editor *e, size_t line);
+/* MODIFIABLE(curbuf): 0 with E21 in a 'nomodifiable' buffer, which keys ask
+   before Insert mode (nv_edit(), nv_Replace(), op_delete()) */
+int  core_modifiable(Editor *e);
 /* A join (J, gJ, Backspace or Delete over a line break, a charwise delete
    across lines) about to be made: marks at or after column mincol of line
    move by line_amount lines and col_amount columns, as Neovim's
@@ -292,6 +299,7 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
+Buf *core_buf_path(Editor *e, const char *path);   /* buflist_findname(): the buffer of file path (by full name, unlisted too), NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer
    never shown in this window opens on the first non-blank (buflist_getfile,
@@ -319,10 +327,33 @@ void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 long core_buf_shown(const Editor *e, int nr);
 /* The windows on b in every tab page (b_nwindows). */
 int  core_buf_nwindows(const Editor *e, const Buf *b);
+/* Whether a window of another tab page shows buffer nr where it is seen:
+   each tab page is a frame (an OS window of its own) unless the
+   terminal's tabline shows one at a time, when none is */
+int  core_buf_elsewhere(const Editor *e, int nr);
 /* The Visual area's bytes [*a, *z), as Neovim's getregion(): with v from
    one end to the other, the last character whole; with V and CTRL-V the
    whole lines with the last one's break (none after the text's end). */
 void core_visual(Editor *e, size_t *a, size_t *z);
+
+/* The mouse (Neovim's mouse.c).  The window of the current tab page at
+   screen cell *row, *col (mouse_find_win_inner(); the cell is on the
+   screen, as handle_mouse_event() keeps it), NULL on the tabline; *row and *col become relative to its text, so a row of
+   h or more is its status line or the command line below, a column of w
+   the separator right of it. */
+Win *core_mouse_win(Editor *e, int *row, int *col);
+/* The buffer position under the current window's text cell row, col
+   (jump_to_mouse()): a row above or below the window scrolls it first, as
+   a drag past its edge does, and is then its first or last row; *line and
+   the screen column *vcol there (mouse_comp_pos()).  1 when below the
+   last line. */
+int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
+/* changed_lines(): the text changed from line, byte col on, with xtra
+   lines more (less when negative); every window on the buffer whose
+   cursor is there or after it looks at its view again.  Each edit calls
+   it for its own bytes; an operator whose first changed byte may come
+   later (~, g?, gu, gU) calls it for where it starts. */
+void core_changed_lines(Editor *e, size_t line, size_t col, long xtra);
 
 /* Windows.  :sp and CTRL-W s (vertical 0), :vs and CTRL-W v (1); size 0
    leaves it to equalalways.  The new window shows the same buffer and

@@ -1,0 +1,16 @@
+NOT CAUGHT    rv1: SPC l on PostgreSQL runs the query
+NOT CAUGHT    rv2: the estimated plan after a :Declare prompt runs the query
+NOT CAUGHT    rv3: a dropped connection still counts its SET as sent (the next estimated plan runs)
+caught        rv4: the plans stay on after a run that was not cancelled: tests/test_sql_editor.c:288: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n")) failed
+caught        rv5: SET ON sent for a run with no batch left: tests/test_sql_editor.c:288: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n")) failed
+NOT CAUGHT    rv6: :Compare with another name keeps the old connection
+caught        rv7: :Compare runs the whole buffer, not the selection: tests/test_sql_editor.c:449: CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_disconnect(&e) && sql_key(&e, KEY_F5) == 1 && until("Completio
+caught        rv8: a key marked as lacking by runs without that set: src/sql/sql.c:403:13: error: variable 'nk' set but not used [-Werror=unused-but-set-variable]
+NOT CAUGHT    rv9: the row count after a plan dropped whatever it says
+caught        rv10: F5 brings the actual plan without SPC L: tests/test_sql_editor.c:298: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+NOT CAUGHT    rv11: a second :Compare while one runs
+NOT CAUGHT    rv12: an operator's table is its last Object's
+NOT CAUGHT    rv13: a negative own cost shown
+caught        rv14: row counts under 100 always whole: tests/test_sql_plan.c:81: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+NOT CAUGHT    rv15: SPC L on PostgreSQL sends SQL Server's SET
+NOT CAUGHT    rv16: more than 8 names taken

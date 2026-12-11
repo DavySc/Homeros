@@ -15,9 +15,18 @@ struct Buf;
 int debug_start(struct Editor *e, const char *cmdline);
 /* Visual Studio's keys: F9 a breakpoint on the cursor's line (on, or off
    again); while a session is open F5 runs on, F10 steps over, F11 into,
-   Shift+F11 out, Shift+F5 ends it.  keys calls it after sql_key, so F5 in
-   a .sql buffer stays SQL's.  1 taken, 0 not. */
+   Shift+F11 out, Shift+F5 ends it; at a stop Ctrl+F10 runs on to the
+   cursor's line, the breakpoints still in force (Run To Cursor), and
+   Ctrl+Shift+F10 moves the stopped thread there, within the function it
+   is in, without running (Set Next Statement).  keys calls it after sql_key, so F5 in
+   a .sql buffer stays SQL's.  At a stop, in the buffer of Visual Studio's
+   Call Stack, Locals and Watch 1 windows (shown below the code from the
+   first stop on), Enter on a frame looks at it (Switch To Frame), on a row
+   opens or closes it, and Delete takes a watch away.  1 taken, 0 not. */
 int debug_key(struct Editor *e, int key);
+/* :Watch {expression}: a row of Watch 1 (Visual Studio's Add Watch); with
+   none, the windows shown again.  0 ok, -1 msg set. */
+int debug_watch(struct Editor *e, const char *expression);
 /* The sign of line l (from 0) of buffer b, for the core's sign column: 0
    none, 1 a breakpoint, 2 the line the program stopped at (with or
    without one).  No I/O, no allocation. */

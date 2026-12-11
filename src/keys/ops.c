@@ -333,6 +333,15 @@ static void unflash(void *e)
 	core_changed = 1;
 }
 
+/* k.h: the Visual area's text to the clipboard alone */
+void op_clip(Oparg *oap)
+{
+	Reg t = { 0 };
+	yank_into(oap, &t, 0);
+	set_clipboard('+', &t);
+	free(t.s);
+}
+
 int op_yank(Oparg *oap)
 {
 	if (oap->regname == '_') return 1;
@@ -378,7 +387,8 @@ int op_delete(Oparg *oap)
 {
 	extern int did_ai_flag;
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
-	if (oap->empty) { u_save_cursor(); return 1; }
+	if (oap->empty) return !u_save_cursor();
+	if (!core_modifiable(E)) return 0;
 	/* mb_adjust_opend() */
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
@@ -497,8 +507,7 @@ int op_change(Oparg *oap)
 {
 	long l = oap->start.col;
 	if (oap->motion_type == MLINE) l = 0;
-	if (is_empty_buf()) u_save_cursor();
-	else if (!op_delete(oap)) return 0;
+	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;
 	if (l > (long)W->col && !lineempty((long)W->line) && !virtual_op) inc_cursor();
 	change_block.active = 0;
 	if (oap->motion_type == MBLOCK) {
@@ -729,12 +738,13 @@ void op_tilde(Oparg *oap)
 {
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
 	if (oap->motion_type == MBLOCK) {
 		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
-			swapchars(oap->op_type, &pos, bd.textlen);
+			did |= swapchars(oap->op_type, &pos, bd.textlen);
 		}
 	} else {
 		if (oap->motion_type == MLINE) {
@@ -743,13 +753,14 @@ void op_tilde(Oparg *oap)
 			oap->end.col = ml_len(oap->end.lnum);
 			if (oap->end.col) oap->end.col--;
 		} else if (!oap->inclusive) dec(&oap->end);
-		if (pos.lnum == oap->end.lnum) swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
+		if (pos.lnum == oap->end.lnum) did = swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
 		else
 			for (;;) {
-				swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
+				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
 				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
 			}
 	}
+	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }
@@ -839,7 +850,7 @@ void op_insert(Oparg *oap, long count1)
 	if (oap->motion_type == MBLOCK) {
 		/* 'virtualedit': the spaces go in before block_prep() looks */
 		if (cur().coladd > 0) {
-			u_save_cursor();
+			if (u_save_cursor()) return;
 			coladvance_force(oap->op_type == OP_APPEND ? oap->end_vcol + 1 : getviscol());
 			if (oap->op_type == OP_APPEND) W->col--;
 		}
@@ -857,7 +868,8 @@ void op_insert(Oparg *oap, long count1)
 			set_curswant = 1;
 			while (gchar_cursor() != 0 && (long)W->col < bd.textcol + bd.textlen) W->col++;
 			if (bd.is_short && !bd.is_MAX) {
-				u_save_cursor();
+				/* off the NUL, as Neovim ends up (measured) */
+				if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }
 				char sp[256];
 				memset(sp, ' ', sizeof sp);
 				long k = bd.endspaces < 256 ? bd.endspaces : 256;
@@ -1120,15 +1132,15 @@ void do_put(int regname, int dir, long count, int flags)
 	} else reg = put_override ? put_override : get_reg(regname, 0);
 	long a, b;
 	/* do_put(): linewise, after or before a closed fold whole, and
-	   u_save(lnum - 1, lnum) at the line put before.  Its first
-	   u_save(cursor, cursor + 1) saves nothing but makes u put the cursor
-	   back where it was, which matters only when the fold moved it */
+	   u_save(lnum - 1, lnum) at the line put before; E21 ends it there
+	   (goto end).  Its first u_save(cursor, cursor + 1) saves nothing but
+	   makes u put the cursor back where it was, which matters only when
+	   the fold moved it */
 	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && has_folding((long)W->line, &a, &b)) {
 		u_save(W->line + 1, W->line + 1);
 		W->line = (size_t)(dir == FORWARD ? b : a);
 	}
-	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf()) u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));
-	else u_save_cursor();
+	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ? u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) : u_save_cursor()) goto end;
 	y_type = reg->type;
 	y_width = reg->width;
 	long y_size = reg_lines(reg);

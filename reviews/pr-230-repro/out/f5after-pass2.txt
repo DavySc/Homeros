@@ -1,0 +1,26 @@
+setup: ── Messages ────────
+
+Completion time: 20 ms
+
+after :Compare ms cs ns: 4 windows
+== then F5 in the query: 2 windows, msg ""ms/f.sql" 1L, 30B"
+-- window 1 (current) buffer 3 status: 
+select 1 as k, db_name() as d
+
+-- window 2 buffer 7 status: ✓ Query executed successfully · 1 row · 00:00:00.009 · ms / master
+  │ k │ d     
+──┼───┼───────
+1 │ 1 │ master
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 10 ms
+
+then SPC r: 0, msg "ms/f.sql" 1L, 30B
+== after SPC r: 1 windows, msg ""ms/f.sql" 1L, 30B"
+-- window 1 (current) buffer 3 status: 
+select 1 as k, db_name() as d
+
+RESULT f5after: 1 windows
