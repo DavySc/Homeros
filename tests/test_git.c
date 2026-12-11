@@ -724,6 +724,8 @@ static const View *diff_setup(const char *f, const char *t)
 static void diff_staged(const char *what, const char *want)
 {
 	settle();
+	keys_feed(&e, 'j', 0);
+	if (e.ks.visual) fail("diff-region", what, "Visual mode is still on after a write");
 	keys_visual(&e, 0, 0);
 	char *o = run("cd '%s' && '%s' --no-optional-locks diff --cached -U0 | grep '^[-+][^-+]'", repo, realgit);
 	if (strcmp(o, want)) fail("diff-region", what, "staged:\n%s", o);
@@ -1071,6 +1073,7 @@ static void one_views(const char *what, const char *head, const char *wt)
 	snprintf(want, sizeof want, "  (%d of %d staged)", ns, nc);
 	if ((ns && ns < nc) != (strstr(v->pool.s + v->ln[v->sec[f].start].off, want) != NULL)) fail("one", what, "f.txt's count, %d of %d", ns, nc);
 	Str p = { 0 };
+	int any = 0;                           /* a + or - line: git apply refuses a hunk of context alone */
 	str_addz(&p, "--- a/f.txt\n+++ b/f.txt\n");
 	for (int h = f + 1; h < v->sec[f].after; h = v->sec[h].after) {
 		long hs, hc = 1, ws, wc = 1;
@@ -1102,7 +1105,7 @@ static void one_views(const char *what, const char *head, const char *wt)
 			if (!was) continue;
 			/* a work-tree line's wl is its number there (Enter visits it) */
 			if (inw && v->ln[l].wl != (size_t)(ws + nw)) fail("one", what, "line %zu's work-tree line %zu, not %ld", l, v->ln[l].wl, ws + nw);
-			nh += inh; nw += inw;
+			nh += inh; nw += inw; any |= inh != inw;
 			str_addz(&p, inh && inw ? " " : inh ? "-" : "+");
 			size_t k = staged ? 7 : 5;
 			str_add(&p, s + k, v->ln[l].len - k);
@@ -1124,7 +1127,7 @@ static void one_views(const char *what, const char *head, const char *wt)
 	CHECK(o);
 	fwrite(p.s, 1, p.n, o);
 	fclose(o);
-	char *got = run("cd '%s' && '%s' apply p.diff 2>&1 && cat f.txt", d, realgit);
+	char *got = any ? run("cd '%s' && '%s' apply p.diff 2>&1 && cat f.txt", d, realgit) : strdup(head);
 	if (strcmp(got, wt)) fail("one", what, "the shown diff makes\n%s\nthe work tree is\n%s\ndiff\n%s", got, wt, p.s);
 	free(got);
 	str_free(&p);
@@ -1234,8 +1237,10 @@ static void one_case(int i)
 				if (net(want, nw, *m, want[k].text) != net(after, na, *m, want[k].text))
 					fail("one", what, "\"%s\" %s: %d net, the key should leave %d", want[k].text, *m == 's' ? "staged" : "unstaged",
 					     net(after, na, *m, want[k].text), net(want, nw, *m, want[k].text));
+		/* a line that only gains or loses its final newline shows as -X
+		   and +X (git diff): net nothing, so not new */
 		for (int k = 0; k < na && !loose; k++) {
-			int ok = 0;
+			int ok = !net(after, na, 's', after[k].text) && !net(after, na, ' ', after[k].text);
 			for (int j = 0; j < nw && !ok; j++) ok = !strcmp(want[j].text, after[k].text);
 			if (!ok) fail("one", what, "\"%s\" is new", after[k].text);
 		}
