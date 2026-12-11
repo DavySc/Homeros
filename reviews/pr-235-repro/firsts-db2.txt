@@ -1,0 +1,38 @@
+set schema abc
+set current schema abc
+set path = abc, qsys2
+set current isolation = ur
+set option commit = *none
+commit
+rollback
+create table t (a int)
+create index ix on t (a)
+create unique index ix on t (a)
+drop table t
+drop index ix
+alter table t add column b int
+alter table t add constraint pk primary key (a)
+grant select on t to abc
+grant select on t to public with grant option
+revoke select on t from abc
+label on table t is 'x'
+label on column t (a is 'x')
+comment on table t is 'x'
+lock table t in exclusive mode
+call p()
+call qsys2.qcmdexc('x')
+declare c cursor for select a from t
+open c
+close c
+select 1 from sysibm.sysdummy1
+values 1
+insert into t values (1)
+update t set a = 1
+delete from t where a = 1
+create alias a for t
+create sequence s
+create variable v int
+create or replace view v as select 1 from sysibm.sysdummy1
+set transaction isolation level read committed
+release savepoint s
+savepoint s on rollback retain cursors

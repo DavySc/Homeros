@@ -1,0 +1,79 @@
+set search_path to abc
+set search_path = abc, public
+set role abc
+set session authorization default
+set transaction isolation level serializable
+set local work_mem = '64MB'
+set time zone 'UTC'
+set client_encoding to 'UTF8'
+reset all
+show all
+begin
+commit
+rollback
+savepoint s
+release savepoint s
+analyze t
+vacuum t
+vacuum (analyze) t
+truncate t
+truncate table t restart identity cascade
+drop table t
+drop table if exists t cascade
+drop index concurrently ix
+create index ix on t (a)
+create index concurrently ix on t (a)
+create unique index ix on t (a) where a > 1
+create table t (a int)
+create temporary table t (a int) on commit drop
+create schema s
+create extension if not exists pgcrypto
+create sequence s
+create type ty as enum ('a', 'b')
+alter table t add column b int
+alter table t owner to abc
+alter table t enable row level security
+alter table t alter column a set not null
+alter table t add constraint fk foreign key (a) references u (a) on delete cascade
+alter sequence s restart with 1
+alter schema s owner to abc
+grant select on t to abc
+grant all on all tables in schema s to abc
+grant usage on schema s to abc
+revoke all on t from public
+comment on table t is 'x'
+comment on column t.a is 'x'
+listen ch
+notify ch
+copy t from stdin
+copy t to '/tmp/x' with (format csv)
+lock table t in exclusive mode
+refresh materialized view v
+refresh materialized view concurrently v
+reindex table t
+cluster t using ix
+explain select 1
+explain analyze select 1
+prepare p as select 1
+execute p
+deallocate p
+discard all
+do $$ begin null; end $$
+call p()
+select 1
+insert into t values (1)
+insert into t values (1) on conflict do nothing
+insert into t (a) values (1) returning a
+update t set a = 1
+delete from t where a = 1
+values (1)
+table t
+create policy p on t using (true)
+alter default privileges in schema s grant select on tables to abc
+security label on table t is 'x'
+create publication p for all tables
+create subscription s connection 'x' publication p
+create trigger tr before insert on t for each row execute function f()
+create rule r as on insert to t do nothing
+create view v as select 1
+create materialized view v as select 1 with no data

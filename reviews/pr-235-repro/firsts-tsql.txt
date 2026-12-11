@@ -1,0 +1,219 @@
+set nocount on
+set xact_abort on
+set ansi_nulls on
+set quoted_identifier on
+set ansi_warnings off
+set arithabort on
+set concat_null_yields_null on
+set numeric_roundabort off
+set implicit_transactions on
+set identity_insert dbo.T on
+set identity_insert dbo.T off
+set statistics io, time on
+set statistics xml on
+set showplan_all on
+set noexec on
+set fmtonly off
+set datefirst 1
+set dateformat dmy
+set language us_english
+set deadlock_priority low
+set lock_timeout 100
+set rowcount 0
+set textsize 100
+set transaction isolation level snapshot
+set transaction isolation level read committed
+set @x = 1
+set @x += 1
+select @x = 1
+declare @x int
+declare @x int = 1, @y int
+declare @t table (a int)
+use Db
+print 'x'
+print @x
+raiserror('x', 16, 1)
+raiserror('x', 16, 1) with nowait
+throw 50000, 'x', 1
+return
+return 1
+begin tran
+begin transaction T1
+commit
+commit tran
+rollback
+rollback transaction T1
+save transaction S1
+checkpoint
+waitfor delay '00:00:01'
+exec dbo.P
+exec dbo.P @a = 1
+exec dbo.P 1, 2
+exec dbo.P @a = 1 with recompile
+execute sp_executesql @sql
+exec (@sql)
+exec @rc = dbo.P
+exec sp_rename 'a', 'b'
+dbcc checkdb
+dbcc freeproccache with no_infomsgs
+dbcc traceon (1222, -1)
+truncate table dbo.T
+drop table dbo.T
+drop table if exists dbo.T
+drop table #t
+drop procedure dbo.P
+drop proc if exists dbo.P
+drop view dbo.V
+drop index IX on dbo.T
+drop function dbo.F
+drop trigger dbo.Tr
+drop schema S
+drop type dbo.TT
+drop sequence dbo.S
+drop synonym dbo.Syn
+drop database Db
+drop user U
+drop login L
+drop statistics dbo.T.St
+create table dbo.T (a int)
+create table #t (a int, b varchar(10) not null)
+create index IX on dbo.T (a)
+create unique clustered index IX on dbo.T (a) include (b)
+create nonclustered index IX on dbo.T (a) where a > 1
+create index IX on dbo.T (a) with (online = on)
+create index IX on dbo.T (a) with (fillfactor = 80) on [PRIMARY]
+create statistics St on dbo.T (a)
+create schema S
+create schema S authorization dbo
+create type dbo.TT as table (a int)
+create type dbo.Ty from int not null
+create sequence dbo.S start with 1 increment by 1
+create synonym dbo.Syn for dbo.T
+create user U for login L
+create user U without login
+create login L with password = 'x'
+create role R
+create database Db
+create database Db collate Latin1_General_CI_AS
+alter table dbo.T add b int
+alter table dbo.T add b int not null default 0
+alter table dbo.T drop column b
+alter table dbo.T alter column b bigint not null
+alter table dbo.T add constraint PK primary key (a)
+alter table dbo.T add constraint FK foreign key (a) references dbo.U (a)
+alter table dbo.T add constraint FK foreign key (a) references dbo.U (a) on delete cascade
+alter table dbo.T add constraint CK check (a > 0)
+alter table dbo.T drop constraint CK
+alter table dbo.T with check check constraint FK
+alter table dbo.T nocheck constraint all
+alter table dbo.T enable trigger all
+alter table dbo.T disable trigger Tr
+alter table dbo.T rebuild
+alter table dbo.T switch to dbo.U
+alter table dbo.T set (lock_escalation = auto)
+alter index all on dbo.T rebuild
+alter index IX on dbo.T reorganize
+alter index IX on dbo.T rebuild with (online = on)
+alter index IX on dbo.T disable
+alter database Db set recovery simple
+alter database Db set recovery simple with no_wait
+alter database Db set single_user with rollback immediate
+alter database Db set multi_user
+alter database current set query_store = on
+alter database Db set allow_snapshot_isolation on
+alter database Db set read_committed_snapshot on
+alter database Db set auto_close off
+alter database Db modify file (name = N'x', size = 10MB)
+alter database Db collate Latin1_General_CI_AS
+alter schema S transfer dbo.T
+alter role R add member U
+alter user U with default_schema = S
+alter login L enable
+alter login L with password = 'x'
+alter sequence dbo.S restart with 1
+alter authorization on dbo.T to U
+alter authorization on schema::S to dbo
+grant select on dbo.T to U
+grant select, insert on dbo.T to U
+grant execute on dbo.P to U
+grant execute to U
+grant select on schema::S to U
+grant select on dbo.T to U with grant option
+grant view definition to U
+deny select on dbo.T to U
+revoke select on dbo.T from U
+revoke execute on dbo.P to U
+enable trigger Tr on dbo.T
+disable trigger all on dbo.T
+enable trigger all on database
+update statistics dbo.T
+update statistics dbo.T with fullscan
+backup database Db to disk = N'x'
+backup database Db to disk = N'x' with init
+backup database Db to disk = N'x' with compression, init
+backup log Db to disk = N'x'
+restore database Db from disk = N'x'
+restore database Db from disk = N'x' with replace
+restore database Db with recovery
+open C
+close C
+deallocate C
+fetch next from C into @a
+fetch C
+declare C cursor for select 1
+declare C cursor local fast_forward for select a from t
+kill 55
+reconfigure
+reconfigure with override
+revert
+execute as user = 'U'
+execute as login = 'L'
+setuser
+shutdown
+bulk insert dbo.T from 'f'
+bulk insert dbo.T from 'f' with (fieldterminator = ',')
+insert into dbo.T default values
+insert dbo.T values (1)
+insert into dbo.T (a) values (1)
+insert into dbo.T select 1
+insert into dbo.T exec dbo.P
+delete dbo.T
+delete from dbo.T where a = 1
+update dbo.T set a = 1
+select 1
+select a from t
+select a into #t from t
+select top 1 a from t order by a
+select a from t with (nolock)
+select a from t option (recompile)
+select a from t for xml path('')
+select a from t for json auto
+select a from t for xml auto, elements
+select a from t order by a offset 0 rows fetch next 10 rows only
+with c as (select 1 as a) select a from c
+merge t using s on t.a = s.a when matched then delete
+if @a = 1 print 'x'
+if exists (select 1) print 'x'
+while @a < 1 set @a += 1
+goto L1
+L1:
+begin try select 1 end try begin catch select 2 end catch
+create fulltext catalog C
+create fulltext index on dbo.T (a) key index PK
+create xml schema collection X as N'x'
+create partition function PF (int) as range left for values (1)
+create partition scheme PS as partition PF all to ([PRIMARY])
+create master key encryption by password = 'x'
+create certificate C with subject = 'x'
+open symmetric key K decryption by certificate C
+close symmetric key K
+create event session S on server
+alter event session S on server state = start
+create server audit A to file (filepath = 'x')
+add sensitivity classification to dbo.T.a with (label = 'x')
+create external table dbo.E (a int) with (location = 'x', data_source = D)
+create columnstore index IX on dbo.T (a)
+create clustered columnstore index IX on dbo.T
+sp_help
+sp_who2
+sp_helptext 'dbo.P'
