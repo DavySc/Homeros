@@ -12,6 +12,8 @@ text: line start reads one byte ahead (frama-c)~frama~~src/text/text.c~	while (l
 text: find steps past the last child (frama-c)~frama~~src/text/text.c~		while (*pos >= k->len) { *pos -= k->len; *nl += k->nl; k++; }~		while (*pos + 1 >= k->len) { *pos -= k->len; *nl += k->nl; k++; }
 text: read copies a byte past the leaf (frama-c)~frama~~src/text/text.c~		size_t m = x->n - o < n - got ? x->n - o : n - got;~		size_t m = x->n - o < n - got ? x->n - o + 1 : n - got;
 text: delete accepts a start past the end~test TESTS=text~~src/text/text.c~	if (pos > t->r.len || n > t->r.len - pos) return -1;~	if (n > t->r.len - pos) return -1;
+text: text_has compares only its first 256 bytes~test TESTS=text~~src/text/text.c~	for (size_t i = 0, k; i < n; i += k) {~	for (size_t i = 0, k; i < n && !i; i += k) {
+text: text_has holds an empty range past the end~test TESTS=text~~src/text/text.c~	if (pos > t->r.len) return 0;~	(void)0;
 text: bytes appended to a short leaf put in a leaf of their own~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && m >= c / 2
 text: the lines of bytes appended in a leaf of their own not counted~test TESTS=text~~src/text/text.c~r->len = n; r->nl = nl;~r->len = n; r->nl = 0;
 text: a leaf one byte under half full kept as the left half~test TESTS=text_rope~~src/text/text.c~at == x->n && x->n >= c / 2 && m >= c / 2~at == x->n && x->n >= c / 2 - 1 && m >= c / 2

@@ -48,13 +48,20 @@ int  sql_connect(struct Editor *e, const char *name);
    2026-12-06: connections managed here). */
 const char *sql_pick(struct Editor *e, int i);
 /* b's connection for its status line, as name/db, marked as sql_pick's
-   while live; NULL for a buffer that is not SQL or has none yet.  No
+   while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
    allocation after b's first call, which reads the connections file once. */
 const char *sql_status(struct Editor *e, const struct Buf *b);
 /* :Disconnect: the current SQL buffer's session ends (the server drops its
    temp tables and rolls back an open transaction, as when an SSMS query
-   window closes); the next F5 logs in again.  0 ok, -1 msg set. */
+   window closes); the next F5 logs in again; refused, msg set, while a
+   transaction is open (COMMIT or ROLLBACK it first).  0 ok, -1 msg set. */
 int  sql_disconnect(struct Editor *e);
+/* Before the editor quits (core's quit_check, after E37 and E162): 1 with
+   the message set when a SQL buffer's session holds an open transaction
+   (SSMS asks before a query window with one closes; Vim's E37 refuses),
+   so :q, :wq, :x and the close button keep it; :q! goes on, and the
+   server rolls it back.  0 when none. */
+int  sql_txn(struct Editor *e);
 /* :Compare name name ...: the current SQL buffer's selection, or the
    whole buffer, run on each connection named (as :Connect takes them,
    separated by spaces), each one's results in a buffer of its own, side

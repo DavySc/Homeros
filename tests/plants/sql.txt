@@ -136,7 +136,7 @@ sql: the results' | in no face~test TESTS=sql_editor~~src/sql/sql.c~j < ls + k +
 sql: a span's faces from its start, not the window's~test TESTS=sql_editor~~src/sql/sql.c~s->sp[lo].a > a ? s->sp[lo].a : a~s->sp[lo].a
 sql: a NULL in no face~test TESTS=sql_editor~~src/sql/sql.c~diff ? diff : null ? FACE_DIAG_WARN : 0;~diff;
 sql: an error message in no face~test TESTS=sql_editor~~src/sql/sql.c~if (s->err) r = span(s, a, s->o.n - a, FACE_DIAG_ERROR);~if (s->err) r = span(s, a, s->o.n - a, FACE_NONE);
-sql: the messages held after the run~test TESTS=sql_editor~~src/sql/sql.c~	s->q.n = 0, put(s, "", 0);~	s->q.n = 0;
+sql: the messages held after the run~test TESTS=sql_editor~~src/sql/sql.c~s->on = 0, put(s, "", 0);~s->on = 0;
 sql: a new run keeps the last one's grids~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~	s->nsp = s->ncut = s->nmk = s->raw.n = 0,
 sql: the status line's rows not counted~test TESTS=sql_editor~~src/sql/sql.c~rows += s->g[i].rows;~rows += 0 * s->g[i].rows;
 sql: the status line misses an error~test TESTS=sql_editor~~src/sql/sql.c~s->err = !s->err, s->bad |= 1, a = s->o.n;~s->err = !s->err, a = s->o.n;
@@ -371,7 +371,7 @@ sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.
 sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
-sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
+sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
 sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
@@ -419,3 +419,14 @@ sql: Postgres's Gather Merge taken as no Gather~test TESTS=sql_plan~~src/sql/pla
 sql: Postgres's estimates in ANALYZE's plans not times the loops~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, i, "Actual Loops") : lp[nn])~(lp[nn])
 sql: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.pg) s->db.g.skip = (long)strlen(x);~if (s->spec.pg && s->plan) s->db.g.skip = (long)strlen(x);
 sql: an operator with no name compared through a null pointer~test TESTS=sql_plan~~src/sql/plan.c~(!d->op.n || !memcmp(d->lop.p, d->op.p, d->op.n))~(!memcmp(d->lop.p, d->op.p, d->op.n))
+sql: an open SQL Server transaction not seen (test_sql_editor)~test TESTS=sql_editor~~src/sql/db.h~: d->t.txn != 0; }~: 0; }
+sql: a failed Postgres transaction taken as none (test_sql_editor)~test TESTS=sql_editor~~src/sql/db.h~d->g.txn == 'T' || d->g.txn == 'E'~d->g.txn == 'T'
+sql: a Postgres plan's own BEGIN taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !(s->spec.pg && (s->on == 1 || s->on == -1)); }~; }
+sql: :Disconnect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (held(s)) return -1;¶	for (size_t i = 0; s~if (0) return -1;¶	for (size_t i = 0; s
+sql: the status line without TRAN (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
+sql: quitting drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/core/win.c~return sql_txn(e) ? -1 : 0;~return 0;
+sql: a Postgres plan's transaction Davy's once its ROLLBACK is sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->on = on ? 1 + sp : -s->on;~s->on = on ? 1 + sp : 0;
+sql: a Postgres plan's ROLLBACK not answered yet taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->on == 1 || s->on == -1)~(s->on == 1)
+sql: :Connect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (held(s)) return -1;¶	char nm[NAME];~if (0) return -1;¶	char nm[NAME];
+sql: a comparison's transaction guarded where F5 cannot end it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return !s->cmp && db_txn(~return db_txn(
+sql: quitting keeps only the current buffer's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (txn(S[i]) && b) return~if (txn(S[i]) && b == e->buf) return

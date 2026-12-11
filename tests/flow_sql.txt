@@ -35,5 +35,10 @@ see Function Scan
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist
+# an open transaction: TRAN on the status line, :q refused, :q! goes
+keys ccbegin<Esc><F5>
+see TRAN
+keys <C-w>o:w<CR>:q<CR>
+see holds an open transaction
 keys :q!<CR>:q!<CR>
 end

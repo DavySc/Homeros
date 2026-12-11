@@ -314,6 +314,17 @@ size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 	return got;
 }
 
+int text_has(const Text *t, size_t pos, const char *s, size_t n)
+{
+	char b[256];
+	if (pos > t->r.len) return 0;   /* a shorter read past the end fails below */
+	for (size_t i = 0, k; i < n; i += k) {
+		k = n - i < sizeof b ? n - i : sizeof b;
+		if (text_read(t, pos + i, b, k) != k || memcmp(b, s + i, k)) return 0;
+	}
+	return 1;
+}
+
 /*@ ghost
   /@ requires \valid_read(s + (0 .. a + b - 1)) && a >= 0 && b >= 0;
      assigns \nothing;

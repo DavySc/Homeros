@@ -20,6 +20,13 @@ static void same(const Text *t)
 		if (i < mn) { CHECK(text_line_of(t, i) == l); i++; }
 	}
 	CHECK(text_line_start(t, lines + 1) == mn);
+	/* text_has: a range that is there, one whose last byte differs, one
+	   past the end */
+	size_t p = rnd((unsigned)mn + 1), n = rnd((unsigned)(mn - p) + 1);
+	memcpy(b, model + p, n);
+	CHECK(text_has(t, p, b, n) && !text_has(t, p, model + p, mn - p + 1) && !text_has(t, mn + 1, b, 0));
+	if (n) b[n - 1] = b[n - 1] == 'x' ? 'y' : 'x';
+	CHECK(!n || !text_has(t, p, b, n));
 }
 
 int main(void)
@@ -61,6 +68,14 @@ int main(void)
 	}
 	same(t);
 	text_free(t);
-	puts("test_text: 200000 random edits match the array model");
+	/* text_has over more than its 256-byte reads */
+	char big[1000];
+	memset(big, 'a', sizeof big);
+	t = text_new(big, sizeof big);
+	CHECK(t && text_has(t, 0, big, sizeof big));
+	big[sizeof big - 1] = 'b';
+	CHECK(!text_has(t, 0, big, sizeof big));
+	text_free(t);
+	puts("test_text: 200000 random edits match the array model, text_has too");
 	return 0;
 }

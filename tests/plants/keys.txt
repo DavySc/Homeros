@@ -494,3 +494,5 @@ keys: SPC s s opens the snippets~test TESTS=lsp_locs~~src/keys/keys.c~m[0] == ' 
 keys: SPC x x stops at a file without diagnostics~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;~		if (!nd) break;
 keys: SPC x x stops at a file without diagnostics while nothing is collected~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;¶		LspLoc *w = realloc(v, (size_t)(n + nd) * sizeof *v);~		LspLoc *w = nd ? realloc(v, (size_t)(n + nd) * sizeof *v) : v;
 keys: SPC x x opens an empty list~test TESTS=lsp_locs~~src/keys/keys.c~	if (t.s) tools_locs(e, v, n, 1);~	tools_locs(e, v, t.s ? n : 0, 1);
+keys: the search highlight asks a float, which has no undo, for undo_seq() and crashes (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~B->undo ? undo_seq(B->undo) : 0~undo_seq(B->undo)
+keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats

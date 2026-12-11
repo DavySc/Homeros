@@ -14,3 +14,4 @@ flows: Git's s, u and x keep the selection, so the mode's name hides their quest
 flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
 flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
 flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
+flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?

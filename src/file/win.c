@@ -162,11 +162,11 @@ static int nd;
 int file_watch(const char *path)
 {
 	wchar_t p[PATH_MAX], full[PATH_MAX], *f;
-	if (wide(path, p) || !GetFullPathNameW(p, PATH_MAX, full, &f) || !f) return -1;
-	*f = 0;
+	if (wide(path, p) || !GetFullPathNameW(p, PATH_MAX, full, &f)) return -1;
+	if (f) *f = 0;   /* none: path ends in '\\', a directory */
 	for (int i = 0; i < nd; i++) if (!wcscmp(d[i].dir, full)) { d[i].n++; return (int)(intptr_t)d[i].h; }
 	if (nd == 64) { errno = EMFILE; return -1; }
-	HANDLE h = FindFirstChangeNotificationW(full, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE
+	HANDLE h = FindFirstChangeNotificationW(full, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE
 	                                        | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_ATTRIBUTES);
 	if (h == INVALID_HANDLE_VALUE) return fail();
 	wcscpy(d[nd].dir, full);

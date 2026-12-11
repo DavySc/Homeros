@@ -9,7 +9,7 @@ file: in place, torn file not put back~test TESTS=file_save~~src/file/file.c~	if
 file: foreign owner lost (temp kept though fchown failed)~test TESTS=file_save~~src/file/file.c~		    && fchown(fd, st.st_uid, st.st_gid))) {~		    && fchown(fd, st.st_uid, st.st_gid) && 0)) {
 file: hard link split by the swap~test TESTS=file_save~~src/file/file.c~	if (now.exists && st.st_nlink > 1) return~	if (now.exists && st.st_nlink > 1 && 0) return
 file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno == EACCES || errno == EPERM) && !access(real, W_OK))~(errno == EACCES || errno == EPERM) && !access(real, W_OK) && 0)
-file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~	if (inotify_add_watch(fd, dirname(dir),~	if (dirname(dir) && inotify_add_watch(fd, real,
+file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
 file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
 journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
 journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)end)) {}~
@@ -31,7 +31,7 @@ file: no :w! without a backup (review of PR 16, 5)~test TESTS=file_save~~src/fil
 file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */¶~
 core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~!memcmp(s, data, n);~!memcmp(s, data, n) && same_id(id, &b->id);
 core wiring: an edit journalled with the state before it (review of PR 16, 7)~test TESTS=file_core~~src/core/core.c~	jnext = js;¶~
-core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~			if (file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;¶~
+core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;~		core_buf_watch(e, b, path);
 journal: an edit appended without a base (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	if (!j->based) { errno = EINVAL; return -1; }~
 # Windows (src/file/win.c, run under Wine by make win)
 win: ReplaceFileW instead of the rename (caught under Wine, whose ReplaceFileW is three renames; on Windows maybe not)~win WIN=file~~src/file/win.c~	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {~	if (now.exists ? !ReplaceFileW(w, tmp, NULL, 0, NULL, NULL) : !MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH)) {
@@ -76,5 +76,9 @@ eol: file_crlf drops every CR, not only the one before a LF~test TESTS=file~~src
 file: file_root looks only in the file's own directory~test TESTS=file~~src/file/root.c~		*s = 0;¶~		*s = 0;¶		if (*out) break;¶
 win: file_root takes only '/' as a separator~win WIN=file~~src/file/root.c~		if (*s == '\\') r = s; else~		if (*s == '|') r = s; else
 win: file_id cannot open a directory (no FILE_FLAG_BACKUP_SEMANTICS), so file_root misses .git~win WIN=file~~src/file/win.c~OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);~OPEN_EXISTING, 0, NULL);
+file: a directory's own watch is on its parent~test TESTS=tools_oilbuf~~src/file/file.c~*path && path[strlen(path) - 1] == '/' ? dir : dirname(dir),~dirname(dir),
+file: win: a directory's own watch refused~win WIN=tools~~src/file/win.c~	if (f) *f = 0;   /* none: path ends in '\\', a directory */~	if (!f) return -1;¶	*f = 0;
+file: win: a new directory is no change to the watch~win WIN=tools~~src/file/win.c~FILE_NOTIFY_CHANGE_DIR_NAME | ~
+core: the watch's fd never reaches the file manager~test TESTS=tools_oilbuf~~src/core/core.c~	tools_watch(e, fd);¶}~}
 eol: memchr on an empty file's data, which may be NULL~test TESTS=file_eol~~src/file/eol.c~	if (!*n) return FIRST;~
 eol: memchr reads one byte past a dos file's end~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)~(size_t)(e - p)
