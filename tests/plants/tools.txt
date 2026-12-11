@@ -248,3 +248,4 @@ make: any command with the same first letter runs where the last ran~test TESTS=
 cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s %s", t, rest);
 cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+oil: a fill runs the watch loop, so a first look renders inside another (stack)~stack~~src/tools/oil.c~	if (e->buf == b) constrain(e);~	if (e->buf == b) tools_moved(e);

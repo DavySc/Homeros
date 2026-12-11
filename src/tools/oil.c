@@ -1129,20 +1129,25 @@ static int watch(Editor *e, Buf *b)
 }
 
 /* constrain_cursor "editable": never left of the name */
-void tools_moved(Editor *e)
+static void constrain(Editor *e)
 {
 	/* CursorMoved and ModeChanged: in Insert mode only when entering it */
 	static int was;
-	/* oil_dirty: a hidden buffer gives its watch back (a Windows watch is
-	   one of 64 handles) and is read when shown again */
-	for (Buf *b = e->bufs; b; b = b->next)
-		if (dir_of(b) && (b->watch >= 0) != (core_buf_nwindows(e, b) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
 	int typing = e->mode == MODE_INSERT && was == MODE_INSERT;
 	was = e->mode;
 	if (!dir_of(e->buf) || e->mode == MODE_CMDLINE || typing) return;
 	size_t n, q;
 	const char *l = (const char *)core_line(e, e->win->line, &n);
 	if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);
+}
+
+void tools_moved(Editor *e)
+{
+	/* oil_dirty: a hidden buffer gives its watch back (a Windows watch is
+	   one of 64 handles) and is read when shown again */
+	for (Buf *b = e->bufs; b; b = b->next)
+		if (dir_of(b) && (b->watch >= 0) != (core_buf_nwindows(e, b) > 0)) b->watch >= 0 ? core_buf_watch(e, b, NULL) : watch(e, b);
+	constrain(e);
 }
 
 /* render_buffer: the directory from the cache (read again first if
@@ -1165,7 +1170,9 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 	}
 	core_buf_fill(e, b, s, n, line);
 	free(s);
-	if (e->buf == b) tools_moved(e);
+	/* not tools_moved: its watches wait for the key, so a first look
+	   (core_buf_watch) never renders inside another */
+	if (e->buf == b) constrain(e);
 	return 0;
 }
 
