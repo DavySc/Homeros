@@ -1,0 +1,3 @@
+rv1: the highlight cache ignores the buffer's change number~test TESTS=core_diag~~src/keys/search.c~ || line <= fr.line || fr.seq != seq)~ || line <= fr.line)
+rv2: a float's match under its cursor is drawn in Search, not CurSearch~test TESTS=core_diag~~src/keys/search.c~1 + (!lt(c, ms) && lt(c, me))~1 + (B->undo && !lt(c, ms) && lt(c, me))
+rv3: a float gets an undo of its own (the other fix; leaks, so ASan must object or the test passes)~test TESTS=core_diag~~src/core/core.c~	p->buf = b;¶	b->nonumber = 1;~	p->buf = b;¶	b->undo = undo_new();¶	b->nonumber = 1;

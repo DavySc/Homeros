@@ -1,0 +1,33 @@
+diff --git a/src/core/core.c b/src/core/core.c
+index 1b54cfcd..ff64eff7 100644
+--- a/src/core/core.c
++++ b/src/core/core.c
+@@ -428,6 +428,7 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char
+ 	if (p) {
+ 		syntax_free(p->buf->syn);
+ 		text_free(p->buf->text);
++		undo_free(p->buf->undo);
+ 		free(p->buf);
+ 		free(p);
+ 		e->pop = NULL;
+@@ -460,6 +461,7 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char
+ 			if (++k < nl) at[2 * k] = i + 1;
+ 		}
+ 	p->buf = b;
++	b->undo = undo_new();
+ 	b->nonumber = 1;
+ 	int width = pop_size(p, w->w, &(int){ 0 }), height;
+ #define BLANK(l) blank_line(s + at[2 * (l)], at[2 * (l) + 1] - at[2 * (l)])
+diff --git a/src/keys/search.c b/src/keys/search.c
+index cb599d06..1af50903 100644
+--- a/src/keys/search.c
++++ b/src/keys/search.c
+@@ -246,7 +246,7 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
+ 	if (no_hlsearch || !spats[last_idx].set || re_compile(spats[last_idx].pat, ic_of(spats[last_idx].pat, spats[last_idx].noscs, -1), &msg)) return 0;
+ 	if (!col) {
+ 		buf_changed();   /* the text may have changed since the last key */
+-		unsigned long seq = B->undo ? undo_seq(B->undo) : 0;   /* a float's text has no undo and never changes */
++		unsigned long seq = undo_seq(B->undo);   /* a float's text has no undo and never changes */
+ 		if (fr.w != W || fr.b != B || fr.top != W->top || line <= fr.line || fr.seq != seq)
+ 			fr = (Frame){ W, B, W->top, line, seq, loop_now() + 2000000000LL, { (long)W->top, 0, 0 } };
+ 		fr.line = line;
