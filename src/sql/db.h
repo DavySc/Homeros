@@ -21,6 +21,9 @@ void db_close(Db *d);
 static inline int db_state(const Db *d) { return d->pg ? d->g.state : d->t.state; }
 static inline uint64_t db_rows(const Db *d) { return d->pg ? d->g.rows : d->t.rows; }
 static inline Str *db_out(Db *d) { return d->pg ? &d->g.out : &d->t.out; }
+/* a transaction open: the server's word (TDS's ENVCHANGE, Postgres's
+   ReadyForQuery T or E), never guessed from the text sent */
+static inline int db_txn(const Db *d) { return d->pg ? d->g.txn == 'T' || d->g.txn == 'E' : d->t.txn != 0; }
 static inline Net *db_net(Db *d) { return d->pg ? &d->g.net : &d->t.net; }
 /* Postgres's cancel connection while it is open (the cancel is done when
    the server closes it, pg.c), else NULL */
