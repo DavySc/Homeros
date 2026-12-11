@@ -99,4 +99,7 @@ int  tools_qf(struct Editor *e, long n);
 void tools_locs(struct Editor *e, const LspLoc *v, int n, int list);
 /* BufWritePost: core_write calls it after each write. */
 void tools_written(struct Editor *e, struct Buf *b);
+/* core_watch's fd fd was readable: the file manager's buffers on it are
+   read again (oil's watch_for_changes). */
+void tools_watch(struct Editor *e, int fd);
 #endif

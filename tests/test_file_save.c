@@ -407,8 +407,15 @@ static void watch(void)
 	CHECK(poll(&pf, 1, 1000) == 1 && file_watch_read(fd, path, &id) == 1);
 	CHECK(poll(&pf, 1, 0) == 0);                                      /* drained */
 	CHECK(file_watch(dir) == fd);                                     /* one instance */
+	snprintf(other, sizeof other, "%s/sub/", dir);                    /* a folder (oil) */
+	CHECK(!mkdir(other, 0700) && file_watch(other) == fd);
+	strcat(other, "x");
+	put(other, "x");                                                  /* inside it, not in dir */
+	CHECK(poll(&pf, 1, 1000) == 1);
+	unlink(other);
+	CHECK(file_watch("") == fd);                                      /* "": dirname's "." */
 	text_free(t);
-	puts("  watch: outside rename, in-place, same-size writes and deletion seen; our save and other files not");
+	puts("  watch: outside rename, in-place, same-size writes and deletion seen; our save and other files not; a folder's own entries");
 }
 
 int main(void)

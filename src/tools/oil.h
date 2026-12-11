@@ -38,6 +38,15 @@ typedef struct { const char *msg; int buf; long line; } OilError;
 int  oil_actions(int nbuf, const char *const *dirs, const char *const *text, const size_t *len,
                  OilAction **out, OilError **err, int *nerr);
 void oil_free(OilAction *a, int n);
+
+/* The picker's finder when no fd or rg is there: the files and links
+   under root (a path of the system's) that fd lists, but no ignore files,
+   by their path below it.  oil_walk calls fn for each of the next n
+   entries: 1 more to come, 0 done.  NULL: root cannot be read. */
+typedef struct OilWalk OilWalk;
+OilWalk *oil_walk_open(const char *root);
+int  oil_walk(OilWalk *w, int n, void (*fn)(const char *s, size_t n));
+void oil_walk_close(OilWalk *w);   /* NULL too */
 /* Runs the actions on the files in order (oil's process_actions), and
    makes each in the cache; stops at the first that fails.  NULL when all
    are done, else the error as oil words it ("EEXIST: file already exists:
