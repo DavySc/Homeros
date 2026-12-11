@@ -302,7 +302,10 @@ int main(void)
 	type("-");
 	CHECK(strlen(e.buf->path) < strlen(url) - 4);   /* - from the parent: its parent */
 
-	/* back in the directory, Enter on a file opens it in this window */
+	/* back in the directory (from a file, so this window left two
+	   buffers for it and q below tells newest from oldest), Enter on a
+	   file opens it in this window */
+	type(":e a.doc\r");
 	CHECK(!tools_oil(&e, dir));
 	CHECK(!strcmp(e.buf->path, url));
 	at("new.txt");

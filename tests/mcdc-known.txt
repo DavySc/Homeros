@@ -58,7 +58,7 @@ src/file/file.c file_save: not run: return SAVE_ERR;
 src/file/file.c file_save: not run: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 src/file/file.c file_watch: condition 0 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
 src/file/file.c file_watch: condition 0 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
-src/file/file.c file_watch: condition 0 never true alone: if (inotify_add_watch(fd, dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
+src/file/file.c file_watch: condition 0 never true alone: if (inotify_add_watch(fd, *path && path[strlen(path) - 1] == '/' ? dir : dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
 src/file/file.c file_watch: condition 1 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
 src/file/file.c file_watch: condition 1 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
 src/file/file.c file_watch: not run: | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF) < 0) return -1;
@@ -981,10 +981,8 @@ src/undo/undo.c put_branch: condition 0 never true alone: if (e->ndel + e->nins 
 src/undo/undo.c put_branch: condition 0 never true alone: if (m < 0) return -1;
 src/undo/undo.c put_branch: condition 1 never true alone: if (e->ndel + e->nins && fwrite(e->b, e->ndel + e->nins, 1, f) != 1) r = -1;
 src/undo/undo.c span: condition 0 never true alone: if (!g->n) lo = 0, tail = len; /* a group whose first edit ran out of memory */
-src/undo/undo.c swap: condition 0 never true alone: if (text_read(t, pos + i, b, k) != k || memcmp(b, from + i, k)) return -1;
-src/undo/undo.c swap: condition 0 never true alone: return text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
-src/undo/undo.c swap: condition 1 never true alone: if (pos > len || nf > len - pos) return -1;
-src/undo/undo.c swap: condition 1 never true alone: return text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+src/undo/undo.c swap: condition 1 never true alone: return !text_has(t, pos, from, nf) || text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+src/undo/undo.c swap: condition 2 never true alone: return !text_has(t, pos, from, nf) || text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
 src/undo/undo.c undo_read: condition 0 never false alone: char *b = malloc(tl ? tl : 1);
 src/undo/undo.c undo_read: condition 0 never false alone: if (f) fclose(f);
 src/undo/undo.c undo_read: condition 0 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
