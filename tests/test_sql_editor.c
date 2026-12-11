@@ -349,6 +349,9 @@ int main(void)
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql_status(&e, e.buf), " TRAN"));   /* EXPLAIN fails there, the transaction left as it was: failed, still open */
 	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
 	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !strstr(sql_status(&e, e.buf), "TRAN") && !sql_disconnect(&e));
+	/* K on PostgreSQL: psql's \\d in sp_help's sets */
+	CHECK(SET("select a from hpl\n") && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "Column_name") && strstr(res, "integer") && strstr(res, "\xe2\x94\x82 table"));
+	CHECK((core_goto(&e, 0, 7), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "relation \"a\" does not exist") && !sql_disconnect(&e));
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	put("pg/e.sql", "select @@version v\n", 0600);
@@ -473,6 +476,24 @@ int main(void)
 	e.quit = 0;
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "rollback\n", 9));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93") && !sql_disconnect(&e));
+	/* K: the object under the cursor described (SSMS's Alt+F1, sp_help),
+	   its schema and brackets with it, a quote in its name doubled */
+	CHECK(strstr(f5("ms/hk.sql", "drop table if exists [hk' t]; create table [hk' t] (id int primary key, nm varchar(9) null)\nselect nm from dbo.[hk' t]\n"), "Completion"));
+	core_goto(&e, 1, 16);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && strstr(res, "hk' t") && strstr(res, "varchar") && strstr(res, "index_name") && !strstr(res, "Msg "));
+	core_goto(&e, 1, 7);   /* not an object: the server's word; Enter: it is sp_help's line */
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Msg 15009") && enter_at("Msg 15009", 0) == 1 && strstr(e.msg, "procedure") && !core_win_goto(&e, 'w', 1));
+	core_goto(&e, 1, 6);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "name under the cursor"));
+	typed("rK");   /* a K typed is text: after r, in Insert mode */
+	CHECK(strstr(text_of(e.buf), "selectKnm"));
+	typed("iK\x1b");
+	CHECK(strstr(text_of(e.buf), "selectKKnm"));
+	typed("uu");
+	core_goto(&e, 1, 17), keys_visual(&e, 'v', 1);   /* the selection, as it is */
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Msg 15009") && strstr(res, "'select nm from dbo'"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!sql_disconnect(&e));
 	/* F5 on a server that cannot be opened says why */
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("nohost.invalid"), "nohost.invalid"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));

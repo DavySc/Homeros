@@ -3,6 +3,7 @@
    tables and an open transaction last, as in SSMS); its batches run one
    after another, everything the server says appended to the results
    buffer as it arrives, as make.c's buffer grows. */
+#include <ctype.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1011,11 +1012,28 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 	return r;
 }
 
+/* s may start a run: none running, its connection known.  0 yes, -1 msg set */
+static int idle(Sess *s, const Buf *b)
+{
+	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
+	return !s->spec.name[0] && lookup("", b->full, &s->spec, NULL) ? -1 : 0;
+}
+
+/* s's run of s->text in the batches s->q, into its results */
+static int go(Sess *s)
+{
+	if (show(s, 1)) { s->q.n = 0; return -1; }
+	clear(s);
+	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
+	if (s->fd >= 0) { next(s); return 0; }
+	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
+	return 0;
+}
+
 static int run(Sess *s, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
-	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
-	if (!s->spec.name[0] && lookup("", b->full, &s->spec, NULL)) return -1;
+	if (idle(s, b)) return -1;
 	long bad = 0;
 	s->q.n = 0;
 	if (s->spec.pg) {   /* one batch; a plan's statements one by one, as EXPLAIN takes one */
@@ -1039,13 +1057,59 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	s->text.n = 0, s->base = a;   /* the run's own copy (SqlSess.tla's Snapshot) */
 	for (size_t p = a, k; !oom && p < z; p += k)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
-	if (oom) core_msg(E, "sql: out of memory");
-	if (oom || show(s, 1)) { s->q.n = 0; return -1; }
-	clear(s);
-	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
-	if (s->fd >= 0) { next(s); return 0; }
-	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
+	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
+	return go(s);
+}
+
+/* the name the cursor is on in line t[0, n), with its schema: parts
+   joined by dots, each a word or [..] or ".." (dbo.t, [a b].[c], "s"."t") */
+static int name_at(const char *t, size_t n, size_t col, size_t *a, size_t *z)
+{
+	for (size_t i = 0, j; i < n; i = j > i ? j : i + 1) {
+		for (j = i; j < n;) {
+			size_t k = j;
+			const char *q = t[k] == '[' || t[k] == '"' ? memchr(t + k + 1, t[k] == '[' ? ']' : '"', n - k - 1) : NULL;
+			if (q) k = (size_t)(q - t) + 1;
+			else while (k < n && (isalnum((unsigned char)t[k]) || t[k] == '_' || t[k] == '#' || t[k] == '$' || (unsigned char)t[k] >= 0x80)) k++;
+			if (k == j || (j = k) >= n || t[j] != '.') break;
+			j++;
+		}
+		if (j > i && col < j && col >= i) return *a = i, *z = j, 1;
+	}
 	return 0;
+}
+
+/* K: the object the cursor is on (or the selection) described in the
+   results, SSMS's Alt+F1 (sp_help); Postgres's psql's \d in sp_help's
+   sets: the relation, its columns, indexes and constraints.  The run's
+   one batch stands at the name, so Enter on an error goes there */
+static int help(Editor *e, Sess *s)
+{
+	static const char *const ms = "exec sp_help N'\1'";
+	static const char *const pg = "select n.nspname as \"Owner\", c.relname as \"Name\", case c.relkind when 'r' then 'table' when 'p' then 'partitioned table' when 'v' then 'view' when 'm' then 'materialized view' when 'f' then 'foreign table' when 'S' then 'sequence' when 'i' then 'index' else 'other' end as \"Type\" "
+		"from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.oid = '\1'::regclass;\n"
+		"select a.attname as \"Column_name\", format_type(a.atttypid, a.atttypmod) as \"Type\", case when a.attnotnull then 'no' else 'yes' end as \"Nullable\", pg_get_expr(d.adbin, d.adrelid) as \"Default\" "
+		"from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum where a.attrelid = '\1'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;\n"
+		"select indexrelid::regclass as \"index_name\", pg_get_indexdef(indexrelid) as \"index_description\" from pg_index where indrelid = '\1'::regclass;\n"
+		"select conname as \"constraint_name\", pg_get_constraintdef(oid) as \"constraint_keys\" from pg_constraint where conrelid = '\1'::regclass\n";
+	Buf *b = e->buf;
+	size_t a, z, n, l = e->win->line;
+	char *t = text(b, l, &n), c;
+	if (e->ks.visual) core_visual(e, &a, &z);
+	else if (!t || !name_at(t, n, e->win->col, &a, &z)) return core_msg(e, "sql: K describes the name under the cursor"), -1;
+	else a += text_line_start(b->text, l), z += text_line_start(b->text, l);
+	if (idle(s, b)) return -1;
+	int oom = 0;
+	s->text.n = 0, s->base = a, s->plan = 0;
+	for (const char *p = s->spec.pg ? pg : ms; *p && !oom; p++)   /* \1: the name, its quotes doubled */
+		for (size_t i = a; *p == '\1' ? i < z : i == a; i++) {
+			if (*p == '\1') text_read(b->text, i, &c, 1);
+			oom = oom || str_add(&s->text, *p == '\1' ? &c : p, 1) || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));
+		}
+	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
+	if (!q) return core_msg(e, "sql: out of memory"), -1;
+	s->q.b = q, s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
+	return go(s);
 }
 
 /* F5's query (the selection, or the whole buffer; in the results their
@@ -1064,9 +1128,10 @@ static int f5(Editor *e, Sess *s, int plan)
 int sql_key(Editor *e, int key)
 {
 	W = NULL, *pickfor = 0;
-	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER) return 0;
+	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
+	if (key == 'K') return e->mode == MODE_NORMAL && is_sql(e->buf) && ((s = s ? s : sess(e->buf->nr, 1)) ? help(e, s) : core_msg(e, "sql: out of memory"), 1);
 	if (key == KEY_ENTER) return s && s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending && (whole(s) || at(s));   /* as make_key */
 	if (key != KEY_F5) {
 		/* Ctrl-C cancels as Alt+Break, which a terminal cannot send (Davy,
