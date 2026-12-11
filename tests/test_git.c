@@ -336,6 +336,15 @@ static void commit_line(const char *sc, const Step *st, const char *status)
 	char want[64];
 	snprintf(want, sizeof want, n ? "Commit:   %d file%s staged" : "Commit:   nothing staged", n, n > 1 ? "s" : "");
 	if (!R()->st.text.s || !strstr(R()->st.text.s, want)) fail(sc, st->keys, "no \"%s\" line in\n%s", want, R()->st.text.s);
+	/* each file once; past 100 untracked, the rest counted */
+	for (int i = t + 1; t >= 0 && i < v->sec[t].after; i = v->sec[i].after)
+		for (int j = v->sec[i].after; j < v->sec[t].after; j = v->sec[j].after)
+			if (v->sec[i].type == T_FILE && v->sec[j].type == T_FILE && !strcmp(sec_value(v, i), sec_value(v, j)))
+				fail(sc, st->keys, "%s twice in the list", sec_value(v, i));
+	int nq = 0;
+	for (const char *l = status; *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : l + strlen(l)) nq += *l == '?';
+	snprintf(want, sizeof want, "\n%d untracked files not listed", nq - 100);
+	if (nq > 100 && !strstr(R()->st.text.s, want)) fail(sc, st->keys, "no \"%s\"", want + 1);
 }
 
 static void check_step(const char *sc, Step *st, const Step *next, char *state[7], int visit_ok, const char *visit_buf, size_t visit_row)
@@ -758,6 +767,98 @@ static void diff_region_check(void)
 	git_free();
 }
 
+/* the heading of path's file in the one list, "" none */
+static const char *heading(const char *path)
+{
+	const View *v = &R()->st;
+	int f = sec_file(v, sec_top(v, T_CHANGES), path);
+	return f < 0 ? "" : v->pool.s + v->ln[v->sec[f].start].off;
+}
+
+/* point on path's heading, or a selection from line a to line b, then key k */
+static void key_on(const char *path, const char *a, const char *b, int k)
+{
+	View *v = &R()->st;
+	int f = sec_file(v, sec_top(v, T_CHANGES), path);
+	CHECK(f >= 0);
+	R()->cur = sec_vis_of(v, v->sec[f].start);
+	if (a) {
+		size_t x = vis_line(v, a), y = vis_line(v, b);
+		CHECK(!strncmp(v->pool.s + v->ln[v->vis[x]].off, a, strlen(a)) && !strncmp(v->pool.s + v->ln[v->vis[y]].off, b, strlen(b)));
+		keys_visual(&e, 'V', x);
+		R()->cur = y;
+	}
+	e.msg[0] = 0;
+	git_key(&e, k);
+	settle();
+}
+
+/* Each kind of change git status knows, in the one list: a file staged
+   in part (f.txt), a mode change staged and an edit not (m.sh), a rename
+   staged and an edit not (new.txt), a file added empty and written since
+   (empty.txt), one staged whole (w.txt), a deletion (del.txt, folded), an
+   intent to add (n.txt).  Their marks and the Commit line by git status;
+   s on the file staged whole, u on the intent to add, a selection from
+   a mode change's line, g u. */
+static void kinds_check(void)
+{
+	free(run("rm -rf '%s' && mkdir -p '%s' && cd '%s' && git init -q -b main --template= . && git config user.name T "
+	         "&& git config user.email t@e && seq 1 30 > f.txt && seq 1 5 > m.sh && seq 1 5 > old.txt && seq 1 3 > del.txt "
+	         "&& seq 1 3 > w.txt && git add . && git commit -qm init && sed -i 's/^2$/two/' f.txt && git add f.txt "
+	         "&& sed -i 's/^25$/twentyfive/' f.txt && chmod +x m.sh && git add m.sh && echo more >> m.sh "
+	         "&& git mv old.txt new.txt && echo tail >> new.txt && touch empty.txt && git add empty.txt && echo x > empty.txt "
+	         "&& rm del.txt && echo n > n.txt && git add -N n.txt && sed -i 's/^1$/one/' w.txt && git add w.txt", repo, repo, repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	const View *v = &R()->st;
+	int c = sec_top(v, T_CHANGES);
+	if (R()->cur != sec_vis_of(v, v->sec[c + 1].start)) fail("kinds", "", "the first point not on the first file");
+	char *o = run("cd '%s' && '%s' --no-optional-locks status --porcelain=v2", repo, realgit);
+	Step st = { .keys = "" };
+	commit_line("kinds", &st, o);
+	free(o);
+	const char *want[][2] = { { "f.txt", "\xe2\x97\x90 modified   f.txt  (2 of 4 staged)" }, { "m.sh", "\xe2\x97\x90 " },
+	                          { "new.txt", "\xe2\x97\x90 " }, { "empty.txt", "\xe2\x97\x90 " }, { "w.txt", "\xe2\x9c\x93 " },
+	                          { "del.txt", "\xe2\x97\x8b " }, { "n.txt", "\xe2\x97\x8b " } };
+	for (size_t k = 0; k < sizeof want / sizeof *want; k++)
+		if (strncmp(heading(want[k][0]), want[k][1], strlen(want[k][1]))) fail("kinds", "", "%s's heading: %s", want[k][0], heading(want[k][0]));
+	int d = sec_file(v, c, "del.txt");
+	if (d < 0 || !v->sec[d].hidden) fail("kinds", "", "del.txt's deletion shown open");
+	git_key(&e, 'g'); git_key(&e, 'u');
+	if (R()->cur != sec_vis_of(v, v->sec[c].start)) fail("kinds", "g u", "point not on Changes");
+	key_on("w.txt", NULL, NULL, 's');
+	if (strcmp(e.msg, "Already staged")) fail("kinds", "s on w.txt", "echo \"%s\"", e.msg);
+	key_on("n.txt", NULL, NULL, 'u');
+	o = run("cd '%s' && '%s' --no-optional-locks status --porcelain=v2 -- n.txt", repo, realgit);
+	if (strcmp(e.msg, "Unstaged n.txt") || strcmp(o, "? n.txt\n")) fail("kinds", "u on n.txt", "echo \"%s\", status %s", e.msg, o);
+	free(o);
+	key_on("m.sh", "  \xe2\x9c\x93 old mode 100644", "    +more", 's');
+	o = run("cd '%s' && '%s' --no-optional-locks diff --name-only -- m.sh", repo, realgit);
+	if (strcmp(e.msg, "Staged m.sh") || *o) fail("kinds", "V s from m.sh's mode", "echo \"%s\", unstaged %s", e.msg, o);
+	free(o);
+	git_free();
+}
+
+/* a conflict whose file the other side deleted: listed, with who did what
+   (the cached diff's "* Unmerged path", magit's note) */
+static void conflict_check(void)
+{
+	free(run("rm -rf '%s' && mkdir -p '%s' && cd '%s' && git init -q -b main --template= . && git config user.name T "
+	         "&& git config user.email t@e && seq 1 3 > a.txt && git add . && git commit -qm init && git checkout -qb side "
+	         "&& git rm -q a.txt && git commit -qm gone && git checkout -q main && echo more >> a.txt && git commit -qam more "
+	         "&& { git merge side >/dev/null 2>&1 || true; }", repo, repo, repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	char *o = run("cd '%s' && '%s' --no-optional-locks status --porcelain=v2", repo, realgit);
+	Step st = { .keys = "" };
+	commit_line("conflict-deleted", &st, o);
+	free(o);
+	if (!strstr(heading("a.txt"), "unmerged   a.txt (deleted by them)")) fail("conflict-deleted", "", "a.txt's heading: %.40s", heading("a.txt"));
+	git_free();
+}
+
 /* A selection in the one list through a change outside it (0.txt, above
    it in the list): on, its ends on their lines, in keys' own copy too
    (one more key through keys_feed); a write then ends it there too. */
@@ -945,6 +1046,13 @@ static void one_views(const char *what, const char *head, const char *wt)
 	for (size_t i = 0, o = 0; i < v->nvis; o = (size_t)(strchr(v->text.s + o, '\n') - v->text.s) + 1, i++) {
 		const Line *ln = &v->ln[v->vis[i]];
 		char g = sec_sign(v, v->vis[i]);
+		/* a file's mark, a hunk's heading, the list's heading */
+		int k = sec_at(v, v->vis[i]), head = k >= 0 && v->sec[k].start == v->vis[i];
+		const char *t = v->pool.s + ln->off;
+		unsigned char fw = !head ? 0 : v->sec[k].type == T_CHANGES ? FACE_MARKUP_HEADING : v->sec[k].type == T_HUNK ? FACE_DIFF_DELTA
+			: v->sec[k].type != T_FILE ? 0 : !memcmp(t, "\xe2\x9c\x93", 3) ? FACE_DIFF_PLUS
+			: !memcmp(t, "\xe2\x97\x90", 3) ? FACE_MARKUP_HEADING_3 : FACE_COMMENT;
+		if (fw && v->face.s[o + (v->sec[k].type == T_HUNK ? 2 : 0)] != fw) fail("one", what, "the face of heading %zu", i);
 		if (!ln->src || (g != '+' && g != '-')) continue;
 		int staged = v->pool.s[ln->off + 2] != ' ';
 		if (v->face.s[o + (staged ? 6 : 4)] != (g == '+' ? FACE_DIFF_PLUS : FACE_DIFF_MINUS) || (staged && v->face.s[o + 2] != FACE_DIFF_PLUS))
@@ -975,18 +1083,25 @@ static void one_views(const char *what, const char *head, const char *wt)
 		char hdr[96];
 		snprintf(hdr, sizeof hdr, "@@ -%ld,%ld +%ld,%ld @@\n", hs, hc, ws, wc);
 		str_addz(&p, hdr);
-		for (size_t l = b; l < z; l++) {
+		for (size_t l = b, was = 0; l < z; l++) {
 			const char *s = v->pool.s + v->ln[l].off;
 			char g = sec_sign(v, l);
 			int staged = s[2] != ' ';
+			/* "\ No newline at end of file": the line before as shown */
+			if (g == '\\') { if (was) str_addz(&p, "\\ No newline at end of file\n"); continue; }
 			int inw = l + 1 < z ? v->ln[l + 1].wl > v->ln[l].wl : v->ln[l].wl < wend;
+			size_t q = l - 1;                  /* the line before, past a "\ No newline" */
+			while (q > b && sec_sign(v, q) == '\\') q--;
 			int inh = g == ' ' || (g == '-' && staged)
-				|| (g == '-' && !(l > b && sec_sign(v, l - 1) == '+' && v->pool.s[v->ln[l - 1].off + 2] != ' ' && v->ln[l].wl == v->ln[l - 1].wl));
+				|| (g == '-' && !(l > b && sec_sign(v, q) == '+' && v->pool.s[v->ln[q].off + 2] != ' ' && v->ln[l].wl == v->ln[q].wl));
 			if (g == '+' && !staged && !inw) fail("one", what, "an unstaged addition not in the work tree");
 			/* as git diff: what went before what came */
-			if (g == '-' && staged && l > b && sec_sign(v, l - 1) == '+' && v->pool.s[v->ln[l - 1].off + 2] == ' ')
+			if (g == '-' && staged && l > b && sec_sign(v, q) == '+' && v->pool.s[v->ln[q].off + 2] == ' ')
 				fail("one", what, "a staged removal after an unstaged addition");
-			if (!inh && !inw) continue;
+			was = inh || inw;
+			if (!was) continue;
+			/* a work-tree line's wl is its number there (Enter visits it) */
+			if (inw && v->ln[l].wl != (size_t)(ws + nw)) fail("one", what, "line %zu's work-tree line %zu, not %ld", l, v->ln[l].wl, ws + nw);
 			nh += inh; nw += inw;
 			str_addz(&p, inh && inw ? " " : inh ? "-" : "+");
 			size_t k = staged ? 7 : 5;
@@ -1023,6 +1138,9 @@ static void one_case(int i)
 	for (int k = 0; k < n; k++) snprintf(base + strlen(base), sizeof base - strlen(base), "%c%d\n", "abcdef"[rnd(6)], k);
 	edit(base, idx, sizeof idx);
 	edit(idx, wt, sizeof wt);
+	/* now and then a text without its final newline ("\ No newline") */
+	for (char *t[] = { base, idx, wt }, **x = t; x < t + 3; x++)
+		if (!rnd(4) && **x) (*x)[strlen(*x) - 1] = 0;
 	if (!strcmp(base, wt)) return;
 	free(run("rm -rf '%s' && mkdir -p '%s'", repo, repo));
 	free(run("cd '%s' && git init -q -b main --template= . && git config user.name T && git config user.email t@e", repo));
@@ -1302,6 +1420,8 @@ int main(void)
 		one_check();
 		diff_region_check();
 		visual_check();
+		kinds_check();
+		conflict_check();
 #endif
 		unmerged_check();
 	}

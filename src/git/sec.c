@@ -170,7 +170,7 @@ static int paint(View *v, size_t l, const char *s, size_t n)
 	size_t k = 0, mark = 0;
 	unsigned char m = FACE_NONE;
 	/* the one list's marks: "  ✓ " on a staged line, a file's state first */
-	if (n >= 6 && !memcmp(s, "  " STAGED " ", 6)) { mark = 6; m = FACE_DIFF_PLUS; }
+	if (v->ln[l].src && n >= 6 && !memcmp(s, "  " STAGED " ", 6)) { mark = 6; m = FACE_DIFF_PLUS; }
 	else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_DIFF_PLUS; }
 	else if (file && n >= 3 && !memcmp(s, PART, 3)) { mark = 3; m = FACE_MARKUP_HEADING_3; }
 	else if (file && n >= 3 && !memcmp(s, NOT, 3)) { mark = 3; m = FACE_COMMENT; }
@@ -372,7 +372,7 @@ static int file_heading(Str *t, const char *status, const Str *file, const Str *
 	return binary ? str_addz(t, " (binary)") : 0;
 }
 
-int parse_diff(View *v, const char *s, size_t n, int file_hidden, int cached, const Branch *b)
+int parse_diff(View *v, const char *s, size_t n, int file_hidden, const Branch *b)
 {
 	int files = 0;
 	Str file = { 0 }, orig = { 0 }, hdr = { 0 }, t = { 0 }, modes = { 0 }, rename = { 0 };
@@ -381,9 +381,7 @@ int parse_diff(View *v, const char *s, size_t n, int file_hidden, int cached, co
 	while (i < n) {
 		Seg l = next_line(s, n, &i);
 		if (prefix(l.p, l.n, "* Unmerged path ")) {
-			/* magit lists an unmerged file under Staged changes, with who
-			   did what (measured, the conflict trace), not under Unstaged */
-			if (!cached) continue;
+			/* who did what (magit's note) */
 			if (unquote(l.p + 16, l.n - 16, &file)) goto out;
 			const char *c = conflict(b, file.s ? file.s : "");
 			const char *note = !c ? "" : !strncmp(c, "DD", 2) ? " (both deleted)" : !strncmp(c, "DU", 2) ? " (deleted by us)"
@@ -567,7 +565,7 @@ static int show(View *v, const View *src, size_t l, int staged, int inw, size_t 
 	v->ln[v->nln - 1].src = l + 1;
 	v->ln[v->nln - 1].wl = *w;
 	char s = sign(src, l);
-	*w += inw && s != '\\';
+	*w += inw;
 	if (s == '+' || s == '-') ++*(staged ? ns : nu);
 	return 0;
 }
@@ -649,6 +647,30 @@ out:
 	return rc;
 }
 
+/* one porcelain v2 entry for path in git status's output: X and Y (' '
+   for '.'), a rename's source; its kind ('1', '2', 'u'), -1 none */
+int sec_xy(const Str *o, const char *path, char *x, char *y, char *orig, size_t norig)
+{
+	for (size_t i = 0; i < o->n; ) {
+		const char *p = o->s + i;
+		size_t len = strlen(p);
+		i += len + 1;
+		int sp = p[0] == '1' ? 8 : p[0] == '2' ? 9 : p[0] == 'u' ? 10 : -1;
+		if (sp < 0) continue;
+		const char *q = p;
+		for (int k = 0; k < sp && q; k++) { q = strchr(q, ' '); if (q) q++; }
+		if (!q) continue;
+		const char *src = p[0] == '2' && i < o->n ? o->s + i : "";
+		if (p[0] == '2') i += strlen(src) + 1;
+		if (strcmp(q, path)) continue;
+		*x = p[2] == '.' ? ' ' : p[2];
+		*y = p[3] == '.' ? ' ' : p[3];
+		snprintf(orig, norig, "%s", src);
+		return p[0];
+	}
+	return -1;
+}
+
 #define KEYS "Keys:     s stage  u unstage  x discard  V select lines  Tab fold  c commit  ? all keys"
 
 /* line l: how many files a commit takes (a conflict, an intent to add: none) */
@@ -658,7 +680,7 @@ static int commit_line(View *v, size_t l, int n)
 	return line_set(v, l, c, (size_t)snprintf(c, sizeof c, n ? "Commit:   %d file%s staged" : "Commit:   nothing staged", n, n > 1 ? "s" : ""));
 }
 
-int build_changes(View *v, const View *src, const Branch *b)
+int build_changes(View *v, const View *src, const Branch *b, const Str *status)
 {
 	int ts = sec_top(src, T_STAGED), tu = sec_top(src, T_UNSTAGED);
 	int i = ts < 0 ? -1 : ts + 1, j = tu < 0 ? -1 : tu + 1;
@@ -691,14 +713,17 @@ int build_changes(View *v, const View *src, const Branch *b)
 		int ns = 0, nn = 0;
 		if (!un && compose(v, src, fs, fu, &ns, &nn)) return -1;
 		Str t = { 0 };
-		/* by its lines when it has any: an unmerged file is in both diffs */
-		int sd = ns + nn ? !nn : fs >= 0 && fu < 0 && !un, part = ns + nn ? ns && nn : fs >= 0 && !sd;
-		nst += sd || part;
+		/* by git status's X and Y: a conflict, an intent to add are the
+		   work tree's; a staged mode change or rename has no line */
+		char x = ' ', y = ' ', o[8];
+		int k = un ? 0 : sec_xy(status, m, &x, &y, o, sizeof o), st = k != 'u' && x != ' ', wt = un || k == 'u' || y != ' ';
+		int sd = st && !wt, part = st && wt;
+		nst += st;
 		char num[64];
 		int r = str_addz(&t, part ? PART " " : sd ? STAGED " " : NOT " ")
 			|| (un ? str_addz(&t, "untracked  ") || str_addz(&t, m)
 			       : str_add(&t, at(src, src->sec[one].start), src->ln[src->sec[one].start].len))
-			|| (part && ns + nn && str_add(&t, num, (size_t)snprintf(num, sizeof num, "  (%d of %d staged)", ns, ns + nn)))
+			|| (part && ns && nn && str_add(&t, num, (size_t)snprintf(num, sizeof num, "  (%d of %d staged)", ns, ns + nn)))
 			|| line_set(v, head, t.s, t.n);
 		str_free(&t);
 		if (r) return -1;
@@ -924,7 +949,7 @@ int parse_diffbuf(View *v, const char *s, size_t n, const Branch *b)
 		sec_close(v);
 		if (sec_line(v, "", 0)) return -1;
 	}
-	return parse_diff(v, s + i, n - i, 0, 0, b) < 0 ? -1 : 0;
+	return parse_diff(v, s + i, n - i, 0, b) < 0 ? -1 : 0;
 }
 
 /* --- magit-revision-mode and magit-stash-mode ------------------------------------- */
@@ -1001,7 +1026,7 @@ int parse_stashbuf(View *v, const char *s, size_t n, const Branch *b)
 		Seg t = part(s, n, &i);
 		if (k == 2 && !t.n) break;
 		if ((k && sec_line(v, "", 0)) || sec_open(v, T_INFO, head[k], strlen(head[k]), 0) < 0
-		    || sec_linez(v, head[k]) || parse_diff(v, t.p, t.n, 0, 0, b) < 0) return -1;
+		    || sec_linez(v, head[k]) || parse_diff(v, t.p, t.n, 0, b) < 0) return -1;
 		sec_close(v);
 	}
 	return 0;

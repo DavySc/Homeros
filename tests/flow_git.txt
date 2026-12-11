@@ -8,6 +8,8 @@ cd p
 start f.txt
 see eight
 keys <Space>gs
+see git: p
+not  Head:
 see Commit:   nothing staged
 see Keys:     s stage  u unstage  x discard
 see ○ modified   f.txt
@@ -28,12 +30,12 @@ keys /+two<CR>V/+eight<CR>u
 see Unstaged 1 line of f.txt
 see ○ modified   f.txt
 $ git diff --cached --quiet
-# x on a line asks, then discards it
-keys /-8<CR>x
-see Discard 1 line of f.txt? (y or n)
+# x on a selection asks, on screen, then discards its lines
+keys /-8<CR>Vjx
+see Discard 2 lines of f.txt? (y or n)
 keys y
-see Discarded 1 line of f.txt
-$ grep -qx 8 f.txt && grep -qx eight f.txt
+see Discarded 2 lines of f.txt
+$ grep -qx 8 f.txt && ! grep -q eight f.txt
 # (the work tree's own events of that write come after it: a key before
 # their refresh is refused, Git.tla ActsOnSeen)
 $ sleep 1

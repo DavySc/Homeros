@@ -90,9 +90,8 @@ int  sec_child_count(View *v, int i);
 /* git diff and git diff --cached (--no-prefix), washed as
    magit-diff-wash-diffs: a section per file (hidden by default in the
    status buffer, as magit's), a hunk section per hunk.  Returns how many
-   files, -1 out of memory.  cached: the --cached diff, where magit leaves
-   out unmerged paths. */
-int  parse_diff(View *v, const char *s, size_t n, int file_hidden, int cached, const Branch *b);
+   files, -1 out of memory. */
+int  parse_diff(View *v, const char *s, size_t n, int file_hidden, const Branch *b);
 /* a diff line's sign ('+', '-', ' ', '\\'), past the one list's mark */
 char sec_sign(const View *v, size_t l);
 /* the top-level section of type (under the root), -1 none */
@@ -107,7 +106,8 @@ int  sec_file(const View *v, int t, const char *path);
    lines either diff shows, each changed line once, a staged one marked
    "✓".  A line staged and then changed again shows both: its staged
    version and its change.  0, -1 out of memory. */
-int  build_changes(View *v, const View *src, const Branch *b);
+int  build_changes(View *v, const View *src, const Branch *b, const Str *status);
+int  sec_xy(const Str *status, const char *path, char *x, char *y, char *orig, size_t norig);
 /* git log --format=%m%x1f%h%x1f%D%x1f%s, one commit per line: commit
    sections whose mark is m (0 any); refs as magit-log-format-refs-labels
    shows them given the branch. */

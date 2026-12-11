@@ -9,4 +9,8 @@ flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_comp
 flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;
 flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flow_sql_compare.txt~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
 flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
-flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = e->ks.visual ? e->ks.vline : c;~a = c;
+flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = vis ? e->ks.vline : c;~a = c;
+flows: Git's s, u and x keep the selection, so the mode's name hides their question~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (vis) keys_visual(e, 0, 0);¶~¶
+flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
+flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
+flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)

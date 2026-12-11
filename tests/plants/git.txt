@@ -1,6 +1,6 @@
 # Plants for src/git/ (format in tools/planted.sh).  GIT_SCENARIO is unset:
 # every recorded magit trace runs, and the no-watch pass of stage-file.
-git: a conflict or an intent to add counted as staged (Commit line, magit traces)~test TESTS=git~~src/git/sec.c~		nst += sd || part;~		nst += fs >= 0;
+git: a conflict or an intent to add counted as staged (Commit line, magit traces)~test TESTS=git~~src/git/sec.c~		nst += st;~		nst += fs >= 0;
 git: j skips a section's first child (magit traces)~test TESTS=git~~src/git/keys.c~	if (!v->sec[i].hidden && i + 1 < v->sec[i].after && v->sec[i + 1].start > l) next = i + 1;¶~
 git: hidden sections forgotten by a refresh (one_check)~test TESTS=git~~src/git/sec.c~		if (len == id->n + 2 && !memcmp(c->s.s + o, id->s, id->n)) return c->s.s + o + id->n + 1;~		if (len == id->n + 2 && !memcmp(c->s.s + o, id->s, id->n)) return NULL;
 git: a refresh runs a 6th git (process count)~test TESTS=git~~src/git/git.c~	} else if (has_tags(r) && b->oid && strcmp(b->oid, "(initial)")) {~	} else if (has_tags(r) && !system("git rev-parse -q HEAD >/dev/null 2>&1") && b->oid && strcmp(b->oid, "(initial)")) {
@@ -61,7 +61,7 @@ git: a Windows test that ends early with status 0 passes, as Wine reported a tra
 git: a line selection stages the unselected lines' other side (region check, magit traces)~test TESTS=git~~src/git/keys.c~a1 && !strcmp(a1, "--reverse") ? '+' : '-'~a1 && !strcmp(a1, "--reverse") ? '-' : '+'
 git: a line selection's patch keeps the hunk's counts (magit traces)~test TESTS=git~~src/git/keys.c~cmd_add(c, "--recount"); ~
 git: a line selection acts on the whole hunk (diff-region check)~test TESTS=git~~src/git/keys.c~{ rb = b; re = l; return; }~{ return; }
-git: a line selection leaves out its last line (region check)~test TESTS=git~~src/git/keys.c~(l < rb || l > re)~(l < rb || l >= re)
+git: a line selection leaves out its last line (region check)~test TESTS=git~~src/git/keys.c~(l >= rb && l <= re)~(l >= rb && l < re)
 git: a selection over several hunks or files acts on the one at point (diff-region check)~test TESTS=git~~src/git/keys.c~{ *s = x; *z = v->sec[y].after; }~{ }
 git: Visual mode stays on after a write (region check, magit traces)~test TESTS=git~~src/git/write.c~	git_unmark(r);¶~¶
 git: a change outside ends a line selection (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		keys_visual(e, 0 * (int)git_successor(old, e->ks.vline, v), 0);
@@ -80,7 +80,26 @@ git: a shown line's work-tree line one too far (one_check, visit traces)~test TE
 git: a sign takes the mark's face (one_check)~test TESTS=git~~src/git/sec.c~	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;¶	char c = k < n ? s[k] : 0;~	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;¶	char c = k < n ? s[k - 1] : 0;
 git: s on a line stages it and its work tree too (one_check)~test TESTS=git~~src/git/keys.c~if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--cached",~if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--index",
 git: s on a hunk's heading takes its first line only (one_check)~test TESTS=git~~src/git/keys.c~{ *b += 1; *z = v->sec[i].end - 1; }~{ *b += 1; *z = *b; }
-git: s on lines takes the staged ones too (one_check)~test TESTS=git~~src/git/keys.c~ || s->sec[s->sec[s->sec[k].parent].parent].type != t¶~¶
+git: s on lines takes the staged ones too (one_check)~test TESTS=git~~src/git/keys.c~].type != t¶~].type == -t - 99¶
 git: x on staged lines keeps them in the work tree (one_check)~test TESTS=git~~src/git/keys.c~		} else apply(src, h, hz, "--reverse", "--index");~		} else apply(src, h, hz, "--reverse", "--cached");
 git: x on a file staged whole does nothing (one_check)~test TESTS=git~~src/git/keys.c~		discard_files(e, f, unst ? T_UNSTAGED : T_STAGED, &q);~		discard_files(e, f, T_UNSTAGED, &q);
-git: a file partly staged marked as staged (one_check)~test TESTS=git~~src/git/sec.c~part = ns + nn ? ns && nn : fs >= 0 && !sd;~part = 0;
+git: a file partly staged marked as staged (one_check)~test TESTS=git~~src/git/sec.c~part = st && wt;~part = 0;
+git: a "\ No newline" line not shown in the one list (one_check)~test TESTS=git~~src/git/sec.c~		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }~		if (s == '\\') { continue; }
+git: Commit line says "1 file staged" for any count's plural (Commit line)~test TESTS=git~~src/git/sec.c~n, n > 1 ? "s" : ""));~n, ""));
+git: the count of unlisted untracked files is the whole count (Commit line, many-untracked trace)~test TESTS=git~~src/git/sec.c~"%d untracked files not listed", b->nuntracked - 100)~"%d untracked files not listed", b->nuntracked)
+git: a deleted file's diff starts open (kinds check)~test TESTS=git~~src/git/sec.c~hide = one >= 0 && strstr(at(src, src->sec[one].start), "deleted ") == at(src, src->sec[one].start);~hide = 0;
+git: the partly-staged mark has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~{ mark = 3; m = FACE_MARKUP_HEADING_3; }~{ mark = 3; m = FACE_NONE; }
+git: a hunk's heading has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~s[k + 1] == '@') ? FACE_DIFF_DELTA~s[k + 1] == '@') ? FACE_NONE
+git: section headings have no colour (one_check faces)~test TESTS=git~~src/git/sec.c~unsigned char f = top ? FACE_MARKUP_HEADING : !hunk~unsigned char f = top ? FACE_NONE : !hunk
+git: the first cursor is on the Changes heading, not its first file (kinds check)~test TESTS=git~~src/git/status.c~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n++;~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n += 0;
+git: s on a file staged whole runs git add again, no "Already staged" (kinds check)~test TESTS=git~~src/git/keys.c~: sec_file(src, tu, x) >= 0 || sec_file(src, ts, x) < 0;~: sec_file(src, tu, x) >= 0 || 1;
+git: Enter on a hunk's heading goes to its first line, not its first change (visit-hunk trace)~test TESTS=git~~src/git/keys.c~			for (t = v->sec[h].start + 1; t + 1 < v->sec[h].end && !strchr("+-", sec_sign(v, t)); t++) {}~			t = v->sec[h].start + 1;
+git: lines of a shown hunk made of two of git's hunks: only the first is sent (one_check)~test TESTS=git~~src/git/keys.c~		re = x; *hz = s->sec[k].after;~		re = x; if (n == 1) *hz = s->sec[k].after;
+git: a selection holding a mode change's line acts on lines, not the file (kinds check)~test TESTS=git~~src/git/keys.c~		files |= k >= 0 && (v->sec[k].type == T_FILE¶		         || (v->sec[k].type == T_HUNK && ln->src && !line_is(&f->r->src, f->r->src.sec[sec_at(&f->r->src, ln->src - 1)].start, '@')));~		files |= k >= 0 && (v->sec[k].type == T_FILE); (void)ln;
+git: x on lines does not ask (one_check)~test TESTS=git~~src/git/keys.c~		else confirm(e, f->r, one_discard_lines, "Discard %d %sline%s of %s? (y or n) ", n, st ? "staged " : "", n > 1 ? "s" : "",¶		             sec_value(src, src->sec[h].parent));~		else { (void)st; one_discard_lines(e, f->r, ""); }
+git: the staged mark on a file's heading has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_DIFF_PLUS; }~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_NONE; }
+git: g u no longer jumps to Changes (kinds check)~test TESTS=git~~src/git/keys.c~	case 'n': case 'u': case 's': jump(e, f, T_CHANGES, "Changes"); break;~	case 'n': case 's': jump(e, f, T_CHANGES, "Changes"); break;
+git: a staged change with no staged line (a mode, a rename, an empty file) marked unstaged (kinds check)~test TESTS=git~~src/git/sec.c~st = k != 'u' && x != ' ', wt~st = k != 'u' && x != ' ' && ns, wt
+git: a staged line's last line without its newline keeps its marker with lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == post) was = 0;~			if (0) was = 0;
+git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
+git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :

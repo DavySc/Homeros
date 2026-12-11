@@ -307,11 +307,21 @@ static size_t rb, re;
    With a selection, magit-diff-hunk-region-patch: a line outside it whose
    sign is op becomes context, other changed lines outside it go; git
    apply --recount then counts the lines (diff-fixup-modifs in magit). */
+/* how patch() takes line l of hunk k: 0 dropped, ' ' as context, else
+   its own sign; post: whether the side the patch makes gets it */
+static char taken(const View *v, size_t l, char op)
+{
+	char c = v->ln[l].len ? v->pool.s[v->ln[l].off] : ' ';
+	if (!re || (l >= rb && l <= re) || c == ' ' || c == '@') return c;
+	return c == op ? ' ' : 0;
+}
+
 static int patch(const View *v, int h, int z, char op, Str *p)
 {
 	int fs = v->sec[h].parent;
 	if (str_addz(p, v->pool.s + v->sec[fs].aux)) return -1;
 	long off = 0;
+	char post = op == '-' ? '+' : '-', was = 0;   /* how the line before was taken */
 	for (int k = h; k < z; k = v->sec[k].after) {
 		int pseudo = v->sec[k].type != T_HUNK || !line_is(v, v->sec[k].start, '@');
 		for (size_t l = v->sec[k].start; l < v->sec[k].end; l++) {
@@ -327,9 +337,32 @@ static int patch(const View *v, int h, int z, char op, Str *p)
 				if (str_add(p, s, (size_t)(pl + 1 - s))
 				    || str_add(p, num, (size_t)snprintf(num, sizeof num, "%ld", c - off))
 				    || str_add(p, e, n - (size_t)(e - s)) || str_add(p, "\n", 1)) return -1;
-			} else if (re && (l < rb || l > re) && n && *s != ' ' && *s != '@') {
-				if (*s == op && (str_add(p, " ", 1) || str_add(p, s + 1, n - 1) || str_add(p, "\n", 1))) return -1;
-			} else if (str_add(p, s, n) || str_add(p, "\n", 1)) return -1;
+				continue;
+			}
+			if (n && *s == '\\') {
+				/* "\ No newline at end of file" goes with the line before */
+				if (was && (str_add(p, s, n) || str_add(p, "\n", 1))) return -1;
+				continue;
+			}
+			char t = was = taken(v, l, op);
+			if (!t) continue;
+			/* a last line without its newline, on the side the patch makes,
+			   with selected lines after it: it gains one there (else git
+			   apply joins them; magit's patch does: "x3X2", region-nonl-plus) */
+			int more = 0;
+			if (l + 1 < v->sec[k].end && line_is(v, l + 1, '\\') && (t == ' ' || t == post))
+				for (size_t m = l + 2; m < v->sec[k].end && !more; m++) { char u = taken(v, m, op); more = u == ' ' || u == post; }
+			if (more && t == post) was = 0;            /* its newline: no marker */
+			if (more && t == ' ') {
+				/* the side the patch reads keeps it as it is */
+				char ps[2] = { post, 0 };
+				if (str_addz(p, op == '-' ? "-" : "+") || str_add(p, s + 1, n - 1) || str_addz(p, "\n")
+				    || str_add(p, v->pool.s + v->ln[l + 1].off, v->ln[l + 1].len) || str_addz(p, "\n")
+				    || str_addz(p, ps) || str_add(p, s + 1, n - 1) || str_addz(p, "\n")) return -1;
+				was = 0;
+				continue;
+			}
+			if (str_add(p, &t, 1) || str_add(p, s + 1, n ? n - 1 : 0) || str_add(p, "\n", 1)) return -1;
 		}
 	}
 	return 0;
@@ -378,30 +411,6 @@ static void region(Editor *e, const Foc *f, int i, int *s, int *z)
 	if (x == y && v->sec[x].type == T_HUNK && b > v->sec[x].start) { rb = b; re = l; return; }
 	if (x < y && b == v->sec[x].start && l == v->sec[y].start && v->sec[x].parent == v->sec[y].parent
 	    && (v->sec[x].type == T_HUNK || v->sec[x].type == T_FILE)) { *s = x; *z = v->sec[y].after; }
-}
-
-/* one porcelain v2 entry for path: X and Y (' ' for '.'), and a rename's source */
-static int xy(Repo *r, const char *path, char *x, char *y, char *orig, size_t norig)
-{
-	const Str *o = &r->out[SLOT_STATUS];
-	for (size_t i = 0; i < o->n; ) {
-		const char *p = o->s + i;
-		size_t len = strlen(p);
-		i += len + 1;
-		int sp = p[0] == '1' ? 8 : p[0] == '2' ? 9 : p[0] == 'u' ? 10 : -1;
-		if (sp < 0) continue;
-		const char *q = p;
-		for (int k = 0; k < sp && q; k++) { q = strchr(q, ' '); if (q) q++; }
-		if (!q) continue;
-		const char *src = p[0] == '2' && i < o->n ? o->s + i : "";
-		if (p[0] == '2') i += strlen(src) + 1;
-		if (strcmp(q, path)) continue;
-		*x = p[2] == '.' ? ' ' : p[2];
-		*y = p[3] == '.' ? ' ' : p[3];
-		snprintf(orig, norig, "%s", src);
-		return 0;
-	}
-	return -1;
 }
 
 /* --- stage, unstage (magit-apply.el) ---------------------------------------------- */
@@ -627,7 +636,7 @@ static void discard_files(Editor *e, const Foc *f, int type, const Str *paths)
 		const char *p = paths->s + i;
 		char x = ' ', y = ' ', orig[PATH_MAX] = "";
 		int k;
-		if (type == T_UNTRACKED || xy(f->r, p, &x, &y, orig, sizeof orig)) k = K_DELETE;
+		if (type == T_UNTRACKED || sec_xy(&f->r->out[SLOT_STATUS], p, &x, &y, orig, sizeof orig) < 0) k = K_DELETE;
 		else if ((x == 'D' && y == 'D') || x == 'U' || y == 'U' || (x == 'A' && y == 'A')) k = K_RESOLVE;
 		else if (type == T_STAGED && x == 'M') k = K_DISCARD;
 		else if (type == T_UNSTAGED && y == 'M') k = K_DISCARD;
@@ -696,9 +705,13 @@ static void discard(Editor *e, const Foc *f)
 static int one_pick(Editor *e, const Foc *f, size_t *b, size_t *z, Str *p)
 {
 	const View *v = f->v;
-	size_t c = cur_get(e, f), a = e->ks.visual ? e->ks.vline : c;
+	int vis = e->ks.visual;
+	size_t c = cur_get(e, f), a = vis ? e->ks.vline : c;
 	if (c >= v->nvis || a >= v->nvis) return -1;
 	*b = v->vis[a < c ? a : c]; *z = v->vis[a < c ? c : a];
+	/* the selection is taken: its end lets what the key says (a question,
+	   "No change here") show where the mode's name would */
+	if (vis) keys_visual(e, 0, 0);
 	int i = sec_at(v, *b);
 	if (i < 0) return -1;
 	if (v->sec[i].type == T_CHANGES) {
@@ -707,7 +720,7 @@ static int one_pick(Editor *e, const Foc *f, size_t *b, size_t *z, Str *p)
 			if (v->sec[k].type == T_FILE) str_add(p, sec_value(v, k), strlen(sec_value(v, k)) + 1);
 		return 1;
 	}
-	if (!e->ks.visual && v->sec[i].type == T_HUNK && v->sec[i].start == *b) { *b += 1; *z = v->sec[i].end - 1; }
+	if (!vis && v->sec[i].type == T_HUNK && v->sec[i].start == *b) { *b += 1; *z = v->sec[i].end - 1; }
 	int files = 0;
 	for (size_t l = *b; l <= *z; l++) {
 		int k = sec_at(v, l);
@@ -769,9 +782,8 @@ static void one_stage(Editor *e, const Foc *f, int un)
 		   (an untracked file, a deletion too), git reset puts back HEAD's */
 		for (size_t k = 0; k < p.n; k += strlen(p.s + k) + 1) {
 			const char *x = p.s + k;
-			int fu = sec_file(src, tu, x), in = un ? sec_file(src, ts, x) >= 0
-				|| (fu >= 0 && strstr(src->pool.s + src->ln[src->sec[fu].start].off, "new file") == src->pool.s + src->ln[src->sec[fu].start].off)
-				: fu >= 0 || sec_file(src, ts, x) < 0;
+			/* an intent to add is in the cached diff too (--ita-visible-in-index) */
+			int in = un ? sec_file(src, ts, x) >= 0 : sec_file(src, tu, x) >= 0 || sec_file(src, ts, x) < 0;
 			if (in) str_add(&q, x, strlen(x) + 1);
 		}
 		if (!q.n) core_msg(e, un ? "Already unstaged" : "Already staged");

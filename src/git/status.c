@@ -136,12 +136,12 @@ static int commits(View *v, int type, const char *head, const char *value, int h
 	return sec_child_count(v, i);
 }
 
-static int diffs(View *v, int type, const char *head, const Str *out, int cached, const Branch *b)
+static int diffs(View *v, int type, const char *head, const Str *out, const Branch *b)
 {
 	if (!out->n) return 0;
 	int i = sec_open(v, type, NULL, 0, 0);
 	if (i < 0 || sec_line(v, head, strlen(head))) return -1;
-	int files = parse_diff(v, out->s, out->n, 1, cached, b);
+	int files = parse_diff(v, out->s, out->n, 1, b);
 	if (files < 0 || sec_line(v, "", 0)) return -1;
 	sec_close(v);
 	return sec_child_count(v, i);
@@ -255,8 +255,6 @@ static void branch_of(Repo *r, const char *oid, Str *t)
 
 /* --- build ------------------------------------------------------------------- */
 
-/* the keys line: the one list's and the workflow's */
-
 int git_build_status(Repo *r)
 {
 	size_t was = cursor(r);
@@ -270,8 +268,8 @@ int git_build_status(Repo *r)
 	view_clear(v);
 	view_free(&r->src);
 	if (sec_open(&r->src, T_STATUS, NULL, 0, 0) < 0
-	    || diffs(&r->src, T_UNSTAGED, "Unstaged changes:", &r->out[SLOT_DIFF], 0, b)
-	    || diffs(&r->src, T_STAGED, "Staged changes:", &r->out[SLOT_CACHED], 1, b)) goto out;
+	    || diffs(&r->src, T_UNSTAGED, "Unstaged changes:", &r->out[SLOT_DIFF], b)
+	    || diffs(&r->src, T_STAGED, "Staged changes:", &r->out[SLOT_CACHED], b)) goto out;
 	sec_close(&r->src);
 	if (sec_open(v, T_STATUS, NULL, 0, 0) < 0) goto out;
 	/* magit-insert-status-headers */
@@ -321,7 +319,7 @@ int git_build_status(Repo *r)
 		                                  r->out[SLOT_DESCRIBE].n, 0, b)) goto out;
 	}
 body:
-	if (build_changes(v, &r->src, b) || stashes(r, v)) goto out;
+	if (build_changes(v, &r->src, b, &r->out[SLOT_STATUS]) || stashes(r, v)) goto out;
 	char head[1024];
 	const char *up = b->upstream;
 	switch (r->logmode) {
