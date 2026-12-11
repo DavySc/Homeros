@@ -322,7 +322,7 @@ static void end(Sess *s)
 	size_t rows = 0;
 	long long ms = (loop_now() - s->t0) / 1000000;
 	int ran = s->q.n != 0;
-	s->q.n = 0, put(s, "", 0);
+	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
@@ -855,7 +855,7 @@ static void drop(Sess *s)   /* the connection, gone or replaced */
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
 	s->fd = s->kill = -1;
-	s->i = 0, s->cancel = s->on = 0;
+	s->i = s->cancel = 0;
 	end(s);
 }
 
@@ -872,12 +872,12 @@ static void send(Sess *s, const char *q)
    statement misread as two too; in a failed one EXPLAIN fails anyway */
 static int set(Sess *s, int on)
 {
-	if (!s->plan || !s->on == !on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
+	if (!s->plan || (s->on > 0) == on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
 	char q[64];
 	int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;
 	if (s->spec.pg) snprintf(q, sizeof q, "%s", on ? (sp ? "SAVEPOINT homeros" : "BEGIN") : sp ? "ROLLBACK TO homeros; RELEASE homeros" : "ROLLBACK");
 	else snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
-	s->on = on ? 1 + sp : 0;
+	s->on = on ? 1 + sp : -s->on;   /* its end sent: the plan's until the run ends */
 	send(s, q);
 	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */
 	return 1;
@@ -1161,11 +1161,20 @@ static int named(const char *name, Spec *c)
 	return 0;
 }
 
+/* s holds a transaction Davy opened: not a Postgres plan's own BEGIN,
+   nor a comparison's (its sessions are the comparison's: :Disconnect, :q
+   and the next :Compare end them, as the README says) */
+static int txn(const Sess *s) { return !s->cmp && db_txn(&s->db) && !(s->spec.pg && (s->on == 1 || s->on == -1)); }
+
+/* s's transaction kept: SSMS asks before a query window's goes; Vim's E37 refuses */
+static int held(const Sess *s) { return s && txn(s) ? core_msg(E, "sql: a transaction is open: COMMIT or ROLLBACK it first"), 1 : 0; }
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
 	Sess *s = sess(e->buf->nr, name && *name);
 	if (!name || !*name) return tools_pick(e, PICK_SQL);
+	if (held(s)) return -1;
 	char nm[NAME];
 	size_t n = strlen(name);
 	n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;   /* a picker item's mark: a database's name may hold spaces */
@@ -1240,9 +1249,6 @@ int sql_compare(Editor *e, const char *names)
 	return 0;
 }
 
-/* s holds a transaction Davy opened: not a Postgres plan's own BEGIN */
-static int txn(const Sess *s) { return s->fd >= 0 && db_txn(&s->db) && !(s->spec.pg && s->on == 1); }
-
 int sql_txn(Editor *e)
 {
 	for (size_t i = 0; i < nS; i++) {
@@ -1256,8 +1262,7 @@ int sql_disconnect(Editor *e)
 {
 	E = e;
 	Sess *s = sess(e->buf->nr, 0), *d = NULL;
-	for (size_t i = 0; s && i < nS; i++)   /* SSMS asks before a query window's transaction goes; Vim's E37 refuses */
-		if ((S[i] == s || S[i]->nr == e->buf->nr) && txn(S[i])) { core_msg(e, "sql: a transaction is open: COMMIT or ROLLBACK it first"); return -1; }
+	if (held(s)) return -1;
 	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
 		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
 	if (!d) { core_msg(e, "sql: not connected"); return -1; }

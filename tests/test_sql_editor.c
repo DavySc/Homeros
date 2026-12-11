@@ -40,10 +40,13 @@ static const char *results(void)
 	return res;
 }
 
+static int tran;   /* until's turns that showed TRAN or kept :q */
+
 /* runs the loop until the results hold s */
 static const char *until(const char *s)
 {
-	for (int i = 0; i < 3000 && !strstr(results(), s); i++) loop_once(10);
+	const char *t;
+	for (int i = 0; i < 3000 && !strstr(results(), s); i++) loop_once(10), tran += ((t = sql_status(&e, e.buf)) && strstr(t, "TRAN")) || sql_txn(&e);
 	if (!strstr(res, s)) fprintf(stderr, "results:\n%s\nwant: %s\n", res, s);
 	return res;
 }
@@ -322,6 +325,7 @@ int main(void)
 	   inside a transaction already open; in a failed one left as it is */
 	CHECK(strstr(f5("pg/p0.sql", "drop table if exists hpl; create table hpl (a int); insert into hpl values (1)\n"), "Completion") && !sql_disconnect(&e));
 	put("pg/pl.sql", "update hpl set a = a + 1;\nselect a from hpl where a > 0;\n", 0600);
+	tran = 0;   /* a plan's own BEGIN is not Davy's, up to its ROLLBACK's answer: no turn below shows TRAN */
 	CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Total cost ") && !strstr(res, "Query 3"));
 	CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !strstr(res, "EXPLAIN") && strstr(res, "ModifyTable (Update)  hpl\n") && strstr(res, "Query 2: ") && strstr(res, "Seq Scan  hpl\n") && !strstr(res, "BEGIN") && !strstr(res, "ROLLBACK"));
 	core_goto(&e, 1, 16), keys_visual(&e, 'v', 1);   /* the selection's statements only, cut to it */
@@ -336,12 +340,10 @@ int main(void)
 	CHECK(SET("select 1/0;\n") && !sql_plan(&e, 0) && strstr(until("Completion time"), "division by zero"));   /* an error in a plan's run: our BEGIN rolled back still */
 	CHECK(SET("select 2 as two\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "25P02") && !sql_disconnect(&e));
 	CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "no statement"));   /* Bombus passes over it: said */
-	CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1);
-	for (int i = 0; i < 40; i++) { loop_once(10); CHECK(!strstr(sql_status(&e, e.buf), "TRAN")); }   /* a plan's own BEGIN: not Davy's */
-	CHECK(until("Completion time") && !sql_plan(&e, 1));
+	CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !sql_plan(&e, 1) && !tran);
 	put("pg/p2.sql", "begin;\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && strstr(sql_status(&e, e.buf), "\xe2\x9c\x93 TRAN"));
-	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open"));
+	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && sql_connect(&e, "ms") && strstr(e.msg, "transaction is open") && strstr(sql_status(&e, e.buf), "\xe2\x9c\x93 TRAN"));
 	CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Act rows") && !strstr(res, "ERROR") && !strstr(res, "WARNING"));
 	CHECK(SET("select a from hpl; select 1/0\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1\n"));   /* the transaction open, the UPDATE undone; now failed */
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql_status(&e, e.buf), " TRAN"));   /* EXPLAIN fails there, the transaction left as it was: failed, still open */
@@ -464,7 +466,9 @@ int main(void)
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "begin tran\n", 11));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN") && strstr(screen(), " ms \xe2\x9c\x93 TRAN "));
 	CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN"));
+	CHECK(sql_connect(&e, "ms") && strstr(e.msg, "transaction is open") && sql_connect(&e, "cs") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93 TRAN"));   /* :Connect keeps it too */
 	CHECK(!core_only(&e) && core_close(&e, 0) && !e.quit && strstr(e.msg, "p.sql\" holds an open transaction"));   /* :q keeps it */
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && core_close(&e, 0) && !e.quit && strstr(e.msg, "p.sql\" holds an open transaction") && !core_edit_file(&e, "ms/p.sql", 0));   /* hidden too */
 	CHECK(!core_close(&e, 1) && e.quit);   /* :q! goes; the server rolls it back */
 	e.quit = 0;
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "rollback\n", 9));
@@ -567,6 +571,11 @@ int main(void)
 	CHECK(!sql_compare(&e, "ms cs"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
+	/* a transaction a comparison leaves is the comparison's: no TRAN, and
+	   :Disconnect and :q end it (F5 in the query cannot reach it) */
+	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "begin tran select 7 as seven\n", 29) && !sql_compare(&e, "ms cs"));
+	for (int i = 0; i < 500 && !(strstr(text_of(c1), "Completion") && strstr(text_of(c2), "Completion")); i++) loop_once(10);
+	CHECK(strstr(text_of(c1), "seven") && strstr(text_of(c2), "seven") && !strstr(sql_status(&e, cq), "TRAN") && !sql_txn(&e));
 	/* :Disconnect in the query logs out of its comparison's connections,
 	   which hold logins and may hold transactions (PR 230's review) */
 	CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected") && !core_win_goto(&e, 'w', 3) && sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));

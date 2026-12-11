@@ -193,11 +193,16 @@ no item is a connection's name.
 
 An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
 ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
-status line, and `:Disconnect` and quitting the editor (`:q`, `:wq`, `:x`,
-the close button) refuse with a message until a COMMIT or ROLLBACK ends it;
-`:q!` quits and the server rolls it back (Davy, 2026-12-06: SSMS asks
-before a query window with one closes; Vim's E37 refuses). A Postgres
-plan's own `BEGIN` is not one.
+status line, and `:Connect` (and the picker), `:Disconnect` and quitting
+the editor (`:q`, `:wq`, `:x`, the close button) refuse with a message
+until a COMMIT or ROLLBACK ends it; `:q!` quits and the server rolls it
+back (Davy, 2026-12-06: SSMS asks before a query window with one closes;
+Vim's E37 refuses). A Postgres plan's own `BEGIN` is not one, up to the
+answer to its `ROLLBACK`. Nor is one a `:Compare` run leaves open: F5 in
+the query cannot reach a comparison's sessions, so a guard there could
+only refuse; they are the comparison's, and `:Disconnect`, quitting and
+the next `:Compare` with other names end them, the server rolling back
+(a comparison is for reading: SSMS has none to copy).
 
 `:Connect` alone opens the connections picker: each connection, then, for
 each server whose catalog has been read, its databases as `name/db`. A
