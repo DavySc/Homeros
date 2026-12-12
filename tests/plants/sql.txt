@@ -431,10 +431,28 @@ sql: :Connect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~
 sql: a comparison's transaction guarded where F5 cannot end it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return !s->cmp && db_txn(~return db_txn(
 sql: quitting keeps only the current buffer's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (txn(S[i]) && b) return~if (txn(S[i]) && b == e->buf) return
 sql: K's name with a quote not doubled (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));~;
-sql: K's name without its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *q = t[k] == '[' || t[k] == '"' ?~const char *q = t[k] == '"' ?
-sql: K's name without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k == j || (j = k) >= n || t[j] != '.') break;~if (k == j || (j = k) >= n || 1) break;
-sql: K takes the line's first name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (j > i && col < j && col >= i) return~if (j > i && col >= i) return
 sql: K taken in Insert mode (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (key == 'K') return e->mode == MODE_NORMAL &&~if (key == 'K') return
-sql: K without the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (e->ks.visual) core_visual(e, &a, &z);¶	else if (!t~	if (0) core_visual(e, &a, &z);¶	else if (!t
 sql: K on PostgreSQL sends sp_help (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (const char *p = s->spec.pg ? pg : ms;~for (const char *p = s->spec.pg ? ms : pg;
 sql: K's batch without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.z = a + s->text.n, .count = 1 };~.z = a + s->text.n - 1, .count = 1 };
+sql: K's name without its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR)~(k == TQ_WORD || k == TQ_VAR)
+sql: K's name without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(d || (part && dot))) { e = n,~(part && dot)) { e = n,
+sql: K's name without master..t's second dot (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(d || (part && dot))) { e = n,~((d && !dot) || (part && dot))) { e = n,
+sql: K's name with a dot after its last part (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *a = s, *z = w, 1;~return *a = s, *z = e, 1;
+sql: K's name read in a comment (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~k == TQ_IDENT || k == TQ_VAR)~k == TQ_IDENT || k == TQ_VAR || k == TQ_COMMENT)
+sql: K takes a name before the cursor (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (w > s && s <= at && at < e) return~if (w > s && s <= at) return
+sql: K without the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual) {   /* V's~if (0) {   /* V's
+sql: K's selection with V's line break (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		while (z > a && text_read(b->text, z - 1, &c, 1) && isspace((unsigned char)c)) z--;¶~
+sql: K after SPC l runs a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan = 0, s->k = 1;~s->k = 1;
+sql: K while a query runs (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;~	int oom = 0;
+sql: Enter on K's error jumps into the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan = 0, s->k = 1;~s->plan = 0, s->k = 0;
+sql: Enter on F5's error after K's stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan = plan, s->k = 0;~s->plan = plan;
+sql: K in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~e->mode == MODE_NORMAL && is_sql(e->buf) && ((s~e->mode == MODE_NORMAL && ((s
+sql: K's PostgreSQL columns with the system ones (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~a.attnum > 0 and not~a.attnum > -9 and not
+sql: K's PostgreSQL columns with a dropped one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and not a.attisdropped order by~ order by
+sql: K's PostgreSQL columns out of order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~order by a.attnum;~order by a.attnum desc;
+sql: K's PostgreSQL Nullable swapped (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~then 'no' else 'yes' end~then 'yes' else 'no' end
+sql: K's PostgreSQL defaults left out (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~pg_get_expr(d.adbin, d.adrelid) as~null as
+sql: K's PostgreSQL indexes of no relation (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~where indrelid = '\1'::regclass~where indrelid = 0
+sql: K's PostgreSQL constraints of no relation (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~where conrelid = '\1'::regclass~where conrelid = 0
+sql: K's batches over their room (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.b = q, s->q.cap = s->q.n = 1,~s->q.b = q, s->q.n = 1,
+sql: a Postgres run's batches over sql_split's room (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.b = q, s->q.cap = nu + 1;~s->q.b = q;

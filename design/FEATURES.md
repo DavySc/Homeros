@@ -41,7 +41,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
 | [F3.7](#F3.7) Multiple cursors | planned |  |  |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
-| [F3.9](#F3.9) SQL motions and K | partial | tests/flow_sql.txt | K object info; no statement motions or objects |
+| [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
 | [F4.2](#F4.2) SPC f find | partial | tests/test_tools_pick.c | ff fg fr, terminal on Ctrl+.; no Emacs extras |
 | [F4.3](#F4.3) SPC u toggles | partial |  | uk and up; no uu uz uh |
