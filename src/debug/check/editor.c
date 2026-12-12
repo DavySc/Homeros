@@ -9,7 +9,7 @@
    4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
    5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in each, Ctrl+Shift+F10 moves
       within it, not refused for the other's place.
-   In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement) and :Break if, as the steps there say. */
+   In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement) and :Break hits, if and log, as the steps there say. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,6 +53,14 @@ static void press(int key, size_t l)
 	e.msg[0] = 'x', e.msg[1] = 0;
 	WANT(debug_key(&e, key));
 	for (int k = 0; k < 400 && e.msg[0] == 'x'; k++) loop_once(50);
+}
+/* a window below the code shows Output, which holds `want` */
+static int output(const char *want)
+{
+	char t[256];
+	for (Win *w = e.wins; w; w = w->next)
+		if (!w->buf->path && (t[text_read(w->buf->text, 0, t, sizeof t - 1)] = 0, !strcmp(t, want))) return 1;
+	return 0;
 }
 /* the cursor's window to the one of the windows' buffer */
 static void into(void)
@@ -116,15 +124,20 @@ int main(int argc, char **argv)
 	WANT(strstr(e.msg, "breakpoint") && e.win->line == 15);
 	core_goto(&e, 15, 0);
 	WANT(debug_key(&e, KEY_F9));
-	/* :Break if: line 17 is passed with i 0, stopped at with i 1, so F10 leaves the loop */
+	/* :Break if, hits, log, from line 16 with i 0: line 16's condition says no (i 1), line 18, run with i 0 only, says so in
+	   Output, and line 17, its condition yes each time, is passed at its first hit (i 0) and stopped at on its second
+	   (i 1), so F10 leaves the loop */
+	core_goto(&e, 15, 0);
+	WANT(!debug_break(&e, "if i == 5") && debug_sign(e.buf, 15) == 2);
 	core_goto(&e, 16, 0);
-	WANT(!debug_break(&e, "if i == 1") && debug_sign(e.buf, 16) == 3);
-	press(KEY_F5, 16);
-	WANT(strstr(e.msg, "breakpoint") && e.win->line == 16);
+	WANT(!debug_break(&e, "if i >= 0") && !debug_break(&e, "hits 2") && debug_sign(e.buf, 16) == 3);
+	core_goto(&e, 17, 0);
+	WANT(!debug_break(&e, "log i is {i}, odd {odd}") && debug_sign(e.buf, 17) == 4);
+	press(KEY_F5, 15);
+	WANT(strstr(e.msg, "breakpoint") && e.win->line == 16 && output("i is 0, odd 0\n"));
 	press(KEY_F10, 16);
 	WANT(e.win->line == 19);
-	core_goto(&e, 16, 0);
-	WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, 16));
+	for (size_t l = 15; l < 18; l++) core_goto(&e, l, 0), WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, l));
 	core_goto(&e, 12, 0);
 	WANT(debug_key(&e, KEY_F9));
 	press(KEY_CS_F10, 12);
@@ -178,6 +191,6 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_S_F5));
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's condition and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances\n");
 	return 0;
 }
