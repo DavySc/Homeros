@@ -41,7 +41,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
 | [F3.7](#F3.7) Multiple cursors | planned |  |  |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
-| [F3.9](#F3.9) SQL motions and K | planned |  |  |
+| [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
 | [F4.2](#F4.2) SPC f find | partial | tests/test_tools_pick.c | ff fg fr, terminal on Ctrl+.; no Emacs extras |
 | [F4.3](#F4.3) SPC u toggles | partial |  | uk and up; no uu uz uh |
@@ -62,7 +62,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
 | [F5.1](#F5.1) Lean | paused | tests/test_infoview.c | see the Lean row of the languages |
 | [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
-| [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid; no statement objects or K object info |
+| [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid, K object info; no statement objects |
 | [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
 | [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
 | [F5.5](#F5.5) Other languages | partial | tests/test_syntax.c | see the languages |
