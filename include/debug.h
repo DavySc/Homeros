@@ -39,7 +39,10 @@ int debug_watch(struct Editor *e, const char *expression);
    value, as a line of Output, a buffer shown below (Visual Studio's
    Breakpoint Settings, Conditions and Actions); the word alone takes that
    setting away again.  The first hit is 1, counted anew in each session
-   (Visual Studio's hit count).  0 ok, -1 msg set. */
+   (Visual Studio's hit count).  :Break alone lists the breakpoints as the
+   quickfix list, in the order they were set, each with its settings and
+   its hits so far (Visual Studio's Breakpoints window).  0 ok, -1 msg
+   set. */
 int debug_break(struct Editor *e, const char *args);
 /* The sign of line l (from 0) of buffer b, for the core's sign column: 0
    none, 1 a breakpoint, 2 the line the program stopped at (with or
