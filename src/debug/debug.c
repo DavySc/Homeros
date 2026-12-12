@@ -140,12 +140,15 @@ static void send_run(void)
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
 static void go(void)
 {
-	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
-	used = 9 * (size_t)ahead, memset(of, SESSION_NONE, ahead), ntook = nbp;
+	used = 0, ntook = nbp;
 	for (int i = 0; i < nbp; i += 1) {
 		took[i].b = (SessionBreak){bp[i].hits, bp[i].rule, bp[i].every}, took[i].id = bp[i].id;
 		used += sizeof(SessionBreak) + (size_t)snprintf(took[i].cond, VIEW_TEXT, "%s", z(bp[i].cond)) + (size_t)snprintf(took[i].say, VIEW_TEXT, "%s", z(bp[i].say)) + 2;
 	}
+	/* the breakpoints take at most half the run (BREAKPOINTS of 2 * VIEW_TEXT bytes and more), Run To Cursor's places what fits after */
+	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);
+	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
+	used += 9 * (size_t)ahead, memset(of, SESSION_NONE, ahead);
 	if (!(asks = nbp)) send_run();
 	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].line, (uint32_t)i);
 	forget(&at.path);
@@ -495,13 +498,13 @@ int debug_break(Editor *e, const char *args)
 	while (w < 3 && (n = strlen(word[w]), strncmp(args, word[w], n) || (args[n] && args[n] != ' ' && args[n] != '\t'))) w += 1;
 	const char *x = w < 3 ? args + n + strspn(args + n, " \t") : NULL;
 	uint32_t rule = 0;
-	unsigned long every = 1;
+	unsigned long long every = 1;   /* long has 32 bits on Windows */
 	char *end = NULL;
 	if (w == 1 && *x) {   /* = alone is the rule Visual Studio's dialog starts with */
 		rule = SESSION_MULTIPLE;
 		while (rule > SESSION_EQUAL && strncmp(x, rules[rule], strlen(rules[rule]))) rule -= 1;
 		x += strncmp(x, rules[rule], 1) ? 0 : strlen(rules[rule]), x += strspn(x, " \t");
-		every = *x >= '0' && *x <= '9' ? strtoul(x, &end, 10) : 0;
+		every = *x >= '0' && *x <= '9' ? strtoull(x, &end, 10) : 0;
 		if (end) end += strspn(end, " \t");
 	}
 	if (!x || (end && *end) || !every || every > UINT32_MAX) { core_msg(e, "debug: :Break if {expression}, :Break hits [= | >= | %%] {count}, :Break log {message}"); return -1; }

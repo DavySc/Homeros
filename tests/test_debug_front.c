@@ -515,9 +515,44 @@ int main(void)
 	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
 	static const char carried[] = "\0\0\1\1" "\5\0\0\0\2\0\0\0\3\0\0\0" "\0\0" "\0\0\0\0\0\0\0\0\0\0\0\0" "\0v is {v}\0";
 	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
-	/* a message's breakpoint taken away and its rule too; line 4's again first, so the order is as before */
 	stop(TARGET_TRAP, 0);
 	frame(path, 3);
+	/* line 2's hit count changed while the answers come: the run goes with the one F5 found (review of PR 244, R13) */
+	CHECK(t_debug_key(&e, KEY_F5));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "hits 9") == 0);
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	/* 64 breakpoints with the longest condition and message, and Run To Cursor's line in 4096 places: the breakpoints
+	   go whole, and as many of the places as fit after them (review of PR 244, 1) */
+	static char cond_long[VIEW_TEXT + 3], say_long[VIEW_TEXT + 4];
+	memset(cond_long, 'c', VIEW_TEXT + 2), memcpy(cond_long, "if ", 3), memset(say_long, 'm', VIEW_TEXT + 3), memcpy(say_long, "log ", 4);
+	CHECK(!core_edit_file(&e, "sub/g.c", 0));
+	for (size_t l = 0; l < BREAKPOINTS - 2; l++) {
+		core_goto(&e, l, 0);
+		CHECK(t_debug_break(&e, cond_long) == 0 && t_debug_break(&e, say_long) == 0);
+	}
+	CHECK(nbp == BREAKPOINTS && !core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, spots, 8 * PLACES);
+	for (int i = 0; i < BREAKPOINTS; i++) {
+		CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == (uint32_t)i);
+		event((SessionEvent){.asked = true, .tag = (uint32_t)i}, "", 0);
+	}
+	records = 2 * sizeof(SessionBreak) + 4 + 8 + (BREAKPOINTS - 2) * (sizeof(SessionBreak) + 2 * VIEW_TEXT), fit = (sizeof run.m.at - records) / 9;
+	CHECK(command() == SESSION_RUN && got.c.count == fit && fit < PLACES && got_n == sizeof got.c + 9 * fit + records);
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	CHECK(!core_edit_file(&e, "sub/g.c", 0));
+	for (size_t l = 0; l < BREAKPOINTS - 2; l++) {
+		core_goto(&e, l, 0);
+		CHECK(t_debug_key(&e, KEY_F9));
+	}
+	CHECK(nbp == 2 && !core_edit_file(&e, "f.c", 0));
+	/* a message's breakpoint taken away and its rule too; line 4's again first, so the order is as before */
 	core_goto(&e, 2, 0);
 	CHECK(t_debug_break(&e, "log") == 0 && bp[1].id && !bp[1].say && t_debug_break(&e, "log again") == 0 && t_debug_key(&e, KEY_F9) && nbp == 1);   /* F9 takes its message too */
 	core_goto(&e, 1, 0);
