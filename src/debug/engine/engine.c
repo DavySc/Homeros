@@ -348,9 +348,10 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		/* over a breakpoint passed, too, unless the step ends on it; and off the trap behind a call */
 		bool over = !reached || flags & STEP_AFTER || ((passed || flags & RETURNS) && !(flags & END));
 		if (over && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
-		/* a breakpoint passed in a loop can keep the target from ever waiting long enough to ask (run_on): asked here too,
-		   with the thread off it, so a halt or a quit is taken (DebugLook.tla, "starve") */
-		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};
+		/* a breakpoint passed, or another thread in a step's net, in a loop can keep the target from ever waiting long enough
+		   to ask (run_on): asked here too, with the thread off the trap, so a halt or a quit is taken (DebugLook.tla, "starve";
+		   PR 243's second review) */
+		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};
 		if (!reached) continue;
 		if (flags & CALL) e->called = ev.addr;
 		if (flags & LEAVES && target_regs(e->target, thread, &regs)) returned(e, on, &regs);

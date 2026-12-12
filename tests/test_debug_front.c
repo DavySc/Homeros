@@ -425,6 +425,10 @@ int main(void)
 	char longer[VIEW_TEXT + 8];
 	memset(longer, 'x', sizeof longer - 1), longer[sizeof longer - 1] = 0, memcpy(longer, "if ", 3);
 	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
+	longer[3 + VIEW_TEXT] = 0;   /* VIEW_TEXT bytes: no room for its 0 (PR 243's review, R10) */
+	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
+	longer[3 + VIEW_TEXT - 1] = 0;
+	CHECK(t_debug_break(&e, longer) == 0 && t_debug_sign(e.buf, 0) == 3 && t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 0));
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_break(&e, "if  n == 2") == 0 && t_debug_sign(e.buf, 1) == 3);
 	t_core_draw(&e, NULL, &g);
