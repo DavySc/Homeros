@@ -1783,6 +1783,28 @@ static void units(void)
 	free(tk);
 }
 
+/* A server that cannot start: Neovim's message for it, after the file's
+   (vim/lsp/_transport.lua; the command alone), and none at the next file
+   whose server starts or which has none */
+static void missing(void)
+{
+	static const char *argv[] = { "homeros-no-such-server", "--flag", NULL };
+	static char *const roots[] = { NULL };
+	static LspServer table[2];
+	table[0] = (LspServer){ "c", "c", argv, (const char *const *)roots, 0 };
+	lsp_servers = table;
+	char path[1200];
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.c", tmp(), (int)getpid());
+	Editor e;
+	CHECK(!core_open(&e, path) && !e.buf->lsp && lsp_failed);
+	CHECK(!strcmp(e.msg, "Spawning language server with cmd: `homeros-no-such-server` failed. "
+	                     "The language server is either not installed, missing from PATH, or not executable."));
+	core_free(&e);
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.txt", tmp(), (int)getpid());
+	CHECK(!core_open(&e, path) && !e.buf->lsp && !lsp_failed && !strstr(e.msg, "Spawning"));
+	core_free(&e);
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -1807,6 +1829,7 @@ int main(int argc, char **argv)
 	}
 	goals(log);
 	semtok(log);
+	missing();
 	FILE *f = fopen(log, "r");
 	char line[512];
 	if (f && fgets(line, sizeof line, f)) { fputs(line, stderr); CHECK(!"the fake server saw a protocol violation"); }

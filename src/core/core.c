@@ -660,6 +660,8 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	/* readfile()'s message */
 	else if (!id.exists) core_msg(e, "\"%s\" [New]", path);
 	else core_msg(e, "\"%s\"%s%s %zuL, %zuB", path, noeol && n ? " [noeol]" : "", ff(b, noeol && n), n ? buf_lines(b) : 0, bytes);
+	/* vim.lsp.start()'s error, after the file's (FileType comes after BufRead) */
+	if (lsp_failed) core_msg(e, "%s", lsp_failed);
 	return 0;
 oom:
 	core_msg(e, "out of memory");
