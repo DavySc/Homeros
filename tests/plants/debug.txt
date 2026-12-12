@@ -1253,3 +1253,13 @@ debug front: a move's frames leak the last place (test_debug_front under ASan)~t
 debug editor: Set Next Statement takes the line's first place only (check/editor.c part 5, PR 234's review 2)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~i + 8 <= n - sizeof ask;~i + 8 <= 8 && i + 8 <= n - sizeof ask;
 debug editor: Set Next Statement on the line it stands on refused (check/editor.c, PR 234's review R6)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~(to != regs.rip && !target_goto(~(!target_goto(
 specs: DebugLook with the editor busy while the cursor's ask is out (PR 234 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "busy"
+ppdb: a negative compressed integer read as positive~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~*v = u % 2 ? u / 2 - span : u / 2;~*v = u % 2 ? u / 2 + 0 * span : u / 2;
+ppdb: a point with no line change is hidden~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!dl && !dc) { *q~if (!dl) { *q
+ppdb: the first record's zero offset read as a document~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && !d) {   /* a document record */~if ((first || !first) && !d) {   /* a document record */
+ppdb: a blob's length not checked against the heap~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (n < 0 || n > end - b) return -1;~if (n < 0) return -1;
+ppdb: a name's first part after the separator~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && sep) out[n++] = (char)sep;~if (sep) out[n++] = (char)sep;
+ppdb: Document indexes always 4 bytes~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigdoc = p->ndoc > 0xFFFF;~p->bigdoc = 1;
+ppdb: a stream header past the end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~		if (n - at < 8) return -1;¶~
+ppdb: an assembly's tables read as a PDB's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (lo || hi & 0xFF00FFFFu) return -1;~if ((lo && 0) || hi & 0xFF00FFFFu) return -1;
+ppdb: a later column taken as absolute~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~line = line < 0 ? sl : line + sl, col = col + sc;~line = line < 0 ? sl : line + sl, col = sc;
+ppdb: the row's document ignored for the blob's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (x < 0 || (!doc && (x = cu(&a, e)) < 0)) return -1;~if (x < 0 || (x = cu(&a, e)) < 0) return -1;
