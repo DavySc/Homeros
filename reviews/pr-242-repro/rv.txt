@@ -1,0 +1,26 @@
+rv1: a fifth tracked one overruns the table~test TESTS=snip_abbrev~~src/snip/snip.c~		if (nt == NT) untrack(0);¶~
+rv2: text past KMAX read into w (track)~test TESTS=snip_abbrev~~src/snip/snip.c~n + m > KMAX || (text_read~(text_read
+rv3: text past KMAX read into w (settle)~test TESTS=snip_abbrev~~src/snip/snip.c~T[i].fin || (n <= KMAX && (text_read~T[i].fin || ((text_read
+rv4: text past KMAX read into w (replace)~test TESTS=snip_abbrev~~src/snip/snip.c~k = n < KMAX ? n : KMAX,~k = n,
+rv5: a buffer made again at the same address keeps the old one's abbreviation (track)~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != b || T[i].nr != b->nr) continue;~if (T[i].b != b) continue;
+rv6: the same (settle)~test TESTS=snip_abbrev~~src/snip/snip.c~			if (T[i].nr != e->buf->nr) { untrack(i); continue; }   /* a buffer freed and made again at b */¶~
+rv7: the popup stays open over a replacement~test TESTS=snip_abbrev~~src/snip/snip.c~	if (done) close_pum(e);¶~
+rv8: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && typing~typing
+rv9: no abbreviation starts with the text: the first of the table~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!k) return;¶~
+rv10: a cursor after it does not move with it~test TESTS=snip_abbrev~~src/snip/snip.c~	if (at >= o + n) at = at - n - 1 + m;¶	else if~	if
+rv11: Tab converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		for (int i = nt; i--; ) if (T[i].b == e->buf) replace(e, i);~		for (int i = nt; i--; ) replace(e, i);
+rv12: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~k == KEY_TAB || k == KEY_ESC || k == KEY_CTRL_C~k == KEY_TAB || k == KEY_ESC
+rv13: the underline starts after the '\'~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.a = T[i].o - 1~e->under.a = T[i].o
+rv14: out of Insert mode (Ctrl-O) it stays~test TESTS=snip_abbrev~~src/snip/snip.c~int go = pass ? e->mode != MODE_INSERT || at + 1 < o~int go = pass ? at + 1 < o
+rv15: a replacement's '\' starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && typing && ext~!hit && ext
+rv16: another buffer's change moves it~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != b || T[i].nr != b->nr) continue;~if (0) continue;
+rv17: a .lean buffer without a server types none~test TESTS=snip_abbrev~~src/snip/snip.c~|| e->buf->lsp || ext(e->buf, ".lean")~|| e->buf->lsp
+rv18: settle converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~			if (T[i].b != e->buf) { i++; continue; }¶~
+rv19: the underline ends one byte early~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.z = T[i].o + T[i].n;~e->under.z = T[i].o + T[i].n - 1;
+rv20: finished stays set after a change inside~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].n = n - l + m, hit = 1;
+rv21: a change that ends at its '\' ends it~test TESTS=snip_abbrev~~src/snip/snip.c~} else if (p + l < o) T[i].o~} else if (p + l < o - 1) T[i].o
+rv22: the replacement is not one change with the rest~test TESTS=snip_abbrev~~src/snip/snip.c~	size_t ny = strlen(y) - (c ? 7 : 0), m = ny + n - k;~	size_t ny = strlen(y) - (c ? 7 : 0), m = ny + n - k; if (n > k + 1) m--;
+rv7: the popup stays open over a replacement~test TESTS=snip_abbrev~~src/snip/snip.c~	if (done) close_pum(e);¶~	(void)done;¶
+rv8: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && typing~(hit || 1) && typing
+rv23: an abbreviation shorter than the text compared past its end~test TESTS=snip_abbrev~~src/snip/snip.c~if (l >= n && !memcmp~if (!memcmp
+rv24: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && e->mode == MODE_INSERT && (k == KEY_TAB~if (nt && e->mode == MODE_INSERT && (k == KEY_TAB
