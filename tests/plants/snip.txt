@@ -117,3 +117,19 @@ snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/s
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/snip.c~		if (*CAND(here, i).kind == 'T') snprintf(q~		if (*CAND(here, i).kind == 'X') snprintf(q
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
 snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
+# Lean's abbreviations (test_snip_abbrev replays abbrev.py's cases; the flow types two)
+snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~(text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~0
+snip: abbreviation: a character no abbreviation goes on with is taken in~test TESTS=snip_abbrev~~src/snip/snip.c~				T[i].fin = 1;¶				continue;~				T[i].fin = 0;
+snip: abbreviation: the last shortest one, not the first~test TESTS=snip_abbrev~~src/snip/snip.c~l < strlen(ab[*best][0])~l <= strlen(ab[*best][0])
+snip: abbreviation: the cursor not put at $CURSOR~test TESTS=snip_abbrev~~src/snip/snip.c~	if (c && at == o - 1 + m) at = o - 1 + (size_t)(c - y);¶~
+snip: abbreviation: a change before it does not move it~test TESTS=snip_abbrev~~src/snip/snip.c~		} else if (p + l < o) T[i].o = o - l + m;~		} else if (p + l < o) ;
+snip: abbreviation: kept when its '\' goes~test TESTS=snip_abbrev~~src/snip/snip.c~		else if (p < o + n) untrack(i--);¶~
+snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		if (k == KEY_TAB) return 1;¶~
+snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~k == KEY_TAB || k == KEY_ESC || k == KEY_CTRL_C~k == KEY_TAB || k == KEY_CTRL_C
+snip: abbreviation: kept when the cursor goes before its '\'~test TESTS=snip_abbrev~~src/snip/snip.c~at + 1 < o || at > o + n~at > o + n
+snip: abbreviation: the text after the matched start dropped~test TESTS=snip_abbrev~~src/snip/snip.c~	text_read(e->buf->text, o + k, r + ny, n - k);~	memset(r + ny, '?', n - k);
+snip: abbreviation: a cursor inside stays where it was~test TESTS=snip_abbrev~~src/snip/snip.c~	else if (at >= o) at = o - 1 + m;¶~
+snip: abbreviation: no change in the middle grows it~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].fin = 0, T[i].n = n + (p == o + n) * m, hit = 1;
+snip: abbreviation: not drawn underlined~test TESTS=snip_abbrev~~src/core/draw.c~	if (e->under.b == w->buf && e->under.a < le~	if (!e && e->under.b == w->buf && e->under.a < le
+snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~typing && ext(b, ".lean")~typing
+snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev~~src/snip/snip.c~	typing = 0;¶	settle(e);~	typing = 0;¶	if (nt) settle(e);

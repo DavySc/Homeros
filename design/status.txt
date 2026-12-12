@@ -21,13 +21,13 @@ P9 | built | Win32 backend | src/win | the window with the shared painter, frame
 P10 | built | Loop and processes | src/loop | one poll loop, timers, child processes, Ctrl-C polling
 P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206)
 P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig
-P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean
-P14 | paused | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean
+P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process)
+P14 | built | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138)
 P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
 P16 | paused | Org | src/org | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export
 P17 | built | Git (magit) | src/git | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs
 P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i
-P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion
+P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
 P22 | partial | SQL client | src/sql | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction; Db2 for i runs no queries
@@ -38,7 +38,7 @@ P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with intera
 sql | partial | SQL | | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9)
 cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2)
 sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
-lean | paused | Lean | | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys
+lean | partial | Lean | | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys
 racket | paused | Racket | | P24
 zig | paused | Zig | | colours, folds, zig fmt on every :w, in-process
 org | paused | Org | | P16
@@ -92,7 +92,7 @@ F4.15 | partial | Debugger | | P23
 F4.16 | planned | Claude integration | |
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
-F5.1 | paused | Lean | | see the Lean row of the languages
+F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
 F5.3 | partial | SQL | | SSMS's F5 and grid; no statement objects or K object info
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing

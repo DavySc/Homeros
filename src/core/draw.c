@@ -508,6 +508,9 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	const Text *t = w->buf->text;
 	/* (one past the last line is on it: diag_span()) */
 	size_t le = text_line_start(t, l + 1), lim = l + 1 < text_lines(t) ? le : (size_t)-1;
+	/* the Lean abbreviation being typed (snip.c), VS Code's underline */
+	if (e->under.b == w->buf && e->under.a < le && e->under.z > ls)
+		us[nu].a = e->under.a, us[nu].z = e->under.z, us[nu++].f = FACE_MARKUP_UNDERLINE;
 	for (size_t k = 0; k < (size_t)nd && dv[k].a < lim; k++) {
 		size_t a, z;
 		if (dv[k].z < ls) continue;	/* ends before this line: skip without diag_span's walk */
