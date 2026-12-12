@@ -3,6 +3,7 @@
 A native text editor for one person, Davy. The design, its evidence and its build plan are in [`design/`](design/README.md); the rules every agent follows are in [`CLAUDE.md`](CLAUDE.md).
 
 Build and run: `make && ./homeros FILE` (without FILE it opens on the start screen; `-t` runs it in the terminal).
+On NixOS: `nix develop -c homeros-make && ./homeros FILE` (`flake.nix`; CI's `flake` job builds it on every pull request).
 
 ## Status on main
 

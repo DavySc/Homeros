@@ -17,7 +17,7 @@
         cp ${pkgs.stb}/include/stb/stb_image.h $out/
         cp ${
           pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/nothings/stb/master/deprecated/stb_image_resize.h";
+            url = "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/deprecated/stb_image_resize.h";
             hash = "sha256-ag51rbq7SN+QMcLjnM2XQ3uyJv4x59SgHHv3ChjTLsY=";
           }
         } $out/stb_image_resize.h
@@ -31,14 +31,11 @@
       '';
     in
     {
-      packages.${system}.homeros-make = homeros-make;
-
-      # nix develop, then `homeros-make` (any make target) and ./homeros FILE.
+      # nix develop, then `homeros-make` and ./homeros FILE; mkShell brings gcc
+      # and make.  The checks need more (make check's tools, CI's apt line).
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           homeros-make
-          gnumake
-          gcc
           pkg-config
           openssl
           freetype
