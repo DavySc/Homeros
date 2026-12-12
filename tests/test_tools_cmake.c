@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.2 */
+/* requirements (design/FEATURES.md): F5.2 F5.7 */
 /* SPC m m, m g, m b and :CMake (tools.h): each step of
    tests/test_tools_cmake.txt runs what Davy's my-nvim runs there (recorded
    by tests/test_tools_cmake.lua), in the same directory, through stand-ins
@@ -398,6 +398,102 @@ int main(void)
 	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
 	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
 	CHECK(!core_modified(e.buf));
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+
+	/* C#: the same keys drive the dotnet CLI on Visual Studio's solution,
+	   the nearest .slnx or .sln above the file, else the nearest .csproj;
+	   first through a stand-in that logs how it was called */
+	snprintf(path, sizeof path, "%s/log", T);
+	remove(path);
+	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\n");
+	CHECK(!chmod("bin/dotnet", 0755));
+	snprintf(path, sizeof path, "%s/bin", T);
+	setenv("PATH", path, 1);
+	put("s/S.sln", "Project(\"{FAE04EC0}\") = \"App\", \"app\\App.csproj\", \"{1}\"\nProject(\"{FAE04EC0}\") = \"Lib\", \"lib\\Lib.csproj\", \"{2}\"\n"
+	    "Project(\"{FAE04EC0}\") = \"T\", \"tests\\T.csproj\", \"{3}\"\n");
+	put("s/app/App.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("s/lib/Lib.csproj", "<Project></Project>\n");
+	put("s/tests/T.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType><IsTestProject>true</IsTestProject></PropertyGroup></Project>\n");
+	put("s/app/Program.cs", "");
+	put("x/X.slnx", "<Solution>\n  <Project Path=\"b/B.csproj\" />\n  <Project Path=\"a/A.csproj\" />\n</Solution>\n");
+	put("x/a/A.csproj", "<Project><PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup></Project>\n");
+	put("x/b/B.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("s/Z.sln", "");   /* of two solutions the first by name */
+	put("x/a/A.cs", "");
+	put("c/C.csproj", "<Project></Project>\n");
+	put("c/sub/F.cs", "");
+	put("n/z.cs", "");
+	static const struct { const char *file, *keys, *want; } cs[] = {
+		{ "s/app/Program.cs", " mm", "$T/s|dotnet build $T/s/S.sln -c Debug" },
+		{ NULL, ":CMake clean\r", "$T/s|dotnet clean $T/s/S.sln -c Debug" },
+		{ NULL, " mg", "$T/s|dotnet restore $T/s/S.sln" },
+		{ NULL, " mT", "$T/s|dotnet test $T/s/S.sln -c Debug" },
+		{ NULL, ":CMake test --filter Name~A\r", "$T/s|dotnet test $T/s/S.sln -c Debug --filter Name~A" },
+		{ NULL, " mb", "! dotnet: configuration Release" },   /* the picker's second */
+		{ NULL, " mm", "$T/s|dotnet build $T/s/S.sln -c Release" },
+		{ NULL, " mt", "! dotnet: startup project App" },   /* neither a library nor a test project */
+		{ NULL, " mr", "$T/s|dotnet build $T/s/S.sln -c Release" },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --" },
+		/* a C++ file looked at while the build runs: its end still runs
+		   the C# program (MakeRun.tla) */
+		{ NULL, " mr:e p/src/deep/x.cpp\r:CMake info\r", "$T/s|dotnet build $T/s/S.sln -c Release" },
+		{ "s/app/Program.cs", "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --" },
+		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release" },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b" },
+		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App" },
+		{ NULL, " md", "! dotnet: no C# debugger yet" },
+		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'" },
+		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug" },
+		{ NULL, " mt", "! dotnet: startup project B" },   /* the picker's second, by name */
+		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.csproj -c Debug" },
+		{ NULL, " mt", "! dotnet: startup project C" },   /* a project alone is its own */
+		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer" },
+		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer" },
+	};
+	int j = 0;
+	for (size_t i = 0; i < sizeof cs / sizeof *cs; i++) {
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);   /* the run before ended: its pane closed */
+		e.msg[0] = 0;
+		if (cs[i].file) CHECK(!core_edit_file(&e, cs[i].file, 0));
+		feed(cs[i].keys);
+		if (strstr(cs[i].want, "configuration Release") || strstr(cs[i].want, "project B")) {
+			for (int k = 0; k < 500 && !picking(); k++) loop_once(10);
+			CHECK(picking());
+			keys_input(&e, 14, 0), keys_input(&e, '\r', 0);   /* C-n: the second */
+		}
+		char m[600];
+		for (int k = 0; k < 500; k++, loop_once(10))
+			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 24) > j) break;
+		if (*cs[i].want == '!') { if (strcmp(m, cs[i].want + 2)) printf("C# %zu: said %s\n", i, m); CHECK(!strcmp(m, cs[i].want + 2)); continue; }
+		if (logged(got, 24) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
+		CHECK(logged(got, 24) > j);
+		if (strcmp(got[j], cs[i].want)) printf("C# %zu: %s\n   not %s\n", i, got[j], cs[i].want);
+		CHECK(!strcmp(got[j++], cs[i].want));
+	}
+	for (int i = 0; i < 10; i++) loop_once(10);
+	CHECK(logged(got, 24) == j);   /* nothing more ran: no file compiled alone */
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+
+	/* the real dotnet, when it is on $PATH (CI's runner has it): an
+	   error in the quickfix list, then the program run after a good build */
+	setenv("PATH", path0, 1);
+	if (system("dotnet --version >/dev/null 2>&1")) printf("test_tools_cmake: no dotnet on $PATH, the real .NET part not run\n");
+	else {
+		put("d/D.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>"
+		    "<RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n");   /* no apphost: nix's dotnet on another distribution cannot load it */
+		put("d/Program.cs", "int x = \"s\";\n");
+		CHECK(!core_edit_file(&e, "d/Program.cs", 0));
+		feed(" mm");
+		until("Compilation exited abnormally with code 1");
+		CHECK(!tools_qf(&e, 1) && strstr(e.buf->full, "/d/Program.cs") && e.win->line == 0 && e.win->col == 8);
+		put("d/Program.cs", "System.IO.File.WriteAllText(\"ran\", string.Join(\",\", args));\n");
+		feed(":CMake run a b\r");
+		until("Compilation finished");
+		for (int i = 0; i < 3000 && (stat("d/ran", &st) || st.st_size < 3); i++) loop_once(10);
+		FILE *rf = fopen("d/ran", "r");
+		char ran[16] = "";
+		CHECK(rf && fgets(ran, sizeof ran, rf) && !fclose(rf) && !strcmp(ran, "a,b"));
+	}
 
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);

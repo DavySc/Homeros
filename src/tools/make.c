@@ -60,7 +60,8 @@ static int entry(Err *r, const char *file, long line, long col, const char *msg,
 
 /* The error a line reports, as the compilers write them: the first
    path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n) or
-   path(line[,col]) (MSVC, dotnet) whose file exists, a drive letter
+   path(line[,col]) (MSVC, dotnet) or path:line n (a .NET stack trace)
+   whose file exists, a drive letter
    (C:\x) part of the path, a relative one in M.dir.  The rest of the line
    is its message. */
 static int scan(const char *s, size_t n, Err *r)
@@ -73,6 +74,7 @@ static int scan(const char *s, size_t n, Err *r)
 		const char *p = s + i + 1, *e = s + n;
 		long l = -1, c = 1;
 		if (fz > f && i < n && s[i] == ':') {
+			if (e - p > 5 && !memcmp(p, "line ", 5)) p += 5;   /* a .NET stack frame's "in path:line n" (dotnet test) */
 			l = match_num(&p, e);
 			if (l >= 0 && p + 1 < e && *p == ':' && p[1] >= '0' && p[1] <= '9') { p++; c = match_num(&p, e); }
 		} else if (fz > f && i < n && s[i] == '(') {

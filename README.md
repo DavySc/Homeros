@@ -53,7 +53,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Zig | paused | colours, folds, zig fmt on every :w, in-process |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
-| C# | built | colours, folds, csharp-ls, dotnet format through :Format |
+| C# | built | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.7) |
 | Rust | built | colours, folds, rust-analyzer |
 | Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->

@@ -1,0 +1,28 @@
+# requirements (design/FEATURES.md): F5.7
+# Build, fix and run a C# program as in Visual Studio (Davy, 2026-12-12:
+# "visual studio is again the benchmark"): SPC m m builds the solution with
+# the dotnet CLI, its error is the quickfix list, ]q goes to it, and SPC m r
+# builds again and runs the startup project in a pane, which closes
+# when it ends with 0.  dotnet is on CI's runner; no apphost, so nix's
+# dotnet runs it on any distribution.
+$ dotnet --version
+$ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx
+$ printf 'int n = "two";\nSystem.Console.WriteLine($"sum {n + 1}");\nSystem.Console.ReadLine();\n' > app/Program.cs
+start app/Program.cs
+see int n = "two";
+keys <Space>mm
+see dotnet build
+see Compilation exited abnormally with code 1
+see CS0029
+# the error's line and column
+keys ]q
+see (1 of 2)
+keys dt;i2<Esc>:w<CR>
+see written
+keys <Space>mr
+see sum 3
+# the program has the keys till it ends (a line read here)
+keys <CR>
+not sum 3
+keys :q!<CR>:q<CR>
+end

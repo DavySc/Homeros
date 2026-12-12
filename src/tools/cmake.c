@@ -3,7 +3,9 @@
    build type) and ftplugin/cpp.lua (SPC m m on a file outside a project
    compiles it alone).  Commands run in :make's buffer (make.c), the
    project's in its root, so SPC c C runs one again and the errors are the
-   quickfix list; my-nvim reads the output once the job ends. */
+   quickfix list; my-nvim reads the output once the job ends.  In a C#
+   buffer the same keys drive the dotnet CLI on Visual Studio's solution
+   (Davy, 2026-12-12: "visual studio is again the benchmark"). */
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -18,6 +20,7 @@
 #include "json.h"
 #include "make.h"
 #include "str.h"
+#include "syntax.h"
 #include "term.h"
 
 #ifdef _WIN32
@@ -29,11 +32,13 @@
 #endif
 
 static const char *const types[] = { "Debug", "RelWithDebInfo", "Release", "MinSizeRel" };
+static const char *const configs[] = { "Debug", "Release" };   /* Visual Studio's for a new .NET project */
+static int net;              /* the buffer is C#: its project is .NET's */
 
 /* The projects seen, each with its build type and the target to run, its
    name and executable ("" none yet; my-nvim's projects, keyed by root);
    P[cur] is the one the pickers and a build's end are for */
-static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX]; int type; } *P;
+static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX], sln[PATH_MAX]; int type; } *P;
 static size_t np, cur;
 /* the executables of the last configure (M.targets), sorted by name */
 static struct Exe { char name[256], path[PATH_MAX]; } *X;
@@ -71,17 +76,50 @@ static void quote(Str *c, const char *s)
 #endif
 }
 
+/* The first name (by name) in directory d ending in x and not only x,
+   as d/name into out: 0, or -1 if none */
+static int named(const char *d, const char *x, char *out)
+{
+	char best[256] = "";
+	size_t k = strlen(x);
+	DIR *dd = opendir(d);
+	for (struct dirent *de; dd && (de = readdir(dd)); ) {
+		size_t m = strlen(de->d_name);
+		if (m > k && m < sizeof best && !strcmp(de->d_name + m - k, x) && (!*best || strcmp(de->d_name, best) < 0)) strcpy(best, de->d_name);
+	}
+	if (dd) closedir(dd);
+	return *best && snprintf(out, PATH_MAX, "%s/%s", d, best) < PATH_MAX ? 0 : -1;
+}
+
+/* Visual Studio's solution for file f: the nearest directory above it
+   with a .slnx or .sln, else the nearest with a .csproj (a project opened
+   alone), into root, and that file into sln */
+static int solution(const char *f, char *root, char *sln)
+{
+	char d[PATH_MAX + 2], s[PATH_MAX];
+	snprintf(d, sizeof d, "%s", f);
+	*sln = 0;
+	for (size_t n = strlen(d); n; ) {
+		while (n && d[n - 1] != '/' && d[n - 1] != '\\') n--;
+		if (n < 2) break;   /* the file system's root is no project's */
+		d[--n] = 0;
+		if (!named(d, ".slnx", s) || !named(d, ".sln", s)) { strcpy(root, d); strcpy(sln, s); return 0; }
+		if (!*sln && !named(d, ".csproj", s)) strcpy(root, d), strcpy(sln, s);
+	}
+	return *sln ? 0 : -1;
+}
+
 /* The project of the current buffer (its directory; the current one for a
    buffer without a name): the topmost directory of the unbroken chain of
    CMakeLists.txt above it (find_root), into P[cur], made on first use */
 static int project(Editor *e)
 {
 	static const char *const marks[] = { "CMakeLists.txt", NULL }, *const none[] = { NULL };
-	char f[PATH_MAX + 2], r[PATH_MAX], up[PATH_MAX], dir[PATH_MAX];
+	char f[PATH_MAX + 2], r[PATH_MAX], up[PATH_MAX], dir[PATH_MAX], sln[PATH_MAX] = "";
 	if (!getcwd(f, PATH_MAX)) strcpy(f, "/");
 	strcat(f, "/.");   /* a name in the current directory (tools_pick's) */
-	if (file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;
-	while (!file_root(r, marks, up) && (file_root(r, none, dir), !strcmp(up, dir))) strcpy(r, up);
+	if (net ? solution(e->buf->path ? e->buf->full : f, r, sln) : file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;
+	while (!net && !file_root(r, marks, up) && (file_root(r, none, dir), !strcmp(up, dir))) strcpy(r, up);
 	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}
 	if (cur == np) {
 		struct Proj *q = realloc(P, (np + 1) * sizeof *P);
@@ -90,6 +128,7 @@ static int project(Editor *e)
 		memset(&P[np], 0, sizeof *P);
 		strcpy(P[np++].root, r);
 	}
+	strcpy(P[cur].sln, sln);   /* another may have been made since */
 	return 0;
 }
 
@@ -139,6 +178,7 @@ static void typed(Editor *e, int i)
 {
 	Str c = { 0 };
 	P[cur].type = i;
+	if (net) { core_msg(e, "dotnet: configuration %s", configs[i]); return; }   /* the next build's -c */
 	configure(e, &c);
 	run(e, &c, P[cur].root, NULL);
 }
@@ -190,12 +230,22 @@ static void exec(Editor *e, const char *dir, const char *exe)
 		str_free(&c);
 		return;
 	}
-	char a[sizeof args], *argv[64] = { (char *)exe };
-	int n = 1;
+	/* dotnet run of the startup project, built already, as Visual Studio's
+	   Ctrl+F5: with its launchSettings.json's profile */
+	char a[sizeof args], *argv[64] = { "dotnet", "run", "--project", (char *)exe, "-c", (char *)configs[P[cur].type & 1], "--no-build", "--" };
+	int n = net ? 8 : 1;
+	char pd[PATH_MAX];
+	if (!net) argv[0] = (char *)exe;
+	else {   /* in the project's directory (hypothesis: Visual Studio's own, for a console program, is its output's) */
+		size_t k = strlen(exe);
+		while (k && exe[k - 1] != '/') k--;
+		snprintf(pd, sizeof pd, "%.*s", (int)(k ? k - 1 : 0), exe);
+		dir = pd;
+	}
 	strcpy(a, args);
 	for (char *t = strtok(a, " \t"); t && n < 63; t = strtok(NULL, " \t")) argv[n++] = t;
 	argv[n] = NULL;
-	if (term_run(e, argv, dir)) core_msg(e, "cmake: cannot start %s", exe);
+	if (term_run(e, argv, dir)) core_msg(e, "%s: cannot start %s", net ? "dotnet" : "cmake", exe);
 }
 
 static void ran(Editor *e) { exec(e, singledir, single); }
@@ -266,12 +316,61 @@ static void targets(void)
 	for (size_t x = 0; x < nx; x++) XN[x] = X[x].name;
 }
 
+/* The startup projects Visual Studio offers: the solution's .csproj
+   files (quoted in a .sln, a Path attribute in a .slnx) that build a
+   program and are not tests; a project opened alone is its own */
+/* file f's text, ended by a 0 (NULL if none; free it) */
+static char *text_of(const char *f)
+{
+	char *s = NULL, *t;
+	size_t n;
+	FileId id;
+	if (file_load(f, &s, &n, &id) || !(t = realloc(s, n + 1))) { free(s); return NULL; }
+	t[n] = 0;
+	return t;
+}
+
+/* project f, a startup project: X[nx++], named by its file */
+static void startup(const char *f)
+{
+	struct Exe *e = realloc(X, (nx + 1) * sizeof *X);
+	const char **en = realloc(XN, (nx + 1) * sizeof *XN);
+	if (e) X = e;
+	if (en) XN = en;
+	if (!e || !en) return;
+	size_t z = strlen(f) - 7, b = z;   /* without ".csproj" */
+	while (b && f[b - 1] != '/' && f[b - 1] != '\\') b--;
+	snprintf(X[nx].name, sizeof X->name, "%.*s", (int)(z - b < 255 ? z - b : 255), f + b);
+	snprintf(X[nx++].path, sizeof X->path, "%.4000s", f);
+}
+
+static void startups(void)
+{
+	size_t k = strlen(P[cur].root), x = strlen(P[cur].sln);
+	char *s = NULL, f[2 * PATH_MAX];
+	nx = 0;
+	if (x > 7 && !strcmp(P[cur].sln + x - 7, ".csproj")) startup(P[cur].sln);
+	else s = text_of(P[cur].sln);
+	for (char *q = s, *z; s && (z = strstr(q, ".csproj\"")); q = z + 8) {
+		char *a = z, *p;
+		while (a > s && a[-1] != '"') a--;
+		snprintf(f, sizeof f, "%s/%.*s.csproj", P[cur].root, (int)(z - a < 2000 ? z - a : 2000), a);
+		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */
+		if ((p = text_of(f)) && (strstr(p, "<OutputType>Exe<") || strstr(p, "<OutputType>WinExe<")) && !strstr(p, "<IsTestProject>true<")) startup(f);
+		free(p);
+	}
+	free(s);
+	qsort(X, nx, sizeof *X, byname);
+	for (size_t i = 0; i < nx; i++) XN[i] = X[i].name;
+}
+
 /* The target kept (M.with_target): run (running) or only said */
 static void use(Editor *e)
 {
 	struct stat st;
-	if (!running) core_msg(e, "cmake: target %s", P[cur].target);
-	else if (stat(P[cur].exe, &st)) core_msg(e, "cmake: %s does not exist", P[cur].exe);
+	const char *w = net ? "dotnet" : "cmake";
+	if (!running) core_msg(e, "%s: %s %s", w, net ? "startup project" : "target", P[cur].target);
+	else if (stat(P[cur].exe, &st)) core_msg(e, "%s: %s does not exist", w, P[cur].exe);
 	else exec(e, P[cur].root, P[cur].exe);
 }
 
@@ -286,15 +385,15 @@ static void picked(Editor *e, int i)
 static void with_target(Editor *e)
 {
 	if (*P[cur].target) { use(e); return; }
-	targets();
-	if (!nx) core_msg(e, "cmake: no executable targets (run :CMake configure)");
+	net ? startups() : targets();
+	if (!nx) core_msg(e, net ? "dotnet: no project here builds a program" : "cmake: no executable targets (run :CMake configure)");
 	else if (nx == 1) picked(e, 0);
-	else tools_select(e, "CMake target", XN, (int)nx, picked);
+	else tools_select(e, net ? "Startup project" : "CMake target", XN, (int)nx, picked);
 }
 
 /* SPC m r's build ended with 0: its own project's target, whatever
    project was looked up since (MakeRun.tla) */
-static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
+static void built(Editor *e) { cur = runp; net = *P[cur].sln != 0; running = 1; with_target(e); }
 
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
@@ -306,32 +405,45 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
 		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : "type");
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : "type");
+	const char *ft = syntax_filetype(e->buf->path, NULL);
+	net = ft && !strcmp(ft, "cs");
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
 		   writes it first, then compiles it, then runs it where it is (or
 		   debugs it: my-nvim's debug takes the binary :make built) */
-		if (key && (key == 'm' || r) && e->buf->path) {
+		if (!net && key && (key == 'm' || r) && e->buf->path) {
 			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 			return alone(e, e->buf->full, r ? ran : NULL);
 		}
-		core_msg(e, "cmake: no CMakeLists.txt above this buffer");
+		core_msg(e, net ? "dotnet: no .sln, .slnx or .csproj above this buffer" : "cmake: no CMakeLists.txt above this buffer");
 		return -1;
 	}
 	if (!*sub) strcpy(sub, "build");
-	const char *t = types[P[cur].type];
+	const char *t = net ? configs[P[cur].type & 1] : types[P[cur].type];
 	Str c = { 0 };
-	if (!strcmp(sub, "type")) return tools_select(e, "CMake build type", types, 4, typed);
+	if (!strcmp(sub, "type")) return net ? tools_select(e, "Configuration", configs, 2, typed) : tools_select(e, "CMake build type", types, 4, typed);
 	if (!strcmp(sub, "info")) {
-		core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
+		if (net) core_msg(e, "solution: %s  configuration: %s  startup: %s", P[cur].sln, t, *P[cur].target ? P[cur].target : "(unset)");
+		else core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
 		return 0;
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
-	if (!strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
+	if (!net && !strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
 	int ts = !strcmp(sub, "test");
-	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
+	if (strcmp(sub, "build") && strcmp(sub, "clean") && strcmp(sub, net ? "configure" : "build") && !r && !ts) { core_msg(e, "%s: unknown subcommand '%s'", net ? "dotnet" : "cmake", sub); return -1; }
+	if (net) {
+		/* Ctrl+Shift+B, Run All Tests, Restore, Clean: the dotnet CLI on the
+		   solution; test and run build first, as Visual Studio does */
+		if (d) { core_msg(e, "dotnet: no C# debugger yet"); return -1; }
+		str_addf(&c, "dotnet %s", r ? "build" : !strcmp(sub, "configure") ? "restore" : sub);
+		quote(&c, P[cur].sln);
+		if (strcmp(sub, "configure")) str_addf(&c, " -c %s%s%s", t, ts ? " " : "", ts ? rest : "");
+		runp = cur;
+		return run(e, &c, P[cur].root, r ? built : NULL);
+	}
 	/* M.build: configure first without a cache */
 	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
 	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
