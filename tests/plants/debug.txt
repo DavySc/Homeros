@@ -1337,3 +1337,5 @@ debug front: the breakpoints listed as bp[] holds them, not as they were set (te
 debug front: a breakpoint listed without its hits (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].hits) str_addf(&t, ", hit %u times", bp[m].hits);¶~
 debug front: a breakpoint listed without its hit count's rule (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~rules[bp[m].rule], bp[m].every~rules[0], bp[m].every
 debug front: no breakpoints, an empty list (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~	if (nbp && t.s) tools_locs(e, v, nbp, 1);¶	else core_msg~	if (t.s) tools_locs(e, v, nbp, 1);¶	else if (0) core_msg
+debug front: a breakpoint listed without its condition (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].cond) str_addf(&t, ", if %s", bp[m].cond);¶~
+debug front: a breakpoint listed without its message (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].say) str_addf(&t, ", log %s", bp[m].say);¶~
