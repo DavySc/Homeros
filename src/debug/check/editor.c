@@ -10,8 +10,8 @@
    5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in each, Ctrl+Shift+F10 moves
       within it, not refused for the other's place;
    6. in Loop.c (loop.exe), a message on a line of a loop that never waits: Output fills, and Shift+F5 still ends it.
-   In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement), :Break hits, if and log and K (a
-   DataTip), as the steps there say. */
+   In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement), :Break hits, if and log, K (a
+   DataTip) and :Memory, as the steps there say. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,14 +35,13 @@ static int buffers(void)
 	for (const Buf *b = e.bufs; b; b = b->next) n++;
 	return n;
 }
-/* the windows' buffer (the one without a file) and turns of the loop until it holds `want` (20 s at most) */
+/* turns of the loop until a buffer without a file (the windows', Output) holds `want` (20 s at most) */
 static int shown(const char *want)
 {
 	static char t[8192];
 	for (int i = 0; i < 400; i++) {
 		for (const Buf *b = e.bufs; b; b = b->next)
-			if (!b->path) t[text_read(b->text, 0, t, sizeof t - 1)] = 0;
-		if (strstr(t, want)) return 1;
+			if (!b->path && (t[text_read(b->text, 0, t, sizeof t - 1)] = 0, strstr(t, want))) return 1;
 		loop_once(50);
 	}
 	printf("the windows hold:\n%s", t);
@@ -149,6 +148,7 @@ int main(int argc, char **argv)
 	press(KEY_F5, 15);
 	WANT(strstr(e.msg, "breakpoint") && e.win->line == 16 && output("i is 0, odd 0\n", 1));
 	WANT(tip(16, 8, "odd = 1") && tip(11, 25, "pair.a = 1"));   /* K: the value under the cursor (DataTip), a member's with its record */
+	WANT(!debug_memory(&e, "&pair") && shown("  01 00 00 00 62 ") && !debug_memory(&e, ""));   /* Memory 1: pair's a (1) and b ('b') */
 	press(KEY_F10, 16);
 	WANT(e.win->line == 19);
 	for (size_t l = 15; l < 18; l++) core_goto(&e, l, 0), WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, l));
@@ -215,6 +215,6 @@ int main(int argc, char **argv)
 	for (int i = 0; i < 200 && debug_key(&e, KEY_F5); i++) loop_once(50);   /* 10 s */
 	WANT(!debug_key(&e, KEY_F5));
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value, Memory 1 and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message\n");
 	return 0;
 }

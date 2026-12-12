@@ -28,7 +28,7 @@
 #include <sys/eventfd.h>
 #endif
 
-enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
+enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH, MEMORY };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
 enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
 enum { WATCHES = 32 };
 
@@ -66,6 +66,11 @@ static AskFrame frames[ASK_MOST];
 static uint32_t nframes, cur;
 static struct { View open; AskRow rows[ASK_MOST]; uint32_t n; uint64_t all; size_t line; } table[2];
 static char *watches[WATCHES];
+/* Memory 1 (Visual Studio's Memory window): the expression whose bytes it shows (NULL: none), and the bytes last answered
+   from address at (ok 0: none, as for an expression with no value), as many as could be read */
+enum { MEMORY_BYTES = 256, MEMORY_ROW = 16 };
+static char *memx;
+static struct { uint64_t at; uint8_t b[MEMORY_BYTES]; uint32_t n; int ok; } mem;
 static int nwatch, pane, looking, again;   /* looking: the tables' answers still out; again: a look asked meanwhile */
 
 /* Visual Studio's word for each stop (its Output window's), and what is said for an end */
@@ -189,13 +194,14 @@ static void look(void)
 {
 	static char m[sizeof(View) + WATCHES * VIEW_TEXT];
 	if (looking) { again = 1; return; }
-	again = 0, looking = 2;
+	again = 0, looking = 2 + (memx != NULL);
 	for (uint32_t t = 0; t < 2; t += 1) {
 		size_t n = sizeof(View);
 		memcpy(m, &table[t].open, n);
 		for (int i = 0; t && i < nwatch; i += 1) n += (size_t)sprintf(m + n, "%s", watches[i]) + 1;
 		ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = t ? ASK_TEXTS : ASK_LOCALS, .most = ASK_MOST, .tag = LOCALS + t}, m, n);
 	}
+	if (memx) ask((Ask){.kind = ASK_MEMORY, .thread = thread, .frame = cur, .most = MEMORY_BYTES, .tag = MEMORY}, memx, strlen(memx) + 1);
 }
 
 /* Buffer *nr (the windows', Output) in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
@@ -250,6 +256,16 @@ static void fill(Editor *e)
 		line += table[t].n;
 		if (table[t].all > table[t].n) str_addf(&s, "  ... %llu more\n", (unsigned long long)(table[t].all - table[t].n)), line += 1;
 	}
+	/* Memory 1 as Visual Studio's: an address, 16 bytes in hex, the same as text; a byte that cannot be read ?? */
+	if (memx) str_addf(&s, "Memory 1  %s\n", memx);
+	if (memx && !mem.ok) str_addz(&s, "  no value\n");
+	for (uint32_t r = 0; memx && mem.ok && r < MEMORY_BYTES; r += MEMORY_ROW) {
+		str_addf(&s, "0x%016llx ", (unsigned long long)(mem.at + r));
+		for (uint32_t i = r; i < r + MEMORY_ROW; i += 1) str_addf(&s, i < mem.n ? " %02x" : " ??", mem.b[i]);
+		str_addz(&s, "  ");
+		for (uint32_t i = r; i < r + MEMORY_ROW; i += 1) str_add(&s, i >= mem.n ? "?" : mem.b[i] >= 32 && mem.b[i] < 127 ? (const char *)&mem.b[i] : ".", 1);
+		str_addz(&s, "\n");
+	}
 	if (s.s) core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
 	str_free(&s);
 	core_changed = 1;
@@ -259,6 +275,7 @@ static void fill(Editor *e)
 static void empty(Editor *e)
 {
 	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;
+	mem.ok = 0;
 	fill(e);
 }
 
@@ -377,7 +394,11 @@ static void woke(void *ctx, int fd)
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
 		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
 			looking -= looking > 0;
-			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
+			if (state == STOPPED && ev->tag == MEMORY) {   /* Memory 1's: the address, then the bytes that could be read */
+				mem.ok = ev->answer >= 8, mem.n = mem.ok ? ev->answer - 8 : 0;
+				memcpy(&mem.at, ev + 1, mem.ok ? 8 : 0), memcpy(mem.b, (const char *)(ev + 1) + 8, mem.n);
+				fill(e);
+			} else if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
 		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
 			uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
@@ -532,6 +553,13 @@ int debug_watch(Editor *e, const char *expression)
 	if (state == STOPPED && nframes) look();
 	else fill(e);
 	return 0;
+}
+
+int debug_memory(Editor *e, const char *expression)
+{
+	if (strlen(expression) >= VIEW_TEXT) return debug_watch(e, expression);   /* which says it is too long, and adds none */
+	free(memx), memx = *expression ? strdup(expression) : NULL, mem.ok = 0;
+	return debug_watch(e, "");   /* the windows shown, looked at again */
 }
 
 int debug_sign(const Buf *b, size_t l)

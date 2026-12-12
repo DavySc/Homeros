@@ -31,6 +31,11 @@ int debug_key(struct Editor *e, int key);
 /* :Watch {expression}: a row of Watch 1 (Visual Studio's Add Watch); with
    none, the windows shown again.  0 ok, -1 msg set. */
 int debug_watch(struct Editor *e, const char *expression);
+/* :Memory {expression}: Memory 1 below the windows' tables shows 256 bytes
+   from where the expression points (&x: x's own), at the frame looked at,
+   16 a row with their address and as text, again at each stop (Visual
+   Studio's Memory window); with none, Memory 1 goes.  0 ok, -1 msg set. */
+int debug_memory(struct Editor *e, const char *expression);
 /* :Break if {expression}, :Break hits [= | >= | %] {count}, :Break log
    {message}: the cursor's line's breakpoint (set if there is none) counts
    a hit only where the expression is not 0, stops only at the hit the count
