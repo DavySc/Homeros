@@ -17,6 +17,7 @@
 #include "core.h"
 #include "grid.h"
 #include "keyname.h"
+#include "keys.h"
 #include "loop.h"
 #include "lsp.h"
 #include "snip.h"
@@ -70,6 +71,7 @@ static const char *line(void) { return line_at(0); }
 static const char fake[] =
 	"import sys, json\n"
 	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
+	"opens = 0\n"
 	"while True:\n"
 	"    n = 0\n"
 	"    while True:\n"
@@ -78,9 +80,10 @@ static const char fake[] =
 	"        if l.strip() == b'': break\n"
 	"        if l.lower().startswith(b'content-length:'): n = int(l.split(b':')[1])\n"
 	"    m = json.loads(r.read(n))\n"
+	"    opens += m.get('method') == 'textDocument/didOpen'\n"
 	"    if 'id' not in m or 'method' not in m: continue\n"
 	"    x = {'initialize': {'capabilities': {'completionProvider': {}}},\n"
-	"         'textDocument/completion': {'isIncomplete': False, 'items': [{'label': 'alphabet'}]}}.get(m['method'])\n"
+	"         'textDocument/completion': {'isIncomplete': False, 'items': [{'label': 'alphabet%d' % opens}]}}.get(m['method'])\n"
 	"    b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': x}).encode()\n"
 	"    w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n";
 
@@ -233,6 +236,25 @@ int main(int argc, char **argv)
 	CHECK(!core_edit_file(&e, b, 1));
 	type("<Esc>");
 	CHECK(!strcmp(line(), was));
+	/* lean.nvim's local leader keys, in a Lean file only: \\ says how to
+	   type the symbol under the cursor; elsewhere \ does nothing (Vim's)
+	   and r replaces */
+	start("q→y");
+	type("<Esc>0l");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow"));
+	start("⋂₀");   /* the longest symbol there, not ⋂ */
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!strcmp(e.msg, "Type ⋂₀ using \\I0 or \\sInter"));
+	start("q");
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!strcmp(e.msg, "No abbreviation for the symbol under the cursor"));
+	start_in("/tmp/homeros-abbrev.txt", "ab");
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, 'r', 0), keys_input(&e, 'x', 0);
+	CHECK(!strcmp(line(), "xb"));
 	/* Tab closes a server's popup as it converts */
 	char root[80];
 	snprintf(root, sizeof root, "%s/lakefile.lean", dir);
@@ -248,6 +270,12 @@ int main(int argc, char **argv)
 	CHECK(e.pum);
 	type("<Tab>");
 	CHECK(!strcmp(line(), "α") && !e.pum);
+	/* \r (lean.nvim's restart file): the server is told of the file again */
+	type("<Esc>");
+	keys_input(&e, '\\', 0), keys_input(&e, 'r', 0);
+	type("a al");
+	for (int i = 0; i < 1000 && !(e.pum && !strcmp(e.pum[0].word, "alphabet2")); i++) loop_once(10), type("<BS>l");
+	CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2"));
 	printf("test_snip_abbrev: %d keys as VS Code's Lean extension, typed and as typeahead\n", keys);
 	core_free(&e);
 	return 0;

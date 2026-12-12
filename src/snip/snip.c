@@ -1266,3 +1266,25 @@ int snip_key(Editor *e, int k, int pending)
 	}
 	return key(e, k, pending);
 }
+
+/* \\ in a Lean file: how to type the symbol under the cursor, as VS
+   Code's hover over it says (AbbreviationHoverProvider): the longest
+   symbol there, each abbreviation of it, the shortest first */
+void snip_lookup(Editor *e)
+{
+	size_t at = cursor(e), best = 0;
+	char w[KMAX], s[512];
+	const char *const (*ab)[2] = kinds[0].ab;
+	size_t n = text_read(e->buf->text, at, w, sizeof w);
+	for (int i = 0; i < kinds[0].n; i++) {
+		size_t l = strlen(ab[i][1]);
+		if (l <= n && l > best && !memcmp(ab[i][1], w, l)) best = l;
+	}
+	if (!best) { core_msg(e, "No abbreviation for the symbol under the cursor"); return; }
+	int k = snprintf(s, sizeof s, "Type %.*s using", (int)best, w), first = k;
+	for (size_t len = 1; len <= KMAX; len++)
+		for (int i = 0; i < kinds[0].n; i++)
+			if (strlen(ab[i][0]) == len && strlen(ab[i][1]) == best && !memcmp(ab[i][1], w, best) && k < (int)sizeof s)
+				k += snprintf(s + k, sizeof s - k, "%s\\%s", k > first ? " or " : " ", ab[i][0]);
+	core_msg(e, "%s", s);
+}
