@@ -45,7 +45,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	parse_status(s, n, &b);
 	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
 	switch (data[0] % 6) {
-	case 0: CHECK(parse_diff(&v, s, n, data[0] & 8, data[0] & 16, &b) >= 0); break;
+	case 0: CHECK(parse_diff(&v, s, n, data[0] & 8, &b) >= 0); break;
 	case 1: CHECK(!parse_log(&v, s, n, data[0] & 8 ? '<' : 0, &b)); break;
 	case 2: CHECK(!parse_logbuf(&v, s, n, &b, 20 + data[0] % 100, 1800000000)); break;
 	case 3: CHECK(!parse_diffbuf(&v, s, n, &b)); break;

@@ -30,7 +30,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
 | 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
 | 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
-| 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
+| 17. Git (magit) | `src/git` | built | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
 | 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |

@@ -21,6 +21,11 @@ struct Buf;
    the results (SSMS's Alt+F1: sp_help; on PostgreSQL its sets from the
    catalog).  Only in a .sql buffer or its results: 1 taken, 0 not. */
 int  sql_key(struct Editor *e, int key);
+/* gd (and CTRL-]) in a .sql buffer: the procedure, function or view the
+   cursor is on, its definition from the server opened in a .sql buffer of
+   its own named for it, on the query's connection (SSMS's Modify, as
+   CREATE OR ALTER).  1 taken, 0 not a .sql buffer in Normal mode. */
+int  sql_def(struct Editor *e);
 /* SPC r: the current SQL buffer's results split opens or closes.  0 ok,
    -1 msg set. */
 int  sql_results(struct Editor *e);
