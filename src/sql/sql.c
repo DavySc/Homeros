@@ -1086,7 +1086,7 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 		n = tsql_token(&r, p, &k);
 		int part = n > p && (k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR), d = n > p && k == TQ_PUNCT && tsql_byte(&r, p) == '.';
 		if (w > s && p == e && (d || (part && dot))) { e = n, dot = d, w = part ? n : w; continue; }
-		if (w > s && s <= at && at < e) return *a = s, *z = w, 1;
+		if (w > s && at < e) return *a = s, *z = w, 1;
 		if (n <= p || p > at) return 0;
 		s = p, e = n, w = part ? n : p, dot = 0;
 	}

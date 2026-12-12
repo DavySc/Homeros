@@ -439,7 +439,7 @@ sql: K's name without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sq
 sql: K's name without master..t's second dot (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(d || (part && dot))) { e = n,~((d && !dot) || (part && dot))) { e = n,
 sql: K's name with a dot after its last part (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *a = s, *z = w, 1;~return *a = s, *z = e, 1;
 sql: K's name read in a comment (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~k == TQ_IDENT || k == TQ_VAR)~k == TQ_IDENT || k == TQ_VAR || k == TQ_COMMENT)
-sql: K takes a name before the cursor (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (w > s && s <= at && at < e) return~if (w > s && s <= at) return
+sql: K takes a name before the cursor (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (w > s && at < e) return~if (w > s) return
 sql: K without the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual) {   /* V's~if (0) {   /* V's
 sql: K's selection with V's line break (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		while (z > a && text_read(b->text, z - 1, &c, 1) && isspace((unsigned char)c)) z--;¶~
 sql: K after SPC l runs a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan = 0, s->k = k;~s->k = k;
