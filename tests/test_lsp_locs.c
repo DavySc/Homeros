@@ -211,6 +211,16 @@ static void rows(Editor *e, Str *have)
 	}
 }
 
+static char first[PATH_MAX + 64];   /* where the case's Enter went */
+/* the files' picker (SPC f f) as drawn, after its list is in */
+static void files_shown(Editor *e, Str *have)
+{
+	type(e, " ff", 0);
+	for (int t = 0; t < 100; t++) loop_once(10);
+	tools_draw(e, &wg);
+	for (int i = 0; i < wg.rows * wg.cols; i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+	tools_key(e, 0x1b), tools_key(e, 0x1b);
+}
 static int wsym_case(Editor *e, const char *m)
 {
 	char *q = str(m, json_get(m, tk, 0, "query"));
@@ -263,6 +273,7 @@ static int wsym_case(Editor *e, const char *m)
 		if (fl >= nl) fl = nl ? nl - 1 : 0, fc = atol(sp + 1);
 		free(t);
 		if (strcmp(ff + strlen(ff) - 4, "/m.c")) fc = atol(sp + 1);
+		snprintf(first, sizeof first, "%.*s", (int)(got.n - g0), got.s + g0);
 		str_addf(&want, "%s %ld %ld\n", ff, fl, fc), str_add(&have, got.s + g0, got.n - g0), got.n = g0;
 	}
 	/* once: asked in m.c, closed, asked in z.c before the first answer
@@ -287,6 +298,39 @@ static int wsym_case(Editor *e, const char *m)
 		if (strcmp(again.s, list.s)) bad = 1, fprintf(stderr, "SPC s s asked again in another file:\n%s", again.s);
 		str_free(&again);
 		tools_key(e, 0x1b), tools_key(e, 0x1b);
+	}
+	/* once, on a case of two items or more, the picker's guards (review of PR 222: M10, M27, M9) */
+	static int guards;
+	if (!guards && fl >= 0 && *q && strchr(list.s, '\n') != strrchr(list.s, '\n')) {
+		guards = 1;
+		char cf[PATH_MAX + 40], mc[PATH_MAX];
+		snprintf(mc, sizeof mc, "%s/%ld/m.c", dir, json_int(m, tk, json_get(m, tk, 0, "k")));
+		CHECK(!core_edit_file(e, mc, 0) && e->buf->lsp);   /* Enter went to the symbol's file, which may have no server */
+		struct stat c0, c1;
+		snprintf(cf, sizeof cf, "%s.cancel", logf);
+		c0.st_size = stat(cf, &c0) ? 0 : c0.st_size;
+		/* a selection moved down, then the query typed anew: Enter goes to the new answer's first */
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		CHECK(tools_key(e, KEY_DOWN) && tools_key(e, KEY_BS) && tools_key(e, (unsigned char)q[strlen(q) - 1]));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		size_t g1 = got.n;
+		tools_key(e, '\r'), here(e);
+		if (strcmp(got.s + g1, first)) bad = 1, fprintf(stderr, "SPC s s: Enter after Down and the query anew went to %s, not %s", got.s + g1, first);
+		got.n = g1;
+		/* the query before the last cancelled when the last is asked ($/cancelRequest, as Neovim's client) */
+		if (stat(cf, &c1) || c1.st_size <= c0.st_size) bad = 1, fprintf(stderr, "SPC s s: no earlier query cancelled\n");
+		/* asked, closed and the files' picker opened before the answer: the files' picker as it is without */
+		Str files = { 0 }, after = { 0 };
+		str_add(&files, "", 0), str_add(&after, "", 0);
+		files_shown(e, &files);
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+		files_shown(e, &after);
+		if (strcmp(files.s, after.s)) bad = 1, fprintf(stderr, "SPC s s: its answer in the files' picker\n");
+		str_free(&files), str_free(&after);
 	}
 	bad |= strcmp(have.s, want.s) != 0;
 	if (bad) fprintf(stderr, "case %ld (SPC s s %s):\nnvim:\n%score:\n%s", json_int(m, tk, json_get(m, tk, 0, "k")), q, want.s, have.s);
