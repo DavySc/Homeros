@@ -335,13 +335,13 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
 | 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
 | 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
-| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
-| 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
+| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process) |
+| 14. Infoview bridge | `src/infoview` | built | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138) |
 | 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
 | 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
 | 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
 | 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
-| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
+| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
 | 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction; Db2 for i runs no queries |

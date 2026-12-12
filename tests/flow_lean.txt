@@ -27,6 +27,13 @@ see No goals.
 see   4     exact hq
 keys ]d
 see 6:27
+# a proof typed with abbreviations (VS Code's Lean input, snip.c): \and
+# and a space give ∧, \<> gives ⟨⟩ with the cursor between, and Lean
+# finds nothing wrong with the line
+keys Go<CR>example (p : Prop) (hp : p) : p \and p := \<>hp, hp<Esc>
+see example (p : Prop) (hp : p) : p ∧ p := ⟨hp, hp⟩
+keys ]d
+see 6:27
 # (the goals window stays once the Lean window closes, so :q! twice)
 keys :q!<CR>:q!<CR>
 end

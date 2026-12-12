@@ -11,24 +11,32 @@
    variables, elsewhere T-SQL's words, the statement's tables, aliases and
    their columns, then the snippets; matched by word parts and ranked as
    nvim-cmp does.  In a buffer with a language server the popup offers its
-   completion items as cmp-nvim-lsp does (lsp_complete). */
+   completion items as cmp-nvim-lsp does (lsp_complete).  In a .lean buffer
+   Lean's abbreviations (\alpha to α) as VS Code's Lean extension types
+   them, the one being typed underlined (Editor.under). */
 #ifndef SNIP_H
 #define SNIP_H
 #include <stddef.h>
 struct Editor;
 /* main.c offers each key here after tools_key and git_key: 1 taken.  While a
    snippet is active or the popup can open (Insert mode in a .sql buffer
-   or one with a language server),
+   or one with a language server, or a .lean buffer),
    snip_key runs the key through keys_feed itself, since the mirrors and the
    popup follow the text the key made.  pending is keys_feed's: passing it on
    keeps insertchar()'s batching of typeahead for a paste.  In a snippet
    Tab and S-Tab jump even with the popup open (blink.cmp's default). */
 int snip_key(struct Editor *e, int key, int pending);
+/* keys_feed calls these around each key it runs, typed or stuffed (a
+   repeat, a macro): before it a key that leaves Insert mode converts the
+   Lean abbreviations being typed (before the cursor steps back); after it
+   they are replaced where VS Code's rules say so. */
+void snip_before(struct Editor *e, int key);
+void snip_after(struct Editor *e);
 struct Buf;
 struct Text;
 /* Every change to buffer b, from core.c's undo_seen() (Neovim's
    extmark_splice): bytes [pos, pos + ndel) of t became the nins bytes ins,
-   and the active snippet's stops move with it. */
+   and the active snippet's stops and the abbreviations typed move with it. */
 void snip_edit(const struct Buf *b, const struct Text *t, size_t pos, size_t ndel, const char *ins, size_t nins);
 /* The i-th snippet (from 0) matching the n bytes of q (n 0: all), in the
    completion popup's order: its file's group first, then the match score,

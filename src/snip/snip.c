@@ -93,10 +93,11 @@ static void load(void)
 	}
 }
 
-static int is_sql(const Buf *b)
+/* b's file name ends in x (".sql", ".lean") */
+static int ext(const Buf *b, const char *x)
 {
-	size_t n = b->path ? strlen(b->path) : 0;
-	return n > 4 && !memcmp(b->path + n - 4, ".sql", 4);
+	size_t n = b->path ? strlen(b->path) : 0, k = strlen(x);
+	return n > k && !memcmp(b->path + n - k, x, k);
 }
 
 static size_t cursor(Editor *e) { return core_line_start(e, e->win->line) + e->win->col; }
@@ -137,15 +138,18 @@ static Editor *E;   /* snip_key's, for the timer (one, as main.c's) */
 static void idle(void *ctx);
 #define NU ((size_t)(I.u.n / sizeof(Mark_[2])))
 
+static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s, size_t m);
+
 void snip_edit(const Buf *b, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
+	track(b, t, pos, ndel, ins, nins);
 	if (b == I.b) {   /* the index's statements move as extmarks */
 		Mark_ (*u)[2] = (Mark_ (*)[2])I.u.s;
 		for (size_t i = 0; i < NU; i++) splice(&u[i][0], pos, ndel, nins), splice(&u[i][1], pos, ndel, nins);
 		I.len += nins - ndel;
 		I.stale = 1;
 	}
-	if (E && is_sql(b)) loop_timer(idle, NULL, b == I.b ? HOLD : 0);   /* a buffer without it: at once, off the key */
+	if (E && ext(b, ".sql")) loop_timer(idle, NULL, b == I.b ? HOLD : 0);   /* a buffer without it: at once, off the key */
 	if (!S.b || b != S.b) return;
 	/* a join reaches the core as its lines rewritten (keys' do_join());
 	   Neovim splices extmarks over the line break it takes out alone.  A
@@ -829,7 +833,7 @@ static void idle(void *ctx)
 	Editor *e = E;
 	(void)ctx;
 	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* the popup's words are in the pool */
-	else if (is_sql(e->buf) && (I.stale || I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(e->buf->text)))
+	else if (ext(e->buf, ".sql") && (I.stale || I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(e->buf->text)))
 		scan(e, (size_t)-1, (size_t)-1), W.b = NULL;
 }
 
@@ -933,7 +937,7 @@ static void close_pum(Editor *e)
 static const LspItem *lv;
 static int linc;
 
-static int lsp_on(const Buf *b) { return b->lsp && !is_sql(b); }
+static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
 
 static void lsp_show(Editor *e)
 {
@@ -1054,10 +1058,10 @@ static int pum_key(Editor *e, int k)
 	return 1;
 }
 
-int snip_key(Editor *e, int k, int pending)
+static int key(Editor *e, int k, int pending)
 {
 	E = e;
-	if ((I.b != e->buf || I.nr != e->buf->nr) && is_sql(e->buf)) loop_timer(idle, NULL, 0);   /* index it before a word starts */
+	if ((I.b != e->buf || I.nr != e->buf->nr) && ext(e->buf, ".sql")) loop_timer(idle, NULL, 0);   /* index it before a word starts */
 	if (S.b && (S.b != e->buf || S.nr != e->buf->nr)) stop();   /* BufLeave */
 	/* in a snippet Tab and S-Tab jump, or are themselves, popup or not
 	   (blink.cmp's default keys, snippet_forward and fallback): a word
@@ -1080,13 +1084,160 @@ int snip_key(Editor *e, int k, int pending)
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}
-	if (!S.b && (e->mode != MODE_INSERT || !(is_sql(e->buf) || e->buf->lsp))) return 0;
+	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!loaded) load();
 	keys_feed(e, k, pending);
 	if (S.b && !pending) after(e, ins);
-	if (e->mode == MODE_INSERT && !pending && is_sql(e->buf) && (word(k) || k == '.' || k == KEY_BS)) popup(e);
+	if (e->mode == MODE_INSERT && !pending && ext(e->buf, ".sql") && (word(k) || k == '.' || k == KEY_BS)) popup(e);
 	else if (e->mode == MODE_INSERT && !pending && lsp_on(e->buf) && (word(k) || k == KEY_BS || lsp_trigger(e->buf->lsp, k))) lsp_popup(e, k);
 	else close_pum(e);
 	return 1;
+}
+
+/* Lean's abbreviations as VS Code's Lean extension types them
+   (vscode-lean4 99fbdb84, lean4-unicode-input: AbbreviationRewriter,
+   TrackedAbbreviation, AbbreviationProvider; DESIGN.md: VS Code defines
+   Lean's behaviour).  A '\' typed in a .lean buffer starts one; what is
+   typed after it grows it while an abbreviation starts with its text.  It
+   becomes its symbol when its text names exactly one (eager replacement),
+   when a character no abbreviation goes on with is typed after it (that
+   character stays), on Tab (lean4.input.convert), when the cursor leaves
+   it, or when Insert mode ends (lean.nvim's InsertLeave: VS Code has no
+   modes).  Each is tracked by where its text starts (after the '\') and its
+   length, as VS Code's ranges, which every change moves (snip_edit).
+   src/snip/conform/abbrev.py is these rules in Python; it recorded what
+   tests/test_snip_abbrev.c replays. */
+static const char *const ab[][2] = {
+#include "abbrev.h"
+};
+enum { NAB = sizeof ab / sizeof *ab, KMAX = 32, NT = 4 };   /* KMAX: past the longest abbreviation (25) */
+typedef struct { const Buf *b; size_t o, n; int fin; } Abbr;
+static Abbr T[NT];
+static int nt, busy;   /* busy: replace() writes (its '\' starts none: doNotTrackNewAbbr) */
+
+/* findSymbolsByAbbreviationPrefix: how many abbreviations start with the n
+   bytes of p, in *best the first of the shortest (its stable sort) */
+static int starting(const char *p, size_t n, int *best)
+{
+	int c = 0;
+	for (int i = 0; i < NAB; i++) {
+		size_t l = strlen(ab[i][0]);
+		if (l >= n && !memcmp(ab[i][0], p, n) && (!c++ || l < strlen(ab[*best][0]))) *best = i;
+	}
+	return c;
+}
+
+static void untrack(int i) { memmove(&T[i], &T[i + 1], (size_t)(--nt - i) * sizeof *T); }
+
+/* processChange of each one tracked in b: bytes [p, p + l) of t became the
+   m bytes s.  A change inside one (its edges too) changes its text, unless
+   it is text after it that no abbreviation goes on with, which finishes it;
+   a change before its '\' moves it; one over its '\' or its end ends it. */
+static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s, size_t m)
+{
+	int hit = 0, x;
+	char w[KMAX];
+	for (int i = 0; i < nt; i++) {
+		size_t o = T[i].o, n = T[i].n;
+		if (T[i].b != b) continue;
+		if (o <= p && p + l <= o + n) {
+			if (p == o + n && (n + m > KMAX || (text_read(t, o, w, n), memcpy(w + n, s, m), !starting(w, n + m, &x)))) {
+				T[i].fin = 1;
+				continue;
+			}
+			T[i].fin = 0, T[i].n = n - l + m, hit = 1;
+		} else if (p + l < o) T[i].o = o - l + m;
+		else if (p < o + n) untrack(i--);
+	}
+	if (m == 1 && *s == '\\' && !hit && !busy && ext(b, ".lean")) {
+		if (nt == NT) untrack(0);
+		T[nt++] = (Abbr){ b, p + 1, 0, 0 };
+	}
+}
+
+/* forceReplace of the i-th: its '\' and text become the replacement text
+   (getReplacementText: the symbol of the first shortest abbreviation that
+   starts with the longest start of the text any starts with, then the rest
+   of the text), none: they stay.  The cursor moves with the change as the
+   model moves it (VS Code's edit: hypothesis), then to $CURSOR's place if
+   it ends the new text (moveSelections). */
+static void replace(Editor *e, int i)
+{
+	size_t o = T[i].o, n = T[i].n, k = n < KMAX ? n : KMAX, at = cursor(e);
+	char w[KMAX];
+	int best = 0;
+	text_read(e->buf->text, o, w, k);
+	untrack(i);
+	while (k && !starting(w, k, &best)) k--;
+	if (!k) return;
+	const char *y = ab[best][1], *c = strstr(y, "$CURSOR");
+	size_t ny = strlen(y) - (c ? 7 : 0), m = ny + n - k;
+	char *r = malloc(m);
+	if (!r) return;
+	memcpy(r, y, c ? (size_t)(c - y) : ny);
+	if (c) memcpy(r + (c - y), c + 7, strlen(c + 7));
+	text_read(e->buf->text, o + k, r + ny, n - k);
+	busy = 1;
+	int fail = core_edit(e, o - 1, n + 1, r, m);
+	busy = 0;
+	free(r);
+	if (fail) return;
+	if (at >= o + n) at = at - n - 1 + m;
+	else if (at >= o) at = o - 1 + m;
+	if (c && at == o - 1 + m) at = o - 1 + (size_t)(c - y);
+	set_cursor(e, at);
+}
+
+/* After a change (its trigger): the finished and the unique ones are
+   replaced; after the cursor moved (changeSelections) those it left, all
+   of them out of Insert mode.  One in a buffer left is dropped, as typed
+   (lean.nvim converts it on BufLeave; VS Code keeps it for when the
+   editor is back), and in Replace mode none is kept (VS Code has none,
+   and keys' Replace state holds what it overtyped).  Then the one left
+   is underlined: the oldest (a second one stays only when a change from
+   outside the keys puts a '\' right before one, the cursor between). */
+void snip_after(Editor *e)
+{
+	int x;
+	char w[KMAX];
+	for (int pass = 0; pass < 2; pass++)
+		for (int i = 0; i < nt; ) {
+			size_t o = T[i].o, n = T[i].n, at = cursor(e);
+			if (T[i].b != e->buf || e->ks.replace) { untrack(i); continue; }
+			int go = pass ? e->mode != MODE_INSERT || at + 1 < o || at > o + n
+			              : T[i].fin || (n <= KMAX && (text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n));
+			if (go) replace(e, i);
+			else i++;
+		}
+	e->under.b = nt ? e->buf : NULL;
+	if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;
+}
+
+/* every one of e's buffer replaced (the others snip_after drops) */
+static void convert(Editor *e)
+{
+	for (int i = nt; i--; )
+		if (T[i].b == e->buf) replace(e, i);
+}
+
+/* leaving Insert mode converts before the cursor steps back (one is
+   tracked only in Insert mode: snip_after) */
+void snip_before(Editor *e, int k)
+{
+	if (nt && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
+}
+
+int snip_key(Editor *e, int k, int pending)
+{
+	int on = 0;
+	for (int i = 0; i < nt; i++) on |= T[i].b == e->buf;
+	/* Tab converts (lean4.input.convert, over the popup and a snippet's Tab) */
+	if (on && k == KEY_TAB) {
+		convert(e);
+		snip_after(e);
+		close_pum(e);
+		return 1;
+	}
+	return key(e, k, pending);
 }
