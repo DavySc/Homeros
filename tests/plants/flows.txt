@@ -15,6 +15,6 @@ flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~
 flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
 flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
 flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
-flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs)~flows FLOWS=tests/flow_cs.txt~~src/core/core.c~, win_update(e, w);   /* nvim_win_set_cursor's update_topline() */~;
+flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs)~flows FLOWS=tests/flow_cs.txt~~src/tools/make.c~		if (w->buf == b) M.e->buf = b, M.e->win = w, core_update(M.e);~		(void)w;
 flows: C#'s SPC m r does not run the program~flows FLOWS=tests/flow_cs.txt~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; net = P[cur].cs; running = 1; with_target(e); }~static void built(Editor *e) { (void)e; }
 flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (key == 'K') return e->mode~if (key == 'K' && 0) return e->mode

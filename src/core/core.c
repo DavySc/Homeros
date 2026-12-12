@@ -351,7 +351,7 @@ static int buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, s
 		undo_close(b->undo);
 	}
 	for (Win *w = e->wins; !r && w; w = w->next)
-		if (w->buf == b && w->line >= last) w->line = buf_lines(b) - 1, w->col = w->want = 0, win_update(e, w);   /* nvim_win_set_cursor's update_topline() */
+		if (w->buf == b && w->line >= last) w->line = buf_lines(b) - 1, w->col = w->want = 0;
 	core_changed = 1;
 	return r;
 }
