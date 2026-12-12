@@ -1,0 +1,5 @@
+rw1: a conflict's file not marked as the work tree's~test TESTS=git~~src/git/sec.c~wt = un || k == 'u' || y != ' ';~wt = un || y != ' ';
+rw2: a "\ No newline" marker kept after a line the patch dropped~test TESTS=git~~src/git/keys.c~				if (was && (str_add(p, s, n) || str_add(p, "\n", 1))) return -1;~				if ((str_add(p, s, n) || str_add(p, "\n", 1))) return -1;
+rw3: a file staged with no staged line says "(0 of n staged)"~test TESTS=git~~src/git/sec.c~			|| (part && ns && nn && str_add~			|| (part && nn && str_add
+rw4: sec_xy loses the entry's kind~test TESTS=git~~src/git/sec.c~		return p[0];~		return '1';
+rw5: a mark is painted in a diff buffer's context line~test TESTS=git~~src/git/sec.c~	if (v->ln[l].src && n >= 6 && !memcmp(s, "  " STAGED " ", 6))~	if (n >= 6 && !memcmp(s, "  " STAGED " ", 6))

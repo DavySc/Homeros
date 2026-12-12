@@ -1,0 +1,50 @@
+# requirements (design/FEATURES.md): F4.14
+# Stage part of a change in Git's one list (Davy, 2026-12-11: "adding/
+# staging feels clunky, I don't have a good overview"): every change once,
+# open, marked by what is staged; s, u and x on a line, a selection and a
+# file, each with its message; the key line and ? help; Enter visits.
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && seq 1 9 > f.txt && git add f.txt && git commit -qm init && sed -i 's/^2$/two/; s/^8$/eight/' f.txt && echo u > u.txt
+cd p
+start f.txt
+see eight
+keys <Space>gs
+see git: p
+not  Head:
+see Commit:   nothing staged
+see Keys:     s stage  u unstage  x discard
+see ○ modified   f.txt
+see ○ untracked  u.txt
+# ? lists the keys
+keys ?
+see fold or unfold
+keys <Esc>
+# s on one line: it alone is staged, the file partly
+keys /+two<CR>s
+see Staged 1 line of f.txt
+see ✓ +two
+see ◐ modified   f.txt  (1 of 4 staged)
+see Commit:   1 file staged
+$ git diff --cached | grep -qx '+two' && ! git diff --cached | grep -q eight
+# u on a selection of lines: the staged one in it goes back
+keys /+two<CR>V/+eight<CR>u
+see Unstaged 1 line of f.txt
+see ○ modified   f.txt
+$ git diff --cached --quiet
+# x on a selection asks, on screen, then discards its lines
+keys /-8<CR>Vjx
+see Discard 2 lines of f.txt? (y or n)
+keys y
+see Discarded 2 lines of f.txt
+$ grep -qx 8 f.txt && ! grep -q eight f.txt
+# (the work tree's own events of that write come after it: a key before
+# their refresh is refused, Git.tla ActsOnSeen)
+$ sleep 1
+# s on a file's heading
+keys /untracked<CR>s
+see Staged u.txt
+see ✓ new file   u.txt
+# Enter on a change opens its file at its line
+keys /+two<CR><CR>
+see two
+keys :q!<CR>
+end
