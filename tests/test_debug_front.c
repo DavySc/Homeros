@@ -443,6 +443,48 @@ int main(void)
 	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
+	/* the run's room (review of PR 243, second pass, R4, R15): line 4 with a condition of 255 bytes, sent whole, and an
+	   answer with more places than fit: as many as fit go, and none of line 2's */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	memset(longer, 'c', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	CHECK(t_debug_break(&e, longer) == 0);
+	static uint64_t spots[7300];   /* more places than a run holds */
+	for (size_t i = 0; i < sizeof spots / 8; i++) spots[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, sizeof spots);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	size_t records = 2 * (sizeof(SessionBreak) + 2) + VIEW_TEXT - 1, fit = (sizeof run.m.at - records) / 9;
+	const char *texts = (const char *)more() + 9 * fit + sizeof(SessionBreak);
+	CHECK(command() == SESSION_RUN && got.c.count == fit && got_n == sizeof got.c + 9 * fit + records);
+	CHECK(strspn(texts, "c") == VIEW_TEXT - 1 && !texts[VIEW_TEXT - 1]);
+	/* R3, R1b: Run To Cursor's two places first, of no breakpoint, though line 4 has a condition, then line 4's answer
+	   fills the rest of the run, and none of line 2's fit */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if n == 4") == 0);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, sizeof spots);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	records = 2 * (sizeof(SessionBreak) + 2) + 6, fit = (sizeof run.m.at - 2 * 9 - records) / 9;
+	const unsigned char *nums = (const unsigned char *)more() + 8 * (fit + 2);
+	CHECK(command() == SESSION_RUN && got.c.count == fit + 2 && got_n == sizeof got.c + 9 * (fit + 2) + records);
+	CHECK(nums[0] == SESSION_NONE && nums[1] == SESSION_NONE && !nums[2] && !nums[fit + 1] && !strcmp((const char *)nums + fit + 2 + sizeof(SessionBreak), "n == 4"));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* R8: a condition set on a breakpoint there asks for a redraw (⊕ for ●) */
+	redrawn();
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if x") == 0 && redrawn() && t_debug_break(&e, "if") == 0 && redrawn());
 
 	/* 9: :Break log and :Break hits. A message while it runs is a line of Output (shown below), and it runs on: nothing
 	   asked, the keys still wait */
