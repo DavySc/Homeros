@@ -30,12 +30,12 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 14. Infoview bridge | `src/infoview` | built | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138) |
 | 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
 | 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
-| 17. Git (magit) | `src/git` | built | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
+| 17. Git (magit) | `src/git` | built | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
 | 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction; Db2 for i runs no queries |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object; Db2 for i runs no queries |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
@@ -45,7 +45,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 <!-- status:languages -->
 | Language | State | On main |
 |---|---|---|
-| SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9) |
+| SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9) |
 | C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
 | Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |

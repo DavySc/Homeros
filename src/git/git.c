@@ -420,6 +420,7 @@ static void repo_free(Repo *r)
 	git_write_free(&r->w);
 	view_free(&r->st);
 	view_free(&r->old);
+	view_free(&r->src);
 	str_free(&r->cache.s);
 	branch_free(&r->br);
 	for (Aux *a = r->aux, *n; a; a = n) { n = a->next; git_aux_free(a); }
