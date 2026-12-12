@@ -7,9 +7,9 @@
    2. a breakpoint in Other/Tour.c is not one of the program's: it runs to its end;
    3. the program's source gone from the disk: the stop says "no source" and opens no empty buffer;
    4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
-   5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in the second, Ctrl+Shift+F10 moves
-      within it, not refused for the first's place.
-   In 1, before F5: Ctrl+F10 (Run To Cursor) and Ctrl+Shift+F10 (Set Next Statement), as the steps there say. */
+   5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in each, Ctrl+Shift+F10 moves
+      within it, not refused for the other's place.
+   In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement) and :Break if, as the steps there say. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,6 +116,15 @@ int main(int argc, char **argv)
 	WANT(strstr(e.msg, "breakpoint") && e.win->line == 15);
 	core_goto(&e, 15, 0);
 	WANT(debug_key(&e, KEY_F9));
+	/* :Break if: line 17 is passed with i 0, stopped at with i 1, so F10 leaves the loop */
+	core_goto(&e, 16, 0);
+	WANT(!debug_break(&e, "if i == 1") && debug_sign(e.buf, 16) == 3);
+	press(KEY_F5, 16);
+	WANT(strstr(e.msg, "breakpoint") && e.win->line == 16);
+	press(KEY_F10, 16);
+	WANT(e.win->line == 19);
+	core_goto(&e, 16, 0);
+	WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, 16));
 	core_goto(&e, 12, 0);
 	WANT(debug_key(&e, KEY_F9));
 	press(KEY_CS_F10, 12);
@@ -157,8 +166,9 @@ int main(int argc, char **argv)
 	core_goto(&e, 3, 0);
 	WANT(debug_key(&e, KEY_F9));
 	WANT(!debug_start(&e, ".\\tmpl.exe"));
-	until("debug: breakpoint");
-	e.msg[0] = 0;
+	until("debug: breakpoint");   /* in twice<int> */
+	press(KEY_CS_F10, 4);
+	WANT(!e.msg[0] && e.win->line == 4);
 	WANT(debug_key(&e, KEY_F5));
 	until("debug: breakpoint");   /* in twice<long long> */
 	press(KEY_CS_F10, 4);
@@ -168,6 +178,6 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_S_F5));
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in a template's second instance\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's condition and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances\n");
 	return 0;
 }

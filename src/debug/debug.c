@@ -36,11 +36,15 @@ static int state, wakefd = -1, loader, asks;
 static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
 static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
-static struct { char *path; size_t line; } bp[BREAKPOINTS], at;   /* at: where the program stands (path NULL: no line) */
+static struct { char *path, *cond; size_t line; } bp[BREAKPOINTS], at;   /* cond: where it stops (NULL: always); at: where the program stands (path NULL: no line) */
 static int nbp;
 static char said[64];   /* why it stopped, said once the frame is in */
-/* the run being made: its head, then the addresses the answers bring */
+/* the run being made: its head, then the addresses the answers bring, then each one's condition (session.h); of: the
+   breakpoint each address is of (the cursor's line's: none); used: the bytes the addresses and their conditions take */
 static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint64_t at[(QUEUE_BYTES - 4 - sizeof(SessionCommand)) / 8]; } m; } run;
+enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings: 9 bytes each fit in a run, 8 in an ask */
+static uint8_t of[sizeof run.m.at / 9];
+static size_t used;
 static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the event last taken, with its answer */
 /* The windows (Visual Studio's debugging layout has them below the code): one buffer, numbered pane, 0 before the first
    stop.  The stop's frames and the one looked at (Call Stack's Switch To Frame; a stop looks at the innermost again); for
@@ -113,10 +117,24 @@ static void ask_line(const char *path, size_t line, uint32_t tag)
 }
 
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
+static const char *cond(uint32_t i) { return i < ahead || !bp[of[i]].cond ? "" : bp[of[i]].cond; }
+
+/* The run, once all its addresses are in: each address's condition after them */
+static void send_run(void)
+{
+	char *t = (char *)(run.m.at + run.m.c.count);
+	for (uint32_t i = 0; i < run.m.c.count; i += 1) {
+		size_t n = strlen(cond(i)) + 1;
+		t = (char *)memcpy(t, cond(i), n) + n;
+	}
+	push(&run.m, (size_t)(t - (char *)&run.m));
+}
+
 static void go(void)
 {
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
-	if (!(asks = nbp)) push(&run.m, sizeof run.m.c + 8 * (size_t)ahead);
+	used = 9 * (size_t)ahead;
+	if (!(asks = nbp)) send_run();
 	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].line, (uint32_t)i);
 	forget(&at.path);
 }
@@ -332,7 +350,7 @@ static void woke(void *ctx, int fd)
 			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
 		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
-			uint32_t k = ev->answer / 8 < sizeof run.m.at / 8 ? ev->answer / 8 : (uint32_t)(sizeof run.m.at / 8), p = (uint32_t)placing;
+			uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
 			placing = 0;
 			if (state != STOPPED) continue;
 			if (!k) core_msg(e, "debug: no code at this line");
@@ -342,10 +360,12 @@ static void woke(void *ctx, int fd)
 			if (state != STOPPED) continue;
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
 			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
-		} else {   /* a breakpoint's addresses: the run goes once all are in */
-			uint32_t room = (uint32_t)(sizeof run.m.at / 8) - run.m.c.count, k = ev->answer / 8 < room ? ev->answer / 8 : room;
-			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), run.m.c.count += k;
-			if (--asks == 0) push(&run.m, sizeof run.m.c + 8 * (size_t)run.m.c.count);
+		} else {   /* a breakpoint's addresses, as many as fit with their conditions: the run goes once all are in */
+			size_t each = 9 + strlen(bp[ev->tag].cond ? bp[ev->tag].cond : ""), room = (sizeof run.m.at - used) / each;
+			uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
+			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
+			run.m.c.count += k, used += each * k;
+			if (--asks == 0) send_run();
 		}
 	}
 }
@@ -377,16 +397,24 @@ int debug_start(Editor *e, const char *cmdline)
 }
 
 /* F9: a breakpoint on the cursor's line, or none again (Visual Studio's Toggle Breakpoint); it goes with the next run */
+static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
+
+/* The cursor's line's breakpoint; nbp: none */
+static int find(const Editor *e)
+{
+	int i = 0;
+	while (i < nbp && (bp[i].line != e->win->line || !same(bp[i].path, e->buf))) i += 1;
+	return i;
+}
+
 static void toggle(Editor *e)
 {
 	const char *path = e->buf->path;
-	size_t line = e->win->line;
-	int i = 0;
+	int i = find(e);
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
-	while (i < nbp && (bp[i].line != line || strcmp(bp[i].path, path))) i += 1;
-	if (i < nbp) free(bp[i].path), bp[i] = bp[--nbp];
+	if (i < nbp) free(bp[i].path), free(bp[i].cond), bp[i] = bp[--nbp];
 	else if (nbp == BREAKPOINTS) core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS);
-	else bp[nbp].path = strdup(path), bp[nbp++].line = line;
+	else bp[nbp].path = strdup(path), bp[nbp].cond = NULL, bp[nbp++].line = e->win->line;
 	core_changed = 1;
 }
 
@@ -426,12 +454,25 @@ int debug_watch(Editor *e, const char *expression)
 	return 0;
 }
 
-static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
-
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.line == l && same(at.path, b)) return 2;
-	for (int i = 0; i < nbp; i += 1) if (bp[i].line == l && same(bp[i].path, b)) return 1;
+	for (int i = 0; i < nbp; i += 1) if (bp[i].line == l && same(bp[i].path, b)) return bp[i].cond ? 3 : 1;
+	return 0;
+}
+
+/* :Break if {expression}: Visual Studio's Breakpoint Settings, Conditions: the engine evaluates it where the thread comes
+   to the breakpoint (session.c, pass) and runs on where it is 0 */
+int debug_break(Editor *e, const char *args)
+{
+	const char *x = !strncmp(args, "if", 2) && (!args[2] || args[2] == ' ' || args[2] == '\t') ? args + 2 + strspn(args + 2, " \t") : NULL;
+	int i = find(e);
+	if (!x) { core_msg(e, "debug: :Break if {expression}"); return -1; }
+	if (strlen(x) >= VIEW_TEXT) { core_msg(e, "debug: the condition is too long"); return -1; }
+	if (i == nbp) toggle(e);
+	if (i == nbp) return -1;   /* none could be set: said */
+	free(bp[i].cond), bp[i].cond = *x ? strdup(x) : NULL;
+	core_changed = 1;
 	return 0;
 }
 
