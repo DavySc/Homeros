@@ -1,0 +1,6 @@
+caught        rv2: a reload of a warned-of buffer warns W11   (make test TESTS="file_core core_contract"): tests/test_file_core.c:139: CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0)) failed
+caught        rv2: settle reads every buffer without changes, marked or not   (make test TESTS="file_core core_contract"): tests/test_core_contract.c:444: CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa)) failed
+NOT CAUGHT    rv2: an event after the warning warns again   (make test TESTS="file_core core_contract" passed)
+NOT CAUGHT    rv2: undoreload's limit one line off   (make test TESTS="file_core core_contract" passed)
+caught        rv2: edit_in leaves the borrowed window current   (make test TESTS="file_core core_contract"): ==15264==ERROR: AddressSanitizer: stack-use-after-return on address 0x7f0cccb430b8 at pc 0x555c60400252 bp 0x7ffd67b96bc0 sp 0x7ffd67b96bb0
+NOT CAUGHT    rv2: the undo back to no changes waits 100 ms more   (make test TESTS="file_core core_contract" passed)
