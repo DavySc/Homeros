@@ -1,0 +1,10 @@
+$ mkdir -p w && cp -r /tmp/rv/cs/sol/Web w/Web && rm -rf w/Web/bin w/Web/obj && printf '<Solution>\n  <Project Path="Web/Web.csproj" />\n</Solution>\n' > w/W.slnx
+$ mkdir -p l/a && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>\n' > l/a/A.csproj && printf '<Solution>\n  <Project Path="a/A.csproj" />\n</Solution>\n' > l/L.slnx && printf 'System.Console.WriteLine(1);\n' > l/a/P.cs
+start w/Web/Program.cs
+see builder
+keys <Space>mt
+see dotnet: no project here builds a program
+keys :e l/a/P.cs<CR><Space>mt
+see dotnet: startup project A
+
+end

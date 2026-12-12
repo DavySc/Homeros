@@ -81,10 +81,12 @@ int  tools_make(struct Editor *e, const char *cmd);
    and m d write it first, m r runs it in its directory, m d debugs it.
    In a C# buffer the same keys and words drive the dotnet CLI on Visual
    Studio's solution, the nearest directory above with a .slnx or .sln
-   (else with a .csproj, a project alone): build, clean and test (the rest
-   of cmd its arguments) with -c and the configuration, configure is
-   dotnet restore, type picks Debug or Release, target the startup project
-   (the solution's projects whose OutputType is Exe or WinExe, not tests),
+   (else with a .csproj, a project alone): build, clean and test with -c
+   and the configuration (test with the rest of cmd its arguments),
+   configure is dotnet restore, type picks Debug or Release, target the
+   startup project (the solution's projects whose OutputType, any case, is
+   Exe or WinExe, or with none whose SDK is Web or Worker; not tests), a
+   root holding both a CMakeLists.txt and a solution keeping one of each,
    run builds, then dotnet run --no-build of it in its directory, debug
    says there is no C# debugger yet.  SPC m n (Visual Studio's Run Tests in
    a test): dotnet test of the method, else class, holding the cursor by

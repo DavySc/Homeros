@@ -39,9 +39,10 @@ static const char *const configs[] = { "Debug", "Release" };   /* Visual Studio'
 static int net;              /* the buffer is C#: its project is .NET's */
 
 /* The projects seen, each with its build type and the target to run, its
-   name and executable ("" none yet; my-nvim's projects, keyed by root);
-   P[cur] is the one the pickers and a build's end are for */
-static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX], sln[PATH_MAX]; int type; } *P;
+   name and executable ("" none yet; my-nvim's projects, keyed by root,
+   and by kind: one root may hold a CMake project and a solution, each with
+   its own); P[cur] is the one the pickers and a build's end are for */
+static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX], sln[PATH_MAX]; int type, cs; } *P;
 static size_t np, cur;
 /* the executables of the last configure (M.targets), sorted by name */
 static struct Exe { char name[256], path[PATH_MAX]; } *X;
@@ -123,12 +124,13 @@ static int project(Editor *e)
 	strcat(f, "/.");   /* a name in the current directory (tools_pick's) */
 	if (net ? solution(e->buf->path ? e->buf->full : f, r, sln) : file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;
 	while (!net && !file_root(r, marks, up) && (file_root(r, none, dir), !strcmp(up, dir))) strcpy(r, up);
-	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}
+	for (cur = 0; cur < np && (strcmp(P[cur].root, r) || P[cur].cs != net); cur++) {}
 	if (cur == np) {
 		struct Proj *q = realloc(P, (np + 1) * sizeof *P);
 		if (!q) return -1;
 		P = q;
 		memset(&P[np], 0, sizeof *P);
+		P[np].cs = net;
 		strcpy(P[np++].root, r);
 	}
 	strcpy(P[cur].sln, sln);   /* another may have been made since */
@@ -235,7 +237,7 @@ static void exec(Editor *e, const char *dir, const char *exe)
 	}
 	/* dotnet run of the startup project, built already, as Visual Studio's
 	   Ctrl+F5: with its launchSettings.json's profile */
-	char a[sizeof args], *argv[64] = { "dotnet", "run", "--project", (char *)exe, "-c", (char *)configs[P[cur].type & 1], "--no-build", "--" };
+	char a[sizeof args], *argv[64] = { "dotnet", "run", "--project", (char *)exe, "-c", net ? (char *)configs[P[cur].type & 1] : NULL, "--no-build", "--" };
 	int n = net ? 8 : 1;
 	char pd[PATH_MAX];
 	if (!net) argv[0] = (char *)exe;
@@ -251,7 +253,9 @@ static void exec(Editor *e, const char *dir, const char *exe)
 	if (term_run(e, argv, dir)) core_msg(e, "%s: cannot start %s", net ? "dotnet" : "cmake", exe);
 }
 
-static void ran(Editor *e) { exec(e, singledir, single); }
+/* the file alone's build ended with 0: its binary, whatever buffer was
+   looked at since (MakeRun.tla) */
+static void ran(Editor *e) { net = 0; exec(e, singledir, single); }
 
 /* A file of the File API reply in dir, parsed: 0, or -1 */
 typedef struct { char *s; Jtok *t; int cap; } Js;
@@ -315,13 +319,8 @@ static void targets(void)
 			else snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
 		}
 	}
-	qsort(X, nx, sizeof *X, byname);
-	for (size_t x = 0; x < nx; x++) XN[x] = X[x].name;
 }
 
-/* The startup projects Visual Studio offers: the solution's .csproj
-   files (quoted in a .sln, a Path attribute in a .slnx) that build a
-   program and are not tests; a project opened alone is its own */
 /* file f's text, ended by a 0 (NULL if none; free it) */
 static char *text_of(const char *f)
 {
@@ -347,6 +346,21 @@ static void startup(const char *f)
 	snprintf(X[nx++].path, sizeof X->path, "%.4000s", f);
 }
 
+/* project text p builds a program and is not a test project: its
+   OutputType, else its SDK's (Web and Worker set Exe; measured with dotnet
+   10's templates, which write none), compared without case as MSBuild
+   does (p is lowered) */
+static int program(char *p)
+{
+	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);
+	if (strstr(p, "<istestproject>true<")) return 0;
+	if (strstr(p, "<outputtype>")) return strstr(p, "<outputtype>exe<") || strstr(p, "<outputtype>winexe<");
+	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");
+}
+
+/* The startup projects Visual Studio offers: the solution's .csproj
+   files (quoted in a .sln, a Path attribute in a .slnx) that build a
+   program; a project opened alone is its own */
 static void startups(void)
 {
 	size_t k = strlen(P[cur].root), x = strlen(P[cur].sln);
@@ -359,12 +373,10 @@ static void startups(void)
 		while (a > s && a[-1] != '"') a--;
 		snprintf(f, sizeof f, "%s/%.*s.csproj", P[cur].root, (int)(z - a < 2000 ? z - a : 2000), a);
 		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */
-		if ((p = text_of(f)) && (strstr(p, "<OutputType>Exe<") || strstr(p, "<OutputType>WinExe<")) && !strstr(p, "<IsTestProject>true<")) startup(f);
+		if ((p = text_of(f)) && program(p)) startup(f);
 		free(p);
 	}
 	free(s);
-	qsort(X, nx, sizeof *X, byname);
-	for (size_t i = 0; i < nx; i++) XN[i] = X[i].name;
 }
 
 /* The target kept (M.with_target): run (running) or only said */
@@ -389,6 +401,8 @@ static void with_target(Editor *e)
 {
 	if (*P[cur].target) { use(e); return; }
 	net ? startups() : targets();
+	if (nx) qsort(X, nx, sizeof *X, byname);   /* X is NULL until a first is listed */
+	for (size_t i = 0; i < nx; i++) XN[i] = X[i].name;
 	if (!nx) core_msg(e, net ? "dotnet: no project here builds a program" : "cmake: no executable targets (run :CMake configure)");
 	else if (nx == 1) picked(e, 0);
 	else tools_select(e, net ? "Startup project" : "CMake target", XN, (int)nx, picked);
@@ -396,7 +410,7 @@ static void with_target(Editor *e)
 
 /* SPC m r's build ended with 0: its own project's target, whatever
    project was looked up since (MakeRun.tla) */
-static void built(Editor *e) { cur = runp; net = *P[cur].sln != 0; running = 1; with_target(e); }
+static void built(Editor *e) { cur = runp; net = P[cur].cs; running = 1; with_target(e); }
 
 /* Visual Studio's Run Tests with the cursor in a test (Ctrl+R, T): the
    innermost method, else class, whose range the server's symbols say
