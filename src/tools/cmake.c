@@ -6,6 +6,7 @@
    quickfix list; my-nvim reads the output once the job ends.  In a C#
    buffer the same keys drive the dotnet CLI on Visual Studio's solution
    (Davy, 2026-12-12: "visual studio is again the benchmark"). */
+#include <ctype.h>
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -18,10 +19,12 @@
 #include "debug.h"
 #include "file.h"
 #include "json.h"
+#include "lsp.h"
 #include "make.h"
 #include "str.h"
 #include "syntax.h"
 #include "term.h"
+#include "text.h"
 
 #ifdef _WIN32
 #define EXE ".exe"
@@ -395,6 +398,37 @@ static void with_target(Editor *e)
    project was looked up since (MakeRun.tla) */
 static void built(Editor *e) { cur = runp; net = *P[cur].sln != 0; running = 1; with_target(e); }
 
+/* Visual Studio's Run Tests with the cursor in a test (Ctrl+R, T): the
+   innermost method, else class, whose range the server's symbols say
+   holds the cursor's line, named as dotnet test names it (namespace.Class,
+   a nested class after '+', then .Method; measured with xunit), each name
+   the buffer's text where the symbol's name starts; a class's tests
+   without those of the classes in it */
+static size_t at;            /* the line SPC m n asked about */
+static void nearest(void *ctx, const LspLoc *v, int n)
+{
+	Editor *e = ctx;
+	Str f = { 0 };
+	int k = 0, meth = 0;   /* k: classes so far */
+	for (int i = 0; i < n && !meth; i++) {
+		const char *t = v[i].text ? v[i].text : "";
+		int ns = !strncmp(t, "[Namespace] ", 12), cl = !strncmp(t, "[Class] ", 8) || !strncmp(t, "[Struct] ", 9);
+		meth = !strncmp(t, "[Method] ", 9);
+		if (!(ns || cl || meth) || at < v[i].a || at >= v[i].z || strcmp(v[i].path, e->buf->full)) { meth = 0; continue; }
+		char w[256];
+		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0;
+		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]))) j++;
+		str_addf(&f, "%s%.*s", !f.n ? "" : cl && k ? "+" : ".", (int)j, w), k += cl;
+	}
+	if (k) {
+		Str c = { 0 };
+		str_addf(&c, "test --filter FullyQualifiedName%s%s%s", meth ? "=" : "~", f.s, meth ? "" : ".");
+		tools_cmake(e, 0, c.s);
+		str_free(&c);
+	} else core_msg(e, n < 0 && v ? v->text : "dotnet: no test class or method at the cursor");
+	str_free(&f);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -405,7 +439,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
 		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : "type");
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : key == 'n' ? "nearest" : "type");
 	const char *ft = syntax_filetype(e->buf->path, NULL);
 	net = ft && !strcmp(ft, "cs");
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
@@ -429,6 +463,12 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		if (net) core_msg(e, "solution: %s  configuration: %s  startup: %s", P[cur].sln, t, *P[cur].target ? P[cur].target : "(unset)");
 		else core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
 		return 0;
+	}
+	if (!strcmp(sub, "nearest")) {
+		at = e->win->line;
+		if (net && !lsp_locs(e->buf->lsp, "textDocument/documentSymbol", 0, 0, nearest, e)) return 0;
+		core_msg(e, net ? "dotnet: no language server to find the test at the cursor" : "cmake: test at the cursor is C#'s");
+		return -1;
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
 	if (!net && !strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }

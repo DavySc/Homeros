@@ -185,3 +185,5 @@ lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_l
 lsp: workspace/symbol asked without the query~test TESTS=lsp_locs~~src/lsp/lsp.c~str_addq(&q, query, strlen(query));~str_addq(&q, query, 0);
 lsp: SPC s s takes the answer to a query asked from another file before~test TESTS=lsp_locs~~src/lsp/lsp.c~ || w != sym) { ask_free~) { ask_free
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
+lsp: a symbol's range ending inside a line leaves that line out~test TESTS=tools_cmake~~src/lsp/lsp.c~z.l + (z.c > 0)~z.l
+lsp: a symbol's lines are its name's~test TESTS=tools_cmake~~src/lsp/lsp.c~hits[n0].a = start_of(m, g).l~hits[n0].a = start_of(m, sel).l

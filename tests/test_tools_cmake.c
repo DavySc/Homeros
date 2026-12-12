@@ -109,6 +109,12 @@ int main(void)
 {
 	FILE *f = fopen("tests/test_tools_cmake.txt", "r");
 	CHECK(f != NULL);
+	/* csharp-ls's documentSymbol answer for s/tests/T.cs below (recorded,
+	   0.28.0), but Inner's range ends at its line's end, not at the next
+	   line's start, as other servers end a range */
+	char syms[PATH_MAX];
+	CHECK(realpath("tests/test_tools_cmake_cs.json", syms));
+	setenv("SYMS", syms, 1);
 	char tmp[] = "/tmp/tools_cmakeXXXXXX";
 	CHECK(mkdtemp(tmp) && realpath(tmp, T) && !chdir(T));
 	setenv("SHELL", "/bin/sh", 1);
@@ -470,6 +476,77 @@ int main(void)
 		if (strcmp(got[j], cs[i].want)) printf("C# %zu: %s\n   not %s\n", i, got[j], cs[i].want);
 		CHECK(!strcmp(got[j++], cs[i].want));
 	}
+	/* SPC m n, Visual Studio's Run Tests in a test method or class: the
+	   one the language server's symbols put the cursor in; through a
+	   stand-in server giving csharp-ls's answer for this file */
+	feed(":e x/a/A.cs\r mn");   /* opened before any server: none */
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "dotnet: no language server to find the test at the cursor"));
+	put("bin/csharp-ls", "#!/usr/bin/python3\nimport json, os, sys\ni, o = sys.stdin.buffer, sys.stdout.buffer\n"
+	    "while True:\n    n = 0\n    while (l := i.readline().strip()):\n        n = int(l.split(b':')[1]) if l.lower().startswith(b'content-length') else n\n"
+	    "    if not n: break\n    m = json.loads(i.read(n))\n    if 'id' not in m or 'method' not in m: continue\n"
+	    "    r = {'capabilities': {'documentSymbolProvider': True, 'textDocumentSync': 2}} if m['method'] == 'initialize' else "
+	    "json.load(open(os.environ['SYMS'])) if m['method'] == 'textDocument/documentSymbol' else None\n"
+	    "    b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': r}).encode()\n    o.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); o.flush()\n");
+	CHECK(!chmod("bin/csharp-ls", 0755));
+	put("s/tests/T.cs",
+	    "namespace Shop.Tests;\n"
+	    "\n"
+	    "public class CartTests\n"
+	    "{\n"
+	    "    [Fact]\n"
+	    "    public void Adds()\n"
+	    "    {\n"
+	    "        string s = \"x\";\n"
+	    "        Assert.Equal(1, s.Length);\n"
+	    "    }\n"
+	    "\n"
+	    "    [Theory]\n"
+	    "    [InlineData(2)]\n"
+	    "    public void Twice(int n)\n"
+	    "    {\n"
+	    "        Assert.Equal(n, n);\n"
+	    "    }\n"
+	    "\n"
+	    "    public class Nested\n"
+	    "    {\n"
+	    "        [Fact] public void Inner() { }\n"
+	    "    }\n"
+	    "}\n"
+	    );
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0) && e.buf->lsp);
+	static const struct { size_t line; const char *want; } at[] = {
+		{ 7, "FullyQualifiedName=Shop.Tests.CartTests.Adds" },
+		{ 4, "FullyQualifiedName=Shop.Tests.CartTests.Adds" },   /* its attribute's line: in its range */
+		{ 10, "FullyQualifiedName=Shop.Tests.CartTests.Twice" },   /* Adds's range ends where Twice's begins */
+		{ 15, "FullyQualifiedName=Shop.Tests.CartTests.Twice" },
+		{ 20, "FullyQualifiedName=Shop.Tests.CartTests+Nested.Inner" },
+		{ 3, "FullyQualifiedName~Shop.Tests.CartTests." },   /* the class: its own tests */
+		{ 18, "FullyQualifiedName~Shop.Tests.CartTests+Nested." },
+		{ 0, NULL },   /* the namespace alone */
+	};
+	for (size_t i = 0; i < sizeof at / sizeof *at; i++) {
+		e.msg[0] = 0;
+		core_goto(&e, at[i].line, 0);
+		feed(" mn");
+		char w[600];
+		snprintf(w, sizeof w, "$T/s|dotnet test $T/s/S.sln -c Release --filter %s", at[i].want ? at[i].want : "");
+		for (int k = 0; k < 500 && (at[i].want ? logged(got, 24) <= j : !e.msg[0]); k++) loop_once(10);
+		if (!at[i].want) { CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor")); continue; }
+		CHECK(logged(got, 24) > j);
+		if (strcmp(got[j], w)) printf("SPC m n at %zu: %s\n   not %s\n", at[i].line, got[j], w);
+		CHECK(!strcmp(got[j++], w));
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
+	}
+	e.msg[0] = 0;
+	core_goto(&e, 7, 0);
+	feed(" mn:e x/a/A.cs\r");   /* the answer comes to another buffer: not its symbols */
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor"));
+	e.msg[0] = 0;
+	feed(":e p/src/deep/x.cpp\r mn");
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
 	for (int i = 0; i < 10; i++) loop_once(10);
 	CHECK(logged(got, 24) == j);   /* nothing more ran: no file compiled alone */
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);

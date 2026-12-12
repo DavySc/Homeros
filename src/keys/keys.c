@@ -144,7 +144,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+build" }, { " ma", "C++: alternate source/header" }, { " mb", "select build type" }, { " md", "debug" },
-	{ " mg", "configure" }, { " mm", "build" }, { " mr", "run" }, { " mt", "select target" }, { " mT", "run tests" },
+	{ " mg", "configure" }, { " mm", "build" }, { " mr", "run" }, { " mt", "select target" }, { " mn", "run the test at the cursor" }, { " mT", "run tests" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */

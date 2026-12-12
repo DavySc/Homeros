@@ -980,7 +980,7 @@ static int asked(const char *method, LspRawFn fn, Ask *a)
 	return -1;
 }
 
-typedef struct { char *uri, *text; Pos p; } Hit;
+typedef struct { char *uri, *text; Pos p; size_t a, z; } Hit;
 static Hit *hits;
 static int nhits, caphits;
 
@@ -1010,7 +1010,7 @@ static void hit(char *uri, Pos p, char *text)
 		Hit *h = realloc(hits, (size_t)c * sizeof *h);
 		if (h) hits = h, caphits = c;
 	}
-	if (uri && nhits < caphits) hits[nhits++] = (Hit){ uri, text, p };
+	if (uri && nhits < caphits) hits[nhits++] = (Hit){ uri, text, p, 0, 0 };
 	else free(uri), free(text);
 }
 
@@ -1035,7 +1035,12 @@ static void symbols(const char *m, int arr, const char *uri)
 		         in ? " in " : "", in ? in : "", dep ? " (deprecated)" : "");
 		free(name); free(in);
 		if (loc >= 0) hit(str(m, json_get(m, tk, loc, "uri")), start_of(m, json_get(m, tk, loc, "range")), t.s);
-		else if (sel >= 0) hit(strdup(uri), start_of(m, sel), t.s);
+		else if (sel >= 0) {   /* DocumentSymbol: its range's lines kept */
+			int n0 = nhits, g = json_get(m, tk, e, "range");
+			Pos z = pos(m, json_get(m, tk, g, "end"));
+			hit(strdup(uri), start_of(m, sel), t.s);
+			if (nhits > n0) hits[n0].a = start_of(m, g).l, hits[n0].z = z.l + (z.c > 0);
+		}
 		else free(t.s);
 		symbols(m, json_get(m, tk, e, "children"), uri);
 	}
@@ -1271,7 +1276,7 @@ static void located(void *ctx, const char *m, size_t n)
 		free(at);
 		at = h->uri;
 		LspLoc *l = &v[nv++];
-		*l = (LspLoc){ f, h->text, h->p.l, 0, 0, 0 };
+		*l = (LspLoc){ f, h->text, h->p.l, 0, h->a, h->z };
 		if (h->p.l == (size_t)-1) continue;
 		const unsigned char *b = (const unsigned char *)"";
 		size_t len = 0;

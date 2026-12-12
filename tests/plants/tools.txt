@@ -267,3 +267,11 @@ dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~s
 dotnet: the build's end runs the program as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ cur = runp; net = *P[cur].sln != 0;~{ cur = runp;
 dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
 dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
+dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" : "~"~FullyQualifiedName%s%s%s", "~"
+dotnet: a nested class after '.', not '+'~test TESTS=tools_cmake~~src/tools/cmake.c~!f.n ? "" : cl && k ? "+" : "."~!f.n ? "" : "."
+dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~at < v[i].a || at >= v[i].z~at < v[i].a || at > v[i].z
+dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~at < v[i].a || at >= v[i].z~at < v[i].line || at >= v[i].z
+dotnet: test at the cursor reads another buffer's text~test TESTS=tools_cmake~~src/tools/cmake.c~ || strcmp(v[i].path, e->buf->full)) { meth = 0;~) { meth = 0;
+dotnet: a class's filter takes the classes beginning with its name~test TESTS=tools_cmake~~src/tools/cmake.c~f.s, meth ? "" : ".");~f.s, "");
+dotnet: a namespace's name only its last part~test TESTS=tools_cmake~~src/tools/cmake.c~w[j] == '_' || w[j] == '.' ||~w[j] == '_' ||
+dotnet: the namespace alone runs every test~test TESTS=tools_cmake~~src/tools/cmake.c~	if (k) {¶		Str c~	if (f.n) {¶		Str c

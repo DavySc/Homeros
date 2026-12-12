@@ -78,7 +78,9 @@ const char    *lsp_name(const LspDoc *d, int *work);
    the byte in it, and the text: the line's, or "[Kind] name" for a
    symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader).
    a, z: signature help's active parameter, bytes [a, z) of text (a == z:
-   none); 0 otherwise. */
+   none); a documentSymbol's range, the lines [a, z) it spans (its end's
+   line too when the end is past that line's start: test at the cursor
+   asks what holds it); 0 otherwise. */
 typedef struct { char *path, *text; size_t line, col, a, z; } LspLoc;
 /* n -1: no answer: an error (v->text says it as Neovim's handlers do,
    "server: code: message") or the server died (v NULL).  v is freed
