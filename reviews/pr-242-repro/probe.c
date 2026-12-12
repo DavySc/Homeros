@@ -23,6 +23,7 @@ int main(int argc, char **argv)
 	while (*k) {
 		int c;
 		if (!strncmp(k, "<Focus>", 7)) k += 7, keys_input(&e, KEY_FOCUS, 0), c = 0;   /* as main.c on focus lost */
+		else if (!strncmp(k, "<Edit>", 6)) k += 6, core_edit(&e, 0, 0, "\\", 1), c = 0;   /* a change from outside the keys: a '\' at the start */
 		else c = test_key(&k), feed(c, pend && *k);
 	}
 	size_t n = text_len(e.buf->text);
