@@ -403,6 +403,9 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	   would find no project there */
 	char r[PATH_MAX];
 	file_stdpath(r, sizeof r, 1, "/csharp/");
+#ifdef _WIN32
+	for (char *p = r; *p; p++) if (*p == '\\') *p = '/';   /* as abs */
+#endif
 	if (ok && !strncmp(abs, r, strlen(r))) return NULL;
 	if (ok) file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
