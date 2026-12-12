@@ -16,8 +16,10 @@ struct Buf;
 /* F5 runs the selection or, with none, the whole buffer (SSMS; GO splits
    SQL Server scripts as sqlcmd does); Alt+Break, or Ctrl-C while it
    runs, cancels the run.  Enter on an error's line in the results jumps
-   to the query line it names (SSMS's double-click on the error).  Only in
-   a .sql buffer or its results: 1 taken, 0 not. */
+   to the query line it names (SSMS's double-click on the error).  K in
+   Normal mode describes the object the cursor is on, or the selection, in
+   the results (SSMS's Alt+F1: sp_help; on PostgreSQL its sets from the
+   catalog).  Only in a .sql buffer or its results: 1 taken, 0 not. */
 int  sql_key(struct Editor *e, int key);
 /* SPC r: the current SQL buffer's results split opens or closes.  0 ok,
    -1 msg set. */
