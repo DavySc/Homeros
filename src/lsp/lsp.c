@@ -305,7 +305,9 @@ static void start(Srv *s)
 	        "\"signatureHelp\":{\"signatureInformation\":{\"activeParameterSupport\":true,\"parameterInformation\":{\"labelOffsetSupport\":true}}},"
 	        "\"rename\":{},\"codeAction\":{\"isPreferredSupport\":true,\"codeActionLiteralSupport\":{\"codeActionKind\":{\"valueSet\":"
 	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
-	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
+	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true},"
+	        /* csharp-ls: framework code's definitions as csharp:/ URIs (none without, measured with 0.28.0) */
+	        "\"experimental\":{\"csharp\":{\"metadataUris\":true}}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
 	str_lit(&o, "}}");
 	frame(s, 1);
@@ -397,7 +399,11 @@ LspDoc *lsp_open(const char *path, const Text *t)
 #ifdef _WIN32
 	for (char *p = abs; ok && *p; p++) if (*p == '\\') *p = '/';   /* a URI has '/' */
 #endif
+	/* framework code gd wrote (decompiled()): no server of its own, which
+	   would find no project there */
 	char r[PATH_MAX];
+	file_stdpath(r, sizeof r, 1, "/csharp/");
+	if (ok && !strncmp(abs, r, strlen(r))) return NULL;
 	if (ok) file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
@@ -957,6 +963,8 @@ typedef struct {
 	                           3 workspace symbols, the last asked only, as a hover */
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
 	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+	char *first, *meta, *file;   /* the answer naming csharp:/ URI meta, and the file its source went to ("" none) */
+	size_t nfirst;
 } Ask;
 static const Ask *sym;   /* the last workspace/symbol asked, from any file, while it waits */
 
@@ -968,7 +976,7 @@ static Ask *ask(const LspDoc *d, void *ctx)
 	return a;
 }
 
-static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a); }
+static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a->first); free(a->meta); free(a->file); free(a); }
 
 /* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
    keeps the version it was sent at */
@@ -1198,6 +1206,31 @@ static char *failed(const char *m, const char *uri)
 	return t.s;
 }
 
+static void located(void *ctx, const char *m, size_t n);
+
+/* csharp/metadata's answer for w->meta: its source as
+   stdpath("state")/csharp/<assembly>/<symbol>.cs, then the first answer
+   read again */
+static void decompiled(void *ctx, const char *m, size_t n)
+{
+	Ask *w = ctx;
+	int r = m && json_parse(m, n, &tk, &ntk) >= 0 ? json_get(m, tk, 0, "result") : -1;
+	char *as = str(m, json_get(m, tk, r, "assemblyName")), *sy = str(m, json_get(m, tk, r, "symbolName")), *src = str(m, json_get(m, tk, r, "source"));
+	char f[PATH_MAX] = "", name[600];
+	FILE *o = NULL;
+	if (as && sy && src && snprintf(name, sizeof name, "/csharp/%.250s/%.250s.cs", as, sy) > 0) {
+		file_stdpath(f, sizeof f, 1, name);
+		file_mkdirs(f);
+		o = fopen(f, "wb");
+	}
+	if (!o || fputs(src, o) < 0) *f = 0;
+	if (o && fclose(o)) *f = 0;
+	w->file = strdup(f);
+	free(as); free(sy); free(src);
+	if (w->file) located(w, w->first, w->nfirst);
+	else w->loc(w->ctx, NULL, -1), ask_free(w);
+}
+
 static void located(void *ctx, const char *m, size_t n)
 {
 	Ask *w = ctx;
@@ -1253,6 +1286,25 @@ static void located(void *ctx, const char *m, size_t n)
 		/* locations_to_items(): by URI, then position; symbols as given,
 		   and a tag's (vim.lsp.tagfunc's) */
 		if (!sym && w->sort && nhits > 1) qsort(hits, (size_t)nhits, sizeof *hits, hitcmp);
+		/* framework code (csharp-ls's csharp:/ URIs): the first such
+		   file's decompiled source, from csharp/metadata, written to the
+		   state directory, then its places named in that file
+		   (csharpls-extended-lsp.nvim shows it in a buffer of the URI's
+		   name); the others none */
+		for (int i = 0; i < nhits && !w->calls; i++) {
+			if (strncmp(hits[i].uri, "csharp:/", 8)) continue;
+			if (w->file) {
+				if (*w->file && !strcmp(hits[i].uri, w->meta)) free(hits[i].uri), hits[i].uri = uri(w->file);
+				continue;
+			}
+			if (!(w->meta = strdup(hits[i].uri)) || !(w->first = malloc(n))) break;
+			memcpy(w->first, m, n), w->nfirst = n;
+			for (int k = 0; k < nhits; k++) free(hits[k].uri), free(hits[k].text);
+			q.n = 0;
+			str_lit(&q, "{\"textDocument\":{\"uri\":\""); str_addq(&q, w->meta, strlen(w->meta)); str_lit(&q, "\"}}");
+			if (asked("csharp/metadata", decompiled, w)) w->loc(w->ctx, NULL, -1);   /* the server is gone */
+			return;
+		}
 		v = calloc((size_t)nhits + 1, sizeof *v);
 		nv = v ? 0 : -1;
 	}

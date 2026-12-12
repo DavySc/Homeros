@@ -89,7 +89,10 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
 /* method's answer about byte pos of d's text (textDocument/definition,
    references, implementation, typeDefinition; documentSymbol about the
    file; clangd's textDocument/switchSourceHeader): locations sorted by
-   file and position as Neovim sorts them; symbols in the server's order,
+   file and position as Neovim sorts them (csharp-ls's framework code,
+   csharp:/ URIs: the first one's decompiled source, from csharp/metadata,
+   written to stdpath("state")/csharp/<assembly>/<symbol>.cs, its places
+   there, the others none); symbols in the server's order,
    their children after them; tag: places in the server's order, as
    vim.lsp.tagfunc takes them for C-]; references only from a list.  A
    file's lines come from its open document, else from the file (none if

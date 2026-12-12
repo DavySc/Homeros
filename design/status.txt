@@ -97,7 +97,7 @@ F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on W
 F5.3 | partial | SQL | | SSMS's F5 and grid; no statement objects or K object info
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
-F5.7 | partial | C# and .NET | | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor; no debugger or framework code on gd
+F5.7 | partial | C# and .NET | | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor, gd into framework code (decompiled); no debugger
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode

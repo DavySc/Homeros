@@ -187,3 +187,8 @@ lsp: SPC s s takes the answer to a query asked from another file before~test TES
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
 lsp: a symbol's range ending inside a line leaves that line out~test TESTS=tools_cmake~~src/lsp/lsp.c~z.l + (z.c > 0)~z.l
 lsp: a symbol's lines are its name's~test TESTS=tools_cmake~~src/lsp/lsp.c~hits[n0].a = start_of(m, g).l~hits[n0].a = start_of(m, sel).l
+lsp: framework code's definitions not asked as csharp:/ URIs~test TESTS=tools_cmake~~src/lsp/lsp.c~\"experimental\":{\"csharp\":{\"metadataUris\":true}}~\"experimental\":{}
+lsp: a csharp:/ place not moved to the decompiled file~test TESTS=tools_cmake~~src/lsp/lsp.c~if (*w->file && !strcmp(hits[i].uri, w->meta)) free~if (0) free
+lsp: the decompiled file gets a server of its own~test TESTS=tools_cmake~~src/lsp/lsp.c~	if (ok && !strncmp(abs, r, strlen(r))) return NULL;¶~
+lsp: the first answer kept after csharp/metadata leaks~test TESTS=tools_cmake~~src/lsp/lsp.c~free(a->uri); free(a->first);~free(a->uri);
+lsp: the decompiled source not written~test TESTS=tools_cmake~~src/lsp/lsp.c~	if (!o || fputs(src, o) < 0) *f = 0;~	if (!o) *f = 0;

@@ -109,12 +109,8 @@ int main(void)
 {
 	FILE *f = fopen("tests/test_tools_cmake.txt", "r");
 	CHECK(f != NULL);
-	/* csharp-ls's documentSymbol answer for s/tests/T.cs below (recorded,
-	   0.28.0), but Inner's range ends at its line's end, not at the next
-	   line's start, as other servers end a range */
-	char syms[PATH_MAX];
-	CHECK(realpath("tests/test_tools_cmake_cs.json", syms));
-	setenv("SYMS", syms, 1);
+	char csls[PATH_MAX];   /* the stand-in csharp-ls */
+	CHECK(realpath("tests/test_tools_cmake_csls.py", csls));
 	char tmp[] = "/tmp/tools_cmakeXXXXXX";
 	CHECK(mkdtemp(tmp) && realpath(tmp, T) && !chdir(T));
 	setenv("SHELL", "/bin/sh", 1);
@@ -478,17 +474,15 @@ int main(void)
 	}
 	/* SPC m n, Visual Studio's Run Tests in a test method or class: the
 	   one the language server's symbols put the cursor in; through a
-	   stand-in server giving csharp-ls's answer for this file */
+	   stand-in server giving csharp-ls's answer for this file
+	   (tests/test_tools_cmake_cs.json, recorded with 0.28.0, but Inner's
+	   range ends at its line's end, not at the next line's start, as other
+	   servers end a range) */
 	feed(":e x/a/A.cs\r mn");   /* opened before any server: none */
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
 	CHECK(!strcmp(e.msg, "dotnet: no language server to find the test at the cursor"));
-	put("bin/csharp-ls", "#!/usr/bin/python3\nimport json, os, sys\ni, o = sys.stdin.buffer, sys.stdout.buffer\n"
-	    "while True:\n    n = 0\n    while (l := i.readline().strip()):\n        n = int(l.split(b':')[1]) if l.lower().startswith(b'content-length') else n\n"
-	    "    if not n: break\n    m = json.loads(i.read(n))\n    if 'id' not in m or 'method' not in m: continue\n"
-	    "    r = {'capabilities': {'documentSymbolProvider': True, 'textDocumentSync': 2}} if m['method'] == 'initialize' else "
-	    "json.load(open(os.environ['SYMS'])) if m['method'] == 'textDocument/documentSymbol' else None\n"
-	    "    b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': r}).encode()\n    o.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); o.flush()\n");
-	CHECK(!chmod("bin/csharp-ls", 0755));
+	snprintf(path, sizeof path, "%s/bin/csharp-ls", T);
+	CHECK(!symlink(csls, path));
 	put("s/tests/T.cs",
 	    "namespace Shop.Tests;\n"
 	    "\n"
@@ -543,6 +537,17 @@ int main(void)
 	feed(" mn:e x/a/A.cs\r");   /* the answer comes to another buffer: not its symbols */
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
 	CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor"));
+	e.msg[0] = 0;
+	/* gd into framework code: the decompiled source csharp/metadata
+	   answers, written to the state directory, with no server of its own */
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
+	core_goto(&e, 7, 9);
+	e.msg[0] = 0;
+	feed("gd");
+	snprintf(path, sizeof path, "%s/homeros/csharp/System.Runtime/System.String.cs", T);
+	for (int k = 0; k < 500 && strcmp(e.buf->full, path); k++) loop_once(10);
+	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
+	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
 	e.msg[0] = 0;
 	feed(":e p/src/deep/x.cpp\r mn");
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
