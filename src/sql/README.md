@@ -204,6 +204,18 @@ is not a relation, so K on one says so; a `#temp` table is `sp_help`'s
 only in tempdb. Enter on such an error stays: its place is in K's query or
 in `sp_help`, not in yours. Elsewhere K stays the language server's hover.
 
+gd (and CTRL-]) on a procedure, function or view (the same name as K's)
+opens its definition from the server in a `.sql` buffer of its own, as
+SSMS's Modify: on the query's own connection and database, named for the
+object (`dbo.[My proc]` is `dbo.My proc.sql`) beside the query, not yet
+written. SQL Server's text (`object_definition`) gets `CREATE OR ALTER`
+for its `CREATE`, so F5 in it applies an edit; PostgreSQL's
+`pg_get_functiondef` is `CREATE OR REPLACE` already, and a view gets
+`CREATE OR REPLACE VIEW .. AS` before `pg_get_viewdef`. A buffer or file of
+that name already there is opened as it is, not replaced. A name the
+server has no text for (a table, an overloaded PostgreSQL function, an
+encrypted procedure) says so; the results are left as they were.
+
 An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
 ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
 status line, and `:Connect` (and the picker), `:Disconnect` and quitting
