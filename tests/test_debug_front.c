@@ -402,6 +402,34 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
+	/* while the answers come, F9 and :Break change the breakpoints: the run goes with them as F5 found them (review of
+	   PR 243, A and B). A: line 2's, with a condition, taken away before its answer */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if i == 1") == 0 && t_debug_key(&e, KEY_F5) && t_debug_key(&e, KEY_F9) && nbp == 1);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + 2 + 2 * 7 && !memcmp((const char *)more() + 32, "\0\0i == 1\0i == 1\0", 16));
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	/* B: line 4's answer fills all but a few bytes of the run, then it gets the longest condition before line 2's */
+	static uint64_t filling[(sizeof run.m.at - 2 * 9) / 9];
+	for (size_t i = 0; i < sizeof filling / 8; i++) filling[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, filling, sizeof filling);
+	memset(longer, 'v', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, longer) == 0 && t_debug_sign(e.buf, 3) == 3);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	CHECK(command() == SESSION_RUN && got.c.count == sizeof filling / 8 + 2 && got_n == sizeof got.c + 9 * got.c.count);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
 
 	/* 4 */
 	stop(TARGET_EXIT, 3);

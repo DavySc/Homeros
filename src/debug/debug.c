@@ -45,6 +45,7 @@ static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint6
 enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings: 9 bytes each fit in a run, 8 in an ask */
 static uint8_t of[sizeof run.m.at / 9];
 static size_t used;
+static char conds[BREAKPOINTS][VIEW_TEXT];   /* the run's conditions as go() found them: F9 and :Break change bp[] while the answers come */
 static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the event last taken, with its answer */
 /* The windows (Visual Studio's debugging layout has them below the code): one buffer, numbered pane, 0 before the first
    stop.  The stop's frames and the one looked at (Call Stack's Switch To Frame; a stop looks at the innermost again); for
@@ -117,7 +118,7 @@ static void ask_line(const char *path, size_t line, uint32_t tag)
 }
 
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
-static const char *cond(uint32_t i) { return i < ahead || !bp[of[i]].cond ? "" : bp[of[i]].cond; }
+static const char *cond(uint32_t i) { return i < ahead ? "" : conds[of[i]]; }
 
 /* The run, once all its addresses are in: each address's condition after them */
 static void send_run(void)
@@ -134,6 +135,7 @@ static void go(void)
 {
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
 	used = 9 * (size_t)ahead;
+	for (int i = 0; i < nbp; i += 1) snprintf(conds[i], VIEW_TEXT, "%s", bp[i].cond ? bp[i].cond : "");
 	if (!(asks = nbp)) send_run();
 	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].line, (uint32_t)i);
 	forget(&at.path);
@@ -361,7 +363,7 @@ static void woke(void *ctx, int fd)
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
 			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 		} else {   /* a breakpoint's addresses, as many as fit with their conditions: the run goes once all are in */
-			size_t each = 9 + strlen(bp[ev->tag].cond ? bp[ev->tag].cond : ""), room = (sizeof run.m.at - used) / each;
+			size_t each = 9 + strlen(conds[ev->tag]), room = (sizeof run.m.at - used) / each;
 			uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
 			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
 			run.m.c.count += k, used += each * k;
