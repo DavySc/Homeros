@@ -1354,3 +1354,5 @@ keys: :Memory is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c
 debug front: Memory 1 kept through a stop with no frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	mem.ok = 0;¶	fill(e);~	fill(e);
 debug editor: Memory 1's bytes read from the address's place (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(mem.b, (const char *)(ev + 1) + 8, mem.n);~memcpy(mem.b, (const char *)(ev + 1), mem.n);
 debug front: a condition of VIEW_TEXT bytes taken, its 0 past the end (PR 243's review, R10) (test_debug_front part 8)~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(x) >= VIEW_TEXT) {~	if (strlen(x) > VIEW_TEXT) {
+debug session: a record read without its bounds (PR 244's review, S7) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~if ((size_t)(end - at) < sizeof(SessionBreak) || !(say~if (!(say
+debug session: a run with fewer than 9 bytes an address taken (PR 244's review, S8) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~c.count <= (n - sizeof c) / 9) {~c.count <= (n - sizeof c) / 8) {
