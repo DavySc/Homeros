@@ -1232,7 +1232,7 @@ debug front: a stop without a frame leaves the count of rows past them (test_deb
 debug front: empty tables keep the count of rows past them (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;~	table[0].n = table[1].n = 0;
 debug front: a stop that comes after Shift+F5 counts (test_debug_front, DebugLook.tla "stopafterquit")~test TESTS=debug_front~~src/debug/debug.c~	if (state == ENDING) return;   /* sent before~	if (0) return;   /* sent before
 debug eval: every row with a value has one part (zoo_check, PR 204)~win WIN=debug STEP=eval~~src/debug/engine/ask.c~to[i].parts = v.kind ? view_parts(eval_shape(v.type)) : 0;~to[i].parts = v.kind != 0;
-debug editor: Run To Cursor runs without the cursor's line (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~ahead = k, start_run(ENGINE_RUN);~ahead = 0, start_run(ENGINE_RUN);
+debug editor: Run To Cursor runs without the cursor's line (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~ahead = k, start_run(e, ENGINE_RUN);~ahead = 0, start_run(e, ENGINE_RUN);
 debug editor: Run To Cursor's stop called a breakpoint (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (cursor && !other) said[0] = 0;~	if (0) said[0] = 0;
 debug editor: a breakpoint on the cursor's line not called one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~*(i < ahead ? &cursor : &other) = 1;~*(i < ahead + 64 ? &cursor : &other) = 1;
 debug editor: Set Next Statement runs instead (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~placing = key == KEY_C_F10 ? 1 : 2,~placing = 1,
@@ -1307,3 +1307,28 @@ debug front: Run To Cursor's places not bounded by the room the breakpoints leav
 debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~strtoull(x, &end, 10) : 0;~(unsigned long long)(uint32_t)strtoull(x, &end, 10) : 0;
 debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
+debug front: K's value shown while it runs (test_debug_front part 10, DebugLook tipnostate)~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r~if (ev->answer < 8 + sizeof r
+debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
+debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
+debug front: K's value shown in another buffer (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->buf->nr != tip.nr~
+debug front: K's value shown after a stop's frames came in (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || frames_in != tip.frames) continue;~) continue;
+debug front: a run leaves K's float (test_debug_front part 10, DebugLook tipkept)~test TESTS=debug_front~~src/debug/debug.c~core_float(e, NULL, 0, 0, NULL), how = h~(void)e, how = h
+debug front: a stop's frames leave K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~frames_in += 1, core_float(e, NULL, 0, 0, NULL);~frames_in += 1;
+debug front: Shift+F5 leaves K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, "debug: ended");¶		core_float(e, NULL, 0, 0, NULL);~		core_msg(e, "debug: ended");
+debug front: a K while one is out asks again (test_debug_front part 10, DebugLook OneTip)~test TESTS=debug_front~~src/debug/debug.c~		if (!tip.out) {~		if (1) {
+debug front: K asks at the innermost frame, not the one looked at (test_debug_front part 6)~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .roots = ASK_TEXTS, .most = 1~.frame = 0, .roots = ASK_TEXTS, .most = 1
+debug front: K without its file check (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~e->mode == MODE_NORMAL && e->buf->path && under(~e->mode == MODE_NORMAL && under(
+debug front: K taken while it runs (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (key == 'K' && state == STOPPED~if (key == 'K' && state != NONE
+debug front: K's name without what it is a member of by . (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (a && t[a - 1] == '.') q = a - 1;~if (0) q = a - 1;
+debug front: K's name without what it points at by -> (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~else if (a > 1 && t[a - 2] == '-' && t[a - 1] == '>') q = a - 2;~else if (0) q = a - 2;
+debug front: K's name without its [...]s (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~while (q && t[q - 1] == ']') {~while (0) {
+debug front: K's [...] taken to the name inside it (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~while (q && d);~while (q && d > 1);
+debug front: K's name taken past what is no name (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (!q || !NAMED(q - 1)) break;~if (!q) break;
+debug front: K off a name asks (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (c >= len || !NAMED(c)) return 0;~if (c >= len) return 0;
+debug front: K's name cut at the cursor (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~for (z = c; z < len && NAMED(z); z += 1) {}~z = c + 1;
+debug front: K without the Visual area (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~	if (e->ks.visual) {¶		core_visual(e, &a, &z);~	if (0) {¶		core_visual(e, &a, &z);
+debug front: K asks for every row (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~.roots = ASK_TEXTS, .most = 1, .tag = TIP~.roots = ASK_TEXTS, .most = ASK_MOST, .tag = TIP
+debug editor: K's value from the wrong part of the answer (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(&r, (const char *)(ev + 1) + 8, sizeof r);~memcpy(&r, (const char *)(ev + 1), sizeof r);
+specs: DebugLook showing K's value whatever the program does~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnostate"
+specs: DebugLook showing K's value wherever the cursor is~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnoplace"
+specs: DebugLook keeping K's value through a run~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipkept"

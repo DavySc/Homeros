@@ -30,6 +30,7 @@
       without a name or a line, a module's directory, the 40 and 60 column
       caps, the keys in Visual and insert mode, a read-only buffer.
    8. (before 4) :Break if: a condition sent with its breakpoint's addresses.
+  10. (before 4) K at a stop: the value under the cursor in a float (Visual Studio's DataTip).
    7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
       asked and run, and their answers taken only while the program still
       stands still (design/specs/DebugLook.tla, Cursor).
@@ -135,6 +136,33 @@ static void frame(const char *path, uint32_t l)
 	snprintf(f.file, sizeof f.file, "%s", path);
 	stack(&f, 1);
 	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+}
+/* K's ask: the expression x at the frame looked at, alone, no row open (part 10) */
+static void tip_asked(const char *x)
+{
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	const View *v = (const View *)(q + 1);
+	CHECK(q->kind == ASK_ROWS && q->thread == 7 && q->frame == cur && q->roots == ASK_TEXTS && q->most == 1 && q->tag == TIP && !v->count);
+	CHECK(!strcmp((const char *)(v + 1), x) && got_n == sizeof got.c + sizeof *q + sizeof *v + strlen(x) + 1);
+}
+/* its answer: one row of all one, x with the value */
+static void tip_answer(const char *x, const char *value)
+{
+	static union { uint64_t align[1 + sizeof(AskRow) / 8]; char b[8 + sizeof(AskRow)]; } m;
+	AskRow r = {.parts = 1};
+	snprintf(r.row.text, sizeof r.row.text, "%s", x), snprintf(r.value, sizeof r.value, "%s", value);
+	memcpy(m.b, &(uint64_t){1}, 8), memcpy(m.b + 8, &r, sizeof r);
+	event((SessionEvent){.asked = true, .tag = TIP}, m.b, sizeof m.b);
+}
+/* the float at the cursor holds want (NULL: there is none) */
+static int floats(const Editor *e, const char *want)
+{
+	char b[512];
+	if (!e->pop || !want) return !e->pop == !want;
+	b[text_read(e->pop->buf->text, 0, b, sizeof b - 1)] = 0;
+	if (strncmp(b, want, strlen(want))) printf("the float holds:\n%s\n", b);
+	return !strncmp(b, want, strlen(want));
 }
 /* buffer nr (the windows', Output) holds `want` whole (exact) or as a part */
 static int holds(Editor *e, int nr, const char *want, int exact)
@@ -552,6 +580,80 @@ int main(void)
 		CHECK(t_debug_key(&e, KEY_F9));
 	}
 	CHECK(nbp == 2 && !core_edit_file(&e, "f.c", 0));
+	/* 10: K at a stop: the value under the cursor in a float there (Visual Studio's DataTip): the name with what it is a
+	   member of, or the Visual area; one ask out; its answer shown only where it was asked, while it stands still, at those
+	   frames, and a run, Shift+F5 and a stop's frames close it (DebugLook.tla, TipNow) */
+	CHECK(!system("printf 'p->q.r[i + 1].s = a.b;\\nx[2][k]->y zz ]].w (u).v\\n' > h.c") && !core_edit_file(&e, "h.c", 0));
+	static const struct { size_t l, c; const char *x; } names[] = {{0, 14, "p->q.r[i + 1].s"}, {0, 5, "p->q.r"}, {0, 0, "p"}, {0, 1, NULL}, {0, 7, "i"},
+		{0, 20, "a.b"}, {0, 18, "a"}, {0, 15, NULL}, {1, 9, "x[2][k]->y"}, {1, 10, NULL}, {1, 11, "zz"}, {1, 17, "w"}, {1, 23, "v"}, {1, 21, NULL}};
+	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
+		core_goto(&e, names[i].l, names[i].c);
+		CHECK(t_debug_key(&e, 'K') == !!names[i].x);
+		if (!names[i].x) { CHECK(command() == (uint32_t)-1); continue; }
+		tip_asked(names[i].x), tip_answer(names[i].x, "5");
+		char want[64];
+		snprintf(want, sizeof want, "%s = 5", names[i].x);
+		CHECK(floats(&e, want));
+	}
+	core_goto(&e, 1, 0), keys_feed(&e, 'v', 0), keys_feed(&e, 'l', 0), keys_feed(&e, 'l', 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("x[2"), tip_answer("x[2", "?");
+	CHECK(floats(&e, "x[2 = ?"));
+	keys_feed(&e, KEY_ESC, 0);
+	/* a K while one is out asks nothing; moved meanwhile, or a stop's frames in meanwhile, its answer shows nothing */
+	core_float(&e, NULL, 0, 0, NULL), core_goto(&e, 0, 14);
+	CHECK(t_debug_key(&e, 'K') && t_debug_key(&e, 'K'));
+	tip_asked("p->q.r[i + 1].s");
+	CHECK(command() == (uint32_t)-1);
+	tip_answer("p->q.r[i + 1].s", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));
+	core_goto(&e, 0, 5);
+	CHECK(t_debug_key(&e, 'K'));
+	core_goto(&e, 0, 14);
+	tip_asked("p->q.r"), tip_answer("p->q.r", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));   /* the float as it was (core_float closes it at the next redraw) */
+	core_goto(&e, 0, 7);
+	CHECK(t_debug_key(&e, 'K'));
+	core_goto(&e, 1, 7);
+	tip_asked("i"), tip_answer("i", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, 'K') && !core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 0, 0);
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5") && !core_edit_file(&e, "h.c", 0));
+	core_float(&e, NULL, 0, 0, NULL), core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p");
+	event((SessionEvent){.asked = true, .tag = STACK}, &(AskFrame){.addr = 0x1000, .line = 1, .file = "h.c"}, sizeof(AskFrame));
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(e.win->line == 0 && e.win->col == 0 && !strcmp(e.buf->path, "h.c"));
+	tip_answer("p", "5");
+	CHECK(floats(&e, NULL));
+	/* a stop's frames close it */
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p = 5"));
+	event((SessionEvent){.asked = true, .tag = STACK}, &(AskFrame){.addr = 0x1000, .line = 1, .file = "h.c"}, sizeof(AskFrame));
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(floats(&e, NULL));
+	/* a run closes it, and an answer that comes while it runs shows nothing */
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p = 5") && t_debug_key(&e, 'K') && t_debug_key(&e, KEY_F10) && floats(&e, NULL));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, NULL) && !t_debug_key(&e, 'K'));   /* K while it runs: the language server's */
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	CHECK(command() == SESSION_RUN && command() == (uint32_t)-1);
+	stop(TARGET_STEP, 0);
+	frame(path, 3);
+	/* nor in a buffer without a file (the windows', Output) */
+	CHECK(!core_edit_file(&e, "h.c", 0));
+	char *file = e.buf->path;
+	e.buf->path = NULL;
+	CHECK(!t_debug_key(&e, 'K') && command() == (uint32_t)-1);
+	e.buf->path = file;
+	CHECK(!core_edit_file(&e, "f.c", 0));
 	/* a message's breakpoint taken away and its rule too; line 4's again first, so the order is as before */
 	core_goto(&e, 2, 0);
 	CHECK(t_debug_break(&e, "log") == 0 && bp[1].id && !bp[1].say && t_debug_break(&e, "log again") == 0 && t_debug_key(&e, KEY_F9) && nbp == 1);   /* F9 takes its message too */
@@ -583,7 +685,8 @@ int main(void)
 	stop(TARGET_MODULE, 0);
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
-	CHECK(t_debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
+	core_float(&e, "hover", 5, 0, NULL);
+	CHECK(t_debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended") && floats(&e, NULL));   /* what K showed goes (part 10) */
 	CHECK(command() == SESSION_QUIT && t_debug_key(&e, KEY_F10) && command() == (uint32_t)-1);   /* ending: the keys send nothing */
 	stop(TARGET_TRAP, 0);   /* a stop sent before the quit was taken does not count: nothing asked, the keys still dead */
 	CHECK(state == ENDING && command() == (uint32_t)-1 && t_debug_key(&e, KEY_F10) && command() == (uint32_t)-1);
@@ -632,6 +735,10 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_ENTER) && e.buf->nr != pane && core_buf_shown(&e, pane) && e.buf->path && !strcmp(e.buf->path, "f.c") && e.win->line == 1 && t_debug_sign(e.buf, 1) == 2 && t_debug_sign(e.buf, 3) == 1);
 	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, NULL, NULL, 0, 0);
 	CHECK(shows(&e, "  prog.exe!inner() Line 4\n\xe2\x86\x92 prog.exe!main() Line 2\n", 0));
+	CHECK(t_debug_key(&e, 'K'));   /* K at the frame looked at (part 10) */
+	tip_asked("B"), tip_answer("B", "2");
+	CHECK(floats(&e, "B = 2"));
+	core_float(&e, NULL, 0, 0, NULL);
 	/* :Watch: an expression too long, then p.b (at the frame looked at) */
 	char along[VIEW_TEXT + 1];
 	memset(along, 'x', VIEW_TEXT), along[VIEW_TEXT] = 0;
@@ -792,6 +899,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log; K at a stop\n");
 	return 0;
 }

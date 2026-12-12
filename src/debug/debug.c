@@ -16,6 +16,7 @@
 #include "tools.h"
 #include "engine/ask.h"
 #include "engine/session.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,7 +28,7 @@
 #include <sys/eventfd.h>
 #endif
 
-enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, STACK, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, the stack of a stop, a table's rows */
+enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
 enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
 enum { WATCHES = 32 };
 
@@ -36,6 +37,9 @@ static int state, wakefd = -1, loader, asks;
 static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
 static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
+/* K's ask out (DebugLook.tla, Tip); where it was typed, and at which of the stops' frames: its answer shows only there */
+static struct Tip { int out, nr; size_t line, col; uint32_t frames; } tip;
+static uint32_t frames_in;
 /* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
    not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line) */
 static struct { char *path, *cond, *say; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
@@ -154,7 +158,7 @@ static void go(void)
 	forget(&at.path);
 }
 
-static void start_run(uint32_t h) { how = h, state = BUSY, go(); }
+static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(); }   /* what K showed goes (DebugLook.tla, TipNow) */
 
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
@@ -262,6 +266,7 @@ static void empty(Editor *e)
 static void framed(Editor *e, const void *answer, uint32_t n)
 {
 	nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;
+	frames_in += 1, core_float(e, NULL, 0, 0, NULL);
 	memcpy(frames, answer, nframes * sizeof *frames);
 	stood(e, nframes ? frames : NULL);
 	show(e, &pane);
@@ -326,7 +331,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 	/* the loader's breakpoint is the program's own, first (knowledge base 02): Visual Studio runs on past it, and from the start */
 	if (t->kind == TARGET_MODULE || (t->kind == TARGET_BREAK && loader == 1)) {
 		loader -= 1;
-		start_run(ENGINE_RUN);
+		start_run(e, ENGINE_RUN);
 		return;
 	}
 	loader = 0, state = STOPPED;
@@ -379,8 +384,15 @@ static void woke(void *ctx, int fd)
 			placing = 0;
 			if (state != STOPPED) continue;
 			if (!k) core_msg(e, "debug: no code at this line");
-			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
+			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(e, ENGINE_RUN);
 			else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
+		} else if (ev->tag == TIP) {   /* K's value: shown, unless it runs, or the cursor or the frames moved meanwhile (DebugLook.tla, TipNow) */
+			AskRow r;
+			char t[sizeof r.row.text + sizeof r.value + 4];
+			tip.out = 0;
+			if (state != STOPPED || ev->answer < 8 + sizeof r || e->buf->nr != tip.nr || e->win->line != tip.line || e->win->col != tip.col || frames_in != tip.frames) continue;
+			memcpy(&r, (const char *)(ev + 1) + 8, sizeof r);
+			core_float(e, t, (size_t)snprintf(t, sizeof t, "%s = %s", r.row.text, r.value), 0, NULL);
 		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
 			if (state != STOPPED) continue;
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
@@ -424,6 +436,36 @@ int debug_start(Editor *e, const char *cmdline)
 }
 
 /* F9: a breakpoint on the cursor's line, or none again (Visual Studio's Toggle Breakpoint); it goes with the next run */
+/* What K shows at a stop, into x: the Visual area, or the C name under the cursor with what it is a member of (at c in
+   a->b[i].c: a->b[i].c; at b: a->b), as Visual Studio's DataTip takes it; its length (0: none), less than VIEW_TEXT */
+static size_t under(Editor *e, char *x)
+{
+	size_t len, a, z, c = e->win->col;
+	if (e->ks.visual) {
+		core_visual(e, &a, &z);
+		return x[a = text_read(e->buf->text, a, x, z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1)] = 0, a;
+	}
+	const unsigned char *t = core_line(e, e->win->line, &len);
+#define NAMED(k) (isalnum(t[k]) || t[k] == '_')
+	if (c >= len || !NAMED(c)) return 0;
+	for (z = c; z < len && NAMED(z); z += 1) {}
+	for (a = c; a && NAMED(a - 1); a -= 1) {}
+	for (size_t q;; a = q) {   /* . or -> with the name before it, and that name's [...]s */
+		if (a && t[a - 1] == '.') q = a - 1;
+		else if (a > 1 && t[a - 2] == '-' && t[a - 1] == '>') q = a - 2;
+		else break;
+		while (q && t[q - 1] == ']') {   /* back to its [ (none: q comes to 0) */
+			int d = 0;
+			do d += (t[q - 1] == ']') - (t[q - 1] == '['), q -= 1; while (q && d);
+		}
+		if (!q || !NAMED(q - 1)) break;
+		while (q && NAMED(q - 1)) q -= 1;
+	}
+#undef NAMED
+	z = z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1;
+	return memcpy(x, t + a, z), x[z] = 0, z;
+}
+
 static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
 
 /* The cursor's line's breakpoint; nbp: none */
@@ -449,6 +491,16 @@ int debug_key(Editor *e, int key)
 {
 	static const struct { int key; uint32_t how; } runs[] = {{KEY_F5, ENGINE_RUN}, {KEY_F10, ENGINE_STEP_OVER_LINE}, {KEY_F11, ENGINE_STEP_INTO_LINE}, {KEY_S_F11, ENGINE_STEP_OUT}};
 	if (key == KEY_F9) return toggle(e), 1;
+	/* K at a stop, in a file: the value of what is under the cursor, in a float there (Visual Studio's DataTip), at the frame
+	   looked at; one ask out (a K meanwhile does nothing).  Elsewhere K is the language server's (hover) */
+	static char x[sizeof(View) + VIEW_TEXT];
+	if (key == 'K' && state == STOPPED && e->mode == MODE_NORMAL && e->buf->path && under(e, x + sizeof(View))) {
+		if (!tip.out) {
+			tip = (struct Tip){1, e->buf->nr, e->win->line, e->win->col, frames_in};
+			ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = ASK_TEXTS, .most = 1, .tag = TIP}, x, sizeof(View) + strlen(x + sizeof(View)) + 1);
+		}
+		return 1;
+	}
 	/* Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement: the cursor's line's code asked for first */
 	if ((key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE) {
 		if (state == STOPPED && e->buf->path && !placing) placing = key == KEY_C_F10 ? 1 : 2, ask_line(e->buf->path, e->win->line, CURSOR);
@@ -459,11 +511,12 @@ int debug_key(Editor *e, int key)
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
 		state = ENDING;
 		core_msg(e, "debug: ended");
+		core_float(e, NULL, 0, 0, NULL);
 		return 1;
 	}
 	for (size_t i = 0; i < sizeof runs / sizeof *runs; i += 1)
 		if (key == runs[i].key && state != NONE) {
-			if (state == STOPPED) start_run(runs[i].how), core_changed = 1;   /* while it runs, the keys wait for a stop (Visual Studio greys them) */
+			if (state == STOPPED) start_run(e, runs[i].how), core_changed = 1;   /* while it runs, the keys wait for a stop (Visual Studio greys them) */
 			return 1;
 		}
 	return 0;
