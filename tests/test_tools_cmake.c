@@ -61,16 +61,23 @@ static int logged(char l[][512], int max)
 	return n;
 }
 
-/* the picker is open: it draws over the windows */
+/* the picker is open: it draws over the windows; what it draws, one
+   byte a cell ('?' past ASCII), into shown */
+static char shown[24 * 80 + 1];
 static int picking(void)
 {
 	static Grid g;
 	Cell blank;
-	CHECK(!grid_resize(&g, e.rows, e.cols));
+	int k = 0;
+	CHECK(!grid_resize(&g, e.rows, e.cols) && e.rows * e.cols < (int)sizeof shown);
 	blank = g.c[0];
 	tools_draw(&e, &g);
-	for (int i = 0; i < e.rows * e.cols; i++) if (!grid_cell_eq(&g.c[i], &blank)) return 1;
-	return 0;
+	for (int i = 0; i < e.rows * e.cols; i++) {
+		shown[i] = g.c[i].len == 1 ? (char)g.c[i].ch[0] : '?';
+		k |= !grid_cell_eq(&g.c[i], &blank);
+	}
+	shown[e.rows * e.cols] = 0;
+	return k;
 }
 
 /* runs the loop until the make buffer's last line is s */
@@ -122,6 +129,30 @@ int main(void)
 	int nw = 0, pick = 0, steps = 0;
 	e.rows = 24, e.cols = 80;   /* the terminal's float */
 	CHECK(!core_open(&e, NULL));
+
+	/* first of all, no project seen yet: SPC m r on a file alone runs its
+	   binary; then a C# buffer looked at while it builds leaves its end
+	   the file's (MakeRun.tla) */
+	struct stat st;
+	setenv("PATH", path0, 1);
+	put("a/one.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran1\", \"a\"); return !f || fclose(f); }\n");
+	put("a2/S.sln", "");
+	put("a2/P.cs", "");
+	for (const char *const *k = (const char *const[]){ " mr", " mr:e a2/P.cs\r:CMake info\r", NULL }; *k; k++) {
+		CHECK(!core_edit_file(&e, "a/one.cpp", 0));
+		feed(*k);
+		for (int i = 0; i < 1000 && stat("a/ran1", &st); i++) loop_once(10);
+		if (stat("a/ran1", &st)) printf("file alone (%s): never ran; said %s; finished %d failed %d\n", *k, e.msg, has("finished"), has("exited"));
+		CHECK(!remove("a/ran1"));
+		for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	}
+	setenv("PATH", "/nonexistent", 1);
+	/* and the first startup projects listed: none */
+	put("w/W.sln", "Project(\"{FAE04EC0}\") = \"Lib\", \"Lib.csproj\", \"{1}\"\n"), put("w/Lib.csproj", "<Project></Project>\n"), put("w/a.cs", "");
+	CHECK(!core_edit_file(&e, "w/a.cs", 0));
+	feed(" mt");
+	CHECK(!strcmp(e.msg, "dotnet: no project here builds a program"));
+
 	for (int more = 1; more; ) {
 		more = fgets(s, sizeof s, f) != NULL;
 		if (more && *s == '#') continue;
@@ -246,7 +277,6 @@ int main(void)
 	CHECK(!core_edit_file(&e, "e/src/a.h", 0));
 	feed(" mm");
 	until("Compilation finished");
-	struct stat st;
 	CHECK(!stat("e/build/compile_commands.json", &st) && !stat("e/build/build.ninja", &st) && !stat("e/build/src/hi", &st));
 	put("e/src/main.cpp", "int main() { return x; }\n");
 	feed(":CMake build\r");
@@ -423,43 +453,77 @@ int main(void)
 	put("c/C.csproj", "<Project></Project>\n");
 	put("c/sub/F.cs", "");
 	put("n/z.cs", "");
-	static const struct { const char *file, *keys, *want; } cs[] = {
-		{ "s/app/Program.cs", " mm", "$T/s|dotnet build $T/s/S.sln -c Debug" },
-		{ NULL, ":CMake clean\r", "$T/s|dotnet clean $T/s/S.sln -c Debug" },
-		{ NULL, " mg", "$T/s|dotnet restore $T/s/S.sln" },
-		{ NULL, " mT", "$T/s|dotnet test $T/s/S.sln -c Debug" },
-		{ NULL, ":CMake test --filter Name~A\r", "$T/s|dotnet test $T/s/S.sln -c Debug --filter Name~A" },
-		{ NULL, " mb", "! dotnet: configuration Release" },   /* the picker's second */
-		{ NULL, " mm", "$T/s|dotnet build $T/s/S.sln -c Release" },
-		{ NULL, " mt", "! dotnet: startup project App" },   /* neither a library nor a test project */
-		{ NULL, " mr", "$T/s|dotnet build $T/s/S.sln -c Release" },
-		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --" },
+	put("y/Y.sln", ""), put("y/Y.slnx", ""), put("y/q.cs", "");
+	put("s/inner/I.sln", ""), put("s/inner/q.cs", "");
+	put("c/sub2/S2.csproj", ""), put("c/sub2/k/G.cs", "");
+	/* one root with a CMake project and a solution: each its own */
+	put("m/CMakeLists.txt", ""), put("m/x.cpp", ""), put("m/P.cs", "");
+	put("m/M.sln", "Project(\"{FAE04EC0}\") = \"App\", \"app\\App.csproj\", \"{1}\"\n");
+	put("m/app/App.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	/* programs by OutputType in any case, or with none by their SDK */
+	put("v/V.slnx", "<Solution><Project Path=\"L.csproj\" /><Project Path=\"Lib.csproj\" /><Project Path=\"Web.csproj\" />"
+	    "<Project Path=\"Wk.csproj\" /><Project Path=\"Tst.csproj\" /></Solution>\n");
+	put("v/L.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>exe</OutputType></PropertyGroup></Project>\n");
+	put("v/Lib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup></Project>\n");
+	put("v/Web.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>\n");
+	put("v/Wk.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Worker\"></Project>\n");
+	put("v/Tst.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><IsTestProject>True</IsTestProject></PropertyGroup></Project>\n");
+	put("v/a.cs", "");
+	/* pick: a picker opens, showing shows and not hides, and its
+	   pick'th is taken; make: a file made first */
+	static const struct { const char *file, *keys, *want; int pick; const char *shows, *hides, *make; } cs[] = {
+		{ "s/app/Program.cs", " mm", "$T/s|dotnet build $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake clean\r", "$T/s|dotnet clean $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mg", "$T/s|dotnet restore $T/s/S.sln", 0, NULL, NULL, NULL },
+		{ NULL, " mT", "$T/s|dotnet test $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake test --filter Name~A\r", "$T/s|dotnet test $T/s/S.sln -c Debug --filter Name~A", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Release", 2, "Configuration", "RelWithDebInfo", NULL },
+		{ NULL, " mm", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project App", 0, NULL, NULL, NULL },   /* neither a library nor a test project */
+		{ NULL, " mr", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --", 0, NULL, NULL, NULL },
 		/* a C++ file looked at while the build runs: its end still runs
 		   the C# program (MakeRun.tla) */
-		{ NULL, " mr:e p/src/deep/x.cpp\r:CMake info\r", "$T/s|dotnet build $T/s/S.sln -c Release" },
-		{ "s/app/Program.cs", "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --" },
-		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release" },
-		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b" },
-		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App" },
-		{ NULL, " md", "! dotnet: no C# debugger yet" },
-		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'" },
-		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug" },
-		{ NULL, " mt", "! dotnet: startup project B" },   /* the picker's second, by name */
-		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.csproj -c Debug" },
-		{ NULL, " mt", "! dotnet: startup project C" },   /* a project alone is its own */
-		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer" },
-		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer" },
+		{ NULL, " mr:e p/src/deep/x.cpp\r:CMake info\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ "s/app/Program.cs", "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
+		{ NULL, " md", "! dotnet: no C# debugger yet", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'", 0, NULL, NULL, NULL },
+		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project B", 2, "Startup project", NULL, NULL },   /* by name */
+		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.csproj -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project C", 0, NULL, NULL, NULL },   /* a project alone is its own */
+		{ "c/sub2/k/G.cs", " mm", "$T/c/sub2|dotnet build $T/c/sub2/S2.csproj -c Debug", 0, NULL, NULL, NULL },   /* the nearest */
+		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.sln -c Debug", 0, NULL, NULL, "c/C.sln" },   /* a solution made since */
+		{ "y/q.cs", " mm", "$T/y|dotnet build $T/y/Y.slnx -c Debug", 0, NULL, NULL, NULL },   /* a .slnx before a .sln */
+		{ "s/inner/q.cs", " mm", "$T/s/inner|dotnet build $T/s/inner/I.sln -c Debug", 0, NULL, NULL, NULL },   /* the nearest */
+		{ "m/P.cs", " mt", "! dotnet: startup project App", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Release", 2, NULL, NULL, NULL },
+		{ "m/x.cpp", ":CMake info\r", "! root: $T/m  build: $T/m/build  type: Debug  target: (unset)", 0, NULL, NULL, NULL },
+		{ "m/P.cs", ":CMake info\r", "! solution: $T/m/M.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
+		{ "v/a.cs", " mt", "! dotnet: startup project L", 1, "Startup project", "Lib", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project Web", 2, NULL, "Tst", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project Wk", 3, NULL, NULL, NULL },
+		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
+		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
 	};
 	int j = 0;
 	for (size_t i = 0; i < sizeof cs / sizeof *cs; i++) {
 		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);   /* the run before ended: its pane closed */
 		e.msg[0] = 0;
+		if (cs[i].make) put(cs[i].make, "");
 		if (cs[i].file) CHECK(!core_edit_file(&e, cs[i].file, 0));
 		feed(cs[i].keys);
-		if (strstr(cs[i].want, "configuration Release") || strstr(cs[i].want, "project B")) {
+		if (cs[i].pick) {
 			for (int k = 0; k < 500 && !picking(); k++) loop_once(10);
 			CHECK(picking());
-			keys_input(&e, 14, 0), keys_input(&e, '\r', 0);   /* C-n: the second */
+			if ((cs[i].shows && !strstr(shown, cs[i].shows)) || (cs[i].hides && strstr(shown, cs[i].hides))) printf("C# %zu: picker\n%s\n", i, shown);
+			CHECK(!cs[i].shows || strstr(shown, cs[i].shows));
+			CHECK(!cs[i].hides || !strstr(shown, cs[i].hides));
+			for (int k = 1; k < cs[i].pick; k++) keys_input(&e, 14, 0);   /* C-n */
+			keys_input(&e, '\r', 0);
 		}
 		char m[600];
 		for (int k = 0; k < 500; k++, loop_once(10))
