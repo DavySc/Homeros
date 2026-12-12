@@ -191,6 +191,19 @@ at the end with the cursor on it, so the name can be changed before `:w`
 keeps it, as oil applies its buffer. A name in the file has no space, so
 no item is a connection's name.
 
+K describes the object the cursor is on, or the selection without its
+line break, in the results, as SSMS's Alt+F1. The name is the SQL lexer's
+(`tsql.h`): words, `[..]` and `".."` (a closer doubled inside) and `#t`,
+joined by dots (`dbo.[Order Details]`, `"s"."t"`, `master..t`), whole
+wherever the cursor is on it, without a dot after its last part (`h` of
+`h.*`); in a comment or a string there is none. It goes to `sp_help` on SQL Server, and on PostgreSQL to
+four queries in `sp_help`'s sets (psql's `\d`): the relation, its columns,
+indexes and constraints. A name the server does not know gets its own
+error (`Msg 15009`, `relation .. does not exist`); a PostgreSQL function
+is not a relation, so K on one says so; a `#temp` table is `sp_help`'s
+only in tempdb. Enter on such an error stays: its place is in K's query or
+in `sp_help`, not in yours. Elsewhere K stays the language server's hover.
+
 An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
 ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
 status line, and `:Connect` (and the picker), `:Disconnect` and quitting

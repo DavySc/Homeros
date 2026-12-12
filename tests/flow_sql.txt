@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F5.3
+# requirements (design/FEATURES.md): F5.3, F3.9
 # Open a SQL file, edit it, format it, execute it and inspect the results
 # (Davy, 2026-12-06), against the PostgreSQL test server (src/sql/README.md):
 # the folder's connection (sql.h), Bombus formatting on :w (sqlfmt.h), F5
@@ -32,6 +32,10 @@ see 2 │ 3 │ 9
 keys <Space>l
 see Query 1: Total cost
 see Function Scan
+# K: the object under the cursor described (SSMS's Alt+F1, sp_help's sets)
+keys ccselect relname from pg_class<Esc>K
+see Column_name
+see relnamespace
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist
