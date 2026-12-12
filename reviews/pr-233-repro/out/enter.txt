@@ -1,0 +1,18 @@
+==== T:select a,\n  nope\nfrom hpl;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 13)
+Completion time: 26 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 1 col 2 (both from 0)
+==== T:select a,\n  nope\nfrom hpl;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42703: column "nope" does not exist (at character 35)
+Completion time: 32 ms
+==== E:at character
+Enter = 1: now in buffer 1 (query), line 2 col 0 (both from 0)

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core_int.h"
+#include "fold.h"
 #include "git.h"
 #include "keys.h"
 #include "kitten.h"
@@ -27,7 +28,7 @@ static const size_t UNSET = (size_t)-1;
    lnum 0, no options (wrap -1) */
 static void wininfo_clear(Buf *b)
 {
-	for (WinInfo *i = b->wi, *nx; i; i = nx) { nx = i->next; free(i); }
+	for (WinInfo *i = b->wi, *nx; i; i = nx) { nx = i->next; fold_free(i->fold); free(i); }
 	b->wi = NULL;
 }
 
@@ -104,13 +105,55 @@ int core_cellw(const Win *w, const unsigned char *s, size_t n, size_t i, size_t 
 	return tw > 0 && v % (size_t)tw == (size_t)tw - 1 ? 3 : 2;
 }
 
+static int isbreak(unsigned char c) { return c && strchr(" \t!@*-+;:,./?", c); }   /* 'breakat' */
+
+int lbr_cellw(const Win *w, Lbr *b, const LineIt *it, const unsigned char *s, size_t k, size_t v, int *head)
+{
+	int size = core_cellw(w, s, k, 0, v), W;
+	*head = 0;
+	if (!w->lbr || !w->wrap || (W = w->w - win_numw(w)) <= 0) return size;
+	unsigned char nx = it->i < it->n ? it->b[it->i] : 0;
+	/* get_breakindent_win(): the indent ('breakindentopt' min:20); the
+	   line's whole indent where the line breaks after it, else as much of
+	   it as is under v, which is as far as it is clamped (W - 20) */
+	b->white = b->white && (*s == ' ' || *s == '\t');
+	b->ind += b->white ? size : 0;
+	int bri = b->ind < W - 20 ? b->ind : W - 20 > 0 ? W - 20 : 0, seen = b->seen;
+	b->seen = seen || !isbreak(*s);
+	if (bri > 0) {
+		long wc = (long)v, added = 0;
+		if (wc >= W) {
+			wc %= W;
+			if (wc < bri) added = bri - wc, wc = bri;
+		}
+		if (wc + size > W) added += (size - (W - wc) + (W - bri) - 1) / (W - bri) * bri;
+		size += (int)added;
+		*head = (int)added;
+	}
+	/* a blank before a word, past the line's leading break characters:
+	   the row's rest when the word does not fit */
+	if (isbreak(*s) && !isbreak(nx) && seen) {
+		long adj = size - 1, cm = W - adj, v2 = (long)v;
+		if ((long)v >= cm) cm = W + (((long)v + adj - W) / W + 1) * W - adj;
+		LineIt c = *it;
+		const unsigned char *q;
+		unsigned char pb = *s;
+		for (size_t n; (n = lit_next(&c, &q)) && (isbreak(*q) || v2 == (long)v || !isbreak(pb)); pb = *q) {
+			int x = core_cellw(w, q, n, 0, (size_t)v2);
+			if ((v2 += x == 3 && *q >= 0x80 ? 2 : x) >= cm) { size = (int)(cm - (long)v + adj); break; }
+		}
+	}
+	return size;
+}
+
 size_t win_vcol_end(const Win *w, size_t l)
 {
 	LineIt it;
 	const unsigned char *s;
 	size_t v = 0, k;
+	Lbr b = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
-	while ((k = lit_next(&it, &s))) v += (size_t)core_cellw(w, s, k, 0, v);
+	while ((k = lit_next(&it, &s))) v += (size_t)lbr_cellw(w, &b, &it, s, k, v, &(int){ 0 });
 	return v;
 }
 
@@ -243,6 +286,15 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
+	/* the undo history went with the text, as undolevels -1 drops it;
+	   the buffer is as written (the file manager's, which edits it) */
+	Undo *u = undo_new();
+	if (u) {
+		undo_free(b->undo);
+		b->undo = u;
+		undo_hook(u, undo_seen, b);
+		b->saved_seq = undo_seq(u);
+	}
 	b->flags &= ~(unsigned)CORE_EMPTY;
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
 	FOR_ALL_TAB_WINDOWS(e, w)   /* a frame that shows b too: drawn by its own OS window */
@@ -251,24 +303,68 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 			w->line = l < last ? l : last;
 			w->col = w->want = 0;
 			if (w->top > w->line) w->top = w->line;
+			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */
 		}
 	core_changed = 1;
 }
 
-void core_buf_append(Editor *e, Buf *b, const char *s, size_t n)
+static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after);
+
+/* aucmd_prepbuf() and aucmd_restbuf() around edit(): b current in a window
+   of its own for the call (so mark_adjust() moves every real window), then
+   the current window and buffer back; a nomodifiable b written as text
+   only */
+static int buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n)
 {
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
-	text_insert(b->text, text_len(b->text), s, n);
-	b->flags &= ~(unsigned)CORE_EMPTY;
-	for (Win *w = e->wins; w; w = w->next)
+	int r = 0;
+	/* an edit above the last line moves the windows below it with their
+	   text (mark_adjust), so the last line's stay on it */
+	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;
+	if (b->nomodifiable) {
+		text_insert(b->text, pos, s, n);
+		b->flags &= ~(unsigned)CORE_EMPTY;
+	} else {
+		Buf *ob = e->buf;
+		Win *ow = e->win, w = *ow;
+		w.buf = b, w.line = text_line_of(b->text, pos), w.col = pos - text_line_start(b->text, w.line);
+		e->buf = b, e->win = &w;
+		r = edit(e, pos, ndel, s, n, n ? b->flags & ~(unsigned)CORE_EMPTY : b->flags);
+		undo_close(b->undo);
+		e->buf = ob, e->win = ow;
+	}
+	for (Win *w = e->wins; !r && w; w = w->next)
 		if (w->buf == b && w->line >= last) w->line = buf_lines(b) - 1, w->col = w->want = 0;
 	core_changed = 1;
+	return r;
+}
+
+int core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n)
+{
+	if (b->nomodifiable) { core_msg(e, "E21: Cannot make changes, 'modifiable' is off"); return -1; }
+	return buf_edit(e, b, pos, ndel, s, n);
+}
+
+void core_buf_append(Editor *e, Buf *b, const char *s, size_t n) { buf_edit(e, b, text_len(b->text), 0, s, n); }
+
+int core_buf_nwindows(const Editor *e, const Buf *b)
+{
+	int n = 0;
+	FOR_ALL_TAB_WINDOWS(e, w) n += w->buf == b;
+	return n;
 }
 
 long core_buf_shown(const Editor *e, int nr)
 {
 	long k = 1;
 	for (const Win *w = e->wins; w; w = w->next, k++) if (w->buf->nr == nr) return k;
+	return 0;
+}
+
+int core_buf_elsewhere(const Editor *e, int nr)
+{
+	for (const Tab *t = e->tabline ? NULL : e->tabs; t; t = t->next)
+		for (const Win *w = t == e->tab ? NULL : t->wins; w; w = w->next) if (w->buf->nr == nr) return 1;
 	return 0;
 }
 
@@ -283,6 +379,182 @@ void core_visual(Editor *e, size_t *a, size_t *z)
 	if (*z > text_len(e->buf->text)) *z = text_len(e->buf->text);
 }
 
+/* ---- the LSP float (lsp/util.lua open_floating_preview()) ---- */
+
+struct PopAt core_popat;
+
+static int blank_line(const char *s, size_t n)   /* is_blank_line(): ^%s*$ */
+{
+	for (size_t i = 0; i < n; i++) if (!memchr(" \t\v\f\r", s[i], 5)) return 0;
+	return 1;
+}
+
+/* is_separator_line(): a thematic break, up to 3 spaces, then 3 or more of
+   one of - _ * with spaces and tabs between */
+static int separator(const char *s, size_t n)
+{
+	size_t i = 0, k = 0;
+	while (i < n && i < 3 && s[i] == ' ') i++;
+	if (i == n || (s[i] != '-' && s[i] != '_' && s[i] != '*')) return 0;
+	for (char d = s[i]; i < n; i++)
+		if (s[i] == d) k++;
+		else if (s[i] != ' ' && s[i] != '\t') return 0;
+	return k >= 3;
+}
+
+/* _make_floating_popup_size(): the widest line, at most the current
+   window's width cw; the rows its lines take wrapped at cw */
+static int pop_rows(size_t v, int cw) { return v > (size_t)cw ? (int)((v + (size_t)cw - 1) / (size_t)cw) : 1; }
+
+static int pop_size(Win *p, int cw, int *rows)
+{
+	size_t wd = 0, n = buf_lines(p->buf);
+	*rows = 0;
+	for (size_t l = 0; l < n; l++) {
+		size_t v = win_vcol_end(p, l);
+		if (v > wd) wd = v;
+		*rows += pop_rows(v, cw);
+	}
+	return wd < (size_t)cw ? (int)wd : cw;
+}
+
+/* core_float's faces, one per byte of the float's text: over the
+   Markdown colours where not 0 */
+static unsigned char *pop_face;
+static void pop_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
+{
+	if (b->syn) syntax_faces(b->syn, a, z, face);
+	else memset(face, 0, z - a);
+	for (size_t i = a; i < z; i++)
+		if (pop_face[i]) face[i - a] = pop_face[i];
+}
+
+void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face)
+{
+	Win *p = e->pop, *w = e->win;
+	if (p) {
+		syntax_free(p->buf->syn);
+		text_free(p->buf->text);
+		free(p->buf);
+		free(p);
+		e->pop = NULL;
+	}
+	free(pop_face);
+	pop_face = NULL;
+	if (!s) return;
+	/* vim.split(.., '\n', { trimempty = true }), then (Markdown)
+	   _normalize_markdown(): blank lines in a row become the first,
+	   a thematic break the divider, the width of the widest line before,
+	   without the blank lines around it */
+	while (n && s[0] == '\n') s++, n--, face += face != NULL;
+	while (n && s[n - 1] == '\n') n--;
+	size_t nl = 1, k = 0, m = 0;
+	for (size_t i = 0; i < n; i++) nl += s[i] == '\n';
+	size_t *at = malloc(2 * nl * sizeof *at);   /* each line's start and end */
+	char *o = malloc(n + 1 + nl * (3 * (size_t)(w->w > 0 ? w->w : 0) + 1));
+	p = calloc(1, sizeof *p);
+	Buf *b = calloc(1, sizeof *b);
+	unsigned char *pf = face ? calloc(n + 1 + nl * (3 * (size_t)(w->w > 0 ? w->w : 0) + 1), 1) : NULL;
+	if (o) memcpy(o, s, n), o[n] = '\n';
+	if (pf) memcpy(pf, face, n);
+	if (!at || !o || !p || !b || (face && !pf) || !(b->text = text_new(o, n + 1))) { free(at); free(o); free(p); free(b); free(pf); return; }
+	pop_face = pf;
+	b->faces = pf ? pop_faces : NULL;
+	at[0] = 0;
+	for (size_t i = 0; i <= n; i++)
+		if (i == n || s[i] == '\n') {
+			at[2 * k + 1] = i;
+			if (++k < nl) at[2 * k] = i + 1;
+		}
+	p->buf = b;
+	b->nonumber = 1;
+	int width = pop_size(p, w->w, &(int){ 0 }), height;
+#define BLANK(l) blank_line(s + at[2 * (l)], at[2 * (l) + 1] - at[2 * (l)])
+	if (md) {
+		/* collapse_blank_lines(), then replace_separators() on its lines */
+		for (size_t l = 0, j = 0; l < nl; l++, j++) {
+			at[2 * j] = at[2 * l], at[2 * j + 1] = at[2 * l + 1];
+			if (BLANK(j)) while (l + 1 < nl && BLANK(l + 1)) l++;
+			k = j + 1;
+		}
+		size_t last = 0;   /* where the last line written starts */
+		for (size_t l = 0; l < k; l++) {
+			const char *t = s + at[2 * l];
+			size_t tn = at[2 * l + 1] - at[2 * l];
+			if (separator(t, tn)) {
+				if (l > 0 && BLANK(l - 1)) m = last;
+				last = m;
+				for (int c = 0; c < width; c++) memcpy(o + m, "\xe2\x94\x80", 3), m += 3;
+				if (pf) memset(pf + last, 0, m - last);
+				if (l + 1 < k && BLANK(l + 1)) l++;
+			} else {
+				last = m;
+				memcpy(o + m, t, tn);
+				if (pf) memcpy(pf + m, face + (t - s), tn);
+				m += tn;
+			}
+			if (pf) pf[m] = 0;
+			o[m++] = '\n';
+		}
+#undef BLANK
+		text_delete(b->text, 0, text_len(b->text));
+		text_insert(b->text, 0, o, m);
+		b->syn = syntax_open("float.md", b->text);
+		/* parsed now, then its injections (the C of a fenced block, the
+		   inline grammar), which are parsed where faces were asked for */
+		unsigned char f[1024];
+		syntax_update(b->syn, b->text, NULL, &(size_t){ 0 }, &(size_t){ 0 });
+		for (size_t a = 0; a < m; a += sizeof f) syntax_faces(b->syn, a, a + sizeof f < m ? a + sizeof f : m, f);
+		while (syntax_update(b->syn, b->text, NULL, &(size_t){ 0 }, &(size_t){ 0 })) ;
+		p->conceal = 2;
+	}
+	free(at);
+	free(o);
+	p->wrap = 1;
+	width = pop_size(p, w->w, &height);
+	int fits = (size_t)height == buf_lines(b);
+	/* make_floating_popup_options(): below the cursor when more lines are
+	   there than above it, left-aligned to it when the screen is wide
+	   enough from the window's column (wincol() against 'columns', as
+	   there); then the compositor keeps it on the screen, above the
+	   command line (win_float_update_position()) */
+	core_update(e);
+	win_drawn(e);
+	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow;
+	int room = below ? w->h - wrow : wrow;
+	p->h = height < room ? height : room;
+	p->w = width;
+	p->lbr = 1;
+	/* then (Markdown) render-markdown's fix_lsp_window(): fewer rows if
+	   the text takes fewer ('linebreak' and 'breakindent' on) without the
+	   fence lines code.lua hides (border "hide": a closing fence, an
+	   opening one without a language) of the blocks starting in its view
+	   (env.range(): the window's lines and 20 more).  open_floating_preview()'s
+	   own pass hides no more: the float's FileType attached render-markdown,
+	   whose ts.init() turned the TS highlighter's conceal_lines off */
+	if (md) {
+		SyntaxMd d;
+		height = 0;
+		for (size_t l = 0, o = 0, v = (size_t)p->h + 20; l < buf_lines(b); l++) {
+			int c = syntax_md(b->syn, b->text, l, &d) ? d.code : 0;
+			o = c == 1 ? l : o;
+			if (!((c == 3 && o < v) || (c == 1 && !d.nlang && l < v)))
+				height += pop_rows(win_vcol_end(p, l), width);
+		}
+		if (height < p->h) p->h = height;
+	}
+	p->wrap = !(md && fits);   /* and 'wrap' off when no line is wider than the window */
+	p->y = below ? w->y + wrow + 1 : w->y + wrow - p->h;
+	p->x = wcol + 1 + width <= e->cols ? w->x + wcol : w->x + wcol + 1 - width;
+	if (p->y > e->rows - 1 - p->h) p->y = e->rows - 1 - p->h;
+	if (p->x > e->cols - p->w) p->x = e->cols - p->w;
+	if (p->y < 0) p->y = 0;
+	if (p->x < 0) p->x = 0;
+	e->pop = p;
+	core_popat = (struct PopAt){ w, w->buf, w->line, w->col };
+	core_changed = 1;
+}
+
 /* Loads path into b, a buffer without text (path NULL: empty, no name).
    -1 on error, msg set, b as it was. */
 /* Neovim's full name (fix_fname()), or the name as typed when it has none */
@@ -292,6 +564,27 @@ static void full_name(const char *path, char *full)
 }
 
 static void on_watch(void *e, int fd) { core_watch(e, fd); }
+
+/* the buffer's directory watch, given back (file_unwatch) */
+static void buf_unwatch(Buf *b)
+{
+	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
+	b->watch = -1;
+}
+
+int core_buf_watch(Editor *e, Buf *b, const char *path)
+{
+	if (!path) { buf_unwatch(b); return 0; }
+	if ((b->watch = file_watch(path)) < 0) return -1;
+	/* the fd is every file's, so the others are looked at too */
+	core_watch(e, b->watch);
+	/* the loop calls core_watch when it is readable: once per fd
+	   (loop_watch would add it twice), which every file or, on
+	   Windows, every file of a directory shares */
+	loop_unwatch(b->watch);
+	loop_watch(b->watch, on_watch, e);
+	return 0;
+}
 
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
@@ -344,20 +637,15 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
 		if (j == 1) recover(b, rt, rs, &rid, data, n);
-		/* a change between the load and the watch has no event: look once
-		   (the fd is every file's, so the others are looked at too) */
-		if ((b->watch = file_watch(path)) >= 0) {
-			if (file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
-			core_watch(e, b->watch);
-			/* the loop calls core_watch when it is readable: once per fd
-			   (loop_watch would add it twice), which every file or, on
-			   Windows, every file of a directory shares */
-			loop_unwatch(b->watch);
-			loop_watch(b->watch, on_watch, e);
-		}
+		/* a change between the load and the watch has no event: look once */
+		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
 	}
 	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
+	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
+	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
+	   every buffer: only Org's grammar gives spans (oil sets its own) */
+	b->concealcursor = "n";
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
 	undo_hook(u, undo_seen, b);
@@ -491,13 +779,6 @@ static void clrallmarks(Buf *b)
 	b->nchange = 0;
 }
 
-/* the buffer's directory watch, given back (file_unwatch) */
-static void buf_unwatch(Buf *b)
-{
-	if (b->watch >= 0 && file_unwatch(b->watch)) loop_unwatch(b->watch);
-	b->watch = -1;
-}
-
 static void buf_unload(Buf *b)
 {
 	buf_unwatch(b);
@@ -537,6 +818,63 @@ static void buf_free(Buf *b)
 	free(b);
 }
 
+/* Folds (fold.h): foldmethod=expr in the filetypes my-nvim sets it for
+   (its commit 695e3d7: vim.treesitter.foldexpr() for cpp, glsl, nix and
+   verilog, the Markdown ftplugin's, nvim-orgmode's), each window's own
+   (w_folds); every other window has none, as foldmethod=manual with no
+   fold made, and takes no fold paths (hasAnyFolding()). */
+static int fexpr(void *ctx, size_t l, int *start) { const Win *w = ctx; return syntax_foldexpr(w->buf->syn, l, start); }
+/* the window's folds for its buffer, from the first line, closed as
+   'foldlevel' says: 1 in Org (org_startup_folded 'content'), else 99 */
+static void win_folds(Win *w, const Fold *f)
+{
+	static const char *const expr[] = { "cpp", "glsl", "nix", "verilog", "systemverilog", "markdown", "org" };
+	const char *ft = w->buf->syn && w->buf->path ? syntax_filetype(w->buf->path, w->buf->text) : NULL;
+	fold_free(w->fold);
+	w->fold = NULL;
+	w->frame->s.ftop = w->frame->s.fend = 0;
+	if (f) {   /* w_foldinvalid: the levels again, the open and closed kept */
+		size_t n = buf_lines(w->buf);
+		if ((w->fold = fold_dup(f, w))) fold_update(w->fold, 0, n, n);
+		return;
+	}
+	for (size_t i = 0; ft && i < sizeof expr / sizeof *expr; i++)
+		if (!strcmp(ft, expr[i])) {
+			size_t n = buf_lines(w->buf);
+			if ((w->fold = fold_new(strcmp(ft, "org") ? 99 : 1, fexpr, win_tall, w))) fold_update(w->fold, 0, n, n);
+			return;
+		}
+}
+
+void core_folds(Editor *e, Buf *b, size_t r1, size_t r2)
+{
+	size_t n = buf_lines(b);
+	FOR_ALL_TAB_WINDOWS(e, w) {   /* changed_common(): every tab page */
+		WinState *s = &w->frame->s;
+		if (w->buf != b || !w->fold) continue;
+		size_t a = r1, z = r2;
+		if (s->fend > s->ftop) {
+			if (s->ftop < a) a = s->ftop;
+			if (s->fend > z) z = s->fend;
+		}
+		if (z > n) z = n;
+		if (a >= z) continue;
+		s->ftop = a, s->fend = z;
+		if (e->mode == MODE_INSERT) continue;
+		s->ftop = s->fend = 0;
+		fold_update(w->fold, a, z, n);
+		win_invalidate(w);   /* changed_window_setting(): the view is looked at again */
+	}
+}
+
+int core_fold(Editor *e, int op, size_t line, long count)
+{
+	if (!e->win->fold) return -1;
+	int r = fold_cmd(e->win->fold, op, line, count);
+	if (r > 0) win_invalidate(e->win);   /* changed_window_setting() after DONE_ACTION */
+	return r < 0 ? -1 : 0;
+}
+
 int core_open(Editor *e, const char *path)
 {
 	memset(e, 0, sizeof *e);
@@ -551,6 +889,7 @@ int core_open(Editor *e, const char *path)
 	w->conceal = 2;   /* Davy's 'conceallevel' */
 	layout_init(e, w, 1);
 	if (!e->layout) { core_msg(e, "out of memory"); return -1; }
+	win_folds(w, NULL);
 	/* readfile(): line 1's first non-blank (measured in tmux, 7 texts) */
 	w->col = core_first_nonblank(e, 0);
 	core_set_want(e);
@@ -559,11 +898,12 @@ int core_open(Editor *e, const char *path)
 
 void core_free(Editor *e)
 {
+	core_float(e, NULL, 0, 0, NULL);
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
 	unlisted = NULL;
 	tab_free_all(e);
-	for (Win *w = e->wins, *nx; w; w = nx) { nx = w->next; free(w); }
+	for (Win *w = e->wins, *nx; w; w = nx) { nx = w->next; fold_free(w->fold); free(w); }
 	layout_free(e->layout);
 	free(e->lb);
 	memset(e, 0, sizeof *e);
@@ -583,6 +923,8 @@ void core_wininfo_set(Buf *b, Win *w, int close)
 	i->win = w;
 	if (!close || w->line) { i->line = w->line; i->col = w->col; }
 	i->wrap = w->wrap;
+	fold_free(i->fold);
+	i->fold = w->fold ? fold_dup(w->fold, w) : NULL;   /* cloneFoldGrowArray(); out of memory: the folds start over */
 	i->next = b->wi;
 	b->wi = i;
 }
@@ -631,13 +973,16 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	}
 	w->buf = e->buf = b;
 	w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0 */
-	/* get_winopts(): from the window that shows b now, else as b was
-	   left; with neither, w_allbuf_opt: the window's own :set value (a
-	   :bp in between does not change it: review of PR 20, 4) */
+	/* get_winopts(): wrap and the folds from the window that shows b now,
+	   else as b was left; with neither, w_allbuf_opt: the window's own
+	   :set value (a :bp in between does not change it: review of PR 20, 4)
+	   and new folds */
 	WinInfo *i = wininfo_find(b, w, 1);
-	if (i && i->win && i->win != w && i->win->buf == b) w->wrap = i->win->wrap;
-	else if (i && i->wrap >= 0) w->wrap = i->wrap;
+	const Fold *f = NULL;
+	if (i && i->win && i->win != w && i->win->buf == b) w->wrap = i->win->wrap, f = i->win->fold;
+	else if (i && i->wrap >= 0) w->wrap = i->wrap, f = i->fold;
 	else w->wrap = w->frame->s.allwrap;
+	win_folds(w, f);
 	i = wininfo_find(b, w, 0);
 	w->line = w->col = 0;
 	/* didset_window_options(): one of leftcol and skipcol goes, as for :set wrap */
@@ -703,7 +1048,7 @@ static int buf_switch(Editor *e, Buf *b, int how)
 	return enter_buffer(e, b, how);
 }
 
-static Buf *buf_by_path(Editor *e, const char *path)
+Buf *core_buf_path(Editor *e, const char *path)
 {
 	/* buflist_findname(): by full name, so "a" and its full path are one */
 	char full[PATH_MAX];
@@ -714,7 +1059,24 @@ static Buf *buf_by_path(Editor *e, const char *path)
 	return NULL;
 }
 
-static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after);
+/* changed_common(): a change at or before a window's cursor makes its
+   view be looked at again; the windows on b (core_buf_fill changes a
+   buffer no window may be current on) */
+static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
+{
+	FOR_ALL_TAB_WINDOWS(e, w) {
+		if (w->buf != b) continue;
+		WinState *ws = &w->frame->s;
+		int bv = ws->bv;
+		if (w->line > L || (w->line == L && w->col >= col)) win_invalidate(w);
+		/* w_botline at or below the change: lines removed invalidate it,
+		   else it is kept as an approximation (inserted lines push others
+		   below it); measured, c_open_below */
+		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
+	}
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -744,6 +1106,21 @@ int core_new(Editor *e, int vertical)
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }
 
+int core_below(Editor *e, int *nr, int go)
+{
+	Buf *b = *nr ? core_buf_find(e, *nr) : NULL;
+	long w = b ? core_buf_shown(e, *nr) : 0;
+	if (w && go < 0) {   /* from the window: the one above took its room */
+		int in = e->buf->nr == *nr;
+		if (core_win_goto(e, 'w', w) || core_close(e, 0)) return -1;
+		return in ? 0 : core_win_goto(e, 'p', 1);
+	}
+	if (w && !go) return 0;
+	if (w ? core_win_goto(e, 'w', w) : b ? core_split(e, 0, 0) || core_buf_goto(e, *nr) : core_new(e, 0)) return -1;
+	*nr = e->buf->nr;
+	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
+}
+
 /* split: the window was split for this command (no buflist_altfpos()) */
 static int edit_file(Editor *e, const char *path, int force, int split)
 {
@@ -767,6 +1144,8 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			core_msg(e, "E37: No write since last change (add ! to override)");
 			return -1;
 		}
+		/* the file manager's BufReadCmd: its directory listed again */
+		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);
 		char *data;
 		size_t n, len = text_len(b->text);
 		FileId id;
@@ -801,14 +1180,12 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 		core_msg(e, "\"%s\"%s %zuL, %zuB", b->path, ff(b, 0), n ? buf_lines(b) : 0, bytes);
 		return 0;
 	}
-	Buf *to = *path ? buf_by_path(e, path) : NULL, *prev_alt = w->alt;
+	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
 	if (to == b) return 0;
 	/* buflist_new() reuses an empty, unchanged buffer without a name that
 	   no other window shows (curbuf_reusable()); the alternate becomes the
 	   buffer itself unless there was one */
-	int shown = 0;
-	FOR_ALL_TAB_WINDOWS(e, v) shown += v->buf == b;   /* b_nwindows */
-	if (!to && !b->path && shown <= 1 && buf_empty(b) && !core_modified(b)) {
+	if (!to && !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b)) {
 		clrallmarks(b);
 		if (*path) {
 			umarks_drop(b);            /* by address: the copy below would keep them */
@@ -817,6 +1194,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			b->wi = old.wi;
 			wininfo_reset(b, w);
 			buf_unload(&old);
+			win_folds(w, NULL);
 			w->line = w->col = w->top = w->skipcol = w->left = 0;
 			w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0: the cached column was the empty buffer's */
 		}
@@ -1033,6 +1411,17 @@ static void adjust(Editor *e, Buf *b, size_t l1, size_t l2, long amount, long af
 	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);
 	/* the current window's '' (ONE_ADJUST) */
 	if (e->win->buf == b) mark_adjust1(&e->win->pcmark, 0, l1, l2, amount, after);
+	/* foldMarkAdjust() for every window on b; rows waiting for Insert mode
+	   to end now reach the last line */
+	FOR_ALL_TAB_WINDOWS(e, w)   /* mark_adjust_internal() */
+		if (w->buf == b && w->fold) {
+			fold_adjust(w->fold, l1, l2, amount, after, e->mode == MODE_INSERT);
+			WinState *s = &w->frame->s;
+			if (s->fend > s->ftop) {
+				if (l1 < s->ftop) s->ftop = l1;
+				s->fend = (size_t)-1;
+			}
+		}
 }
 
 /* mark_col_adjust() with COL_ADJUST: marks at or after column mincol of
@@ -1089,7 +1478,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 {
 	if (reloading) return;
 	if (d) {
-		if (at_start && whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
+		if (whole_del) adjust(e, e->buf, L, L + d, DEL, -(long)d);
 		else {
 			/* op_delete(): del_lines() of the lines between moves the
 			   ONE_ADJUST_NODEL marks on them to the last line, which
@@ -1107,7 +1496,7 @@ static void adjust_edit(Editor *e, size_t L, size_t col, int at_start, int whole
 
 /* Neovim's undo_allowed(), which every change asks (u_savecommon()) and
    undo and redo too (u_doit()); :e reloads it all the same */
-static int modifiable(Editor *e)
+int core_modifiable(Editor *e)
 {
 	if (!e->buf->nomodifiable || reloading) return 1;
 	core_msg(e, "E21: Cannot make changes, 'modifiable' is off");
@@ -1120,7 +1509,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	/* nothing changes, so nothing is recorded: x on an empty line and dd
 	   in an empty buffer leave the buffer unmodified, as in Neovim */
 	if (!ndel && !nins && after == b->flags) return 0;
-	if (!modifiable(e)) return -1;
+	if (!core_modifiable(e)) return -1;
 	char *del = malloc(ndel ? ndel : 1);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
 	/* the state after: an empty file saves empty until it gets a line of
@@ -1153,21 +1542,20 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 		b->syn = syntax_open(b->path, b->text);
 	}
 	e->win->vc.ok = 0;
-	/* changed_common(): a change at or before a window's cursor makes its
-	   view be looked at again */
-	if (!r)
-		FOR_ALL_TAB_WINDOWS(e, w) {
-			if (w->buf != b) continue;
-			WinState *ws = &w->frame->s;
-			int bv = ws->bv;
-			if (w->line > L || (w->line == L && w->col >= pos - text_line_start(b->text, L))) win_invalidate(w);
-			/* w_botline at or below the change: lines removed invalidate
-			   it, else it is kept as an approximation (inserted lines push
-			   others below it); measured, c_open_below */
-			ws->bv = ws->bot < L ? bv : newlines(del, ndel) > newlines(ins, nins) ? 0 : bv & ~BOT_EXACT;
-		}
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, ndel && del[ndel - 1] == '\n', nins && ins[nins - 1] == '\n',
+	if (!r) changed_lines(b, e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
+	/* a join (do_join(), and op_delete()'s over lines) updates the line
+	   it keeps before its other lines go: changed_lines() precedes
+	   del_lines() there */
+	/* whole lines go as del_lines(), unless keys said it joins: a charwise
+	   delete from a line's start to one's end is op_delete()'s truncate,
+	   del_lines() between and do_join() all the same */
+	int whole = at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
+	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
+	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
+	   left (new rows -1), not only after the parse */
+	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);
 	free(del);
 	if (r) core_msg(e, "out of memory");
 	else {
@@ -1179,14 +1567,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	return r;
 }
 
-void core_u_save(Editor *e, size_t line)
+int core_u_save(Editor *e, size_t line)
 {
+	if (!core_modifiable(e)) return -1;
 	Buf *b = e->buf;
 	Mark snap[28];
 	marks_snap(b, snap);
 	unsigned long seq = undo_seq(b->undo);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
 	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);
+	return 0;
 }
 
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
@@ -1219,7 +1609,7 @@ int core_undo(Editor *e, int redo)
 	Mark namedm[28];
 	marks_snap(b, namedm);
 	unsigned js = jstate(b);
-	if (!modifiable(e)) return -1;
+	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
 	int r = redo ? undo_redo(b->undo, b->text, &w) : undo_undo(b->undo, b->text, &w);
 	if (redo) seq = undo_seq(b->undo);                 /* the group redone */
@@ -1227,6 +1617,9 @@ int core_undo(Editor *e, int redo)
 		core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
 		return -1;
 	}
+	/* u_undoredo(): a step that does something marks the jump before it
+	   changes anything; the adjust below moves the entry */
+	core_setpcmark(e);
 	size_t n = core_lines(e);
 	size_t first = text_line_of(e->buf->text, w.lo), last;
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == e->buf) win_invalidate(v);
@@ -1243,6 +1636,9 @@ int core_undo(Editor *e, int redo)
 	/* the other windows: the step replaced lines first.. by last - first + 1 */
 	size_t kept = before - (n - (last + 1 - first));   /* lines the step replaced */
 	if (n != before) adjust(e, e->buf, first, first + kept, DEL, (long)n - (long)before);
+	/* no fold update until the parse, unlike edit(): measured against
+	   nvim's tree-sitter folds, one here re-closes folds that "dd u"
+	   leaves open (2 of 4 cases, 1 run each) */
 	/* the marks the group saved come back, and it saves the ones before */
 	Mark saved[28] = { 0 };
 	if (u) memcpy(saved, u->m, sizeof saved);
@@ -1282,12 +1678,14 @@ int core_undo(Editor *e, int redo)
 	return c >= first;
 }
 
-int core_modified(const Buf *b) { return b->undo && undo_seq(b->undo) != b->saved_seq; }
+int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->undo) != b->saved_seq; }
 
 int core_write(Editor *e, Buf *b, int force)
 {
 	char kept[4096];
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
+	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
+	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
 	keys_write_pre(e, b);
 	/* an empty buffer (ML_EMPTY) writes no bytes, not one empty line */
 	size_t n = b->flags & CORE_EMPTY ? 0 : text_len(b->text) - (b->noeol ? 1 : 0);
@@ -1316,6 +1714,7 @@ void core_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
 		if (b->text && b->path && b->watch == fd && file_watch_read(fd, b->path, &b->id) == 1 && !b->changed) b->changed = 1;
+	tools_watch(e, fd);
 }
 
 void core_msg(Editor *e, const char *fmt, ...)
@@ -1390,6 +1789,10 @@ void core_goto(Editor *e, size_t line, size_t col)
 void core_set_want(Editor *e)
 {
 	Win *w = e->win;
+	/* in a closed fold w_virtcol is curs_columns()'s first column, which
+	   the redraw before the next key leaves for update_curswant() */
+	size_t a, z;
+	if (w->fold && fold_closed(w->fold, w->line, &a, &z)) { w->want = w->left; return; }
 	/* w_virtcol kept while VALID_VIRTCOL holds (see core.h) */
 	if (w->vc.ok && w->vc.line == w->line && w->vc.col == w->col && w->vc.mode == e->mode) {
 		w->want = w->vc.v;

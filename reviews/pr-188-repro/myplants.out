@@ -1,0 +1,8 @@
+NOT CAUGHT  rv: git output past the first 4096 bytes dropped
+NOT CAUGHT  rv: CTRL-S in the snippets picker opens a split
+NOT CAUGHT  rv: file_root takes the outermost project, not the nearest
+caught  rv: a project listed once per file:   want /tmp/hp/proj|/tmp/hp/proj2|   ours /tmp/hp/proj|/tmp/hp/proj|/tmp/hp/proj2| 
+NOT CAUGHT  rv: the preview opened against the cwd
+caught  rv: the frecency visit of the cwd's file, not the project's: src/tools/pick.c:583:16: error: unused variable 'n' [-Werror=unused-variable] cc1: all warnings being treated as errors 
+NOT CAUGHT  rv: Enter on a project opens it as a file
+NOT CAUGHT  rv: grep searches the cwd, not the project

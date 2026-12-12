@@ -1,0 +1,6 @@
+rv1: txn() without the fd test~test TESTS=sql_editor~~src/sql/sql.c~return s->fd >= 0 && db_txn(&s->db) &&~return db_txn(&s->db) &&
+rv2: :Disconnect guards only the query's own session, not its comparison's~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && txn(S[i])) {~if (S[i] == s && txn(S[i])) {
+rv3: quitting guards only the current buffer's transaction~test TESTS=sql_editor~~src/sql/sql.c~if (txn(S[i]) && b) return~if (txn(S[i]) && b == e->buf) return
+rv4: quitting names no buffer check (a session whose buffer is gone refuses too)~test TESTS=sql_editor~~src/sql/sql.c~if (txn(S[i]) && b) return~if (txn(S[i])) return
+rv6: quitting drops an open transaction (flow_sql alone)~flows FLOWS=tests/flow_sql.txt~~src/core/win.c~return sql_txn(e) ? -1 : 0;~return 0;
+rv7: :q! refused too while a transaction is open~test TESTS=sql_editor~~src/core/win.c~	if (force) return 0;¶	if (core_modified(e->buf)) {~	if (force) return sql_txn(e) ? -1 : 0;¶	if (core_modified(e->buf)) {

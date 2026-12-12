@@ -28,6 +28,10 @@ void git_attach(const struct Buf *b);
    the core's sign column.  No I/O, no allocation: 0 for a buffer never
    attached. */
 int  git_sign(const struct Buf *b, size_t l);
+/* Nonzero when some line of b has a gutter sign: 'signcolumn' auto asks
+   it at every width query.  O(1) while b stays the buffer git_sign last
+   looked up; no I/O, no allocation. */
+int  git_signs(const struct Buf *b);
 /* lualine's branch for the status line: the branch of b's repository
    (.git/HEAD's ref name, a short hash when detached), NULL outside one, for
    a buffer never attached, or before git has looked.  Cached by git's

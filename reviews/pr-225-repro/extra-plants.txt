@@ -1,0 +1,5 @@
+r1: dos decided by the first LF alone (the precise form of the PR's re-aimed plant)~test TESTS=file_eol~~src/file/eol.c~		if (p == data || p[-1] != '\r') return 0;~		{ if (p == data || p[-1] != '\r') return 0; break; }
+r2: the byte before the file's first byte read~test TESTS=file_eol~~src/file/eol.c~		if (p == data || p[-1] != '\r') return 0;~		if (p[-1] != '\r') return 0;
+r3: memchr given one byte past the end~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)))~(size_t)(e - p)))
+r4: the last byte not searched, so a bare LF that ends the file is missed~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)))~(size_t)(e - p - 1) - (e - p > 1)))
+r5: the byte after a LF skipped, so a bare LF right after CR LF is missed~test TESTS=file_eol~~src/file/eol.c~p = memchr(p + 1, '\n', (size_t)(e - p - 1)))~p = e - p > 1 ? memchr(p + 2, '\n', (size_t)(e - p - 2)) : NULL)

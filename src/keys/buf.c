@@ -1,6 +1,7 @@
 /* Lines, positions and edits for the keys, in Neovim's terms (memline.c,
    misc1.c inc()/dec(), cursor.c, edit.c cursor_down()/oneright(), indent.c). */
 #include <string.h>
+#include "fold.h"
 #include "k.h"
 #include "uni.h"
 
@@ -195,9 +196,10 @@ void coladvance(long want)
 	/* set_valid_virtcol() when coladvance2() reached want (OK), unseen as a
 	   move until the cursor leaves where it was last validated; not after
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
-	   too, so curs_columns() recomputes it anyway */
-	if (W->vc.ok && want < MAXCOL && v == want) W->vc.v = (size_t)want;
-	else W->vc.ok = 0;
+	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
+	   as it was (coladvance()) */
+	if (want >= MAXCOL || v != want) W->vc.ok = 0;
+	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
@@ -353,20 +355,37 @@ int oneleft(void)
 	return 1;
 }
 
+/* hasFolding(): 1 when line l is in a closed fold, with its first and
+   last line in *a and *b (either NULL) */
+int has_folding(long l, long *a, long *b)
+{
+	size_t x, y;
+	if (!W->fold || !fold_closed(W->fold, (size_t)l, &x, &y)) return 0;
+	if (a) *a = (long)x;
+	if (b) *b = (long)y;
+	return 1;
+}
+
+/* foldOpenCursor(): what 'foldopen' (Neovim's default) names opens the
+   folds the cursor is in */
+void fold_open_cursor(void) { if (W->fold) core_fold(E, FOLD_VIEW, W->line, 0); }   /* hasAnyFolding() */
+
+/* cursor_down() and cursor_up(): fail on the last line (a closed fold's
+   too) or the first; the steps are the core's (cursor_down_inner()) */
 int cursor_down(long n)
 {
-	long l = (long)W->line, nl = nlines();
-	if (n > 0 && l + 1 >= nl) return 0;
-	W->line = (size_t)(l + n >= nl ? nl - 1 : l + n);
+	long e = (long)W->line;
+	has_folding(e, NULL, &e);
+	if (n > 0 && e + 1 >= nlines()) return 0;
+	W->line = core_line_step(E, W->line, n);
 	coladvance(curswant());
 	return 1;
 }
 
 int cursor_up(long n)
 {
-	long l = (long)W->line;
-	if (n > 0 && l <= 0) return 0;
-	W->line = (size_t)(n >= l ? 0 : l - n);
+	if (n > 0 && !W->line) return 0;
+	W->line = core_line_step(E, W->line, -n);
 	coladvance(curswant());
 	return 1;
 }
@@ -382,9 +401,16 @@ void check_cursor_col(void)
 	W->col = (size_t)c;
 }
 
+/* past the end into a closed fold: its start */
+void check_cursor_lnum(void)
+{
+	long a = nlines() - 1;
+	if ((long)W->line > a) has_folding(a, &a, NULL), W->line = (size_t)a;
+}
+
 void check_cursor(void)
 {
-	if ((long)W->line >= nlines()) W->line = (size_t)nlines() - 1;
+	check_cursor_lnum();
 	check_cursor_col();
 }
 
@@ -398,8 +424,18 @@ void adjust_cursor_eol(void)
 	}
 }
 
-static int edited(int r) { gen++; return r; }
 void buf_changed(void) { gen++; }
+/* changed_common()'s check_visual_pos(): a change while Visual mode is on
+   (a drag or a double click in Insert mode starts it; Backspace there can
+   join its line away) keeps its start on the text */
+static int edited(int r)
+{
+	gen++;
+	if (!VIsual_active) return r;
+	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };
+	else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
+	return r;
+}
 
 int replace_bytes(long l, long col, long ndel, const char *ins, long nins)
 {
@@ -455,16 +491,17 @@ int set_indent(long l, long cols)
    byte for its first changed line and moves other windows' cursors off the
    lines it replaced, so a line that only gets lines below it must not be
    in it (a == z saves none) */
-void u_save(size_t a, size_t z)
+int u_save(size_t a, size_t z)
 {
-	core_u_save(E, a);
-	if (a == z) return;
+	if (core_u_save(E, a)) return -1;
+	if (a == z) return 0;
 	UndoCursor c = { W->line, W->col, B->flags };
 	size_t p = core_line_start(E, a), n = core_line_start(E, z) - p;
 	char *s = malloc(n + 1);
 	if (s && text_read(B->text, p, s, n) == n) undo_record(B->undo, p, s, n, s, n, c, B->flags);
 	free(s);
+	return 0;
 }
 
 /* u_save_cursor() */
-void u_save_cursor(void) { u_save(W->line, W->line); }
+int u_save_cursor(void) { return u_save(W->line, W->line); }

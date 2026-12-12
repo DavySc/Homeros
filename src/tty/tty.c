@@ -117,8 +117,13 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		if (j == n) return force;
 		*k = s[2] == 'A' ? KEY_UP : s[2] == 'B' ? KEY_DOWN : s[2] == 'C' ? KEY_RIGHT : s[2] == 'D' ? KEY_LEFT
 		   : s[2] == '3' && s[3] == '~' ? KEY_DEL      /* Delete: termkey's CSI 3 ~ */
-		   : s[2] == 'Z' ? KEY_S_TAB                   /* Shift-Tab: termkey's CSI Z */
-		   : s[2] == '1' && s[3] == '5' && s[4] == '~' ? KEY_F5 : -1;   /* xterm's F5 */
+		   : s[2] == 'Z' ? KEY_S_TAB : -1;             /* Shift-Tab: termkey's CSI Z */
+		/* xterm's F5, F9, F10, F11, Shift (;2) with F5 and F11, Control (;5)
+		   and Control+Shift (;6) with F10 */
+		static const char *const fs[] = { "15~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~" };
+		static const int fk[] = { KEY_F5, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
+		for (int i = 0; i < 8; i++)
+			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
 		return j + 1;
 	}
 	if (s[0] < 0xC2 || s[0] > 0xF4) return 1;      /* ASCII, or no UTF-8 lead */
@@ -251,5 +256,5 @@ static void tty_title(int id, const char *s) { (void)id; (void)s; }
 
 const Backend backend_tty = {
 	tty_open, tty_close, tty_frame_open, tty_frame_none, tty_frame_none, tty_fds, tty_input, tty_size, tty_ready,
-	tty_present, tty_suspend, tty_clip_set, tty_clip_get, tty_none, tty_cell, tty_title
+	tty_present, tty_suspend, tty_clip_set, tty_clip_get, tty_cell, tty_title
 };

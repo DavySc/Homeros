@@ -35,7 +35,7 @@ static void put(size_t *n, const char *s) { memcpy(in + *n, s, strlen(s)); *n +=
 /* appends one random key's bytes to in and its keys (or none) to want */
 static void token(size_t *n, int *nw, int last)
 {
-	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[200~", "\x1b[?1u", "\x1b[H" };
+	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[200~", "\x1b[?1u", "\x1b[H", "\x1b[15;5~", "\x1b[24~" };
 	/* not UTF-8: overlong, surrogate, past U+10FFFF (0x110000 would be
 	   KEY_UP), a lead cut by another lead; each byte is U+FFFD */
 	static const char *const bad[] = { "\xf4\x90\x80\x80", "\xf4\x90\x80\x84", "\xed\xa0\x80", "\xc0\x80",
@@ -49,12 +49,14 @@ static void token(size_t *n, int *nw, int last)
 		static const int cp[] = { 0xE9, 0x2200, 0x1D4DD, 0x6F22, 0x10FFFF };
 		unsigned i = rnd(5);
 		put(n, u[i]); want[(*nw)++] = cp[i];
-	} else if (t < 8) {                /* arrows, Delete, Shift-Tab and F5 */
-		unsigned i = rnd(7);
-		put(n, (const char *[]){ "\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1b[3~", "\x1b[Z", "\x1b[15~" }[i]);
-		want[(*nw)++] = (int[]){ KEY_UP, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_DEL, KEY_S_TAB, KEY_F5 }[i];
+	} else if (t < 8) {                /* arrows, Delete, Shift-Tab, F5, F9 to F11, Shift+F5, Shift+F11, Ctrl+F10, Ctrl+Shift+F10 */
+		unsigned i = rnd(14);
+		put(n, (const char *[]){ "\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1b[3~", "\x1b[Z", "\x1b[15~",
+		                         "\x1b[20~", "\x1b[21~", "\x1b[23~", "\x1b[15;2~", "\x1b[23;2~", "\x1b[21;5~", "\x1b[21;6~" }[i]);
+		want[(*nw)++] = (int[]){ KEY_UP, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_DEL, KEY_S_TAB, KEY_F5,
+		                         KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 }[i];
 	} else if (t < 9) {                /* a sequence that is no key: dropped */
-		put(n, csi[rnd(6)]);
+		put(n, csi[rnd(8)]);
 	} else if (t < 10) {
 		const char *s = bad[rnd(9)];
 		put(n, s);

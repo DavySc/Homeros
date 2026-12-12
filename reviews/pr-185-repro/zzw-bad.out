@@ -1,0 +1,35 @@
+--- :w of w.c: msg: "S/cfbad/w.c" 6L, 61B written
+int  f(void)
+{
+	int  x = 1;
+	if (x) { x = 2; }
+	return  x;
+}
+--- :w of w.C: msg: "S/cfbad/w.C" 6L, 61B written
+int  f(void)
+{
+	int  x = 1;
+	if (x) { x = 2; }
+	return  x;
+}
+--- :w of w.ixx: msg: "S/cfbad/w.ixx" 6L, 61B written
+int  f(void)
+{
+	int  x = 1;
+	if (x) { x = 2; }
+	return  x;
+}
+--- :w of w.h: msg: "S/cfbad/w.h" 6L, 61B written
+int  f(void)
+{
+	int  x = 1;
+	if (x) { x = 2; }
+	return  x;
+}
+--- Vjgq on lines 3-4: msg: clang-format failed
+int  f(void)
+{
+	int  x = 1;
+	if (x) { x = 2; }
+	return  x;
+}

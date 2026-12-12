@@ -9,7 +9,7 @@
 | `tests/test_text.c` (thread 0) | 200,000 random small edits against an array, all line lookups | pass | measured, 1 run per `make test` |
 | `tests/test_text_rope.c` | 20,000 edits on 1 to 6 MB texts (1% of them up to 256 KB), tree height up to 3; after each edit the bytes around it, every 200 edits the whole tree's shape (fill, counts), all bytes and 40 line lookups; malloc failing at each of the 311 allocations of a 300 KB insert, and at each allocation of `text_new` | pass, text unchanged after every failed allocation; 9 s under ASan+UBSan | measured |
 | `tests/fuzz_text_rope.c` | libFuzzer, edits up to 8 KB; after each, the shape, all bytes, a short read from the edit, the line count and line lookups (one past the last line too) | 32,414 runs in 60 s, nothing found; llvm-cov over 30 s (42,820 runs): 176 of 179 lines and 91 of 100 branches, all missed ones out-of-range or out-of-memory returns and `text_free(NULL)`, which the unit tests cover (corrected after review: the first version never read short of the end, never asked past the last line and never called `text_lines`) | measured, 1 run of each |
-| `tests/plants/text.txt` | 7 planted bugs: join at a quarter, uneven split, no rollback on failed allocation, line start off by one, newline count missing a byte, shared node's count wrong, leaf insert dropping a byte | 7 of 7 caught | measured, `tools/planted.sh` |
+| `tests/plants/text.txt` | 7 planted bugs (17 plants in all since PR 228, see Proof): join at a quarter, uneven split, no rollback on failed allocation, line start off by one, newline count missing a byte, shared node's count wrong, leaf insert dropping a byte | 7 of 7 caught | measured, `tools/planted.sh` |
 | `make conform` and the recorded traces | the thin editor's Vim keys against Neovim, now on the rope | 0 differ | measured |
 
 The test and the fuzzer compile `text.c` a second time under other names (`#define text_new r_new` and so on) so that they can see the nodes; `text.h` stays the only interface the editor uses.
@@ -39,23 +39,26 @@ Wall time on 100 MB, 50,000 edits and 1,000,000 lookups each way, 5 alternating 
 | 2,000,000 lookups | 1.340 (1.257 to 1.393) | 1.614 (1.498 to 1.658) | C faster |
 | peak RSS (with the 100 MB file and the 100 MB read-back buffer both hold) | 316 MB, all 5 runs | 325 MB, all 5 runs | C smaller |
 
+Since PR 228, bytes appended past a full leaf make the new right leaf alone (a B-tree's rightmost split) instead of going through `tmp` and `spread`, so `text_new` copies each byte once, not five times. `text_new` on 100 MB, 10 alternating runs, median (range): 70.5 ms (57.6 to 84.2) before, 57.8 ms (52.0 to 65.1) after, faster in 9 of 10 pairs; the review measured 69.7 ms (65.7 to 90.3) against 64.4 ms (61.7 to 69.1), faster in 10 of 10. The whole 100 MB open in `tools/bench.py` shows no measurable difference (ranges overlap, 10 runs each side, both measurements). measured
+
 Open is at 0.08 s against DESIGN.md's 0.3 s target for a 100 MB file (measured, rope build only; reading the file is not counted).
 
 Two changes came from callgrind, both measured on the 10 MB run: counting `'\n'` in blocks of 32 bytes, which gcc and clang -O2 turn into vector compares, and `memchr` to find the l-th `'\n'` in a leaf, took the whole run from 854.8 M to 182.3 M instructions (gcc; clang 180.0 M).
 
 Not measured: Davy's own files (the design asks the rope to match ropey "on your files"; these are generated). Whether the difference to ropey comes from bytes against chars (ropey also counts chars and UTF-16 units) or from the tree is not separated: hypothesis that most of it is the char counting.
 
-## Proof spike
+## Proof (2026-11-30, PR 189)
 
-`nls`, the newline count every count in the tree comes from, has a result contract (`\result == nl(s, n)`, with `nl` defined by recursion) and loop invariants, from the review: 26 of 26 goals prove in about 4 s (measured, 1 run); a planted miscount in the tail loop leaves 4 unproved (measured by the reviewer, 1 run). Its block loop is bounded by `n - i >= 32`, because with `i + 32 <= n` the sum can wrap and 3 goals time out (measured by the reviewer).
+`make frama` proves `nls`, `nl_split` (a ghost lemma), `sum`, `spread`, `find`, `text_len`, `text_lines`, `text_read`, `text_line_start` and `text_line_of` free of runtime errors with WP + RTE (`-wp-model Typed+ref -wp-check-memory-model`, z3 and cvc5): 225 of 225 goals, about 20 s more than the 26 goals of `nls` alone (measured, 5 alternating runs without cache; the reviewer measured +19.9 s). The machine code is unchanged (`text.o` byte-identical with gcc and clang, measured by the reviewer).
 
-    frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct nls -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c
+What that proves, exactly:
 
-The rest of the file:
+- Under the rope's invariant (`tree`, `lines`, `in` in the `Nl` axiomatic: every node valid, at most B bytes or K kids, each Kid's counts its subtree's), every lookup walks inside the tree and terminates.
+- A pointer into a leaf is proved inside the node as WP models it, not inside the leaf. WP lays the union's `b` and `k` side by side (a node is 1,143 cells to it, 1,024 bytes in fact) and warns "might be unsound" 33 times. So an offset past the leaf handed to `nls` or `memcpy` still proves: `nls(x->b, pos + 2)` in `text_line_of` and `memcpy(out + got, x->b + o + 1, m)` in `text_read` both prove 225 of 225 (measured by the reviewer; the second is a heap-buffer-overflow under ASan in `test_text_rope`). Only `text_read`'s copy length is bound to the leaf, by `assert o + m <= x->n`. Leaf bounds are otherwise left to ASan, `test_text_rope` and the fuzzers.
+- `spread`'s contract bounds its copies; for inner nodes the bytes are Kids, and the contract says nothing of `x->k`.
+- Not proved: `ins`, `del`, `join`, `text_insert`, `text_delete`, `text_new`, `text_free`. WP cannot frame a tree of pointers without inductive frame lemmas, has no model of `free`, and loses the Kids copied as bytes; a time-boxed `join` reached 42 of 45 (measured, 1 run). `test_text_rope` checks the invariant after every edit.
 
-Frama-C WP with `-wp-rte` (z3, cvc5, 10 s per goal) on `text.c` as it is, with no contracts: 113 of 297 runtime-error goals prove, 184 time out (measured, 1 run, about 15 minutes). The unproved ones are almost all memory accesses through a child pointer (`ins` 12, `text_insert` 11, `del` 11, `join` 10, `sum` 9, ...): nothing says a node is valid, so nothing can be proved about reading it. Going further needs a recursive ACSL predicate for a well-formed tree (each kid valid, separated from the others, of height h - 1, its counts right, filled at least half) that every function requires and keeps, which also has to survive `malloc`, `free` and the spare pool. That is the work the design calls much harder than a byte scan, and it was not started: the gate for this package is the differential fuzzing above (hypothesis that a full proof is weeks of work, judged from the earlier CBMC and Kani failures on a smaller structure, not measured).
-
-Reproduce: `frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 10 -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c`.
+Plants: four `(frama-c)` plants fail `make frama` (measured, `tools/planted.sh`). MC/DC (clang 18 `-fcoverage-mcdc`) showed no test deleted from past the end; `test_text` now does, and both tests together cover 11 of 11 condition pairs (measured). Findings: https://claude.ai/artifact/7y6xCbb4J4qEt6i9WHu6Fn.
 
 ## Fix: line lookups among empty lines (2026-11-17)
 

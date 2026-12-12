@@ -1,0 +1,5 @@
+cs      : trees markdown,markdown_inline,c_sharp; "class": markdown:markup.raw.block c_sharp:keyword.type
+csharp  : trees markdown,markdown_inline,c_sharp; "class": markdown:markup.raw.block c_sharp:keyword.type
+c_sharp : trees markdown,markdown_inline,c_sharp; "class": markdown:markup.raw.block c_sharp:keyword.type
+c-sharp : trees markdown,markdown_inline,c_sharp; "class": markdown:markup.raw.block c_sharp:keyword.type
+cpp     : trees markdown,markdown_inline,cpp; "class": markdown:markup.raw.block cpp:keyword.type

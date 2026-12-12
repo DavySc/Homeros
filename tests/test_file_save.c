@@ -336,7 +336,9 @@ static void fallbacks(void)
 		CHECK(!load(&id) && save(s2, &id, kept) == SAVE_OK && is(path, OLD));    /* read-only directory */
 		CHECK(count_backups(st2) == 0);
 		CHECK(!chmod(dir, 0700));
-		_exit(0);
+		text_free(s2);
+		text_free(t);
+		exit(0);   /* not _exit: make mcdc counts this child's lines (gcov writes at exit) */
 	}
 	int w;
 	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && WEXITSTATUS(w) == 0);
@@ -405,8 +407,15 @@ static void watch(void)
 	CHECK(poll(&pf, 1, 1000) == 1 && file_watch_read(fd, path, &id) == 1);
 	CHECK(poll(&pf, 1, 0) == 0);                                      /* drained */
 	CHECK(file_watch(dir) == fd);                                     /* one instance */
+	snprintf(other, sizeof other, "%s/sub/", dir);                    /* a folder (oil) */
+	CHECK(!mkdir(other, 0700) && file_watch(other) == fd);
+	strcat(other, "x");
+	put(other, "x");                                                  /* inside it, not in dir */
+	CHECK(poll(&pf, 1, 1000) == 1);
+	unlink(other);
+	CHECK(file_watch("") == fd);                                      /* "": dirname's "." */
 	text_free(t);
-	puts("  watch: outside rename, in-place, same-size writes and deletion seen; our save and other files not");
+	puts("  watch: outside rename, in-place, same-size writes and deletion seen; our save and other files not; a folder's own entries");
 }
 
 int main(void)

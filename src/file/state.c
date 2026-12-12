@@ -93,9 +93,11 @@ int state_lock(int fd, const char *name, long long *size)
 	return 0;
 }
 
+int file_remove(const char *path) { return unlink(path); }
+
 void state_close(int fd, const char *name)
 {
-	unlink(name);
+	file_remove(name);
 	close(fd);
 }
 #endif

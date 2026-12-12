@@ -1,0 +1,5 @@
+in 29 plans, 3 of them without LIMIT:
+  select * from ho join hbig on hbig.a = ho.a where ho.a > (select 5)
+  select * from hbig x join hbig y on y.a = x.b where x.a < 1000
+  select count(*) from information_schema.columns
+86 plans, 572 operators, 0 differ; 64 operators with a cost share over 100%

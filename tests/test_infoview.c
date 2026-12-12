@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.1 */
 /* Package 14: the infoview bridge (bridge.h), kittymax's webview tests
    (test/kitty-lean-test.el, kitty-lean-webview-*) on the real child and a
    fake Lean server, the test acting as the browser:
@@ -87,25 +88,25 @@ static int fake(const char *log)
 				int ul = (int)j_len(m, len, u);
 				/* Lean's incremental diagnostics: a list, then one more */
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":%.*s,"
-				      "\"version\":0,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":0},\"end\":{\"line\":0,\"character\":7}},"
+				      "\"version\":1,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":0},\"end\":{\"line\":0,\"character\":7}},"
 				      "\"severity\":1,\"message\":\"one\"}]}}", ul, m + u);
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":%.*s,"
-				      "\"version\":0,\"isIncremental\":true,\"diagnostics\":[{\"range\":{\"start\":{\"line\":1,\"character\":2},"
+				      "\"version\":1,\"isIncremental\":true,\"diagnostics\":[{\"range\":{\"start\":{\"line\":1,\"character\":2},"
 				      "\"end\":{\"line\":1,\"character\":9}},\"severity\":3,\"message\":\"two\",\"isSilent\":false}]}}", ul, m + u);
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"$/lean/fileProgress\",\"params\":{\"textDocument\":{\"uri\":%.*s,"
-				      "\"version\":0},\"processing\":[]}}", ul, m + u);
+				      "\"version\":1},\"processing\":[]}}", ul, m + u);
 			} else if (!strcmp(name, "textDocument/didChange")) {
 				size_t u = j_member(m, len, j_member(m, len, p, "textDocument"), "uri");
 				int ul = (int)j_len(m, len, u);
 				/* a fresh list, one more, the progress: after the bridge listens */
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":%.*s,"
-				      "\"version\":1,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":0},\"end\":{\"line\":0,\"character\":1}},"
+				      "\"version\":2,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":0},\"end\":{\"line\":0,\"character\":1}},"
 				      "\"severity\":1,\"message\":\"three\"}]}}", ul, m + u);
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":%.*s,"
-				      "\"version\":1,\"isIncremental\":true,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":1},"
+				      "\"version\":2,\"isIncremental\":true,\"diagnostics\":[{\"range\":{\"start\":{\"line\":0,\"character\":1},"
 				      "\"end\":{\"line\":0,\"character\":2}},\"severity\":2,\"message\":\"four\"}]}}", ul, m + u);
 				reply("{\"jsonrpc\":\"2.0\",\"method\":\"$/lean/fileProgress\",\"params\":{\"textDocument\":{\"uri\":%.*s,"
-				      "\"version\":1},\"processing\":[]}}", ul, m + u);
+				      "\"version\":2},\"processing\":[]}}", ul, m + u);
 			} else if (!strcmp(name, "$/lean/rpc/connect") && ++connects == 2)
 				snprintf(held, sizeof held, "%s", idv);   /* late: its page is forgotten first */
 			else if (!strcmp(name, "$/lean/rpc/connect"))
@@ -295,8 +296,8 @@ int main(int argc, char **argv)
 	/* two servers: lsp shares one between types with the same argv */
 	char *const fargv[] = { exe, "--fake", logpath, NULL }, *const cargv[] = { exe, "--fake", logpath, NULL };
 	const LspServer table[] = {
-		{ ".lean", "lean4", (const char *const *)fargv, roots, 1 },
-		{ ".c", "c", (const char *const *)cargv, roots, 0 },
+		{ "lean", "lean4", (const char *const *)fargv, roots, 1 },
+		{ "c", "c", (const char *const *)cargv, roots, 0 },
 		{ NULL, NULL, NULL, NULL, 0 },
 	};
 	lsp_servers = table;
@@ -512,8 +513,8 @@ int main(int argc, char **argv)
 	lsp_flush(cd);
 	end = ms() + 3000;
 	char *lg;
-	while ((lg = slurp(logpath)), !strstr(lg, "b.c\",\"version\":1") && ms() < end) { free(lg); pump(both, 2, 10); }
-	CHECK(strstr(lg, "b.c\",\"version\":1"));      /* the C server has it */
+	while ((lg = slurp(logpath)), !strstr(lg, "b.c\",\"version\":2") && ms() < end) { free(lg); pump(both, 2, 10); }
+	CHECK(strstr(lg, "b.c\",\"version\":2"));      /* the C server has it */
 	free(lg);
 	pump(both, 2, 100);
 	CHECK(!has(&A, "b.c\""));
@@ -535,7 +536,7 @@ int main(int argc, char **argv)
 
 	/* the page's edits: Try this (applyEdit), insertText above the line */
 	snprintf(s, sizeof s, "{\"id\":6,\"m\":\"applyEdit\",\"a\":[{\"documentChanges\":[{\"textDocument\":{\"uri\":\"%s\","
-	         "\"version\":1},\"edits\":[{\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,"
+	         "\"version\":2},\"edits\":[{\"range\":{\"start\":{\"line\":1,\"character\":2},\"end\":{\"line\":1,"
 	         "\"character\":9}},\"newText\":\"exact trivial\"}]}]}]}", uri);
 	CHECK(call("pageA", s) == 204);
 	CHECK(wait_for(both, 2, &A, "{\"id\":6,\"k\":\"val\""));

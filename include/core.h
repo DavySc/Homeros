@@ -37,6 +37,7 @@ typedef struct WinInfo {
 	struct Win *win;
 	size_t line, col;
 	int wrap;
+	struct Fold *fold;         /* the window's folds as it left (wi_folds), or NULL */
 	struct WinInfo *next;      /* most recent first */
 } WinInfo;
 
@@ -76,8 +77,16 @@ typedef struct Buf {
 	   goals window, lsp_faces for a buffer with a server); NULL: syntax_faces */
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
+	const char *concealcursor; /* 'concealcursor': the modes (n v i c) whose cursor
+	                              line is concealed too (oil's "nvic"); NULL: "" */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
 	                              edits refuse with E21; text_insert still writes */
+	int nofile;                /* 'buftype' nofile (the Racket interactions): never
+	                              modified, so :q does not ask, as Neovim's
+	                              bufIsChanged() skips bt_dontwrite() buffers; a
+	                              buffer with no undo is already never modified,
+	                              this one keeps undo for its output (thread 0's,
+	                              agreed 2026-12-02) */
 	struct LspDoc *lsp;        /* lsp.h; NULL: no language server for this file */
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
@@ -102,6 +111,7 @@ typedef struct Win {
 	size_t top, left, skipcol;
 	size_t scroll;             /* lines for CTRL-D and CTRL-U ('scroll'); 0 = half the height */
 	int wrap;                  /* 'wrap': off (FEATURES.md); set through core_set_wrap */
+	int lbr;                   /* 'linebreak' and 'breakindent': core_float's window only */
 	int conceal;               /* 'conceallevel': 2, or 0 (SPC u p, Davy's
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
@@ -114,6 +124,10 @@ typedef struct Win {
 	int njump, jumpidx;
 	Mark pcmark;                /* the '' and `` mark (w_pcmark) */
 	int changeidx;             /* where g; and g, are in buf's change list (w_changelistidx) */
+	/* the window's folds (fold.h): the core makes, splits (fold_dup),
+	   updates and frees them; keys reads them with fold_closed() and runs
+	   fold_cmd() for the z keys */
+	struct Fold *fold;
 	struct Win *next;          /* window order: top left to bottom right (CTRL-W w) */
 } Win;
 
@@ -163,8 +177,12 @@ typedef struct Editor {
 	const PumItem *pum;        /* completion popup items (the caller's), or NULL */
 	int npum, pumsel;          /* how many, which is selected (-1 none) */
 	size_t pumcol;             /* byte in the cursor line where the completed word starts */
+	Win *pop;                  /* the float core_float shows, or NULL */
 	unsigned char *lb;         /* scratch copy of one line */
 	size_t lbcap;
+	/* Neovim's mouse_dragging: while the mouse drags Visual mode on (keys
+	   set it), 'scrolloff' is dragging - 1 where update_topline() looks */
+	int dragging;
 	/* the system clipboard, the backend's (backend.h); NULL: none, as
 	   Neovim without a clipboard provider (tests, the conform driver) */
 	int  (*clip_set)(const char *s, size_t n);
@@ -195,8 +213,12 @@ int  core_delete_lines(Editor *e, size_t a, size_t z);
 /* Neovim's u_save(line - 1, line): an undo step starts at line (0-based)
    even if nothing changes, saving no text.  A new group saves a-z, < and >
    as they are now, for undo to bring back (u_savecommon()).  Keys call it
-   for u_save_cursor() and u_save_gap(). */
-void core_u_save(Editor *e, size_t line);
+   for u_save_cursor() and u_save_gap().  -1 with E21 in a 'nomodifiable'
+   buffer (u_savecommon()'s undo_allowed()), else 0. */
+int  core_u_save(Editor *e, size_t line);
+/* MODIFIABLE(curbuf): 0 with E21 in a 'nomodifiable' buffer, which keys ask
+   before Insert mode (nv_edit(), nv_Replace(), op_delete()) */
+int  core_modifiable(Editor *e);
 /* A join (J, gJ, Backspace or Delete over a line break, a charwise delete
    across lines) about to be made: marks at or after column mincol of line
    move by line_amount lines and col_amount columns, as Neovim's
@@ -222,8 +244,12 @@ int  core_modified(const Buf *b);
 /* Writes buffer b (:w on e->buf, or each of :wa).  0 written, -1 not (msg set). */
 int  core_write(Editor *e, Buf *b, int force);
 /* A buffer's watch fd is readable: an outside change is noted, and warned
-   at the buffer's next edit (W11). */
+   at the buffer's next edit (W11); the file manager reads its directories
+   again (tools_watch). */
 void core_watch(Editor *e, int fd);
+/* b's watch on path's directory (file_watch), read by core_watch; a NULL
+   path gives it back.  0, or -1 with no watch. */
+int  core_buf_watch(Editor *e, Buf *b, const char *path);
 void core_msg(Editor *e, const char *fmt, ...);
 /* Screen column where byte col of line l starts. */
 size_t core_vcol(Editor *e, size_t l, size_t col);
@@ -232,6 +258,11 @@ size_t core_vcol(Editor *e, size_t l, size_t col);
 size_t core_col_at(Editor *e, size_t l, size_t v, int past_end);
 size_t core_first_nonblank(Editor *e, size_t l);
 void core_clamp(Editor *e);                   /* keep the cursor on a character in normal mode */
+/* cursor_down_inner() and cursor_up_inner() in the current window (n < 0
+   up): the line n lines from line, a closed fold counting as one line;
+   going up a fold is entered at its first line, except in Insert mode for
+   the last step, which opens it.  Keys' j and k use it too. */
+size_t core_line_step(Editor *e, size_t line, long n);
 /* want = the cursor's screen column; on a tab in normal mode the tab's last
    cell, where Vim shows the cursor */
 void core_set_want(Editor *e);
@@ -241,6 +272,18 @@ void core_set_want(Editor *e);
    drawn.  keys_feed calls it after every key, where Neovim's normal_check()
    and edit() call update_topline() (thread 0's, agreed). */
 void core_update(Editor *e);
+/* The rows [r1, r2) whose foldexpr may have changed (syntax_update's):
+   fold_update on each window of b, as Neovim's foldUpdate() after
+   changed_lines().  In Insert mode the rows wait until it ends (foldUpdate
+   skips Insert mode for expr folds; vim.treesitter.foldexpr() catches up on
+   InsertLeave), when core_update runs them. */
+void core_folds(Editor *e, Buf *b, size_t r1, size_t r2);
+/* A z fold command: fold_cmd() on the current window's folds at line,
+   count times; when it changed a fold the view is redone, as Neovim's
+   fold commands call changed_window_setting().  0, or -1 for "E490: No
+   fold found" (also when the window has no folds).  Keys calls this, not
+   fold_cmd(). */
+int  core_fold(Editor *e, int op, size_t line, long count);
 /* The cursor to line, byte col (0-based; past the end clamped to the last
    line and its end, as check_cursor()), the wanted column set from it, then
    core_update: the one way a picker, git, the infoview or :make jump to a
@@ -256,6 +299,7 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
+Buf *core_buf_path(Editor *e, const char *path);   /* buflist_findname(): the buffer of file path (by full name, unlisted too), NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer
    never shown in this window opens on the first non-blank (buflist_getfile,
@@ -266,17 +310,50 @@ int  core_buf_delete(Editor *e, int nr, int force);   /* :bd */
    with no undo, and every window on it gets line (SIZE_MAX: its own line),
    clamped to the text, at column 0, with top no further down. */
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line);
-/* s[0, n) at the end of b, with no undo; a window on b whose cursor was
-   on its last line follows to the new last line, column 0 (Emacs's
-   compilation-scroll-output: :make's buffer, SQL's results). */
+/* core_edit on b, which need not be current, as Neovim's
+   nvim_buf_set_text(): a group of its own for undo, the other windows'
+   cursors moved as mark_adjust() moves them, and a window on b whose cursor
+   was on its last line following to the new last line, column 0 (Emacs's
+   compilation-scroll-output); the current window keeps its cursor and view
+   unless it shows b.  A nomodifiable b refuses with E21, as core_edit
+   (thread 0's, agreed 2026-12-02).  0 ok, -1 msg set. */
+int  core_buf_edit(Editor *e, Buf *b, size_t pos, size_t ndel, const char *s, size_t n);
+/* s[0, n) at the end of b, as core_buf_edit; a nomodifiable b (:make's
+   buffer, SQL's results) is written with no undo and no E21, its windows
+   following the same way. */
 void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 /* The first window showing buffer nr, as its number in window order (the
    count of core_win_goto(e, 'w', count)), 0 if none: Neovim's bufwinnr(). */
 long core_buf_shown(const Editor *e, int nr);
+/* The windows on b in every tab page (b_nwindows). */
+int  core_buf_nwindows(const Editor *e, const Buf *b);
+/* Whether a window of another tab page shows buffer nr where it is seen:
+   each tab page is a frame (an OS window of its own) unless the
+   terminal's tabline shows one at a time, when none is */
+int  core_buf_elsewhere(const Editor *e, int nr);
 /* The Visual area's bytes [*a, *z), as Neovim's getregion(): with v from
    one end to the other, the last character whole; with V and CTRL-V the
    whole lines with the last one's break (none after the text's end). */
 void core_visual(Editor *e, size_t *a, size_t *z);
+
+/* The mouse (Neovim's mouse.c).  The window of the current tab page at
+   screen cell *row, *col (mouse_find_win_inner(); the cell is on the
+   screen, as handle_mouse_event() keeps it), NULL on the tabline; *row and *col become relative to its text, so a row of
+   h or more is its status line or the command line below, a column of w
+   the separator right of it. */
+Win *core_mouse_win(Editor *e, int *row, int *col);
+/* The buffer position under the current window's text cell row, col
+   (jump_to_mouse()): a row above or below the window scrolls it first, as
+   a drag past its edge does, and is then its first or last row; *line and
+   the screen column *vcol there (mouse_comp_pos()).  1 when below the
+   last line. */
+int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
+/* changed_lines(): the text changed from line, byte col on, with xtra
+   lines more (less when negative); every window on the buffer whose
+   cursor is there or after it looks at its view again.  Each edit calls
+   it for its own bytes; an operator whose first changed byte may come
+   later (~, g?, gu, gU) calls it for where it starts. */
+void core_changed_lines(Editor *e, size_t line, size_t col, long xtra);
 
 /* Windows.  :sp and CTRL-W s (vertical 0), :vs and CTRL-W v (1); size 0
    leaves it to equalalways.  The new window shows the same buffer and
@@ -286,6 +363,16 @@ int  core_split(Editor *e, int vertical, int size);
    step, so the new window records no position in the buffer it split from
    (do_ecmd runs with oldwin NULL). */
 int  core_new(Editor *e, int vertical);
+/* Buffer *nr in a window below the current one, as :belowright split and
+   :buffer: the window that shows it, else a split showing it, or a new empty
+   buffer (core_new) when *nr is 0 or gone; *nr becomes the window's buffer.
+   go 0 comes back to the window the call started in (and a buffer already
+   shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
+   the window when it is shown, the cursor back where it was (above, when
+   it was in it), else is go 0.  :make's buffer, SQL's
+   results and Racket's interactions (thread 0's, agreed 2026-12-02).  0 ok,
+   -1 msg set. */
+int  core_below(Editor *e, int *nr, int go);
 /* A new tab page after the current one, made current (win_new_tabpage()):
    path NULL copies the current window into it (SPC 5 2, Emacs's make-frame,
    Neovim's :tab split); "" is :tabnew's empty buffer; a name is SPC 5 f and
@@ -348,6 +435,15 @@ int  core_screen_move(Editor *e, long n);
    none), the completed word starting at byte col of the cursor line.  The
    items stay the caller's until the next call; n 0 hides the popup. */
 void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
+
+/* Neovim's LSP float (vim.lsp.util.open_floating_preview(), focusable
+   false): the lines of s[0, n), Markdown when md (drawn as a Markdown
+   buffer is) or plain text, in a window next to the cursor, replacing the
+   last one.  It closes when the cursor moves or leaves its window
+   (close_events CursorMoved, CursorMovedI, BufLeave) or s is NULL.
+   face: NULL, or one FACE_* per byte of s, 0 keeping the float's own
+   (NormalFloat or Markdown's): the one way to colour a float. */
+void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face);
 
 /* Draw tab page t's windows (NULL: the current one's) with their status
    lines, the command line and the popup into g; the layout takes g's size.

@@ -168,6 +168,7 @@ Face faces[FACES] = {
 	{ {137, 180, 250}, {24, 24, 37}, FACE_FG | FACE_BG, {0} },  /* float border: FloatBorder, SnacksPickerBorder, WhichKeyBorder */
 	{ {166, 173, 200}, {24, 24, 37}, FACE_FG | FACE_BG, {0} },  /* float title: FloatTitle */
 	{ {30, 30, 46}, {245, 224, 220}, FACE_FG | FACE_BG, {0} },  /* cursor: Cursor */
+	{ {137, 180, 250}, {69, 71, 90}, FACE_FG | FACE_BG, {0} },  /* folded: Folded, blue on surface1 */
 	{ {24, 24, 37}, {137, 180, 250}, FACE_BOLD | FACE_FG | FACE_BG, {0} },  /* mode normal: lualine_a_normal */
 	{ {30, 30, 46}, {166, 227, 161}, FACE_BOLD | FACE_FG | FACE_BG, {0} },  /* mode insert: lualine_a_insert */
 	{ {30, 30, 46}, {203, 166, 247}, FACE_BOLD | FACE_FG | FACE_BG, {0} },  /* mode visual: lualine_a_visual */
@@ -195,6 +196,15 @@ Face faces[FACES] = {
 	{ {249, 226, 175}, {51, 49, 58}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt warn: DiagnosticVirtualTextWarn */
 	{ {137, 220, 235}, {40, 48, 64}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt info: DiagnosticVirtualTextInfo */
 	{ {148, 226, 213}, {41, 49, 62}, FACE_ITALIC | FACE_FG | FACE_BG, {0} },  /* diag vt hint: DiagnosticVirtualTextHint */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },  /* diag float error: DiagnosticFloatingError */
+	{ {249, 226, 175}, {0, 0, 0}, FACE_FG, {0} },  /* diag float warn: DiagnosticFloatingWarn */
+	{ {137, 220, 235}, {0, 0, 0}, FACE_FG, {0} },  /* diag float info: DiagnosticFloatingInfo */
+	{ {148, 226, 213}, {0, 0, 0}, FACE_FG, {0} },  /* diag float hint: DiagnosticFloatingHint */
+	{ {0, 0, 0}, {0, 0, 0}, FACE_BOLD, {0} },  /* bold text: Bold */
+	{ {0, 0, 0}, {49, 50, 68}, FACE_BOLD | FACE_BG, {0} },  /* LspSignatureActiveParameter: surface0, bold */
+	/* catppuccin's integrations/dap.lua */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapBreakpoint: red */
+	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped: maroon */
 	{ {49, 50, 68}, {0, 0, 0}, FACE_FG, {0} },  /* indent: SnacksIndent */
 	{ {147, 153, 178}, {0, 0, 0}, FACE_FG, {0} },  /* indent scope: SnacksIndentScope */
 	{ {137, 180, 250}, {0, 0, 0}, FACE_FG, {0} },  /* pick match: SnacksPickerMatch */

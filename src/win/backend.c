@@ -64,6 +64,17 @@ static void put(int k, int id)
 	if (rn < RING) { int *q = ring[(rh + rn++) % RING]; q[0] = k; q[1] = id; }
 }
 
+/* mouse key k at client pixel px, py of x (the core clamps a cell
+   outside to the screen) */
+static void mouse(const struct win *x, int k, int px, int py)
+{
+	int row = py / x->ch, col = px / x->cw;
+	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;
+	mrow = row;
+	mcol = col;
+	put(key_mouse(k, row, col), x->id);
+}
+
 /* The refresh period of the monitor w is on: DWM's clock is the primary
    monitor's only (research/frames-os.md), so the period comes from the
    QueryDisplayConfig path whose source is that monitor; DWM's when none
@@ -172,8 +183,11 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		   Tab gives 9 with Shift too */
 		put(w == 8 && GetKeyState(VK_CONTROL) >= 0 ? KEY_BS : w == 9 && GetKeyState(VK_SHIFT) < 0 ? KEY_S_TAB : (int)w, x->id);
 		return 0;
-	case WM_SYSKEYDOWN:   /* Alt+Break; every other Alt key stays the system's (Alt+F4) */
+	/* Alt+Break, and F10, which Windows sends as a system key (the menu's),
+	   with Control too; every other Alt key stays the system's (Alt+F4) */
+	case WM_SYSKEYDOWN:
 		if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }
+		if (w == VK_F10) { put(GetKeyState(VK_CONTROL) >= 0 ? KEY_F10 : GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10 : KEY_C_F10, x->id); return 0; }
 		break;
 	case WM_KEYDOWN:
 		switch (w) {
@@ -182,25 +196,25 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		case VK_UP: put(KEY_UP, x->id); return 0;
 		case VK_DOWN: put(KEY_DOWN, x->id); return 0;
 		case VK_DELETE: put(KEY_DEL, x->id); return 0;
-		case VK_F5: put(KEY_F5, x->id); return 0;
+		case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;
+		case VK_F9: put(KEY_F9, x->id); return 0;
+		case VK_F11: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11, x->id); return 0;
 		case VK_PAUSE: put(KEY_BREAK, x->id); return 0;
 		/* no WM_CHAR follows Ctrl+. (no control character has a dot) */
 		case VK_OEM_PERIOD: if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; } break;
 		}
 		break;
-	case WM_LBUTTONDOWN:
-		mrow = GET_Y_LPARAM(l) / x->ch;
-		mcol = GET_X_LPARAM(l) / x->cw;
-		put(KEY_MOUSE_LEFT, x->id);
-		return 0;
+	/* the button held captures the mouse, so the drag goes on outside the
+	   window; a move within a cell is no drag */
+	case WM_LBUTTONDOWN: SetCapture(h); mouse(x, KEY_MOUSE_LEFT, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
+	case WM_MOUSEMOVE: if (GetCapture() == h) mouse(x, KEY_MOUSE_DRAG, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
+	case WM_LBUTTONUP: if (GetCapture() == h) ReleaseCapture(), mouse(x, KEY_MOUSE_RELEASE, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
 	case WM_MOUSEWHEEL: {   /* one key per notch (WHEEL_DELTA), as Neovim's GUIs */
 		POINT pt = { GET_X_LPARAM(l), GET_Y_LPARAM(l) };   /* screen coordinates */
 		ScreenToClient(h, &pt);
-		mrow = pt.y / x->ch;
-		mcol = pt.x / x->cw;
 		for (wheel += GET_WHEEL_DELTA_WPARAM(w); wheel >= WHEEL_DELTA && rn < RING; wheel -= WHEEL_DELTA)
-			put(KEY_WHEEL_UP, x->id);
-		for (; wheel <= -WHEEL_DELTA && rn < RING; wheel += WHEEL_DELTA) put(KEY_WHEEL_DOWN, x->id);
+			mouse(x, KEY_WHEEL_UP, pt.x, pt.y);
+		for (; wheel <= -WHEEL_DELTA && rn < RING; wheel += WHEEL_DELTA) mouse(x, KEY_WHEEL_DOWN, pt.x, pt.y);
 		return 0;
 	}
 	case WM_SIZE:
@@ -479,7 +493,6 @@ static long win_clip_get(char *buf, size_t max)
 	return n;
 }
 
-static void win_mouse(int *row, int *col) { *row = mrow; *col = mcol; }
 static void win_cell(int id, int *w, int *h)   /* thread 0's, agreed */
 {
 	const struct win *x = win_of(id);
@@ -497,6 +510,6 @@ static void win_title(int id, const char *s)
 
 const Backend backend_win = {
 	win_open, win_close, frame_open, win_frame_close, win_raise, win_fds, win_input, win_size, win_ready,
-	win_present, win_suspend, win_clip_set, win_clip_get, win_mouse, win_cell, win_title
+	win_present, win_suspend, win_clip_set, win_clip_get, win_cell, win_title
 };
 #endif

@@ -31,6 +31,9 @@ typedef struct {
 	   and width it was done for (check_cursor_moved(), win_new_width()) */
 	int sideok, sw;
 	size_t sline, scol, sleft;
+	/* core_folds' rows waiting for Insert mode to end; fend (size_t)-1:
+	   to the last line, after lines were added or deleted meanwhile */
+	size_t ftop, fend;
 } WinState;
 
 enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
@@ -63,7 +66,18 @@ void lit_init(LineIt *it, const Buf *b, size_t l);
    count returned; 0 at the end of the line. */
 size_t lit_next(LineIt *it, const unsigned char **s);
 
+/* core_cellw() of the cluster s[0, k) at screen column v of the line it
+   reads (just past s), with w->lbr's 'linebreak' and 'breakindent'
+   (charsize_regular()): *head of the cells are breakindent's, before the
+   character; a blank where the next word does not fit fills the row.
+   b keeps what it needs of the line so far, { 0, 1, 0 } at its start */
+typedef struct { int ind, white, seen; } Lbr;
+int  lbr_cellw(const Win *w, Lbr *b, const LineIt *it, const unsigned char *s, size_t k, size_t v, int *head);
+
 size_t buf_lines(const Buf *b);
+/* where the current window's cursor was when core_float opened e->pop:
+   it closes once that changes (draw.c) */
+extern struct PopAt { const Win *w; const Buf *b; size_t line, col; } core_popat;
 size_t win_vcol_end(const Win *w, size_t l);  /* screen width of line l in w (linetabsize) */
 /* The cursor's screen column in window w (getvvcol(): on a tab in normal
    mode, its last cell) and the start and end of the character. */
@@ -75,7 +89,8 @@ int win_vcols(const Win *w, size_t l, size_t col, size_t *start, size_t *end);
 /* window geometry (move.c) */
 int  win_numw(const Win *w);          /* sign and number columns, with its space: win_col_off() */
 int  win_signw(const Win *w);         /* the sign column: 0 or 2 */
-int  win_plines(const Win *w, size_t l);   /* plines_win_nofill(.., true) */
+int  win_tall(void *w, size_t l);
+size_t win_rel(const Win *w, size_t l);   /* get_cursor_rel_lnum(), as a distance */
 size_t win_botline(Editor *e, Win *w, int *empty_rows);
 void win_update(Editor *e, Win *w);   /* update_topline(), curs_columns() */
 void win_drawn(Editor *e);            /* after drawing: w_botline as drawn */

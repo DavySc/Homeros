@@ -23,12 +23,15 @@ jobs:
       fail-fast: false
       matrix:
         target: ${{ fromJSON(github.head_ref == 'claude/project-thread-clivv8'
-                  && '["check", "planted SHARD=0/24", "planted SHARD=1/24", "planted SHARD=2/24", "planted SHARD=3/24",
-                       "planted SHARD=4/24", "planted SHARD=5/24", "planted SHARD=6/24", "planted SHARD=7/24",
-                       "planted SHARD=8/24", "planted SHARD=9/24", "planted SHARD=10/24", "planted SHARD=11/24",
-                       "planted SHARD=12/24", "planted SHARD=13/24", "planted SHARD=14/24", "planted SHARD=15/24",
-                       "planted SHARD=16/24", "planted SHARD=17/24", "planted SHARD=18/24", "planted SHARD=19/24",
-                       "planted SHARD=20/24", "planted SHARD=21/24", "planted SHARD=22/24", "planted SHARD=23/24"]'
+                  && '["check", "planted SHARD=0/32", "planted SHARD=1/32", "planted SHARD=2/32",
+                       "planted SHARD=3/32", "planted SHARD=4/32", "planted SHARD=5/32", "planted SHARD=6/32",
+                       "planted SHARD=7/32", "planted SHARD=8/32", "planted SHARD=9/32", "planted SHARD=10/32",
+                       "planted SHARD=11/32", "planted SHARD=12/32", "planted SHARD=13/32", "planted SHARD=14/32",
+                       "planted SHARD=15/32", "planted SHARD=16/32", "planted SHARD=17/32", "planted SHARD=18/32",
+                       "planted SHARD=19/32", "planted SHARD=20/32", "planted SHARD=21/32", "planted SHARD=22/32",
+                       "planted SHARD=23/32", "planted SHARD=24/32", "planted SHARD=25/32", "planted SHARD=26/32",
+                       "planted SHARD=27/32", "planted SHARD=28/32", "planted SHARD=29/32", "planted SHARD=30/32",
+                       "planted SHARD=31/32"]'
                   || '["check"]') }}
     runs-on: ubuntu-24.04
     # 8 shards of train 14's 1,121 plants took 81 to 90 min, two cut at 90;
@@ -36,18 +39,28 @@ jobs:
     # 17 jobs plus windows stay under the account's 20); train 24 cut six of
     # the 16 at 120 and the other ten took 108 to 117 min: 180.  Train 34's
     # 2,100 plants cut one of 16 at 180 after 132 plants (1.36 min each):
-    # 24 now, about 88 each (120 min at that rate); the jobs past the
-    # account's 20 wait for a free runner, which the limit does not count
-    timeout-minutes: 180
+    # 24 then, about 88 each (120 min at that rate); the jobs past the
+    # account's 20 wait for a free runner, which the limit does not count.
+    # Train 44's 3,628 (the debugger's Wine plants are slow) cut 9 of 24 at
+    # 180 after 143 to 147: 32 then, about 113 each; its second run cut 4 of
+    # the 32 at 180 after 104 to 110 (about 1.6 min each): 240 now (about
+    # 185 at that rate).  Not more shards: 33 jobs plus the other jobs are
+    # two waves of the 20, and 40 shards would make a third, slower than
+    # longer jobs; GitHub's limit for a job is 360
+    # Train 45 (run 46503865292) measured it: the slowest four of 32 took
+    # 181 to 186 minutes, 54 to spare
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       # C libraries come from the distribution, not nix: nix's need a newer
-      # glibc than the system compiler links against (package 12, measured)
+      # glibc than the system compiler links against (package 12, measured).
+      # gcc 14 for mcdc's condition coverage; clang then links gcc 14's
+      # C++ library (libFuzzer), so that comes too
       - run: >
-          sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev pkg-config libssl-dev
-          libfreetype-dev libharfbuzz-dev libstb-dev libfontconfig-dev ripgrep
-          libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme
+          sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
+          libfreetype-dev libharfbuzz-dev libstb-dev libnanosvg-dev libfontconfig-dev ripgrep lld llvm mingw-w64
+          libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme racket
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core
       # the SQL client's tests talk to real servers and fail without them
       # (package 22, agreed): passwords made per run, kept in the
@@ -84,6 +97,14 @@ jobs:
       - if: steps.openssl.outputs.cache-hit == 'true'
         run: find build/openssl-win -type f -exec touch {} +
       - run: make build/openssl-win/lib/libssl.a
+      # the debugger's recorded programs (package 23, 500 MB) stay on the
+      # prototype branch at the commit src/debug/check.sh pins; fetched once
+      # per pin, outside the tree, so planted.sh's copies (no .git) find them
+      - id: debugdata
+        uses: actions/cache@v4
+        with: { path: ~/.cache/homeros, key: "debug-${{ hashFiles('src/debug/check.sh') }}" }
+      - if: steps.debugdata.outputs.cache-hit != 'true'
+        run: bash src/debug/check.sh data
       - run: make ${{ matrix.target }}
   # tests that link the whole editor below the window, built here for the
   # windows job (winlink, tools/winpass.sh): their tree-sitter sources and
@@ -110,15 +131,16 @@ jobs:
         run: find build/openssl-win -type f -exec touch {} +
       # make reads every build.mk's pkg-config before any target
       - run: >
-          sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libstb-dev
+          sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libstb-dev libnanosvg-dev
           libfreetype-dev libharfbuzz-dev libfontconfig-dev libwayland-dev libxkbcommon-dev
       - run: >
           . tools/winpass.sh && winlink build/win/test_git_win.exe tests/test_git_win.c &&
           winlink build/win/test_sql_wake.exe tests/test_sql_wake.c &&
           winlink build/win/test_lsp.exe tests/test_lsp.c &&
-          winlink build/win/test_infoview_win.exe tests/test_infoview_win.c -lws2_32
+          winlink build/win/test_infoview_win.exe tests/test_infoview_win.c -lws2_32 &&
+          winlink build/win/editor.exe src/debug/check/editor.c
       - uses: actions/upload-artifact@v4
-        with: { name: winexe, path: "build/win/test_git_win.exe\nbuild/win/test_sql_wake.exe\nbuild/win/test_lsp.exe\nbuild/win/test_infoview_win.exe" }
+        with: { name: winexe, path: "build/win/test_git_win.exe\nbuild/win/test_sql_wake.exe\nbuild/win/test_lsp.exe\nbuild/win/test_infoview_win.exe\nbuild/win/editor.exe" }
   # git's and the loop's Windows halves on Windows itself, for what Wine
   # cannot show (a path's names as stored, a pseudo-console's resize): pull
   # requests only, so it stays short (packages 17 and 10, thread 0's, agreed)
@@ -149,3 +171,29 @@ jobs:
       # the infoview's child: sockets and overlapped pipes in one wait
       - run: bash src/infoview/check.sh
         shell: bash
+  # the debugger's engine on Windows itself (package 23): process control
+  # and the unwinder under stress, and the plants only it catches (lesson
+  # L43 of the debugger's knowledge base), stepping, names, the console
+  # debugger, the editor's side with the engine thread (editor.exe, built by
+  # winexe); what src/debug/check.sh runs under Wine in check
+  debug-windows:
+    if: github.event_name == 'pull_request'
+    # waits for winexe's editor.exe (about 4.5 min, PR 204's run): the editor's
+    # side is otherwise run only under Wine; keep it (thread 0, 2026-12-04)
+    needs: winexe
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    env: { WINE: env, WINCC: gcc, STRESS_ROUNDS: 10000 }
+    steps:
+      - uses: actions/checkout@v4
+      # check.sh calls python3, which the runner names python
+      - run: mkdir -p "$RUNNER_TEMP/shim" && printf '#!/bin/sh\nexec python "$@"\n' > "$RUNNER_TEMP/shim/python3" && echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+      - id: debugdata
+        uses: actions/cache@v4
+        with: { path: ~/.cache/homeros, key: "debug-win-${{ hashFiles('src/debug/check.sh') }}" }
+      - if: steps.debugdata.outputs.cache-hit != 'true'
+        run: bash src/debug/check.sh data
+      - uses: actions/download-artifact@v4
+        with: { name: winexe, path: build/win }
+      - run: for s in win engine eval front editor; do EDITOR_EXE=$PWD/build/win/editor.exe STEP=$s bash src/debug/check.sh || exit 1; done

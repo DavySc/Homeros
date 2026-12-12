@@ -117,12 +117,16 @@ int main(void)
 	for (;;) {
 		got += drain(s);
 		nap(20);
-		if (got == all || !wait_ms(&c, 3000)) break;
+		if (!c.snd.n || !wait_ms(&c, 3000)) break;
 		CHECK(!net_flush(&c));
 		got += writable(&c, s);
 		CHECK(!net_read(&c, &in));
 	}
-	CHECK(got == all && !c.snd.n);
+	CHECK(!c.snd.n);
+	/* all handed to the kernel: what is still in flight comes without a
+	   wake (Windows' loopback was slower than one drain, train 45) */
+	for (int i = 0; i < 300 && got < all; i++) nap(10), got += drain(s);
+	CHECK(got == all);
 	net_close(&c);
 	closesocket(s);
 	str_free(&in);   /* the server's byte */

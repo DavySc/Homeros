@@ -151,6 +151,11 @@ int main(void)
 	/* the last window closes only without unsaved changes (E37), or with ! */
 	CHECK(!core_edit(&e, 0, 0, "z", 1));
 	CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E37"));
+	/* a nofile buffer (Racket's interactions) is never unsaved, so no E37
+	   or E162 for it: bufIsChanged()'s bt_dontwrite() */
+	e.buf->nofile = 1;
+	CHECK(!core_close(&e, 0) && e.quit);
+	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
 	core_free(&e);
@@ -182,9 +187,9 @@ int main(void)
 	   after it does not close it again (ASan; review of PR 111) */
 	{
 		static const char *const cat[] = { "sh", "-c", "cat >/dev/null", NULL }, *const none[] = { NULL };
-		const LspServer srv[] = { { ".lspt", "lspt", cat, none, 0 }, { 0 } }, *was = lsp_servers;
+		const LspServer srv[] = { { "text", "lspt", cat, none, 0 }, { 0 } }, *was = lsp_servers;
 		char f[128];
-		snprintf(f, sizeof f, "%s.lspt", path);
+		snprintf(f, sizeof f, "%s.txt", path);
 		FILE *h = fopen(f, "w");
 		CHECK(h && fputs("x\n", h) >= 0 && !fclose(h));
 		lsp_servers = srv;
@@ -341,6 +346,13 @@ int main(void)
 	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, "", 1) && e.buf != nb);
 	long k = e.wins == e.win ? 1 : 2, nr2 = e.buf->nr;   /* the current window's number, its buffer */
 	CHECK(core_buf_shown(&e, (int)nr2) == k && core_buf_shown(&e, nb->nr) == 3 - k && !core_buf_shown(&e, 9999));
+	/* core_buf_elsewhere: another tab page's windows, which a frame shows
+	   and the terminal's tabline does not; never the current tab page's */
+	CHECK(!core_buf_elsewhere(&e, nb->nr) && !core_tabnew(&e, NULL) && core_buf_elsewhere(&e, nb->nr) && core_buf_elsewhere(&e, (int)nr2));
+	e.tabline = 1;
+	CHECK(!core_buf_elsewhere(&e, nb->nr));
+	e.tabline = 0;
+	CHECK(!core_tabclose(&e, NULL) && !core_buf_elsewhere(&e, nb->nr));
 	CHECK(!core_only(&e) && !core_buf_alt(&e) && e.buf == nb && !core_buf_delete(&e, (int)nr2, 1));
 	core_buf_fill(&e, nb, "z\n", 2, 0);
 	int nr = nb->nr;
@@ -409,6 +421,7 @@ int main(void)
 	   own handle); the editor started on the dashboard, with no file */
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
 	int wnr = 0;
+	char many[48];
 	CHECK(!core_open(&e, NULL));
 	for (int i = 0; i < 2; i++) {
 		CHECK(mkdtemp(dir[i]));
@@ -420,10 +433,19 @@ int main(void)
 		for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
 		CHECK(e.buf->changed);
 	}
+	/* a change waiting on the shared fd when another file is opened: that
+	   file's first look drains the fd, so the others are looked at first
+	   (core_buf_watch; review of PR 206) */
+	Buf *wb = e.buf;
+	wb->changed = 0;
+	snprintf(many, sizeof many, "%s/n", dir[0]);
+	CHECK((f = fopen(many, "w")) && !fclose(f));
+	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, many, 0) && wb->changed);
+	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
 	   loaded files leave the loop's 16 slots free for more (review of PR
 	   120: without buf_load's loop_unwatch each file takes one) */
-	char many[48];
 	for (int i = 0; i < 20; i++) {
 		snprintf(many, sizeof many, "%s/m%d", dir[0], i);
 		CHECK((f = fopen(many, "w")) && fputs("a\n", f) >= 0 && !fclose(f));
@@ -440,9 +462,65 @@ int main(void)
 	CHECK((f = fopen(wf[1], "w")) && fputs("ccc\n", f) >= 0 && !fclose(f));
 	for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
 	CHECK(e.buf->changed);
+
+	/* core_below: a buffer shown below is left alone with go 0, the
+	   previous window too; go -1 closes it, the cursor back above; *nr 0
+	   or gone gives a new buffer below; go 1 stays in it */
+	int bn = 0;
+	Win *top = e.win;
+	CHECK(!core_below(&e, &bn, 1) && bn && e.win != top && e.buf->nr == bn);
+	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && !core_split(&e, 0, 0));
+	Win *mid = e.win;
+	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && e.prev == mid);
+	CHECK(!core_below(&e, &bn, 0) && e.win == top && e.prev == mid && core_buf_shown(&e, bn));
+	CHECK(!core_below(&e, &bn, -1) && e.win == top && !core_buf_shown(&e, bn));
+	CHECK(!core_below(&e, &bn, 0) && e.win == top && core_buf_shown(&e, bn));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && e.buf->nr == bn);
+	CHECK(!core_below(&e, &bn, -1) && !core_buf_shown(&e, bn) && e.win->buf->nr != bn);
+	int gone = bn;
+	CHECK(!core_buf_delete(&e, bn, 1));
+	CHECK(!core_below(&e, &bn, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
+
+	/* core_buf_edit on a buffer that is not current (Racket's output):
+	   the window at its end follows it, one above the edit stays on its
+	   text, the current window on another buffer is untouched, and u
+	   undoes it as one step (nvim_buf_set_text()) */
+	Buf *ib = core_buf_find(&e, bn);
+	CHECK(ib && !core_buf_edit(&e, ib, 0, 0, "1\n2\n3", 5));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && !core_split(&e, 0, 0));
+	Win *at2 = e.win, *end = e.prev;
+	at2->line = 1, end->line = 2;
+	CHECK(!core_win_goto(&e, 'w', 1) && e.buf != ib);
+	Win *cur = e.win;
+	size_t cl = cur->line;
+	CHECK(!core_buf_edit(&e, ib, 0, 0, "0\n", 2));
+	CHECK(at2->line == 2 && end->line == 3 && e.win == cur && cur->line == cl);
+	CHECK(!core_buf_edit(&e, ib, text_len(ib->text) - 1, 0, "\n4", 2));
+	CHECK(end->line == 4 && at2->line == 2 && cur->line == cl && text_lines(ib->text) == 5);
+	ib->nomodifiable = 1;
+	CHECK(core_buf_edit(&e, ib, 0, 0, "x", 1) == -1 && strstr(e.msg, "E21"));
+	ib->nomodifiable = 0;
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && e.buf == ib);
+	CHECK(core_undo(&e, 0) >= 0 && text_lines(ib->text) == 4 && core_undo(&e, 0) >= 0 && text_lines(ib->text) == 3);
+
 	core_free(&e);
 	for (int i = 0; i < 20; i++) snprintf(many, sizeof many, "%s/m%d", dir[0], i), unlink(many);
 	for (int i = 0; i < 2; i++) unlink(wf[i]), rmdir(dir[i]);
+	/* core_buf_fill: the windows on the buffer look at the new text again
+	   (changed_lines()), so a goto to line 1 of 8 in a new buffer stays
+	   there; with the empty buffer's botline 1, scroll_cursor_bot()
+	   scrolled and 'scrolloff' moved the cursor to 2 (found by the Org
+	   agenda) */
+	CHECK(!core_open(&e, path) && !core_split(&e, 1, 0) && !core_edit_file(&e, "", 0));
+	int fnr = e.buf->nr;   /* both windows (:vsplit: full height) enter it, neither drawn */
+	CHECK(!core_win_goto(&e, 'p', 0) && !core_buf_goto(&e, fnr));
+	core_buf_fill(&e, e.buf, "h\nm\nt\nw\nt\nf\ns\ns\n", 16, SIZE_MAX);
+	for (int i = 0; i < 2; i++) {   /* and in the other window on it */
+		core_goto(&e, 1, 0);
+		CHECK(e.win->line == 1);
+		CHECK(!core_win_goto(&e, 'p', 0));
+	}
+	core_free(&e);
 	printf("test_core_contract: ok\n");
 	return 0;
 }

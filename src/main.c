@@ -133,8 +133,10 @@ static void follow(int was)
 }
 
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
-   KEY_CLOSE closes its window's tab page, the last one as :qa (keys); any
-   other key acts on the current tab page, wherever it was typed. */
+   KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a
+   mouse key's cell is in its window's layout, so one from a tab page not
+   current (before its focus change arrives) is dropped; any other key acts
+   on the current tab page, wherever it was typed. */
 static void key(int k, int w)
 {
 	int was = e.tab->id, i = 0;
@@ -150,6 +152,7 @@ static void key(int k, int w)
 		core_tab_enter(&e, t);
 		return;
 	}
+	if (k >= KEY_MOUSE && t != e.tab) return;
 	if (k == KEY_CLOSE && t && e.tabs->next && !e.tabline) core_tabclose(&e, t);
 	else keys_input(&e, k, qn > 0);
 	while (i < nfr && fr[i].id != e.tab->id) i++;
@@ -207,6 +210,7 @@ int main(int argc, char **argv)
 				key(k, w);
 				running = 0;
 				lsp_flush(e.buf->lsp);   /* one didChange per command (Helix) */
+				tools_moved(&e);
 				shada_track(&e);
 				bridge_update(&e);
 				lsp_goals(&e);
@@ -246,6 +250,7 @@ int main(int argc, char **argv)
 			int r = syntax_update(e.buf->syn, e.buf->text, loop_waiting, &r1, &r2);
 			syn = r == 2;
 			dirty = r == 1;
+			if (r1 < r2) core_folds(&e, e.buf, r1, r2);
 		}
 		int draw = 0;
 		for (int i = 0; i < nfr; i++) draw |= (fr[i].dirty || dirty) && b->ready(fr[i].id);

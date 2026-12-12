@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F8.1 */
 /* Package 8: the Wayland backend end to end.  Under headless sway (wlroots
    with the pixman renderer; like Hyprland it has a seat, text-input-v3,
    cursor-shape, fractional scale and data-control): configure size, scale,
@@ -114,6 +115,24 @@ static void cmd(const char *fmt, const char *arg)
 	run(b);
 }
 
+#define SWAYMSG "SWAYSOCK=$(echo $XDG_RUNTIME_DIR/sway-ipc.*) swaymsg -q "
+static void show(void);
+
+/* After a frame: away and back, so sway composites the whole buffer shown,
+   not only its damage (away.ppm), must look as a whole redraw does
+   (whole.ppm). */
+static void whole(void)
+{
+	run(SWAYMSG "workspace 2");
+	pump(50);
+	run(SWAYMSG "workspace 1");
+	pump(50);
+	cmd("grim -t ppm %s/away.ppm # %s", dir);
+	grid_free(&shown);              /* as after a suspend: redrawn whole */
+	show();
+	cmd("grim -t ppm %s/whole.ppm && cmp -s %s/away.ppm %s/whole.ppm", dir);
+}
+
 static int count(int k, int from)
 {
 	int n = 0;
@@ -122,7 +141,6 @@ static int count(int k, int from)
 }
 
 /* Draws a frame of the backend's size and waits for its frame callback. */
-static void show(void);
 static void draw(void)
 {
 	int r, c;
@@ -194,7 +212,6 @@ static void size_is(int lw, int lh, int scale120)
 	CHECK(r == bh / cellh() && c == bw / cellw());
 }
 
-#define SWAYMSG "SWAYSOCK=$(echo $XDG_RUNTIME_DIR/sway-ipc.*) swaymsg -q "
 /* Do a.ppm and b.ppm (40x40 screenshots) differ in their first rows? */
 static int above(int rows)
 {
@@ -318,9 +335,21 @@ static void test_sway(void)
 		show();
 	}
 	cmd("grim -t ppm %s/1.ppm # %s", dir);
-	grid_free(&shown);              /* as after a suspend: redrawn whole */
+	/* what a buffer holds outside its damage is right too (one that
+	   starts as the other's copy, frame_done) */
+	whole();
+	cmd("cmp -s %s/1.ppm %s/whole.ppm && ! cmp -s %s/0.ppm %s/1.ppm", dir);
+	/* that copy has the cursor where the other buffer drew it: the next
+	   frame, which moves only the cursor, takes the old block away */
+	g.crow = (g.crow + 1) % g.rows;
 	show();
-	cmd("grim -t ppm %s/2.ppm && cmp -s %s/1.ppm %s/2.ppm && ! cmp -s %s/0.ppm %s/1.ppm", dir);
+	whole();
+	/* and its cells: a cell blanked in the next frame is painted out */
+	cmd("cp %s/whole.ppm %s/5.ppm", dir);
+	grid_blank(&g, 0, 0, 8, 20);
+	show();
+	whole();
+	cmd("! cmp -s %s/5.ppm %s/whole.ppm", dir);
 
 	/* a row back as it was two frames ago is drawn already in the buffer
 	   drawn into, but the screen shows the other buffer's row: it still
@@ -449,13 +478,15 @@ static void test_sway(void)
 
 	/* keys, with the Control transformation and the keys keys.h names */
 	k0 = nkeys;
-	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt");
+	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -M shift -k F10 -m shift -m ctrl");
 	pump(50);
-	int want[] = { 'a', 0xE9, KEY_ESC, KEY_BS, KEY_CTRL_R, KEY_UP, KEY_ENTER, KEY_TAB, KEY_S_TAB, KEY_S_TAB, KEY_CTRL_DOT, '.', KEY_F5, KEY_BREAK, KEY_BREAK };
-	if (nkeys - k0 != 15)
+	int want[] = { 'a', 0xE9, KEY_ESC, KEY_BS, KEY_CTRL_R, KEY_UP, KEY_ENTER, KEY_TAB, KEY_S_TAB, KEY_S_TAB, KEY_CTRL_DOT, '.', KEY_F5, KEY_BREAK, KEY_BREAK,
+	              KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
+	int nw = (int)(sizeof want / sizeof *want);
+	if (nkeys - k0 != nw)
 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);
-	CHECK(nkeys - k0 == 15);
-	for (int i = 0; i < 15; i++) CHECK(keys[k0 + i] == want[i]);
+	CHECK(nkeys - k0 == nw);
+	for (int i = 0; i < nw; i++) CHECK(keys[k0 + i] == want[i]);
 
 	/* keys that arrive together but are taken 4 at a time: those left in the
 	   backend's queue make an fd readable, as main.c reads only then */
@@ -538,13 +569,22 @@ static void test_sway(void)
 	cmd("cd %s && grim -c -t ppm -g '290,290 40x40' b.ppm # %s", dir);
 	CHECK(above(16));
 
-	/* a left click, a wheel notch each way and a touchpad's 3 rows are keys
-	   at the pointer's cell */
-	int mr, mc;
+	/* the left button pressed, moved to another cell while held and let go,
+	   a wheel notch each way and a touchpad's 3 rows are keys at the
+	   pointer's cell; a move within the cell and one after the release are
+	   none */
+	int mr = 300 / cellh(), mc = 500 / cellw();
 	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300, 1280, 800);
 	k0 = nkeys;
 	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 501, 300, 1280, 800);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300 + 2 * cellh(), 1280, 800);
+	zwlr_virtual_pointer_v1_frame(vp);
 	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300, 1280, 800);
 	zwlr_virtual_pointer_v1_frame(vp);
 	zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_WHEEL);
 	zwlr_virtual_pointer_v1_axis_discrete(vp, 0, WL_POINTER_AXIS_VERTICAL_SCROLL, wl_fixed_from_int(15), 1);
@@ -558,12 +598,31 @@ static void test_sway(void)
 		zwlr_virtual_pointer_v1_frame(vp);
 	}
 	pump(100);
-	if (nkeys - k0 != 4)
+	if (nkeys - k0 != 6)
 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);
-	CHECK(nkeys - k0 == 4 && keys[k0] == KEY_MOUSE_LEFT && keys[k0 + 1] == KEY_WHEEL_DOWN
-	      && keys[k0 + 2] == KEY_WHEEL_UP && keys[k0 + 3] == KEY_WHEEL_DOWN);
-	backend_wl.mouse(&mr, &mc);
-	CHECK(mr == 300 / cellh() && mc == 500 / cellw());
+	CHECK(nkeys - k0 == 6 && keys[k0] == key_mouse(KEY_MOUSE_LEFT, mr, mc) && keys[k0 + 1] == key_mouse(KEY_MOUSE_DRAG, mr + 2, mc)
+	      && keys[k0 + 2] == key_mouse(KEY_MOUSE_RELEASE, mr + 2, mc) && keys[k0 + 3] == key_mouse(KEY_WHEEL_DOWN, mr, mc)
+	      && keys[k0 + 4] == key_mouse(KEY_WHEEL_UP, mr, mc) && keys[k0 + 5] == key_mouse(KEY_WHEEL_DOWN, mr, mc));
+	/* the window hidden while the button is held: the release goes
+	   elsewhere, and the next press here is a press */
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(50);
+	run(SWAYMSG "move scratchpad");
+	pump(100);
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	run(SWAYMSG "scratchpad show");
+	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300, 1280, 800);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(100);
+	k0 = nkeys;
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED);
+	zwlr_virtual_pointer_v1_frame(vp);
+	pump(100);
+	CHECK(nkeys - k0 == 2 && keys[k0] >= KEY_MOUSE && mouse_what(keys[k0]) == KEY_MOUSE_LEFT);
 	zwlr_virtual_pointer_v1_destroy(vp);
 
 	/* configure size: floating, resized by the compositor */

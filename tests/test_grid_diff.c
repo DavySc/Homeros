@@ -173,6 +173,7 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";38;2;137;180;250;48;2;24;24;37",    /* float border */
 	";38;2;166;173;200;48;2;24;24;37",    /* float title */
 	";38;2;30;30;46;48;2;245;224;220",    /* cursor */
+	";38;2;137;180;250;48;2;69;71;90",    /* folded */
 	";1;38;2;24;24;37;48;2;137;180;250",  /* mode normal */
 	";1;38;2;30;30;46;48;2;166;227;161",  /* mode insert */
 	";1;38;2;30;30;46;48;2;203;166;247",  /* mode visual */
@@ -200,6 +201,14 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";3;38;2;249;226;175;48;2;51;49;58",  /* diag vt warn */
 	";3;38;2;137;220;235;48;2;40;48;64",  /* diag vt info */
 	";3;38;2;148;226;213;48;2;41;49;62",  /* diag vt hint */
+	";38;2;243;139;168",                  /* diag float error */
+	";38;2;249;226;175",                  /* diag float warn */
+	";38;2;137;220;235",                  /* diag float info */
+	";38;2;148;226;213",                  /* diag float hint */
+	";1",                                 /* bold text */
+	";1;48;2;49;50;68",                   /* LspSignatureActiveParameter: surface0, bold */
+	";38;2;243;139;168",                  /* DapBreakpoint: red (integrations/dap.lua) */
+	";38;2;235;160;172",                  /* DapStopped: maroon */
 	";38;2;49;50;68",                     /* indent */
 	";38;2;147;153;178",                  /* indent scope */
 	";38;2;137;180;250",                  /* pick match */

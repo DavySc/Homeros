@@ -1,0 +1,19 @@
+caught        core: the cursor line is concealed (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 337 of 500 cases differ from Neovim
+caught        core: a span's character is not drawn (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 333 of 500 cases differ from Neovim
+caught        core: a Tab after a span keeps its width (test_core_conceal)   (make test TESTS=core_conceal): test_core_conceal: 277 of 500 cases differ from Neovim
+caught        core: a closed fold's number cells take Folded (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 244 differ from Neovim (6 screens with the known column difference)
+caught        core: a fold command never redoes the view (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 55 differ from Neovim (6 screens with the known column difference)
+caught        core: a Tab in fold text is a space after an unprintable character (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 10 differ from Neovim (6 screens with the known column difference)
+caught        core: a double-width character cut at a fold row's end shows no '>' (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 42 differ from Neovim (6 screens with the known column difference)
+caught        core: the wanted column in a closed fold is the text's (test_core_fold)   (make test TESTS=core_fold): FAIL test_core_fold
+caught        core: curs_columns leaves w_virtcol of a closed fold unset (test_core_fold)   (make test TESTS=core_fold): FAIL test_core_fold
+caught        core: an edit leaves the folds where they were (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:99: CHECK(fold_closed(w->fold, 2, &a, &z) && a == 1 && z == 3) failed
+caught        core: a closed fold counts as its lines when stepping down (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 23 differ from Neovim (6 screens with the known column difference)
+caught        core: Markdown gets no folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:215: CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed
+caught        core: a buffer entered again starts its folds over (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:172: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught        core: a new window does not take the showing window's folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:225: CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed
+caught        core: a closed window's folds are not freed (test_core_fold)   (make test TESTS=core_fold): ==19481==ERROR: LeakSanitizer: detected memory leaks
+caught        core: going up enters a closed fold in Insert mode too (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:130: CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed
+caught        core: update_topline counts the last line before testing for it (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 2 differ from Neovim (6 screens with the known column difference)
+caught        core: a scrolldown leaves the cursor inside a closed fold (test_core_fold)   (make test TESTS=core_fold): test_core_fold: 504 cases, 1 differ from Neovim (7 screens with the known column difference)
+caught        core: a buffer entered again keeps the levels it was left with (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:173: CHECK(!fold_closed(e.win->fold, 10, &a, &z) && fold_closed(e.win->fold, 32, &a, &z) && a == 30 && z == 35) failed

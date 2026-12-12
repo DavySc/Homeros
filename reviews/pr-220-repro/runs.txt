@@ -1,0 +1,218 @@
+=== p220 spacedb
+sql_connect(&e, nm) = 0   msg: sql: ms/My Db (127.0.0.1, trust)
+  item 0: ms
+  item 1: Use ms/My Db for $T/ms
+  item 2: Edit connections
+sql_connect(&e, f) = 0   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 1)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+dir $T/ms ms/My Db
+---
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 2L, 82B written
+--- /homeros/sql mode 600, 82 bytes
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+dir $T/ms ms/My Db
+---
+core_edit_file(&e, "ms/b.sql", 0) = 0   msg: "ms/b.sql" 1L, 9B
+b.sql's connection (same folder): (none)   want: ms/My Db
+sql_key(&e, KEY_F5) = 1   msg: sql: no connection for this folder: :Connect name, or a dir line in $T/homeros/sql
+=== p220 fordb
+sql_connect(&e, nm) = 0   msg: sql: ms/a for b (127.0.0.1, trust)
+  item 0: ms
+  item 1: Use ms/a for b for $T/ms
+  item 2: Edit connections
+sql_connect(&e, f) = 0   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 1)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+dir b for $T/ms ms/a
+---
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 2L, 84B written
+--- /homeros/sql mode 600, 84 bytes
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+dir b for $T/ms ms/a
+---
+core_edit_file(&e, "ms/b.sql", 0) = 0   msg: "ms/b.sql" 1L, 9B
+b.sql's connection (same folder): (none)   want: ms/a for b
+sql_key(&e, KEY_F5) = 1   msg: sql: no connection for this folder: :Connect name, or a dir line in $T/homeros/sql
+=== p220 long
+core_edit_file(&e, p, 0) = 0   msg: E303: Unable to open journal for "ms/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddd
+sql_connect(&e, "ms/master") = 0   msg: sql: ms/master (127.0.0.1, trust)
+  item 0: ms
+  item 1: Use ms/master for $T/ms/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddd
+  item 2: Edit connections
+folder 949 bytes, item 967 bytes
+sql_connect(&e, f) = 0   msg: sql: :w keeps the line
+buffer 815 bytes; the dir line names a folder of 750 bytes
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 2L, 815B written
+core_edit_file(&e, "ms/b.sql", 0) = 0   msg: "ms/b.sql" 1L, 9B
+core_edit_file(&e, p, 0) = 0   msg: 
+core_edit_file(&e, "ms/b.sql", 0) = 0   msg: 
+core_edit_file(&e, p, 0) = 0   msg: E303: Unable to open journal for "ms/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddddddddddd/dddddddddddddddddddddddddddddddddddddddd
+r.sql's connection (same folder): (none)   want: ms/master
+=== p220 twice
+sql_connect(&e, "localhost trust") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+core_edit_file(&e, "ms/a.sql", 0) = 0   msg: 
+  item 0: ms
+  item 1: localhost
+  item 2: Save localhost as a connection
+  item 3: Use localhost for $T/ms
+  item 4: Edit connections
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 2)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - - trust
+localhost mssql localhost - - trust
+---
+core_undo(&e, 0) = 0   msg: 
+--- buffer $T/homeros/sql (modified 0, cursor line 0)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+---
+core_undo(&e, 0) = -1   msg: Already at oldest change
+--- buffer $T/homeros/sql (modified 0, cursor line 0)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+---
+=== p220 mode644
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+core_edit(&e, text_len(e.buf->text), 0, pw, strlen(pw)) = 0   msg: 
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 3L, 119B written
+--- /homeros/sql mode 644, 119 bytes
+ms mssql 127.0.0.1 - master trust
+localhost mssql localhost - -
+pg pg 127.0.0.1 postgres postgres trust pass=S3cret-Pw
+---
+core_edit_file(&e, "ms/a.sql", 0) = 0   msg: 
+sql_connect(&e, "pg") = -1   msg: sql: $T/homeros/sql holds a password but others can read it (chmod 600)
+=== p220 empty
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 1)
+
+localhost mssql localhost - -
+---
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 2L, 31B written
+--- /homeros/sql mode 600, 31 bytes
+
+localhost mssql localhost - -
+---
+syntax (nil) lsp (nil) status (none)
+=== p220 outside
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+core_write(&e, e.buf, 0) = -1   msg: E13: "$T/homeros/sql" changed on disk since it was read (add ! to override)
+--- /homeros/sql mode 600, 88 bytes
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+other pg 10.0.0.1 u d pass=Outside-Pw
+---
+core_write(&e, e.buf, 1) = 0   msg: "$T/homeros/sql" 2L, 80B written
+--- /homeros/sql mode 600, 80 bytes
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - -
+---
+  dir  700 /ms
+  file 600 /ms/a.sql
+  file 600 /ms/b.sql
+  dir  700 /homeros
+  file 600 /homeros/sql
+  dir  700 /state
+  dir  700 /state/homeros
+  dir  700 /state/homeros/journal
+  file 600 /state/homeros/journal/%tmp%p220XlwOyj%ms%a.sql
+  file 600 /state/homeros/journal/%tmp%p220XlwOyj%homeros%sql
+=== p220 leak
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+core_edit(&e, text_len(e.buf->text), 0, pw, strlen(pw)) = 0   msg: 
+before :w (the buffer holds S3cret-Pw and N3w-Typed-Pw):
+  dir  700 /ms
+  file 600 /ms/a.sql
+  file 600 /ms/b.sql
+  dir  700 /homeros
+  file 600 /homeros/sql
+  dir  700 /state
+  dir  700 /state/homeros
+  dir  700 /state/homeros/journal
+  file 600 /state/homeros/journal/%tmp%p220M5GfxV%homeros%sql   HOLDS THE PASSWORD
+  file 600 /state/homeros/journal/%tmp%p220M5GfxV%ms%a.sql
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 3L, 138B written
+after :w:
+  dir  700 /ms
+  file 600 /ms/a.sql
+  file 600 /ms/b.sql
+  dir  700 /homeros
+  file 600 /homeros/sql   HOLDS THE PASSWORD
+  dir  700 /state
+  dir  700 /state/homeros
+  dir  700 /state/homeros/journal
+  file 600 /state/homeros/journal/%tmp%p220M5GfxV%homeros%sql
+  file 600 /state/homeros/journal/%tmp%p220M5GfxV%ms%a.sql
+core_edit_file(&e, "ms/a.sql", 0) = 0   msg: 
+  item 0: ms
+  item 1: localhost
+  item 2: pg
+  item 3: Use localhost for $T/ms
+  item 4: Edit connections
+msg after the picker: 
+after the editor closed:
+  dir  700 /ms
+  file 600 /ms/a.sql
+  file 600 /ms/b.sql
+  dir  700 /homeros
+  file 600 /homeros/sql   HOLDS THE PASSWORD
+  dir  700 /state
+  dir  700 /state/homeros
+  dir  700 /state/homeros/journal
+=== p220 keys
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+tools_key(&e, KEY_ENTER) = 1   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 1)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - -
+---
+core_edit_file(&e, "ms/a.sql", 0) = 0   msg: 
+tools_key(&e, KEY_ENTER) = 1   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 2)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - -
+localhost mssql localhost - -
+---
+after u: --- buffer $T/homeros/sql (modified 0, cursor line 0)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+---
+after u u: --- buffer $T/homeros/sql (modified 0, cursor line 0)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+---
+=== p220 wo (as uid 65534)
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+sql_connect(&e, "Save localhost as a connection") = 0   msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 2)
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
+# dir folder name
+localhost mssql localhost - -
+---
+core_write(&e, e.buf, 0) = 0   msg: "$T/homeros/sql" 3L, 124B written
+--- /homeros/sql mode 600, 124 bytes
+# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
+# dir folder name
+localhost mssql localhost - -
+---
+syntax (nil) lsp (nil) status (none)
+=== p220 second-keys
+sql_connect(&e, "localhost") = 0   msg: sql: localhost: a Windows login needs Windows
+after :Connect: buffer ms/a.sql, modified 0, msg: 
+after Saveloca: buffer $T/homeros/sql, modified 1, msg: sql: :w keeps the line
+after :w: buffer $T/homeros/sql, modified 0, msg: "$T/homeros/sql" 2L, 80B written
+after :e ms/a.: buffer ms/a.sql, modified 0, msg: 
+after :Connect: buffer ms/a.sql, modified 0, msg: 
+after Uselocal: buffer $T/homeros/sql, modified 1, msg: sql: :w keeps the line
+--- buffer $T/homeros/sql (modified 1, cursor line 2)
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - -
+dir $T/ms localhost
+---
+after :q: quit 0, msg: E37: No write since last change (add ! to override)
+--- /homeros/sql mode 600, 80 bytes
+ms mssql 127.0.0.1 sa master trust pass=S3cret-Pw
+localhost mssql localhost - -
+---

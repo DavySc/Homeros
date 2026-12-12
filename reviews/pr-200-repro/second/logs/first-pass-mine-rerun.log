@@ -1,0 +1,44 @@
+caught(test_org) wrep marker inside span | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD shift: keyword-end space ift’: mut/w0/org.c:3623:31: error: variable ‘k’ set but not used [-Werror=unused-but-set-variable]  3623 |         size_t l = hlevel(h), k, t;       |                               ^ cc1: all warnings being treated as errors 
+NOAPPLY 0 priority: digits value
+NOAPPLY 0 priority: space after cookie removed
+caught(test_org) move: newline at text end | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) move: sibling below deeper skipped | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(conform only) move: trailing newline after insert | 6 of 500 differ (no answer from Org on 4)
+caught(test_org) move up: lower-level stop | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 todo_stats: percent of zero
+NOAPPLY 0 todo_stats: cookie only when differs
+caught(test_org) has_word: word boundary after | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) todo_stats: done counted | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_heading: blank kept before next | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(conform only) insert_heading: done sibling gives TODO | 11 of 500 differ (no answer from Org on 4)
+caught(test_org) insert_heading: stats after todo | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 toggle_heading: comment lines skipped
+caught(test_org) lfinish: back to first less indented | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 lstruct: end candidates of text lines
+caught(test_org) lstruct: drawer skipped going down | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) fix_box: deepest first | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED fix_box: dash from mixed | 0 of 500 differ (no answer from Org on 4)
+caught(test_org) fix_bul: counter | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) fix_item_end: parent ind + 2 | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 indent_to: spaces before tab removed
+NOAPPLY 0 apply: block lines skipped in min
+NOBUILD apply: body floor struct’: mut/w0/org.c:4153:29: error: variable ‘m’ set but not used [-Werror=unused-but-set-variable]  4153 |                 long delta, m = 0;       |                             ^ cc1: all warnings being treated as errors 
+caught(test_org) box_count: todo COOKIE_DATA | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) box_count: container item children | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD box_count: list counted once d637812-0cb3-5552-8ce0-6875d17bb075/scratchpad/mut/w0/org.c:4233:35: error: variable ‘L’ set but not used [-Werror=unused-but-set-variable]  4233 |                         size_t j, L, q = blanks(p), u = q, v, cb;       |                                   ^ cc1: all warnings being treated as errors 
+caught(test_org) toggle_box: ref from first | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) toggle_box: heading range | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) toggle_box: blocked only above | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) in_item: list end pair | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_item: blank count from next | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_item: text past item end pulled | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_item: swap keeps cursor | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_item: cut leading blanks | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) insert_item: new bullet length | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org_struct: error resets cursor | tests/test_org.c:2189: CHECK(o && steps(o, b, m, sizeof b, todos[i].pos, todos[i].dirs) >= 0) failed
+caught(test_org) same-level: stop at shallower | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) up-heading: before first | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD at_table: M in table mut/w0/org.c:4297:12: error: ‘at_table’ defined but not used [-Werror=unused-function]  4297 | static int at_table(size_t p)   /* org-at-table-p */       |            ^~~~~~~~ cc1: all warnings being treated as errors 
+caught(test_org) star on item | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) meta_end full: clock lines | tests/test_org.c:2192: CHECK(!strcmp(got, todos[i].want)) failed

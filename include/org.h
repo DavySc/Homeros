@@ -109,4 +109,38 @@ size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap);
    replaced by the *len bytes returned (valid until the next call);
    *a == *b and *len == 0 when nothing changes; NULL when out of memory. */
 const char *org_todo_step(const char *s, size_t n, size_t pos, int dir, long now, size_t *a, size_t *b, size_t *len);
+/* Org's structure commands at pos, as kitty-org.el's keys run them: cmd
+   '<' and '>' org-do-promote and org-do-demote (<< and >> on a heading
+   line), 'K' and 'J' org-move-subtree-up and -down (SPC o K, SPC o J), 'P'
+   and 'p' org-priority-up and -down (ciR, cir), and the motions '}' '{'
+   (org-next- and org-previous-visible-heading), ']' '[' (org-forward- and
+   org-backward-heading-same-level) and 'u' (outline-up-heading, g{); 'h'
+   org-insert-heading-respect-content (SPC o i h), 't' and 'T'
+   org-insert-todo-heading-respect-content and org-insert-todo-heading
+   (SPC o i t, SPC o i T), '*' org-toggle-heading (SPC o *) and 'M'
+   org-meta-return (SPC RET), both a new item on a list item, and 'x'
+   org-toggle-checkbox (C-SPC); 'M' in a table gives the error "table"
+   (no table editing) and '*' on an item "list" (org-list-to-subtree is
+   Org's exporter).  The
+   new text is s with [e->a, e->b) replaced by the e->len bytes at e->r
+   (valid until the next call), e->cur the cursor in it; e->err Org's
+   error, the text and e->cur (pos) then unchanged.  0 done; 1 not Org's (<< off a heading
+   is Vim's); -1 out of memory. */
+typedef struct { size_t a, b, len, cur; const char *r, *err; } OrgEdit;
+int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e);
+/* What org-open-at-point (Org 9.8.7) does at pos (a byte of s, at a
+   character's start), with Davy's settings (kitty-org.el: SPC o o, and RET
+   on a link): kind ORG_OPEN_GOTO moves the cursor to o->pos (pos itself
+   when Org does nothing); ORG_OPEN_FILE opens the file o->s (with its
+   ::search); ORG_OPEN_LINK opens o->s, "TYPE PATH" (https, mailto, id, ...);
+   ORG_OPEN_ERROR shows the message o->s; the rest name what Org opens
+   instead: a menu of the entry's links (OFFER), the agenda at a date
+   (AGENDA), the tags' agenda (TAGS), a source block's result (RESULT), a
+   citation (CITE), a new footnote (NEW), the footnote menu (MENU).  A
+   target over 511 bytes is ORG_OPEN_ERROR, never cut.  0 ok, -1 out of
+   memory. */
+enum { ORG_OPEN_GOTO, ORG_OPEN_FILE, ORG_OPEN_LINK, ORG_OPEN_ERROR, ORG_OPEN_OFFER, ORG_OPEN_AGENDA,
+       ORG_OPEN_TAGS, ORG_OPEN_RESULT, ORG_OPEN_CITE, ORG_OPEN_NEW, ORG_OPEN_MENU };
+typedef struct { int kind; size_t pos; char s[512]; } OrgOpen;
+int org_open(const char *s, size_t n, size_t pos, OrgOpen *o);
 #endif

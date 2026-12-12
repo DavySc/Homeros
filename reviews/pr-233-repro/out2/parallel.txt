@@ -1,0 +1,37 @@
+==== T:set parallel_setup_cost = 0; set parallel_tuple_cost = 0; set min_parallel_table_scan_size = 0;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+(SET)
+(SET)
+(SET)
+Completion time: 29 ms
+==== T:select b, count(*) from hbig group by b;\nselect count(*) from hbig join ho on ho.a = hbig.a;
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+Query 1: Total cost 21404.68
+select b, count(*) from hbig group by b;
+Cost  Est rows  Act rows  Operator
+  0%       100            select
+  0%       100       100    Aggregate
+  0%       200       300      Gather Merge
+  0%       240       300        Sort
+ 19%       240       300          Aggregate
+ 80%   1999999   2000001            Seq Scan  hbig
+Query 2: Total cost 11432.90
+select count(*) from hbig join ho on ho.a = hbig.a;
+Cost  Est rows  Act rows  Operator
+  0%         1            select
+  0%         1         1    Aggregate
+  0%         2         3      Gather
+  0%       2.4         3        Aggregate
+  0%    102029     20001          Merge Join (Inner)
+100%   1999999     20004            ! Index Only Scan  hbig.hbig_a   estimate off by 100x
+ 22%    244867     60003            Sort
+  4%    244867     60003              Seq Scan  ho
+── Messages ────────
+Completion time: 168 ms

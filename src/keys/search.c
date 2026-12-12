@@ -169,6 +169,8 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
 	if (!dirc) dirc = off.dir;
 	else off.dir = dirc;
 	if (rev) dirc = dirc == '/' ? '?' : '/';
+	/* in a closed fold: no other match in the same fold */
+	if (dirc == '/' ? has_folding(pos.lnum, NULL, &pos.lnum) : has_folding(pos.lnum, &pos.lnum, NULL)) pos.col = dirc == '/' ? MAXCOL - 2 : 0;
 	char buf[sizeof used];
 	const char *sp = NULL;   /* the pattern typed, NULL for the last used */
 	if (pat) {
@@ -244,8 +246,9 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 	if (no_hlsearch || !spats[last_idx].set || re_compile(spats[last_idx].pat, ic_of(spats[last_idx].pat, spats[last_idx].noscs, -1), &msg)) return 0;
 	if (!col) {
 		buf_changed();   /* the text may have changed since the last key */
-		if (fr.w != W || fr.b != B || fr.top != W->top || line <= fr.line || fr.seq != undo_seq(B->undo))
-			fr = (Frame){ W, B, W->top, line, undo_seq(B->undo), loop_now() + 2000000000LL, { (long)W->top, 0, 0 } };
+		unsigned long seq = B->undo ? undo_seq(B->undo) : 0;   /* a float's text has no undo and never changes */
+		if (fr.w != W || fr.b != B || fr.top != W->top || line <= fr.line || fr.seq != seq)
+			fr = (Frame){ W, B, W->top, line, seq, loop_now() + 2000000000LL, { (long)W->top, 0, 0 } };
 		fr.line = line;
 	}
 	long l = (long)line;

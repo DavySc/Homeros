@@ -1,0 +1,44 @@
+# requirements (design/FEATURES.md): F5.3
+# Open a SQL file, edit it, format it, execute it and inspect the results
+# (Davy, 2026-12-06), against the PostgreSQL test server (src/sql/README.md):
+# the folder's connection (sql.h), Bombus formatting on :w (sqlfmt.h), F5
+# into the results split with its grid and SSMS's status line.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select n, n*n as square from generate_series(1,3) as g(n)\n' > q.sql
+start q.sql
+see n*n as square
+# the folder's connection on the status line, Bombus's findings as diagnostics
+see q.sql  pg 
+see no space before a (
+# edit, then write: Bombus formats every .sql on save
+keys A where n>1<Esc>:w<CR>
+see written
+$ grep -qx 'select n, n \* n as square from generate_series(1, 3) as g (n) where n > 1' q.sql
+# run it: the grid, the messages, the status line
+keys <F5>
+see Completion time
+see 2 │ 3 │ 9
+see (2 rows)
+see ✓ Query executed successfully · 2 rows
+see pg / postgres
+# into the results, which cannot be changed; SPC r closes and opens them
+keys <C-w>jx
+see E21
+keys <C-w>k<Space>r
+not Completion time
+keys <Space>r
+see 2 │ 3 │ 9
+# SPC l: its plan (EXPLAIN in a transaction rolled back), nothing run
+keys <Space>l
+see Query 1: Total cost
+see Function Scan
+# a wrong query: the server's error in the messages
+keys ccselect nope<Esc><F5>
+see column "nope" does not exist
+# an open transaction: TRAN on the status line, :q refused, :q! goes
+keys ccbegin<Esc><F5>
+see TRAN
+keys <C-w>o:w<CR>:q<CR>
+see holds an open transaction
+keys :q!<CR>:q!<CR>
+end

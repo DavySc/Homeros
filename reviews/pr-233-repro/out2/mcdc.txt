@@ -1,0 +1,22 @@
+mcdc: 1497 of 2296 condition outcomes shown (outside proved functions), 1042 gaps
+mcdc: FAIL new gap: src/sql/pg.c message: condition 1 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 2 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 3 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 4 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL new gap: src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 1 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 2 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 3 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 4 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+mcdc: FAIL closed, so off tests/mcdc-known.txt: src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+make: *** [Makefile:277: mcdc] Error 1
+
+real	2m22.472s
+user	1m38.590s
+sys	0m7.885s

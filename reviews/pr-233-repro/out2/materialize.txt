@@ -1,0 +1,40 @@
+==== T:select count(*) from hm x, hm y where x.a < y.a;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+Query 1: Total cost 63410.34
+select count(*) from hm x, hm y where x.a < y.a;
+Cost  Est rows  Operator
+  0%         1  select
+  4%         1    Aggregate
+  0%   1333333      Nested Loop (Inner)
+  0%      2000        Seq Scan  hm
+ 22%   4000000        Materialize
+ 78%   4000000          Seq Scan  hm
+── Messages ────────
+Completion time: 42 ms
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+Query 1: Total cost 63410.34
+select count(*) from hm x, hm y where x.a < y.a;
+Cost  Est rows  Act rows  Operator
+  0%         1            select
+  4%         1         1    Aggregate
+  0%   1333333   1999000      Nested Loop (Inner)
+  0%      2000      2000        Seq Scan  hm
+ 22%   4000000   4000000        Materialize
+ 78%   4000000      2000          ! Seq Scan  hm   estimate off by 2000x
+── Messages ────────
+Completion time: 762 ms
+Aggregate  (cost=63396.33..63396.34 rows=1 width=8) (actual time=722.880..722.883 rows=1 loops=1)
+  ->  Nested Loop  (cost=0.00..60063.00 rows=1333333 width=0) (actual time=0.025..604.696 rows=1999000 loops=1)
+        Join Filter: (x.a < y.a)
+        Rows Removed by Join Filter: 2001000
+        ->  Seq Scan on hm x  (cost=0.00..29.00 rows=2000 width=4) (actual time=0.013..0.631 rows=2000 loops=1)
+        ->  Materialize  (cost=0.00..39.00 rows=2000 width=4) (actual time=0.000..0.110 rows=2000 loops=2000)
+              ->  Seq Scan on hm y  (cost=0.00..29.00 rows=2000 width=4) (actual time=0.003..0.151 rows=2000 loops=1)
+Planning Time: 0.503 ms
+Execution Time: 722.967 ms

@@ -1,0 +1,70 @@
+  ab (λd) ა𐐀 "x y" {i0} 中文 end
+	ab (λd) ა𐐀 "x y" {i1} 中文 end
+	ab (λd) ა𐐀 "x y" {i2} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i4} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+  ab (λd) ა𐐀 "x y" {i6} 中文 end
+	ab (λd) ა𐐀 "x y" {i7} 中文 end
+	ab (λd) ა𐐀 "x y" {i8} 中文 end
+  ab (λd) ა𐐀 "x y" {i9} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i11} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i13} 中文 end
+	ab (λd) ა𐐀 "x y" {i14} 中文 end
+  ab (λd) ა𐐀 "x y" {i15} 中文 end
+	ab (λd) ა𐐀 "x y" {i16} 中文 end
+
+  ab (λd) ა𐐀 "x y" {i18} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i20} 中文 end
+  ab (λd) ა𐐀 "x y" {i21} 中文 end
+	ab (λd) ა𐐀 "x y" {i22} 中文 end
+	ab (λd) ა𐐀 "x y" {i23} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i25} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+  ab (λd) ა𐐀 "x y" {i27} 中文 end
+	ab (λd) ა𐐀 "x y" {i28} 中文 end
+	ab (λd) ა𐐀 "x y" {i29} 中文 end
+  ab (λd) ა𐐀 "x y" {i30} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i32} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i34} 中文 end
+	ab (λd) ა𐐀 "x y" {i35} 中文 end
+  ab (λd) ა𐐀 "x y" {i36} 中文 end
+	ab (λd) ა𐐀 "x y" {i37} 中文 end
+
+  ab (λd) ა𐐀 "x y" {i39} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i41} 中文 end
+  ab (λd) ა𐐀 "x y" {i42} 中文 end
+	ab (λd) ა𐐀 "x y" {i43} 中文 end
+	ab (λd) ა𐐀 "x y" {i44} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i46} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+  ab (λd) ა𐐀 "x y" {i48} 中文 end
+	ab (λd) ა𐐀 "x y" {i49} 中文 end
+	ab (λd) ა𐐀 "x y" {i50} 中文 end
+  ab (λd) ა𐐀 "x y" {i51} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i53} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i55} 中文 end
+	ab (λd) ა𐐀 "x y" {i56} 中文 end
+  ab (λd) ა𐐀 "x y" {i57} 中文 end
+	ab (λd) ა𐐀 "x y" {i58} 中文 end
+
+  ab (λd) ა𐐀 "x y" {i60} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+	ab (λd) ა𐐀 "x y" {i62} 中文 end
+  ab (λd) ა𐐀 "x y" {i63} 中文 end
+	ab (λd) ა𐐀 "x y" {i64} 中文 end
+	ab (λd) ა𐐀 "x y" {i65} 中文 end
+
+	ab (λd) ა𐐀 "x y" {i67} 中文 end
+long0 (λ) 	中 long1 (λ) 	中 long2 (λ) 	中 long3 (λ) 	中 long4 (λ) 	中 long5 (λ) 	中 long6 (λ) 	中 long7 (λ) 	中 long8 (λ) 	中 long9 (λ) 	中 long10 (λ) 	中 long11 (λ) 	中 long12 (λ) 	中 long13 (λ) 	中 long14 (λ) 	中 long15 (λ) 	中 long16 (λ) 	中 long17 (λ) 	中 long18 (λ) 	中 long19 (λ) 	中 long20 (λ) 	中 long21 (λ) 	中 long22 (λ) 	中 long23 (λ) 	中 long24 (λ) 	中 long25 (λ) 	中 long26 (λ) 	中 long27 (λ) 	中 long28 (λ) 	中 long29 (λ) 	中 
+  ab (λd) ა𐐀 "x y" {i69} 中文 end

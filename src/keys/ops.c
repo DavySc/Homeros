@@ -1,7 +1,8 @@
 /* Registers and operators: Neovim 0.12's register.c and ops.c (op_delete(),
    op_yank_reg(), do_put(), op_change(), op_shift(), op_tilde(), do_join(),
    op_replace(), op_insert(), do_addsub()), with FEATURES.md's settings
-   ('expandtab', 'shiftwidth' 4, 'nrformats' bin,hex, 'virtualedit' block). */
+   ('expandtab', 'shiftwidth' sw(), 'nrformats' bin,hex, 'virtualedit' block). */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +15,6 @@
 #include "syntax.h"
 #include "uni.h"
 
-enum { SW = 4 };
 
 Pos b_op_start = { -1, 0, 0 }, b_op_end = { -1, 0, 0 };   /* the '[ and '] marks; -1 unset */
 Pos b_op_start_orig;          /* Insstart_orig of the last insert, for a block I or A */
@@ -333,6 +333,15 @@ static void unflash(void *e)
 	core_changed = 1;
 }
 
+/* k.h: the Visual area's text to the clipboard alone */
+void op_clip(Oparg *oap)
+{
+	Reg t = { 0 };
+	yank_into(oap, &t, 0);
+	set_clipboard('+', &t);
+	free(t.s);
+}
+
 int op_yank(Oparg *oap)
 {
 	if (oap->regname == '_') return 1;
@@ -378,7 +387,8 @@ int op_delete(Oparg *oap)
 {
 	extern int did_ai_flag;
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
-	if (oap->empty) { u_save_cursor(); return 1; }
+	if (oap->empty) return !u_save_cursor();
+	if (!core_modifiable(E)) return 0;
 	/* mb_adjust_opend() */
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
@@ -451,7 +461,7 @@ int op_delete(Oparg *oap)
 			if (n > c) replace_bytes(l, c, n - c, "", 0);
 		} else {
 			del_lines((long)W->line, oap->line_count);
-			if ((long)W->line >= nlines()) W->line = (size_t)nlines() - 1;
+			check_cursor_lnum();   /* del_lines() */
 			beginline(BL_WHITE | BL_FIX);
 		}
 	} else {
@@ -497,8 +507,7 @@ int op_change(Oparg *oap)
 {
 	long l = oap->start.col;
 	if (oap->motion_type == MLINE) l = 0;
-	if (is_empty_buf()) u_save_cursor();
-	else if (!op_delete(oap)) return 0;
+	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;
 	if (l > (long)W->col && !lineempty((long)W->line) && !virtual_op) inc_cursor();
 	change_block.active = 0;
 	if (oap->motion_type == MBLOCK) {
@@ -513,6 +522,7 @@ int op_change(Oparg *oap)
 		change_block.pre_indent = i;
 		change_block.textcol = (long)W->col;
 	}
+	if (oap->motion_type == MLINE) fix_indent();
 	edit_start(0, 1);
 	return 1;
 }
@@ -574,7 +584,7 @@ static void shift_block(Oparg *oap, long amount)
 	Block bd = { 0 };
 	bprep(oap, &bd, l, 1);
 	if (bd.is_short) return;
-	long total = amount * SW;
+	long total = amount * sw();
 	const char *oldp = ml_get(l);
 	long oldlen = ml_len(l);
 	if (!left) {
@@ -634,8 +644,8 @@ void op_shift(Oparg *oap, long amount)
 		else {
 			/* shift_line() without 'shiftround' */
 			long count = get_indent(l);
-			if (oap->op_type == OP_LSHIFT) { count -= SW * amount; if (count < 0) count = 0; }
-			else count += SW * amount;
+			if (oap->op_type == OP_LSHIFT) { count -= sw() * amount; if (count < 0) count = 0; }
+			else count += sw() * amount;
 			set_indent(l, count);
 		}
 		W->line++;
@@ -647,10 +657,28 @@ void op_shift(Oparg *oap, long amount)
 		W->line = (size_t)oap->start.lnum;
 		beginline(BL_SOL | BL_FIX);
 	}
+	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */
 	b_op_start = oap->start;
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
+}
+
+/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
+   first line keeps its indent unless it is the only one */
+void op_reindent(Oparg *oap)
+{
+	long start = (long)W->line;
+	u_save((size_t)start, (size_t)(start + oap->line_count));
+	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
+		if (i != oap->line_count - 1 || oap->line_count == 1) {
+			long l = (long)W->line;
+			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+		}
+	W->line = (size_t)start;
+	beginline(BL_SOL | BL_FIX);
+	b_op_start = oap->start;
+	b_op_end = oap->end;
 }
 
 /* ---- case ---- */
@@ -710,12 +738,13 @@ void op_tilde(Oparg *oap)
 {
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
 	if (oap->motion_type == MBLOCK) {
 		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
-			swapchars(oap->op_type, &pos, bd.textlen);
+			did |= swapchars(oap->op_type, &pos, bd.textlen);
 		}
 	} else {
 		if (oap->motion_type == MLINE) {
@@ -724,13 +753,14 @@ void op_tilde(Oparg *oap)
 			oap->end.col = ml_len(oap->end.lnum);
 			if (oap->end.col) oap->end.col--;
 		} else if (!oap->inclusive) dec(&oap->end);
-		if (pos.lnum == oap->end.lnum) swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
+		if (pos.lnum == oap->end.lnum) did = swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
 		else
 			for (;;) {
-				swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
+				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
 				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
 			}
 	}
+	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }
@@ -820,7 +850,7 @@ void op_insert(Oparg *oap, long count1)
 	if (oap->motion_type == MBLOCK) {
 		/* 'virtualedit': the spaces go in before block_prep() looks */
 		if (cur().coladd > 0) {
-			u_save_cursor();
+			if (u_save_cursor()) return;
 			coladvance_force(oap->op_type == OP_APPEND ? oap->end_vcol + 1 : getviscol());
 			if (oap->op_type == OP_APPEND) W->col--;
 		}
@@ -838,7 +868,8 @@ void op_insert(Oparg *oap, long count1)
 			set_curswant = 1;
 			while (gchar_cursor() != 0 && (long)W->col < bd.textcol + bd.textlen) W->col++;
 			if (bd.is_short && !bd.is_MAX) {
-				u_save_cursor();
+				/* off the NUL, as Neovim ends up (measured) */
+				if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }
 				char sp[256];
 				memset(sp, ' ', sizeof sp);
 				long k = bd.endspaces < 256 ? bd.endspaces : 256;
@@ -994,17 +1025,25 @@ void insert_block_done(Pos insstart)
 
 /* ---- join ---- */
 
-int do_join(long count, int insert_space)
+int do_join(long count, int insert_space, int use_formatoptions)
 {
 	long l0 = (long)W->line;
 	u_save_cursor();
 	Sbuf b = { 0 };
 	long col = 0, currsize = 0;
-	int endcurr1 = 0, endcurr2 = 0;
+	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
 	bput(&b, "", 0);
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
+		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		   passes use_formatoptions for those): after a comment line (one
+		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   loses its leader (skip_comment()) */
+		if (use_formatoptions && lisp()) {
+			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
 			while (*curr == ' ' || *curr == '\t') curr++;
@@ -1091,9 +1130,17 @@ void do_put(int regname, int dir, long count, int flags)
 		tmp.type = MCHAR;
 		reg = &tmp;
 	} else reg = put_override ? put_override : get_reg(regname, 0);
-	/* do_put(): linewise, u_save(lnum - 1, lnum) at the line put before */
-	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf()) u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));
-	else u_save_cursor();
+	long a, b;
+	/* do_put(): linewise, after or before a closed fold whole, and
+	   u_save(lnum - 1, lnum) at the line put before; E21 ends it there
+	   (goto end).  Its first u_save(cursor, cursor + 1) saves nothing but
+	   makes u put the cursor back where it was, which matters only when
+	   the fold moved it */
+	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && has_folding((long)W->line, &a, &b)) {
+		u_save(W->line + 1, W->line + 1);
+		W->line = (size_t)(dir == FORWARD ? b : a);
+	}
+	if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ? u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) : u_save_cursor()) goto end;
 	y_type = reg->type;
 	y_width = reg->width;
 	long y_size = reg_lines(reg);
@@ -1735,46 +1782,88 @@ static void replace(size_t a, size_t z, const char *res, size_t n)
 static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
 
 /* Davy's conform.nvim formatters_by_ft: 1 sql (sqldiff), 2 systemverilog
-   and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 0 none */
+   and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
+   and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
+   format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
+   0 none */
 int fmt_kind(void)
 {
-	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3 : 0;
+	const char *f = syntax_filetype(B->path, NULL);
+	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : 0;
 }
 
-static Str vout;   /* verible's stdout */
-static void on_verible(void *ctx, int stream, const char *b, size_t n)
+static Str vout;   /* the formatter's stdout */
+static void on_fmt(void *ctx, int stream, const char *b, size_t n)
 {
 	if (stream == 1 && b) *(int *)ctx |= str_add(&vout, b, n);
 	if (!stream) *(int *)ctx |= n != 0;
 }
 
-/* conform.nvim's verible (its range_args, --lines), with Davy's 4-space
-   indent: the whole text goes through verible-verilog-format, as
-   'formatprg' through system() (proc_wait); the edit is where its output
-   differs.  0 ok, -1 with the message set. */
-static int verible(const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
+/* conform.nvim's verible and clang_format (their range_args, --lines;
+   verible with Davy's 4-space indent): the whole text goes through the
+   formatter, as 'formatprg' through system() (proc_wait); the edit is
+   where its output differs.  0 ok, -1 with the message set. */
+static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48];
-	snprintf(lines, sizeof lines, "--lines=%zu-%zu", text_line_of(B->text, a) + 1, text_line_of(B->text, z > a ? z - 1 : z) + 1);
+	char lines[48], name[PATH_MAX + 20], dir[PATH_MAX];
+	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL };
-	if (a || z < len) argv[2] = lines, argv[3] = "-";
-	int bad = 0, id = proc_spawn(argv, NULL, on_verible, &bad);
+	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
+	/* clang-format finds the .clang-format above the file it is told of */
+	if (k == 4) {
+		snprintf(name, sizeof name, "--assume-filename=%s", B->path);
+		snprintf(lines, sizeof lines, "--lines=%zu:%zu", l0, l1);
+		argv[0] = "clang-format", argv[1] = name, argv[2] = a || z < len ? lines : NULL;
+	}
+	/* dotnet format reads no stdin and applies a repository's .editorconfig
+	   only inside it (a copy in /tmp got spaces where Pinta's says tabs,
+	   measured): the text goes to a copy beside the file, as conform.nvim's
+	   tmpfile_format for a formatter without stdin, named by its full path
+	   (relative ones match nothing); about 2 s a run on Pinta (1.9 to 2.2,
+	   4 warm runs through :Format); a cold first run took over 10 s twice
+	   (17 s once), hence the 30 s wait.  The copy has LF ends: given CR LF,
+	   dotnet format 10 wrote LF on the lines it changed (measured), and the
+	   CR before each LF in its answer goes whatever the buffer's ends (a
+	   Windows one may write CR LF on changed lines, hypothesis).  It leaves
+	   generated files (*.Designer.cs) as they are (measured in review). */
+	FileId fid = { 0 };
+	if (k == 5) {
+		const char *f = B->full, *b = f + strlen(f);
+		while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
+		snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
+		snprintf(name, sizeof name, "%s.homeros.%s", dir, b);
+		char kept[8];
+		if (file_save(name, B->text, len, 0, &fid, 1, kept, sizeof kept) != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }
+		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
+		memcpy(argv, v, sizeof v);
+	}
+	int bad = 0, id = proc_spawn(argv, NULL, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
-		bad |= proc_write(id, in, len);
+		if (k != 5) bad |= proc_write(id, in, len);
 		proc_close(id);
-		bad |= proc_wait(id, 1000);
+		bad |= proc_wait(id, k == 5 ? 30000 : 1000);
 	}
-	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run verible-verilog-format" : "verible-verilog-format failed"); return -1; }
+	if (k == 5) {
+		char *out;
+		size_t on;
+		if (id >= 0 && !bad) {
+			bad = file_load(name, &out, &on, &fid) != 0;
+			if (!bad) on = file_crlf(out, on), vout.n = 0, bad = str_add(&vout, out, on), free(out);
+		}
+		file_remove(name);
+	}
+	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
 	*res = vout.s ? vout.s : "", *n = vout.n;
 	return 0;
 }
 
 /* The buffer's formatter over bytes [a, z) (sqlfmt's range; verible's
-   lines; zig fmt's whole text): only the changes are applied, so undo and
+   and clang-format's lines; zig fmt's whole text): only the changes are applied, so undo and
    the cursor keep the rest */
 int buf_format(size_t a, size_t z)
 {
@@ -1788,7 +1877,7 @@ int buf_format(size_t a, size_t z)
 		char *in = malloc(len + 1);
 		if (!in) return oom();
 		text_read(B->text, 0, in, len);
-		int r = k == 2 ? verible(in, len, a, z, &res, &n) : syntax_zig_fmt(B->syn, &res, &n);
+		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, in, len, a, z, &res, &n);
 		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");
 		/* a whole text: the bytes that differ from it */
 		if (!r) {
@@ -1910,18 +1999,18 @@ static void format_lines(long line_count)
 		if (!is_end_par) {
 			advance = 0;
 			W->line = (size_t)l;
-			do_join(2, 1);
+			do_join(2, 1, 0);
 			force_format = ml_len(l) > max_len;
 		}
 	}
 	W->line = (size_t)l;
 }
 
-/* OP_FORMAT: a buffer with a formatter has Davy's 'formatexpr'
+/* OP_FORMAT: a buffer whose formatter runs (fmt_on) has Davy's 'formatexpr'
    (op_formatexpr()) over the operator's lines; other buffers op_format() */
 void op_format(Oparg *oap)
 {
-	if (fmt_kind()) {
+	if (fmt_on(0)) {
 		buf_format(core_line_start(E, (size_t)oap->start.lnum), core_line_start(E, (size_t)oap->end.lnum + 1));
 		return;
 	}

@@ -1,7 +1,7 @@
 /* The pickers, as my-nvim's snacks.picker (folke/snacks.nvim at 882c996):
    SPC ff smart (open buffers, recent files, then the files fd or rg lists),
-   SPC fg live grep (rg), SPC , buffers, and the dashboard's files and
-   recent.  One picker at a time, drawn as snacks' float
+   SPC fg live grep (rg), SPC , buffers, SPC s s the language server's
+   workspace symbols (live), and the dashboard's files and recent.  One picker at a time, drawn as snacks' float
    over the windows: a prompt, the list, a preview.  The comments name the
    snacks file each rule comes from. */
 #include <limits.h>
@@ -19,9 +19,11 @@
 #include "loop.h"
 #include "make.h"
 #include "match.h"
+#include "oil.h"
 #include "term.h"
 #include "shada.h"
 #include "snip.h"
+#include "sql.h"
 #include "str.h"
 #include "uni.h"
 
@@ -43,14 +45,16 @@ static struct {
 	int g;                     /* a g typed in normal mode: gg */
 	char prompt[PROMPT];
 	size_t plen, pcur;
-	char cwd[PATH_MAX];
+	char cwd[PATH_MAX];        /* the project (SPC ff's), else the cwd */
 	size_t cwdlen;
+	int finder;                /* files()'s command running */
 	char *a; size_t an, acap;  /* the arena */
 	Item *it; size_t nit, itcap;
 	unsigned *shown; size_t nshown, shcap;
 	size_t sel, top;           /* the cursor in the list, the first row shown */
 	Match m;
 	int proc, gen, done;       /* the running finder, its generation, finished */
+	OilWalk *walk;             /* the walk when no finder is there */
 	Str part;                  /* a line not yet ended */
 	/* the preview: lines of the selected item's file around its line */
 	char pv[PREVIEW][256]; int pvn, pvfirst;
@@ -59,8 +63,7 @@ static struct {
 	double now;                /* the frecency's clock, read once per picker */
 } P = { .proc = -1, .pvfor = -1 };
 
-/* an absolute path: /x, or on Windows C:\x, C:/x or \\server */
-static int absolute(const char *f)
+int path_abs(const char *f)
 {
 #ifdef _WIN32
 	if (f[0] == '\\' || (f[0] && f[1] == ':' && (f[2] == '\\' || f[2] == '/'))) return 1;
@@ -76,20 +79,23 @@ static int sep(char c)
 	return c == '/';
 }
 
-/* path made absolute against the cwd (fnamemodify ":p", without resolving);
-   returns its length, at most n - 1 */
+/* path made absolute against the picker's directory (fnamemodify ":p",
+   without resolving); returns its length, at most n - 1 */
 static size_t full(const char *path, char *out, size_t n)
 {
+	char j[2 * PATH_MAX];
+	if (!path_abs(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;
 #ifdef _WIN32
 	/* GetFullPathNameW: '\' only, as v:oldfiles spells them */
 	if (n >= PATH_MAX && !file_full(path, out)) return strlen(out);
 #endif
-	int k = absolute(path) ? snprintf(out, n, "%s", path) : snprintf(out, n, "%s/%s", P.cwd, path);
+	int k = snprintf(out, n, "%s", path);
 	return k < 0 ? 0 : (size_t)k < n ? (size_t)k : n - 1;
 }
 
 static void layout(Editor *e, Box *outer, Box *list, Box *pv, int *wide);
 static void preview(void);
+static void files(int from);
 
 static int put(const char *s, size_t n, size_t *at)
 {
@@ -173,12 +179,11 @@ static void fr_visit(const char *path, size_t n)
    was last used (here: now), for a recent file from its mtime */
 static double frecency(Item *i, double now)
 {
-	char abs[2 * PATH_MAX];
-	const char *f = P.a + i->file;
-	size_t n = i->flen;
+	char rel[PATH_MAX], abs[2 * PATH_MAX];
 	/* the arena's paths are not NUL-ended: stat wants a copy */
-	n = (size_t)(absolute(f) ? snprintf(abs, sizeof abs, "%.*s", (int)n, f) : snprintf(abs, sizeof abs, "%s/%.*s", P.cwd, (int)n, f));
-	f = abs;
+	snprintf(rel, sizeof rel, "%.*s", (int)i->flen, P.a + i->file);
+	size_t n = full(rel, abs, sizeof abs);
+	const char *f = abs;
 	double *d = fr_find(f, n, 0);
 	struct stat st;
 	if (d) return exp(LAMBDA * (*d - now));
@@ -194,7 +199,7 @@ static double score(Item *i)
 	if (s && P.what == PICK_SMART && i->flen) {
 		if (i->frecency < 0) i->frecency = frecency(i, P.now);
 		r += (1 - 1 / (1 + i->frecency)) * 8;
-		if (!absolute(P.a + i->file) || (i->flen > P.cwdlen && !memcmp(P.a + i->file, P.cwd, P.cwdlen) && sep(P.a[i->file + P.cwdlen])))
+		if (!path_abs(P.a + i->file) || (i->flen > P.cwdlen && !memcmp(P.a + i->file, P.cwd, P.cwdlen) && sep(P.a[i->file + P.cwdlen])))
 			r += 10;
 	}
 	return i->score = r;
@@ -223,8 +228,8 @@ static void rematch(void)
 /* Do two paths, each absolute or relative to cwd, name the same file? */
 static int same(const char *a, size_t an, const char *b, size_t bn)
 {
-	if (absolute(a) == absolute(b)) return an == bn && !memcmp(a, b, an);
-	if (absolute(b)) { const char *t = a; a = b; b = t; size_t n = an; an = bn; bn = n; }
+	if (path_abs(a) == path_abs(b)) return an == bn && !memcmp(a, b, an);
+	if (path_abs(b)) { const char *t = a; a = b; b = t; size_t n = an; an = bn; bn = n; }
 	return an == P.cwdlen + 1 + bn && !memcmp(a, P.cwd, P.cwdlen) && sep(a[P.cwdlen]) && !memcmp(a + P.cwdlen + 1, b, bn);
 }
 
@@ -256,6 +261,8 @@ static void finder_stop(void)
 {
 	if (P.proc >= 0) proc_kill(P.proc);
 	P.proc = -1;
+	oil_walk_close(P.walk);
+	P.walk = NULL;
 	P.gen++;
 	P.part.n = 0;
 }
@@ -292,18 +299,37 @@ static void line(void *ctx, char *s, size_t n)
 	if (P.what == PICK_GREP && P.nit >= LIMIT_LIVE) { finder_stop(); P.done = 1; }
 }
 
-static void on_out(void *ctx, int stream, const char *b, size_t n)
+/* items came after the first at: sorted, previewed, drawn */
+static void shown(size_t at)
 {
-	if ((intptr_t)ctx != P.gen || !P.open) return;
-	if (stream == 0) { P.proc = -1; P.done = 1; core_changed = 1; return; }
-	if (stream != 1) return;
-	size_t before = P.nshown;
-	str_lines(&P.part, b, n, line, NULL);
-	if (P.nshown != before) {
+	if (P.nshown != at) {
 		if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 		preview();
 		core_changed = 1;
 	}
+}
+
+static void on_out(void *ctx, int stream, const char *b, size_t n)
+{
+	if ((intptr_t)ctx != P.gen || !P.open) return;
+	if (stream == 0) {
+		P.proc = -1; P.done = 1; core_changed = 1;
+		if (P.what != PICK_GREP && !P.finder && n) files(1);
+		return;
+	}
+	if (stream != 1) return;
+	size_t at = P.nshown;
+	if (P.what == PICK_GREP || P.finder) str_lines(&P.part, b, n, line, NULL);
+	else for (char c[4096]; n; ) {   /* git's -z: a NUL ends each name */
+		size_t k = n < sizeof c ? n : sizeof c;
+		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';
+#ifdef _WIN32
+		for (size_t i = 0; i < k; i++) if (c[i] == '/') c[i] = '\\';   /* the buffers' and fd's spelling, so same() matches */
+#endif
+		str_lines(&P.part, c, k, line, NULL);
+		b += k, n -= k;
+	}
+	shown(at);
 }
 
 static int spawn(char *const argv[])
@@ -313,26 +339,36 @@ static int spawn(char *const argv[])
 	return P.proc;
 }
 
-/* source/files.lua: the first of fd, fdfind, rg and find there is.  It
-   means to skip find on Windows, where find.exe searches text, but tests
-   has("win-32"), which is never set; this skips it. */
-static void files(void)
+/* the walk a step of about 4 ms at a time from the loop, so keys and
+   drawing go on; a time, not a count, bounds a step on a slow disk */
+static void walk(void *ctx)
+{
+	size_t at = P.nshown;
+	int more = 1;
+	if (!P.walk) return;
+	for (long long end = loop_now() + 4000000; more && loop_now() < end;) more = oil_walk(P.walk, 256, item);
+	if (more) loop_timer(walk, ctx, 0);
+	else finder_stop(), P.done = 1, core_changed = 1;
+	shown(at);
+}
+
+/* source/files.lua: the first of fd, fdfind, rg and find there is.  In a
+   git project git lists its files first, as projectile's alien indexing
+   does, keeping git's own ignore rules; when it fails (git refusing an
+   unsafe directory) the others follow.  For find, which Windows lacks
+   (its find.exe searches text), a walk of our own (Davy, 2026-12-02:
+   SPC ff in a folder outside git on Windows listed no new file). */
+static void files(int from)
 {
 	static char *cmd[][12] = {
+		{ "git", "ls-files", "-z", "-co", "--exclude-standard", "--deduplicate", NULL },
 		{ "fd", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "fdfind", "--type", "f", "--type", "l", "--color", "never", "-E", ".git", NULL },
 		{ "rg", "--files", "--no-messages", "--color", "never", "-g", "!.git", NULL },
-#ifndef _WIN32
-		{ "find", ".", "-type", "f", "-not", "-path", "*/.git/*", "-not", "-path", "*/.*", NULL },
-#endif
 	};
-	for (size_t i = 0; i < sizeof cmd / sizeof *cmd; i++) if (spawn(cmd[i]) >= 0) return;
-	P.done = 1;
-#ifdef _WIN32
-	core_msg(P.e, "No supported finder found: `fd` `fdfind` `rg`");
-#else
-	core_msg(P.e, "No supported finder found: `fd` `fdfind` `rg` `find`");
-#endif
+	for (P.finder = from; (size_t)P.finder < sizeof cmd / sizeof *cmd; P.finder++) if (spawn(cmd[P.finder]) >= 0) return;
+	P.done = !(P.walk = oil_walk_open(P.cwd));
+	walk(NULL);
 }
 
 /* util.parse: "pattern -- rg args" (^(.-)%s+%-%-%s*(.*)$); the args,
@@ -392,6 +428,32 @@ static void grep(void)
 	if (spawn(argv) < 0) { P.done = 1; core_msg(P.e, "No supported finder found: `rg`"); }
 }
 
+/* source/lsp/init.lua's symbols, live: the server's answer to the prompt,
+   in its order, of the kinds config/sources.lua's filter keeps */
+static void found(void *ctx, const LspLoc *v, int n)
+{
+	(void)ctx;
+	if (!P.open || P.what != PICK_SYMBOLS) return;
+	for (int i = 0; i < n; i++) {
+		size_t k = strcspn(v[i].text, "]");
+		char kind[32];
+		snprintf(kind, sizeof kind, " %.*s ", (int)(k - 1), v[i].text + 1);
+		if (strstr(" Class Constructor Enum Field Function Interface Method Module Namespace Package Property Struct Trait ", kind))
+			add(v[i].text, strlen(v[i].text), v[i].path, strlen(v[i].path), (long)v[i].line + 1, (long)v[i].col, 0, 0);
+	}
+	preview();
+	core_changed = 1;
+}
+
+static void symbols(void)
+{
+	char q[PROMPT + 1];
+	snprintf(q, sizeof q, "%.*s", (int)P.plen, P.prompt);
+	P.nit = P.nshown = P.an = 0;
+	P.sel = P.top = 0;
+	lsp_symbols(P.e->buf->lsp, q, found, NULL);   /* no server: the list stays empty, as snacks' */
+}
+
 const char *path_rel(const char *cwd, size_t k, const char *f, size_t *n)
 {
 	if (*n > k && !memcmp(f, cwd, k) && sep(f[k])) { *n -= k + 1; return f + k + 1; }
@@ -402,10 +464,9 @@ const char *path_rel(const char *cwd, size_t k, const char *f, size_t *n)
 static void buffers(Editor *e)
 {
 	for (Buf *b = e->bufs; b; b = b->next) {
-		char t[3 * PATH_MAX], name[2 * PATH_MAX];
+		char t[3 * PATH_MAX];
 		/* Neovim's buffer name is the full path */
-		if (!b->path) strcpy(name, "[Scratch]");
-		else full(b->path, name, sizeof name);
+		const char *name = b->path ? b->full : "[Scratch]";
 		/* util.text(item, { "buf", "name", "filetype", "buftype" }), with no
 		   filetype known here */
 		int n = snprintf(t, sizeof t, "%d %s  ", b->nr, b->path ? name : "");
@@ -413,12 +474,17 @@ static void buffers(Editor *e)
 	}
 }
 
+static const char *const git_mark[] = { ".git", NULL };
+
 /* source/recent.lua: this session's buffers last used first, then
    v:oldfiles; each once, if it exists, not the current file and not in
-   stdpath data or state (the filter's paths; homeros has no cache) */
+   stdpath data or state (the filter's paths; homeros has no cache).
+   source/projects.lua takes the projects of the same files and the
+   current one, each once: here their git roots, SPC ff's. */
 static void recent(Editor *e)
 {
-	char cur[2 * PATH_MAX] = "", f[2 * PATH_MAX], skip[2][PATH_MAX];
+	const char *cur = e->buf->path ? e->buf->full : "";
+	char f[2 * PATH_MAX], skip[2][PATH_MAX];
 	enum { MAXB = 256 };
 	const Buf *bs[MAXB];
 	int nb = 0;
@@ -429,20 +495,21 @@ static void recent(Editor *e)
 		for (; j && bs[j - 1]->lastused < b->lastused; j--) bs[j] = bs[j - 1];
 		bs[j] = b;
 	}
-	if (e->buf->path) full(e->buf->path, cur, sizeof cur);
 	file_stdpath(skip[0], sizeof skip[0], 0, "");
 	file_stdpath(skip[1], sizeof skip[1], 1, "");
 	size_t first = P.nit;
 	for (size_t i = 0;; i++) {
 		const char *o = i < (size_t)nb ? NULL : shada_oldfile(i - (size_t)nb);
 		if (i >= (size_t)nb && !o) break;
-		size_t n = o ? (size_t)snprintf(f, sizeof f, "%s", o) : full(bs[i]->path, f, sizeof f);
+		size_t n = (size_t)snprintf(f, sizeof f, "%s", o ? o : bs[i]->full);
 		struct stat st;
-		int want = n < sizeof f && strcmp(f, cur) && stat(f, &st) == 0;
+		int want = n < sizeof f && (P.what == PICK_PROJECTS || strcmp(f, cur)) && stat(f, &st) == 0;
 		for (int k = 0; k < 2 && want; k++) {
 			size_t sn = strlen(skip[k]);
 			want = !(!strncmp(f, skip[k], sn) && (!f[sn] || sep(f[sn])));
 		}
+		char r[PATH_MAX];
+		if (want && P.what == PICK_PROJECTS) want = !file_root(f, git_mark, r) && (n = (size_t)snprintf(f, sizeof f, "%s", r));
 		for (size_t k = first; k < P.nit && want; k++) want = !same(P.a + P.it[k].file, P.it[k].flen, f, n);
 		if (want) add(f, n, f, n, 0, 0, 0, 1);
 	}
@@ -451,21 +518,25 @@ static void recent(Editor *e)
 /* SPC i s (package 19's, agreed by thread 0): the snippets that match the
    prompt in the completion popup's order (snip_get, one order for both);
    each item's name is followed in the arena by a 0, its description and
-   its body, each ended by a 0 */
+   its body, each ended by a 0.  :Connect (package 22's, agreed): the
+   connections and their servers' databases (sql_pick, a live one with
+   its mark), matched as they come */
 static void snippets(void)
 {
 	const char *d, *b, *n;
 	size_t at;
+	int sql = P.what == PICK_SQL;
 	P.nit = P.nshown = P.an = 0;
 	P.sel = P.top = 0;
 	P.pvfor = -1;
-	while ((n = snip_get(P.e, P.prompt, P.plen, (int)P.nit, &d, &b)) && !add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
-	       && !put("", 1, &at) && !put(d, strlen(d) + 1, &at) && !put(b, strlen(b) + 1, &at)) {}
+	while ((n = sql ? sql_pick(P.e, (int)P.nit) : snip_get(P.e, P.prompt, P.plen, (int)P.nit, &d, &b)) && !add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
+	       && (sql || (!put("", 1, &at) && !put(d, strlen(d) + 1, &at) && !put(b, strlen(b) + 1, &at)))) {}
 }
 
-int tools_pick(Editor *e, int what)
+/* the picker what over directory dir: a git project (git 1), else the cwd */
+static int pick(Editor *e, int what, const char *dir, int git)
 {
-	if (what == PICK_REGISTERS || what == PICK_EXPLORER) {
+	if (what == PICK_REGISTERS) {
 		core_msg(e, "picker not built yet");
 		return -1;
 	}
@@ -475,9 +546,9 @@ int tools_pick(Editor *e, int what)
 	P.plen = P.pcur = 0;
 	P.nit = P.nshown = P.an = 0;
 	P.sel = P.top = 0;
-	P.pvfor = -1;
+	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */
 	P.done = 1;
-	if (!getcwd(P.cwd, sizeof P.cwd)) strcpy(P.cwd, "/");
+	snprintf(P.cwd, sizeof P.cwd, "%s", dir);
 	P.cwdlen = strlen(P.cwd);
 	P.m.filename_bonus = 1;
 	match_init(&P.m, "", 0);
@@ -486,20 +557,42 @@ int tools_pick(Editor *e, int what)
 		/* M.setup: the store, and a visit to each buffer open now */
 		fr_load();
 		for (Buf *b = e->bufs; b; b = b->next) {
-			char f[2 * PATH_MAX];
 			struct stat st;
-			if (!b->path) continue;
-			size_t n = full(b->path, f, sizeof f);
-			if (!stat(f, &st)) fr_visit(f, n);
+			if (b->path && !stat(b->full, &st)) fr_visit(b->full, strlen(b->full));
 		}
 	}
 	if (what == PICK_GREP) return 0;
-	if (what == PICK_SNIPPETS) snippets();
+	if (what == PICK_SYMBOLS) { symbols(); return 0; }
+	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();
 	if (what == PICK_SMART || what == PICK_BUFFERS) buffers(e);
-	if (what == PICK_SMART || what == PICK_RECENT) recent(e);
-	if (what == PICK_SMART || what == PICK_FILES) files();
+	if (what == PICK_SMART || what == PICK_RECENT || what == PICK_PROJECTS) recent(e);
+	if (what == PICK_SMART || what == PICK_FILES) files(!git);
 	preview();
 	return 0;
+}
+
+/* tools_select's: its title as the border shows it, and what Enter calls */
+static char seltitle[64];
+static void (*selfn)(Editor *e, int i);
+
+int tools_select(Editor *e, const char *title, const char *const *item, int n, void (*fn)(Editor *e, int i))
+{
+	if (pick(e, PICK_SELECT, ".", 0)) return -1;
+	snprintf(seltitle, sizeof seltitle, " %s ", title);
+	selfn = fn;
+	for (int i = 0; i < n && !add(item[i], strlen(item[i]), NULL, 0, 0, 0, 0, 0); i++) {}
+	return 0;
+}
+
+/* Davy, 2026-11-30: the current file's git project (projectile's root),
+   not the cwd snacks takes; without a file the cwd's project; else the cwd */
+int tools_pick(Editor *e, int what)
+{
+	char cwd[PATH_MAX], f[PATH_MAX + 2], r[PATH_MAX];
+	if (!getcwd(cwd, sizeof cwd)) strcpy(cwd, "/");
+	snprintf(f, sizeof f, "%s/.", cwd);   /* a name in the cwd */
+	int git = !file_root(e->buf->path ? e->buf->full : f, git_mark, r);
+	return pick(e, what, git ? r : cwd, git);
 }
 
 static void close_picker(void)
@@ -512,13 +605,17 @@ static void close_picker(void)
 static void changed(void)
 {
 	if (P.what == PICK_GREP) { grep(); return; }
+	if (P.what == PICK_SYMBOLS) { symbols(); return; }
 	match_init(&P.m, P.prompt, P.plen);
 	if (P.what == PICK_SNIPPETS) snippets();
 	else rematch();
 }
 
-/* actions.lua's jump: open the item's file (or buffer) at its position */
-static void confirm(Editor *e)
+/* actions.lua's jump: open the item's file (or buffer) at its position;
+   with k CTRL-S, CTRL-V, CTRL-T first a split, a vertical split, a new
+   frame (edit_split, edit_vsplit, tab).  A project opens its files there
+   (projects.lua's picker "files"). */
+static void confirm(Editor *e, int k)
 {
 	if (!P.nshown) { close_picker(); return; }
 	Item it = P.it[P.shown[P.sel]];
@@ -527,16 +624,31 @@ static void confirm(Editor *e)
 		snip_insert(e, P.a + it.text);
 		return;
 	}
-	char f[PATH_MAX];
+	if (P.what == PICK_SELECT) {
+		close_picker();
+		selfn(e, (int)it.idx - 1);
+		return;
+	}
+	if (P.what == PICK_SQL) {
+		char c[600];
+		snprintf(c, sizeof c, "%.*s", (int)it.tlen, P.a + it.text);
+		close_picker();
+		sql_connect(e, c);
+		return;
+	}
+	char f[PATH_MAX], abs[2 * PATH_MAX];
 	snprintf(f, sizeof f, "%.*s", (int)it.flen, P.a + it.file);
+	size_t n = full(f, abs, sizeof abs);
 	long line = it.line, col = it.col;
 	/* a file:line:col typed into the prompt (matcher.file) */
 	if (!line && P.m.line) { line = P.m.line; col = P.m.col; }
+	int what = P.what;
 	close_picker();
-	if (it.buf ? core_buf_goto(e, it.buf) : core_edit_file(e, f, 0)) return;
+	if (k == 19 || k == 22 ? core_split(e, k == 22, 0) : k == 20 ? core_tabnew(e, NULL) : 0) return;
+	if (what == PICK_PROJECTS) { pick(e, PICK_FILES, abs, 1); return; }
+	if (it.buf ? core_buf_goto(e, it.buf) : core_edit_file(e, abs, 0)) return;
 	/* BufWinEnter's visit (frecency.lua) */
-	char abs[2 * PATH_MAX];
-	fr_visit(abs, full(f, abs, sizeof abs));
+	fr_visit(abs, n);
 	if (line) {
 		core_goto(e, (size_t)line - 1, (size_t)col);
 		core_scroll_cursor(e, 'z');    /* norm! zzzv */
@@ -592,7 +704,7 @@ static int key(Editor *e, int k);
 int tools_key(Editor *e, int k)
 {
 	if (term_key(e, k)) return 1;
-	if (!P.open) return make_key(e, k) || dash_key(e, k);
+	if (!P.open) return tools_oil_key(e, k) || make_key(e, k) || dash_key(e, k);
 	key(e, k);
 	if (P.open) preview();
 	return 1;
@@ -604,7 +716,10 @@ static int key(Editor *e, int k)
 	/* the key after g ends it, whatever it is (g<CR> is no command) */
 	if (P.g) { P.g = 0; if (k == 'g') P.sel = 0; return 1; }
 	switch (k) {
-	case KEY_ENTER: confirm(e); return 1;
+	case KEY_ENTER: confirm(e, k); return 1;
+	case 19: case 22: case 20:                              /* CTRL-S CTRL-V CTRL-T */
+		if (P.what < PICK_SNIPPETS || P.what == PICK_PROJECTS) confirm(e, k);
+		return 1;
 	case KEY_DOWN: case 14: case 10: move(1); return 1;    /* Down CTRL-N CTRL-J */
 	case KEY_UP: case 16: case 11: move(-1); return 1;     /* Up CTRL-P CTRL-K */
 	case 4: move(h / 2); return 1;                          /* CTRL-D list_scroll_down */
@@ -700,7 +815,7 @@ static void preview(void)
 	long want = P.nshown ? (long)P.shown[P.sel] : -1;
 	if (want == P.pvfor) return;
 	P.pvfor = want; P.pvn = 0; P.pvfirst = 1;
-	if (want < 0) return;
+	if (want < 0 || P.what == PICK_SQL) return;
 	Item *it = &P.it[want];
 	if (P.what == PICK_SNIPPETS) {
 		/* a snippet: its body, after its name and description */
@@ -724,9 +839,10 @@ static void preview(void)
 		}
 		return;
 	}
-	char f[PATH_MAX];
+	char f[PATH_MAX], abs[2 * PATH_MAX];
 	snprintf(f, sizeof f, "%.*s", (int)it->flen, P.a + it->file);
-	FILE *fp = fopen(f, "r");
+	full(f, abs, sizeof abs);
+	FILE *fp = fopen(abs, "r");
 	if (!fp) return;
 	long first = it->line > h / 2 ? it->line - h / 2 : 1, l = 1;
 	char s[4096];
@@ -744,7 +860,7 @@ static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", "", " Files ", " Recent ", " Snippets " };
+	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle, " LSP Workspace Symbols " };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
@@ -771,6 +887,13 @@ static void pick_draw(Editor *e, Grid *g)
 			char nr[16];
 			snprintf(nr, sizeof nr, "%d ", it->buf);
 			c = grid_puts(g, row, c + 1, end, nr, strlen(nr), a ? a : ATTR_DIM, FACE_NONE);
+		}
+		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol: the symbol, then its file dimmed */
+			size_t fn = it->flen;
+			const char *f = path_rel(P.cwd, P.cwdlen, P.a + it->file, &fn);
+			c = grid_puts(g, row, c + 1, end, P.a + it->text, it->tlen, a, FACE_NONE);
+			grid_puts(g, row, c + 1, end, f, fn, a ? a : ATTR_DIM, FACE_NONE);
+			continue;
 		}
 		/* format "file": the directory dimmed, then the name */
 		size_t fn = it->flen ? it->flen : it->tlen;
@@ -803,12 +926,7 @@ static void pick_draw(Editor *e, Grid *g)
 void tools_draw(Editor *e, Grid *g)
 {
 	pick_draw(e, g);
+	oil_draw(e, g);
 	term_draw(e, g);
 }
 
-
-/* The file manager's buffer comes with the core's oil:// hooks; until
-   then it refuses, as ref/tools.c does. */
-int tools_oil(Editor *e, const char *dir) { (void)dir; core_msg(e, "tools: file manager not built yet"); return -1; }
-int tools_oil_key(Editor *e, int key) { (void)e; (void)key; return 0; }
-int tools_write(Editor *e, Buf *b) { (void)b; core_msg(e, "tools: file manager not built yet"); return -1; }

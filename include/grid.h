@@ -76,12 +76,13 @@ enum {
 	   '>' fillers, and SpecialKey's ^X, which catppuccin links to it),
 	   Visual, Search, CurSearch, IncSearch (also on_yank's flash),
 	   MatchParen, Pmenu, PmenuSel, PmenuSbar, PmenuThumb, NormalFloat,
-	   FloatBorder, FloatTitle, Cursor */
+	   FloatBorder, FloatTitle, Cursor, Folded (a closed fold's text and
+	   its '·' fill) */
 	FACE_CURSOR_LINE, FACE_CURSOR_LINE_NR, FACE_LINE_NR, FACE_STATUS_LINE,
 	FACE_STATUS_LINE_NC, FACE_WIN_SEPARATOR, FACE_END_OF_BUFFER, FACE_NON_TEXT,
 	FACE_VISUAL, FACE_SEARCH, FACE_CUR_SEARCH, FACE_INC_SEARCH, FACE_MATCH_PAREN,
 	FACE_PMENU, FACE_PMENU_SEL, FACE_PMENU_SBAR, FACE_PMENU_THUMB,
-	FACE_NORMAL_FLOAT, FACE_FLOAT_BORDER, FACE_FLOAT_TITLE, FACE_CURSOR,
+	FACE_NORMAL_FLOAT, FACE_FLOAT_BORDER, FACE_FLOAT_TITLE, FACE_CURSOR, FACE_FOLDED,
 	/* the status line (lualine, catppuccin theme): the mode pill
 	   (lualine_a_<mode>, other being the terminal), the mode colour on
 	   mantle (lualine_b_<mode>'s fg and the pill's rounded ends), and the b
@@ -91,11 +92,17 @@ enum {
 	FACE_MODE_VISUAL_FG, FACE_MODE_REPLACE_FG, FACE_MODE_COMMAND_FG, FACE_STATUS_INFO,
 	/* signs (gitsigns) and diagnostics: Diagnostic{Error,Warn,Info,Hint}
 	   for the sign, DiagnosticUnderline* for the span, DiagnosticVirtualText*
-	   for the message after the line */
+	   for the message after the line, DiagnosticFloating* in C-w d's float
+	   under its Bold header; LspSignatureActiveParameter, signature
+	   help's active parameter */
 	FACE_GIT_ADD, FACE_GIT_CHANGE, FACE_GIT_DELETE, FACE_DIAG_ERROR, FACE_DIAG_WARN,
 	FACE_DIAG_INFO, FACE_DIAG_HINT, FACE_DIAG_UNDER_ERROR, FACE_DIAG_UNDER_WARN,
 	FACE_DIAG_UNDER_INFO, FACE_DIAG_UNDER_HINT, FACE_DIAG_VT_ERROR, FACE_DIAG_VT_WARN,
-	FACE_DIAG_VT_INFO, FACE_DIAG_VT_HINT,
+	FACE_DIAG_VT_INFO, FACE_DIAG_VT_HINT, FACE_DIAG_FLOAT_ERROR, FACE_DIAG_FLOAT_WARN,
+	FACE_DIAG_FLOAT_INFO, FACE_DIAG_FLOAT_HINT, FACE_BOLD_TEXT, FACE_LSP_SIG_ACTIVE,
+	/* the debugger's signs (debug_sign): nvim-dap's DapBreakpoint and
+	   DapStopped */
+	FACE_DEBUG_BREAKPOINT, FACE_DEBUG_STOPPED,
 	/* indent guides (ATTR_GUIDE): every level, and the cursor's scope */
 	FACE_INDENT, FACE_INDENT_SCOPE,
 	/* the picker's match and prompt (snacks.picker), which-key's panel */

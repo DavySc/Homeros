@@ -1,0 +1,24 @@
+caught        core: a change in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e
+caught        core: undo in a nomodifiable buffer (test_core_contract): tests/test_core_contract.c:67: CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e
+caught        core: core_u_save records in a nomodifiable buffer: ==1351==ERROR: AddressSanitizer: requested allocation size 0xffffffffffffffff (0x800 after adjustments for ali
+caught        keys: Delete at the end of the last line keeps redo (recorded traces): 
+caught        keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces): 
+caught        keys: O in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: i, a, A and I in a nomodifiable buffer go on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: R in a nomodifiable buffer goes on to Replace mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: c, s and S in a nomodifiable buffer go on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: Insert mode in a nomodifiable buffer makes changes after E21 (stop_arrow): tests/test_tools_make.c:87: CHECK(e.win->line == at && e.win->col == col) failed
+caught        keys: Enter in Insert mode opens a line after E21: tests/test_tools_make.c:87: CHECK(e.win->line == at && e.win->col == col) failed
+caught        keys: block A past a short line in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:97: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: block I past the end in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:97: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        keys: a refused block A leaves the cursor on the NUL: tests/test_tools_make.c:97: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        rv1 O in a nomodifiable buffer goes on to Insert mode: tests/test_tools_make.c:86: CHECK(strstr(e.msg, "E21") && e.mode == MODE_NORMAL && lines_of(b) == 11 && !core_
+caught        rv2 u_save hides core_u_save's refusal: ==7878==ERROR: AddressSanitizer: requested allocation size 0xffffffffffffffff (0x800 after adjustments for ali
+NOT CAUGHT    rv3 stop_arrow lets a typed character through (insert_key)
+caught        rv4 Tab in Insert mode goes on after E21: tests/test_tools_make.c:87: CHECK(e.win->line == at && e.win->col == col) failed
+caught        rv5 Backspace in Insert mode goes on after E21: tests/test_tools_make.c:87: CHECK(e.win->line == at && e.win->col == col) failed
+NOT CAUGHT    rv6 Delete in Insert mode goes on after E21
+NOT CAUGHT    rv7 CTRL-T in Insert mode goes on after E21
+NOT CAUGHT    rv8 an empty change (op_delete's empty motion) reports success after E21
+NOT CAUGHT    rv9 c in an empty nomodifiable buffer goes on
+NOT CAUGHT    rv10 stop_arrow keeps refusing after a cursor key once E21 was given

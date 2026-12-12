@@ -1,0 +1,1 @@
+rv7b: every later child of a nested loop taken as its inner side~test TESTS=sql_plan~~src/sql/plan.c~ && rel >= 0 && is((Sv){ j + t[rel].a, t[rel].z - t[rel].a }, "Inner")~ && rel >= -1

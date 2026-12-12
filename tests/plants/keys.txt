@@ -1,10 +1,10 @@
 # Plants for src/keys/ (format in tools/planted.sh).
-keys: j and k forget the wanted column (recorded traces)~test TESTS=~~src/keys/buf.c~	W->line = (size_t)(l + n >= nl ? nl - 1 : l + n);¶	coladvance(curswant());~	W->line = (size_t)(l + n >= nl ? nl - 1 : l + n);¶	coladvance(0);
+keys: j and k forget the wanted column (recorded traces)~test TESTS=~~src/keys/buf.c~	W->line = core_line_step(E, W->line, n);¶	coladvance(curswant());~	W->line = core_line_step(E, W->line, n);¶	coladvance(0);
 keys: Lean symbols are word characters again (recorded traces)~test TESTS=~~src/keys/motion.c~		else return (int)classes[mid].cls;~		else return 2;
 keys: the cursor steps one byte, into a character (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/keys/buf.c~		p->col += clen(ring[i].s, ring[i].n, p->col);~		p->col += 1;
 keys: the cursor steps one byte, into a character (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/buf.c~		p->col += clen(ring[i].s, ring[i].n, p->col);~		p->col += 1;
 keys: Delete while typing a count is x (recorded traces)~test TESTS=~~src/keys/normal.c~if (c == KEY_DEL) ca.count0 /= 10;~if (c == KEY_DEL) ca.count0 *= 1;
-keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo) {¶		u_save_cursor();~	} else if (ins_need_undo) {¶		(void)0;
+keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;~	} else if (ins_need_undo) ins_need_undo = 0;
 keys: tilde steps one byte, into a character (recorded traces)~test TESTS=~~src/keys/normal.c~		inc_cursor();¶		if (gchar_cursor() == 0) break;~		W->col++;¶		if (gchar_cursor() == 0) break;
 keys: a long count is not folded, so its keys overflow the pending command (recorded traces)~test TESTS=~~src/keys/normal.c~else if (cnt_from >= 0 && npend - cnt_from > 9) {~else if (0) {
 keys: commands step by code point, not by grapheme cluster (recorded traces)~test TESTS=~~src/keys/buf.c~	return i < n ? (int)uni_glen((const unsigned char *)s, (size_t)n, (size_t)i) : 1;~	return i < n ? (int)uni_len((const unsigned char *)s, (size_t)n, (size_t)i) : 1;
@@ -30,15 +30,15 @@ keys: gj and gk move by text lines with 'wrap' on (test_core_screens)~test TESTS
 keys: CTRL-W s in Visual mode keeps Visual mode on (recorded traces)~test TESTS=~~src/keys/normal.c~		if (VIsual_active) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {~		if (0) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {
 keys: CTRL-W w to a window on the same buffer leaves the Visual cursor behind (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && E->win != ow) {~	if (0) {
 keys: CTRL-D and CTRL-U that cannot scroll do not beep, so a macro goes on (recorded traces)~test TESTS=~~src/keys/normal.c~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < 0) beep();~core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < -1) beep();
-keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));~	u_save(W->line, W->line);
-keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf())~if (0)
+keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
+keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
 keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
 keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
-keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->end.lnum~ && oap->end.lnum
-keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~				if (n <= 1 || (n == 3 && d[1] == ':')) break;~				break;
-keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~		if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~		if (0) {
-keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_kind()) buf_format(0, text_len(B->text));~case 8: ;
+keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_INDENT && oap->end.lnum
+keys: the save looks for .slang only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
+keys: a relative path looks for .slang from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
+keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
 keys: gq breaks before the blank at textwidth, not at it (recorded traces)~test TESTS=~~src/keys/ops.c~				if (i > wantcol) {~				if (i >= wantcol) {
 keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)~test TESTS=~~src/keys/ops.c~	}¶	W->line = (size_t)l;¶}~	}¶}
 keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
@@ -54,14 +54,14 @@ keys: gq joins a whole paragraph before breaking it, so its undo grows with the 
 keys: a repeated Visual operator starts its columns at a Tab's first cell, so v CTRL-A 3 . on a Tab misses the number (recorded traces)~test TESTS=~~src/keys/normal.c~					set_want((long)W->vc.v + redo_VIsual.vcol - 1);~					set_want(vcol_of((long)W->line, (long)W->col) + redo_VIsual.vcol - 1);
 keys: u after a gq that changed nothing puts the cursor on the first line, not back where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	u_save((size_t)oap->start.lnum, (size_t)oap->end.lnum + 1);~	u_save((size_t)oap->start.lnum, (size_t)oap->start.lnum);
 keys: the cursor below sqlfmt's edit does not move with it, so it lands on other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~p = p >= z ? p - (z - a) + n : p > a~p = p >= z ? p : p > a
-keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces)~test TESTS=~~src/keys/normal.c~		if (core_undo(E, cap->cmdchar == KEY_CTRL_R) < 0) { beep(); break; }~		if (core_undo(E, cap->cmdchar == KEY_CTRL_R) < 0) { break; }
+keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces)~test TESTS=~~src/keys/normal.c~	for (Mark p = W->pcmark; n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶	if (n) beep();¶~	for (Mark p = W->pcmark; n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶
 keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)~test TESTS=~~src/keys/edit.c~if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;~if (c < ' ' && c != 26) break;
 keys: CTRL-W g leaves the next key to run on its own, so CTRL-W g x deletes a character (recorded traces)~test TESTS=~~src/keys/normal.c~(ca.nchar == 'g' || ca.nchar == 7)) GET~(ca.nchar == 7)) GET
 keys: internal_format() does not validate w_virtcol on each line, so a stale textwidth column survives a gq that moved the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		W->col = (size_t)c;¶		validate_virtcol();~		W->col = (size_t)c;
 keys: a delete does not reach the clipboard (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		(void)did_yank;
 keys: a put does not read the clipboard, so text another program copied is not pasted (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~	Reg *c = yank ? NULL : get_clipboard(r);~	Reg *c = yank || 1 ? NULL : get_clipboard(r);
 keys: the clipboard forgets the type it was set with, so a yanked block is put as lines (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~	if (b.n != m || memcmp(b.s, s, (size_t)m)) {~	if (1) {
-keys: coladvance() does not leave w_virtcol at the column it went to, so a second gqq on a long one-word line then gg keeps the cursor's column (recorded traces)~test TESTS=~~src/keys/buf.c~	if (W->vc.ok && want < MAXCOL && v == want) W->vc.v = (size_t)want;¶	else W->vc.ok = 0;~	W->vc.ok = 0;
+keys: coladvance() does not leave w_virtcol at the column it went to, so a second gqq on a long one-word line then gg keeps the cursor's column (recorded traces)~test TESTS=~~src/keys/buf.c~	if (want >= MAXCOL || v != want) W->vc.ok = 0;¶	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;~	W->vc.ok = 0;
 keys: curs_columns() keeps w_virtcol after the cursor was seen to move, so gqq then >> on a long one-word line lands a cell early (recorded traces)~test TESTS=~~src/keys/buf.c~	if (moved) W->vc.ok = 0;~	(void)moved;
 keys: gq on a long line it cannot break recomputes w_virtcol, so a later gg keeps the cursor's column, not textwidth (recorded traces)~test TESTS=~~src/keys/ops.c~			if (vcol_of(l, wantcol) == tw) W->vc.v = (size_t)tw;¶			else W->vc.ok = 0;~			W->vc.ok = 0;
 keys: Visual g_ starts its step back at the last character, not the last byte, so it stops before a blank under a combining mark (recorded traces)~test TESTS=~~src/keys/normal.c~i = !n ? 0 : VIsual_active ? n - 1 : head(s, n - 1);~i = !n ? 0 : head(s, n - 1);
@@ -104,7 +104,7 @@ keys: the next match is looked for a character after the last match's start, not
 keys: ? skips the match at the cursor, as / does (test_keys_ex)~test TESTS=keys_ex~~src/keys/search.c~	if (dir == BACKWARD) extra = 0;¶~
 keys: a search stops at the end of the file instead of wrapping ('wrapscan') (test_keys_ex)~test TESTS=keys_ex~~src/keys/search.c~if (!found && !loop) lnum~if (!found && !loop && 0) lnum
 keys: d/x/e leaves the match's last character (test_keys_ex)~test TESTS=keys_ex~~src/keys/search.c~if (off.end && oap) oap->inclusive = 1;~if (0) oap->inclusive = 1;
-keys: d/x/+1 deletes characters, not lines (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	else if (i == 2) cap->oap->motion_type = MLINE;¶~
+keys: d/x/+1 deletes characters, not lines (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		if (i == 2) cap->oap->motion_type = MLINE;¶~
 keys: n after /x/s-1 stays where it is (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		cap->count1++;¶~
 keys: * finds the word inside other words, without \< \> (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (!g && first >= 2) p +=~if (!g && first >= 2 && 0) p +=
 keys: . after d/x deletes up to the next x without typing the search again (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~			redo_append('\n');¶~
@@ -178,7 +178,6 @@ keys: @. counts as an executing register, so its yank does not flash (test_keys_
 keys: Ctrl-C does not stop a search or a :s (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~	if (!growth() || (!re_deadline && loop_breakcheck())) return -1;~	if (!growth()) return -1;
 keys: an interrupted search says E363, not Interrupted (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~core_msg(E, loop_int ? "Interrupted" : ~core_msg(E, 0 ? "Interrupted" : 
 keys: the regex stacks stay grown after a search (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~	if (!re_deadline) drop(~	if (0) drop(
-keys: a yank's flash ends on the last character's last byte (test_keys_flash)~test TESTS=keys_flash~~src/keys/ops.c~		if (t == 'v') E->ks.yank.c2 = (size_t)head(ml_get(b_op_end.lnum), b_op_end.col);¶~
 keys: a mark set alone with m> does not stand for '< (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~*p = s && (!e || (c == '<')~*p = (!e || (c == '<')
 keys: an ex command leaves '' unsettled, so the next command's checkpcmark() moves it (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~else if (entered) ex(), checkpcmark();~else if (entered) ex();
 keys: Enter at column 0 moves the marks on its line down (one edit inserting the break there) (test_keys_ex)~test TESTS=keys_ex~~src/keys/edit.c~} else if (rest || ind) {~} else if (1) {
@@ -216,12 +215,12 @@ keys: g; on an empty change list says nothing (test_keys_ex)~test TESTS=keys_ex~
 keys: drawing 'hlsearch' takes Ctrl-C from the search (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~(!re_deadline && loop_breakcheck())~(loop_breakcheck())
 keys: a mark past the last line is gone to (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (p->lnum >= nlines()) { core_msg(E, "E19: Mark has invalid line number"); return 0; }¶~
 keys: verible without Davy's 4-space indent (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"verible-verilog-format", "--indentation_spaces=4", "-"~"verible-verilog-format", "-", NULL
-keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (a || z < len) argv[2] = lines, argv[3] = "-";~
-keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (a || z < len) argv[2] = lines, argv[3] = "-";~	argv[2] = lines, argv[3] = "-";
+keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (0) snprintf(
+keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (k == 2) snprintf(
 keys: :w formats a .sv buffer with no .slang above it (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~: ".slang";~: ".";
 keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (id < 0 || bad) {~	if (id < 0) {
 keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;¶~
-keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, 1000)~proc_wait(id, 1 << 30)
+keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : 1000)~30000 : 1 << 30)
 keys: verible's stderr goes into the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (stream == 1 && b)~	if (stream && b)
 keys: a jump past the last line is gone to, with no E19 (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (m.line >= (size_t)nlines()) { core_msg(E, "E19: Mark has invalid line number"); clearop(cap->oap); }¶	else setcur(~	setcur(
 keys: '[ and '] go with the keys into another buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~	if (B != op_buf) opmarks(1);¶~
@@ -230,7 +229,30 @@ keys: .svh, .v and .vh buffers are not formatted with Verible (test_keys_gq)~tes
 keys: keys_visual(e, 0) leaves Visual mode on (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (!mode) { if (VIsual_active) end_visual_mode(); }~	if (!mode) { if (VIsual_active) (void)0; }
 keys: keys_visual() keeps the other end's column (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~VIsual = (Pos){ (long)line, 0, 0 };~VIsual.lnum = (long)line;
 keys: keys_visual() leaves e->ks as it was (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(Pos){ (long)line, 0, 0 };¶	visual_sync();~(Pos){ (long)line, 0, 0 };
-keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 3) buf_format(0, text_len(B->text));¶	else if (k) {~	if (k == 3) ;¶	else if (k) {
+keys: j from a closed fold's first line ends inside it (test_keys_ex)~test TESTS=keys_ex~~src/keys/buf.c~	has_folding(e, NULL, &e);¶	if (n > 0 && e + 1 >= nlines()) return 0;~	if (n > 0 && e + 1 >= nlines()) return 0;
+keys: past the end the cursor goes to the last line, not its fold's start (test_keys_ex)~test TESTS=keys_ex~~src/keys/buf.c~	if ((long)W->line > a) has_folding(a, &a, NULL), W->line = (size_t)a;~	if ((long)W->line > a) W->line = (size_t)a;
+keys: 'foldopen' commands leave a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~static void foldopen(Cmdarg *cap) { if (key_typed && cap->oap->op_type == OP_NOP) fold_open_cursor(); }~static void foldopen(Cmdarg *cap) { (void)cap; }
+keys: an operator's motion opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~static void foldopen(Cmdarg *cap) { if (key_typed && cap->oap->op_type == OP_NOP) fold_open_cursor(); }~static void foldopen(Cmdarg *cap) { (void)cap; fold_open_cursor(); }
+keys: u with nothing to undo opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~if (!key_stuffed) fold_open_cursor();
+keys: u run from a register opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~if (n < cap->count1) fold_open_cursor();
+keys: u leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~(void)0;
+keys: Insert mode starts in a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/edit.c~	if (!did_restart_edit) fold_open_cursor();~
+keys: w from a closed fold starts at the cursor (test_keys_ex)~test TESTS=keys_ex~~src/keys/motion.c~		fold_last();¶		int sclass = cls(), last_line~		int sclass = cls(), last_line
+keys: b from a closed fold starts at the cursor (test_keys_ex)~test TESTS=keys_ex~~src/keys/motion.c~		if (has_folding(l, &l, NULL)) W->line = (size_t)l, W->col = 0;~		(void)l;
+keys: e from a closed fold starts at the cursor (test_keys_ex)~test TESTS=keys_ex~~src/keys/motion.c~		fold_last();¶		int sclass = cls();¶		if (inc_cursor() == -1) return 0;~		int sclass = cls();¶		if (inc_cursor() == -1) return 0;
+keys: { and } stop inside a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/motion.c~int skipped = first && has_folding(curr, &a, &b);~int skipped = first && has_folding(curr, &a, &b) && 0;
+keys: a search starts inside a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/search.c~	if (dirc == '/' ? has_folding(pos.lnum, NULL, &pos.lnum) : has_folding(pos.lnum, &pos.lnum, NULL)) pos.col = dirc == '/' ? MAXCOL - 2 : 0;~
+keys: Visual mode takes part of a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	fold_adjust_visual();   /* normal_check_folds() */~	(void)fold_adjust_visual;
+keys: Visual zc keeps the wanted column (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		setcur(a), set_curswant = 1;   /* do_pending_operator() */~		setcur(a);
+keys: o and O open a line inside a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (cap->cmdchar == 'O' ? has_folding(l, &l, NULL) : has_folding(l, NULL, &l)) W->line = (size_t)l;~	(void)l;
+keys: an operator takes part of a closed fold forward (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~			if ((c.col > 0 || oap->inclusive || oap->motion_type == MLINE) && has_folding(c.lnum, NULL, &c.lnum)) c.col = ml_len(c.lnum);~
+keys: an operator takes part of a closed fold backward (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~			if (has_folding(oap->start.lnum, NULL, &oap->start.lnum)) oap->start.col = ml_len(oap->start.lnum);~
+keys: p puts inside a closed fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~		W->line = (size_t)(dir == FORWARD ? b : a);¶~
+keys: a mark jump to the cursor's own position opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		int moved = !eq(p, cur());~		int moved = 1;
+keys: CTRL-O opens no fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (W->line != l) foldopen(cap); }~(void)l; }
+keys: zo with no fold there says nothing (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (core_fold(E, op[i], W->line, cap->count1) < 0 && i < 3) core_msg~if (core_fold(E, op[i], W->line, cap->count1) < 0 && i < 0) core_msg
+keys: Visual zo opens every level (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~			if (c == 'o') has_folding(l, NULL, &next);~			if (c == 'o') next = l;
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (b == e->buf && fmt_on(1)) buf_format~if (b == e->buf && fmt_on(1) && fmt_kind() != 3) buf_format
 keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~			while (p < len && p < n && in[p] == res[p]) p++;¶~¶
 keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");¶~¶
 keys: gT goes forward (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	case 'T': if (!checkclearop(oap)) goto_tabpage(-cap->count1); break;~	case 'T': if (!checkclearop(oap)) goto_tabpage(cap->count1); break;
@@ -262,6 +284,11 @@ keys: which-key's panel covers the cursor (test_keys_map)~test TESTS=keys_map~~s
 keys: which-key's panel moves for a cursor on the row above it too late (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~g->crow >= top - 1 &&~g->crow >= top &&
 keys: which-key's panel moved for the cursor starts on the row under it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~top = g->crow + 2 < g->rows - 4 ? g->crow + 2 :~top = g->crow + 1 < g->rows - 4 ? g->crow + 1 :
 keys: which-key's columns 10 wide, not its 20 (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	int n = 0, w = 20;~	int n = 0, w = 10;
+keys: z then a key past 255 reads past nv_zet()'s table (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	int c = cap->nchar, i = 5;¶	while (i-- && "ocaRM"[i] != c) {}   /* -1: none (a key past 255 too) */~	int c = cap->nchar, i = (int)(strchr("ocaRM", c) ? strchr("ocaRM", c) - "ocaRM" : -1);
+keys: >> leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */¶~
+keys: u after p below a closed fold leaves the cursor below it (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~		u_save(W->line + 1, W->line + 1);¶~
+keys: foldOpenCursor() opens only a closed fold, not every fold the cursor is in (test_keys_ex)~test TESTS=keys_ex~~src/keys/buf.c~void fold_open_cursor(void) { if (W->fold) core_fold~void fold_open_cursor(void) { if (has_folding((long)W->line, NULL, NULL)) core_fold
+keys: an executed register's keys open folds as typed ones (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~	key_typed = 0;   /* an executed register's keys are not typed either */¶~
 keys: ]d takes a diagnostic past the last line on a line of its own~test TESTS=lsp_locs~~src/keys/normal.c~	Pos p = { l < nlines() ? l : nlines() - 1,~	Pos p = { l,
 keys: ]d lands on a line's NUL, not its last character (vim.diagnostic's extmark)~test TESTS=lsp_locs~~src/keys/normal.c~	if (p.col > len - 1) p.col~	if (p.col > len - 1 && 0) p.col
 keys: 2]d steps from where the last one landed, not its own column (opts.pos)~test TESTS=lsp_locs~~src/keys/normal.c~got = to, p = diag_raw(v[to].a);~got = to, p = diag_pos(v[to].a);
@@ -271,9 +298,9 @@ keys: ]D and [D step to the next one, not the farthest~test TESTS=lsp_locs~~src/
 keys: grr opens one reference instead of listing it~test TESTS=lsp_locs~~src/keys/keys.c~tools_locs(E, v, n, k > 0);~tools_locs(E, v, n, k > 1);
 keys: C-] lists every definition~test TESTS=lsp_locs~~src/keys/keys.c~		tools_locs(E, v, 1, 0);~		tools_locs(E, v, n, 1);
 keys: C-] asks about a non-blank string, not only a keyword (find_ident_under_cursor() with FIND_IDENT)~test TESTS=lsp_locs~~src/keys/normal.c~	if ((col = find_ident(0, &z, &i)) < 0)~	if ((col = find_ident(1, &z, &i)) < 0)
-keys: C-] with no definition says none found, not E426~test TESTS=lsp_locs~~src/keys/keys.c~	if (k == 3 && n <= 0) core_msg~	if (0) core_msg
+keys: C-] with no definition says none found, not E426~test TESTS=lsp_locs~~src/keys/keys.c~else if (k == 4 && n <= 0) core_msg~else if (0) core_msg
 keys: C-] names the keyword's start only in E426~test TESTS=lsp_locs~~src/keys/normal.c~(int)(z - col), ml_get~1, ml_get
-keys: gO's error answer said as none found~test TESTS=lsp_locs~~src/keys/keys.c~	else if (k == 2 && v && n < 0) core_msg(E, "%s", v->text);¶~
+keys: gO's error answer said as none found~test TESTS=lsp_locs~~src/keys/keys.c~	else if ((k == 2 || k == 3) && v && n < 0) core_msg(E, "%s", v->text);¶~
 keys: C-] to a file that is not there opens it (E429)~test TESTS=lsp_locs~~src/keys/keys.c~	else if (stat(v->path, &(struct stat){ 0 })) core_msg~	else if (0) core_msg
 keys: C-] past the end of the file goes to its last line (E434)~test TESTS=lsp_locs~~src/keys/keys.c~		if (v->line < (size_t)nlines() && (long)v->col <= ml_len((long)v->line)) {~		if (1) {
 keys: C-] makes no guesses at a place it cannot find (E435)~test TESTS=lsp_locs~~src/keys/keys.c~	for (int i = 0; i < 2 && g < 0; i++) {~	for (int i = 0; i < 0 && g < 0; i++) {
@@ -282,7 +309,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || is_ft(".c") ||~(strncmp(m, " m", 2) ||
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || (fmt_kind() == 4 && 0))
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -301,7 +328,7 @@ keys: which-key's help offers scroll on a panel that fits (test_keys_map)~test T
 keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (wtop > wmax) wtop = wmax;~	(void)wmax;
 keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~while (j < nlead && m[j] && m[j] == lead[j])~while (j < nlead && m[j] == lead[j])
 keys: which-key's scroll stops one line early (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~wh = H, wmax = h + 3 - H;~wh = H, wmax = h + 2 - H;
-keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': sql_results(e); break;¶~
+keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;¶~
 keys: :Connect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~conn = k == 7 && !strncmp(p, "Connect", 7)~conn = 0
 keys: :Disconnect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~"KittenPaw", "Disconnect", "Dashboard"~"KittenPaw", "Disconect", "Dashboard"
 keys: a focus change keeps Visual mode~test TESTS=keys_map~~src/keys/keys.c~		if (e->mode == MODE_INSERT || e->ks.visual || (!m~		if (e->mode == MODE_INSERT || (!m
@@ -309,7 +336,7 @@ keys: a focus change leaves which-key's panel up~test TESTS=keys_map~~src/keys/k
 specs: Focus with every focus event entering its tab page~specs~find design/specs -name '*.cfg' ! -name Focus_ok.cfg -delete~design/specs/Focus_ok.cfg~ Variant = "asked"~ Variant = "enter"
 keys: gd asks for the implementation, not the definition~test TESTS=lsp_locs~~src/keys/keys.c~ : m[1] == 'd' ? "textDocument/definition" :~ : m[1] == 'd' ? "textDocument/implementation" :
 keys: gd opens the server's first definition, not the list of them sorted~test TESTS=lsp_locs~~src/keys/keys.c~ + E->win->col, tag != NULL, found,~ + E->win->col, 1, found,
-keys: C-] where no server is says nothing (E426)~test TESTS=lsp_locs~~src/keys/keys.c~		if (tag) found((void *)(what + 3), NULL, 0);~		if (0) found((void *)(what + 3), NULL, 0);
+keys: C-] where no server is says nothing (E426)~test TESTS=lsp_locs~~src/keys/keys.c~		if (tag) found((void *)(what + 4), NULL, 0);~		if (0) found((void *)(what + 4), NULL, 0);
 keys: SPC 5 n gives SPC 5 f's letter (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~k <= 'z' && !strchr("fmno", k); }~k <= 'z'; }
 keys: SPC 5 n gives a key past z (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~k >= 'a' && k <= 'z' &&~k >= 'a' &&
 keys: SPC 5 m Ctrl-@ moves into the frame with no letter (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (letter(k))¶		for (const Tab~	if (1)¶		for (const Tab
@@ -325,3 +352,147 @@ keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map)~test TESTS
 keys: a lone operator or register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }~int normal_pending(void) { return npend > 0; }
 keys: a lone register is not pending (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~ || oa.regname; }~; }
 keys: :Declare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~decl = k == 7 && !strncmp(p, "Declare", 7)~decl = 0
+keys: :Watch goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (watch) debug_watch(E, a);¶~
+keys: :Debug is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~dbg = k == 5 && !strncmp(p, "Debug", 5)~dbg = 0
+keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/ops.c~(!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4~!strcmp(f, "c") ? 4
+keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : ".slang"~k == 4 ? "." : ".slang"
+keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
+keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(strncmp(m, " m", 2) || fmt_kind() == 4)~(strncmp(m, " m", 2) || fmt_kind() >= 0)
+keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
+keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
+keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
+keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
+keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
+keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : 0~0
+keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
+keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~
+keys: dotnet format's CRs reach the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), ~
+keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~file_save(name, B->text, len, 0, &fid~file_save(name, B->text, len, B->dos, &fid
+keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
+keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
+keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)~test TESTS=~~src/keys/mouse.c~clicks != 4 ? clicks + 1 : 1;~clicks != 4 ? 1 : 1;
+keys: a drag after a double click does not go on by words (recorded traces)~test TESTS=~~src/keys/mouse.c~				find_end_of_word(&c);~				(void)0;
+keys: a drag moves the cursor without starting Visual mode (recorded traces)~test TESTS=~~src/keys/mouse.c~	if ((flags & MOUSE_MAY_VIS) && !VIsual_active) {~	if (0) {
+keys: a drag keeps 'scrolloff', so the text scrolls before the mouse leaves the window (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (VIsual_active && is_drag) E->dragging = row == 0 ? 2 : 1;~	(void)row;
+keys: a click in Insert mode is ignored (recorded traces)~test TESTS=~~src/keys/edit.c~if (c >= KEY_MOUSE) { ins_mouse(c); break; }~if (c >= KEY_MOUSE) { if (0) ins_mouse(c); break; }
+keys: an operator's click is a motion whose drag and release still move the cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		got_click = 0;~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		(void)0;
+keys: a click's column is the cell's, not the cursor's after a multi-click: a triple click selects characters (recorded traces)~test TESTS=~~src/keys/mouse.c~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'V' : 22;~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'v' : 22;
+keys: Insert mode does not keep the window on the cursor while keys come, so a long CTRL-R scrolls it sideways only at the end (recorded traces)~test TESTS=~~src/keys/edit.c~	if (more) core_update(E);~	(void)more;
+keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) core_changed_lines(~	if (0 && did) core_changed_lines(
+keys: c in Visual mode begun from Insert mode goes back to Insert mode after its insert (recorded traces)~test TESTS=~~src/keys/normal.c~		restart_edit = 0;¶		if (op_change(oap))~		if (op_change(oap))
+keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)~test TESTS=~~src/keys/mouse.c~	int n = key_stuffed ? 1 : clicks;~	int n = clicks;
+keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
+keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
+keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();~		ins_esc(0);
+keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
+keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		if (dragwin) did_drag |= ~		if (0) did_drag |= 
+keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
+keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
+keys: the wheel acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */¶~
+keys: letting go of the button copies nothing (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();¶~
+keys: the copy on letting go ends Visual mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	VIsual_active = 1, VIsual = v, VIsual_mode = mode,~	VIsual = v, VIsual_mode = mode,
+keys: the copy on letting go leaves the cursor where the yank put it (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	setcur(c);¶	W->want = want;¶}~	(void)c;¶	W->want = want;¶}
+keys: the copy on letting go loses whether the wanted column follows the cursor (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	E->dragging = d, (void)sc;
+keys: the copy on letting go changes the wanted column (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	W->want = want;¶}~	(void)want;¶}
+keys: the copy on letting go keeps the yank's '< '> marks and gv area (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];~	(void)bv; (void)m;
+keys: the copy on letting go keeps the yank's '[ '] marks (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_op_start = ob[0], b_op_end = ob[1];~	(void)ob;
+keys: the copy on letting go ends the drag (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	(void)d, set_curswant = sc;
+keys: the copy on letting go changes what 1v reselects (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;~	(void)rm; (void)rv; (void)rl;
+keys: a press copies too (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();~	if (!is_drag) visual_clip();
+keys: a change while Visual mode is on (Backspace after a double click in Insert mode) leaves its start past the last line (recorded traces)~test TESTS=~~src/keys/buf.c~	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };¶	else if~	if
+keys: Racket's body indent under a 'lispwords' word is lost (recorded traces)~test TESTS=~~src/keys/motion.c~&& lisp_match(s + i + 1)) return amount + 2;~&& lisp_match(s + i + 1)) return amount;
+keys: get_lisp_indent() ignores a line above at the same depth (recorded traces)~test TESTS=~~src/keys/motion.c~		if (parencount == 0) return get_indent(k);~		if (parencount == 1 << 30) return get_indent(k);
+keys: get_lisp_indent() aligns under the first element, not the second (recorded traces)~test TESTS=~~src/keys/motion.c~	return !s[i] || s[i] == ';' ? firsttry : amount;~	return firsttry;
+keys: get_lisp_indent() walks bytes, not characters, to the bracket (recorded traces)~test TESTS=~~src/keys/motion.c~charsize(s, n, i, amount); i += clen(s, n, i); }¶	/*~charsize(s, n, i, amount); i++; }¶	/*
+keys: Racket's 'iskeyword' is the default one (recorded traces)~test TESTS=~~src/keys/motion.c~ && lisp()) w = !w;~ && 0) w = !w;
+keys: µ is not a word character (recorded traces)~test TESTS=~~src/keys/motion.c~c == '_' || c == 0xb5 || c >= 0xc0;¶		/* Racket's~c == '_' || c >= 0xc0;¶		/* Racket's
+keys: % looks for a bracket inside a Racket ; comment (recorded traces)~test TESTS=~~src/keys/motion.c~				if (lsp && comment_col != MAXCOL) pos.col = comment_col;~
+keys: % counts #\( as a bracket in Racket (recorded traces)~test TESTS=~~src/keys/motion.c~			if (lsp && strchr("(){}[]", c)~			if (0 && strchr("(){}[]", c)
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
+keys: cc in Racket keeps the old indent (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->motion_type == MLINE) fix_indent();¶~¶
+keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += lisp_leader(~			if (t > 0 && prev_comment > 1) curr += lisp_leader(
+keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)~test TESTS=~~src/keys/edit.c~	if (linewhite((long)W->line)) did_ai_flag = 1;~
+keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)~test TESTS=~~src/keys/edit.c~	change_indent(n);¶	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;~	change_indent(n);
+keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~	if (fix > 1) fix_indent();
+keys: a fifth ; is still comment leader (recorded traces)~test TESTS=~~src/keys/motion.c~k < n && k - i < 4 && s[k] == ';'~k < n && s[k] == ';'
+keys: skip_string() without raw strings (recorded traces)~test TESTS=~~src/keys/motion.c~} else if (p[0] == 'R' && p[1] == '"') {~} else if (0 && p[0] == 'R' && p[1] == '"') {
+keys: skip_string() without character literals (recorded traces)~test TESTS=~~src/keys/motion.c~		if (p[0] == '\'') {~		if (0 && p[0] == '\'') {
+keys: a control character is one cell in the Lisp indent (recorded traces)~test TESTS=~~src/keys/motion.c~c < 0x20 || c == 0x7f ? 2 :~c < 0x20 || c == 0x7f ? 1 :
+keys: get_lisp_indent() does not skip a backslashed character in the first word (recorded traces)~test TESTS=~~src/keys/motion.c~			if (s[i] == '\\' && s[i + 1]) { amount += charsize(s, n, i, amount); i += clen(s, n, i); }~
+keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
+keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
+keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
+keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
+keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~edit = 0, force = 0;
+keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
+keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && W->fold && stuff_empty()) core_update(E);~	(void)0;
+keys: o in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));¶	return open_line(dir);
+keys: O in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return (dir == BACKWARD || !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD))) && open_line(dir);
+keys: i, a, A and I in a nomodifiable buffer go on to Insert mode~test TESTS=tools_make~~src/keys/normal.c~	if (!core_modifiable(E)) { clearop(cap->oap); return; }¶~
+keys: R in a nomodifiable buffer goes on to Replace mode~test TESTS=tools_make~~src/keys/normal.c~	if (checkclearopq(cap->oap) || !core_modifiable(E)) return;~	if (checkclearopq(cap->oap)) return;
+keys: c, s and S in a nomodifiable buffer go on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~	if (!core_modifiable(E)) return 0;¶~
+keys: Insert mode in a nomodifiable buffer makes changes after E21 (stop_arrow)~test TESTS=tools_make~~src/keys/edit.c~	return arrow_used || ins_need_undo ? -1 : 0;~	return 0;
+keys: Enter in Insert mode opens a line after E21~test TESTS=tools_make~~src/keys/edit.c~	if (stop_arrow()) return;¶	if (replacing()) replace_push_nul();~	stop_arrow();¶	if (replacing()) replace_push_nul();
+keys: block A past a short line in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~u_save_cursor();
+keys: block I past the end in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~			if (u_save_cursor()) return;¶			coladvance_force~			u_save_cursor();¶			coladvance_force
+keys: a refused block A leaves the cursor on the NUL~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~if (u_save_cursor()) return;
+keys: stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (!stop_arrow()) insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
+keys: an empty change (op_delete's empty motion) reports success after E21~test TESTS=tools_make~~src/keys/ops.c~	if (oap->empty) return !u_save_cursor();~	if (oap->empty) { u_save_cursor(); return 1; }
+keys: c in an empty nomodifiable buffer goes on~test TESTS=tools_make~~src/keys/ops.c~	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;~	if (is_empty_buf()) u_save_cursor();¶	else if (!op_delete(oap)) return 0;
+keys: stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;
+keys: a refused linewise put moves the cursor past the last line~test TESTS=tools_make~~src/keys/ops.c~ : u_save_cursor()) goto end;~ : u_save_cursor()) (void)0;
+keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;~	else if (W->vc.ok) W->vc.v = (size_t)want;
+keys: a CTRL-O after the jump list dropped an entry before its index keeps the index (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		if (w->jumpidx == from) w->jumpidx = to;~		;
+keys: an undo step does not mark the jump (test_keys_ex)~test TESTS=keys_ex~~src/core/core.c~	core_setpcmark(e);¶	size_t n = core_lines(e);~	size_t n = core_lines(e);
+keys: an undo's jump mark leaves the previous one unkept for '' (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~n--, prev_pcmark = p;~n--, (void)p;
+keys: C-w d leaves out the diagnostic's code (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (g->code) bad~if (0 && g->code) bad
+keys: C-w d takes a diagnostic ending at a line's start onto that line, not vim.diagnostic's extmark (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~if (a.lnum != z.lnum && !z.col) z.lnum--~if (0 && a.lnum != z.lnum && !z.col) z.lnum--
+keys: C-w d's message lines after the first are indented in NormalFloat (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~			bad |= fill(&f, s.n, 0);¶			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");~			bad |= str_addf(&s, "%*s", m > m0 ? pre : 0, "");¶			bad |= fill(&f, s.n, 0);
+keys: C-w d's header is not Bold (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_BOLD_TEXT);~bad |= fill(&f, s.n, 0);
+keys: C-w d colours every message as an error (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~FACE_DIAG_FLOAT_ERROR + g->sev - 1~FACE_DIAG_FLOAT_ERROR + 0 * g->sev
+keys: C-w d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': case 4: if (0) diag_float(); break;
+keys: C-w C-d is not mapped (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': diag_float(); break;
+keys: C-w d's related places are not in @string.special.path (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= fill(&f, s.n, FACE_STRING_SPECIAL_PATH);~bad |= fill(&f, s.n, 0);
+keys: C-w d's related place ends at its first blank (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~(r[c] != ':' || r[c + 1] != ' ')~r[c] != ' '
+keys: C-w d's related lines are not indented (test_core_diag)~test TESTS=core_diag~~src/keys/normal.c~bad |= str_addf(&s, "\n%*s", pre, "");~bad |= str_addf(&s, "\n%*s", 0, "");
+keys: signature help without its active parameter (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (f) memset(f + v->a, FACE_LSP_SIG_ACTIVE, v->z - v->a);~
+keys: an edit's cursor inside the replaced text goes to the new text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			else if (l > el || (l == el && c > ec)) l = el,~			else l = el,
+keys: a newline past a line's end adds a line (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~p->ec > z - core_line_start(E, p->el)) m--;~0) m--;
+keys: rename's empty answer says nothing (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");~	core_msg(E, "%s", err);
+keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Buffer  %s  newer than edits.", v->text);~
+keys: an end past the last line taken as the text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;~			if (0) ;
+keys: the last line an edit past the end left empty kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (!r && eol && core_lines(E) > 1~		if (0 && eol && core_lines(E) > 1
+keys: code actions: "No code actions available" not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (!n) core_msg(E, "No code actions available");~	if (!n) core_msg(E, "%s", "");
+keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	col = find_ident(1, &z, &i);¶	snprintf(c, sizeof c, "Rename~	col = find_ident(0, &z, &i);¶	snprintf(c, sizeof c, "Rename
+keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~newer than edits.", v->text);~newer than edits.", v->text); if (0)
+keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
+keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
+keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~cmp = k == 7 && !strncmp(p, "Compare", 7)~cmp = 0
+keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;¶~
+keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k == 5 && !strncmp(p, "CMake", 5),~	    cmk = 0,
+keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
+keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
+keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return~	if (!nlead && k == KEY_F5) return
+keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/keys/keys.c~type[d[i].sev - 1]~type[d[i].sev % 4]
+keys: SPC x x keeps a message's line breaks~test TESTS=lsp_locs~~src/keys/keys.c~				if (*m != '\n') str_add(&t, m, 1);~				if (1) str_add(&t, m, 1);
+keys: SPC x x keeps the blanks after a message's line break~test TESTS=lsp_locs~~src/keys/keys.c~m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}~0; m++) {}
+keys: SPC x x keeps a message's leading blanks~test TESTS=lsp_locs~~src/keys/keys.c~d[i].msg + strspn(d[i].msg, " \t"); *m; m++)~d[i].msg; *m; m++)
+keys: SPC x x puts a diagnostic at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~.col = d[i].a - text_line_start(b->text, l), .a = t.n };~.col = 0, .a = t.n };
+keys: SPC x x does nothing~test TESTS=lsp_locs~~src/keys/keys.c~		case 'x': diag_list(e); break;~		case 'x': if (0) diag_list(e); break;
+keys: grc's empty answer: a message, not the empty quickfix list~test TESTS=lsp_locs~~src/keys/keys.c~(n == 0 && k != 3)~n == 0
+keys: grc's error not said (the default handler's)~test TESTS=lsp_locs~~src/keys/keys.c~(k == 2 || k == 3) && v && n < 0~k == 2 && v && n < 0
+keys: grC asks for incoming calls~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'C' ? "callHierarchy/outgoingCalls"~m[2] == 'C' ? "callHierarchy/incomingCalls"
+keys: grc asks for references~test TESTS=lsp_locs~~src/keys/keys.c~m[2] == 'c' ? "callHierarchy/incomingCalls"~m[2] == 'c' ? "textDocument/references"
+keys: SPC s s opens the snippets~test TESTS=lsp_locs~~src/keys/keys.c~m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS~PICK_SNIPPETS
+keys: SPC x x stops at a file without diagnostics~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;~		if (!nd) break;
+keys: SPC x x stops at a file without diagnostics while nothing is collected~test TESTS=lsp_locs~~src/keys/keys.c~		if (!nd) continue;¶		LspLoc *w = realloc(v, (size_t)(n + nd) * sizeof *v);~		LspLoc *w = nd ? realloc(v, (size_t)(n + nd) * sizeof *v) : v;
+keys: SPC x x opens an empty list~test TESTS=lsp_locs~~src/keys/keys.c~	if (t.s) tools_locs(e, v, n, 1);~	tools_locs(e, v, t.s ? n : 0, 1);
+keys: the search highlight asks a float, which has no undo, for undo_seq() and crashes (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~B->undo ? undo_seq(B->undo) : 0~undo_seq(B->undo)
+keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats

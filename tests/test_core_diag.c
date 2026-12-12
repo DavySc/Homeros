@@ -2,7 +2,9 @@
    tests/test_core_diag.py recorded (a text, its diagnostics, a window, the
    cursor, 'leftcol') and compares the view, each window row's characters
    and each cell's diagnostic highlight (u underline, v virtual text, s
-   sign; 1 error .. 4 hint; "u3/u2" either: tied underlines).  The diagnostics come from a fake language
+   sign; 1 error .. 4 hint; "u3/u2" either: tied underlines), then what
+   C-w d's float (vim.diagnostic.open_float()) shows: its text and each
+   byte's highlight group.  The diagnostics come from a fake language
    server (test_core_diag.py --serve), as from a real one.
    usage: test_core_diag [FILE] (default the .txt), -v prints every
    difference */
@@ -12,8 +14,10 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "keys.h"
 #include "loop.h"
 #include "lsp.h"
+#include "syntax.h"
 #include "../src/core/core_int.h"
 
 static char line[1 << 16];
@@ -50,6 +54,29 @@ static int same(const char *got, const char *want)
 	}
 }
 
+/* file, with text written first, in a rows x cols window, once the
+   server's n diagnostics for it are in */
+static void open_diag(Editor *e, Grid *g, const char *file, const char *text, int rows, int cols, int n)
+{
+	FILE *o = fopen(file, "w");
+	CHECK(o && fputs(text, o) >= 0 && !fclose(o));
+	CHECK(!core_open(e, file) && !grid_resize(g, rows, cols));
+	int have = 0;
+	for (int t = 0; t < 500 && have < n; t++) {
+		loop_once(10);
+		lsp_diags(e->buf->lsp, &have);
+	}
+	CHECK(have == n);
+	layout_resize(e, rows, cols);
+}
+
+static void close_diag(Editor *e, Grid *g, const char *file)
+{
+	core_free(e);
+	grid_free(g);
+	unlink(file);
+}
+
 int main(int argc, char **argv)
 {
 	static Editor e;
@@ -61,20 +88,22 @@ int main(int argc, char **argv)
 	CHECK(realpath("tests/test_core_diag.py", py) && realpath(path, txt) && mkdtemp(dir));
 	static const char *const roots[] = { NULL };
 	const char *sargv[] = { "python3", py, "--serve", txt, NULL };
-	/* .dbig: the frame-time case below, its own server */
+	/* the frame-time case below: its own server, the only row while it runs
+	   (a file type with no grammar, as the cases'); then an Org file's */
 	static char big[PATH_MAX + 32];
 	snprintf(big, sizeof big, "%s/big.txt", dir);
 	const char *bargv[] = { "python3", py, "--serve", big, NULL };
-	LspServer table[3] = { { ".diag", "diag", sargv, roots, 0 }, { ".dbig", "dbig", bargv, roots, 0 }, { 0 } };
+	LspServer table[2] = { { "text", "diag", sargv, roots, 0 }, { 0 } },
+	          btab[3] = { { "text", "dbig", bargv, roots, 0 }, { "org", "org", bargv, roots, 0 }, { 0 } };
 	lsp_servers = table;
 	/* one server for all cases: a file of none stays open */
-	snprintf(file, sizeof file, "%s/keep.diag", dir);
+	snprintf(file, sizeof file, "%s/keep.txt", dir);
 	FILE *o = fopen(file, "w");
 	CHECK(o && !fclose(o));
 	Text *kt = text_new("", 0);
 	LspDoc *keep = lsp_open(file, kt);
 	CHECK(kt && keep);
-	static char want[200][4096], codes[200][1 << 14];
+	static char want[200][4096], codes[200][1 << 14], fwant[1 << 14], fhl[1 << 14];
 	int rows = 0, cols = 0, wrap = 0, n = 0, nd = 0, ncase = 0, bad = 0;
 	size_t cl = 0, cc = 0, left = 0, top = 0, wleft = 0, skip = 0, pl = 0, pc = 0;
 	FILE *f = fopen(path, "r");
@@ -83,11 +112,13 @@ int main(int argc, char **argv)
 		line[strcspn(line, "\n")] = 0;
 		if (line[0] == 'C') {
 			CHECK(sscanf(line, "C %d %d %d %zu %zu %zu", &rows, &cols, &wrap, &cl, &cc, &left) == 6);
-			n = 0, nd = 0;
+			n = 0, nd = 0, fwant[0] = 0;
 		} else if (line[0] == 'D') nd++;
+		else if (line[0] == 'P') hex(line + 2, NULL, fwant);
+		else if (line[0] == 'H') { CHECK(strlen(line + 2) < sizeof fhl); strcpy(fhl, line + 2); }
 		else if (line[0] == 'W') CHECK(sscanf(line, "W %zu %zu %zu %zu %zu", &top, &wleft, &skip, &pl, &pc) == 5);
 		else if (line[0] == 'F') {
-			snprintf(file, sizeof file, "%s/%d.diag", dir, ncase);
+			snprintf(file, sizeof file, "%s/%d.txt", dir, ncase);
 			FILE *o = fopen(file, "w");
 			CHECK(o);
 			hex(line + 2, o, NULL);
@@ -143,6 +174,25 @@ int main(int argc, char **argv)
 					fprintf(stderr, "case %d (%dx%d%s, cursor %zu,%zu) row %d:\n  nvim [%s]\n  core [%s]\n  nvim %s\n  core %s\n",
 					        ncase, rows, cols, wrap ? " wrap" : "", cl, cc, r, want[r], got, codes[r], gcodes);
 			}
+			/* C-w d: the float's lines and each byte's group (B Bold,
+			   1..4 the severities, '.' NormalFloat), or none */
+			keys_feed(&e, 23, 0);
+			keys_feed(&e, ncase % 2 ? 4 : 'd', 0);   /* C-w d and C-w C-d */
+			if (!e.pop != !fwant[0]) differ++, fprintf(stderr, "case %d: C-w d float %s, nvim's %s\n", ncase, e.pop ? "shown" : "none", fwant[0] ? "shown" : "none");
+			else if (e.pop) {
+				static char got[1 << 14], ghl[1 << 14];
+				static unsigned char fc[1 << 14];
+				size_t k = text_len(e.pop->buf->text) - 1;
+				CHECK(k < sizeof got);
+				text_read(e.pop->buf->text, 0, got, k);
+				got[k] = 0;
+				e.pop->buf->faces(e.pop->buf, 0, k, fc);
+				for (size_t i = 0; i < k; i++)
+					ghl[i] = fc[i] == FACE_BOLD_TEXT ? 'B' : fc[i] == FACE_STRING_SPECIAL_PATH ? 'P' : fc[i] >= FACE_DIAG_FLOAT_ERROR && fc[i] <= FACE_DIAG_FLOAT_HINT ? (char)('1' + fc[i] - FACE_DIAG_FLOAT_ERROR) : '.';
+				ghl[k] = 0;
+				if (strcmp(got, fwant) || strcmp(ghl, fhl))
+					differ++, fprintf(stderr, "case %d C-w d:\n  nvim [%s]\n  core [%s]\n  nvim %s\n  core %s\n", ncase, fwant, got, fhl, ghl);
+			}
 			bad += differ > 0;
 			core_free(&e);
 			grid_free(&g);
@@ -163,20 +213,18 @@ int main(int argc, char **argv)
 		fputs("F ", o);
 		for (int i = 0; i < NL; i++) fputs("61620a", o);
 		/* case 1: the two windows below */
-		CHECK(fputs("\nE\nD 0 1 1 6d30\nD 6 7 1 6d32\nF 61620a63640a65660a\nE\n", o) >= 0 && !fclose(o));
-		snprintf(file, sizeof file, "%s/0.dbig", dir);
-		CHECK((o = fopen(file, "w")));
-		for (int i = 0; i < NL; i++) fputs("ab\n", o);
-		CHECK(!fclose(o));
+		CHECK(fputs("\nE\nD 0 1 1 6d30\nD 6 7 1 6d32\nF 61620a63640a65660a\nE\nD 0 10 1 6d\nF 61205c616c7068612062\nE\nD 0 300 1 6d\nF ", o) >= 0
+		      && !fclose(o));
+		/* case 3: a hundred double-width characters (the "<<<" case) */
+		CHECK((o = fopen(big, "a")));
+		for (int i = 0; i < 100; i++) fputs("e6bca2", o);
+		CHECK(fputs("0a790a\nE\n", o) >= 0 && !fclose(o));
+		snprintf(file, sizeof file, "%s/0.txt", dir);
+		lsp_servers = btab;
+		static char text[3 * NL + 1];
+		for (int i = 0; i < NL; i++) memcpy(text + 3 * i, "ab\n", 3);
 		Grid g = { 0 };
-		int have = 0;
-		CHECK(!core_open(&e, file) && !grid_resize(&g, 40, 120));
-		for (int t = 0; t < 500 && have < NL; t++) {
-			loop_once(10);
-			lsp_diags(e.buf->lsp, &have);
-		}
-		CHECK(have == NL);
-		layout_resize(&e, 40, 120);
+		open_diag(&e, &g, file, text, 40, 120, NL);
 		long long best[2];
 		for (int at = 0; at < 2; at++) {
 			e.win->line = at ? NL - 1 : 0;
@@ -193,26 +241,15 @@ int main(int argc, char **argv)
 		   ms, 0.56 to 1.0 ms with no underlines at all, 490 to 530 ms
 		   without the skip */
 		CHECK(best[1] < 20 * best[0] + 1000000);
-		core_free(&e);
-		grid_free(&g);
-		unlink(file);
+		close_diag(&e, &g, file);
 	}
 	/* two windows on one buffer: both show the message on the current
 	   window's cursor line, where the buffer's CursorMoved put it, as
 	   Neovim does (measured by the review of PR 120) */
 	{
-		snprintf(file, sizeof file, "%s/1.dbig", dir);
-		FILE *o = fopen(file, "w");
-		CHECK(o && fputs("ab\ncd\nef\n", o) >= 0 && !fclose(o));
+		snprintf(file, sizeof file, "%s/1.txt", dir);
 		Grid g = { 0 };
-		int have = 0;
-		CHECK(!core_open(&e, file) && !grid_resize(&g, 20, 40));
-		for (int t = 0; t < 500 && have < 2; t++) {
-			loop_once(10);
-			lsp_diags(e.buf->lsp, &have);
-		}
-		CHECK(have == 2);
-		layout_resize(&e, 20, 40);
+		open_diag(&e, &g, file, "ab\ncd\nef\n", 20, 40, 2);
 		CHECK(!core_split(&e, 0, 0));
 		Win *other = e.wins == e.win ? e.wins->next : e.wins;
 		CHECK(other && other != e.win);
@@ -233,14 +270,85 @@ int main(int argc, char **argv)
 				row[k] = 0;
 				CHECK(!strstr(row, "m0") == (r != 0) && !strstr(row, "m2"));
 			}
-		core_free(&e);
-		grid_free(&g);
-		unlink(file);
+		/* the message's four blanks take the cursor line's CursorLine
+		   (hl_mode combine) */
+		int sq = -1;
+		for (int c = 4; c < e.win->w && sq < 0; c++)
+			if (!memcmp(grid_text(&g.c[e.win->y * g.cols + e.win->x + c]), "\xe2\x96\xa0", 3)) sq = c;
+		CHECK(sq >= 4);
+		for (int c = sq - 4; c < sq; c++) CHECK(g.c[e.win->y * g.cols + e.win->x + c].bg == FACE_CURSOR_LINE);
+		/* core_float's faces in a Markdown float follow its lines past a
+		   leading newline (dropped) and a thematic break, which keeps
+		   Markdown's, as do the newlines whatever face they were given */
+		static const char md[] = "\na\n\n---\n\nb";
+		unsigned char fa[sizeof md - 1] = { FACE_DIAG_FLOAT_INFO, FACE_BOLD_TEXT, FACE_DIAG_FLOAT_WARN }, got[512], syn[512];
+		fa[sizeof md - 2] = FACE_DIAG_FLOAT_HINT;
+		/* 'hlsearch' shows in the float too, which has no undo (a search
+		   once asked it for undo_seq() and crashed) */
+		for (const char *k = "/b\r"; *k; k++) keys_feed(&e, (unsigned char)*k, 0);
+		core_float(&e, md, sizeof md - 1, 1, fa);
+		CHECK(e.pop);
+		Buf *pb = e.pop->buf;
+		size_t pn = text_len(pb->text);
+		CHECK(pn <= sizeof got && pn > 4);
+		pb->faces(pb, 0, pn, got);
+		syntax_faces(pb->syn, 0, pn, syn);
+		CHECK(got[0] == FACE_BOLD_TEXT && got[pn - 2] == FACE_DIAG_FLOAT_HINT && !memcmp(got + 1, syn + 1, pn - 3));
+		core_draw(&e, NULL, &g);
+		int hit = 0;
+		for (int r = 0; r < e.pop->h; r++)
+			for (int c = 0; c < e.pop->w; c++) {
+				const Cell *x = &g.c[(e.pop->y + r) * g.cols + e.pop->x + c];
+				hit += x->len == 1 && *grid_text(x) == 'b' && x->bg == FACE_SEARCH;
+			}
+		CHECK(hit == 1);
+		core_float(&e, NULL, 0, 0, NULL);
+		close_diag(&e, &g, file);
+	}
+	/* a diagnostic over an Org entity: its concealed character is not
+	   underlined, the rest is (Neovim: the cchar keeps Conceal's attribute,
+	   measured on an extmark's conceal) */
+	{
+		snprintf(file, sizeof file, "%s/2.org", dir);
+		Grid g = { 0 };
+		open_diag(&e, &g, file, "a \\alpha b\ny\n", 10, 40, 1);
+		e.win->line = 1;
+		core_update(&e);
+		core_draw(&e, NULL, &g);
+		int alpha = -1, a = -1;
+		for (int c = 0; c < e.win->w; c++) {
+			const Cell *x = &g.c[e.win->y * g.cols + e.win->x + c];
+			if (x->len == 2 && !memcmp(grid_text(x), "\xce\xb1", 2)) alpha = c;
+			if (x->len == 1 && *grid_text(x) == 'a' && a < 0) a = c;
+		}
+		CHECK(a >= 0 && alpha > a);
+		CHECK(g.c[e.win->y * g.cols + e.win->x + a].ul && !g.c[e.win->y * g.cols + e.win->x + alpha].ul);
+		close_diag(&e, &g, file);
+	}
+	/* the blank that "<<<" leaves of a double-width character keeps the
+	   character's underline (measured: wrap, nonumber, the sign column,
+	   20 columns, the cursor at the end of a line of a hundred: "<<<" covers
+	   the sign column and the first cell of a character) */
+	{
+		snprintf(file, sizeof file, "%s/3.txt", dir);
+		char text[304] = "";
+		for (int i = 0; i < 100; i++) strcat(text, "\xe6\xbc\xa2");
+		strcat(text, "\ny\n");
+		Grid g = { 0 };
+		open_diag(&e, &g, file, text, 6, 20, 1);
+		e.buf->nonumber = 1;
+		core_set_wrap(&e, 1);
+		core_goto(&e, 0, 297);
+		core_draw(&e, NULL, &g);
+		const Cell *x = &g.c[e.win->y * g.cols + e.win->x];
+		CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul && !x[2].ul);
+		close_diag(&e, &g, file);
 		unlink(big);
+		lsp_servers = table;
 	}
 	lsp_close(keep);
 	text_free(kt);
-	snprintf(file, sizeof file, "%s/keep.diag", dir);
+	snprintf(file, sizeof file, "%s/keep.txt", dir);
 	unlink(file);
 	rmdir(dir);
 	if (bad) { printf("test_core_diag: %d of %d cases differ from Neovim\n", bad, ncase); return 1; }

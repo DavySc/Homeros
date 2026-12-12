@@ -1,0 +1,13 @@
+R0 control: a comment changed (every test must pass)~tools_pick tools_oilbuf file_core core_contract undo text~src/tools/oil.c~/* watch_for_changes (view.lua): each oil buffer on the watch that is not~/* watch_for_changes (view.lua): each oil buffer on the watch that is not 
+R1 walk: one level past the stack of open directories~tools_pick~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth <= WALK_DEPTH
+R2 walk: a path longer than the buffer copied~tools_pick~src/tools/oil.c~		if (de->d_name[0] == '.' || k + (m = strlen(de->d_name)) + 2 > sizeof w->p) continue;~		if (de->d_name[0] == '.' || !(m = strlen(de->d_name))) continue;
+R3 watch: a listing of the same length taken for the same~tools_oilbuf~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }~	if (fetch == 2 && text_len(b->text) == n) { free(s); return 0; }
+R4 picker: the walk not closed with the picker~tools_pick~src/tools/pick.c~	oil_walk_close(P.walk);¶	P.walk = NULL;¶~
+R5 picker: a timer after the picker closed walks NULL~tools_pick~src/tools/pick.c~	if (!P.walk) return;¶~
+R6 core: the other files not looked at when a watch is added~tools_oilbuf file_core core_contract~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
+R7 watch: an unloaded buffer read~tools_oilbuf~src/tools/oil.c~		if (b->watch != fd || !b->text || !dir_of(b)~		if (b->watch != fd || !dir_of(b)
+R8 walk: an entry of unknown type never looked at~tools_pick~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t =~		if (0 && !lstat(w->p, &st)) t =
+R9 undo: swap replaces without looking~undo~src/undo/undo.c~	return !text_has(t, pos, from, nf) || text_delete~	return (0 && !text_has(t, pos, from, nf)) || text_delete
+R10 walk: a link to a directory walked into~tools_pick~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK : S_ISREG(st.st_mode) ? DT_REG : t;~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISREG(st.st_mode) ? DT_REG : t;
+R11 watch: the cursor's entry taken in a buffer that is not the current one~tools_oilbuf~src/tools/oil.c~		const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;~		const char *l = (const char *)core_line(e, e->win->line, &n);
+R12 text_has: a range that ends past the end holds~text~src/text/text.c~		if (text_read(t, pos + i, b, k) != k || memcmp(b, s + i, k)) return 0;~		if (memcmp(b, s + i, text_read(t, pos + i, b, k))) return 0;

@@ -2,7 +2,8 @@
    it comes in a buffer of its own as Emacs's M-x compile shows it, and run
    again on every write while that buffer is in a window (focus's runner,
    github.com/jamii/focus, focus-core/src/page/runner.rs).  One command at a
-   time; the shell runs it in the current directory, as :make does. */
+   time; the shell runs it in the current directory, as :make does, or in
+   the directory make_run names (cmake.c's project root). */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,15 +25,22 @@ typedef struct { size_t file, msg; long line, col; size_t at; } Err;
 
 static struct {
 	Editor *e;
-	char *cmd;                 /* the last command: :make alone and every write run it */
+	char *cmd, *dir;           /* the last command and its directory (NULL the current one): :make alone and every write run it */
 	int proc, gen, nr;         /* the command running (-1 none), its generation, the buffer */
 	Str part, a;               /* the output line not ended; the arena */
 	Err *q; size_t nq, cap;    /* the quickfix list */
 	long cur;                  /* the entry ]q and [q left, -1 none yet */
 	int list;                  /* the buffer shows tools_locs' list, not the command's output */
+	void (*done)(Editor *e);   /* called once the command ends with 0 (make_run's), NULL on a rerun */
 } M = { .proc = -1, .cur = -1 };
 
-static Buf *buf(void) { return M.nr ? core_buf_find(M.e, M.nr) : NULL; }
+/* the list's buffer has no file: a number that names one is another
+   editor's (the tests make one after another) */
+static Buf *buf(void)
+{
+	Buf *b = M.nr ? core_buf_find(M.e, M.nr) : NULL;
+	return b && !b->full ? b : NULL;
+}
 
 static void put(const char *s, size_t n)
 {
@@ -53,7 +61,8 @@ static int entry(Err *r, const char *file, long line, long col, const char *msg,
 /* The error a line reports, as the compilers write them: the first
    path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n) or
    path(line[,col]) (MSVC, dotnet) whose file exists, a drive letter
-   (C:\x) part of the path.  The rest of the line is its message. */
+   (C:\x) part of the path, a relative one in M.dir.  The rest of the line
+   is its message. */
 static int scan(const char *s, size_t n, Err *r)
 {
 	for (size_t i = 0; i < n; ) {
@@ -74,7 +83,8 @@ static int scan(const char *s, size_t n, Err *r)
 		if (l > 0) {
 			char path[4096];
 			struct stat st;
-			snprintf(path, sizeof path, "%.*s", (int)(fz - f), s + f);
+			int rel = M.dir && !path_abs(s + f);
+			snprintf(path, sizeof path, "%s%s%.*s", rel ? M.dir : "", rel ? "/" : "", (int)(fz - f), s + f);
 			if (!stat(path, &st) && S_ISREG(st.st_mode)) {
 				while (p < e && (*p == ':' || *p == ' ')) p++;
 				return entry(r, path, l, c > 0 ? c : 1, p, (size_t)(e - p));
@@ -119,6 +129,7 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 	int k = n ? snprintf(t, sizeof t, "\nCompilation exited abnormally with code %d\n", (int)n)
 	          : snprintf(t, sizeof t, "\nCompilation finished\n");
 	put(t, (size_t)k);
+	if (!n && M.done) M.done(M.e);
 }
 
 /* The buffer in a window below the current one, the cursor staying
@@ -127,18 +138,10 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 static int show(Editor *e, int go)
 {
 	M.e = e;
-	if (!buf() || !core_buf_shown(e, M.nr)) {
-		if (core_split(e, 0, 0)) return -1;
-		if (buf() ? core_buf_goto(e, M.nr) : core_edit_file(e, "", 0)) { core_close(e, 1); return -1; }
-		M.nr = e->buf->nr;
-		e->buf->nonumber = e->buf->nomodifiable = 1;
-		if (!go) core_win_goto(e, 'p', 1);
-	} else if (go) {
-		long k = 1;
-		for (Win *w = e->wins; w->buf->nr != M.nr; w = w->next) k++;
-		core_win_goto(e, 'w', k);
-	}
+	if (!buf()) M.nr = 0;
+	if (core_below(e, &M.nr, go)) return -1;
 	Buf *b = buf();
+	b->nonumber = b->nomodifiable = 1;
 	if (M.proc >= 0) proc_kill(M.proc);
 	M.proc = -1;
 	M.gen++;
@@ -157,19 +160,27 @@ static int run(void)
 {
 	put(M.cmd, strlen(M.cmd));
 	put("\n\n", 2);
-	if ((M.proc = proc_shell(M.cmd, NULL, out, (void *)(intptr_t)M.gen)) >= 0) return 0;
+	if ((M.proc = proc_shell(M.cmd, M.dir, out, (void *)(intptr_t)M.gen)) >= 0) return 0;
 	core_msg(M.e, "make: cannot run the shell");
 	return -1;
 }
 
-int tools_make(Editor *e, const char *cmd)
+int tools_make(Editor *e, const char *cmd) { return make_run(e, cmd, NULL, NULL); }
+
+int make_run(Editor *e, const char *cmd, const char *dir, void (*done)(Editor *e))
 {
 	M.e = e;
+	M.done = done;
 	if (cmd && *cmd) {
-		char *c = strdup(cmd);
-		if (!c) return -1;
+		/* the last command again (SPC c c, Enter), or with words added to
+		   its end (` --verbose`), runs where it ran */
+		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;
+		char *c = strdup(cmd), *d = dir ? strdup(dir) : NULL;
+		if (!c || (dir && !d)) { free(c); return -1; }
 		free(M.cmd);
+		free(M.dir);
 		M.cmd = c;
+		M.dir = d;
 	}
 	if (!M.cmd) { core_msg(e, "E471: Argument required"); return -1; }
 	return show(e, 0) ? -1 : run();
@@ -179,7 +190,7 @@ const char *tools_make_last(void) { return M.cmd; }
 
 void tools_written(Editor *e, Buf *b)
 {
-	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && !M.list && !show(e, 0)) run();
+	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && !M.list && !show(e, 0)) M.done = NULL, run();
 }
 
 void tools_locs(Editor *e, const LspLoc *v, int n, int list)
@@ -189,8 +200,7 @@ void tools_locs(Editor *e, const LspLoc *v, int n, int list)
 		   past the end fails in nvim_win_set_cursor(), the file shown
 		   where nvim_win_set_buf() put it: as :e does, but a new buffer at
 		   1,0 (:b), not on its first non-blank */
-		Buf *b = e->bufs;
-		while (b && !(b->path && !strcmp(b->path, v->path))) b = b->next;
+		Buf *b = core_buf_path(e, v->path);
 		if (b == e->buf) core_setpcmark(e);
 		else if (core_edit_file(e, v->path, 0)) return;
 		if (v->line == (size_t)-1) return;

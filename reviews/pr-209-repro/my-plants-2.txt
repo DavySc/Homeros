@@ -1,0 +1,14 @@
+S1 float order reversed (largest k first)~src/keys/normal.c~(g && v[i].k > g->k)~(g && v[i].k < g->k)
+S2 related line not from 1~src/lsp/lsp.c~json_int(m, tk, json_get(m, tk, st, "line")) + 1,~json_int(m, tk, json_get(m, tk, st, "line")),
+S3 related column not from 1~src/lsp/lsp.c~json_int(m, tk, json_get(m, tk, st, "character")) + 1, msg~json_int(m, tk, json_get(m, tk, st, "character")), msg
+S4 related entries joined on one line~src/lsp/lsp.c~k ? "\n" : "", b~"", b
+S5 dfree leaks rel~src/lsp/lsp.c~free(g->code); free(g->rel);~free(g->code);
+S6 related leaks the file name~src/lsp/lsp.c~free(u); free(f); free(msg);~free(u); free(msg);
+S7 related indent drawn in the path face~src/keys/normal.c~			bad |= str_addf(&s, "\n%*s", pre, "");¶			bad |= fill(&f, s.n, 0);~			bad |= fill(&f, s.n, 0);¶			bad |= str_addf(&s, "\n%*s", pre, "");
+S8 related message dropped~src/lsp/lsp.c~json_int(m, tk, json_get(m, tk, st, "character")) + 1, msg ? msg : "");~json_int(m, tk, json_get(m, tk, st, "character")) + 1, "");
+S9 base name from the first slash~src/lsp/lsp.c~*b = strrchr(p, '/');~*b = strchr(p, '/');
+S10 related place ends at its first colon~src/keys/normal.c~(r[c] != ':' || r[c + 1] != ' ')~r[c] != ':'
+S11 only the first related entry shown~src/keys/normal.c~			r += e;¶~			r += strlen(r);¶
+S12 k restarts for an added set (Lean incremental)~src/lsp/lsp.c~		g.k = v->n;~		g.k = k;
+S13 related read from the first diagnostic only~src/lsp/lsp.c~g.rel = related(m, json_get(m, tk, e, "relatedInformation"));~g.rel = related(m, json_get(m, tk, json_at(tk, arr, 0), "relatedInformation"));
+S14 code written after the related lines~src/keys/normal.c~		if (g->code) bad |= str_addf(&s, " [%s]", g->code);¶~

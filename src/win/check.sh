@@ -22,7 +22,7 @@ for t in tests/test_win*.c; do
 	zig cc -target x86_64-windows-gnu -std=c17 -Wall -Wextra -Werror -Iinclude -O1 -g \
 	  -fsanitize=undefined -fsanitize-trap=undefined \
 	  -o "$exe" "$t" src/win/*.c src/paint/*.c src/font/*.c $(pick grid) $(pick uni) $(pick theme) \
-	  -I/usr/include/stb src/image/image.c src/file/*.c src/loop/*.c $(pick text) build/win/stb.o $FONT_WIN -luser32 -lgdi32 -ldwmapi -lshell32
+	  -I/usr/include/stb -I/usr/include/nanosvg src/image/image.c src/file/*.c src/loop/*.c src/str/*.c $(pick text) build/win/stb.o $FONT_WIN -luser32 -lgdi32 -ldwmapi -lshell32
 	# Wine's processes still on the display when xvfb-run ends it print a
 	# last line ("X connection ... broken"); wait for them, so the test's
 	# own summary is last (pass)

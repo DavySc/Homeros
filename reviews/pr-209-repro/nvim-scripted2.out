@@ -1,0 +1,38 @@
+== line 1
+Diagnostics:
+1. C sent first
+   a: b.c:5:3: name with colon blank
+   y.h:1:1: second: with colon
+2. A sent second
+   line two [c2]
+   untitled:U-1:10:10: 
+   :2:2: folder
+3. B sent third
+== line 2
+Diagnostics:
+1. same start, sent first
+2. same start, sent second
+== line 3
+Diagnostics:
+1. ends at line start
+   C:\w\z.c:1:70001: big col
+   漢.h:4:2: 漢 note
+== line 4
+== line 5
+Diagnostics:
+1. rel msg newline
+   n.c:1:1: one
+two
+== line 6
+Diagnostics:
+1. rel without location range
+   q.c:3:4: ok
+== raw order
+0:8 C sent first
+0:0 A sent second\nline two
+0:4 B sent third
+1:0 same start, sent first
+1:0 same start, sent second
+2:0 ends at line start
+4:0 rel msg newline
+5:0 rel without location range

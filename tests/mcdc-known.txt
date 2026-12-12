@@ -1,0 +1,1041 @@
+# coverage gaps of the level A files (tools/mcdc.py): this list only shrinks
+src/file/file.c copy_fd: condition 0 never true alone: if (file_write_all(to, b, (size_t)r)) return -1;
+src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
+src/file/file.c file_load: condition 0 never false alone: for (ssize_t r = 1; b && r > 0;) { /* read to EOF: the size may have changed */
+src/file/file.c file_load: condition 0 never false alone: if (fd < 0) return errno == ENOENT ? 0 : -1;
+src/file/file.c file_load: condition 0 never false alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
+src/file/file.c file_load: condition 0 never true alone: else if (r < 0) { free(b); b = NULL; }
+src/file/file.c file_load: condition 0 never true alone: if (!b) { memset(id, 0, sizeof *id); return -1; }
+src/file/file.c file_load: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+src/file/file.c file_load: condition 0 never true alone: if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
+src/file/file.c file_load: condition 0 never true alone: if (r < 0 && errno == EINTR) r = 1;
+src/file/file.c file_load: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
+src/file/file.c file_load: condition 1 never false alone: if (r < 0 && errno == EINTR) r = 1;
+src/file/file.c file_load: condition 1 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+src/file/file.c file_load: condition 1 never true alone: if (r < 0 && errno == EINTR) r = 1;
+src/file/file.c file_load: not run: close(fd);
+src/file/file.c file_load: not run: errno = e;
+src/file/file.c file_load: not run: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
+src/file/file.c file_load: not run: return -1;
+src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
+src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
+src/file/file.c file_save: condition 0 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
+src/file/file.c file_save: condition 0 never false alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 0 never false alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
+src/file/file.c file_save: condition 0 never true alone: else if (errno != ENOENT) return SAVE_ERR;
+src/file/file.c file_save: condition 0 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
+src/file/file.c file_save: condition 0 never true alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 0 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
+src/file/file.c file_save: condition 0 never true alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 0 never true alone: if (renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_EXCHANGE)) {
+src/file/file.c file_save: condition 0 never true alone: if (target(path, real)) return SAVE_ERR;
+src/file/file.c file_save: condition 0 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 0 never true alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
+src/file/file.c file_save: condition 0 never true alone: } else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
+src/file/file.c file_save: condition 0 never true alone: } else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
+src/file/file.c file_save: condition 1 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 1 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
+src/file/file.c file_save: condition 1 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
+src/file/file.c file_save: condition 1 never true alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 1 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 2 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
+src/file/file.c file_save: condition 2 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
+src/file/file.c file_save: condition 2 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
+src/file/file.c file_save: condition 2 never true alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
+src/file/file.c file_save: condition 2 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: condition 3 never false alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
+src/file/file.c file_save: condition 3 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
+src/file/file.c file_save: not run: errno = e;
+src/file/file.c file_save: not run: file_remove(tmp);
+src/file/file.c file_save: not run: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: not run: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
+src/file/file.c file_save: not run: int e = errno;
+src/file/file.c file_save: not run: return SAVE_ERR;
+src/file/file.c file_save: not run: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
+src/file/file.c file_watch: condition 0 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
+src/file/file.c file_watch: condition 0 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
+src/file/file.c file_watch: condition 0 never true alone: if (inotify_add_watch(fd, *path && path[strlen(path) - 1] == '/' ? dir : dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
+src/file/file.c file_watch: condition 1 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
+src/file/file.c file_watch: condition 1 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
+src/file/file.c file_watch: not run: | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF) < 0) return -1;
+src/file/file.c file_watch_read: condition 0 never false alone: if (r < 0 && errno != EAGAIN) return -1;
+src/file/file.c file_watch_read: condition 0 never false alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c file_watch_read: condition 0 never false alone: return file_id(path, &now) ? -1 : !file_same(id, &now);
+src/file/file.c file_watch_read: condition 0 never true alone: if (r < 0 && errno != EAGAIN) return -1;
+src/file/file.c file_watch_read: condition 0 never true alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c file_watch_read: condition 1 never true alone: if (r < 0 && errno != EAGAIN) return -1;
+src/file/file.c file_watch_read: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
+src/file/file.c file_write_all: condition 0 never false alone: if (w > 0) i += (size_t)w;
+src/file/file.c file_write_all: condition 0 never true alone: if (w < 0 && errno != EINTR) return -1;
+src/file/file.c file_write_all: condition 1 never false alone: if (w < 0 && errno != EINTR) return -1;
+src/file/file.c file_write_all: condition 1 never true alone: if (w < 0 && errno != EINTR) return -1;
+src/file/file.c save_in_place: condition 0 never false alone: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: condition 0 never false alone: if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }
+src/file/file.c save_in_place: condition 0 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 0 never false alone: if (b >= 0) close(b);
+src/file/file.c save_in_place: condition 0 never false alone: if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
+src/file/file.c save_in_place: condition 0 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
+src/file/file.c save_in_place: condition 0 never true alone: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: condition 0 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 0 never true alone: if (b >= 0) close(b);
+src/file/file.c save_in_place: condition 0 never true alone: if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
+src/file/file.c save_in_place: condition 0 never true alone: if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+src/file/file.c save_in_place: condition 0 never true alone: if (fd < 0) return SAVE_ERR;
+src/file/file.c save_in_place: condition 0 never true alone: if (fstat(fd, &st)) goto err;
+src/file/file.c save_in_place: condition 0 never true alone: if (fstat(fd, &st)) { int e = errno; file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+src/file/file.c save_in_place: condition 1 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 1 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
+src/file/file.c save_in_place: condition 1 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 1 never true alone: if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+src/file/file.c save_in_place: condition 2 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 2 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
+src/file/file.c save_in_place: condition 2 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 3 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 3 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
+src/file/file.c save_in_place: condition 3 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 4 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: condition 4 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: not run: && ftruncate(fd, (off_t)before.size) == 0 && fsync(fd) == 0) file_remove(bak);
+src/file/file.c save_in_place: not run: close(fd);
+src/file/file.c save_in_place: not run: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: not run: errno = e;
+src/file/file.c save_in_place: not run: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
+src/file/file.c save_in_place: not run: if (b >= 0) close(b);
+src/file/file.c save_in_place: not run: if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
+src/file/file.c save_in_place: not run: int e = errno;
+src/file/file.c save_in_place: not run: return SAVE_ERR;
+src/file/file.c target: condition 0 never false alone: for (int hops = 0; hops < 40; hops++) { /* Linux's MAXSYMLINKS */
+src/file/file.c target: condition 0 never false alone: if (k < 0) return errno == EINVAL || errno == ENOENT ? 0 : -1;
+src/file/file.c target: condition 0 never false alone: size_t d = l[0] == '/' || !s ? 0 : (size_t)(s + 1 - real); /* relative to the link's directory */
+src/file/file.c target: condition 0 never true alone: if (d + (size_t)k >= PATH_MAX) { errno = ENAMETOOLONG; return -1; }
+src/file/file.c target: condition 0 never true alone: if (errno != ENOENT || strlen(path) >= PATH_MAX) return -1;
+src/file/file.c target: condition 0 never true alone: if (k < 0) return errno == EINVAL || errno == ENOENT ? 0 : -1;
+src/file/file.c target: condition 1 never false alone: if (k < 0) return errno == EINVAL || errno == ENOENT ? 0 : -1;
+src/file/file.c target: condition 1 never false alone: size_t d = l[0] == '/' || !s ? 0 : (size_t)(s + 1 - real); /* relative to the link's directory */
+src/file/file.c target: condition 1 never true alone: if (errno != ENOENT || strlen(path) >= PATH_MAX) return -1;
+src/file/file.c target: not run: errno = ELOOP;
+src/file/file.c target: not run: return -1;
+src/file/file.c write_text: condition 0 never true alone: if (file_write_all(fd, b, k)) return -1;
+src/file/journal.c append: condition 0 never true alone: if (w < 0 && errno == EINTR) continue;
+src/file/journal.c append: condition 1 never true alone: if (w < 0 && errno == EINTR) continue;
+src/file/journal.c file_same: condition 2 never false alone: return a->exists == b->exists && (!a->exists || (a->dev == b->dev && a->ino == b->ino
+src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
+src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
+src/file/journal.c journal_base: condition 0 never true alone: if (append(j, head, 7)) goto fail;
+src/file/journal.c journal_base: condition 0 never true alone: if (ftruncate(j->fd, 0)) return -1;
+src/file/journal.c journal_base: not run: fail:
+src/file/journal.c journal_base: not run: if (ftruncate(j->fd, 0)) {}
+src/file/journal.c journal_base: not run: return -1;
+src/file/journal.c journal_due: condition 0 never false alone: return d < 0 ? 0 : (int)d;
+src/file/journal.c journal_open: condition 0 never false alone: if (l < 0) goto fail_fd;
+src/file/journal.c journal_open: condition 0 never false alone: if (r) { errno = r > 0 ? EEXIST : ENOMEM; goto fail_fd; }
+src/file/journal.c journal_open: condition 0 never false alone: ssize_t got = buf ? read(j->fd, buf, (size_t)size) : -1;
+src/file/journal.c journal_open: condition 0 never true alone: if (!j || state_abs(path, j->file)) goto fail;
+src/file/journal.c journal_open: condition 0 never true alone: if (got < 0) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 0 never true alone: if (j->fd < 0) goto fail;
+src/file/journal.c journal_open: condition 1 never true alone: if (!j || state_abs(path, j->file)) goto fail;
+src/file/journal.c journal_open: not run: close(j->fd);
+src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
+src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
+src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || memcmp(m, MAGIC, 8) || pl > r.n) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, b, (size_t)(r.p - 4 - b))) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
+src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
+src/file/journal.c replay: not run: *t = NULL;
+src/file/journal.c replay: not run: return -1;
+src/file/journal.c replay: not run: text_free(*t);
+src/lsp/json.c hex: condition 0 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+src/lsp/json.c hex: condition 1 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
+src/lsp/json.c json_at: condition 1 never true alone: if (a < 0 || t[a].type != 'a' || k < 0 || k >= t[a].n) return -1;
+src/lsp/json.c json_at: condition 2 never true alone: if (a < 0 || t[a].type != 'a' || k < 0 || k >= t[a].n) return -1;
+src/lsp/json.c json_get: condition 0 never false alone: if (t[i].z - t[i].a < sizeof b && json_str(s, t, i, b) == l && !memcmp(b, key, l))
+src/lsp/json.c json_int: condition 0 never false alone: return t[i].z > t[i].a ? v : -1;
+src/lsp/json.c json_int: condition 0 never true alone: if (s[j] < '0' || s[j] > '9' || v > (0x7fffffffL - 9) / 10) return -1;
+src/lsp/json.c json_int: condition 1 never true alone: if (i < 0 || t[i].type != 'p') return -1;
+src/lsp/json.c json_int: condition 1 never true alone: if (s[j] < '0' || s[j] > '9' || v > (0x7fffffffL - 9) / 10) return -1;
+src/lsp/json.c json_int: condition 2 never true alone: if (s[j] < '0' || s[j] > '9' || v > (0x7fffffffL - 9) / 10) return -1;
+src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
+src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
+src/lsp/json.c json_str: condition 0 never false alone: if (c != 'u') { out[o++] = c == 'b' ? '\b' : c == 'f' ? '\f' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c; continue; }
+src/lsp/json.c json_str: condition 0 never false alone: if (l >= 0xDC00 && l < 0xE000) { u = 0x10000 + ((u - 0xD800) << 10) + (l - 0xDC00); j += 6; }
+src/lsp/json.c json_str: condition 0 never false alone: o += (size_t)uni_put((unsigned char *)out + o, u >= 0xD800 && u < 0xE000 ? 0xFFFD : u);
+src/lsp/json.c json_str: condition 1 never false alone: if (l >= 0xDC00 && l < 0xE000) { u = 0x10000 + ((u - 0xD800) << 10) + (l - 0xDC00); j += 6; }
+src/lsp/json.c json_str: condition 1 never false alone: if (u >= 0xD800 && u < 0xDC00 && j + 6 < t[i].z && s[j + 1] == '\\' && s[j + 2] == 'u') {
+src/lsp/json.c json_str: condition 1 never false alone: o += (size_t)uni_put((unsigned char *)out + o, u >= 0xD800 && u < 0xE000 ? 0xFFFD : u);
+src/lsp/json.c json_str: condition 2 never false alone: if (u >= 0xD800 && u < 0xDC00 && j + 6 < t[i].z && s[j + 1] == '\\' && s[j + 2] == 'u') {
+src/lsp/json.c json_str: condition 3 never false alone: if (u >= 0xD800 && u < 0xDC00 && j + 6 < t[i].z && s[j + 1] == '\\' && s[j + 2] == 'u') {
+src/lsp/json.c json_str: condition 4 never false alone: if (u >= 0xD800 && u < 0xDC00 && j + 6 < t[i].z && s[j + 1] == '\\' && s[j + 2] == 'u') {
+src/lsp/json.c json_true: condition 1 never false alone: return i >= 0 && t[i].type == 'p' && t[i].z - t[i].a == 4 && !memcmp(s + t[i].a, "true", 4);
+src/lsp/json.c json_true: condition 2 never false alone: return i >= 0 && t[i].type == 'p' && t[i].z - t[i].a == 4 && !memcmp(s + t[i].a, "true", 4);
+src/lsp/json.c str_addq: condition 0 never true alone: if (str_add(s, e, (size_t)l)) return -1;
+src/lsp/json.c str_addq: condition 0 never true alone: if (str_add(s, p + i, j - i)) return -1;
+src/lsp/json.c str_addq: condition 0 never true alone: if (valid(b + j, k) ? str_add(s, p + j, k) : (bad++, k == 4 ? str_lit(s, "\xEF\xBF\xBD\xEF\xBF\xBD") : str_lit(s, "\xEF\xBF\xBD"))) return -1;
+src/lsp/json.c tok: condition 0 never true alone: if (!t) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (!digit(p)) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (!digit(p)) return -1;
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 0 never false alone: if (p->i < p->n && s[p->i] == '.') {
+src/lsp/json.c value: condition 0 never false alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 0 never false alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 0 never true alone: for (int j = 1; j <= 4; j++) if (p->i + j >= p->n || hex(s[p->i + j]) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (!digit(p)) return -1;
+src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, 'p')) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, 's')) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if ((k = tok(p, c == '{' ? 'o' : 'a')) < 0) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (++p->i >= p->n) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (depth > DEPTH) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 0 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n || s[p->i++] != ':') return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n) return -1;
+src/lsp/json.c value: condition 0 never true alone: if (p->i >= p->n) return -1;
+src/lsp/json.c value: condition 0 never true alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 0 never true alone: while (digit(p)) p->i++;
+src/lsp/json.c value: condition 1 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 1 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 1 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 1 never true alone: } else if (!strchr("\"\\/bfnrt", d) || !d) return -1;
+src/lsp/json.c value: condition 2 never false alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 2 never true alone: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: condition 2 never true alone: if (p->i < p->n && (s[p->i] == 'e' || s[p->i] == 'E')) {
+src/lsp/json.c value: condition 2 never true alone: if (p->i >= p->n || s[p->i] != '"' || value(p, depth + 1) < 0) return -1;
+src/lsp/json.c value: not run: if (!digit(p)) return -1;
+src/lsp/json.c value: not run: if (p->i < p->n && (s[p->i] == '+' || s[p->i] == '-')) p->i++;
+src/lsp/json.c value: not run: p->i++;
+src/lsp/json.c value: not run: while (digit(p)) p->i++;
+src/lsp/json.c value: not run: while (digit(p)) p->i++;
+src/lsp/json.c ws: condition 2 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
+src/lsp/json.c ws: condition 3 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
+src/lsp/json.c ws: condition 4 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
+src/sql/pg.c message: condition 0 never false alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
+src/sql/pg.c message: condition 0 never false alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
+src/sql/pg.c message: condition 0 never false alone: const char *msg = f['M'] ? f['M'] : "";
+src/sql/pg.c message: condition 0 never false alone: else if (p->state != PG_DEAD) p->state = PG_READY, p->quiet = 0;
+src/sql/pg.c message: condition 0 never false alone: for (const char *q = s; q < e && *q;) {
+src/sql/pg.c message: condition 0 never false alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
+src/sql/pg.c message: condition 0 never false alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
+src/sql/pg.c message: condition 0 never false alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
+src/sql/pg.c message: condition 0 never false alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
+src/sql/pg.c message: condition 0 never false alone: p->txn = n ? s[0] : 'I';
+src/sql/pg.c message: condition 0 never false alone: return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
+src/sql/pg.c message: condition 0 never false alone: return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
+src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, "\n", 1);
+src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, "\n", 1);
+src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 0 never false alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 0 never false alone: uint32_t c = n >= 2 ? be(s, 2) : 0;
+src/sql/pg.c message: condition 0 never false alone: uint32_t c = n >= 2 ? be(s, 2) : 0;
+src/sql/pg.c message: condition 0 never false alone: uint32_t l = e - s >= 4 ? be(s, 4) : 0;
+src/sql/pg.c message: condition 0 never true alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
+src/sql/pg.c message: condition 0 never true alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
+src/sql/pg.c message: condition 0 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
+src/sql/pg.c message: condition 0 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
+src/sql/pg.c message: condition 0 never true alone: if (!z || e - z < 19) return dead(p, "bad RowDescription");
+src/sql/pg.c message: condition 0 never true alone: if (!z) break;
+src/sql/pg.c message: condition 0 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 0 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 0 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
+src/sql/pg.c message: condition 0 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
+src/sql/pg.c message: condition 0 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
+src/sql/pg.c message: condition 0 never true alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
+src/sql/pg.c message: condition 0 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 1 never false alone: for (uint32_t i = 0; i < c && s < e; i++) {
+src/sql/pg.c message: condition 1 never false alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
+src/sql/pg.c message: condition 1 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
+src/sql/pg.c message: condition 1 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
+src/sql/pg.c message: condition 1 never true alone: if (!z || e - z < 19) return dead(p, "bad RowDescription");
+src/sql/pg.c message: condition 1 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 1 never true alone: if (e - s < 4 || (s += 4, l != 0xFFFFFFFF && (size_t)(e - s) < l)) return dead(p, "bad DataRow");
+src/sql/pg.c message: condition 1 never true alone: if (k == 'E' && p->state < PG_READY) return dead(p, f['M'] ? f['M'] : "login failed");
+src/sql/pg.c message: condition 1 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
+src/sql/pg.c message: condition 1 never true alone: if (p->state != PG_DEAD && p->kill.fd >= 0) p->ready = 1;
+src/sql/pg.c message: condition 1 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 1 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 2 never false alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
+src/sql/pg.c message: condition 2 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
+src/sql/pg.c message: condition 2 never true alone: if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0; /* our own cancel */
+src/sql/pg.c message: condition 2 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 2 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 3 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
+src/sql/pg.c message: condition 3 never true alone: return p->quiet ? 0 : str_add(o, NET_END "(", 3) || net_esc(o, s, n ? n - 1 : 0) || str_add(o, ")\n", 2);
+src/sql/pg.c message: condition 3 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 4 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
+src/sql/pg.c message: condition 4 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 5 never false alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+src/sql/pg.c message: not run: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
+src/sql/pg.c message: not run: return 0; /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
+src/sql/pg.c pg_cancel: condition 0 never false alone: if (p->state != PG_BUSY) return 0;
+src/sql/pg.c pg_cancel: condition 0 never false alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 0 never false alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: condition 0 never true alone: if (p->state != PG_BUSY) return 0;
+src/sql/pg.c pg_cancel: condition 0 never true alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 0 never true alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: condition 1 never false alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 1 never false alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: condition 1 never true alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 1 never true alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: condition 2 never false alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 2 never false alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: condition 2 never true alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: condition 2 never true alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: not run: Str s = {0};
+src/sql/pg.c pg_cancel: not run: if (p->state != PG_BUSY) return 0;
+src/sql/pg.c pg_cancel: not run: int pg_cancel(Pg *p)
+src/sql/pg.c pg_cancel: not run: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
+src/sql/pg.c pg_cancel: not run: p->state = PG_CANCEL, p->quiet = 1;
+src/sql/pg.c pg_cancel: not run: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
+src/sql/pg.c pg_cancel: not run: return r;
+src/sql/pg.c pg_cancel: not run: str_free(&s);
+src/sql/pg.c pg_io: condition 0 never false alone: if (!readable) return 0;
+src/sql/pg.c pg_io: condition 0 never false alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
+src/sql/pg.c pg_io: condition 0 never false alone: if (gone) net_close(&p->kill);
+src/sql/pg.c pg_io: condition 0 never false alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never false alone: if (net_read(&p->net, &p->in)) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.n < 1) return 0;
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->state == PG_SSL) {
+src/sql/pg.c pg_io: condition 0 never false alone: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
+src/sql/pg.c pg_io: condition 0 never false alone: if (r < 0) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never false alone: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never false alone: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+src/sql/pg.c pg_io: condition 0 never false alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 0 never false alone: return r || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 0 never true alone: if (!readable) return 0;
+src/sql/pg.c pg_io: condition 0 never true alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
+src/sql/pg.c pg_io: condition 0 never true alone: if (gone) net_close(&p->kill);
+src/sql/pg.c pg_io: condition 0 never true alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never true alone: if (net_read(&p->net, &p->in)) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.n < 1) return 0;
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->state == PG_SSL) {
+src/sql/pg.c pg_io: condition 0 never true alone: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
+src/sql/pg.c pg_io: condition 0 never true alone: if (r < 0) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 0 never true alone: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: condition 0 never true alone: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+src/sql/pg.c pg_io: condition 0 never true alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 0 never true alone: return r || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 1 never false alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
+src/sql/pg.c pg_io: condition 1 never false alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 1 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never false alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never false alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
+src/sql/pg.c pg_io: condition 1 never false alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 1 never false alone: return r || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 1 never true alone: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
+src/sql/pg.c pg_io: condition 1 never true alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 1 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never true alone: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: condition 1 never true alone: if (p->kill.fd >= 0 && !p->kill.snd.n) {
+src/sql/pg.c pg_io: condition 1 never true alone: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 1 never true alone: return r || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: condition 2 never false alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: condition 2 never true alone: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: not run: Str x = {0};
+src/sql/pg.c pg_io: not run: if (!readable) return 0;
+src/sql/pg.c pg_io: not run: if (gone && p->ready) p->state = PG_READY, p->quiet = 0, p->ready = 0;
+src/sql/pg.c pg_io: not run: if (gone) net_close(&p->kill);
+src/sql/pg.c pg_io: not run: if (net_flush(&p->net) || (p->kill.fd >= 0 && net_flush(&p->kill))) return dead(p, NULL);
+src/sql/pg.c pg_io: not run: if (net_read(&p->net, &p->in)) return dead(p, NULL);
+src/sql/pg.c pg_io: not run: if (p->in.n < 1) return 0;
+src/sql/pg.c pg_io: not run: if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
+src/sql/pg.c pg_io: not run: if (p->kill.fd >= 0 && !p->kill.snd.n) {
+src/sql/pg.c pg_io: not run: if (p->state == PG_SSL) {
+src/sql/pg.c pg_io: not run: if (p->state == PG_TLS) { /* handshake bytes as they are, unlike TDS's */
+src/sql/pg.c pg_io: not run: if (r < 0) return dead(p, NULL);
+src/sql/pg.c pg_io: not run: if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+src/sql/pg.c pg_io: not run: int gone = net_read(&p->kill, &x);
+src/sql/pg.c pg_io: not run: int pg_io(Pg *p, int readable)
+src/sql/pg.c pg_io: not run: int plain = 0;
+src/sql/pg.c pg_io: not run: int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+src/sql/pg.c pg_io: not run: memmove(p->in.s, p->in.s + 1, --p->in.n);
+src/sql/pg.c pg_io: not run: p->in.n = 0;
+src/sql/pg.c pg_io: not run: p->state = PG_TLS;
+src/sql/pg.c pg_io: not run: return pg_parse(p) || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: not run: return r || pg_io(p, 0) ? -1 : 0;
+src/sql/pg.c pg_io: not run: str_free(&x);
+src/sql/pg.c pg_open: condition 0 never false alone: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
+src/sql/pg.c pg_open: condition 0 never false alone: if (net_open(&p->net, host, port, trust)) return -1;
+src/sql/pg.c pg_open: condition 0 never false alone: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
+src/sql/pg.c pg_open: condition 0 never false alone: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
+src/sql/pg.c pg_open: condition 0 never false alone: return r || str_add(&p->start, "", 1) ? -1 : 0;
+src/sql/pg.c pg_open: condition 0 never true alone: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
+src/sql/pg.c pg_open: condition 0 never true alone: if (net_open(&p->net, host, port, trust)) return -1;
+src/sql/pg.c pg_open: condition 0 never true alone: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
+src/sql/pg.c pg_open: condition 0 never true alone: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
+src/sql/pg.c pg_open: condition 0 never true alone: return r || str_add(&p->start, "", 1) ? -1 : 0;
+src/sql/pg.c pg_open: condition 1 never false alone: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
+src/sql/pg.c pg_open: condition 1 never false alone: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
+src/sql/pg.c pg_open: condition 1 never false alone: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
+src/sql/pg.c pg_open: condition 1 never false alone: return r || str_add(&p->start, "", 1) ? -1 : 0;
+src/sql/pg.c pg_open: condition 1 never true alone: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
+src/sql/pg.c pg_open: condition 1 never true alone: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
+src/sql/pg.c pg_open: condition 1 never true alone: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
+src/sql/pg.c pg_open: condition 1 never true alone: return r || str_add(&p->start, "", 1) ? -1 : 0;
+src/sql/pg.c pg_open: not run: *p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port, .trust = trust };
+src/sql/pg.c pg_open: not run: const char *kv[] = {"user", user, "database", db, "application_name", "homeros", "client_encoding", "UTF8", "DateStyle", "ISO"};
+src/sql/pg.c pg_open: not run: for (int i = 0; i < 10 && !r; i++) r = str_add(&p->start, kv[i], strlen(kv[i]) + 1);
+src/sql/pg.c pg_open: not run: if (net_open(&p->net, host, port, trust)) return -1;
+src/sql/pg.c pg_open: not run: if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
+src/sql/pg.c pg_open: not run: int pg_open(Pg *p, const char *host, int port, const char *user, const char *pass, const char *db, int trust)
+src/sql/pg.c pg_open: not run: int r = send_msg(&p->net, 0, "\x04\xD2\x16\x2F", 4) || put32(&p->start, 196608); /* SSLRequest; protocol 3.0 */
+src/sql/pg.c pg_open: not run: return r || str_add(&p->start, "", 1) ? -1 : 0;
+src/sql/pg.c pg_open: not run: strcpy(p->pass, pass), strcpy(p->host, host);
+src/sql/pg.c pg_parse: condition 0 never true alone: else if (p->at > 65536) memmove(p->in.s, p->in.s + p->at, p->in.n - p->at), p->in.n -= p->at, p->at = 0;
+src/sql/pg.c pg_parse: condition 0 never true alone: if (l < 4) return dead(p, "bad message length");
+src/sql/pg.c pg_pending: condition 0 never false alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
+src/sql/pg.c pg_pending: condition 0 never true alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
+src/sql/pg.c pg_pending: condition 1 never false alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
+src/sql/pg.c pg_pending: condition 1 never true alone: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
+src/sql/pg.c pg_pending: not run: int pg_pending(const Pg *p) { return p->net.snd.n > 0 || p->kill.snd.n > 0; }
+src/sql/pg.c pg_query: condition 0 never false alone: if (p->state != PG_READY) return -1;
+src/sql/pg.c pg_query: condition 0 never false alone: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
+src/sql/pg.c pg_query: condition 0 never true alone: if (p->state != PG_READY) return -1;
+src/sql/pg.c pg_query: condition 0 never true alone: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
+src/sql/pg.c pg_query: condition 1 never false alone: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
+src/sql/pg.c pg_query: condition 1 never true alone: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
+src/sql/pg.c pg_query: not run: if (p->state != PG_READY) return -1;
+src/sql/pg.c pg_query: not run: int pg_query(Pg *p, const char *sql)
+src/sql/pg.c pg_query: not run: p->state = PG_BUSY;
+src/sql/pg.c pg_query: not run: return send_msg(&p->net, 'Q', sql, strlen(sql) + 1) || net_flush(&p->net); /* now: Winsock wakes for writing only after a send would block (net.h) */
+src/sql/pg.c sasl: condition 0 never false alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
+src/sql/pg.c sasl: condition 0 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
+src/sql/pg.c sasl: condition 0 never false alone: if (step == 11) { /* r=nonce,s=salt,i=iterations */
+src/sql/pg.c sasl: condition 0 never false alone: if (step == 12) { /* v=the server's signature: it knew the password too */
+src/sql/pg.c sasl: condition 0 never false alone: int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1; /* 128 bytes hold its decoding */
+src/sql/pg.c sasl: condition 0 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 0 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 0 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 0 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+src/sql/pg.c sasl: condition 0 never true alone: if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
+src/sql/pg.c sasl: condition 0 never true alone: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
+src/sql/pg.c sasl: condition 0 never true alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
+src/sql/pg.c sasl: condition 0 never true alone: if (step == 12) { /* v=the server's signature: it knew the password too */
+src/sql/pg.c sasl: condition 0 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 0 never true alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
+src/sql/pg.c sasl: condition 1 never false alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
+src/sql/pg.c sasl: condition 1 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 1 never false alone: sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '='); /* EVP_DecodeBlock counts the padding */
+src/sql/pg.c sasl: condition 1 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
+src/sql/pg.c sasl: condition 1 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+src/sql/pg.c sasl: condition 1 never true alone: if (q >= e || !*q) return dead(p, "the server offers no SCRAM-SHA-256");
+src/sql/pg.c sasl: condition 1 never true alone: if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
+src/sql/pg.c sasl: condition 1 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 2 never false alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 2 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
+src/sql/pg.c sasl: condition 2 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+src/sql/pg.c sasl: condition 2 never true alone: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: condition 3 never false alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
+src/sql/pg.c sasl: condition 3 never true alone: if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+src/sql/pg.c sasl: condition 3 never true alone: while (q < e && *q && !(e - q >= 14 && !memcmp(q, "SCRAM-SHA-256", 14))) q = (z = memchr(q, 0, (size_t)(e - q))) ? z + 1 : e;
+src/sql/pg.c sasl: not run: b64(p->nonce, r, sizeof r);
+src/sql/pg.c sasl: not run: b64(v, p->salted, 32);
+src/sql/pg.c sasl: not run: if (RAND_bytes(r, sizeof r) != 1) return dead(p, "no random bytes");
+src/sql/pg.c sasl: condition 1 never true alone: if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
+src/sql/pg.c sasl: not run: if (step == 12) { /* v=the server's signature: it knew the password too */
+src/sql/pg.c sasl: not run: int k = snprintf(p->first, sizeof p->first, "n=,r=%s", p->nonce);
+src/sql/pg.c sasl: not run: int l = snprintf(m, sizeof m, "SCRAM-SHA-256%c%c%c%c%cn,,%s", 0, 0, 0, 0, k + 3, p->first);
+src/sql/pg.c sasl: not run: return dead(p, "unsupported authentication (only SCRAM-SHA-256)");
+src/sql/pg.c sasl: not run: return n == 2 + strlen(v) && !memcmp(s, "v=", 2) && !memcmp(s + 2, v, n - 2) ? 0 : dead(p, "SCRAM: the server's proof is wrong");
+src/sql/pg.c sasl: not run: return send_msg(&p->net, 'p', m, (size_t)l);
+src/sql/pg.c send_msg: condition 0 never false alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
+src/sql/pg.c send_msg: condition 1 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
+src/sql/pg.c send_msg: condition 2 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
+src/sql/pg.c send_msg: condition 3 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
+src/sql/pg.c send_msg: condition 4 never true alone: int r = (type && str_add(&b, &type, 1)) || put32(&b, (uint32_t)n + 4) || str_add(&b, s, n) || net_send(c, b.s, b.n);
+src/sql/tds.c fixed: not run: case INT1: case BIT: return 1;
+src/sql/tds.c fixed: not run: case INT2: return 2;
+src/sql/tds.c fixed: not run: case NUL: return 0;
+src/sql/tds.c io: condition 0 never false alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
+src/sql/tds.c io: condition 0 never false alone: if (!readable) return 0;
+src/sql/tds.c io: condition 0 never false alone: if (!t->eom) return 0;
+src/sql/tds.c io: condition 0 never false alone: if (at) memmove(t->raw.s, t->raw.s + at, t->raw.n - at), t->raw.n -= at; /* raw.s is NULL before the first bytes */
+src/sql/tds.c io: condition 0 never false alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 0 never false alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
+src/sql/tds.c io: condition 0 never false alone: if (n < 8) { snprintf(t->net.err, sizeof t->net.err, "bad packet"); return -1; }
+src/sql/tds.c io: condition 0 never false alone: if (net_flush(&t->net)) return -1;
+src/sql/tds.c io: condition 0 never false alone: if (net_read(&t->net, &t->raw)) return -1;
+src/sql/tds.c io: condition 0 never false alone: if (r > 0) { /* LOGIN7 holds the password: not kept past its sending */
+src/sql/tds.c io: condition 0 never false alone: if (str_add(&t->msg, (const char *)h + 8, n - 8)) return -1;
+src/sql/tds.c io: condition 0 never false alone: if (t->raw.n - at < n) break;
+src/sql/tds.c io: condition 0 never false alone: if (t->state == TDS_PRELOGIN) {
+src/sql/tds.c io: condition 0 never false alone: if (t->state == TDS_TLS) { /* handshake bytes in, ours out as one PRELOGIN message */
+src/sql/tds.c io: condition 0 never false alone: if (tds_parse(t)) return -1;
+src/sql/tds.c io: condition 0 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 0 never false alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
+src/sql/tds.c io: condition 0 never false alone: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
+src/sql/tds.c io: condition 0 never false alone: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
+src/sql/tds.c io: condition 0 never true alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
+src/sql/tds.c io: condition 0 never true alone: if (!readable) return 0;
+src/sql/tds.c io: condition 0 never true alone: if (!t->eom) return 0;
+src/sql/tds.c io: condition 0 never true alone: if (at) memmove(t->raw.s, t->raw.s + at, t->raw.n - at), t->raw.n -= at; /* raw.s is NULL before the first bytes */
+src/sql/tds.c io: condition 0 never true alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 0 never true alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
+src/sql/tds.c io: condition 0 never true alone: if (n < 8) { snprintf(t->net.err, sizeof t->net.err, "bad packet"); return -1; }
+src/sql/tds.c io: condition 0 never true alone: if (net_flush(&t->net)) return -1;
+src/sql/tds.c io: condition 0 never true alone: if (net_read(&t->net, &t->raw)) return -1;
+src/sql/tds.c io: condition 0 never true alone: if (r > 0) { /* LOGIN7 holds the password: not kept past its sending */
+src/sql/tds.c io: condition 0 never true alone: if (str_add(&t->msg, (const char *)h + 8, n - 8)) return -1;
+src/sql/tds.c io: condition 0 never true alone: if (t->raw.n - at < n) break;
+src/sql/tds.c io: condition 0 never true alone: if (t->state == TDS_PRELOGIN) {
+src/sql/tds.c io: condition 0 never true alone: if (t->state == TDS_TLS) { /* handshake bytes in, ours out as one PRELOGIN message */
+src/sql/tds.c io: condition 0 never true alone: if (tds_parse(t)) return -1;
+src/sql/tds.c io: condition 0 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 0 never true alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
+src/sql/tds.c io: condition 0 never true alone: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
+src/sql/tds.c io: condition 0 never true alone: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
+src/sql/tds.c io: condition 1 never false alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
+src/sql/tds.c io: condition 1 never false alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 1 never false alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
+src/sql/tds.c io: condition 1 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 1 never false alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
+src/sql/tds.c io: condition 1 never true alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
+src/sql/tds.c io: condition 1 never true alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 1 never true alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
+src/sql/tds.c io: condition 1 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 1 never true alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
+src/sql/tds.c io: condition 2 never false alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 2 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 2 never true alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: condition 2 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: not run: Cur c = {(const uint8_t *)t->msg.s, (const uint8_t *)t->msg.s + t->msg.n, 0}; /* options: token, offset, length */
+src/sql/tds.c io: not run: Str b = {0};
+src/sql/tds.c io: not run: at += n;
+src/sql/tds.c io: not run: const uint8_t *e = take(&c, 4);
+src/sql/tds.c io: not run: const uint8_t *h = (const uint8_t *)t->raw.s + at;
+src/sql/tds.c io: not run: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
+src/sql/tds.c io: not run: if (!readable) return 0;
+src/sql/tds.c io: not run: if (!t->eom) return 0;
+src/sql/tds.c io: not run: if (at) memmove(t->raw.s, t->raw.s + at, t->raw.n - at), t->raw.n -= at; /* raw.s is NULL before the first bytes */
+src/sql/tds.c io: not run: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
+src/sql/tds.c io: not run: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
+src/sql/tds.c io: not run: if (n < 8) { snprintf(t->net.err, sizeof t->net.err, "bad packet"); return -1; }
+src/sql/tds.c io: not run: if (net_flush(&t->net)) return -1;
+src/sql/tds.c io: not run: if (net_read(&t->net, &t->raw)) return -1;
+src/sql/tds.c io: not run: if (r > 0) { /* LOGIN7 holds the password: not kept past its sending */
+src/sql/tds.c io: not run: if (str_add(&t->msg, (const char *)h + 8, n - 8)) return -1;
+src/sql/tds.c io: not run: if (t->raw.n - at < n) break;
+src/sql/tds.c io: not run: if (t->state == TDS_PRELOGIN) {
+src/sql/tds.c io: not run: if (t->state == TDS_TLS) { /* handshake bytes in, ours out as one PRELOGIN message */
+src/sql/tds.c io: not run: if (tds_parse(t)) return -1;
+src/sql/tds.c io: not run: int enc = -1;
+src/sql/tds.c io: not run: int r = net_shake(&t->net, t->msg.s, t->msg.n, &b);
+src/sql/tds.c io: not run: int was = t->state;
+src/sql/tds.c io: not run: memset(t->login.s, 0, t->login.n), str_free(&t->login);
+src/sql/tds.c io: not run: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: not run: return r;
+src/sql/tds.c io: not run: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
+src/sql/tds.c io: not run: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
+src/sql/tds.c io: not run: size_t at = 0;
+src/sql/tds.c io: not run: size_t n = (size_t)h[2] * 256 + h[3];
+src/sql/tds.c io: not run: static int io(Tds *t, int readable)
+src/sql/tds.c io: not run: str_free(&b);
+src/sql/tds.c io: not run: t->eom |= h[1] & 1;
+src/sql/tds.c io: not run: t->msg.n = 0;
+src/sql/tds.c io: not run: t->net.tls = 1, t->state = TDS_LOGIN, r = send_msg(t, 0x10, t->login.s, t->login.n);
+src/sql/tds.c io: not run: t->state = TDS_TLS, t->msg.n = 0;
+src/sql/tds.c io: not run: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
+src/sql/tds.c name: condition 0 never true alone: size_t n = (size_t)num(c, wide ? 2 : 1) * 2;
+src/sql/tds.c put_char: condition 0 never false alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: condition 0 never false alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: condition 0 never true alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: condition 0 never true alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: condition 0 never true alone: if (s[i] >= 128) {
+src/sql/tds.c put_char: condition 1 never false alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: condition 1 never true alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_char: not run: a = i + 1;
+src/sql/tds.c put_char: not run: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
+src/sql/tds.c put_dbl: condition 0 never false alone: for (int p = single ? 6 : 15; p <= 17; p++) {
+src/sql/tds.c put_dbl: condition 0 never false alone: if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
+src/sql/tds.c put_dec: condition 0 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
+src/sql/tds.c put_dec: condition 0 never true alone: if (neg && ch(b, '-')) return -1;
+src/sql/tds.c put_dec: condition 0 never true alone: while (nd <= scale) d[nd++] = '0';
+src/sql/tds.c put_dec: condition 1 never false alone: if (neg && ch(b, '-')) return -1;
+src/sql/tds.c put_dec: condition 1 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
+src/sql/tds.c put_dec: condition 1 never true alone: if (neg && ch(b, '-')) return -1;
+src/sql/tds.c put_dec: condition 1 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
+src/sql/tds.c put_dec: condition 2 never false alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
+src/sql/tds.c put_dec: condition 2 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
+src/sql/tds.c put_dec: condition 2 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
+src/sql/tds.c put_dec: condition 3 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
+src/sql/tds.c put_dec: condition 3 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
+src/sql/tds.c put_hex: condition 1 never false alone: for (size_t i = 0; i < n && !r; i += 256) {
+src/sql/tds.c put_le: condition 0 never false alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
+src/sql/tds.c put_le: condition 0 never true alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
+src/sql/tds.c put_le: not run: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
+src/sql/tds.c put_le: not run: return str_add(b, s, n);
+src/sql/tds.c put_le: not run: static int put_le(Str *b, uint64_t v, size_t n)
+src/sql/tds.c put_time: condition 0 never true alone: if (str_addf(b, "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)(s / 60 % 60), (unsigned)(s % 60))) return -1;
+src/sql/tds.c put_u16: condition 0 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+src/sql/tds.c put_u16: condition 0 never true alone: if (net_cp(b, u, raw)) return -1;
+src/sql/tds.c put_u16: condition 0 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 1 never false alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+src/sql/tds.c put_u16: condition 1 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 1 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+src/sql/tds.c put_u16: condition 1 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 2 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 2 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 3 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_u16: condition 3 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+src/sql/tds.c put_utf16: condition 0 never false alone: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
+src/sql/tds.c put_utf16: condition 0 never false alone: for (size_t i = 0; i < n; i += uni_len(s, n, i))
+src/sql/tds.c put_utf16: condition 0 never false alone: if (put_le(b, w[x], 2)) return -1;
+src/sql/tds.c put_utf16: condition 0 never true alone: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
+src/sql/tds.c put_utf16: condition 0 never true alone: for (size_t i = 0; i < n; i += uni_len(s, n, i))
+src/sql/tds.c put_utf16: condition 0 never true alone: if (put_le(b, w[x], 2)) return -1;
+src/sql/tds.c put_utf16: not run: const unsigned char *s = (const unsigned char *)z;
+src/sql/tds.c put_utf16: not run: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
+src/sql/tds.c put_utf16: not run: for (size_t i = 0; i < n; i += uni_len(s, n, i))
+src/sql/tds.c put_utf16: not run: if (put_le(b, w[x], 2)) return -1;
+src/sql/tds.c put_utf16: not run: return 0;
+src/sql/tds.c put_utf16: not run: size_t n = strlen(z);
+src/sql/tds.c put_utf16: not run: static int put_utf16(Str *b, const char *z) /* UTF-8 in, UTF-16LE out */
+src/sql/tds.c put_val: condition 0 never false alone: case BIT: case BITN: return ch(b, s[0] ? '1' : '0');
+src/sql/tds.c put_val: condition 0 never false alone: return str_addf(b, "%s%llu", neg ? "-" : "", (unsigned long long)(neg ? (n == 8 ? ~v + 1 : (1ull << (8 * n)) - v) : v));
+src/sql/tds.c put_val: condition 0 never true alone: : ty == DECIMALN || ty == NUMERICN ? n < 1 || n > 17 : ty == SSVARIANT ? n < 2 || n < 2u + s[1] : 0) return -1;
+src/sql/tds.c put_val: condition 0 never true alone: : ty == FLTN || ty == MONEYN || ty == DATETIMN ? n != 4 && n != 8
+src/sql/tds.c put_val: condition 0 never true alone: case DATETIME2N: return put_date(b, (long)le(s + n - 3, 3)) || ch(b, ' ') || put_time(b, le(s, n - 3), scale);
+src/sql/tds.c put_val: condition 0 never true alone: for (int i = 0; i < 8; i++) m[i] = (uint8_t)((neg ? 0 - v : v) >> (8 * i));
+src/sql/tds.c put_val: condition 0 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 0 never true alone: if (n == 4) return put_date(b, (long)le(s, 2) + 693595) || ch(b, ' ') || put_time(b, le(s + 2, 2) * 60, 0);
+src/sql/tds.c put_val: condition 0 never true alone: if (scale > (ty == DECIMALN || ty == NUMERICN ? 38u : ty == TIMEN || ty == DATETIME2N || ty == DATETIMEOFFSETN ? 7u : 255u)) return -1;
+src/sql/tds.c put_val: condition 0 never true alone: int neg = n > 1 && s[n - 1] >= 128; /* tinyint is unsigned */
+src/sql/tds.c put_val: condition 0 never true alone: return put_date(b, (long)(int32_t)(uint32_t)le(s, 4) + 693595) || ch(b, ' ') || put_time(b, (le(s + 4, 4) * 10 + 1) / 3, 3);
+src/sql/tds.c put_val: condition 0 never true alone: return str_addf(b, "%s%llu", neg ? "-" : "", (unsigned long long)(neg ? (n == 8 ? ~v + 1 : (1ull << (8 * n)) - v) : v));
+src/sql/tds.c put_val: condition 0 never true alone: return str_addf(b, "%s%llu", neg ? "-" : "", (unsigned long long)(neg ? (n == 8 ? ~v + 1 : (1ull << (8 * n)) - v) : v));
+src/sql/tds.c put_val: condition 0 never true alone: return str_addf(b, "%s%llu", neg ? "-" : "", (unsigned long long)(neg ? (n == 8 ? ~v + 1 : (1ull << (8 * n)) - v) : v));
+src/sql/tds.c put_val: condition 0 never true alone: uint64_t v = n == 4 ? (uint64_t)(int64_t)(int32_t)(uint32_t)le(s, 4) : le(s, 4) << 32 | le(s + 4, 4);
+src/sql/tds.c put_val: condition 0 never true alone: || str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', a / 60, a % 60);
+src/sql/tds.c put_val: condition 0 never true alone: || str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', a / 60, a % 60);
+src/sql/tds.c put_val: condition 0 never true alone: || str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
+src/sql/tds.c put_val: condition 1 never false alone: if (scale > (ty == DECIMALN || ty == NUMERICN ? 38u : ty == TIMEN || ty == DATETIME2N || ty == DATETIMEOFFSETN ? 7u : 255u)) return -1;
+src/sql/tds.c put_val: condition 1 never true alone: : (s[0] == TIMEN || s[0] == DATETIME2N || s[0] == DATETIMEOFFSETN) && pb >= 1 ? s[2] : 0;
+src/sql/tds.c put_val: condition 1 never true alone: : (s[0] == TIMEN || s[0] == DATETIME2N || s[0] == DATETIMEOFFSETN) && pb >= 1 ? s[2] : 0;
+src/sql/tds.c put_val: condition 1 never true alone: : ty == DECIMALN || ty == NUMERICN ? n < 1 || n > 17 : ty == SSVARIANT ? n < 2 || n < 2u + s[1] : 0) return -1;
+src/sql/tds.c put_val: condition 1 never true alone: : ty == FLTN || ty == MONEYN || ty == DATETIMN ? n != 4 && n != 8
+src/sql/tds.c put_val: condition 1 never true alone: case DATETIME2N: return put_date(b, (long)le(s + n - 3, 3)) || ch(b, ' ') || put_time(b, le(s, n - 3), scale);
+src/sql/tds.c put_val: condition 1 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 1 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 1 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 1 never true alone: if (n == 4) return put_date(b, (long)le(s, 2) + 693595) || ch(b, ' ') || put_time(b, le(s + 2, 2) * 60, 0);
+src/sql/tds.c put_val: condition 1 never true alone: int neg = n > 1 && s[n - 1] >= 128; /* tinyint is unsigned */
+src/sql/tds.c put_val: condition 1 never true alone: return put_date(b, (long)(int32_t)(uint32_t)le(s, 4) + 693595) || ch(b, ' ') || put_time(b, (le(s + 4, 4) * 10 + 1) / 3, 3);
+src/sql/tds.c put_val: condition 1 never true alone: || str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', a / 60, a % 60);
+src/sql/tds.c put_val: condition 1 never true alone: || str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
+src/sql/tds.c put_val: condition 2 never false alone: : (s[0] == TIMEN || s[0] == DATETIME2N || s[0] == DATETIMEOFFSETN) && pb >= 1 ? s[2] : 0;
+src/sql/tds.c put_val: condition 2 never false alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 2 never true alone: : (s[0] == TIMEN || s[0] == DATETIME2N || s[0] == DATETIMEOFFSETN) && pb >= 1 ? s[2] : 0;
+src/sql/tds.c put_val: condition 2 never true alone: case DATETIME2N: return put_date(b, (long)le(s + n - 3, 3)) || ch(b, ' ') || put_time(b, le(s, n - 3), scale);
+src/sql/tds.c put_val: condition 2 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 2 never true alone: if (n == 4) return put_date(b, (long)le(s, 2) + 693595) || ch(b, ' ') || put_time(b, le(s + 2, 2) * 60, 0);
+src/sql/tds.c put_val: condition 2 never true alone: return put_date(b, (long)(int32_t)(uint32_t)le(s, 4) + 693595) || ch(b, ' ') || put_time(b, (le(s + 4, 4) * 10 + 1) / 3, 3);
+src/sql/tds.c put_val: condition 2 never true alone: || str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', a / 60, a % 60);
+src/sql/tds.c put_val: condition 3 never false alone: : (s[0] == TIMEN || s[0] == DATETIME2N || s[0] == DATETIMEOFFSETN) && pb >= 1 ? s[2] : 0;
+src/sql/tds.c put_val: condition 3 never true alone: if (f >= 0 ? n != (size_t)f : ty == INTN ? n != 1 && n != 2 && n != 4 && n != 8
+src/sql/tds.c put_val: condition 3 never true alone: || str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', a / 60, a % 60);
+src/sql/tds.c put_val: not run: return -1;
+src/sql/tds.c row: condition 0 never false alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_ROW, 1)) return -1;
+src/sql/tds.c row: condition 0 never false alone: return t->quiet ? 0 : ch(&t->out, '\n');
+src/sql/tds.c row: condition 0 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
+src/sql/tds.c row: condition 0 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_ROW, 1)) return -1;
+src/sql/tds.c row: condition 0 never true alone: if (c->bad || t->quiet) continue;
+src/sql/tds.c row: condition 1 never false alone: for (size_t i = 0; i < t->ncol && !c->bad && !r; i++) {
+src/sql/tds.c row: condition 1 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
+src/sql/tds.c row: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_ROW, 1)) return -1;
+src/sql/tds.c row: condition 1 never true alone: if (c->bad || t->quiet) continue;
+src/sql/tds.c row: condition 1 never true alone: if (r || c->bad) return r;
+src/sql/tds.c row: condition 2 never false alone: for (size_t i = 0; i < t->ncol && !c->bad && !r; i++) {
+src/sql/tds.c row: condition 2 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
+src/sql/tds.c send_msg: condition 0 never false alone: if (net_send(&t->net, p, k + 8)) return -1;
+src/sql/tds.c send_msg: condition 0 never false alone: } while (n);
+src/sql/tds.c send_msg: condition 0 never true alone: if (net_send(&t->net, p, k + 8)) return -1;
+src/sql/tds.c send_msg: condition 0 never true alone: } while (n);
+src/sql/tds.c send_msg: not run: char p[32768] = {(char)type, k == n, (char)((k + 8) / 256), (char)(k + 8), 0, 0, (char)id++, 0};
+src/sql/tds.c send_msg: not run: if (net_send(&t->net, p, k + 8)) return -1;
+src/sql/tds.c send_msg: not run: memcpy(p + 8, s, k);
+src/sql/tds.c send_msg: not run: return net_flush(&t->net);
+src/sql/tds.c send_msg: not run: s += k, n -= k;
+src/sql/tds.c send_msg: not run: size_t k = n < room ? n : room;
+src/sql/tds.c send_msg: not run: size_t room = t->pkt - 8;
+src/sql/tds.c send_msg: not run: static int send_msg(Tds *t, uint8_t type, const char *s, size_t n)
+src/sql/tds.c send_msg: not run: t->eom = 0;
+src/sql/tds.c send_msg: not run: uint8_t id = 1;
+src/sql/tds.c send_msg: not run: } while (n);
+src/sql/tds.c tds_batch: condition 0 never false alone: if (!r) t->state = TDS_BUSY;
+src/sql/tds.c tds_batch: condition 0 never false alone: if (t->state != TDS_READY) return -1;
+src/sql/tds.c tds_batch: condition 0 never false alone: return r ? -1 : 0;
+src/sql/tds.c tds_batch: condition 0 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 0 never true alone: if (!r) t->state = TDS_BUSY;
+src/sql/tds.c tds_batch: condition 0 never true alone: if (t->state != TDS_READY) return -1;
+src/sql/tds.c tds_batch: condition 0 never true alone: return r ? -1 : 0;
+src/sql/tds.c tds_batch: condition 0 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 1 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 1 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 2 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 2 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 3 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 3 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 4 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 4 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 5 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 5 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 6 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: condition 6 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_batch: not run: Str b = {0}; /* ALL_HEADERS: the transaction descriptor, one request outstanding */
+src/sql/tds.c tds_batch: not run: if (!r) t->state = TDS_BUSY;
+src/sql/tds.c tds_batch: not run: if (t->state != TDS_READY) return -1;
+src/sql/tds.c tds_batch: not run: int r = put_le(&b, 22, 4) || put_le(&b, 18, 4) || put_le(&b, 2, 2) || put_le(&b, t->txn, 8) || put_le(&b, 1, 4)
+src/sql/tds.c tds_batch: not run: int tds_batch(Tds *t, const char *sql)
+src/sql/tds.c tds_batch: not run: return r ? -1 : 0;
+src/sql/tds.c tds_batch: not run: str_free(&b);
+src/sql/tds.c tds_batch: not run: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
+src/sql/tds.c tds_cancel: condition 0 never false alone: if (t->state != TDS_BUSY) return 0;
+src/sql/tds.c tds_cancel: condition 0 never false alone: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
+src/sql/tds.c tds_cancel: condition 0 never true alone: if (t->state != TDS_BUSY) return 0;
+src/sql/tds.c tds_cancel: condition 0 never true alone: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
+src/sql/tds.c tds_cancel: condition 1 never false alone: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
+src/sql/tds.c tds_cancel: condition 1 never true alone: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
+src/sql/tds.c tds_cancel: not run: if (t->state != TDS_BUSY) return 0;
+src/sql/tds.c tds_cancel: not run: int tds_cancel(Tds *t)
+src/sql/tds.c tds_cancel: not run: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
+src/sql/tds.c tds_cancel: not run: t->state = TDS_CANCEL, t->quiet = 1;
+src/sql/tds.c tds_io: condition 0 never false alone: if (io(t, readable) || t->state == TDS_DEAD) { t->state = TDS_DEAD; return -1; }
+src/sql/tds.c tds_io: condition 0 never true alone: if (io(t, readable) || t->state == TDS_DEAD) { t->state = TDS_DEAD; return -1; }
+src/sql/tds.c tds_io: condition 1 never false alone: if (io(t, readable) || t->state == TDS_DEAD) { t->state = TDS_DEAD; return -1; }
+src/sql/tds.c tds_io: condition 1 never true alone: if (io(t, readable) || t->state == TDS_DEAD) { t->state = TDS_DEAD; return -1; }
+src/sql/tds.c tds_io: not run: if (io(t, readable) || t->state == TDS_DEAD) { t->state = TDS_DEAD; return -1; }
+src/sql/tds.c tds_io: not run: int tds_io(Tds *t, int readable)
+src/sql/tds.c tds_io: not run: return 0;
+src/sql/tds.c tds_open: condition 0 never false alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
+src/sql/tds.c tds_open: condition 0 never false alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
+src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9; i++) {
+src/sql/tds.c tds_open: condition 0 never false alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
+src/sql/tds.c tds_open: condition 0 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: condition 0 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: if (net_open(&t->net, host, port, trust)) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: if (put_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: return r ? -1 : 0;
+src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 0 never true alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
+src/sql/tds.c tds_open: condition 0 never true alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
+src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9; i++) {
+src/sql/tds.c tds_open: condition 0 never true alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
+src/sql/tds.c tds_open: condition 0 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: condition 0 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: if (net_open(&t->net, host, port, trust)) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: if (put_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: return r ? -1 : 0;
+src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 2 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 2 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 2 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 2 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 3 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 3 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 3 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 3 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 4 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 4 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 4 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 4 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 5 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 5 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 5 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 5 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 6 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 6 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 6 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 6 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 7 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 7 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 8 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 8 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: not run: *t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN, .net.fd = -1 };
+src/sql/tds.c tds_open: not run: Str v = {0}, sp = {0}, *l = &t->login;
+src/sql/tds.c tds_open: not run: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
+src/sql/tds.c tds_open: not run: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: not run: for (int i = 0; i < 9; i++) {
+src/sql/tds.c tds_open: not run: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
+src/sql/tds.c tds_open: not run: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
+src/sql/tds.c tds_open: not run: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
+src/sql/tds.c tds_open: not run: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
+src/sql/tds.c tds_open: not run: if (net_open(&t->net, host, port, trust)) return -1;
+src/sql/tds.c tds_open: not run: if (put_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: not run: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: not run: int r = put_le(l, 94 + v.n + sp.n, 4) || put_le(l, 0x74000004, 4) || put_le(l, 4096, 4) || put_le(l, 7, 4) || put_le(l, (uint64_t)getpid(), 4)
+src/sql/tds.c tds_open: not run: int tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
+src/sql/tds.c tds_open: not run: len[i] = (uint16_t)((v.n - at) / 2);
+src/sql/tds.c tds_open: not run: memset(v.s, 0, v.n), str_free(&v), str_free(&sp);
+src/sql/tds.c tds_open: not run: r = r || str_add(l, "\0\0\0\0\0\0", 6) || put_le(l, off + sp.n * 65536, 4) || put_le(l, off + sp.n, 4) || put_le(l, off + sp.n, 4)
+src/sql/tds.c tds_open: not run: return r ? -1 : 0;
+src/sql/tds.c tds_open: not run: size_t at = v.n;
+src/sql/tds.c tds_open: not run: snprintf(spn, sizeof spn, "MSSQLSvc/%s:%d", t->net.name, port);
+src/sql/tds.c tds_open: not run: uint16_t off = 94, len[9];
+src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
+src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_parse: condition 0 never true alone: else if (t->at > 65536) memmove(t->msg.s, t->msg.s + t->at, t->msg.n - t->at), t->msg.n -= t->at, t->at = 0;
+src/sql/tds.c tds_parse: condition 0 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
+src/sql/tds.c tds_parse: condition 0 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
+src/sql/tds.c tds_parse: condition 1 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
+src/sql/tds.c tds_parse: condition 1 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
+src/sql/tds.c tds_parse: condition 2 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
+src/sql/tds.c tds_parse: not run: return -1;
+src/sql/tds.c tds_parse: not run: snprintf(t->net.err, sizeof t->net.err, "the reply ends inside a token or before its last DONE");
+src/sql/tds.c tds_pending: not run: int tds_pending(const Tds *t) { return t->net.snd.n > 0; }
+src/sql/tds.c token: condition 0 never false alone: TdsCol *col = n ? calloc(n, sizeof *col) : NULL;
+src/sql/tds.c token: condition 0 never false alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
+src/sql/tds.c token: condition 0 never false alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
+src/sql/tds.c token: condition 0 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never false alone: if (n && !col) return -1;
+src/sql/tds.c token: condition 0 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 0 never false alone: long z = p ? match_num(&p, p + v.n) : -1;
+src/sql/tds.c token: condition 0 never false alone: name(c, 0, t->quiet ? NULL : &t->out);
+src/sql/tds.c token: condition 0 never false alone: return r ? -1 : 0;
+src/sql/tds.c token: condition 0 never false alone: return t->quiet || c->bad ? 0 : ch(&t->out, '\n');
+src/sql/tds.c token: condition 0 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 0 never true alone: if (!e.p) return 0;
+src/sql/tds.c token: condition 0 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (c->bad) return 0;
+src/sql/tds.c token: condition 0 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 0 never true alone: if (m.bad) { snprintf(t->net.err, sizeof t->net.err, "a message token shorter than its fields"); return -1; }
+src/sql/tds.c token: condition 0 never true alone: if (n && !col) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (n == 0xFFFF) n = 0;
+src/sql/tds.c token: condition 0 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
+src/sql/tds.c token: condition 0 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 0 never true alone: if (ty == 9 || ty == 10) t->txn = 0;
+src/sql/tds.c token: condition 0 never true alone: if (typeinfo(c, &col[i])) { snprintf(t->net.err, sizeof t->net.err, "unknown type 0x%02X", col[i].type); return -1; }
+src/sql/tds.c token: condition 0 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
+src/sql/tds.c token: condition 0 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 0 never true alone: return r ? -1 : 0;
+src/sql/tds.c token: condition 0 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 1 never false alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
+src/sql/tds.c token: condition 1 never false alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
+src/sql/tds.c token: condition 1 never false alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 1 never false alone: if (ty == 8 && num(&e, 1) == 8) t->txn = num(&e, 8);
+src/sql/tds.c token: condition 1 never false alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
+src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
+src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 1 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 1 never true alone: if (n && !col) return -1;
+src/sql/tds.c token: condition 1 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
+src/sql/tds.c token: condition 1 never true alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
+src/sql/tds.c token: condition 1 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
+src/sql/tds.c token: condition 1 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
+src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 2 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 2 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
+src/sql/tds.c token: condition 2 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
+src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 3 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 3 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 4 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 3 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
+src/sql/tds.c token: condition 4 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: not run: Str o = {0};
+src/sql/tds.c token: not run: case 0x79: take(c, 4); return 0; /* RETURNSTATUS */
+src/sql/tds.c token: not run: case 0xAD: case 0xA9: case 0xA4: case 0xA5: /* LOGINACK, ORDER, TABNAME, COLINFO */
+src/sql/tds.c token: not run: case 0xAE: /* FEATUREEXTACK */
+src/sql/tds.c token: not run: case 0xE4: take(c, (size_t)num(c, 4)); return 0; /* SESSIONSTATE */
+src/sql/tds.c token: not run: case 0xED: { /* SSPI: the Windows login's next token from the server; ours goes back as an SSPI message */
+src/sql/tds.c token: not run: const char *p = (const char *)take(c, len);
+src/sql/tds.c token: not run: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: not run: return 0;
+src/sql/tds.c token: not run: return 0;
+src/sql/tds.c token: not run: return r ? -1 : 0;
+src/sql/tds.c token: not run: size_t len = (size_t)num(c, 2);
+src/sql/tds.c token: not run: snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
+src/sql/tds.c token: not run: str_free(&o);
+src/sql/tds.c token: not run: take(c, (size_t)num(c, 2));
+src/sql/tds.c token: not run: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c typeinfo: condition 0 never false alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
+src/sql/tds.c typeinfo: condition 0 never false alone: if (k->type != IMAGE) take(c, 5);
+src/sql/tds.c typeinfo: condition 0 never false alone: return c->bad ? 0 : -1; /* no type byte yet is a short token, not an unknown type (the fuzzer) */
+src/sql/tds.c typeinfo: condition 0 never true alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
+src/sql/tds.c typeinfo: condition 0 never true alone: if (k->type != IMAGE) take(c, 5);
+src/sql/tds.c typeinfo: condition 0 never true alone: if (num(c, 1)) name(c, 0, NULL), name(c, 0, NULL), name(c, 1, NULL);
+src/sql/tds.c typeinfo: condition 1 never false alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
+src/sql/tds.c typeinfo: condition 1 never true alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
+src/sql/tds.c typeinfo: not run: case TEXT: case NTEXT: case IMAGE:
+src/sql/tds.c typeinfo: not run: case UDT: k->plp = 1; k->len = (uint32_t)num(c, 2);
+src/sql/tds.c typeinfo: not run: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
+src/sql/tds.c typeinfo: not run: if (k->type != IMAGE) take(c, 5);
+src/sql/tds.c typeinfo: not run: k->len = (uint32_t)num(c, 4);
+src/sql/tds.c typeinfo: not run: name(c, 0, NULL), name(c, 0, NULL), name(c, 0, NULL), name(c, 1, NULL);
+src/sql/tds.c typeinfo: not run: return 0;
+src/sql/tds.c typeinfo: not run: return 0;
+src/sql/tds.c value: condition 0 never false alone: *s = plp->s ? (const uint8_t *)plp->s : (const uint8_t *)"", *n = plp->n;
+src/sql/tds.c value: condition 0 never false alone: if (!p) return 0;
+src/sql/tds.c value: condition 0 never false alone: if (p && str_add(plp, (const char *)p, m)) return -1;
+src/sql/tds.c value: condition 0 never true alone: case SSVARIANT: *n = (size_t)num(c, 4); if (!*n) return 0; break;
+src/sql/tds.c value: condition 0 never true alone: if (!p) return 0;
+src/sql/tds.c value: condition 0 never true alone: if (*n == 0xFFFF) return 0;
+src/sql/tds.c value: condition 0 never true alone: if (num(c, 8) == ~(uint64_t)0) return 0;
+src/sql/tds.c value: condition 1 never false alone: for (uint64_t m; (m = num(c, 4)) > 0 && !c->bad;) {
+src/sql/tds.c value: condition 1 never true alone: if (p && str_add(plp, (const char *)p, m)) return -1;
+src/sql/tds.c value: not run: *n = (size_t)num(c, 4);
+src/sql/tds.c value: not run: break;
+src/sql/tds.c value: not run: case TEXT: case NTEXT: case IMAGE: {
+src/sql/tds.c value: not run: if (!p) return 0;
+src/sql/tds.c value: not run: take(c, p + 8); /* text pointer, timestamp */
+src/sql/tds.c value: not run: uint64_t p = num(c, 1);
+src/text/text.c del: condition 0 never true alone: if (n > x->n - pos) n = x->n - pos;
+src/text/text.c del: condition 0 never true alone: if (x->k[i].p->n < (h > 1 ? K : B) / 2) join(x, i, h - 1);
+src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
+src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
+src/text/text.c text_delete: condition 0 never true alone: if (t->h && t->r.p->n == 1) { /* a root with one child is one level too many */
+src/text/text.c text_delete: condition 1 never true alone: if (t->h && t->r.p->n == 1) { /* a root with one child is one level too many */
+src/text/text.c text_delete: not run: Node *x = t->r.p;
+src/text/text.c text_delete: not run: free(x);
+src/text/text.c text_delete: not run: t->h--;
+src/text/text.c text_delete: not run: t->r.p = x->k[0].p;
+src/text/text.c text_free: condition 0 never false alone: if (t->r.p) drop(t->r.p, t->h);
+src/text/text.c text_insert: condition 0 never true alone: if (!x) { text_delete(t, pos, done); return -1; }
+src/text/text.c text_new: condition 0 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
+src/text/text.c text_new: condition 1 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
+src/text/text.c text_new: condition 2 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
+src/text/text.c text_new: not run: return NULL;
+src/text/text.c text_new: not run: text_free(t);
+src/undo/undo.c check_links: condition 0 never true alone: if (h->walk || (h->prev && (h->prev->next != h || h->prev->alt_prev))
+src/undo/undo.c check_text: condition 2 never true alone: if (apply(t, h, 0) || check_text(t, h->prev) || apply(t, h, 1)) return -1;
+src/undo/undo.c freebranch: condition 0 never false alone: if (h->alt_prev) h->alt_prev->alt_next = NULL;
+src/undo/undo.c freebranch: condition 0 never false alone: while (u->oldhead) freeoldest(u, hp);
+src/undo/undo.c freebranch: condition 0 never true alone: if (h == u->oldhead) {
+src/undo/undo.c freebranch: condition 0 never true alone: while (u->oldhead) freeoldest(u, hp);
+src/undo/undo.c freebranch: not run: return;
+src/undo/undo.c freebranch: not run: while (u->oldhead) freeoldest(u, hp);
+src/undo/undo.c freeentries: condition 0 never true alone: if (hp && *hp == h) *hp = NULL;
+src/undo/undo.c freeentries: condition 1 never true alone: if (hp && *hp == h) *hp = NULL;
+src/undo/undo.c get_heads: condition 0 never false alone: || !(h->e = malloc((w[11] ? w[11] : 1) * sizeof *h->e)))
+src/undo/undo.c get_heads: condition 0 never true alone: if (!b) return -1;
+src/undo/undo.c get_heads: condition 0 never true alone: if (!h) return -1;
+src/undo/undo.c get_heads: condition 0 never true alone: if (get(in, &a) || get(in, &d) || get(in, &s) || d > (size_t)(in->end - in->p)
+src/undo/undo.c get_heads: condition 5 never true alone: if (!w[0] || w[0] > (unsigned long long)seq_last || w[5] >= MAX_TIME
+src/undo/undo.c open_group: condition 0 never false alone: else if (!f->alt_next) freeoldest(u, &old);
+src/undo/undo.c open_group: condition 0 never false alone: while (f->alt_next) f = f->alt_next;
+src/undo/undo.c open_group: condition 0 never true alone: if (!h) return -1;
+src/undo/undo.c open_group: condition 0 never true alone: if (f == old) freebranch(u, f, &old); /* can't reconnect it */
+src/undo/undo.c open_group: condition 0 never true alone: while (f->alt_next) f = f->alt_next;
+src/undo/undo.c open_group: condition 1 never false alone: while (u->numhead > UNDO_LEVELS && u->oldhead) {
+src/undo/undo.c open_group: not run: freebranch(u, f, &old);
+src/undo/undo.c open_group: not run: while (f->alt_next) f = f->alt_next;
+src/undo/undo.c put: condition 0 never false alone: return fwrite(b, 8, 1, f) == 1 ? 0 : -1;
+src/undo/undo.c put_branch: condition 0 never false alone: long m = r ? -1 : h->alt_next ? put_branch(f, h->alt_next) : 0;
+src/undo/undo.c put_branch: condition 0 never true alone: if (e->ndel + e->nins && fwrite(e->b, e->ndel + e->nins, 1, f) != 1) r = -1;
+src/undo/undo.c put_branch: condition 0 never true alone: if (m < 0) return -1;
+src/undo/undo.c put_branch: condition 1 never true alone: if (e->ndel + e->nins && fwrite(e->b, e->ndel + e->nins, 1, f) != 1) r = -1;
+src/undo/undo.c span: condition 0 never true alone: if (!g->n) lo = 0, tail = len; /* a group whose first edit ran out of memory */
+src/undo/undo.c swap: condition 1 never true alone: return !text_has(t, pos, from, nf) || text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+src/undo/undo.c swap: condition 2 never true alone: return !text_has(t, pos, from, nf) || text_delete(t, pos, nf) || text_insert(t, pos, to, nt) ? -1 : 0;
+src/undo/undo.c undo_read: condition 0 never false alone: char *b = malloc(tl ? tl : 1);
+src/undo/undo.c undo_read: condition 0 never false alone: if (f) fclose(f);
+src/undo/undo.c undo_read: condition 0 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
+src/undo/undo.c undo_read: condition 0 never true alone: if (!b) goto out;
+src/undo/undo.c undo_read: condition 0 never true alone: if (!b) goto out;
+src/undo/undo.c undo_read: condition 0 never true alone: if (!c) goto out;
+src/undo/undo.c undo_read: condition 1 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
+src/undo/undo.c undo_read: condition 1 never true alone: if (get_heads(&in, hs, ln, nh, u->seq_last, u->save_last) || in.p != in.end) goto out;
+src/undo/undo.c undo_read: condition 1 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 13 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 2 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
+src/undo/undo.c undo_read: condition 2 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 3 never true alone: if (!(u = undo_new()) || !(hs = calloc(nh + 1, sizeof *hs)) || !(ss = calloc(nh + 1, sizeof *ss))
+src/undo/undo.c undo_read: condition 3 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 5 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 7 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 8 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 9 never false alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: condition 9 never true alone: if (miss || (u->oldhead && (u->oldhead->next || u->oldhead->alt_prev)) || (u->curhead && u->curhead->alt_prev)
+src/undo/undo.c undo_read: not run: goto out;
+src/undo/undo.c undo_record: condition 0 never true alone: if (!b) return -1;
+src/undo/undo.c undo_record: condition 0 never true alone: if (!e) return -1;
+src/undo/undo.c undo_record: condition 0 never true alone: if (!u->open && open_group(u, cur)) return -1;
+src/undo/undo.c undo_record: condition 1 never true alone: if (!u->open && open_group(u, cur)) return -1;
+src/undo/undo.c undo_redo: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
+src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
+src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 1, w)) return -1;
+src/undo/undo.c undo_step: condition 1 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
+src/undo/undo.c undo_step: condition 2 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
+src/undo/undo.c undo_time: condition 0 never false alone: for (int round = 1; round <= 2; round++) {
+src/undo/undo.c undo_time: condition 0 never true alone: if (!h) return 1;
+src/undo/undo.c undo_time: condition 2 never false alone: else if (h->alt_next && h->alt_next->walk != u->nomark && h->alt_next->walk != u->mark)
+src/undo/undo.c undo_time: condition 2 never false alone: else if (h->next && !h->alt_prev && h->next->walk != u->nomark && h->next->walk != u->mark) {
+src/undo/undo.c undo_undo: condition 0 never true alone: return undoredo(u, t, 1, w) ? -1 : 1;
+src/undo/undo.c undo_write: condition 0 never false alone: if (!r && put_branch(f, u->oldhead) != u->numhead) {
+src/undo/undo.c undo_write: condition 0 never false alone: if (!r && rename(tmp, path)) r = -1;
+src/undo/undo.c undo_write: condition 0 never true alone: if (!f) return -1;
+src/undo/undo.c undo_write: condition 0 never true alone: if (!r && put_branch(f, u->oldhead) != u->numhead) {
+src/undo/undo.c undo_write: condition 0 never true alone: if (!r && rename(tmp, path)) r = -1;
+src/undo/undo.c undo_write: condition 0 never true alone: if ((size_t)snprintf(tmp, sizeof tmp, "%s.tmp", path) >= sizeof tmp) { errno = ENAMETOOLONG; return -1; }
+src/undo/undo.c undo_write: condition 0 never true alone: if (fclose(f)) r = -1;
+src/undo/undo.c undo_write: condition 0 never true alone: if (fflush(f) || fsync(fileno(f))) r = -1;
+src/undo/undo.c undo_write: condition 0 never true alone: if (r) {
+src/undo/undo.c undo_write: condition 0 never true alone: int r = -(fwrite(MAGIC, 8, 1, f) != 1 || fwrite(hash, 32, 1, f) != 1);
+src/undo/undo.c undo_write: condition 1 never true alone: if (!r && put_branch(f, u->oldhead) != u->numhead) {
+src/undo/undo.c undo_write: condition 1 never true alone: if (!r && rename(tmp, path)) r = -1;
+src/undo/undo.c undo_write: condition 1 never true alone: if (fflush(f) || fsync(fileno(f))) r = -1;
+src/undo/undo.c undo_write: condition 1 never true alone: int r = -(fwrite(MAGIC, 8, 1, f) != 1 || fwrite(hash, 32, 1, f) != 1);
+src/undo/undo.c undo_write: not run: errno = EIO;
+src/undo/undo.c undo_write: not run: errno = e;
+src/undo/undo.c undo_write: not run: int e = errno;
+src/undo/undo.c undo_write: not run: r = -1;
+src/undo/undo.c undo_write: not run: remove(tmp);
+src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
+src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
+src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);

@@ -1,0 +1,5 @@
+silent: port -1 after 1000 ms; nothing listens: port -1 after 0 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+silent: port -1 after 1000 ms; nothing listens: port -1 after 0 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+silent: port -1 after 1001 ms; nothing listens: port -1 after 0 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+silent: port -1 after 1001 ms; nothing listens: port -1 after 0 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+silent: port -1 after 1000 ms; nothing listens: port -1 after 0 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'

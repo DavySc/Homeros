@@ -33,7 +33,7 @@ static int dead(Pg *p, const char *why)
 
 int pg_open(Pg *p, const char *host, int port, const char *user, const char *pass, const char *db, int trust)
 {
-	*p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port };
+	*p = (Pg){ .state = PG_SSL, .kill.fd = -1, .port = port, .trust = trust };
 	if (net_open(&p->net, host, port, trust)) return -1;
 	if (strlen(pass) >= sizeof p->pass || strlen(host) >= sizeof p->host) return dead(p, "password or host name too long");
 	strcpy(p->pass, pass), strcpy(p->host, host);
@@ -85,7 +85,9 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 	}
 	if (step == 11) {   /* r=nonce,s=salt,i=iterations */
 		char sf[256], *r, *sa, *it;
-		if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+		/* one PBKDF2 a login: a second server-first message costs nothing
+		   (libpq's state has moved on; PR 229's review) */
+		if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 		memcpy(sf, s, n), sf[n] = 0;
 		if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 		const char *ip = it + 3;
@@ -93,10 +95,13 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 		int sn = (int)strcspn(sa + 3, ",");
 		uint8_t salt[128], ck[32], sk[32], sig[32];
 		int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1;   /* 128 bytes hold its decoding */
-		if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+		/* at most 100000 rounds, as pgjdbc (CVE-2026-42198) and libpq's proposed
+		   scram_max_iterations: a server asking more holds the one thread for
+		   minutes (Postgres's default is 4096) */
+		if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 		sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '=');   /* EVP_DecodeBlock counts the padding */
 		if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
-		memset(p->pass, 0, sizeof p->pass);
+		memset(p->pass, 0, sizeof p->pass), p->asked = 1;
 		char fin[160], auth[640], pr[48];
 		snprintf(fin, sizeof fin, "c=biws,r=%.*s", (int)strcspn(r + 2, ","), r + 2);
 		int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
@@ -167,7 +172,7 @@ static int message(Pg *p, char k, const char *s, size_t n)
 		if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0;   /* our own cancel */
 		const char *msg = f['M'] ? f['M'] : "";
 		return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
-			|| (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+			|| (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 	}
 	}
 	return 0;   /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
@@ -202,17 +207,22 @@ int pg_io(Pg *p, int readable)
 	}
 	if (!readable) return 0;
 	if (net_read(&p->net, &p->in)) return dead(p, NULL);
+	/* 'N', a server without TLS: on in plain text only when the line says
+	   trust (sslmode=prefer, libpq's default, pgAdmin's): without it a
+	   relay answering 'N' would read everything (PR 201's review).  SCRAM
+	   sends no password, but a plain exchange can be guessed offline */
+	int plain = 0;
 	if (p->state == PG_SSL) {
 		if (p->in.n < 1) return 0;
-		if (p->in.s[0] != 'S') return dead(p, "the server cannot encrypt");
+		if (p->in.s[0] != 'S' && !(plain = p->in.s[0] == 'N' && p->trust)) return dead(p, "the server cannot encrypt (trust on its line goes on in plain text)");
 		memmove(p->in.s, p->in.s + 1, --p->in.n);
 		p->state = PG_TLS;
 	}
 	if (p->state == PG_TLS) {   /* handshake bytes as they are, unlike TDS's */
-		int r = net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
+		int r = plain ? 1 : net_shake(&p->net, p->in.s, p->in.n, &p->net.snd);
 		p->in.n = 0;
 		if (r < 0) return dead(p, NULL);
-		if (r) p->net.tls = 1, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
+		if (r) p->net.tls = !plain, p->state = PG_AUTH, r = send_msg(&p->net, 0, p->start.s, p->start.n);
 		return r || pg_io(p, 0) ? -1 : 0;
 	}
 	return pg_parse(p) || pg_io(p, 0) ? -1 : 0;

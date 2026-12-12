@@ -1,0 +1,4 @@
+nvim 0.12.6 --headless --clean, vim.filetype.match({filename = "a." .. ending}), run once (2026-11-28):
+cpp in Neovim and in the PR:   h cpp hpp cc hh cxx hxx
+cpp in Neovim, nothing in PR:  c++ ipp tcc inl moc C H ccm cppm cxxm c++m mpp ixx tlh
+not cpp in Neovim:             h++ (-)  tpp (tpp)  txx (-)  tli (tli)  cu cuh (cuda)  ino (arduino)

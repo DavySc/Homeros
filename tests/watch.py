@@ -3,7 +3,8 @@
 a pty: the first edit after it warns W11, as Neovim's buf_check_timestamp()
 does, for a file given at start and for one opened from the start screen
 (Find File), which buf_load watches the same way.  The loss this catches (no fd
-watched, so nothing reads the change) passed every other check.
+watched, so nothing reads the change) passed every other check.  The file
+manager's buffer shows a file made in its directory.
 usage: watch.py HOMEROS_BINARY; exit 1 on failure"""
 import os, signal, sys, tempfile
 from ptyrun import spawn, drain
@@ -30,4 +31,19 @@ for how, name, args, keys in (("given at start", "a.txt", ["a.txt"], []), ("open
     ok = b"W11" in out
     print("watch: a file %s, changed outside while idle: the next edit %s W11" % (how, "warns" if ok else "does NOT warn"))
     bad += not ok
+# the file manager's buffer (SPC e) on a directory no open file watches:
+# a file made there while idle shows (oil's watch_for_changes)
+os.environ["XDG_STATE_HOME"] = os.environ["XDG_DATA_HOME"] = os.path.join(d, "oil.state")
+os.makedirs("oil"); os.chdir("oil")
+pid, fd = spawn([binary, "-t"])
+for k in [b" ", b"e"]:
+    os.write(fd, k)
+    drain(fd, 0.5)
+open("zqnew.txt", "w").close()
+out = drain(fd, 1.0)
+os.kill(pid, signal.SIGKILL)
+os.waitpid(pid, 0)
+ok = b"zqnew.txt" in out
+print("watch: a file made in the file manager's directory while idle %s" % ("shows" if ok else "does NOT show"))
+bad += not ok
 sys.exit(1 if bad else 0)

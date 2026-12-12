@@ -1,0 +1,342 @@
+/* SPC m m, m g, m b and :CMake (tools.h): Davy's my-nvim, its
+   lua/config/cmake.lua (the project's configure, build and clean, with its
+   build type) and ftplugin/cpp.lua (SPC m m on a file outside a project
+   compiles it alone).  Commands run in :make's buffer (make.c), the
+   project's in its root, so SPC c C runs one again and the errors are the
+   quickfix list; my-nvim reads the output once the job ends. */
+#include <dirent.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "tools.h"
+#include "core.h"
+#include "debug.h"
+#include "file.h"
+#include "json.h"
+#include "make.h"
+#include "str.h"
+#include "term.h"
+
+#ifdef _WIN32
+#define EXE ".exe"
+#define PATHSEP ";"
+#else
+#define EXE ""
+#define PATHSEP ":"
+#endif
+
+static const char *const types[] = { "Debug", "RelWithDebInfo", "Release", "MinSizeRel" };
+
+/* The projects seen, each with its build type and the target to run, its
+   name and executable ("" none yet; my-nvim's projects, keyed by root);
+   P[cur] is the one the pickers and a build's end are for */
+static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX]; int type; } *P;
+static size_t np, cur;
+/* the executables of the last configure (M.targets), sorted by name */
+static struct Exe { char name[256], path[PATH_MAX]; } *X;
+static const char **XN;      /* their names, for the picker */
+static size_t nx;
+static int running;          /* the target picker runs its choice (M.run), not only keeps it */
+static int debugs;           /* that run is under the debugger (M.debug) */
+static size_t runp;          /* the project SPC m r builds: its build's end runs its target */
+static char single[PATH_MAX], singledir[PATH_MAX];   /* the file alone's binary and directory (cpp_run) */
+static char args[1024];      /* :CMake run's words after "run", the program's arguments */
+
+/* vim.fn.executable(name): a file of that name in a directory of $PATH */
+static int on_path(const char *name)
+{
+	char f[PATH_MAX];
+	struct stat st;
+	for (const char *p = getenv("PATH"); p && *p; p += *p != 0) {
+		size_t n = strcspn(p, PATHSEP);
+		if (n && snprintf(f, sizeof f, "%.*s/%s" EXE, (int)n, p, name) < (int)sizeof f && !stat(f, &st) && S_ISREG(st.st_mode)) return 1;
+		p += n;
+	}
+	return 0;
+}
+
+/* s quoted for the shell proc_shell runs (fnameescape's job in my-nvim's
+   makeprg): '...' for sh, "..." for cmd.exe, whose paths hold no '"' */
+static void quote(Str *c, const char *s)
+{
+#ifdef _WIN32
+	str_addf(c, " \"%s\"", s);
+#else
+	str_addz(c, " '");
+	for (; *s; s++) *s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);
+	str_addz(c, "'");
+#endif
+}
+
+/* The project of the current buffer (its directory; the current one for a
+   buffer without a name): the topmost directory of the unbroken chain of
+   CMakeLists.txt above it (find_root), into P[cur], made on first use */
+static int project(Editor *e)
+{
+	static const char *const marks[] = { "CMakeLists.txt", NULL }, *const none[] = { NULL };
+	char f[PATH_MAX + 2], r[PATH_MAX], up[PATH_MAX], dir[PATH_MAX];
+	if (!getcwd(f, PATH_MAX)) strcpy(f, "/");
+	strcat(f, "/.");   /* a name in the current directory (tools_pick's) */
+	if (file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;
+	while (!file_root(r, marks, up) && (file_root(r, none, dir), !strcmp(up, dir))) strcpy(r, up);
+	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}
+	if (cur == np) {
+		struct Proj *q = realloc(P, (np + 1) * sizeof *P);
+		if (!q) return -1;
+		P = q;
+		memset(&P[np], 0, sizeof *P);
+		strcpy(P[np++].root, r);
+	}
+	return 0;
+}
+
+/* No build directory yet: no CMakeCache.txt in it */
+static int fresh(void)
+{
+	char f[PATH_MAX + 32];
+	struct stat st;
+	snprintf(f, sizeof f, "%s/build/CMakeCache.txt", P[cur].root);
+	return stat(f, &st) != 0;
+}
+
+/* M.configure: the build directory's compile_commands.json is the one
+   clangd finds (it looks in build/ above each file), so it is not linked
+   to the root; a generator only for a new build directory (no cache), as
+   re-giving one is an error */
+static void configure(Editor *e, Str *c)
+{
+	/* the codemodel reply asked for, which the configure writes */
+	char q[PATH_MAX + 64];
+	snprintf(q, sizeof q, "%s/build/.cmake/api/v1/query/codemodel-v2", P[cur].root);
+	file_mkdirs(q);
+	FILE *f = fopen(q, "w");
+	if (f) fclose(f);
+	P[cur].target[0] = 0;   /* the target list may have changed */
+	int n = fresh();
+	str_addf(c, "cmake -S . -B build -DCMAKE_BUILD_TYPE=%s -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", types[P[cur].type]);
+	if (n && on_path("ninja")) str_addz(c, " -G Ninja");
+#ifdef _WIN32
+	/* Visual Studio's generators write no compile_commands.json */
+	else if (n) core_msg(e, "cmake: ninja not found; clangd needs it for compile_commands.json (winget install Ninja-build.Ninja)");
+#endif
+	(void)e;
+}
+
+/* c run in the project's root, or the file's command (root NULL) where
+   the editor is; done once it succeeds */
+static int run(Editor *e, Str *c, const char *root, void (*done)(Editor *e))
+{
+	int r = c->s ? make_run(e, c->s, root, done) : -1;
+	str_free(c);
+	return r;
+}
+
+/* The picker's choice (M.select_build_type): configure again with it */
+static void typed(Editor *e, int i)
+{
+	Str c = { 0 };
+	P[cur].type = i;
+	configure(e, &c);
+	run(e, &c, P[cur].root, NULL);
+}
+
+/* ftplugin/cpp.lua's makeprg: file f alone, by the first compiler on
+   $PATH, into a binary out of the tree named as scratch_binary() names it,
+   f's name and 8 hex digits of a hash of its whole path (FNV-1a here,
+   SHA-256's first 8 there): no path separator, % or length limit to meet */
+static int alone(Editor *e, const char *f, void (*done)(Editor *e))
+{
+	size_t n = strlen(f);
+	int c = n > 2 && !strcmp(f + n - 2, ".c"), i = 0;
+	const char *const *k = c ? (const char *const[]){ "gcc", "clang", "cl" } : (const char *const[]){ "g++", "clang++", "cl" };
+	while (i < 3 && !on_path(k[i])) i++;
+	size_t dn = n, x = n;
+	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
+	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
+	unsigned h = str_hash(STR_HASH0, f, n);
+	char out[PATH_MAX], name[300];
+	snprintf(name, sizeof name, "/cpp/%.*s-%08x" EXE, (int)(x > dn ? x - 1 - dn : n - dn) < 200 ? (int)(x > dn ? x - 1 - dn : n - dn) : 200, f + dn, h);
+	file_stdpath(out, sizeof out, 1, name);
+	file_mkdirs(out);
+	snprintf(single, sizeof single, "%s", out);
+	snprintf(singledir, sizeof singledir, "%.*s", (int)(dn > 1 ? dn - 1 : dn), f);
+	Str s = { 0 };
+	str_addz(&s, k[i % 3]);
+	if (i == 2) {
+		str_addz(&s, c ? " /nologo /std:clatest /W4 /Zi /EHsc" : " /nologo /std:c++latest /W4 /Zi /EHsc");
+		quote(&s, f);
+		str_addf(&s, " \"/Fe:%s\" \"/Fo:%s.obj\" \"/Fd:%s.pdb\"", out, out, out);
+	} else {
+		str_addz(&s, c ? " -std=c23 -Wall -Wextra -g" : " -std=c++23 -Wall -Wextra -g");
+		quote(&s, f);
+		str_addz(&s, " -o");
+		quote(&s, out);
+	}
+	return run(e, &s, NULL, done);
+}
+
+/* program exe started in dir on a pseudo-terminal of its own (snacks'
+   terminal.open), args its arguments, split at blanks as :CMake's fargs */
+static void exec(Editor *e, const char *dir, const char *exe)
+{
+	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
+		Str c = { 0 };
+		quote(&c, exe);
+		str_addf(&c, " %s", args);
+		if (c.s) debug_start(e, c.s + 1);
+		str_free(&c);
+		return;
+	}
+	char a[sizeof args], *argv[64] = { (char *)exe };
+	int n = 1;
+	strcpy(a, args);
+	for (char *t = strtok(a, " \t"); t && n < 63; t = strtok(NULL, " \t")) argv[n++] = t;
+	argv[n] = NULL;
+	if (term_run(e, argv, dir)) core_msg(e, "cmake: cannot start %s", exe);
+}
+
+static void ran(Editor *e) { exec(e, singledir, single); }
+
+/* A file of the File API reply in dir, parsed: 0, or -1 */
+typedef struct { char *s; Jtok *t; int cap; } Js;
+static int load(Js *j, const char *dir, const char *name)
+{
+	char f[2 * PATH_MAX];
+	size_t n;
+	FileId id;
+	free(j->s);
+	j->s = NULL;
+	snprintf(f, sizeof f, "%s/%s", dir, name);
+	return file_load(f, &j->s, &n, &id) || json_parse(j->s, n, &j->t, &j->cap) < 1 ? -1 : 0;
+}
+
+/* member key of object o of j, a string, into v (n bytes); "" if it is not one */
+static const char *get(const Js *j, int o, const char *key, char *v, size_t n)
+{
+	int i = json_get(j->s, j->t, o, key);
+	*v = 0;
+	if (i >= 0 && j->t[i].type == 's' && j->t[i].z - j->t[i].a < n) json_str(j->s, j->t, i, v);
+	return v;
+}
+
+static int byname(const void *a, const void *b) { return strcmp(((const struct Exe *)a)->name, ((const struct Exe *)b)->name); }
+
+/* M.targets: the executables CMake's File API reply names, from its newest
+   index-*.json through the codemodel to each target; with a multi-config
+   generator only the build type's configuration */
+static void targets(void)
+{
+	static Js a, b, c;
+	char reply[PATH_MAX + 64], idx[256] = "", v[PATH_MAX];
+	snprintf(reply, sizeof reply, "%s/build/.cmake/api/v1/reply", P[cur].root);
+	nx = 0;
+	DIR *d = opendir(reply);
+	for (struct dirent *de; d && (de = readdir(d)); )
+		if (!strncmp(de->d_name, "index-", 6) && strlen(de->d_name) < sizeof idx && strcmp(de->d_name, idx) > 0) strcpy(idx, de->d_name);
+	if (d) closedir(d);
+	if (!*idx || load(&a, reply, idx)) return;
+	int o = json_get(a.s, a.t, 0, "objects"), i = -1, cs;
+	for (int k = 0; (i = json_at(a.t, o, k)) >= 0 && strcmp(get(&a, i, "kind", v, sizeof v), "codemodel"); k++) {}
+	if (i < 0 || load(&b, reply, get(&a, i, "jsonFile", v, sizeof v)) || (cs = json_get(b.s, b.t, 0, "configurations")) < 0) return;
+	for (int k = 0, cfg; (cfg = json_at(b.t, cs, k)) >= 0; k++) {
+		if (b.t[cs].n > 1 && strcmp(get(&b, cfg, "name", v, sizeof v), types[P[cur].type])) continue;
+		int ts = json_get(b.s, b.t, cfg, "targets");
+		for (int m = 0, r; (r = json_at(b.t, ts, m)) >= 0; m++) {
+			if (load(&c, reply, get(&b, r, "jsonFile", v, sizeof v)) || strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")) continue;
+			int art = json_at(c.t, json_get(c.s, c.t, 0, "artifacts"), 0);
+			char name[256];
+			if (!*get(&c, 0, "name", name, sizeof name) || !*get(&c, art, "path", v, sizeof v)) continue;
+			size_t x = 0;
+			while (x < nx && strcmp(X[x].name, name)) x++;
+			if (x < nx) continue;
+			struct Exe *q = realloc(X, (nx + 1) * sizeof *X);
+			const char **qn = realloc(XN, (nx + 1) * sizeof *XN);
+			if (q) X = q;
+			if (qn) XN = qn;
+			if (!q || !qn) return;
+			strcpy(X[nx].name, name);
+			if (path_abs(v)) snprintf(X[nx++].path, sizeof X->path, "%s", v);   /* outside build/, e.g. CMAKE_RUNTIME_OUTPUT_DIRECTORY */
+			else snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
+		}
+	}
+	qsort(X, nx, sizeof *X, byname);
+	for (size_t x = 0; x < nx; x++) XN[x] = X[x].name;
+}
+
+/* The target kept (M.with_target): run (running) or only said */
+static void use(Editor *e)
+{
+	struct stat st;
+	if (!running) core_msg(e, "cmake: target %s", P[cur].target);
+	else if (stat(P[cur].exe, &st)) core_msg(e, "cmake: %s does not exist", P[cur].exe);
+	else exec(e, P[cur].root, P[cur].exe);
+}
+
+static void picked(Editor *e, int i)
+{
+	snprintf(P[cur].target, sizeof P->target, "%s", X[i].name);
+	snprintf(P[cur].exe, sizeof P->exe, "%s", X[i].path);
+	use(e);
+}
+
+/* M.with_target: the target kept, the only one, or the one picked */
+static void with_target(Editor *e)
+{
+	if (*P[cur].target) { use(e); return; }
+	targets();
+	if (!nx) core_msg(e, "cmake: no executable targets (run :CMake configure)");
+	else if (nx == 1) picked(e, 0);
+	else tools_select(e, "CMake target", XN, (int)nx, picked);
+}
+
+/* SPC m r's build ended with 0: its own project's target, whatever
+   project was looked up since (MakeRun.tla) */
+static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
+
+int tools_cmake(Editor *e, int key, const char *cmd)
+{
+	char sub[16] = "";
+	const char *rest = "";
+	if (!key) {   /* :CMake's first word; the rest the program's arguments */
+		cmd += strspn(cmd, " \t");
+		size_t n = strcspn(cmd, " \t");
+		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
+		rest = cmd + n + strspn(cmd + n, " \t");
+		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : "type");
+	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
+	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
+	if (project(e)) {
+		/* the keys only, in a C or C++ buffer: the file alone; cpp_run
+		   writes it first, then compiles it, then runs it where it is (or
+		   debugs it: my-nvim's debug takes the binary :make built) */
+		if (key && (key == 'm' || r) && e->buf->path) {
+			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+			return alone(e, e->buf->full, r ? ran : NULL);
+		}
+		core_msg(e, "cmake: no CMakeLists.txt above this buffer");
+		return -1;
+	}
+	if (!*sub) strcpy(sub, "build");
+	const char *t = types[P[cur].type];
+	Str c = { 0 };
+	if (!strcmp(sub, "type")) return tools_select(e, "CMake build type", types, 4, typed);
+	if (!strcmp(sub, "info")) {
+		core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
+		return 0;
+	}
+	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
+	if (!strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
+	int ts = !strcmp(sub, "test");
+	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) { core_msg(e, "cmake: unknown subcommand '%s'", sub); return -1; }
+	/* M.build: configure first without a cache */
+	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
+	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
+	/* test: then CTest, the rest of cmd its arguments (Visual Studio's Run All Tests) */
+	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);
+	runp = cur;
+	return run(e, &c, P[cur].root, r ? built : NULL);
+}

@@ -6,6 +6,7 @@
 #ifndef TOOLS_OIL_H
 #define TOOLS_OIL_H
 #include <stddef.h>
+#include "grid.h"
 
 enum { OIL_DIR = 'd', OIL_FILE = 'f', OIL_LINK = 'l' };
 enum { OIL_CREATE = 'c', OIL_DELETE = 'd', OIL_MOVE = 'm', OIL_COPY = 'y' };
@@ -37,6 +38,15 @@ typedef struct { const char *msg; int buf; long line; } OilError;
 int  oil_actions(int nbuf, const char *const *dirs, const char *const *text, const size_t *len,
                  OilAction **out, OilError **err, int *nerr);
 void oil_free(OilAction *a, int n);
+
+/* The picker's finder when no fd or rg is there: the files and links
+   under root (a path of the system's) that fd lists, but no ignore files,
+   by their path below it.  oil_walk calls fn for each of the next n
+   entries: 1 more to come, 0 done.  NULL: root cannot be read. */
+typedef struct OilWalk OilWalk;
+OilWalk *oil_walk_open(const char *root);
+int  oil_walk(OilWalk *w, int n, void (*fn)(const char *s, size_t n));
+void oil_walk_close(OilWalk *w);   /* NULL too */
 /* Runs the actions on the files in order (oil's process_actions), and
    makes each in the cache; stops at the first that fails.  NULL when all
    are done, else the error as oil words it ("EEXIST: file already exists:
@@ -47,6 +57,13 @@ const char *oil_errname(int e);
 /* The path of a buffer (a file, or a directory ending in '/') after move
    a, in place: 1 if it moved (util.update_moved_buffers). */
 int  oil_follow(const OilAction *a, char *path, size_t cap);
+/* parse_line's start of line l (n bytes): its id (Lua's tonumber,
+   saturated) and in *name where the name starts, past "/<id> " and the
+   icon column; -1 no id (a new entry), -2 a malformed id, -3 no icon. */
+long oil_head(const char *l, size_t n, size_t *name);
+/* The float asking to confirm a save's actions, over the windows. */
+struct Editor;
+void oil_draw(struct Editor *e, Grid *g);
 /* Forgets every entry (cache.clear_everything). */
 void oil_reset(void);
 #endif

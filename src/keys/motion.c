@@ -3,6 +3,8 @@
    searchc(), current_*()), on the positions of buf.c. */
 #include <string.h>
 #include "k.h"
+#include "racket.h"
+#include "uni.h"
 
 /* utf_class() (mbyte.c) for characters above Latin-1: the intervals where
    it is not 2 (a word character), generated from nvim 0.12's charclass()
@@ -12,12 +14,36 @@ static const struct { unsigned first, last, cls; } classes[] = {
 #include "class.inc"
 };
 
-/* cls() with 'iskeyword' @,48-57,_,192-255 below 0x100 */
+/* 'lisp': on in a Racket buffer, as Neovim's indent/racket.vim sets it */
+int lisp(void) { return racket_buf(B); }
+/* FEATURES' 4; a Racket buffer 2, as ftplugin/racket.vim sets (Davy, 2026-12-02) */
+long sw(void) { return lisp() ? 2 : 4; }
+
+/* get_leader_len() of s[0, n) with Racket's 'comments' :;;;;,:;;;,:;;,:;
+   (no flags: one part, no nesting): its indent, up to four ;, and with
+   space the white space after them; 0 without a leader */
+long lisp_leader(const char *s, long n, int space)
+{
+	long i = 0, k;
+	while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+	for (k = i; k < n && k - i < 4 && s[k] == ';'; k++) {}
+	if (k == i) return 0;
+	while (space && k < n && (s[k] == ' ' || s[k] == '\t')) k++;
+	return k;
+}
+
+/* cls() with 'iskeyword' below 0x100: @,48-57,_,192-255 ('@' adds µ), or
+   in a Racket buffer ftplugin/racket.vim's @,!,#-',*-:,<-Z,a-z,~,_,94,
+   which leaves out × and ÷, plus the - 'lisp' adds */
 int cls_of(int c)
 {
 	if (c == ' ' || c == '\t' || c == 0 || c == 0xa0) return 0;
-	if (c < 0x100)
-		return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c >= 0xc0 ? 2 : 1;
+	if (c < 0x100) {
+		int w = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == 0xb5 || c >= 0xc0;
+		/* Racket's 'iskeyword' differs only for these, so only they ask */
+		if ((w ? c == 0xd7 || c == 0xf7 : c > ' ' && c < 0x7f && !strchr("\"();[\\]`{|}", c)) && lisp()) w = !w;
+		return w ? 2 : 1;
+	}
 	int bot = 0, top = (int)(sizeof classes / sizeof *classes) - 1;
 	while (top >= bot) {
 		int mid = (bot + top) / 2;
@@ -41,11 +67,26 @@ static int cls(void)
 
 static int cursor_lineempty(void) { return W->col == 0 && lineempty((long)W->line); }
 
-int fwd_word(long count, int bigword, int eol)
+/* the word motions start without coladd */
+static void words(int bigword)
 {
 	cls_bigword = bigword;
 	setcur((Pos){ (long)W->line, (long)W->col, 0 });
+}
+
+/* fwd_word() and end_word() in a closed fold: from its last line's last
+   character */
+static void fold_last(void)
+{
+	long l = (long)W->line;
+	if (has_folding(l, NULL, &l)) W->line = (size_t)l, coladvance(MAXCOL);
+}
+
+int fwd_word(long count, int bigword, int eol)
+{
+	words(bigword);
 	while (--count >= 0) {
+		fold_last();
 		int sclass = cls(), last_line = (long)W->line + 1 == nlines();
 		int i = inc_cursor();
 		if (i == -1 || (i >= 1 && last_line)) return 0;
@@ -73,9 +114,11 @@ static int skip_chars(int cclass, int dir)
 
 int bck_word(long count, int bigword, int stop)
 {
-	cls_bigword = bigword;
-	setcur((Pos){ (long)W->line, (long)W->col, 0 });
+	words(bigword);
 	while (--count >= 0) {
+		/* in closed folds: from their first line's start */
+		long l = (long)W->line;
+		if (has_folding(l, &l, NULL)) W->line = (size_t)l, W->col = 0;
 		int sclass = cls();
 		if (dec_cursor() == -1) return 0;
 		if (!stop || sclass == cls() || sclass == 0) {
@@ -94,9 +137,9 @@ finished:
 
 int end_word(long count, int bigword, int stop, int empty)
 {
-	cls_bigword = bigword;
-	setcur((Pos){ (long)W->line, (long)W->col, 0 });
+	words(bigword);
 	while (--count >= 0) {
+		fold_last();
 		int sclass = cls();
 		if (inc_cursor() == -1) return 0;
 		if (cls() == sclass && sclass != 0) {
@@ -117,8 +160,7 @@ finished:
 
 int bckend_word(long count, int bigword, int eol)
 {
-	cls_bigword = bigword;
-	setcur((Pos){ (long)W->line, (long)W->col, 0 });
+	words(bigword);
 	while (--count >= 0) {
 		int i, sclass = cls();
 		if ((i = dec_cursor()) == -1) return 0;
@@ -248,7 +290,12 @@ int findpar(int *pincl, int dir, long count, int what, int both)
 		int did_skip = 0;
 		for (int first = 1;; first = 0) {
 			if (*ml_get(curr)) did_skip = 1;
+			/* a closed fold is skipped whole, first */
+			long a, b;
+			int skipped = first && has_folding(curr, &a, &b);
+			if (skipped) curr = (dir > 0 ? b : a) + dir;
 			if (!first && did_skip && startPS(curr, what, both)) break;
+			if (skipped) curr -= dir;
 			if ((curr += dir) < 0 || curr >= nlines()) {
 				if (count) return 0;
 				curr -= dir;
@@ -300,10 +347,63 @@ static int check_prevcol(const char *linep, long col, int ch, long *prevcol)
 	return col >= 0 && (unsigned char)linep[col] == ch;
 }
 
-/* check_linecomment(): where a "//" comment starts, outside a string */
+/* skip_string() (indent_c.c): past C's character and string literals,
+   concatenated ones too, and raw strings R"d(...)d" */
+static const char *skip_string(const char *p)
+{
+	for (;; p++) {
+		if (p[0] == '\'') {
+			if (p[1] == 0) break;
+			int i = 2;
+			if (p[1] == '\\' && p[2] != 0) {
+				i++;
+				while (p[i - 1] >= '0' && p[i - 1] <= '9') i++;
+			}
+			if (p[i - 1] != 0 && p[i] == '\'') { p += i; continue; }
+		} else if (p[0] == '"') {
+			for (++p; p[0]; p++) {
+				if (p[0] == '\\' && p[1] != 0) p++;
+				else if (p[0] == '"') break;
+			}
+			if (p[0] == '"') continue;
+		} else if (p[0] == 'R' && p[1] == '"') {
+			const char *delim = p + 2, *paren = strchr(delim, '(');
+			if (paren) {
+				size_t n = (size_t)(paren - delim);
+				for (p += 3; *p; p++)
+					if (p[0] == ')' && !strncmp(p + 1, delim, n) && p[n + 1] == '"') { p += n + 1; break; }
+				if (p[0] == '"') continue;
+			}
+		}
+		break;
+	}
+	if (!*p) --p;
+	return p;
+}
+
+/* is_pos_in_string() (indent_c.c) */
+static int in_string(const char *line, long col)
+{
+	const char *p;
+	for (p = line; *p && p - line < col; p++) p = skip_string(p);
+	return p - line > col;
+}
+
+/* check_linecomment(): where a "//" comment, or with 'lisp' a ";" one,
+   starts outside a string */
 static long check_linecomment(const char *line)
 {
 	const char *p = line;
+	if (lisp()) {
+		int in_str = 0;
+		for (p = strchr(p, ';') ? strpbrk(p, "\";") : NULL; p; p = strpbrk(p + 1, "\";")) {
+			if (*p == '"') {
+				if (in_str) { if (p[-1] != '\\') in_str = 0; }
+				else if (p == line || (p - line >= 2 && p[-1] != '\\' && p[-2] != '#')) in_str = 1;
+			} else if (!in_str && (p - line < 2 || (p[-1] != '\\' && p[-2] != '#')) && !in_string(line, p - line)) break;
+		}
+		return p ? (long)(p - line) : MAXCOL;
+	}
 	while ((p = strchr(p, '/')) != NULL) {
 		if (p[1] == '/' && (p == line || p[-1] != '*' || p[1] != '*')) {
 			/* an odd number of double quotes before it: inside a string */
@@ -411,27 +511,34 @@ ok_line:
 		}
 	}
 	int do_quotes = -1, at_start = 0, start_in_quotes = -1;
-	if (backwards && comment_dir) comment_col = check_linecomment(linep);
+	/* with 'lisp' a ";" comment is skipped, unless the search starts in
+	   it, which it then does not leave */
+	int lsp = lisp(), lispcomm = 0;
+	if ((backwards && comment_dir) || lsp) comment_col = check_linecomment(linep);
+	if (lsp && comment_col != MAXCOL && pos.col > comment_col) lispcomm = 1;
 	for (;;) {
 		if (backwards) {
+			if (lispcomm && pos.col < comment_col) break;
 			if (pos.col == 0) {
 				if (pos.lnum == 0) break;
 				pos.lnum--;
 				linep = ml_get(pos.lnum);
 				pos.col = ml_len(pos.lnum);
 				do_quotes = -1;
-				if (comment_dir) comment_col = check_linecomment(linep);
+				if (comment_dir || lsp) comment_col = check_linecomment(linep);
+				if (lsp && comment_col != MAXCOL) pos.col = comment_col;
 			} else {
 				pos.col--;
 				pos.col = head(linep, pos.col);
 			}
 		} else {
-			if (linep[pos.col] == 0) {
-				if (pos.lnum + 1 == nlines()) break;
+			if (linep[pos.col] == 0 || (lsp && comment_col != MAXCOL && pos.col == comment_col)) {
+				if (pos.lnum + 1 == nlines() || lispcomm) break;
 				pos.lnum++;
 				linep = ml_get(pos.lnum);
 				pos.col = 0;
 				do_quotes = -1;
+				if (lsp) comment_col = check_linecomment(linep);
 			} else pos.col += clen(linep, ml_len(pos.lnum), pos.col);
 		}
 		if (pos.col == 0 && (flags & FM_BLOCKSTOP) && (linep[0] == '{' || linep[0] == '}')) {
@@ -516,6 +623,9 @@ ok_line:
 			}
 			/* fallthrough */
 		default:
+			/* with 'lisp', #\( and the like are characters */
+			if (lsp && strchr("(){}[]", c) && pos.col > 1 && check_prevcol(linep, pos.col, '\\', NULL)
+			    && check_prevcol(linep, pos.col - 1, '#', NULL)) break;
 			if ((!inquote || start_in_quotes == 1) && (c == initc || c == findc)) {
 				int bslcnt = 0;
 				for (long col = pos.col; check_prevcol(linep, col, '\\', &col);) bslcnt++;
@@ -534,6 +644,120 @@ ok_line:
 found:
 	*out = pos;
 	return 1;
+}
+
+/* 'lispwords' in a Racket buffer: Neovim's default and indent/racket.vim's
+   additions (if taken out), comma-terminated */
+static const char lispwords[] =
+	"defun,define,defmacro,set!,lambda,case,let,flet,let*,letrec,do,do*,define-syntax,let-syntax,"
+	"letrec-syntax,destructuring-bind,defpackage,defparameter,defstruct,deftype,defvar,"
+	"do-all-symbols,do-external-symbols,do-symbols,dolist,dotimes,ecase,etypecase,eval-when,labels,"
+	"macrolet,multiple-value-bind,multiple-value-call,multiple-value-prog1,multiple-value-setq,"
+	"prog1,progv,typecase,unless,unwind-protect,when,with-input-from-string,with-open-file,"
+	"with-open-stream,with-output-to-string,with-package-iterator,define-condition,handler-bind,"
+	"handler-case,restart-bind,restart-case,with-simple-restart,store-value,use-value,"
+	"muffle-warning,abort,continue,with-slots,with-slots*,with-accessors,with-accessors*,defclass,"
+	"defmethod,print-unreadable-object,module,module*,module+,parameterize,parameterize*,"
+	"let-values,let*-values,letrec-values,local,splicing-let,splicing-letrec,splicing-let-values,"
+	"splicing-letrec-values,splicing-local,splicing-parameterize,define/contract,λ,with-handlers,"
+	"define-values,opt-lambda,case-lambda,syntax-rules,with-syntax,syntax-case,syntax-parse,"
+	"define-for-syntax,define-syntax-parser,define-syntax-parse-rule,define-syntax-class,"
+	"define-splicing-syntax-class,syntax/loc,quasisyntax/loc,define-syntax-parameter,"
+	"syntax-parameterize,define-signature,unit,unit/sig,compund-unit/sig,"
+	"define-values/invoke-unit/sig,define-opt/c,define-syntax-rule,define-test-suite,test-case,"
+	"struct,with-input-from-file,with-output-to-file,begin,begin0,place,cond,class,class*,mixin,"
+	"interface,class/derived,define/public,define/pubment,define/public-final,define/override,"
+	"define/overment,define/override-final,define/augment,define/augride,define/augment-final,"
+	"define/private,fresh,run,run*,project,conde,condu,for,for/list,for/fold,for*,for*/list,"
+	"for*/fold,for/or,for/and,for*/or,for*/and,for/hash,for/hasheq,for/hasheqv,for/sum,"
+	"for/flvector,for*/flvector,for/vector,for*/vector,for/fxvector,for*/fxvector,for*/sum,"
+	"for*/hash,for*/hasheq,for*/hasheqv,for/async,for/set,for*/set,for/first,for*/first,for/last,"
+	"for*/last,for/stream,for*/stream,for/lists,for*/lists,match,match*,match/values,define/match,"
+	"match-lambda,match-lambda*,match-lambda**,match-let,match-let*,match-let-values,"
+	"match-let*-values,match-letrec,match-define,match-define-values,let/cc,let/ec,define-flow,"
+	"define-switch,flow-lambda,switch-lambda,on,switch,π,λ01,define-qi-syntax,"
+	"define-qi-syntax-parser,define-qi-syntax-rule,if-view,case-view,cond-view,list-view,dyn-view,"
+	"case/dep,define/obs,define-simple-check,define-binary-check,define-check,with-check-info,";
+
+/* lisp_match(): p starts with one of 'lispwords', then white space or the
+   end of the line */
+static int lisp_match(const char *p)
+{
+	for (const char *w = lispwords, *e; *w; w = e + 1) {
+		e = strchr(w, ',');
+		size_t n = (size_t)(e - w);
+		if (!strncmp(w, p, n) && (p[n] == ' ' || p[n] == '\t' || p[n] == 0)) return 1;
+	}
+	return 0;
+}
+
+/* the cells the character at s[i] takes at screen column v, as
+   win_charsize() without 'wrap': a byte inside a character, where
+   get_lisp_indent() can step, is an illegal one (4) */
+static long charsize(const char *s, long n, long i, long v)
+{
+	unsigned char c = (unsigned char)s[i];
+	return c == '\t' ? 8 - v % 8 : c < 0x20 || c == 0x7f ? 2 : uni_width((const unsigned char *)s, (size_t)n, (size_t)i);
+}
+
+/* get_lisp_indent() (indent.c): the indent 'lisp' gives line l, from the
+   innermost ( or [ open before it.  Its quirks are kept: it walks as many
+   characters as that bracket's byte column, so a multibyte character
+   before it moves the result, and it ignores strings spanning lines. */
+long get_lisp_indent(long l)
+{
+	Pos real = cur(), paren, p;
+	setcur((Pos){ l, 0, 0 });
+	int a = findmatch(&paren, '('), b = findmatch(&p, '[');
+	setcur(real);
+	if (b && (!a || !lt(p, paren))) paren = p;
+	if (!a && !b) return 0;
+	/* the indent of the nearest line above at the same bracket depth */
+	int parencount = 0;
+	for (long k = l - 1; k >= paren.lnum; k--) {
+		if (linewhite(k)) continue;
+		for (const char *that = ml_get(k); *that; that++) {
+			if (*that == ';') { while (that[1]) that++; continue; }
+			if (*that == '\\') { if (that[1]) that++; continue; }
+			if (*that == '"' && that[1]) {
+				while (*++that && *that != '"')
+					if (*that == '\\') {
+						if (*++that == 0) break;
+						if (that[1] == 0) { that++; break; }
+					}
+				if (*that == 0) break;
+			}
+			if (*that == '(' || *that == '[') parencount++;
+			else if (*that == ')' || *that == ']') parencount--;
+		}
+		if (parencount == 0) return get_indent(k);
+	}
+	const char *s = ml_get(paren.lnum);
+	long n = ml_len(paren.lnum), i = 0, amount = 0;
+	for (long col = paren.col; i < n && col > 0; col--) { amount += charsize(s, n, i, amount); i += clen(s, n, i); }
+	/* (let ((a 1))   a body under a word of 'lispwords'
+	     (...))       */
+	if ((s[i] == '(' || s[i] == '[') && lisp_match(s + i + 1)) return amount + 2;
+	if (i < n) { i++; amount++; }
+	long firsttry = amount;
+	while (s[i] == ' ' || s[i] == '\t') amount += charsize(s, n, i++, amount);
+	if (!s[i] || s[i] == ';') return amount;
+	/* else under the second element, (f a
+	                                       b) */
+	if (s[i] != '(' && s[i] != '[') firsttry++;
+	if (s[i] != '"' && s[i] != '\'' && s[i] != '#' && (s[i] < '0' || s[i] > '9')) {
+		int quotecount = 0, parens = 0;
+		while (s[i] && (!(s[i] == ' ' || s[i] == '\t') || quotecount || parens)) {
+			if (s[i] == '"') quotecount = !quotecount;
+			if ((s[i] == '(' || s[i] == '[') && !quotecount) parens++;
+			if ((s[i] == ')' || s[i] == ']') && !quotecount) parens--;
+			if (s[i] == '\\' && s[i + 1]) { amount += charsize(s, n, i, amount); i += clen(s, n, i); }
+			amount += charsize(s, n, i, amount);
+			i += clen(s, n, i);
+		}
+	}
+	while (s[i] == ' ' || s[i] == '\t') amount += charsize(s, n, i++, amount);
+	return !s[i] || s[i] == ';' ? firsttry : amount;
 }
 
 /* ---- f t F T ; , ---- */

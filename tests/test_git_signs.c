@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.8 */
 /* Package 17's file-buffer side, on ref/core.c's one buffer: gutter signs
    and SPC h against gitsigns' rule computed here from git diff -U0 (an
    oracle that shares no code with git_sign: it reads git's zero-context
@@ -104,10 +105,14 @@ static void oracle(void)
 static void compare_signs(const char *when)
 {
 	oracle();
+	int any = 0;
 	for (int l = 1; l <= nline; l++) {
 		int got = git_sign(e.buf, (size_t)l - 1), want = owner[l] == -2 ? got : sign[l];
 		if (got != want) { fprintf(stderr, "%s: line %d sign '%c', gitsigns '%c'\n", when, l, got ? got : '.', want ? want : '.'); fails++; }
+		any |= got;
 	}
+	/* git_signs: some line has a sign ('signcolumn' auto) */
+	if (!git_signs(e.buf) != !any) { fprintf(stderr, "%s: git_signs %d, a sign on some line %d\n", when, git_signs(e.buf), !!any); fails++; }
 }
 
 /* the text after hunk h is taken back (side 0: the index's lines replace
@@ -239,7 +244,7 @@ int main(void)
 	Buf never = { 0 };
 	never.nr = 9999;
 	never.path = x;
-	CHECK(!git_branch(&never) && !git_sign(&never, 0));
+	CHECK(!git_branch(&never) && !git_sign(&never, 0) && !git_signs(&never));
 	for (Repo *r = git_repos; r; r = r->next) CHECK(!strstr(r->top, "/other"));
 	/* as the core on reading each file of "homeros f.txt g.txt", before
 	   the first key gives git the editor: both stay attached (attached
@@ -328,12 +333,13 @@ int main(void)
 	   again: the old repository is gone */
 	int signs = 0;
 	for (int l = 0; l <= nline; l++) signs += git_sign(e.buf, (size_t)l) != 0;
-	CHECK(signs > 0);                      /* so the check below can fail */
+	CHECK(signs > 0 && git_signs(e.buf));  /* so the checks below can fail */
 	char *was = e.buf->path;
 	e.buf->path = path;
 	git_attach(e.buf);
 	CHECK(!git_branch(e.buf));
 	for (int l = 0; l <= nline; l++) CHECK(!git_sign(e.buf, (size_t)l));
+	CHECK(!git_signs(e.buf));
 	/* :e of a file not made yet in the repository: its directory's branch */
 	snprintf(path, sizeof path, "%s/new2.txt", repo);
 	git_attach(e.buf);

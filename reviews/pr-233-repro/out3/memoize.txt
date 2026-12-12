@@ -1,0 +1,40 @@
+==== T:set max_parallel_workers_per_gather = 0; set enable_hashjoin = off; set enable_mergejoin = off;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+(SET)
+(SET)
+(SET)
+Completion time: 32 ms
+==== T:select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+Query 1: Total cost 30827.92
+select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000;
+Cost  Est rows  Operator
+  0%         1  select
+  4%         1    Aggregate
+ 41%    509270      Nested Loop (Inner)
+ 54%    509270        Index Scan  hbig.hbig_a
+  0%    509270        Memoize
+  0%         1          Index Only Scan  hbig.hbig_a
+── Messages ────────
+Completion time: 4 ms
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+Query 1: Total cost 30827.92
+select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000;
+Cost  Est rows  Act rows  Operator
+  0%         1            select
+  4%         1         1    Aggregate
+ 41%    509270    495000      Nested Loop (Inner)
+ 54%    509270    499999        Index Scan  hbig.hbig_a
+  0%    499999    499999        Memoize
+  0%       100       100          Index Only Scan  hbig.hbig_a
+── Messages ────────
+Completion time: 220 ms

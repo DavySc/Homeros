@@ -1,0 +1,173 @@
+/* The editor's side (src/debug/debug.c) with the real engine thread, its queues and its wake (CreateEventA, SetEvent,
+   CloseHandle), below the window, on subjects/tour.c (check.sh, step editor; PR 183's review, S4, after its e2e.c).
+   Run in a directory holding Tour.c, Other/Tour.c (another file of that name, not the program's) and tour.exe:
+   1. F9 on Tour.c:12 and :Debug: the stop is there, Locals has pair as Visual Studio's has it and :Watch pair.a its
+      value; F10 to 13, F11 into twice() at 5, Shift+F11 back to 13; F11 into twice() again, Call Stack has twice() over
+      main(), and Enter on main's frame opens Tour.c at 13 with total in Locals; F5 to the end;
+   2. a breakpoint in Other/Tour.c is not one of the program's: it runs to its end;
+   3. the program's source gone from the disk: the stop says "no source" and opens no empty buffer;
+   4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
+   5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in the second, Ctrl+Shift+F10 moves
+      within it, not refused for the first's place.
+   In 1, before F5: Ctrl+F10 (Run To Cursor) and Ctrl+Shift+F10 (Set Next Statement), as the steps there say. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "core.h"
+#include "debug.h"
+#include "keys.h"
+#include "loop.h"
+
+static Editor e;
+static int failed;
+#define WANT(c) ((c) ? (void)0 : (void)(printf("FAIL %s:%d: %s (msg \"%s\", line %zu)\n", __FILE__, __LINE__, #c, e.msg, e.win->line + 1), failed = 1))
+
+/* turns of the loop until the message holds `want` (the engine answers on its own thread: 20 s at most) */
+static void until(const char *want)
+{
+	for (int i = 0; i < 400 && !strstr(e.msg, want); i++) loop_once(50);
+}
+static int buffers(void)
+{
+	int n = 0;
+	for (const Buf *b = e.bufs; b; b = b->next) n++;
+	return n;
+}
+/* the windows' buffer (the one without a file) and turns of the loop until it holds `want` (20 s at most) */
+static int shown(const char *want)
+{
+	static char t[8192];
+	for (int i = 0; i < 400; i++) {
+		for (const Buf *b = e.bufs; b; b = b->next)
+			if (!b->path) t[text_read(b->text, 0, t, sizeof t - 1)] = 0;
+		if (strstr(t, want)) return 1;
+		loop_once(50);
+	}
+	printf("the windows hold:\n%s", t);
+	return 0;
+}
+/* the cursor to line l (from 0), then key, and turns of the loop until the message changes (20 s at most) */
+static void press(int key, size_t l)
+{
+	core_goto(&e, l, 0);
+	e.msg[0] = 'x', e.msg[1] = 0;
+	WANT(debug_key(&e, key));
+	for (int k = 0; k < 400 && e.msg[0] == 'x'; k++) loop_once(50);
+}
+/* the cursor's window to the one of the windows' buffer */
+static void into(void)
+{
+	long k = 1;
+	for (Win *w = e.wins; w && w->buf->path; w = w->next) k++;
+	core_win_goto(&e, 'w', k);
+}
+
+int main(int argc, char **argv)
+{
+	const char *prog = argc > 1 ? argv[1] : ".\\tour.exe";   /* Wine finds it only by its path */
+	if (core_open(&e, "Tour.c")) return 2;
+	/* 1 */
+	core_goto(&e, 11, 0);
+	WANT(debug_key(&e, KEY_F9) && debug_sign(e.buf, 11) == 1);
+	WANT(!debug_start(&e, prog));
+	until("debug: breakpoint");
+	/* Tour.c and the windows' buffer, below it */
+	WANT(e.win->line == 11 && debug_sign(e.buf, 11) == 2 && !strcmp(e.buf->path, "Tour.c") && buffers() == 2);
+	WANT(shown("tour.exe!main() Line 12") && shown("pair") && shown("{1, 'b' (98), 3.0}  Pair"));
+	WANT(!debug_watch(&e, "pair.a + 1") && shown("pair.a + 1  2 ") && !strcmp(e.buf->path, "Tour.c"));
+	static const struct { int key, line; } steps[] = {{KEY_F10, 13}, {KEY_F11, 5}, {KEY_S_F11, 13}, {KEY_F11, 14}, {KEY_F11, 5}};
+	for (int i = 0; i < 5; i++) {
+		e.msg[0] = 'x', e.msg[1] = 0;
+		WANT(debug_key(&e, steps[i].key));
+		for (int k = 0; k < 400 && e.msg[0] == 'x'; k++) loop_once(50);
+		WANT(e.win->line + 1 == (size_t)steps[i].line && debug_sign(e.buf, e.win->line) == 2);
+	}
+	/* in twice(), called from line 13: Switch To Frame main, from the Call Stack's second line */
+	WANT(shown("tour.exe!twice() Line 5\n  tour.exe!main() Line 14"));
+	into();
+	core_goto(&e, 2, 0);
+	WANT(debug_key(&e, KEY_ENTER) && e.buf->path && !strcmp(e.buf->path, "Tour.c") && e.win->line == 13 && debug_sign(e.buf, 13) == 2);
+	WANT(shown("\xe2\x86\x92 tour.exe!main() Line 14") && shown("total"));
+	/* Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: none in a file not the program's, no move out of
+	   twice(); on to line 16, back to 13 without running it, onto a breakpoint, which F10 then leaves, and back, and on to
+	   the breakpoint, which says so; onto another, from which F5 runs to the end */
+	WANT(!core_edit_file(&e, "Other/Tour.c", 0));
+	press(KEY_C_F10, 11);
+	WANT(strstr(e.msg, "no code at this line"));
+	WANT(!core_edit_file(&e, "Tour.c", 0));
+	press(KEY_CS_F10, 15);
+	WANT(strstr(e.msg, "within the current function"));
+	press(KEY_CS_F10, 4);   /* the line it stands on: it stays, twice()'s frame shown */
+	WANT(!e.msg[0] && e.win->line == 4 && shown("\xe2\x86\x92 tour.exe!twice() Line 5"));
+	press(KEY_C_F10, 15);
+	WANT(!e.msg[0] && e.win->line == 15 && debug_sign(e.buf, 15) == 2 && shown("tour.exe!main() Line 16"));
+	press(KEY_CS_F10, 12);
+	WANT(!e.msg[0] && e.win->line == 12 && debug_sign(e.buf, 12) == 2 && shown("tour.exe!main() Line 13"));
+	press(KEY_F10, 12);
+	WANT(e.win->line == 13);
+	core_goto(&e, 15, 0);
+	WANT(debug_key(&e, KEY_F9));
+	press(KEY_CS_F10, 15);
+	WANT(!e.msg[0] && e.win->line == 15 && debug_sign(e.buf, 15) == 2);
+	press(KEY_F10, 15);
+	WANT(!e.msg[0] && e.win->line == 16);
+	press(KEY_CS_F10, 12);
+	press(KEY_C_F10, 15);
+	WANT(strstr(e.msg, "breakpoint") && e.win->line == 15);
+	core_goto(&e, 15, 0);
+	WANT(debug_key(&e, KEY_F9));
+	core_goto(&e, 12, 0);
+	WANT(debug_key(&e, KEY_F9));
+	press(KEY_CS_F10, 12);
+	WANT(!e.msg[0] && e.win->line == 12);
+	WANT(debug_key(&e, KEY_F5));
+	until("ended with code");
+	for (int i = 0; i < 400 && debug_key(&e, KEY_F10); i++) loop_once(50);   /* the session's end comes after the message */
+	WANT(!debug_key(&e, KEY_F10) && debug_sign(e.buf, 11) == 1);
+	core_goto(&e, 12, 0);
+	WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, 12));
+	/* 2 */
+	core_goto(&e, 11, 0);
+	WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, 11));
+	WANT(!core_edit_file(&e, "Other/Tour.c", 0));
+	core_goto(&e, 11, 0);
+	WANT(debug_key(&e, KEY_F9));
+	WANT(!debug_start(&e, prog));
+	until("debug: the program ended");
+	WANT(!strcmp(e.buf->path, "Other/Tour.c"));
+	for (int i = 0; i < 400 && debug_key(&e, KEY_F10); i++) loop_once(50);
+	WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, 11));
+	/* 3 */
+	WANT(!core_edit_file(&e, "Tour.c", 0));
+	core_goto(&e, 11, 0);
+	WANT(debug_key(&e, KEY_F9));
+	WANT(!rename("Tour.c", "Tour.away"));
+	WANT(!core_edit_file(&e, "Other/Tour.c", 0));
+	int n = buffers();
+	WANT(!debug_start(&e, prog));
+	until("no source");
+	WANT(!strcmp(e.buf->path, "Other/Tour.c") && buffers() == n);
+	WANT(!rename("Tour.away", "Tour.c"));
+	/* 4 */
+	WANT(debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
+	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
+	WANT(!debug_key(&e, KEY_F5));
+	/* 5 */
+	WANT(!core_edit_file(&e, "Tmpl.cpp", 0));
+	core_goto(&e, 3, 0);
+	WANT(debug_key(&e, KEY_F9));
+	WANT(!debug_start(&e, ".\\tmpl.exe"));
+	until("debug: breakpoint");
+	e.msg[0] = 0;
+	WANT(debug_key(&e, KEY_F5));
+	until("debug: breakpoint");   /* in twice<long long> */
+	press(KEY_CS_F10, 4);
+	WANT(!e.msg[0] && e.win->line == 4);
+	press(KEY_CS_F10, 3);
+	WANT(!e.msg[0] && e.win->line == 3);
+	WANT(debug_key(&e, KEY_S_F5));
+	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
+	if (failed) return 1;
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in a template's second instance\n");
+	return 0;
+}

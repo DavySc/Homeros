@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core_int.h"
+#include "fold.h"
+#include "sql.h"
 
 enum { WM = 1, STATUS = 1 };   /* winminheight, winminwidth */
 /* Neovim has a function for each direction (frame_setheight(),
@@ -363,6 +365,8 @@ static void win_copy_view(Win *n, const Win *o)
 	n->alt = o->alt;
 	n->line = o->line; n->col = o->col; n->want = o->want;
 	n->top = o->top; n->left = o->left;
+	fold_free(n->fold);   /* SPC 5 m copies over a split's own copy */
+	n->fold = o->fold ? fold_dup(o->fold, n) : NULL;   /* copyFoldingState() */
 	n->wrap = o->wrap;
 	n->conceal = o->conceal;   /* win_copy_options() */
 	memcpy(n->jump, o->jump, (size_t)o->njump * sizeof o->jump[0]);   /* copy_jumplist() */
@@ -435,7 +439,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 	if (!cur->parent || cur->parent->layout != layout) {
 		/* cur becomes the parent of a copy of itself */
 		Frame *c = frame_new(FR_LEAF);
-		if (!c) { win_unlink(e, w); if (!new_wp) { free(w->frame); free(w); } core_msg(e, "out of memory"); return NULL; }
+		if (!c) { win_unlink(e, w); if (!new_wp) { fold_free(w->fold); free(w->frame); free(w); } core_msg(e, "out of memory"); return NULL; }
 		*c = *cur;
 		cur->layout = layout;
 		c->parent = cur;
@@ -569,10 +573,12 @@ static void win_forget(Editor *e, Win *w)
 		if (null) {
 			WinInfo **d = km > kn ? mine : null, *x = *d;
 			*d = x->next;
+			fold_free(x->fold);   /* free_wininfo() */
 			free(x);
 		}
 	}
 	if (e->prev == w) e->prev = NULL;
+	fold_free(w->fold);
 	free(w->frame);
 	free(w);
 }
@@ -590,7 +596,7 @@ static int quit_check(Editor *e, int force)
 				core_msg(e, "E162: No write since last change for buffer \"%s\"", b->path ? b->path : "[No Name]");
 				return -1;
 			}
-	return 0;
+	return sql_txn(e) ? -1 : 0;
 }
 
 /* win_close(): w goes; the window that gets its space becomes current if w
@@ -693,6 +699,19 @@ int core_win_goto(Editor *e, int how, long count)
 	if (!w) return -1;
 	win_enter(e, w);
 	return 0;
+}
+
+/* core.h; mouse_find_win_inner() */
+Win *core_mouse_win(Editor *e, int *row, int *col)
+{
+	*row -= e->layout->top;
+	if (*row < 0) return NULL;
+	Frame *f = e->layout;
+	while (f->layout != FR_LEAF) {
+		int a = f->layout == FR_ROW ? COLS : ROWS, *v = a == COLS ? col : row;
+		for (f = f->child; f->next && *v >= f->size[a]; f = f->next) *v -= f->size[a];
+	}
+	return f->win;
 }
 
 /* win_exchange() */
@@ -950,7 +969,7 @@ void tab_free_all(Editor *e)
 	for (Tab *t = e->tabs, *nx; t; t = nx) {
 		nx = t->next;
 		if (t != e->tab) {
-			for (Win *w = t->wins, *wn; w; w = wn) { wn = w->next; free(w); }
+			for (Win *w = t->wins, *wn; w; w = wn) { wn = w->next; fold_free(w->fold); free(w); }
 			layout_free(t->layout);
 		}
 		free(t);

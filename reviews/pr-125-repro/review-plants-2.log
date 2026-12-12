@@ -1,0 +1,16 @@
+comment skip reads the fold's last line  | 0 differ | 9 differ | 1 differ
+scrolldown keeps botline over a fold  | 0 differ | 9 differ | 1 differ
+H counts past the last line in view  | 0 differ | 9 differ | 1 differ
+page scroll leaves the cursor inside a fold  | 65 differ | 65 differ | 56 differ
+a closed fold scrolls sideways  | 0 differ | 9 differ | 1 differ
+M counts a fold's lines  | 8 differ | 15 differ | 8 differ
+set_topline may land inside a fold  | 0 differ | 9 differ | 1 differ
+scrolldown starts inside a fold  | 0 differ | 9 differ | 1 differ
+scrollup ends inside a fold  | 0 differ | 9 differ | 1 differ
+scrolldown cursor lands inside a fold  | 0 differ | 10 differ | 1 differ
+update_topline bottom loop counts fold lines  | 1 differ | 10 differ | 2 differ
+scroll_cursor_top counts the cursor line's rows  | 0 differ | 9 differ | 1 differ
+screengo steps inside a fold  | 7 differ | 12 differ | 3 differ
+L counts fold lines  | 14 differ | 25 differ | 10 differ
+
+[exited with code 0]

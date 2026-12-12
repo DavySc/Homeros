@@ -1,0 +1,3 @@
+caught        flows: SPC l after :Compare leaves comparison windows open: tests/flow_sql_compare.txt:20: FAIL not tm / tempdb
+caught        sql: F5 in the query closes one of its comparison's windows (test_sql_editor): tests/test_sql_editor.c:519: CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") &
+caught        sql: F5 leaves another query's results split open (test_sql_editor): tests/test_sql_editor.c:238: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), one("t

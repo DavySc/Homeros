@@ -1,12 +1,11 @@
-/* T-SQL formatting (src/sqlfmt/).  Replays tests/test_sqlfmt.txt: texts
-   with what SQLDiff's own `sqldiff fmt -d tsql --keyword-case lower`
-   printed for them (src/sqlfmt/oracle/record.py; directed cases, one or
-   more per rule sqlfmt.c ports, then generated T-SQL and token soup).  A
-   statement of more than 65,536 tokens keeps its clause breaks.  A range
-   edits only its tokens' gaps, and the edit is trimmed to bytes that
-   differ.  Then random token soup, where the result keeps every token
-   (keywords may change case only) and, when no statement was kept as
-   written, formatting it again changes nothing. */
+/* SQL formatting and checking (src/sqlfmt/: Bombus, built in).  Replays
+   tests/test_sqlfmt.txt: texts with what the bombus command of the pinned
+   commit printed for them (src/sqlfmt/record.py).  A range edits only its
+   tokens' gaps, and the edit is trimmed to bytes that differ.  The
+   findings come as diagnostics: over their word, with the extension's
+   severities and the command's messages.  Then random token soup, where
+   the result keeps every token (keywords may change case only) and, when
+   no statement was kept as written, formatting it again changes nothing. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +56,24 @@ static size_t squeeze(const char *s, size_t n, char *o)
 	return k;
 }
 
+/* text s's findings hold one at byte a over [a, z), of severity sev,
+   whose message starts with msg */
+static void finding(const char *s, size_t n, size_t a, size_t z, int sev, const char *msg)
+{
+	Text *t = text_new(s, n);
+	LspDiag *v;
+	int nv = sqlfmt_check(t, &v), ok = 0;
+	CHECK(t && nv >= 0);
+	for (int i = 0; i < nv; i++) {
+		ok |= v[i].a == a && v[i].z == z && v[i].fz == z && v[i].sev == sev && !strncmp(v[i].msg, msg, strlen(msg));
+		free(v[i].msg);
+	}
+	free(v);
+	text_free(t);
+	if (!ok) fprintf(stderr, "no finding %zu-%zu %d \"%s\" in:\n", a, z, sev, msg), show(s, n);
+	CHECK(ok);
+}
+
 static const char *const soup[] = {
 	"select", "FROM", "where", "join", "Left", "on", "and", "or", "not", "group", "by", "order", "insert",
 	"into", "values", "update", "set", "delete", "merge", "when", "then", "case", "else", "end", "begin",
@@ -85,30 +102,81 @@ int main(void)
 	}
 	CHECK(cases > 400);
 
-	/* SQLDiff has no token limit: `from` still starts a line (as sqldiff
-	   prints it, measured in reviews/pr-60.md) */
-	static char big[1 << 19];
-	size_t bn = 0, gn;
-	memcpy(big, "SELECT a", 8), bn = 8;
-	for (int k = 0; k < 40000; k++) memcpy(big + bn, ",a", 2), bn += 2;
-	memcpy(big + bn, " FROM t", 7), bn += 7;
-	const char *gb = fmt(big, bn, 0, bn, &gn);
-	CHECK(gn == bn + 40000 + 1 && !memcmp(gb + gn - 8, "\nfrom t\n", 8));
-
-	/* 999 nested BEGINs are laid out (1,000 is SQLDiff's limit, recorded) */
-	bn = 0;
-	for (int k = 0; k < 999; k++) memcpy(big + bn, "BEGIN\n", 6), bn += 6;
-	memcpy(big + bn, "SELECT  1\n", 10), bn += 10;
-	for (int k = 0; k < 999; k++) memcpy(big + bn, "END\n", 4), bn += 4;
-	gb = fmt(big, bn, 0, bn, &gn);
-	CHECK(!kept && !memcmp(gb, "begin\n    begin\n", 16));
-
 	/* a range: only the second statement's gaps and words change */
 	const char *two = "SELECT a,b FROM t\nSELECT c,d FROM u\n";
 	const char *got = fmt(two, strlen(two), 18, strlen(two), &n);
-	CHECK(eq(got, n, "SELECT a,b FROM t\nselect c, d\nfrom u\n"));
+	CHECK(eq(got, n, "SELECT a,b FROM t\nselect c, d from u\n"));
 	got = fmt(two, strlen(two), 0, 18, &n);
-	CHECK(eq(got, n, "select a, b\nfrom t\nSELECT c,d FROM u\n"));
+	CHECK(eq(got, n, "select a, b from t\nSELECT c,d FROM u\n"));
+
+	/* findings: lint a warning over its word, layout information, a
+	   statement that does not parse an error, kept as written */
+	const char *bad = "select MyCol from t where a=1 or b=2\nselect (\n";
+	Text *t = text_new(bad, strlen(bad));
+	LspDiag *v;
+	int nv = sqlfmt_check(t, &v);
+	CHECK(nv == 7 && v[0].a == 7 && v[0].z == 12 && v[0].fz == 12 && v[0].sev == 2);
+	CHECK(!strcmp(v[0].msg, "caps: capitals in a name; fix: write the name in lowercase, where it is defined too"));
+	CHECK(v[1].a == 26 && v[1].z == 27 && v[1].sev == 2 && !strncmp(v[1].msg, "or: ", 4));
+	CHECK(v[2].a == 27 && v[2].z == 28 && v[2].sev == 3 && !strncmp(v[2].msg, "space: ", 7));
+	CHECK(v[6].a == 37 && v[6].z == 43 && v[6].sev == 1 && !strncmp(v[6].msg, "parse: ", 7));
+	for (int i = 0; i < nv; i++) free(v[i].msg);
+	free(v);
+	got = fmt(bad, strlen(bad), 0, strlen(bad), &n);
+	CHECK(kept == 1 && eq(got, n, "select MyCol from t where a = 1 or b = 2\nselect (\n"));
+	text_free(t);
+	/* the extension's severities for the other rules (encoding an error,
+	   newer T-SQL information); a word holds letters past ASCII and @;
+	   the command's messages for indent and long lines */
+	finding("select 1\0\n", 10, 8, 9, 1, "encoding: NUL bytes");
+	const char *ver = "select 'a' || 'b', current_date\n";
+	finding(ver, strlen(ver), 11, 12, 3, "version: || is new");
+	finding(ver, strlen(ver), 19, 31, 3, "version: current_date is new");
+	const char *word = "select M\xc3\xbf" "col, @MyVar from t\n";
+	finding(word, strlen(word), 7, 13, 2, "caps: ");
+	finding(word, strlen(word), 15, 21, 2, "caps: capitals in a variable name");
+	const char *ind = "if 1 = 1\nbegin\n  select 1\nend\n";
+	finding(ind, strlen(ind), 17, 23, 3, "indent: indented 2, should be 4: a statement in a block");
+	static char lng[256];
+	memcpy(lng, "select ", 7), memset(lng + 7, 'a', 194), lng[201] = '\n';
+	finding(lng, 202, 0, 6, 2, "long: a line over 150 characters (201); fix: ");
+	/* a set .. on without its ; ends there: the next statement is formatted
+	   and its names keep their case (Bombus 0.5.0 and 0.5.1 read it as
+	   the on's condition; PR 235's review) */
+	const char *on = "set nocount on\n\nselect Abc,B from Tbl\n";
+	got = fmt(on, strlen(on), 0, strlen(on), &n);
+	CHECK(kept == 0 && eq(got, n, "set nocount on\n\nselect Abc, B from Tbl\n"));
+	const char *proc = "create procedure p as\nset nocount on\nset identity_insert dbo.T on\n-- c\nupdate Tbl set Abc=1 where Kx=2\n";
+	got = fmt(proc, strlen(proc), 0, strlen(proc), &n);
+	CHECK(kept == 0 && eq(got, n, "create procedure p as\nset nocount on\nset identity_insert dbo.T on\n-- c\nupdate Tbl set Abc = 1 where Kx = 2\n"));
+	/* a text whose result would grow past Bombus's limit is kept whole,
+	   as one statement */
+	static char grow[3019];
+	size_t gn = 0;
+	gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "select 1\n");
+	for (int i = 0; i < 300; i++) gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "begin\n");
+	gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "select 1\n");
+	for (int i = 0; i < 300; i++) gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "end\n");
+	got = fmt(grow, gn, 0, gn, &n);
+	CHECK(gn == 3018 && kept == 1 && eq(got, n, grow));
+	/* nested past Bombus's limit: an error, and the statement kept */
+	static char deep[609];
+	memcpy(deep, "select ", 7), memset(deep + 7, '(', 300), deep[307] = '1', memset(deep + 308, ')', 300);
+	finding(deep, 608, 206, 207, 1, "depth: ");
+	got = fmt(deep, 608, 0, 608, &n);
+	CHECK(kept == 1 && eq(got, n, deep));
+
+	/* one statement kept, though Bombus reports its parse problem twice */
+	const char *open = "SELECT 1\nBEGIN\nSELECT 2\nSELECT 'x";
+	got = fmt(open, strlen(open), 0, strlen(open), &n);
+	CHECK(kept == 1 && eq(got, n, "select 1\nBEGIN\nselect 2\nSELECT 'x"));
+
+	/* the statements, each from its first token to its last */
+	const char *three = "select 1;\nif 1 = 1 begin select 2 end\n";
+	t = text_new(three, strlen(three));
+	size_t (*u)[2], nu = sqlfmt_units(t, &u);
+	CHECK(nu == 2 && u[0][0] == 0 && u[0][1] == 9 && u[1][0] == 25 && u[1][1] == 33);
+	text_free(t);
 
 	static char src[4096], again[1 << 16], a[1 << 16], b[1 << 16];
 	for (int round = 0; round < 3000; round++) {

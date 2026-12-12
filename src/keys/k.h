@@ -60,8 +60,11 @@ int  linewhite(long l);
 int  lineempty(long l);
 int  oneright(void);
 int  oneleft(void);
+int  has_folding(long l, long *a, long *b);
+void fold_open_cursor(void);
 int  cursor_down(long n);
 int  cursor_up(long n);
+void check_cursor_lnum(void);
 void check_cursor(void);
 void check_cursor_col(void);
 void adjust_cursor_eol(void);
@@ -73,14 +76,19 @@ int  replace_bytes(long l, long col, long ndel, const char *ins, long nins);
 int  append_lines(long after, const char *s, long n);   /* lines s (joined by '\n') below line after (-1: at the top) */
 int  del_lines(long l, long n);
 int  set_indent(long l, long cols);
-void u_save_cursor(void);             /* an undo step even if nothing changes */
-void u_save(size_t a, size_t z);      /* one that saves lines [a, z) as they are */
+int  u_save_cursor(void);             /* an undo step even if nothing changes; -1 E21 */
+int  u_save(size_t a, size_t z);      /* one that saves lines [a, z) as they are; -1 E21 */
 int  is_empty_buf(void);
 void beep(void);                      /* beep_flush(): drops stuffed keys */
 extern int beeped;
 
 /* motion.c */
+int  lisp(void);                     /* 'lisp': a Racket buffer */
+long sw(void);                       /* 'shiftwidth' and 'softtabstop' */
+long lisp_leader(const char *s, long n, int space);   /* its comment leader */
 int  cls_of(int c);
+long get_lisp_indent(long l);
+void fix_indent(void);                /* edit.c: 'lisp' indents the cursor line */
 int  fwd_word(long count, int bigword, int eol);
 int  bck_word(long count, int bigword, int stop);
 int  end_word(long count, int bigword, int stop, int empty);
@@ -104,10 +112,10 @@ typedef struct {
 } Oparg;
 enum { OP_NOP, OP_DELETE, OP_YANK, OP_CHANGE, OP_LSHIFT, OP_RSHIFT, OP_TILDE,
 	OP_UPPER, OP_LOWER, OP_JOIN, OP_JOIN_NS, OP_REPLACE, OP_INSERT, OP_APPEND,
-	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON };
+	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON, OP_INDENT };
 
 /* text objects (textobject.c); the Visual state they extend */
-extern int VIsual_active, VIsual_mode;
+extern int VIsual_active, VIsual_mode, VIsual_reselect;
 extern Pos VIsual;
 void cmdline(int type, const char *range);   /* opens the command line holding range */
 int  current_word(Oparg *oap, long count, int include, int bigword);
@@ -122,19 +130,24 @@ int  valid_yank_reg(int r, int writing);
 Reg *get_reg(int r, int yank);
 int  op_delete(Oparg *oap);
 int  op_yank(Oparg *oap);
+void op_clip(Oparg *oap);
+void visual_clip(void);
 int  op_change(Oparg *oap);
 void op_shift(Oparg *oap, long amount);
+void op_reindent(Oparg *oap);
 void op_tilde(Oparg *oap);
 void op_format(Oparg *oap);
 int  is_ft(const char *ext);   /* the buffer's name ends in ext (".sql"): its file type */
 void lsp_go(const char *method, const char *tag);   /* keys.c: what a language server says about the cursor (tools_locs); tag: C-]'s keyword */
+long find_ident(int str, long *z, int *ip);   /* normal.c: find_ident_at_pos(), the keyword's start (-1 none), its end *z (grn's default too) */
 int  fmt_kind(void);
+int  fmt_on(int save);   /* keys.c: fmt_kind when its formatter runs now (save: on :w), else 0 */
 int  buf_format(size_t a, size_t z);   /* the edit for bytes [a, z), -1 with the message set */
 void org_cycle(int dir);   /* cit (1), ciT (-1) on the entry under the cursor */
 int  op_replace(Oparg *oap, int c);
 void op_insert(Oparg *oap, long count1);
 void op_addsub(Oparg *oap, long count1, int g_cmd);
-int  do_join(long count, int insert_space);
+int  do_join(long count, int insert_space, int use_formatoptions);
 void do_put(int regname, int dir, long count, int flags);
 enum { PUT_FIXINDENT = 1, PUT_CURSEND = 2, PUT_LINE = 4, PUT_LINE_SPLIT = 8, PUT_LINE_FORWARD = 16, PUT_BLOCK_INNER = 32 };
 void block_prep(Oparg *oap, long l, int is_del, long *textcol, long *textlen,
@@ -167,6 +180,7 @@ const char *get_search_pat(void);
 /* sub.c */
 void ex_sub(long l1, long l2, int cmd, char *arg);
 void sub_reset(void);
+void mouse_reset(void);
 extern int sub_asking;    /* the c flag waits for sub_key()'s key */
 void sub_key(int k);
 void search_recompile(void);
@@ -182,12 +196,13 @@ void stuff_key(int k);
 void stuff_num(long n);
 void typebuf_ins(const int *k, long n);  /* an executed register */
 int  stuff_empty(void);
-extern int key_stuffed;                  /* KeyStuffed */
+extern int key_stuffed, key_typed;      /* KeyStuffed, KeyTyped */
 
 /* insert mode (edit.c) */
 void edit_start(int cmdchar, long count);
 void invoke_edit(int cmdchar, long count, int repl);
-void insert_check(void);
+void edit_restart(int r);
+void insert_check(int more);
 void insert_key(int k, int pending);
 int  open_cmd(int dir);
 void ins_char_bytes(const char *s, long n);
@@ -209,6 +224,9 @@ void redo_num_append(long n);
 long redo_get(const int **k);
 void start_redo_ins(void);
 void end_visual_mode(void);
+void clearop(Oparg *oap);
+/* the left button (mouse.c): 1 when the cursor moved */
+int  do_mouse(Oparg *oap, int k);
 long visual_last_line(void);
 Pos visual_end(void);
 void restart_insert(void);

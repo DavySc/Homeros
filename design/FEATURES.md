@@ -9,88 +9,154 @@ Davy's rule for this list: derive it from the two configs; nothing he does not u
 
 Tags: **nvim** = in my-nvim, **emacs** = in kittymax, **both**.
 
+## Status on main
+
+<!-- status:features -->
+Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that file, not this table. built: on main and tested; partial: on main, the note says what is missing; planned: nothing on main; paused: Davy paused the work, the note says what is on main; out: Davy's scope decision.
+
+| Requirement | State | Test | On main |
+|---|---|---|---|
+| [F1.1](#F1.1) Leader / local leader | partial | tests/test_keys_map.c | Space maps with which-key hints; no backslash (local leader) maps yet |
+| [F1.2](#F1.2) Line numbers | built | tests/test_core_screens.py |  |
+| [F1.3](#F1.3) Wrap | partial |  | off by default; no toggle key |
+| [F1.4](#F1.4) Indent | built | tools/conform.py |  |
+| [F1.5](#F1.5) Search case | built | tests/test_keys_ex.c |  |
+| [F1.6](#F1.6) Undo | partial | tests/test_undo_file.c | the tree, 1,000 levels; not kept across restarts (P2) |
+| [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
+| [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
+| [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
+| [F1.10](#F1.10) Splits | built | tests/test_core_screens.py |  |
+| [F1.11](#F1.11) Y | built | tools/conform.py |  |
+| [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
+| [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
+| [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
+| [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
+| [F2.4](#F2.4) % | built | tools/conform.py |  |
+| [F2.5](#F2.5) Mouse | partial | tests/test_keys_clip.c | click, drag, double, triple and fourth click select in text windows, copied on release; not yet in the terminal, floats, command line or messages |
+| [F3.1](#F3.1) Surround | planned |  |  |
+| [F3.2](#F3.2) Align | planned |  |  |
+| [F3.3](#F3.3) Comment | planned |  |  |
+| [F3.4](#F3.4) mini.ai text objects | planned |  |  |
+| [F3.5](#F3.5) Syntax-node selection | planned |  |  |
+| [F3.6](#F3.6) Jump anywhere | planned |  |  |
+| [F3.7](#F3.7) Multiple cursors | planned |  |  |
+| [F3.8](#F3.8) Markdown keys | planned |  |  |
+| [F3.9](#F3.9) SQL motions and K | planned |  |  |
+| [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
+| [F4.2](#F4.2) SPC f find | partial | tests/test_tools_pick.c | ff fg fr, terminal on Ctrl+.; no Emacs extras |
+| [F4.3](#F4.3) SPC u toggles | partial |  | uk and up; no uu uz uh |
+| [F4.4](#F4.4) SPC x diagnostics | planned |  |  |
+| [F4.5](#F4.5) SPC c code | partial |  | ca, cc, cC; no cs cl cf cR co |
+| [F4.6](#F4.6) SPC r refactor | partial |  | grn renames; SPC r is the SQL results toggle |
+| [F4.7](#F4.7) SPC g git | partial | tests/test_git.c | gg gs gl gL gd gb gB; no gh gH |
+| [F4.8](#F4.8) SPC h hunks | built | tests/test_git_signs.c |  |
+| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); no SPC d keys |
+| [F4.10](#F4.10) SPC a Claude | planned |  |  |
+| [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
+| [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++ |
+| [F4.13](#F4.13) Emacs-only groups | partial |  | SPC pp and SPC i s; no SPC b s n t q H |
+| [F4.14](#F4.14) Git UI (magit) | built | tests/test_git.c | P17 |
+| [F4.15](#F4.15) Debugger | partial | tests/test_debug_front.c | P23 |
+| [F4.16](#F4.16) Claude integration | planned |  |  |
+| [F4.17](#F4.17) RSS | out |  |  |
+| [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
+| [F5.1](#F5.1) Lean | paused | tests/test_infoview.c | see the Lean row of the languages |
+| [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
+| [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid; no statement objects or K object info |
+| [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
+| [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
+| [F5.5](#F5.5) Other languages | partial | tests/test_syntax.c | see the languages |
+| [F6.1](#F6.1) Org | paused | tests/test_org.c | P16 |
+| [F7.1](#F7.1) Look and UI | partial | tests/test_keys_map.c | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode |
+| [F7.2](#F7.2) Start screen | built | tests/test_tools_dash.c |  |
+| [F8.1](#F8.1) Platforms | built | tests/test_win.c | Hyprland and Windows (tested under Wine and on Davy's laptop) |
+<!-- status:end -->
+
 ## 1. Settings (both)
 
 | Setting | Value |
 |---|---|
-| Leader / local leader | Space / backslash |
-| Line numbers | absolute + relative |
-| Wrap | off by default (toggle) |
-| Indent | spaces, shiftwidth 4, softtabstop 4 |
-| Search case | ignorecase + smartcase |
-| Undo | kept across restarts (undofile); tree; 1,000 levels (Neovim default, Davy 2026-11-17) |
-| scrolloff | 6 |
-| :s preview | live, with the affected lines in a split (inccommand=split) |
-| Visual block | may go past line ends (virtualedit=block) |
-| Splits | open right and below |
-| Y | yanks to end of line (Neovim default) |
-| Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
+| <a id="F1.1"></a>Leader / local leader | Space / backslash |
+| <a id="F1.2"></a>Line numbers | absolute + relative |
+| <a id="F1.3"></a>Wrap | off by default (toggle) |
+| <a id="F1.4"></a>Indent | spaces, shiftwidth 4, softtabstop 4 |
+| <a id="F1.5"></a>Search case | ignorecase + smartcase |
+| <a id="F1.6"></a>Undo | kept across restarts (undofile); tree; 1,000 levels (Neovim default, Davy 2026-11-17) |
+| <a id="F1.7"></a>scrolloff | 6 |
+| <a id="F1.8"></a>:s preview | live, with the affected lines in a split (inccommand=split) |
+| <a id="F1.9"></a>Visual block | may go past line ends (virtualedit=block) |
+| <a id="F1.10"></a>Splits | open right and below |
+| <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
+| <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
 
-Normal, insert, visual (char, line, block), operator-pending, replace and command-line modes. Counts. Operators `d c y > < = g~ gu gU gq !` plus `gc` (comment), `ys`/`cs`/`ds`/`gs` (surround), `ga`/`gA` (align). Motions: `h j k l w W b B e E ge gE 0 ^ $ g_ f F t T ; , % { } ( ) [[ ]] gg G H M L * # n N / ?` with offsets, `gj gk` in markdown. Text objects `iw aw iW aW is as ip ap` quotes, brackets, tags. Registers (named, numbered, `"+` clipboard, `"_`, `".`, `":`, `"/`), macros (`q @ @@`), `.` repeat, marks (`m ' `` ` ``), jump list (`C-o C-i`), change list (`g; g,`), `C-a C-x` (numbers, and dates in org), `J gJ`, `r R ~`, `C-v` block insert/append, `gv`, `o` in visual, `:s` with Vim regex, `:g`, `:norm`, ranges, `:w :q :e :sp :vs :b`, `C-w` window keys, `C-u C-d C-e C-y zz zt zb`, folds (`za zc zo zR zM`, Tab in org), spell (`]s z=` via the toggle), digraphs (`C-k` in insert stays Vim's), insert keys `C-w C-u C-r C-o C-t C-d`, `C-s` (signature help), Tab/S-Tab snippet jumps.
+<a id="F2.1"></a>Normal, insert, visual (char, line, block), operator-pending, replace and command-line modes. Counts. Operators `d c y > < = g~ gu gU gq !` plus `gc` (comment), `ys`/`cs`/`ds`/`gs` (surround), `ga`/`gA` (align). Motions: `h j k l w W b B e E ge gE 0 ^ $ g_ f F t T ; , % { } ( ) [[ ]] gg G H M L * # n N / ?` with offsets, `gj gk` in markdown. Text objects `iw aw iW aW is as ip ap` quotes, brackets, tags. Registers (named, numbered, `"+` clipboard, `"_`, `".`, `":`, `"/`), macros (`q @ @@`), `.` repeat, marks (`m ' `` ` ``), jump list (`C-o C-i`), change list (`g; g,`), `C-a C-x` (numbers, and dates in org), `J gJ`, `r R ~`, `C-v` block insert/append, `gv`, `o` in visual, `:s` with Vim regex, `:g`, `:norm`, ranges, `:w :q :e :sp :vs :b`, `C-w` window keys, `C-u C-d C-e C-y zz zt zb`, folds (`za zc zo zR zM`, Tab in org), spell (`]s z=` via the toggle), digraphs (`C-k` in insert stays Vim's), insert keys `C-w C-u C-r C-o C-t C-d`, `C-s` (signature help), Tab/S-Tab snippet jumps.
 
-Neovim 0.12 defaults that my-nvim keeps: `[b ]b [B ]B` buffers, `[q ]q [Q ]Q [C-q ]C-q` quickfix, `[l ]l` location list, `[a ]a` args, `[t ]t` tags, `[<Space> ]<Space>` blank lines, `[d ]d [D ]D` diagnostics, `C-w d` diagnostic float, `gx` open URL, `gO` outline, `grn gra grr gri grt grx` LSP, `gd gD K`, visual `* #`, `&`, `Q`, `@` in visual, `C-l` clears highlight.
+<a id="F2.2"></a>Neovim 0.12 defaults that my-nvim keeps: `[b ]b [B ]B` buffers, `[q ]q [Q ]Q [C-q ]C-q` quickfix, `[l ]l` location list, `[a ]a` args, `[t ]t` tags, `[<Space> ]<Space>` blank lines, `[d ]d [D ]D` diagnostics, `C-w d` diagnostic float, `gx` open URL, `gO` outline, `grn gra grr gri grt grx` LSP, `gd gD K`, visual `* #`, `&`, `Q`, `@` in visual, `C-l` clears highlight.
 
-Davy, 2026-11-17: `go` is exactly `gg` (counts too: `5go` is line 5), in Normal mode, after an operator (`dgo`) and in Visual mode, as `noremap go gg`; Neovim's `go` (byte N) is not kept. `tools/conform.py` sends Neovim `gg` where it types `go`.
+<a id="F2.3"></a>Davy, 2026-11-17: `go` is exactly `gg` (counts too: `5go` is line 5), in Normal mode, after an operator (`dgo`) and in Visual mode, as `noremap go gg`; Neovim's `go` (byte N) is not kept. `tools/conform.py` sends Neovim `gg` where it types `go`.
 
-`%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
+<a id="F2.5"></a>The mouse (Davy, 2026-12-01: "I also want to be able to select and copy any text in homeros using the mouse"): Neovim 0.12's defaults (`mouse=nvi`): a left click moves the cursor and enters the window under it, a drag selects in Visual mode (past a window's top or bottom it scrolls), a double click selects a word or a bracketed block, a triple click a line, a fourth a block. Letting go of the button copies the selection to the clipboard and Visual mode stays (Davy, 2026-12-01: "As soon as I let go of the button"), as Vim's autoselect does; with one clipboard (`unnamedplus`) it replaces what `y` copied before, so `p` over a mouse selection puts the selection itself. The text windows first (files, SQL results, quickfix, git); then the terminal, hover floats, the command line and messages.
+
+<a id="F2.4"></a>`%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)
 
-- Surround: `ys{motion}{char}`, `cs{old}{new}`, `ds{char}`, visual `gs`; `*` makes `**bold**` in markdown.
-- Align: `ga{motion}{char}` (`gaip=`), `gA` with preview.
-- Comment: `gc{motion}`, `gcc`, `gc` text object.
-- mini.ai text objects: `ia/aa` argument, `if/af` call, `iq/aq` any quote, `ib/ab` any bracket, `iN(`/`aN(` next pair, `iL(`/`aL(` last pair, `g[ g]` to the edges of an "around" object.
-- Syntax-node selection: `S` (select node), visual `an`/`in` grow/shrink, `]n [n ]N [N` next/previous node and sibling.
-- Jump anywhere: `s` (labels on screen), `S` (node labels), remote `r` in operator-pending, `R` search; `f F t T` enhanced with labels (flash). kittymax: avy on `s`.
-- Multiple cursors: `C-n` cursor on the word and its next match, `SPC M` all matches, `Q` toggle a cursor here, `]C [C` between them, `gQ` restore, `C-l` clear (kittymax lists these; my-nvim has `multicursor.lua`).
-- Markdown: `o` and Enter continue lists, `j k` move by screen line, `[[ ]]` sections, `SPC ce` edit a code block in its own buffer.
-- SQL: `[[ ]]` statements, `iq/aq` statement object, `K` object info.
+- <a id="F3.1"></a>Surround: `ys{motion}{char}`, `cs{old}{new}`, `ds{char}`, visual `gs`; `*` makes `**bold**` in markdown.
+- <a id="F3.2"></a>Align: `ga{motion}{char}` (`gaip=`), `gA` with preview.
+- <a id="F3.3"></a>Comment: `gc{motion}`, `gcc`, `gc` text object.
+- <a id="F3.4"></a>mini.ai text objects: `ia/aa` argument, `if/af` call, `iq/aq` any quote, `ib/ab` any bracket, `iN(`/`aN(` next pair, `iL(`/`aL(` last pair, `g[ g]` to the edges of an "around" object.
+- <a id="F3.5"></a>Syntax-node selection: `S` (select node), visual `an`/`in` grow/shrink, `]n [n ]N [N` next/previous node and sibling.
+- <a id="F3.6"></a>Jump anywhere: `s` (labels on screen), `S` (node labels), remote `r` in operator-pending, `R` search; `f F t T` enhanced with labels (flash). kittymax: avy on `s`.
+- <a id="F3.7"></a>Multiple cursors: `C-n` cursor on the word and its next match, `SPC M` all matches, `Q` toggle a cursor here, `]C [C` between them, `gQ` restore, `C-l` clear (kittymax lists these; my-nvim has `multicursor.lua`).
+- <a id="F3.8"></a>Markdown: `o` and Enter continue lists, `j k` move by screen line, `[[ ]]` sections, `SPC ce` edit a code block in its own buffer.
+- <a id="F3.9"></a>SQL: `[[ ]]` statements, `iq/aq` statement object, `K` object info.
 
 ## 4. Leader keys (SPC; both unless marked)
 
 | Group | Keys |
 |---|---|
-| top | `SPC ,` buffers, `SPC e` file explorer, `SPC pv` and `-` file manager (oil), `SPC R` reload config, `SPC X` run line or selection (Lua in nvim, elisp in emacs: **out**, configuration is C), `SPC M` cursors on all matches |
-| f find | `ff` files, `fg` grep, `fr` registers, `ft` and `C-/` floating terminal; emacs extras: `fo` recent, `fp` config, `fR` rename file, `fD` delete file, `fy` copy path, `fu` sudo |
-| u toggles | `uu` undo tree view, `uz` zen, `uk` kitten on save, `uh` inlay hints; emacs extras: line numbers, wrap, indent guides, theme flavour, spell, hide markup, read only, cursor line, org pretty symbols |
-| x diagnostics | `xx` project, `xX` buffer, `xL` location list, `xQ` quickfix |
-| c code | `ca` code action, `cs` symbols, `cl` references; emacs: `cf` format, `cc`/`cC` compile, `cR` restart server, `co` organize imports |
-| r refactor | `rn` rename |
-| g git | `gg` git UI (neogit / magit), `gs` status, `gl`/`gL` log, `gh`/`gH` history, `gd` diff, `gb` branches, `gB` open on GitHub |
-| h hunks | stage, reset, stage buffer, unstage, preview hunk; signs in the gutter |
-| d debug | `db` breakpoint, `dB` conditional, `dc` continue, `ds` over, `di` into, `do` out, `du` UI, `dl` run last, `dq` stop, `de` eval |
-| a AI (Claude) | `ac` toggle, `af` focus, `aC` continue session, `ab` add buffer, `aa`/`ad` accept/reject diff; visual `as` send, `ae` explain, `ar` refactor, `at` tips |
-| o org | see section 6 |
-| m local | per language, section 5 |
-| emacs only | `SPC p` projects, `SPC b` buffers, `SPC s` search (in buffer, all buffers, symbols, outline, marks, kill ring), `SPC n` notes (find, search, link, journal, todo), `SPC t` tools (terminal, terminal here, database connect, markdown preview, file manager), `SPC i` insert (from kill ring, snippet, unicode, emoji, file name), `SPC q` quit/restart, `SPC H` help |
+| <a id="F4.1"></a>top | `SPC ,` buffers, `SPC e` file explorer, `SPC pv` and `-` file manager (oil), `SPC R` reload config, `SPC X` run line or selection (Lua in nvim, elisp in emacs: **out**, configuration is C), `SPC M` cursors on all matches |
+| <a id="F4.2"></a>f find | `ff` files, `fg` grep, `fr` registers, `ft` and `C-/` floating terminal; emacs extras: `fo` recent, `fp` config, `fR` rename file, `fD` delete file, `fy` copy path, `fu` sudo |
+| <a id="F4.3"></a>u toggles | `uu` undo tree view, `uz` zen, `uk` kitten on save, `uh` inlay hints; emacs extras: line numbers, wrap, indent guides, theme flavour, spell, hide markup, read only, cursor line, org pretty symbols |
+| <a id="F4.4"></a>x diagnostics | `xx` project, `xX` buffer, `xL` location list, `xQ` quickfix |
+| <a id="F4.5"></a>c code | `ca` code action, `cs` symbols, `cl` references; emacs: `cf` format, `cc`/`cC` compile, `cR` restart server, `co` organize imports |
+| <a id="F4.6"></a>r refactor | `rn` rename |
+| <a id="F4.7"></a>g git | `gg` git UI (neogit / magit), `gs` status, `gl`/`gL` log, `gh`/`gH` history, `gd` diff, `gb` branches, `gB` open on GitHub |
+| <a id="F4.8"></a>h hunks | stage, reset, stage buffer, unstage, preview hunk; signs in the gutter |
+| <a id="F4.9"></a>d debug | `db` breakpoint, `dB` conditional, `dc` continue, `ds` over, `di` into, `do` out, `du` UI, `dl` run last, `dq` stop, `de` eval |
+| <a id="F4.10"></a>a AI (Claude) | `ac` toggle, `af` focus, `aC` continue session, `ab` add buffer, `aa`/`ad` accept/reject diff; visual `as` send, `ae` explain, `ar` refactor, `at` tips |
+| <a id="F4.11"></a>o org | see section 6 |
+| <a id="F4.12"></a>m local | per language, section 5 |
+| <a id="F4.13"></a>emacs only | `SPC p` projects, `SPC b` buffers, `SPC s` search (in buffer, all buffers, symbols, outline, marks, kill ring), `SPC n` notes (find, search, link, journal, todo), `SPC t` tools (terminal, terminal here, database connect, markdown preview, file manager), `SPC i` insert (from kill ring, snippet, unicode, emoji, file name), `SPC q` quit/restart, `SPC H` help |
 
 Scope decisions:
-- Git UI: **in**, as an integrated magit (Davy, 2026-11-17: "Yes, I want integrated magit"), phase 4, package 17. magit with kittymax's evil-collection keys is the reference: status buffer with sections, stage/unstage/discard of files and hunks, commit (message in an editor buffer), log and file log, diff, branches, fetch, pull, push, stash, plus `SPC gB` open on GitHub and gutter signs. Measurements and the timing model: `git/measured-2026-11-17.md`, `specs/Git.tla`.
-- Debugger (DAP, `SPC d`): **in**, phase 4, not yet in the design's package list; add it to package 15 (daily tools). Languages: C/C++ (my-nvim's `SPC md`).
-- Claude integration (`SPC a`): **in**, phase 4; my-nvim uses claudecode.nvim (the editor exposes buffers, selections and diffs to Claude Code). Add to package 15.
-- RSS (`SPC t r`): **out** (Davy, 2026-11-17).
-- eshell, M-x, eval: **out** (Emacs-specific).
+- <a id="F4.14"></a>Git UI: **in**, as an integrated magit (Davy, 2026-11-17: "Yes, I want integrated magit"), phase 4, package 17. magit with kittymax's evil-collection keys is the reference: status buffer with sections, stage/unstage/discard of files and hunks, commit (message in an editor buffer), log and file log, diff, branches, fetch, pull, push, stash, plus `SPC gB` open on GitHub and gutter signs. Measurements and the timing model: `git/measured-2026-11-17.md`, `specs/Git.tla`.
+- <a id="F4.15"></a>Debugger (DAP, `SPC d`): **in**, phase 4, not yet in the design's package list; add it to package 15 (daily tools). Languages: C/C++ (my-nvim's `SPC md`).
+- <a id="F4.16"></a>Claude integration (`SPC a`): **in**, phase 4; my-nvim uses claudecode.nvim (the editor exposes buffers, selections and diffs to Claude Code). Add to package 15.
+- <a id="F4.17"></a>RSS (`SPC t r`): **out** (Davy, 2026-11-17).
+- <a id="F4.18"></a>eshell, M-x, eval: **out** (Emacs-specific).
 
 ## 5. Per language (local leader `\` and `SPC m`)
 
-- **Lean (nvim, lean.nvim; emacs equivalents)**: `K` hover, `\r` restart file, `\\` how to type the symbol under the cursor, `\s` accept first suggestion, `\Tab` jump to infoview, `\v` view options, `\w`/`\W` widgets on/off, pins (`\x` add, `\c` clear, `\p` pause), diff pins (`\dx \dc \dd \dt`), `\i` toggle infoview, `\S` a sorry per open goal, `\f` files in core and dependencies, `\/` grep them, `\l` Loogle, `\u` symbol picker; `SPC mc` Mathlib cache get, `SPC mm` lake build to quickfix, `SPC mr` run main. Abbreviations `\alpha` to α as in VS Code.
-- **C/C++ (nvim)**: `SPC mm` build, `mr` run, `md` debug, `mg` configure, `mt` target, `mb` build type, `ma` alternate source/header, `ms` symbol info (clangd).
-- **SQL (both, dbbliss)**: SSMS keys (design doc, Sources of truth), statement motions and objects above, `K` object info, result grid.
-- **Markdown (both)**: list continuation, sections, outline, code-block editing, rendered view toggle (`um` hide markup).
-- Other languages with LSP and tree-sitter in my-nvim: Rust (with crates info), Nix, Lua, GLSL, Verilog, CMake, Soufflé. LSP + tree-sitter only; no extra keys.
+- <a id="F5.1"></a>**Lean (nvim, lean.nvim; emacs equivalents)**: `K` hover, `\r` restart file, `\\` how to type the symbol under the cursor, `\s` accept first suggestion, `\Tab` jump to infoview, `\v` view options, `\w`/`\W` widgets on/off, pins (`\x` add, `\c` clear, `\p` pause), diff pins (`\dx \dc \dd \dt`), `\i` toggle infoview, `\S` a sorry per open goal, `\f` files in core and dependencies, `\/` grep them, `\l` Loogle, `\u` symbol picker; `SPC mc` Mathlib cache get, `SPC mm` lake build to quickfix, `SPC mr` run main. Abbreviations `\alpha` to α as in VS Code.
+- <a id="F5.2"></a>**C/C++ (nvim)**: `SPC mm` build, `mr` run, `md` debug, `mg` configure, `mt` target, `mb` build type, `ma` alternate source/header, `ms` symbol info (clangd). `F5` builds, then debugs; `:CMake test` builds, then runs CTest; `SPC xx` every open file's diagnostics into the quickfix list (none: no list, as `cwindow`); `grc`/`grC` incoming/outgoing calls (of several items the server names, the first: Neovim asks with `vim.ui.select`, clangd names one; hypothesis); `SPC ss` live workspace symbols (snacks).
+- <a id="F5.3"></a>**SQL (both, dbbliss)**: SSMS keys (design doc, Sources of truth), statement motions and objects above, `K` object info, result grid.
+- <a id="F5.4"></a>**Markdown (both)**: list continuation, sections, outline, code-block editing, rendered view toggle (`um` hide markup).
+- <a id="F5.6"></a>**Racket (Davy, 2026-12-01: "a drracket inspired racket workflow", for Advent of Code first, then language projects, games and tools)**: tree-sitter-racket colours and folds, and Neovim's Racket file type: 'lisp' indenting (Enter, `o`, `O`, `cc`, `=`), its 'iskeyword', `;` comments continued on Enter and joined by `J`. Its 'shiftwidth' and 'softtabstop' are 2, as Neovim's ftplugin sets (Davy, 2026-12-02: "make 2 the default for racket"). DrRacket's Run (src/racket/, one racket kept running for the editor): F5 in a Racket file writes it and runs it, its `main` and `test` submodules too, in its folder, the last program shut down first; output and values in the interactions below (SPC r shows or hides them), `> ` prompts in the module's namespace, Enter in Insert mode sends whole expressions (a running program's `read-line` gets the line), Ctrl-C breaks while something runs; an error prints its message, its location and errortrace's frames (Enter on one opens it) and is drawn in the file until it changes. The interactions are an ordinary buffer: output arrives as undo steps (`u` takes it back, as Neovim's `nvim_buf_set_text()`), and they never count as unsaved (Neovim's 'buftype' nofile), so `:q` asks nothing for them. Not yet: `gq` (Neovim runs `raco fmt`), images in the interactions, check-syntax, macro stepper (research/racket-workflow.md).
+- <a id="F5.5"></a>Other languages with LSP and tree-sitter in my-nvim: Rust (with crates info), Nix, Lua, GLSL, Verilog, CMake, Soufflé. LSP + tree-sitter only; no extra keys.
 
 ## 6. Org (both; nvim-orgmode keys, kittymax equivalents)
 
-`SPC oa` agenda, `SPC oc` capture (inbox, notes, journal datetree), `SPC or` refile, `SPC o$` archive subtree, `SPC oA` archive tag, `SPC ot` tags, `SPC oe` export, `SPC oo` open link, `SPC oli`/`ols` insert/store link, `SPC o'` edit block in its own buffer, `SPC obt` tangle, `SPC ois` schedule, `SPC oid` deadline, `SPC oi.`/`oi!` active/inactive timestamp, `SPC od!` toggle timestamp type, `SPC oit`/`oiT`/`oih` insert TODO/heading, `SPC o*` toggle heading, `SPC o,` priority, `SPC ona` add note, `SPC oJ`/`oK` move subtree, clock `SPC oxi` in, `oxo` out, `oxq` cancel, `oxj` goto, `oxe` effort; `cit`/`ciT` next/previous TODO state, `cir`/`ciR` priority, `cid` change date; `<< >> <s >s` promote/demote heading/subtree; `[[ ]] { } g{` heading navigation; Tab / S-Tab folding; `C-Space` checkbox; `C-a C-x S-Up S-Down` on timestamps; `SPC Enter` meta-return; `g?` help. TODO keywords TODO NEXT WAIT | DONE CANCELLED with logging into a drawer. Habits, clocking (persisted), clock table, babel (C, C#, SQL via dbbliss, shell, Python, elisp, dot) with `:session` support kept available (Davy: "haven't really used much :session but I might want to"), export HTML/PDF/docx/GFM, LaTeX previews, toc-org, org-download, org-roam (links and backlinks; graph view nice to have, **later**), org-modern / org-appear / org-bullets look, `SPC up` pretty symbols.
+<a id="F6.1"></a>`SPC oa` agenda, `SPC oc` capture (inbox, notes, journal datetree), `SPC or` refile, `SPC o$` archive subtree, `SPC oA` archive tag, `SPC ot` tags, `SPC oe` export, `SPC oo` open link, `SPC oli`/`ols` insert/store link, `SPC o'` edit block in its own buffer, `SPC obt` tangle, `SPC ois` schedule, `SPC oid` deadline, `SPC oi.`/`oi!` active/inactive timestamp, `SPC od!` toggle timestamp type, `SPC oit`/`oiT`/`oih` insert TODO/heading, `SPC o*` toggle heading, `SPC o,` priority, `SPC ona` add note, `SPC oJ`/`oK` move subtree, clock `SPC oxi` in, `oxo` out, `oxq` cancel, `oxj` goto, `oxe` effort; `cit`/`ciT` next/previous TODO state, `cir`/`ciR` priority, `cid` change date; `<< >> <s >s` promote/demote heading/subtree; `[[ ]] { } g{` heading navigation; Tab / S-Tab folding; `C-Space` checkbox; `C-a C-x S-Up S-Down` on timestamps; `SPC Enter` meta-return; `g?` help. TODO keywords TODO NEXT WAIT | DONE CANCELLED with logging into a drawer. Habits, clocking (persisted), clock table, babel (C, C#, SQL via dbbliss, shell, Python, elisp, dot) with `:session` support kept available (Davy: "haven't really used much :session but I might want to"), export HTML/PDF/docx/GFM, LaTeX previews, toc-org, org-download, org-roam (links and backlinks; graph view nice to have, **later**), org-modern / org-appear / org-bullets look, `SPC up` pretty symbols.
 
 ## 7. Look and UI (both)
 
-Catppuccin theme (flavour toggle), which-key style hints after a prefix, floating terminal, file manager (oil-style buffer editing of a directory), fuzzy pickers (files, grep, buffers, registers, symbols), Trouble-style diagnostics list, inlay hints, zen mode, rendered markdown, images and LaTeX inline (window mode).
+<a id="F7.1"></a>Catppuccin theme (flavour toggle), which-key style hints after a prefix, floating terminal, file manager (oil-style buffer editing of a directory), fuzzy pickers (files, grep, buffers, registers, symbols), Trouble-style diagnostics list, inlay hints, zen mode, rendered markdown, images and LaTeX inline (window mode).
 
-Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
+<a id="F7.2"></a>Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
 
 ## 8. Platforms (Davy, 2026-11-17)
 
-Linux: Hyprland only (no client-side decorations needed). Windows: his work laptop, with the same fonts as Linux installed.
+<a id="F8.1"></a>Linux: Hyprland only (no client-side decorations needed). Windows: his work laptop, with the same fonts as Linux installed.

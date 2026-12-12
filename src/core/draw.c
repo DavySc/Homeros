@@ -6,7 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core_int.h"
+#include "debug.h"
+#include "fold.h"
 #include "git.h"
+#include "sql.h"
 #include "lsp.h"
 #include "syntax.h"
 #include "uni.h"
@@ -123,8 +126,18 @@ static void diag_span(const Text *t, const LspDiag *d, size_t *a, size_t *z)
 	else if (*z == *a) (*z)++;
 }
 
-/* 0 error .. 3 hint, for the FACE_DIAG_* of each kind */
-static int sev(const LspDiag *d) { return d->sev < 4 ? d->sev - 1 : 3; }
+/* 0 error .. 3 hint, for the FACE_DIAG_* of each kind (lsp.h: sev is 1
+   .. 4; the client maps any other to an error) */
+static int sev(const LspDiag *d) { return d->sev - 1; }
+
+/* a sign (one cell, UTF-8 s) and the blank after it, both in face */
+static void put_sign(Grid *g, const Win *w, int r, const char *s, unsigned char face)
+{
+	wput(g, w, r, 0, (const unsigned char *)s, strlen(s), 1);
+	Cell *z = wcell(g, w, r, 0);
+	if (z) z->face = face;
+	wputs(g, w, r, 1, " ", face);
+}
 
 /* The number column of line l (get_line_number_str()): relative to the
    cursor line, which shows its own number left-aligned, in CursorLineNr
@@ -134,21 +147,26 @@ static int put_number(Grid *g, const Win *w, int r, size_t l, int top_skipped)
 {
 	char b[40];
 	int sg = win_signw(w), nw = win_numw(w) - sg - 1;
-	size_t rel = l > w->line ? l - w->line : w->line - l;
+	size_t rel = win_rel(w, l);
 	unsigned char face = rel ? FACE_LINE_NR : FACE_CURSOR_LINE_NR;
 	*b = 0;
 	if (nw > 0) {
 		snprintf(b, sizeof b, rel ? "%*zu " : "%-*zu ", nw, rel ? rel : l + 1);
 		wputs(g, w, r, sg, b, face);
 	}
-	/* the sign column: the last diagnostic's sign of those that start on
-	   the line (equal priorities: the newest extmark; measured) */
-	int lo, hi;
-	const LspDiag *v = sg ? diags_on(w, l, &lo, &hi) : NULL;
-	if (v && hi > lo) {
-		char sign[3] = { "EWIH"[sev(&v[hi - 1])], ' ', 0 };
-		wputs(g, w, r, 0, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
-	}
+	/* the sign column ('signcolumn' auto: one sign): the highest priority's,
+	   nvim-dap's DapStopped (22) and DapBreakpoint (21) with Visual
+	   Studio's dot, then vim.diagnostic's (10): the last of those that
+	   start on the line (equal priorities: the newest extmark; measured),
+	   then gitsigns' (6) */
+	int lo, hi, k = sg ? debug_sign(w->buf, l) : 0;
+	const LspDiag *v = sg && !k ? diags_on(w, l, &lo, &hi) : NULL;
+	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
+	else if (v && hi > lo) {
+		char sign[2] = { "EWIH"[sev(&v[hi - 1])], 0 };
+		put_sign(g, w, r, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
+	} else if (sg && (k = git_sign(w->buf, l)))
+		put_sign(g, w, r, k == '_' ? "\xe2\x96\x81" : "\xe2\x94\x83", k == '+' ? FACE_GIT_ADD : k == '~' ? FACE_GIT_CHANGE : FACE_GIT_DELETE);
 	if (!top_skipped) return 0;
 	/* skipcol hides the line's start: "  5" becomes "--5" and three '<'
 	   follow the digits, over the text's first cells when the digits fill
@@ -171,12 +189,6 @@ static int line_rows(const Win *w, size_t l)
 	return v <= skip ? 1 : (int)((v - skip + (size_t)tw - 1) / (size_t)tw);
 }
 
-/* virtual_text after a line's end and the blank there (eol virt_text),
-   as _get_virt_text_chunks() lays out the diagnostics [lo, hi) of v: 4
-   blanks, a '■' in each one's colour, a blank and the last one's message,
-   its "\r" dropped, each "\n" two blanks, each Tab blanks to the row's
-   next multiple of 8 (measured); cut at the window's edge.
-   The blanks have no colour of their own (hl_mode combine: on CursorLine) */
 /* grid_puts() for virtual text: a double-width character cut at the edge
    leaves a blank in its colour (measured) */
 static int vt_puts(Grid *g, int y, int x, int end, const char *s, size_t n, int f)
@@ -185,6 +197,12 @@ static int vt_puts(Grid *g, int y, int x, int end, const char *s, size_t n, int 
 	return z < end && x + grid_width(s, n) > end ? grid_puts(g, y, z, end, " ", 1, ATTR_NONE, f) : z;
 }
 
+/* virtual_text after a line's end and the blank there (eol virt_text),
+   as _get_virt_text_chunks() lays out the diagnostics [lo, hi) of v: 4
+   blanks, a '■' in each one's colour, a blank and the last one's message,
+   its "\r" dropped, each "\n" two blanks, each Tab blanks to the row's
+   next multiple of 8 (measured); cut at the window's edge.
+   The blanks have no colour of their own (hl_mode combine: on CursorLine) */
 static void draw_vt(Grid *g, const Win *w, int row, int nw, int c, const LspDiag *v, int lo, int hi, unsigned char cl)
 {
 	int y = w->y + row, end = w->x + w->w < g->cols ? w->x + w->w : g->cols, x = w->x + nw + c;
@@ -458,13 +476,24 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	int flash = area && e->ks.yank.type;
 	size_t ms = 0, mz = 0;
 	int mh = keys_hl(e, w, l, 0, &ms, &mz);
-	/* conceal (win_line(): conceallevel=2, concealcursor=""): spans drawn
-	   as one character or none, but not on the current window's cursor
-	   line nor in the Visual area; off counts the cells they freed on row
-	   orow, which a Tab gives back (fix_for_boguscols()) */
+	/* conceal (win_line(): conceallevel=2): spans drawn as one character
+	   or none, but not on the current window's cursor line unless
+	   'concealcursor' has the mode (Org's "n", Davy's choice: entities stay
+	   drawn under the cursor as in Emacs; conceal_cursor_line()), nor in
+	   the Visual area; off counts the cells they freed on row orow, which
+	   a Tab gives back (fix_for_boguscols()) */
 	Conceal cs[64];
-	size_t nc = syn && w->conceal && !(w == typing && l == w->line) && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
+	const char *cm = w->buf->concealcursor;
+	int cur = w == typing && l == w->line,
+	    hide = !cur || (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));
+	size_t nc = syn && w->conceal && hide && area != FACE_VISUAL ? syntax_conceal(syn, l, cs, 64) : 0,
 	       ci = 0, off = 0;
+	/* win_line()'s did_wcol: on a concealed cursor line the cursor goes
+	   to the first cell at or past its column vcur (w_virtcol: a Tab's
+	   last cell in Normal mode) */
+	int wcol = cur && nc;
+	size_t vcur = 0, v0, v1;
+	if (wcol) vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;
 	int orow = r;
 	/* the diagnostics' underline: [a, z) of those over the line
 	   (diag_span()).  Of those over a byte the one that starts last wins,
@@ -491,15 +520,16 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	   text area of the cursor line's rows, below syntax and render-markdown
 	   (low priority: it has no fg), not in the current window in Visual
 	   mode (win_line()); not under skipcol's "<<<" */
-	unsigned char cl = l == w->line && !(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;
+	unsigned char cl = l == w->line && w != e->pop && !(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;
 	for (int k = 0; cl && k < line_rows(w, l) && r + k < w->h; k++)
 		for (int c = k || cover < nw ? nw : cover; c < w->w; c++) {
 			Cell *z = wcell(g, w, r + k, c);
 			if (z) z->bg = cl;
 		}
+	Lbr lb = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
 	while ((k = lit_next(&it, &s))) {
-		int cw = core_cellw(w, s, k, 0, v);
+		int hd, cw = lbr_cellw(w, &lb, &it, s, k, v, &hd);
 		if (faced && (f0 == (size_t)-1 || i + k > f0 + sizeof fc)) {
 			size_t z = text_line_start(w->buf->text, l + 1) - 1;
 			f0 = i;
@@ -513,8 +543,10 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 		if (i == md.task_col) t0 = v;
 		if (drawn != 1) break;
 		/* a double-width character: after the '>' of a wrapping row's
-		   last cell (core_cellw's 3), the two cells of the character */
-		int lead = cw == 3 && *s != '\t', wide = *s >= 0x80 && cw - lead == 2;
+		   last cell (core_cellw's 3) and breakindent's hd blanks, the two
+		   cells of the character; a blank 'linebreak' widened, then blanks */
+		int gt = *s >= 0x80 && cw - hd == 3, lead = gt + hd, wide = *s >= 0x80 && cw - lead == 2,
+		    cn = *s != '\t' && *s >= 0x20 && *s < 0x7f ? 1 : cw - lead;
 		mh = hl_at(e, w, l, i, mh, &ms, &mz);
 		int im = mh && i >= ms;
 		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
@@ -532,6 +564,8 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			if (!w->wrap && d - off >= (size_t)tw) { drawn = 2; break; }
 			if (row >= w->h) { drawn = 0; break; }
 			int c = nw + (int)(w->wrap ? d % (size_t)tw : d) - (int)off;
+			/* a Tab's last cell after the cells it gives back below */
+			if (wcol && v >= vcur) wcol = 0, w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);
 			unsigned char face = faced ? fc[i - f0] : 0;
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
@@ -541,8 +575,19 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			   test_core_conceal.py), so Neovim's fillers around a
 			   concealed one are not copied */
 			if (cc) {
-				if (i == cc->a && !j && *cc->s) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, ul);
-				else off++;
+				/* no underline: the cell takes Conceal (measured: a
+				   diagnostic over an extmark's conceal leaves its cchar's
+				   attribute as it is) */
+				if (i == cc->a && !j && *cc->s) {
+					/* under "<<<" the marker stays (measured) */
+					if (row != r || c >= cover) put_cell(g, w, row, c, (const unsigned char *)cc->s, strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);
+				} else {
+					/* a hidden cell reaches the column after it
+					   (skip_cells): a Tab or a wrapped row's start
+					   under the cursor puts it here */
+					if (wcol && v + 1 >= vcur) wcol = 0, w->frame->s.wrow = row, w->frame->s.wcol = c;
+					off++;
+				}
 				continue;
 			}
 			for (; *s == '\t' && off; off--) put_cell(g, w, row, c++, s, k, 0, cw, face, vis ? vis : sb, ul);
@@ -558,16 +603,23 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			   which the core draws dim, as '~') */
 			/* '>' is NonText alone, off CursorLine; '<' on it (multi_attr;
 			   measured) */
-			if (j < lead || (wide && j == 0 && !w->wrap && d - off == (size_t)tw - 1))
+			if (j < gt || (wide && j == 0 && !w->wrap && d - off == (size_t)tw - 1))
 				wputs(g, w, row, c, ">", FACE_NON_TEXT);   /* not in the area (measured) */
+			else if (j < lead) {}   /* breakindent */
 			else if (wide && j - lead == 1 && v == skip) {
 				/* in the area if its character is (measured) */
 				wputs(g, w, row, c, "<", FACE_NON_TEXT);
 				Cell *z = wcell(g, w, row, c);
 				if (z) z->bg = from < v && vis ? vis : sb;
-			} else put_cell(g, w, row, c, s, k, j - lead, cw - lead, face, vis ? vis : sb, ul);
+			} else put_cell(g, w, row, c, s, k, j - lead, cn, face, vis ? vis : sb, ul);
 		}
 		i += k;
+	}
+	/* and past the line's end (Insert mode's A): after its last cell */
+	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {
+		size_t d = v - skip;
+		int row = w->wrap ? r + (int)(d / (size_t)tw) : r;
+		w->frame->s.wcol = nw + (int)(w->wrap ? d % (size_t)tw : d) - (row == orow ? (int)off : 0);
 	}
 	/* win_line(): "Invert at least one char" where the area starts at the
 	   line's end (a blank cell; in block mode only on the lines of its two
@@ -611,6 +663,100 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	return drawn != 0;
 }
 
+/* a blank line (linewhite()) */
+static int white(const Text *t, size_t l)
+{
+	char c;
+	for (size_t p = text_line_start(t, l), z = text_line_start(t, l + 1) - 1; p < z; p++)
+		if (text_read(t, p, &c, 1) && c != ' ' && c != '\t') return 0;
+	return 1;
+}
+
+/* the text of line l from its first non-blank, at most what a window row
+   can show, in a buffer that only grows (no allocation once it fits) */
+static size_t fold_src(const Text *t, size_t l, int width, char **s)
+{
+	static char *b;
+	static size_t cap;
+	size_t want = 4 * (size_t)width + 64, a = text_line_start(t, l), z = text_line_start(t, l + 1) - 1;
+	if (want > cap) {
+		char *nb = realloc(b, want);
+		if (!nb) return 0;
+		b = nb, cap = want;
+	}
+	size_t n = text_read(t, a, b, z - a < cap ? z - a : cap), i = 0;
+	while (i < n && (b[i] == ' ' || b[i] == '\t')) i++;
+	*s = b + i;
+	return n - i;
+}
+
+/* A closed fold [a, z] at level lv in row r: fold_line() with Neovim's
+   'foldtext' foldtext(): "+-", a dash per level, the line count, then the
+   first line that is not blank (linewhite(); the last one if all are) from
+   its first non-blank, past a C comment's start "/x" or "//" (on a line of
+   nothing else, the next line's text past a '*'), with 'foldmarker's
+   "{{{" and "}}}" (and a level digit, and the blanks after) taken out
+   (foldtext_cleanup()); then get_foldtext(): a Tab is a space and what
+   cannot be printed shows as transstr() does; the row's text area in
+   Folded, filled with 'fillchars' fold '·' (Neovim 0.12's default).  No
+   file type here has a 'commentstring' to take out (a known difference). */
+static void draw_fold(Grid *g, Win *w, size_t a, size_t z, int lv, int r)
+{
+	put_number(g, w, r, a, 0);
+	const Text *t = w->buf->text;
+	int c = win_numw(w);
+	char head[64], *s;
+	size_t k = z - a + 1, n, l = a;
+	snprintf(head, sizeof head, "+-%.*s%3zu %s: ", lv < 20 ? lv : 20, "--------------------", k, k == 1 ? "line" : "lines");
+	for (; l < z && white(t, l); l++) {}
+	n = fold_src(t, l, w->w, &s);
+	if (n >= 2 && s[0] == '/' && (s[1] == '*' || s[1] == '/')) {
+		s += 2, n -= 2;
+		while (n && (*s == ' ' || *s == '\t')) s++, n--;
+		if (!n && l + 1 < z) {
+			n = fold_src(t, l + 1, w->w, &s);
+			if (n && *s == '*') {
+				s++, n--;
+				while (n && (*s == ' ' || *s == '\t')) s++, n--;
+			}
+		}
+	}
+	for (const char *h = head; *h; h++, c++) wput(g, w, r, c, (const unsigned char *)h, 1, 1);
+	/* get_foldtext(): a Tab is a space up to the first one-byte character
+	   that takes more than one cell; transstr() shows the later ones ^I */
+	int gt = 0;
+	for (size_t i = 0, raw = 0, b; i < n && c < w->w; ) {
+		/* foldtext_cleanup(): a fold marker, a digit after it and the blanks
+		   on both sides go (measured: "x {{{ y" gives "xy") */
+		for (b = i; b < n && (s[b] == ' ' || s[b] == '\t'); b++) {}
+		if (n - b >= 3 && (!memcmp(s + b, "{{{", 3) || !memcmp(s + b, "}}}", 3))) {
+			i = b + 3 + (b + 3 < n && s[b + 3] >= '0' && s[b + 3] <= '9');
+			while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+			continue;
+		}
+		const unsigned char *u = (const unsigned char *)s + i;
+		size_t len = *u == '\t' ? 1 : uni_glen(u, n - i, 0);
+		int width = *u == '\t' ? 1 + (int)raw : *u < 0x20 || *u == 0x7f ? 2 : uni_width(u, len, 0);
+		/* win_line(): '>' (NonText) where a double-width character does not
+		   fit; what else does not fit is cut (measured: "^?" gives "^") */
+		if (c + width > w->w && *u >= 0x80 && width == 2) {
+			wput(g, w, r, gt = c, (const unsigned char *)">", 1, 1);
+			c = w->w;
+			break;
+		}
+		for (int j = 0; j < width && c + j < w->w; j++)
+			if (*u == '\t') wput(g, w, r, c + j, (const unsigned char *)(raw ? &"^I"[j] : " "), 1, 1);
+			else put_cell(g, w, r, c + j, u, len, j, width, FACE_FOLDED, 0, 0);
+		raw |= len == 1 && width > 1 && *u != '\t';
+		c += width, i += len;
+	}
+	for (; c < w->w; c++) wput(g, w, r, c, (const unsigned char *)"\xc2\xb7", 2, 1);
+	for (int x = win_numw(w); x < w->w; x++) {
+		Cell *y = wcell(g, w, r, x);
+		if (y) y->face = x == gt ? FACE_NON_TEXT : FACE_FOLDED;
+	}
+}
+
 /* win_update(): the lines from the top, "@@@" where the last one does not
    fit (display=lastline), "~" below the end of the buffer */
 static void draw_win(Editor *e, Grid *g, Win *w)
@@ -626,6 +772,13 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 	int cur = w->buf == typing->buf, rm = cur ? e->mode != MODE_INSERT && !e->ks.visual && !typing->left : !w->left;
 	size_t raw = cur ? typing->line : (size_t)-1;
 	for (; r < w->h && l < n; l++) {
+		size_t fa, fz;
+		int lv = w->fold ? fold_closed(w->fold, l, &fa, &fz) : 0;
+		if (lv) {
+			draw_fold(g, w, fa, fz, lv, r++);
+			l = fz;
+			continue;
+		}
 		int rows = line_rows(w, l);
 		if (!draw_line(e, g, w, l, r, rm ? 1 + (l != raw) : 0)) {
 			/* a double-width character the "@@@" starts in becomes '@' too
@@ -721,10 +874,20 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	stl_add(&t, " ", c, 0);
 	stl_add(&t, name, c, 0);
 	stl_add(&t, core_modified(b) ? " \xe2\x97\x8f " : " ", c, 0);
+	/* a SQL buffer's connection, marked while logged in (package 22's,
+	   agreed by thread 0): SSMS's status bar names it */
+	const char *conn = sql_status(e, b);
+	if (conn) {
+		stl_add(&t, " ", c, 0);
+		stl_add(&t, conn, c, 0);
+		stl_add(&t, " ", c, 0);
+	}
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not
 	   (measured); encoding hides an empty one */
-	const char *ft = cur && b->path ? syntax_filetype(b->path) : NULL;
+	/* without the text: a .v's content rule reads up to 500 lines, too
+	   slow for every frame (2 ms measured), so a .v shows none */
+	const char *ft = cur ? syntax_filetype(b->path, NULL) : NULL;
 	if (ft) {
 		stl_add(&t, " ", c, 0);
 		stl_add(&t, ft, c, 0);
@@ -812,6 +975,28 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		}
 		x += cw;
 	}
+}
+
+/* core_float's window while the cursor is where it was when it opened,
+   in the same buffer (close_preview_autocmd()'s events, BufLeave among
+   them), over the others: NormalFloat where nothing gives a background
+   ('winhighlight', style minimal) */
+static void draw_pop(Editor *e, Grid *g)
+{
+	Win *p = e->pop;
+	if (!p) return;
+	if (e->win != core_popat.w || e->win->buf != core_popat.b || e->win->line != core_popat.line || e->win->col != core_popat.col) {
+		core_float(e, NULL, 0, 0, NULL);
+		return;
+	}
+	for (int r = 0; r < p->h; r++)
+		for (int c = 0; c < p->w; c++) wputs(g, p, r, c, " ", FACE_NONE);
+	draw_win(e, g, p);
+	for (int r = 0; r < p->h; r++)
+		for (int c = 0; c < p->w; c++) {
+			Cell *z = wcell(g, p, r, c);
+			if (z && !z->bg && !(faces[z->face < FACES ? z->face : FACE_NONE].style & FACE_BG)) z->bg = FACE_NORMAL_FLOAT;
+		}
 }
 
 /* ---- the completion popup (popupmenu.c), one on the screen as there ---- */
@@ -1064,6 +1249,7 @@ static void draw(Editor *e, Grid *g, int cur)
 		draw_status(e, g, w);
 	}
 	if (cur && tabline_height(e)) draw_tabline(e, g);
+	if (cur) draw_pop(e, g);
 	/* the command line, or the mode and the last message (showmode) */
 	int r = e->layout->top + e->layout->size[ROWS];
 	Win *w = e->win;

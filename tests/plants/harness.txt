@@ -6,8 +6,8 @@ lean: a proof left as sorry~lean~~design/proofs/Undo.lean~theorem Edit.inv_inv (
 specs: save renames without fsync (Save2)~specs~find design/specs -name '*.cfg' ! -name Save2_fsync.cfg -delete~design/specs/Save2_fsync.cfg~Variant = "fsync"~Variant = "nofsync"
 main loop: input read past a full queue between commands~test TESTS=~~src/main.c~	if (!room && !running) return;¶	int n = b->input(k, from, room && room < 256 ? room : 256);~	(void)room; (void)running;¶	int n = b->input(k, from, 256);
 conform: a known difference that Neovim now matches~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "stale", "keys": "^x$", "example": {"text": "ab\n", "keys": ["x"]}}]' > tests/conform-known.json~tools/conform.py~so a fixed¶difference fails the run~so a fixed¶difference fails the run 
-conform: a driver that fails on a live case under a known rule~conform CONFORM_N=200 SEED=1~printf '%s' '[{"why": "Delete", "keys": "<Del>", "example": {"text": "ab\n", "keys": ["<Del>"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, k, more);~		if (k == KEY_DEL) { if (more) return 3; continue; }¶		keys_feed(&e, k, more);
-conform: a known entry whose example makes the driver fail~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "Q", "keys": "Q", "example": {"text": "ab\n", "keys": ["Q"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, k, more);~		if (k == 'Q') return 3;¶		keys_feed(&e, k, more);
+conform: a driver that fails on a live case under a known rule~conform CONFORM_N=200 SEED=1~printf '%s' '[{"why": "Delete", "keys": "<Del>", "example": {"text": "ab\n", "keys": ["<Del>"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == KEY_DEL) { if (i + 1 < n) return 3; continue; }¶		keys_feed(&e, keys[i], i + 1 < n);
+conform: a known entry whose example makes the driver fail~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "Q", "keys": "Q", "example": {"text": "ab\n", "keys": ["Q"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == 'Q') return 3;¶		keys_feed(&e, keys[i], i + 1 < n);
 main loop: a hang-up loses the unsaved text (journal not on disk)~test TESTS=~~src/file/journal.c~		if (!(l = state_lock(j->fd, j->name, &size))) break;~		if (!(l = state_lock(j->fd, j->name, &size))) { unlink(j->name); break; }
 wincc: a warning only the Windows branch of main.c has~wincc~~src/main.c~	if (!tty) b = &backend_win;~	if (!tty) b = &backend_win;¶	int unused;
 wincc: the icon resource names a missing file~wincc~~assets/homeros.rc~1 ICON "homeros.ico"~1 ICON "missing.ico"
@@ -52,3 +52,35 @@ main: a new window gets no title (test_frames_main)~test TESTS=frames_main~~src/
 main: SPC 5 n leaves the old title (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (i < nfr) title(i, e.tab);   /* SPC 5 n */~	(void)i;
 main: a title sent after every key (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (fr[i].key == t->key) return;~	if (0) return;
 main: the first window gets no title (test_frames_main)~test TESTS=frames_main~~src/main.c~	fr[nfr++].id = 0;¶	title(0, e.tab);~	fr[nfr++].id = 0;
+tsan: a queue read outside its lock~tsan~~src/debug/engine/queue.c~	pthread_mutex_lock(&q->lock);¶	/* test and wait~	if (!wait && q->used == 0) return 0;¶	pthread_mutex_lock(&q->lock);¶	/* test and wait
+debug-dirs: the engine includes the editor's core~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "core.h"¶#include <assert.h>
+debug-dirs: the engine includes an editor header by a path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
+debug-dirs: an engine reader calls a target function through a prototype of its own~debug-dirs~~src/debug/engine/queue.c~void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{~int target_stop(void);¶void queue_init(Queue *q, void (*wake)(void *), void *wake_arg)¶{¶  (void)target_stop();
+debug-dirs: the editor's side calls a reader through a prototype of its own~debug-dirs~~src/debug/debug.c~int debug_signs(const Buf *b)¶{~int pdb_planted(void);¶int debug_signs(const Buf *b)¶{¶	(void)pdb_planted();
+main: a mouse key from a tab page's window before its focus came acts on the current one (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (k >= KEY_MOUSE && t != e.tab) return;¶~
+dupes: a mouse key's cell unpacked outside keys.h~dupes~~src/tools/term.c~	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;~	int m = k >= KEY_MOUSE ? KEY_MOUSE_LEFT + (k - KEY_MOUSE) % 32 + 0 * ((k - KEY_MOUSE) / 32 / 4096) : 0;
+stack: a recursion not on the known list~stack~~tests/stack-known.txt~src/tools/match.c:sort 64 tools/match: recurses on the smaller half, so at most log2 of the count¶~
+stack: a variable-length array, a frame gcc cannot bound~stack~~src/loop/timer.c~	long long tn = loop_now();~	long long tn = loop_now();¶	volatile char vla[tn % 7 + 1];¶	vla[0] = 0;¶	tn += vla[0];
+stack: a recursion deep enough to pass the limit~stack~~tests/stack-known.txt~watch_dir 66 ~watch_dir 660 
+stack: a listed recursion that no longer recurses~stack~~tests/stack-known.txt~so at most log2 of the count~so at most log2 of the count¶gone 2 a function that never recurses
+trace: a test cites a requirement FEATURES.md lacks~trace~~tests/test_font.c~requirements (design/FEATURES.md): F1.12~requirements (design/FEATURES.md): F1.12 F1.99
+trace: a requirement's only test no longer names it~trace~~tests/test_tools_dash.c~requirements (design/FEATURES.md): F7.2~requirements (design/FEATURES.md):
+trace: a requirement with a test left on the known list~trace~~tests/test_font.c~requirements (design/FEATURES.md): F1.12~requirements (design/FEATURES.md): F1.12 F1.3
+mcdc: a new condition no test makes true~mcdc~~src/lsp/json.c~	if (depth > DEPTH) return -1;~	if (depth > DEPTH || depth == 7777) return -1;
+mcdc: a test that stops early~mcdc~~tests/test_text.c~int main(void)¶{~int main(void)¶{¶	if (mn == 0) return 0;
+mcdc: a closed gap left on the known list~mcdc~~tests/mcdc-known.txt~this list only shrinks~this list only shrinks¶src/text/text.c ins: not run: never a line
+stack: a recursion under a listed function's name in another file (review of PR 194)~stack~~src/loop/timer.c~long long timer_run(void)¶{¶	long long tn = loop_now();~static int drop(long long n) { volatile char b[4096]; b[0] = (char)n; return n ? drop(n - 1) + b[0] : 0; }¶¶long long timer_run(void)¶{¶	long long tn = loop_now();¶	tn += drop(tn);
+stack: a size for a frame that is not dynamic~stack~~tests/stack-known.txt~src/wl/wl.c:wl_present 512B~src/wl/wl.c:wl_present 512B wl: a dirty byte a row, under 512 rows¶src/loop/timer.c:timer_run 16B
+trace: a requirement id twice in FEATURES.md~trace~~design/FEATURES.md~<a id="F1.2"></a>~<a id="F1.1"></a>
+status: a package's state changed in design/status.txt, its tables not made again~trace~~design/status.txt~P20 | built | Folds~P20 | partial | Folds
+status: a requirement called built that no test names~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.3 | partial | Wrap~F1.3 | built | Wrap
+status: a src/ directory no package owns~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten |
+status: a src/ directory two packages own~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten src/shada src/text |
+status: a package directory with no .c file~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~ src/kitten src/shada |~ src/kitten src/shada src/nothing |
+status: a requirement with no row~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |¶~
+status: a row for a requirement FEATURES.md lacks~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff | |¶F1.99 | planned | Nothing | |
+status: out in status.txt, not in FEATURES.md~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F3.1 | planned | Surround~F3.1 | out | Surround
+status: out in FEATURES.md, not in status.txt~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F4.17 | out | RSS~F4.17 | planned | RSS
+status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~P3 | built | Unicode kernels | src/uni |~P3 | built | Unicode kernels | src/uni |¶P3 | built | Unicode kernels | |
+status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
+status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶

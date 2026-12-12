@@ -1,0 +1,9 @@
+- a
+  #+begin_src c
+  - not
+  #+end_src
+- b
+  :LOGBOOK:
+  - in drawer
+  :END:
+- c

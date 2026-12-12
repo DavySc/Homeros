@@ -16,6 +16,7 @@
    a reply for each of its requests.  The test binary is also the fake
    server (run with --fake). */
 #include <stdarg.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -26,7 +27,7 @@
 #include "lsp.h"
 #include "syntax.h"
 #include "text.h"
-#include "../src/lsp/json.h"
+#include "json.h"
 
 static long long ms(void)
 {
@@ -320,7 +321,7 @@ static void fanswer(int k)
 		str_addf(&m, "%s", form[f][0]);
 		str_addf(&m, "#%d.%ld %ld 0 0 0 ", (int)getpid(), ++serial, sver);
 		str_addq(&m, sdoc + b, z - b);
-		str_addf(&m, "%s", form[f][1]);
+		str_addf(&m, "|%s", form[f][1]);   /* '|': split_lines() drops a last '\n' */
 	}
 	fsend(&m);
 	free(m.s);
@@ -828,6 +829,29 @@ typedef struct { char key[32]; int s, e, point; } Seen;
 static Seen seen[4096];
 static int nseen;
 static long stat_new, stat_old, stat_moved, stat_answers;   /* what the checks saw */
+/* hover's answers (lsp_locs): each comes only for the text it was asked
+   about, so it names what stands at that byte now (the fake answers with
+   the character at the position, on its text) */
+static int answered;
+static void hovered(void *ctx, const LspLoc *v, int n)
+{
+	if (n <= 0) return;
+	size_t at = (size_t)(uintptr_t)ctx;
+	const char *s = strncmp(v->text, "```", 3) ? v->text : strchr(v->text, '\n') + 1;
+	char key[32], want[16];
+	long ver, cnt;
+	int off, wid[16];
+	size_t a0, z0;
+	CHECK(sscanf(s, "%31s %ld %ld %zu %zu%n", key, &ver, &cnt, &a0, &z0, &off) == 5);
+	off++;
+	text_read(t, 0, buf, len);
+	size_t z = at < len ? at + mstep((const unsigned char *)buf, len, at) : at;
+	if (getenv("LSP_DEBUG")) fprintf(stderr, "answer at %zu [%s] text [%.*s]\n", at, s, (int)len, buf);
+	stat_answers++;
+	msent((const unsigned char *)buf + at, z - at, ids + at, want, wid);
+	CHECK(!strncmp(s + off, want, strlen(want)) && s[off + strlen(want)] == '|');
+	answered = 1;
+}
 
 /* Every version's text and ids, and every edit with the ids it removed
    and its neighbours, so a diagnostic for an older version can be
@@ -996,7 +1020,7 @@ static void scenario(int seed, const char *log)
 	snprintf(sseed, sizeof sseed, "%d", seed);
 	argv[0] = exe; argv[1] = "--fake"; argv[2] = sseed; argv[3] = log; argv[4] = NULL;
 	self(exe, sizeof exe);
-	fake_table[0] = (LspServer){ ".fake", "fake", argv, (const char *const *)roots, 1 };
+	fake_table[0] = (LspServer){ "text", "fake", argv, (const char *const *)roots, 1 };
 	lsp_servers = fake_table;
 	lsp_tap = tap;
 	/* every sixth file holds what is not UTF-8 (and gets no more), every
@@ -1010,17 +1034,17 @@ static void scenario(int seed, const char *log)
 	for (int i = 0; i < nhist; i++) free(hist[i].gone);
 	for (long i = 0; i < 2048; i++) { free(snap[i].text); free(snap[i].id); snap[i].text = NULL; snap[i].id = NULL; }
 	nseen = nhist = 0;
-	cur = 0;
+	cur = 1;   /* lsp.c numbers versions from 1 */
 	snapshot();
 	/* A path past 512 bytes: its URI goes in every message (PR 27 review). */
 	char path[1700];
 	snprintf(path, sizeof path, "%s/", tmp());
 	for (int i = 0; i < LONGDIRS; i++) { size_t k = strlen(path); memset(path + k, 'a', 200); path[k + 200] = 0; mkdir(path, 0700); strcat(path, "/"); }
-	strcat(path, "homeros-test.fake");
+	strcat(path, "homeros-test.txt");
 	LspDoc *d = lsp_open(path, t);
 	CHECK(d);
 	long latest = -1;
-	size_t asked[LSP_NASK] = { 0 };
+	size_t asked = 0;
 	for (int step = 0; step < 250; step++) {
 		unsigned a = rnd(100);
 		if (step == 0 && seed % 3 == 0) {
@@ -1050,12 +1074,13 @@ static void scenario(int seed, const char *log)
 			snapshot();
 			/* the server must count the joined character as one: ask what
 			   stands after it, and wait for the answer */
-			asked[0] = pos + 3;
-			for (int k = 0; k < 20 && !lsp_answer(d, 0); k++) {   /* the server may refuse it */
-				lsp_ask(d, 0, asked[0]);
-				for (long long t0 = ms(); !lsp_answer(d, 0) && ms() - t0 < 300; ) { loop_once(10); check_shown(d, &latest); }
+			asked = pos + 3;
+			answered = 0;
+			for (int k = 0; k < 20 && !answered; k++) {   /* the server may refuse it */
+				lsp_locs(d, "textDocument/hover", asked, 0, hovered, (void *)(uintptr_t)asked);
+				for (long long t0 = ms(); !answered && ms() - t0 < 300; ) { loop_once(10); check_shown(d, &latest); }
 			}
-			CHECK(lsp_answer(d, 0));
+			CHECK(answered);
 		} else if (step == 60) {
 			/* the infoview's raw access (package 14), the server up */
 			for (long long t0 = ms(); ms() - t0 < 1000; ) loop_once(10);
@@ -1069,7 +1094,7 @@ static void scenario(int seed, const char *log)
 				if (l == cur) break;
 			}
 			const char *u = lsp_uri(d);
-			CHECK(u && !strncmp(u, "file:///", 8) && strstr(u, "/homeros-test.fake"));
+			CHECK(u && !strncmp(u, "file:///", 8) && strstr(u, "/homeros-test.txt"));
 			size_t in;
 			const char *ini = lsp_init(d, &in);
 			CHECK(ini && in == ntapinit && !memcmp(ini, tapinit, in));
@@ -1136,18 +1161,18 @@ static void scenario(int seed, const char *log)
 			lsp_flush(d);
 			cur++;
 			snapshot();
-			asked[0] = 0;
-			for (int k = 0; k < 20 && !lsp_answer(d, 0); k++) {   /* the server may refuse it */
-				lsp_ask(d, 0, asked[0]);
-				for (long long t0 = ms(); !lsp_answer(d, 0) && ms() - t0 < 300; ) { loop_once(10); check_shown(d, &latest); }
+			asked = 0;
+			answered = 0;
+			for (int k = 0; k < 20 && !answered; k++) {   /* the server may refuse it */
+				lsp_locs(d, "textDocument/hover", asked, 0, hovered, (void *)(uintptr_t)asked);
+				for (long long t0 = ms(); !answered && ms() - t0 < 300; ) { loop_once(10); check_shown(d, &latest); }
 			}
-			CHECK(lsp_answer(d, 0));
+			CHECK(answered);
 			int n;
 			const LspDiag *g = lsp_diags(d, &n);
 			CHECK(seed % 3 != 2 || n);
 			for (int i = 0; i < n && seed % 3 == 0; i++) CHECK(atol(strchr(g[i].msg, ' ') + 1) != said);
 			edit(d, len, 0, "!", 1);   /* typed after the answer: the fake's request must be answered by now */
-			CHECK(!lsp_answer(d, 0));  /* the answer was for the text before it, though the edit is not sent yet */
 			lsp_flush(d);
 			cur++;
 			snapshot();
@@ -1166,9 +1191,8 @@ static void scenario(int seed, const char *log)
 			cur++;
 			snapshot();
 		} else if (a < 45) {
-			int k = (int)rnd(LSP_NASK);
-			asked[k] = charstart(rnd((unsigned)len + 1));
-			lsp_ask(d, k, asked[k]);
+			asked = charstart(rnd((unsigned)len + 1));
+			lsp_locs(d, "textDocument/hover", asked, 0, hovered, (void *)(uintptr_t)asked);
 		} else if (a < 46) {
 			lsp_restart(d);
 			cur++;
@@ -1177,25 +1201,6 @@ static void scenario(int seed, const char *log)
 			lsp_saved(d);
 		} else loop_once((int)rnd(a < 60 ? 30 : 4));
 		check_shown(d, &latest);
-		for (int k = 0; k < LSP_NASK; k++) {
-			const char *s = lsp_answer(d, k);
-			if (!s) continue;
-			char key[32];
-			long v;
-			int off;
-			long cnt;
-			size_t a0, z0;
-			CHECK(sscanf(s, "%31s %ld %ld %zu %zu%n", key, &v, &cnt, &a0, &z0, &off) == 5);
-			off++;
-			text_read(t, 0, buf, len);
-			size_t z = asked[k] < len ? asked[k] + mstep((const unsigned char *)buf, len, asked[k]) : asked[k];
-			if (getenv("LSP_DEBUG")) fprintf(stderr, "answer %d at %zu [%s] text [%.*s]\n", k, asked[k], s, (int)len, buf);
-			stat_answers++;
-			char want[16];
-			int wid[16];
-			msent((const unsigned char *)buf + asked[k], z - asked[k], ids + asked[k], want, wid);
-			CHECK(!strcmp(s + off, want));
-		}
 	}
 	/* CatchUp: editing stops (the server may have died: once the loop has
 	   seen it go, restart it) */
@@ -1330,11 +1335,11 @@ static void goals(const char *log)
 	static char got[1 << 15];
 	argv[3] = log;
 	self(exe, sizeof exe);
-	table[0] = (LspServer){ ".fake", "fake", argv, (const char *const *)roots, 1 };
+	table[0] = (LspServer){ "text", "fake", argv, (const char *const *)roots, 1 };
 	lsp_servers = table;
 	lsp_tap = NULL;
 	Editor e;
-	snprintf(path, sizeof path, "%s/sub/x.fake", groot);
+	snprintf(path, sizeof path, "%s/sub/x.txt", groot);
 	CHECK(!core_open(&e, path) && e.buf->lsp);
 	e.rows = 40; e.cols = 160;
 	const char *init = "one\n\n\xCE\xBB x \xF0\x9D\x93\x9D\ndone it!\nfin?\n%\n#\n&\n";
@@ -1495,7 +1500,7 @@ static void goals(const char *log)
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
 	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
-	snprintf(path, sizeof path, "%s/y.fake", gother);
+	snprintf(path, sizeof path, "%s/y.txt", gother);
 	CHECK(!core_edit_file(&e, path, 1) && e.buf->lsp);
 	lsp_goals(&e);
 	CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL));
@@ -1609,9 +1614,9 @@ static void semtok(const char *log)
 	static LspServer table[3];
 	argv[3] = log;
 	self(exe, sizeof exe);
-	table[0] = (LspServer){ ".c", "c", argv, (const char *const *)roots, 0 };
+	table[0] = (LspServer){ "c", "c", argv, (const char *const *)roots, 0 };
 	memcpy(argv2, argv, sizeof argv);         /* a server of its own */
-	table[1] = (LspServer){ ".tok", "tok", argv2, (const char *const *)roots, 0 };   /* no grammar */
+	table[1] = (LspServer){ "text", "tok", argv2, (const char *const *)roots, 0 };   /* no grammar */
 	lsp_servers = table;
 	char path[1200];
 	snprintf(path, sizeof path, "%s/homeros-tokens-%d.c", tmp(), (int)getpid());
@@ -1700,7 +1705,7 @@ static void semtok(const char *log)
 	   and one after: each is asked, and drawn in its tokens' faces */
 	char p[3][1200];
 	for (int i = 0; i < 3; i++) {
-		snprintf(p[i], sizeof p[i], "%s/homeros-tokens-%d-%d.tok", tmp(), (int)getpid(), i);
+		snprintf(p[i], sizeof p[i], "%s/homeros-tokens-%d-%d.txt", tmp(), (int)getpid(), i);
 		FILE *f = fopen(p[i], "w");
 		CHECK(f && fputs("kw x\nqa\n", f) >= 0 && !fclose(f));
 	}

@@ -1,0 +1,14 @@
+NOT CAUGHT    rv1: the savepoint is never released (test_sql_editor)
+NOT CAUGHT    rv2: a selection's statement explained whole, not cut to the selection (test_sql_editor)
+NOT CAUGHT    rv3: SPC L's message before any run is SQL Server's (test_sql_editor)
+NOT CAUGHT    rv4: a plain F5's own EXPLAIN read as a plan (test_sql_editor)
+caught        rv5: every Postgres plan is Query 1 (test_sql_editor): tests/test_sql_editor.c:323: CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !s
+NOT CAUGHT    rv6: the actual plan without BUFFERS (test_sql_editor)
+caught        rv7: the outer side of a nested loop multiplied too: src/sql/plan.c:207:66: error: unused variable 'rel' [-Werror=unused-variable]
+NOT CAUGHT    rv8: a nested loop's grandchildren run once
+caught        rv9: an operator's depth always 1: tests/test_sql_plan.c:134: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        rv10: the index name dropped: tests/test_sql_plan.c:134: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        rv11: an estimated plan marked actual: tests/test_sql_plan.c:134: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        rv12: the statement's type its whole text: tests/test_sql_plan.c:134: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+NOT CAUGHT    rv13: the failed transaction check also skips the ROLLBACK (test_sql_editor)
+NOT CAUGHT    rv7b: every later child of a nested loop taken as its inner side

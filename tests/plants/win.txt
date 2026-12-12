@@ -14,8 +14,8 @@ win: Left sent as Right~win WIN=win~~src/win/backend.c~case VK_LEFT: put(KEY_LEF
 win: Right sent as Left~win WIN=win~~src/win/backend.c~case VK_RIGHT: put(KEY_RIGHT, x->id);~case VK_RIGHT: put(KEY_LEFT, x->id);
 win: Delete sends nothing~win WIN=win~~src/win/backend.c~case VK_DELETE: put(KEY_DEL, x->id); return 0;~case VK_DELETE: break;
 win: Down sent as Up~win WIN=win~~src/win/backend.c~case VK_DOWN: put(KEY_DOWN, x->id);~case VK_DOWN: put(KEY_UP, x->id);
-win: mouse row taken from x~win WIN=win~~src/win/backend.c~mrow = GET_Y_LPARAM(l) / x->ch;~mrow = GET_X_LPARAM(l) / x->ch;
-win: wheel up sent as down~win WIN=win~~src/win/backend.c~put(KEY_WHEEL_UP, x->id);~put(KEY_WHEEL_DOWN, x->id);
+win: mouse row taken from x~win WIN=win~~src/win/backend.c~int row = py / x->ch,~int row = px / x->ch + 0 * py,
+win: wheel up sent as down~win WIN=win~~src/win/backend.c~mouse(x, KEY_WHEEL_UP, pt.x, pt.y);~mouse(x, KEY_WHEEL_DOWN, pt.x, pt.y);
 win: wheel position left in screen coordinates~win WIN=win~~src/win/backend.c~		ScreenToClient(h, &pt);¶~
 win: clipboard set without CRLF~win WIN=win~~src/win/backend.c~		if (u[i] == '\n') u[j++] = '\r';¶~
 win: clipboard got with CRLF~win WIN=win~~src/win/backend.c~			if (u[i] == '\r' && u[i + 1] == '\n') continue;¶~
@@ -37,8 +37,8 @@ specs: Pace with frames only P + D apart~specs~find design/specs -name '*.cfg' !
 win: Shift-Tab sends Tab~win WIN=win~~src/win/backend.c~w == 9 && GetKeyState(VK_SHIFT) < 0~w == 9 && GetKeyState(VK_SHIFT) > 0
 win: Ctrl+. is lost~win WIN=win~~src/win/backend.c~if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; }~if (GetKeyState(VK_CONTROL) > 0) { put(KEY_CTRL_DOT, x->id); return 0; }
 win: every row sent every frame~win WIN=win~~src/win/backend.c~paint(w->bits, w->dw, w->wbits, w->dw, g, shown, all, dirty);~paint(w->bits, w->dw, w->wbits, w->dw, g, shown, 1, dirty);
-win: F5 sends nothing~win WIN=win~~src/win/backend.c~case VK_F5: put(KEY_F5, x->id); return 0;~case VK_F5: break;
-win: Alt+Break sends nothing~win WIN=win~~src/win/backend.c~if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }~if (0) { put(KEY_BREAK, x->id); return 0; }
+win: F5 sends nothing~win WIN=win~~src/win/backend.c~case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;~case VK_F5: break;
+win: Alt+Break sends nothing~win WIN=win~~src/win/backend.c~		if (w == VK_PAUSE) { put(KEY_BREAK, x->id); return 0; }¶~
 win: every Alt key taken from the system~win WIN=win~~src/win/backend.c~		break;¶	case WM_KEYDOWN:~	case WM_KEYDOWN:
 win: a changed row not sent to the window~win WIN=win~~src/win/backend.c~if (dirty[r]) BitBlt~if (dirty[r] && r < 0) BitBlt
 win: a whole redraw not sent to the window~win WIN=win~~src/win/backend.c~if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);~if (all) {}
@@ -72,3 +72,8 @@ remote: a launch the editor refused becomes a second editor~win WIN=win~~src/win
 remote: empty data taken~win WIN=win~~src/win/remote.c~!cd->cbData || ~
 remote: files handed out newest first~win WIN=win~~src/win/remote.c~char *s = q[0];~char *s = q[qn - 1]; q[qn - 1] = q[0];
 win: no title~win WIN=win~~src/win/backend.c~ SetWindowTextW(w->h, u);~ (void)u;
+win: F10 left to the system (its menu)~win WIN=win~~src/win/backend.c~if (w == VK_F10) {~if (0) {
+win: Shift+F11 sends F11~win WIN=win~~src/win/backend.c~put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11~put(KEY_F11
+win: every mouse move with the button down is a drag~win WIN=win~~src/win/backend.c~	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;¶~
+win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
+win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
