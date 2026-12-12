@@ -1332,3 +1332,8 @@ debug editor: K's value from the wrong part of the answer (check/editor.c part 1
 specs: DebugLook showing K's value whatever the program does~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnostate"
 specs: DebugLook showing K's value wherever the cursor is~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnoplace"
 specs: DebugLook keeping K's value through a run~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipkept"
+debug front: :Break alone is no list (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~if (!*args) return list(e), 0;~if (!*args && 0) return list(e), 0;
+debug front: the breakpoints listed as bp[] holds them, not as they were set (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].id > last && (bp[m].id <= last || bp[i].id < bp[m].id)) m = i;~if (bp[i].id > last && i == (int)k) m = i;
+debug front: a breakpoint listed without its hits (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].hits) str_addf(&t, ", hit %u times", bp[m].hits);¶~
+debug front: a breakpoint listed without its hit count's rule (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~rules[bp[m].rule], bp[m].every~rules[0], bp[m].every
+debug front: no breakpoints, an empty list (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~	if (nbp && t.s) tools_locs(e, v, nbp, 1);¶	else core_msg~	if (t.s) tools_locs(e, v, nbp, 1);¶	else if (0) core_msg

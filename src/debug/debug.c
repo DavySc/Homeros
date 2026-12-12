@@ -544,10 +544,37 @@ int debug_sign(const Buf *b, size_t l)
 /* :Break if {expression}, hits [>= | %] {count}, log {message}: Visual Studio's Breakpoint Settings, Conditions (Conditional
    Expression, Hit Count) and Actions (a message, Continue code execution): the engine looks at them where the thread comes
    to the breakpoint (session.c, pass); with none after the word, that one is gone again */
+static const char *const rules[] = {"", "=", ">=", "%"};   /* :Break hits's, by SessionBreak's rule */
+
+/* :Break alone: the breakpoints as the quickfix list, in the order they were set, each with what :Break gave it and its
+   hits so far (Visual Studio's Breakpoints window) */
+static void list(Editor *e)
+{
+	LspLoc v[BREAKPOINTS];
+	Str t = {0};
+	for (uint32_t k = 0, last = 0; k < (uint32_t)nbp; k += 1) {
+		int m = 0;
+		for (int i = 0; i < nbp; i += 1) if (bp[i].id > last && (bp[m].id <= last || bp[i].id < bp[m].id)) m = i;
+		size_t a = t.n;
+		last = bp[m].id;
+		if (bp[m].cond) str_addf(&t, ", if %s", bp[m].cond);
+		if (bp[m].rule) str_addf(&t, ", hits %s %u", rules[bp[m].rule], bp[m].every);
+		if (bp[m].say) str_addf(&t, ", log %s", bp[m].say);
+		if (bp[m].hits) str_addf(&t, ", hit %u times", bp[m].hits);
+		str_addz(&t, t.n == a ? ", breakpoint" : ""), str_add(&t, "", 1);
+		v[k] = (LspLoc){.path = bp[m].path, .line = bp[m].line, .a = a + 2};
+	}
+	for (int k = 0; k < nbp; k += 1) v[k].text = t.s + v[k].a;
+	if (nbp && t.s) tools_locs(e, v, nbp, 1);
+	else core_msg(e, "debug: no breakpoints");
+	str_free(&t);
+}
+
 int debug_break(Editor *e, const char *args)
 {
-	static const char *const word[] = {"if", "hits", "log"}, *const rules[] = {"", "=", ">=", "%"};
+	static const char *const word[] = {"if", "hits", "log"};
 	size_t w = 0, n = 0;
+	if (!*args) return list(e), 0;
 	while (w < 3 && (n = strlen(word[w]), strncmp(args, word[w], n) || (args[n] && args[n] != ' ' && args[n] != '\t'))) w += 1;
 	const char *x = w < 3 ? args + n + strspn(args + n, " \t") : NULL;
 	uint32_t rule = 0;

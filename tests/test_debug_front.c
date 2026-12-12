@@ -30,6 +30,7 @@
       without a name or a line, a module's directory, the 40 and 60 column
       caps, the keys in Visual and insert mode, a read-only buffer.
    8. (before 4) :Break if: a condition sent with its breakpoint's addresses.
+   9. (before 4) :Break hits and log; :Break alone lists the breakpoints as the quickfix list.
   10. (before 4) K at a stop: the value under the cursor in a float (Visual Studio's DataTip).
    7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
       asked and run, and their answers taken only while the program still
@@ -406,7 +407,7 @@ int main(void)
 	stop(TARGET_TRAP, 0);
 	frame(path, 4);
 	core_goto(&e, 0, 0);
-	CHECK(t_debug_break(&e, "") == -1 && strstr(e.msg, ":Break if") && t_debug_break(&e, "iffy") == -1 && !t_debug_sign(e.buf, 0));
+	CHECK(t_debug_break(&e, "iffy") == -1 && strstr(e.msg, ":Break if") && !t_debug_sign(e.buf, 0));
 	char longer[VIEW_TEXT + 8];
 	memset(longer, 'x', sizeof longer - 1), longer[sizeof longer - 1] = 0, memcpy(longer, "if ", 3);
 	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
@@ -553,6 +554,13 @@ int main(void)
 	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
 	stop(TARGET_TRAP, 0);
 	frame(path, 3);
+	/* :Break alone: the breakpoints as the quickfix list, in the order set, with what :Break gave them and their hits */
+	core_goto(&e, 0, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_break(&e, "if x");
+	core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_break(&e, "hits 9");   /* line 2's set anew: last, though not last in bp[] */
+	bp[nbp - 1].hits = 3;
+	CHECK(t_debug_break(&e, "") == 0 && holds(&e, e.buf->nr, "f.c:3:1: log v is {v}\nf.c:1:1: breakpoint\nf.c:4:1: if x\nf.c:2:1: hits = 9, hit 3 times\n", 1));
+	CHECK(!core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	core_goto(&e, 0, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9);
 	/* 64 breakpoints with the longest condition and message, and Run To Cursor's line in 4096 places: the breakpoints
 	   go whole, and as many of the places as fit after them (review of PR 244, 1) */
 	static char cond_long[VIEW_TEXT + 3], say_long[VIEW_TEXT + 4];
@@ -659,6 +667,7 @@ int main(void)
 	CHECK(t_debug_break(&e, "log") == 0 && bp[1].id && !bp[1].say && t_debug_break(&e, "log again") == 0 && t_debug_key(&e, KEY_F9) && nbp == 1);   /* F9 takes its message too */
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_break(&e, "hits") == 0 && t_debug_key(&e, KEY_F9) && nbp == 0);
+	CHECK(t_debug_break(&e, "") == 0 && strstr(e.msg, "no breakpoints"));
 	core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9);
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
@@ -899,6 +908,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log; K at a stop\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log, :Break alone; K at a stop\n");
 	return 0;
 }
