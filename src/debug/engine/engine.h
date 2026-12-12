@@ -24,7 +24,7 @@ typedef struct {
 	EngineTrap *net;
 	uint64_t *traps, *ranges;
 	uint8_t *code;
-	/* asked while the target runs, between the waits for it: true to stop it now (the engine thread looks at its command queue). Null: never. */
+	/* asked while the target runs, between the waits for it and after each breakpoint passed: true to stop it now (the engine thread looks at its command queue). Null: never. */
 	bool (*halt)(void *arg);
 	void *halt_arg;
 	/* asked when a thread comes to a breakpoint: true to let it pass (the breakpoint's condition says no). Null: none passes. */

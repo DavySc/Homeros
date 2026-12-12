@@ -8,7 +8,8 @@
    3. the program's source gone from the disk: the stop says "no source" and opens no empty buffer;
    4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
    5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in each, Ctrl+Shift+F10 moves
-      within it, not refused for the other's place.
+      within it, not refused for the other's place;
+   6. in Loop.c (loop.exe), a condition that says no on a line of a loop that never waits: Shift+F5 still ends it.
    In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement) and :Break if, as the steps there say. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -177,7 +178,16 @@ int main(int argc, char **argv)
 	WANT(!e.msg[0] && e.win->line == 3);
 	WANT(debug_key(&e, KEY_S_F5));
 	for (int i = 0; i < 400 && debug_key(&e, KEY_F5); i++) loop_once(50);
+	/* 6 */
+	WANT(!core_edit_file(&e, "Loop.c", 0));
+	core_goto(&e, 6, 0);
+	WANT(!debug_break(&e, "if spin == 5"));
+	WANT(!debug_start(&e, ".\\loop.exe"));
+	for (int i = 0; i < 40; i++) loop_once(50);   /* 2 s round the loop, the condition saying no */
+	WANT(debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
+	for (int i = 0; i < 200 && debug_key(&e, KEY_F5); i++) loop_once(50);   /* 10 s */
+	WANT(!debug_key(&e, KEY_F5));
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's condition and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's condition and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint whose condition says no\n");
 	return 0;
 }

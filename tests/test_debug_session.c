@@ -15,6 +15,7 @@
 
 enum { GONE = 0xdead };
 struct Target { pthread_t owner; bool running; uint64_t trap, rip; uint32_t step, waits; };
+static bool hot;   /* the program in a loop through its trap: it comes to it at the first wait, which never times out */
 
 static void own(Target *t, bool running)
 {
@@ -42,7 +43,7 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *e)
 	usleep(ms * 20);
 	*e = (TargetEvent){.kind = TARGET_RUNNING, .thread = 1};
 	if (t->step) e->kind = TARGET_STEP, e->addr = t->rip += 1;
-	else if (t->trap && (t->waits += 1) == 3) e->kind = t->trap == GONE ? TARGET_EXIT : TARGET_TRAP, e->addr = t->rip = t->trap;
+	else if (t->trap && ((t->waits += 1) == 3 || hot)) e->kind = t->trap == GONE ? TARGET_EXIT : TARGET_TRAP, e->addr = t->rip = t->trap;
 	return !(t->running = e->kind == TARGET_RUNNING);
 }
 void target_halt(Target *t) { own(t, true), t->running = false; }
@@ -62,9 +63,21 @@ uint32_t ask_answer(const Engine *e, const void *ask, uint32_t n, void *out, uin
 	if (more == 5 && !memcmp(out, "full", 5)) memset(out, 'f', more = cap);   /* all the room there is */
 	return more;
 }
-/* A made-up condition: "two" says no twice, then yes; any other text says yes. */
-static uint32_t conditions;
-bool ask_zero(const Engine *e, uint32_t thread, const char *text) { return own(e->target, false), thread == 1 && !strcmp(text, "two") && (conditions += 1) % 3 != 0; }
+/* A made-up condition: "two" says no twice, then yes; "never" always no; any other text says yes. */
+static uint32_t conditions, nevers;
+bool ask_zero(const Engine *e, uint32_t thread, const char *text)
+{
+	own(e->target, false);
+	if (!strcmp(text, "never")) return nevers += 1, true;
+	return thread == 1 && !strcmp(text, "two") && (conditions += 1) % 3 != 0;
+}
+/* A run in a loop through a breakpoint whose condition always says no: the target never waits long enough to time out */
+static void send_hot(Session *t)
+{
+	struct { SessionCommand c; uint64_t at; char text[8]; } m = {{SESSION_RUN, ENGINE_RUN, 1, 1}, 0x404000, "never"};
+	hot = true;
+	if (!queue_push(&t->commands, &m, sizeof m.c + 8 + 6, false)) abort();
+}
 
 static Session s;
 static int fd;
@@ -168,6 +181,13 @@ int main(void)
 		if (now() - at > 250) FAIL("a halt took %.0f ms", now() - at);
 		worst = now() - at > worst ? now() - at : worst, halted += 1;
 	}
+	/* a loop through a breakpoint passed: an ask is answered (stale) and a halt is taken all the same (reviews of PR 243
+	   and 244: run_on() looks at the commands only when a wait times out, and this target's waits never do) */
+	send_hot(&s), usleep(20000), ask(79, "hot");
+	if (!take(&ev, 5000) || !is_answer(&ev, 79, "hot", true)) FAIL("an ask in a loop through a breakpoint passed is not answered (%u looks)", nevers);
+	send(SESSION_HALT, 0, 0);
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_HALT || !nevers) FAIL("a halt in a loop through a breakpoint passed is not taken");
+	hot = false, asks += 1;
 	/* the program ends: nothing runs until it is opened again */
 	send(SESSION_RUN, GONE, 0);
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_EXIT) FAIL("no event for the program's end");
@@ -175,7 +195,7 @@ int main(void)
 	if (!take(&ev, 5000) || !is_answer(&ev, 78, "ended", true)) FAIL("an ask after the program's end is not answered as stale");
 	send(SESSION_RUN, 0x401000, 0), send(SESSION_OPEN, 0, "program");
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_MODULE) FAIL("the ended program ran, or did not open again");
-	send(SESSION_RUN, 0, 0), send(SESSION_QUIT, 0, 0);
+	send_hot(&s), send(SESSION_QUIT, 0, 0);   /* and a quit, in that loop too */
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_HALT || ev.gone || !take(&ev, 5000) || !ev.gone || take(&ev, 30)) FAIL("a quit did not stop the run and end the thread");
 	pthread_join(s.thread, 0);
 	if (!raced || raced == races) FAIL("halts that won their race with a breakpoint: %u of %u", raced, races);
