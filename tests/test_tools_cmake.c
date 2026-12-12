@@ -127,7 +127,7 @@ int main(void)
 	setenv("PATH", "/nonexistent", 1);
 
 	/* the recording: a step's lines follow it, in the order they happen */
-	char want[24][512], got[24][512], s[512];
+	char want[24][512], got[64][512], s[512];
 	int nw = 0, pick = 0, steps = 0;
 	e.rows = 24, e.cols = 80;   /* the terminal's float */
 	CHECK(!core_open(&e, NULL));
@@ -172,17 +172,17 @@ int main(void)
 			}
 			char m[600];
 			for (int k = 0; k < 500; k++, loop_once(10)) {
-				if (*want[i] != '!' && logged(got, 24) > j) break;
+				if (*want[i] != '!' && logged(got, 64) > j) break;
 				if (*want[i] == '!' && (norm(m, e.msg), !strcmp(m, want[i] + 2))) break;
 			}
 			if (*want[i] == '!') { if (strcmp(m, want[i] + 2)) printf("step %d: said %s\n", steps, m); CHECK(!strcmp(m, want[i] + 2)); continue; }
-			if (logged(got, 24) <= j) printf("step %d: nothing for %s; msg %s\n", steps, want[i], e.msg);
-			CHECK(logged(got, 24) > j);
+			if (logged(got, 64) <= j) printf("step %d: nothing for %s; msg %s\n", steps, want[i], e.msg);
+			CHECK(logged(got, 64) > j);
 			if (strcmp(got[j], want[i])) printf("step %d: %s\n   not %s\n", steps, got[j], want[i]);
 			CHECK(!strcmp(got[j++], want[i]));
 		}
 		for (int i = 0; i < 10; i++) loop_once(10);
-		CHECK(logged(got, 24) == j);   /* nothing more ran */
+		CHECK(logged(got, 64) == j);   /* nothing more ran */
 		nw = 0;
 		snprintf(path, sizeof path, "%s/log", T);
 		remove(path);
@@ -252,8 +252,8 @@ int main(void)
 	CHECK(!core_edit_file(&e, "p/src/deep/x.cpp", 0));
 	feed(":CMake info\r");
 	snprintf(path, sizeof path, "$T/v|$T/v/bin/out");
-	for (int i = 0; i < 500 && logged(got, 24) < 2; i++) loop_once(10);
-	CHECK(logged(got, 24) == 2 && !strcmp(got[1], path));
+	for (int i = 0; i < 500 && logged(got, 64) < 2; i++) loop_once(10);
+	CHECK(logged(got, 64) == 2 && !strcmp(got[1], path));
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 	CHECK(!tools_term());
 	snprintf(path, sizeof path, "%s/log", T);
@@ -529,10 +529,10 @@ int main(void)
 		}
 		char m[600];
 		for (int k = 0; k < 500; k++, loop_once(10))
-			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 24) > j) break;
+			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 64) > j) break;
 		if (*cs[i].want == '!') { if (strcmp(m, cs[i].want + 2)) printf("C# %zu: said %s\n", i, m); CHECK(!strcmp(m, cs[i].want + 2)); continue; }
-		if (logged(got, 24) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
-		CHECK(logged(got, 24) > j);
+		if (logged(got, 64) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
+		CHECK(logged(got, 64) > j);
 		if (strcmp(got[j], cs[i].want)) printf("C# %zu: %s\n   not %s\n", i, got[j], cs[i].want);
 		CHECK(!strcmp(got[j++], cs[i].want));
 	}
@@ -589,9 +589,10 @@ int main(void)
 		feed(" mn");
 		char w[600];
 		snprintf(w, sizeof w, "$T/s|dotnet test $T/s/S.sln -c Release --filter %s", at[i].want ? at[i].want : "");
-		for (int k = 0; k < 500 && (at[i].want ? logged(got, 24) <= j : !e.msg[0]); k++) loop_once(10);
+		for (int k = 0; k < 500 && (at[i].want ? logged(got, 64) <= j : !e.msg[0]); k++) loop_once(10);
 		if (!at[i].want) { CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor")); continue; }
-		CHECK(logged(got, 24) > j);
+		if (logged(got, 64) <= j) printf("SPC m n at %zu: nothing; said %s (logged %d, j %d)\n", at[i].line, e.msg, logged(got, 64), j);
+		CHECK(logged(got, 64) > j);
 		if (strcmp(got[j], w)) printf("SPC m n at %zu: %s\n   not %s\n", at[i].line, got[j], w);
 		CHECK(!strcmp(got[j++], w));
 		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
@@ -617,7 +618,7 @@ int main(void)
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
 	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
 	for (int i = 0; i < 10; i++) loop_once(10);
-	CHECK(logged(got, 24) == j);   /* nothing more ran: no file compiled alone */
+	CHECK(logged(got, 64) == j);   /* nothing more ran: no file compiled alone */
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 
 	/* the real dotnet, when it is on $PATH (CI's runner has it): an
