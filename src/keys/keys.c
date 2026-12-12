@@ -716,8 +716,8 @@ void keys_feed(Editor *e, int k, int pending)
 	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	/* around each key, typed or stuffed (a repeat, a macro): Lean's
-	   abbreviations (snip.h) */
-	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);
+	   abbreviations (snip.h), which may change the text between keys */
+	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);
 	while (next(&k));
 	if (B == op_buf) opmarks(0);   /* not into a buffer the key went to */
 	visual_sync();

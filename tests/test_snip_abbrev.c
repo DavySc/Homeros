@@ -171,6 +171,14 @@ int main(int argc, char **argv)
 	e.win->col = 1;
 	snip_after(&e);
 	CHECK(!strcmp(underlined(), "\\a"));
+	/* keys is told of the text a conversion changed between its keys (a
+	   <Del> at a line's end otherwise joins what is no longer there) */
+	start("");
+	type("<Esc>o\\f<Del><C-c>");
+	CHECK(!strcmp(line_at(0), "") && !strcmp(line_at(1), "‹"));
+	start("");
+	type("<Esc>o\\f<Del><Esc>3.");
+	for (int i = 1; i <= 4; i++) CHECK(!strcmp(line_at(i), "‹"));
 	/* Replace mode keeps none (VS Code has none; keys' Replace state holds
 	   what it overtyped): a counted repeat of it stays as Vim types it */
 	start("abc");
