@@ -409,6 +409,8 @@ static void watch(void)
 	CHECK(file_watch(dir) == fd);                                     /* one instance */
 	snprintf(other, sizeof other, "%s/sub/", dir);                    /* a folder (oil) */
 	CHECK(!mkdir(other, 0700) && file_watch(other) == fd);
+	/* mkdir's own event first, so the wake below is sub's (review of PR 206) */
+	CHECK(poll(&pf, 1, 1000) == 1 && file_watch_read(fd, path, &id) >= 0 && poll(&pf, 1, 0) == 0);
 	strcat(other, "x");
 	put(other, "x");                                                  /* inside it, not in dir */
 	CHECK(poll(&pf, 1, 1000) == 1);
