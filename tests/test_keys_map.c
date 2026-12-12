@@ -142,6 +142,8 @@ int main(void)
 	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
 	feed(&e, ":Break\r");   /* its :Break if {expression} */
 	CHECK(strstr(e.msg, ":Break if"));
+	feed(&e, ":Breakx\r");   /* no command of the debugger's */
+	CHECK(!strstr(e.msg, ":Break if"));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect 127.0.0.1:1\r");
 	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */
