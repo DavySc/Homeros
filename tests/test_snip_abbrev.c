@@ -4,14 +4,21 @@
    of a .lean buffer, one at a time as main.c feeds them, and after each the
    line and the cursor's byte must match; then again as typeahead (main.c's
    pending: a paste, fast typing), which must change nothing.  Then the
-   underline: over the abbreviation being typed, gone once it is replaced. */
+   underline: over the abbreviation being typed, gone once it is replaced;
+   and what the random cases do not reach: a repeat and a macro, the other
+   keys that leave Insert mode, a second buffer, more than fit, a change
+   that comes between keys, a text past the longest abbreviation, the
+   popup of a server (a fake one) closed by Tab. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "check.h"
 #include "core.h"
 #include "grid.h"
 #include "keyname.h"
+#include "loop.h"
+#include "lsp.h"
 #include "snip.h"
 
 static Editor e;
@@ -47,15 +54,35 @@ static const char *underlined(void)
 	return b;
 }
 
-static const char *line(void)
+static const char *line_at(size_t i)
 {
 	static char b[4096];
 	size_t n;
-	const unsigned char *l = core_line(&e, 0, &n);
+	const unsigned char *l = core_line(&e, i, &n);
 	CHECK(n < sizeof b);
 	memcpy(b, l, n), b[n] = 0;
 	return b;
 }
+
+static const char *line(void) { return line_at(0); }
+
+/* a fake Lean server: completion offers "alphabet" */
+static const char fake[] =
+	"import sys, json\n"
+	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
+	"while True:\n"
+	"    n = 0\n"
+	"    while True:\n"
+	"        l = r.readline()\n"
+	"        if not l: sys.exit()\n"
+	"        if l.strip() == b'': break\n"
+	"        if l.lower().startswith(b'content-length:'): n = int(l.split(b':')[1])\n"
+	"    m = json.loads(r.read(n))\n"
+	"    if 'id' not in m or 'method' not in m: continue\n"
+	"    x = {'initialize': {'capabilities': {'completionProvider': {}}},\n"
+	"         'textDocument/completion': {'isIncomplete': False, 'items': [{'label': 'alphabet'}]}}.get(m['method'])\n"
+	"    b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': x}).encode()\n"
+	"    w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n";
 
 /* the cases of file path, each key with pending; how many keys */
 static int replay(const char *path, int pending)
@@ -85,6 +112,9 @@ static int replay(const char *path, int pending)
 int main(int argc, char **argv)
 {
 	const char *path = argc > 1 ? argv[1] : "src/snip/conform/abbrev.txt";
+	/* no real server (a Lean on PATH), until the fake one below */
+	static const LspServer none[] = { { 0 } };
+	lsp_servers = none;
 	int keys = replay(path, 0);
 	CHECK(replay(path, 1) == keys);
 	/* the underline over "\alp" (with its '\'), none once replaced */
@@ -108,6 +138,88 @@ int main(int argc, char **argv)
 	start_in("/tmp/homeros-abbrev.sql", "");
 	type("\\alpha ");
 	CHECK(!strcmp(line(), "\\alpha "));
+	/* a repeat and a macro give what the keys gave */
+	start("ab\ncd\nef\n");
+	type("<Esc>A \\to x<Esc>j.j.");
+	CHECK(!strcmp(line_at(1), "cd → x") && !strcmp(line_at(2), "ef → x"));
+	start("ab\ncd\nef\n");
+	type("<Esc>A f \\<>a<Esc>j.");
+	CHECK(!strcmp(line_at(1), "cd f ⟨a⟩"));
+	start("ab\ncd\nef\n");
+	type("<Esc>0jcw\\al<Esc>j.");
+	CHECK(!strcmp(line_at(1), "∀") && !strcmp(line_at(2), "∀"));
+	start("ab\ncd\nef\n");
+	type("<Esc>qqA \\to x<Esc>jq@q");
+	CHECK(!strcmp(line_at(1), "cd → x"));
+	/* Ctrl-C converts as Esc does, before the cursor steps back; so does
+	   Ctrl-O, as Insert mode is left */
+	start("");
+	type("\\al<C-c>");
+	CHECK(!strcmp(line(), "∀") && e.win->col == 0);
+	start("");
+	type("\\al<C-o>0");
+	CHECK(!strcmp(line(), "∀"));
+	/* past the longest abbreviation: the start that names one converts
+	   (abbrev.py's result) */
+	start("");
+	type("\\a<Left>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<Tab>");
+	CHECK(!strcmp(line(), "×xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxa") && e.win->col == 44);
+	start("");
+	type("\\a<Left>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<Right>y");
+	CHECK(!strcmp(line(), "×xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxay") && e.win->col == 45);
+	/* a change between keys (a server's edit, autoread) inside a finished
+	   one makes it unfinished again (processChange): it stays as typed */
+	start("");
+	type("\\alp");
+	CHECK(!core_edit(&e, 4, 0, " ", 1) && !core_edit(&e, 2, 0, "x", 1));
+	type("<Left>");
+	CHECK(!strcmp(line(), "\\axlp "));
+	/* more '\' than are tracked at once (changes between keys): the
+	   oldest is dropped */
+	start("");
+	for (int i = 0; i < 6; i++) CHECK(!core_edit(&e, 0, 0, "\\", 1));
+	type("a");
+	/* another buffer's change moves nothing here; in it Tab is a Tab and
+	   this one's are dropped, not written there */
+	char dir[] = "/tmp/homeros-abbrevXXXXXX", a[64], b[64];
+	CHECK(mkdtemp(dir));
+	snprintf(a, sizeof a, "%s/a.lean", dir), snprintf(b, sizeof b, "%s/b.lean", dir);
+	start_in(a, "");
+	type("\\al");
+	CHECK(!core_edit_file(&e, b, 1) && !core_edit(&e, 0, 0, "abcdef", 6));
+	CHECK(!core_edit_file(&e, a, 1));
+	type("<Tab>");
+	CHECK(!strcmp(line(), "∀"));
+	type("\\al");
+	CHECK(!core_edit_file(&e, b, 1));
+	e.win->col = 6;
+	type("<Tab>");
+	CHECK(!strncmp(line(), "abcdef", 6) && strcmp(line(), "abcdef"));
+	/* Esc there converts none of the other buffer's in this one (where its
+	   place holds "xx", which would become "×x") */
+	CHECK(!core_edit(&e, 0, 0, "xxxxxxxxxxxx", 12));
+	char was[64];
+	snprintf(was, sizeof was, "%s", line());
+	CHECK(!core_edit_file(&e, a, 1));
+	type("\\al");
+	CHECK(!core_edit_file(&e, b, 1));
+	type("<Esc>");
+	CHECK(!strcmp(line(), was));
+	/* Tab closes a server's popup as it converts */
+	char root[80];
+	snprintf(root, sizeof root, "%s/lakefile.lean", dir);
+	FILE *f = fopen(root, "w");
+	CHECK(f && !fclose(f));
+	static const char *const sargv[] = { "python3", "-c", fake, NULL }, *const roots[] = { "lakefile.lean", NULL };
+	static const LspServer table[] = { { "lean", "lean4", sargv, roots, 0 }, { 0 } };
+	lsp_servers = table;
+	snprintf(a, sizeof a, "%s/c.lean", dir);
+	start_in(a, "");
+	type("\\alp");
+	for (int i = 0; i < 1000 && !e.pum; i++) loop_once(10), type("<BS>p");
+	CHECK(e.pum);
+	type("<Tab>");
+	CHECK(!strcmp(line(), "α") && !e.pum);
 	printf("test_snip_abbrev: %d keys as VS Code's Lean extension, typed and as typeahead\n", keys);
 	core_free(&e);
 	return 0;

@@ -17,11 +17,11 @@ snip: Enter in a line moves the rest of it whole~test TESTS=snip~~src/keys/edit.
 snip: CTRL-W in select mode a window command~test TESTS=snip~~src/snip/snip.c~		if (k == KEY_S_TAB || k == 23) return 1;~		if (k == KEY_S_TAB) return 1;
 snip: Enter with nothing picked takes the first item~test TESTS=snip~~src/snip/snip.c~	case KEY_ENTER: if (s >= 0) break; close_pum(e); return 0;~	case KEY_ENTER: if (s < 0) s = 0; break;
 snip: the popup's Tab does not pick~test TESTS=snip~~src/snip/snip.c~	case 14: case KEY_DOWN: case KEY_TAB:~	case 14: case KEY_DOWN:
-snip: the popup opens in any buffer~test TESTS=snip~~src/snip/snip.c~ && is_sql(e->buf) && (word(k)~ && (word(k)
+snip: the popup opens in any buffer~test TESTS=snip~~src/snip/snip.c~ && ext(e->buf, ".sql") && (word(k)~ && (word(k)
 snip: a block with no name line taken as a snippet~test TESTS=snip~~src/snip/snip.c~(q = strstr(p, "```sql\n-- "))~(q = strstr(p, "```sql\n"))
 snip: a bare stop left empty~test TESTS=snip~~src/snip/snip.c~			if (ph->idx != t->idx) continue;~			if (ph->idx != t->idx || 1) continue;
 snip: unmapped S-Tab does nothing in Insert mode~test TESTS=snip~~src/keys/edit.c~	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */¶~
-snip: an unnamed buffer asks for its .sql ending~test TESTS=snip~~src/snip/snip.c~	size_t n = b->path ? strlen(b->path) : 0;~	size_t n = strlen(b->path);
+snip: an unnamed buffer asks for its .sql ending~test TESTS=snip~~src/snip/snip.c~	size_t n = b->path ? strlen(b->path) : 0, k = strlen(x);~	size_t n = strlen(b->path), k = strlen(x);
 snip: a cursor inside a rewritten mirror stays past its text~test TESTS=snip~~src/snip/snip.c~		else if (at > a + n) set_cursor(e, a + n);~
 snip: a jump's mirror write comes after its keys (its own undo step)~test TESTS=snip~~src/snip/snip.c~	if (*seen != S.tick) sync(e), *seen = S.tick;~	(void)seen;
 snip: a change on the cursor's line does not rerun CursorMoved~test TESTS=snip~~src/snip/snip.c~> cl) S.line = (size_t)-1;~> cl) (void)0;
@@ -80,7 +80,7 @@ snip: the file walked at every word start~test TESTS=snip~~src/snip/snip.c~	if (
 snip: the index made again under an open popup~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* the popup's words are in the pool */¶	else if~	if
 snip: no popup yet taken for an open one: the timer wakes every second~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);~	if (e->pum == items) loop_timer(idle, NULL, HOLD);
 snip: the index's statements stay where an edit moved the text~test TESTS=snip~~src/snip/snip.c~		for (size_t i = 0; i < NU; i++) splice(&u[i][0], pos, ndel, nins), splice(&u[i][1], pos, ndel, nins);~		(void)u;
-snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~	if (E && is_sql(b)) loop_timer(idle, NULL, b == I.b ? HOLD : 0);~	if (0) loop_timer(idle, NULL, b == I.b ? HOLD : 0);
+snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~	if (E && ext(b, ".sql")) loop_timer(idle, NULL, b == I.b ? HOLD : 0);~	if (0) loop_timer(idle, NULL, b == I.b ? HOLD : 0);
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/snip.c~		if (isname && attab && sym(h1, '.') && !strcasecmp(h2->b, pool.s + tab)) {~		if (0) {
 snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/snip.c~plain = alpha(b[j]) || digit(b[j]) || b[j] == '_';~plain = 1;
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/snip.c~attab && ((h1->f & TABLE) || !strcasecmp~attab && ((0) || !strcasecmp
@@ -118,18 +118,39 @@ snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/s
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
 snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
 # Lean's abbreviations (test_snip_abbrev replays abbrev.py's cases; the flow types two)
-snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~(text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~0
+snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~starting(w, n, &x) == 2 && strlen(ab[x][0]) == n)
 snip: abbreviation: a character no abbreviation goes on with is taken in~test TESTS=snip_abbrev~~src/snip/snip.c~				T[i].fin = 1;¶				continue;~				T[i].fin = 0;
 snip: abbreviation: the last shortest one, not the first~test TESTS=snip_abbrev~~src/snip/snip.c~l < strlen(ab[*best][0])~l <= strlen(ab[*best][0])
+snip: abbreviation: an abbreviation shorter than the text compared past its end~test TESTS=snip_abbrev~~src/snip/snip.c~if (l >= n && !memcmp~if (!memcmp
 snip: abbreviation: the cursor not put at $CURSOR~test TESTS=snip_abbrev~~src/snip/snip.c~	if (c && at == o - 1 + m) at = o - 1 + (size_t)(c - y);¶~
 snip: abbreviation: a change before it does not move it~test TESTS=snip_abbrev~~src/snip/snip.c~		} else if (p + l < o) T[i].o = o - l + m;~		} else if (p + l < o) ;
+snip: abbreviation: a change that ends at its '\' ends it~test TESTS=snip_abbrev~~src/snip/snip.c~} else if (p + l < o) T[i].o~} else if (p + l < o - 1) T[i].o
 snip: abbreviation: kept when its '\' goes~test TESTS=snip_abbrev~~src/snip/snip.c~		else if (p < o + n) untrack(i--);¶~
-snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		if (k == KEY_TAB) return 1;¶~
-snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~k == KEY_TAB || k == KEY_ESC || k == KEY_CTRL_C~k == KEY_TAB || k == KEY_CTRL_C
-snip: abbreviation: kept when the cursor goes before its '\'~test TESTS=snip_abbrev~~src/snip/snip.c~at + 1 < o || at > o + n~at > o + n
-snip: abbreviation: the text after the matched start dropped~test TESTS=snip_abbrev~~src/snip/snip.c~	text_read(e->buf->text, o + k, r + ny, n - k);~	memset(r + ny, '?', n - k);
-snip: abbreviation: a cursor inside stays where it was~test TESTS=snip_abbrev~~src/snip/snip.c~	else if (at >= o) at = o - 1 + m;¶~
+snip: abbreviation: finished stays set after a change inside~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].n = n - l + m, hit = 1;
 snip: abbreviation: no change in the middle grows it~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].fin = 0, T[i].n = n + (p == o + n) * m, hit = 1;
+snip: abbreviation: another buffer's change moves it~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b != b) continue;¶~
+snip: abbreviation: text past KMAX read into w (track)~test TESTS=snip_abbrev~~src/snip/snip.c~n + m > KMAX || (text_read~(text_read
+snip: abbreviation: text past KMAX read into w (after a change)~test TESTS=snip_abbrev~~src/snip/snip.c~(n <= KMAX && (text_read~((text_read
+snip: abbreviation: text past KMAX read into w (replace)~test TESTS=snip_abbrev~~src/snip/snip.c~k = n < KMAX ? n : KMAX,~k = n,
+snip: abbreviation: a fifth tracked one overruns the table~test TESTS=snip_abbrev~~src/snip/snip.c~		if (nt == NT) untrack(0);¶~
+snip: abbreviation: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~(hit || 1) && !busy && ext
+snip: abbreviation: a replacement's '\' starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~!hit && ext
+snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!busy && ext(b, ".lean")~!busy
+snip: abbreviation: no abbreviation starts with the text: the first of the table~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!k) return;¶~
+snip: abbreviation: the text after the matched start dropped~test TESTS=snip_abbrev~~src/snip/snip.c~	text_read(e->buf->text, o + k, r + ny, n - k);~	memset(r + ny, '?', n - k);
+snip: abbreviation: a cursor after it does not move with it~test TESTS=snip_abbrev~~src/snip/snip.c~	if (at >= o + n) at = at - n - 1 + m;¶	else if~	if
+snip: abbreviation: a cursor inside stays where it was~test TESTS=snip_abbrev~~src/snip/snip.c~	else if (at >= o) at = o - 1 + m;¶~
+snip: abbreviation: kept when the cursor goes before its '\'~test TESTS=snip_abbrev~~src/snip/snip.c~at + 1 < o || at > o + n~at > o + n
+snip: abbreviation: out of Insert mode (Ctrl-O) it stays~test TESTS=snip_abbrev~~src/snip/snip.c~pass ? e->mode != MODE_INSERT || at + 1 < o~pass ? at + 1 < o
+snip: abbreviation: another buffer's converted after a change~test TESTS=snip_abbrev~~src/snip/snip.c~			if (T[i].b != e->buf) { untrack(i); continue; }¶~
+snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev~~src/snip/snip.c~	e->under.b = nt ? e->buf : NULL;~	if (nt) e->under.b = e->buf;
+snip: abbreviation: the underline starts after the '\'~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.a = T[0].o - 1~e->under.a = T[0].o
+snip: abbreviation: the underline ends one byte early~test TESTS=snip_abbrev~~src/snip/snip.c~T[0].o + T[0].n;~T[0].o + T[0].n - 1;
+snip: abbreviation: leaving Insert mode converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b == e->buf) replace(e, i);¶		else untrack(i);~		replace(e, i);
+snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_CTRL_C)) convert
+snip: abbreviation: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_ESC)) convert
+snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && e->mode == MODE_INSERT && k == KEY_TAB)~if (nt && e->mode == MODE_INSERT && k == KEY_TAB)
+snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		return 1;¶	}¶	return key(e, k, pending);~	}¶	return key(e, k, pending);
+snip: abbreviation: the popup stays open over a conversion~test TESTS=snip_abbrev~~src/snip/snip.c~		close_pum(e);¶		return 1;~		return 1;
 snip: abbreviation: not drawn underlined~test TESTS=snip_abbrev~~src/core/draw.c~	if (e->under.b == w->buf && e->under.a < le~	if (!e && e->under.b == w->buf && e->under.a < le
-snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~typing && ext(b, ".lean")~typing
-snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev~~src/snip/snip.c~	typing = 0;¶	settle(e);~	typing = 0;¶	if (nt) settle(e);
+snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n);¶	while (next(&k));¶	snip_after(e);

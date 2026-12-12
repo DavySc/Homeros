@@ -1084,7 +1084,7 @@ static int key(Editor *e, int k, int pending)
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}
-	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp || ext(e->buf, ".lean")))) return 0;
+	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!loaded) load();
 	keys_feed(e, k, pending);
@@ -1112,9 +1112,9 @@ static const char *const ab[][2] = {
 #include "abbrev.h"
 };
 enum { NAB = sizeof ab / sizeof *ab, KMAX = 32, NT = 4 };   /* KMAX: past the longest abbreviation (25) */
-typedef struct { const Buf *b; int nr; size_t o, n; int fin; } Abbr;
+typedef struct { const Buf *b; size_t o, n; int fin; } Abbr;
 static Abbr T[NT];
-static int nt, typing;   /* typing: a key is fed (a replacement's '\' starts none) */
+static int nt, busy;   /* busy: replace() writes (its '\' starts none: doNotTrackNewAbbr) */
 
 /* findSymbolsByAbbreviationPrefix: how many abbreviations start with the n
    bytes of p, in *best the first of the shortest (its stable sort) */
@@ -1140,7 +1140,7 @@ static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s
 	char w[KMAX];
 	for (int i = 0; i < nt; i++) {
 		size_t o = T[i].o, n = T[i].n;
-		if (T[i].b != b || T[i].nr != b->nr) continue;
+		if (T[i].b != b) continue;
 		if (o <= p && p + l <= o + n) {
 			if (p == o + n && (n + m > KMAX || (text_read(t, o, w, n), memcpy(w + n, s, m), !starting(w, n + m, &x)))) {
 				T[i].fin = 1;
@@ -1150,9 +1150,9 @@ static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s
 		} else if (p + l < o) T[i].o = o - l + m;
 		else if (p < o + n) untrack(i--);
 	}
-	if (m == 1 && *s == '\\' && !hit && typing && ext(b, ".lean")) {
+	if (m == 1 && *s == '\\' && !hit && !busy && ext(b, ".lean")) {
 		if (nt == NT) untrack(0);
-		T[nt++] = (Abbr){ b, b->nr, p + 1, 0, 0 };
+		T[nt++] = (Abbr){ b, p + 1, 0, 0 };
 	}
 }
 
@@ -1178,7 +1178,9 @@ static void replace(Editor *e, int i)
 	memcpy(r, y, c ? (size_t)(c - y) : ny);
 	if (c) memcpy(r + (c - y), c + 7, strlen(c + 7));
 	text_read(e->buf->text, o + k, r + ny, n - k);
+	busy = 1;
 	int fail = core_edit(e, o - 1, n + 1, r, m);
+	busy = 0;
 	free(r);
 	if (fail) return;
 	if (at >= o + n) at = at - n - 1 + m;
@@ -1189,44 +1191,50 @@ static void replace(Editor *e, int i)
 
 /* After a change (its trigger): the finished and the unique ones are
    replaced; after the cursor moved (changeSelections) those it left, all
-   of them out of Insert mode.  Then the one left in e's buffer is
-   underlined. */
-static void settle(Editor *e)
+   of them out of Insert mode.  One in a buffer left is dropped, as typed
+   (lean.nvim converts it on BufLeave; VS Code keeps it for when the
+   editor is back).  Then the one left is underlined. */
+void snip_after(Editor *e)
 {
-	int x, done = 0;
+	int x;
 	char w[KMAX];
 	for (int pass = 0; pass < 2; pass++)
 		for (int i = 0; i < nt; ) {
 			size_t o = T[i].o, n = T[i].n, at = cursor(e);
-			if (T[i].b != e->buf) { i++; continue; }
-			if (T[i].nr != e->buf->nr) { untrack(i); continue; }   /* a buffer freed and made again at b */
+			if (T[i].b != e->buf) { untrack(i); continue; }
 			int go = pass ? e->mode != MODE_INSERT || at + 1 < o || at > o + n
 			              : T[i].fin || (n <= KMAX && (text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n));
-			if (go) replace(e, i), done = 1;
+			if (go) replace(e, i);
 			else i++;
 		}
-	if (done) close_pum(e);
-	e->under.b = NULL;
-	for (int i = 0; i < nt; i++)
-		if (T[i].b == e->buf) e->under.b = e->buf, e->under.a = T[i].o - 1, e->under.z = T[i].o + T[i].n;
+	e->under.b = nt ? e->buf : NULL;
+	if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;
+}
+
+/* every one of e's buffer replaced, the others dropped */
+static void convert(Editor *e)
+{
+	for (int i = nt; i--; )
+		if (T[i].b == e->buf) replace(e, i);
+		else untrack(i);
+}
+
+/* leaving Insert mode converts before the cursor steps back */
+void snip_before(Editor *e, int k)
+{
+	if (nt && e->mode == MODE_INSERT && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
 }
 
 int snip_key(Editor *e, int k, int pending)
 {
 	int on = 0;
 	for (int i = 0; i < nt; i++) on |= T[i].b == e->buf;
-	/* Tab converts (lean4.input.convert, over the popup and a snippet's
-	   Tab); leaving Insert mode converts before the cursor steps back */
-	if (on && e->mode == MODE_INSERT && (k == KEY_TAB || k == KEY_ESC || k == KEY_CTRL_C)) {
-		for (int i = nt; i--; ) if (T[i].b == e->buf) replace(e, i);
-		settle(e);
-		if (k == KEY_TAB) return 1;
+	/* Tab converts (lean4.input.convert, over the popup and a snippet's Tab) */
+	if (on && e->mode == MODE_INSERT && k == KEY_TAB) {
+		convert(e);
+		snip_after(e);
+		close_pum(e);
+		return 1;
 	}
-	/* each key settles, typeahead too, so how fast keys come changes
-	   nothing (a paste is typed: no bracketed paste here) */
-	typing = 1;
-	int r = key(e, k, pending);
-	typing = 0;
-	settle(e);
-	return r;
+	return key(e, k, pending);
 }

@@ -26,6 +26,12 @@ struct Editor;
    keeps insertchar()'s batching of typeahead for a paste.  In a snippet
    Tab and S-Tab jump even with the popup open (blink.cmp's default). */
 int snip_key(struct Editor *e, int key, int pending);
+/* keys_feed calls these around each key it runs, typed or stuffed (a
+   repeat, a macro): before it a key that leaves Insert mode converts the
+   Lean abbreviations being typed (before the cursor steps back); after it
+   they are replaced where VS Code's rules say so. */
+void snip_before(struct Editor *e, int key);
+void snip_after(struct Editor *e);
 struct Buf;
 struct Text;
 /* Every change to buffer b, from core.c's undo_seen() (Neovim's
