@@ -481,6 +481,7 @@ int main(void)
 	else {
 		put("d/D.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>"
 		    "<RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n");   /* no apphost: nix's dotnet on another distribution cannot load it */
+		put("d/Directory.Build.rsp", "-nodeReuse:false -p:UseSharedCompilation=false\n");   /* no build servers left running after the test (measured: without it VBCSCompiler stays) */
 		put("d/Program.cs", "int x = \"s\";\n");
 		CHECK(!core_edit_file(&e, "d/Program.cs", 0));
 		feed(" mm");

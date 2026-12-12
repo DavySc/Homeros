@@ -6,7 +6,7 @@
 # when it ends with 0.  dotnet is on CI's runner; no apphost, so nix's
 # dotnet runs it on any distribution.
 $ dotnet --version
-$ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx
+$ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
 $ printf 'int n = "two";\nSystem.Console.WriteLine($"sum {n + 1}");\nSystem.Console.ReadLine();\n' > app/Program.cs
 start app/Program.cs
 see int n = "two";
