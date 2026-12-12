@@ -20,17 +20,16 @@ keys <Space>e
 see main.c
 keys <Esc>:e add.c<CR>
 see return a + b
-# a change, written: Git's status shows it, Tab its hunk, s stages it
+# a change, written: Git's status shows it with its hunk, s stages it
 keys jjcwb + a<Esc>:w<CR>
 see written
 keys <Space>gs
-see Unstaged changes (1)
-see modified   add.c
-keys /modified<CR><Tab>
+see ○ modified   add.c
 see @@ -1,4 +1,4 @@
 see b + a
-keys s
-see Staged changes (1)
+keys /modified<CR>s
+see Staged add.c
+see ✓ modified   add.c
 $ git diff --cached --quiet add.c; test $? = 1
 # F9 on a line of main.c: the breakpoint's sign; :Debug starts the engine
 keys q:e main.c<CR>4j<F9>

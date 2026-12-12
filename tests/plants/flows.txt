@@ -1,7 +1,7 @@
 # The end-to-end flows' plants (tests/flow.c, format in tools/planted.sh): each breaks the glue between modules that only a flow crosses
 flows: main.c no longer asks Lean for the goals after a key~flows FLOWS=tests/flow_lean.txt~~src/main.c~				bridge_update(&e);¶				lsp_goals(&e);~				bridge_update(&e);
 flows: the keys no longer give F5 to the SQL buffer~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~git_key(e, k) || sql_key(e, k) ||~git_key(e, k) ||
-flows: the keys no longer reach the Git status buffer (Tab shows no hunk)~flows FLOWS=tests/flow_project.txt~~src/keys/keys.c~tools_key(e, k) || git_key(e, k) ||~tools_key(e, k) ||
+flows: the keys no longer reach the Git status buffer (s stages nothing)~flows FLOWS=tests/flow_project.txt~~src/keys/keys.c~tools_key(e, k) || git_key(e, k) ||~tools_key(e, k) ||
 flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
 flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		if (!ev->asked) stopped(e, &ev->stop);~		if (!ev->asked && 0) stopped(e, &ev->stop);
 flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;
@@ -9,4 +9,9 @@ flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_comp
 flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;
 flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flow_sql_compare.txt~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
 flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
+flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = vis ? e->ks.vline : c;~a = c;
+flows: Git's s, u and x keep the selection, so the mode's name hides their question~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (vis) keys_visual(e, 0, 0);¶~¶
+flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
+flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
+flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
 flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?

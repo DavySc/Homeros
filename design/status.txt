@@ -25,7 +25,7 @@ P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, cs
 P14 | paused | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean
 P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
 P16 | paused | Org | src/org | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export
-P17 | built | Git (magit) | src/git | status, stage and unstage hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs
+P17 | built | Git (magit) | src/git | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs
 P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i
 P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys

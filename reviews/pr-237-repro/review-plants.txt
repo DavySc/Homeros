@@ -1,0 +1,21 @@
+rv1: a "\ No newline" line counted as a work-tree line~test TESTS=git~~src/git/sec.c~	*w += inw && s != '\\';~	*w += inw;
+rv2: a "\ No newline" line not shown in the one list~test TESTS=git~~src/git/sec.c~		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }~		if (s == '\\') { continue; }
+rv3: Commit line says "1 file staged" for any count's plural~test TESTS=git~~src/git/sec.c~n, n > 1 ? "s" : ""));~n, ""));
+rv4: the count of unlisted untracked files is the whole count~test TESTS=git~~src/git/sec.c~"%d untracked files not listed", b->nuntracked - 100)~"%d untracked files not listed", b->nuntracked)
+rv5: a deleted file's diff starts open~test TESTS=git~~src/git/sec.c~hide = one >= 0 && strstr(at(src, src->sec[one].start), "deleted ") == at(src, src->sec[one].start);~hide = 0;
+rv6: the partly-staged mark has no colour~test TESTS=git~~src/git/sec.c~{ mark = 3; m = FACE_MARKUP_HEADING_3; }~{ mark = 3; m = FACE_NONE; }
+rv7: a hunk's heading has no colour~test TESTS=git~~src/git/sec.c~s[k + 1] == '@') ? FACE_DIFF_DELTA~s[k + 1] == '@') ? FACE_NONE
+rv8: section headings have no colour~test TESTS=git~~src/git/sec.c~unsigned char f = top ? FACE_MARKUP_HEADING : !hunk~unsigned char f = top ? FACE_NONE : !hunk
+rv9: the first cursor is on the Changes heading, not its first file~test TESTS=git~~src/git/status.c~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n++;~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n += 0;
+rv10: s on a file staged whole runs git add again, no "Already staged"~test TESTS=git~~src/git/keys.c~				: fu >= 0 || sec_file(src, ts, x) < 0;~				: 1;
+rv11: Enter on a hunk's heading goes to its first line, not its first change~test TESTS=git~~src/git/keys.c~			for (t = v->sec[h].start + 1; t + 1 < v->sec[h].end && !strchr("+-", sec_sign(v, t)); t++) {}~			t = v->sec[h].start + 1;
+rv12: the status buffer keeps line numbers~test TESTS=git~~src/git/status.c~	b->nonumber = 1;¶~
+rv13: the status buffer is unnamed~test TESTS=git~~src/git/keys.c~		e->buf->status = r->name;¶~
+rv14: unmerged files read from the cached diff (the plant this PR removed)~test TESTS=git~~src/git/sec.c~			if (!cached) continue;~			if (cached) continue;
+rv15: lines of a shown hunk made of two of git's hunks: only the first is sent~test TESTS=git~~src/git/keys.c~		re = x; *hz = s->sec[k].after;~		re = x; if (n == 1) *hz = s->sec[k].after;
+rv16: a selection holding a mode change's line acts on lines, not the file~test TESTS=git~~src/git/keys.c~		files |= k >= 0 && (v->sec[k].type == T_FILE¶		         || (v->sec[k].type == T_HUNK && ln->src && !line_is(&f->r->src, f->r->src.sec[sec_at(&f->r->src, ln->src - 1)].start, '@')));~		files |= k >= 0 && (v->sec[k].type == T_FILE); (void)ln;
+rv17: u on an intent-to-add file says Already unstaged~test TESTS=git~~src/git/keys.c~			int fu = sec_file(src, tu, x), in = un ? sec_file(src, ts, x) >= 0¶				|| (fu >= 0 && strstr(src->pool.s + src->ln[src->sec[fu].start].off, "new file") == src->pool.s + src->ln[src->sec[fu].start].off)~			int fu = sec_file(src, tu, x), in = un ? sec_file(src, ts, x) >= 0
+rv18: x on lines does not ask~test TESTS=git~~src/git/keys.c~		else confirm(e, f->r, one_discard_lines, "Discard %d %sline%s of %s? (y or n) ", n, st ? "staged " : "", n > 1 ? "s" : "",¶		             sec_value(src, src->sec[h].parent));~		else { (void)st; one_discard_lines(e, f->r, ""); }
+rv19: the staged mark on a file's heading has no colour~test TESTS=git~~src/git/sec.c~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_DIFF_PLUS; }~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_NONE; }
+rv20: the key line is gone~test TESTS=git~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
+rv21: g u no longer jumps to Changes~test TESTS=git~~src/git/keys.c~	case 'n': case 'u': case 's': jump(e, f, T_CHANGES, "Changes"); break;~	case 'n': case 's': jump(e, f, T_CHANGES, "Changes"); break;
