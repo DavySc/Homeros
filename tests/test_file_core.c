@@ -18,6 +18,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "check.h"
+#include "loop.h"
 #include "core.h"
 
 static char dir[] = "/tmp/homeros-core-XXXXXX", path[256], jname[700];
@@ -102,7 +103,13 @@ static void sessions(void)
 	printf("  500 crashed sessions reopened exactly (%d with unsaved text recovered)\n", recovered);
 }
 
-/* the file replaced from outside, and the watch's event read */
+/* past the watch's quiet time (100 ms), its timer run */
+static void settle(void)
+{
+	for (long long t = loop_now(); loop_now() - t < 200000000; ) loop_once(50);
+}
+
+/* the file replaced from outside, the watch's event read and its timer run */
 static void outside_put(Editor *e, const char *s)
 {
 	char other[300];
@@ -112,6 +119,7 @@ static void outside_put(Editor *e, const char *s)
 	struct pollfd p = { e->buf->watch, POLLIN, 0 };
 	CHECK(poll(&p, 1, 1000) == 1);
 	core_watch(e, e->buf->watch);
+	settle();
 }
 
 static void outside(void)
@@ -125,21 +133,59 @@ static void outside(void)
 	size_t n;
 	const unsigned char *l = core_line(&e, 0, &n);
 	CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed);
+	struct stat sb;   /* as saved: the journal empty, a plain :w writes */
+	CHECK(!stat(jname, &sb) && sb.st_size == 0);
 	keys_feed(&e, 'x', 0);
-	CHECK(!strstr(e.msg, "W11"));
+	CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0));
 	/* one with changes keeps them, warned at its next edit */
+	keys_feed(&e, 'x', 0);
 	outside_put(&e, "outside 2\n");
 	l = core_line(&e, 0, &n);
-	CHECK(n == 6 && !memcmp(l, "utside", 6));
+	CHECK(n == 5 && !memcmp(l, "tside", 5));
 	keys_feed(&e, 'x', 0);
 	CHECK(strstr(e.msg, "W11"));
 	e.msg[0] = 0;
 	keys_feed(&e, 'x', 0);
 	CHECK(!strstr(e.msg, "W11"));                     /* once */
 	CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13"));
-	/* its changes undone, the next outside change reads it again */
+	/* its changes undone, the file it missed is read */
 	keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0);
-	CHECK(!core_modified(e.buf));
+	settle();
+	l = core_line(&e, 0, &n);
+	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed);
+	/* a file cut short under the cursor: the cursor on its last line */
+	outside_put(&e, "1\n2\n3\n4\n5\n");
+	keys_feed(&e, 'G', 0);
+	outside_put(&e, "1\n2\n");
+	CHECK(e.win->line == 1 && core_lines(&e) == 2);
+	/* a writer's O_TRUNC has an event before its data's: read once, when
+	   the file is quiet, the cursor kept (review of PR 239) */
+	outside_put(&e, "a\nb\nc\n");
+	int fd = open(path, O_WRONLY | O_TRUNC);
+	struct pollfd p = { e.buf->watch, POLLIN, 0 };
+	CHECK(fd >= 0 && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	loop_once(0);                                       /* the loop between the writer's steps */
+	CHECK(write(fd, "a\nb\nc\nd\n", 8) == 8 && !close(fd) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(e.win->line == 1 && core_lines(&e) == 4);
+	keys_feed(&e, 'u', 0);
+	CHECK(core_lines(&e) == 3);                         /* one undo step */
+	keys_feed(&e, 0x12, 0);
+	/* past 'undoreload' (10000 lines) no undo step, the history gone */
+	static char big[20004];
+	for (int i = 0; i < 10001; i++) big[2 * i] = 'x', big[2 * i + 1] = '\n';
+	outside_put(&e, big);
+	big[20002] = 'y';                                   /* "y" with no newline */
+	outside_put(&e, big);
+	keys_feed(&e, 'u', 0);
+	CHECK(core_lines(&e) == 10002);
+	/* a folder in its place (cannot be read: marked), then a file: read */
+	CHECK(!unlink(path) && !mkdir(path, 0700) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_lines(&e) == 10002 && e.buf->changed && !rmdir(path));
 	outside_put(&e, "outside 3\n");
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed);
@@ -154,7 +200,7 @@ static void outside(void)
 	CHECK(!core_write(&e, e.buf, 1));                 /* :w! */
 	core_free(&e);
 	CHECK(access(jname, F_OK));                         /* a clean close leaves no journal */
-	puts("  outside change: read again without changes (autoread); with them W11 once at the next edit, E13 at :w, kept across a crash; :w! writes");
+	puts("  outside change: read again without changes once quiet (autoread), as saved, the cursor on the file's end if cut short, one undo step up to 10000 lines; with them W11 once at the next edit, E13 at :w, read once undone, kept across a crash; :w! writes");
 }
 
 static void put_journal(const char *j, size_t n)

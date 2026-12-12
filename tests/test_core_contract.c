@@ -449,7 +449,9 @@ int main(void)
 	snprintf(many, sizeof many, "%s/n", dir[0]);
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
-	CHECK(!core_edit_file(&e, many, 0) && text_len(wb->text) == 2);
+	CHECK(!core_edit_file(&e, many, 0));
+	for (int k = 0; k < 100 && text_len(wb->text) != 2; k++) loop_once(10);
+	CHECK(text_len(wb->text) == 2);
 	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
 	   loaded files leave the loop's 16 slots free for more (review of PR

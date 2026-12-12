@@ -22,7 +22,7 @@ journal: readable by others~test TESTS=file_journal~~src/file/state.c~mkdir(f, 0
 journal: record length not bounded (fuzzer)~fuzz FUZZERS=file_journal FUZZ_SECONDS=60~~src/file/journal.c~		if (!r.ok || e[2] > r.n) return 0;~		if (!r.ok) return 0;
 core wiring: journal kept after a save~test TESTS=file_core~~src/core/core.c~	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);~	b->changed = 0;
 core wiring: flags not journalled~test TESTS=file_core~~src/core/core.c~	if (b->journal && jstate(b) != before && journal_edit~	if (0 && b->journal && jstate(b) != before && journal_edit
-core wiring: outside change never noted~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed) b->changed = 1;~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed) b->changed = 0;
+core wiring: outside change never noted~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			if (!b->changed) b->changed = 0;
 core wiring: recovered identity replaced by the file's~test TESTS=file_core~~src/core/core.c~	b->changed = !same_id(id, &b->id);¶	b->id = *id;~	b->changed = !same_id(id, &b->id);
 journal: no new base after a failed append (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	j->based = 0;¶	return -1;~	return -1;
 journal: a record that does not apply blocks the journal (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~		if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;¶~
@@ -82,8 +82,15 @@ file: win: a new directory is no change to the watch~win WIN=tools~~src/file/win
 core: the watch's fd never reaches the file manager~test TESTS=tools_oilbuf~~src/core/core.c~	tools_watch(e, fd);¶}~}
 eol: memchr on an empty file's data, which may be NULL~test TESTS=file_eol~~src/file/eol.c~	if (!*n) return FIRST;~
 eol: memchr reads one byte past a dos file's end~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)~(size_t)(e - p)
-core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed)~&& 1 && !b->changed)
-core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~&& (core_modified(b) || buf_reload(e, b) < 0) && !b->changed)~&& (buf_reload(e, b) < 0) && !b->changed)
+core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~ && !core_modified(b)) buf_reload(e, b);~ && !core_modified(b) && 0) buf_reload(e, b);
+core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~ && !core_modified(b)) buf_reload(e, b);~) buf_reload(e, b);
 core wiring: a buffer once warned (W11) never read again~test TESTS=file_core~~src/core/core.c~		if (b->text && b->path && b->watch == fd && file_watch_read(~		if (b->text && b->path && b->watch == fd && !b->changed && file_watch_read(
 core wiring: a file read again by the watch not drawn until a key (watch.py)~test TESTS=shada~~src/core/core.c~	core_changed = 1;   /* drawn though no key came (the watch) */¶~
-core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~		if (b != ob) w.buf = b, w.line = w.col = 0, e->buf = b, e->win = &w;~		(void)w;
+core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~ : edit_in(e, b, 0, len, data, nn, fl)) ? -2 : 0;~ : edit(e, 0, len, data, nn, fl)) ? -2 : 0;
+core wiring: a reload keeps the old identity, so a plain :w is refused~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);¶	b->id = id;~	if (lines > 10000) undo_drop(b);
+core wiring: a reload leaves its records in the journal~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
+core wiring: cursors past the end of a file cut short~test TESTS=file_core~~src/core/core.c~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);¶	core_changed = 1;   /* drawn though no key came (the watch) */~	core_changed = 1;   /* drawn though no key came (the watch) */
+core wiring: read at the event, a writer's O_TRUNC before its data~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, 100);~loop_timer(settle, e, 0);
+core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);¶~
+core wiring: the reload's own edit warns W11~test TESTS=file_core~~src/core/core.c~	else if (b->changed == 1 && !reloading) {~	else if (b->changed == 1) {
+core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines > 100000000) undo_drop(b);
