@@ -6,7 +6,6 @@ src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EIN
 src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
 src/file/file.c file_load: condition 0 never false alone: for (ssize_t r = 1; b && r > 0;) { /* read to EOF: the size may have changed */
 src/file/file.c file_load: condition 0 never false alone: if (fd < 0) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never false alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 src/file/file.c file_load: condition 0 never true alone: else if (r < 0) { free(b); b = NULL; }
 src/file/file.c file_load: condition 0 never true alone: if (!b) { memset(id, 0, sizeof *id); return -1; }
 src/file/file.c file_load: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
@@ -14,12 +13,7 @@ src/file/file.c file_load: condition 0 never true alone: if (len == cap) { char 
 src/file/file.c file_load: condition 0 never true alone: if (r < 0 && errno == EINTR) r = 1;
 src/file/file.c file_load: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 src/file/file.c file_load: condition 1 never false alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 1 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
 src/file/file.c file_load: condition 1 never true alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: not run: close(fd);
-src/file/file.c file_load: not run: errno = e;
-src/file/file.c file_load: not run: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
-src/file/file.c file_load: not run: return -1;
 src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
@@ -935,16 +929,9 @@ src/sql/tds.c value: not run: case TEXT: case NTEXT: case IMAGE: {
 src/sql/tds.c value: not run: if (!p) return 0;
 src/sql/tds.c value: not run: take(c, p + 8); /* text pointer, timestamp */
 src/sql/tds.c value: not run: uint64_t p = num(c, 1);
-src/text/text.c del: condition 0 never true alone: if (n > x->n - pos) n = x->n - pos;
 src/text/text.c del: condition 0 never true alone: if (x->k[i].p->n < (h > 1 ? K : B) / 2) join(x, i, h - 1);
 src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
 src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
-src/text/text.c text_delete: condition 0 never true alone: if (t->h && t->r.p->n == 1) { /* a root with one child is one level too many */
-src/text/text.c text_delete: condition 1 never true alone: if (t->h && t->r.p->n == 1) { /* a root with one child is one level too many */
-src/text/text.c text_delete: not run: Node *x = t->r.p;
-src/text/text.c text_delete: not run: free(x);
-src/text/text.c text_delete: not run: t->h--;
-src/text/text.c text_delete: not run: t->r.p = x->k[0].p;
 src/text/text.c text_free: condition 0 never false alone: if (t->r.p) drop(t->r.p, t->h);
 src/text/text.c text_insert: condition 0 never true alone: if (!x) { text_delete(t, pos, done); return -1; }
 src/text/text.c text_new: condition 0 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {

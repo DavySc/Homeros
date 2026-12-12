@@ -1,0 +1,25 @@
+NOT CAUGHT    rv: the reload keeps the old identity   (make test TESTS="file_core core_contract" passed)
+caught        rv: a buffer read again counts as modified   (make test TESTS="file_core core_contract"): tests/test_file_core.c:127: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        rv: the reload's undo step stays open, the next edit joins it   (make test TESTS="file_core core_contract"): tests/test_core_contract.c:153: CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E37")) failed
+caught        rv: a buffer warned, undone and read again stays warned   (make test TESTS="file_core core_contract"): tests/test_file_core.c:145: CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+NOT CAUGHT    rv: the journal keeps the reload's record   (make test TESTS="file_core core_contract" passed)
+NOT CAUGHT    rv: the reload of another buffer records the current window's cursor   (make test TESTS="file_core core_contract" passed)
+NOT CAUGHT    rv: cursors past the new end after a reload   (make test TESTS="file_core core_contract" passed)
+caught        rv: a file that cannot be read again is never warned   (make test TESTS="file_core core_contract"): tests/test_file_core.c:127: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+FAILED OTHERWISE  rv: the reload leaves the format as it was read first   (make test TESTS="file_core core_contract"): make: *** [Makefile:72: san-objs] Error 2
+FAILED OTHERWISE  rv: a reload that fails returns the size   (make test TESTS="file_core core_contract"): make: *** [Makefile:72: san-objs] Error 2
+caught        core wiring: :e keeps the old format   (make test TESTS=file_eol): tests/test_file_eol.c:191: CHECK(!core_edit_file(&e, NULL, 0) && e.buf->dos && strstr(e.msg, " [dos] 2L, 6B")) failed
+caught        core wiring: a buffer once warned (W11) never read again   (make test TESTS=file_core): tests/test_file_core.c:145: CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: a file read again by the watch not drawn until a key (watch.py)   (make test TESTS=shada): watch: a file given at start, changed outside while idle: not shown, the next edit does not warn W11  WRONG
+caught        core wiring: an edit journalled with the state before it (review of PR 16, 7)   (make test TESTS=file_core): tests/test_file_core.c:90: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: autoread loses the cursor's buffer: the reload edits the current buffer   (make test TESTS=core_contract): tests/test_core_contract.c:444: CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa)) failed
+caught        core wiring: autoread off, a file changed outside only warned   (make test TESTS=file_core): tests/test_file_core.c:127: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: autoread reads a buffer with changes again, dropping them   (make test TESTS=file_core): tests/test_file_core.c:133: CHECK(n == 6 && !memcmp(l, "utside", 6)) failed
+caught        core wiring: flags not journalled   (make test TESTS=file_core): tests/test_file_core.c:90: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: journal kept after a save   (make test TESTS=file_core): tests/test_file_core.c:196: CHECK(!stat(jname, &sb) && sb.st_size == 0) failed
+caught        core wiring: no look after adding the watch (review of PR 16, 9)   (make test TESTS=file_core): tests/test_file_core.c:250: CHECK(strstr(e.msg, "W11")) failed
+caught        core wiring: outside change never noted   (make test TESTS=file_core): tests/test_file_core.c:135: CHECK(strstr(e.msg, "W11")) failed
+caught        core wiring: recovered identity replaced by the file's   (make test TESTS=file_core): tests/test_file_core.c:151: CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13")) failed
+caught        core wiring: recovery ignores noeol in the bytes a buffer saves   (make test TESTS=file_core): tests/test_file_core.c:94: CHECK(core_modified(g.buf) == differs) failed
+caught        core wiring: recovery requires the old identity (review of PR 16, 3)   (make test TESTS=file_core): tests/test_file_core.c:179: CHECK(!core_open(&e, path) && (e.buf->flags & CORE_EMPTY) && !core_modified(e.buf)) failed
+caught        core: buf_load watches no file, so an outside change while idle goes unseen (watch.py)   (make test TESTS=shada): watch: a file given at start, changed outside while idle: not shown, the next edit does not warn W11  WRONG

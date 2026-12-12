@@ -199,9 +199,10 @@ int main(void)
 		lsp_servers = was;
 		unlink(f);
 	}
-	/* an outside change not yet warned is forgotten by a save over it:
-	   the next edit gives no W11 */
-	CHECK(!core_open(&e, fn[0]));
+	/* an outside change not yet warned (the buffer has changes, so it
+	   is not read again) is forgotten by a save over it: the next edit
+	   gives no W11 */
+	CHECK(!core_open(&e, fn[0]) && !core_edit(&e, 0, 0, "q", 1));
 	{
 		char other[128];
 		snprintf(other, sizeof other, "%s.new", path);
@@ -211,7 +212,7 @@ int main(void)
 		CHECK(e.buf->watch >= 0 && poll(&pf, 1, 1000) == 1);
 	}
 	core_watch(&e, e.buf->watch);
-	CHECK(!core_write(&e, e.buf, 1));
+	CHECK(e.buf->changed && !core_write(&e, e.buf, 1));
 	CHECK(!core_edit(&e, 0, 0, "z", 1) && !strstr(e.msg, "W11"));
 	CHECK(!core_close(&e, 1));
 	core_free(&e);
@@ -416,7 +417,8 @@ int main(void)
 	for (int i = 0; i < 4; i++) unlink(fn[i]);
 	grid_free(&g);
 	unlink(path);
-	/* a file opened after start-up is watched for outside changes (W11),
+	/* a file opened after start-up is watched for outside changes (read
+	   again, as it has none of its own: autoread),
 	   also one in another directory (on Windows each directory has its
 	   own handle); the editor started on the dashboard, with no file */
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
@@ -430,18 +432,26 @@ int main(void)
 		CHECK(!core_edit_file(&e, wf[i], 0));
 		if (!i) wnr = e.buf->nr;
 		CHECK((f = fopen(wf[i], "w")) && fputs("bb\n", f) >= 0 && !fclose(f));
-		for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
-		CHECK(e.buf->changed);
+		for (int k = 0; k < 100 && text_len(e.buf->text) != 3; k++) loop_once(10);
+		CHECK(text_len(e.buf->text) == 3 && !core_modified(e.buf));
 	}
+	/* a buffer not current is read again too (made current for the edit,
+	   as aucmd_prepbuf()), the current one left as it is */
+	Buf *wa = core_buf_find(&e, wnr);
+	size_t clen = text_len(e.buf->text);
+	CHECK(wa && wa != e.buf && (f = fopen(wf[0], "w")) && fputs("dddd\n", f) >= 0 && !fclose(f));
+	for (int k = 0; k < 100 && text_len(wa->text) != 5; k++) loop_once(10);
+	CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa));
 	/* a change waiting on the shared fd when another file is opened: that
 	   file's first look drains the fd, so the others are looked at first
 	   (core_buf_watch; review of PR 206) */
 	Buf *wb = e.buf;
-	wb->changed = 0;
 	snprintf(many, sizeof many, "%s/n", dir[0]);
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
-	CHECK(!core_edit_file(&e, many, 0) && wb->changed);
+	CHECK(!core_edit_file(&e, many, 0));
+	for (int k = 0; k < 100 && text_len(wb->text) != 2; k++) loop_once(10);
+	CHECK(text_len(wb->text) == 2);
 	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
 	   loaded files leave the loop's 16 slots free for more (review of PR
@@ -458,10 +468,9 @@ int main(void)
 	/* :bd gives its buffer's watch back (file_unwatch), and the shared fd
 	   stays in the loop for the others (review of PR 131) */
 	CHECK(!core_edit_file(&e, wf[1], 0) && !core_buf_delete(&e, wnr, 0));
-	e.buf->changed = 0;   /* seen above */
 	CHECK((f = fopen(wf[1], "w")) && fputs("ccc\n", f) >= 0 && !fclose(f));
-	for (int k = 0; k < 100 && !e.buf->changed; k++) loop_once(10);
-	CHECK(e.buf->changed);
+	for (int k = 0; k < 100 && text_len(e.buf->text) != 4; k++) loop_once(10);
+	CHECK(text_len(e.buf->text) == 4);
 
 	/* core_below: a buffer shown below is left alone with go 0, the
 	   previous window too; go -1 closes it, the cursor back above; *nr 0

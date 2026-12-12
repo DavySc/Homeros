@@ -1,0 +1,13 @@
+plant does not apply
+BROKEN R0 control: a comment changed (every test must pass)
+R1 walk: one level past the stack of open directories: caught by test_tools_pick: src/tools/oil.c:362:53: runtime error: index 64 out of bounds for type '<unknown> [64]'
+R2 walk: a path longer than the buffer copied: caught by test_tools_pick: ==29428==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x522000008d10 at pc 0x7f48f1cfb303 bp 0x7ffdecd0f640 sp 0x7ffdecd0ede8
+R3 watch: a listing of the same length taken for the same: caught by test_tools_oilbuf: tests/test_tools_oilbuf.c:183: CHECK(find("aab") >= 0 && find("aaa") < 0) failed
+R5 picker: a timer after the picker closed walks NULL: caught by test_tools_pick: src/tools/oil.c:350:10: runtime error: member access within null pointer of type 'struct OilWalk'
+R10 walk: a link to a directory walked into: caught by test_tools_pick: 
+R11 watch: the cursor's entry taken in a buffer that is not the current one: caught by test_tools_oilbuf: tests/test_tools_oilbuf.c:207: CHECK(text_len(top->text) > len && ow->line == ol && find("late") == (long)e.win->line) failed
+N3 watch: the kept column not cut to the new line: not caught
+N4 picker: the walk never gives the loop a turn: does not build: src/tools/pick.c:350:24: error: unused variable 'end' [-Werror=unused-variable]
+N5 watch: a buffer on screen in no window of the current tab page keeps its watch: caught by test_tools_oilbuf: tests/test_tools_oilbuf.c:190: CHECK(top->watch < 0 && text_len(top->text) == len && !core_buf_enter(&e, top)) failed
+N6 oil_list: an entry gone from the folder stays in the cache: caught by test_tools_oil: tests/test_tools_oil.c:241: CHECK(cases > 0 && !bad) failed
+?? homeros-infoview
