@@ -1,0 +1,189 @@
+caught        lsp: diagnostics shown at their raw positions (LspSync nomap)   (make test TESTS=lsp): tests/test_lsp.c:957: CHECK((size_t)fa == g[i].a && g[i].z == g[i].a) failed
+caught        lsp: an older publication replaces a newer one   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: the edit log dropped once didChange is sent (LspSync prunesend)   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: older diagnostics not mapped through the edits since   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)   (make test TESTS=lsp): tests/test_lsp.c:852: CHECK(!strncmp(s + off, want, strlen(want)) && s[off + strlen(want)] == '|') failed
+caught        lsp: the start of a range does not follow a deleted first character   (make test TESTS=lsp): tests/test_lsp.c:957: CHECK((size_t)fa == g[i].a && g[i].z == g[i].a) failed
+caught        lsp: a mapped end inside the deletion goes after the insertion   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: incremental diagnostics replace the earlier ones   (make test TESTS=lsp): tests/test_lsp.c:964: CHECK(now == most) failed
+caught        lsp: the end of a range does not follow a deleted last character   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: a new request does not cancel the last   (make test TESTS=lsp): WRONG (server 29238): textDocument/hover without cancelling 2
+caught        lsp: versions jump by 2   (make test TESTS=lsp): tests/test_lsp.c:1083: CHECK(answered) failed
+caught        lsp: a reopened file never gets didOpen   (make test TESTS=lsp): tests/test_lsp.c:1118: CHECK(g.calls == 1 && !g.null && g.ver == cur && nnoted == noted + 1) failed
+caught        lsp: messages sent before the initialize reply   (make test TESTS=lsp): tests/test_lsp.c:1083: CHECK(answered) failed
+caught        lsp: a column inside a surrogate pair goes to the next character   (make test TESTS=lsp): tests/test_lsp.c:1769: CHECK(lsp_u16_byte(s, n, c16) == i) failed
+caught        lsp: columns sent as bytes, not UTF-16   (make test TESTS=lsp): tests/test_lsp.c:852: CHECK(!strncmp(s + off, want, strlen(want)) && s[off + strlen(want)] == '|') failed
+caught        lsp: a request from the server left unanswered   (make test TESTS=lsp): WRONG (server 29510): the editor never answered our request
+caught        lsp: bytes that are not UTF-8 sent as they are   (make test TESTS=lsp): tests/test_lsp.c:1792: CHECK(gn == wn && !memcmp(got, want, gn)) failed
+caught        lsp: a character past U+10FFFF sent as one U+FFFD, not two   (make test TESTS=lsp): tests/test_lsp.c:1792: CHECK(gn == wn && !memcmp(got, want, gn)) failed
+caught        lsp: an overlong 2-byte form sent as it is   (make test TESTS=lsp): tests/test_lsp.c:1792: CHECK(gn == wn && !memcmp(got, want, gn)) failed
+caught        lsp: a change holding what is not UTF-8 sent alone   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: a file holding what is not UTF-8 gets changes alone   (make test TESTS=lsp): tests/test_lsp.c:957: CHECK((size_t)fa == g[i].a && g[i].z == g[i].a) failed
+caught        lsp: a full edit log is not cut   (make test TESTS=lsp): ==30378==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7f860d385800 at pc 0x5562e88d4df7 bp 0x7ffff1ae2060 sp 0x7ffff1ae2050
+caught        lsp: a cut edit log still maps what is older than it   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: JSON reader accepts a trailing comma   (make fuzz FUZZERS=lsp_json FUZZ_SECONDS=30): tests/fuzz_lsp_json.c:102: CHECK((nt >= 0) == model) failed
+caught        lsp: the infoview hears every message sent, not only edits and closes   (make test TESTS=lsp): tests/test_lsp.c:985: CHECK(me >= 0 && id < 0) failed
+caught        lsp: the infoview does not hear the edits (lsp_tap out 1)   (make test TESTS=lsp): tests/test_lsp.c:1107: CHECK(tapver == cur) failed
+caught        lsp: diagnostics mapped across an edit next to what is not UTF-8   (make test TESTS=lsp): tests/test_lsp.c:959: CHECK((size_t)fa == g[i].a && (size_t)fz + 1 == g[i].z) failed
+caught        lsp: the infoview hears every answer, not only initialize's   (make test TESTS=lsp): tests/test_lsp.c:992: CHECK(json_int(m, k, id) == 0 && json_get(m, k, json_get(m, k, 0, "result"), "capabilities") >= 0 && n < sizeof tapinit) failed
+caught        lsp: the answer to initialize not kept for a bridge opened later   (make test TESTS=lsp): tests/test_lsp.c:1100: CHECK(ini && in == ntapinit && !memcmp(ini, tapinit, in)) failed
+caught        lsp: the infoview does not hear what the server says unasked   (make test TESTS=lsp): tests/test_lsp.c:1118: CHECK(g.calls == 1 && !g.null && g.ver == cur && nnoted == noted + 1) failed
+caught        lsp: a raw request goes before the edits not yet sent   (make test TESTS=lsp): tests/test_lsp.c:1107: CHECK(tapver == cur) failed
+caught        lsp: a raw request left waiting when its server dies   (make test TESTS=lsp): tests/test_lsp.c:1123: CHECK(gd.calls == 1 && gd.null) failed
+caught        lsp: a raw message for a file no server has open is sent anyway   (make test TESTS=lsp): tests/test_lsp.c:1102: CHECK(lsp_send("file:///nowhere", "$/test/echo", "{}", 2, got, &g) == -1) failed
+caught        lsp: a raw request's answer not given to its caller   (make test TESTS=lsp): tests/test_lsp.c:1083: CHECK(answered) failed
+caught        lsp: the status line counts no work begun   (make test TESTS=lsp): tests/test_lsp.c:1120: CHECK(w == 1) failed
+caught        lsp: a new server shows the old one's work   (make test TESTS=lsp): tests/test_lsp.c:1112: CHECK(nm && !strcmp(nm, strrchr(exe, '/') + 1) && w == -1) failed
+caught        lsp: the status line counts no work ended   (make test TESTS=lsp): tests/test_lsp.c:1120: CHECK(w == 1) failed
+caught        lsp: the status line names the server by its whole path   (make test TESTS=lsp): tests/test_lsp.c:1112: CHECK(nm && !strcmp(nm, strrchr(exe, '/') + 1) && w == -1) failed
+caught        lsp: a formatted message cut at 512 bytes (a long path's URI lost)   (make test TESTS=lsp): tests/test_lsp.c:1083: CHECK(answered) failed
+caught        lsp: goals: a second question before the first is answered   (make test TESTS=lsp): ▼ 13:5-13:5: error:
+caught        lsp: goals: an outdated RPC session asked again   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: an answer for where the cursor was is shown   (make test TESTS=lsp): tests/test_lsp.c:1406: CHECK(!(memmem(got, ng, "\xCE\xBB", 2) && memmem(got, ng, "far", 3))) failed
+caught        lsp: goals: a hypothesis Lean marks inserted drawn plain   (make test TESTS=lsp): tests/test_lsp.c:1307: CHECK(f[h - got + 7] == FACE_DIFF_PLUS && f[h - got + 9] == FACE_DIFF_PLUS && f[h - got] == FACE_KEYWORD && f[h - got + 18] == FACE_DIFF_
+caught        lsp: goals: Lean's diff marks drawn plain   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: two goals without lean.nvim's header   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: no "No goals." where Lean says there are none   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: no "Goals accomplished" (Lean's silent diagnostics ignored)   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: Lean's silent diagnostics shown as messages   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: astral characters counted as one UTF-16 unit (Frama-C)   (make frama): [wp] Proved goals:  270 / 270
+caught        lsp: goals: the expected type left out   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: a message's clipped range shown, not its full range   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: messages from other lines shown   (make test TESTS=lsp): ▼ 5:5-5:5: error:
+caught        lsp: goals: a dead server not shown   (make test TESTS=lsp): tests/test_lsp.c:1556: CHECK(ng == strlen(dead) && !memcmp(got, dead, ng)) failed
+caught        lsp: goals: nothing said while Lean has said nothing yet   (make test TESTS=lsp): tests/test_lsp.c:1354: CHECK(text_len(b->text) == 19 && text_read(b->text, 0, got, 19) == 19 && !memcmp(got, "Processing file...\n", 19)) failed
+caught        lsp: goals: a restarted file shows what the old elaboration said   (make test TESTS=lsp): tests/test_lsp.c:1560: CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == 19 && !memcmp(got, "Processing file...\n", 19)) failed
+caught        lsp: goals: the window keeps the cursor   (make test TESTS=lsp): tests/test_lsp.c:1353: CHECK(b && nwin == 2 && e.win == lean && e.buf == lean->buf && b->nonumber) failed
+caught        lsp: goals: the window at half the width   (make test TESTS=lsp): tests/test_lsp.c:1358: CHECK(iv->buf == b && iv->x > lean->x && iv->w == 160 / 3) failed
+caught        lsp: goals: \i does not close it   (make test TESTS=lsp): tests/test_lsp.c:1475: CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1 && e.win == lean) failed
+caught        lsp: goals: the question about another position   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: a range wholly past its line's end dropped   (make test TESTS=lsp): ▼ 5:5-5:5: error:
+caught        lsp: a dead server's diagnostics stay   (make test TESTS=lsp): tests/test_lsp.c:1556: CHECK(ng == strlen(dead) && !memcmp(got, dead, ng)) failed
+caught        lsp: a reply shown while an edit is not yet sent   (make test TESTS=lsp): tests/test_lsp.c:1669: CHECK(!memcmp(got, want, n)) failed
+caught        lsp: incremental diagnostics for a new version keep the old version's   (make test TESTS=lsp): ▼ 13:5-13:5: error:
+caught        lsp: diagnostics without a version ignored   (make test TESTS=lsp): tests/test_lsp.c:1439: CHECK(!memmem(got, ng, "far", 3)) failed
+caught        lsp: the URI not percent-encoded   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: the project root never searched for   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: an error answer read as goals   (make test TESTS=lsp): ==3104==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000002 (pc 0x55c4d68b2833 bp 0x7fffd609d2f0 sp 0x7fffd609d290 T0)
+caught        lsp: goals: a new server asked in the old one's RPC session   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: an outdated session renewed without end   (make test TESTS=lsp): tests/test_lsp.c:1428: CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL)) failed
+caught        lsp: goals: a refused connect asked again at once   (make test TESTS=lsp): tests/test_lsp.c:1415: CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL)) failed
+caught        lsp: goals: the last line has no newline, so it is not drawn   (make test TESTS=lsp): tests/test_lsp.c:1354: CHECK(text_len(b->text) == 19 && text_read(b->text, 0, got, 19) == 19 && !memcmp(got, "Processing file...\n", 19)) failed
+caught        lsp: goals: a cursor in the goals window left past their new end   (make test TESTS=lsp): tests/test_lsp.c:1309: CHECK(v->line < text_lines(b->text)) failed
+caught        lsp: goals: a reopened window empty until Lean says something new   (make test TESTS=lsp): ▼ 6:9-6:9: error:
+caught        lsp: a severity above 4 read past the words   (make test TESTS=lsp): src/lsp/lsp.c:1778:15: runtime error: index 6 out of bounds for type 'char *[4]'
+caught        lsp: goals: fullRange does not follow edits   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: another file asked in the old file's RPC session   (make test TESTS=lsp): tests/test_lsp.c:1516: CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL)) failed
+caught        lsp: a range wholly deleted since is kept   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: a closed document stays the goals window's   (make test TESTS=lsp): ==4587==ERROR: AddressSanitizer: heap-use-after-free on address 0x511003d1d400 at pc 0x556db413c048 bp 0x7fff442073d0 sp 0x7fff442073c0
+caught        lsp: goals: asked while Lean elaborates the cursor's line   (make test TESTS=lsp): tests/test_lsp.c:1415: CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL)) failed
+caught        lsp: goals: a removed hypothesis drawn plain   (make test TESTS=lsp): tests/test_lsp.c:1307: CHECK(f[h - got + 7] == FACE_DIFF_PLUS && f[h - got + 9] == FACE_DIFF_PLUS && f[h - got] == FACE_KEYWORD && f[h - got + 18] == FACE_DIFF_
+caught        lsp: goals: willInsert drawn as deleted   (make test TESTS=lsp): tests/test_lsp.c:1307: CHECK(f[h - got + 7] == FACE_DIFF_PLUS && f[h - got + 9] == FACE_DIFF_PLUS && f[h - got] == FACE_KEYWORD && f[h - got + 18] == FACE_DIFF_
+caught        lsp: goals: never the bottom split on a tall screen   (make test TESTS=lsp): tests/test_lsp.c:1538: CHECK(b && nwin == 2 && e.win == lean && iv->buf == b && iv->y > lean->y && iv->h == 40 / 3) failed
+caught        lsp: goals: the window closed with \i opens again at the next key   (make test TESTS=lsp): tests/test_lsp.c:1533: CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1) failed
+caught        lsp: goals: goals accomplished do not follow edits   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: inaccessible names not dimmed   (make test TESTS=lsp): tests/test_lsp.c:1307: CHECK(f[h - got + 7] == FACE_DIFF_PLUS && f[h - got + 9] == FACE_DIFF_PLUS && f[h - got] == FACE_KEYWORD && f[h - got + 18] == FACE_DIFF_
+caught        lsp: goals: a let's value left out   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: a refused question leaves goals for another line shown   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: every message called an error   (make test TESTS=lsp): ▼ 4:8-5:1: error:
+caught        lsp: goals: a refused connect leaves goals for another line shown   (make test TESTS=lsp): tests/test_lsp.c:1426: CHECK(!memmem(got, ng, "fin?", 4) && !memmem(got, ng, "No goals.", 9)) failed
+caught        lsp: goals: a change of colours only not drawn   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: an outdated session renewed only once per file   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: another file's late session taken   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: goals that are not a list read as one   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: a retry's window emptied while it waits   (make test TESTS=lsp): tests/test_lsp.c:1447: CHECK(memmem(got, ng, "\xCE\xBB", 2)) failed
+caught        lsp: goals: a refused question keeps the old No goals.   (make test TESTS=lsp): tests/test_lsp.c:1426: CHECK(!memmem(got, ng, "fin?", 4) && !memmem(got, ng, "No goals.", 9)) failed
+caught        lsp: goals: a refused first question leaves Processing file...   (make test TESTS=lsp): tests/test_lsp.c:1515: CHECK(!memmem(got, ng, "Processing", 10)) failed
+caught        lsp: goals: an expected type refused drops the goals answered   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: goals: a server dead with a question out read as an answer   (make test TESTS=lsp): ==7330==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000002 (pc 0x5584cfd49833 bp 0x7ffc43fd1550 sp 0x7ffc43fd14f0 T0)
+caught        lsp: tokens: an answer for a text edited since shown   (make test TESTS=lsp): tests/test_lsp.c:1669: CHECK(!memcmp(got, want, n)) failed
+caught        lsp: tokens: not moved by edits until the answer comes   (make test TESTS=lsp): tests/test_lsp.c:1653: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: a new request without cancelling the last   (make test TESTS=lsp): tests/test_lsp.c:1658: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: UTF-16 columns read as bytes   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: a new line's start taken from the last token's   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: the grammar's faces dropped   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: a type Neovim does not colour coloured   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: asked from inside a token, it is missed   (make test TESTS=lsp): tests/test_lsp.c:1602: CHECK(!memcmp(got, want + a, n - a)) failed
+caught        lsp: tokens: not asked for once the server is ready   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: not asked again after an edit   (make test TESTS=lsp): tests/test_lsp.c:1672: CHECK(tsettle(&e) && core_changed) failed
+caught        lsp: goals: a refused question keeps the expected type shown for another line   (make test TESTS=lsp): tests/test_lsp.c:1304: CHECK(ok) failed
+caught        lsp: tokens: an answer does not redraw   (make test TESTS=lsp): tests/test_lsp.c:1672: CHECK(tsettle(&e) && core_changed) failed
+caught        lsp: tokens: an error answer clears them   (make test TESTS=lsp): tests/test_lsp.c:1687: CHECK(!memcmp(got, want, n)) failed
+caught        lsp: tokens: an answer added to the last   (make test TESTS=lsp): tests/test_lsp.c:1672: CHECK(tsettle(&e) && core_changed) failed
+caught        lsp: tokens: a new server shows the old one's   (make test TESTS=lsp): tests/test_lsp.c:1726: CHECK(!memcmp(got, syn, n)) failed
+caught        lsp: tokens: a file opened once the server is ready not asked   (make test TESTS=lsp): tests/test_lsp.c:1717: CHECK(!core_edit_file(&e, p[2], 0) && tsettle(&e)) failed
+caught        lsp: tokens: a type past the legend read   (make test TESTS=lsp): src/lsp/lsp.c:753:20: runtime error: index 32 out of bounds for type 'unsigned char [32]'
+caught        lsp: tokens: only the first file asked once the server is ready, or after a refresh   (make test TESTS=lsp): tests/test_lsp.c:1716: CHECK(!core_buf_goto(&e, nr) && tsettle(&e)) failed
+caught        lsp: tokens: function linked to another face   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: more than 32 types kept   (make test TESTS=lsp): src/lsp/lsp.c:724:12: runtime error: index 32 out of bounds for type 'unsigned char [32]'
+caught        lsp: tokens: not asked again on a refresh   (make test TESTS=lsp): tests/test_lsp.c:1694: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: each start counted from the line's   (make test TESTS=lsp): tests/test_lsp.c:1632: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: no refreshSupport offered   (make test TESTS=lsp): tests/test_lsp.c:1694: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: each refresh of a burst asked for at once   (make test TESTS=lsp): tests/test_lsp.c:1694: CHECK(tsettle(&e)) failed
+caught        lsp: a URI's #fragment kept in its file   (make test TESTS=lsp): tests/test_lsp.c:1751: CHECK(f && !strcmp(f, uri[i][1])) failed
+caught        lsp: a drive's URI keeps the slash before it (/C:/x)   (make test TESTS=lsp): tests/test_lsp.c:1751: CHECK(f && !strcmp(f, uri[i][1])) failed
+caught        lsp: a URI's drive is any character before ':', not a letter (/1:/x)   (make test TESTS=lsp): tests/test_lsp.c:1751: CHECK(f && !strcmp(f, uri[i][1])) failed
+caught        lsp: tokens: a refresh's wait outlives its server   (make test TESTS=lsp): ==10965==ERROR: AddressSanitizer: heap-use-after-free on address 0x511003d49d50 at pc 0x55f3c32596fa bp 0x7ffd8c563380 sp 0x7ffd8c563370
+caught        lsp: tokens: an answered request cancelled again   (make test TESTS=lsp): tests/test_lsp.c:1658: CHECK(tsettle(&e)) failed
+caught        lsp: tokens: a restarted server's legend added to the old one   (make test TESTS=lsp): tests/test_lsp.c:1701: CHECK(tsettle(&e)) failed
+caught        lsp: a C++ file's languageId c, not Neovim's file type cpp (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:752: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want))) failed
+caught        lsp: the server of the first file type starting with the same letter, so C++ gets C's row (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:752: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want))) failed
+caught        lsp: C++ files have no clangd (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:752: CHECK((strcmp(want, "c") && strcmp(want, "cpp")) || (v && !strcmp(v->argv[0], "clangd") && !strcmp(v->lang, want))) failed
+caught        lsp: a .cs file has no csharp-ls (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:755: CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp") && !strcmp(v->roots[0], ".git") && !v-
+caught        lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:755: CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp") && !strcmp(v->roots[0], ".git") && !v-
+caught        lsp: a diagnostic's code that is a number is dropped (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 183 of 552 cases differ from Neovim
+caught        lsp: csharp-ls rooted at the nearest .sln (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:755: CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp") && !strcmp(v->roots[0], ".git") && !v-
+caught        lsp: csharp-ls given Lean's options (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:755: CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp") && !strcmp(v->roots[0], ".git") && !v-
+caught        lsp: a diagnostic's code is not read (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 313 of 552 cases differ from Neovim
+caught        lsp: diagnostics keep position order, not the server's (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 38 of 552 cases differ from Neovim
+caught        lsp: a diagnostic's relatedInformation is not read (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 43 of 552 cases differ from Neovim
+caught        lsp: relatedInformation is not declared (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 43 of 552 cases differ from Neovim
+caught        lsp: a related place shows its whole path (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 42 of 552 cases differ from Neovim
+caught        lsp: a related place of another scheme than file shows no name (test_core_diag)   (make test TESTS=core_diag): test_core_diag: 20 of 552 cases differ from Neovim
+caught        lsp: a hover's answer shown after the next K cancelled it   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: a LocationLink's whole target taken, not its name   (make test TESTS=lsp_locs): test_lsp_locs: 30 of 1286 cases differ from Neovim
+caught        lsp: places not sorted by file and position (locations_to_items)   (make test TESTS=lsp_locs): test_lsp_locs: 38 of 1286 cases differ from Neovim
+caught        lsp: a place inside a surrogate pair at its start, not its end (str_byteindex)   (make test TESTS=lsp_locs): test_lsp_locs: 4 of 1286 cases differ from Neovim
+caught        lsp: a symbol's deprecated tag ignored   (make test TESTS=lsp_locs): test_lsp_locs: 10 of 1286 cases differ from Neovim
+caught        lsp: a symbol's children dropped   (make test TESTS=lsp_locs): test_lsp_locs: 24 of 1286 cases differ from Neovim
+caught        lsp: an open file's line read with its newline   (make test TESTS=lsp_locs): test_lsp_locs: 43 of 1286 cases differ from Neovim
+caught        lsp: a closed file's lines counted off by one   (make test TESTS=lsp_locs): test_lsp_locs: 57 of 1286 cases differ from Neovim
+caught        lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)   (make test TESTS=lsp_locs): test_lsp_locs: 6 of 1286 cases differ from Neovim
+caught        lsp: a Location alone taken as references   (make test TESTS=lsp_locs): test_lsp_locs: 10 of 1286 cases differ from Neovim
+caught        lsp: a file:// URI's %XX not decoded   (make test TESTS=lsp_locs): test_lsp_locs: 157 of 1286 cases differ from Neovim
+caught        lsp: an error answer's words without the server's name   (make test TESTS=lsp_locs): test_lsp_locs: 19 of 1286 cases differ from Neovim
+caught        lsp: a place in a file that cannot be read reads no file (undefined behaviour)   (make test TESTS=lsp_locs): src/lsp/lsp.c:1297:50: runtime error: null pointer passed as argument 2, which is declared to never be null
+caught        lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: a late edit applied to the text that moved on (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 26 of 1286 cases differ from Neovim
+caught        lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: signature help: "---" before empty documentation (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 24 of 1286 cases differ from Neovim
+caught        lsp: signature help: the active parameter from the last trigger character (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 22 of 1286 cases differ from Neovim
+caught        lsp: code action titles' line breaks kept (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 43 of 1286 cases differ from Neovim
+caught        lsp: code action: a disabled action not marked (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 40 of 1286 cases differ from Neovim
+caught        lsp: code action: diagnostics off the cursor sent (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 42 of 1286 cases differ from Neovim
+caught        lsp: code action: a command the server does not list run silently (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 10 of 1286 cases differ from Neovim
+caught        lsp: code action: a disabled action run (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 28 of 1286 cases differ from Neovim
+caught        lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 8 of 1286 cases differ from Neovim
+caught        lsp: completion: a trigger character JSON escapes sent raw (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: code action: the unknown command's warning said every time (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 9 of 1286 cases differ from Neovim
+caught        lsp: code action: a diagnostic over several lines not sent from its later lines (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 2 of 1286 cases differ from Neovim
+caught        lsp: versions from 0, so a stale edit naming the first is applied (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: an unversioned late edit applied (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 14 of 1286 cases differ from Neovim
+caught        lsp: a code action's own late edit applied (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 2 of 1286 cases differ from Neovim
+caught        lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 4 of 1286 cases differ from Neovim
+caught        lsp: a refused file's neighbours dropped too (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: a code action's command not run after its edit was refused (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 2 of 1286 cases differ from Neovim
+caught        lsp: completion: a cancelled request's answer taken (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
+caught        lsp: calls sorted, not in the server's order (make_call_hierarchy_handler)   (make test TESTS=lsp_locs): test_lsp_locs: 39 of 1286 cases differ from Neovim
+caught        lsp: an outgoing call's range in the callee's file, not the asking one   (make test TESTS=lsp_locs): test_lsp_locs: 30 of 1286 cases differ from Neovim
+caught        lsp: an outgoing call read as incoming ("from" for "to")   (make test TESTS=lsp_locs): test_lsp_locs: 33 of 1286 cases differ from Neovim
+caught        lsp: calls of null shown as an empty list   (make test TESTS=lsp_locs): test_lsp_locs: 9 of 1286 cases differ from Neovim
+caught        lsp: a call's line's text, not its function's name   (make test TESTS=lsp_locs): test_lsp_locs: 58 of 1286 cases differ from Neovim
+caught        lsp: a call's column turned to bytes (Neovim takes the server's)   (make test TESTS=lsp_locs): test_lsp_locs: 38 of 1286 cases differ from Neovim
+caught        lsp: the item's name sent back, not the whole item   (make test TESTS=lsp_locs): tests/test_lsp_locs.c:164: CHECK(e->buf->nomodifiable && !core_close(e, 1)) failed
+caught        lsp: an answer to an earlier workspace symbol query not dropped   (make test TESTS=lsp_locs): test_lsp_locs: 21 of 1286 cases differ from Neovim
+caught        lsp: the calls of the last item, not the first   (make test TESTS=lsp_locs): test_lsp_locs: 12 of 1286 cases differ from Neovim
+caught        lsp: workspace/symbol asked without the query   (make test TESTS=lsp_locs): test_lsp_locs: 30 of 1286 cases differ from Neovim
+caught        lsp: no item: "No item resolved" not said   (make test TESTS=lsp_locs): test_lsp_locs: 46 of 1286 cases differ from Neovim
+caught        lsp: a diagnostic without a severity is a warning (SPC x x)   (make test TESTS=lsp_locs): test_lsp_locs: 8 of 1286 cases differ from Neovim
+caught        lsp: SPC s s takes the answer to a query asked from another file before   (make test TESTS=lsp_locs): test_lsp_locs: 1 of 1286 cases differ from Neovim
