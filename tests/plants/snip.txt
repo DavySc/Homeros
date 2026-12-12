@@ -142,15 +142,18 @@ snip: abbreviation: a cursor after it does not move with it~test TESTS=snip_abbr
 snip: abbreviation: a cursor inside stays where it was~test TESTS=snip_abbrev~~src/snip/snip.c~	else if (at >= o) at = o - 1 + m;¶~
 snip: abbreviation: kept when the cursor goes before its '\'~test TESTS=snip_abbrev~~src/snip/snip.c~at + 1 < o || at > o + n~at > o + n
 snip: abbreviation: out of Insert mode (Ctrl-O) it stays~test TESTS=snip_abbrev~~src/snip/snip.c~pass ? e->mode != MODE_INSERT || at + 1 < o~pass ? at + 1 < o
-snip: abbreviation: another buffer's converted after a change~test TESTS=snip_abbrev~~src/snip/snip.c~			if (T[i].b != e->buf) { untrack(i); continue; }¶~
+snip: abbreviation: another buffer's converted after a change~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != e->buf || e->ks.replace) {~if (e->ks.replace) {
+snip: abbreviation: Replace mode keeps them~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != e->buf || e->ks.replace) {~if (T[i].b != e->buf) {
 snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev~~src/snip/snip.c~	e->under.b = nt ? e->buf : NULL;~	if (nt) e->under.b = e->buf;
 snip: abbreviation: the underline starts after the '\'~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.a = T[0].o - 1~e->under.a = T[0].o
 snip: abbreviation: the underline ends one byte early~test TESTS=snip_abbrev~~src/snip/snip.c~T[0].o + T[0].n;~T[0].o + T[0].n - 1;
-snip: abbreviation: leaving Insert mode converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b == e->buf) replace(e, i);¶		else untrack(i);~		replace(e, i);
+snip: abbreviation: leaving Insert mode converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b == e->buf) replace(e, i);~		replace(e, i);
 snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_CTRL_C)) convert
 snip: abbreviation: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_ESC)) convert
-snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && e->mode == MODE_INSERT && k == KEY_TAB)~if (nt && e->mode == MODE_INSERT && k == KEY_TAB)
+snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && k == KEY_TAB)~if (nt && k == KEY_TAB)
 snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		return 1;¶	}¶	return key(e, k, pending);~	}¶	return key(e, k, pending);
 snip: abbreviation: the popup stays open over a conversion~test TESTS=snip_abbrev~~src/snip/snip.c~		close_pum(e);¶		return 1;~		return 1;
 snip: abbreviation: not drawn underlined~test TESTS=snip_abbrev~~src/core/draw.c~	if (e->under.b == w->buf && e->under.a < le~	if (!e && e->under.b == w->buf && e->under.a < le
 snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n);¶	while (next(&k));¶	snip_after(e);
+snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	snip_before(e, k);¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));
+snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;

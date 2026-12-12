@@ -159,6 +159,26 @@ int main(int argc, char **argv)
 	start("");
 	type("\\al<C-o>0");
 	CHECK(!strcmp(line(), "∀"));
+	/* a repeat's Esc converts before the cursor steps back, onto the symbol */
+	start("ab\ncd\n");
+	type("<Esc>A \\al<Esc>j.");
+	CHECK(!strcmp(line_at(1), "cd ∀") && e.win->col == 3);
+	/* the underline is the oldest's: a '\\' put right before one from
+	   outside the keys starts a second, the cursor between them */
+	start("");
+	type("\\a");
+	CHECK(!core_edit(&e, 0, 0, "\\", 1));
+	e.win->col = 1;
+	snip_after(&e);
+	CHECK(!strcmp(underlined(), "\\a"));
+	/* Replace mode keeps none (VS Code has none; keys' Replace state holds
+	   what it overtyped): a counted repeat of it stays as Vim types it */
+	start("abc");
+	type("<Esc>0R\\to x<Esc>");
+	CHECK(!strcmp(line(), "\\to x"));
+	start("");
+	type("<Esc>R<CR>\\r<Del><Esc>2.");
+	CHECK(!strcmp(line_at(1), "\\") && !strcmp(line_at(2), "\\r"));   /* as in a .txt buffer */
 	/* past the longest abbreviation: the start that names one converts
 	   (abbrev.py's result) */
 	start("");

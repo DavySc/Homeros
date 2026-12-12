@@ -1193,7 +1193,10 @@ static void replace(Editor *e, int i)
    replaced; after the cursor moved (changeSelections) those it left, all
    of them out of Insert mode.  One in a buffer left is dropped, as typed
    (lean.nvim converts it on BufLeave; VS Code keeps it for when the
-   editor is back).  Then the one left is underlined. */
+   editor is back), and in Replace mode none is kept (VS Code has none,
+   and keys' Replace state holds what it overtyped).  Then the one left
+   is underlined: the oldest (a second one stays only when a change from
+   outside the keys puts a '\' right before one, the cursor between). */
 void snip_after(Editor *e)
 {
 	int x;
@@ -1201,7 +1204,7 @@ void snip_after(Editor *e)
 	for (int pass = 0; pass < 2; pass++)
 		for (int i = 0; i < nt; ) {
 			size_t o = T[i].o, n = T[i].n, at = cursor(e);
-			if (T[i].b != e->buf) { untrack(i); continue; }
+			if (T[i].b != e->buf || e->ks.replace) { untrack(i); continue; }
 			int go = pass ? e->mode != MODE_INSERT || at + 1 < o || at > o + n
 			              : T[i].fin || (n <= KMAX && (text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n));
 			if (go) replace(e, i);
@@ -1211,18 +1214,18 @@ void snip_after(Editor *e)
 	if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;
 }
 
-/* every one of e's buffer replaced, the others dropped */
+/* every one of e's buffer replaced (the others snip_after drops) */
 static void convert(Editor *e)
 {
 	for (int i = nt; i--; )
 		if (T[i].b == e->buf) replace(e, i);
-		else untrack(i);
 }
 
-/* leaving Insert mode converts before the cursor steps back */
+/* leaving Insert mode converts before the cursor steps back (one is
+   tracked only in Insert mode: snip_after) */
 void snip_before(Editor *e, int k)
 {
-	if (nt && e->mode == MODE_INSERT && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
+	if (nt && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
 }
 
 int snip_key(Editor *e, int k, int pending)
@@ -1230,7 +1233,7 @@ int snip_key(Editor *e, int k, int pending)
 	int on = 0;
 	for (int i = 0; i < nt; i++) on |= T[i].b == e->buf;
 	/* Tab converts (lean4.input.convert, over the popup and a snippet's Tab) */
-	if (on && e->mode == MODE_INSERT && k == KEY_TAB) {
+	if (on && k == KEY_TAB) {
 		convert(e);
 		snip_after(e);
 		close_pum(e);
