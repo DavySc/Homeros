@@ -22,7 +22,11 @@ int debug_start(struct Editor *e, const char *cmdline);
    a .sql buffer stays SQL's.  At a stop, in the buffer of Visual Studio's
    Call Stack, Locals and Watch 1 windows (shown below the code from the
    first stop on), Enter on a frame looks at it (Switch To Frame), on a row
-   opens or closes it, and Delete takes a watch away.  1 taken, 0 not. */
+   opens or closes it, and Delete takes a watch away.  At a stop, K in a
+   file shows the value of the C name under the cursor, with what it is a
+   member of (a->b[i].c), or of the Visual area, at the frame looked at,
+   in a float there (Visual Studio's DataTip); elsewhere K stays the
+   language server's.  1 taken, 0 not. */
 int debug_key(struct Editor *e, int key);
 /* :Watch {expression}: a row of Watch 1 (Visual Studio's Add Watch); with
    none, the windows shown again.  0 ok, -1 msg set. */
