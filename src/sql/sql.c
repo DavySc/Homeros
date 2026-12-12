@@ -1258,6 +1258,8 @@ int sql_txn(Editor *e)
 	return 0;
 }
 
+int sql_def(Editor *e) { (void)e; return 0; }
+
 int sql_disconnect(Editor *e)
 {
 	E = e;
