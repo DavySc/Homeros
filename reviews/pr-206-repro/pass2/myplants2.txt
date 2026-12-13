@@ -1,0 +1,11 @@
+R0 control: a comment changed (every test must pass)~tools_pick tools_oilbuf file_core core_contract undo text~src/tools/oil.c~/* watch_for_changes (view.lua): each oil buffer on the watch that is not~/* watch_for_changes (view.lua): each oil buffer on the watch that is not 
+R1 walk: one level past the stack of open directories~tools_pick~src/tools/oil.c~		if (t == DT_DIR && w->depth < WALK_DEPTH~		if (t == DT_DIR && w->depth <= WALK_DEPTH
+R2 walk: a path longer than the buffer copied~tools_pick~src/tools/oil.c~		if (de->d_name[0] == '.' || k + (m = strlen(de->d_name)) + 2 > sizeof w->p) continue;~		if (de->d_name[0] == '.' || !(m = strlen(de->d_name))) continue;
+R3 watch: a listing of the same length taken for the same~tools_oilbuf~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n && text_has(b->text, 0, s, n)) { free(s); return 0; }~	if (fetch == 2 && text_len(b->text) == n) { free(s); return 0; }
+R5 picker: a timer after the picker closed walks NULL~tools_pick~src/tools/pick.c~	if (!P.walk) return;¶~
+R10 walk: a link to a directory walked into~tools_pick~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK : S_ISREG(st.st_mode) ? DT_REG : t;~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISREG(st.st_mode) ? DT_REG : t;
+R11 watch: the cursor's entry taken in a buffer that is not the current one~tools_oilbuf~src/tools/oil.c~	const char *l = b == e->buf ? (const char *)core_line(e, e->win->line, &n) : NULL;~	const char *l = (const char *)core_line(e, e->win->line, &n);
+N3 watch: the kept column not cut to the new line~tools_oilbuf~src/tools/oil.c~core_goto(e, e->win->line, q + off < n ? q + off : n);~core_goto(e, e->win->line, q + off);
+N4 picker: the walk never gives the loop a turn~tools_pick~src/tools/pick.c~more && loop_now() < end;) more~more;) more
+N5 watch: a buffer on screen in no window of the current tab page keeps its watch~tools_oilbuf~src/tools/oil.c~(core_buf_shown(e, b->nr) > 0)) b->watch~1) b->watch
+N6 oil_list: an entry gone from the folder stays in the cache~tools_oil tools_oilbuf~src/tools/oil.c~		if (E[i].dir && E[i].old) { free(E[i].dir); E[i].dir = NULL; E[i].old = 0; }~		if (E[i].dir && E[i].old) E[i].old = 0;

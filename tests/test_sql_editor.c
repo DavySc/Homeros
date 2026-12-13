@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.3 */
+/* requirements (design/FEATURES.md): F5.3, F3.9 */
 /* SQL buffers in the editor (sql.h) against the test servers (see
    test_sql.c): F5 on the whole buffer and on a selection, GO batches and
    GO n, the grids then their messages, Alt+Break, the
@@ -349,8 +349,21 @@ int main(void)
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql_status(&e, e.buf), " TRAN"));   /* EXPLAIN fails there, the transaction left as it was: failed, still open */
 	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
 	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !strstr(sql_status(&e, e.buf), "TRAN") && !sql_disconnect(&e));
+	/* K on PostgreSQL: psql's \\d in sp_help's sets */
+	CHECK(SET("drop schema if exists \"S x\" cascade; create schema \"S x\"; create table \"S x\".\"T \"\"q\" (a int not null default 7 constraint ck check (a > 0), d int, b_\xc3\xa9 text); alter table \"S x\".\"T \"\"q\" drop column d; create index ix on \"S x\".\"T \"\"q\" (b_\xc3\xa9);\n"
+		"select a from \"S x\".\"T \"\"q\" t\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));
+	CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "\n1 \xe2\x94\x82 S x   \xe2\x94\x82 T \"q \xe2\x94\x82 table\n"));   /* the sets whole: the dropped column and the system ones left out */
+	CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82 Nullable \xe2\x94\x82 Default\n\xe2\x94\x80\xe2\x94\x80\xe2\x94\xbc") && strstr(res, "\n1 \xe2\x94\x82 a           \xe2\x94\x82 integer \xe2\x94\x82 no       \xe2\x94\x82 7\n2 \xe2\x94\x82 b_\xc3\xa9         \xe2\x94\x82 text    \xe2\x94\x82 yes      \xe2\x94\x82 NULL\n(2 rows)\n"));
+	CHECK(strstr(res, "\n1 \xe2\x94\x82 \"S x\".ix   \xe2\x94\x82 CREATE INDEX ix ON \"S x\".\"T \"\"q\" USING") && strstr(res, "\n1 \xe2\x94\x82 ck              \xe2\x94\x82 CHECK ((a > 0))\n"));
+	CHECK((core_goto(&e, 1, 7), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "relation \"a\" does not exist") && enter_at("does not exist", 0) == 1 && strstr(e.msg, "K's query") && !core_win_goto(&e, 'w', 1));
+	CHECK(SET("select nope\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 8)") && enter_at("does not exist", 0) == 1 && e.buf->path && strstr(e.buf->path, "p2.sql") && e.win->col == 7 && !sql_disconnect(&e));   /* F5's again Davy's */
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
+	/* one session's batches across dialects: Postgres's list, then GO's grown on it */
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1\ngo\nselect 2\ngo\nselect 3 as three\n", 42));
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "three") && !sql_connect(&e, "pg") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	CHECK(!sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "three") && !sql_disconnect(&e));
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 'pg' as x; select 1/0\n", 29));
 	put("pg/e.sql", "select @@version v\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/e.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Microsoft SQL Server"));
 	/* a run sends the text as it was at F5: an edit while batch 1 waits
@@ -473,6 +486,36 @@ int main(void)
 	e.quit = 0;
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "rollback\n", 9));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(&e, e.buf), "ms \xe2\x9c\x93") && !sql_disconnect(&e));
+	/* K: the object under the cursor described (SSMS's Alt+F1, sp_help):
+	   the lexer's name (tsql.h) with its schema, brackets and a closer
+	   doubled, master..t; up to its last part (h of h.*); none in a
+	   comment; a quote in it doubled */
+	CHECK(strstr(f5("ms/hk.sql", "drop table if exists [hk' t], [hk a]]b_\xc3\xa9$]; create table [hk' t] (id int primary key, nm varchar(9) null); create table [hk a]]b_\xc3\xa9$] (x int)\n"
+		"select h.* from dbo.[hk' t] h -- hkx\nselect x from master..[hk a]]b_\xc3\xa9$]\nGO\n  dbo.[hk' t]\n"), "Completion"));
+	core_goto(&e, 1, 16);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && strstr(res, "hk' t") && strstr(res, "varchar") && strstr(res, "index_name") && !strstr(res, "Msg "));
+	core_goto(&e, 2, 14);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && strstr(res, "hk a]b_\xc3\xa9$") && !strstr(res, "Msg "));
+	core_goto(&e, 1, 7);   /* not an object: the server's word; Enter: it is sp_help's line */
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "The object 'h' does not") && enter_at("Msg 15009", 0) == 1 && strstr(e.msg, "procedure") && !core_win_goto(&e, 'w', 1));
+	core_goto(&e, 1, 34);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "name under the cursor"));
+	core_goto(&e, 1, 6);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "name under the cursor"));
+	typed("rK");   /* a K typed is text: after r, in Insert mode */
+	CHECK(strstr(text_of(e.buf), "selectKh.*"));
+	typed("iK\x1b");
+	CHECK(strstr(text_of(e.buf), "selectKKh.*"));
+	typed("uu");
+	core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);   /* the selection, without its blanks and V's line break */
+	CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && strstr(res, "hk' t") && !strstr(res, "Msg "));
+	keys_feed(&e, KEY_ESC, 0);
+	core_goto(&e, 1, 16);   /* while F5 runs: refused; after SPC l: no plan */
+	CHECK(sql_key(&e, KEY_F5) == 1 && sql_key(&e, 'K') == 1 && strstr(e.msg, "a query is running") && until("Completion time"));
+	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && !strstr(res, "Query 1:"));
+	CHECK(!sql_disconnect(&e));
+	put("ms/hk.txt", "hkx\n", 0600);   /* elsewhere K is not ours */
+	CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K'));
 	/* F5 on a server that cannot be opened says why */
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("nohost.invalid"), "nohost.invalid"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));
