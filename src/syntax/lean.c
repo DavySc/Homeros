@@ -62,38 +62,7 @@ typedef struct {
 	                          is read once */
 } Lx;
 
-static void put(Lx *x, size_t p, size_t e, unsigned char c)
-{
-	if (x->f)
-		for (size_t i = p < x->a ? x->a : p; i < e && i < x->z; i++) x->f[i - x->a] = c;
-}
-
-/* the code point at p, its length into *n; past the end the line's '\n'
-   VS Code adds, and a byte that starts none U+FFFD, as VS Code decodes */
-static unsigned cpn(TsqlRd *r, size_t p, size_t *n)
-{
-	unsigned char b[4];
-	size_t k = 0;
-	int c = tsql_byte(r, p);
-	if (c >= 0 && c < 0x80) return *n = 1, (unsigned)c;
-	for (; k < 4 && (c = tsql_byte(r, p + k)) >= 0; k++) b[k] = (unsigned char)c;
-	if (!k) return *n = 0, '\n';
-	*n = uni_len(b, k, 0);
-	return *n == 1 && b[0] >= 0x80 ? 0xfffd : uni_cp(b, k, 0);
-}
-
-static unsigned cp(TsqlRd *r, size_t p)
-{
-	size_t n;
-	return cpn(r, p, &n);
-}
-
-static size_t adv(TsqlRd *r, size_t p)
-{
-	size_t n;
-	cpn(r, p, &n);
-	return p + (n ? n : 1);
-}
+static void put(Lx *x, size_t p, size_t e, unsigned char c) { tsql_paint(x->f, x->a, x->z, p, e, c); }
 
 /* where the code point before p starts */
 static size_t back(TsqlRd *r, size_t p)
@@ -113,7 +82,7 @@ static unsigned before(TsqlRd *r, size_t p)
 	if (!p) return '\n';
 	if ((c = tsql_byte(r, p - 1)) < 0x80) return (unsigned)c;
 	while (--s && p - s < 4 && (c = tsql_byte(r, s)) >= 0x80 && c < 0xc0) ;
-	unsigned u = cpn(r, s, &n);
+	unsigned u = tsql_cpn(r, s, &n);
 	return s + n == p ? u : 0xfffd;
 }
 
@@ -139,7 +108,7 @@ static int is_w(unsigned c)
 }
 
 /* \b */
-static int wb(TsqlRd *r, size_t p) { return is_w(before(r, p)) != is_w(cp(r, p)); }
+static int wb(TsqlRd *r, size_t p) { return is_w(before(r, p)) != is_w(tsql_cp(r, p)); }
 
 /* n hex digits at p */
 static int hexes(TsqlRd *r, size_t p, size_t n)
@@ -164,7 +133,7 @@ static size_t blank(TsqlRd *r, size_t p)
 {
 	size_t n;
 	unsigned c;
-	while ((c = cpn(r, p, &n)) != '\n' && is_sp(c)) p += n;
+	while ((c = tsql_cpn(r, p, &n)) != '\n' && is_sp(c)) p += n;
 	return p;
 }
 
@@ -174,7 +143,7 @@ static size_t unbracket(Lx *x, size_t p)
 	size_t n, q = p;
 	unsigned c;
 	if (p >= x->ub && p <= x->ue) return x->ue;
-	while ((c = cpn(x->r, q, &n)) != ']' && !is_sp(c) && n) q += n;
+	while ((c = tsql_cpn(x->r, q, &n)) != ']' && !is_sp(c) && n) q += n;
 	return x->ub = p, x->ue = q;
 }
 
@@ -307,7 +276,7 @@ static size_t square(Md *m, size_t p)
 	for (int c; p < m->eol; p++) {
 		if ((c = at(m, p)) == '\\') {
 			if (++p >= m->eol) return 0;
-			p = adv(m->x->r, p) - 1;
+			p = tsql_adv(m->x->r, p) - 1;
 		} else if (c == '[') d++;
 		else if (c == ']' && !d--) return p;
 	}
@@ -326,7 +295,7 @@ static size_t ws(Md *m, size_t p)
 {
 	size_t q = p, n;
 	if (p >= m->wb && p <= m->we) return m->we;
-	while (q < m->eol && is_sp(cpn(m->x->r, q, &n))) q += n;
+	while (q < m->eol && is_sp(tsql_cpn(m->x->r, q, &n))) q += n;
 	return m->wb = p, m->we = q;
 }
 
@@ -337,7 +306,7 @@ static size_t title(Md *m, size_t p, int close, size_t *te)
 {
 	int o = at(m, p), c = o == '(' ? ')' : o;
 	if (o != '(' && o != '"') return 0;
-	for (size_t j = adv(m->x->r, p + 1); j < m->eol; j++)
+	for (size_t j = tsql_adv(m->x->r, p + 1); j < m->eol; j++)
 		if (at(m, j) == c) {
 			size_t e = ws(m, j + 1);
 			if (close ? at(m, e) == ')' : e >= m->eol) return *te = j + 1, close ? e + 1 : e;
@@ -386,17 +355,17 @@ static size_t link_inline(Md *m, size_t p, size_t t)
 		size_t us = t + 2 + (size_t)lt, b[64], n = 0, q = us, e, ue, te;
 		/* the last 64 item ends: one before them would need a title
 		   after them, which their own ends find first */
-		for (int c; q < m->eol && !is_sp(cp(r, q)); ) {
+		for (int c; q < m->eol && !is_sp(tsql_cp(r, q)); ) {
 			if ((c = at(m, q)) == ')') break;
 			if (c == '(') {
 				size_t d = 0, j = q;
-				for (; j < m->eol && !is_sp(cp(r, j)); j++)
+				for (; j < m->eol && !is_sp(tsql_cp(r, j)); j++)
 					if (at(m, j) == '(') d++;
 					else if (at(m, j) == ')' && !--d) break;
 				if (j >= m->eol || at(m, j) != ')') break;
 				q = j + 1;
 			} else
-				while (q < m->eol && !is_sp(cp(r, q)) && at(m, q) != '(' && at(m, q) != ')') q = adv(r, q);
+				while (q < m->eol && !is_sp(tsql_cp(r, q)) && at(m, q) != '(' && at(m, q) != ')') q = tsql_adv(r, q);
 			b[n++ % 64] = q;
 		}
 		for (size_t i = n + 1; i--; ) {
@@ -415,8 +384,8 @@ static size_t image_inline(Md *m, size_t p, size_t t)
 {
 	size_t e, ue, te, us = t + 2 + (at(m, t + 2) == '<');
 	if (at(m, t + 1) != '(') return 0;
-	for (size_t u = us; u < m->eol && !is_sp(cp(m->x->r, u)); ) {
-		u = adv(m->x->r, u);
+	for (size_t u = us; u < m->eol && !is_sp(tsql_cp(m->x->r, u)); ) {
+		u = tsql_adv(m->x->r, u);
 		if (!(e = url_tail(m, u, &ue, &te))) continue;
 		paint_link(m, p, t, us, u, ue, te, e);
 		return e;
@@ -437,7 +406,7 @@ static size_t angle(Md *m, size_t p)
 		for (int pre = !!lit(r, q, "mailto:"); pre >= 0; pre--) {
 			size_t a = q + 7 * (size_t)pre, s = a, dots = 0, last = 0;
 			unsigned c;
-			while (s < m->eol && ((c = cpn(r, s, &n)) == '-' || c == '.' || is_w(c))) s += n;
+			while (s < m->eol && ((c = tsql_cpn(r, s, &n)) == '-' || c == '.' || is_w(c))) s += n;
 			if (s == a || at(m, s) != '@') continue;
 			for (e = ++s; (c = (unsigned)at(m, e)) == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); e++)
 				if (c == '.') {
@@ -500,7 +469,7 @@ static size_t inl(Md *m, size_t p, int italic)
 		}
 	}
 	/* [x]: (\[)(\S+?)(\]) */
-	for (e = p + 1; e < m->eol && !is_sp(cp(r, e)); e = adv(r, e))
+	for (e = p + 1; e < m->eol && !is_sp(tsql_cp(r, e)); e = tsql_adv(r, e))
 		if (e > p + 1 && at(m, e) == ']') {
 			wrap(m, p, p + 1, e, e + 1, COL(GR, NS), LA);
 			return e + 1;
@@ -562,11 +531,11 @@ static int closes(Md *m, size_t s, int dc, int bold)
 			continue;
 		}
 		if (!is_sp(before(r, q)) && c == dc && (!bold || at(m, q + 1) == dc)) break;
-		q = adv(r, q);
+		q = tsql_adv(r, q);
 	}
 	if (!items || q >= m->eol) return 0;
 	/* (?<=\S)(?=_\b|\*)\1, for bold (?=__\b|\*\*)\1 */
-	return dc == '*' || !is_w(cp(r, q + 1 + (size_t)bold));
+	return dc == '*' || !is_w(tsql_cp(r, q + 1 + (size_t)bold));
 }
 
 /* **bold** or *italic* beginning at p: (\*\*(?=\w)|(?<!\w)\*\*|(?<!\w)\b__)
@@ -577,8 +546,8 @@ static size_t bold_italic(Md *m, size_t p, int bold)
 	int dc = at(m, p);
 	size_t e = p + 1 + (size_t)bold;
 	if (bold && at(m, p + 1) != dc) return 0;
-	if (dc == '_' ? is_w(before(r, p)) : is_w(before(r, p)) && !is_w(cp(r, e))) return 0;
-	if (is_sp(cp(r, e)) || m->nin == (int)sizeof m->in || !closes(m, e, dc, bold)) return 0;
+	if (dc == '_' ? is_w(before(r, p)) : is_w(before(r, p)) && !is_w(tsql_cp(r, e))) return 0;
+	if (is_sp(tsql_cp(r, e)) || m->nin == (int)sizeof m->in || !closes(m, e, dc, bold)) return 0;
 	pc(m, p, e, COL(OV, NS));
 	m->in[m->nin++] = (unsigned char)(dc + 128 * bold);
 	m->g = e;
@@ -595,7 +564,7 @@ static size_t heading(Md *m, size_t p)
 	size_t h = p, n = 0, s, e, t;
 	while (h < p + 3 && at(m, h) == ' ') h++;
 	while (at(m, h + n) == '#') n++;
-	if (!n || n > 6 || !is_sp(cp(r, h + n)) || h + n >= m->eol) return 0;
+	if (!n || n > 6 || !is_sp(tsql_cp(r, h + n)) || h + n >= m->eol) return 0;
 	for (e = h + n; e < m->eol && !(at(m, e) == '-' && at(m, e + 1) == '/'); e++) ;
 	int col = md_h[n - 1];
 	pc(m, p, e, ctx(m));
@@ -644,8 +613,8 @@ static size_t link_def(Md *m, size_t p)
 	/* <? gives its < back to \S+? when nothing else fits */
 	for (int lt = at(m, u0) == '<'; lt >= 0; lt--) {
 		size_t us = u0 + (size_t)lt;
-		for (size_t u = us; u < m->eol && !is_sp(cp(r, u)); ) {
-			u = adv(r, u);
+		for (size_t u = us; u < m->eol && !is_sp(tsql_cp(r, u)); ) {
+			u = tsql_adv(r, u);
 			for (int gt = at(m, u) == '>'; gt >= 0; gt--) {
 				size_t ue = u + (size_t)gt, s = sp_tab(m, ue);
 				if (!title(m, s, 0, &te)) te = 0;
@@ -698,7 +667,7 @@ static size_t md_line(Md *m)
 				if (n < m->fn) continue;
 				i = q + n;
 			} else
-				for (i = q; k < 3 && i < m->eol && is_sp(cp(r, i)); k++) i = adv(r, i);
+				for (i = q; k < 3 && i < m->eol && is_sp(tsql_cp(r, i)); k++) i = tsql_adv(r, i);
 			for (n = 0; n < m->fk && at(m, i + n) == m->fc; n++) ;
 			e = ws(m, i + n);
 			if (n < m->fk || !(e >= m->eol || (at(m, e) == '-' && at(m, e + 1) == '/'))) continue;
@@ -813,7 +782,7 @@ static size_t comment(Lx *x, size_t p, int start)
 			q += 2, s->depth++, m.g = q;
 			continue;
 		}
-		pc(&m, q, e = adv(r, q), ctx(&m));
+		pc(&m, q, e = tsql_adv(r, q), ctx(&m));
 		q = e;
 	}
 	if (!m.eol) x->dead = q < m.end ? q : m.end;
@@ -834,10 +803,10 @@ static size_t guillemets(Lx *x, size_t q, int start)
 	size_t n;
 	unsigned char b = base(x->s), c = x->s->head ? FACE_FUNCTION_DEFINITION : b;
 	if (start) {
-		if (cpn(x->r, q, &n) != 0xab) return 0;
+		if (tsql_cpn(x->r, q, &n) != 0xab) return 0;
 		put(x, q, q + n, b), q += n, x->s->in = GUI;
 	}
-	while (q < x->eol && cpn(x->r, q, &n) != 0xbb) put(x, q, q + n, c), q += n;
+	while (q < x->eol && tsql_cpn(x->r, q, &n) != 0xbb) put(x, q, q + n, c), q += n;
 	if (q < x->eol) put(x, q, q + n, b), q += n, x->s->in = 0;
 	return q;
 }
@@ -851,7 +820,7 @@ static size_t head(Lx *x, size_t q)
 	unsigned char b = base(x->s);
 	size_t e, n;
 	for (unsigned c; q < x->eol; ) {
-		c = cpn(r, q, &n);
+		c = tsql_cpn(r, q, &n);
 		if (in(c, ":|([{<>") || c == 0x2983) break;
 		int w = wb(r, q);
 		if (w && (((e = lit(r, q, "with")) || (e = lit(r, q, "extends")) || (e = lit(r, q, "where"))) && wb(r, e))) break;
@@ -861,7 +830,7 @@ static size_t head(Lx *x, size_t q)
 		}
 		if (w && !in(c, ":(){}=?") && c != 0xab && c != 0xbb && c != 0x2192 && c != 0x3bb && c != 0x2200 && !is_sp(c)) {
 			/* \b[^:«»(){}\s=→λ∀?][^:«»(){}\s]* */
-			for (e = q + n; (c = cpn(r, e, &n)), n && !in(c, ":(){}") && c != 0xab && c != 0xbb && !is_sp(c); ) e += n;
+			for (e = q + n; (c = tsql_cpn(r, e, &n)), n && !in(c, ":(){}") && c != 0xab && c != 0xbb && !is_sp(c); ) e += n;
 			put(x, q, e, FACE_FUNCTION_DEFINITION);
 			q = e;
 			continue;
@@ -918,14 +887,14 @@ static size_t character(Lx *x, size_t p)
 	size_t n, e = p + 1, k;
 	if (tsql_byte(r, p) != '\'' || b == ']' || is_w(b)) return 0;
 	if (tsql_byte(r, e) != '\\') {
-		c = cpn(r, e, &n);
+		c = tsql_cpn(r, e, &n);
 		if (c == '\n' || c == '\'' || tsql_byte(r, e + n) != '\'') return 0;
 		return put(x, p, e + n + 1, FACE_STRING), e + n + 1;
 	}
 	c = (unsigned)tsql_byte(r, e + 1);
 	if (c == 'x' && hexes(r, e + 2, 2) && tsql_byte(r, e + 4) == '\'') k = e + 4;
 	else if (c == 'u' && hexes(r, e + 2, 4) && tsql_byte(r, e + 6) == '\'') k = e + 6;
-	else if ((c = cpn(r, e + 1, &n)) == '\n' || tsql_byte(r, k = e + 1 + n) != '\'') return 0;
+	else if ((c = tsql_cpn(r, e + 1, &n)) == '\n' || tsql_byte(r, k = e + 1 + n) != '\'') return 0;
 	put(x, p, k + 1, FACE_STRING);
 	put(x, e, k, FACE_STRING_ESCAPE);
 	return k + 1;
@@ -975,13 +944,13 @@ static size_t rule(Lx *x, size_t p)
 	/* sorry, admit and #exit (invalid.illegal) take no colour, and no rule
 	   after them could match inside them */
 	if (c == '#' && (e = alt(x, p + 1, lean_cmds, N(lean_cmds), 0))) return put(x, p, e, FACE_KEYWORD), e;
-	if (w && (e = lit(r, p, "deriving")) && is_sp(cp(r, e)) && cp(r, e) != '\n' && (e = lit(r, blank(r, e), "instance")) && wb(r, e))
+	if (w && (e = lit(r, p, "deriving")) && is_sp(tsql_cp(r, e)) && tsql_cp(r, e) != '\n' && (e = lit(r, blank(r, e), "instance")) && wb(r, e))
 		return put(x, p, e, FACE_KEYWORD), e;
-	if (ws && (e = alt(x, p, lean_defs, N(lean_defs), 0)) && is_sp(cp(r, e))) {
+	if (ws && (e = alt(x, p, lean_defs, N(lean_defs), 0)) && is_sp(tsql_cp(r, e))) {
 		/* \s+(\{[^}]*\})?, on the line: one that ends with the keyword
 		   leaves the braces to the head */
 		put(x, p, e, FACE_KEYWORD);
-		for (k = e; k < x->eol && is_sp(cp(r, k)); k = adv(r, k)) ;
+		for (k = e; k < x->eol && is_sp(tsql_cp(r, k)); k = tsql_adv(r, k)) ;
 		if (k < x->eol && tsql_byte(r, k) == '{') {
 			if (k + 1 < x->cb || k + 1 > x->ce)
 				for (x->ce = x->cb = k + 1; x->ce < x->eol && tsql_byte(r, x->ce) != '}'; x->ce++) ;
@@ -1044,7 +1013,7 @@ size_t lean_line(TsqlRd *r, size_t p, TsqlSt *ts, size_t a, size_t z, unsigned c
 			else put(&x, q, q + 1, FACE_STRING), q++;
 		} else if (s.ib && c == '}') put(&x, q, q + 1, FACE_KEYWORD), q++, s.ib--;
 		else if ((e = rule(&x, q))) q = e;
-		else put(&x, q, e = adv(r, q), base(&s)), q = e;
+		else put(&x, q, e = tsql_adv(r, q), base(&s)), q = e;
 	}
 	/* a comment's line that took more than its budget: what was read
 	   keeps its colours, the rest the comment's, the state passed on, as

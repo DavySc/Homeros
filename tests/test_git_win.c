@@ -28,6 +28,7 @@
 #include "check.h"
 #include "loop.h"
 #include "core.h"
+#include "text.h"
 #include "../src/git/gitint.h"
 
 static char top[MAX_PATH];
@@ -185,16 +186,16 @@ int main(void)
 	/* a folder opened again after its last buffer went is watched again */
 	CHECK(!core_edit_file(&e, a, 0) && e.buf->nr == 1);
 	CHECK((f = fopen(a, "wb")) && fputs("aa\n", f) >= 0 && !fclose(f));
-	for (DWORD t0 = GetTickCount(); !e.buf->changed && GetTickCount() - t0 < 5000; ) loop_once(50);
-	CHECK(e.buf->changed);
+	for (DWORD t0 = GetTickCount(); text_len(e.buf->text) != 3 && GetTickCount() - t0 < 5000; ) loop_once(50);
+	CHECK(text_len(e.buf->text) == 3);   /* read again (autoread) */
 	CHECK(!core_edit_file(&e, b, 0) && !core_buf_delete(&e, 1, 0));
 	/* Windows refuses the rename with a watch open (ERROR_ACCESS_DENIED,
 	   measured on build 26100, where the removal succeeds), Wine the removal */
 	CHECK(MoveFileA(px, pz) && MoveFileA(pz, px));
 	CHECK(DeleteFileA(a) && RemoveDirectoryA(x) && RemoveDirectoryA(px));
 	CHECK((f = fopen(b, "wb")) && fputs("bb\n", f) >= 0 && !fclose(f));
-	for (DWORD t0 = GetTickCount(); !e.buf->changed && GetTickCount() - t0 < 5000; ) loop_once(50);
-	CHECK(e.buf->changed);
+	for (DWORD t0 = GetTickCount(); text_len(e.buf->text) != 3 && GetTickCount() - t0 < 5000; ) loop_once(50);
+	CHECK(text_len(e.buf->text) == 3);   /* read again (autoread) */
 	core_free(&e);
 	CHECK(MoveFileA(py, pz) && MoveFileA(pz, py));
 	CHECK(DeleteFileA(b) && DeleteFileA(c) && RemoveDirectoryA(y) && RemoveDirectoryA(py));
