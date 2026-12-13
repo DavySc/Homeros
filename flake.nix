@@ -37,6 +37,7 @@
         packages = with pkgs; [
           homeros-make
           clang-tools # clangd and clang-format, which C and C++ files start
+          cbqn # BQN, which F5 in a .bqn file runs (FEATURES.md F5.7)
           pkg-config
           openssl
           freetype
