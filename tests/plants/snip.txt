@@ -158,3 +158,11 @@ snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbre
 snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	snip_before(e, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));
 snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;
 snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(e, k), buf_changed(), key(~snip_before(e, k), key(
+snip: BQN's \a types ⌽ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "a", "⍉" }~{ "a", "⌽" }
+snip: \\ in BQN is no abbreviation (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "\\", "\\" }, ~
+snip: BQN's \<space> is not ‿ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ " ", "‿" },~
+snip: a key BQN's table lacks does not end the one typed (test_bqn_keys: \<Right>h)~test TESTS=bqn_keys~~src/snip/snip.c~sizeof bqn / sizeof *bqn, 1 },~sizeof bqn / sizeof *bqn, 0 },
+snip: an unmapped key ends a BQN one only below space (test_bqn_keys: \é, \<Right>)~test TESTS=bqn_keys~~src/snip/snip.c~(k < ' ' || k > '~')) convert(e), on = 0;~(k < ' ')) convert(e), on = 0;
+snip: a .bqn buffer takes Lean's table (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~{ ".bqn", bqn, sizeof bqn / sizeof *bqn, 1 },~{ ".bqn", lean, sizeof lean / sizeof *lean, 1 },
+snip: a .bqn buffer starts no abbreviation (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~{ ".bqn", bqn,~{ ".bqnx", bqn,
+snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=snip_abbrev~~src/snip/snip.c~{ ".lean", lean, sizeof lean / sizeof *lean, 0 }~{ ".lean", lean, sizeof lean / sizeof *lean, 1 }
