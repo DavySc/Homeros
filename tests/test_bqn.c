@@ -77,8 +77,13 @@ int main(void)
 	CHECK(bad->faces);
 	bad->faces(bad, text_line_start(bad->text, 1), text_line_start(bad->text, 1) + 13, fc);
 	for (int i = 0; i < 13; i++) CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9));
+	/* the error is drawn in the file Run only */
+	src->faces(src, 0, 16, fc);
+	for (int i = 0; i < 16; i++) CHECK(fc[i] != FACE_DIAG_UNDER_ERROR);
 	CHECK(!core_win_goto(&e, 'j', 1));
-	core_goto(&e, 1, 0);
+	core_goto(&e, 0, 0);
+	keys_input(&e, KEY_ENTER, 0);   /* off a location: Vim's Enter */
+	CHECK(e.buf != bad && e.win->line == 1);
 	keys_input(&e, KEY_ENTER, 0);
 	CHECK(e.buf == bad && e.win->line == 1 && e.win->col == 9);
 
@@ -98,6 +103,9 @@ int main(void)
 	keys_input(&e, KEY_F5, 0);
 	until("3\n90\n   \n");
 	CHECK(!core_win_goto(&e, 'j', 1));
+	core_goto(&e, 1, 0);
+	keys_input(&e, KEY_ENTER, 0);   /* the last Run's location is gone */
+	CHECK(e.buf != bad);
 	type("GAF\na\n");   /* a, typed before F's error, waits for it */
 	usleep(300000);
 	until("   F\n   a\nError: Undefined identifier\nat F\n   ^\n3\n   \n");
@@ -106,8 +114,10 @@ int main(void)
 	type("{𝕩+1}⍟1e12 0\n");
 	for (int i = 0; i < 20; i++) loop_once(10);
 	CHECK(repl_key(&e, KEY_CTRL_C));
-	until("BQN exited with code 143\n");
+	until("BQN exited with code 143\n\n");
 	CHECK(!repl_key(&e, KEY_CTRL_C));
+	type("x\n");   /* no process: Enter is Vim's */
+	CHECK(!strcmp(shown() + strlen(shown()) - 7, "143\nx\n\n") && !strstr(e.msg, "gone"));
 	keys_input(&e, KEY_F5, 0);
 	until("3\n90\n   \n");
 
@@ -117,6 +127,19 @@ int main(void)
 	keys_input(&e, KEY_F5, 0);
 	until("3\n90\n   \n");
 	CHECK(!strcmp(shown(), "3\n90\n   \n"));
-	printf("test_bqn: 'shiftwidth' 2 in BQN; its session runs, evaluates, shows errors, breaks\n");
+	/* Enter before the input's start is Vim's: nothing goes */
+	keys_input(&e, 0x1b, 0);   /* which takes the prompt's blanks */
+	core_goto(&e, 1, 0);
+	type("A\n");
+	for (int i = 0; i < 30; i++) loop_once(10);
+	CHECK(!strcmp(shown(), "3\n90\n\n\n"));
+	keys_input(&e, 0x1b, 0);
+	type("u");
+	/* the Run writes the file first: what was typed in it counts */
+	CHECK(!core_win_goto(&e, 'k', 1) && e.buf == src);
+	type("Go7×6\x1b");
+	keys_input(&e, KEY_F5, 0);
+	until("3\n42\n   \n");   /* the value of the last line typed */
+	printf("test_bqn: 'shiftwidth' 2 in BQN; its session runs, evaluates, shows mistakes, breaks\n");
 	return 0;
 }

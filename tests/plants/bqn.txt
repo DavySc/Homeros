@@ -18,3 +18,5 @@ bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~
 bqn: a waiting line is never sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */¶		else next();~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
 bqn: no mark after a command, so its end is never seen (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))~)
 bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = 3, B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;
+bqn: a write CBQN no longer reads goes on to copy a negative size (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~		return -1;¶	}¶	memmove~	}¶	memmove
+bqn: a write CBQN no longer reads is not said (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~	return B.sent++ == B.done ? next() : 0;~	return B.sent++ == B.done ? next() * 0 : 0;

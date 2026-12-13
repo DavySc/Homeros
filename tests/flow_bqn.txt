@@ -24,5 +24,10 @@ keys <Space>r
 not 40
 keys <Space>r
 see 40
-keys :q!<CR>:q!<CR>
+# the editor's exit ends CBQN, busy in an evaluation that never reads its
+# input again (Neovim stops its jobs at exit)
+keys <C-w>jGA{𝕩+1}⍟1e12 0<CR>
+see 1e12
+keys <Esc>:q!<CR>:q!<CR>
 end
+$ sleep 1; for p in $(pgrep -x BQN); do [ "$(readlink /proc/$p/cwd)" != "$FLOW_DIR" ] || { kill $p; exit 1; }; done

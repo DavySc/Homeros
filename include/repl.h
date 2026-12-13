@@ -59,4 +59,7 @@ int repl_key(struct Editor *e, int key);
 /* SPC r in a language's buffer or its interactions: shows or hides them,
    as sql_results.  0 ok, -1 msg set, 1 neither (keys then asks sql). */
 int repl_interactions(struct Editor *e);
+/* At the editor's exit: each session's process ends, a busy one too,
+   which would never read its closed input (Neovim stops its jobs at exit). */
+void repl_free(void);
 #endif

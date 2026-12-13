@@ -17,3 +17,4 @@ flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_li
 flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
 flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (key == 'K') return e->mode~if (key == 'K' && 0) return e->mode
 flows: the keys no longer give F5 to a language's session~flows FLOWS=tests/flow_bqn.txt~~src/keys/keys.c~sql_key(e, k) || repl_key(e, k) ||~sql_key(e, k) ||
+flows: the editor's exit leaves a busy BQN running~flows FLOWS=tests/flow_bqn.txt~~src/main.c~	repl_free();¶~
