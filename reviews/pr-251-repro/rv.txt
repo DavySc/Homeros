@@ -1,0 +1,12 @@
+rv1: any other file type takes Lean's table (the old plant's bug)~test TESTS=snip_abbrev~~src/snip/snip.c~		if (ext(b, kinds[i].ext)) return &kinds[i];¶	return NULL;~		if (ext(b, kinds[i].ext)) return &kinds[i];¶	return &kinds[0];
+rv5: BQN's \w missing~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "w", "𝕨" }, ~
+rv6: BQN's \7 missing (a key that types itself)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "7", "7" },~
+rv8: Lean's table one entry short~test TESTS=snip_abbrev~~src/snip/snip.c~{ ".lean", lean, sizeof lean / sizeof *lean, 0 }~{ ".lean", lean, sizeof lean / sizeof *lean - 1, 0 }
+rv9: BQN's table one entry short (\<space>)~test TESTS=bqn_keys~~src/snip/snip.c~{ ".bqn", bqn, sizeof bqn / sizeof *bqn, 1 }~{ ".bqn", bqn, sizeof bqn / sizeof *bqn - 1, 1 }
+rv10: a second kind is never looked at~test TESTS=bqn_keys~~src/snip/snip.c~i < sizeof kinds / sizeof *kinds; i++)~i < 1; i++)
+rv11: the lmap rule also for the keys of a pending command~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && kind(e->buf)->lmap && (k~if (on && (k
+rv3: a control key does not end a BQN one~test TESTS=bqn_keys~~src/snip/snip.c~kind(e->buf)->lmap && (k < ' ' ||~kind(e->buf)->lmap && (
+rv4: BQN's Tab is taken as Lean's convert key~test TESTS=bqn_keys~~src/snip/snip.c~convert(e), on = 0;~convert(e);
+rv7: the lmap rule converts but the key is then lost~test TESTS=bqn_keys~~src/snip/snip.c~convert(e), on = 0;~return convert(e), 1;
+rv12: a key past ASCII does not end a BQN one (the PR's plant, without its tilde)~test TESTS=bqn_keys~~src/snip/snip.c~kind(e->buf)->lmap && (k < ' ' || k > ~kind(e->buf)->lmap && (k < ' ' || 0 * 
+rv13: a .bqn buffer takes Lean's table (a form of the PR's plant that compiles)~test TESTS=bqn_keys~~src/snip/snip.c~		if (ext(b, kinds[i].ext)) return &kinds[i];¶	return NULL;~		if (ext(b, kinds[i].ext)) return &kinds[0];¶	return NULL;

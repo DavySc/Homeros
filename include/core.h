@@ -178,6 +178,9 @@ typedef struct Editor {
 	int npum, pumsel;          /* how many, which is selected (-1 none) */
 	size_t pumcol;             /* byte in the cursor line where the completed word starts */
 	Win *pop;                  /* the float core_float shows, or NULL */
+	/* bytes [a, z) of buffer b drawn underlined: the Lean abbreviation
+	   being typed (snip.h), VS Code's decoration of it; b NULL: none */
+	struct { const Buf *b; size_t a, z; } under;
 	unsigned char *lb;         /* scratch copy of one line */
 	size_t lbcap;
 	/* Neovim's mouse_dragging: while the mouse drags Visual mode on (keys
