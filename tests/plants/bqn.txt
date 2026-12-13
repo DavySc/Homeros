@@ -14,7 +14,7 @@ bqn: the Run does not know its folder, so •Import cannot find a neighbour (tes
 bqn: CBQN's errors come after the prompt that follows them (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~"exec BQN 2>&1"~"exec BQN"
 repl: a location without an offset is drawn one byte late (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (pos < 0) s->loc[0].pos = (long)text_line_start(f->text, (size_t)line - 1) + col;~	if (pos < 0) s->loc[0].pos = (long)text_line_start(f->text, (size_t)line - 1) + col + 1;
 repl: the interactions' own keys go to no session (test_bqn)~test TESTS=bqn~~src/repl/repl.c~ || (all[i]->nr && all[i]->nr == b->nr)) return all[i];~) return all[i];
-bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	if (B.sent++ == B.done) next();~	B.sent++, next();
+bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	return B.sent++ == B.done ? next() : 0;~	return B.sent++, next();
 bqn: a waiting line is never sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */¶		else next();~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
 bqn: no mark after a command, so its end is never seen (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))~)
 bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = 3, B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;
