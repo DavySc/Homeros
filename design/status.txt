@@ -20,7 +20,7 @@ P8 | built | Wayland backend | src/wl | xdg-shell window, frame callbacks, clipb
 P9 | built | Win32 backend | src/win | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop
 P10 | built | Loop and processes | src/loop | one poll loop, timers, child processes, Ctrl-C polling
 P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206)
-P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig
+P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, BQN, Org and Zig
 P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean
 P14 | paused | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean
 P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
@@ -45,6 +45,7 @@ org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
 rust | built | Rust | | colours, folds, rust-analyzer
+bqn | partial | BQN | | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2; no glyph input, REPL session or glyph help yet (F5.7)
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]
@@ -97,6 +98,7 @@ F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Win
 F5.3 | partial | SQL | | SSMS's F5 and grid, K object info; no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
+F5.7 | partial | BQN | | see the BQN row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode
