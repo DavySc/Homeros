@@ -55,7 +55,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |
 | Rust | built | colours, folds, rust-analyzer |
-| BQN | partial | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2; no glyph input, REPL session or glyph help yet (F5.7) |
+| BQN | partial | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode; no REPL session or glyph help yet (F5.7) |
 | Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->
 
