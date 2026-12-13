@@ -171,10 +171,12 @@ syntax: oil's ids not concealed~test TESTS=tools_oilbuf~~src/syntax/syntax.c~		i
 bqn: •Upper is plain, not a function name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~		else if (upper(tsql_cp(x->r, e))) face = FUN, e = run(x, e, tail);~		else if (upper(tsql_cp(x->r, e))) face = PLAIN, e = run(x, e, tail);
 bqn: a number's [\d_]* takes digits, as a reading of \d would (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~return c == 'd' || c == 'D' || c == '\\' || c == '_';~return digit(c) || c == '_';
 bqn: _a_b is one 1-modifier name, not the 2-modifier _a_ (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~		if (tsql_byte(x->r, i) == '_') last = i + 1;~		if (tsql_byte(x->r, i) == '_' && i + 1 == e) last = i + 1;
-bqn: •_𝕣 is a modifier name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	if (c == 0x1d563 && !dot) {~	if (c == 0x1d563) {
+bqn: •_𝕣 is a modifier name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	if (c == 0x1d563 && !dot) {~	if (c == 0x1d563 && (dot || 1)) {
 bqn: "" in a string is the string's colour (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~p + 2, QUO), p++;~p + 2, STR), p++;
 bqn: a string ends with its line (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	s->w[0] = (uint32_t)open;~	s->w[0] = 0;
 bqn: a backslash is an error, as bqnfun's \- might suggest (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~in(c, "{}⟨⟩[]\\‿⋄,")~in(c, "{}⟨⟩[]‿⋄,")
 bqn: a moved token start is kept whatever its state (test_syntax_bqn, edits read as afresh)~test TESTS=syntax_bqn~~src/syntax/tsql.c~(q->ck[q->v] == p && memcmp(&q->st[q->v], s, sizeof *s))~(q->ck[q->v] == p && 0)
 bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/syntax.c~	{ ".bqn", "bqn", BY_BQN },¶~
 colours: the replay compares no byte (test_syntax_bqn, test_syntax_lean)~test TESTS=syntax_bqn~~tests/colours.h~				if (strcmp(k, w)) {~				if (0) {
+bqn: a line's end is never passed, so a .bqn file hangs (fuzz_tsql)~fuzz FUZZERS=tsql FUZZ_SECONDS=60~~src/syntax/bqn.c~	return x.eol + (tsql_byte(r, x.eol) >= 0);~	return x.eol;
+tsql: tsql_paint writes the face past the window's end (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/tsql.c~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;¶	if (z > a && e > z) f[z - a] = (unsigned char)c;

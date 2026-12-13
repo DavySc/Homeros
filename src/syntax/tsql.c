@@ -61,8 +61,7 @@ size_t tsql_adv(TsqlRd *r, size_t p)
 
 void tsql_paint(unsigned char *f, size_t a, size_t z, size_t p, size_t e, int c)
 {
-	if (f)
-		for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;
+	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;
 }
 
 struct Tsql {

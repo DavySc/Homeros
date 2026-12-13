@@ -18,7 +18,16 @@ static void all_faces(Syntax *s, Text *t, unsigned char *f)
 {
 	size_t r1, r2, n = text_len(t);
 	while (syntax_update(s, t, NULL, &r1, &r2) == 2) ;
-	for (size_t z = n, a; z; z = a) a = z > 1000 ? z - 1000 : 0, syntax_faces(s, a, z, f + a);
+	/* each window into a buffer of its own size, so ASan sees a face
+	   written past it */
+	for (size_t z = n, a; z; z = a) {
+		a = z > 1000 ? z - 1000 : 0;
+		unsigned char *w = malloc(z - a);
+		CHECK(w);
+		syntax_faces(s, a, z, w);
+		memcpy(f + a, w, z - a);
+		free(w);
+	}
 }
 
 int main(int argc, char **argv)
