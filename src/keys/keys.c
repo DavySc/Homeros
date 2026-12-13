@@ -18,7 +18,7 @@
 #include "kitten.h"
 #include "loop.h"
 #include "snip.h"
-#include "racket.h"
+#include "repl.h"
 #include "sql.h"
 #include "str.h"
 #include "tools.h"
@@ -631,7 +631,7 @@ static int map(Editor *e, int k)
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
-		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
+		case 'r': if (repl_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -678,7 +678,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || repl_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */

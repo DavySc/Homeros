@@ -346,7 +346,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
 | 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object; Db2 for i runs no queries |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
-| 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
+| 24. Racket | `src/racket` `src/repl` | paused | colours, indent, DrRacket's Run with interactions; the session mechanism BQN's shares |
+| 25. BQN | `src/bqn` | partial | F5 runs the file in CBQN's REPL, its session below |
 <!-- status:end -->
 
 Rules for the threads, to put in the project instructions: a header changes only through thread 0; a package never edits another package's directory; every merge runs the whole check; each package gets a Fable 5.2 review in its own thread before merging, and the review reproduces what it reports; measurements are recorded with their run count, as here. For a choice where one attempt could lock in the wrong shape (the rope, the Wayland backend, the org parser), two threads build it independently and the better one wins on the package's own checks, which is pstack's arena idea run as threads.

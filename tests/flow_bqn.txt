@@ -1,0 +1,28 @@
+# requirements (design/FEATURES.md): F5.7
+# Run a BQN file and work in its session (Davy, 2026-12-13: "good, full
+# bqn support based on beacon"): the keys give F5 to the session
+# (repl.h), which writes the file, starts CBQN (bqn.c) from the editor's
+# loop and shows its output in a window below; Enter there evaluates in
+# the file's scope; an error's location opens the file there; SPC r hides
+# and shows the session.
+$ printf 'a←6×7\n•Show a+1\nF←{𝕩+"a"}\n' > a.bqn
+start a.bqn
+see NORMAL
+keys <F5>
+see 43
+see (function block)
+keys <C-w>jGAa-2<CR>
+see 40
+keys F "b"<CR>
+see Error: 𝕨+𝕩: Unexpected argument types
+keys <Esc>
+see a.bqn:3:
+# up from the prompt past the "at" line, its carets, the line and its carets
+keys 5k<CR>x
+see F←{𝕩"a"}
+keys <Space>r
+not 40
+keys <Space>r
+see 40
+keys :q!<CR>:q!<CR>
+end
