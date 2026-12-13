@@ -1,0 +1,8 @@
+rv1: K in a language without help is swallowed (Racket loses Vim's K)~test TESTS="bqn racket"~~src/repl/repl.c~ && s->help && s->help(e);~ && (s->help ? s->help(e) : 1);
+rv2: SPC i g only outside BQN~test TESTS=bqn~~src/keys/keys.c~(strcmp(m, " ig") || bqn_buf(E->buf))~(strcmp(m, " ig") || !bqn_buf(E->buf))
+rv3: bqn_buf is not the session~test TESTS=bqn~~src/bqn/bqn.c~int bqn_buf(const Buf *b) { return is(b) || (B.nr && B.nr == b->nr); }~int bqn_buf(const Buf *b) { return is(b); }
+rv3f: bqn_buf is not the session (flow)~flows FLOWS=tests/flow_bqn.txt~~src/bqn/bqn.c~int bqn_buf(const Buf *b) { return is(b) || (B.nr && B.nr == b->nr); }~int bqn_buf(const Buf *b) { return is(b); }
+rv4: K never reaches the session~test TESTS=bqn~~src/repl/repl.c~ && key != KEY_ENTER && key != 'K') return 0;~ && key != KEY_ENTER) return 0;
+rv6: the picker's row of a glyph shows another page's name~test TESTS=bqn~~src/bqn/bqn.c~g, pages[i][1]);~g, pages[0][1]);
+rv7: K's float is plain text, not Markdown~test TESTS=bqn~~src/bqn/bqn.c~strlen(pages[i][2]), 1, NULL)~strlen(pages[i][2]), 0, NULL)
+rv9: snip's "no SPC i s map" plant, repointed past the new entry~test TESTS=keys_map~~src/keys/keys.c~{ " ig", "Glyph (BQN)" }, { " is", "Snippet" },¶~{ " ig", "Glyph (BQN)" },¶
