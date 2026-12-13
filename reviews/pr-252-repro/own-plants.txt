@@ -1,0 +1,58 @@
+own: an old process's output is not dropped (test_racket)~test TESTS=racket~~src/repl/repl.c~	if ((intptr_t)ctx / N != s->gen) return;¶~
+own: the exit leaves the process number (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->done = s->sent, s->skip = 0, s->rec.n = 0;
+own: the exit leaves commands outstanding (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->skip = 0, s->rec.n = 0;
+own: the exit keeps skip (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->done = s->sent, s->rec.n = 0;
+own: the exit keeps half a record (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->done = s->sent, s->skip = 0;
+own: the exit message names no program (test_racket)~test TESTS=racket~~src/repl/repl.c~"\n%s exited with code %d\n", s->name, (int)n~"\n%s exited with code %d\n", "", (int)n
+own: a new process keeps the old counts (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->gen++, s->rec.n = 0, s->sent = s->done = 0;~	s->gen++, s->rec.n = 0;
+own: a new process keeps the old record (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->gen++, s->rec.n = 0, s->sent = s->done = 0;~	s->gen++, s->sent = s->done = 0;
+own: the error is drawn in every file of the language (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;~	if (!s || !s->hl || undo_seq(b->undo) != s->seq) return;
+own: the error stays drawn after the file changes (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;~	if (!s || !s->hl || b->nr != s->src) return;
+own: a failed spawn says nothing (test_racket)~test TESTS=racket~~src/repl/repl.c~	core_msg(E, "%s: cannot run %s", s->name, argv[0]);¶~
+own: SPC r in another buffer is taken (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (!s) return 1;¶	if (!ibuf(s))~	if (!s) return 0;¶	if (!ibuf(s))
+own: SPC r without interactions says nothing (test_racket)~test TESTS=racket~~src/repl/repl.c~{ core_msg(e, "%s: no interactions yet (F5 runs the file)", s->name); return -1; }~return -1;
+own: Ctrl-C with nothing running is taken (test_racket)~test TESTS=racket~~src/repl/repl.c~return s->proc >= 0 && s->sent > s->done && s->brk(s);~return s->proc >= 0 && s->brk(s);
+own: Enter in Normal mode off a location is taken (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (e->mode == MODE_NORMAL) return jump(s);~	if (e->mode == MODE_NORMAL) return jump(s), 1;
+own: Enter before the input is sent (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (at < s->in) return 0;¶~
+own: Enter with no process is taken (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (e->mode != MODE_INSERT || s->proc < 0) return 0;~	if (e->mode != MODE_INSERT) return 0;
+own: a failed send says nothing (test_racket)~test TESTS=racket~~src/repl/repl.c~core_msg(e, "%s: the process is gone", s->name);~(void)0;
+own: F5 in the interactions runs nothing (test_racket)~test TESTS=racket~~src/repl/repl.c~		Buf *f = in ? core_buf_find(e, s->src) : e->buf;~		Buf *f = in ? NULL : e->buf;
+own: the Run keeps the last Run's locations (test_racket)~test TESTS=racket~~src/repl/repl.c~s->nloc = s->a.n = 0, s->hl = 0;~s->hl = 0;
+own: the Run keeps the last error drawn (test_racket)~test TESTS=racket~~src/repl/repl.c~s->nloc = s->a.n = 0, s->hl = 0;~s->nloc = s->a.n = 0;
+own: the Run keeps the interactions' text (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (text_len(b->text) > 1 && core_buf_edit(E, b, 0, text_len(b->text) - 1, "", 0)) return -1;~	if (0) return -1;
+own: the interactions count as unsaved (test_racket)~test TESTS=racket~~src/repl/repl.c~	b->nonumber = b->nofile = 1;~	b->nonumber = 1;
+own: a location with a negative span is kept (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (!b || line < 1 || col < 0 || span < 0) return;~	if (!b || line < 1 || col < 0) return;
+own: a location on line 0 is kept (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (!b || line < 1 || col < 0 || span < 0) return;~	if (!b || col < 0 || span < 0) return;
+own: the second location is drawn, not the first (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (s->nloc > 1 || !f || !f->full || strcmp(f->full, s->a.s + l.file)) return;~	if (!f || !f->full || strcmp(f->full, s->a.s + l.file)) return;
+own: Enter opens the location in the interactions' window (test_racket)~test TESTS=racket~~src/repl/repl.c~		if (!core_win_goto(E, 'p', 1) || !core_split(E, 0, 0)) tools_locs(E, &l, 1, 0);~		tools_locs(E, &l, 1, 0);
+own: the Run does not write the file (test_racket)~test TESTS=racket~~src/repl/repl.c~	if (core_write(E, f, 0) || (s->proc < 0 && s->start(s)) || show(s, 0)) return -1;~	if ((s->proc < 0 && s->start(s)) || show(s, 0)) return -1;
+own: the second session's process is told as the first's (test_racket)~test TESTS=racket~~src/repl/repl.c~(void *)(intptr_t)(s->gen * N + i)~(void *)(intptr_t)(s->gen * N)
+own: an old process's output is not dropped (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if ((intptr_t)ctx / N != s->gen) return;¶~
+own: the exit leaves the process number (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->done = s->sent, s->skip = 0, s->rec.n = 0;
+own: the exit leaves commands outstanding (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->skip = 0, s->rec.n = 0;
+own: the exit keeps skip (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->done = s->sent, s->rec.n = 0;
+own: the exit keeps half a record (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->proc = -1, s->done = s->sent, s->skip = 0, s->rec.n = 0;~	s->proc = -1, s->done = s->sent, s->skip = 0;
+own: the exit message names no program (test_bqn)~test TESTS=bqn~~src/repl/repl.c~"\n%s exited with code %d\n", s->name, (int)n~"\n%s exited with code %d\n", "", (int)n
+own: a new process keeps the old counts (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->gen++, s->rec.n = 0, s->sent = s->done = 0;~	s->gen++, s->rec.n = 0;
+own: a new process keeps the old record (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->gen++, s->rec.n = 0, s->sent = s->done = 0;~	s->gen++, s->sent = s->done = 0;
+own: the error is drawn in every file of the language (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;~	if (!s || !s->hl || undo_seq(b->undo) != s->seq) return;
+own: the error stays drawn after the file changes (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;~	if (!s || !s->hl || b->nr != s->src) return;
+own: a failed spawn says nothing (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	core_msg(E, "%s: cannot run %s", s->name, argv[0]);¶~
+own: SPC r in another buffer is taken (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (!s) return 1;¶	if (!ibuf(s))~	if (!s) return 0;¶	if (!ibuf(s))
+own: SPC r without interactions says nothing (test_bqn)~test TESTS=bqn~~src/repl/repl.c~{ core_msg(e, "%s: no interactions yet (F5 runs the file)", s->name); return -1; }~return -1;
+own: Ctrl-C with nothing running is taken (test_bqn)~test TESTS=bqn~~src/repl/repl.c~return s->proc >= 0 && s->sent > s->done && s->brk(s);~return s->proc >= 0 && s->brk(s);
+own: Enter in Normal mode off a location is taken (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (e->mode == MODE_NORMAL) return jump(s);~	if (e->mode == MODE_NORMAL) return jump(s), 1;
+own: Enter before the input is sent (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (at < s->in) return 0;¶~
+own: Enter with no process is taken (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (e->mode != MODE_INSERT || s->proc < 0) return 0;~	if (e->mode != MODE_INSERT) return 0;
+own: a failed send says nothing (test_bqn)~test TESTS=bqn~~src/repl/repl.c~core_msg(e, "%s: the process is gone", s->name);~(void)0;
+own: F5 in the interactions runs nothing (test_bqn)~test TESTS=bqn~~src/repl/repl.c~		Buf *f = in ? core_buf_find(e, s->src) : e->buf;~		Buf *f = in ? NULL : e->buf;
+own: the Run keeps the last Run's locations (test_bqn)~test TESTS=bqn~~src/repl/repl.c~s->nloc = s->a.n = 0, s->hl = 0;~s->hl = 0;
+own: the Run keeps the last error drawn (test_bqn)~test TESTS=bqn~~src/repl/repl.c~s->nloc = s->a.n = 0, s->hl = 0;~s->nloc = s->a.n = 0;
+own: the Run keeps the interactions' text (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (text_len(b->text) > 1 && core_buf_edit(E, b, 0, text_len(b->text) - 1, "", 0)) return -1;~	if (0) return -1;
+own: the interactions count as unsaved (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	b->nonumber = b->nofile = 1;~	b->nonumber = 1;
+own: a location with a negative span is kept (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (!b || line < 1 || col < 0 || span < 0) return;~	if (!b || line < 1 || col < 0) return;
+own: a location on line 0 is kept (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (!b || line < 1 || col < 0 || span < 0) return;~	if (!b || col < 0 || span < 0) return;
+own: the second location is drawn, not the first (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (s->nloc > 1 || !f || !f->full || strcmp(f->full, s->a.s + l.file)) return;~	if (!f || !f->full || strcmp(f->full, s->a.s + l.file)) return;
+own: Enter opens the location in the interactions' window (test_bqn)~test TESTS=bqn~~src/repl/repl.c~		if (!core_win_goto(E, 'p', 1) || !core_split(E, 0, 0)) tools_locs(E, &l, 1, 0);~		tools_locs(E, &l, 1, 0);
+own: the Run does not write the file (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (core_write(E, f, 0) || (s->proc < 0 && s->start(s)) || show(s, 0)) return -1;~	if ((s->proc < 0 && s->start(s)) || show(s, 0)) return -1;
+own: the second session's process is told as the first's (test_bqn)~test TESTS=bqn~~src/repl/repl.c~(void *)(intptr_t)(s->gen * N + i)~(void *)(intptr_t)(s->gen * N)
