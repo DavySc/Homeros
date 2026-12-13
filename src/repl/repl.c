@@ -154,10 +154,11 @@ static int jump(Repl *s)
 
 int repl_key(Editor *e, int key)
 {
-	if (key != KEY_F5 && key != KEY_CTRL_C && key != KEY_ENTER) return 0;
+	if (key != KEY_F5 && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
 	E = e;
 	Repl *s = of(e->buf);
 	if (!s) return 0;
+	if (key == 'K') return e->mode == MODE_NORMAL && s->help && s->help(e);
 	Buf *b = ibuf(s);
 	int in = b && e->buf == b;
 	if (key == KEY_F5) {

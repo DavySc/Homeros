@@ -95,4 +95,4 @@ static int run(Repl *x, Buf *f)
 static int eval(Repl *x, const char *t, size_t n) { (void)x; return send("eval", t, n); }
 static int brk(Repl *x) { return !proc_write(x->proc, "(break)\n", 8); }
 
-Repl racket_repl = { "racket", racket_buf, start, run, eval, brk, out, .proc = -1, .pr = SIZE_MAX };
+Repl racket_repl = { "racket", racket_buf, start, run, eval, brk, out, NULL, .proc = -1, .pr = SIZE_MAX };

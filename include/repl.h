@@ -24,6 +24,7 @@ typedef struct Repl {
 	int (*eval)(struct Repl *s, const char *t, size_t n); /* sends Enter's input; 0 ok */
 	int (*brk)(struct Repl *s);                           /* Ctrl-C while something runs: 1 taken */
 	void (*out)(struct Repl *s, int stream, const char *t, size_t n);  /* its output: to repl_put and repl_loc */
+	int (*help)(struct Editor *e);                        /* K in Normal mode (NULL: Vim's); 1 taken */
 	/* the mechanism's own */
 	int proc, gen;         /* the process (-1 none), its generation (an old one's output is dropped) */
 	int nr, src;           /* the interactions buffer, the buffer last Run (0 none) */
@@ -54,7 +55,7 @@ void repl_loc(Repl *s, const char *path, size_t n, long line, long col, long pos
    breaks it.  Enter in the interactions: in Insert mode the line breaks
    and the text after the last prompt goes to the process; in Normal mode
    on an error's location line it opens that place in the window above.
-   1 taken. */
+   K in Normal mode: the language's help, where it has one.  1 taken. */
 int repl_key(struct Editor *e, int key);
 /* SPC r in a language's buffer or its interactions: shows or hides them,
    as sql_results.  0 ok, -1 msg set, 1 neither (keys then asks sql). */

@@ -22,6 +22,14 @@ static const char *first(void)
 	return t;
 }
 
+/* the float starts with s */
+static int shows(const char *s)
+{
+	char t[64];
+	t[text_read(e.pop->buf->text, 0, t, strlen(s))] = 0;
+	return !strcmp(t, s);
+}
+
 int main(void)
 {
 	char dir[] = "/tmp/bqnXXXXXX";
@@ -117,6 +125,37 @@ int main(void)
 	keys_input(&e, KEY_F5, 0);
 	until("3\n90\n   \n");
 	CHECK(!strcmp(shown(), "3\n90\n   \n"));
-	printf("test_bqn: 'shiftwidth' 2 in BQN; its session runs, evaluates, shows errors, breaks\n");
+
+	/* K: BQN's help for the glyph under the cursor, any spelling of it; in
+	   the session too; none for a letter */
+	keys_input(&e, 0x1b, 0);
+	CHECK(!core_win_goto(&e, 'k', 1));
+	CHECK((f = fopen("k.bqn", "w")) && fputs("⍉a 𝕏\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, "k.bqn", 0));
+	type("K");
+	CHECK(e.pop && shows("# Circle Backslash (`⍉`)"));
+	type("wwK");
+	CHECK(e.pop && shows("# Mathematical Double-struck X (`𝕩`)"));
+	type("0lK");
+	CHECK(!strcmp(e.msg, "BQN: no help for a"));
+	type("AK\x1b");   /* Insert mode's K is typed */
+	CHECK(!strcmp(first(), "⍉a 𝕏K"));
+
+	/* SPC i g: the glyph picker, matched by name, inserts before the
+	   cursor and types on; none in another file */
+	type("0 ig");
+	type("reorder\n");
+	CHECK(e.mode == MODE_INSERT);
+	type("x\x1b");
+	CHECK(!strcmp(first(), "⍉x⍉a 𝕏K"));
+	type(" igright argument\n\x1b");   /* 𝕩's line, then 𝕏's */
+	CHECK(!strcmp(first(), "⍉𝕩x⍉a 𝕏K"));
+	CHECK(!core_edit_file(&e, "a.txt", 0));
+	type(" ig\x1bu");   /* no map: the keys run as typed, as which-key does */
+	CHECK(e.mode == MODE_NORMAL && !strcmp(first(), "    x"));
+	CHECK(!core_win_goto(&e, 'j', 1));
+	type("GA≠1\x1bhK");
+	CHECK(e.pop && shows("# Not Equal (`≠`)"));
+	printf("test_bqn: 'shiftwidth' 2 in BQN; its session runs, evaluates, shows errors, breaks; K shows a glyph's help\n");
 	return 0;
 }
