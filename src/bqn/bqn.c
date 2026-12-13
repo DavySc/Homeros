@@ -77,16 +77,20 @@ static void where(void)
 }
 
 /* the next waiting line to CBQN, then the mark.  One at a time, so the
-   "at" line CBQN ends an error with names cmd. */
-static void next(void)
+   "at" line CBQN ends an error with names cmd.  -1 when it cannot be
+   sent: nothing waits any more. */
+static int next(void)
 {
 	char *e = memchr(q.s, '\n', q.n);
 	size_t k = e ? (size_t)(e - q.s) + 1 : 0;
-	if (!k) return;
+	if (!k) return 0;
 	cmd.n = 0;
-	if (str_add(&cmd, q.s, k - 1) || proc_write(B.proc, q.s, k) || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))
+	if (str_add(&cmd, q.s, k - 1) || proc_write(B.proc, q.s, k) || proc_write(B.proc, MARK "\n", strlen(MARK "\n"))) {
 		B.done = B.sent, q.n = 0;
+		return -1;
+	}
 	memmove(q.s, q.s + k, q.n -= k);
+	return 0;
 }
 
 /* a whole line (with its break): CBQN's "at" line for our own command and
@@ -137,8 +141,7 @@ static int send(const char *pre, const char *t, size_t n, int str)
 		r = t[i] == '\n' ? str_add(&q, "\"∾(@+10)∾\"", strlen("\"∾(@+10)∾\""))
 		  : str_add(&q, t + i, 1) || (t[i] == '"' && str_add(&q, "\"", 1));
 	if (r || (str && str_add(&q, "\"", 1)) || str_add(&q, "\n", 1)) return -1;
-	if (B.sent++ == B.done) next();
-	return 0;
+	return B.sent++ == B.done ? next() : 0;
 }
 
 static int start(Repl *x)

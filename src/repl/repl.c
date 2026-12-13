@@ -32,17 +32,20 @@ static Repl *of(const Buf *b)
 /* the Run's error in its file, over the colours, as DrRacket's pink */
 static void efaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 {
-	Repl *s = of(b);
+	Repl *s = all[0];   /* by the file Run last, not of(): no file type asked a line */
 	if (b->syn) syntax_faces(b->syn, a, z, f);
 	else memset(f, FACE_NONE, z - a);
-	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;
+	for (int i = 1; i < N && s->src != b->nr; i++) s = all[i];
+	if (!s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;
 	size_t ea = (size_t)s->loc[0].pos, ez = ea + (size_t)s->loc[0].span;
 	for (size_t i = ea > a ? ea : a; i < z && i < ez; i++) f[i - a] = FACE_DIAG_UNDER_ERROR;
 }
 
 /* Output at the end, as one undo step.  The core's buffers end in a line
-   break, so output that does not (the prompt, a program's "Enter a
-   number: ") ends in one of ours, which the next output goes before; the
+   break, and output ends in one of ours, which the next output goes
+   before: after a prompt or a program's "Enter a number: " it ends that
+   line, after a line break it is an empty line where typing goes (a key
+   typed on the output's last line would come before the input); the
    blanks of the line Enter left (2) go too.  Once something is typed after
    the input's start, or a prompt waits, output goes before that line
    instead, as DrRacket's does, until Enter: the input stays whole. */
@@ -68,14 +71,14 @@ void repl_put(Repl *s, const char *t, size_t n)
 		return;
 	}
 	if (s->open == 2 && l == s->in) a = l;   /* only blanks after Enter */
-	if (str_add(&s->txt, t, n - (nl && a < z)) || (!nl && a == z && str_add(&s->txt, "\n", 1))) return;
+	if (str_add(&s->txt, t, n) || (a == z && str_add(&s->txt, "\n", 1))) return;
 	if (core_buf_edit(E, b, a, a < z ? z - 1 - a : 0, s->txt.s, s->txt.n)) return;
-	s->open = !nl;
+	s->open = 1;
 	/* input is typed after it, from before the prompt's trailing blank,
 	   which Esc takes away as an unused autoindent's (stop_insert()) */
 	size_t sp = 0;
 	while (!nl && sp < n && t[n - 1 - sp] == ' ') sp++;
-	s->in = text_len(b->text) - !!s->open - sp;
+	s->in = text_len(b->text) - 1 - sp;
 	/* the cursor after the prompt as soon as it is there, so a key typed
 	   next lands after it */
 	if (E->buf == b && E->win->line + 1 >= core_lines(E)) core_goto(E, core_lines(E) - 1, SIZE_MAX);
@@ -85,7 +88,7 @@ void repl_loc(Repl *s, const char *path, size_t n, long line, long col, long pos
 {
 	Buf *b = ibuf(s), *f = core_buf_find(E, s->src);
 	if (!b || line < 1 || col < 0 || span < 0) return;
-	ReplLoc l = { text_lines(b->text), s->a.n, line, col, pos, span };
+	ReplLoc l = { text_lines(b->text) - !!s->open, s->a.n, line, col, pos, span };   /* the line output goes to next */
 	if (s->nloc == s->cap) {
 		size_t c = s->cap ? 2 * s->cap : 16;
 		ReplLoc *q = realloc(s->loc, c * sizeof *q);
@@ -193,4 +196,10 @@ int repl_interactions(Editor *e)
 	if (!s) return 1;
 	if (!ibuf(s)) { core_msg(e, "%s: no interactions yet (F5 runs the file)", s->name); return -1; }
 	return show(s, -1);
+}
+
+void repl_free(void)
+{
+	for (int i = 0; i < N; i++)
+		if (all[i]->proc >= 0) proc_kill(all[i]->proc), all[i]->proc = -1;
 }
