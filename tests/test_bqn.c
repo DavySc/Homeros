@@ -57,8 +57,11 @@ int main(void)
 	until("   a×k\n90\n   \n");
 	type("≠\"q\"\"x\"\n");
 	until("   ≠\"q\"\"x\"\n3\n   \n");
-	type("\n");   /* a blank line: Enter takes the prompt's blanks, as an autoindent's */
-	until("3\n\n   \n");
+	/* a blank line: Enter takes the prompt's blanks, as an autoindent's;
+	   a line typed before CBQN's answer waits for it */
+	type("\na\n");
+	usleep(300000);   /* both answers in the pipe before the loop reads */
+	until("3\n\n   a\n3\n   \n");
 	CHECK(e.mode == MODE_INSERT && e.win->line + 1 == core_lines(&e));
 
 	/* an error in the file: its place drawn there, Enter on it opens it */
@@ -95,8 +98,9 @@ int main(void)
 	keys_input(&e, KEY_F5, 0);
 	until("3\n90\n   \n");
 	CHECK(!core_win_goto(&e, 'j', 1));
-	type("GAF\n");
-	until("Error: Undefined identifier\nat F\n   ^\n   \n");
+	type("GAF\na\n");   /* a, typed before F's error, waits for it */
+	usleep(300000);
+	until("   F\n   a\nError: Undefined identifier\nat F\n   ^\n3\n   \n");
 
 	/* Ctrl-C ends a long evaluation; the next Run starts CBQN again */
 	type("{𝕩+1}⍟1e12 0\n");

@@ -3,8 +3,8 @@ bqn: CBQN's line naming our own command is shown (test_bqn)~test TESTS=bqn~~src/
 bqn: a location's column is one code point off (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		size_t a = cps(t, ln, k - 2);~		size_t a = cps(t, ln, k - 1);
 bqn: a location's column counts bytes, not code points (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	while (k-- && i < n) i += uni_len((const unsigned char *)s, n, i);~	while (k-- && i < n) i += uni_len((const unsigned char *)s, n, i) > 0;
 bqn: a location's span is one too wide (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~(long)cps(t + a, ln - a, w));~(long)cps(t + a, ln - a, w + 1));
-bqn: a fresh CBQN's first prompt is shown before the Run's output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (B.skip) B.skip = 0;¶		else B.done++, str_add(&put, part.s, 3);~		B.done++, str_add(&put, part.s, 3);
-bqn: a quote reaches CBQN undoubled (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || (t[i] == '"' && str_add(&cmd, "\"", 1));~;
+bqn: a fresh CBQN's first prompt is shown before the Run's output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~, pre = 3;   /* its first prompt */~, pre = 0;   /* its first prompt */
+bqn: a quote reaches CBQN undoubled (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || (t[i] == '"' && str_add(&q, "\"", 1));~;
 bqn: a line break in the input reaches CBQN as one, ending the command (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		r = t[i] == '\n' ? ~		r = 0 ? 
 bqn: the prompt's blanks are sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	while (n && *t == ' ') t++, n--;¶~
 bqn: Ctrl-C ends nothing (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~static int brk(Repl *x) { proc_kill(x->proc); return 1; }~static int brk(Repl *x) { (void)x; return 1; }
@@ -14,3 +14,7 @@ bqn: the Run does not know its folder, so •Import cannot find a neighbour (tes
 bqn: CBQN's errors come after the prompt that follows them (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~"exec BQN 2>&1"~"exec BQN"
 repl: a location without an offset is drawn one byte late (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (pos < 0) s->loc[0].pos = (long)text_line_start(f->text, (size_t)line - 1) + col;~	if (pos < 0) s->loc[0].pos = (long)text_line_start(f->text, (size_t)line - 1) + col + 1;
 repl: the interactions' own keys go to no session (test_bqn)~test TESTS=bqn~~src/repl/repl.c~ || (all[i]->nr && all[i]->nr == b->nr)) return all[i];~) return all[i];
+bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	if (B.sent++ == B.done) next();~	B.sent++, next();
+bqn: a waiting line is never sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */¶		else next();~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
+bqn: no mark after a command, so its end is never seen (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))~)
+bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = 3, B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;

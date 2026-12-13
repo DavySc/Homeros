@@ -3,8 +3,8 @@
    REPL made by •ReBQN{repl⇐"loose"}, made afresh by each Run: the file
    with its folder and name (so •Import and errors know them, and errors
    print "path:line:" with the line and carets under it), then what Enter
-   sends, in the scope the file left.  CBQN prints its prompt, three
-   blanks, when it waits for a line: that is when a command is done.
+   sends, in the scope the file left, a line at a time, each followed by
+   a mark whose line ends its output.
    Ctrl-C ends the process (CBQN's REPL breaks on SIGINT only when built
    with REPL_INTERRUPT, and its input is a pipe here); the next Run starts
    another. */
@@ -18,8 +18,15 @@
 #include "uni.h"
 
 #define B bqn_repl
-static Str cmd, put, part;   /* the last command (CBQN's "at" line names it: not shown); output so far; a line not ended yet */
+static Str cmd, put, part, q;   /* the command running (CBQN's "at" line names it: not shown); output so far; a line not ended yet; lines waiting */
 static int drop;       /* the next line is the caret line under cmd's */
+static int pre;        /* bytes of CBQN's prompt still to drop */
+/* the line sent after each command: CBQN shows it as itself, so its line
+   ends the command's output, after CBQN's prompt.  The prompt alone
+   (three blanks, no break) cannot end it: output lines start with three
+   blanks too, and a read can end after them (measured: 1 run in 10). */
+#define MARK "\"\xe2\x90\x84\""   /* "␄" */
+#define DONE "   " MARK "\n"
 
 static int is(const Buf *b)
 {
@@ -62,11 +69,32 @@ static void where(void)
 	B.rec.n = 0;
 }
 
+/* the next waiting line to CBQN, then the mark.  One at a time, so the
+   "at" line CBQN ends an error with names cmd. */
+static void next(void)
+{
+	char *e = memchr(q.s, '\n', q.n);
+	size_t k = e ? (size_t)(e - q.s) + 1 : 0;
+	if (!k) return;
+	cmd.n = 0;
+	if (str_add(&cmd, q.s, k - 1) || proc_write(B.proc, q.s, k) || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))
+		B.done = B.sent, q.n = 0;
+	memmove(q.s, q.s + k, q.n -= k);
+}
+
 /* a whole line (with its break): CBQN's "at" line for our own command and
    its carets go; a location's three lines wait in B.rec */
 static void line(const char *s, size_t n)
 {
 	const char *c = s + n - 3;
+	/* the mark's line: CBQN ends what it shows with a break, a value's
+	   line and an error alike */
+	if (n == strlen(DONE) && !memcmp(s, DONE, n)) {
+		drop = 0, pre = 3, B.rec.n = 0;
+		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
+		else next();
+		return;
+	}
 	if (drop) { drop = 0; return; }
 	if (n == cmd.n + 4 && !memcmp(s, "at ", 3) && !memcmp(s + 3, cmd.s, cmd.n)) { drop = 1; return; }
 	while (c > s && *c >= '0' && *c <= '9') c--;
@@ -84,40 +112,33 @@ static void out(Repl *x, int stream, const char *s, size_t n)
 {
 	(void)x, (void)stream;
 	for (const char *z; n; ) {
+		if (pre) { pre--, s++, n--; continue; }   /* the prompt after a mark */
 		if (!(z = memchr(s, '\n', n))) { str_add(&part, s, n); break; }
 		size_t k = (size_t)(z - s) + 1;
 		if (part.n) { str_add(&part, s, k); line(part.s, part.n); part.n = 0; }
 		else line(s, k);
 		s += k, n -= k;
 	}
-	/* the prompt: the first one is a fresh process's, before the Run */
-	if (part.n == 3 && !memcmp(part.s, "   ", 3) && !B.rec.n && (B.skip || B.sent > B.done)) {
-		if (B.skip) B.skip = 0;
-		else B.done++, str_add(&put, part.s, 3);
-		part.n = 0;
-	}
 	flush();
 }
 
-/* the text as a BQN string, ours or to R */
-static int send(const char *pre, const char *t, size_t n)
+/* a line for CBQN: pre, then t as a BQN string */
+static int send(const char *pre, const char *t, size_t n, int str)
 {
-	cmd.n = 0;
-	int r = str_add(&cmd, pre, strlen(pre)) || str_add(&cmd, "\"", 1);
+	int r = str_add(&q, pre, strlen(pre)) || (str && str_add(&q, "\"", 1));
 	for (size_t i = 0; i < n && !r; i++)
-		r = t[i] == '\n' ? str_add(&cmd, "\"∾(@+10)∾\"", strlen("\"∾(@+10)∾\""))
-		  : str_add(&cmd, t + i, 1) || (t[i] == '"' && str_add(&cmd, "\"", 1));
-	if (r || str_add(&cmd, "\"\n", 2) || proc_write(B.proc, cmd.s, cmd.n)) return -1;
-	cmd.n--, B.sent++;
+		r = t[i] == '\n' ? str_add(&q, "\"∾(@+10)∾\"", strlen("\"∾(@+10)∾\""))
+		  : str_add(&q, t + i, 1) || (t[i] == '"' && str_add(&q, "\"", 1));
+	if (r || (str && str_add(&q, "\"", 1)) || str_add(&q, "\n", 1)) return -1;
+	if (B.sent++ == B.done) next();
 	return 0;
 }
 
 static int start(Repl *x)
 {
-	/* stderr into stdout, so an error comes before the prompt after it */
+	/* stderr into stdout, so an error comes before the mark after it */
 	char *argv[] = { "sh", "-c", "exec BQN 2>&1", NULL };
-	drop = 0, part.n = put.n = 0;
-	x->skip = 1;
+	drop = 0, part.n = put.n = q.n = 0, pre = 3;   /* its first prompt */
 	return repl_spawn(x, argv);
 }
 
@@ -128,7 +149,7 @@ static int run(Repl *x, Buf *f)
 	Str a = { 0 };
 	const char *sl = strrchr(f->full, '/');
 	int r = str_addf(&a, "r←•ReBQN{repl⇐\"loose\"} ⋄ ⟨\"%.*s\",\"%s\",⟨⟩⟩ R •FChars ", (int)(sl + 1 - f->full), f->full, sl + 1)
-	        || send(a.s, f->full, strlen(f->full));
+	        || send(a.s, f->full, strlen(f->full), 1);
 	str_free(&a);
 	return r;
 }
@@ -138,9 +159,8 @@ static int eval(Repl *x, const char *t, size_t n)
 	/* the prompt's blanks are the input's start: CBQN's own REPL never
 	   sees them either */
 	while (n && *t == ' ') t++, n--;
-	if (n > 1) return send("R ", t, n - 1);   /* without Enter's break */
-	x->sent++;   /* a blank line: CBQN prompts again */
-	return proc_write(x->proc, "\n", 1);
+	(void)x;
+	return n > 1 ? send("R ", t, n - 1, 1) : send("", "", 0, 0);   /* without Enter's break; a blank line, which CBQN only prompts after */
 }
 
 static int brk(Repl *x) { proc_kill(x->proc); return 1; }
