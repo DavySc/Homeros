@@ -31,7 +31,16 @@ static int pre;        /* bytes of CBQN's prompt still to drop */
    (three blanks, no break) cannot end it: output lines start with three
    blanks too, and a read can end after them (measured: 1 run in 10). */
 #define MARK "\"\xe2\x90\x84\""   /* "␄" */
-#define DONE "   " MARK "\n"
+#ifdef _WIN32
+/* CBQN for Windows (vylsaz's, winget BQN.CBQN) prompts with bracketed
+   paste on and off, and its paths start with a drive (measured under Wine) */
+#define PROMPT "\033[?2004h\033[?2004l"
+#define ABS(s) ((s)[1] == ':')
+#else
+#define PROMPT "   "
+#define ABS(s) (*(s) == '/')
+#endif
+#define DONE PROMPT MARK "\n"
 
 static int is(const Buf *b)
 {
@@ -101,7 +110,7 @@ static void line(const char *s, size_t n)
 	/* the mark's line: CBQN ends what it shows with a break, a value's
 	   line and an error alike */
 	if (n == strlen(DONE) && !memcmp(s, DONE, n)) {
-		drop = 0, pre = 3, B.rec.n = 0;
+		drop = 0, pre = strlen(PROMPT), B.rec.n = 0;
 		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
 		else next();
 		return;
@@ -109,7 +118,7 @@ static void line(const char *s, size_t n)
 	if (drop) { drop = 0; return; }
 	if (n == cmd.n + 4 && !memcmp(s, "at ", 3) && !memcmp(s + 3, cmd.s, cmd.n)) { drop = 1; return; }
 	while (c > s && *c >= '0' && *c <= '9') c--;
-	if (B.rec.n || (*s == '/' && n > 4 && s[n - 2] == ':' && *c == ':' && c < s + n - 3)) {
+	if (B.rec.n || (n > 4 && ABS(s) && s[n - 2] == ':' && *c == ':' && c < s + n - 3)) {
 		if (str_add(&B.rec, s, n)) B.rec.n = 0;
 		size_t k = 0;
 		for (size_t i = 0; i < B.rec.n; i++) k += B.rec.s[i] == '\n';
@@ -126,8 +135,11 @@ static void out(Repl *x, int stream, const char *s, size_t n)
 		if (pre) { pre--, s++, n--; continue; }   /* the prompt after a mark */
 		if (!(z = memchr(s, '\n', n))) { str_add(&part, s, n); break; }
 		size_t k = (size_t)(z - s) + 1;
-		if (part.n) { str_add(&part, s, k); line(part.s, part.n); part.n = 0; }
-		else line(s, k);
+		str_add(&part, s, k);
+		/* CBQN for Windows ends lines in \r\n, and shows a source line's own \r */
+		while (part.n > 1 && part.s[part.n - 2] == '\r') part.s[--part.n - 1] = '\n';
+		line(part.s, part.n);
+		part.n = 0;
 		s += k, n -= k;
 	}
 	flush();
@@ -146,9 +158,14 @@ static int send(const char *pre, const char *t, size_t n, int str)
 
 static int start(Repl *x)
 {
-	/* stderr into stdout, so an error comes before the mark after it */
+	/* stderr into stdout, so an error comes before the mark after it; on
+	   Windows cmd's (its job ends BQN with it) */
+#ifdef _WIN32
+	char *argv[] = { "cmd.exe", "/c", "BQN 2>&1", NULL };
+#else
 	char *argv[] = { "sh", "-c", "exec BQN 2>&1", NULL };
-	drop = 0, part.n = put.n = q.n = 0, pre = 3;   /* its first prompt */
+#endif
+	drop = 0, part.n = put.n = q.n = 0, pre = strlen(PROMPT);   /* its first prompt */
 	return repl_spawn(x, argv);
 }
 
@@ -158,6 +175,9 @@ static int run(Repl *x, Buf *f)
 	if (x->proc < 0 && start(x)) return -1;
 	Str a = { 0 };
 	const char *sl = strrchr(f->full, '/');
+#ifdef _WIN32
+	if (strrchr(f->full, '\\') > sl) sl = strrchr(f->full, '\\');   /* GetFullPathNameW's */
+#endif
 	int r = str_addf(&a, "r←•ReBQN{repl⇐\"loose\"} ⋄ ⟨\"%.*s\",\"%s\",⟨⟩⟩ R •FChars ", (int)(sl + 1 - f->full), f->full, sl + 1)
 	        || send(a.s, f->full, strlen(f->full), 1);
 	str_free(&a);

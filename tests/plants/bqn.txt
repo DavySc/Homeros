@@ -3,7 +3,7 @@ bqn: CBQN's line naming our own command is shown (test_bqn)~test TESTS=bqn~~src/
 bqn: a location's column is one code point off (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		size_t a = cps(t, ln, k - 2);~		size_t a = cps(t, ln, k - 1);
 bqn: a location's column counts bytes, not code points (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	while (k-- && i < n) i += uni_len((const unsigned char *)s, n, i);~	while (k-- && i < n) i += uni_len((const unsigned char *)s, n, i) > 0;
 bqn: a location's span is one too wide (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~(long)cps(t + a, ln - a, w));~(long)cps(t + a, ln - a, w + 1));
-bqn: a fresh CBQN's first prompt is shown before the Run's output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~, pre = 3;   /* its first prompt */~, pre = 0;   /* its first prompt */
+bqn: a fresh CBQN's first prompt is shown before the Run's output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~, pre = strlen(PROMPT);   /* its first prompt */~, pre = 0;   /* its first prompt */
 bqn: a quote reaches CBQN undoubled (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || (t[i] == '"' && str_add(&q, "\"", 1));~;
 bqn: a line break in the input reaches CBQN as one, ending the command (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		r = t[i] == '\n' ? ~		r = 0 ? 
 bqn: the prompt's blanks are sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	while (n && *t == ' ') t++, n--;¶~
@@ -17,7 +17,7 @@ repl: the interactions' own keys go to no session (test_bqn)~test TESTS=bqn~~src
 bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	return B.sent++ == B.done ? next() : 0;~	return B.sent++, next();
 bqn: a waiting line is never sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */¶		else next();~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
 bqn: no mark after a command, so its end is never seen (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))~)
-bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = 3, B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;
+bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = strlen(PROMPT), B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;
 bqn: K finds no page (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (strstr(pages[i][0], c)) {~		if (!strcmp(pages[i][0], c + 1)) {
 bqn: K looks up more than the character under the cursor (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	c[n ? uni_len((const unsigned char *)c, n, 0) : 0] = 0;~	c[n] = 0;
 bqn: K on 𝕏 finds no page, only on 𝕩 (test_bqn)~test TESTS=bqn~~src/bqn/help.h~{ "𝕩𝕏", ~{ "𝕩", 
@@ -27,3 +27,6 @@ bqn: the glyph picker's choice replaces the character under the cursor (test_bqn
 keys: SPC i g opens the glyph picker in any file (test_bqn)~test TESTS=bqn~~src/keys/keys.c~ && (strcmp(m, " ig") || bqn_buf(E->buf))~
 bqn: a write CBQN no longer reads goes on to copy a negative size (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~		return -1;¶	}¶	memmove~	}¶	memmove
 bqn: a write CBQN no longer reads is not said (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~	return B.sent++ == B.done ? next() : 0;~	return B.sent++ == B.done ? next() * 0 : 0;
+bqn: of two \r before a break one is shown (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~while (part.n > 1 && part.s[part.n - 2] == '\r')~if (part.n > 1 && part.s[part.n - 2] == '\r')
+bqn: a location is shown as output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~#define ABS(s) (*(s) == '/')~#define ABS(s) 0
+bqn: a line's \r before its break is shown (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~while (part.n > 1 && part.s[part.n - 2] == '\r')~while (0)
