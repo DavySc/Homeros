@@ -112,6 +112,10 @@ int main(void)
 	/* the keymap types glyphs here too: \= is × */
 	type("a\\=3\n");
 	until("   a×3\n3\n   \n");
+	/* Tab after a '\' is Insert mode's, as in a file: the lmap ends the
+	   '\' (no Lean completion) and Tab gives 'softtabstop' 2 */
+	type("≠\"\\\t\"\n");
+	until("   ≠\"\\  \"\n3\n   \n");
 	keys_input(&e, 0x1b, 0);
 	CHECK(!core_win_goto(&e, 'k', 1) && e.buf == bad);
 	CHECK(!core_edit_file(&e, "t.bqn", 0));

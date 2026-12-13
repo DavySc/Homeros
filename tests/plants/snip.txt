@@ -169,3 +169,4 @@ snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=sn
 snip: a BQN one ends only on Esc (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~(q && q->lmap && (k < ~(q && q->lmap && 0 && (k < 
 snip: BQN's Tab is taken as Lean's convert key, not typed (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
 snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/snip.c~	return bqn_buf(b) ? &kinds[1] : NULL;~	return NULL;
+snip: in BQN's session Tab after a '\' completes as Lean's (test_bqn)~test TESTS=bqn~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
