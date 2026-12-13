@@ -69,6 +69,23 @@ int main(int argc, char **argv)
 	CHECK(realpath(argc > 1 ? argv[1] : "tests/test_bqn_keys.txt", path) && mkdtemp(dir) && !chdir(dir));
 	int n = replay(path, 0);
 	CHECK(n && replay(path, 1) == n);
-	printf("test_bqn_keys: %d cases typed as Neovim types them, twice\n", n);
+	/* keys a repeat, count or register replays end a '\' as typed ones do
+	   (Neovim 0.12, PR 251's review: second line after A on x) */
+	static const struct { const char *keys, *want; } rep[] = {
+		{ "\\<Tab>h<Esc>j.", "second\\ h" }, { "\\<C-t>a<Esc>j.", "  second\\a" },
+		{ "<Esc>qqA\\<C-t>a<Esc>qj@q", "  second\\a" },
+	};
+	for (size_t i = 0; i < sizeof rep / sizeof *rep; i++) {
+		FILE *o = fopen("r.bqn", "w");
+		CHECK(o && fputs("x\nsecond\n", o) >= 0 && !fclose(o));
+		core_free(&e), memset(&e, 0, sizeof e);
+		CHECK(!core_open(&e, "r.bqn"));
+		feed('A', 0);
+		for (const char *p = rep[i].keys; *p; ) feed(test_key(&p), 0);
+		size_t ln;
+		const unsigned char *l = core_line(&e, 1, &ln);
+		if (ln != strlen(rep[i].want) || memcmp(l, rep[i].want, ln)) fprintf(stderr, "test_bqn_keys: %s gives \"%.*s\"\n", rep[i].keys, (int)ln, l), exit(1);
+	}
+	printf("test_bqn_keys: %d cases typed as Neovim types them, twice; a repeat, count and register as Neovim\n", n);
 	return 0;
 }

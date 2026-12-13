@@ -1242,20 +1242,23 @@ static void convert(Editor *e)
 }
 
 /* leaving Insert mode converts before the cursor steps back (one is
-   tracked only in Insert mode: snip_after) */
+   tracked only in Insert mode: snip_after); in BQN a key its table lacks
+   does too (BQN's table maps every printable ASCII key), typed or
+   replayed by a repeat, count or register */
 void snip_before(Editor *e, int k)
 {
-	if (nt && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
+	const Kind *q = nt ? kind(e->buf) : NULL;
+	if (nt && (k == KEY_ESC || k == KEY_CTRL_C || (q && q->lmap && (k < ' ' || k > '~')))) convert(e);
 }
 
 int snip_key(Editor *e, int k, int pending)
 {
 	int on = 0;
 	for (int i = 0; i < nt; i++) on |= T[i].b == e->buf;
-	/* BQN's table maps every printable ASCII key */
-	if (on && kind(e->buf)->lmap && (k < ' ' || k > '~')) convert(e), on = 0;
-	/* Tab converts (lean4.input.convert, over the popup and a snippet's Tab) */
-	if (on && k == KEY_TAB) {
+	/* Tab converts (lean4.input.convert, over the popup and a snippet's
+	   Tab); in BQN it is a key the table lacks: snip_before converts and
+	   it is typed */
+	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {
 		convert(e);
 		snip_after(e);
 		close_pum(e);
