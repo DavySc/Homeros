@@ -205,7 +205,7 @@ int bqn_glyphs(Editor *e)
 {
 	if (!nitem)
 		for (size_t i = 0; i < sizeof pages / sizeof *pages; i++)
-			for (const char *g = pages[i][0]; *g; g += uni_len((const unsigned char *)g, strlen(g), 0), nitem++) {
+			for (const char *g = pages[i][0]; *g && nitem < (int)(sizeof row / sizeof *row); g += uni_len((const unsigned char *)g, strlen(g), 0), nitem++) {
 				snprintf(row[nitem], sizeof *row, "%.*s  %s", (int)uni_len((const unsigned char *)g, strlen(g), 0), g, pages[i][1]);
 				item[nitem] = row[nitem];
 			}

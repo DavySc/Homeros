@@ -154,6 +154,8 @@ int main(void)
 	type(" ig\x1bu");   /* no map: the keys run as typed, as which-key does */
 	CHECK(e.mode == MODE_NORMAL && !strcmp(first(), "    x"));
 	CHECK(!core_win_goto(&e, 'j', 1));
+	type("G igpi\n\x1b");   /* the session is BQN's too */
+	CHECK(strstr(shown(), "π"));
 	type("GA≠1\x1bhK");
 	CHECK(e.pop && shows("# Not Equal (`≠`)"));
 	printf("test_bqn: 'shiftwidth' 2 in BQN; its session runs, evaluates, shows errors, breaks; K shows a glyph's help\n");

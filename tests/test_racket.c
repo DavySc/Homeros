@@ -32,6 +32,7 @@ int main(void)
 	/* not a Racket buffer's keys */
 	CHECK(repl_interactions(&e) == -1 && strstr(e.msg, "F5"));
 	CHECK(!repl_key(&e, KEY_CTRL_C));
+	CHECK(!repl_key(&e, 'K'));   /* Racket has no help of its own: K stays Vim's */
 
 	/* Run: the value, main, test, then the prompt; the cursor stays */
 	keys_input(&e, KEY_F5, 0);

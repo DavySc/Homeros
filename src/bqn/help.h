@@ -1,5 +1,20 @@
-/* K's help: mlochbaum/BQN 9bcc2c54, help/ (ISC licence, Marshall Lochbaum),
-   by src/bqn/help.py */
+/* K's help: mlochbaum/BQN 9bcc2c54, help/, by src/bqn/help.py.  Its licence:
+
+ISC License
+
+Copyright (c) 2020, Marshall Lochbaum <mwlochbaum@gmail.com>
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 { "+", "Conjugate, Add", "# Plus (`+`)\n"
 	"\n"
 	"## `+ 𝕩`: Conjugate\n"
@@ -1104,7 +1119,7 @@
 	"\n"
 	"## `𝔽◶𝕘 𝕩`, `𝕨 𝔽◶𝕘 𝕩`: Choose\n"
 	"\n"
-	"Apply `𝔽` to the arguments and use the result to [pick](first_pick.md#𝕨--𝕩-pick) (`⊑`) a function from list `𝕘`. Apply the picked function to the arguments.\n"
+	"Apply `𝔽` to the arguments and use the result to [pick](https://mlochbaum.github.io/BQN/help/first_pick.html#𝕨--𝕩-pick) (`⊑`) a function from list `𝕘`. Apply the picked function to the arguments.\n"
 	"\n"
 	"        F ← ⊢◶+‿-‿÷‿×\n"
 	"\n"
@@ -1184,7 +1199,7 @@
 	"\n"
 	"        \"abc\" ∾⌜ \"xyz\"\n"
 	"\n"
-	"Identical to [Each](each.md) when called with one argument.\n"
+	"Identical to [Each](https://mlochbaum.github.io/BQN/help/each.html) when called with one argument.\n"
 	"\n"
 	"        <⌜ 1‿2‿3" },
 { "⍟", "Repeat", "# Circle Star (`⍟`)\n"
@@ -1384,7 +1399,7 @@
 	"\n"
 	"## `... )`: End Expression\n"
 	"\n"
-	"The closing symbol for `(`. See [Begin Expression](beginexpression.md) for more details.\n"
+	"The closing symbol for `(`. See [Begin Expression](https://mlochbaum.github.io/BQN/help/beginexpression.html) for more details.\n"
 	"\n"
 	"        1 + 2 - 3\n"
 	"\n"
@@ -1416,7 +1431,7 @@
 	"\n"
 	"## `... }`: End Block\n"
 	"\n"
-	"Starts a block, which starts with `}`. See [Begin Block](beginblock.md) for more details.\n"
+	"Starts a block, which starts with `}`. See [Begin Block](https://mlochbaum.github.io/BQN/help/beginblock.html) for more details.\n"
 	"\n"
 	"        {𝕨 + 𝕩}   # Function\n"
 	"\n"
@@ -1431,7 +1446,7 @@
 	"\n"
 	"## `;`: Next Body\n"
 	"\n"
-	"End the current block body and start a new one. [Headers](header.md) (`:`) and [predicates](predicate.md) (`?`) can control which body is evaluated. A function can have two headers without these, indicating the monadic and dyadic cases.\n"
+	"End the current block body and start a new one. [Headers](https://mlochbaum.github.io/BQN/help/header.html) (`:`) and [predicates](https://mlochbaum.github.io/BQN/help/predicate.html) (`?`) can control which body is evaluated. A function can have two headers without these, indicating the monadic and dyadic cases.\n"
 	"\n"
 	"        3 { 𝕩÷2 ; -𝕨‿𝕩 } 4   # Monadic and dyadic cases\n"
 	"\n"
@@ -1486,7 +1501,7 @@
 	"\n"
 	"## `... ⟩`: End list\n"
 	"\n"
-	"Ends a list started by a `⟨`. See [Begin List](beginlist.md) for more details.\n"
+	"Ends a list started by a `⟨`. See [Begin List](https://mlochbaum.github.io/BQN/help/beginlist.html) for more details.\n"
 	"\n"
 	"        ⟨1, 2, 3⟩\n"
 	"\n"
@@ -1506,7 +1521,7 @@
 	"\n"
 	"## `... ]`: End array\n"
 	"\n"
-	"Ends an array started by a `[`. See [Begin Array](beginarray.md) for more details.\n"
+	"Ends an array started by a `[`. See [Begin Array](https://mlochbaum.github.io/BQN/help/beginarray.html) for more details.\n"
 	"\n"
 	"        [\"abc\", \"def\"]\n"
 	"\n"
@@ -1563,7 +1578,7 @@
 	"\n"
 	"        -‿÷ {𝕎𝕩}¨ 4\n"
 	"\n"
-	"In a call with no left argument, `𝕨` functions as [Nothing](nothing.md) and `𝕎` can't be used.\n"
+	"In a call with no left argument, `𝕨` functions as [Nothing](https://mlochbaum.github.io/BQN/help/nothing.html) and `𝕎` can't be used.\n"
 	"\n"
 	"        {(-𝕨)⋈𝕩} 6\n"
 	"\n"
