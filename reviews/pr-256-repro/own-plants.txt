@@ -1,0 +1,3 @@
+rv1 the session takes Lean's table~test TESTS=bqn~~src/snip/snip.c~	return bqn_buf(b) ? &kinds[1] : NULL;~	return bqn_buf(b) ? &kinds[0] : NULL;
+rv2 every buffer takes BQN's table~test TESTS=snip_abbrev~~src/snip/snip.c~	return bqn_buf(b) ? &kinds[1] : NULL;~	return 1 ? &kinds[1] : NULL;
+rv3 the session's table is BQN's but without the lmap rule~test TESTS=bqn~~src/snip/snip.c~	return bqn_buf(b) ? &kinds[1] : NULL;~	static Kind s; s = kinds[1]; s.lmap = 0; return bqn_buf(b) ? &s : NULL;
