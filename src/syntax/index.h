@@ -23,7 +23,7 @@ void   tsql_lines(Tsql *q, TsqlLine *line);
 unsigned tsql_cpn(TsqlRd *r, size_t p, size_t *n);
 unsigned tsql_cp(TsqlRd *r, size_t p);
 size_t   tsql_adv(TsqlRd *r, size_t p);
-/* faces f of the bytes from a to z: bytes [p, e) get c; none without f */
+/* faces f of the bytes from a to z: bytes [p, e) get c */
 void     tsql_paint(unsigned char *f, size_t a, size_t z, size_t p, size_t e, int c);
 /* the '\n' that ends p's line, or the text's end */
 size_t tsql_line_end(TsqlRd *r, size_t p);
