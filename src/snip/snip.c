@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include "bqn.h"
 #include "core.h"
 #include "loop.h"
 #include "lsp.h"
@@ -1131,7 +1132,8 @@ static const Kind *kind(const Buf *b)
 {
 	for (size_t i = 0; i < sizeof kinds / sizeof *kinds; i++)
 		if (ext(b, kinds[i].ext)) return &kinds[i];
-	return NULL;
+	/* BQN's session too: glyphs are typed there as often as in a file */
+	return bqn_buf(b) ? &kinds[1] : NULL;
 }
 
 /* findSymbolsByAbbreviationPrefix: how many of b's abbreviations start

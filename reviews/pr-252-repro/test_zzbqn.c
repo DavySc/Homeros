@@ -46,6 +46,18 @@ int main(int argc, char **argv)
 		type("GAa-2\n");
 		for (int i = 0; i < 200; i++) loop_once(10);
 		printf("shown [%s] msg [%s]\n", shown(), e.msg);
+	} else if (!strcmp(which, "glyph")) {
+		/* where PR 251 and 252 meet: the backslash keymap in the file and in the session */
+		type("Go\\a\x1b");
+		size_t n; const unsigned char *l = core_line(&e, core_lines(&e) - 1, &n);
+		printf("in the file, backslash a gives [%.*s]\n", (int)n, l);
+		type("u");
+		keys_input(&e, KEY_F5, 0);
+		until("3\n   \n");
+		CHECK(!core_win_goto(&e, 'j', 1));
+		type("GA1\\+2\n");
+		for (int i = 0; i < 100; i++) loop_once(10);
+		printf("in the session: [%s]\n", shown());
 	} else if (!strcmp(which, "ahead")) {
 		/* a second line typed while the first still runs */
 		keys_input(&e, KEY_F5, 0);
