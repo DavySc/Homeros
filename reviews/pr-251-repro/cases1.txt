@@ -1,0 +1,45 @@
+x|\ a
+x|<C-v> \ a
+x|<C-v> \ <Space>
+x|\ <C-v> a
+x|<C-r> b
+x|<C-r> b a
+x|\ <C-r> a
+x|\ a <Esc> u
+x|\ a <Esc> j .
+x|\ a <Esc> j 3 .
+x|a \ a <Esc> u
+x|\ <Right> h <Esc> j .
+x|\ <Tab> h <Esc> j .
+abcdef|\ <Tab> <Esc> j .
+abcdef|\ <Tab> <Esc> j 0 5 x .
+x|\ <C-t> a <Esc> j .
+x|\ <C-d> a <Esc> j .
+x|\ é <Esc> j .
+x|<Esc> q q A \ a <Esc> q j @ q
+x|<Esc> q q A \ <C-t> a <Esc> q j @ q
+x|<Esc> q q A \ <Right> h <Esc> q j @ q
+x|<Esc> q q A \ <Tab> <Esc> q j @ q
+x|<Esc> 3 A \ a
+x|<Esc> 3 A \ <Tab> a
+x|<Esc> R \ a
+x|<Esc> 0 R \ a
+x|<Esc> o \ a
+x|<Esc> c c \ a
+x|<Esc> c c \ a <Esc> j .
+x|<Esc> r \ a
+x|\ a <Esc> 0 f \ a
+x|\ a <Esc> 0 / \ a <CR> x
+x|\ a <Esc> : s / \ a / z <CR>
+x|\ <C-o> 0 a
+x|\ <C-w> a
+x|\ <C-u> a
+x|\ <C-c>
+x|\ <Del> a
+x|\ <BS> a
+x|\ <CR> a
+x|\ <C-n> a
+x|\ <C-a>
+x|\ <C-e> a
+x|\ <C-k> a :
+x|\ <S-Tab> a
