@@ -1,0 +1,49 @@
+caught        racket: a location is filed one line high, so Enter on it does nothing (test_racket): tests/test_racket.c:126: CHECK(e.buf == bad && e.win->line == 2 && e.win->col == 14) failed
+caught        racket: Enter's blank line stays above the output (test_racket): tests/test_racket.c:53: CHECK(strstr(shown(), "\n> (define (f x)\n  (* x 3))\n> \n")) failed
+caught        racket: an error in another file is drawn in the Run's file (test_racket): tests/test_racket.c:144: CHECK(uf[i] != FACE_DIAG_UNDER_ERROR) failed
+caught        racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: output while the user types lands in the input (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: output before the input moves the cursor out of it (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+SKIPPED       dupes: a session's Enter written again outside repl.c   (dupes)
+caught        repl: keys typed right after output that ends in a line break come before the input and are lost (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        repl: a location names the line after its own (test_racket): tests/test_racket.c:123: CHECK(e.buf != bad) failed
+caught        repl: the error is drawn only in a Racket file (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        repl: the error is drawn in every file of the language (test_bqn): tests/test_bqn.c:82: CHECK(fc[i] != FACE_DIAG_UNDER_ERROR) failed
+caught        repl: Enter in Normal mode off a location is taken (test_bqn): tests/test_bqn.c:86: CHECK(e.buf != bad && e.win->line == 1) failed
+caught        repl: Enter with no process is taken (test_bqn): tests/test_bqn.c:120: CHECK(!strcmp(shown() + strlen(shown()) - 7, "143\nx\n\n") && !strstr(e.msg, "gone")) fa
+caught        repl: the Run keeps the last Run's locations (test_bqn): tests/test_bqn.c:108: CHECK(e.buf != bad) failed
+caught        repl: the Run does not write the file (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        repl: Enter before the input's start is sent (test_bqn): tests/test_bqn.c:135: CHECK(!strcmp(shown(), "3\n90\n\n\n")) failed
+caught        racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket): tests/test_racket.c:68: CHECK(!repl_key(&e, KEY_CTRL_C)) failed
+caught        racket: the error's offset counts characters, not bytes (test_racket): tests/test_racket.c:120: CHECK(fc[0] == FACE_DIAG_UNDER_ERROR && fc[6] == FACE_DIAG_UNDER_ERROR && fc[7] != FA
+caught        racket: a new Run leaves the last program running (test_racket): tests/test_racket.c:158: CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4)) failed
+caught        racket: an unfinished expression is dropped, not kept for the next Enter (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: Enter while a program runs is evaluated, not the program's input (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a string's quote is sent unescaped (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a NUL in the program's output starts a record (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: input the program left unread is dropped (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a new Run shows what the last program printed before its shutdown (test_racket): tests/test_racket.c:171: CHECK(!strcmp(shown(), "new run\n> \n")) failed
+caught        racket: a Run's start is not reported, so its output never shows (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a new Run leaves a flooding program running, so its output never ends (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: CBQN's line naming our own command is shown (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a location's column is one code point off (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        bqn: a location's column counts bytes, not code points (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        bqn: a location's span is one too wide (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        bqn: a fresh CBQN's first prompt is shown before the Run's output (test_bqn): tests/test_bqn.c:51: CHECK(!strcmp(shown(), "3\n90\n   \n") && e.buf == src) failed
+caught        bqn: a quote reaches CBQN undoubled (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a line break in the input reaches CBQN as one, ending the command (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: the prompt's blanks are sent (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: Ctrl-C ends nothing (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a Run while one runs waits for it (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: the Run keeps the last Run's scope (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: the Run does not know its folder, so •Import cannot find a neighbour (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: CBQN's errors come after the prompt that follows them (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        repl: a location without an offset is drawn one byte late (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        repl: the interactions' own keys go to no session (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a line typed while one runs goes to CBQN at once (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a waiting line is never sent (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: no mark after a command, so its end is never seen (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        bqn: a write CBQN no longer reads goes on to copy a negative size (test_bqn_pipe): ==9604==ERROR: AddressSanitizer: negative-size-param: (size=-8)
+caught        bqn: a write CBQN no longer reads is not said (test_bqn_pipe): tests/test_bqn_pipe.c:25: CHECK(!strcmp(e.msg, "BQN: the process is gone")) failed
