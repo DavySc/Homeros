@@ -71,6 +71,10 @@ int main(void)
 	usleep(300000);   /* both answers in the pipe before the loop reads */
 	until("3\n\n   a\n3\n   \n");
 	CHECK(e.mode == MODE_INSERT && e.win->line + 1 == core_lines(&e));
+	/* every \r before a break goes: CBQN for Windows ends lines in \r\n,
+	   and a source line it shows keeps its own \r */
+	type("•Out \"a\"∾2⥊@+13\n");
+	until("   •Out \"a\"∾2⥊@+13\na\n\"a\r\r\"\n   \n");
 
 	/* an error in the file: its place drawn there, Enter on it opens it */
 	CHECK((f = fopen("e.bqn", "w")) && fputs("a←1\nF←{𝕩+\"a\"}\nF \"b\"\n", f) >= 0 && !fclose(f));
