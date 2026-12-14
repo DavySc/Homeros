@@ -90,6 +90,7 @@ int redo_busy;
 void redo_reset(void)
 {
 	if (redo_busy) return;
+	mc_edit = 1;
 	int *t = old_redobuf;
 	long tc = old_redo_cap;
 	old_redobuf = redobuf;
@@ -101,6 +102,20 @@ void redo_reset(void)
 }
 
 long redo_get(const int **k) { *k = redobuf; return redo_n; }
+
+/* saveRedobuff() (keep 1) and restoreRedobuff() (0) around a cascade
+   (mc.c): the replays write buffers of their own */
+void redo_keep(int keep)
+{
+	static int *k[2];
+	static long n[2], cap[2];
+	int **b[2] = { &redobuf, &old_redobuf };
+	long *bn[2] = { &redo_n, &old_redo_n }, *bc[2] = { &redo_cap, &old_redo_cap };
+	for (int i = 0; i < 2; i++) {
+		if (keep) k[i] = *b[i], n[i] = *bn[i], cap[i] = *bc[i], *b[i] = NULL, *bn[i] = *bc[i] = 0;
+		else free(*b[i]), *b[i] = k[i], *bn[i] = n[i], *bc[i] = cap[i];
+	}
+}
 
 int redo_append(int k)
 {
@@ -625,19 +640,12 @@ static void nv_object(Cmdarg *cap)
 	set_curswant = 1;
 }
 
-/* A diagnostic's line, the last for one past them, and column, as
-   get_diagnostics() clamps them; and where vim.diagnostic keeps it (its
-   location extmark): there, at most at the line's last character */
-static Pos diag_raw(size_t a)
-{
-	long l = (long)text_line_of(B->text, a);
-	Pos p = { l < nlines() ? l : nlines() - 1, (long)(a - text_line_start(B->text, (size_t)l)), 0 };
-	return p;
-}
-
+/* A diagnostic's line and column, as get_diagnostics() clamps them
+   (pos_at); and where vim.diagnostic keeps it (its location extmark):
+   there, at most at the line's last character */
 static Pos diag_pos(size_t a)
 {
-	Pos p = diag_raw(a);
+	Pos p = pos_at(a);
 	long len = ml_len(p.lnum);
 	if (p.col > len - 1) p.col = len > 0 ? len - 1 : 0;
 	return p;
@@ -706,6 +714,12 @@ static void nv_brackets(Cmdarg *cap)
 		else if (oap->op_type == OP_NOP) beginline(BL_WHITE | BL_FIX), foldopen(cap);
 		return;
 	}
+	if (cap->nchar == 'C') {
+		/* "[C" and "]C": the cursor before or after (mc.c); with cursors no
+		   operator, which would take them all */
+		if ((oap->op_type != OP_NOP && mc_n()) || !mc_jump(cap->arg == FORWARD, cap->count1)) clearopbeep(oap);
+		return;
+	}
 	if (cap->nchar == 'q') {
 		/* Neovim 0.12's default mappings "[q" and "]q": :cprevious, :cnext */
 		if (!checkclearopq(oap)) tools_qf(E, cap->arg == FORWARD ? cap->count1 : -cap->count1);
@@ -722,7 +736,7 @@ static void nv_brackets(Cmdarg *cap)
 		Pos p = cur();
 		/* each step from the last one's raw position (vim.diagnostic.jump()'s
 		   opts.pos) */
-		while (k-- && (to = next_diag(v, n, p, fwd, wrap, !wrap)) >= 0) got = to, p = diag_raw(v[to].a);
+		while (k-- && (to = next_diag(v, n, p, fwd, wrap, !wrap)) >= 0) got = to, p = pos_at(v[to].a);
 		if (got < 0) { core_msg(E, "No more valid diagnostics to move to"); return; }
 		setpcmark();
 		setcur(diag_pos(v[got].a));
@@ -1060,7 +1074,7 @@ static void nv_regname(Cmdarg *cap)
 	} else clearopbeep(cap->oap);
 }
 
-extern int reg_recording, reg_recorded;
+extern int reg_recording;
 int  do_record(int c);
 int  do_execreg(int regname);
 
@@ -1080,11 +1094,15 @@ static void nv_at(Cmdarg *cap)
 		if (!do_execreg(cap->nchar)) { clearopbeep(cap->oap); break; }
 }
 
-static void nv_regreplay(Cmdarg *cap)
+/* nv_Q(): Neovim 0.13's multicursor toggle (mc.c); its Visual Q is not
+   built yet */
+static void nv_Q(Cmdarg *cap)
 {
-	if (checkclearop(cap->oap)) return;
-	while (cap->count1--)
-		if (!do_execreg(reg_recorded)) { clearopbeep(cap->oap); break; }
+	if (reg_recording || E->ks.executing || (!VIsual_active && cap->count0 > 2)) beep();
+	else if (!checkclearop(cap->oap)) {
+		if (VIsual_active) clearopbeep(cap->oap);
+		else mc_Q(cap->count0);
+	}
 }
 
 static void nv_esc(Cmdarg *cap)
@@ -1308,6 +1326,7 @@ static void nv_g_cmd(Cmdarg *cap)
 		} else clearopbeep(oap);
 		break;
 	case 'v': nv_gv_cmd(cap); break;
+	case 'Q': mc_restore(); break;   /* gQ: the cursors CTRL-L cleared */
 	case 't': if (!checkclearop(oap)) goto_tabpage(cap->count0); break;
 	case 'T': if (!checkclearop(oap)) goto_tabpage(-cap->count1); break;
 	case '\'': case '`': cap->arg = cap->nchar == '\''; nv_gomark(cap); break;   /* without '' */
@@ -1465,7 +1484,7 @@ static void diag_float(void)
 		const LspDiag *g = NULL;
 		for (int i = 0; i < n; i++) {
 			if (v[i].k <= last || (g && v[i].k > g->k)) continue;
-			Pos a = diag_raw(v[i].a), z = diag_raw(v[i].z);
+			Pos a = pos_at(v[i].a), z = pos_at(v[i].z);
 			/* vim.diagnostic.set()'s extmark: one ending at a line's start ends
 			   at the end of the line before */
 			if (a.lnum != z.lnum && !z.col) z.lnum--, z.col = ml_len(z.lnum);
@@ -1786,7 +1805,7 @@ static void execute(Cmdarg *cap)
 	case 'J': nv_join(cap); break;
 	case 'O': case 'o': nv_open(cap); break;
 	case 'P': case 'p': nv_put(cap, 0); break;
-	case 'Q': nv_regreplay(cap); break;
+	case 'Q': nv_Q(cap); break;
 	case 'U': nv_Undo(cap); break;
 	case 'R': cap->arg = 0; nv_Replace(cap); break;
 	case 'S': case 's': nv_subst(cap); break;
@@ -1807,7 +1826,8 @@ static void execute(Cmdarg *cap)
 	case 'z': nv_zet(cap); break;
 	case 23: nv_window(cap); break;
 	/* nv_clear(), and Neovim's default map: CTRL-L is :nohlsearch first */
-	case 12: if (!checkclearop(cap->oap) && !VIsual_active) no_hlsearch = 1; break;
+	/* and Neovim 0.13's clears the cursors (mcursor-clear) */
+	case 12: if (!checkclearop(cap->oap) && !VIsual_active) no_hlsearch = 1, mc_clear(); break;
 	case 'm': if (!checkclearop(cap->oap) && !setmark(cap->nchar)) clearopbeep(cap->oap); break;   /* nv_mark() */
 	case '\'': cap->arg = 1; nv_gomark(cap); break;
 	case '`': cap->arg = 0; nv_gomark(cap); break;

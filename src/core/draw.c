@@ -441,6 +441,33 @@ static unsigned char visual(Editor *e, Win *w, size_t l, size_t *from, size_t *t
 	return FACE_VISUAL;
 }
 
+/* The extra cursors (Buf.mc) on the line of bytes [ls, le], le its line
+   break, where one draws in the cell past the line's end (mcursor.lua's
+   display_win()); a buffer that only grows, to the most a line had */
+static size_t mc_line(const Buf *b, size_t ls, size_t le, const size_t **v)
+{
+	static size_t *on, cap;
+	const MCursor *a = (const MCursor *)b->mc.s;
+	size_t n = 0;
+	for (size_t i = 0; i < b->mc.n / sizeof *a; i++) {
+		if (a[i].at < ls || a[i].at > le) continue;
+		if (n == cap) {
+			size_t *p = realloc(on, (cap * 2 + 16) * sizeof *on);
+			if (!p) break;
+			on = p, cap = cap * 2 + 16;
+		}
+		on[n++] = a[i].at;
+	}
+	*v = on;
+	return n;
+}
+
+static int mc_on(const size_t *v, size_t n, size_t at)
+{
+	while (n--) if (v[n] == at) return 1;
+	return 0;
+}
+
 /* Line l from window row r: in rows of the text width with wrap (the top
    line from skipcol), else one row from leftcol.  rm: render-markdown draws
    the line (2), or only what its anti_conceal leaves on the cursor line,
@@ -476,6 +503,10 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	int flash = area && e->ks.yank.type;
 	size_t ms = 0, mz = 0;
 	int mh = keys_hl(e, w, l, 0, &ms, &mz);
+	/* the extra cursors in MCursor (CurSearch), over every other face
+	   (priority 4097) */
+	const size_t *mv;
+	size_t mn = mc_line(w->buf, ls, text_line_start(w->buf->text, l + 1) - 1, &mv);
 	/* conceal (win_line(): conceallevel=2): spans drawn as one character
 	   or none, but not on the current window's cursor line unless
 	   'concealcursor' has the mode (Org's "n", Davy's choice: entities stay
@@ -573,6 +604,7 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
 			unsigned char vis = (v >= from || (wide && v + 1 == from)) && v < to && (v < xf || v > xt) && !(flash && im) ? area : 0;
+			if (mn && mc_on(mv, mn, ls + i)) vis = FACE_CUR_SEARCH;
 			/* the span's character in its first byte's first cell.  The
 			   Org syntax conceals no double-width character (measured:
 			   test_core_conceal.py), so Neovim's fillers around a
@@ -648,6 +680,10 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 		/* CurSearch only for a match with a character on this line, so
 		   never on an empty one (get_search_match_hl(): measured) */
 		if (z && z->bg != FACE_VISUAL) z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;
+	}
+	if (mn && drawn == 1 && mc_on(mv, mn, ls + i)) {
+		Cell *z = eol_cell(g, w, r, vs - skip, tw, nw);
+		if (z) z->bg = FACE_CUR_SEARCH;
 	}
 	/* a code block's empty or short row: its background from the block's
 	   column (padding() pads it) */

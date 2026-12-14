@@ -73,6 +73,16 @@ int search_regcomp(const char *pat, int save, int use, int ic, const char **msg)
 	return re_compile(used, used_ic = ic_of(used, noscs, ic), msg);
 }
 
+/* set_last_search_pat() from setreg('/'), as Davy's <C-n> sets it: a
+   new pattern searches forward with no offset */
+void search_set(const char *pat)
+{
+	if (spats[RE_SEARCH].set && !strcmp(spats[RE_SEARCH].pat, pat)) return;
+	snprintf(spats[RE_SEARCH].pat, sizeof spats[RE_SEARCH].pat, "%s", pat);
+	spats[RE_SEARCH].set = 1, spats[RE_SEARCH].noscs = 0, last_idx = RE_SEARCH;
+	off.dir = '/', off.line = off.end = 0, off.off = 0;
+}
+
 /* mr_pattern compiled again as search_regcomp() did ('hlsearch' compiles
    its own while :s asks) */
 void search_recompile(void)

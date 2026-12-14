@@ -44,6 +44,8 @@ int  dec_cursor(void);
 int  lt(Pos a, Pos b);
 int  eq(Pos a, Pos b);
 Pos  cur(void);
+Pos  pos_at(size_t a);              /* byte a of the text, the last line for one past them */
+size_t pos_byte(Pos p);
 void setcur(Pos p);
 int virtual_active(void);
 void getvvcol(Pos p, long *start, long *end);
@@ -237,12 +239,30 @@ int normal_mappable(int drop);
 void normal_reset(void), ops_reset(void), edit_reset(void), motion_reset(void);
 extern int finish_op;
 extern int redo_busy;
+void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around a cascade */
+void search_set(const char *pat);   /* setreg('/') */
+
+/* multiple cursors (mc.c) */
+extern int mc_replay, mc_edit, mc_ran_reg;
+extern unsigned long reg_writes;
+long mc_n(void);
+void mc_Q(long count0);
+void mc_clear(void);
+void mc_restore(void);
+int  mc_jump(int fwd, long count);
+int  mc_next(void);
+void mc_typed(int k, int start);
+void mc_splice(size_t pos, size_t ndel, size_t nins);
+void mc_hold(int on);
+void mc_clock_edge(void);
+void keys_run(void);   /* keys.c: the keys stuffed, to their end, then out of Insert mode */
+void regs_keep(int how);   /* ops.c: a cascade's registers */
 extern int searchc_inclusive;
 
 /* ops.c: the '[ and '] marks, registers, recording */
 extern Pos b_op_start, b_op_end, b_op_start_orig;
 extern Reg *put_override;
-extern int reg_recording, reg_recorded;
+extern int reg_recording;
 int  swapchar(int op_type, Pos *pos);
 int  do_record(int c);
 int  do_execreg(int regname);

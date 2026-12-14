@@ -17,6 +17,7 @@
 #include "file.h"
 #include "grid.h"
 #include "keys.h"
+#include "str.h"
 
 enum { SCROLLOFF = 6 };   /* FEATURES.md 1; keys' :s c flag scrolls by it too */
 
@@ -50,6 +51,12 @@ typedef struct { size_t line, col; int set; } Mark;
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
 enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */
+
+/* An extra cursor: its byte offset, and an id that no other cursor had,
+   by which an undo group's entry finds it again, as Neovim's extmark undo
+   (kExtmarkSavePos) finds a mark: undo gives every cursor it finds the
+   place it had when the group began, redo the place it had at the undo */
+typedef struct { size_t at, id; } MCursor;
 
 typedef struct Buf {
 	Text *text;
@@ -91,6 +98,15 @@ typedef struct Buf {
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
 	int nchange;
+	unsigned long tick;        /* b:changedtick: one more at every edit */
+	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
+	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
+	   last cleared with the cursor's first, for gQ.  Every edit moves them
+	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   those it finds back where they were before it (MCursor); a reload or
+	   a buffer's unload drops them; the core draws them in CurSearch
+	   (hl-MCursor) */
+	Str mc, mclast;
 	struct Buf *next;          /* by number */
 } Buf;
 

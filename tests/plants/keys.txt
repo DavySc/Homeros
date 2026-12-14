@@ -159,7 +159,6 @@ keys: CTRL-Y does not scroll (test_keys_ex)~test TESTS=keys_ex~~src/keys/sub.c~i
 keys: Visual : leaves curswant to be set after the command (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~		update_curswant();¶		cmdline(':', "'<,'>");~		cmdline(':', "'<,'>");
 keys: <leader>uk does not turn the save kitten off (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~{ " uk", "Toggle kitten on save" }, ~
 keys: :KittenPaw does not play the kitten (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	case 9: kitten_paw(E); break;~	case 9: break;
-keys: a register Q replays is not flagged as executing, so on_yank and the kitten would show (test_keys_flash)~test TESTS=keys_flash~~src/keys/normal.c~if (!do_execreg(reg_recorded))~if (!do_execreg(reg_recorded) || (E->ks.executing = 0))
 keys: a pass through a group's join recurses, so a long group repeat grows the C stack (test_keys_ex)~test TESTS=keys_ex~~src/keys/regex.c~		case NOTHING: break;~		case NOTHING: return m(p->next, l, c);
 keys: the window's close leaves the c flag's question open (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~		if (sub_asking) E = e, sub_key(KEY_ESC), e->ks.pending = 0;   /* the question ends first, as Esc */¶~
 keys: the c flag's question goes on in another buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/sub.c~	if (b == asked) { loop(k); return; }~	if (b) { loop(k); return; }
@@ -289,9 +288,9 @@ keys: >> leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/o
 keys: u after p below a closed fold leaves the cursor below it (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~		u_save(W->line + 1, W->line + 1);¶~
 keys: foldOpenCursor() opens only a closed fold, not every fold the cursor is in (test_keys_ex)~test TESTS=keys_ex~~src/keys/buf.c~void fold_open_cursor(void) { if (W->fold) core_fold~void fold_open_cursor(void) { if (has_folding((long)W->line, NULL, NULL)) core_fold
 keys: an executed register's keys open folds as typed ones (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~	key_typed = 0;   /* an executed register's keys are not typed either */¶~
-keys: ]d takes a diagnostic past the last line on a line of its own~test TESTS=lsp_locs~~src/keys/normal.c~	Pos p = { l < nlines() ? l : nlines() - 1,~	Pos p = { l,
+keys: ]d takes a diagnostic past the last line on a line of its own~test TESTS=lsp_locs~~src/keys/buf.c~	Pos p = { l < nlines() ? l : nlines() - 1,~	Pos p = { l,
 keys: ]d lands on a line's NUL, not its last character (vim.diagnostic's extmark)~test TESTS=lsp_locs~~src/keys/normal.c~	if (p.col > len - 1) p.col~	if (p.col > len - 1 && 0) p.col
-keys: 2]d steps from where the last one landed, not its own column (opts.pos)~test TESTS=lsp_locs~~src/keys/normal.c~got = to, p = diag_raw(v[to].a);~got = to, p = diag_pos(v[to].a);
+keys: 2]d steps from where the last one landed, not its own column (opts.pos)~test TESTS=lsp_locs~~src/keys/normal.c~got = to, p = pos_at(v[to].a);~got = to, p = diag_pos(v[to].a);
 keys: ]d does not wrap past the end~test TESTS=lsp_locs~~src/keys/normal.c~int n, fwd = cap->arg == FORWARD, wrap = cap->nchar == 'd';~int n, fwd = cap->arg == FORWARD, wrap = 0;
 keys: [d takes the diagnostic with the lowest column~test TESTS=lsp_locs~~src/keys/normal.c~c = fwd ? d.col : -d.col;~c = d.col;
 keys: ]D and [D step to the next one, not the farthest~test TESTS=lsp_locs~~src/keys/normal.c~next_diag(v, n, p, fwd, wrap, !wrap)~next_diag(v, n, p, fwd, wrap, 0)
@@ -497,3 +496,17 @@ keys: SPC x x opens an empty list~test TESTS=lsp_locs~~src/keys/keys.c~	if (t.s)
 keys: the search highlight asks a float, which has no undo, for undo_seq() and crashes (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~B->undo ? undo_seq(B->undo) : 0~undo_seq(B->undo)
 keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats
 keys: a .bqn file indents by 4 (test_bqn)~test TESTS=bqn~~src/keys/motion.c~long sw(void) { return lisp() || is_ft(".bqn") ? 2 : 4; }~long sw(void) { return lisp() ? 2 : 4; }
+keys: multiple cursors: a typed edit does not run again at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		if (done != over) execute(j, atom, n);~		if (done != over && !done) execute(j, atom, n);
+keys: multiple cursors: <C-n> places no cursor at the word (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (mark_at(pos_byte(cur()), 0) < 0) add(pos_byte(cur()));~	(void)mark_at;
+keys: multiple cursors: a command that changed nothing (a case swap of blanks) runs again at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~mc_edit && B == ob && (B->tick != tick0 || reg_writes != writes0)~mc_edit && B == ob && (B->tick != tick0 || reg_writes != writes0 || 1)
+keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~	B->tick++;            /* its changed_lines()~	(void)0;            /* its changed_lines()
+keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~		if (t > 0) mc_splice(~		if (t < 0) mc_splice(
+keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!edit && ins && B == ob) sync(pos_byte(cur()));~
+keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	sync(pos_byte(cur()));¶	Sandbox s;~	Sandbox s;
+keys: multiple cursors: the cursors left on one place stay two (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	size_t p = pos_byte(cur());¶	dedupe(&p);~	size_t p = pos_byte(cur());
+keys: multiple cursors: CTRL-L keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	B->mc.n = 0;¶	over = 0;~	over = 0;
+keys: multiple cursors: ]C after CTRL-L steps to the primary's place then out of their order on the lines (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (k) qsort(p, (size_t)k, sizeof *p, byte_cmp);~	if (!k) qsort(p, (size_t)k, sizeof *p, byte_cmp);
+keys: multiple cursors: a replay starts from the registers the replay before it left (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	regs_keep(2);¶	stuff(k, n);~	stuff(k, n);
+keys: multiple cursors: of two cursors an edit puts on one place the later on the lines stays (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~|| mark_at(at()[i].at, 0) != i) del(i--);~|| mark_at(at()[i].at, i + 1) >= 0) del(i--);
+keys: multiple cursors: a cursor a replay moves goes after those at its new place (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	while (j < n && at()[j].at < c.at) j++;~	while (j < n && at()[j].at <= c.at) j++;
+keys: multiple cursors: the cursors run in the marktree's order, not as they were placed (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~at()[i].id > done && (j < 0 || at()[i].id < at()[j].id)) j = i;~at()[i].id > done && j < 0) j = i;

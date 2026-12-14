@@ -23,4 +23,12 @@ int    text_has(const Text *t, size_t pos, const char *s, size_t n);
 size_t text_lines(const Text *t);                 /* number of '\n' */
 size_t text_line_start(const Text *t, size_t l);  /* l <= text_lines(); else text_len */
 size_t text_line_of(const Text *t, size_t pos);   /* number of '\n' before pos */
+/* Where position at goes when bytes [pos, pos + ndel) become nins others,
+   as Neovim's marktree_splice() moves an extmark: one in the replaced
+   bytes (or at pos) goes to pos, or past the new bytes with right
+   gravity (text put in at it goes before it) */
+static inline size_t text_follow(size_t at, int right, size_t pos, size_t ndel, size_t nins)
+{
+	return at > pos + ndel ? at - ndel + nins : at < pos ? at : right ? pos + nins : pos;
+}
 #endif
