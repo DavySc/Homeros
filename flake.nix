@@ -11,21 +11,21 @@
 
       # The code and src/image/build.mk target Debian's libstb-dev, whose
       # stb_image_resize.h is v1; nixpkgs' stb ships only stb_image_resize2.h
-      # (a different API).  Same header, fetched from stb's deprecated/ directory.
+      # (a different API).  Both headers from one stb commit, v1 from deprecated/.
+      raw = f: hash: pkgs.fetchurl {
+        url = "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/${f}";
+        inherit hash;
+      };
       stb = pkgs.runCommand "stb-v1" { } ''
         mkdir $out
-        cp ${pkgs.stb}/include/stb/stb_image.h $out/
-        cp ${
-          pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/deprecated/stb_image_resize.h";
-            hash = "sha256-ag51rbq7SN+QMcLjnM2XQ3uyJv4x59SgHHv3ChjTLsY=";
-          }
-        } $out/stb_image_resize.h
+        cp ${raw "stb_image.h" "sha256-38Kq3aYpX2f2d1h3c/JeW/jIrUJ+0Nt8UYUlyR5y4CA="} $out/stb_image.h
+        cp ${raw "deprecated/stb_image_resize.h" "sha256-ag51rbq7SN+QMcLjnM2XQ3uyJv4x59SgHHv3ChjTLsY="} $out/stb_image_resize.h
       '';
 
       # The Makefile names /bin/bash and /usr/include/{stb,nanosvg}, which NixOS
       # lacks.  It also runs `nix build` itself (ghostty, zig, grammars), so the
-      # editor cannot be a sandboxed derivation: build it in the checkout.
+      # editor cannot be a sandboxed derivation: build it in the checkout.  Those
+      # .nix files fetch nixpkgs-unstable as it is on the day, not this lock.
       homeros-make = pkgs.writeShellScriptBin "homeros-make" ''
         exec make SHELL=${pkgs.bash}/bin/bash STB=${stb} NSVG=${pkgs.nanosvg}/include/nanosvg "$@"
       '';
@@ -36,6 +36,7 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           homeros-make
+          clang-tools # clangd and clang-format, which C and C++ files start
           pkg-config
           openssl
           freetype
