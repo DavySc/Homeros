@@ -25,7 +25,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
 | 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
 | 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
-| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
+| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, BQN, Org and Zig |
 | 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
 | 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
 | 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
@@ -55,6 +55,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |
 | Rust | built | colours, folds, rust-analyzer |
+| BQN | partial | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2; no glyph input, REPL session or glyph help yet (F5.7) |
 | Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->
 
