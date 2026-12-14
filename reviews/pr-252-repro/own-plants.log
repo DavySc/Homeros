@@ -1,0 +1,52 @@
+NOT CAUGHT    own: an old process's output is not dropped (test_racket)
+NOT CAUGHT    own: the exit leaves the process number (test_racket)
+NOT CAUGHT    own: the exit leaves commands outstanding (test_racket)
+NOT CAUGHT    own: the exit keeps skip (test_racket)
+NOT CAUGHT    own: the exit keeps half a record (test_racket)
+NOT CAUGHT    own: the exit message names no program (test_racket)
+NOT CAUGHT    own: a new process keeps the old counts (test_racket)
+NOT CAUGHT    own: a new process keeps the old record (test_racket)
+NOT CAUGHT    own: the error is drawn in every file of the language (test_racket)
+caught        own: the error stays drawn after the file changes (test_racket): tests/test_racket.c:131: CHECK(fc[0] != FACE_DIAG_UNDER_ERROR) failed
+NOT CAUGHT    own: a failed spawn says nothing (test_racket)
+NOT CAUGHT    own: SPC r in another buffer is taken (test_racket)
+caught        own: SPC r without interactions says nothing (test_racket): tests/test_racket.c:33: CHECK(repl_interactions(&e) == -1 && strstr(e.msg, "F5")) failed
+caught        own: Ctrl-C with nothing running is taken (test_racket): tests/test_racket.c:68: CHECK(!repl_key(&e, KEY_CTRL_C)) failed
+NOT CAUGHT    own: Enter in Normal mode off a location is taken (test_racket)
+BUILD FAILS   own: Enter before the input is sent (test_racket): /tmp/tmpmjnsjqom/repl.c: In function ‘repl_key’:
+NOT CAUGHT    own: Enter with no process is taken (test_racket)
+NOT CAUGHT    own: a failed send says nothing (test_racket)
+NOT CAUGHT    own: F5 in the interactions runs nothing (test_racket)
+NOT CAUGHT    own: the Run keeps the last Run's locations (test_racket)
+caught        own: the Run keeps the last error drawn (test_racket): tests/test_racket.c:144: CHECK(uf[i] != FACE_DIAG_UNDER_ERROR) failed
+caught        own: the Run keeps the interactions' text (test_racket): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        own: the interactions count as unsaved (test_racket): tests/test_racket.c:83: CHECK(!core_modified(ibuf())) failed
+NOT CAUGHT    own: a location with a negative span is kept (test_racket)
+NOT CAUGHT    own: a location on line 0 is kept (test_racket)
+NOT CAUGHT    own: the second location is drawn, not the first (test_racket)
+NOT CAUGHT    own: Enter opens the location in the interactions' window (test_racket)
+NOT CAUGHT    own: the Run does not write the file (test_racket)
+NOT CAUGHT    own: the second session's process is told as the first's (test_racket)
+caught        own: an old process's output is not dropped (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        own: the exit leaves the process number (test_bqn): ==29475==ERROR: AddressSanitizer: negative-size-param: (size=-107)
+NOT CAUGHT    own: the exit leaves commands outstanding (test_bqn)
+NOT CAUGHT    own: the exit keeps skip (test_bqn)
+NOT CAUGHT    own: the exit keeps half a record (test_bqn)
+caught        own: the exit message names no program (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+caught        own: a new process keeps the old counts (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+NOT CAUGHT    own: a new process keeps the old record (test_bqn)
+NOT CAUGHT    own: the error is drawn in every file of the language (test_bqn)
+NOT CAUGHT    own: a failed spawn says nothing (test_bqn)
+NOT CAUGHT    own: SPC r in another buffer is taken (test_bqn)
+NOT CAUGHT    own: Enter in Normal mode off a location is taken (test_bqn)
+NOT CAUGHT    own: Enter before the input is sent (test_bqn)
+NOT CAUGHT    own: Enter with no process is taken (test_bqn)
+NOT CAUGHT    own: a failed send says nothing (test_bqn)
+caught        own: F5 in the interactions runs nothing (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+NOT CAUGHT    own: the Run keeps the last Run's locations (test_bqn)
+NOT CAUGHT    own: a location with a negative span is kept (test_bqn)
+NOT CAUGHT    own: a location on line 0 is kept (test_bqn)
+caught        own: the second location is drawn, not the first (test_bqn): tests/test_bqn.c:79: CHECK((fc[i] == FACE_DIAG_UNDER_ERROR) == (i == 9)) failed
+caught        own: Enter opens the location in the interactions' window (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
+NOT CAUGHT    own: the Run does not write the file (test_bqn)
+caught        own: the second session's process is told as the first's (test_bqn): tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
