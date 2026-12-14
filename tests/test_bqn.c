@@ -109,6 +109,9 @@ int main(void)
 	CHECK(!core_buf_edit(&e, ib, text_len(ib->text) - 1, 0, "a\n10×a", strlen("a\n10×a")));
 	type("GA\n");
 	until("1\na\n10×a\n10\n   \n");   /* Esc took the prompt's blanks */
+	/* the keymap types glyphs here too: \= is × */
+	type("a\\=3\n");
+	until("   a×3\n3\n   \n");
 	keys_input(&e, 0x1b, 0);
 	CHECK(!core_win_goto(&e, 'k', 1) && e.buf == bad);
 	CHECK(!core_edit_file(&e, "t.bqn", 0));

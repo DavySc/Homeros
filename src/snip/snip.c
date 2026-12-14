@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include "bqn.h"
 #include "core.h"
 #include "loop.h"
 #include "lsp.h"
@@ -1117,9 +1118,9 @@ static const char *const lean[][2] = {
 };
 /* lmap: each abbreviation is one key, and a key the table lacks ends the
    one typed, its '\\' staying, as Vim's lmap inserts what it waited on */
-typedef struct { const char *ext; const char *const (*ab)[2]; int n, lmap; } Kind;
+typedef struct { const char *const (*ab)[2]; int n, lmap; } Kind;
 static const Kind kinds[] = {
-	{ ".lean", lean, sizeof lean / sizeof *lean, 0 }, { ".bqn", bqn, sizeof bqn / sizeof *bqn, 1 },
+	{ lean, sizeof lean / sizeof *lean, 0 }, { bqn, sizeof bqn / sizeof *bqn, 1 },
 };
 enum { KMAX = 32, NT = 4 };   /* KMAX: past the longest abbreviation (25) */
 typedef struct { const Buf *b; size_t o, n; int fin; } Abbr;
@@ -1129,9 +1130,8 @@ static int nt, busy;   /* busy: replace() writes (its '\' starts none: doNotTrac
 /* b's abbreviations, NULL for none */
 static const Kind *kind(const Buf *b)
 {
-	for (size_t i = 0; i < sizeof kinds / sizeof *kinds; i++)
-		if (ext(b, kinds[i].ext)) return &kinds[i];
-	return NULL;
+	/* BQN's session too: glyphs are typed there as often as in a file */
+	return ext(b, ".lean") ? &kinds[0] : bqn_buf(b) ? &kinds[1] : NULL;
 }
 
 /* findSymbolsByAbbreviationPrefix: how many of b's abbreviations start
