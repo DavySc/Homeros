@@ -46,7 +46,7 @@ org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
 rust | built | Rust | | colours, folds, rust-analyzer
-bqn | partial | BQN | | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode, F5 and its session in CBQN (P25); no glyph help or F5 on Visual lines yet (F5.7)
+bqn | partial | BQN | | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode, F5 and its session in CBQN (P25), K's glyph help and SPC i g's picker; no F5 on Visual lines yet (F5.7)
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]

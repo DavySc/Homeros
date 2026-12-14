@@ -4,10 +4,16 @@
 # (repl.h), which writes the file, starts CBQN (bqn.c) from the editor's
 # loop and shows its output in a window below; Enter there evaluates in
 # the file's scope; an error's location opens the file there; SPC r hides
-# and shows the session.
+# and shows the session.  K shows a glyph's page (BQN's help/*.md) and
+# SPC i g picks a glyph by its name (Beacon's toolbar).
 $ printf 'a←6×7\n•Show a+1\nF←{𝕩+"a"}\n' > a.bqn
 start a.bqn
 see NORMAL
+keys f×K
+see Times (`×`)
+keys <Esc>0<Space>igtranspose<CR>
+see ⍉a←6
+keys <Esc>x
 keys <F5>
 see 43
 see (function block)

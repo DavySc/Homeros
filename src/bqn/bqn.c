@@ -9,12 +9,17 @@
    with REPL_INTERRUPT, and its input is a pipe here); the next Run starts
    another. */
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "repl.h"
+#include "bqn.h"
+#include "keys.h"
+#include "tools.h"
 #include "core.h"
 #include "loop.h"
 #include "match.h"
 #include "syntax.h"
+#include "text.h"
 #include "uni.h"
 
 #define B bqn_repl
@@ -33,6 +38,8 @@ static int is(const Buf *b)
 	const char *f = b->path ? syntax_filetype(b->path, NULL) : NULL;
 	return f && !strcmp(f, "bqn");
 }
+
+int bqn_buf(const Buf *b) { return is(b) || (B.nr && B.nr == b->nr); }
 
 static void flush(void)
 {
@@ -168,4 +175,44 @@ static int eval(Repl *x, const char *t, size_t n)
 
 static int brk(Repl *x) { proc_kill(x->proc); return 1; }
 
-Repl bqn_repl = { "BQN", is, start, run, eval, brk, out, .proc = -1, .pr = SIZE_MAX };
+/* K: BQN's own help for the glyph under the cursor, in a float, as
+   Beacon's glyph docs */
+static const char *const pages[][3] = {
+#include "help.h"
+};
+
+static int help(Editor *e)
+{
+	char c[5];
+	size_t at = text_line_start(e->buf->text, e->win->line) + e->win->col, n = text_read(e->buf->text, at, c, 4);
+	c[n ? uni_len((const unsigned char *)c, n, 0) : 0] = 0;
+	for (size_t i = 0; *c && i < sizeof pages / sizeof *pages; i++)
+		if (strstr(pages[i][0], c)) { core_float(e, pages[i][2], strlen(pages[i][2]), 1, NULL); return 1; }
+	core_msg(e, "BQN: no help for %s", *c == '\n' ? "a line's end" : c);
+	return 1;
+}
+
+/* the picker's lines: a glyph, its page's name */
+static char row[128][64];
+static const char *item[128];
+static int nitem;
+
+static void chosen(Editor *e, int i)
+{
+	const unsigned char *g = (const unsigned char *)row[i];
+	keys_feed(e, 'i', 0);
+	keys_feed(e, (int)uni_cp(g, strlen(row[i]), 0), 0);
+}
+
+int bqn_glyphs(Editor *e)
+{
+	if (!nitem)
+		for (size_t i = 0; i < sizeof pages / sizeof *pages; i++)
+			for (const char *g = pages[i][0]; *g && nitem < (int)(sizeof row / sizeof *row); g += uni_len((const unsigned char *)g, strlen(g), 0), nitem++) {
+				snprintf(row[nitem], sizeof *row, "%.*s  %s", (int)uni_len((const unsigned char *)g, strlen(g), 0), g, pages[i][1]);
+				item[nitem] = row[nitem];
+			}
+	return tools_select(e, "BQN glyphs", item, nitem, chosen);
+}
+
+Repl bqn_repl = { "BQN", is, start, run, eval, brk, out, help, .proc = -1, .pr = SIZE_MAX };

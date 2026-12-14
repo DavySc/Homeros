@@ -12,6 +12,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "bqn.h"
 #include "debug.h"
 #include "git.h"
 #include "k.h"
@@ -141,7 +142,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
-	{ " i", "+insert" }, { " is", "Snippet" },
+	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
@@ -167,7 +168,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4)
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4) && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -597,6 +598,7 @@ static int map(Editor *e, int k)
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
+		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"

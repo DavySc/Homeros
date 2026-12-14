@@ -18,5 +18,12 @@ bqn: a line typed while one runs goes to CBQN at once (test_bqn)~test TESTS=bqn~
 bqn: a waiting line is never sent (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */¶		else next();~		if (++B.done == B.sent) str_add(&put, "   ", 3);   /* the prompt, ours */
 bqn: no mark after a command, so its end is never seen (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~ || proc_write(B.proc, MARK "\n", strlen(MARK "\n")))~)
 bqn: the prompt after a mark is kept, three blanks before the next output (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		drop = 0, pre = 3, B.rec.n = 0;~		drop = 0, pre = 0, B.rec.n = 0;
+bqn: K finds no page (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~		if (strstr(pages[i][0], c)) {~		if (!strcmp(pages[i][0], c + 1)) {
+bqn: K looks up more than the character under the cursor (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	c[n ? uni_len((const unsigned char *)c, n, 0) : 0] = 0;~	c[n] = 0;
+bqn: K on 𝕏 finds no page, only on 𝕩 (test_bqn)~test TESTS=bqn~~src/bqn/help.h~{ "𝕩𝕏", ~{ "𝕩", 
+repl: K in Insert mode shows help (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	if (key == 'K') return e->mode == MODE_NORMAL && s->help && s->help(e);~	if (key == 'K') return s->help && s->help(e);
+bqn: the glyph picker lists the first page's glyphs only (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	if (!nitem)¶		for (size_t i = 0; i < sizeof pages / sizeof *pages; i++)~	if (!nitem)¶		for (size_t i = 0; i < sizeof pages / sizeof *pages && !nitem; i++)
+bqn: the glyph picker's choice replaces the character under the cursor (test_bqn)~test TESTS=bqn~~src/bqn/bqn.c~	keys_feed(e, 'i', 0);~	keys_feed(e, 's', 0);
+keys: SPC i g opens the glyph picker in any file (test_bqn)~test TESTS=bqn~~src/keys/keys.c~ && (strcmp(m, " ig") || bqn_buf(E->buf))~
 bqn: a write CBQN no longer reads goes on to copy a negative size (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~		return -1;¶	}¶	memmove~	}¶	memmove
 bqn: a write CBQN no longer reads is not said (test_bqn_pipe)~test TESTS=bqn_pipe~~src/bqn/bqn.c~	return B.sent++ == B.done ? next() : 0;~	return B.sent++ == B.done ? next() * 0 : 0;
