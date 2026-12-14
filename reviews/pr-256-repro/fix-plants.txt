@@ -1,0 +1,4 @@
+fx1 a .bqn file starts no abbreviation~test TESTS=bqn_keys~~src/snip/snip.c~: bqn_buf(b) ? &kinds[1] : NULL;~: 0 ? &kinds[1] : NULL;
+fx2 a .lean file takes BQN's table~test TESTS=snip_abbrev~~src/snip/snip.c~ext(b, ".lean") ? &kinds[0]~ext(b, ".lean") ? &kinds[1]
+fx3 a .bqn buffer takes Lean's table~test TESTS=bqn_keys~~src/snip/snip.c~bqn_buf(b) ? &kinds[1]~bqn_buf(b) ? &kinds[0]
+fx4 the session takes Lean's table~test TESTS=bqn~~src/snip/snip.c~bqn_buf(b) ? &kinds[1]~bqn_buf(b) ? &kinds[0]
