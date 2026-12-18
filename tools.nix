@@ -2,7 +2,7 @@
 # fonts are not here: nix's libraries need a newer glibc than the system
 # compiler links (packages 7 and 12, measured), so CI installs them, and the
 # fonts the font tests pin, from apt.
-let pkgs = import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {};
+let pkgs = import ./nixpkgs.nix;
 in {
   tools = pkgs.buildEnv {
     name = "homeros-tools";

@@ -6,7 +6,7 @@
 # compiler links it) by default, x86_64-windows-gnu for the Windows build.  The packages come from GitHub, or from
 # cache.nixos.org where nixpkgs' turbo-unwrapped already fetched them,
 # because the cloud sessions cannot reach ghostty.org or codeberg.org.
-{ pkgs ? import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {},
+{ pkgs ? import ../../nixpkgs.nix,
   target ? "x86_64-linux-gnu.2.17" }:
 let
   flags = "-Demit-lib-vt -Doptimize=ReleaseFast -Dcpu=baseline";   # the windows job (check.yml) reads this line
