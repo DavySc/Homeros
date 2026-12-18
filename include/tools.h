@@ -59,8 +59,8 @@ void tools_dash(struct Editor *e, long long start_ns);
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
 /* SPC m and its key (m build, g configure, b build type, r run, d debug,
-   t target; F5 with no debugging session is SPC m d, Visual Studio's F5)
-   in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
+   t target, T test; F5 with no debugging session is SPC m d, Visual
+   Studio's F5) in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
    lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
    (or none; configuring first without build/CMakeCache.txt), configure
    (cmake -S . -B build with the build type and compile_commands.json, -G
@@ -79,7 +79,16 @@ int  tools_make(struct Editor *e, const char *cmd);
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
    warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
    and m d write it first, m r runs it in its directory, m d debugs it.
-   0 ok, -1 msg set. */
+   In a C# buffer the same keys and words drive the dotnet CLI on Visual
+   Studio's solution, the nearest directory above with a .slnx or .sln
+   (else with a .csproj, a project alone): build, clean and test with -c
+   and the configuration (test with the rest of cmd its arguments),
+   configure is dotnet restore, type picks Debug or Release, target the
+   startup project (the solution's projects whose OutputType, any case, is
+   Exe or WinExe, or with none whose SDK is Web or Worker; not tests), a
+   root holding both a CMakeLists.txt and a solution keeping one of each,
+   run builds, then dotnet run --no-build of it in its directory, debug
+   says there is no C# debugger yet.  0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */

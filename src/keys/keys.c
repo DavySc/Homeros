@@ -144,8 +144,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
-	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
-	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
+	{ " m", "+build" }, { " ma", "C++: alternate source/header" }, { " mb", "select build type" }, { " md", "debug" },
+	{ " mg", "configure" }, { " mm", "build" }, { " mr", "run" }, { " mt", "select target" }, { " mT", "run tests" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -168,7 +168,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4) && (strcmp(m, " ig") || bqn_buf(E->buf))
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() >= 4) && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
