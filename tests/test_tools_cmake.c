@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.2 F5.7 */
+/* requirements (design/FEATURES.md): F5.2 F5.8 */
 /* SPC m m, m g, m b and :CMake (tools.h): each step of
    tests/test_tools_cmake.txt runs what Davy's my-nvim runs there (recorded
    by tests/test_tools_cmake.lua), in the same directory, through stand-ins

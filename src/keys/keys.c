@@ -12,13 +12,14 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "bqn.h"
 #include "debug.h"
 #include "git.h"
 #include "k.h"
 #include "kitten.h"
 #include "loop.h"
 #include "snip.h"
-#include "racket.h"
+#include "repl.h"
 #include "sql.h"
 #include "str.h"
 #include "tools.h"
@@ -141,7 +142,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
-	{ " i", "+insert" }, { " is", "Snippet" },
+	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+build" }, { " ma", "C++: alternate source/header" }, { " mb", "select build type" }, { " md", "debug" },
 	{ " mg", "configure" }, { " mm", "build" }, { " mr", "run" }, { " mt", "select target" }, { " mT", "run tests" },
@@ -167,7 +168,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
    snippet around the area (package 19's, agreed), and its group */
 static int usable(const char *m)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() >= 4)   /* C, C++ and C# */
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() >= 4) && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -597,6 +598,7 @@ static int map(Editor *e, int k)
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
+		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
@@ -631,7 +633,7 @@ static int map(Editor *e, int k)
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
-		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
+		case 'r': if (repl_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -678,7 +680,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || repl_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */
@@ -715,8 +717,10 @@ void keys_feed(Editor *e, int k, int pending)
 	if (reg_recording) record_key(k);
 	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
-	key(k, pending || rb1.n || rb2.n || tb.n);
-	while (next(&k)) key(k, pending || rb1.n || rb2.n || tb.n);
+	/* around each key, typed or stuffed (a repeat, a macro): Lean's
+	   abbreviations (snip.h), which may change the text between keys */
+	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);
+	while (next(&k));
 	if (B == op_buf) opmarks(0);   /* not into a buffer the key went to */
 	visual_sync();
 	E->ks.pending = E->mode == MODE_CMDLINE || sub_asking || (E->mode != MODE_INSERT && normal_pending());

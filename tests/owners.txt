@@ -48,3 +48,6 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# a language's session (repl.h): Enter in the interactions breaks the line
+# and sends what follows the last prompt; Racket's and BQN's share it
+repl-session | \bkeys_feed\(\w+,\s*KEY_ENTER | src/repl/*

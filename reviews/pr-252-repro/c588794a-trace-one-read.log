@@ -1,0 +1,40 @@
+SEND r←•ReBQN{repl⇐"loose"} ⋄ ⟨"/tmp/bqn3HMR0S/","t.bqn",⟨⟩⟩ R •FChars "/tmp/bqn3HMR0S/t.bqn"
+
+OUT sent 1 done 0 skip 1 part 0 []
+OUT sent 1 done 0 skip 1 part 0 [   ]
+OUT sent 1 done 0 skip 0 part 0 [3
+90
+   ]
+SEND R "a×k"
+
+OUT sent 2 done 1 skip 0 part 0 [90
+   ]
+SEND R "≠""q""""x"""
+
+OUT sent 3 done 2 skip 0 part 0 [3
+   ]
+SEND r←•ReBQN{repl⇐"loose"} ⋄ ⟨"/tmp/bqn3HMR0S/","e.bqn",⟨⟩⟩ R •FChars "/tmp/bqn3HMR0S/e.bqn"
+
+OUT sent 1 done 0 skip 1 part 0 []
+OUT sent 1 done 0 skip 1 part 0 [   Error: 𝕨+𝕩: Unexpected argument types
+/tmp/bqn3HMR0S/e.bqn:2:
+  F←{𝕩+"a"}
+      ^
+/tmp/bqn3HMR0S/e.bqn:3:
+  F "b"
+  ^
+at r←•ReBQN{repl⇐"loose"} ⋄ ⟨"/tmp/bqn3HMR0S/","e.bqn",⟨⟩⟩ R •FChars "/tmp/bqn3HMR0S/e.bqn"
+                                                           ^
+   ]
+interactions: [   Error: 𝕨+𝕩: Unexpected argument types
+/tmp/bqn3HMR0S/e.bqn:2:
+  F←{𝕩+"a"}
+      ^
+/tmp/bqn3HMR0S/e.bqn:3:
+  F "b"
+  ^
+], wanted the end [  F "b"
+  ^
+   
+]
+tests/session.h:52: CHECK(!"the interactions never ended as expected") failed
