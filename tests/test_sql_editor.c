@@ -363,10 +363,10 @@ int main(void)
 	Buf *pq = e.buf;
 	CHECK((core_goto(&e, 2, 8), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPLACE FUNCTION public.hkf(x integer)") && strstr(text_of(e.buf), "select x\n+ 1"));   /* the server's CRLF as a file's lines */
+	CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR REPLACE FUNCTION public.hkf(x integer)") == text_of(e.buf) && strstr(text_of(e.buf), "select x\n+ 1"));   /* the server's CRLF as a file's lines */
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 20), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_path = \"$user\", public;\nCREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 3, 7), *e.msg = 0, sql_def(&e) == 1));   /* the server's error */
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
 	CHECK(e.buf == pq && strstr(e.msg, "dotted names"));
@@ -375,11 +375,16 @@ int main(void)
 	CHECK(SET("create table if not exists public.hkt (other int);\nset search_path = \"S x\";\ncreate table if not exists hkt (wh int);\ncreate or replace view hkb as select wh from hkt;\ncreate or replace view hkw as select 2 as two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));
 	CHECK((core_goto(&e, 4, 23), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "SET search_path = \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "SELECT set_config('search_path', '\"S x\"', false);\nCREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	CHECK(strstr(f5("pg/hkw2.sql", "select to_regclass('public.hkw') is null as ok\n"), one("ok", "t")) && !sql_disconnect(&e) && !core_buf_goto(&e, pq->nr));
 	CHECK(SET("select 1 from \"S x\".hkb\n") && (core_goto(&e, 0, 22), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(strstr(e.buf->path, "pg/S x.hkb.sql") && !strncmp(text_of(e.buf), "SET search_path = \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkb AS\n SELECT wh\n", 61) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	CHECK(strstr(e.buf->path, "pg/S x.hkb.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"S x\"', false);\nCREATE OR REPLACE VIEW \"S x\".hkb AS\n SELECT wh\n") == text_of(e.buf) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	/* an empty path (pg_dump's own first line sets one) taken back as it was:
+	   SET cannot say it */
+	CHECK(!core_buf_goto(&e, pq->nr) && SET("create or replace view public.hke as select 3 as three;\nset search_path = '';\nselect 1 from public.hke\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && (core_goto(&e, 2, 22), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.buf->path, "pg/public.hke.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"\"', false);\nCREATE OR REPLACE VIEW public.hke") == text_of(e.buf) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e) && !core_buf_goto(&e, pq->nr));
 	/* Enter on an F5 error after a gd: the query's place still */
 	CHECK(!core_buf_goto(&e, pq->nr) && SET("select nope;\nselect 1 from public.hkv\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 8)"));
 	CHECK((core_goto(&e, 1, 15), *e.msg = 0, sql_def(&e) == 1));

@@ -1152,7 +1152,7 @@ static int help(Editor *e, Sess *s)
 int sql_def(Editor *e)
 {
 	static const char *const ms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
-	static const char *const pg = "select current_setting('search_path') as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
+	static const char *const pg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
 		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
 	E = e;
 	Buf *b = e->buf;
@@ -1172,10 +1172,10 @@ static size_t token(TsqlRd *r, size_t p, size_t *e, int *k)
 	return p;
 }
 
-/* gd's answer, in raw (its database, then its definition): the
-   definition in a buffer of its own beside the query, named for the
-   object, on the query's connection and, as SSMS's Modify, USE its
-   database first and CREATE OR ALTER (Postgres's own text is CREATE OR
+/* gd's answer, in raw (its database or search path, then its
+   definition): the definition in a buffer of its own beside the query,
+   named for the object, on the query's connection and, as SSMS's Modify,
+   that place first and CREATE OR ALTER (Postgres's own text is CREATE OR
    REPLACE already, the view's schema named) */
 static void opendef(Sess *s)
 {
@@ -1208,8 +1208,9 @@ static void opendef(Sess *s)
 	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
 	int alter = k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
-	   view's or BEGIN ATOMIC body names its tables as the query's session saw them) */
-	int oom = !t || str_addf(&w, s->spec.pg ? "SET search_path = %s;\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
+	   view's or BEGIN ATOMIC body names its tables as the query's session saw
+	   them); set_config takes any path back, SET none that is empty */
+	int oom = !t || str_addf(&w, s->spec.pg ? "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
 	if (!oom) core_buf_fill(E, E->buf, w.s, w.n, 0);
 	text_free(t), str_free(&w);
 	if (oom) { core_msg(E, "sql: out of memory"); return; }
