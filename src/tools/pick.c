@@ -32,7 +32,7 @@
 typedef struct {
 	size_t text, tlen, file, flen;
 	long line, col;            /* 1-based line, 0-based byte column; line 0: none */
-	int buf;
+	int buf;                   /* the buffer it stands for; PICK_SQL: its dot's face, -1 a heading, -2 shown only to a prompt */
 	int recent;                /* from the recent source: frecency seeds from its mtime */
 	double score;
 	double frecency;           /* -1: not looked up yet */
