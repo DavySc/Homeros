@@ -10,6 +10,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/stat.h>
+#include <time.h>
 #include "sql.h"
 #include "core.h"
 #include "file.h"
@@ -27,7 +28,7 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: the dialect only (sql_dialect) */
+typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare, color; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: the dialect only (sql_dialect); color: COLOR's */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
@@ -662,6 +663,19 @@ static const char *known(const char *n, size_t len)
 	return NULL;
 }
 
+/* color= on a line: the status line's connection on a mode pill's face, a
+   dot of its colour in the picker (SSMS's custom colour for a connection);
+   none 0 */
+static const struct { const char *name; int pill, dot; } COLOR[] = {
+	{ "", 0, 0 }, { "red", FACE_MODE_REPLACE, FACE_MODE_REPLACE_FG }, { "peach", FACE_MODE_COMMAND, FACE_MODE_COMMAND_FG },
+	{ "green", FACE_MODE_INSERT, FACE_MODE_INSERT_FG }, { "blue", FACE_MODE_NORMAL, FACE_MODE_NORMAL_FG }, { "mauve", FACE_MODE_VISUAL, FACE_MODE_VISUAL_FG },
+};
+static int color(const char *w)   /* w's index in COLOR, -1 none of them */
+{
+	for (int i = 1; i < (int)(sizeof COLOR / sizeof *COLOR); i++) if (!strcmp(w, COLOR[i].name)) return i;
+	return -1;
+}
+
 static int lookup(const char *name, const char *path, Spec *o, Str *all)
 {
 	char f[4096], l[1024], want[NAME] = "", *db = NULL;
@@ -684,12 +698,20 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 		/* a name no line has is a SQL Server's host, on the Windows login,
 		   alone: SSMS's Connect with Server name only (Davy, 2026-12-02) */
 		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -%s", (int)wn, want, (int)wn, want, tr || ((kh = known(want, wn)) && *kh == 'T') ? " trust" : "") > 0)) {
-			char a[5][256] = {{0}}, x[256] = "", pass[256] = "", *pw = l;
+			char a[5][256] = {{0}}, x[2][256] = {""}, pass[256] = "", *pw = l, *g = l + strspn(l, " \t");
+			if (all && !strncmp(g, "# group ", 8)) {   /* the picker's heading for the lines below it */
+				g += 8 + strspn(g + 8, " \t");
+				for (size_t n = strlen(g); n && match_space(g[n - 1]);) g[--n] = 0;
+				if (*g && (str_add(all, "g", 1) || str_add(all, g, strlen(g) + 1))) break;
+				continue;
+			}
 			/* pass= comes last and takes the rest of the line, spaces too
 			   (Davy's password has them), but not a Windows editor's CR */
 			while ((pw = strstr(pw + 1, "pass=")) && !match_space(pw[-1]));
 			if (pw) pw[strcspn(pw, "\r\n")] = 0, snprintf(pass, sizeof pass, "%s", pw + 5), *pw = 0;
-			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x);
+			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x[0], x[1]);
+			int tr1 = !strcmp(x[0], "trust") || !strcmp(x[1], "trust"), co = 0;   /* trust and color= after the database, in any order */
+			for (int i = 0; i < 2 && !co; i++) co = strncmp(x[i], "color=", 6) ? 0 : color(x[i] + 6);
 			if (k < 3 || a[0][0] == '#') continue;
 			if (round == 0 && !*name && !strcmp(a[0], "dir")) {   /* "dir folder name": the folder may hold spaces */
 				char t[4096], d[PATH_MAX], *fs = l + strspn(l, " 	") + 3, *fe = fs + strlen(fs), *nm;
@@ -705,8 +727,9 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				size_t n = strlen(d);
 				if (path && n > best && !strncmp(path, d, n) && (sep(path[n]) || sep(d[n - 1]))) best = n, snprintf(want, sizeof want, "%s", a[2]);
 			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2"))) {
-				if (all) {
-					if (str_add(all, a[0], strlen(a[0]) + 1)) break;
+				if (all) {   /* its colour, its name; its kind, a password it lacks, its host */
+					if (str_addf(all, "%c%s", '0' + (co > 0 ? co : 0), a[0]) || str_add(all, "", 1)
+					    || str_addf(all, "%c%c%s", a[1][0], !*pass && a[1][0] == 'm' && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
 					continue;
 				}
 				*o = (Spec){ .pg = a[1][0] == 'p', .db2 = a[1][0] == 'd', .alone = !db && !strcmp(a[4], "-"), .bare = host };
@@ -731,7 +754,8 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				snprintf(o->host, sizeof o->host, "%s", h);
 				snprintf(o->user, sizeof o->user, "%s", a[3]);
 				snprintf(o->db, sizeof o->db, "%s", db ? db : strcmp(a[4], "-") ? a[4] : o->pg ? "postgres" : "");   /* Postgres needs one: libpq's default */
-				o->trust = !strcmp(x, "trust");
+				o->trust = tr1, o->color = co;
+				if (co < 0) { core_msg(E, "sql: %s: color= takes red, peach, green, blue or mauve", o->name); return -1; }
 				memcpy(o->pass, pass, sizeof pass);
 				if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-")) { core_msg(E, "sql: %s has no pass= (an empty password is a failed login on the server)", o->name); return -1; }   /* user "-": the Windows login */
 				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }
@@ -887,6 +911,63 @@ static int set(Sess *s, int on)
 	return 1;
 }
 
+/* The state file's lines, "time\tname\tversion\n", newest first: the
+   picker's Recent (SSMS's most recently used servers) and each server's
+   version as its last login gave it */
+static Str recent;
+static int rread;
+static void recents(void)
+{
+	char f[4096], t[4096];
+	if (rread++) return;
+	file_stdpath(f, sizeof f, 1, "/sql-recent");
+	FILE *fp = fopen(f, "r");
+	for (size_t k; fp && (k = fread(t, 1, sizeof t, fp)) && !str_add(&recent, t, k);) {}
+	if (fp) fclose(fp);
+}
+
+/* name logged in, the server ver: first in the file, an older line of name gone */
+static void used(const char *name, const char *ver)
+{
+	Str w = { 0 };
+	char f[4096];
+	recents();
+	int r = str_addf(&w, "%lld\t%s\t%s\n", (long long)time(NULL), name, ver);
+	for (char *p = recent.s, *z = p + recent.n, *n, *t; !r && p < z && (n = memchr(p, '\n', (size_t)(z - p))); p = n + 1)
+		if (!(t = memchr(p, '\t', (size_t)(n - p))) || strncmp(t + 1, name, strlen(name)) || t[1 + strlen(name)] != '\t') r = str_add(&w, p, (size_t)(n + 1 - p));
+	if (r) { str_free(&w); return; }
+	str_free(&recent), recent = w;
+	file_stdpath(f, sizeof f, 1, "/sql-recent");
+	file_mkdirs(f);
+	FILE *fp = fopen(f, "w");
+	if (fp) fwrite(recent.s, 1, recent.n, fp), fclose(fp);
+}
+
+/* the i-th line of the state file: its name into *name, its version, its time; NULL past the last */
+static const char *recent_at(size_t i, const char **name, long long *when)
+{
+	for (char *p = recent.s, *z = p + recent.n, *n; p < z && (n = memchr(p, '\n', (size_t)(z - p))); p = n + 1, i--) {
+		char *a = memchr(p, '\t', (size_t)(n - p)), *b = a ? memchr(a + 1, '\t', (size_t)(n - a - 1)) : NULL;
+		if (!b) return NULL;
+		if (i) continue;
+		static char nm[NAME], v[32];
+		snprintf(nm, sizeof nm, "%.*s", (int)(b - a - 1), a + 1), snprintf(v, sizeof v, "%.*s", (int)(n - b - 1), b + 1);
+		*name = nm, *when = atoll(p);
+		return v;
+	}
+	return NULL;
+}
+
+/* server's version as the state file has it (name or name/db's newest line), "" none */
+static const char *version(const char *server)
+{
+	const char *n, *v;
+	long long t;
+	size_t sn = strlen(server);
+	for (size_t i = 0; (v = recent_at(i, &n, &t)); i++) if (!strncmp(n, server, sn) && (!n[sn] || n[sn] == '/') && *v) return v;
+	return "";
+}
+
 /* Sends the next batch that runs, or ends the run */
 static void next(Sess *s)
 {
@@ -933,7 +1014,7 @@ static void wake(void *ctx, int fd)
 		return;
 	}
 	loop_write(s->fd, db_pending(&s->db));
-	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec);
+	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec), used(s->spec.name, db_ver(&s->db));
 	if (db_state(&s->db) == DB_READY && was != DB_READY) {
 		if (s->cancel) s->cancel = 0, s->i = s->q.n;   /* the server answered the cancel: the run ends here (SqlSess.tla) */
 		next(s);
@@ -1241,6 +1322,15 @@ static int txn(const Sess *s) { return !s->cmp && db_txn(&s->db) && !(s->spec.pg
 /* s's transaction kept: SSMS asks before a query window's goes; Vim's E37 refuses */
 static int held(const Sess *s) { return s && txn(s) ? core_msg(E, "sql: a transaction is open: COMMIT or ROLLBACK it first"), 1 : 0; }
 
+/* a picker item's name into nm without marked's mark: a database's name may hold spaces */
+static const char *unmark(const char *name, char nm[NAME])
+{
+	size_t n = strlen(name);
+	n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;
+	snprintf(nm, NAME, "%.*s", (int)n, name);
+	return nm;
+}
+
 int sql_connect(Editor *e, const char *name)
 {
 	E = e;
@@ -1248,10 +1338,7 @@ int sql_connect(Editor *e, const char *name)
 	if (!name || !*name) return tools_pick(e, PICK_SQL);
 	if (held(s)) return -1;
 	char nm[NAME];
-	size_t n = strlen(name);
-	n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;   /* a picker item's mark: a database's name may hold spaces */
-	snprintf(nm, sizeof nm, "%.*s", (int)n, name);
-	name = nm;
+	name = unmark(name, nm);
 	int r = own(name);
 	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
@@ -1384,51 +1471,111 @@ const char *sql_status(Editor *e, const Buf *b)
 	return n && txn(s) ? (snprintf(m, sizeof m, "%s TRAN", n), m) : n;   /* an open transaction shown, as SSMS's close prompt would find it */
 }
 
-/* The picker's items as name\0, rebuilt at item 0: each connection in the
-   file, each followed by its server's databases once a catalog read them */
+/* The picker's items, rebuilt at item 0, each "face\0name\0detail\0" (face
+   a COLOR index digit, or 'h' a heading): Recent's five, then each line of
+   the connections file under its # group heading, each followed by its
+   server's databases once a catalog read them, the hosts :Connect took,
+   then the file's management */
 static Str items;
 
-const char *sql_pick(Editor *e, int i)
+static int item(int f, const char *name, const char *detail)
+{
+	return str_addf(&items, "%c%s", f, name) || str_add(&items, "", 1) || str_add(&items, detail, strlen(detail) + 1);
+}
+
+/* a server line's detail: its host, its kind and version, or that it needs a password */
+static const char *about(const char *rec, const char *name, char *d, size_t n)
+{
+	const char *v = version(name);
+	snprintf(d, n, "%-24s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' ? "  password needed" : v);
+	return d;
+}
+
+/* lookup's list: a record after a ("g" a heading, else a line's two strings) */
+static const char *nxt(const char *a) { const char *b = a + strlen(a) + 1; return *a == 'g' ? b : b + strlen(b) + 1; }
+/* the line named n's first len bytes in lookup's list l, NULL none */
+static const char *line_of(const Str *l, const char *n, size_t len)
+{
+	for (const char *a = l->s, *z = a + l->n; a < z; a = nxt(a)) if (*a != 'g' && strlen(a + 1) == len && !strncmp(a + 1, n, len)) return a;
+	return NULL;
+}
+
+/* the connection whose databases the picker lists all of (Tab), "" none */
+static char wide[NAME];
+
+int sql_expand(Editor *e, const char *name)
+{
+	E = e;
+	char nm[NAME];
+	unmark(name, nm), nm[strcspn(nm, "/")] = 0;
+	snprintf(wide, sizeof wide, "%s", nm);
+	Cat *k = cat(nm, 0);
+	Spec c;
+	if (k && k->st == 2) return 0;
+	if (k && k->st > 0) return snprintf(pickfor, sizeof pickfor, "%s", nm), 1;
+	if (named(nm, &c)) return -1;
+	snprintf(pickfor, sizeof pickfor, "%s", nm), catread(&c);
+	return 1;
+}
+
+const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 {
 	static size_t at, n;   /* item n is at items.s + at: the picker asks in order */
 	E = e;
 	if (!i) {
 		static Str names;
-		char d[NAME];
+		char d[NAME + 64], w[NAME + 128];
 		items.n = at = n = names.n = 0;
+		recents();
 		lookup("", NULL, NULL, &names);   /* none, or no file: the hosts still */
-		size_t nf = names.n;
-		for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1) {   /* after the lines, unless one names it now */
-			const char *a = names.s, *z = a + names.n;
-			while (a < z && strcmp(a, h + 1)) a += strlen(a) + 1;
-			if (a >= z && str_add(&names, h + 1, strlen(h))) return NULL;
+		const char *rn, *rv, *f;
+		long long t, now = (long long)time(NULL), ago;
+		for (size_t j = 0, shown = 0; shown < 5 && (rv = recent_at(j, &rn, &t)); j++) {   /* those still named: a line or a host taken */
+			char r[NAME];
+			size_t sn = strcspn(rn, "/");
+			snprintf(r, sizeof r, "%s", rn), rn = r;   /* about's version reads the file again */
+			if (!(f = line_of(&names, rn, sn)) && !known(rn, sn)) continue;
+			ago = now - t;
+			snprintf(w, sizeof w, "%s  ", f ? about(f + strlen(f) + 1, f + 1, d, sizeof d) : "");
+			if (ago < 60) strcat(w, "just now");
+			else snprintf(w + strlen(w), sizeof w - strlen(w), ago < 3600 ? "%lld min ago" : ago < 86400 ? "%lld h ago" : ago < 172800 ? "yesterday" : "%lld days ago",
+				ago < 3600 ? ago / 60 : ago < 86400 ? ago / 3600 : ago / 86400);
+			if ((!shown++ && item('h', "Recent", "")) || item(f ? *f : '0', rn, w)) return NULL;
 		}
-		for (const char *a = names.s, *z = a + names.n; a < z; a += strlen(a) + 1) {
-			size_t an = strlen(a);
+		for (const char *a = names.s, *z = a + names.n; a < z; a = nxt(a)) {
+			if (*a == 'g') { if (item('h', a + 1, "")) return NULL; continue; }
+			const char *nm = a + 1;
+			size_t an = strlen(nm);
+			if (item(*a, nm, about(nm + an + 1, nm, d, sizeof d))) return NULL;
 			Cat *k = C;
-			while (k && (k->st != 2 || strncmp(k->name, a, an) || (k->name[an] && k->name[an] != '/'))) k = k->next;
-			if (str_add(&items, a, an + 1)) break;
+			while (k && (k->st != 2 || strncmp(k->name, nm, an) || (k->name[an] && k->name[an] != '/'))) k = k->next;
 			const size_t *o = k ? (const void *)k->tabs.s : NULL;
-			for (size_t j = 0, nt = k ? k->tabs.n / sizeof *o : 0; j < nt && !k->cols.s[o[j]]; j++)
-				if (str_add(&items, d, (size_t)snprintf(d, sizeof d, "%s/%.512s", a, k->cols.s + o[j] + 1) + 1)) break;
+			size_t j = 0, nt = k ? k->tabs.n / sizeof *o : 0, all = !strcmp(wide, nm) ? nt : 3;   /* three shown, all once Tab asked or a prompt typed */
+			for (; j < nt && !k->cols.s[o[j]]; j++)
+				if (snprintf(d, sizeof d, "%s/%.512s", nm, k->cols.s + o[j] + 1), item(j < all ? '0' : 'x', d, "")) return NULL;
+			if (j > all && (snprintf(d, sizeof d, "%zu more (Tab)", j - all), item('h', d, ""))) return NULL;
 		}
-		for (const char *a = names.s + nf, *z = names.s + names.n; a < z; a += strlen(a) + 1)   /* the hosts no line names */
-			if (str_addf(&items, "Save %s%s", a, SAVE) || str_add(&items, "", 1)) return NULL;
+		for (int save = 0; save < 2; save++)   /* the hosts no line names, then Save for each */
+			for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1)
+				if (!line_of(&names, h + 1, strlen(h + 1)) && (save ? str_addf(&items, "0Save %s%s", h + 1, SAVE) || str_add(&items, "\0", 2) : item('0', h + 1, version(h + 1)))) return NULL;
 		Sess *s = sess(e->buf->nr, 0);   /* a connection :Connect set that the folder's is not */
 		const char *full = e->buf->full;
 		size_t dn = full ? strlen(full) : 0;
 		while (dn && !sep(full[dn - 1])) dn--;
 		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dn > 1) {   /* a dir line's name is its last word */
 			Spec c;
-			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "", 1))) return NULL;
+			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "0Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "\0", 2))) return NULL;
 		}
-		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;
+		if (str_addf(&items, "0%s", EDIT) || str_add(&items, "\0", 2)) return NULL;
 	}
-	for (; n < (size_t)i && at < items.n; n++) at += strlen(items.s + at) + 1;
+	for (; n < (size_t)i && at < items.n; n++) at += strlen(items.s + at) + 1, at += strlen(items.s + at) + 1;
 	if (n != (size_t)i || at >= items.n) return NULL;
-	int live = 0;
-	for (size_t j = 0; j < nS && !live; j++) live = up(S[j]) && !strcmp(S[j]->spec.name, items.s + at);
-	return marked(items.s + at, live);
+	const char *it = items.s + at, *nm = it + 1;
+	int h = *it == 'h', live = 0;
+	if (detail) *detail = nm + strlen(nm) + 1;
+	if (face) *face = h ? -1 : *it == 'x' ? -2 : COLOR[*it - '0'].dot;
+	for (size_t j = 0; j < nS && !live && !h; j++) live = up(S[j]) && !strcmp(S[j]->spec.name, nm);
+	return marked(nm, live);
 }
 
 int sql_catalog(Editor *e, const Buf *b, const char *table, void (*fn)(void *ctx, const char *schema, const char *table, const char *column), void *ctx)

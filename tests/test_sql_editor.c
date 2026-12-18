@@ -114,13 +114,23 @@ static const char *screen(void)
 	return t[n] = 0, t;
 }
 
+/* the picker's item name: its face, its detail into *d; -3 none */
+static int item(const char *name, const char **d)
+{
+	const char *n;
+	int f;
+	for (int i = 0; (n = sql_pick(&e, i, d, &f)); i++) if (!strcmp(n, name)) return f;
+	return -3;
+}
+
 /* the connections picker's items, each followed by a space */
 static const char *picked(void)
 {
 	static char t[4096];
-	const char *n;
+	const char *n, *d;
+	int f;
 	*t = 0;
-	for (int i = 0; (n = sql_pick(&e, i)) && strlen(t) + strlen(n) + 2 < sizeof t; i++) strcat(strcat(t, n), " ");
+	for (int i = 0; (n = sql_pick(&e, i, &d, &f)) && strlen(t) + strlen(n) + 2 < sizeof t; i++) if (f != -1) strcat(strcat(t, n), " ");   /* not a heading */
 	return t;
 }
 
@@ -166,6 +176,7 @@ int main(void)
 	CHECK(!mkdir("ms/deep", 0700) && !mkdir("msx", 0700) && !mkdir("a b", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
 	setenv("HOME", dir, 1), setenv("USERPROFILE", dir, 1);   /* ~ (Windows: USERPROFILE) */
+	setenv("XDG_STATE_HOME", dir, 1);   /* the picker's recent servers */
 	snprintf(conf, sizeof conf, "%s/homeros/sql", dir);
 	/* no connections file, then one that others can read with a password in it */
 	put("ms/a.sql", "select 1 as one\ngo\nprint 'between'\ngo 2\nselect 2 as two\n", 0600);
@@ -180,7 +191,7 @@ int main(void)
 		"cs mssql 127.0.0.1 sa hcs trust pass=%s\nlim pg 127.0.0.1 hlim postgres trust pass=%s\nnohost mssql nohost.invalid sa master pass=x\n"
 		"sp mssql 127.0.0.1 hsp master trust pass=Ho meros 1 x\r\nbypass=x mssql 127.0.0.1 hpw master trust\tpass=Ho pass=1  \n"
 		"notrust mssql 127.0.0.1 sa master pass=%s\nbadpw mssql 127.0.0.1 sa master trust pass=x\n"
-		"srv mssql 127.0.0.1 sa - trust pass=%s\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, pg, sa);
+		"# group  Production \nsrv mssql 127.0.0.1 sa - trust color=red pass=%s\npink mssql 127.0.0.1 sa master color=pink pass=x\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, pg, sa);
 	put(conf, f, 0644);
 #ifndef _WIN32   /* there the profile is the user's (sql.c, as libpq) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it"));
@@ -690,6 +701,20 @@ int main(void)
 	CHECK(!core_edit_file(&e, "pg/cn.sql", 0) && !sql_connect(&e, "pgs") && (typed("j"), 1));
 	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
 	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 postgres\n") && !sql_disconnect(&e));
+	/* the Connect design (Davy, 2026-12-18): the servers logged in to last
+	   first, with the time since; a # group heading over its lines; a
+	   line's color= its dot; host, kind, version (the login's) or a
+	   password asked; three databases, the rest for Tab or a prompt */
+	const char *d;
+	CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_MODE_REPLACE_FG && item("nopass", &d) == FACE_NONE);
+	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && item("nopass", &d) >= 0 && strstr(d, "SQL Server  password needed"));
+	CHECK(item("srv", &d) >= 0 && strstr(d, "SQL Server 16.") && !strncmp(sql_pick(&e, 0, &d, NULL), "Recent", 6) && !strcmp(sql_pick(&e, 1, &d, NULL), "pgs") && strstr(d, "just now"));
+	CHECK(item("srv/bench", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && item("4 more (Tab)", &d) == -1 && !sql_connect(&e, "") && !strstr(screen(), "srv/tempdb")
+		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */
+	typed("\x17\x17\x17srv\t");   /* Tab on srv: its databases all, the prompt and the cursor kept */
+	CHECK(item("srv/tempdb", &d) == FACE_NONE && strstr(screen(), "> srv ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !strstr(screen(), " Connections "));
+	CHECK(!sql_expand(&e, "pgs/postgres \xe2\x9c\x93") && item("srv/tempdb", &d) == -2 && sql_expand(&e, "nosuch") < 0);
+	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
 	/* F5 asks for an undeclared @variable on the command line, the file's
 	   own DECLARE as its default; Enter runs; the value is kept, before
 	   each batch that needs it, on its first line */
@@ -909,7 +934,7 @@ int main(void)
 	/* no connections file: the picker lists the hosts taken, without a word on the file */
 	snprintf(f, sizeof f, "%.4000s.off", conf);
 	*e.msg = 0;
-	CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf));
+	CHECK(!rename(conf, f) && sql_pick(&e, 0, NULL, NULL) && !strstr(e.msg, "no connections file") && !rename(f, conf));
 	/* host\INSTANCE asks the host's SQL Browser for the port (none listens
 	   here); a port given is used without asking; no name, or PostgreSQL,
 	   refused */
@@ -932,7 +957,7 @@ int main(void)
 	CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connection ") && !strstr(picked(), "Save 127.0.0.1 ")
 		&& strstr(picked(), " Use 127.0.0.1\\NOPE,1433 for ") && !strcmp(picked() + strlen(picked()) - 17, "Edit connections "));
 	char use[600] = "";
-	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
+	for (int i = 0; sql_pick(&e, i, NULL, NULL); i++) if (!strncmp(sql_pick(&e, i, NULL, NULL), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i, NULL, NULL));
 	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
 	CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ")   /* a database is a connection the folder can use */
 		&& !sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */

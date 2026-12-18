@@ -36,19 +36,29 @@ int  sql_plan(struct Editor *e, int actual);
    Postgres's postgres).  No name opens the connections picker (tools_pick
    PICK_SQL).  0 ok, -1 msg set. */
 int  sql_connect(struct Editor *e, const char *name);
-/* The connections picker's i-th item (0 first), NULL past the last.
-   First each connection in the connections file, then name/db for each
-   database of a server whose list was read (with its catalog, at a
-   login, in the background; picking a server alone logs in to read it,
-   and the picker opens again when it arrives).  A live one (a buffer's
-   session logged in on it) ends in its mark, " ✓".  Then "Save HOST as
-   a connection" while the buffer's connection is a host not in the file,
-   "Use NAME for FOLDER" (a dir line for the buffer's folder), and "Edit
-   connections" (opens the file).  Enter calls sql_connect with a
-   connection, which cuts that mark, or does the action (Davy, 2026-11-28:
-   a connection picker, which one is live, a server's databases;
-   2026-12-06: connections managed here). */
-const char *sql_pick(struct Editor *e, int i);
+/* The connections picker's i-th item (0 first), NULL past the last, with
+   its *detail (host, kind and version, or "password needed"; a recent's
+   time ago) and its *face (the dot's, from its line's color=; FACE_NONE
+   none; -1 a heading, which Enter skips and a typed prompt hides; -2 a
+   database past its server's first three, shown only to a prompt).
+   "Recent" first (the last five logged in, kept in the state file), then
+   each connection in the connections file under its "# group NAME"
+   heading, followed by name/db for three of its server's databases once
+   read (with its catalog, at a login, in the background; picking a
+   server alone logs in to read it, and the picker opens again when it
+   arrives) and "N more (Tab)".  A live one (a buffer's session logged in
+   on it) ends in its mark, " ✓".  Then "Save HOST as a connection"
+   for a host :Connect took, "Use NAME for FOLDER" (a dir line for the
+   buffer's folder), and "Edit connections" (opens the file).  Enter
+   calls sql_connect with a connection, which cuts that mark, or does the
+   action (Davy, 2026-11-28: a connection picker, which one is live, a
+   server's databases; 2026-12-06: connections managed here; 2026-12-18:
+   the Connect design, recent first, groups, colours, Tab). */
+const char *sql_pick(struct Editor *e, int i, const char **detail, int *face);
+/* Tab on the picker's item name: all of its server's databases listed,
+   read first if need be.  0 relist now, 1 the picker opens again once they
+   are read (or the read fails, msg set), -1 msg set. */
+int  sql_expand(struct Editor *e, const char *name);
 /* b's connection for its status line, as name/db, marked as sql_pick's
    while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
    allocation after b's first call, which reads the connections file once. */
