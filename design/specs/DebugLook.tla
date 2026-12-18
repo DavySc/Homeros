@@ -1,12 +1,12 @@
 ------------------------------ MODULE DebugLook ------------------------------
 (* The editor's looks at a stopped program (src/debug/debug.c look(), woke()): the asks for the
-   rows of Locals and Watch 1 and the bytes of Memory 1 that each stop, each Enter, each Delete,
-   each :Watch and each :Memory sends to the engine thread through the commands queue (DebugQueue.tla), and their answers.
+   rows of Locals and Watch 1 and the bytes of Memory 1 and Disassembly that each stop, each Enter,
+   each Delete, each :Watch, :Memory and :Disassembly sends to the engine thread through the commands queue (DebugQueue.tla), and their answers.
 
    Properties, stated before the mechanism:
      OneLook    the commands queue never holds the asks of more than one look, so keys faster
                 than the engine answers cannot fill it (push() aborts on a full queue)
-     Fresh      whenever nothing is on the way and the program stands still, all three tables show
+     Fresh      whenever nothing is on the way and the program stands still, all four tables show
                 what was last asked for (the last key's open rows and watches)
      EndsClean  when the session is gone no answer is still awaited (so woke() need not reset
                 `looking` at the end: review of PR 204, plant R4)
@@ -70,17 +70,17 @@ vars == <<cmdq, evq, target, state, looking, again, want, shown, keys, runs, pla
 
 Init == /\ cmdq = <<>> /\ evq = <<[k |-> "stopped"]>> /\ target = "stopped"
         /\ state = "busy" /\ looking = 0 /\ again = FALSE
-        /\ want = 0 /\ shown = <<0, 0, 0>> /\ keys = 0 /\ runs = 0 /\ placing = FALSE /\ logs = 0 /\ hot = FALSE
+        /\ want = 0 /\ shown = <<0, 0, 0, 0>> /\ keys = 0 /\ runs = 0 /\ placing = FALSE /\ logs = 0 /\ hot = FALSE
         /\ tipping = FALSE /\ tip = -1 /\ cv = 0
 
-Asks(v) == <<[k |-> "ask", t |-> 1, v |-> v], [k |-> "ask", t |-> 2, v |-> v], [k |-> "ask", t |-> 3, v |-> v]>>   \* Locals, Watch 1, Memory 1
+Asks(v) == <<[k |-> "ask", t |-> 1, v |-> v], [k |-> "ask", t |-> 2, v |-> v], [k |-> "ask", t |-> 3, v |-> v], [k |-> "ask", t |-> 4, v |-> v]>>   \* Locals, Watch 1, Memory 1, Disassembly
 \* look(): the new values of cmdq, looking and again, for version v
 LookQ(v) == IF looking > 0 /\ Variant # "noguard" THEN cmdq ELSE cmdq \o Asks(v)
-LookL    == IF looking > 0 /\ Variant # "noguard" THEN looking ELSE looking + 3
+LookL    == IF looking > 0 /\ Variant # "noguard" THEN looking ELSE looking + 4
 LookA    == IF looking > 0 /\ Variant # "noguard" THEN Variant # "noagain" ELSE FALSE
 
 \* ---- the editor ----
-\* Enter, Delete, :Watch or :Memory in the windows at a stop: the tables wanted change, and a look is asked
+\* Enter, Delete, :Watch, :Memory or :Disassembly in the windows at a stop: the tables wanted change, and a look is asked
 Key == /\ state = "stopped" /\ keys < MaxKeys
        /\ keys' = keys + 1 /\ want' = want + 1
        /\ cmdq' = LookQ(want + 1) /\ looking' = LookL /\ again' = LookA
@@ -111,7 +111,7 @@ TakeAnswer == /\ evq # <<>> /\ Head(evq).k = "answer" /\ evq' = Tail(evq)
                  LET l == IF looking > 0 THEN looking - 1 ELSE 0 IN
                  /\ shown' = IF state = "stopped" THEN [shown EXCEPT ![a.t] = a.v] ELSE shown
                  /\ IF l = 0 /\ again /\ state = "stopped"
-                    THEN cmdq' = cmdq \o Asks(want) /\ looking' = 3 /\ again' = FALSE
+                    THEN cmdq' = cmdq \o Asks(want) /\ looking' = 4 /\ again' = FALSE
                     ELSE cmdq' = cmdq /\ looking' = l /\ UNCHANGED again
               /\ UNCHANGED <<target, state, want, keys, runs, placing, logs, hot, tv>>
 \* Ctrl+F10, Ctrl+Shift+F10 at a stop: the cursor's line asked for
@@ -179,14 +179,14 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Engine) /\ WF_vars(Pop) /\ WF_vars(Take
 
 \* ---- properties ----
 AsksIn(q) == Len(SelectSeq(q, LAMBDA c : c.k = "ask"))
-OneLook   == AsksIn(cmdq) <= 3
+OneLook   == AsksIn(cmdq) <= 4
 Quiet     == cmdq = <<>> /\ evq = <<>> /\ state = "stopped" /\ target = "stopped"
-Fresh     == Quiet => shown = <<want, want, want>>
+Fresh     == Quiet => shown = <<want, want, want, want>>
 EndsClean == state = "none" => looking = 0
 QuitLast  == \A i \in 1..Len(cmdq) : cmdq[i].k = "quit" => i = Len(cmdq)
 OneRun    == target = "running" => \A i \in 1..Len(cmdq) : cmdq[i].k # "run"
 TipNow    == tip # -1 => state = "stopped" /\ tip = cv
 OneTip    == Len(SelectSeq(cmdq, LAMBDA c : c.k = "tip")) <= 1
 QuitTaken == [](state = "ending" => <>(state = "none"))
-Settles   == [](state = "stopped" /\ shown # <<want, want, want>> => <>(shown = <<want, want, want>> \/ state # "stopped"))
+Settles   == [](state = "stopped" /\ shown # <<want, want, want, want>> => <>(shown = <<want, want, want, want>> \/ state # "stopped"))
 =============================================================================

@@ -16,6 +16,7 @@
 #include "tools.h"
 #include "engine/ask.h"
 #include "engine/session.h"
+#include <Zydis/Zydis.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +29,7 @@
 #include <sys/eventfd.h>
 #endif
 
-enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH, MEMORY };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
+enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH, MEMORY, CODE };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
 enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
 enum { WATCHES = 32 };
 
@@ -67,11 +68,13 @@ static uint32_t nframes, cur;
 static struct { View open; AskRow rows[ASK_MOST]; uint32_t n; uint64_t all; size_t line; } table[2];
 static char *watches[WATCHES];
 /* Memory 1 (Visual Studio's Memory window): the expression whose bytes it shows (NULL: none), and the bytes last answered
-   from address at (ok 0: none, as for an expression with no value), as many as could be read */
-enum { MEMORY_BYTES = 256, MEMORY_ROW = 16 };
+   from address at (ok 0: none, as for an expression with no value), as many as could be read.  Disassembly (Visual
+   Studio's window, dis set): the bytes around the frame's instruction, CODE_BEFORE of them before it */
+enum { MEMORY_BYTES = 256, MEMORY_ROW = 16, CODE_BEFORE = 128 };
 static char *memx;
-static struct { uint64_t at; uint8_t b[MEMORY_BYTES]; uint32_t n; int ok; } mem;
-static int nwatch, pane, looking, again;   /* looking: the tables' answers still out; again: a look asked meanwhile */
+typedef struct { uint64_t at; uint8_t b[MEMORY_BYTES]; uint32_t n; int ok; } Bytes;
+static Bytes mem, code;
+static int nwatch, pane, looking, again, dis;   /* looking: the tables' answers still out; again: a look asked meanwhile */
 
 /* Visual Studio's word for each stop (its Output window's), and what is said for an end */
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
@@ -194,7 +197,7 @@ static void look(void)
 {
 	static char m[sizeof(View) + WATCHES * VIEW_TEXT];
 	if (looking) { again = 1; return; }
-	again = 0, looking = 2 + (memx != NULL);
+	again = 0, looking = 2 + (memx != NULL) + dis;
 	for (uint32_t t = 0; t < 2; t += 1) {
 		size_t n = sizeof(View);
 		memcpy(m, &table[t].open, n);
@@ -202,6 +205,44 @@ static void look(void)
 		ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = t ? ASK_TEXTS : ASK_LOCALS, .most = ASK_MOST, .tag = LOCALS + t}, m, n);
 	}
 	if (memx) ask((Ask){.kind = ASK_MEMORY, .thread = thread, .frame = cur, .most = MEMORY_BYTES, .tag = MEMORY}, memx, strlen(memx) + 1);
+	if (dis) {   /* the frame's own address, not "rip", which a variable of that name would hide */
+		sprintf(m, "0x%llx", (unsigned long long)frames[cur].addr);
+		ask((Ask){.kind = ASK_MEMORY, .thread = thread, .frame = cur, .most = MEMORY_BYTES, .tag = CODE, .first = -(uint64_t)CODE_BEFORE}, m, strlen(m) + 1);
+	}
+}
+
+/* Disassembly as Visual Studio's: up to 8 instructions before the frame's and 16 from it, each as its address and its
+   text in MASM's syntax (Zydis's), the frame's with the arrow the sign column has for a stop.  Code before an
+   instruction cannot be read backwards for sure: the first of the bytes before it whose instructions run into it
+   exactly starts them; of the last 8 of those, 0.9999 or more were the real ones (measured: 20000 places each in the
+   .text of python3.12, gdb and libc.so.6, against objdump's, for 6 to 12 instructions back) */
+static void disassembly(Str *s)
+{
+	ZydisDecoder d;
+	ZydisFormatter f;
+	ZydisDecodedInstruction in;
+	ZydisDecodedOperand op[ZYDIS_MAX_OPERAND_COUNT];
+	char text[256];
+	uint32_t from = CODE_BEFORE, shown = 0, a, n = 0;
+	str_addz(s, "Disassembly\n");
+	if (!code.ok || code.at + CODE_BEFORE != frames[cur].addr || code.n <= CODE_BEFORE) { str_addz(s, "  no code\n"); return; }
+	ZydisDecoderInit(&d, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64);
+	/* Visual Studio's: MASM's numbers (1Ch) and sizes (dword ptr), but a branch by its address (MASM's formatter
+	   writes $+5 whatever its settings say) */
+	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL);
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_PREFIX, 0);
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_SUFFIX, (ZyanUPointer)"h");
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);
+	for (uint32_t s0 = 0; s0 < CODE_BEFORE && from == CODE_BEFORE; s0 += 1) {
+		for (a = s0, n = 0; a < CODE_BEFORE && ZYAN_SUCCESS(ZydisDecoderDecodeInstruction(&d, NULL, code.b + a, code.n - a, &in)); a += in.length) n += 1;
+		if (a == CODE_BEFORE) from = s0;
+	}
+	n = from < CODE_BEFORE ? n : 0;
+	for (a = from; n > 8 && ZYAN_SUCCESS(ZydisDecoderDecodeInstruction(&d, NULL, code.b + a, code.n - a, &in)); a += in.length) n -= 1;
+	for (; shown < n + 16 && ZYAN_SUCCESS(ZydisDecoderDecodeFull(&d, code.b + a, code.n - a, &in, op)); a += in.length, shown += 1) {
+		ZydisFormatterFormatInstruction(&f, &in, op, in.operand_count_visible, text, sizeof text, code.at + a, NULL);
+		str_addf(s, "%s %016llX  %s\n", a == CODE_BEFORE ? "\xe2\x86\x92" : " ", (unsigned long long)(code.at + a), text);
+	}
 }
 
 /* Buffer *nr (the windows', Output) in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
@@ -266,6 +307,7 @@ static void fill(Editor *e)
 		for (uint32_t i = r; i < r + MEMORY_ROW; i += 1) str_add(&s, i >= mem.n ? "?" : mem.b[i] >= 32 && mem.b[i] < 127 ? (const char *)&mem.b[i] : ".", 1);
 		str_addz(&s, "\n");
 	}
+	if (dis && nframes) disassembly(&s);
 	if (s.s) core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
 	str_free(&s);
 	core_changed = 1;
@@ -394,9 +436,10 @@ static void woke(void *ctx, int fd)
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
 		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
 			looking -= looking > 0;
-			if (state == STOPPED && ev->tag == MEMORY) {   /* Memory 1's: the address, then the bytes that could be read */
-				mem.ok = ev->answer >= 8, mem.n = mem.ok ? ev->answer - 8 : 0;
-				memcpy(&mem.at, ev + 1, mem.ok ? 8 : 0), memcpy(mem.b, (const char *)(ev + 1) + 8, mem.n);
+			if (state == STOPPED && ev->tag >= MEMORY) {   /* Memory 1's or Disassembly's: the address, then the bytes that could be read */
+				Bytes *to = ev->tag == MEMORY ? &mem : &code;
+				to->ok = ev->answer >= 8, to->n = to->ok ? ev->answer - 8 : 0;
+				memcpy(&to->at, ev + 1, to->ok ? 8 : 0), memcpy(to->b, (const char *)(ev + 1) + 8, to->n);
 				fill(e);
 			} else if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
@@ -560,6 +603,12 @@ int debug_memory(Editor *e, const char *expression)
 	if (strlen(expression) >= VIEW_TEXT) return debug_watch(e, expression);   /* which says it is too long, and adds none */
 	free(memx), memx = *expression ? strdup(expression) : NULL, mem.ok = 0;
 	return debug_watch(e, "");   /* the windows shown, looked at again */
+}
+
+int debug_disassembly(Editor *e)
+{
+	dis = !dis;
+	return debug_watch(e, "");
 }
 
 int debug_sign(const Buf *b, size_t l)

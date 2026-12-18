@@ -149,6 +149,8 @@ int main(int argc, char **argv)
 	WANT(strstr(e.msg, "breakpoint") && e.win->line == 16 && output("i is 0, odd 0\n", 1));
 	WANT(tip(16, 8, "odd = 1") && tip(11, 25, "pair.a = 1"));   /* K: the value under the cursor (DataTip), a member's with its record */
 	WANT(!debug_memory(&e, "&pair") && shown("  01 00 00 00 62 ") && !debug_memory(&e, ""));   /* Memory 1: pair's a (1) and b ('b') */
+	/* Disassembly: the code read around main's instruction, instructions before it and the frame's with the arrow */
+	WANT(!debug_disassembly(&e) && shown("Disassembly\n  0000") && shown("\n\xe2\x86\x92 0000") && !debug_disassembly(&e));
 	press(KEY_F10, 16);
 	WANT(e.win->line == 19);
 	for (size_t l = 15; l < 18; l++) core_goto(&e, l, 0), WANT(debug_key(&e, KEY_F9) && !debug_sign(e.buf, l));
@@ -215,6 +217,6 @@ int main(int argc, char **argv)
 	for (int i = 0; i < 200 && debug_key(&e, KEY_F5); i++) loop_once(50);   /* 10 s */
 	WANT(!debug_key(&e, KEY_F5));
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value, Memory 1 and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value, Memory 1, Disassembly and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message\n");
 	return 0;
 }

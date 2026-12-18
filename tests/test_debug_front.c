@@ -32,6 +32,7 @@
    8. (before 4) :Break if: a condition sent with its breakpoint's addresses.
    9. (before 4) :Break hits and log; :Break alone lists the breakpoints as the quickfix list.
   11. (in 6) :Memory: Memory 1 below the tables (Visual Studio's Memory window).
+  12. (in 6) :Disassembly: the code around the frame (Visual Studio's Disassembly window).
   10. (before 4) K at a stop: the value under the cursor in a float (Visual Studio's DataTip).
    7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
       asked and run, and their answers taken only while the program still
@@ -55,6 +56,7 @@
 #define debug_signs t_debug_signs
 #define debug_watch t_debug_watch
 #define debug_memory t_debug_memory
+#define debug_disassembly t_debug_disassembly
 #define debug_break t_debug_break
 #define session_start play_start
 #include "../src/debug/debug.c"
@@ -143,6 +145,21 @@ static void memory(uint32_t f, const char *x, uint64_t a, uint32_t n, int value)
 	memcpy(m.b, &a, 8);
 	for (uint32_t i = 0; i < n; i++) m.b[8 + i] = (unsigned char)(i + 60);
 	event((SessionEvent){.asked = true, .tag = MEMORY}, m.b, value ? 8 + n : 0);
+}
+/* then Disassembly's ask at frame f, whose address is pc; the answer: from CODE_BEFORE bytes before pc (moved by off), the
+   n bytes b */
+static void code_of(uint32_t f, uint64_t pc, uint64_t off, const unsigned char *b, uint32_t n)
+{
+	static union { uint64_t align[1 + MEMORY_BYTES / 8]; unsigned char b[8 + MEMORY_BYTES]; } m;
+	char x[32];
+	uint64_t a = pc - CODE_BEFORE + off;
+	snprintf(x, sizeof x, "0x%llx", (unsigned long long)pc);
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	CHECK(q->kind == ASK_MEMORY && q->thread == 7 && q->frame == f && q->most == MEMORY_BYTES && q->tag == CODE && q->first == -(uint64_t)CODE_BEFORE);
+	CHECK(!strcmp((const char *)(q + 1), x) && got_n == sizeof got.c + sizeof *q + strlen(x) + 1);
+	memcpy(m.b, &a, 8), memcpy(m.b + 8, b, n);
+	event((SessionEvent){.asked = true, .tag = CODE}, m.b, 8 + n);
 }
 /* a stop at line l (from 1) of path, in a function with no variables */
 static void frame(const char *path, uint32_t l)
@@ -859,6 +876,52 @@ int main(void)
 	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
 	CHECK(shows(&e, "Memory 1  &p\n0x0000000000402000  3c 3d 3e 3f 40 41 42 43 44 45 46 47 48 49 4a 4b  <=>?@ABCDEFGHIJK\n0x0000000000402010  4c 4d 4e 4f ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??  LMNO????????????\n", 0));
 	CHECK(shows(&e, "\n0x00000000004020f0  ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??  ????????????????\n", 0));
+	/* 12: :Disassembly: the code around the frame looked at, asked after Memory 1 at each look by the frame's address:
+	   the instructions before it start at the first byte whose instructions run into it exactly (here not the first
+	   of them: a 10-byte mov from byte 120 runs past it), the frame's with the arrow; a relative call by its target.
+	   At most 8 before and 16 from it; an answer without the bytes before, or for another place: no code. Again:
+	   it goes; :Disassembly x is no command */
+	static unsigned char c[MEMORY_BYTES];
+	memset(c, 0x90, sizeof c);
+	memcpy(c + 120, "\x48\xb8", 2);
+	memcpy(c + CODE_BEFORE, "\x55\x48\x89\xe5\xe8\x10\x00\x00\x00\xc3", 10);
+	CHECK(!t_debug_disassembly(&e));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, CODE_BEFORE + 10);
+	CHECK(command() == (uint32_t)-1);
+	CHECK(shows(&e, "\nDisassembly\n  0000000000000FF9  mov eax, 90909090h\n  0000000000000FFE  nop\n  0000000000000FFF  nop\n"
+	                "\xe2\x86\x92 0000000000001000  push rbp\n  0000000000001001  mov rbp, rsp\n  0000000000001004  call 0000000000001019h\n"
+	                "  0000000000001009  ret\n", 0) && !shows(&e, "000100A", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* :Disassembly left the cursor in the code */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && !again);   /* the same frame again: all four asked anew; nops everywhere */
+	memset(c, 0x90, sizeof c);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, MEMORY_BYTES);
+	CHECK(shows(&e, "\nDisassembly\n  0000000000000FF8  nop\n", 0) && !shows(&e, "0FF7", 0) && shows(&e, "\xe2\x86\x92 0000000000001000  nop\n", 0));
+	CHECK(shows(&e, "  000000000000100F  nop\n", 0) && !shows(&e, "0001010", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* two keys: the look noted meanwhile waits for all four answers */
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && again);
+	rows(0, LOCALS, (uint32_t)-1, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CODE && command() == (uint32_t)-1);
+	event((SessionEvent){.asked = true, .tag = CODE}, "", 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, MEMORY_BYTES);
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* Enter went to the frame's code */
+	core_goto(&e, 2, 0);   /* main's frame: asked at its address; fewer bytes than those before it */
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0), code_of(1, 0x2000, 0, c, CODE_BEFORE);
+	CHECK(shows(&e, "\nDisassembly\n  no code\n", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER));   /* an answer for another place */
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0), code_of(1, 0x2000, 1, c, MEMORY_BYTES);
+	CHECK(shows(&e, "\nDisassembly\n  no code\n", 0));
+	CHECK(!t_debug_disassembly(&e));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0);
+	CHECK(command() == (uint32_t)-1 && !shows(&e, "Disassembly", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 1, 0);   /* back at the frame part 11 left */
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
 	/* a stop with no frame empties both tables, the count of rows past them too */
 	CHECK(t_debug_key(&e, KEY_F10));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
@@ -955,6 +1018,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log, :Break alone; K at a stop; :Memory\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log, :Break alone; K at a stop; :Memory; :Disassembly\n");
 	return 0;
 }

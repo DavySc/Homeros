@@ -498,3 +498,5 @@ keys: the search highlight asks a float, which has no undo, for undo_seq() and c
 keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats
 keys: :Break goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (brk) debug_break(E, a);¶~
 keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~brk = k == 5 && !strncmp(p, "Break", 5)~brk = k >= 5 && !strncmp(p, "Break", 5)
+keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
+keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~

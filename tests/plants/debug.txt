@@ -1340,19 +1340,33 @@ debug front: no breakpoints, an empty list (test_debug_front part 9)~test TESTS=
 debug front: a breakpoint listed without its condition (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].cond) str_addf(&t, ", if %s", bp[m].cond);¶~
 debug front: a breakpoint listed without its message (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].say) str_addf(&t, ", log %s", bp[m].say);¶~
 debug front: Memory 1 never asked (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	if (memx) ask((Ask){.kind = ASK_MEMORY~	if (0) ask((Ask){.kind = ASK_MEMORY
-debug front: a look waits for no Memory 1 answer (test_debug_front part 11, DebugLook Fresh)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL);~looking = 2;
-debug front: Memory 1 asked at the innermost frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~.thread = thread, .frame = cur, .most = MEMORY_BYTES~.thread = thread, .frame = 0, .most = MEMORY_BYTES
+debug front: a look waits for no Memory 1 answer (test_debug_front part 11, DebugLook Fresh)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL) + dis;~looking = 2 + dis;
+debug front: Memory 1 asked at the innermost frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .most = MEMORY_BYTES, .tag = MEMORY}~.frame = 0, .most = MEMORY_BYTES, .tag = MEMORY}
 debug front: Memory 1's bytes that could not be read shown as read (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~i < mem.n ? " %02x" : " ??"~i < MEMORY_BYTES ? " %02x" : " ??"
 debug front: Memory 1's text shows DEL (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~mem.b[i] >= 32 && mem.b[i] < 127~mem.b[i] >= 32 && mem.b[i] <= 127
 debug front: Memory 1's text shows control bytes (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~mem.b[i] >= 32 && mem.b[i] < 127~mem.b[i] >= 31 && mem.b[i] < 127
 debug front: Memory 1's text unread bytes as . (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~str_add(&s, i >= mem.n ? "?" :~str_add(&s, i >= mem.n ? "." :
 debug front: Memory 1's rows from the wrong address (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(mem.at + r));~(unsigned long long)(mem.at + r / 16));
-debug front: Memory 1 with no value shows bytes (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~mem.ok = ev->answer >= 8, mem.n~mem.ok = 1, mem.n
+debug front: Memory 1 with no value shows bytes (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~to->ok = ev->answer >= 8, to->n~to->ok = 1, to->n
 debug front: :Memory alone keeps Memory 1 (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~free(memx), memx = *expression ? strdup(expression) : NULL~free(memx), memx = strdup(expression)
 debug front: :Memory of any length (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(expression) >= VIEW_TEXT) return debug_watch(e, expression);~
 keys: :Memory is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (memo) debug_memory(E, a);¶~
 debug front: Memory 1 kept through a stop with no frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	mem.ok = 0;¶	fill(e);~	fill(e);
-debug editor: Memory 1's bytes read from the address's place (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(mem.b, (const char *)(ev + 1) + 8, mem.n);~memcpy(mem.b, (const char *)(ev + 1), mem.n);
+debug editor: Memory 1's bytes read from the address's place (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(to->b, (const char *)(ev + 1) + 8, to->n);~memcpy(to->b, (const char *)(ev + 1), to->n);
 debug front: a condition of VIEW_TEXT bytes taken, its 0 past the end (PR 243's review, R10) (test_debug_front part 8)~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(x) >= VIEW_TEXT) {~	if (strlen(x) > VIEW_TEXT) {
 debug session: a record read without its bounds (PR 244's review, S7) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~if ((size_t)(end - at) < sizeof(SessionBreak) || !(say~if (!(say
 debug session: a run with fewer than 9 bytes an address taken (PR 244's review, S8) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~c.count <= (n - sizeof c) / 9) {~c.count <= (n - sizeof c) / 8) {
+debug front: Disassembly starts at bytes that run past the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~		if (a == CODE_BEFORE) from = s0;~		if (a >= CODE_BEFORE) from = s0;
+debug front: Disassembly shows 9 instructions before the frame's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	for (a = from; n > 8 &&~	for (a = from; n > 9 &&
+debug front: Disassembly shows 17 instructions from the frame's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	for (; shown < n + 16 &&~	for (; shown < n + 17 &&
+debug front: Disassembly shows an answer for another place (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	if (!code.ok || code.at + CODE_BEFORE != frames[cur].addr || code.n~	if (!code.ok || code.n
+debug front: Disassembly shows an answer without the bytes from the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~ || code.n <= CODE_BEFORE) {~ || code.n < CODE_BEFORE) {
+debug front: Disassembly's arrow on the first instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~a == CODE_BEFORE ? "\xe2\x86\x92" : " "~a == from ? "\xe2\x86\x92" : " "
+debug front: Disassembly in MASM's style, a branch as $+n (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL);~	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL_MASM);
+debug front: Disassembly's numbers as 0x (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_PREFIX, 0);¶~
+debug front: Disassembly's answer not counted in the look (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL) + dis;~looking = 2 + (memx != NULL);
+debug front: Disassembly asked by "rip" (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~		sprintf(m, "0x%llx", (unsigned long long)frames[cur].addr);~		sprintf(m, "rip");
+debug front: Disassembly asked from the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE}
+debug front: Disassembly's bytes taken as Memory 1's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~				Bytes *to = ev->tag == MEMORY ? &mem : &code;~				Bytes *to = &mem;
+debug front: :Disassembly never goes (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	dis = !dis;~	dis = 1;
+debug editor: Disassembly's bytes read after the frame's instruction (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE, .first = (uint64_t)CODE_BEFORE}
