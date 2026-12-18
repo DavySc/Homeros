@@ -103,9 +103,9 @@ static void hcat(void *ctx, const char *schema, const char *table, const char *c
 
 /* the catalog of the current buffer's connection once read (3 s at most): its columns, hcat's in o */
 /* the screen's text after a redraw, each row's cells' bytes */
+static Grid g;
 static const char *screen(void)
 {
-	static Grid g;
 	static char t[1 << 14];
 	size_t n = 0;
 	CHECK(!grid_resize(&g, 24, 100));
@@ -121,6 +121,39 @@ static int item(const char *name, const char **d)
 	int f;
 	for (int i = 0; (n = sql_pick(&e, i, d, &f)); i++) if (!strcmp(n, name)) return f;
 	return -3;
+}
+
+/* the face of the first cell s is drawn from, after a redraw; -1 not drawn */
+static int face_of(const char *s)
+{
+	screen();
+	for (int i = 0, n = g.rows * g.cols; i < n; i++) {
+		size_t k = 0;
+		for (int j = i; j < n && s[k] && g.c[j].len && !memcmp(g.c[j].ch, s + k, g.c[j].len); j++) k += g.c[j].len;
+		if (!s[k]) return g.c[i].face;
+	}
+	return -1;
+}
+
+/* the picker's "N more (Tab)" under server's databases: N, -1 none */
+static int more(const char *server)
+{
+	const char *n, *d, *last = "";
+	int f, m = -1;
+	for (int i = 0; (n = sql_pick(&e, i, &d, &f)); i++)
+		if (f != -1) last = n;
+		else if (!strncmp(last, server, strlen(server)) && last[strlen(server)] == '/' && sscanf(n, "%d more (Tab)", &m) == 1) return m;
+	return -1;
+}
+
+/* the picker's count, shown/all, as drawn */
+static const char *count(void)
+{
+	static char c[32];
+	const char *s = strstr(screen(), " Connections ");
+	for (s = s ? strchr(s, '/') : NULL; s && s[-1] >= '0' && s[-1] <= '9';) s--;
+	snprintf(c, sizeof c, "%.*s", s ? (int)strcspn(s, " ") : 0, s ? s : "");
+	return c;
 }
 
 /* the connections picker's items, each followed by a space */
@@ -191,7 +224,7 @@ int main(void)
 		"cs mssql 127.0.0.1 sa hcs trust pass=%s\nlim pg 127.0.0.1 hlim postgres trust pass=%s\nnohost mssql nohost.invalid sa master pass=x\n"
 		"sp mssql 127.0.0.1 hsp master trust pass=Ho meros 1 x\r\nbypass=x mssql 127.0.0.1 hpw master trust\tpass=Ho pass=1  \n"
 		"notrust mssql 127.0.0.1 sa master pass=%s\nbadpw mssql 127.0.0.1 sa master trust pass=x\n"
-		"# group  Production \nsrv mssql 127.0.0.1 sa - trust color=red pass=%s\npink mssql 127.0.0.1 sa master color=pink pass=x\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, pg, sa);
+		"# group  Production \nsrv mssql 127.0.0.1 sa - trust color=red pass=%s\npink mssql 127.0.0.1 sa master color=pink pass=x\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\nfresh mssql 127.0.0.1 sa tempdb trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, pg, sa, sa);
 	put(conf, f, 0644);
 #ifndef _WIN32   /* there the profile is the user's (sql.c, as libpq) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it"));
@@ -714,26 +747,44 @@ int main(void)
 	CHECK(!core_edit_file(&e, "pg/cn.sql", 0) && !sql_connect(&e, "pgs") && (typed("j"), 1));
 	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
 	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 postgres\n") && !sql_disconnect(&e));
-	/* the Connect design (Davy, 2026-12-18): the servers logged in to last
-	   first, with the time since; a # group heading over its lines; a
-	   line's color= its dot; host, kind, version (the login's) or a
-	   password asked; three databases, the rest for Tab or a prompt */
+	/* the Connect design (Davy, 2026-12-18): the five servers logged in to
+	   last first, with the time since, each once, then the file's lines
+	   under a heading of their own; a # group heading over its lines; a
+	   line's color= its dot; host, kind, version (the login's, kept in the
+	   state file) or a password asked; three databases, the rest for Tab
+	   or a prompt */
 	const char *d;
+	char rc[6][64], sr[4096];
+	int dot;
 	CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_MODE_REPLACE_FG && item("nopw", &d) == FACE_NONE);
-	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && item("nopw", &d) >= 0 && strstr(d, "SQL Server  password needed") && item("nopass", &d) >= 0 && !strstr(d, "needed"));
+	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && strchr(strstr(d, "PostgreSQL 1"), '.') && item("nopw", &d) >= 0 && strstr(d, "SQL Server  password needed") && item("nopass", &d) >= 0 && !strstr(d, "needed"));
 	CHECK(item("srv", &d) >= 0 && strstr(d, "SQL Server 16.") && !strncmp(sql_pick(&e, 0, &d, NULL), "Recent", 6) && !strcmp(sql_pick(&e, 1, &d, NULL), "pgs") && strstr(d, "just now"));
-	CHECK(item("srv/bench", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && item("4 more (Tab)", &d) == -1 && !sql_connect(&e, "") && !strstr(screen(), "srv/tempdb")
+	for (int i = 0; i < 6; i++) snprintf(rc[i], sizeof rc[i], "%s", sql_pick(&e, i + 1, &d, &dot));
+	CHECK(dot == -1 && !strcmp(rc[5], "Connections"));
+	for (int i = 0; i < 5; i++) for (int j = 0; j < i; j++) CHECK(strcmp(rc[i], rc[j]));
+	snprintf(sr, sizeof sr, "%s/homeros/sql-recent", dir);
+	FILE *sf = fopen(sr, "r");
+	CHECK(sf && fgets(sr, sizeof sr, sf) && strstr(sr, "\tpgs\t1") && !fclose(sf));
+	CHECK(item("srv/bench", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && !strstr(screen(), "srv/tempdb")
 		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */
-	typed("\x17\x17\x17srv\t");   /* Tab on srv: its databases all, the prompt and the cursor kept */
-	CHECK(item("srv/tempdb", &d) == FACE_NONE && strstr(screen(), "> srv ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !strstr(screen(), " Connections "));
-	CHECK(!sql_expand(&e, "pgs/postgres \xe2\x9c\x93") && item("srv/tempdb", &d) == -2 && sql_expand(&e, "nosuch") < 0);
+	typed("\x17\x17\x17");   /* the prompt empty again: the cursor on Recent's first, not its heading; Tab on the second, srv: its databases all, the cursor kept */
+	snprintf(sr, sizeof sr, "%s", count());
+	CHECK(*sr && (keys_input(&e, 14, 0), typed("\t"), strcmp(count(), sr)) && item("srv/tempdb", &d) == FACE_NONE && more("srv") < 0 && (typed("\r"), !strcmp(sql_status(&e, e.buf), "srv")) && !strstr(screen(), " Connections "));
+	CHECK(!sql_connect(&e, "") && (typed("\r"), !strcmp(sql_status(&e, e.buf), "pgs")));
+	CHECK(sql_expand(&e, "pgs/postgres \xe2\x9c\x93") == 1 && item("srv/tempdb", &d) == -2 && sql_expand(&e, "nosuch") < 0);   /* :Connect dropped its list: read again, the picker opens with it */
+	for (int i = 0; i < 300 && !strstr(screen(), " Connections "); i++) loop_once(10);
+	CHECK(strstr(screen(), " Connections ") && item("pgs/postgres", &d) == FACE_NONE && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "pgs"));
 	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
 	/* color=: the status line's connection on that colour's pill; :Use db
-	   another database of the server; :Use alone lists them */
-	int dot;
-	CHECK(!sql_connect(&e, "srv/hcs") && sql_face(&e, e.buf, &dot) == FACE_MODE_REPLACE && dot == FACE_MODE_REPLACE_FG && !sql_connect(&e, "pgs") && sql_face(&e, e.buf, &dot) == FACE_NONE && dot == FACE_NONE);
+	   another database of the server; :Use alone lists them, read first
+	   if need be */
+	CHECK(!sql_connect(&e, "srv/hcs") && sql_face(&e, e.buf, &dot) == FACE_MODE_REPLACE && dot == FACE_MODE_REPLACE_FG && face_of(" srv/hcs ") != FACE_MODE_REPLACE && face_of("srv/hcs") == FACE_MODE_REPLACE);
+	CHECK(!sql_connect(&e, "pgs") && sql_face(&e, e.buf, &dot) == FACE_NONE && dot == FACE_NONE && face_of(" pgs ") == FACE_STATUS_LINE);
 	CHECK(!sql_connect(&e, "srv") && (keys_input(&e, ':', 0), typed("Use tempdb\r"), !strcmp(sql_status(&e, e.buf), "srv/tempdb")));
 	CHECK((keys_input(&e, ':', 0), typed("Use\r"), strstr(screen(), " srv ")) && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "srv/msdb")));
+	CHECK(!sql_connect(&e, "fresh") && !sql_use(&e, "") && strstr(e.msg, "its databases come in a list"));
+	for (int i = 0; i < 300 && !strstr(screen(), "msdb"); i++) loop_once(10);
+	CHECK(strstr(screen(), "\xe2\x94\x80 fresh \xe2\x94\x80") && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "fresh/msdb")));
 	CHECK(!core_edit_file(&e, "nc.sql", 0) && sql_use(&e, "x") && strstr(e.msg, ":Connect one first"));
 	/* F5 asks for an undeclared @variable on the command line, the file's
 	   own DECLARE as its default; Enter runs; the value is kept, before

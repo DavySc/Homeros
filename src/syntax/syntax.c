@@ -1309,9 +1309,9 @@ static size_t oil_id(const Text *t, size_t l)
 }
 
 /* the SQL connections file's pass=, as sql.c reads it (the first after a
-   blank, to the line's end, a Windows editor's CR not in it): its first
-   two characters and the rest drawn as three dots at most, so a shoulder
-   sees neither the password nor its length past two */
+   blank, to the line's end): its first two characters and the rest drawn
+   as three dots at most, so a shoulder sees neither the password nor its
+   length past two */
 static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
 {
 	char b[4096];
@@ -1319,7 +1319,6 @@ static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
 	b[n] = 0;
 	char *p = b;
 	while ((p = strstr(p + 1, "pass=")) && p[-1] != ' ' && p[-1] != '\t') {}
-	if (n == z && z && b[z - 1] == '\r') z--;
 	for (size_t i = p ? (size_t)(p - b) + 5 : z, j; i < z && k < cap && k < 3; i = j)
 		j = k == 2 || i >= n ? z : i + uni_len((const unsigned char *)b, n, i), out[k++] = (Conceal){ i, j, "\xe2\x80\xa2" };
 	return k;

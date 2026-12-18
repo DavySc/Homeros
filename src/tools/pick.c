@@ -651,7 +651,6 @@ static void confirm(Editor *e, int k)
 		return;
 	}
 	if (P.what == PICK_SQL) {
-		if (it.buf == -1) return;
 		char c[600];
 		snprintf(c, sizeof c, "%.*s", (int)it.tlen, P.a + it.text);
 		close_picker();

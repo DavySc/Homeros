@@ -1648,6 +1648,7 @@ const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 				ago < 3600 ? ago / 60 : ago < 86400 ? ago / 3600 : ago / 86400);
 			if ((!shown++ && item('h', "Recent", "")) || item(f ? *f : '0', rn, w)) return NULL;
 		}
+		if (items.n && names.n && *names.s != 'g' && item('h', "Connections", "")) return NULL;   /* the lines before any group, apart from Recent */
 		for (const char *a = names.s, *z = a + names.n; a < z; a = nxt(a)) {
 			if (*a == 'g') { if (item('h', a + 1, "")) return NULL; continue; }
 			const char *nm = a + 1;
