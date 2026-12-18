@@ -37,6 +37,12 @@ int debug_watch(struct Editor *e, const char *expression);
    cannot be read, asked again at each look (Visual Studio's Memory
    window); with none, Memory 1 goes.  0 ok, -1 msg set. */
 int debug_memory(struct Editor *e, const char *expression);
+/* :Disassembly: below the windows' tables, the code around the frame
+   looked at, as Visual Studio's Disassembly window shows it: up to 8
+   instructions before the frame's and 16 from it, each as its address and
+   its text in MASM's syntax, the frame's with the stop's arrow; asked again
+   at each look.  Again, it goes.  0 ok, -1 msg set. */
+int debug_disassembly(struct Editor *e);
 /* :Break if {expression}, :Break hits [= | >= | %] {count}, :Break log
    {message}: the cursor's line's breakpoint (set if there is none) counts
    a hit only where the expression is not 0, stops only at the hit the count
