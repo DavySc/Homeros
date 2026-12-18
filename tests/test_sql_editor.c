@@ -187,7 +187,7 @@ int main(void)
 	   space; Postgres's port by default */
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\n"
 		"dir %s/ms/deep pg\ndir ~/ms ms\ndir %s/pg pg\ndir  %s/a b   ms \n"
-		"bad mssql 127.0.0.1:99999 sa master pass=x\nletters mssql 127.0.0.1:1433x sa master pass=x\nnopass mssql 127.0.0.1 sa master\nv6 mssql [::1]:1433 sa master pass=x\n"
+		"bad mssql 127.0.0.1:99999 sa master pass=x\nletters mssql 127.0.0.1:1433x sa master pass=x\nnopass mssql 127.0.0.1 sa master trust\nnopw mssql 127.0.0.1 sa master\nv6 mssql [::1]:1433 sa master pass=x\n"
 		"cs mssql 127.0.0.1 sa hcs trust pass=%s\nlim pg 127.0.0.1 hlim postgres trust pass=%s\nnohost mssql nohost.invalid sa master pass=x\n"
 		"sp mssql 127.0.0.1 hsp master trust pass=Ho meros 1 x\r\nbypass=x mssql 127.0.0.1 hpw master trust\tpass=Ho pass=1  \n"
 		"notrust mssql 127.0.0.1 sa master pass=%s\nbadpw mssql 127.0.0.1 sa master trust pass=x\n"
@@ -452,7 +452,20 @@ int main(void)
 	CHECK(!core_edit_file(&e, "msx/n.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "no connection for this folder"));
 	/* a wrong port, no password, an IPv6 address */
 	CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_connect(&e, "letters") && strstr(e.msg, "port in 127.0.0.1:1433x"));
-	CHECK(sql_connect(&e, "nopass") && strstr(e.msg, "no pass="));
+	/* no pass=: asked for on the message line, a dot for each character,
+	   kept for this run; Esc drops the answer; a failed login forgets it */
+	CHECK(!sql_connect(&e, "nopass") && strstr(e.msg, "Password for sa on nopass (kept for this run only, never written) "));
+	typed("x");
+	CHECK(strstr(e.msg, "written) \xe2\x80\xa2") && (keys_input(&e, KEY_ESC, 0), !*e.msg) && !sql_status(&e, e.buf) && !sql_connect(&e, "nopass"));
+	typed("wr"), keys_input(&e, 0xf6, 0), typed("ng");   /* keys come as code points */
+	CHECK(strstr(e.msg, "written) \xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2") && !strstr(e.msg, "\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2") && !strstr(e.msg, "wr\xc3\xb6ng") && !strstr(e.msg, "ng"));   /* a dot a character, BS takes one */
+	keys_input(&e, KEY_BS, 0);
+	CHECK(!strstr(e.msg, "\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2"));
+	typed("x\r");
+	CHECK(!strcmp(sql_status(&e, e.buf), "nopass") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "Login failed") && !sql_connect(&e, "nopass") && strstr(e.msg, "Password for sa on nopass"));
+	typed(sa), typed("\r");
+	CHECK(!strstr(e.msg, sa) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "1 \xe2\x94\x82") && !sql_disconnect(&e));
+	CHECK(!sql_connect(&e, "nopass") && !strcmp(sql_status(&e, e.buf), "nopass"));   /* kept: not asked again */
 	CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)"));
 	/* pass= takes the rest of the line: a password with spaces, on a CRLF line */
 	CHECK(strstr(f5("ms/sp.sql", "if suser_id('hsp') is null create login hsp with password = 'Ho meros 1 x', check_policy = off\n"), "Completion"));
@@ -706,8 +719,8 @@ int main(void)
 	   line's color= its dot; host, kind, version (the login's) or a
 	   password asked; three databases, the rest for Tab or a prompt */
 	const char *d;
-	CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_MODE_REPLACE_FG && item("nopass", &d) == FACE_NONE);
-	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && item("nopass", &d) >= 0 && strstr(d, "SQL Server  password needed"));
+	CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_MODE_REPLACE_FG && item("nopw", &d) == FACE_NONE);
+	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && item("nopw", &d) >= 0 && strstr(d, "SQL Server  password needed") && item("nopass", &d) >= 0 && !strstr(d, "needed"));
 	CHECK(item("srv", &d) >= 0 && strstr(d, "SQL Server 16.") && !strncmp(sql_pick(&e, 0, &d, NULL), "Recent", 6) && !strcmp(sql_pick(&e, 1, &d, NULL), "pgs") && strstr(d, "just now"));
 	CHECK(item("srv/bench", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && item("4 more (Tab)", &d) == -1 && !sql_connect(&e, "") && !strstr(screen(), "srv/tempdb")
 		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */

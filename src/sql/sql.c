@@ -316,6 +316,18 @@ static void put(Sess *s, const char *p, size_t n)
 static void putz(Sess *s, const char *z) { put(s, z, strlen(z)); }
 
 /* a line of the client's own (net.err, out of memory) as an error */
+/* passwords typed at the prompt a line without pass= asks for (SSMS's
+   Connect dialog), by line name, for this run only: never written (the
+   Connect design, Davy 2026-12-18); a failed login forgets its own */
+static struct { char name[NAME], pass[256]; } keep[16];
+static char asking[NAME];   /* the connection whose line lacked it, at the last lookup */
+
+static int kept(const char *name, size_t n)   /* the line named by name's first n bytes: its keep, -1 none */
+{
+	for (int i = 0; i < (int)(sizeof keep / sizeof *keep); i++) if (*keep[i].name && strlen(keep[i].name) == n && !strncmp(keep[i].name, name, n)) return i;
+	return -1;
+}
+
 static void fail(Sess *s, const char *m) { putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }
 
 /* s's connection lost with its error; one that never logged in also
@@ -324,6 +336,8 @@ static void fail(Sess *s, const char *m) { putz(s, NET_ERR), putz(s, m), putz(s,
 static void lost(Sess *s, int login)
 {
 	const char *m = db_net(&s->db)->err;
+	int k = kept(s->spec.name, strcspn(s->spec.name, "/"));
+	if (login && k >= 0) memset(&keep[k], 0, sizeof keep[k]);   /* asked again at the next :Connect */
 	fail(s, m);
 	if (login) putz(s, strstr(m, "certificate verify failed") ? "Its certificate is not trusted: add trust to its line (:Connect, Edit connections).\n"
 		: strstr(m, "unknown host") ? "Check the host on its line (:Connect, Edit connections) and the network.\n"
@@ -769,7 +783,9 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				o->trust = tr1, o->color = co;
 				if (co < 0) { core_msg(E, "sql: %s: color= takes red, peach, green, blue or mauve", o->name); return -1; }
 				memcpy(o->pass, pass, sizeof pass);
-				if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-")) { core_msg(E, "sql: %s has no pass= (an empty password is a failed login on the server)", o->name); return -1; }   /* user "-": the Windows login */
+				int kp = kept(a[0], strlen(a[0]));
+				if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-") && kp < 0) { snprintf(asking, sizeof asking, "%s", want); core_msg(E, "sql: %s has no pass=", o->name); return -1; }   /* user "-": the Windows login */
+				if (kp >= 0 && !*o->pass) snprintf(o->pass, sizeof o->pass, "%s", keep[kp].pass);
 				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }
 				return 0;
 			}
@@ -1336,6 +1352,28 @@ static int txn(const Sess *s) { return !s->cmp && db_txn(&s->db) && !(s->spec.pg
 /* s's transaction kept: SSMS asks before a query window's goes; Vim's E37 refuses */
 static int held(const Sess *s) { return s && txn(s) ? core_msg(E, "sql: a transaction is open: COMMIT or ROLLBACK it first"), 1 : 0; }
 
+/* the prompt's answer: kept for asking's line, which is connected again */
+static void answered(Editor *e, const char *pass)
+{
+	static int at;
+	char nm[NAME];
+	size_t n = strcspn(asking, "/");
+	int k = kept(asking, n);
+	k = k >= 0 ? k : at++ % (int)(sizeof keep / sizeof *keep);
+	snprintf(keep[k].name, sizeof keep[k].name, "%.*s", (int)n, asking), snprintf(keep[k].pass, sizeof keep[k].pass, "%s", pass);
+	snprintf(nm, sizeof nm, "%s", asking);
+	sql_connect(e, nm);
+}
+
+/* asking's line has no pass=: user's password is asked for, the typing hidden */
+static int ask(Editor *e, const char *user)
+{
+	char p[NAME + 320];
+	snprintf(p, sizeof p, "Password for %s on %s (kept for this run only, never written)", user, asking);
+	keys_secret(e, p, answered);
+	return 0;
+}
+
 /* a picker item's name into nm without marked's mark: a database's name may hold spaces */
 static const char *unmark(const char *name, char nm[NAME])
 {
@@ -1357,7 +1395,8 @@ int sql_connect(Editor *e, const char *name)
 	if (r < 1) return r;
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
-	if (named(name, &c)) return -1;
+	*asking = 0;
+	if (named(name, &c)) return *asking ? ask(e, c.user) : -1;   /* lookup filled the user before it found no pass= */
 	size_t bl = strcspn(c.name, "/");
 	const char *h = c.bare ? known(c.name, bl) : NULL;
 	if (h) *(char *)h = c.trust ? 'T' : '-';
@@ -1509,7 +1548,7 @@ static int item(int f, const char *name, const char *detail)
 static const char *about(const char *rec, const char *name, char *d, size_t n)
 {
 	const char *v = version(name);
-	snprintf(d, n, "%-24s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' ? "  password needed" : v);
+	snprintf(d, n, "%-24s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
 	return d;
 }
 

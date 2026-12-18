@@ -669,8 +669,41 @@ static int map(Editor *e, int k)
 	return 1;
 }
 
+/* keys_secret's: its prompt, the text typed (never drawn), what Enter calls */
+static struct { char p[512], t[256]; size_t n; void (*fn)(Editor *e, const char *text); } sec;
+
+static void secret_show(Editor *e)
+{
+	char d[3 * 64 + 1] = "";
+	for (size_t i = 0, n = 0; i < sec.n && n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");
+	core_msg(e, "%s %s", sec.p, d);
+}
+
+void keys_secret(Editor *e, const char *prompt, void (*fn)(Editor *e, const char *text))
+{
+	snprintf(sec.p, sizeof sec.p, "%s", prompt), sec.n = 0, sec.fn = fn;
+	secret_show(e);
+}
+
+static int secret(Editor *e, int k)
+{
+	void (*fn)(Editor *, const char *) = sec.fn;
+	if (!fn || k == KEY_FOCUS) return !!fn;
+	if (k == KEY_ENTER || k == KEY_ESC || k == KEY_CTRL_C) {
+		sec.fn = NULL, sec.t[sec.n] = 0, core_msg(e, "");
+		if (k == KEY_ENTER) fn(e, sec.t);   /* which may ask again */
+		memset(sec.t, 0, sizeof sec.t), sec.n = 0;
+		return 1;
+	}
+	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
+	else if (k >= ' ' && k != 127 && k < 0x110000 && sec.n + 4 < sizeof sec.t) sec.n += (size_t)uni_put((unsigned char *)sec.t + sec.n, (unsigned)k);
+	secret_show(e);
+	return 1;
+}
+
 void keys_input(Editor *e, int k, int pending)
 {
+	if (secret(e, k)) return;
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
 		int m = nlead || frame;
