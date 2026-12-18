@@ -1005,6 +1005,8 @@ int main(void)
 #ifndef _WIN32
 	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !stat(conf, &fs) && !(fs.st_mode & 077));
 #endif
+	/* its passwords drawn as dots, three at most, the cursor's line as typed (Neovim's concealcursor "") */
+	CHECK(!sql_connect(&e, "Edit connections") && strstr(screen(), "pass=\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2 ") && strstr(screen(), "pass=\xe2\x80\xa2 ") && !strstr(screen(), "pass=Ho") && !strstr(screen(), "pass=x"));
 	snprintf(f, sizeof f, "%s/homeros.off", dir);
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
 	cf = fopen(conf, "r");
