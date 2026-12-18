@@ -19,7 +19,7 @@ P7 | built | Fonts and shaping | src/font | FreeType, HarfBuzz, fontconfig and D
 P8 | built | Wayland backend | src/wl | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine
 P9 | built | Win32 backend | src/win | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop
 P10 | built | Loop and processes | src/loop | one poll loop, timers, child processes, Ctrl-C polling
-P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206)
+P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning, autoread
 P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, BQN, Org and Zig
 P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process)
 P14 | built | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138)
