@@ -1,0 +1,15 @@
+caught  rv1: a .sln wins over a .slnx beside it :: tests/test_tools_cmake.c:535: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  rv2: the topmost solution, not the nearest :: tests/test_tools_cmake.c:535: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  rv3: a root's solution kept from its first look :: tests/test_tools_cmake.c:535: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  rv4: picking a configuration configures with cmake :: tests/test_tools_cmake.c:531: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  rv5: C#'s run does not note its project :: tests/test_tools_cmake.c:533: CHECK(logged(got, 24) > j) failed
+caught  rv6: SPC m T has no map :: tests/test_tools_cmake.c:533: CHECK(logged(got, 24) > j) failed
+caught  rv7: C#'s configure is cmake's :: tests/test_tools_cmake.c:533: CHECK(logged(got, 24) > j) failed
+caught  rv8: C#'s configurations are CMake's four :: tests/test_tools_cmake.c:524: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed
+caught  rv9: the topmost .csproj, not the nearest :: tests/test_tools_cmake.c:535: CHECK(!strcmp(got[j++], cs[i].want)) failed
+NOT CAUGHT  rv10: a solution's project not named .csproj\" is read past
+BROKEN  rv11: C#'s program runs with the configuration of the first build
+caught  rv12: the picker's title for C# is CMake's :: tests/test_tools_cmake.c:523: CHECK(!cs[i].shows || strstr(shown, cs[i].shows)) failed
+caught  rv13: a frame of a stack trace with a column is not read :: tests/test_tools_make.c:198: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)")) failed
+BROKEN  rv14: the make window scrolls only when it is current
+DONE
