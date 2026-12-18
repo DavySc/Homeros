@@ -215,7 +215,9 @@ with the database the query's session was in (SSMS's Modify writes the
 same) and gets `CREATE OR ALTER` for its `CREATE`, so F5 in it applies an
 edit there; PostgreSQL's `pg_get_functiondef` names the schema and is
 `CREATE OR REPLACE` already, and a view gets `CREATE OR REPLACE VIEW
-schema.name AS` before `pg_get_viewdef`. The buffer is checked in the
+schema.name AS` before `pg_get_viewdef`; both start `SET search_path =`
+the query's session's path, since a view's (or a `BEGIN ATOMIC`) body
+names its tables as that session saw them. The buffer is checked in the
 query's dialect, whatever its folder's connection. A buffer or file of
 that name already there is opened as it is, not replaced. A name the
 server has no text for (a table, an overloaded PostgreSQL function, an
