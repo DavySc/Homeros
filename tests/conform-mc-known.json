@@ -1,1 +1,83 @@
-[]
+[
+{
+"why": "Neovim 0.13 itself dies (SIGSEGV) on this case of seed 1 with cursors, measured 2026-12-14 (reduced: A <CR> 𐐀 <Esc> Q d iw b 3 cc . on this text): no answer to compare",
+"crash": 1,
+"keys": "^Q1\\[CAy<Esc>d\\]\\]gJf\\[cc<CR>𐐀<Esc>1QR<C\\-d>,<BS><Esc>lQdiwb2Q3cc\\.<BS>\\.<C\\-t>b<Esc>$",
+"text": "^\\t--  \\[y\\]\\n$",
+"example": {
+"text": "\t--  [y]\n",
+"keys": [
+"Q",
+"1",
+"[C",
+"A",
+"y",
+"<Esc>",
+"d",
+"]]",
+"gJ",
+"f",
+"[",
+"cc",
+"<CR>",
+"𐐀",
+"<Esc>",
+"1Q",
+"R",
+"<C-d>",
+",",
+"<BS>",
+"<Esc>",
+"l",
+"Q",
+"d",
+"iw",
+"b",
+"2Q",
+"3",
+"cc",
+".",
+"<BS>",
+".",
+"<C-t>",
+"b",
+"<Esc>"
+],
+"mc": 1
+}
+},
+{
+"why": "Neovim 0.13 itself dies (SIGSEGV, in Insert mode after A<CR> with cursors) on this case of seed 2, measured 2026-12-18, twice: no answer to compare",
+"crash": 1,
+"keys": "^\\]CQ\\[CG1Q\\]C4S\\.0<Esc>Q 3>>lA<CR>\\.,<BS><Esc>$",
+"text": "^foo ა\\n",
+"example": {
+"text": "foo ა\n    ). { 𐐀x 0x1f\n\t\n",
+"keys": [
+"]C",
+"Q",
+"[C",
+"G",
+"1Q",
+"]C",
+"4",
+"S",
+".",
+"0",
+"<Esc>",
+"Q",
+" ",
+"3",
+">>",
+"l",
+"A",
+"<CR>",
+".",
+",",
+"<BS>",
+"<Esc>"
+],
+"mc": 1
+}
+}
+]

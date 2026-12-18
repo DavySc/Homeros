@@ -120,13 +120,15 @@ static void run(int k, int pending)
 	while (next(&k));
 }
 
-/* a cascade's replay (mc.c), as feedkeys(…, "x") runs keys: those stuffed,
-   then Esc while Insert mode or a command is left open */
-void keys_run(void)
+/* a cascade's replay (mc.c), as feedkeys(…, "x") runs keys: stuffed (a
+   beep drops the rest), or typed, each on its own (a beep drops only what
+   a register stuffed); then Esc while Insert or Visual mode or a command
+   is left open */
+void keys_run(const int *k, long n, int typed)
 {
-	int k;
-	if (next(&k)) run(k, 0);
-	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || normal_pending()) run(KEY_ESC, 0);
+	if (typed) for (long i = 0; i < n; i++) run(k[i], 0);
+	else if (n) stuff(k + 1, n - 1), run(*k, 0);
+	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);
 }
 
 static void key(int k, int pending)

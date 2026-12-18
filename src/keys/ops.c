@@ -67,11 +67,8 @@ static Reg base[38];
 static Reg *base_prev;
 static unsigned long long dirty;
 
-unsigned long reg_writes;
-
 static void written(const Reg *r)
 {
-	reg_writes++;
 	for (int i = 0; i < 38; i++) if (r == &y_regs[i]) dirty |= 1ULL << i;
 }
 
@@ -1103,7 +1100,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 		core_mark_join(E, (size_t)(l0 + t), 0, -t, col - removed, (int)removed);
 		/* do_join()'s extmark_splice(): the line break and the white
 		   space skipped become the spaces, joint by joint */
-		if (t > 0) mc_splice(a + (size_t)b.n, (size_t)(curr - ml_get(l0 + t)) + 1, (size_t)spaces);
+		if (t > 0) core_mc_follow(B, a + (size_t)b.n, (size_t)(curr - ml_get(l0 + t)) + 1, (size_t)spaces);
 		bspaces(&b, spaces);
 		bput(&b, curr, currsize);
 		endcurr1 = endcurr2 = 0;

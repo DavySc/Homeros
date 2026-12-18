@@ -180,11 +180,12 @@ static const char *ff(const Buf *b, int noeol)
    stale state (review of PR 16, 7); an undo step's state is known only once
    it is done, so jdone records it then */
 static unsigned jnext = (unsigned)-1;   /* -1: the state now */
-/* the extra cursors (Buf.mc, mclast) follow an edit as extmarks */
-static void mc_follow(Str *m, size_t pos, size_t ndel, size_t nins)
+void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
 {
-	MCursor *a = (MCursor *)m->s;
-	for (size_t i = 0; i < m->n / sizeof *a; i++) a[i].at = text_follow(a[i].at, 1, pos, ndel, nins);
+	Str *m[2] = { &b->mc, &b->mclast };
+	for (int k = 0; k < 2; k++)
+		for (MCursor *a = (MCursor *)m[k]->s, *z = a + m[k]->n / sizeof *a; a < z; a++)
+			a->at = text_follow(a->at, 1, pos, ndel, nins);
 }
 
 /* the cursors now, for an undo group (one buffer that only grows) */
@@ -203,8 +204,7 @@ static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const c
 {
 	Buf *b = ctx;
 	b->tick++;
-	mc_follow(&b->mc, pos, ndel, nins);
-	mc_follow(&b->mclast, pos, ndel, nins);
+	core_mc_follow(b, pos, ndel, nins);
 	if (b->syn) syntax_edit(b->syn, t, pos, ndel, ins, nins);
 	lsp_edit(b->lsp, t, pos, ndel, ins, nins);
 	/* a snippet's stops move as Neovim's extmark_splice() moves extmarks,
@@ -252,7 +252,6 @@ static void recover(Buf *b, Text *t, unsigned st, const FileId *id, const char *
 	if (same) { text_free(t); journal_saved(b->journal); return; }
 	text_free(b->text);
 	b->text = t;
-	mc_drop(b);
 	b->flags = st & CORE_EMPTY;
 	b->noeol = !!(st & J_NOEOL);
 	b->dos = !!(st & J_DOS);

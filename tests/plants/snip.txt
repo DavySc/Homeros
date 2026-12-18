@@ -3,7 +3,7 @@
 # vim.snippet, then checks the popup's keys, the catalogue's odd blocks, the
 # groups from the file name and SPC i s (the picker, surround with).
 snip: the core never tells the stops of an edit~test TESTS=snip~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~
-snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~include/text.h~right ? pos + nins : pos;~pos;
+snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~include/text.h~right ? pos + nins : pos;~right ? pos : pos;
 snip: the stops jumped to do not grow at their start~test TESTS=snip~~src/snip/snip.c~{ t->a.right = 0; t->z.right = 1; continue; }~{ t->a.right = 1; t->z.right = 1; continue; }
 snip: a stop next to the stops jumped to is pushed on (no lock)~test TESTS=snip~~src/snip/snip.c~		t->a.right = t->z.right = !lock;~		t->a.right = t->z.right = 1;
 snip: text inside a placeholder counted as a placement~test TESTS=snip~~src/snip/snip.c~		if (!text) o->place += !braced, text = 1;~		if (!text) o->place++, text = 1;
@@ -169,3 +169,4 @@ snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=sn
 snip: a BQN one ends only on Esc (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~(q && q->lmap && (k < ~(q && q->lmap && 0 && (k < 
 snip: BQN's Tab is taken as Lean's convert key, not typed (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
 snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/snip.c~bqn_buf(b) ?~ext(b, ".bqn") ?
+snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow~dupes~~src/snip/snip.c~{ k->at = text_follow(k->at, k->right, pos, ndel, nins); }~{ k->at = k->at > pos + ndel ? k->at - ndel + nins : k->at < pos ? k->at : k->right ? pos + nins : pos; }

@@ -1203,25 +1203,35 @@ long find_ident(int str, long *z, int *ip)
 	return col;
 }
 
-/* * # g* g#: the keyword under or after the cursor, else the non-blank
-   string (find_ident_at_pos() with FIND_IDENT|FIND_STRING) */
-static void nv_ident(Cmdarg *cap)
+/* * # g* g# and Davy's <C-n>: the keyword under or after the cursor (a
+   word but for g), else the non-blank string (find_ident_at_pos() with
+   FIND_IDENT|FIND_STRING), as a pattern for / (c '*') or ?; its column,
+   or -1 for none */
+long ident_pat(char buf[IDENT_PAT], int g, int c)
 {
-	int g = cap->cmdchar == 'g', c = g ? cap->nchar : cap->cmdchar, i;
+	int i;
 	long l = (long)W->line, z, col = find_ident(1, &z, &i);
+	if (col < 0) return -1;
 	const char *s = ml_get(l);
-	if (col < 0) { core_msg(E, "E348: No string under cursor"); clearop(cap->oap); return; }
-	int first = cls_of(gchar((Pos){ l, col, 0 }));
-	setpcmark();   /* first, so "*``" puts the cursor back */
-	W->col = (size_t)col;
-	char buf[sizeof E->cmd * 2 + 8], *p = buf;
-	if (!g && first >= 2) p += sprintf(p, "\\<");
-	for (long k = col; k < z && p - buf < (long)sizeof buf - 8; k++) {
+	char *p = buf;
+	if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2) p += sprintf(p, "\\<");
+	for (long k = col; k < z && p - buf < IDENT_PAT - 8; k++) {
 		if (has(c == '*' ? "/.*~[^$\\" : "/?.*~[^$\\", (unsigned char)s[k])) *p++ = '\\';
 		*p++ = s[k];
 	}
 	if (!g && cls_of(gchar((Pos){ l, head(s, z - 1), 0 })) >= 2) p += sprintf(p, "\\>");
 	*p = 0;
+	return col;
+}
+
+static void nv_ident(Cmdarg *cap)
+{
+	int g = cap->cmdchar == 'g', c = g ? cap->nchar : cap->cmdchar;
+	char buf[IDENT_PAT];
+	long col = ident_pat(buf, g, c);
+	if (col < 0) { core_msg(E, "E348: No string under cursor"); clearop(cap->oap); return; }
+	setpcmark();   /* first, so "*``" puts the cursor back */
+	W->col = (size_t)col;
 	no_smartcase = 1;
 	normal_search(cap, c == '*' ? '/' : '?', buf, 0, 0, NULL);
 }

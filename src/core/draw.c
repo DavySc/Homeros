@@ -505,8 +505,8 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm)
 	int mh = keys_hl(e, w, l, 0, &ms, &mz);
 	/* the extra cursors in MCursor (CurSearch), over every other face
 	   (priority 4097) */
-	const size_t *mv;
-	size_t mn = mc_line(w->buf, ls, text_line_start(w->buf->text, l + 1) - 1, &mv);
+	const size_t *mv = NULL;
+	size_t mn = w->buf->mc.n ? mc_line(w->buf, ls, text_line_start(w->buf->text, l + 1) - 1, &mv) : 0;
 	/* conceal (win_line(): conceallevel=2): spans drawn as one character
 	   or none, but not on the current window's cursor line unless
 	   'concealcursor' has the mode (Org's "n", Davy's choice: entities stay

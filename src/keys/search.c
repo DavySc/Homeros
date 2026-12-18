@@ -17,11 +17,13 @@ static struct { int dir, line, end; long off; } off = { '/', 0, 0, 0 };
 int no_smartcase;   /* * and # take 'ignorecase' alone */
 int no_hlsearch;    /* :noh, CTRL-L: matches not shown until the next search */
 
+static void off_reset(void) { off.dir = '/', off.line = off.end = 0, off.off = 0; }
+
 void search_reset(void)
 {
 	memset(spats, 0, sizeof spats);
 	last_idx = no_smartcase = no_hlsearch = 0;
-	off.dir = '/', off.line = off.end = 0, off.off = 0;
+	off_reset();
 }
 
 /* pat_has_uppercase(): \x \_x \%x (_x %x after \v) are not letters */
@@ -77,10 +79,9 @@ int search_regcomp(const char *pat, int save, int use, int ic, const char **msg)
    new pattern searches forward with no offset */
 void search_set(const char *pat)
 {
-	if (spats[RE_SEARCH].set && !strcmp(spats[RE_SEARCH].pat, pat)) return;
-	snprintf(spats[RE_SEARCH].pat, sizeof spats[RE_SEARCH].pat, "%s", pat);
-	spats[RE_SEARCH].set = 1, spats[RE_SEARCH].noscs = 0, last_idx = RE_SEARCH;
-	off.dir = '/', off.line = off.end = 0, off.off = 0;
+	const char *msg;
+	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);
+	off_reset();
 }
 
 /* mr_pattern compiled again as search_regcomp() did ('hlsearch' compiles
