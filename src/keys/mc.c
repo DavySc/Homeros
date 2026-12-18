@@ -279,7 +279,7 @@ void mc_clock_edge(void)
 	if (!mc_ran_reg && !vis) n = redo_get(&k);
 	int *atom = malloc((size_t)(n ? n : 1) * sizeof *atom);
 	if (!atom) return;
-	memcpy(atom, k, (size_t)n * sizeof *atom);
+	if (n) memcpy(atom, k, (size_t)n * sizeof *atom);   /* k may be NULL */
 	dedupe(NULL);
 	/* the overlap moves with the primary: its edit may have moved it */
 	sync(pos_byte(cur()));
