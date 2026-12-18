@@ -21,6 +21,7 @@
 #include "core.h"
 #include "keys.h"
 #include "loop.h"
+#include "lsp.h"
 #include "sql.h"
 #include "text.h"
 #include "grid.h"
@@ -365,10 +366,35 @@ int main(void)
 	CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPLACE FUNCTION public.hkf(x integer)") && strstr(text_of(e.buf), "select x\n+ 1"));   /* the server's CRLF as a file's lines */
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 20), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REPLACE VIEW hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR"));
+	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 3, 7), *e.msg = 0, sql_def(&e) == 1));   /* the server's error */
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(e.buf == pq && strstr(e.msg, "dotted names") && !sql_disconnect(&e));
+	CHECK(e.buf == pq && strstr(e.msg, "dotted names"));
+	/* a view off the path named with its schema: F5 there changes it, not one in public */
+	CHECK(SET("set search_path = \"S x\";\ncreate or replace view hkw as select 2 as two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));
+	CHECK((core_goto(&e, 1, 23), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "CREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	CHECK(strstr(f5("pg/hkw2.sql", "select to_regclass('public.hkw') is null as ok\n"), one("ok", "t")) && !sql_disconnect(&e));
+	/* Enter on an F5 error after a gd: the query's place still */
+	CHECK(!core_buf_goto(&e, pq->nr) && SET("select nope;\nselect 1 from public.hkv\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 8)"));
+	CHECK((core_goto(&e, 1, 15), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_at("does not exist", 0) == 1 && e.buf == pq && e.win->line == 0 && e.win->col == 7 && !sql_disconnect(&e));
+	/* gd and K first in a buffer: the dialect known before the query is chosen */
+	put("pg/first.sql", "select 1 from hkv\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/first.sql", 0) && (core_goto(&e, 0, 15), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) && !sql_disconnect(&e));
+	put("pg/first2.sql", "select 1 from hkv\n", 0600);
+	CHECK(!core_edit_file(&e, "pg/first2.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "Column_name") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+	/* the name as a file's: quotes dropped, what a file name cannot hold as _; a lone CR kept; a materialized view has none */
+	CHECK(!core_buf_goto(&e, pq->nr) && SET("create or replace function \"hk:\"\"x\"() returns int language sql as E'select 1 --a\\rb\\n';\ncreate materialized view if not exists hkm as select 1 as one;\nselect \"hk:\"\"x\"() from hkm\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR"));
+	CHECK((core_goto(&e, 2, 8), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\rb\n") && !core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 25), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconnect(&e));
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
 	/* one session's batches across dialects: Postgres's list, then GO's grown on it */
@@ -529,27 +555,38 @@ int main(void)
 	/* gd: a procedure's or view's definition from the server in a .sql
 	   buffer of its own beside the query, named for it, on the query's
 	   connection: CREATE OR ALTER (SSMS's Modify) */
-	put("ms/gd.sql", "drop procedure if exists dbo.hkp, [hk/q]\ngo\n-- the proc\ncreate procedure dbo.hkp as select 1 as one\ngo\nexec dbo.[hkp]\ngo\ncreate procedure [hk/q] as select 2\n", 0600);
-	CHECK(!core_edit_file(&e, "ms/gd.sql", 0) && !sql_connect(&e, "cs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));   /* cs: its connection, not the folder's */
+	put("ms/gd.sql", "exec master..sp_executesql N'drop procedure if exists dbo.hkp'\nuse tempdb\ngo\ndrop procedure if exists dbo.hkp, [hk/q]\ngo\n-- the proc\nCREATE procedure dbo.hkp as select 1 as one\ngo\nexec dbo.[hkp]\ngo\ncreate procedure [hk/q] as select 2\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/gd.sql", 0) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));   /* the session in tempdb, its line's database master */
 	Buf *gq = e.buf;
-	core_goto(&e, 5, 6);
+	core_goto(&e, 8, 6);
 	*e.msg = 0, typed("gd");   /* the key, through lsp_go */
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.buf), "-- the proc\ncreate OR ALTER procedure dbo.hkp as select 1 as one\n") && strstr(e.msg, "dbo.[hkp] from cs") && !strncmp(sql_status(&e, e.buf), "cs", 2) && strstr(results(), "Completion time") && !strstr(res, "the proc"));   /* the results as they were */
-	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "Msg "));   /* it runs: on cs */
+	CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.buf), "USE [tempdb]\nGO\n-- the proc\nCREATE OR ALTER procedure dbo.hkp as select 1 as one\n") && strstr(e.msg, "dbo.[hkp] from ms") && !strncmp(sql_status(&e, e.buf), "ms", 2) && strstr(results(), "Completion time") && !strstr(res, "the proc"));   /* the results as they were */
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "Msg ") && !sql_disconnect(&e));   /* it runs: in tempdb */
+	CHECK(strstr(f5("ms/gdw.sql", "select case when object_id('master.dbo.hkp') is null and object_id('tempdb.dbo.hkp') is not null then 'tempdb' else 'wrong' end as w\n"), one("w", "tempdb")) && !sql_disconnect(&e));
 	CHECK(!core_buf_goto(&e, gq->nr));
 	*e.msg = 0, typed("\x1d");   /* CTRL-]: the same */
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
 	CHECK(strstr(e.buf->path, "ms/dbo.hkp.sql") && strstr(e.msg, "there already"));
-	CHECK(!core_buf_goto(&e, gq->nr) && (core_goto(&e, 5, 0), *e.msg = 0, sql_def(&e) == 1));   /* exec: no object */
+	CHECK(!core_buf_goto(&e, gq->nr) && (core_goto(&e, 8, 0), *e.msg = 0, sql_def(&e) == 1));   /* exec: no object */
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
-	CHECK(e.buf == gq && strstr(e.msg, "no definition of exec on cs"));
+	CHECK(e.buf == gq && strstr(e.msg, "no definition of exec on ms"));
 	put("ms/hk_q.sql", "mine\n", 0600);   /* a file there: opened as it is; / is no folder */
-	CHECK((core_goto(&e, 7, 18), *e.msg = 0, sql_def(&e) == 1));
+	CHECK((core_goto(&e, 10, 18), *e.msg = 0, sql_def(&e) == 1));
 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
 	CHECK(strstr(e.buf->path, "ms/hk_q.sql") && !strcmp(text_of(e.buf), "mine\n") && strstr(e.msg, "there already") && !core_buf_goto(&e, gq->nr));
-	core_goto(&e, 2, 5);   /* a comment */
+	core_goto(&e, 5, 5);   /* a comment */
 	CHECK(sql_def(&e) == 1 && strstr(e.msg, "gd opens the definition of the name under the cursor") && !sql_disconnect(&e));
+	/* a name outside the code page (N''; the server keeps OR ALTER as blanks); PostgreSQL's from a buffer in SQL Server's folder: checked in its dialect */
+	CHECK(strstr(f5("ms/gdu.sql", "use tempdb\ngo\ncreate or alter procedure dbo.[hk\xcf\x80] as select 3\ngo\nexec dbo.[hk\xcf\x80]\n"), "Completion") && (core_goto(&e, 4, 6), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	CHECK(strstr(e.buf->path, "ms/dbo.hk\xcf\x80.sql") && strstr(text_of(e.buf), "USE [tempdb]\nGO\ncreate OR ALTER   procedure dbo.[hk\xcf\x80]") && !core_edit_file(&e, "ms/gdu.sql", 0) && !sql_disconnect(&e));
+	put("ms/pgq.sql", "select 1 from public.hkv\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pgq.sql", 0) && !sql_connect(&e, "pg") && (core_goto(&e, 0, 15), *e.msg = 0, sql_def(&e) == 1));
+	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	int nd = -1;
+	for (int i = 0; i < 100; i++) loop_once(10);
+	CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf), "pg", 2) && (lsp_diags(e.buf->lsp, &nd), nd > 0) && !core_edit_file(&e, "ms/pgq.sql", 0) && !sql_disconnect(&e));   /* checked again once its dialect is known: none without it */
 	put("ms/hk.txt", "hkx\n", 0600);   /* elsewhere K is not ours */
 	CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e));
 	typed("gd");   /* the language server's, as before */
