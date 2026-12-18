@@ -52,7 +52,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
 | Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
 | Racket | paused | P24 |
-| Zig | paused | colours, folds, zig fmt on every :w, in-process |
+| Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; no zig build or test keys yet (F5.8) |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |

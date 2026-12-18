@@ -1,0 +1,29 @@
+# requirements (design/FEATURES.md): F5.8
+# Write Zig in a zig build project (Davy, 2026-11-23: "better than any
+# language writing experience in any editor"): Zig's own parser colours
+# and formats on :w (syntax.h), ZLS from the editor's loop (lsp.h) gives
+# errors as you type, the compiler's through its build-on-save, gd and K.
+$ printf 'const std = @import("std");\npub fn build(b: *std.Build) void {\n    const exe = b.addExecutable(.{ .name = "a", .root_module = b.createModule(.{ .root_source_file = b.path("a.zig"), .target = b.graph.host }) });\n    b.installArtifact(exe);\n    b.step("check", "Check").dependOn(&exe.step);\n}\n' > build.zig
+$ printf 'const std = @import("std");\n\n/// Twice x.\nfn twice(x: u8) u8 {\n    return x * 2;\n}\n\npub fn main() void {\n    std.debug.print("{d}\\n", .{twice(21)});\n}\n' > a.zig
+start a.zig
+see NORMAL
+# zig fmt on :w: the spaces Zig's renderer puts back
+keys /print<CR>O_   =twice(300)  ;<Esc>:w<CR>
+see _ = twice(300);
+# the compiler's error (Sema's, which ZLS cannot see itself), from ZLS's
+# zig build check after :w: it needs the workspace folder
+see type 'u8' cannot represent integer value '300'
+# ZLS's own check as you type: a missing semicolon
+keys A<BS><Esc>
+see expected ';' after statement
+keys a;<Esc>
+not expected ';' after statement
+keys 0f3cw1<Esc>:w<CR>
+not cannot represent integer value
+# gd from a call to the function, K its documentation
+keys gg/twice(21<CR>gd
+see 4:4
+keys K
+see Twice x.
+keys <Esc>:q<CR>
+end

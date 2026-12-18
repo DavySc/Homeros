@@ -20,3 +20,6 @@ flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (
 flows: the keys no longer give F5 to a language's session~flows FLOWS=tests/flow_bqn.txt~~src/keys/keys.c~sql_key(e, k) || repl_key(e, k) ||~sql_key(e, k) ||
 flows: SPC i g no longer opens the BQN glyph picker~flows FLOWS=tests/flow_bqn.txt~~src/keys/keys.c~		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }¶~
 flows: the editor's exit leaves a busy BQN running~flows FLOWS=tests/flow_bqn.txt~~src/main.c~	repl_free();¶~
+flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
+flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;

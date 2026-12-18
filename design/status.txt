@@ -41,7 +41,7 @@ cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra,
 sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
 lean | partial | Lean | | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys
 racket | paused | Racket | | P24
-zig | paused | Zig | | colours, folds, zig fmt on every :w, in-process
+zig | partial | Zig | | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; no zig build or test keys yet (F5.8)
 org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
@@ -100,6 +100,7 @@ F5.3 | partial | SQL | | SSMS's F5 and grid, K object info; no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.7 | partial | BQN | | see the BQN row of the languages
+F5.8 | partial | Zig | | see the Zig row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode
