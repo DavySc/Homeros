@@ -792,6 +792,7 @@ static void layout(Editor *e, Box *outer, Box *list, Box *pv, int *wide)
 	if (w > cols) w = cols;
 	if (h > rows - 1) h = rows - 1;
 	*outer = (Box){ (rows - 1 - h) / 2, (cols - w) / 2, h, w };
+	if (P.what == PICK_SQL) { *list = *pv = *outer; return; }   /* :Connect's has no preview: its details take the room (the Connect design) */
 	if (*wide) {
 		int pw = w / 2;
 		*list = (Box){ outer->y, outer->x, h, w - pw };
@@ -895,7 +896,7 @@ static void pick_draw(Editor *e, Grid *g)
 	layout(e, &o, &l, &p, &wide);
 	grid_blank(g, o.y, o.x, o.h, o.w);
 	box_border(g, l, title[P.what]);
-	box_border(g, p, NULL);
+	if (P.what != PICK_SQL) box_border(g, p, NULL);
 	/* the prompt, its line, and the count at its right (input.lua) */
 	int x = grid_puts(g, l.y + 1, l.x + 2, g->cols, "> ", 2, ATTR_NONE, FACE_NONE);
 	int px = grid_puts(g, l.y + 1, x, l.x + l.w - 1, P.prompt, P.pcur, ATTR_NONE, FACE_NONE);
@@ -929,7 +930,7 @@ static void pick_draw(Editor *e, Grid *g)
 			if (it->buf == -1) { grid_puts(g, row, c + 1, end, t, it->tlen, a ? a : ATTR_DIM, FACE_NONE); continue; }
 			if (it->buf > 0) grid_puts(g, row, c + 2, end, "\xe2\x97\x8f", 3, a, it->buf);
 			c = grid_puts(g, row, c + 4 + 2 * !!memchr(t, '/', it->tlen), end, t, it->tlen, a, FACE_NONE);
-			grid_puts(g, row, c + 2 > l.x + 30 ? c + 2 : l.x + 30, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);
+			grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);
 			continue;
 		}
 		/* format "file": the directory dimmed, then the name */

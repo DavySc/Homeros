@@ -1358,8 +1358,7 @@ static void answered(Editor *e, const char *pass)
 	static int at;
 	char nm[NAME];
 	size_t n = strcspn(asking, "/");
-	int k = kept(asking, n);
-	k = k >= 0 ? k : at++ % (int)(sizeof keep / sizeof *keep);
+	int k = at++ % (int)(sizeof keep / sizeof *keep);   /* asked only while none is kept */
 	snprintf(keep[k].name, sizeof keep[k].name, "%.*s", (int)n, asking), snprintf(keep[k].pass, sizeof keep[k].pass, "%s", pass);
 	snprintf(nm, sizeof nm, "%s", asking);
 	sql_connect(e, nm);
@@ -1548,7 +1547,7 @@ static int item(int f, const char *name, const char *detail)
 static const char *about(const char *rec, const char *name, char *d, size_t n)
 {
 	const char *v = version(name);
-	snprintf(d, n, "%-24s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
+	snprintf(d, n, "%-18s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
 	return d;
 }
 

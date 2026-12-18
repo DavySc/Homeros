@@ -142,8 +142,10 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
-work    mssql   sql01.corp   davy  Sales     trust    pass=secret
+# name  server  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
+# group Production
+work    mssql   sql01.corp   davy  Sales     trust color=red  pass=secret
+# group Local
 local   pg      localhost    davy  postgres
 dir ~/work/sql work
 dir ~/notes/db local
@@ -217,8 +219,20 @@ only refuse; they are the comparison's, and `:Disconnect`, quitting and
 the next `:Compare` with other names end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
 
-`:Connect` alone opens the connections picker: each connection, then, for
-each server whose catalog has been read, its databases as `name/db`. A
+`:Connect` alone opens the connections picker, as drawn in the Connect
+design (Davy, 2026-12-18: SSMS's Connect dialog and pgAdmin's tree as
+the baseline). Under Recent come the five connections logged in to last,
+each once, with the time since; the file `$XDG_STATE_HOME/homeros/sql-recent`
+(`~/.local/state`) keeps them, with each server's version, across runs.
+Then the file's lines, under `Connections` and under each `# group NAME`
+line's heading. A line shows its host, its kind and the version its last
+login gave (LOGINACK's, `server_version`), or `password needed`; a
+`color=` word (red, peach, green, blue, mauve: SSMS's custom colour for a
+connection) puts a dot of that colour before it and the line's name on a
+pill of it in the status line. Under each server whose catalog has been
+read come three of its databases as `name/db` and `N more (Tab)`: Tab on
+the server lists them all, reading them first if need be; a typed prompt
+matches all of them and hides the headings, which the cursor skips. A
 connection a buffer is logged in on is marked ✓. Picking a server alone
 reads its databases on a connection of its own, and the picker opens again
 with them, unless a key comes first or the terminal is open
@@ -234,7 +248,18 @@ also goes on in plain text when the server has no TLS (libpq's
 refused, so a relay that answers that it has none cannot read the
 connection. SCRAM sends no password, but its exchange in plain text can be
 guessed offline. `pass=` comes
-last and takes the rest of the line, so a password may hold spaces. A file that
+last and takes the rest of the line, so a password may hold spaces; in the
+file's buffer it shows as three dots, except on the cursor's line (Neovim's
+conceal, concealcursor empty). A SQL Server line with a user and no
+`pass=` asks for the password on the message line at `:Connect`, a dot
+for each character typed: it is kept for this run only, never written,
+and a failed login forgets it. A login that fails names the fix under
+the server's words: `trust` for a certificate not trusted, the host for
+one that does not resolve, the user and `pass=` for a refused login.
+
+`:Use db` connects the buffer to db on its server (`:Connect name/db`);
+`:Use` alone lists the server's databases to pick one, reading them first
+if need be (SSMS's database box). A file that
 holds a password must be readable by its owner only (`chmod 600`), libpq's
 rule for `~/.pgpass`. Otherwise the run is refused.
 

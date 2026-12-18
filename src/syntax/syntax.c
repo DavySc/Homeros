@@ -1319,7 +1319,7 @@ static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
 	b[n] = 0;
 	char *p = b;
 	while ((p = strstr(p + 1, "pass=")) && p[-1] != ' ' && p[-1] != '\t') {}
-	for (size_t i = p ? (size_t)(p - b) + 5 : z, j; i < z && k < cap && k < 3; i = j)
+	for (size_t i = p ? (size_t)(p - b) + 5 : z, j; i < z && k < cap; i = j)
 		j = k == 2 || i >= n ? z : i + uni_len((const unsigned char *)b, n, i), out[k++] = (Conceal){ i, j, "\xe2\x80\xa2" };
 	return k;
 }

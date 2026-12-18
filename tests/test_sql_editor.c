@@ -146,6 +146,15 @@ static int more(const char *server)
 	return -1;
 }
 
+/* the items an empty prompt shows: all but those for Tab or a prompt */
+static int shown(void)
+{
+	const char *d;
+	int f, n = 0;
+	for (int i = 0; sql_pick(&e, i, &d, &f); i++) n += f != -2;
+	return n;
+}
+
 /* the picker's count, shown/all, as drawn */
 static const char *count(void)
 {
@@ -765,15 +774,15 @@ int main(void)
 	snprintf(sr, sizeof sr, "%s/homeros/sql-recent", dir);
 	FILE *sf = fopen(sr, "r");
 	CHECK(sf && fgets(sr, sizeof sr, sf) && strstr(sr, "\tpgs\t1") && !fclose(sf));
-	CHECK(item("srv/bench", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && !strstr(screen(), "srv/tempdb")
+	CHECK(item("srv/master", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && strstr(screen(), "  just now") && atoi(count()) == shown()
 		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */
 	typed("\x17\x17\x17");   /* the prompt empty again: the cursor on Recent's first, not its heading; Tab on the second, srv: its databases all, the cursor kept */
 	snprintf(sr, sizeof sr, "%s", count());
 	CHECK(*sr && (keys_input(&e, 14, 0), typed("\t"), strcmp(count(), sr)) && item("srv/tempdb", &d) == FACE_NONE && more("srv") < 0 && (typed("\r"), !strcmp(sql_status(&e, e.buf), "srv")) && !strstr(screen(), " Connections "));
 	CHECK(!sql_connect(&e, "") && (typed("\r"), !strcmp(sql_status(&e, e.buf), "pgs")));
-	CHECK(sql_expand(&e, "pgs/postgres \xe2\x9c\x93") == 1 && item("srv/tempdb", &d) == -2 && sql_expand(&e, "nosuch") < 0);   /* :Connect dropped its list: read again, the picker opens with it */
-	for (int i = 0; i < 300 && !strstr(screen(), " Connections "); i++) loop_once(10);
-	CHECK(strstr(screen(), " Connections ") && item("pgs/postgres", &d) == FACE_NONE && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "pgs"));
+	CHECK(item("pgs/postgres", &d) == -3 && !sql_connect(&e, "") && (typed("pgs\t"), !strstr(screen(), "pgs/postgres")));   /* :Connect dropped its list: Tab reads it again, the picker as it was */
+	for (int i = 0; i < 300 && !strstr(screen(), "pgs/postgres"); i++) loop_once(10);
+	CHECK(strstr(screen(), "pgs/postgres") && strstr(screen(), "> pgs ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "pgs") && sql_expand(&e, "nosuch") < 0);
 	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
 	/* color=: the status line's connection on that colour's pill; :Use db
 	   another database of the server; :Use alone lists them, read first
@@ -1058,6 +1067,9 @@ int main(void)
 #endif
 	/* its passwords drawn as dots, three at most, the cursor's line as typed (Neovim's concealcursor "") */
 	CHECK(!sql_connect(&e, "Edit connections") && strstr(screen(), "pass=\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2 ") && strstr(screen(), "pass=\xe2\x80\xa2 ") && !strstr(screen(), "pass=Ho") && !strstr(screen(), "pass=x"));
+	CHECK(!mkdir("cc", 0700) && !mkdir("cc/homeros", 0700));   /* any file named so; the first pass= after a blank */
+	put("cc/homeros/sql", "# c\nbypass=x mssql h u - pass=secret 1\nk mssql h u - pass=ab\n", 0600);
+	CHECK(!core_edit_file(&e, "cc/homeros/sql", 0) && strstr(screen(), "bypass=x mssql h u - pass=\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2 ") && strstr(screen(), "pass=\xe2\x80\xa2\xe2\x80\xa2 ") && !strstr(screen(), "secret"));
 	snprintf(f, sizeof f, "%s/homeros.off", dir);
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
 	cf = fopen(conf, "r");

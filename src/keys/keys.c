@@ -692,7 +692,7 @@ static int secret(Editor *e, int k)
 	if (k == KEY_ENTER || k == KEY_ESC || k == KEY_CTRL_C) {
 		sec.fn = NULL, sec.t[sec.n] = 0, core_msg(e, "");
 		if (k == KEY_ENTER) fn(e, sec.t);   /* which may ask again */
-		memset(sec.t, 0, sizeof sec.t), sec.n = 0;
+		memset(sec.t, 0, sizeof sec.t);   /* the password gone from memory */
 		return 1;
 	}
 	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
