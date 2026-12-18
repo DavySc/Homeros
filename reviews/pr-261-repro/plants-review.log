@@ -1,0 +1,12 @@
+NOT CAUGHT    review: which-key's heading for SPC m is the last language's (+Zig in a C++ buffer)   (make test TESTS="keys_map tools_zig tools_cmake" passed)
+caught        review: a buffer of no language is offered C++'s SPC m maps   (make test TESTS="keys_map tools_zig tools_cmake"): tests/test_keys_map.c:190: CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c")) failed
+caught        review: a test closed by a } at its own indent still holds what follows   (make test TESTS=tools_zig): tests/test_tools_zig.c:149: CHECK(!strcmp(e.msg, "zig: the cursor is in no test") && !*logged(0)) failed
+NOT CAUGHT    review: the file's path reaches the shell unquoted   (make test TESTS=tools_zig passed)
+NOT CAUGHT    review: Zig's SPC m r runs the program with the arguments of the last :CMake run   (make test TESTS="tools_zig tools_cmake" passed)
+NOT CAUGHT    review: a CRLF file's tests are not found   (make test TESTS=tools_zig passed)
+caught        review: the test's name reaches the shell unquoted   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        review: SPC m n in a project runs zig build, not the test   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+
+real	11m8.534s
+user	10m38.866s
+sys	2m47.552s
