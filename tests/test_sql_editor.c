@@ -464,7 +464,7 @@ int main(void)
 	CHECK(!sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY_F5) == 1 && !strncmp(until("Completion time"), one("who", "hpw"), strlen(one("who", "hpw"))));
 	/* without trust the server's own certificate is refused */
-	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "notrust") && sql_key(&e, KEY_F5) == 1 && strstr(until("verify failed"), "certificate verify failed"));
+	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "notrust") && sql_key(&e, KEY_F5) == 1 && strstr(until("add trust"), "certificate verify failed") && strstr(until("add trust"), "add trust to its line"));
 	/* SPC r from the results: closed, the cursor back in the query */
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	core_win_goto(&e, 'w', 2);
@@ -528,9 +528,9 @@ int main(void)
 	put("ms/hk.txt", "hkx\n", 0600);   /* elsewhere K is not ours */
 	CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K'));
 	/* F5 on a server that cannot be opened says why */
-	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("nohost.invalid"), "nohost.invalid"));
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("Check the host"), "nohost.invalid") && strstr(until("Check the host"), "Check the host on its line"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));
-	CHECK(!sql_connect(&e, "badpw") && sql_key(&e, KEY_F5) == 1 && strstr(until("Login failed"), "Login failed"));
+	CHECK(!sql_connect(&e, "badpw") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "Login failed"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));
 	/* the catalog (completion's): read when a session on the connection
 	   logs in, on a connection of its own, closed once read; the columns
@@ -715,6 +715,13 @@ int main(void)
 	CHECK(item("srv/tempdb", &d) == FACE_NONE && strstr(screen(), "> srv ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !strstr(screen(), " Connections "));
 	CHECK(!sql_expand(&e, "pgs/postgres \xe2\x9c\x93") && item("srv/tempdb", &d) == -2 && sql_expand(&e, "nosuch") < 0);
 	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
+	/* color=: the status line's connection on that colour's pill; :Use db
+	   another database of the server; :Use alone lists them */
+	int dot;
+	CHECK(!sql_connect(&e, "srv/hcs") && sql_face(&e, e.buf, &dot) == FACE_MODE_REPLACE && dot == FACE_MODE_REPLACE_FG && !sql_connect(&e, "pgs") && sql_face(&e, e.buf, &dot) == FACE_NONE && dot == FACE_NONE);
+	CHECK(!sql_connect(&e, "srv") && (keys_input(&e, ':', 0), typed("Use tempdb\r"), !strcmp(sql_status(&e, e.buf), "srv/tempdb")));
+	CHECK((keys_input(&e, ':', 0), typed("Use\r"), strstr(screen(), " srv ")) && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "srv/msdb")));
+	CHECK(!core_edit_file(&e, "nc.sql", 0) && sql_use(&e, "x") && strstr(e.msg, ":Connect one first"));
 	/* F5 asks for an undeclared @variable on the command line, the file's
 	   own DECLARE as its default; Enter runs; the value is kept, before
 	   each batch that needs it, on its first line */

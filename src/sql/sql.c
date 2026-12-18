@@ -318,6 +318,18 @@ static void putz(Sess *s, const char *z) { put(s, z, strlen(z)); }
 /* a line of the client's own (net.err, out of memory) as an error */
 static void fail(Sess *s, const char *m) { putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }
 
+/* s's connection lost with its error; one that never logged in also
+   gets the fix its error names, under it (the Connect design, Davy
+   2026-12-18: errors that say what to change) */
+static void lost(Sess *s, int login)
+{
+	const char *m = db_net(&s->db)->err;
+	fail(s, m);
+	if (login) putz(s, strstr(m, "certificate verify failed") ? "Its certificate is not trusted: add trust to its line (:Connect, Edit connections).\n"
+		: strstr(m, "unknown host") ? "Check the host on its line (:Connect, Edit connections) and the network.\n"
+		: strstr(m, "Login failed") || strstr(m, "password authentication failed") ? "Check the user and pass= on its line (:Connect, Edit connections).\n" : "");
+}
+
 static void finish(void);
 
 /* the run is over: what it left held goes out, its status line */
@@ -821,6 +833,8 @@ static Cat *cat(const char *name, int make)
    again, unless a key reached sql_key since (any key but those the
    terminal takes) or the terminal is open (SqlCat.tla's Pick) */
 static char pickfor[NAME];
+static int pickuse;   /* pickfor's read was :Use's: its list opens, not the picker */
+
 
 static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 {
@@ -831,7 +845,7 @@ static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 	c->fd = -1, c->st = st;
 	if (st != 2) c->cols.n = c->tabs.n = 0;
 	if (mine) *pickfor = 0;
-	if (mine && st > 0 && !tools_term()) tools_pick(E, PICK_SQL), core_changed = 1;
+	if (mine && st > 0 && !tools_term()) pickuse ? sql_use(E, "") : tools_pick(E, PICK_SQL), core_changed = 1;
 }
 
 static void catwake(void *ctx, int fd)
@@ -1008,7 +1022,7 @@ static void wake(void *ctx, int fd)
 	if (s->kill >= 0 && !k) loop_unwatch(s->kill), s->kill = -1;   /* the server closed it: the cancel is done */
 	if (k) loop_write(s->kill, k->snd.n > 0);
 	if (r || db_state(&s->db) == DB_DEAD) {
-		fail(s, db_net(&s->db)->err);
+		lost(s, was < DB_READY);
 		drop(s);
 		core_changed = 1;
 		return;
@@ -1110,7 +1124,7 @@ static int go(Sess *s)
 	clear(s);
 	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
 	if (s->fd >= 0) { next(s); return 0; }
-	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
+	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { lost(s, 1); db_close(&s->db), end(s); return -1; }
 	return 0;
 }
 
@@ -1355,7 +1369,7 @@ int sql_connect(Editor *e, const char *name)
 	s->spec = c;
 	if (kind(&c) != was) lsp_restart(e->buf->lsp);   /* checked again in its dialect */
 	core_msg(e, "sql: %s (%s%s)%s", c.name, c.host, c.trust ? ", trust" : "", c.alone ? ": its databases come in the picker" : "");
-	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), catread(&c);
+	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), pickuse = 0, catread(&c);
 	return 0;
 }
 
@@ -1471,6 +1485,14 @@ const char *sql_status(Editor *e, const Buf *b)
 	return n && txn(s) ? (snprintf(m, sizeof m, "%s TRAN", n), m) : n;   /* an open transaction shown, as SSMS's close prompt would find it */
 }
 
+int sql_face(Editor *e, const Buf *b, int *dot)
+{
+	E = e;
+	Sess *s = conn(b);
+	int c = s && s->spec.color > 0 ? s->spec.color : 0;
+	return *dot = COLOR[c].dot, COLOR[c].pill;
+}
+
 /* The picker's items, rebuilt at item 0, each "face\0name\0detail\0" (face
    a COLOR index digit, or 'h' a heading): Recent's five, then each line of
    the connections file under its # group heading, each followed by its
@@ -1500,6 +1522,50 @@ static const char *line_of(const Str *l, const char *n, size_t len)
 	return NULL;
 }
 
+/* the read catalog of the server named by n's first sn bytes (a connection of it, name or name/db), NULL none */
+static const Cat *dbs(const char *n, size_t sn)
+{
+	const Cat *k = C;
+	while (k && (k->st != 2 || strncmp(k->name, n, sn) || (k->name[sn] && k->name[sn] != '/'))) k = k->next;
+	return k;
+}
+
+/* k's j-th database, NULL past the last (they come first, schema '') */
+static const char *dbat(const Cat *k, size_t j)
+{
+	const size_t *o = k ? (const void *)k->tabs.s : NULL;
+	return k && j < k->tabs.n / sizeof *o && !k->cols.s[o[j]] ? k->cols.s + o[j] + 1 : NULL;
+}
+
+/* :Use's list picked: that database */
+static void usedb(Editor *e, int i)
+{
+	Sess *s = conn(e->buf);
+	const char *b = s ? dbat(dbs(s->spec.name, strcspn(s->spec.name, "/")), (size_t)i) : NULL;
+	if (b) sql_use(e, b);
+}
+
+int sql_use(Editor *e, const char *db)
+{
+	E = e;
+	Sess *s = conn(e->buf);
+	if (!s) { core_msg(e, "sql: :Use picks a database of the buffer's connection: :Connect one first"); return -1; }
+	char nm[NAME];
+	size_t sn = strcspn(s->spec.name, "/");
+	snprintf(nm, sizeof nm, "%.*s%s%s", (int)sn, s->spec.name, *db ? "/" : "", db);
+	if (*db) return sql_connect(e, nm);
+	const Cat *k = dbs(nm, sn);
+	const char *v[512];
+	int n = 0;
+	for (const char *b; n < 512 && (b = dbat(k, (size_t)n));) v[n++] = b;
+	if (k) return tools_select(e, nm, v, n, usedb);
+	Spec c;
+	if (named(nm, &c)) return -1;
+	snprintf(pickfor, sizeof pickfor, "%s", nm), pickuse = 1, catread(&c);
+	core_msg(e, "sql: %s: its databases come in a list", nm);
+	return 0;
+}
+
 /* the connection whose databases the picker lists all of (Tab), "" none */
 static char wide[NAME];
 
@@ -1512,6 +1578,7 @@ int sql_expand(Editor *e, const char *name)
 	Cat *k = cat(nm, 0);
 	Spec c;
 	if (k && k->st == 2) return 0;
+	pickuse = 0;
 	if (k && k->st > 0) return snprintf(pickfor, sizeof pickfor, "%s", nm), 1;
 	if (named(nm, &c)) return -1;
 	snprintf(pickfor, sizeof pickfor, "%s", nm), catread(&c);
@@ -1547,12 +1614,10 @@ const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 			const char *nm = a + 1;
 			size_t an = strlen(nm);
 			if (item(*a, nm, about(nm + an + 1, nm, d, sizeof d))) return NULL;
-			Cat *k = C;
-			while (k && (k->st != 2 || strncmp(k->name, nm, an) || (k->name[an] && k->name[an] != '/'))) k = k->next;
-			const size_t *o = k ? (const void *)k->tabs.s : NULL;
-			size_t j = 0, nt = k ? k->tabs.n / sizeof *o : 0, all = !strcmp(wide, nm) ? nt : 3;   /* three shown, all once Tab asked or a prompt typed */
-			for (; j < nt && !k->cols.s[o[j]]; j++)
-				if (snprintf(d, sizeof d, "%s/%.512s", nm, k->cols.s + o[j] + 1), item(j < all ? '0' : 'x', d, "")) return NULL;
+			const Cat *k = dbs(nm, an);
+			size_t j = 0, all = !strcmp(wide, nm) ? (size_t)-1 : 3;   /* three shown, all once Tab asked or a prompt typed */
+			for (const char *b; (b = dbat(k, j)); j++)
+				if (snprintf(d, sizeof d, "%s/%.512s", nm, b), item(j < all ? '0' : 'x', d, "")) return NULL;
 			if (j > all && (snprintf(d, sizeof d, "%zu more (Tab)", j - all), item('h', d, ""))) return NULL;
 		}
 		for (int save = 0; save < 2; save++)   /* the hosts no line names, then Save for each */

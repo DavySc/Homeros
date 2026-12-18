@@ -880,10 +880,12 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	/* a SQL buffer's connection, marked while logged in (package 22's,
 	   agreed by thread 0): SSMS's status bar names it */
 	const char *conn = sql_status(e, b);
+	int dot, pill = conn ? sql_face(e, b, &dot) : FACE_NONE;   /* on its color='s pill */
 	if (conn) {
 		stl_add(&t, " ", c, 0);
-		stl_add(&t, conn, c, 0);
-		stl_add(&t, " ", c, 0);
+		if (pill) stl_add(&t, L, (unsigned char)dot, 0);
+		stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);
+		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, 0);
 	}
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not

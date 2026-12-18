@@ -36,6 +36,11 @@ int  sql_plan(struct Editor *e, int actual);
    Postgres's postgres).  No name opens the connections picker (tools_pick
    PICK_SQL).  0 ok, -1 msg set. */
 int  sql_connect(struct Editor *e, const char *name);
+/* :Use db: the current buffer's connection's server, with database db
+   (sql_connect name/db); no db lists the server's databases to pick one
+   (tools_select), read first if need be (SSMS's database box, Davy
+   2026-12-18).  0 ok, -1 msg set. */
+int  sql_use(struct Editor *e, const char *db);
 /* The connections picker's i-th item (0 first), NULL past the last, with
    its *detail (host, kind and version, or "password needed"; a recent's
    time ago) and its *face (the dot's, from its line's color=; FACE_NONE
@@ -63,6 +68,10 @@ int  sql_expand(struct Editor *e, const char *name);
    while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
    allocation after b's first call, which reads the connections file once. */
 const char *sql_status(struct Editor *e, const struct Buf *b);
+/* b's connection's colour (color= on its line): the face its name is drawn
+   on in the status line as a pill, and *dot the face of the pill's ends;
+   FACE_NONE both without one (SSMS's custom colour, Davy 2026-12-18). */
+int  sql_face(struct Editor *e, const struct Buf *b, int *dot);
 /* :Disconnect: the current SQL buffer's session ends (the server drops its
    temp tables and rolls back an open transaction, as when an SSMS query
    window closes); the next F5 logs in again; refused, msg set, while a
