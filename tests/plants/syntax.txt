@@ -180,3 +180,4 @@ bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~sr
 colours: the replay compares no byte (test_syntax_bqn, test_syntax_lean)~test TESTS=syntax_bqn~~tests/colours.h~				if (strcmp(k, w)) {~				if (0) {
 bqn: a line's end is never passed, so a .bqn file hangs (fuzz_tsql)~fuzz FUZZERS=tsql FUZZ_SECONDS=60~~src/syntax/bqn.c~	return x.eol + (tsql_byte(r, x.eol) >= 0);~	return x.eol;
 tsql: tsql_paint writes the face past the window's end (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/tsql.c~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;¶	if (z > a && e > z) f[z - a] = (unsigned char)c;
+syntax: an 80-line corpus window past the test's buffers (test_syntax; train 68h)~test TESTS=syntax~~tests/test_syntax.c~	while (z - a > MAXT - 2) {~	while (0) {
