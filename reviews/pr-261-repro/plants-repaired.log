@@ -1,0 +1,3 @@
+caught        keys: which-key's trail names a group by its key, not its name (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:276: CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Open on GitHub") && row_has(&g, 18, "s \xe2\x9e\x9c Git status")) failed
+caught        keys: SPC m a not mapped in a C file   (make test TESTS=lsp_locs): tests/test_lsp_locs.c:306: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) failed
+caught        keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)   (make test TESTS=lsp_locs): tests/test_lsp_locs.c:348: CHECK(e->win->col == 1 && e->buf->mark[0].set) failed
