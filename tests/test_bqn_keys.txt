@@ -1,0 +1,6000 @@
+T 
+K L ) j e z G {
+R 6 4c296a657a477b
+T e29fa8312c32e29fa9
+K é F T P \ N
+R 14 e29fa8312c32e29fa9c3a94654504e
+T 5c
+K \ \ \ m [ L o
+R 7 5c5ce289a15b4c6f
+T 7820
+K P r 4 " \ v A m \
+R 11 782050723422e288a8416d5c
+T 5c
+K \ 5 \ z
+R 3 5cc2b4e2a58a
+T 
+K <Tab> M J
+R 3 20204d4a
+T 202061e2869031
+K \ $
+R 7 202061e2869031e297b6
+T 202061e2869031
+K G <Left> \ \ <Right> E N
+R 10 202061e28690315c47454e
+T 5c
+K J Y F G é ~ \ H \ H
+R 10 5c4a594647c3a97ec2abc2ab
+T 7820
+K ' 5 n K
+R 5 782027356e4b
+T 7820
+K T [ p j [
+R 6 7820545b706a5b
+T 
+K =
+R 0 3d
+T e29fa8312c32e29fa9
+K T
+R 9 e29fa8312c32e29fa954
+T e29fa8312c32e29fa9
+K z : \
+R 11 e29fa8312c32e29fa97a3a5c
+T e29fa8312c32e29fa9
+K \ \ r ; <BS> J u R <Tab> \ \ _
+R 17 e29fa8312c32e29fa95c724a755220205c5f
+T 5c
+K 1
+R 1 5c31
+T 
+K s h \ A 0 é s } <Left> k V
+R 10 7368e2869630c3a9736b567d
+T 
+K \ , G
+R 3 e288be47
+T 7820
+K \ <Right> h ( \ \ z 8 > \ J \
+R 10 78205c68285c7a383e4a5c
+T 
+K E D u A \ P I E R
+R 9 45447541e28db3494552
+T 
+K <Left> \ g V ]
+R 5 f09d9598565d
+T 
+K \ V @ \ `
+R 4 e28d9240cb9c
+T 
+K 1 H U \
+R 3 3148555c
+T 202061e2869031
+K 6 X é i
+R 11 202061e28690313658c3a969
+T e29fa8312c32e29fa9
+K \ q r ] S v 8 \ }
+R 17 e29fa8312c32e29fa9e28cbd725d537638e28aa2
+T e29fa8312c32e29fa9
+K k
+R 9 e29fa8312c32e29fa96b
+T 202061e2869031
+K R K * <Left> U <Tab> K \ 7
+R 13 202061e2869031524b5520204b372a
+T 7820
+K ! @ \ <Right> n 7
+R 6 782021405c6e37
+T 5c
+K * \ I / \ z
+R 6 5c2ae28a912fe2a58a
+T 7820
+K \ J <Tab> \ 5 P \ P I , z e
+R 13 78204a20c2b450e28db3492c7a65
+T 7820
+K \ } V 8 N U I \ <BS> é n U
+R 13 7820e28aa256384e5549c3a96e55
+T e29fa8312c32e29fa9
+K \ \ Q B q \ c ' ⍉ [
+R 20 e29fa8312c32e29fa95c514271e2869327e28d895b
+T 202061e2869031
+K \ \ b Y W 4 J "
+R 13 202061e28690315c625957344a22
+T e29fa8312c32e29fa9
+K y \ n C 7 @ E + &
+R 16 e29fa8312c32e29fa9796e433740452b26
+T 202061e2869031
+K <Tab> g
+R 8 202061e28690312067
+T 
+K 1 \ B Z G \ \ U d T ; G
+R 11 31e28c885a475c5564543b47
+T 202061e2869031
+K ' B
+R 8 202061e28690312742
+T e29fa8312c32e29fa9
+K h S " { \ ' b v J m . Y
+R 21 e29fa8312c32e29fa96853227be286a962764a6d2e59
+T 202061e2869031
+K " N p Z ' U
+R 12 202061e2869031224e705a2755
+T 5c
+K \ | e ` \ \ o 4 W
+R 7 5c7c65605c6f3457
+T 202061e2869031
+K { \ \ 6 i
+R 10 202061e28690317b5c3669
+T 5c
+K <BS> Q ; A
+R 2 513b41
+T 202061e2869031
+K \ 5
+R 7 202061e2869031c2b4
+T e29fa8312c32e29fa9
+K \ \ - 3
+R 11 e29fa8312c32e29fa95c2d33
+T 202061e2869031
+K K } 9 K 6 K S \ ⍉
+R 15 202061e28690314b7d394b364b535ce28d89
+T 202061e2869031
+K ^ ) H \ = x j ) \ <BS> V
+R 15 202061e28690315e2948c397786a2956
+T 
+K <Left> +
+R 0 2b
+T e29fa8312c32e29fa9
+K T z
+R 10 e29fa8312c32e29fa9547a
+T e29fa8312c32e29fa9
+K k \ u ; { 0
+R 15 e29fa8312c32e29fa96be28a943b7b30
+T e29fa8312c32e29fa9
+K 5 9 9
+R 11 e29fa8312c32e29fa9353939
+T e29fa8312c32e29fa9
+K h ` \ \ 8 \ }
+R 13 e29fa8312c32e29fa968605c38e28aa2
+T e29fa8312c32e29fa9
+K *
+R 9 e29fa8312c32e29fa92a
+T 202061e2869031
+K Q 9 f ] 3 4 I j Y 1
+R 16 202061e28690315139665d3334496a5931
+T e29fa8312c32e29fa9
+K k V i A r ` & \ K
+R 16 e29fa8312c32e29fa96b566941726026e28cbe
+T 202061e2869031
+K + C \ \ = \ E \ é Y G C
+R 19 202061e28690312b435c3de28db75cc3a9594743
+T 7820
+K \ V S \ \ m +
+R 8 7820e28d92535c6d2b
+T 202061e2869031
+K + \ \ " 9 w !
+R 12 202061e28690312b5c22397721
+T 202061e2869031
+K m " " J \ S m 7
+R 16 202061e28690316d22224af09d958a6d37
+T 5c
+K \ d u M } \ " ] \ \ J <
+R 12 5ce28695754d7dcb995d5c4a3c
+T e29fa8312c32e29fa9
+K \ - 6 2 G j \ + I \ /
+R 19 e29fa8312c32e29fa9c3b73632476ae28b8649e289a0
+T 
+K x \ ( = \ \ e
+R 6 78e29fa83d5c65
+T 
+K V \ z
+R 1 56e2a58a
+T 7820
+K \ i H <Left>
+R 2 7820e28a8f48
+T 202061e2869031
+K , \ \ z \ <BS> <Right> m
+R 10 202061e28690312c5c7a6d
+T 
+K <Left> r ! V ; ` D l \ *
+R 7 7221563b60446ce28d95
+T 202061e2869031
+K 1 \ G
+R 8 202061e286903131f09d94be
+T 
+K i n m M q N T ; R 1
+R 9 696e6d4d714e543b5231
+T 
+K > } O f \ 9 @ O f 9 \ ]
+R 10 3e7d4f66c2af404f6639e28692
+T 7820
+K = \ f c s
+R 8 78203df09d95976373
+T 202061e2869031
+K \ : \
+R 9 202061e2869031c2b75c
+T 202061e2869031
+K <Space> v A \ t e ! - 7 : G
+R 18 202061e2869031207641e288a765212d373a47
+T e29fa8312c32e29fa9
+K a h ^ U @ #
+R 14 e29fa8312c32e29fa961685e554023
+T 
+K h
+R 0 68
+T e29fa8312c32e29fa9
+K . # s S ` : T
+R 15 e29fa8312c32e29fa92e237353603a54
+T 
+K \ 2 s y } i ⍉
+R 6 c2a873797d69e28d89
+T 7820
+K `
+R 2 782060
+T 5c
+K Y <Space> <BS> = ` \ \ \ [ O O <BS>
+R 8 5c593d605ce286904f
+T 
+K \ \ \ ; u S j H & ⍉ ]
+R 12 5ce28b8475536a4826e28d895d
+T e29fa8312c32e29fa9
+K $ b \ \ ~ p = l M \
+R 17 e29fa8312c32e29fa924625c7e703d6c4d5c
+T 5c
+K c u & ⍉ \ ^ U S o
+R 12 5c637526e28d89e28e8a55536f
+T 5c
+K é Y \ ) / * \ -
+R 9 5cc3a959e29fa92f2ac3b7
+T 202061e2869031
+K \ 2 = \ <BS> f 7 8
+R 12 202061e2869031c2a83d663738
+T 5c
+K \ P \ ? ` g C ~ \ <Space>
+R 11 5ce28db3e287906067437ee280bf
+T 202061e2869031
+K u m $
+R 9 202061e2869031756d24
+T 
+K k G s P 4 = ] h
+R 7 6b477350343d5d68
+T e29fa8312c32e29fa9
+K é g ( t ` t
+R 15 e29fa8312c32e29fa9c3a96728746074
+T 202061e2869031
+K \ \
+R 7 202061e28690315c
+T e29fa8312c32e29fa9
+K w é \ ~ 0
+R 14 e29fa8312c32e29fa977c3a9c2ac30
+T 
+K Q
+R 0 51
+T 7820
+K <Space> V (
+R 4 7820205628
+T e29fa8312c32e29fa9
+K \ < \ 1 <Right> R 1 e \ S #
+R 21 e29fa8312c32e29fa9e289a4cb98523165f09d958a23
+T 5c
+K M & 9 M n X S \
+R 8 5c4d26394d6e58535c
+T 202061e2869031
+K \ S x { \ & \ w
+R 16 202061e2869031f09d958a787be28d8ef09d95a8
+T 7820
+K \ X ? ` 2 . ^ | <Tab> x =
+R 14 7820f09d958f3f60322e5e7c20783d
+T 202061e2869031
+K ⍉ 7 ! u (
+R 13 202061e2869031e28d8937217528
+T 7820
+K * { K \ \ \ \ 7 h
+R 8 78202a7b4b5c5c3768
+T 5c
+K ' | t < ] \ V o { 9
+R 11 5c277c743c5de28d926f7b39
+T 
+K l $ 0 \ , \ \ : \ j \ G
+R 11 6c2430e288be5c3ae28898f09d94be
+T 5c
+K f m \ r 9 A \ F \
+R 12 5c666de286913941f09d94bd5c
+T 5c
+K X <Right> T \ <BS> 9 G E V K C
+R 8 5c5854394745564b43
+T 7820
+K s W 4 <Tab> D 1 m 3 \
+R 10 78207357342044316d335c
+T e29fa8312c32e29fa9
+K \ . ' \ i ' X e S
+R 19 e29fa8312c32e29fa9e2898d27e28a8f27586553
+T 5c
+K P
+R 1 5c50
+T 7820
+K k
+R 2 78206b
+T 
+K s \ o 6
+R 4 73e28a9036
+T e29fa8312c32e29fa9
+K b : \
+R 11 e29fa8312c32e29fa9623a5c
+T 7820
+K r - U H N X R [ O \ \ \
+R 12 7820722d55484e58525b4f5c5c
+T 5c
+K & X V !
+R 4 5c26585621
+T 202061e2869031
+K B l ! < \ m j g \ ^ \ \
+R 19 202061e2869031426c213ce289a16a67e28e8a5c
+T 5c
+K 8 9
+R 2 5c3839
+T e29fa8312c32e29fa9
+K } z F é u , \ \ r \ k $
+R 21 e29fa8312c32e29fa97d7a46c3a9752c5c72e2978b24
+T 5c
+K = l \ ) 8 +
+R 7 5c3d6ce29fa9382b
+T e29fa8312c32e29fa9
+K S / %
+R 11 e29fa8312c32e29fa9532f25
+T 202061e2869031
+K A % > Q [ " : | \ \ @ \
+R 17 202061e286903141253e515b223a7c5c405c
+T 
+K \
+R 0 5c
+T 202061e2869031
+K % 2 ) A s
+R 11 202061e28690312532294173
+T 
+K * e y L u <Left> u ; \ \ $ F
+R 8 2a65794c753b5c244675
+T 5c
+K # \ \ <Space> 0 c # y n c
+R 9 5c235c20306323796e63
+T 202061e2869031
+K \
+R 7 202061e28690315c
+T 202061e2869031
+K \ N \
+R 8 202061e28690314e5c
+T 7820
+K M W v \ p q v * H
+R 10 78204d5776cf8071762a48
+T 202061e2869031
+K n \ B \ \ \ 7 \ , \ e E
+R 19 202061e28690316ee28c885c37e288bee2888a45
+T 
+K \ ` X C s _ A
+R 6 cb9c5843735f41
+T 7820
+K {
+R 2 78207b
+T 202061e2869031
+K j " \ r `
+R 12 202061e28690316a22e2869160
+T 7820
+K < g o 6 \ l J
+R 9 78203c676f36e29f9c4a
+T e29fa8312c32e29fa9
+K t q Q \ % \ ; i
+R 18 e29fa8312c32e29fa9747151e28a98e28b8469
+T 5c
+K t \ ] ! + ( $ <Right> j \ N V
+R 11 5c74e28692212b28246a4e56
+T 5c
+K 6 j p H
+R 4 5c366a7048
+T e29fa8312c32e29fa9
+K R / K H z y \
+R 15 e29fa8312c32e29fa9522f4b487a795c
+T 
+K \ \ \ \ J \ \ D
+R 4 5c5c4a5c44
+T 5c
+K \ \ C \ m l <Tab> < 3 [ |
+R 11 5c5c43e289a16c203c335b7c
+T 5c
+K \
+R 1 5c5c
+T 
+K ? K 6 E 9 \ M
+R 5 3f4b364539e289a2
+T e29fa8312c32e29fa9
+K \ ⍉ p n <Right> 1 L A H G
+R 19 e29fa8312c32e29fa95ce28d89706e314c414847
+T 
+K 3 _ l i L \ \ # <
+R 7 335f6c694c5c233c
+T 202061e2869031
+K ^ J \ G P 0 5 2 \ 7 g
+R 18 202061e28690315e4af09d94be503035323767
+T 5c
+K \ " P
+R 3 5ccb9950
+T e29fa8312c32e29fa9
+K ~ z w : 3 \ t > j
+R 18 e29fa8312c32e29fa97e7a773a33e288a73e6a
+T 5c
+K - \ ( n \ U
+R 6 5c2de29fa86e55
+T e29fa8312c32e29fa9
+K B Z W # & ⍉ \ /
+R 17 e29fa8312c32e29fa9425a572326e28d89e289a0
+T 5c
+K X [ \ d
+R 3 5c585be28695
+T 7820
+K \
+R 2 78205c
+T 202061e2869031
+K O
+R 7 202061e28690314f
+T 5c
+K S ; ] > < \ D u f 8 <Space>
+R 10 5c533b5d3e3c4475663820
+T e29fa8312c32e29fa9
+K e ` I ] é \ u
+R 15 e29fa8312c32e29fa96560495dc3a9e28a94
+T 5c
+K ; J
+R 2 5c3b4a
+T 
+K % 3
+R 1 2533
+T 7820
+K z \ s
+R 3 78207af09d95a4
+T 202061e2869031
+K \ V <Right> = g !
+R 12 202061e2869031e28d923d6721
+T 5c
+K \
+R 1 5c5c
+T 5c
+K - b \ i t \ \ U b s I R
+R 12 5c2d62e28a8f745c5562734952
+T e29fa8312c32e29fa9
+K 8 <Left> B l \ \ y \ }
+R 13 e29fa8312c32e29fa9426c5c79e28aa238
+T e29fa8312c32e29fa9
+K < + 6 % z
+R 13 e29fa8312c32e29fa93c2b36257a
+T 5c
+K & \ r ( \ 0 G t u 8
+R 12 5c26e2869128e280a247747538
+T 7820
+K v \ R O a y
+R 9 782076f09d95a34f6179
+T 5c
+K O l 0 Z \ b K @
+R 9 5c4f6c305ae28c8a4b40
+T 
+K x 6 ~
+R 2 78367e
+T 5c
+K \ r \ Z \ E
+R 7 5ce28691e28b88e28db7
+T 5c
+K 2 \ \ ) 0
+R 4 5c325c2930
+T 
+K ~ \
+R 1 7e5c
+T 
+K `
+R 0 60
+T 
+K \ W j \ T # / w b
+R 11 f09d958e6ae28d8b232f7762
+T 5c
+K s \
+R 2 5c735c
+T 202061e2869031
+K \ \ F
+R 8 202061e28690315c46
+T 202061e2869031
+K \ t \ \ \ <BS> \
+R 11 202061e2869031e288a75c5c
+T 5c
+K `
+R 1 5c60
+T e29fa8312c32e29fa9
+K % ` ! v \ - ~
+R 15 e29fa8312c32e29fa925602176c3b77e
+T 202061e2869031
+K P 0 b ( ^ \ E
+R 12 202061e2869031503062285ee28db7
+T 202061e2869031
+K y
+R 7 202061e286903179
+T 5c
+K ⍉ U # \
+R 6 5ce28d8955235c
+T e29fa8312c32e29fa9
+K ^ @
+R 10 e29fa8312c32e29fa95e40
+T e29fa8312c32e29fa9
+K \ \ \ W 7 J ] d
+R 17 e29fa8312c32e29fa95cf09d958e374a5d64
+T 5c
+K o b , A é o \ 6 I u 5 e
+R 13 5c6f622c41c3a96fcb9d49753565
+T 7820
+K \ y e I z
+R 5 78207965497a
+T 
+K 9 <Tab> k \ | J A V , <Left> #
+R 7 39206b7c4a4156232c
+T 7820
+K W \ a I @ C ,
+R 9 782057e28d894940432c
+T 7820
+K 8 = 7 f 2 | k + \
+R 10 7820383d3766327c6b2b5c
+T 5c
+K \ 7 I \ &
+R 3 5c3749e28d8e
+T e29fa8312c32e29fa9
+K ' $ 9
+R 11 e29fa8312c32e29fa9272439
+T 202061e2869031
+K v \ S j 6 p h ) T ? \ t
+R 19 202061e286903176f09d958a6a36706829543fe288a7
+T 202061e2869031
+K \ ,
+R 7 202061e2869031e288be
+T 202061e2869031
+K l
+R 7 202061e28690316c
+T 
+K \ <Tab> j
+R 2 5c206a
+T 5c
+K \ / E Z \ !
+R 6 5ce289a0455ae28e89
+T 7820
+K \ a < * l \
+R 8 7820e28d893c2a6c5c
+T 
+K é j
+R 2 c3a96a
+T 7820
+K \ 1 K \
+R 5 7820cb984b5c
+T 5c
+K \ j \ ) \ F h f
+R 12 5ce28898e29fa9f09d94bd6866
+T 
+K < m \ \ \ \ ! \ G -
+R 9 3c6d5c5c21f09d94be2d
+T 
+K \ 5 O
+R 2 c2b44f
+T 202061e2869031
+K \ E m f p I
+R 13 202061e2869031e28db76d667049
+T 
+K ? \
+R 1 3f5c
+T e29fa8312c32e29fa9
+K D B _ .
+R 12 e29fa8312c32e29fa944425f2e
+T 7820
+K / } j \ } 8 s p
+R 10 78202f7d6ae28aa2387370
+T 5c
+K <BS> z
+R 0 7a
+T 202061e2869031
+K \ b o 7 <Right>
+R 11 202061e2869031e28c8a6f37
+T 202061e2869031
+K j e 2 B \
+R 11 202061e28690316a6532425c
+T 5c
+K @ _ \
+R 3 5c405f5c
+T 202061e2869031
+K 1 \ , <Tab> m ` ` \ * V ^
+R 19 202061e286903131e288be206d6060e28d95565e
+T e29fa8312c32e29fa9
+K n v \ > 4 `
+R 15 e29fa8312c32e29fa96e76e289a53460
+T 5c
+K G ` " - \ \ \ y p \ d M
+R 11 5c4760222d5c7970e286954d
+T 7820
+K W \ <Left>
+R 2 7820575c
+T e29fa8312c32e29fa9
+K ) : \ v B 7 \ * ~ = _ Q
+R 22 e29fa8312c32e29fa9293ae288a84237e28d957e3d5f51
+T 
+K \ ; @ \
+R 4 e28b84405c
+T 7820
+K T \ c t . \ O
+R 8 782054e28693742ee28a92
+T 5c
+K \
+R 1 5c5c
+T 7820
+K \ \ \ <Tab> \
+R 6 78205c5c20205c
+T 7820
+K 5 q C <BS> <BS>
+R 2 782035
+T 5c
+K h e 8 p
+R 4 5c68653870
+T 
+K \ Y \ [ * u d V
+R 7 59e286902a756456
+T e29fa8312c32e29fa9
+K \ \ } | , ' d
+R 14 e29fa8312c32e29fa95c7d7c2c2764
+T 7820
+K G } h ' k \ f 7 H \ \ v
+R 14 7820477d68276bf09d959737485c76
+T 
+K ? s @ u \ Q K \ \ 4 ` \
+R 11 3f734075e286994b5c34605c
+T 
+K ; r \ < C H E \ \ < \
+R 10 3b72e289a44348455c3c5c
+T 5c
+K W \ <BS> e \ 5 \
+R 5 5c5765c2b45c
+T 7820
+K \ O
+R 2 7820e28a92
+T 202061e2869031
+K & 5 d \
+R 10 202061e28690312635645c
+T e29fa8312c32e29fa9
+K , <Left> F
+R 9 e29fa8312c32e29fa9462c
+T 
+K 9
+R 0 39
+T 202061e2869031
+K ⍉ <Space> ; Y \ / \ U \ \
+R 17 202061e2869031e28d89203b59e289a0555c
+T 7820
+K S \ S x \ c K
+R 11 782053f09d958a78e286934b
+T 5c
+K z C ! q \
+R 5 5c7a4321715c
+T 
+K < V \ & 1 ? \
+R 7 3c56e28d8e313f5c
+T 7820
+K [ a K g \ @ I ( 3 \ [ \
+R 15 78205b614b67e29a87492833e286905c
+T 5c
+K o \ ? ] x B \ n ! * \
+R 11 5c6fe287905d78426e212a5c
+T 5c
+K h
+R 1 5c68
+T 5c
+K \ { \ 9 v \ y + \ q U
+R 12 5ce28aa3c2af76792be28cbd55
+T 5c
+K t / \ 7
+R 3 5c742f37
+T 202061e2869031
+K <Tab> } 1 x a M
+R 12 202061e2869031207d3178614d
+T 5c
+K s \
+R 2 5c735c
+T 5c
+K \ _ j Z ^ ]
+R 7 5ce2889a6a5a5e5d
+T 7820
+K f i ( t { C O e <Space>
+R 10 7820666928747b434f6520
+T 5c
+K \ é \ \ % k > \ D 0 W \
+R 11 5c5cc3a95c256b3e4430575c
+T 7820
+K u y 1 o
+R 5 78207579316f
+T e29fa8312c32e29fa9
+K \ , I Z <Space> ] @
+R 16 e29fa8312c32e29fa9e288be495a205d40
+T e29fa8312c32e29fa9
+K \
+R 9 e29fa8312c32e29fa95c
+T 7820
+K \ _ # r \ ! j s E <Left>
+R 11 7820e2889a2372e28e896a7345
+T 5c
+K \ \
+R 1 5c5c
+T 7820
+K }
+R 2 78207d
+T 
+K 2 \ L k \ Y A \ * 0 ~ \
+R 11 32c2bb6b5941e28d95307e5c
+T e29fa8312c32e29fa9
+K y W ' a { ]
+R 14 e29fa8312c32e29fa9795727617b5d
+T 5c
+K O \ \ \ +
+R 3 5c4f5ce28b86
+T e29fa8312c32e29fa9
+K \ <Right> j z 4 \ 7 5 \ ~
+R 15 e29fa8312c32e29fa95c6a7a343735c2ac
+T 
+K ; <Left> \ + \ \ `
+R 4 e28b865c603b
+T 202061e2869031
+K 3 <Space> \ \ <Space> ( \ . x \ \ (
+R 17 202061e286903133205c2028e2898d785c28
+T 7820
+K ? i \ <Space>
+R 4 78203f69e280bf
+T e29fa8312c32e29fa9
+K L , \ Q
+R 11 e29fa8312c32e29fa94c2ce28699
+T 7820
+K n 6 I >
+R 5 78206e36493e
+T 5c
+K \ } j } / { " y \
+R 10 5ce28aa26a7d2f7b22795c
+T 7820
+K W \
+R 3 7820575c
+T 202061e2869031
+K x ? \ + Z
+R 12 202061e2869031783fe28b865a
+T 7820
+K | ; \
+R 4 78207c3b5c
+T 7820
+K g r
+R 3 78206772
+T 202061e2869031
+K <Right>
+R 6 202061e2869031
+T e29fa8312c32e29fa9
+K ! \ n + ` 5 x \
+R 15 e29fa8312c32e29fa9216e2b6035785c
+T 202061e2869031
+K ? 0 * N 7 f H C \ W { w
+R 20 202061e28690313f302a4e37664843f09d958e7b77
+T 5c
+K p \ d
+R 2 5c70e28695
+T 5c
+K _ \
+R 2 5c5f5c
+T 
+K k k P v $ u \ A n t <
+R 11 6b6b50762475e286966e743c
+T 
+K A % {
+R 2 41257b
+T 
+K 3 o k <Space> \ T 7 ( H \ n 4
+R 11 336f6b20e28d8b3728486e34
+T 202061e2869031
+K ~ ] Q
+R 9 202061e28690317e5d51
+T 
+K < 8 \ | ; > Z
+R 5 3c387c3b3e5a
+T 202061e2869031
+K ⍉ m & -
+R 12 202061e2869031e28d896d262d
+T e29fa8312c32e29fa9
+K < i \ x V H j
+R 17 e29fa8312c32e29fa93c69f09d95a956486a
+T 202061e2869031
+K v z ( ) \ \
+R 11 202061e2869031767a28295c
+T 202061e2869031
+K d \ Y / Z \ \
+R 11 202061e286903164592f5a5c
+T 
+K ⍉ A l Z ,
+R 6 e28d89416c5a2c
+T 
+K * 1 Y : \ : # \ <
+R 7 2a31593ac2b723e289a4
+T 
+K H h z c \
+R 4 48687a635c
+T 202061e2869031
+K \ \ \ H k { = k
+R 13 202061e28690315cc2ab6b7b3d6b
+T 7820
+K V g \ \ i ' B
+R 7 782056675c692742
+T e29fa8312c32e29fa9
+K <BS>
+R 5 e29fa8312c32
+T 202061e2869031
+K Q \ > é #
+R 13 202061e286903151e289a5c3a923
+T 
+K z \ \
+R 1 7a5c
+T 7820
+K o D T
+R 4 78206f4454
+T 5c
+K m \ z \ E \ \ Y
+R 9 5c6de2a58ae28db75c59
+T 5c
+K ^ = p P \ o e \ [ e s
+R 13 5c5e3d7050e28a9065e286906573
+T 
+K <Right> ^ B k \ 4 3
+R 6 5e426be28c9c33
+T 
+K p L
+R 1 704c
+T 7820
+K p \ 1 0 7 N T S 2
+R 10 782070cb9830374e545332
+T e29fa8312c32e29fa9
+K \ ~ E \ \ $ s
+R 14 e29fa8312c32e29fa9c2ac455c2473
+T 
+K t h b \ \ U \ y x 0 G
+R 8 7468625c5579783047
+T 
+K s \
+R 1 735c
+T 202061e2869031
+K } a [ 3 \ Y [ \ % W <Right> V
+R 17 202061e28690317d615b33595be28a985756
+T 5c
+K h K G \ f ] t @
+R 10 5c684b47f09d95975d7440
+T 5c
+K \ { b \ t H y N \ . i \
+R 15 5ce28aa362e288a748794ee2898d695c
+T 5c
+K ; Y {
+R 3 5c3b597b
+T 7820
+K < W \ 0
+R 4 78203c57e280a2
+T 
+K } p
+R 1 7d70
+T e29fa8312c32e29fa9
+K \ e B \ m
+R 13 e29fa8312c32e29fa9e2888a42e289a1
+T 7820
+K O P C K H . J $ \ G \ 6
+R 14 78204f50434b482e4a24f09d94becb9d
+T 
+K / : l % = x \ n !
+R 7 2f3a6c253d786e21
+T e29fa8312c32e29fa9
+K O ; r @ $ j $ e \
+R 17 e29fa8312c32e29fa94f3b7240246a24655c
+T 202061e2869031
+K y w {
+R 9 202061e286903179777b
+T e29fa8312c32e29fa9
+K &
+R 9 e29fa8312c32e29fa926
+T 7820
+K 3 + \ G \
+R 8 7820332bf09d94be5c
+T 202061e2869031
+K - \ \ _ \ _
+R 10 202061e28690312d5c5fe2889a
+T 202061e2869031
+K J m Y Z
+R 10 202061e28690314a6d595a
+T 7820
+K <BS> Q \ ] d \ m
+R 6 7851e2869264e289a1
+T 202061e2869031
+K \ Y \ \ \ r p 7
+R 13 202061e2869031595ce286917037
+T 
+K T
+R 0 54
+T 5c
+K <Right> T T \ & \ % O
+R 9 5c5454e28d8ee28a984f
+T 202061e2869031
+K T S \ <Tab> \ \ B @ 2 \
+R 16 202061e286903154535c20205c4240325c
+T 5c
+K Z ` G F ~ : ~ ⍉
+R 8 5c5a6047467e3a7ee28d89
+T e29fa8312c32e29fa9
+K @ 2 N C + m G 8
+R 16 e29fa8312c32e29fa940324e432b6d4738
+T 
+K q P \
+R 2 71505c
+T 5c
+K \ 7 X G = 2 \ v $ g \
+R 11 5c3758473d32e288a824675c
+T e29fa8312c32e29fa9
+K \ n F D n <Tab> < \ 1 \ ) @
+R 20 e29fa8312c32e29fa96e46446e203ccb98e29fa940
+T 7820
+K c \ } <BS> \ . \ J u <BS> Q 8
+R 8 782063e2898d4a5138
+T 202061e2869031
+K \ J D | 5 P J
+R 12 202061e28690314a447c35504a
+T 202061e2869031
+K e Z - <Left> & ' k # K | k J
+R 16 202061e2869031655a26276b234b7c6b4a2d
+T e29fa8312c32e29fa9
+K \ o é \ - h j
+R 17 e29fa8312c32e29fa9e28a90c3a9c3b7686a
+T e29fa8312c32e29fa9
+K \ \ z p \
+R 12 e29fa8312c32e29fa95c7a705c
+T 
+K ' j 0 o \
+R 4 276a306f5c
+T 202061e2869031
+K \
+R 7 202061e28690315c
+T 5c
+K \ x c \ d Q \ m
+R 10 5cf09d95a963e2869551e289a1
+T e29fa8312c32e29fa9
+K {
+R 9 e29fa8312c32e29fa97b
+T 7820
+K g \ <Space> ~ ! < ' ( { w
+R 12 782067e280bf7e213c27287b77
+T 202061e2869031
+K N : > b h \ \
+R 12 202061e28690314e3a3e62685c
+T 7820
+K , \ \ T 9 @ n \ ( "
+R 11 78202c5c5439406ee29fa822
+T e29fa8312c32e29fa9
+K i ' W n é Y $ 7 ] \ \
+R 19 e29fa8312c32e29fa96927576ec3a95924375d5c
+T e29fa8312c32e29fa9
+K I & \ 9 , +
+R 14 e29fa8312c32e29fa94926c2af2c2b
+T 5c
+K \ ⍉ ! \
+R 6 5c5ce28d89215c
+T 202061e2869031
+K o \ @ \ 2 = 2 8 " V
+R 17 202061e28690316fe29a87c2a83d32382256
+T 202061e2869031
+K \ Y \ # y | M 2
+R 14 202061e286903159e28d9f797c4d32
+T 
+K j / - \ 1 é -
+R 7 6a2f2dcb98c3a92d
+T 5c
+K Y
+R 1 5c59
+T 202061e2869031
+K D a \ ! w B <Tab> ( R P
+R 18 202061e28690314461e28e8977422020285250
+T 7820
+K \ t \ q \ z ] y V \ B
+R 14 7820e288a7e28cbde2a58a5d7956e28c88
+T 202061e2869031
+K p H w ) \ ) N B ⍉ ) \ ^
+R 20 202061e286903170487729e29fa94e42e28d8929e28e8a
+T 5c
+K \ y \ / y + @ \ \ \
+R 9 5c79e289a0792b405c5c
+T 7820
+K < Y t \
+R 5 78203c59745c
+T 202061e2869031
+K < n d _ / k
+R 12 202061e28690313c6e645f2f6b
+T 7820
+K Y Q R , \ [ \ \ \ \ r
+R 11 78205951522ce286905c5c72
+T 
+K \ <BS> &
+R 0 26
+T 7820
+K \ \ 1
+R 3 78205c31
+T 
+K \ 0 \ D I t V \ _ \ \
+R 10 e280a244497456e2889a5c
+T e29fa8312c32e29fa9
+K \ K \ \ V - f O j <Tab> m
+R 20 e29fa8312c32e29fa9e28cbe5c562d664f6a20206d
+T 
+K \ \ W 3 9
+R 3 5c573339
+T 
+K M | = 4 S c H
+R 6 4d7c3d34536348
+T e29fa8312c32e29fa9
+K $ ,
+R 10 e29fa8312c32e29fa9242c
+T e29fa8312c32e29fa9
+K $ ? I E . <Tab> } J \
+R 18 e29fa8312c32e29fa9243f49452e20207d4a5c
+T e29fa8312c32e29fa9
+K L B ~ d I 5 Q x H y c
+R 19 e29fa8312c32e29fa94c427e6449355178487963
+T 7820
+K \ b - \ N / s \ \ . - J
+R 12 7820e28c8a2d4e2f735c2e2d4a
+T 202061e2869031
+K 9
+R 7 202061e286903139
+T 
+K 9 \ $ ^ \ U \ \ M \ F
+R 8 39e297b65e555c4df09d94bd
+T 7820
+K 3 \ ? <Space> > \ f x p B
+R 14 782033e28790203ef09d9597787042
+T 202061e2869031
+K $ & E \
+R 10 202061e28690312426455c
+T 202061e2869031
+K <BS> \ S " <Left> 0 T g é m 8
+R 16 202061e28690f09d958a305467c3a96d3822
+T 
+K ^ ~
+R 1 5e7e
+T e29fa8312c32e29fa9
+K ` \ e 2 0 \ { 2 ;
+R 19 e29fa8312c32e29fa960e2888a3230e28aa3323b
+T 
+K 5 8 y ~ E d E \ d @ 4
+R 11 3538797e456445e286954034
+T e29fa8312c32e29fa9
+K F A Y 9 N e
+R 14 e29fa8312c32e29fa9464159394e65
+T e29fa8312c32e29fa9
+K } =
+R 10 e29fa8312c32e29fa97d3d
+T 5c
+K j K \ * : P 4 p <BS> m
+R 9 5c6a4be28d953a50346d
+T e29fa8312c32e29fa9
+K n r L : =
+R 13 e29fa8312c32e29fa96e724c3a3d
+T e29fa8312c32e29fa9
+K 2 ⍉ - \ \ 9 ?
+R 16 e29fa8312c32e29fa932e28d892d5c393f
+T e29fa8312c32e29fa9
+K D # \ 0 F 3 h X \ 5
+R 18 e29fa8312c32e29fa94423e280a246336858c2b4
+T 5c
+K *
+R 1 5c2a
+T 7820
+K v / u \ \ & ) ` d
+R 9 7820762f755c26296064
+T 202061e2869031
+K \ \ _ \ x \ B ~ m _
+R 18 202061e28690315c5ff09d95a9e28c887e6d5f
+T 5c
+K 2 + K l u \ @ ' \
+R 10 5c322b4b6c75e29a87275c
+T 202061e2869031
+K 4 \ 6 b E ⍉ ~ Z 0
+R 17 202061e286903134cb9d6245e28d897e5a30
+T 5c
+K \ X \ w
+R 5 5cf09d958ff09d95a8
+T 7820
+K \ " / \ w ) \ X r
+R 14 7820cb992ff09d95a829f09d958f72
+T 7820
+K U L \ d \ & \ R ! <Tab>
+R 16 7820554ce28695e28d8ef09d95a3212020
+T 202061e2869031
+K r \ a 9 9
+R 12 202061e286903172e28d893939
+T e29fa8312c32e29fa9
+K <Tab> r \ : C \
+R 14 e29fa8312c32e29fa92072c2b7435c
+T 5c
+K 7 0 K N R v k \
+R 8 5c37304b4e52766b5c
+T 
+K D ) P f ; s ` <Space> 7 \ (
+R 9 442950663b73602037e29fa8
+T 
+K 3 @ 3 Z
+R 3 3340335a
+T e29fa8312c32e29fa9
+K 2
+R 9 e29fa8312c32e29fa932
+T 202061e2869031
+K n D \ X <Right> > 8 \ 1
+R 15 202061e28690316e44f09d958f3e38cb98
+T 5c
+K \ X \ S <Left> 0 " r Z \ :
+R 9 5cf09d958f3022725ac2b7f09d958a
+T 7820
+K é . 0 6 \ <Tab> D \ } p
+R 13 7820c3a92e30365c2044e28aa270
+T 7820
+K \ X % \ \ ( V \ P 8 9
+R 14 7820f09d958f255c2856e28db33839
+T 202061e2869031
+K C : D _ X \
+R 12 202061e2869031433a445f585c
+T 202061e2869031
+K \
+R 7 202061e28690315c
+T e29fa8312c32e29fa9
+K l G y ] \ Y \
+R 14 e29fa8312c32e29fa96c47795d595c
+T 
+K X <Space> < k ! X = \ B \ \
+R 10 58203c6b21583de28c885c
+T 7820
+K - p
+R 3 78202d70
+T 7820
+K U 7 o \ I f @ G 0
+R 11 782055376fe28a9166404730
+T 7820
+K \ v ` (
+R 6 7820e288a86028
+T 7820
+K \ > p g \ j . P u t
+R 13 7820e289a57067e288982e507574
+T e29fa8312c32e29fa9
+K B N \ " S 7
+R 14 e29fa8312c32e29fa9424ecb995337
+T 
+K q | 0 é \ 6 D t t
+R 9 717c30c3a9cb9d447474
+T 
+K - a \ <Right> C \
+R 4 2d615c435c
+T 5c
+K <Left> \ r x
+R 3 e28691785c
+T 
+K \ i M a 6 s Q \ j * \ '
+R 12 e28a8f4d61367351e288982ae286a9
+T 7820
+K - <Space> b 4 \ \ U \ A
+R 8 78202d2062345c55e28696
+T 
+K =
+R 0 3d
+T 202061e2869031
+K ~ \ <Tab> C w \ \
+R 12 202061e28690317e5c2043775c
+T 202061e2869031
+K S <Tab> X \ r F i
+R 15 202061e286903153202058e286914669
+T e29fa8312c32e29fa9
+K \ \ \ C \ \ 8 Q \
+R 14 e29fa8312c32e29fa95c435c38515c
+T e29fa8312c32e29fa9
+K 7 * P # `
+R 13 e29fa8312c32e29fa9372a502360
+T 
+K 0 \
+R 1 305c
+T 5c
+K h \ \ ` V é
+R 5 5c685c6056c3a9
+T e29fa8312c32e29fa9
+K R 7 Q e 5 R \ \ \ x \
+R 20 e29fa8312c32e29fa95237516535525cf09d95a95c
+T 5c
+K & é \ \ # W | M r
+R 9 5c26c3a95c23577c4d72
+T 
+K . O ! u \ { # \ q C
+R 11 2e4f2175e28aa323e28cbd43
+T 7820
+K ^ u ( \
+R 5 78205e75285c
+T 7820
+K 2 \ B \ \ \ <Right>
+R 7 782032e28c885c5c
+T 
+K \ B
+R 0 e28c88
+T 
+K { } \ + b 8 J W
+R 8 7b7de28b8662384a57
+T 5c
+K w \ l \ A
+R 5 5c77e29f9ce28696
+T 7820
+K / C \ ` , <BS>
+R 4 78202f43cb9c
+T 
+K \ ; h
+R 3 e28b8468
+T e29fa8312c32e29fa9
+K \ w \ 7 m
+R 14 e29fa8312c32e29fa9f09d95a8376d
+T e29fa8312c32e29fa9
+K \ ^ s t O h
+R 15 e29fa8312c32e29fa9e28e8a73744f68
+T 7820
+K \ | B \ \ ` \ z <Tab>
+R 9 78207c425c60e2a58a20
+T 5c
+K U . z ] U Y 7 X K
+R 9 5c552e7a5d555937584b
+T 
+K y ( - F \ t $
+R 7 79282d46e288a724
+T 202061e2869031
+K \ \ e
+R 8 202061e28690315c65
+T 202061e2869031
+K é , ⍉ ⍉ k ⍉ 1 a "
+R 22 202061e2869031c3a92ce28d89e28d896be28d89316122
+T 202061e2869031
+K g
+R 7 202061e286903167
+T e29fa8312c32e29fa9
+K \ <Left> \ m a ~
+R 13 e29fa8312c32e29fa9e289a1617e5c
+T e29fa8312c32e29fa9
+K Z M \ { y )
+R 15 e29fa8312c32e29fa95a4de28aa37929
+T 
+K e l
+R 1 656c
+T e29fa8312c32e29fa9
+K 7 \ . e \ z \ \ M
+R 18 e29fa8312c32e29fa937e2898d65e2a58a5c4d
+T 
+K \ ] 8 k h \ & N ⍉ b z é
+R 15 e28692386b68e28d8e4ee28d89627ac3a9
+T 7820
+K \ w \ w \ ' <Tab> < / \ ]
+R 16 7820f09d95a8f09d95a8e286a9203c2fe28692
+T 7820
+K d q ( <Tab> ! Q v T d o \ H
+R 12 78206471282021517654646fc2ab
+T 5c
+K /
+R 1 5c2f
+T 5c
+K \ H \ \ u b \ 5 \ , r
+R 11 5cc2ab5c7562c2b4e288be72
+T 7820
+K # I ~ T \ #
+R 6 782023497e54e28d9f
+T e29fa8312c32e29fa9
+K U ` g \ ⍉
+R 13 e29fa8312c32e29fa95560675ce28d89
+T 
+K ) \ 8 F m : <Tab> M ) Z
+R 10 29e2889e466d3a204d295a
+T 5c
+K + V g 9 t y y i
+R 8 5c2b56673974797969
+T e29fa8312c32e29fa9
+K y # n = B ⍉ 5 Q
+R 18 e29fa8312c32e29fa979236e3d42e28d893551
+T 202061e2869031
+K z B | 7 ⍉ > N 9 \ *
+R 17 202061e28690317a427c37e28d893e4e39e28d95
+T 
+K \ g \ * \
+R 7 f09d9598e28d955c
+T 7820
+K f &
+R 3 78206626
+T 
+K \ + e N <Tab> i w ' d \ ~
+R 10 e28b86654e2069772764c2ac
+T 
+K K \ [ H E \ \ u \
+R 8 4be2869048455c755c
+T e29fa8312c32e29fa9
+K % {
+R 10 e29fa8312c32e29fa9257b
+T 
+K [ f [ N | j j 7 4 \
+R 9 5b665b4e7c6a6a37345c
+T 5c
+K Q <Right> C 3 ~ K o \ Q 9 p V
+R 12 5c5143337e4b6fe28699397056
+T 7820
+K w v J \ R }
+R 9 782077764af09d95a37d
+T 7820
+K / " \ '
+R 4 78202f22e286a9
+T 
+K O V > U $ \ n \ \ <Tab>
+R 7 4f563e55246e5c20
+T e29fa8312c32e29fa9
+K \ \ '
+R 10 e29fa8312c32e29fa95c27
+T 7820
+K <Tab> \ 5 L b d - i
+R 10 78202020c2b44c62642d69
+T 
+K N Z q \
+R 3 4e5a715c
+T 7820
+K R k r
+R 4 7820526b72
+T 
+K \ _ m j
+R 4 e2889a6d6a
+T 7820
+K 2 \ , / ` \ Y \
+R 9 782032e288be2f60595c
+T e29fa8312c32e29fa9
+K d \ O . \ \ ( W 8
+R 17 e29fa8312c32e29fa964e28a922e5c285738
+T 5c
+K ⍉ {
+R 4 5ce28d897b
+T 5c
+K . \ | \ ( Y L h
+R 8 5c2e7ce29fa8594c68
+T 202061e2869031
+K u
+R 7 202061e286903175
+T 202061e2869031
+K <Space> / ~ i ? E j \
+R 14 202061e2869031202f7e693f456a5c
+T 202061e2869031
+K <Left> w v U \ ]
+R 9 202061e28690777655e2869231
+T 
+K U 7 q
+R 2 553771
+T 
+K i # \ E \ ! *
+R 8 6923e28db7e28e892a
+T 5c
+K <Tab> I \
+R 3 5c20495c
+T 7820
+K 8 U \ , <Left> ( Q
+R 5 782038552851e288be
+T 202061e2869031
+K L \
+R 8 202061e28690314c5c
+T e29fa8312c32e29fa9
+K B \ \
+R 10 e29fa8312c32e29fa9425c
+T 7820
+K n \ 2 j <Left> I U m s ] L B
+R 11 78206ec2a849556d735d4c426a
+T 5c
+K j \ \ \ i \ - e H #
+R 10 5c6a5ce28a8fc3b7654823
+T 7820
+K T ` C ` | v i
+R 8 7820546043607c7669
+T 202061e2869031
+K D <Tab> \ 8 \ T _ f \
+R 18 202061e2869031442020e2889ee28d8b5f665c
+T 
+K ⍉ 6 @ _ \ \ 0 \ , f v
+R 12 e28d8936405f5c30e288be6676
+T 7820
+K \ \ Y 6 \
+R 5 78205c59365c
+T 5c
+K \ b Q c \ \ "
+R 7 5ce28c8a51635c22
+T 202061e2869031
+K . 9 \ U \ \ q : \ l Z ?
+R 17 202061e28690312e39555c713ae29f9c5a3f
+T 5c
+K L j B <Right> \ }
+R 4 5c4c6a42e28aa2
+T 
+K + . \ C <Right> v d \ .
+R 5 2b2e437664e2898d
+T 
+K w
+R 0 77
+T e29fa8312c32e29fa9
+K A ⍉ l j 8 ` = M \
+R 19 e29fa8312c32e29fa941e28d896c6a38603d4d5c
+T 
+K <BS> <BS> D c V { . " R T F
+R 8 4463567b2e22525446
+T e29fa8312c32e29fa9
+K \ G \ V
+R 13 e29fa8312c32e29fa9f09d94bee28d92
+T 202061e2869031
+K 6 \ \ Y " \ [
+R 11 202061e2869031365c5922e28690
+T 7820
+K u \ \ S R y + q \
+R 9 7820755c5352792b715c
+T 5c
+K % ? Z r 1 Q -
+R 7 5c253f5a7231512d
+T 
+K ' ] j <Space> * F
+R 5 275d6a202a46
+T e29fa8312c32e29fa9
+K \ \ F - c | é <Space> b
+R 17 e29fa8312c32e29fa95c462d637cc3a92062
+T 5c
+K \ O C
+R 4 5ce28a9243
+T 
+K ` n ! \
+R 3 606e215c
+T 5c
+K X ^ a H \ y
+R 5 5c585e614879
+T 5c
+K v 3 ? O \ M k \
+R 9 5c76333f4fe289a26b5c
+T 202061e2869031
+K N #
+R 8 202061e28690314e23
+T 202061e2869031
+K L a _ p t \
+R 12 202061e28690314c615f70745c
+T e29fa8312c32e29fa9
+K <BS> \ \ \ \ \ ( r \ e
+R 12 e29fa8312c325c5ce29fa872e2888a
+T 5c
+K \ w | \ # 1 $ / \
+R 12 5cf09d95a87ce28d9f31242f5c
+T 
+K 5 \ ) 0 ⍉ 1 c S V é \
+R 14 35e29fa930e28d8931635356c3a95c
+T 202061e2869031
+K \ <Left> \ <Space> 9 S \ \ r %
+R 14 202061e2869031e280bf39535c72255c
+T 202061e2869031
+K ( b k \ % % \ _ w r
+R 18 202061e286903128626be28a9825e2889a7772
+T 
+K [ l ] J ,
+R 4 5b6c5d4a2c
+T 
+K \ \ = Q ; , ! \
+R 6 5c3d513b2c215c
+T 202061e2869031
+K c { = \ Z A \ a 4 q <Space> }
+R 20 202061e2869031637b3de28b8841e28d893471207d
+T 5c
+K p \ = | \
+R 5 5c70c3977c5c
+T 7820
+K <Tab> \ \ B <Right> \ \ <Right> W J 8
+R 9 782020205c425c574a38
+T 202061e2869031
+K v <Left> k
+R 7 202061e28690316b76
+T 7820
+K \ m : = \ ` $
+R 9 7820e289a13a3dcb9c24
+T 
+K \ \ \ \ 9 R r L + !
+R 7 5c5c3952724c2b21
+T 202061e2869031
+K | F \
+R 9 202061e28690317c465c
+T 
+K \ M I / 7 \ <Left> é D \ s
+R 9 e289a2492f37c3a944f09d95a45c
+T 
+K b W \ \ ( P 5 ~ u \
+R 8 62575c2850357e755c
+T 7820
+K * " \ c i s Y v \
+R 11 78202a22e28693697359765c
+T 202061e2869031
+K \ = ⍉
+R 9 202061e2869031c397e28d89
+T e29fa8312c32e29fa9
+K X \ \ ' \
+R 12 e29fa8312c32e29fa9585c275c
+T 7820
+K \ U , A \ G 0
+R 9 7820552c41f09d94be30
+T 5c
+K \ A i ' \ \ 5 E P x
+R 10 5ce2869669275c35455078
+T 7820
+K n h u N g > R h j 6 u
+R 12 78206e68754e673e52686a3675
+T e29fa8312c32e29fa9
+K v s \ S s <Space> \ s
+R 17 e29fa8312c32e29fa97673f09d958a7320f09d95a4
+T 202061e2869031
+K r G <BS> $ n f \
+R 11 202061e286903172246e665c
+T 
+K n k M $ # ] R s ! 8 $
+R 10 6e6b4d24235d5273213824
+T 
+K \ r 2
+R 3 e2869132
+T 7820
+K \ B | > 4 b z Q i
+R 11 7820e28c887c3e34627a5169
+T e29fa8312c32e29fa9
+K U [ \ <BS> \ <Space> Y { Y
+R 16 e29fa8312c32e29fa9555be280bf597b59
+T e29fa8312c32e29fa9
+K x \
+R 10 e29fa8312c32e29fa9785c
+T e29fa8312c32e29fa9
+K R + ( <Space> ] l g L + F
+R 18 e29fa8312c32e29fa9522b28205d6c674c2b46
+T 202061e2869031
+K \ X \ v % \ H J o <Left> 9
+R 18 202061e2869031f09d958fe288a825c2ab4a396f
+T 
+K <
+R 0 3c
+T e29fa8312c32e29fa9
+K \ c t \ <Left> m \ r )
+R 17 e29fa8312c32e29fa9e28693746de28691295c
+T 
+K ! \ V S \ $ W S \ \
+R 10 21e28d9253e297b657535c
+T 7820
+K Y _ z \ H
+R 5 7820595f7ac2ab
+T e29fa8312c32e29fa9
+K 3 N p J
+R 12 e29fa8312c32e29fa9334e704a
+T 202061e2869031
+K r n d 6 \ G q Q \
+R 17 202061e2869031726e6436f09d94be71515c
+T 5c
+K \ A 1 \
+R 5 5ce28696315c
+T 202061e2869031
+K E ? E <Right>
+R 9 202061e2869031453f45
+T 202061e2869031
+K B [
+R 8 202061e2869031425b
+T 
+K i ! \ T r K y 7 t r \
+R 11 6921e28d8b724b793774725c
+T e29fa8312c32e29fa9
+K n B \ _ \ \ ? W ^
+R 17 e29fa8312c32e29fa96e42e2889a5c3f575e
+T 202061e2869031
+K \ V 5 <Space> <
+R 12 202061e2869031e28d9235203c
+T 7820
+K Q = h U >
+R 6 7820513d68553e
+T 
+K g d Y 4 2 e p \ C | ~ \
+R 10 67645934326570437c7e5c
+T 5c
+K d D # 9 \ \ e
+R 6 5c644423395c65
+T e29fa8312c32e29fa9
+K ` /
+R 10 e29fa8312c32e29fa9602f
+T 
+K j 8 \ ( <Space> + % \ x F `
+R 13 6a38e29fa8202b25f09d95a94660
+T 5c
+K \ \ ? <Right> m \
+R 4 5c5c3f6d5c
+T 202061e2869031
+K } l _ E p 9 \ d *
+R 16 202061e28690317d6c5f457039e286952a
+T e29fa8312c32e29fa9
+K Z
+R 9 e29fa8312c32e29fa95a
+T 7820
+K q D Q R o l
+R 7 7820714451526f6c
+T 202061e2869031
+K ? S \ \ o \
+R 11 202061e28690313f535c6f5c
+T 
+K <Tab> ~ \ \ <Right> o ) é G i \
+R 10 20207e5c6f29c3a947695c
+T 202061e2869031
+K ~ \ : : m
+R 11 202061e28690317ec2b73a6d
+T 5c
+K - \ ^ C q 9 \ z
+R 8 5c2de28e8a437139e2a58a
+T 5c
+K i ) \ \ \ \ -
+R 5 5c69295c5c2d
+T 5c
+K \ N P 8 n
+R 4 5c4e50386e
+T 
+K z | ! ) m ^ ? (
+R 7 7a7c21296d5e3f28
+T 5c
+K 9 C \ F [ <Left> <BS> P <Left> J
+R 3 5c39434a505b
+T 
+K <Left> D ' g
+R 2 442767
+T 
+K | <Tab> \ \ Y
+R 3 7c205c59
+T 5c
+K g \ } 1 u <Right>
+R 6 5c67e28aa23175
+T 202061e2869031
+K ] = R > \ \ G
+R 12 202061e28690315d3d523e5c47
+T 
+K 3 q ] 7 é / \ A \ Q
+R 10 33715d37c3a92fe28696e28699
+T e29fa8312c32e29fa9
+K a \ \ @ x 6 v \ \
+R 15 e29fa8312c32e29fa9615c407836765c
+T e29fa8312c32e29fa9
+K \ 8 w
+R 12 e29fa8312c32e29fa9e2889e77
+T 202061e2869031
+K R s f g ) R f
+R 13 202061e286903152736667295266
+T 7820
+K R + M \ O J D é \
+R 12 7820522b4de28a924a44c3a95c
+T e29fa8312c32e29fa9
+K 0 b ,
+R 11 e29fa8312c32e29fa930622c
+T 202061e2869031
+K N \ i Z 9 <Right> d 7 0 <Right>
+R 15 202061e28690314ee28a8f5a39643730
+T 
+K A + / - \ V x G B # [
+R 11 412b2f2de28d92784742235b
+T 5c
+K K 2 \ r k R ?
+R 8 5c4b32e286916b523f
+T 
+K \ ⍉ \ A ` a )
+R 9 5ce28d89e28696606129
+T 7820
+K . e \ W f \
+R 9 78202e65f09d958e665c
+T 5c
+K h ]
+R 2 5c685d
+T 202061e2869031
+K ? 0 i \ T O = \ ' \
+R 18 202061e28690313f3069e28d8b4f3de286a95c
+T e29fa8312c32e29fa9
+K [ c V x } S ~ !
+R 16 e29fa8312c32e29fa95b6356787d537e21
+T e29fa8312c32e29fa9
+K 9 \
+R 10 e29fa8312c32e29fa9395c
+T e29fa8312c32e29fa9
+K i { \ ^ \ <Space>
+R 14 e29fa8312c32e29fa9697be28e8ae280bf
+T e29fa8312c32e29fa9
+K b \ 6 + \ t ^ E ⍉ !
+R 21 e29fa8312c32e29fa962cb9d2be288a75e45e28d8921
+T 7820
+K f Q Q + Q \ 8
+R 7 78206651512b51e2889e
+T 7820
+K H 8 > 3 \ $ 3 { b Y
+R 12 782048383e33e297b6337b6259
+T 
+K " M . ⍉ y W \ 2 A q r
+R 12 224d2ee28d897957c2a8417172
+T 5c
+K G \ \ O \ 4
+R 4 5c475c4fe28c9c
+T 7820
+K \ E W 5 M 7 \ f \ a \ R
+R 16 7820e28db757354d37f09d9597e28d89f09d95a3
+T 7820
+K ^ c Z P [
+R 6 78205e635a505b
+T 7820
+K \ < { `
+R 6 7820e289a47b60
+T e29fa8312c32e29fa9
+K k
+R 9 e29fa8312c32e29fa96b
+T 7820
+K \ ~ 4 " \ C
+R 6 7820c2ac342243
+T e29fa8312c32e29fa9
+K 0 <Space> 8 \ r <Tab> ; D L
+R 18 e29fa8312c32e29fa9302038e28691203b444c
+T 202061e2869031
+K \ 9 ;
+R 9 202061e2869031c2af3b
+T 
+K s F \ , b \ h [
+R 9 7346e288be62e28ab85b
+T 202061e2869031
+K \ ^ 6 \ \ \ A
+R 12 202061e2869031e28e8a365ce28696
+T 202061e2869031
+K ( \ Y K N v j a = *
+R 15 202061e286903128594b4e766a613d2a
+T 5c
+K 8 <Space> \ T N \ \ k _ y C
+R 11 5c3820e28d8b4e5c6b5f7943
+T 202061e2869031
+K m \ < 6 \ n
+R 12 202061e28690316de289a4366e
+T 5c
+K t \ h Q \ /
+R 6 5c74e28ab851e289a0
+T 5c
+K g B l \ \ r
+R 5 5c67426c5c72
+T e29fa8312c32e29fa9
+K .
+R 9 e29fa8312c32e29fa92e
+T 202061e2869031
+K L k u @ ~ \ { \ $
+R 15 202061e28690314c6b75407ee28aa3e297b6
+T 202061e2869031
+K 4 i f $
+R 10 202061e286903134696624
+T 202061e2869031
+K \ \
+R 7 202061e28690315c
+T e29fa8312c32e29fa9
+K \ K \ 9 \ @ \ \
+R 17 e29fa8312c32e29fa9e28cbec2afe29a875c
+T 
+K \ \ \ l g h ( { 4 7 R
+R 10 5ce29f9c6768287b343752
+T e29fa8312c32e29fa9
+K \ \ \ <BS>
+R 9 e29fa8312c32e29fa95c
+T 7820
+K <Right> ^ v 5 }
+R 5 78205e76357d
+T e29fa8312c32e29fa9
+K u K a p '
+R 13 e29fa8312c32e29fa9754b617027
+T 5c
+K \ \ \ x _ < O
+R 8 5c5cf09d95a95f3c4f
+T 
+K Q U Z s F \
+R 5 51555a73465c
+T 202061e2869031
+K r 3
+R 8 202061e28690317233
+T 
+K \ , i R K l
+R 6 e288be69524b6c
+T 5c
+K z Y a <BS> S
+R 3 5c7a5953
+T e29fa8312c32e29fa9
+K \ # @ v \ ! a \ g ⍉ m
+R 25 e29fa8312c32e29fa9e28d9f4076e28e8961f09d9598e28d896d
+T 202061e2869031
+K \ 6 & \ m B Y F b # ~
+R 18 202061e2869031cb9d26e289a142594662237e
+T 7820
+K \ ] C
+R 5 7820e2869243
+T 202061e2869031
+K [ y \ A 6 \ & \ A
+R 16 202061e28690315b79e2869636e28d8ee28696
+T 
+K . G l ^ ; \ 9 Z ~ { ] ?
+R 11 2e476c5e3bc2af5a7e7b5d3f
+T e29fa8312c32e29fa9
+K ~ ` " l \ \ Z ⍉ ⍉
+R 18 e29fa8312c32e29fa97e60226c5c5ae28d89e28d89
+T 7820
+K \ 1 \ \ 4 > _ :
+R 8 7820cb985c343e5f3a
+T 
+K | | Q \ F k t I \ K r
+R 13 7c7c51f09d94bd6b7449e28cbe72
+T 
+K \ * N g \ + ' ! \
+R 10 e28d954e67e28b8627215c
+T 5c
+K \ ` \ / S ] \ \ e M w \
+R 12 5ccb9ce289a0535d5c654d775c
+T 7820
+K N \ @ 1 Z x ;
+R 9 78204ee29a87315a783b
+T 
+K , n
+R 1 2c6e
+T 
+K } l \ \ R O \ (
+R 5 7d6c5c524fe29fa8
+T 5c
+K \ 7 D
+R 2 5c3744
+T 7820
+K <Right> J d 0 i \ ⍉ L
+R 10 78204a6430695ce28d894c
+T 5c
+K \ H
+R 1 5cc2ab
+T 7820
+K e
+R 2 782065
+T 5c
+K l X * f
+R 4 5c6c582a66
+T 7820
+K 9
+R 2 782039
+T e29fa8312c32e29fa9
+K @ Y
+R 10 e29fa8312c32e29fa94059
+T 7820
+K ] \ < [ ^ e [ ' 5
+R 11 78205de289a45b5e655b2735
+T 202061e2869031
+K \ > + # R ` w ' i \
+R 17 202061e2869031e289a52b2352607727695c
+T 7820
+K K \ l P Y
+R 7 78204be29f9c5059
+T 202061e2869031
+K f Q \ O L z \ t \ \ \ %
+R 18 202061e28690316651e28a924c7ae288a75ce28a98
+T 202061e2869031
+K E H U u J p 2 C \ K ^ w
+R 19 202061e2869031454855754a703243e28cbe5e77
+T e29fa8312c32e29fa9
+K w P @ L
+R 12 e29fa8312c32e29fa97750404c
+T 5c
+K <Space> \ 0 { + ^ \
+R 8 5c20e280a27b2b5e5c
+T 
+K B W \ \ 9 \ | O \ b @
+R 9 42575c397c4fe28c8a40
+T e29fa8312c32e29fa9
+K \ " <Tab> c \ \ \ \ 2 f - t
+R 19 e29fa8312c32e29fa9cb992020635c5c32662d74
+T e29fa8312c32e29fa9
+K Z <Tab>
+R 11 e29fa8312c32e29fa95a2020
+T 
+K F \ b L 2 ` - A <Right> ? v \
+R 11 46e28c8a4c32602d413f765c
+T 5c
+K @ \ # t K
+R 6 5c40e28d9f744b
+T 7820
+K * \ M = K s \ g
+R 9 78202ae289a23d4b73f09d9598
+T 7820
+K s s H \ \ @
+R 6 78207373485c40
+T 7820
+K a \ \ q R \ 9 D
+R 8 7820615c7152c2af44
+T 7820
+K \ \ A R O
+R 5 78205c41524f
+T e29fa8312c32e29fa9
+K 3 + \ \ 3 :
+R 13 e29fa8312c32e29fa9332b5c333a
+T 
+K - Z 2 l \ \ ⍉ M
+R 8 2d5a326c5ce28d894d
+T 7820
+K \ \ l \ \ Q G B '
+R 8 78205c6c5c51474227
+T e29fa8312c32e29fa9
+K <Tab> \ - \ Q i \ \ é ^ D F
+R 21 e29fa8312c32e29fa920c3b7e28699695cc3a95e4446
+T e29fa8312c32e29fa9
+K + J , f \ S % \
+R 18 e29fa8312c32e29fa92b4a2c66f09d958a255c
+T 202061e2869031
+K A 5 \ m Z V
+R 13 202061e28690314135e289a15a56
+T 5c
+K z M @ \ L ? C
+R 7 5c7a4d40c2bb3f43
+T 5c
+K \ ! \ P ' <Right> \
+R 8 5ce28e89e28db3275c
+T 7820
+K b v \ 0 G \ x ~ \ % v Y
+R 17 78206276e280a247f09d95a97ee28a987659
+T 202061e2869031
+K i $
+R 8 202061e28690316924
+T 202061e2869031
+K , - \ j
+R 9 202061e28690312c2de28898
+T e29fa8312c32e29fa9
+K <Left> f $ , x \ r z Y <Tab> 5
+R 16 e29fa8312c3266242c78e286917a592035e29fa9
+T 202061e2869031
+K < C \ \
+R 9 202061e28690313c435c
+T 5c
+K | Z ) S a u &
+R 7 5c7c5a2953617526
+T 7820
+K \ ; , 2 r e <Tab> ! 6 7 w *
+R 14 7820e28b842c32726520213637772a
+T 202061e2869031
+K \ r v k b ⍉ \ r q s Q
+R 21 202061e2869031e28691766b62e28d89e28691717351
+T 
+K \ \ i s B
+R 3 5c697342
+T 
+K Q u \ _ ! y ⍉ \ [ R c é
+R 15 5175e2889a2179e28d89e286905263c3a9
+T 202061e2869031
+K \ 0
+R 7 202061e2869031e280a2
+T e29fa8312c32e29fa9
+K , ~ _ m 1 \ ! ) L \ ^ n
+R 22 e29fa8312c32e29fa92c7e5f6d31e28e89294ce28e8a6e
+T 5c
+K 9 2 D \ T M
+R 7 5c393244e28d8b4d
+T e29fa8312c32e29fa9
+K \ \ O h
+R 11 e29fa8312c32e29fa95c4f68
+T 
+K \
+R 0 5c
+T 7820
+K \ _
+R 2 7820e2889a
+T 7820
+K \ ( 6 Q \
+R 7 7820e29fa836515c
+T 5c
+K j h 2 7 b \ h , . <BS> m
+R 10 5c6a68323762e28ab82c6d
+T 202061e2869031
+K 4 G *
+R 9 202061e286903134472a
+T 
+K @ d % D . g ~ > s m
+R 9 406425442e677e3e736d
+T e29fa8312c32e29fa9
+K \ e \ \ K ] z
+R 15 e29fa8312c32e29fa9e2888a5c4b5d7a
+T 202061e2869031
+K h \ Q . \ [ { `
+R 16 202061e286903168e286992ee286907b60
+T 
+K E V \ é c | \ \ <BS> d
+R 7 45565cc3a9637c64
+T 
+K t E # 1 s W 3 \ ' F
+R 10 74452331735733e286a946
+T 7820
+K % Y q R \
+R 6 7820255971525c
+T e29fa8312c32e29fa9
+K X \ \ K N V ' 2 3 = ,
+R 18 e29fa8312c32e29fa9585c4b4e562732333d2c
+T 202061e2869031
+K P i @ i
+R 10 202061e286903150694069
+T 5c
+K \ } J \ \ <BS> Z
+R 5 5ce28aa24a5a
+T e29fa8312c32e29fa9
+K <BS> } X = ! f 7
+R 11 e29fa8312c327d583d216637
+T 202061e2869031
+K b F '
+R 9 202061e2869031624627
+T e29fa8312c32e29fa9
+K v
+R 9 e29fa8312c32e29fa976
+T 7820
+K l \ \ <Right> } % \
+R 6 78206c5c7d255c
+T 
+K d $
+R 1 6424
+T e29fa8312c32e29fa9
+K 2 j s \ A / \ <Space> l -
+R 20 e29fa8312c32e29fa9326a73e286962fe280bf6c2d
+T 202061e2869031
+K @ \ s A \ \ K ) k
+R 16 202061e286903140f09d95a4415c4b296b
+T 7820
+K \ t #
+R 5 7820e288a723
+T 202061e2869031
+K , \
+R 8 202061e28690312c5c
+T 5c
+K g [ é $ r 0
+R 7 5c675bc3a9247230
+T 5c
+K v 0 X a f t 9 ' \ \
+R 9 5c76305861667439275c
+T 
+K } \ R q E W \ J O
+R 9 7df09d95a37145574a4f
+T e29fa8312c32e29fa9
+K ~
+R 9 e29fa8312c32e29fa97e
+T 7820
+K M ; p s ^ <Space> \ \
+R 8 78204d3b70735e205c
+T 202061e2869031
+K L \ \ <BS> \ \ A \ s z
+R 14 202061e28690314c5c41f09d95a47a
+T 5c
+K : Q f \ & & N d U @ <Left> <Left>
+R 9 5c3a5166e28d8e264e645540
+T e29fa8312c32e29fa9
+K \ K + E H r x j $ `
+R 19 e29fa8312c32e29fa9e28cbe2b454872786a2460
+T 202061e2869031
+K - M u C Y 6 \ M
+R 13 202061e28690312d4d75435936e289a2
+T 202061e2869031
+K 6 <BS>
+R 6 202061e2869031
+T 5c
+K 0 ( p X \
+R 5 5c302870585c
+T 
+K \ Y o o q p } @ \ ( 2
+R 10 596f6f71707d40e29fa832
+T 
+K 7 <Left> \ ; w ;
+R 4 e28b84773b37
+T 7820
+K { \ o I \
+R 7 78207be28a90495c
+T 202061e2869031
+K \ < \ * F K l
+R 15 202061e2869031e289a4e28d95464b6c
+T e29fa8312c32e29fa9
+K k @ F ! R \ k @
+R 17 e29fa8312c32e29fa96b40462152e2978b40
+T e29fa8312c32e29fa9
+K L \
+R 10 e29fa8312c32e29fa94c5c
+T 
+K u \ ) \
+R 4 75e29fa95c
+T 5c
+K \ c \ 2 p \ ~
+R 7 5ce28693c2a870c2ac
+T e29fa8312c32e29fa9
+K G = e <Tab> \ ⍉
+R 15 e29fa8312c32e29fa9473d6520205ce28d89
+T 
+K t ^ \ # (
+R 5 745ee28d9f28
+T e29fa8312c32e29fa9
+K H
+R 9 e29fa8312c32e29fa948
+T 202061e2869031
+K \ <Left> \ <Right> \
+R 9 202061e28690315c5c5c
+T 5c
+K r x 1 <BS> : S \ b O
+R 8 5c72783a53e28c8a4f
+T e29fa8312c32e29fa9
+K X * j / 0 k L O \ \ u
+R 18 e29fa8312c32e29fa9582a6a2f306b4c4f5c75
+T e29fa8312c32e29fa9
+K z q \ C $
+R 12 e29fa8312c32e29fa97a714324
+T 
+K s \ E u \ o
+R 5 73e28db775e28a90
+T 5c
+K a + P ~ { \
+R 6 5c612b507e7b5c
+T 202061e2869031
+K D 1 i . ] K m ) B
+R 15 202061e28690314431692e5d4b6d2942
+T 7820
+K _ \ } , H i \ S X E Y
+R 15 78205fe28aa22c4869f09d958a584559
+T 202061e2869031
+K 0 \ q 2 `
+R 12 202061e286903130e28cbd3260
+T e29fa8312c32e29fa9
+K C e <Left> \ c
+R 10 e29fa8312c32e29fa943e2869365
+T e29fa8312c32e29fa9
+K \ \ Z \ v K b \ $
+R 16 e29fa8312c32e29fa95c5ae288a84b62e297b6
+T 5c
+K J B z = <
+R 5 5c4a427a3d3c
+T e29fa8312c32e29fa9
+K T l \ a y ? \ \
+R 16 e29fa8312c32e29fa9546ce28d89793f5c
+T 202061e2869031
+K \ \ <Right> T O e m N c v \ ]
+R 15 202061e28690315c544f656d4e6376e28692
+T e29fa8312c32e29fa9
+K \ 3 W U T n <Right> l = \
+R 18 e29fa8312c32e29fa9e281bc5755546e6c3d5c
+T 7820
+K y \ ; S
+R 6 782079e28b8453
+T 7820
+K [ \ + 7 e <Tab>
+R 9 78205be28b8637652020
+T 
+K g n $ 8
+R 3 676e2438
+T 202061e2869031
+K W <Right> > S > X \ \ <Tab> C \ 8
+R 15 202061e2869031573e533e585c2043e2889e
+T 7820
+K \ \ x J
+R 4 78205c784a
+T 7820
+K \ : B i c
+R 6 7820c2b7426963
+T 202061e2869031
+K A 4 R I o \ \
+R 12 202061e2869031413452496f5c
+T 202061e2869031
+K \ ' 4 \ } U ' l / G s <Right>
+R 19 202061e2869031e286a934e28aa255276c2f4773
+T 5c
+K \ \ ; s 0 t
+R 5 5c5c3b733074
+T 
+K 6 > \
+R 2 363e5c
+T 5c
+K 8 p \ Q W
+R 6 5c3870e2869957
+T 5c
+K ^ ^ J y c * \ $ \ \ j S
+R 12 5c5e5e4a79632ae297b65c6a53
+T 
+K \ 0 " z \ O
+R 5 e280a2227ae28a92
+T 202061e2869031
+K \ U % 3 l \ 2
+R 11 202061e28690315525336cc2a8
+T 202061e2869031
+K <Space> ?
+R 8 202061e2869031203f
+T e29fa8312c32e29fa9
+K ' ! \ ` \ < k 0 X \
+R 19 e29fa8312c32e29fa92721cb9ce289a46b30585c
+T e29fa8312c32e29fa9
+K u 4 ? \ d i g \ ] k <Tab> =
+R 22 e29fa8312c32e29fa975343fe286956967e286926b203d
+T 7820
+K / G \ 6 p . \ \
+R 8 78202f47cb9d702e5c
+T 5c
+K D \ i
+R 2 5c44e28a8f
+T 202061e2869031
+K ` 3 k p <Left> q i 0 T
+R 13 202061e286903160336b7169305470
+T 202061e2869031
+K p ) X l 3 [ i ⍉
+R 14 202061e28690317029586c335b69e28d89
+T 
+K 1 \ V
+R 1 31e28d92
+T 202061e2869031
+K R \ " 6 \ W H & 2 z b s
+R 20 202061e286903152cb9936f09d958e4826327a6273
+T 5c
+K \ <Left> )
+R 1 5c295c
+T 
+K j 5 \ M j M % \
+R 8 6a35e289a26a4d255c
+T e29fa8312c32e29fa9
+K \ \ . \ R 4 Q X $
+R 18 e29fa8312c32e29fa95c2ef09d95a334515824
+T 
+K <Right> \ n 8 l t \ F . N 2 @
+R 11 6e386c74f09d94bd2e4e3240
+T 202061e2869031
+K = O O K A g F \ b ( i
+R 18 202061e28690313d4f4f4b416746e28c8a2869
+T 7820
+K k j (
+R 4 78206b6a28
+T e29fa8312c32e29fa9
+K <Space>
+R 9 e29fa8312c32e29fa920
+T 5c
+K ) \ L
+R 2 5c29c2bb
+T 
+K k T X < * _ # \
+R 7 6b54583c2a5f235c
+T 202061e2869031
+K g : \ j v
+R 12 202061e2869031673ae2889876
+T 202061e2869031
+K % ⍉ q \ < \ " A q \ <Tab> -
+R 21 202061e286903125e28d8971e289a4cb9941715c202d
+T e29fa8312c32e29fa9
+K A i <Left> <Left> \ \ - \ L r a
+R 14 e29fa8312c32e29fa95c2dc2bb72614169
+T 
+K \ 4 <Space> * \ + 4
+R 8 e28c9c202ae28b8634
+T 7820
+K v \ " | S 8 \ / Z
+R 11 782076cb997c5338e289a05a
+T 202061e2869031
+K V
+R 7 202061e286903156
+T e29fa8312c32e29fa9
+K h 7 < \ <BS> % z $
+R 14 e29fa8312c32e29fa968373c257a24
+T 
+K T ' o \ " ' \ 1 C \ } \
+R 12 54276fcb9927cb9843e28aa25c
+T 202061e2869031
+K A >
+R 8 202061e2869031413e
+T 5c
+K k O [ <Tab> $ é < O '
+R 11 5c6b4f5b202024c3a93c4f27
+T e29fa8312c32e29fa9
+K [ K
+R 10 e29fa8312c32e29fa95b4b
+T e29fa8312c32e29fa9
+K ( \ V x O \ r O z n _
+R 21 e29fa8312c32e29fa928e28d92784fe286914f7a6e5f
+T 
+K R S
+R 1 5253
+T 7820
+K '
+R 2 782027
+T 7820
+K <Tab>
+R 3 78202020
+T e29fa8312c32e29fa9
+K A \ R b
+R 14 e29fa8312c32e29fa941f09d95a362
+T 202061e2869031
+K 8 u \
+R 9 202061e286903138755c
+T 5c
+K q \ \ [
+R 3 5c715c5b
+T 7820
+K \ f ) \ ] R a \ é U \ \
+R 16 7820f09d959729e2869252615cc3a9555c
+T 
+K \ M \ <Right> > r }
+R 6 e289a25c3e727d
+T 5c
+K N I \ \ * ) \ \
+R 6 5c4e495c2a295c
+T 202061e2869031
+K \ / p ? o
+R 12 202061e2869031e289a0703f6f
+T 7820
+K P \ < \ \ m d
+R 8 782050e289a45c6d64
+T 5c
+K 9 /
+R 2 5c392f
+T e29fa8312c32e29fa9
+K 5 E } \ \ h m H
+R 15 e29fa8312c32e29fa935457d5c686d48
+T 5c
+K O f E g r p \ \
+R 7 5c4f66456772705c
+T 
+K p a _
+R 2 70615f
+T 
+K [ A % D <Right> & ! \ O \
+R 9 5b4125442621e28a925c
+T 7820
+K \ + \ = C / $ R l W \ n
+R 13 7820e28b86c397432f24526c576e
+T 
+K K $ $ <BS> % ' \ U
+R 4 4b24252755
+T 7820
+K @ \ X n f T
+R 9 782040f09d958f6e6654
+T 5c
+K z \ A , B K K # q \
+R 11 5c7ae286962c424b4b23715c
+T 202061e2869031
+K Z S \ s \ o 9 4 ~
+R 18 202061e28690315a53f09d95a4e28a9039347e
+T 5c
+K z [ u <Left> F i \ ,
+R 5 5c7a5b4669e288be75
+T 7820
+K é
+R 2 7820c3a9
+T e29fa8312c32e29fa9
+K D U X
+R 11 e29fa8312c32e29fa9445558
+T 202061e2869031
+K y \ \ 8 d ] 2
+R 12 202061e2869031795c38645d32
+T 202061e2869031
+K Y o \
+R 9 202061e2869031596f5c
+T 
+K I \ T S ; 3 2 U \
+R 9 49e28d8b533b3332555c
+T 
+K " U 9 , \ i , <Right> h
+R 8 2255392ce28a8f2c68
+T 
+K <Left> <Left> 8
+R 0 38
+T e29fa8312c32e29fa9
+K > + q \ < 6 \ L
+R 16 e29fa8312c32e29fa93e2b71e289a436c2bb
+T 
+K c 6 p é b
+R 5 633670c3a962
+T 5c
+K W ] <Space> \ / \ \ 7 9 K é
+R 11 5c575d20e289a05c37394bc3a9
+T 
+K \ \ % \ \
+R 2 5c255c
+T e29fa8312c32e29fa9
+K = \ \ F k 5
+R 13 e29fa8312c32e29fa93d5c466b35
+T 5c
+K \ \ I *
+R 3 5c5c492a
+T 
+K e D \ { r 4 & } f
+R 9 6544e28aa37234267d66
+T 7820
+K \ \
+R 2 78205c
+T 202061e2869031
+K p q r \ Q B < e < Y q ^
+R 19 202061e2869031707172e28699423c653c59715e
+T 7820
+K \ . * : 2 \ ⍉ V U
+R 13 7820e2898d2a3a325ce28d895655
+T 202061e2869031
+K <Right> \ _ , \ Q \ \
+R 14 202061e2869031e2889a2ce286995c
+T e29fa8312c32e29fa9
+K \ S d D % 5 T 7 \ <Tab>
+R 20 e29fa8312c32e29fa9f09d958a6444253554375c20
+T e29fa8312c32e29fa9
+K c \ F \
+R 14 e29fa8312c32e29fa963f09d94bd5c
+T e29fa8312c32e29fa9
+K 5 Z 5 \ w
+R 12 e29fa8312c32e29fa9355a35f09d95a8
+T 202061e2869031
+K \ 0 ` s
+R 11 202061e2869031e280a26073
+T 7820
+K v N S R 4 \ ] &
+R 10 7820764e535234e2869226
+T 202061e2869031
+K ? \ ( 0
+R 11 202061e28690313fe29fa830
+T 7820
+K P \ K h o 6 > \ W $
+R 14 782050e28cbe686f363ef09d958e24
+T 7820
+K o ) s ? n 1 j $ T /
+R 11 78206f29733f6e316a24542f
+T 202061e2869031
+K P Y \ Z F é \ Q 0 \ <Right> <BS>
+R 18 202061e28690315059e28b8846c3a9e2869930
+T 5c
+K | \ F A \
+R 7 5c7cf09d94bd415c
+T 5c
+K \ N M \ x N w a d Z
+R 11 5c4e4df09d95a94e7761645a
+T 7820
+K w \
+R 3 7820775c
+T 7820
+K r a .
+R 4 782072612e
+T 202061e2869031
+K M 6 - f \ \ X %
+R 13 202061e28690314d362d665c5825
+T 202061e2869031
+K . r \ W E c E R
+R 16 202061e28690312e72f09d958e45634552
+T 5c
+K > [ P F 0 _ q L & \ E =
+R 13 5c3e5b5046305f714c26e28db73d
+T e29fa8312c32e29fa9
+K R
+R 9 e29fa8312c32e29fa952
+T 
+K \ r / F \ - \
+R 7 e286912f46c3b75c
+T 7820
+K \ 7 @ 1 <Tab> <Space> s
+R 7 7820374031202073
+T 
+K @ J
+R 1 404a
+T 7820
+K % d $ 4 Q \ X
+R 7 78202564243451f09d958f
+T e29fa8312c32e29fa9
+K u 2 q R * \ t U J
+R 18 e29fa8312c32e29fa9753271522ae288a7554a
+T e29fa8312c32e29fa9
+K \ \ Z x \ j l v y 8 *
+R 19 e29fa8312c32e29fa95c5a78e288986c7679382a
+T 
+K . D S o
+R 3 2e44536f
+T 202061e2869031
+K L (
+R 8 202061e28690314c28
+T e29fa8312c32e29fa9
+K \ ~ { \ ? 4 \ -
+R 16 e29fa8312c32e29fa9c2ac7be2879034c3b7
+T e29fa8312c32e29fa9
+K \ : \ M H i n \
+R 17 e29fa8312c32e29fa9c2b7e289a248696e5c
+T 202061e2869031
+K 6 <BS> [
+R 7 202061e28690315b
+T e29fa8312c32e29fa9
+K ^ 7 A \ R V ) \
+R 18 e29fa8312c32e29fa95e3741f09d95a356295c
+T 5c
+K \
+R 1 5c5c
+T 5c
+K n & \
+R 3 5c6e265c
+T 
+K ; x 5
+R 2 3b7835
+T e29fa8312c32e29fa9
+K \ , 9
+R 12 e29fa8312c32e29fa9e288be39
+T e29fa8312c32e29fa9
+K d 9 \ \ V
+R 12 e29fa8312c32e29fa964395c56
+T 
+K Y D \ S
+R 2 5944f09d958a
+T e29fa8312c32e29fa9
+K K U l } z W
+R 14 e29fa8312c32e29fa94b556c7d7a57
+T 202061e2869031
+K y <Left> ] w \ d
+R 9 202061e28690315d77e2869579
+T 5c
+K } a B y K \ 5
+R 6 5c7d6142794bc2b4
+T 202061e2869031
+K <BS>
+R 3 202061e28690
+T 7820
+K \ \ D H L l C G q 6 9 r
+R 12 78205c44484c6c434771363972
+T 5c
+K w $ s \ H 4 \ S \ <Space> H
+R 14 5c772473c2ab34f09d958ae280bf48
+T 202061e2869031
+K \ \ \ Y m |
+R 10 202061e28690315c596d7c
+T 
+K w > I \ <Right> % + { 6 \ | <
+R 9 773e495c252b7b367c3c
+T 
+K \
+R 0 5c
+T 7820
+K \ { ⍉ g 8 W 7 \ ; 5
+R 15 7820e28aa3e28d8967385737e28b8435
+T 7820
+K i - K I 2 e X
+R 8 7820692d4b49326558
+T e29fa8312c32e29fa9
+K h \ & 4 \ F \ =
+R 18 e29fa8312c32e29fa968e28d8e34f09d94bdc397
+T e29fa8312c32e29fa9
+K \ _ C t
+R 13 e29fa8312c32e29fa9e2889a4374
+T 
+K \ \ } \ \ é
+R 3 5c7d5cc3a9
+T e29fa8312c32e29fa9
+K D V 4
+R 11 e29fa8312c32e29fa9445634
+T 
+K E \ @ 7 R \ l ~ \ / / C
+R 14 45e29a873752e29f9c7ee289a02f43
+T 5c
+K _
+R 1 5c5f
+T 7820
+K g ' ) \
+R 5 78206727295c
+T 202061e2869031
+K V ^ 5 i h \ <Right> a d <BS>
+R 13 202061e2869031565e3569685c61
+T 5c
+K <Space> < N
+R 3 5c203c4e
+T 5c
+K u \ 8 . v \ P
+R 7 5c75e2889e2e76e28db3
+T 202061e2869031
+K W
+R 7 202061e286903157
+T 
+K s 8
+R 1 7338
+T 202061e2869031
+K \ U < q m q , \ @
+R 13 202061e2869031553c716d712ce29a87
+T 5c
+K <Right> m \ \ \ = F 8
+R 6 5c6d5cc3974638
+T 5c
+K : B \ V \ , Q Q '
+R 11 5c3a42e28d92e288be515127
+T 
+K ' \ / [ 2 e d
+R 7 27e289a05b326564
+T e29fa8312c32e29fa9
+K w ? \ \ E [ Q \
+R 15 e29fa8312c32e29fa9773f5c455b515c
+T 
+K <Left> S \ ! \ [ \
+R 7 53e28e89e286905c
+T 7820
+K N \ ` @ \ x 2 \ ! r -
+R 15 78204ecb9c40f09d95a932e28e89722d
+T 
+K \ # \ , T \
+R 7 e28d9fe288be545c
+T 5c
+K b j \
+R 3 5c626a5c
+T e29fa8312c32e29fa9
+K g
+R 9 e29fa8312c32e29fa967
+T 202061e2869031
+K ` \ = k \ \ \
+R 12 202061e286903160c3976b5c5c
+T 5c
+K \ <BS> J \ I ( <Space>
+R 6 5c4ae28a912820
+T 
+K \
+R 0 5c
+T 
+K } v <Tab> u \ L ~ B é F 7 %
+R 13 7d76202075c2bb7e42c3a9463725
+T 202061e2869031
+K ~ Q s c i ) \ & \ [
+R 16 202061e28690317e5173636929e28d8ee28690
+T 5c
+K $ ' 4 \ f = \ ) f
+R 12 5c242734f09d95973de29fa966
+T 
+K ~ ⍉
+R 1 7ee28d89
+T 
+K \
+R 0 5c
+T 5c
+K <Tab> j / T \ " l +
+R 8 5c206a2f54cb996c2b
+T e29fa8312c32e29fa9
+K \ ?
+R 9 e29fa8312c32e29fa9e28790
+T 202061e2869031
+K K \ R B \ # \ Y f \
+R 18 202061e28690314bf09d95a342e28d9f59665c
+T 
+K ? \
+R 1 3f5c
+T e29fa8312c32e29fa9
+K \ 0 [ /
+R 13 e29fa8312c32e29fa9e280a25b2f
+T 202061e2869031
+K \ <Tab> > \ \ O F
+R 13 202061e28690315c20203e5c4f46
+T e29fa8312c32e29fa9
+K \ } T
+R 12 e29fa8312c32e29fa9e28aa254
+T e29fa8312c32e29fa9
+K <Left> 6 R V # ; X
+R 11 e29fa8312c32365256233b58e29fa9
+T 
+K A R >
+R 2 41523e
+T e29fa8312c32e29fa9
+K <Right> y \
+R 10 e29fa8312c32e29fa9795c
+T 5c
+K S 2 } o j <Space> | * N
+R 9 5c53327d6f6a207c2a4e
+T 202061e2869031
+K [ } <Tab> \ \ & \ \ 0
+R 13 202061e28690315b7d205c265c30
+T 
+K \ L m a / n \ ~ \ \ ; \
+R 10 c2bb6d612f6ec2ac5c3b5c
+T 202061e2869031
+K w b _ | h ? \
+R 13 202061e286903177625f7c683f5c
+T 
+K Z K * V q ? N \ r b
+R 10 5a4b2a56713f4ee2869162
+T 5c
+K é Z \ <Space>
+R 4 5cc3a95ae280bf
+T e29fa8312c32e29fa9
+K c <Left> # # =
+R 11 e29fa8312c32e29fa923233d63
+T 7820
+K > z
+R 3 78203e7a
+T 5c
+K > K % ( t b E
+R 7 5c3e4b2528746245
+T e29fa8312c32e29fa9
+K = } L (
+R 12 e29fa8312c32e29fa93d7d4c28
+T 
+K \ \ ^ ? = 9
+R 4 5c5e3f3d39
+T 5c
+K <BS> \ \
+R 0 5c
+T 7820
+K \ 8 0 \ z \ \ ~
+R 10 7820e2889e30e2a58a5c7e
+T 202061e2869031
+K <Tab> } O c [ <Right> \
+R 12 202061e2869031207d4f635b5c
+T 7820
+K \ \ \ e \ \ m <Tab> \
+R 10 78205ce2888a5c6d20205c
+T e29fa8312c32e29fa9
+K v $ &
+R 11 e29fa8312c32e29fa9762426
+T 5c
+K \ \ , \ '
+R 3 5c5c2ce286a9
+T e29fa8312c32e29fa9
+K K é G @
+R 13 e29fa8312c32e29fa94bc3a94740
+T 5c
+K 5 > Z <Tab> _ p
+R 7 5c353e5a20205f70
+T 5c
+K % S 5 9 O p &
+R 7 5c255335394f7026
+T 202061e2869031
+K <Right> . x )
+R 9 202061e28690312e7829
+T 202061e2869031
+K + s f @ % W E c r
+R 15 202061e28690312b7366402557456372
+T 202061e2869031
+K \ \
+R 7 202061e28690315c
+T 
+K 2 _ \ @ M
+R 5 325fe29a874d
+T 202061e2869031
+K 9 ' S A \ M
+R 11 202061e286903139275341e289a2
+T e29fa8312c32e29fa9
+K \ 3 \
+R 12 e29fa8312c32e29fa9e281bc5c
+T 
+K M
+R 0 4d
+T 202061e2869031
+K ] ( U (
+R 10 202061e28690315d285528
+T 
+K - " R \ K ] . H
+R 8 2d2252e28cbe5d2e48
+T 7820
+K l \ M y \ \ : & \ Q
+R 10 78206ce289a2795c3a26e28699
+T 
+K [ \ e 0 - + \ ⍉ S
+R 11 5be2888a302d2b5ce28d8953
+T 7820
+K z \ 9 f C p \ \ J W B
+R 11 78207ac2af6643705c4a5742
+T 5c
+K \ b \ d U \ \ 1 \ \
+R 10 5ce28c8ae28695555c315c
+T 
+K T { \ ~ 1 b P X - X
+R 9 547bc2ac316250582d58
+T 202061e2869031
+K \ ] 6 \ w - \
+R 16 202061e2869031e2869236f09d95a82d5c
+T e29fa8312c32e29fa9
+K <Right> \
+R 9 e29fa8312c32e29fa95c
+T 
+K N e \ n Y W * ; B 7
+R 8 4e656e59572a3b4237
+T 202061e2869031
+K $
+R 7 202061e286903124
+T 202061e2869031
+K \ ~ O ~
+R 10 202061e2869031c2ac4f7e
+T 
+K T
+R 0 54
+T 
+K \ \ < 2 b X \ \ " ? Y
+R 8 5c3c3262585c223f59
+T 
+K \ s +
+R 4 f09d95a42b
+T e29fa8312c32e29fa9
+K \ 0
+R 9 e29fa8312c32e29fa9e280a2
+T 
+K ! - I \ G 9 f | \ D { r
+R 12 212d49f09d94be39667c447b72
+T 5c
+K \ ` 7 \ é a
+R 7 5ccb9c375cc3a961
+T 7820
+K \ \ s \ t w 3 G
+R 9 78205c73e288a7773347
+T 7820
+K \ = s v R \ < Z P \ x ,
+R 16 7820c397737652e289a45a50f09d95a92c
+T 5c
+K P ^ \ \ ; % ^ R 3 " \
+R 10 5c505e5c3b255e5233225c
+T 5c
+K w I <Space> \
+R 4 5c7749205c
+T e29fa8312c32e29fa9
+K v A G
+R 11 e29fa8312c32e29fa9764147
+T 
+K S m ( 0 <Left>
+R 2 536d2830
+T e29fa8312c32e29fa9
+K * # M f c
+R 13 e29fa8312c32e29fa92a234d6663
+T 
+K / % \ < S ' v \ [ \ \
+R 11 2f25e289a4532776e286905c
+T 5c
+K \ \ v ( e ` | } \ Y <Right>
+R 8 5c5c762865607c7d59
+T 5c
+K u 1 a ? l \ a B } (
+R 11 5c7531613f6ce28d89427d28
+T 202061e2869031
+K \ ^ \ E / * %
+R 15 202061e2869031e28e8ae28db72f2a25
+T e29fa8312c32e29fa9
+K S
+R 9 e29fa8312c32e29fa953
+T 5c
+K - Z { Y J W b Z B
+R 9 5c2d5a7b594a57625a42
+T 
+K k , v ' R U . y
+R 7 6b2c762752552e79
+T e29fa8312c32e29fa9
+K _
+R 9 e29fa8312c32e29fa95f
+T 
+K x \ ; i
+R 4 78e28b8469
+T 7820
+K , 0 <Right> ) 3 ] <Right> \ I b ~
+R 11 78202c3029335de28a91627e
+T 202061e2869031
+K \ \
+R 7 202061e28690315c
+T 7820
+K \ \ b \ '
+R 4 78205c62e286a9
+T e29fa8312c32e29fa9
+K \ <Left>
+R 6 e29fa8312c32e29fa95c
+T 
+K ] v N S Y <BS> R
+R 4 5d764e5352
+T 202061e2869031
+K ~ \ ~ \ 0
+R 10 202061e28690317ec2ace280a2
+T 202061e2869031
+K 5
+R 7 202061e286903135
+T e29fa8312c32e29fa9
+K <Tab> i N 5 d <Left> *
+R 13 e29fa8312c32e29fa920694e352a64
+T 5c
+K W R k e : Y \ $ % y
+R 11 5c57526b653a59e297b62579
+T 202061e2869031
+K ' o ⍉ ⍉ Q R L 4 \ | X
+R 20 202061e2869031276fe28d89e28d8951524c347c58
+T e29fa8312c32e29fa9
+K * { \ i \ \ 6 F Y <Left>
+R 16 e29fa8312c32e29fa92a7be28a8f5c364659
+T 202061e2869031
+K $ \ \ I I \ l y \ k
+R 15 202061e2869031245c4949e29f9c79e2978b
+T e29fa8312c32e29fa9
+K \ g % P 8 \
+R 16 e29fa8312c32e29fa9f09d95982550385c
+T 202061e2869031
+K f \ \ 8 n y \ \ <Space> 5 W
+R 15 202061e2869031665c386e795c203557
+T 5c
+K j g z \ r . x \ i \ \
+R 12 5c6a677ae286912e78e28a8f5c
+T 5c
+K * ; t = l
+R 5 5c2a3b743d6c
+T 7820
+K \ X 7 m Y $ r F l
+R 12 7820f09d958f376d592472466c
+T e29fa8312c32e29fa9
+K O e \ A
+R 11 e29fa8312c32e29fa94f65e28696
+T 5c
+K c " \ \ r
+R 4 5c63225c72
+T 202061e2869031
+K \ e l \ <BS> \
+R 11 202061e2869031e2888a6c5c
+T 202061e2869031
+K d \ } 6 \ \ \ : U <BS>
+R 13 202061e286903164e28aa2365cc2b7
+T 7820
+K } \ l L - v
+R 8 78207de29f9c4c2d76
+T e29fa8312c32e29fa9
+K r j f \ o M
+R 15 e29fa8312c32e29fa9726a66e28a904d
+T 5c
+K \ f \ { 2 8 T A ~ R \ (
+R 14 5cf09d9597e28aa3323854417e52e29fa8
+T 202061e2869031
+K \ r
+R 7 202061e2869031e28691
+T 202061e2869031
+K F Y 2
+R 9 202061e2869031465932
+T 
+K } <Left> A t
+R 1 41747d
+T 202061e2869031
+K i Y x \ 1 > \ R
+R 13 202061e2869031695978cb983ef09d95a3
+T 202061e2869031
+K ~ J p Y m h C N X h %
+R 17 202061e28690317e4a70596d68434e586825
+T 202061e2869031
+K | \ p 8 9 3 % w S 4 \
+R 17 202061e28690317ccf80383933257753345c
+T 202061e2869031
+K < A \ \
+R 9 202061e28690313c415c
+T e29fa8312c32e29fa9
+K n \ u 5 \ \
+R 14 e29fa8312c32e29fa96ee28a94355c
+T 5c
+K "
+R 1 5c22
+T 5c
+K I q \ \ \ \
+R 4 5c49715c5c
+T e29fa8312c32e29fa9
+K \ 1 h n & <Space> n \ \ \ l e
+R 20 e29fa8312c32e29fa9cb98686e26206e5ce29f9c65
+T 
+K <Tab> <Right> a j
+R 3 2020616a
+T e29fa8312c32e29fa9
+K \
+R 9 e29fa8312c32e29fa95c
+T 
+K W 9
+R 1 5739
+T 7820
+K g h w
+R 4 7820676877
+T 5c
+K t " V a n \ " \ S n ,
+R 13 5c742256616ecb99f09d958a6e2c
+T e29fa8312c32e29fa9
+K & \ o
+R 10 e29fa8312c32e29fa926e28a90
+T 5c
+K - \ 1 \ R f ) = - : ) ?
+R 14 5c2dcb98f09d95a366293d2d3a293f
+T e29fa8312c32e29fa9
+K \ \ y \ 3 L ) Q s \
+R 18 e29fa8312c32e29fa95c79e281bc4c2951735c
+T 7820
+K S \
+R 3 7820535c
+T 7820
+K u u / a " \ > ) <
+R 11 782075752f6122e289a5293c
+T 7820
+K u 0 D +
+R 5 78207530442b
+T e29fa8312c32e29fa9
+K { f w @ \ # 2 \ \ \
+R 18 e29fa8312c32e29fa97b667740e28d9f325c5c
+T 202061e2869031
+K < 1 L H
+R 10 202061e28690313c314c48
+T 7820
+K } / C \ ⍉ 5 <Left> \ \
+R 9 78207d2f435ce28d895c35
+T 202061e2869031
+K 9 u \ W E \ y \ S \ <Right>
+R 19 202061e28690313975f09d958e4579f09d958a5c
+T e29fa8312c32e29fa9
+K H
+R 9 e29fa8312c32e29fa948
+T e29fa8312c32e29fa9
+K y c J c U
+R 13 e29fa8312c32e29fa979634a6355
+T 
+K 9 R Q L
+R 3 3952514c
+T e29fa8312c32e29fa9
+K S \ ] 8 <Left> \ ⍉ \ % Y s
+R 21 e29fa8312c32e29fa953e286925ce28d89e28a98597338
+T 7820
+K a = ; ⍉ 4 \ < ?
+R 12 7820613d3be28d8934e289a43f
+T 7820
+K s K < q y
+R 6 7820734b3c7179
+T 5c
+K <Tab> : 4 é 5 T \ K H \ > k
+R 15 5c203a34c3a93554e28cbe48e289a56b
+T 5c
+K r _
+R 2 5c725f
+T e29fa8312c32e29fa9
+K + = Y \
+R 12 e29fa8312c32e29fa92b3d595c
+T 
+K \ é
+R 1 5cc3a9
+T 7820
+K # . [ H 7 F \ ` , 5 ! \
+R 13 7820232e5b483746cb9c2c35215c
+T 
+K p t
+R 1 7074
+T 7820
+K a \ 1 \ @ K \ | T `
+R 11 782061cb98e29a874b7c5460
+T 202061e2869031
+K 7 X ⍉ \ b L ' > L 7 q
+R 20 202061e28690313758e28d89e28c8a4c273e4c3771
+T e29fa8312c32e29fa9
+K k
+R 9 e29fa8312c32e29fa96b
+T e29fa8312c32e29fa9
+K I 2 \ 8 \ , H \ ] \ S
+R 21 e29fa8312c32e29fa94932e2889ee288be48e28692f09d958a
+T 
+K H y < : } <Left>
+R 3 48793c3a7d
+T 
+K N X M \ H M _ \ Y A i \
+R 10 4e584dc2ab4d5f5941695c
+T e29fa8312c32e29fa9
+K E 2 D \
+R 12 e29fa8312c32e29fa94532445c
+T 202061e2869031
+K y 8 C
+R 9 202061e2869031793843
+T e29fa8312c32e29fa9
+K \ r ) x Y l
+R 15 e29fa8312c32e29fa9e286912978596c
+T 7820
+K / \ i
+R 3 78202fe28a8f
+T 
+K [ S \ \ n s ` H Y v V q
+R 10 5b535c6e73604859765671
+T 
+K @ \ \ < \
+R 3 405c3c5c
+T 
+K +
+R 0 2b
+T 7820
+K \ g 9 \ <Tab> x * H [ <Left> A
+R 12 7820f09d9598395c20782a48415b
+T 5c
+K K v U X \ J O Q b g
+R 9 5c4b7655584a4f516267
+T e29fa8312c32e29fa9
+K 0 } o y ~ & t : \ 2 ! <
+R 20 e29fa8312c32e29fa9307d6f797e26743ac2a8213c
+T 
+K \ \
+R 0 5c
+T 5c
+K \ N \ \
+R 2 5c4e5c
+T 7820
+K x ] \ \ c V y - p
+R 9 7820785d5c6356792d70
+T 202061e2869031
+K <Left> V o T % - 2 D
+R 12 202061e28690566f54252d324431
+T 7820
+K V H * N \ \ a B $ \ t 6
+R 13 782056482a4e5c614224e288a736
+T 
+K O \ 8 : e é \ R s
+R 12 4fe2889e3a65c3a9f09d95a373
+T 7820
+K q U [ g <Tab>
+R 7 782071555b672020
+T 7820
+K \ 8 i j b + r c ( e c
+R 13 7820e2889e696a622b7263286563
+T 7820
+K \ [ é 8 & \ é <Tab>
+R 13 7820e28690c3a938265cc3a92020
+T 
+K t \ \ H { /
+R 4 745c487b2f
+T 
+K ? o ; / X \ j B
+R 8 3f6f3b2f58e2889842
+T 202061e2869031
+K ] ;
+R 8 202061e28690315d3b
+T 
+K < \ _ [ V
+R 5 3ce2889a5b56
+T 5c
+K \ \ , \ `
+R 3 5c5c2ccb9c
+T 202061e2869031
+K V { @ = R \ \ \ Z
+R 13 202061e2869031567b403d525ce28b88
+T 
+K k . : x L 5 Y
+R 6 6b2e3a784c3559
+T 
+K ; u T P
+R 3 3b755450
+T 5c
+K 6 ! = E G 3 & \ \ w b
+R 10 5c36213d454733265c7762
+T 
+K ; u
+R 1 3b75
+T 7820
+K l \ \ \ \ Q
+R 5 78206c5c5c51
+T 202061e2869031
+K \ <Space> ] K \ i D
+R 15 202061e2869031e280bf5d4be28a8f44
+T 
+K - \ \
+R 1 2d5c
+T 5c
+K B t \ \ \ \ e \
+R 6 5c42745c5c655c
+T e29fa8312c32e29fa9
+K W \ z %
+R 13 e29fa8312c32e29fa957e2a58a25
+T 
+K \ [ \
+R 3 e286905c
+T e29fa8312c32e29fa9
+K 5 \ X
+R 10 e29fa8312c32e29fa935f09d958f
+T 202061e2869031
+K T C j K
+R 10 202061e286903154436a4b
+T 5c
+K 6 \ _ 6 h : :
+R 8 5c36e2889a36683a3a
+T 
+K B = Z D w % <Space>
+R 6 423d5a44772520
+T 
+K i < \ 1
+R 2 693ccb98
+T 5c
+K \
+R 1 5c5c
+T 202061e2869031
+K r / \ ` \
+R 11 202061e2869031722fcb9c5c
+T 7820
+K j b \ r j q
+R 8 78206a62e286916a71
+T 5c
+K q 4 é \ \ \ ) <Right> ⍉
+R 9 5c7134c3a95ce29fa9e28d89
+T 202061e2869031
+K s /
+R 8 202061e2869031732f
+T 5c
+K 2 ' é G d \ i Y
+R 10 5c3227c3a94764e28a8f59
+T e29fa8312c32e29fa9
+K \
+R 9 e29fa8312c32e29fa95c
+T e29fa8312c32e29fa9
+K \ = \ L . K \ v
+R 15 e29fa8312c32e29fa9c397c2bb2e4be288a8
+T 202061e2869031
+K \ + \ & < H -
+R 15 202061e2869031e28b86e28d8e3c482d
+T 5c
+K I \ \ q \
+R 4 5c495c715c
+T e29fa8312c32e29fa9
+K T V q D ? _ 3 \
+R 16 e29fa8312c32e29fa9545671443f5f335c
+T e29fa8312c32e29fa9
+K \ D T \ \ \ - ( r q
+R 16 e29fa8312c32e29fa944545cc3b7287271
+T 202061e2869031
+K n 0 ` l . 9 w
+R 13 202061e28690316e30606c2e3977
+T 
+K e z m L
+R 3 657a6d4c
+T 202061e2869031
+K \ E h \ L O P \ N Q \ O
+R 17 202061e2869031e28db768c2bb4f504e51e28a92
+T e29fa8312c32e29fa9
+K ~ : e = \ \
+R 13 e29fa8312c32e29fa97e3a653d5c
+T 202061e2869031
+K \ = ^ <BS> $ ^ a
+R 11 202061e2869031c397245e61
+T 202061e2869031
+K ~ I \ d \ - Z ?
+R 15 202061e28690317e49e28695c3b75a3f
+T 
+K U K H % [ \ _ \ W \
+R 12 554b48255be2889af09d958e5c
+T 
+K W \ g l h Y
+R 7 57f09d95986c6859
+T 
+K W f \ S \ z } \ B a ( 4
+R 15 5766f09d958ae2a58a7de28c88612834
+T 5c
+K X \ = 2 N O \ 3 " ( ^
+R 12 5c58c397324e4fe281bc22285e
+T 
+K ? ⍉ \ } 6 \ \ I { y
+R 11 3fe28d89e28aa2365c497b79
+T 7820
+K \ 4 G <Tab> 3 \ 5 a <BS>
+R 9 7820e28c9c47202033c2b4
+T 7820
+K M M ! W - \ \ \ \ \
+R 9 78204d4d21572d5c5c5c
+T 5c
+K : M \ .
+R 3 5c3a4de2898d
+T e29fa8312c32e29fa9
+K G \ x T
+R 14 e29fa8312c32e29fa947f09d95a954
+T 202061e2869031
+K \ \ <Tab> ⍉ 5
+R 13 202061e28690315c2020e28d8935
+T 7820
+K <Space> ⍉ \ v D \ 0
+R 10 782020e28d89e288a844e280a2
+T 7820
+K \ \ \ C C <Left> <Right> W n R
+R 7 78205c4343576e52
+T 5c
+K \ J \ \ O \ Q <Right> A T ; )
+R 10 5c4a5c4fe2869941543b29
+T e29fa8312c32e29fa9
+K 7 \ 1 w O f ] \ <Left> v v q
+R 18 e29fa8312c32e29fa937cb98774f665d7676715c
+T 
+K 6 & \ 4 { :
+R 6 3626e28c9c7b3a
+T 
+K @ X \ / P ^ _ d z H V
+R 11 4058e289a0505e5f647a4856
+T 7820
+K \ é 7 \ \ \ o ) [ @ J \
+R 14 78205cc3a9375ce28a90295b404a5c
+T 7820
+K ' \ \
+R 3 7820275c
+T 5c
+K N <Right> G p ' \ 8 @
+R 8 5c4e477027e2889e40
+T e29fa8312c32e29fa9
+K \ \ S * t ]
+R 13 e29fa8312c32e29fa95c532a745d
+T e29fa8312c32e29fa9
+K $ l - <Right> < |
+R 13 e29fa8312c32e29fa9246c2d3c7c
+T 7820
+K 5 U t B ; .
+R 7 7820355574423b2e
+T 202061e2869031
+K d <Right> t b H c + [ # @
+R 15 202061e286903164746248632b5b2340
+T 202061e2869031
+K o X | X \ Q 8 [
+R 15 202061e28690316f587c58e28699385b
+T 202061e2869031
+K a T + F z Z
+R 12 202061e286903161542b467a5a
+T 
+K % b
+R 1 2562
+T 
+K u Y x L N , Q
+R 6 7559784c4e2c51
+T e29fa8312c32e29fa9
+K - W
+R 10 e29fa8312c32e29fa92d57
+T 
+K /
+R 0 2f
+T 
+K 5 ? Q j \ \ \ # b < ⍉
+R 10 353f516a5ce28d9f623ce28d89
+T e29fa8312c32e29fa9
+K \ + ~ | \ ^ \ <Tab>
+R 19 e29fa8312c32e29fa9e28b867e7ce28e8a5c2020
+T 5c
+K ( i ⍉ \
+R 6 5c2869e28d895c
+T 202061e2869031
+K q f T <BS> <Left> \ y <Tab> \
+R 10 202061e28690317179205c66
+T 5c
+K 3 ;
+R 2 5c333b
+T 7820
+K g g ' \
+R 5 78206767275c
+T 5c
+K l T L o ! \ _ 0 \
+R 10 5c6c544c6f21e2889a305c
+T 
+K ! L # / ` R <Left> { \
+R 6 214c232f607b5c52
+T 7820
+K ! \ \ 4 p ` m
+R 7 7820215c3470606d
+T 202061e2869031
+K J s b e ] ]
+R 12 202061e28690314a7362655d5d
+T 5c
+K \ G " t ] g
+R 8 5cf09d94be22745d67
+T 7820
+K Y w @ \ e : C 1
+R 10 7820597740e2888a3a4331
+T 202061e2869031
+K r n % @ B l K R B > \
+R 17 202061e2869031726e2540426c4b52423e5c
+T 7820
+K ^ C ? <Space> k \ \ & ! .
+R 10 78205e433f206b5c26212e
+T 7820
+K ^ + \ \ H d \ u F
+R 10 78205e2b5c4864e28a9446
+T 
+K d d z \ H j \ \ z b
+R 8 64647ac2ab6a5c7a62
+T 7820
+K ? \ % > = \ o n
+R 11 78203fe28a983e3de28a906e
+T e29fa8312c32e29fa9
+K a
+R 9 e29fa8312c32e29fa961
+T 202061e2869031
+K \ { \ | H t ) - K \ \ s
+R 17 202061e2869031e28aa37c4874292d4b5c73
+T 5c
+K <Tab> ~
+R 2 5c207e
+T 5c
+K \ * 7 h : M ; \ \ T m i
+R 12 5ce28d9537683a4d3b5c546d69
+T 
+K : b 9 x ^ \ D \
+R 6 3a6239785e445c
+T 7820
+K \ I : 5 \ \ \ ! c
+R 11 7820e28a913a355ce28e8963
+T e29fa8312c32e29fa9
+K A \ ; % ] W V <Space> \ T \ h
+R 21 e29fa8312c32e29fa941e28b84255d575620e28d8be28ab8
+T 5c
+K M #
+R 2 5c4d23
+T e29fa8312c32e29fa9
+K Y / j | n \ \ j i e <Left>
+R 16 e29fa8312c32e29fa9592f6a7c6e5c6a6965
+T e29fa8312c32e29fa9
+K p c /
+R 11 e29fa8312c32e29fa970632f
+T e29fa8312c32e29fa9
+K \ \ H 9 <Right>
+R 11 e29fa8312c32e29fa95c4839
+T 5c
+K \ 5 \ \ 1 ? \ w
+R 6 5cc2b45c313ff09d95a8
+T e29fa8312c32e29fa9
+K f ( <Right> l
+R 11 e29fa8312c32e29fa966286c
+T 5c
+K \ S Z e Z t , i g M J
+R 13 5cf09d958a5a655a742c69674d4a
+T 5c
+K \ \ <Right> \ . 2
+R 5 5c5ce2898d32
+T 5c
+K w \ ? \ _ f
+R 8 5c77e28790e2889a66
+T 
+K Q \ H <BS> \ V
+R 1 51e28d92
+T 7820
+K \ s <Left> \ % \
+R 5 7820e28a985cf09d95a4
+T 7820
+K f ~ q b \ ~ , " & P \
+R 12 7820667e7162c2ac2c2226505c
+T e29fa8312c32e29fa9
+K 0 J p ! a # > \ " \ \
+R 18 e29fa8312c32e29fa9304a702161233ecb995c
+T 7820
+K R \ A p t z \ m `
+R 12 782052e2869670747ae289a160
+T e29fa8312c32e29fa9
+K p B ;
+R 11 e29fa8312c32e29fa970423b
+T e29fa8312c32e29fa9
+K c
+R 9 e29fa8312c32e29fa963
+T 7820
+K B H z
+R 4 782042487a
+T 7820
+K ) Q
+R 3 78202951
+T e29fa8312c32e29fa9
+K 9 \ \ 9 \
+R 12 e29fa8312c32e29fa9395c395c
+T 5c
+K g f ~
+R 3 5c67667e
+T e29fa8312c32e29fa9
+K - E > s N " ! \
+R 16 e29fa8312c32e29fa92d453e734e22215c
+T 
+K w
+R 0 77
+T 
+K x <Space> } S n c O \ ! \ Q E
+R 13 78207d536e634fe28e89e2869945
+T e29fa8312c32e29fa9
+K ⍉ o \ * \ } i
+R 19 e29fa8312c32e29fa9e28d896fe28d95e28aa269
+T e29fa8312c32e29fa9
+K R 7 \ p \ n I 0 6 q L
+R 18 e29fa8312c32e29fa95237cf806e493036714c
+T 5c
+K o \ ; \ l E & L O
+R 11 5c6fe28b84e29f9c45264c4f
+T 202061e2869031
+K F $ \ \ \ . G ' K l K
+R 17 202061e286903146245ce2898d47274b6c4b
+T 7820
+K ~ @ v (
+R 5 78207e407628
+T 5c
+K <BS> b J @ \ \ R } D F
+R 7 624a405c527d4446
+T e29fa8312c32e29fa9
+K 0 <BS> w 3 a ~ r 8 \
+R 15 e29fa8312c32e29fa97733617e72385c
+T 202061e2869031
+K k \ \ @ a 7 \
+R 12 202061e28690316b5c4061375c
+T 202061e2869031
+K q ] R < F e B
+R 13 202061e2869031715d523c466542
+T 7820
+K i Y \ * | \ k \ u # a T
+R 16 78206959e28d957ce2978be28a94236154
+T 202061e2869031
+K B * $ & i \ D { L ] T {
+R 17 202061e2869031422a242669447b4c5d547b
+T 202061e2869031
+K ? V \ 0 { l 6 \ z ⍉ \
+R 21 202061e28690313f56e280a27b6c36e2a58ae28d895c
+T 
+K *
+R 0 2a
+T 202061e2869031
+K z j
+R 8 202061e28690317a6a
+T e29fa8312c32e29fa9
+K \ ~ r * o \ \ \ \ \ C
+R 16 e29fa8312c32e29fa9c2ac722a6f5c5c43
+T 202061e2869031
+K \ ^ i I 4 s \
+R 14 202061e2869031e28e8a694934735c
+T 7820
+K [ \ ⍉ p
+R 7 78205b5ce28d8970
+T 5c
+K "
+R 1 5c22
+T e29fa8312c32e29fa9
+K 8 C \ \ ) L q
+R 14 e29fa8312c32e29fa938435c294c71
+T 202061e2869031
+K ] \ S \ \ V
+R 13 202061e28690315df09d958a5c56
+T e29fa8312c32e29fa9
+K J Z f i \ L \
+R 15 e29fa8312c32e29fa94a5a6669c2bb5c
+T 202061e2869031
+K P \ { c : u H # J 7
+R 17 202061e286903150e28aa3633a7548234a37
+T 5c
+K } c ? Q B X
+R 6 5c7d633f514258
+T 7820
+K ( <BS> \ : \ \ c ⍉ x } n s
+R 12 7820c2b75c63e28d89787d6e73
+T 
+K i ! \ Q ' [ b ~ 5 [ o
+R 11 6921e28699275b627e355b6f
+T e29fa8312c32e29fa9
+K \ D \ ; O é \ ` \ f
+R 18 e29fa8312c32e29fa944e28b844fc3a9cb9cf09d9597
+T e29fa8312c32e29fa9
+K \ ' \ A \ \
+R 15 e29fa8312c32e29fa9e286a9e286965c
+T 
+K l * \ \ _ R
+R 4 6c2a5c5f52
+T 202061e2869031
+K \ )
+R 7 202061e2869031e29fa9
+T 5c
+K S \ \ u a + $ \
+R 7 5c535c75612b245c
+T 7820
+K % s
+R 3 78202573
+T 
+K \
+R 0 5c
+T e29fa8312c32e29fa9
+K 1 ~ y
+R 11 e29fa8312c32e29fa9317e79
+T 5c
+K x = U x q p *
+R 7 5c783d557871702a
+T 5c
+K 4 , \ K 5 i o ^ \ O 9
+R 13 5c342ce28cbe35696f5ee28a9239
+T e29fa8312c32e29fa9
+K y 7 > w \ A
+R 13 e29fa8312c32e29fa979373e77e28696
+T 7820
+K L N \ <Space> O
+R 7 78204c4ee280bf4f
+T 7820
+K e \ _ { r S R
+R 9 782065e2889a7b725352
+T 7820
+K T \ f { $ !
+R 9 782054f09d95977b2421
+T 7820
+K * 7 D \ 0
+R 5 78202a3744e280a2
+T e29fa8312c32e29fa9
+K <BS> 9 D \ U ⍉ \ p
+R 12 e29fa8312c32394455e28d89cf80
+T 7820
+K ] @ 6 \ \ , \ i
+R 7 78205d40365c2ce28a8f
+T 7820
+K ; ~ k \ { 9 H
+R 9 78203b7e6be28aa33948
+T e29fa8312c32e29fa9
+K ! g \ \ <Space> : 0 C T \ I
+R 17 e29fa8312c32e29fa921675c203a304354e28a91
+T 202061e2869031
+K \ C
+R 7 202061e286903143
+T 7820
+K T \ E \ ?
+R 6 782054e28db7e28790
+T 7820
+K # O | C ` H ( 9
+R 9 7820234f7c4360482839
+T 202061e2869031
+K \ * \ \ ~ u z \ w <Tab> ?
+R 19 202061e2869031e28d955c7e757af09d95a8203f
+T e29fa8312c32e29fa9
+K / N C } b \
+R 14 e29fa8312c32e29fa92f4e437d625c
+T 202061e2869031
+K W
+R 7 202061e286903157
+T 
+K b 8 <Space> [ Z ! G O J \ [ !
+R 12 6238205b5a21474f4ae2869021
+T 7820
+K l 5 j " p ] \ g
+R 8 78206c356a22705df09d9598
+T 202061e2869031
+K Z m w / \
+R 11 202061e28690315a6d772f5c
+T e29fa8312c32e29fa9
+K \ u & i é = \ N \
+R 18 e29fa8312c32e29fa9e28a942669c3a93d4e5c
+T 5c
+K 9 : w \
+R 4 5c393a775c
+T 5c
+K \ \ % |
+R 3 5c5c257c
+T 
+K \ \ E 2 \ T t
+R 6 5c4532e28d8b74
+T 202061e2869031
+K @ ; q \ \ % Y \ \ , 4
+R 15 202061e2869031403b715c25595c2c34
+T 7820
+K 3 O <Space> \ \ R i - p \ h
+R 10 7820334f205c52692d70e28ab8
+T 7820
+K \ \ \ \
+R 3 78205c5c
+T 
+K k F r
+R 2 6b4672
+T 5c
+K \ \ d 3 \ \ _ \
+R 6 5c5c64335c5f5c
+T 5c
+K \ o \ ( \ 6 1 l
+R 10 5ce28a90e29fa8cb9d316c
+T 202061e2869031
+K \ W 9 b é \ \ \ 4 % j \
+R 21 202061e2869031f09d958e3962c3a95ce28c9c256a5c
+T 
+K \ * \ \ F I p : 6 ` ; K
+R 11 e28d955c4649703a36603b4b
+T e29fa8312c32e29fa9
+K X _ \ [ T I
+R 15 e29fa8312c32e29fa9585fe286905449
+T 7820
+K 7 - \ \ f \ \
+R 6 7820372d5c665c
+T e29fa8312c32e29fa9
+K \ T
+R 9 e29fa8312c32e29fa9e28d8b
+T 5c
+K g
+R 1 5c67
+T 
+K 4 M J M " V \ ' \
+R 9 344d4a4d2256e286a95c
+T 7820
+K \ \ ] C \ } ,
+R 8 78205c5d43e28aa22c
+T 7820
+K f . 7 | \ k { g \ ^ 3
+R 14 7820662e377ce2978b7b67e28e8a33
+T 202061e2869031
+K ) <Left> <Tab> s \ 1 ? 2
+R 12 202061e28690312073cb983f3229
+T 202061e2869031
+K 9 P c - D V a l \
+R 15 202061e28690313950632d4456616c5c
+T e29fa8312c32e29fa9
+K : C L A Q \ \ & u \
+R 17 e29fa8312c32e29fa93a434c41515c26755c
+T e29fa8312c32e29fa9
+K \ \ S < \ b L E E
+R 17 e29fa8312c32e29fa95c533ce28c8a4c4545
+T 5c
+K y . Q i j \ L \ ) < }
+R 12 5c792e51696ac2bbe29fa93c7d
+T 5c
+K U V 4 j J $ 0 S
+R 8 5c5556346a4a243053
+T 202061e2869031
+K # e s Y _ A s i \ \ :
+R 16 202061e2869031236573595f4173695c3a
+T e29fa8312c32e29fa9
+K \ 8 k n m \ b
+R 15 e29fa8312c32e29fa9e2889e6b6e6de28c8a
+T e29fa8312c32e29fa9
+K $ g \ @ q
+R 14 e29fa8312c32e29fa92467e29a8771
+T 
+K \ } 5 <Space> \ 6 ` c : } C
+R 11 e28aa23520cb9d60633a7d43
+T 
+K C m \ F \ \ X N \ 7 k 2
+R 11 436df09d94bd5c584e376b32
+T e29fa8312c32e29fa9
+K v 1 @ u ,
+R 13 e29fa8312c32e29fa9763140752c
+T e29fa8312c32e29fa9
+K : \ \
+R 10 e29fa8312c32e29fa93a5c
+T 202061e2869031
+K . ^ p ⍉ ) G 2 \ m
+R 16 202061e28690312e5e70e28d89294732e289a1
+T 202061e2869031
+K <BS>
+R 3 202061e28690
+T 7820
+K ' [ n \ G o \
+R 10 7820275b6ef09d94be6f5c
+T e29fa8312c32e29fa9
+K > Q t
+R 11 e29fa8312c32e29fa93e5174
+T 7820
+K > \ L \ <BS> L B \ \ c \ m
+R 9 78203ec2bb4c425c63e289a1
+T 7820
+K \ 4 \ y o F W & > $ <
+R 12 7820e28c9c796f4657263e243c
+T 202061e2869031
+K % 3 + # p
+R 11 202061e286903125332b2370
+T 5c
+K u \ g \
+R 6 5c75f09d95985c
+T 5c
+K : \ \ ! \ U \
+R 5 5c3a5c21555c
+T 
+K \ # q S \ \
+R 5 e28d9f71535c
+T 7820
+K R <Space> 5 ` ? W 8 <Space>
+R 9 7820522035603f573820
+T 
+K W i [ h Q a )
+R 6 57695b68516129
+T 
+K & " \ n é <Tab> l Z \ \ Y N
+R 11 26226ec3a920206c5a5c594e
+T 5c
+K K 6 \ \ > ; f /
+R 7 5c4b365c3e3b662f
+T 7820
+K _ i ,
+R 4 78205f692c
+T 7820
+K U \ 1 \ # F \ \ y
+R 10 782055cb98e28d9f465c79
+T e29fa8312c32e29fa9
+K \ 6 7 o s G \ u | \
+R 19 e29fa8312c32e29fa9cb9d376f7347e28a947c5c
+T 5c
+K \ * I { \ e % 7
+R 10 5ce28d95497be2888a2537
+T 202061e2869031
+K z M K \ T c g \ u
+R 15 202061e28690317a4d4be28d8b6367e28a94
+T e29fa8312c32e29fa9
+K _ P \ R 3 \ $ q
+R 19 e29fa8312c32e29fa95f50f09d95a333e297b671
+T 7820
+K r G 2 1 9 W M
+R 8 78207247323139574d
+T 
+K [ . / <Left>
+R 1 5b2e2f
+T 
+K \ 7 R o U A / é F {
+R 9 37526f55412fc3a9467b
+T 
+K \ Y # @
+R 2 592340
+T e29fa8312c32e29fa9
+K E C g
+R 11 e29fa8312c32e29fa9454367
+T 7820
+K 3 ^ <Space> 8 s \
+R 7 7820335e2038735c
+T 7820
+K & l
+R 3 7820266c
+T e29fa8312c32e29fa9
+K " I 5 \
+R 12 e29fa8312c32e29fa92249355c
+T 7820
+K Y <Left> D % 0 V
+R 5 78204425305659
+T 5c
+K \ <Right> n | \
+R 4 5c5c6e7c5c
+T e29fa8312c32e29fa9
+K \ \ J T <
+R 12 e29fa8312c32e29fa95c4a543c
+T 7820
+K _ $ 4 <BS> \ < \ v \ .
+R 10 78205f24e289a4e288a8e2898d
+T 202061e2869031
+K <Tab> <Space> \
+R 9 202061e286903120205c
+T e29fa8312c32e29fa9
+K \ \
+R 9 e29fa8312c32e29fa95c
+T e29fa8312c32e29fa9
+K \ v \ v 0 p \ " \ 4
+R 19 e29fa8312c32e29fa9e288a8e288a83070cb99e28c9c
+T 7820
+K E B & } \
+R 6 78204542267d5c
+T 
+K % N *
+R 2 254e2a
+T 5c
+K \
+R 1 5c5c
+T e29fa8312c32e29fa9
+K J } \ \ 7 <Left> ~ : 4 m
+R 15 e29fa8312c32e29fa94a7d5c7e3a346d37
+T 7820
+K ; t <Tab> \ y
+R 6 78203b74202079
+T 202061e2869031
+K - Q \ e \ ; \
+R 15 202061e28690312d51e2888ae28b845c
+T 202061e2869031
+K B s \ \ \ r a ! P \
+R 16 202061e286903142735ce286916121505c
+T 5c
+K b * \ # 5 I >
+R 8 5c622ae28d9f35493e
+T 
+K 5 \ R
+R 1 35f09d95a3
+T 7820
+K 2 <Space> \ q } \ ⍉ _ \
+R 13 78203220e28cbd7d5ce28d895f5c
+T 
+K ] 4 @ \ \ \ \ <Right> " U T T
+R 8 5d34405c5c22555454
+T 202061e2869031
+K : g k L z
+R 11 202061e28690313a676b4c7a
+T 
+K 5 b
+R 1 3562
+T 7820
+K <BS> s Z }
+R 3 78735a7d
+T 7820
+K B
+R 2 782042
+T 7820
+K 9
+R 2 782039
+T 5c
+K \ \ > S \ i p <Space> \ w R `
+R 14 5c5c3e53e28a8f7020f09d95a85260
+T 7820
+K \ ⍉ @ { n (
+R 9 78205ce28d89407b6e28
+T 202061e2869031
+K \ \ \ " d J <BS>
+R 10 202061e28690315ccb9964
+T 5c
+K \ \ \
+R 2 5c5c5c
+T 5c
+K : \ ^ <Left> p
+R 2 5c3a70e28e8a
+T 7820
+K k ⍉ T \
+R 7 78206be28d89545c
+T 
+K + <Space> ` h t + Z
+R 6 2b206068742b5a
+T e29fa8312c32e29fa9
+K + \ h '
+R 13 e29fa8312c32e29fa92be28ab827
+T 202061e2869031
+K _
+R 7 202061e28690315f
+T 7820
+K x . <Tab>
+R 5 7820782e2020
+T e29fa8312c32e29fa9
+K " v \ 5 5 E *
+R 15 e29fa8312c32e29fa92276c2b435452a
+T 
+K R P i \ . 0 X u \ I g
+R 12 525069e2898d305875e28a9167
+T e29fa8312c32e29fa9
+K + F ] \ U 8 K
+R 14 e29fa8312c32e29fa92b465d55384b
+T e29fa8312c32e29fa9
+K \ u Q | @ T f % \ \ N :
+R 20 e29fa8312c32e29fa9e28a94517c405466255c4e3a
+T 202061e2869031
+K k m E \
+R 10 202061e28690316b6d455c
+T 
+K b X h w V <BS> 5 <BS> g \ G M
+R 9 6258687767f09d94be4d
+T 5c
+K i _ ] h O \ \ 1 \ P i >
+R 12 5c695f5d684f5c31e28db3693e
+T 5c
+K \ \ V <Space> \ \ % 3 L @ (
+R 9 5c5c56205c25334c4028
+T e29fa8312c32e29fa9
+K é w q q j é (
+R 17 e29fa8312c32e29fa9c3a97771716ac3a928
+T 5c
+K \ , \
+R 4 5ce288be5c
+T 7820
+K < \ \ N r d \ \ \ / \
+R 11 78203c5c4e72645ce289a05c
+T 
+K \ I Y \ { 5 X y : <Right> p
+R 11 e28a9159e28aa33558793a70
+T 
+K y \ \ \ t <Space>
+R 5 795ce288a720
+T 5c
+K \ \ ⍉ \ 6 ? O
+R 8 5c5ce28d89cb9d3f4f
+T 7820
+K x <BS> o \ x 9 t
+R 8 78206ff09d95a93974
+T 5c
+K <Right> ~ <Left> \ p ;
+R 3 5ccf803b7e
+T 202061e2869031
+K ^ % \ v 8 \ 9 ) x
+R 16 202061e28690315e25e288a838c2af2978
+T 7820
+K \ z \ M
+R 5 7820e2a58ae289a2
+T 7820
+K r S ? 8
+R 5 782072533f38
+T 7820
+K \ _ \ \ ~ é z k ;
+R 11 7820e2889a5c7ec3a97a6b3b
+T 5c
+K ] \ \ h 3
+R 4 5c5d5c6833
+T 
+K \ - \ b ) ; J
+R 7 c3b7e28c8a293b4a
+T 
+K i \ x Y K 9 Y n
+R 9 69f09d95a9594b39596e
+T e29fa8312c32e29fa9
+K h > * 6 U T < \ ] \ n \
+R 20 e29fa8312c32e29fa9683e2a3655543ce286926e5c
+T e29fa8312c32e29fa9
+K ! r : w J V s \
+R 16 e29fa8312c32e29fa921723a774a56735c
+T e29fa8312c32e29fa9
+K \ e <Tab> t h \ i -
+R 19 e29fa8312c32e29fa9e2888a20207468e28a8f2d
+T 
+K \ \ / J # U +
+R 5 5c2f4a23552b
+T 5c
+K q \ ] \ \ \ I \ \ s L n
+R 12 5c71e286925ce28a915c734c6e
+T 202061e2869031
+K 1 \ e \ \ %
+R 12 202061e286903131e2888a5c25
+T 
+K 3 C c y \ T I \ n A \
+R 10 33436379e28d8b496e415c
+T 
+K x q \
+R 2 78715c
+T 7820
+K 5 # ⍉ + | r ' f \
+R 12 78203523e28d892b7c7227665c
+T e29fa8312c32e29fa9
+K 6 l N T V
+R 13 e29fa8312c32e29fa9366c4e5456
+T 202061e2869031
+K \ ' & <Space> " u 0 9 X ) =
+R 18 202061e2869031e286a926202275303958293d
+T 5c
+K \ ' V I \ Q \ v ? .
+R 13 5ce286a95649e28699e288a83f2e
+T 5c
+K \ < \ \ I ! \ l
+R 7 5ce289a45c4921e29f9c
+T 202061e2869031
+K b @ \ S M : . \ P %
+R 19 202061e28690316240f09d958a4d3a2ee28db325
+T 7820
+K h \ < \ Y
+R 6 782068e289a459
+T 
+K ( ~ u U H 4 < \ &
+R 7 287e755548343ce28d8e
+T 7820
+K o p _ g G \ Z E ` <Tab>
+R 13 78206f705f6747e28b8845602020
+T 
+K \ P a & \ 4 Z a s } u #
+R 13 e28db36126e28c9c5a61737d7523
+T 5c
+K D \
+R 2 5c445c
+T 
+K Z i & 8 z \ <Space> \
+R 8 5a6926387ae280bf5c
+T 7820
+K m _ \ d - \ \ \ l
+R 9 78206d5fe286952d5ce29f9c
+T 202061e2869031
+K \
+R 7 202061e28690315c
+T 
+K n x \ B X x H d
+R 8 6e78e28c8858784864
+T e29fa8312c32e29fa9
+K \ W
+R 9 e29fa8312c32e29fa9f09d958e
+T 
+K \ [ A k \ 7 u W
+R 7 e28690416b377557
+T 
+K , \ : t \ C ? E { 0
+R 8 2cc2b774433f457b30
+T 202061e2869031
+K \ \ S \ <BS> J h ` C _ \
+R 14 202061e28690315c534a6860435f5c
+T e29fa8312c32e29fa9
+K W G
+R 10 e29fa8312c32e29fa95747
+T 7820
+K [ b R L
+R 5 78205b62524c
+T 5c
+K \ \ <Right> / 9 P
+R 4 5c5c2f3950
+T 202061e2869031
+K o k \ C \ b +
+R 13 202061e28690316f6b43e28c8a2b
+T 5c
+K e g \ \ D 4
+R 5 5c65675c4434
+T e29fa8312c32e29fa9
+K <BS> ~ * <Left> V A " X
+R 10 e29fa8312c327e564122582a
+T e29fa8312c32e29fa9
+K M \
+R 10 e29fa8312c32e29fa94d5c
+T 5c
+K p \ u + B ] \ + \
+R 11 5c70e28a942b425de28b865c
+T 202061e2869031
+K \ o J C
+R 11 202061e2869031e28a904a43
+T 7820
+K J (
+R 3 78204a28
+T 
+K Z a
+R 1 5a61
+T 5c
+K [ _ x F A '
+R 6 5c5b5f78464127
+T e29fa8312c32e29fa9
+K \ V
+R 9 e29fa8312c32e29fa9e28d92
+T 7820
+K \ <
+R 2 7820e289a4
+T e29fa8312c32e29fa9
+K A \ A
+R 10 e29fa8312c32e29fa941e28696
+T 202061e2869031
+K j
+R 7 202061e28690316a
+T 5c
+K \ <Left> 9 K \ { \
+R 6 5c394be28aa35c5c
+T e29fa8312c32e29fa9
+K q ` 4 B <Tab> \ R \ 3 ( a 3
+R 23 e29fa8312c32e29fa97160344220f09d95a3e281bc286133
+T 5c
+K ' D ^ + ( A ⍉ ) s
+R 11 5c27445e2b2841e28d892973
+T 
+K ` M \
+R 2 604d5c
+T 7820
+K ⍉ <Tab> D # g Y (
+R 10 7820e28d89204423675928
+T 7820
+K \ h M \
+R 6 7820e28ab84d5c
+T 7820
+K <Space> <Right> F G @ \
+R 6 7820204647405c
+T e29fa8312c32e29fa9
+K * \ 8 v
+R 13 e29fa8312c32e29fa92ae2889e76
+T 7820
+K 5 \ | K 4 n ` T \ H \
+R 11 7820357c4b346e6054c2ab5c
+T 202061e2869031
+K 9 C
+R 8 202061e28690313943
+T 202061e2869031
+K \ \ \ $ 7 ~ n X `
+R 15 202061e28690315ce297b6377e6e5860
+T 202061e2869031
+K t C = C \ ` C
+R 13 202061e286903174433d43cb9c43
+T 7820
+K } p c - + w | [ . _
+R 11 78207d70632d2b777c5b2e5f
+T 5c
+K U \
+R 2 5c555c
+T 202061e2869031
+K \ J . + \ s <Space> q | . 3
+R 18 202061e28690314a2e2bf09d95a420717c2e33
+T 7820
+K F * \ z \ \ | \
+R 9 7820462ae2a58a5c7c5c
+T e29fa8312c32e29fa9
+K K * m b Y @ >
+R 15 e29fa8312c32e29fa94b2a6d6259403e
+T 202061e2869031
+K f \
+R 8 202061e2869031665c
+T 7820
+K X
+R 2 782058
+T 5c
+K " \ \ \ # I h N ]
+R 9 5c225ce28d9f49684e5d
+T 
+K 3 = V 7 <Right> q 8 R 1 F & &
+R 10 333d563771385231462626
+T 
+K u f y ) S x L O z p
+R 9 7566792953784c4f7a70
+T 
+K | ! D + E
+R 4 7c21442b45
+T 
+K \
+R 0 5c
+T 
+K ( \ \ 7 \
+R 3 285c375c
+T 5c
+K j \ <Left> 3 O l L & S
+R 7 5c6a334f6c4c26535c
+T 5c
+K f
+R 1 5c66
+T 5c
+K j ! T B v
+R 5 5c6a21544276
+T 202061e2869031
+K \ \ w \ | \ i % . \ <Tab>
+R 17 202061e28690315c777ce28a8f252e5c2020
+T 202061e2869031
+K \ \
+R 7 202061e28690315c
+T 202061e2869031
+K & Q L
+R 9 202061e286903126514c
+T 202061e2869031
+K \ T t / \ = \ = 8 K i
+R 18 202061e2869031e28d8b742fc397c397384b69
+T 7820
+K 3 \ ^ ( 7 m
+R 8 782033e28e8a28376d
+T 5c
+K \ k i
+R 4 5ce2978b69
+T 7820
+K ; \ b R \ \ \
+R 8 78203be28c8a525c5c
+T e29fa8312c32e29fa9
+K 7
+R 9 e29fa8312c32e29fa937
+T 202061e2869031
+K l N d | A X \
+R 13 202061e28690316c4e647c41585c
+T 5c
+K O \ ! # 8 u %
+R 8 5c4fe28e8923387525
+T e29fa8312c32e29fa9
+K m 2 @ _ , \ ? b 5
+R 18 e29fa8312c32e29fa96d32405f2ce287906235
+T 7820
+K 7 a d 6 < & a :
+R 9 7820376164363c26613a
+T 202061e2869031
+K s *
+R 8 202061e2869031732a
+T 202061e2869031
+K d E % c \ \ \ \ : C t \
+R 16 202061e2869031644525635c5c3a43745c
+T 202061e2869031
+K S \ - \ \
+R 10 202061e286903153c3b75c
+T 5c
+K ; j _ p y \ \ + \ x \
+R 12 5c3b6a5f70795c2bf09d95a95c
+T 7820
+K Y S @ / \ Y
+R 6 78205953402f59
+T 7820
+K @ \ \
+R 3 7820405c
+T 202061e2869031
+K K ? E y . K R c C a
+R 16 202061e28690314b3f45792e4b52634361
+T 
+K \ / ! -
+R 4 e289a0212d
+T 5c
+K M \ \ K \ <BS> { z ` \
+R 7 5c4d5c4b7b7a605c
+T 
+K " \ 1 . ? \ \ ' m ! _
+R 9 22cb982e3f5c276d215f
+T 5c
+K & G \ \ H H I V \ \ V O
+R 10 5c26475c484849565c564f
+T 5c
+K b } K ` % & } D .
+R 9 5c627d4b6025267d442e
+T 202061e2869031
+K = Q , : \ _ s 5 \
+R 16 202061e28690313d512c3ae2889a73355c
+T 202061e2869031
+K X ~ \ \ $ l W <BS> X Q \ \
+R 14 202061e2869031587e5c246c58515c
+T 202061e2869031
+K B ) \ 4 \
+R 12 202061e28690314229e28c9c5c
+T 
+K \ \ n ( f p \ q \ 1 Z \
+R 11 5c6e286670e28cbdcb985a5c
+T e29fa8312c32e29fa9
+K \ W ' \ \ 2 ^ - E
+R 18 e29fa8312c32e29fa9f09d958e275c325e2d45
+T 202061e2869031
+K \ \ \ \ \
+R 9 202061e28690315c5c5c
+T 202061e2869031
+K I ) 1 O u - A \ \ M A d
+R 17 202061e28690314929314f752d415c4d4164
+T 
+K b q \ $ \ \ l %
+R 7 6271e297b65c6c25
+T e29fa8312c32e29fa9
+K O \ k I \ \ 4
+R 15 e29fa8312c32e29fa94fe2978b495c34
+T 7820
+K > ! } C 8 <Right> & \ 3
+R 8 78203e217d433826e281bc
+T 202061e2869031
+K 0 \ I n \ A
+R 12 202061e286903130e28a916ee28696
+T 5c
+K | \ s . 9
+R 7 5c7cf09d95a42e39
+T 202061e2869031
+K <
+R 7 202061e28690313c
+T e29fa8312c32e29fa9
+K ; % _ \ e \ ^ @ <Tab> 4 \
+R 21 e29fa8312c32e29fa93b255fe2888ae28e8a4020345c
+T 202061e2869031
+K ? \ \ h 1 ~ . \ <Tab> 3
+R 16 202061e28690313f5c68317e2e5c202033
+T 
+K [ \ ? { R \ x b \ \
+R 11 5be287907b52f09d95a9625c
+T 7820
+K , & ~ f C W \
+R 8 78202c267e6643575c
+T 202061e2869031
+K : z \ > N <
+R 13 202061e28690313a7ae289a54e3c
+T 7820
+K S <Left> 5 q } V z D ? # \ A
+R 10 782035717d567a443f23e2869653
+T 
+K D \ 4 <Right> \ \ # \ D A
+R 7 44e28c9c5c234441
+T 7820
+K \ t ' i ' D y \ 8 p =
+R 14 7820e288a72769274479e2889e703d
+T 7820
+K 3 r W M \ p 2 \ ^ y x
+R 13 78203372574dcf8032e28e8a7978
+T 202061e2869031
+K b [ \ \ \ \ 3 <BS> \ n \
+R 12 202061e2869031625b5c5c6e5c
+T e29fa8312c32e29fa9
+K } ,
+R 10 e29fa8312c32e29fa97d2c
+T 202061e2869031
+K [ \ \ \ / Q +
+R 13 202061e28690315b5ce289a0512b
+T 5c
+K <Left> ] \ G \ - - ' x ^ :
+R 11 5df09d94bec3b72d27785e3a5c
+T 
+K K U l
+R 2 4b556c
+T e29fa8312c32e29fa9
+K j \ ( \ 0 \
+R 16 e29fa8312c32e29fa96ae29fa8e280a25c
+T 7820
+K ^ Z
+R 3 78205e5a
+T 5c
+K ` \ b
+R 2 5c60e28c8a
+T e29fa8312c32e29fa9
+K \ ! \ \ j
+R 13 e29fa8312c32e29fa9e28e895c6a
+T 
+K \ ] P * W > \ <Left> f > , \
+R 10 e28692502a573e663e2c5c5c
+T 202061e2869031
+K \ < \ m w \ \ \
+R 15 202061e2869031e289a4e289a1775c5c
+T 7820
+K } 4 \ D
+R 4 78207d3444
+T e29fa8312c32e29fa9
+K \ ! \ g \ \ J V
+R 18 e29fa8312c32e29fa9e28e89f09d95985c4a56
+T 5c
+K b \ ! ?
+R 5 5c62e28e893f
+T e29fa8312c32e29fa9
+K \ J \ \ P C _ ? P é u
+R 18 e29fa8312c32e29fa94a5c50435f3f50c3a975
+T 
+K S
+R 0 53
+T 202061e2869031
+K \ a O \ <Tab> w z
+R 15 202061e2869031e28d894f5c2020777a
+T 5c
+K 1
+R 1 5c31
+T e29fa8312c32e29fa9
+K B <Left> k \ X f U # i f \ R
+R 19 e29fa8312c32e29fa96bf09d958f6655236966f09d95a342
+T 
+K \ ~ ) O b é 1
+R 7 c2ac294f62c3a931
+T 202061e2869031
+K \
+R 7 202061e28690315c
+T 5c
+K & D <Space> \ o \ l d <Tab>
+R 11 5c264420e28a90e29f9c6420
+T 
+K ]
+R 0 5d
+T 5c
+K _ z x { h \ \ @
+R 7 5c5f7a787b685c40
+T 5c
+K \ C M c <Right> e \ _
+R 5 5c434d6365e2889a
+T 7820
+K : \ ? j T
+R 7 78203ae287906a54
+T 7820
+K n [ B \ x [
+R 9 78206e5b42f09d95a95b
+T 5c
+K k + \ \ | / é 0 U
+R 9 5c6b2b5c7c2fc3a93055
+T 5c
+K \ $ \ d
+R 4 5ce297b6e28695
+T 5c
+K % ) X
+R 3 5c252958
+T 5c
+K ^ r \ y K
+R 4 5c5e72794b
+T 5c
+K & E \ > 6 R \ ? L \ L \
+R 14 5c2645e289a53652e287904cc2bb5c
+T 202061e2869031
+K 0 b f
+R 9 202061e2869031306266
+T 
+K n v S \ \
+R 3 6e76535c
+T 
+K A N H G X ` \ ] ;
+R 9 414e48475860e286923b
+T 5c
+K > \ ^ z
+R 5 5c3ee28e8a7a
+T 202061e2869031
+K 3 9 . Q ^ <Tab> X \ ! <Tab>
+R 19 202061e286903133392e515e202058e28e892020
+T 7820
+K { = , 5 ) \ 3 s f } \ "
+R 13 78207b3d2c3529e281bc73667dcb99
+T e29fa8312c32e29fa9
+K \ \ \ t < \ / ] U B ) Z
+R 21 e29fa8312c32e29fa95ce288a73ce289a05d5542295a
+T 7820
+K I I I . <Space> \
+R 7 78204949492e205c
+T 5c
+K b w <Space> D u \ / V t L
+R 11 5c6277204475e289a056744c
+T 5c
+K } \ Q 7 \ G
+R 6 5c7de2869937f09d94be
+T 7820
+K H 3 <Left> = D # \ : S <Tab> \
+R 11 7820483d4423c2b75320205c33
+T 
+K <Tab> # "
+R 3 20202322
+T e29fa8312c32e29fa9
+K \
+R 9 e29fa8312c32e29fa95c
+T e29fa8312c32e29fa9
+K - t n W \ + : a -
+R 18 e29fa8312c32e29fa92d746e57e28b863a612d
+T e29fa8312c32e29fa9
+K z 8 d s \ \ ]
+R 14 e29fa8312c32e29fa97a3864735c5d
+T 5c
+K \
+R 1 5c5c
+T 7820
+K ) \ a e \ <
+R 7 782029e28d8965e289a4
+T 7820
+K q
+R 2 782071
+T 202061e2869031
+K { e \ \ \ W \ ` h G
+R 17 202061e28690317b655cf09d958ecb9c6847
+T 
+K * \ K <Right>
+R 1 2ae28cbe
+T 5c
+K 2 \ } K { X L m
+R 9 5c32e28aa24b7b584c6d
+T e29fa8312c32e29fa9
+K + !
+R 10 e29fa8312c32e29fa92b21
+T 
+K = \ v 9 . p _ , \
+R 9 3de288a8392e705f2c5c
+T e29fa8312c32e29fa9
+K # " d \ Z 9 Z \
+R 17 e29fa8312c32e29fa9232264e28b88395a5c
+T 202061e2869031
+K S
+R 7 202061e286903153
+T e29fa8312c32e29fa9
+K g = 0 \ \ O 5 \ s \ ; {
+R 22 e29fa8312c32e29fa9673d305c4f35f09d95a4e28b847b
+T 7820
+K 8 2 O 7 m 3 W {
+R 9 782038324f376d33577b
+T 5c
+K } \ \ 6 \ H 1
+R 6 5c7d5c36c2ab31
+T 5c
+K \ P 5 u L d < \ # <Right>
+R 9 5ce28db335754c643ce28d9f
+T e29fa8312c32e29fa9
+K } > 9 n 6 e \ \ y
+R 16 e29fa8312c32e29fa97d3e396e36655c79
+T 
+K \ <Tab> x 6 6 \ \ u . \ - T
+R 10 5c207836365c752ec3b754
+T 5c
+K { k \ Q \ < h u
+R 10 5c7b6be28699e289a46875
+T 
+K | H J _ " <Left> 0 E
+R 5 7c484a5f304522
+T 7820
+K I \ T 2
+R 6 782049e28d8b32
+T e29fa8312c32e29fa9
+K c
+R 9 e29fa8312c32e29fa963
+T 5c
+K K \ : \ m y ` < - \
+R 11 5c4bc2b7e289a179603c2d5c
+T e29fa8312c32e29fa9
+K \ f [
+R 13 e29fa8312c32e29fa9f09d95975b
+T 202061e2869031
+K = u # \ q * \ *
+R 14 202061e28690313d7523e28cbd2ae28d95
+T 5c
+K \ o w i i R ^ z b Z L ?
+R 13 5ce28a90776969525e7a625a4c3f
+T 202061e2869031
+K ` \ <Left> H \
+R 9 202061e286903160485c5c
+T 202061e2869031
+K o \ S S V e y < \ @ \
+R 20 202061e28690316ff09d958a535665793ce29a875c
+T 202061e2869031
+K \ J 6 & h U K 1 \ z U
+R 17 202061e28690314a362668554b31e2a58a55
+T 
+K = 9 ` m
+R 3 3d39606d
+T 5c
+K \ 8 q $ S \ \ \ R \ \ n
+R 13 5ce2889e7124535cf09d95a35c6e
+T 
+K ! | . 4 I : é \ m S 2 <Space>
+R 13 217c2e34493ac3a9e289a1533220
+T 5c
+K \ Y L ( ~ \ X ~
+R 9 5c594c287ef09d958f7e
+T 
+K r 0 <Tab> \ b H
+R 7 72302020e28c8a48
+T 202061e2869031
+K ^ \ l d m \
+R 13 202061e28690315ee29f9c646d5c
+T 202061e2869031
+K \ * m ] K \ R \
+R 17 202061e2869031e28d956d5d4bf09d95a35c
+T 202061e2869031
+K # c L Q ; 3 <BS> < )
+R 13 202061e286903123634c513b3c29
+T 202061e2869031
+K B 2 T
+R 9 202061e2869031423254
+T 
+K f K 7 3 S \ : 5 <Space>
+R 8 664b373353c2b73520
+T 202061e2869031
+K a | g b \ q q e : = -
+R 18 202061e2869031617c6762e28cbd71653a3d2d
+T 202061e2869031
+K [ é | \ \ 1 " 0
+R 14 202061e28690315bc3a97c5c312230
+T 
+K \ |
+R 0 7c
+T 7820
+K \ J D M \ > ⍉ < <Tab> \ d
+R 14 78204a444de289a5e28d893c2020e28695
+T e29fa8312c32e29fa9
+K S K = 1
+R 12 e29fa8312c32e29fa9534b3d31
+T e29fa8312c32e29fa9
+K % B { l e M :
+R 15 e29fa8312c32e29fa925427b6c654d3a
+T e29fa8312c32e29fa9
+K K % . \
+R 12 e29fa8312c32e29fa94b252e5c
+T 
+K S R \ ~
+R 2 5352c2ac
+T 
+K b k " U <Space> & , k R (
+R 9 626b225520262c6b5228
+T 
+K \ ` '
+R 2 cb9c27
+T 7820
+K N C ( \
+R 5 78204e43285c
+T 202061e2869031
+K & \ |
+R 8 202061e2869031267c
+T 
+K 0 ? \ \ \ = ; \ n
+R 6 303f5cc3973b6e
+T 7820
+K K } \
+R 4 78204b7d5c
+T e29fa8312c32e29fa9
+K h <Tab> \ <Right> \ o \ m L \ b
+R 20 e29fa8312c32e29fa96820205ce28a90e289a14ce28c8a
+T 7820
+K I c P \
+R 5 78204963505c
+T e29fa8312c32e29fa9
+K . R O \ J \
+R 13 e29fa8312c32e29fa92e524f4a5c
+T 7820
+K <Tab> \
+R 4 782020205c
+T e29fa8312c32e29fa9
+K \ m ' m ] F <Space> 4 / .
+R 19 e29fa8312c32e29fa9e289a1276d5d4620342f2e
+T 7820
+K <Tab> ~ R @ p
+R 7 782020207e524070
+T 7820
+K O Y \ } ^ ] - =
+R 10 78204f59e28aa25e5d2d3d
+T e29fa8312c32e29fa9
+K : \ <Tab> ) U f \ { \ <Space> ? E
+R 22 e29fa8312c32e29fa93a5c20295566e28aa3e280bf3f45
+T e29fa8312c32e29fa9
+K 2 \ N \ 8 } X \ \ \ L \
+R 19 e29fa8312c32e29fa9324ee2889e7d585cc2bb5c
+T 7820
+K * \ #
+R 3 78202ae28d9f
+T 7820
+K <Left> X V \ %
+R 3 785856e28a9820
+T 202061e2869031
+K <BS> = 2 i h
+R 9 202061e286903d326968
+T e29fa8312c32e29fa9
+K E i \ E \ / E
+R 17 e29fa8312c32e29fa94569e28db7e289a045
+T 7820
+K @ B \ } ⍉ 3 \ y #
+R 12 78204042e28aa2e28d89337923
+T 202061e2869031
+K \ \ G T \ \ d \ t | O u
+R 17 202061e28690315c47545c64e288a77c4f75
+T 
+K U \ \ \
+R 2 555c5c
+T 7820
+K T & ] y \ \ p \
+R 8 782054265d795c705c
+T 202061e2869031
+K T N W <Space> ⍉ @ % \ f C
+R 20 202061e2869031544e5720e28d894025f09d959743
+T 
+K ` v k \ & \
+R 6 60766be28d8e5c
+T 
+K <Left> R 3 \ ⍉
+R 3 52335ce28d89
+T e29fa8312c32e29fa9
+K <Right> 1 \ m
+R 10 e29fa8312c32e29fa931e289a1
+T 7820
+K 5 \ , K Q w r d
+R 10 782035e288be4b51777264
+T 5c
+K <Space> F \ g \ B @ \ \
+R 11 5c2046f09d9598e28c88405c
+T 5c
+K ! w ; E e \ r ~
+R 9 5c21773b4565e286917e
+T 
+K \ n $ $ $
+R 3 6e242424
+T 5c
+K K
+R 1 5c4b
+T 5c
+K p D X A c V 5 \ X '
+R 12 5c70445841635635f09d958f27
+T 202061e2869031
+K \ k
+R 7 202061e2869031e2978b
+T 5c
+K ^
+R 1 5c5e
+T 7820
+K T G z Q \ * E ⍉ S n U
+R 15 782054477a51e28d9545e28d89536e55
+T 7820
+K \
+R 2 78205c
+T e29fa8312c32e29fa9
+K ) V U R Z \ < ^ \
+R 18 e29fa8312c32e29fa9295655525ae289a45e5c
+T 
+K A . Z ` ;
+R 4 412e5a603b
+T 202061e2869031
+K , = \ \ j \ h K
+R 14 202061e28690312c3d5c6ae28ab84b
+T 
+K e V U )
+R 3 65565529
+T 202061e2869031
+K <BS> A 7 \ ! y G # x
+R 14 202061e286904137e28e8979472378
+T 7820
+K 6 \
+R 3 7820365c
+T 
+K 0 x * H p ! R 4
+R 7 30782a4870215234
+T e29fa8312c32e29fa9
+K S G b [ \ ⍉ = \ \ ] n =
+R 21 e29fa8312c32e29fa95347625b5ce28d893d5c5d6e3d
+T 7820
+K " 2
+R 3 78202232
+T 5c
+K . \ \ \ 5
+R 3 5c2e5cc2b4
+T 
+K \ l v
+R 3 e29f9c76
+T 5c
+K \ ! c
+R 4 5ce28e8963
+T 
+K ' = \ v 3 v
+R 6 273de288a83376
+T 202061e2869031
+K c 8 a \
+R 10 202061e28690316338615c
+T 5c
+K d \ k \ L B X b f
+R 10 5c64e2978bc2bb42586266
+T e29fa8312c32e29fa9
+K ! @ \ 5 J . U P K I { g
+R 20 e29fa8312c32e29fa92140c2b44a2e55504b497b67
+T 202061e2869031
+K ) - 2 2 8 * S m l ` g 1
+R 18 202061e2869031292d3232382a536d6c606731
+T e29fa8312c32e29fa9
+K ' G / \ L " Q - M M 6
+R 19 e29fa8312c32e29fa927472fc2bb22512d4d4d36
+T 
+K 8 < \ <Right> j J $
+R 5 383c5c6a4a24
+T 
+K <
+R 0 3c
+T 202061e2869031
+K + v z \ T I \ : e
+R 16 202061e28690312b767ae28d8b49c2b765
+T 202061e2869031
+K \ u \ <Space> 5 V \ A X é \ O
+R 21 202061e2869031e28a94e280bf3556e2869658c3a9e28a92
+T 
+K D G \ w !
+R 6 4447f09d95a821
+T 5c
+K \ r G " \ 7 j t X R P L
+R 12 5ce286914722376a745852504c
+T 202061e2869031
+K \ \ + v 6 i d
+R 12 202061e28690315c2b76366964
+T 202061e2869031
+K \ ) <Right> P a [ <Space> 1 * F \ 0
+R 17 202061e2869031e29fa950615b20312a46e280a2
+T 
+K é \ { q \ - [ $ S C ]
+R 12 c3a9e28aa371c3b75b2453435d
+T 
+K y
+R 0 79
+T e29fa8312c32e29fa9
+K \ Q Q V 2 \ p \ <Tab>
+R 18 e29fa8312c32e29fa9e28699515632cf805c20
+T 
+K O m E ⍉ \ g \ \
+R 10 4f6d45e28d89f09d95985c
+T 7820
+K s e { ] F ` \ i
+R 8 782073657b5d4660e28a8f
+T 5c
+K I M \
+R 3 5c494d5c
+T e29fa8312c32e29fa9
+K <BS> _
+R 6 e29fa8312c325f
+T e29fa8312c32e29fa9
+K ` \ x j \ 9
+R 15 e29fa8312c32e29fa960f09d95a96ac2af
+T e29fa8312c32e29fa9
+K 5
+R 9 e29fa8312c32e29fa935
+T 
+K R /
+R 1 522f
+T 5c
+K q & \
+R 3 5c71265c
+T 7820
+K 6 r J
+R 4 782036724a
+T 
+K g C \ \ X \ R
+R 4 67435c58f09d95a3
+T 5c
+K t 8 a U J \ \ ( \ B \ (
+R 11 5c743861554a5c28e28c88e29fa8
+T 202061e2869031
+K ⍉
+R 7 202061e2869031e28d89
+T 7820
+K k 0 h J i \ r \ {
+R 10 78206b30684a69e28691e28aa3
+T e29fa8312c32e29fa9
+K < 2 w \ \ o M ? ⍉ \ e
+R 19 e29fa8312c32e29fa93c32775c6f4d3fe28d89e2888a
+T 
+K X F x < u :
+R 5 5846783c753a
+T 202061e2869031
+K \ 8 \ O < J ? \ P y \ %
+R 20 202061e2869031e2889ee28a923c4a3fe28db379e28a98
+T 5c
+K B \ \ 7
+R 3 5c425c37
+T 
+K x 3 \ % u
+R 5 7833e28a9875
+T 202061e2869031
+K <Right> 9 Z # \ Q u T H E J
+R 17 202061e2869031395a23e28699755448454a
+T 5c
+K X A z \
+R 4 5c58417a5c
+T 202061e2869031
+K Z \ - A n m D - h \
+R 16 202061e28690315ac3b7416e6d442d685c
+T e29fa8312c32e29fa9
+K p
+R 9 e29fa8312c32e29fa970
+T e29fa8312c32e29fa9
+K < \ , <Right> \ u Y
+R 16 e29fa8312c32e29fa93ce288bee28a9459
+T 5c
+K c " C \ ? W 9 & F
+R 10 5c632243e2879057392646
+T 7820
+K \ ! \ < A 7 Z 3 ! ) \
+R 14 7820e28e89e289a441375a3321295c
+T 7820
+K M
+R 2 78204d
+T e29fa8312c32e29fa9
+K a V T
+R 11 e29fa8312c32e29fa9615654
+T 5c
+K Z é % z r
+R 6 5c5ac3a9257a72
+T 
+K q q Z } " K / h U ] i
+R 10 71715a7d224b2f68555d69
+T e29fa8312c32e29fa9
+K \ f
+R 9 e29fa8312c32e29fa9f09d9597
+T 
+K s <Space> @ N R { _ h Q r
+R 9 7320404e527b5f685172
+T 
+K + g { 1 h > E % 9 2
+R 9 2b677b31683e45253932
+T 202061e2869031
+K d Y 2 ' ; \ c \ ? \ <Tab> C
+R 20 202061e2869031645932273be28693e287905c2043
+T 5c
+K = j \ 6 B \
+R 6 5c3d6acb9d425c
+T 5c
+K / Y v q \ \
+R 5 5c2f5976715c
+T e29fa8312c32e29fa9
+K / <Space> ] : ( c w l m
+R 17 e29fa8312c32e29fa92f205d3a2863776c6d
+T 202061e2869031
+K , Z y : # } = * \
+R 15 202061e28690312c5a793a237d3d2a5c
+T 7820
+K * / L k { 1 A \ \
+R 9 78202a2f4c6b7b31415c
+T 5c
+K y K 8 F ^ + i \ &
+R 8 5c794b38465e2b69e28d8e
+T e29fa8312c32e29fa9
+K <Right> \
+R 9 e29fa8312c32e29fa95c
+T 5c
+K ] T ~ \
+R 4 5c5d547e5c
+T 
+K T V q \
+R 3 5456715c
+T 
+K \ Y d
+R 1 5964
+T e29fa8312c32e29fa9
+K ' \ \ u
+R 11 e29fa8312c32e29fa9275c75
+T 5c
+K t \ \ ( \ m M 0 i \
+R 10 5c745c28e289a14d30695c
+T 5c
+K I n \ \
+R 3 5c496e5c
+T 202061e2869031
+K d | \ :
+R 9 202061e2869031647cc2b7
+T e29fa8312c32e29fa9
+K O v
+R 10 e29fa8312c32e29fa94f76
+T 7820
+K <BS> < 8 5 * \ u ( \ u a
+R 12 783c38352ae28a9428e28a9461
+T 
+K P ' S \ d j ⍉ 0
+R 10 502753e286956ae28d8930
+T 202061e2869031
+K \ R O g [ \ w : A \ \
+R 20 202061e2869031f09d95a34f675bf09d95a83a415c
+T 7820
+K g \ J L O " $ \ H
+R 8 7820674a4c4f2224c2ab
+T e29fa8312c32e29fa9
+K \ v K <BS> " I | u X [
+R 17 e29fa8312c32e29fa9e288a822497c75585b
+T 5c
+K \
+R 1 5c5c
+T e29fa8312c32e29fa9
+K @ ~
+R 10 e29fa8312c32e29fa9407e
+T 7820
+K v [ - } O
+R 6 7820765b2d7d4f
+T 
+K & a ( - I [ \
+R 6 2661282d495b5c
+T 
+K n s 9 \ @ % S } [ ?
+R 10 6e7339e29a8725537d5b3f
+T e29fa8312c32e29fa9
+K N H 1 [
+R 12 e29fa8312c32e29fa94e48315b
+T 202061e2869031
+K \ [ \ m C B \ \ - R \
+R 18 202061e2869031e28690e289a143425c2d525c
+T 202061e2869031
+K - W \ \ j c ? 7 L B
+R 15 202061e28690312d575c6a633f374c42
+T 
+K ( & P ] \ e F <Space> \
+R 9 2826505de2888a46205c
+T 202061e2869031
+K g v
+R 8 202061e28690316776
+T e29fa8312c32e29fa9
+K a R ^ p 4 e \
+R 15 e29fa8312c32e29fa961525e7034655c
+T 202061e2869031
+K } Q \ ' \ : m \ \
+R 15 202061e28690317d51e286a9c2b76d5c
+T 7820
+K \ V \
+R 5 7820e28d925c
+T 202061e2869031
+K . A N H & 8 D 1 Y
+R 15 202061e28690312e414e482638443159
+T 7820
+K 0 , \ \ & d h ^ _
+R 9 7820302c5c2664685e5f
+T 5c
+K \ } 2 _ c K k Z { <Space> x
+R 12 5ce28aa2325f634b6b5a7b2078
+T e29fa8312c32e29fa9
+K ^ 9 N \
+R 12 e29fa8312c32e29fa95e394e5c
+T 202061e2869031
+K k _ W > Y \ ! a L \ @ R
+R 20 202061e28690316b5f573e59e28e89614ce29a8752
+T 
+K *
+R 0 2a
+T 202061e2869031
+K \ O g
+R 10 202061e2869031e28a9267
+T 202061e2869031
+K r a \ M
+R 9 202061e28690317261e289a2
+T 202061e2869031
+K n . q \ O V
+R 13 202061e28690316e2e71e28a9256
+T 202061e2869031
+K > v <Right> \ 0 E \ 6 g g a J
+R 18 202061e28690313e76e280a245cb9d6767614a
+T 5c
+K <Space> \ I 5 ( 8 J F é
+R 10 5c20e28a913528384a46c3a9
+T 
+K k G - L \ % g \ \
+R 8 6b472d4ce28a98675c
+T 7820
+K K \ \ \ 7 \ c @ - 4
+R 10 78204b5c37e28693402d34
+T 7820
+K [ \ \ q
+R 4 78205b5c71
+T 202061e2869031
+K <BS> < 3 \ = S # | \
+R 13 202061e286903c33c39753237c5c
+T 
+K B \ B p \ e r _ \ _ \ 0
+R 13 42e28c8870e2888a725fe2889ae280a2
+T 
+K \ ? @ \ P \ X B $ Z <Space>
+R 14 e2879040e28db3f09d958f42245a20
+T 7820
+K 0 t \ \ ? 4 B
+R 7 782030745c3f3442
+T 7820
+K \ \
+R 2 78205c
+T 7820
+K x s < C \ <Left> p <Left> Q
+R 6 782078733c4351705c
+T e29fa8312c32e29fa9
+K n ` D F L c B 6 |
+R 17 e29fa8312c32e29fa96e6044464c6342367c
+T e29fa8312c32e29fa9
+K f n B
+R 11 e29fa8312c32e29fa9666e42
+T 
+K 5 ~ \ \ $ \ . r \ \
+R 8 357e5c24e2898d725c
+T 202061e2869031
+K " Q S \ 7
+R 10 202061e286903122515337
+T 202061e2869031
+K 0 q k v X J . 6
+R 14 202061e286903130716b76584a2e36
+T 
+K \ q \ <Tab>
+R 5 e28cbd5c2020
+T 7820
+K : ? v + { G <Space> <Left> P \ m
+R 9 78203a3f762b7b4750e289a120
+T e29fa8312c32e29fa9
+K \ 0 K e \ l C 8 . % E
+R 21 e29fa8312c32e29fa9e280a24b65e29f9c43382e2545
+T 5c
+K \ h
+R 1 5ce28ab8
+T 
+K <Space> \ \ m + X \ \
+R 5 205c6d2b585c
+T e29fa8312c32e29fa9
+K [ D W
+R 11 e29fa8312c32e29fa95b4457
+T 
+K ⍉ \ 2 : ^ ' g \ T \ \
+R 12 e28d89c2a83a5e2767e28d8b5c
+T 5c
+K \ P \ V ) * \ >
+R 9 5ce28db3e28d92292ae289a5
+T e29fa8312c32e29fa9
+K ? \ U ^ y ⍉ \ $ \
+R 19 e29fa8312c32e29fa93f555e79e28d89e297b65c
+T 7820
+K \ <Tab> u V \
+R 6 78205c2075565c
+T 5c
+K o
+R 1 5c6f
+T e29fa8312c32e29fa9
+K ] 2 <Space> 7 ) &
+R 14 e29fa8312c32e29fa95d3220372926
+T 5c
+K } o 4
+R 3 5c7d6f34
+T e29fa8312c32e29fa9
+K \ | S \ <BS> p d
+R 12 e29fa8312c32e29fa97c537064
+T e29fa8312c32e29fa9
+K \ \ %
+R 10 e29fa8312c32e29fa95c25
+T 7820
+K ] v E - \
+R 6 78205d76452d5c
+T e29fa8312c32e29fa9
+K ^ . ) A \ <Right> I U
+R 15 e29fa8312c32e29fa95e2e29415c4955
+T 202061e2869031
+K % 4 \ o * <Left> \ \
+R 12 202061e28690312534e28a905c2a
+T 5c
+K W \ % \ _ 7
+R 8 5c57e28a98e2889a37
+T 
+K \ j
+R 0 e28898
+T e29fa8312c32e29fa9
+K & k # h 9 \ \
+R 14 e29fa8312c32e29fa9266b2368395c
+T 202061e2869031
+K x \ ; \ \ K R j t 6
+R 16 202061e286903178e28b845c4b526a7436
+T 7820
+K \ %
+R 2 7820e28a98
+T 202061e2869031
+K <BS> X j z m i
+R 10 202061e28690586a7a6d69
+T 202061e2869031
+K \ K r \ ; N 9
+R 15 202061e2869031e28cbe72e28b844e39
+T 
+K {
+R 0 7b
+T e29fa8312c32e29fa9
+K v | H
+R 11 e29fa8312c32e29fa9767c48
+T 5c
+K 1 Z N \ { d / n
+R 9 5c315a4ee28aa3642f6e
+T 202061e2869031
+K \ Y t e P ? \
+R 12 202061e2869031597465503f5c
+T 
+K \ t
+R 0 e288a7
+T 5c
+K \
+R 1 5c5c
+T e29fa8312c32e29fa9
+K # \ \ ? & c L z
+R 15 e29fa8312c32e29fa9235c3f26634c7a
+T 7820
+K _ ] \
+R 4 78205f5d5c
+T e29fa8312c32e29fa9
+K / \ C x
+R 11 e29fa8312c32e29fa92f4378
+T 202061e2869031
+K H w \ \ T O q j ~ 5 e
+R 16 202061e286903148775c544f716a7e3565
+T 
+K \ 9
+R 0 c2af
+T 7820
+K ⍉ w * W N C 8 5 2 \ \
+R 13 7820e28d89772a574e433835325c
+T 202061e2869031
+K $ J 3 ] X \ \ U \ \ ,
+R 15 202061e2869031244a335d585c555c2c
+T 202061e2869031
+K é
+R 7 202061e2869031c3a9
+T e29fa8312c32e29fa9
+K C z J } \ = \ " \
+R 17 e29fa8312c32e29fa9437a4a7dc397cb995c
+T e29fa8312c32e29fa9
+K \ \ R \
+R 11 e29fa8312c32e29fa95c525c
+T 7820
+K T W N O ⍉ 6 @ T \ v
+R 12 782054574e4fe28d89364054e288a8
+T e29fa8312c32e29fa9
+K j l w } 3
+R 13 e29fa8312c32e29fa96a6c777d33
+T 7820
+K <Tab> \ \ %
+R 5 782020205c25
+T 202061e2869031
+K % / k \ \ \ n \ J L \
+R 14 202061e2869031252f6b5c6e4a4c5c
+T 202061e2869031
+K j w w \ v D
+R 13 202061e28690316a7777e288a844
+T 5c
+K p l \ \ * L \ <Left> \ B j
+R 9 5c706c5c2a4ce28c886a5c
+T 
+K \ E / <Tab> ^ \ q
+R 7 e28db72f20205ee28cbd
+T 202061e2869031
+K @ \ \ M H K
+R 11 202061e2869031405c4d484b
+T 
+K \ \ H ~ 8 \ A { N %
+R 9 5c487e38e286967b4e25
+T 
+K 9 Y <Left> @ \ 0 ?
+R 5 3940e280a23f59
+T 202061e2869031
+K \ : Y + U <Left> G ( \ \ ⍉
+R 14 202061e2869031c2b7592b47285ce28d8955
+T 5c
+K . A \ d \
+R 6 5c2e41e286955c
+T 
+K u ( l P z Z q O x G
+R 9 75286c507a5a714f7847
+T 5c
+K S e + é \
+R 6 5c53652bc3a95c
+T 
+K ` " \ R c l I M \
+R 10 6022f09d95a3636c494d5c
+T 202061e2869031
+K H
+R 7 202061e286903148
+T e29fa8312c32e29fa9
+K q " 8 Q B K # 7 q ? d
+R 19 e29fa8312c32e29fa971223851424b2337713f64
+T 202061e2869031
+K S \ 2 i
+R 10 202061e286903153c2a869
+T 7820
+K 3 \ \ d \ \ R u %
+R 8 7820335c645c527525
+T 
+K G \ <Tab> \ $ \
+R 7 475c2020e297b65c
+T 5c
+K \
+R 1 5c5c
+T 7820
+K 5 ^ \
+R 4 7820355e5c
+T e29fa8312c32e29fa9
+K \ < q ( <Right> " } # + \ E Z
+R 21 e29fa8312c32e29fa9e289a47128227d232be28db75a
+T 7820
+K a | R <BS> \
+R 4 7820617c5c
+T 7820
+K # 1 o W \ P I \ S i <Right>
+R 14 782023316f57e28db349f09d958a69
+T 7820
+K n \ G <Space> k r \ # \ '
+R 13 78206ef09d94be206b72e28d9fe286a9
+T 5c
+K \ k * \ N Z \
+R 7 5ce2978b2a4e5a5c
+T 
+K \ \ \ ; m \ I
+R 5 5ce28b846de28a91
+T 7820
+K \ 8 2
+R 5 7820e2889e32
+T 
+K I \ \ G
+R 2 495c47
+T 7820
+K L I x A : I
+R 7 78204c4978413a49
+T 5c
+K -
+R 1 5c2d
+T 5c
+K \ D \ <Right> I
+R 3 5c445c49
+T 
+K G ( l g <Right> B ? \ \ k
+R 7 47286c67423f5c6b
+T 
+K L \ - n \ \ ( g j
+R 7 4cc3b76e5c28676a
+T 7820
+K \ : H { ! _ ⍉ h N
+R 12 7820c2b7487b215fe28d89684e
+T e29fa8312c32e29fa9
+K C Z M \ E
+R 12 e29fa8312c32e29fa9435a4de28db7
+T 
+K > D \ N <Tab> b 6 \ V C
+R 9 3e444e206236e28d9243
+T 
+K V - % \ i 8 c y d \ <Tab>
+R 11 562d25e28a8f386379645c20
+T 7820
+K \ [ \ \ V g \
+R 8 7820e286905c56675c
+T 7820
+K k " \ e u S j 7
+R 10 78206b22e2888a75536a37
+T 202061e2869031
+K \ \ K \ [ ! M < \ <Left> u
+R 15 202061e28690315c4be28690214d3c755c
+T 5c
+K R \ n p t C V
+R 6 5c526e70744356
+T 
+K X V H 4 \ \ Z
+R 5 585648345c5a
+T 202061e2869031
+K _ 6 X \ s 4 Z J
+R 16 202061e28690315f3658f09d95a4345a4a
+T 202061e2869031
+K w
+R 7 202061e286903177
+T 5c
+K r ~ ] - 8 \ \ J < L \
+R 10 5c727e5d2d385c4a3c4c5c
+T 
+K 8 4 s <Right> \ J Q ^ R \ '
+R 7 3834734a515e52e286a9
+T 5c
+K h N 7 f 9 B \ X '
+R 11 5c684e37663942f09d958f27
+T 202061e2869031
+K c m \ V } o \ D ` ' E q
+R 18 202061e2869031636de28d927d6f4460274571
+T 5c
+K h
+R 1 5c68
+T 202061e2869031
+K l 9 \ 2
+R 9 202061e28690316c39c2a8
+T 5c
+K a O i I \ O & , \
+R 10 5c614f6949e28a92262c5c
+T 5c
+K * \ r `
+R 5 5c2ae2869160
+T e29fa8312c32e29fa9
+K \
+R 9 e29fa8312c32e29fa95c
+T 
+K /
+R 0 2f
+T 5c
+K % ; + H
+R 4 5c253b2b48
+T e29fa8312c32e29fa9
+K <Space>
+R 9 e29fa8312c32e29fa920
+T 7820
+K v \ = s
+R 5 782076c39773
+T 7820
+K " \ y P 3 h t \ \ \
+R 9 78202279503368745c5c
+T 7820
+K 2 l \ \ F \
+R 6 7820326c5c465c
+T 5c
+K C
+R 1 5c43
+T 7820
+K n F e l \ \ Q 2 B H \
+R 11 78206e46656c5c513242485c
+T 202061e2869031
+K Q ! ] F # \ !
+R 12 202061e286903151215d4623e28e89
+T 202061e2869031
+K ? # = \ \ é
+R 11 202061e28690313f233d5cc3a9
+T 7820
+K \ ; ) t 8 = ⍉ *
+R 12 7820e28b842974383de28d892a
+T 7820
+K J <Space> ~ u i
+R 6 78204a207e7569
+T 202061e2869031
+K \ T g f <Space> q u W A
+R 16 202061e2869031e28d8b67662071755741
+T 
+K K <Right>
+R 0 4b
+T 5c
+K S > X } 5
+R 5 5c533e587d35
+T 7820
+K <Space> \ x _ <Left> <Tab> ` \ d
+R 10 782020f09d95a9202060e286955f
+T 5c
+K w \ \ \ R ( r :
+R 9 5c775cf09d95a328723a
+T 202061e2869031
+K J / ,
+R 9 202061e28690314a2f2c
+T 5c
+K <BS> \ * 1 L b
+R 5 e28d95314c62
+T 5c
+K <Space> > D ⍉ \ N v \ <BS> \ (
+R 9 5c203e44e28d894e76e29fa8
+T 5c
+K \ - } \ u @ E \ < > \
+R 13 5cc3b77de28a944045e289a43e5c
+T 202061e2869031
+K \ |
+R 7 202061e28690317c
+T 202061e2869031
+K F ! \ \ = z q ~ \ Z A $
+R 18 202061e286903146215c3d7a717ee28b884124
+T e29fa8312c32e29fa9
+K ( \ z j \ _ \ é
+R 18 e29fa8312c32e29fa928e2a58a6ae2889a5cc3a9
+T 202061e2869031
+K H \ \ L 3 é F G \ { \
+R 18 202061e2869031485c4c33c3a94647e28aa35c
+T 5c
+K b i <Space> z V M \ <Tab> b
+R 10 5c6269207a564d5c202062
+T 202061e2869031
+K N J ^ \ ' { ; h <Left> 7 b /
+R 17 202061e28690314e4a5ee286a97b3b37622f68
+T e29fa8312c32e29fa9
+K o . E O _ M F
+R 15 e29fa8312c32e29fa96f2e454f5f4d46
+T e29fa8312c32e29fa9
+K D N y <Space> : * <Right> M
+R 15 e29fa8312c32e29fa9444e79203a2a4d
+T e29fa8312c32e29fa9
+K \ \ > Y ~ e H
+R 14 e29fa8312c32e29fa95c3e597e6548
+T 5c
+K < + j 9 & ? U L g e
+R 10 5c3c2b6a39263f554c6765
+T e29fa8312c32e29fa9
+K i v ; ( t w R 5 \
+R 17 e29fa8312c32e29fa969763b28747752355c
+T 202061e2869031
+K D $ d \ \ n \ é
+R 13 202061e28690314424645c6e5cc3a9
+T 
+K b 9 l / <Left>
+R 2 62396c2f
+T e29fa8312c32e29fa9
+K H . t ! J \ # \ | X
+R 18 e29fa8312c32e29fa9482e74214ae28d9f7c58
+T e29fa8312c32e29fa9
+K y ( M @ < z A M \ D \
+R 18 e29fa8312c32e29fa979284d403c7a414d445c
+T e29fa8312c32e29fa9
+K [ \ \ \
+R 11 e29fa8312c32e29fa95b5c5c
+T 
+K \ | \ \ 0 ! <Tab> m e \ h +
+R 11 7c5c302120206d65e28ab82b
+T e29fa8312c32e29fa9
+K |
+R 9 e29fa8312c32e29fa97c
+T 202061e2869031
+K O ) \ \ \ p X m i <BS>
+R 13 202061e28690314f295ccf80586d
+T 202061e2869031
+K ) x v 6 ,
+R 11 202061e2869031297876362c
+T 202061e2869031
+K b N \ 7 \ Q Z <BS> P
+R 13 202061e2869031624e37e2869950
+T 7820
+K ~ \
+R 3 78207e5c
+T 5c
+K y u n \
+R 4 5c79756e5c
+T 
+K 7 a
+R 1 3761
+T 202061e2869031
+K 3
+R 7 202061e286903133
+T 7820
+K \ ~
+R 2 7820c2ac
+T 202061e2869031
+K [ \ [ y N
+R 12 202061e28690315be28690794e
+T 202061e2869031
+K u
+R 7 202061e286903175
+T 202061e2869031
+K h v ! <Right> : 6 C / t g 9
+R 16 202061e28690316876213a36432f746739
+T 7820
+K U "
+R 3 78205522
+T 7820
+K ] s 2 \ \ $ @ a m b y
+R 11 78205d73325c2440616d6279
+T 7820
+K w
+R 2 782077
+T 5c
+K < & % R \ ? * # \ \ '
+R 11 5c3c262552e287902a235c27
+T e29fa8312c32e29fa9
+K + \ \
+R 10 e29fa8312c32e29fa92b5c
+T 202061e2869031
+K @ 0 G 6 E T
+R 12 202061e2869031403047364554
+T 
+K P ' \ O t u o !
+R 8 5027e28a9274756f21
+T 5c
+K \ K q 5 <Tab> C a \ Z t M q
+R 15 5ce28cbe713520204361e28b88744d71
+T 5c
+K ` \ r X 5 N
+R 7 5c60e2869158354e
+T 5c
+K \ <BS> \ \ 8 7 { <Left> U
+R 4 5c5c3837557b
+T e29fa8312c32e29fa9
+K ^ } \ ] \ o R ' r
+R 19 e29fa8312c32e29fa95e7de28692e28a90522772
+T 
+K h ] \ \ \ ; <Left>
+R 2 685d5ce28b84
+T 
+K : <BS> _ 9 Q K { \ <Space>
+R 5 5f39514b7be280bf
+T 5c
+K \ G \ \ $ <Left>
+R 5 5cf09d94be5c24
+T 202061e2869031
+K ! \ U G s ^ O V
+R 13 202061e2869031215547735e4f56
+T 
+K \ x Y W 2 n 1 k f \ 7 <
+R 12 f09d95a95957326e316b66373c
+T 
+K L <Left> \ % B
+R 3 e28a98424c
+T 202061e2869031
+K @ [ - h P (
+R 12 202061e2869031405b2d685028
+T 5c
+K V . \
+R 3 5c562e5c
+T 7820
+K \ ` K <BS> A i
+R 5 7820cb9c4169
+T 
+K * ? \ ) > e z M \ t \
+R 12 2a3fe29fa93e657a4de288a75c
+T 202061e2869031
+K | y [ 2 J \
+R 12 202061e28690317c795b324a5c
+T e29fa8312c32e29fa9
+K \ V k \ 2 e K ) a
+R 18 e29fa8312c32e29fa9e28d926bc2a8654b2961
+T 5c
+K p
+R 1 5c70
+T e29fa8312c32e29fa9
+K n $ T a P ⍉
+R 14 e29fa8312c32e29fa96e24546150e28d89
+T 
+K s \ I \ 7 \ <Left> \ \ "
+R 6 73e28a91375c225c
+T 7820
+K V ⍉ O \ \ \ é W H \ >
+R 13 782056e28d894f5c5cc3a95748e289a5
+T e29fa8312c32e29fa9
+K 2 t | h ( \ K C l > \
+R 20 e29fa8312c32e29fa932747c6828e28cbe436c3e5c
+T 5c
+K Z . D \ S \ o L
+R 11 5c5a2e44f09d958ae28a904c
+T e29fa8312c32e29fa9
+K u
+R 9 e29fa8312c32e29fa975
+T 
+K % s \ ~ ] % \ ; z x \
+R 11 2573c2ac5d25e28b847a785c
+T e29fa8312c32e29fa9
+K 8 \ \ K \ I P 2
+R 16 e29fa8312c32e29fa9385c4be28a915032
+T e29fa8312c32e29fa9
+K \ < # L :
+R 14 e29fa8312c32e29fa9e289a4234c3a
+T 202061e2869031
+K \ n \ o <Left> * \ T \ y <Left> \
+R 12 202061e28690316e2ae28d8b5c79e28a90
+T 7820
+K + \ \ | Y ]
+R 6 78202b5c7c595d
+T 202061e2869031
+K _ $
+R 8 202061e28690315f24
+T 
+K $ ( ! ! é \ é
+R 7 24282121c3a95cc3a9
+T 
+K , [ B \ \ M \ * m \ V
+R 9 2c5b425c4de28d956de28d92
+T 
+K 0 <BS> >
+R 0 3e
+T 202061e2869031
+K \ \ é ? < B p
+R 13 202061e28690315cc3a93f3c4270
+T 
+K Y \ m \ <Tab> P
+R 6 59e289a15c2050
+T 5c
+K I \ \
+R 2 5c495c
+T 
+K d
+R 0 64
+T 7820
+K : n <Tab> l a r j
+R 9 78203a6e20206c61726a
+T 
+K = 3 <BS> <BS> \ \ w u \ S
+R 3 5c7775f09d958a
+T 5c
+K ⍉
+R 1 5ce28d89
+T 202061e2869031
+K R
+R 7 202061e286903152
+T 7820
+K \ G b r \ \
+R 8 7820f09d94be62725c
+T 
+K ( a $ S \ J K : \ \
+R 7 286124534a4b3a5c
+T 7820
+K 0 ⍉ s x \ x <Left>
+R 7 782030e28d897378f09d95a9
+T 5c
+K 3 - \ [ $ i ` \ \
+R 9 5c332de286902469605c
+T 5c
+K ) \ <Tab> N
+R 4 5c295c204e
+T e29fa8312c32e29fa9
+K \ 6 7 l
+R 12 e29fa8312c32e29fa9cb9d376c
+T e29fa8312c32e29fa9
+K \ ' 3 o
+R 13 e29fa8312c32e29fa9e286a9336f
+T 202061e2869031
+K 7 \ e g \ n q s 9 \ a
+R 16 202061e286903137e2888a676e717339e28d89
+T 202061e2869031
+K k v W + B \ \
+R 12 202061e28690316b76572b425c
+T 
+K \ \ N \ : h I \ x R
+R 10 5c4ec2b76849f09d95a952
+T 5c
+K m e \ \ m V \ H é i '
+R 11 5c6d655c6d56c2abc3a96927
+T 7820
+K ] c \ { q \ v Z \
+R 12 78205d63e28aa371e288a85a5c
+T 7820
+K P 5
+R 3 78205035
+T 202061e2869031
+K J \ 2 p * \ \ C \ , K
+R 17 202061e28690314ac2a8702a5c43e288be4b
+T 7820
+K k t <BS> \ \ s E z
+R 6 78206b5c73457a
+T e29fa8312c32e29fa9
+K : \ z u \ C
+R 14 e29fa8312c32e29fa93ae2a58a7543
+T 202061e2869031
+K \ 6 < Y \ d } _ p \ d y
+R 20 202061e2869031cb9d3c59e286957d5f70e2869579
+T 
+K | g Z k D \ 3 "
+R 8 7c675a6b44e281bc22
+T 202061e2869031
+K ⍉ 3 & ( F
+R 13 202061e2869031e28d8933262846
+T 5c
+K a
+R 1 5c61
+T e29fa8312c32e29fa9
+K z \ \ > ] \ M \ 0 G 8 !
+R 21 e29fa8312c32e29fa97a5c3e5de289a2e280a2473821
+T 5c
+K \ H j \ K \ S \ <Space> F & \
+R 16 5cc2ab6ae28cbef09d958ae280bf46265c
+T 
+K \ ^ f 6 \ . E G k
+R 10 e28e8a6636e2898d45476b
+T 7820
+K J m \ d <Space> u ^ P & ;
+R 12 78204a6de2869520755e50263b
+T e29fa8312c32e29fa9
+K p
+R 9 e29fa8312c32e29fa970
+T 7820
+K H ` \ f \ 1
+R 8 78204860f09d9597cb98
+T e29fa8312c32e29fa9
+K \ \ = |
+R 11 e29fa8312c32e29fa95c3d7c
+T 202061e2869031
+K ⍉
+R 7 202061e2869031e28d89
+T 5c
+K \
+R 1 5c5c
+T e29fa8312c32e29fa9
+K O Q \ B
+R 11 e29fa8312c32e29fa94f51e28c88
+T 5c
+K d u
+R 2 5c6475
+T 202061e2869031
+K y r
+R 8 202061e28690317972
+T 
+K D 4
+R 1 4434
+T e29fa8312c32e29fa9
+K n ; ' <BS> z t U q
+R 14 e29fa8312c32e29fa96e3b7a745571
+T 5c
+K ( x \ \ <Space> =
+R 5 5c28785c203d
+T e29fa8312c32e29fa9
+K c P , w D ]
+R 14 e29fa8312c32e29fa963502c77445d
+T e29fa8312c32e29fa9
+K j
+R 9 e29fa8312c32e29fa96a
+T 5c
+K ~ c ~ \ 1 / s F \ G
+R 9 5c7e637ecb982f7346f09d94be
+T 7820
+K 2 \ 5 \ 3 ^ X d \ A 0 /
+R 15 782032c2b4e281bc5e5864e28696302f
+T 
+K \ g L A @
+R 6 f09d95984c4140
+T e29fa8312c32e29fa9
+K s S [ \ } S <BS> x x , $
+R 18 e29fa8312c32e29fa973535be28aa278782c24
+T 202061e2869031
+K v 5 \
+R 9 202061e286903176355c
+T 202061e2869031
+K 3 5 j
+R 9 202061e286903133356a
+T 5c
+K L U z V x V x 0 } + O O
+R 12 5c4c557a56785678307d2b4f4f
+T 202061e2869031
+K \ z < \ h N
+R 14 202061e2869031e2a58a3ce28ab84e
+T 
+K D 8 <BS> \ f = \
+R 6 44f09d95973d5c
+T 7820
+K 0 I
+R 3 78203049
+T 7820
+K f y 7 p \ [ \ j
+R 9 782066793770e28690e28898
+T 7820
+K \ C F T 3
+R 5 782043465433
+T 5c
+K \ \ G C l # F F _ r
+R 9 5c5c47436c2346465f72
+T 7820
+K [ ]
+R 3 78205b5d
+T 202061e2869031
+K \ M h ~ e B e
+R 14 202061e2869031e289a2687e654265
+T 202061e2869031
+K - J \ w
+R 9 202061e28690312d4af09d95a8
+T 5c
+K $ D V e k A Q
+R 7 5c244456656b4151
+T 7820
+K t 5
+R 3 78207435
+T 5c
+K A P _ \ F
+R 4 5c41505ff09d94bd
+T e29fa8312c32e29fa9
+K ` l c C u ] ^ \ z * C m
+R 21 e29fa8312c32e29fa9606c6343755d5ee2a58a2a436d
+T 202061e2869031
+K <Space> & o
+R 9 202061e286903120266f
+T 7820
+K \ \ \ K \ &
+R 6 78205ce28cbee28d8e
+T 202061e2869031
+K ; w X \ 0
+R 10 202061e28690313b7758e280a2
+T 
+K \ \ 5 { <Tab> \ n z
+R 5 5c357b206e7a
+T 5c
+K & B 7 [ \
+R 5 5c2642375b5c
+T 7820
+K R \ 4
+R 3 782052e28c9c
+T 7820
+K p \
+R 3 7820705c
+T e29fa8312c32e29fa9
+K a + i ` D ⍉ g k @ n
+R 20 e29fa8312c32e29fa9612b696044e28d89676b406e
+T e29fa8312c32e29fa9
+K ( 2
+R 10 e29fa8312c32e29fa92832
+T 202061e2869031
+K \ , . S \ <
+R 12 202061e2869031e288be2e53e289a4
+T 7820
+K 4 w = e c y >
+R 8 782034773d6563793e
+T e29fa8312c32e29fa9
+K \ q 1 ⍉ ,
+R 16 e29fa8312c32e29fa9e28cbd31e28d892c
+T e29fa8312c32e29fa9
+K : z $ r z
+R 13 e29fa8312c32e29fa93a7a24727a
+T 
+K ) \ M \ ( M 0
+R 8 29e289a2e29fa84d30
+T 
+K N * ? \ ⍉ 2
+R 7 4e2a3f5ce28d8932
+T 
+K w \ \ 1 / l
+R 4 775c312f6c
+T 7820
+K ] v
+R 3 78205d76
+T 202061e2869031
+K 4 : \ e < ! k W <Right> \
+R 16 202061e2869031343ae2888a3c216b575c
+T 7820
+K Y \ " H
+R 5 782059cb9948
+T 5c
+K b \ V X F <Right> ^
+R 7 5c62e28d9258465e
+T 7820
+K \ \ \ P ] t T d \ \ E <BS>
+R 10 78205ce28db35d7454645c
+T e29fa8312c32e29fa9
+K i \ \ ( o 5 9 _ L +
+R 17 e29fa8312c32e29fa9695c286f35395f4c2b
+T 202061e2869031
+K \ E b p <Left> * U X M < i x
+R 17 202061e2869031e28db7622a55584d3c697870
+T 7820
+K \ n $ V & u
+R 6 78206e24562675
+T 5c
+K \ D ` r ' \ / t \ : ,
+R 11 5c44607227e289a074c2b72c
+T 7820
+K 3 i 7 + l 2 y \ . l E
+R 13 78203369372b6c3279e2898d6c45
+T 7820
+K _ | ( ) X
+R 6 78205f7c282958
+T e29fa8312c32e29fa9
+K <Space> 6 \ ~ e , D N ~ Z
+R 18 e29fa8312c32e29fa92036c2ac652c444e7e5a
+T 202061e2869031
+K q \ \ \ \
+R 9 202061e2869031715c5c
+T e29fa8312c32e29fa9
+K M E 4 = # y \ \ Q L <Space> C
+R 19 e29fa8312c32e29fa94d45343d23795c514c2043
+T e29fa8312c32e29fa9
+K U <Tab> F V G \ ! G
+R 18 e29fa8312c32e29fa9552020465647e28e8947
+T 5c
+K <Space> / : 3 9 9 <Right> \
+R 7 5c202f3a3339395c
+T e29fa8312c32e29fa9
+K / c N \ R \ S - y $ z
+R 23 e29fa8312c32e29fa92f634ef09d95a3f09d958a2d79247a
+T 
+K [ 7 \ c a \ \
+R 6 5b37e28693615c
+T 202061e2869031
+K \ 8
+R 7 202061e2869031e2889e
+T 7820
+K R 8 y \ i / \ \
+R 9 7820523879e28a8f2f5c
+T 7820
+K q \ = h \ < { \ ⍉ ⍉ b
+R 17 782071c39768e289a47b5ce28d89e28d8962
+T 5c
+K [ f c r 7
+R 5 5c5b66637237
+T 202061e2869031
+K T i <Tab> u U . B V
+R 14 202061e286903154692075552e4256
+T 5c
+K z
+R 1 5c7a
+T 7820
+K U \ ) \ \
+R 6 782055e29fa95c
+T 
+K \ <Space> / <Tab> \ d \ K \ \ s <Left>
+R 12 e280bf2f2020e28695e28cbe5c73
+T 7820
+K v E V 5 K
+R 6 7820764556354b
+T 5c
+K L
+R 1 5c4c
+T 202061e2869031
+K e <Right> 2 \ T
+R 9 202061e28690316532e28d8b
+T 
+K k d 3 \
+R 3 6b64335c
+T 7820
+K = O U u \ > \ ; \
+R 12 78203d4f5575e289a5e28b845c
+T 5c
+K !
+R 1 5c21
+T 7820
+K \ z c ~ \ b \
+R 10 7820e2a58a637ee28c8a5c
+T 7820
+K \ } 0 T $ W `
+R 9 7820e28aa23054245760
+T 202061e2869031
+K K [ > x ~ B 9
+R 13 202061e28690314b5b3e787e4239
+T 202061e2869031
+K \ ' < ]
+R 11 202061e2869031e286a93c5d
+T 7820
+K q \
+R 3 7820715c
+T 7820
+K [ 1
+R 3 78205b31
+T 
+K D \ F o \ 6 _ - \
+R 10 44f09d94bd6fcb9d5f2d5c
+T 5c
+K w \ f <Space> { é S \ ~ $
+R 13 5c77f09d9597207bc3a953c2ac24
+T 
+K h i v \ B S T 5 Y \ \ u
+R 11 686976e28c88535435595c75
+T 202061e2869031
+K 9 l \ r m m \
+R 14 202061e2869031396ce286916d6d5c
+T 202061e2869031
+K \ \ = * D ! ] j \ \ t
+R 15 202061e28690315c3d2a44215d6a5c74
+T 202061e2869031
+K \ \ k K t \ \ W C Z $ =
+R 16 202061e28690315c6b4b745c57435a243d
+T 7820
+K ] O
+R 3 78205d4f
+T 202061e2869031
+K F k \ x t <BS> 2 \ z D
+R 17 202061e2869031466bf09d95a932e2a58a44
+T 
+K b \ J \ \ 0 m \ \ `
+R 6 624a5c306d5c60
+T e29fa8312c32e29fa9
+K \ A U p \ \ S \ S
+R 16 e29fa8312c32e29fa9e2869655705c53f09d958a
+T 5c
+K $ 7 < \
+R 4 5c24373c5c
+T e29fa8312c32e29fa9
+K f z f u & j
+R 14 e29fa8312c32e29fa9667a6675266a

@@ -20,6 +20,7 @@
 #include "loop.h"
 #include "lsp.h"
 #include "remote.h"
+#include "repl.h"
 #include "shada.h"
 #include "syntax.h"
 #include "tools.h"
@@ -265,6 +266,7 @@ out:
 	remote_stop();   /* before b->close reads messages */
 	git_free();
 	bridge_free();
+	repl_free();
 	b->close();
 	for (int i = 0; i < nfr; i++) grid_free(&fr[i].g), grid_free(&fr[i].shown);
 	/* core_free would remove the journals as after a clean exit */
