@@ -1,0 +1,34 @@
+caught  core: a file opened after start-up is not watched (test_core_contract): tests/test_core_contract.c:427: CHECK(e.buf->changed) failed
+caught  core: buf_load watches no file, so an outside change while idle goes unseen (watch.py) (test TESTS=shada): watch: a file given at start, changed outside while idle: the next edit does NOT warn W11
+caught  core: buf_load watches the shared fd again for every file (test_core_contract): tests/test_core_contract.c:448: CHECK(!pipe(pp) && !loop_watch(pp[0], NULL, NULL)) failed
+caught  core: a new watch drains the shared fd before the other files look (review of PR 206, R6): tests/test_core_contract.c:437: CHECK(!core_edit_file(&e, many, 0) && wb->changed) failed
+caught  core: a NULL path keeps the watch: tests/test_tools_oilbuf.c:190: CHECK(top->watch < 0 && text_len(top->text) == len && !core_buf_enter(&e, top))
+caught  file: watch on the file, not its directory: tests/test_file_save.c:393: CHECK(poll(&pf, 1, 1000) == 1 && file_watch_read(fd, path, &id) == 0) failed
+caught  core wiring: no look after adding the watch (review of PR 16, 9): tests/test_file_core.c:225: CHECK(strstr(e.msg, "W11")) failed
+NOT CAUGHT  file: a directory's own watch is on its parent (test TESTS=tools_oilbuf)
+caught  core: the watch's fd never reaches the file manager: tests/test_tools_oilbuf.c:86: CHECK(!strcmp(e.buf->path, url) && core_lines(&e) == 4 && !core_modified(e.buf))
+caught  text: text_has compares only its first 256 bytes: tests/test_text.c:62: CHECK(!text_has(t, 0, big, sizeof big)) failed
+caught  text: text_has holds an empty range past the end: tests/test_text.c:27: CHECK(text_has(t, p, b, n) && !text_has(t, p, model + p, mn - p + 1) && !text_has(t, mn 
+caught  oil: a relisted name gets a new id: tests/test_tools_oil.c:241: CHECK(cases > 0 && !bad) failed
+caught  oil: a directory changed outside not shown again (watch_for_changes): tests/test_tools_oilbuf.c:86: CHECK(!strcmp(e.buf->path, url) && core_lines(&e) == 4 && !core_modified(e.buf))
+caught  oil: no watch on a directory's buffer: tests/test_tools_oilbuf.c:192: CHECK(top->watch >= 0 && text_len(top->text) < len && find("aab") < 0) failed
+caught  oil: the watch reads only the current buffer again: tests/test_tools_oilbuf.c:207: CHECK(text_len(top->text) > len && ow->line == ol && find("late") == (long)e.wi
+caught  oil: the watch drops a changed buffer's edits: tests/test_tools_oilbuf.c:216: CHECK(find("aaa") < 0 && !strcmp(line(core_lines(&e) - 1), "edit") && core_modi
+caught  oil: the watch keeps the cursor's line, not its entry: tests/test_tools_oilbuf.c:170: CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win
+caught  oil: a listing the watch finds the same filled again: tests/test_tools_oilbuf.c:178: CHECK(core_modified(top)) failed
+caught  picker: the walk lists hidden files: tests/test_tools_pick.c:229: CHECK(drawn("40003/40003")) failed
+caught  picker: the walk stops after its first step: tests/test_tools_pick.c:229: CHECK(drawn("40003/40003")) failed
+caught  picker: the walk leaves links out: tests/test_tools_pick.c:229: CHECK(drawn("40003/40003")) failed
+caught  picker: the walk stays in the top folder: tests/test_tools_pick.c:229: CHECK(drawn("40003/40003")) failed
+caught  picker: no walk without a finder: tests/test_tools_pick.c:229: CHECK(drawn("40003/40003")) failed
+caught  oil: the watch puts the cursor at the name's start, not its column (review of PR 206): tests/test_tools_oilbuf.c:170: CHECK(find("aaa") >= 0 && find("aaa") < (long)e.win->line && !strcmp(line(e.win
+caught  oil: a hidden buffer keeps its watch (oil_dirty): tests/test_tools_oilbuf.c:190: CHECK(top->watch < 0 && text_len(top->text) == len && !core_buf_enter(&e, top))
+caught  oil: a buffer shown again not watched again: tests/test_tools_oilbuf.c:192: CHECK(top->watch >= 0 && text_len(top->text) < len && find("aab") < 0) failed
+caught  oil: a listed name not found again, so it gets a new id: tests/test_tools_oil.c:241: CHECK(cases > 0 && !bad) failed
+caught  oil: the directory's ids searched unsorted: tests/test_tools_oil.c:241: CHECK(cases > 0 && !bad) failed
+caught  picker: the walk goes past its 64 folders: src/tools/oil.c:362:53: runtime error: index 64 out of bounds for type '<unknown> [64]'
+caught  picker: the walk's path past PATH_MAX: ==18439==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x522000008d10 at pc 0x7f3dabafb303 bp 0x7ff
+caught  picker: a walk step after the picker closed: src/tools/oil.c:350:10: runtime error: member access within null pointer of type 'struct OilWalk'
+caught  oil: shown, never read: :e lists nothing new: tests/test_tools_oilbuf.c:158: CHECK(find("late") >= 0 && !core_modified(e.buf)) failed
+caught  oil: the watch takes the cursor's entry from the current window for another buffer (review of PR 206, R11): tests/test_tools_oilbuf.c:207: CHECK(text_len(top->text) > len && ow->line == ol && find("late") == (long)e.wi
+caught  picker: the walk follows links into folders (review of PR 206, R10): 

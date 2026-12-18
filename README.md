@@ -3,6 +3,7 @@
 A native text editor for one person, Davy. The design, its evidence and its build plan are in [`design/`](design/README.md); the rules every agent follows are in [`CLAUDE.md`](CLAUDE.md).
 
 Build and run: `make && ./homeros FILE` (without FILE it opens on the start screen; `-t` runs it in the terminal).
+On NixOS: `nix develop -c homeros-make && ./homeros FILE` (`flake.nix`; CI's `flake` job builds it on every pull request).
 
 ## Status on main
 
@@ -25,19 +26,20 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
 | 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
 | 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
-| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
-| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process); Lean's goals are paused with Lean |
-| 14. Infoview bridge | `src/infoview` | paused | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138); paused with Lean |
+| 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, BQN, Org and Zig |
+| 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process) |
+| 14. Infoview bridge | `src/infoview` | built | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138) |
 | 15. Daily tools | `src/tools` | partial | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list |
 | 16. Org | `src/org` | paused | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export |
 | 17. Git (magit) | `src/git` | built | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs |
 | 18. SQL formatting and checking | `src/sqlfmt` | built | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i |
-| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion |
+| 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction; Db2 for i runs no queries |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object; Db2 for i runs no queries |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet; for C#, the Portable PDB reader (no engine yet) |
-| 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
+| 24. Racket | `src/racket` `src/repl` | paused | colours, indent, DrRacket's Run with interactions; the session mechanism BQN's shares |
+| 25. BQN | `src/bqn` | partial | F5 runs the file in CBQN's REPL, its session below |
 <!-- status:end -->
 
 ### Languages
@@ -45,16 +47,17 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 <!-- status:languages -->
 | Language | State | On main |
 |---|---|---|
-| SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; no statement motions or K object info (F3.9) |
+| SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9) |
 | C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
-| Lean | paused | colours, Lean's server with goals, the infoview (P14); no abbreviations or local leader keys |
+| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
 | Racket | paused | P24 |
 | Zig | paused | colours, folds, zig fmt on every :w, in-process |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
-| C# | built | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.7) |
+| C# | built | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.8) |
 | Rust | built | colours, folds, rust-analyzer |
+| BQN | partial | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode, F5 and its session in CBQN (P25), K's glyph help and SPC i g's picker; no F5 on Visual lines yet (F5.7) |
 | Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->
 

@@ -1,0 +1,16 @@
+rv1: K after a plan run still explains~test TESTS=sql_editor~~src/sql/sql.c~s->text.n = 0, s->base = a, s->plan = 0;~s->text.n = 0, s->base = a;
+rv2: K starts a run over a running one~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;~	int oom = 0;
+rv3: K's name stops at an underscore~test TESTS=sql_editor~~src/sql/sql.c~ || t[k] == '_' || t[k] == '#' ||~ || t[k] == '#' ||
+rv4: K's name stops at a # or $~test TESTS=sql_editor~~src/sql/sql.c~ || t[k] == '#' || t[k] == '$' || (unsigned char)t[k] >= 0x80)) k++;~ || (unsigned char)t[k] >= 0x80)) k++;
+rv5: K's name stops at a byte past ASCII~test TESTS=sql_editor~~src/sql/sql.c~ || t[k] == '$' || (unsigned char)t[k] >= 0x80)) k++;~ || t[k] == '$')) k++;
+rv6: K's name without its double quotes~test TESTS=sql_editor~~src/sql/sql.c~const char *q = t[k] == '[' || t[k] == '"' ?~const char *q = t[k] == '[' ?
+rv7: PostgreSQL's dropped and system columns listed~test TESTS=sql_editor~~src/sql/sql.c~ and a.attnum > 0 and not a.attisdropped order by a.attnum~ order by a.attnum
+rv8: PostgreSQL's indexes of another relation~test TESTS=sql_editor~~src/sql/sql.c~from pg_index where indrelid = '\1'::regclass~from pg_index where indrelid = 0
+rv9: PostgreSQL's constraints of another relation~test TESTS=sql_editor~~src/sql/sql.c~from pg_constraint where conrelid = '\1'::regclass~from pg_constraint where conrelid = 0
+rv10: K taken in a buffer that is not SQL~test TESTS=sql_editor~~src/sql/sql.c~return e->mode == MODE_NORMAL && is_sql(e->buf) && ((s = s ? s~return e->mode == MODE_NORMAL && ((s = s ? s
+rv11: K's error stands at the buffer's start~test TESTS=sql_editor~~src/sql/sql.c~*q = (SqlBatch){ .a = a, .z = a + s->text.n,~*q = (SqlBatch){ .a = 0, .z = s->text.n,
+rv12: K with no name under the cursor runs anyway~test TESTS=sql_editor~~src/sql/sql.c~else if (!t || !name_at(t, n, e->win->col, &a, &z)) return core_msg(e, "sql: K describes the name under the cursor"), -1;~else if (!t || !name_at(t, n, e->win->col, &a, &z)) a = z = 0;
+rv13: K's PostgreSQL columns unordered~test TESTS=sql_editor~~src/sql/sql.c~ and not a.attisdropped order by a.attnum;~ and not a.attisdropped order by a.attname desc;
+rv14: K's PostgreSQL nullable swapped~test TESTS=sql_editor~~src/sql/sql.c~case when a.attnotnull then 'no' else 'yes' end~case when a.attnotnull then 'yes' else 'no' end
+rv15: K's PostgreSQL default dropped~test TESTS=sql_editor~~src/sql/sql.c~pg_get_expr(d.adbin, d.adrelid) as \"Default\"~null as \"Default\"
+rv16: K's name ends at its first dot's word, the line's later name taken for the cursor before it~test TESTS=sql_editor~~src/sql/sql.c~if (j > i && col < j && col >= i) return~if (j > i && col < j) return

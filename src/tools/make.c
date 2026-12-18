@@ -42,10 +42,19 @@ static Buf *buf(void)
 	return b && !b->full ? b : NULL;
 }
 
+/* the list's windows follow its end into view, as my-nvim's :make window
+   (update_topline() after nvim_win_set_cursor); core_update looks at the
+   current window's view, so each is current for it.  Not in core_buf_append:
+   SQL's results, which also append, stay at their top (SSMS) */
 static void put(const char *s, size_t n)
 {
-	Buf *b = buf();
-	if (b) core_buf_append(M.e, b, s, n);
+	Buf *b = buf(), *ob = M.e->buf;
+	Win *ow = M.e->win;
+	if (!b) return;
+	core_buf_append(M.e, b, s, n);
+	for (Win *w = M.e->wins; w; w = w->next)
+		if (w->buf == b) M.e->buf = b, M.e->win = w, core_update(M.e);
+	M.e->buf = ob, M.e->win = ow;
 }
 
 /* An entry of the list: file, line and column from 1, message of n bytes,

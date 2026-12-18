@@ -1,0 +1,10 @@
+# requirements (design/FEATURES.md): F5.6
+$ printf '#lang racket/base\n(displayln 1)\n' > a.rkt
+start a.rkt
+see NORMAL
+keys <F5>
+see >
+keys <C-w>jGA(let l () (l))<CR>
+see (l))
+keys <Esc>:q!<CR>:q!<CR>
+end

@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F5.7
+# requirements (design/FEATURES.md): F5.8
 # Build, fix and run a C# program as in Visual Studio (Davy, 2026-12-12:
 # "visual studio is again the benchmark"): SPC m m builds the solution with
 # the dotnet CLI, its error is the quickfix list, ]q goes to it, and SPC m r

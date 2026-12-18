@@ -1,0 +1,10 @@
+# requirements (design/FEATURES.md): F5.7
+$ printf 'a←1\n' > a.bqn
+start a.bqn
+see NORMAL
+keys <F5>
+see 1
+keys <C-w>jGA{𝕩+1}⍟1e12 0<CR>
+see 1e12
+keys <Esc>:q!<CR>:q!<CR>
+end

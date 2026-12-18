@@ -233,7 +233,7 @@ make: SPC c c with words added runs in the editor's directory~test TESTS=tools_c
 cmake: any :CMake during a run's build takes its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;~	snprintf(args, sizeof args, "%s", rest), debugs = d;
 term: Ctrl+. never brings the program's pane back~test TESTS=tools_cmake~~src/tools/term.c~		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;~		int to = T.open < 0 ? 0 : -1;
 term: a second run leaves the first program running~test TESTS=tools_cmake~~src/tools/term.c~	if (T.p[1].id >= 0) proc_kill(T.p[1].id);¶~
-cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, NULL, single); }
+cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ net = 0; exec(e, NULL, single); }
 cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs = 0;
 cmake: :CMake debug's arguments not passed to the debugger~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addf(&c, " %s", args);¶~
 cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || key == 'r') && e->buf->path) {
