@@ -249,3 +249,13 @@ cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake
 cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 oil: a fill runs the watch loop, so a first look renders inside another (stack)~stack~~src/tools/oil.c~	if (e->buf == b) constrain(e);~	if (e->buf == b) tools_moved(e);
+tools: a :Connect heading hidden by a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;~if (P.what == PICK_SQL && i->buf == -1) return i->score = 1;
+tools: a database Tab did not list shown only to a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;~if (P.what == PICK_SQL && i->buf == -3 && !P.plen) return i->score = 0;
+tools: the cursor steps over a :Connect heading (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~P.it[P.shown[P.sel]].buf == -1;) P.sel~P.it[P.shown[P.sel]].buf == -9;) P.sel
+tools: :Connect items with their detail and face (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!add(n, strlen(n), NULL, 0, 0, 0, f, 0)~!add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
+tools: Tab in :Connect (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~case '\t':~case 0x10fffe:
+tools: Tab relists (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (!sql_expand(e, t)) relist();~if (!sql_expand(e, t) && 0) relist();
+tools: relist keeps the cursor's item (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) (void)k;
+tools: an open :Connect picker relisted, not reopened (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }~if (what == PICK_SQL && P.open && P.what == what && 0) { relist(); return 0; }
+tools: the :Connect list the whole box (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL) { *list = *pv = *outer; return; }~if (0) { *list = *pv = *outer; return; }
+tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);~(void)d;
