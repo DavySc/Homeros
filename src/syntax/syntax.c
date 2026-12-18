@@ -1309,8 +1309,8 @@ static size_t oil_id(const Text *t, size_t l)
 }
 
 /* the SQL connections file's pass=, as sql.c reads it (the first after a
-   blank, to the line's end): its first two characters and the rest drawn
-   as three dots at most, so a shoulder sees neither the password nor its
+   blank, to the line's end): a dot for each of its first two characters
+   and one for the rest, so a shoulder sees neither the password nor its
    length past two */
 static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
 {
