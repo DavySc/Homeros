@@ -315,7 +315,6 @@ static void put(Sess *s, const char *p, size_t n)
 
 static void putz(Sess *s, const char *z) { put(s, z, strlen(z)); }
 
-/* a line of the client's own (net.err, out of memory) as an error */
 /* passwords typed at the prompt a line without pass= asks for (SSMS's
    Connect dialog), by line name, for this run only: never written (the
    Connect design, Davy 2026-12-18); a failed login forgets its own */
@@ -328,20 +327,28 @@ static int kept(const char *name, size_t n)   /* the line named by name's first 
 	return -1;
 }
 
+/* a line of the client's own (net.err, out of memory) as an error */
 static void fail(Sess *s, const char *m) { putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }
 
+/* name's login failed with m: the fix m names, "" none (the Connect
+   design, Davy 2026-12-18: errors that say what to change); a typed
+   password forgotten, asked again at the next :Connect */
+static const char *fix(const char *name, const char *m)
+{
+	int k = kept(name, strcspn(name, "/"));
+	if (k >= 0) memset(&keep[k], 0, sizeof keep[k]);
+	return strstr(m, "certificate verify failed") ? "Its certificate is not trusted: add trust to its line (:Connect, Edit connections)."
+		: strstr(m, "unknown host") ? "Check the host on its line (:Connect, Edit connections) and the network."
+		: strstr(m, "Login failed") || strstr(m, "password authentication failed") ? "Check the user and pass= on its line (:Connect, Edit connections)." : "";
+}
+
 /* s's connection lost with its error; one that never logged in also
-   gets the fix its error names, under it (the Connect design, Davy
-   2026-12-18: errors that say what to change) */
+   gets its fix, under it */
 static void lost(Sess *s, int login)
 {
-	const char *m = db_net(&s->db)->err;
-	int k = kept(s->spec.name, strcspn(s->spec.name, "/"));
-	if (login && k >= 0) memset(&keep[k], 0, sizeof keep[k]);   /* asked again at the next :Connect */
+	const char *m = db_net(&s->db)->err, *f = login ? fix(s->spec.name, m) : "";
 	fail(s, m);
-	if (login) putz(s, strstr(m, "certificate verify failed") ? "Its certificate is not trusted: add trust to its line (:Connect, Edit connections).\n"
-		: strstr(m, "unknown host") ? "Check the host on its line (:Connect, Edit connections) and the network.\n"
-		: strstr(m, "Login failed") || strstr(m, "password authentication failed") ? "Check the user and pass= on its line (:Connect, Edit connections).\n" : "");
+	if (*f) putz(s, f), putz(s, "\n");
 }
 
 static void finish(void);
@@ -785,8 +792,8 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				memcpy(o->pass, pass, sizeof pass);
 				int kp = kept(a[0], strlen(a[0]));
 				if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-") && kp < 0) { snprintf(asking, sizeof asking, "%s", want); core_msg(E, "sql: %s has no pass=", o->name); return -1; }   /* user "-": the Windows login */
-				if (kp >= 0 && !*o->pass) snprintf(o->pass, sizeof o->pass, "%s", keep[kp].pass);
 				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }
+				if (kp >= 0 && !*o->pass) snprintf(o->pass, sizeof o->pass, "%s", keep[kp].pass);   /* typed, never in the file: its mode no matter */
 				return 0;
 			}
 		}
@@ -847,21 +854,28 @@ static Cat *cat(const char *name, int make)
 
 /* a server alone just picked: its databases, when read, open the picker
    again, unless a key reached sql_key since (any key but those the
-   terminal takes) or the terminal is open (SqlCat.tla's Pick) */
+   terminal takes), another :Connect (a password prompt's keys never
+   reach sql_key), or the terminal is open
+   (SqlCat.tla's Pick); one that failed opens it with its error and fix,
+   as the Connect design draws it */
 static char pickfor[NAME];
 static int pickuse;   /* pickfor's read was :Use's: its list opens, not the picker */
-
+static int uselist(Editor *e, const char *nm);
 
 static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 {
 	int mine = st && !strcmp(pickfor, c->name);
-	if (mine && st < 0) core_msg(E, "sql: %s: %s", c->name, db_net(&c->db)->err);   /* before the close clears it */
+	char m[NAME + 1200] = "";   /* core_msg cuts it to the line */
+	const char *err = db_net(&c->db)->err;   /* before the close clears it */
+	const char *f = mine && st < 0 && c->st == 1 ? fix(c->name, err) : "";   /* its login's */
+	if (mine && st < 0) snprintf(m, sizeof m, "sql: %s: %s%s%s", c->name, err, *f ? " " : "", f);
 	if (c->fd >= 0) loop_unwatch(c->fd);
 	if (c->st == 1 || c->st == 3) db_close(&c->db);
 	c->fd = -1, c->st = st;
 	if (st != 2) c->cols.n = c->tabs.n = 0;
 	if (mine) *pickfor = 0;
-	if (mine && st > 0 && !tools_term()) pickuse ? sql_use(E, "") : tools_pick(E, PICK_SQL), core_changed = 1;
+	if (mine && (st > 0 || !pickuse) && !tools_term()) pickuse ? uselist(E, c->name) : tools_pick(E, PICK_SQL), core_changed = 1;
+	if (*m) core_msg(E, "%s", m);
 }
 
 static void catwake(void *ctx, int fd)
@@ -1293,10 +1307,18 @@ int sql_results(Editor *e)
 /* the dialect of connection c (sql_dialect) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
 
+/* the length of full's folder with its last separator, 0 none */
+static size_t dirlen(const char *full)
+{
+	size_t dn = full ? strlen(full) : 0;
+	while (dn && !sep(full[dn - 1])) dn--;
+	return dn;
+}
+
 /* The picker's own items after the connections: server management in the
    editor, the connections file still the one truth (Davy, 2026-12-06).
    A name in the file has no space, so none of these is one. */
-static const char EDIT[] = "Edit connections", SAVE[] = " as a connection", FOR[] = " for ";
+static const char EDIT[] = "Edit connections", SAVE[] = " as a connection", FOR[] = " for this folder";
 
 /* name is one of the picker's own items: done (0 ok, -1 msg set), else 1.
    Edit opens the file (made first, owner-only, with the README's format
@@ -1307,11 +1329,11 @@ static int own(const char *name)
 {
 	char f[4096], l[4096 + NAME + 32] = "";
 	size_t n = strlen(name), sn = sizeof SAVE - 1;
-	const char *fo = strstr(name, FOR);
+	size_t fn = sizeof FOR - 1, dn = dirlen(E->buf->full);
 	if (n > 5 + sn && !strncmp(name, "Save ", 5) && !strcmp(name + n - sn, SAVE)) {
 		const char *h = known(name + 5, n - 5 - sn);
 		snprintf(l, sizeof l, "%.*s mssql %.*s - -%s\n", (int)(n - 5 - sn), name + 5, (int)(n - 5 - sn), name + 5, h && *h == 'T' ? " trust" : "");
-	} else if (!strncmp(name, "Use ", 4) && fo) snprintf(l, sizeof l, "dir %s %.*s\n", fo + sizeof FOR - 1, (int)(fo - name - 4), name + 4);
+	} else if (n > 4 + fn && !strncmp(name, "Use ", 4) && !strcmp(name + n - fn, FOR) && dn > 1) snprintf(l, sizeof l, "dir %.*s %.*s\n", (int)(dn - 1), E->buf->full, (int)(n - 4 - fn), name + 4);
 	else if (strcmp(name, EDIT)) return 1;
 	file_stdpath(f, sizeof f, 2, "/sql");
 	FILE *fp = fopen(f, "r");
@@ -1384,7 +1406,7 @@ static const char *unmark(const char *name, char nm[NAME])
 
 int sql_connect(Editor *e, const char *name)
 {
-	E = e;
+	E = e, *pickfor = 0;
 	Sess *s = sess(e->buf->nr, name && *name);
 	if (!name || !*name) return tools_pick(e, PICK_SQL);
 	if (held(s)) return -1;
@@ -1583,6 +1605,16 @@ static void usedb(Editor *e, int i)
 	if (b) sql_use(e, b);
 }
 
+/* :Use's list of server nm's read databases; 1 none read */
+static int uselist(Editor *e, const char *nm)
+{
+	const Cat *k = dbs(nm, strlen(nm));
+	const char *v[512];
+	int n = 0;
+	for (const char *b; n < 512 && (b = dbat(k, (size_t)n));) v[n++] = b;
+	return k ? tools_select(e, nm, v, n, usedb) : 1;
+}
+
 int sql_use(Editor *e, const char *db)
 {
 	E = e;
@@ -1592,11 +1624,8 @@ int sql_use(Editor *e, const char *db)
 	size_t sn = strcspn(s->spec.name, "/");
 	snprintf(nm, sizeof nm, "%.*s%s%s", (int)sn, s->spec.name, *db ? "/" : "", db);
 	if (*db) return sql_connect(e, nm);
-	const Cat *k = dbs(nm, sn);
-	const char *v[512];
-	int n = 0;
-	for (const char *b; n < 512 && (b = dbat(k, (size_t)n));) v[n++] = b;
-	if (k) return tools_select(e, nm, v, n, usedb);
+	int r = uselist(e, nm);
+	if (r < 1) return r;
 	Spec c;
 	if (named(nm, &c)) return -1;
 	snprintf(pickfor, sizeof pickfor, "%s", nm), pickuse = 1, catread(&c);
@@ -1612,6 +1641,7 @@ int sql_expand(Editor *e, const char *name)
 	E = e;
 	char nm[NAME];
 	unmark(name, nm), nm[strcspn(nm, "/")] = 0;
+	if (strchr(nm, ' ')) return -1;   /* Edit, Save, Use: no server's (a name has no space) */
 	snprintf(wide, sizeof wide, "%s", nm);
 	Cat *k = cat(nm, 0);
 	Spec c;
@@ -1657,18 +1687,15 @@ const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 			size_t j = 0, all = !strcmp(wide, nm) ? (size_t)-1 : 3;   /* three shown, all once Tab asked or a prompt typed */
 			for (const char *b; (b = dbat(k, j)); j++)
 				if (snprintf(d, sizeof d, "%s/%.512s", nm, b), item(j < all ? '0' : 'x', d, "")) return NULL;
-			if (j > all && (snprintf(d, sizeof d, "%zu more (Tab)", j - all), item('h', d, ""))) return NULL;
+			if (j > all && (snprintf(d, sizeof d, "     \xe2\x94\x94 %zu more (Tab)", j - all), item('h', d, ""))) return NULL;   /* under the databases (a heading's drawn at the edge) */
 		}
 		for (int save = 0; save < 2; save++)   /* the hosts no line names, then Save for each */
 			for (const char *h = hosts.s, *hz = h + hosts.n; h < hz; h += strlen(h) + 1)
 				if (!line_of(&names, h + 1, strlen(h + 1)) && (save ? str_addf(&items, "0Save %s%s", h + 1, SAVE) || str_add(&items, "\0", 2) : item('0', h + 1, version(h + 1)))) return NULL;
 		Sess *s = sess(e->buf->nr, 0);   /* a connection :Connect set that the folder's is not */
-		const char *full = e->buf->full;
-		size_t dn = full ? strlen(full) : 0;
-		while (dn && !sep(full[dn - 1])) dn--;
-		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dn > 1) {   /* a dir line's name is its last word */
+		if (s && s->spec.name[0] && !strchr(s->spec.name, ' ') && dirlen(e->buf->full) > 1) {   /* a dir line's name is its last word */
 			Spec c;
-			if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "0Use %s%s%.*s", s->spec.name, FOR, (int)(dn - 1), full) || str_add(&items, "\0", 2))) return NULL;
+			if ((folder(e->buf->full, &c) || strcmp(c.name, s->spec.name)) && (str_addf(&items, "0Use %s%s", s->spec.name, FOR) || str_add(&items, "\0", 2))) return NULL;
 		}
 		if (str_addf(&items, "0%s", EDIT) || str_add(&items, "\0", 2)) return NULL;
 	}

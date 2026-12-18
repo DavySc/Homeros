@@ -184,7 +184,7 @@ its default database, Postgres's `postgres`.
 The picker also manages the file (Davy, 2026-12-06: server management
 inside the editor, the file still the one truth). After the connections
 come `Save host as a connection` for each host `:Connect` took that no
-line names, `Use name for folder` when the buffer's connection, set by
+line names, `Use name for this folder` when the buffer's connection, set by
 `:Connect`, is not its folder's, and `Edit connections` last. Each opens
 the file as an ordinary buffer (made first if missing, owner-only, with
 the format above as comments); Save adds `host mssql host - -` (with
@@ -230,12 +230,13 @@ login gave (LOGINACK's, `server_version`), or `password needed`; a
 `color=` word (red, peach, green, blue, mauve: SSMS's custom colour for a
 connection) puts a dot of that colour before it and the line's name on a
 pill of it in the status line. Under each server whose catalog has been
-read come three of its databases as `name/db` and `N more (Tab)`: Tab on
-the server lists them all, reading them first if need be; a typed prompt
+read come three of its databases as `name/db` and `└ N more (Tab)`: Tab on
+the server lists them all (on Edit, Save or Use it does nothing), reading them first if need be; a typed prompt
 matches all of them and hides the headings, which the cursor skips. A
 connection a buffer is logged in on is marked ✓. Picking a server alone
 reads its databases on a connection of its own, and the picker opens again
-with them, unless a key comes first or the terminal is open
+with them, or with the read's error and its fix, unless a key or another
+`:Connect` (a password prompt's) comes first or the terminal is open
 (`design/specs/SqlCat.tla`). The databases come with the catalog's
 one query (rows with schema `''`), so a later client adds its own
 listing there. The buffer's status line shows its connection, marked ✓ while
@@ -253,9 +254,11 @@ file's buffer it shows as three dots, except on the cursor's line (Neovim's
 conceal, concealcursor empty). A SQL Server line with a user and no
 `pass=` asks for the password on the message line at `:Connect`, a dot
 for each character typed: it is kept for this run only, never written,
-and a failed login forgets it. A login that fails names the fix under
-the server's words: `trust` for a certificate not trusted, the host for
-one that does not resolve, the user and `pass=` for a refused login.
+and a failed login forgets it; the file's mode rule is for its own
+`pass=` only. A login that fails, from F5 or from the picker, names the
+fix after the server's words: `trust` for a certificate not trusted, the
+host for one that does not resolve, the user and `pass=` for a refused
+login.
 
 `:Use db` connects the buffer to db on its server (`:Connect name/db`);
 `:Use` alone lists the server's databases to pick one, reading them first
