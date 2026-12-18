@@ -557,7 +557,7 @@ static ZigH *zig_parse(Syntax *s, const Text *t, int face)
 Syntax *syntax_open(const char *path, const Text *t)
 {
 	size_t pn = path ? strlen(path) : 0;
-	int conns = pn > 12 && (!strcmp(path + pn - 12, "/homeros/sql") || !strcmp(path + pn - 12, "\\homeros\\sql"));
+	int conns = pn > 12 && strchr("/\\", path[pn - 12]) && !strncmp(path + pn - 11, "homeros", 7) && strchr("/\\", path[pn - 4]) && !strcmp(path + pn - 3, "sql");   /* either separator: Windows's file_stdpath mixes them */
 	if (path && (!strncmp(path, "oil://", 6) || conns)) {
 		Syntax *s = calloc(1, sizeof *s);
 		if (s) s->oil = 1 + conns, s->t = t;

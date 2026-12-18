@@ -19,6 +19,7 @@
 #endif
 #include "check.h"
 #include "core.h"
+#include "file.h"
 #include "keys.h"
 #include "loop.h"
 #include "sql.h"
@@ -780,7 +781,7 @@ int main(void)
 	for (int i = 0; i < 6; i++) snprintf(rc[i], sizeof rc[i], "%s", sql_pick(&e, i + 1, &d, &dot));
 	CHECK(dot == -1 && !strcmp(rc[5], "Connections"));
 	for (int i = 0; i < 5; i++) for (int j = 0; j < i; j++) CHECK(strcmp(rc[i], rc[j]));
-	snprintf(sr, sizeof sr, "%s/homeros/sql-recent", dir);
+	file_stdpath(sr, sizeof sr, 1, "/sql-recent");   /* the state folder: homeros-data on Windows */
 	FILE *sf = fopen(sr, "r");
 	CHECK(sf && fgets(sr, sizeof sr, sf) && strstr(sr, "\tpgs\t1") && !fclose(sf));
 	CHECK(item("srv/master", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && strstr(screen(), "  just now") && atoi(count()) == shown()
