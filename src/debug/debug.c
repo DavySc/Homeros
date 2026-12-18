@@ -215,7 +215,8 @@ static void look(void)
    text in MASM's syntax (Zydis's), the frame's with the arrow the sign column has for a stop.  Code before an
    instruction cannot be read backwards for sure: the first of the bytes before it whose instructions run into it
    exactly starts them; of the last 8 of those, 0.9999 or more were the real ones (measured: 20000 places each in the
-   .text of python3.12, gdb and libc.so.6, against objdump's, for 6 to 12 instructions back) */
+   .text of python3.12, gdb and libc.so.6, against objdump's, for 6 to 12 instructions back); in the Wine editor step's
+   tour.exe all 24 shown were llvm-objdump's (measured, 1 run) */
 static void disassembly(Str *s)
 {
 	ZydisDecoder d;
