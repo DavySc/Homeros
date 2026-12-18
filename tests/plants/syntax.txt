@@ -180,3 +180,6 @@ bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~sr
 colours: the replay compares no byte (test_syntax_bqn, test_syntax_lean)~test TESTS=syntax_bqn~~tests/colours.h~				if (strcmp(k, w)) {~				if (0) {
 bqn: a line's end is never passed, so a .bqn file hangs (fuzz_tsql)~fuzz FUZZERS=tsql FUZZ_SECONDS=60~~src/syntax/bqn.c~	return x.eol + (tsql_byte(r, x.eol) >= 0);~	return x.eol;
 tsql: tsql_paint writes the face past the window's end (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/tsql.c~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;¶	if (z > a && e > z) f[z - a] = (unsigned char)c;
+syntax: the connections file found (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~!strcmp(path + pn - 12, "/homeros/sql")~!strcmp(path + pn - 12, "/homeros/sqx")
+syntax: pass= after a blank only (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~&& p[-1] != ' ' && p[-1] != '\t') {}~&& 0) {}
+syntax: the rest of the line in the third dot (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~j = k == 2 || i >= n ? z :~j = i >= n ? z :

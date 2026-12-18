@@ -135,6 +135,15 @@ static int face_of(const char *s)
 	return -1;
 }
 
+/* the row of the screen's last box corner, after a redraw */
+static int bottom(void)
+{
+	int r = -1;
+	screen();
+	for (int i = 0; i < g.rows * g.cols; i++) if (g.c[i].len == 3 && !memcmp(g.c[i].ch, "\xe2\x95\xb0", 3)) r = i / g.cols;
+	return r;
+}
+
 /* the picker's "N more (Tab)" under server's databases: N, -1 none */
 static int more(const char *server)
 {
@@ -775,14 +784,15 @@ int main(void)
 	FILE *sf = fopen(sr, "r");
 	CHECK(sf && fgets(sr, sizeof sr, sf) && strstr(sr, "\tpgs\t1") && !fclose(sf));
 	CHECK(item("srv/master", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && strstr(screen(), "  just now") && atoi(count()) == shown()
+		&& bottom() > 20   /* one box, no preview: its rows the list's */
 		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */
 	typed("\x17\x17\x17");   /* the prompt empty again: the cursor on Recent's first, not its heading; Tab on the second, srv: its databases all, the cursor kept */
 	snprintf(sr, sizeof sr, "%s", count());
 	CHECK(*sr && (keys_input(&e, 14, 0), typed("\t"), strcmp(count(), sr)) && item("srv/tempdb", &d) == FACE_NONE && more("srv") < 0 && (typed("\r"), !strcmp(sql_status(&e, e.buf), "srv")) && !strstr(screen(), " Connections "));
 	CHECK(!sql_connect(&e, "") && (typed("\r"), !strcmp(sql_status(&e, e.buf), "pgs")));
-	CHECK(item("pgs/postgres", &d) == -3 && !sql_connect(&e, "") && (typed("pgs\t"), !strstr(screen(), "pgs/postgres")));   /* :Connect dropped its list: Tab reads it again, the picker as it was */
-	for (int i = 0; i < 300 && !strstr(screen(), "pgs/postgres"); i++) loop_once(10);
-	CHECK(strstr(screen(), "pgs/postgres") && strstr(screen(), "> pgs ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "pgs") && sql_expand(&e, "nosuch") < 0);
+	CHECK(!sql_connect(&e, "lim") && item("lim/postgres", &d) == -3 && !sql_connect(&e, "") && (typed("lim\t"), !strstr(screen(), "lim/postgres")));   /* :Connect dropped its list: Tab reads it again, the picker as it was */
+	for (int i = 0; i < 300 && !strstr(screen(), "lim/postgres"); i++) loop_once(10);
+	CHECK(strstr(screen(), "lim/postgres") && strstr(screen(), "> lim ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "lim") && sql_expand(&e, "nosuch") < 0);
 	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
 	/* color=: the status line's connection on that colour's pill; :Use db
 	   another database of the server; :Use alone lists them, read first
@@ -1029,7 +1039,7 @@ int main(void)
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\npi pg 127.0.0.1\\I postgres - trust pass=x\n", sa, sa);
 	put(conf, f, 0600);
 	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
-	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") < strstr(picked(), " Save "));   /* the hosts after the lines, before their Save, Recent or not */
 	/* server management in the editor (Davy, 2026-12-06): after the
 	   connections, Save for each host no line names, Use for a connection
 	   :Connect set that the folder's is not, then Edit; each opens the file,
