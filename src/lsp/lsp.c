@@ -319,7 +319,7 @@ static void start(Srv *s)
 	        "\"signatureHelp\":{\"signatureInformation\":{\"activeParameterSupport\":true,\"parameterInformation\":{\"labelOffsetSupport\":true}}},"
 	        "\"rename\":{},\"codeAction\":{\"isPreferredSupport\":true,\"codeActionLiteralSupport\":{\"codeActionKind\":{\"valueSet\":"
 	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
-	        "\"workspace\":{\"workspaceFolders\":true,\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
+	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
 	str_lit(&o, "}}");
 	frame(s, 1);
