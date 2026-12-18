@@ -35,6 +35,8 @@ see All 1 tests passed.
 # SPC m r: zig build, then zig build run on a terminal below
 keys <Space>mr
 see 42
+# its pane closes once zig build run has ended (quitting before leaves zig writing the cache)
+not 42
 # (the build's window stays, so :q! twice)
 keys :q!<CR>:q!<CR>
 end

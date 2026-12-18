@@ -311,36 +311,38 @@ static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
    at or above the cursor's that opens one (`test "name" {`, `test name {`
    or `test {`) whose block no line starting with `}` at its indent or less
    has closed before the cursor's line; its name into nm ("" for `test {`).
-   0, or -1 when the cursor is in none. */
+   0, -1 when the cursor is in none, -2 when its name holds an escape
+   zig would read as another byte (\t, \x41, \u{..}). */
 static int test_at(const Text *t, size_t cur, char *nm, size_t cap)
 {
 	char l[512];
 	size_t closed = SIZE_MAX;   /* the least indent of a } line between */
 	for (size_t i = cur + 1; i-- > 0; ) {
 		size_t a = text_line_start(t, i), n = text_read(t, a, l, text_line_start(t, i + 1) - a < sizeof l - 1 ? text_line_start(t, i + 1) - a : sizeof l - 1);
-		while (n && (l[n - 1] == '\n' || l[n - 1] == '\r' || l[n - 1] == ' ')) n--;
 		l[n] = 0;
 		size_t in = strspn(l, " ");
 		if (l[in] == '}' && i < cur && in < closed) closed = in;
-		if (strncmp(l + in, "test ", 5) || l[n - 1] != '{' || in >= closed) continue;
-		/* a string's \" and \\ read as Zig reads them: the name zig test matches */
+		if (strncmp(l + in, "test ", 5) || in >= closed) continue;
+		/* the name zig test matches: a string's \" and \\ as Zig reads them; any other escape is not passed on */
 		const char *b = l + in + 5;
-		size_t k = 0;
-		if (*b == '"') for (b++; *b && *b != '"' && k + 1 < cap; b++) nm[k++] = *b == '\\' && b[1] ? *++b : *b;
-		else while (*b && *b != ' ' && *b != '{' && k + 1 < cap) nm[k++] = *b++;
+		size_t k = 0, esc = 0;
+		if (*b == '"') for (b++; *b && *b != '"' && k + 1 < cap; b++) {
+			esc |= *b == '\\' && b[1] != '"' && b[1] != '\\';
+			nm[k++] = *b == '\\' && b[1] ? *++b : *b;
+		} else while (*b && *b != ' ' && *b != '{' && k + 1 < cap) nm[k++] = *b++;
 		nm[k] = 0;
-		return 0;
+		b += *b == '"';
+		b += strspn(b, " ");
+		/* its { after the name (vscode-zig's pattern); a test of one line, {}, holds that line alone */
+		if (*b != '{' || (b[1 + strspn(b + 1, " ")] == '}' && i < cur)) continue;
+		return esc ? -2 : 0;
 	}
 	return -1;
 }
 
 static char zroot[PATH_MAX];   /* the project SPC m r built, where zig build run runs */
 
-static void zrun(Editor *e)
-{
-	char *argv[] = { "zig", "build", "run", NULL };
-	if (term_run(e, argv, zroot)) core_msg(e, "zig: cannot start zig");
-}
+static void zrun(Editor *e) { exec(e, zroot, "zig"); }
 
 /* Zig's SPC m m, r, t and n (FEATURES.md F5.8), the file written first
    as zig compiles it from disk: in the project of the nearest build.zig
@@ -351,18 +353,21 @@ static void zrun(Editor *e)
    (zig-compile, zig-run, zig-test-buffer): zig build-exe into its
    scratch() binary, then run, zig test, in its directory.  n: the test under
    the cursor alone, zig test FILE --test-filter NAME (vscode-zig's test
-   provider), in the project's root: a file that imports the project's
-   modules cannot be tested so (zig build test has no filter) */
+   provider; zig's filter is a substring, so tests whose names hold NAME
+   run too), in the project's root: a file that imports the project's
+   modules, or a file above its own folder, cannot be tested so (zig
+   build test has no filter) */
 static int zig(Editor *e, int key)
 {
 	static const char *const marks[] = { "build.zig", NULL };
-	char nm[256] = "";
-	if (key == 'n' && test_at(e->buf->text, e->win->line, nm, sizeof nm)) { core_msg(e, "zig: the cursor is in no test"); return -1; }
+	char nm[512] = "";
+	int at = key == 'n' ? test_at(e->buf->text, e->win->line, nm, sizeof nm) : 0;
+	if (at) { core_msg(e, at == -1 ? "zig: the cursor is in no test" : "zig: a test name with escapes cannot be filtered"); return -1; }
 	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 	const char *f = e->buf->full;
 	int pr = !file_root(f, marks, zroot);
-	const char *out = scratch(f, "zig");   /* and singledir, where a file alone builds and runs */
-	debugs = 0, args[0] = 0;   /* ran()'s run is the program alone */
+	const char *out = pr ? NULL : scratch(f, "zig");   /* and singledir, where a file alone builds and runs */
+	debugs = 0, strcpy(args, pr ? "build run" : "");   /* exec()'s arguments: zrun's, none for ran()'s program */
 	Str c = { 0 };
 	if (key == 'n' || (key == 't' && !pr)) {
 		str_addz(&c, "zig test");

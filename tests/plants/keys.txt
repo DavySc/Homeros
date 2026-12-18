@@ -271,7 +271,7 @@ keys: a failed map leaves which-key's panel shown (test_keys_map)~test TESTS=key
 keys: closing which-key's panel leaves its delay running (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~{ hint = 0; loop_timer(hint_show, NULL, -1); }~{ hint = 0; }
 keys: which-key's groups in the description's face (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~*d == '+' ? FACE_WK_GROUP : FACE_WK_DESC~FACE_WK_DESC
 keys: which-key's separator in the key's face (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~" \xe2\x9e\x9c ", FACE_WK_SEPARATOR~" \xe2\x9e\x9c ", FACE_NORMAL_FLOAT
-keys: which-key's panel lists maps this mode cannot run (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~return usable(m) && typed(m) == nlead~return typed(m) == nlead
+keys: which-key's panel lists maps this mode cannot run (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~return usable(i) && typed(m) == nlead~return typed(m) == nlead
 keys: which-key's panel is not cut to the screen (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~int H = h + 3 < g->rows - 1 ? h + 3 : g->rows - 1,~int H = h + 3,
 keys: <BS> and <Esc> after Org's c act as which-key's, not as Vim's (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (nlead && lead[0] == ' ' && (k == KEY_ESC~if (nlead && (k == KEY_ESC
 keys: which-key's panel puts groups first (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~return (*maps[i].desc == '+') * 1024~return (*maps[i].desc != '+') * 1024
@@ -497,3 +497,4 @@ keys: SPC x x opens an empty list~test TESTS=lsp_locs~~src/keys/keys.c~	if (t.s)
 keys: the search highlight asks a float, which has no undo, for undo_seq() and crashes (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~B->undo ? undo_seq(B->undo) : 0~undo_seq(B->undo)
 keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats
 keys: a .bqn file indents by 4 (test_bqn)~test TESTS=bqn~~src/keys/motion.c~long sw(void) { return lisp() || is_ft(".bqn") ? 2 : 4; }~long sw(void) { return lisp() ? 2 : 4; }
+keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i

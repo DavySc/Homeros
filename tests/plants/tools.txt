@@ -249,15 +249,21 @@ cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake
 cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 oil: a fill runs the watch loop, so a first look renders inside another (stack)~stack~~src/tools/oil.c~	if (e->buf == b) constrain(e);~	if (e->buf == b) tools_moved(e);
-zig: a test closed by its } still holds the lines after it~test TESTS=tools_zig~~src/tools/cmake.c~		if (l[in] == '}' && i < cur && in < closed) closed = in;~		if (l[in] == '}' && i < cur && in < closed && 0) closed = in;
-zig: a } deeper than the test's closes it~test TESTS=tools_zig~~src/tools/cmake.c~|| l[n - 1] != '{' || in >= closed) continue;~|| l[n - 1] != '{' || closed != SIZE_MAX) continue;
-zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_zig~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
-zig: a decltest's name runs to the line's end~test TESTS=tools_zig~~src/tools/cmake.c~while (*b && *b != ' ' && *b != '{' && k + 1 < cap)~while (*b && k + 1 < cap)
-zig: the cursor's own line is not looked at~test TESTS=tools_zig~~src/tools/cmake.c~	for (size_t i = cur + 1; i-- > 0; ) {~	for (size_t i = cur; i-- > 0; ) {
-zig: a project's command runs in the editor's directory, not build.zig's~test TESTS=tools_zig~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? NULL : singledir, key
-zig: a file alone builds where the editor is~test TESTS=tools_zig~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? zroot : NULL, key
-zig: SPC m t builds and tests nothing~test TESTS=tools_zig~~src/tools/cmake.c~key == 't' ? "zig build test" : "zig build"~key == 't' ? "zig build" : "zig build"
-zig: SPC m r runs nothing after the build~test TESTS=tools_zig~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
-zig: the file is not written before zig reads it~test TESTS=tools_zig~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
-zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_zig~~src/tools/cmake.c~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zag")) return zig(e, key);
-keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_zig~~src/keys/keys.c~fmt_kind() == 3 ? 'Z' : 0~fmt_kind() == 3 ? 'C' : 0
+zig: a test closed by its } still holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (l[in] == '}' && i < cur && in < closed) closed = in;~		if (l[in] == '}' && i < cur && in < closed && 0) closed = in;
+zig: a } deeper than the test's closes it~test TESTS=tools_cmake~~src/tools/cmake.c~|| in >= closed) continue;~|| closed != SIZE_MAX) continue;
+zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_cmake~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
+zig: a decltest's name runs to the line's end~test TESTS=tools_cmake~~src/tools/cmake.c~while (*b && *b != ' ' && *b != '{' && k + 1 < cap)~while (*b && k + 1 < cap)
+zig: the cursor's own line is not looked at~test TESTS=tools_cmake~~src/tools/cmake.c~	for (size_t i = cur + 1; i-- > 0; ) {~	for (size_t i = cur; i-- > 0; ) {
+zig: a project's command runs in the editor's directory, not build.zig's~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? NULL : singledir, key
+zig: a file alone builds where the editor is~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? zroot : NULL, key
+zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "zig build test" : "zig build"~key == 't' ? "zig build" : "zig build"
+zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
+zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
+zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zag")) return zig(e, key);
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()]~"\0\0\0CC"[fmt_kind()]
+zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
+zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
+zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
+zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
+zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
+zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");

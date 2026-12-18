@@ -299,6 +299,18 @@ int main(void)
 	feed(&e, "u0v ");                          /* Visual: SPC i s only */
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
+	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig */
+	char *p0 = e.buf->path, cpp[] = "w.cpp", zig[] = "w.zig";
+	for (int z = 0; z < 2; z++) {
+		e.buf->path = z ? zig : cpp;
+		feed(&e, " m");
+		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, z ? " SPC \xc2\xbb +Zig " : " SPC \xc2\xbb +C/C++ "));
+		int zs = 0, cs = 0;
+		for (int r = 0; r < 22; r++) zs += row_has(&g, r, "Zig: "), cs += row_has(&g, r, "C++: ");
+		CHECK(z ? zs && !cs : cs && !zs);
+		feed(&e, "\033");
+	}
+	e.buf->path = p0;
 	static Grid small;                         /* shorter than the list: cut, no write outside */
 	CHECK(!grid_resize(&small, 6, 30));
 	small.crow = 5;                            /* under the panel: it stays */
