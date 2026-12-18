@@ -1,0 +1,222 @@
+##### new pair mse/pge
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+=== atomic
+msg: sql: hkfa from pg (:w writes it, F5 runs it)
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+=== empty
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: zero-length delimited identifier at or near """" (at character 19)
+  │ wh          
+1 │ S 258's rows
+=== empty2
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ set_config
+1 │ 
+  │ wh          
+1 │ S 258's rows
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: syntax error at or near ";" (at character 19)
+  │ wh          
+1 │ S 258's rows
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+  │ w                 
+1 │ the one in hk258db
+  │ in_hk258db
+1 │ edited
+  │ in_master
+1 │ not
+##### new pair msf/pgf
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+=== atomic
+msg: sql: hkfa from pg (:w writes it, F5 runs it)
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+=== empty
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: zero-length delimited identifier at or near """" (at character 19)
+  │ wh          
+1 │ S 258's rows
+=== empty2
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ set_config
+1 │ 
+  │ wh          
+1 │ S 258's rows
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: syntax error at or near ";" (at character 19)
+  │ wh          
+1 │ S 258's rows
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+  │ w                 
+1 │ the one in hk258db
+  │ in_hk258db
+1 │ edited
+  │ in_master
+1 │ not
+##### new pair msg/pgg
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+=== atomic
+msg: sql: hkfa from pg (:w writes it, F5 runs it)
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+SET search_path = "S 258";
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+=== empty
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+SET search_path = "";
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: zero-length delimited identifier at or near """" (at character 19)
+  │ wh          
+1 │ S 258's rows
+=== empty2
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ set_config
+1 │ 
+  │ wh          
+1 │ S 258's rows
+SET search_path = ;
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+ERROR 42601: syntax error at or near ";" (at character 19)
+  │ wh          
+1 │ S 258's rows
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+  │ w                 
+1 │ the one in hk258db
+  │ in_hk258db
+1 │ edited
+  │ in_master
+1 │ not

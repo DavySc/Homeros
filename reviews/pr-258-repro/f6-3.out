@@ -1,0 +1,36 @@
+--- run 1
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+--- run 2
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+--- run 3
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
