@@ -1,5 +1,5 @@
 #!/bin/bash
-# F4: tests/test_sql_editor.c on a SQL Server that has no database hcs yet (CI's: a new container each run): fails at its line 533
+# F4: tests/test_sql_editor.c on a SQL Server that has no database hcs yet (CI's: a new container each run): failed at its line 533 on 80a4ef49, passes on 51715dc6
 # f4-fresh.sh TREE: TREE's build/san/test_sql_editor beside a NEW pair of servers (containers mssqlf, pgf, removed after)
 . /home/claude/env.sh
 docker rm -f mssqlf pgf >/dev/null 2>&1
