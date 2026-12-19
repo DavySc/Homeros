@@ -147,9 +147,12 @@ static void outside(void)
 	e.msg[0] = 0;
 	keys_feed(&e, 'x', 0);
 	CHECK(!strstr(e.msg, "W11"));                     /* once */
+	outside_put(&e, "outside 2\n");
+	keys_feed(&e, 'x', 0);
+	CHECK(!strstr(e.msg, "W11"));                     /* once, whatever changes next */
 	CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13"));
 	/* its changes undone, the file it missed is read */
-	keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0), keys_feed(&e, 'u', 0);
+	for (int i = 0; i < 4; i++) keys_feed(&e, 'u', 0);
 	settle();
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed);
@@ -173,10 +176,17 @@ static void outside(void)
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 3);                         /* one undo step */
 	keys_feed(&e, 0x12, 0);
-	/* past 'undoreload' (10000 lines) no undo step, the history gone */
+	/* 'undoreload' 10000: a buffer of 10000 lines read with an undo step,
+	   past it none, the history gone (Neovim, measured) */
 	static char big[20004];
 	for (int i = 0; i < 10001; i++) big[2 * i] = 'x', big[2 * i + 1] = '\n';
+	big[20000] = 0;
 	outside_put(&e, big);
+	big[20000] = 'x';
+	outside_put(&e, big);
+	keys_feed(&e, 'u', 0);
+	CHECK(core_lines(&e) == 10000);
+	keys_feed(&e, 0x12, 0);
 	big[20002] = 'y';                                   /* "y" with no newline */
 	outside_put(&e, big);
 	keys_feed(&e, 'u', 0);
@@ -189,6 +199,17 @@ static void outside(void)
 	outside_put(&e, "outside 3\n");
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed);
+	/* a file that keeps changing, a log, is read at least once a second
+	   (Davy, 2026-12-12): a line appended every 50 ms */
+	long long t0 = loop_now();
+	for (int i = 0; i < 40 && core_lines(&e) == 1; i++) {
+		int a = open(path, O_WRONLY | O_APPEND);
+		CHECK(a >= 0 && write(a, "+\n", 2) == 2 && !close(a) && poll(&p, 1, 1000) == 1);
+		core_watch(&e, e.buf->watch);
+		for (long long t = loop_now(); loop_now() - t < 50000000; ) loop_once(10);
+	}
+	CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000);
+	settle();
 	keys_feed(&e, 'x', 0);
 	/* crashed now; the file changes again before the reopen */
 	crash(&e);
