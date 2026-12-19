@@ -27,3 +27,4 @@ flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()]~"\0\0\0CC"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ exec(e, zroot, "zig"); }~{ (void)e; }
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
+flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	end(s);¶	reopen(d);¶}~	end(s);¶}

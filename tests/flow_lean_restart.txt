@@ -1,6 +1,7 @@
-# \r against real Lean (lean.nvim's local leader key): the errors come
-# back, and Lean still follows edits made after it (the file opened again
-# at the text the buffer holds, changes included)
+# \r against real Lean (lean.nvim's local leader key): Lean still follows
+# the file after it (opened again at the text the buffer holds, changes
+# included). Lean checks unsaved edits anyway, so this does not tell a
+# restart from none: test_snip_abbrev's plant does
 $ printf 'theorem t (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n  exact hp\n  exact hp\n\nexample : 1 + 1 = 3 := by rfl\n' > a.lean
 start a.lean
 see E   3   exact hp
