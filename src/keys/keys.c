@@ -146,6 +146,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
+	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -164,11 +165,15 @@ static int frame;            /* SPC 5 m or n typed: the next key is a frame's le
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
-/* m is a map of this buffer and mode: in Visual mode only SPC i s, a
-   snippet around the area (package 19's, agreed), and its group */
-static int usable(const char *m)
+/* maps[i] is a map of this buffer and mode: SPC m's those of its language
+   (C or C++, Zig: the first letter of the description after a +); in
+   Visual mode only SPC i s, a snippet around the area (package 19's,
+   agreed), and its group */
+static int usable(int i)
 {
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || fmt_kind() == 4) && (strcmp(m, " ig") || bqn_buf(E->buf))
+	const char *m = maps[i].lhs, *d = maps[i].desc;
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])
+	    && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -424,7 +429,7 @@ static int typed(const char *m)
 static int child(int i)
 {
 	const char *m = maps[i].lhs;
-	return usable(m) && typed(m) == nlead && m[nlead] && !m[nlead + 1];
+	return usable(i) && typed(m) == nlead && m[nlead] && !m[nlead + 1];
 }
 
 /* which-key.nvim's delay (200 ms, its default and Davy's): typed fast, a
@@ -498,7 +503,7 @@ void keys_draw(Editor *e, Grid *g)
 		char key[2] = { (char)lead[i], 0 };
 		const char *s = lead[i] == ' ' ? "SPC" : key;
 		for (int j = 0; j < NMAPS; j++)
-			if (typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;
+			if (usable(j) && typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;
 		c = grid_str(g, last, c, i ? " \xc2\xbb " : "", FACE_WK_SEPARATOR);
 		c = grid_str(g, last, c, s, FACE_WK_GROUP);
 	}
@@ -593,7 +598,7 @@ static int map(Editor *e, int k)
 	for (int i = 0; i < NMAPS; i++) {
 		const char *m = maps[i].lhs;
 		int j = typed(m);
-		if (!usable(m) || j < nlead) continue;
+		if (!usable(i) || j < nlead) continue;
 		if (m[j]) { part = 1; continue; }
 		if (*maps[i].desc == '+') continue;
 		lead_end(e);

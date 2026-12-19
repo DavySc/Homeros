@@ -1,0 +1,13 @@
+# alternating: PR 260's tests/flow_zig.txt and PR 261's, the same editor binary (build/san/homeros of 75fe2702), 5 each
+1 /tmp/flow_zig_260.txt rc=0 11s: flow /tmp/flow_zig_260.txt: ok 
+1 tests/flow_zig.txt rc=0 104s: flow tests/flow_zig.txt: ok 
+2 /tmp/flow_zig_260.txt rc=0 10s: flow /tmp/flow_zig_260.txt: ok 
+2 tests/flow_zig.txt rc=1 163s: tests/flow_zig.txt:40: FAIL end still running screen:   6 pub fn main() void {                                                                               5     _ = t
+3 /tmp/flow_zig_260.txt rc=0 10s: flow /tmp/flow_zig_260.txt: ok 
+3 tests/flow_zig.txt rc=1 107s: rm: cannot remove '/var/tmp/flowRWbCLt/CACHE_HOME/zig/z': Directory not empty flow tests/flow_zig.txt: ok 
+4 /tmp/flow_zig_260.txt rc=0 10s: flow /tmp/flow_zig_260.txt: ok 
+4 tests/flow_zig.txt rc=1 104s: rm: cannot remove '/var/tmp/flowe2L0iZ/CACHE_HOME/zig/z': Directory not empty flow tests/flow_zig.txt: ok 
+5 /tmp/flow_zig_260.txt rc=0 12s: flow /tmp/flow_zig_260.txt: ok 
+5 tests/flow_zig.txt rc=1 108s: rm: cannot remove '/var/tmp/flow6X5oLz/CACHE_HOME/zig/z': Directory not empty flow tests/flow_zig.txt: ok 
+# before that, make flows FLOWS=tests/flow_zig.txt four times: ok, FAIL, FAIL, FAIL (the one shown: rm: cannot remove '/var/tmp/flowdZ9cWn/CACHE_HOME/zig/z': Directory not empty)
+# flow_zig_wait.txt (a 'not 42' line after 'see 42'), 5 runs: rc=0 in 101, 98, 100, 98, 97 s

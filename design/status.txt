@@ -41,7 +41,7 @@ cpp | partial | C and C++ | | colours, folds, clangd (gd, K, C-], grr, gri, gra,
 sv | paused | SystemVerilog | | colours, folds, slang-server, verible on :w under a .slang
 lean | partial | Lean | | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys
 racket | paused | Racket | | P24
-zig | partial | Zig | | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; no zig build or test keys yet (F5.8)
+zig | partial | Zig | | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8)
 org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
@@ -87,7 +87,7 @@ F4.8 | built | SPC h hunks | |
 F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer); no SPC d keys
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
-F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++
+F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig
 F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
 F4.14 | built | Git UI (magit) | | P17
 F4.15 | partial | Debugger | | P23

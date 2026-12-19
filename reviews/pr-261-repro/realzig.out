@@ -1,0 +1,23 @@
+0.17.1
+--- 1 zig build has no --test-filter (so SPC m n uses zig test FILE)
+0
+--- 2 the filter is a substring: SPC m n on "twice" also runs "twice more"
+1 passed; 0 skipped; 1 failed.
+error: the following test command failed with exit code 1:
+/root/.cache/zig/o/efb822412705b38bad07473ff1d3c008/test --seed=0xe6115ccc
+--- 3 a name with 	: the PR's filter is atb, which matches nothing, and zig says all passed
+All 0 tests passed.
+    with the name as Zig reads it:
+error: the following test command failed with exit code 1:
+/root/.cache/zig/o/b3e5f1a1ef0763afd06966d52c7a14eb/test --seed=0x6b63dbea
+--- 4 a project file that imports a file above its folder: zig test FILE from the root fails
+src/sub/c.zig:1:22: error: import of file outside module path
+const util = @import("../util.zig");
+                     ^~~~~~~~~~~~~
+--- 5 zig build-exe FILE -femit-bin=OUT in the file's folder: what it leaves there
+m.zig
+m-1234
+--- 6 zig test FILE in the file's folder: what it leaves there
+All 1 tests passed.
+m.zig
+t.zig
