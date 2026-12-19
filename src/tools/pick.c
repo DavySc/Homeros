@@ -32,7 +32,7 @@
 typedef struct {
 	size_t text, tlen, file, flen;
 	long line, col;            /* 1-based line, 0-based byte column; line 0: none */
-	int buf;
+	int buf;                   /* the buffer it stands for; PICK_SQL: its dot's face, -1 a heading, -2 shown only to a prompt */
 	int recent;                /* from the recent source: frecency seeds from its mtime */
 	double score;
 	double frecency;           /* -1: not looked up yet */
@@ -194,6 +194,8 @@ static double frecency(Item *i, double now)
 /* M:update with the smart picker's frecency and cwd_bonus */
 static double score(Item *i)
 {
+	if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;   /* :Connect's heading: hidden by a prompt */
+	if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;   /* and a database Tab did not list: shown to one */
 	int s = match_score(&P.m, P.a + i->text, i->tlen, i->flen ? P.a + i->file : NULL, i->flen);
 	double r = s;
 	if (s && P.what == PICK_SMART && i->flen) {
@@ -216,6 +218,12 @@ static void show(unsigned k)
 	P.shown[P.nshown++] = k;
 }
 
+/* :Connect's headings are not picked: the cursor steps over them, in d's direction */
+static void over(long d)
+{
+	for (size_t n = P.nshown; n-- && P.what == PICK_SQL && P.it[P.shown[P.sel]].buf == -1;) P.sel = (P.sel + (d < 0 ? P.nshown - 1 : 1)) % P.nshown;
+}
+
 /* Matches everything again (M:run): the cursor goes back to the top. */
 static void rematch(void)
 {
@@ -223,6 +231,7 @@ static void rematch(void)
 	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);
 	if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 	P.sel = P.top = 0;
+	over(1);
 }
 
 /* Do two paths, each absolute or relative to cwd, name the same file? */
@@ -520,17 +529,28 @@ static void recent(Editor *e)
    each item's name is followed in the arena by a 0, its description and
    its body, each ended by a 0.  :Connect (package 22's, agreed): the
    connections and their servers' databases (sql_pick, a live one with
-   its mark), matched as they come */
+   its mark), matched as they come, each followed so by its detail, its
+   dot's face in buf (-1 a heading, -2 shown only to a prompt) */
 static void snippets(void)
 {
 	const char *d, *b, *n;
 	size_t at;
-	int sql = P.what == PICK_SQL;
+	int sql = P.what == PICK_SQL, f = 0;
 	P.nit = P.nshown = P.an = 0;
 	P.sel = P.top = 0;
 	P.pvfor = -1;
-	while ((n = sql ? sql_pick(P.e, (int)P.nit) : snip_get(P.e, P.prompt, P.plen, (int)P.nit, &d, &b)) && !add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
-	       && (sql || (!put("", 1, &at) && !put(d, strlen(d) + 1, &at) && !put(b, strlen(b) + 1, &at)))) {}
+	while ((n = sql ? sql_pick(P.e, (int)P.nit, &d, &f) : snip_get(P.e, P.prompt, P.plen, (int)P.nit, &d, &b)) && !add(n, strlen(n), NULL, 0, 0, 0, f, 0)
+	       && !put("", 1, &at) && !put(d, strlen(d) + 1, &at) && (sql || !put(b, strlen(b) + 1, &at))) {}
+	over(1);
+}
+
+/* :Connect's list again (Tab; its databases read), the prompt and the item under the cursor kept */
+static void relist(void)
+{
+	char t[600] = "";
+	if (P.nshown) snprintf(t, sizeof t, "%.*s", (int)P.it[P.shown[P.sel]].tlen, P.a + P.it[P.shown[P.sel]].text);
+	snippets();
+	for (size_t k = 0; k < P.nshown; k++) if (P.it[P.shown[k]].tlen == strlen(t) && !memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;
 }
 
 /* the picker what over directory dir: a git project (git 1), else the cwd */
@@ -540,6 +560,7 @@ static int pick(Editor *e, int what, const char *dir, int git)
 		core_msg(e, "picker not built yet");
 		return -1;
 	}
+	if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }
 	finder_stop();
 	P.e = e;
 	P.open = 1; P.what = what; P.insert = 1; P.g = 0;
@@ -662,6 +683,7 @@ static void move(long d)
 	/* layout.cycle: past either end wraps for one step */
 	if (d == 1 || d == -1) s = (s + n) % n;
 	P.sel = (size_t)(s < 0 ? 0 : s >= n ? n - 1 : s);
+	over(d);
 }
 
 static int is_word(int c) { return c == '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c >= 0x80; }
@@ -714,7 +736,7 @@ static int key(Editor *e, int k)
 {
 	int h = list_height(e);
 	/* the key after g ends it, whatever it is (g<CR> is no command) */
-	if (P.g) { P.g = 0; if (k == 'g') P.sel = 0; return 1; }
+	if (P.g) { P.g = 0; if (k == 'g') P.sel = 0, over(1); return 1; }
 	switch (k) {
 	case KEY_ENTER: confirm(e, k); return 1;
 	case 19: case 22: case 20:                              /* CTRL-S CTRL-V CTRL-T */
@@ -725,6 +747,13 @@ static int key(Editor *e, int k)
 	case 4: move(h / 2); return 1;                          /* CTRL-D list_scroll_down */
 	case 21: move(-(h / 2)); return 1;                      /* CTRL-U list_scroll_up */
 	case KEY_CTRL_C: close_picker(); return 1;
+	case '\t':                                              /* :Connect's Tab: the server's databases, all */
+		if (P.what == PICK_SQL && P.nshown) {
+			char t[600];
+			snprintf(t, sizeof t, "%.*s", (int)P.it[P.shown[P.sel]].tlen, P.a + P.it[P.shown[P.sel]].text);
+			if (!sql_expand(e, t)) relist();
+		}
+		return 1;
 	}
 	if (P.insert) {
 		if (k == KEY_ESC) { P.insert = 0; if (P.pcur) P.pcur = uni_prev((const unsigned char *)P.prompt, P.plen, P.pcur); return 1; }
@@ -763,6 +792,7 @@ static void layout(Editor *e, Box *outer, Box *list, Box *pv, int *wide)
 	if (w > cols) w = cols;
 	if (h > rows - 1) h = rows - 1;
 	*outer = (Box){ (rows - 1 - h) / 2, (cols - w) / 2, h, w };
+	if (P.what == PICK_SQL) { *list = *pv = *outer; return; }   /* :Connect's has no preview: its details take the room (the Connect design) */
 	if (*wide) {
 		int pw = w / 2;
 		*list = (Box){ outer->y, outer->x, h, w - pw };
@@ -866,7 +896,7 @@ static void pick_draw(Editor *e, Grid *g)
 	layout(e, &o, &l, &p, &wide);
 	grid_blank(g, o.y, o.x, o.h, o.w);
 	box_border(g, l, title[P.what]);
-	box_border(g, p, NULL);
+	if (P.what != PICK_SQL) box_border(g, p, NULL);
 	/* the prompt, its line, and the count at its right (input.lua) */
 	int x = grid_puts(g, l.y + 1, l.x + 2, g->cols, "> ", 2, ATTR_NONE, FACE_NONE);
 	int px = grid_puts(g, l.y + 1, x, l.x + l.w - 1, P.prompt, P.pcur, ATTR_NONE, FACE_NONE);
@@ -893,6 +923,14 @@ static void pick_draw(Editor *e, Grid *g)
 			const char *f = path_rel(P.cwd, P.cwdlen, P.a + it->file, &fn);
 			c = grid_puts(g, row, c + 1, end, P.a + it->text, it->tlen, a, FACE_NONE);
 			grid_puts(g, row, c + 1, end, f, fn, a ? a : ATTR_DIM, FACE_NONE);
+			continue;
+		}
+		if (P.what == PICK_SQL) {   /* a heading dimmed; else a dot of the line's colour, the name (a database's indented), its detail dimmed in a column */
+			const char *t = P.a + it->text, *d = t + it->tlen + 1;
+			if (it->buf == -1) { grid_puts(g, row, c + 1, end, t, it->tlen, a ? a : ATTR_DIM, FACE_NONE); continue; }
+			if (it->buf > 0) grid_puts(g, row, c + 2, end, "\xe2\x97\x8f", 3, a, it->buf);
+			c = grid_puts(g, row, c + 4 + 2 * !!memchr(t, '/', it->tlen), end, t, it->tlen, a, FACE_NONE);
+			grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);
 			continue;
 		}
 		/* format "file": the directory dimmed, then the name */
