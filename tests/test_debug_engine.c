@@ -8,7 +8,8 @@
 #include <string.h>
 #include <unistd.h>
 
-/* add's first line is 3, the line after it 4; the loop calls it 3 times; the program ends with 0 */
+/* add's first line is 3, the line after it 4; the loop calls it 3 times; the program ends with 0, and with 1 when
+   the debugger wrote into main's frame (a trap put on the stack) */
 static const char c_program[] =
 	"#include <stdio.h>\n"
 	"static int add(int a, int b) {\n"
@@ -16,10 +17,11 @@ static const char c_program[] =
 	"  return s * 2;\n"
 	"}\n"
 	"int main(void) {\n"
+	"  unsigned long kept = *(unsigned long *)__builtin_frame_address(0);\n"
 	"  int r = 0;\n"
 	"  for (int i = 0; i < 3; i++) r += add(i, 1);\n"
 	"  printf(\"%d\\n\", r);\n"
-	"  return r == 12 ? 0 : 1;\n"
+	"  return r == 12 && kept == *(unsigned long *)__builtin_frame_address(0) ? 0 : 1;\n"
 	"}\n";
 static const char zig_program[] =
 	"const std = @import(\"std\");\n"
@@ -67,6 +69,10 @@ static void one(const char *exe)
 		if (hits++ == 0) {   /* a line step from there: the next line */
 			TargetEvent s = engine_run(&e, ENGINE_STEP_OVER_LINE, ev.thread, NULL, 0);
 			CHECK(s.kind == TARGET_STEP && rdi_row(&m->rdi, s.addr - m->image.base).line.line == 4);
+		} else if (hits == 2) {   /* Step Out with no frame above (no unwinding here yet): it stays, and writes nothing */
+			TargetRegs r;
+			TargetEvent s = engine_run(&e, ENGINE_STEP_OUT, ev.thread, at, (uint32_t)places.n);
+			CHECK(s.kind == TARGET_STEP && s.addr == ev.addr && target_regs(e.target, ev.thread, &r) && !engine_unwind(&e, &r));
 		}
 	}
 	if (!(ev.kind == TARGET_EXIT && ev.code == 0 && hits == 3)) printf("test_debug_engine: %s: event %d code %llu at %llx after %u stops\n", exe, ev.kind, (unsigned long long)ev.code, (unsigned long long)ev.addr, hits), exit(1);

@@ -297,7 +297,7 @@ static void table(DwLines *l, const DwUnit *u, uint64_t *format, uint8_t *format
 	*format_count = (uint8_t)dw_u(&l->r, 1), *format = l->r.at;
 	for (uint8_t i = 0; i < *format_count; i += 1) dw_uleb(&l->r), dw_uleb(&l->r);
 	*count = dw_uleb(&l->r);
-	if (l->r.at > l->end || *count > l->end - l->r.at) l->r.bad = true;   /* bounds the loops below, which a format of no bytes would not */
+	if (l->r.at > l->end || *count > l->end - l->r.at || (*count && !*format_count)) l->r.bad = true;   /* bounds the loops below and entry()'s */
 	uint64_t start = l->r.at;
 	for (uint64_t i = 0; i < *count && !l->r.bad; i += 1) {
 		DwRead f = {l->r.s, *format, false};

@@ -272,7 +272,14 @@ static void line_net(Engine *e, uint64_t rip, bool into)
 /* Step out (d_trap_net_from_thread__step_out_scope): out of the innermost scope the thread is in, which is a block
    or an inlined call before it is the function: a trap where a jump leaves the scope, behind each of its ranges, and
    where the function returns to. */
-static void out_net(Engine *e, TargetRegs regs)
+bool engine_unwind(const Engine *e, TargetRegs *regs)
+{
+	const EngineModule *m = engine_module(e, regs->rip);
+	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs);
+}
+
+/* false when there is no frame above to return to: the step does not run */
+static bool out_net(Engine *e, TargetRegs regs)
 {
 	const EngineModule *m = engine_module(e, regs.rip);
 	uint64_t base = m ? m->image.base : 0;
@@ -295,7 +302,9 @@ static void out_net(Engine *e, TargetRegs regs)
 		if (!in_ranges(e, count, hi)) net_add(e, base + hi, END | IGNORE_SP);
 	}
 	uint64_t in = regs.rip;
-	if (unwind_step(target_read, e->target, m ? &m->image : 0, &regs)) net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
+	if (!engine_unwind(e, &regs) || !engine_module(e, regs.rip)) return false;   /* a trap only in code */
+	net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
+	return true;
 }
 
 static void returned(Engine *e, uint64_t from, const TargetRegs *regs)
@@ -315,7 +324,7 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		if (!target_regs(e->target, thread, &regs)) return ev;   /* no such thread: nothing runs */
 		if (how == ENGINE_STEP_OVER_INST) inst_net(e, regs.rip);
 		else if (how == ENGINE_STEP_INTO_LINE || how == ENGINE_STEP_OVER_LINE) line_net(e, regs.rip, how == ENGINE_STEP_INTO_LINE);
-		else if (how == ENGINE_STEP_OUT) out_net(e, regs);
+		else if (how == ENGINE_STEP_OUT && !out_net(e, regs)) return (TargetEvent){.kind = TARGET_STEP, .thread = thread, .addr = regs.rip};
 		if (!e->net_count) return step_one(e, thread);
 		for (uint32_t i = 0; i < e->net_count; i += 1) if (e->net[i].addr == regs.rip) start = regs.rip;
 	}

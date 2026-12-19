@@ -24,7 +24,7 @@ bool unwind_module(TargetRead *read, Target *t, uint64_t base, UnwindModule *m)
 			if (lo > hi) lo = le64(pe + 16) - le64(pe + 8);
 			if (le64(pe + 16) + le64(pe + 40) > hi) hi = le64(pe + 16) + le64(pe + 40);
 		}
-		return m->size = hi - lo, lo <= hi;
+		return m->size = hi - lo, m->elf = true, lo <= hi;
 	}
 	if (!read(t, base, dos, sizeof dos) || le16(dos) != 0x5a4d || !read(t, base + le32(dos + 0x3c), pe, sizeof pe) || le32(pe) != 0x4550 || le16(pe + 24) != 0x20b) return false;
 	m->size = le32(pe + 24 + 56), m->count = le32(pe + 24 + 112 + 3 * 8 + 4) / 12;

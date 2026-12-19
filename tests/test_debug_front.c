@@ -224,6 +224,13 @@ int main(void)
 		CHECK(e.win->line == steps[i].line - 1 && t_debug_sign(e.buf, steps[i].line - 1) == 2);
 	}
 	CHECK(!e.msg[0]);   /* a step says nothing: the breakpoint's word is gone */
+	/* Step Out that stays where it stood (no frame above it: Linux has no unwinding yet) says so */
+	CHECK(t_debug_key(&e, KEY_S_F11));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OUT, 4, 0x1000);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7, .addr = 0x1000}}, "", 0);
+	frame(path, 2);
+	CHECK(strstr(e.msg, "no frame above this one to step out to"));
 	/* a halt names no thread: the next step is still thread 7's */
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
