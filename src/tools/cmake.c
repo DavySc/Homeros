@@ -194,8 +194,10 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 static void exec(Editor *e, const char *dir, const char *exe)
 {
 	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
-		Str c = { 0 };
-		quote(&c, exe);
+		Str c = { 0 };   /* the program in double quotes, \" a quote, as the debugger splits a command line on every system */
+		str_addz(&c, " \"");
+		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);
+		str_addz(&c, "\"");
 		str_addf(&c, " %s", args);
 		if (c.s) debug_start(e, c.s + 1);
 		str_free(&c);
