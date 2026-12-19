@@ -12,6 +12,8 @@
                 `looking` at the end: review of PR 204, plant R4)
      Settles    a look asked for at a stop is answered and shown, unless the program runs on
      QuitLast   nothing is sent after Shift+F5 (the engine, gone, would never take it)
+     OneRun     no run is sent while the engine still runs the one before (session.h: a run is sent
+                only after the stop event of the run before has been taken)
      QuitTaken  Shift+F5 ends the session, even while the program runs round a loop through a
                 breakpoint it passes and never stops by itself (reviews of PR 243 and 244)
 
@@ -26,19 +28,23 @@
    and looks go on meanwhile. Its answer counts only while the program still stands still: then a
    run (Ctrl+F10), or the move (Ctrl+Shift+F10), whose answer, if it moved, asks for the stack
    again, as a stop does.
-   A program can run round a loop through a breakpoint it passes (its condition says no): then the
-   target never waits long enough for the engine to look at its commands between the waits (engine.c
-   run_on), so the engine looks after each breakpoint passed too.
+   A breakpoint with a message (:Break log, Visual Studio's tracepoint) does not stop: while the
+   program runs the engine sends the message as an event of its own, any number of them before the
+   run's stop; the editor writes it out and changes nothing else. A program can run round a loop
+   through a breakpoint it passes (a message, a hit count not met, a condition that says no): then
+   the target never waits long enough for the engine to look at its commands between the waits
+   (engine.c run_on), so the engine looks after each breakpoint passed too.
 
    Variant: "ok", or a broken one that must fail: "noguard" sends every look at once; "noagain"
    forgets a look asked while one is out; "stopafterquit" takes a stop that comes after Shift+F5
    as a stop (PR 183's code: a key at that stop sends a look the engine, gone, never answers, and
    every later look of the next session waits for it); "busy" (PR 234 as first submitted) makes
    the editor busy while the cursor's ask is out and stopped again at its answer, whatever
-   happened meanwhile; "starve" (PR 243 as first submitted) looks at the commands only between the
-   waits, so in such a loop it takes none. *)
+   happened meanwhile; "logstop" takes a message as the run's stop (stopped() for every event
+   that is no answer, as woke() was before messages); "starve" (PRs 243 and 244 as first submitted) looks at the
+   commands only between the waits, so in such a loop it takes none. *)
 EXTENDS Naturals, Sequences
-CONSTANTS MaxKeys, MaxRuns, Variant
+CONSTANTS MaxKeys, MaxRuns, MaxLogs, Variant
 
 VARIABLES cmdq, evq,              \* the two queues
           target,                 \* the engine's view: "stopped", "running", "gone"
@@ -47,12 +53,13 @@ VARIABLES cmdq, evq,              \* the two queues
           want, shown,            \* the version of the tables last asked for; per table, the version shown
           keys, runs,             \* bounds
           placing,                \* the cursor's line asked for (Ctrl+F10, Ctrl+Shift+F10), its answer not in
+          logs,                   \* messages sent (a bound)
           hot                     \* the program runs round a loop through a breakpoint it passes
-vars == <<cmdq, evq, target, state, looking, again, want, shown, keys, runs, placing, hot>>
+vars == <<cmdq, evq, target, state, looking, again, want, shown, keys, runs, placing, logs, hot>>
 
 Init == /\ cmdq = <<>> /\ evq = <<[k |-> "stopped"]>> /\ target = "stopped"
         /\ state = "busy" /\ looking = 0 /\ again = FALSE
-        /\ want = 0 /\ shown = <<0, 0>> /\ keys = 0 /\ runs = 0 /\ placing = FALSE /\ hot = FALSE
+        /\ want = 0 /\ shown = <<0, 0>> /\ keys = 0 /\ runs = 0 /\ placing = FALSE /\ logs = 0 /\ hot = FALSE
 
 Asks(v) == <<[k |-> "ask", t |-> 1, v |-> v], [k |-> "ask", t |-> 2, v |-> v]>>
 \* look(): the new values of cmdq, looking and again, for version v
@@ -65,25 +72,25 @@ LookA    == IF looking > 0 /\ Variant # "noguard" THEN Variant # "noagain" ELSE 
 Key == /\ state = "stopped" /\ keys < MaxKeys
        /\ keys' = keys + 1 /\ want' = want + 1
        /\ cmdq' = LookQ(want + 1) /\ looking' = LookL /\ again' = LookA
-       /\ UNCHANGED <<evq, target, state, shown, runs, placing, hot>>
+       /\ UNCHANGED <<evq, target, state, shown, runs, placing, logs, hot>>
 \* F10 and the like at a stop; Shift+F5 at any time: the session ends, and no stop counts any more
 Run  == /\ state = "stopped" /\ runs < MaxRuns
         /\ runs' = runs + 1 /\ cmdq' = Append(cmdq, [k |-> "run"]) /\ state' = "busy"
-        /\ UNCHANGED <<evq, target, looking, again, want, shown, keys, placing, hot>>
+        /\ UNCHANGED <<evq, target, looking, again, want, shown, keys, placing, logs, hot>>
 Quit == /\ state # "none" /\ ~\E i \in 1..Len(cmdq) : cmdq[i].k = "quit"
         /\ cmdq' = Append(cmdq, [k |-> "quit"]) /\ state' = "ending"
-        /\ UNCHANGED <<evq, target, looking, again, want, shown, keys, runs, placing, hot>>
+        /\ UNCHANGED <<evq, target, looking, again, want, shown, keys, runs, placing, logs, hot>>
 \* woke(): one event taken (all of it at once, as one turn of the loop's callback)
 \* a stop (stopped()): the stack asked for; its frames (framed()), taken at a stop: the stop's own look
 TakeStop == /\ evq # <<>> /\ Head(evq).k = "stopped" /\ evq' = Tail(evq)
-            /\ IF state = "ending" /\ Variant # "stopafterquit" THEN UNCHANGED <<state, cmdq, placing, hot>>
+            /\ IF state = "ending" /\ Variant # "stopafterquit" THEN UNCHANGED <<state, cmdq, placing>>
                ELSE state' = "stopped" /\ cmdq' = Append(cmdq, [k |-> "stack"])
-            /\ UNCHANGED <<target, looking, again, want, shown, keys, runs, placing, hot>>
+            /\ UNCHANGED <<target, looking, again, want, shown, keys, runs, placing, logs, hot>>
 TakeFrames == /\ evq # <<>> /\ Head(evq).k = "frames" /\ evq' = Tail(evq)
               /\ IF state = "stopped"
                  THEN want' = want + 1 /\ cmdq' = LookQ(want + 1) /\ looking' = LookL /\ again' = LookA
-                 ELSE UNCHANGED <<cmdq, looking, again, want, placing, hot>>
-              /\ UNCHANGED <<target, state, shown, keys, runs, placing, hot>>
+                 ELSE UNCHANGED <<cmdq, looking, again, want, placing>>
+              /\ UNCHANGED <<target, state, shown, keys, runs, placing, logs, hot>>
 TakeAnswer == /\ evq # <<>> /\ Head(evq).k = "answer" /\ evq' = Tail(evq)
               /\ LET a == Head(evq) IN
                  LET l == IF looking > 0 THEN looking - 1 ELSE 0 IN
@@ -91,26 +98,31 @@ TakeAnswer == /\ evq # <<>> /\ Head(evq).k = "answer" /\ evq' = Tail(evq)
                  /\ IF l = 0 /\ again /\ state = "stopped"
                     THEN cmdq' = cmdq \o Asks(want) /\ looking' = 2 /\ again' = FALSE
                     ELSE cmdq' = cmdq /\ looking' = l /\ UNCHANGED again
-              /\ UNCHANGED <<target, state, want, keys, runs, placing, hot>>
+              /\ UNCHANGED <<target, state, want, keys, runs, placing, logs, hot>>
 \* Ctrl+F10, Ctrl+Shift+F10 at a stop: the cursor's line asked for
 Cursor == /\ state = "stopped" /\ ~placing /\ keys < MaxKeys /\ keys' = keys + 1
           /\ cmdq' = Append(cmdq, [k |-> "place"]) /\ placing' = TRUE
           /\ state' = IF Variant = "busy" THEN "busy" ELSE state
-          /\ UNCHANGED <<evq, target, looking, again, want, shown, runs, hot>>
+          /\ UNCHANGED <<evq, target, looking, again, want, shown, runs, logs, hot>>
 \* its answer: a run, or the move, only while the program still stands still
 TakePlaces == /\ evq # <<>> /\ Head(evq).k = "places" /\ evq' = Tail(evq) /\ placing' = FALSE
               /\ IF state = "stopped" \/ Variant = "busy"
                  THEN \/ runs < MaxRuns /\ runs' = runs + 1 /\ cmdq' = Append(cmdq, [k |-> "run"]) /\ state' = "busy"
                       \/ cmdq' = Append(cmdq, [k |-> "goto"]) /\ state' = "stopped" /\ UNCHANGED runs
-                 ELSE UNCHANGED <<cmdq, state, runs, hot>>
-              /\ UNCHANGED <<target, looking, again, want, shown, keys, hot>>
+                 ELSE UNCHANGED <<cmdq, state, runs>>
+              /\ UNCHANGED <<target, looking, again, want, shown, keys, logs, hot>>
 \* the move's answer: moved, the stack again, as at a stop; not moved, nothing
 TakeMoved == /\ evq # <<>> /\ Head(evq).k = "moved" /\ evq' = Tail(evq)
              /\ IF state = "stopped" /\ Head(evq).ok THEN cmdq' = Append(cmdq, [k |-> "stack"]) ELSE UNCHANGED cmdq
-             /\ UNCHANGED <<target, state, looking, again, want, shown, keys, runs, placing, hot>>
+             /\ UNCHANGED <<target, state, looking, again, want, shown, keys, runs, placing, logs, hot>>
 TakeGone == /\ evq # <<>> /\ Head(evq).k = "gone" /\ evq' = Tail(evq) /\ state' = "none"
-            /\ UNCHANGED <<cmdq, target, looking, again, want, shown, keys, runs, placing, hot>>
-Take == TakeStop \/ TakeFrames \/ TakeAnswer \/ TakePlaces \/ TakeMoved \/ TakeGone
+            /\ UNCHANGED <<cmdq, target, looking, again, want, shown, keys, runs, placing, logs, hot>>
+\* a breakpoint's message: written out, nothing else ("logstop": taken as a stop, as TakeStop)
+TakeLog == /\ evq # <<>> /\ Head(evq).k = "logged" /\ evq' = Tail(evq)
+           /\ IF Variant = "logstop" /\ state # "ending" THEN state' = "stopped" /\ cmdq' = Append(cmdq, [k |-> "stack"])
+              ELSE UNCHANGED <<state, cmdq>>
+           /\ UNCHANGED <<target, looking, again, want, shown, keys, runs, placing, logs, hot>>
+Take == TakeStop \/ TakeFrames \/ TakeAnswer \/ TakePlaces \/ TakeMoved \/ TakeGone \/ TakeLog
 Editor == Key \/ Run \/ Quit \/ Cursor \/ Take
 
 \* ---- the engine thread (session.c): commands in order, one event each where it has one ----
@@ -125,14 +137,17 @@ Pop == /\ cmdq # <<>> /\ target # "gone" /\ cmdq' = Tail(cmdq)
             [] c.k = "place" -> evq' = Append(evq, [k |-> "places"]) /\ UNCHANGED target
             [] c.k = "goto" -> \E ok \in BOOLEAN : evq' = Append(evq, [k |-> "moved", ok |-> ok]) /\ UNCHANGED target
        /\ hot' = (hot /\ Head(cmdq).k # "run")
-       /\ UNCHANGED <<state, looking, again, want, shown, keys, runs, placing>>
+       /\ UNCHANGED <<state, looking, again, want, shown, keys, runs, placing, logs>>
 \* a run stops by itself, unless it runs round a loop through a breakpoint it passes
 Stops == /\ target = "running" /\ ~hot /\ target' = "stopped" /\ evq' = Append(evq, [k |-> "stopped"])
-         /\ UNCHANGED <<cmdq, state, looking, again, want, shown, keys, runs, placing, hot>>
+         /\ UNCHANGED <<cmdq, state, looking, again, want, shown, keys, runs, placing, logs, hot>>
+\* a thread passes a breakpoint with a message: the message, and it runs on (session.c, pass)
+Logs == /\ target = "running" /\ logs < MaxLogs /\ logs' = logs + 1 /\ evq' = Append(evq, [k |-> "logged"])
+        /\ UNCHANGED <<cmdq, target, state, looking, again, want, shown, keys, runs, placing, hot>>
 \* the program comes to such a loop
 Loop == /\ target = "running" /\ ~hot /\ hot' = TRUE
-        /\ UNCHANGED <<cmdq, evq, target, state, looking, again, want, shown, keys, runs, placing>>
-Engine == Pop \/ Stops \/ Loop
+        /\ UNCHANGED <<cmdq, evq, target, state, looking, again, want, shown, keys, runs, placing, logs>>
+Engine == Pop \/ Stops \/ Logs \/ Loop
 
 Next == Editor \/ Engine
 Spec == Init /\ [][Next]_vars /\ WF_vars(Engine) /\ WF_vars(Pop) /\ WF_vars(Take)
@@ -144,6 +159,7 @@ Quiet     == cmdq = <<>> /\ evq = <<>> /\ state = "stopped" /\ target = "stopped
 Fresh     == Quiet => shown = <<want, want>>
 EndsClean == state = "none" => looking = 0
 QuitLast  == \A i \in 1..Len(cmdq) : cmdq[i].k = "quit" => i = Len(cmdq)
+OneRun    == target = "running" => \A i \in 1..Len(cmdq) : cmdq[i].k # "run"
 QuitTaken == [](state = "ending" => <>(state = "none"))
 Settles   == [](state = "stopped" /\ shown # <<want, want>> => <>(shown = <<want, want>> \/ state # "stopped"))
 =============================================================================

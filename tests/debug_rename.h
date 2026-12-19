@@ -20,6 +20,7 @@
 #define session_start t_session_start
 #define ask_answer t_ask_answer
 #define ask_zero t_ask_zero
+#define ask_say t_ask_say
 #define eval t_eval
 #define eval_as t_eval_as
 #define eval_load t_eval_load

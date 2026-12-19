@@ -33,4 +33,7 @@ uint32_t ask_answer(const Engine *e, const void *ask, uint32_t n, void *out, uin
 /* Whether the expression is 0 at the thread's innermost frame: a breakpoint's condition that says no. One that has no value
    there is not 0 (the breakpoint stops, as gdb and Visual Studio do). */
 bool ask_zero(const Engine *e, uint32_t thread, const char *text);
+/* A breakpoint's message as Visual Studio's tracepoints write it: the text, each {expression} in it with its value at the
+   thread's innermost frame (view_value), written to out (no 0); its length, at most cap. */
+uint32_t ask_say(const Engine *e, uint32_t thread, const char *text, void *out, uint32_t cap);
 #endif

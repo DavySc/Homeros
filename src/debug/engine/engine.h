@@ -27,7 +27,7 @@ typedef struct {
 	/* asked while the target runs, between the waits for it and after each breakpoint passed: true to stop it now (the engine thread looks at its command queue). Null: never. */
 	bool (*halt)(void *arg);
 	void *halt_arg;
-	/* asked when a thread comes to a breakpoint: true to let it pass (the breakpoint's condition says no). Null: none passes. */
+	/* asked when a thread comes to a breakpoint: true to let it pass (its condition says no, its hit count is not met, or it has a message). Null: none passes. */
 	bool (*pass)(void *arg, const void *engine, uint32_t thread, uint64_t addr);
 	void *pass_arg;
 	/* what the functions returned that came back to the stepping thread's frame during the last step, in turn (a step out: the one it
