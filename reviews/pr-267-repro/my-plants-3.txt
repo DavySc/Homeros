@@ -1,0 +1,2 @@
+flows r3-1: the program refused on Linux is left standing (no quit sent)~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		core_msg(e, NO_START);¶		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));¶		state = ENDING;¶		return;~		core_msg(e, NO_START);¶		return;
+flows r3-2: the refusal comes only for a program that ends~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~	if (loader > 1 && t->kind != TARGET_EXIT) {~	if (loader > 2 && t->kind != TARGET_EXIT) {
