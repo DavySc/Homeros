@@ -7,6 +7,11 @@
 $ mkdir -p app/src && printf '[workspace]\nmembers = ["app"]\nresolver = "3"\n\n[workspace.package]\nedition = "2024"\n' > Cargo.toml
 $ printf '[package]\nname = "app"\nversion = "0.1.0"\nedition.workspace = true\n' > app/Cargo.toml
 $ printf 'use std::num::{NonZeroU16, NonZeroU8};\n\n/// Twice x.\nfn twice(x: u8) -> u16 {\n    return u16::from(x) * 2;\n}\n\nfn main() {\n    let a = NonZeroU8::new(1).map(|n| NonZeroU16::from(n));\n    println!("{} {:?}", twice(21), a);\n}\n' > app/src/main.rs
+# a cold rustfmt can take longer than the 2 s a format waits (Davy's
+# conform timeout_ms, as in Neovim): the first :w of 1 of 3 runs here kept
+# the text (hypothesis: rustc's 131 MB driver read from disk), so warm it
+# here, not in a :w
+$ rustfmt --version
 start app/src/main.rs
 see NORMAL
 # rustfmt with the workspace's edition 2024: u8 sorts before u16 (2021 keeps
