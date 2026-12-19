@@ -91,11 +91,12 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 		DwLines l;
 		lines.n = files.n = 0;
 		if (stmts.cls == DW_OFFSET || stmts.cls == DW_CONSTANT) {
-			bool live = false;
+			bool live = false, dead = false;
 			uint64_t first = 0, line = 0, file = 0;
 			DwRow row;
 			for (bool ok = dw_lines(&l, &d, stmts.u, u.addr_size); ok && dw_line(&l, &row);) {
-				if (!live) live = row.addr > d.base && !row.end, first = row.addr, line = 0;   /* as range() */
+				if (dead) { dead = !row.end; continue; }   /* decided at a sequence's first row, as range() does: to its end */
+				if (!live) dead = !row.end && row.addr <= d.base, live = !row.end && !dead, first = row.addr, line = 0;
 				if (!live) continue;
 				uint64_t voff = row.addr - d.base;
 				if (row.end) {

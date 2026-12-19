@@ -233,6 +233,7 @@ static void conversion(const char *exe, const Dwarf *d, uint8_t *rdi, uint64_t n
 	for (size_t i = 0, run = 1, dead = 0; i < nrows; i += 1) {   /* a sequence from the image's first byte is a dropped function's */
 		if (rows[i].end) { run = 1, dead = 0; continue; }
 		dead |= run && rows[i].addr <= d->base;
+		if (dead && rows[i].addr > d->base) CHECK(!rdi_row(&r, rows[i].addr - d->base).line.line);   /* nothing of it has a line */
 		if (!rows[i].stmt || dead) continue;
 		bool fresh = run || rows[i].line != starts[ns - 1].line || rows[i].file != starts[ns - 1].file;
 		run = 0;
