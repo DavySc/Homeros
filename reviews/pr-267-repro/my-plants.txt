@@ -1,0 +1,14 @@
+debug linux r1: target_goto leaves the thread where it was~test TESTS=debug_target~~src/debug/engine/target.c~	r.rip = rip;¶	return ptrace(PTRACE_SETREGS, (pid_t)thread, 0, &r) == 0;~	return true;
+debug linux r2: rax and rcx change places in target_regs~test TESTS=debug_target~~src/debug/engine/target.c~gp[16] = {r.rax, r.rcx,~gp[16] = {r.rcx, r.rax,
+debug linux r3: no flags from target_regs~test TESTS=debug_target~~src/debug/engine/target.c~regs->rflags = r.eflags;~regs->rflags = 0;
+debug linux r4: a started program is not ended by target_close~test TESTS=debug_target~~src/debug/engine/target.c~		kill(t->pid, SIGKILL);¶		scan(t);~		t->thread_count = 0;
+debug linux r5: an end by a signal reads as exit code 0~test TESTS=debug_target~~src/debug/engine/target.c~128 + (uint64_t)WTERMSIG(st)~0
+debug linux r6: no signal reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~e->unhandled = !sig_in(t->pid, "SigCgt:", sig);~e->unhandled = false;
+debug linux r7: an exception's address is 0~test TESTS=debug_target~~src/debug/engine/target.c~	e->kind = TARGET_EXCEPTION, e->code = (uint64_t)sig,~	e->addr = 0, e->kind = TARGET_EXCEPTION, e->code = (uint64_t)sig,
+debug linux r8: the program's own breakpoint reads as a trap come late~test TESTS=debug_target~~src/debug/engine/target.c~own == 0xcc) e->kind = TARGET_BREAK, e->addr = r.rip;~own == 0xcd) e->kind = TARGET_BREAK, e->addr = r.rip;
+debug linux r9: a signal a thread stands on is lost when the debugger lets go~test TESTS=debug_target~~src/debug/engine/target.c~if (ptrace(PTRACE_DETACH, id, 0, (void *)(intptr_t)t->threads[i].sig))~if (ptrace(PTRACE_DETACH, id, 0, 0))
+debug linux r10: memory that is not there reads as read~test TESTS=debug_target~~src/debug/engine/target.c~return pread(t->mem, bytes, n, (off_t)addr) == (ssize_t)n; }~return pread(t->mem, bytes, n, (off_t)addr) >= 0; }
+debug linux r11: a signal goes to the program twice~test TESTS=debug_target~~src/debug/engine/target.c~	th->stopped = false, th->sig = 0;~	th->stopped = false;
+debug linux r12: what ran before the debugger came is told as its events~test TESTS=debug_target~~src/debug/engine/target.c~	t->kept_count = 0;   /* what~	/* what
+debug linux r13: the first thread is waited for first~test TESTS=debug_target~~src/debug/engine/target.c~		for (uint32_t i = t->thread_count; i-- > 0; ) {¶			Thread *th~		for (uint32_t i = 0; i < t->thread_count; i += 1) {¶			Thread *th
+debug linux r14: the kept events have room for one~test TESTS=debug_target~~src/debug/engine/target.c~KEPT = 8 };~KEPT = 1 };
