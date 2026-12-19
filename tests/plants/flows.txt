@@ -28,3 +28,4 @@ flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~f
 flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()]~"\0\0\0CC"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ exec(e, zroot, "zig"); }~{ (void)e; }
+flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,

@@ -883,13 +883,23 @@ static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 	if (*m) core_msg(E, "%s", m);
 }
 
+/* a background connection's wake (the catalog's, the explorer's): its
+   states before and after, its output without the login's messages */
+static int bgio(Db *d, int *was, int *now)
+{
+	*was = db_state(d);
+	int r = db_io(d, 1);
+	*now = db_state(d);
+	if (*was < DB_READY) db_out(d)->n = 0;
+	return r;
+}
+
 static void catwake(void *ctx, int fd)
 {
 	Cat *c = ctx;
 	(void)fd;
-	int was = db_state(&c->db), r = db_io(&c->db, 1), now = db_state(&c->db);
+	int was, now, r = bgio(&c->db, &was, &now);
 	Str *o = db_out(&c->db);
-	if (was < DB_READY) o->n = 0;   /* the login's messages */
 	/* the first idle after the login (which may run a batch of its own
 	   first: TDS's) sends the query, the next one has its rows; capitals,
 	   for a case-sensitive SQL Server database (Postgres folds them) */
@@ -1358,9 +1368,14 @@ static int f5(Editor *e, Sess *s, int plan)
 	return 1;
 }
 
+static int xbuf;   /* the object explorer's buffer, 0 none (below) */
+static int xtoggle(Editor *e), xkeyed(Editor *e, int key);
+
 int sql_key(Editor *e, int key)
 {
 	W = NULL, *pickfor = 0;
+	if (key == KEY_F8) return E = e, xtoggle(e), 1;
+	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.pending && (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER)) return E = e, xkeyed(e, key);
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
@@ -1870,4 +1885,346 @@ int sql_dialect(const Text *t)
 		if (b && b->text == t) return kind(&S[i]->spec);
 	}
 	return 0;
+}
+
+/* The object explorer (F8: SSMS's Object Explorer, the SQL plan's PR 2,
+   docked left as Davy asked, 2026-12-18): a read-only buffer, a line a
+   node.  A node opened reads its children on a connection of the
+   explorer's own, one per server (Postgres's one per database: a
+   connection reaches no other), in the background, so no key waits on a
+   server (SqlExplore.tla); a failed read shows under its node with its
+   fix.  Kinds: g a group, s a server, D its databases, Y the system
+   ones, d a database, c a schema (Postgres's), T V P F the tables,
+   views, procedures and functions, o an object. */
+typedef struct { int id, depth, st, n, open; char kind, pg, color; size_t name, err; } Node;   /* st: 0 not read, 1 asked, 3 reading, 2 read, -1 failed (err its words) */
+static Node *X;
+static size_t nX, capX;
+static Str xs;            /* the nodes' names and errors, each with its 0 */
+static int xid, xcur;   /* the last node's id; the node the cursor goes to (0: the one it is on) */
+static int *xl;           /* each line's node, -1 its node's state */
+static size_t nxl, capxl;
+
+typedef struct Xc { struct Xc *next; char key[NAME]; Db db; int fd, id, ready; } Xc;   /* id: the node it reads, 0 none */
+static Xc *XC;
+
+static const char *xname(size_t i) { return xs.s + X[i].name; }
+
+/* node i's nearest ancestor of kind k (i itself if it is one), -1 none */
+static long xup(size_t i, char k)
+{
+	for (long j = (long)i, d = X[i].depth + 1; j >= 0; j--)
+		if (X[j].depth < d && (d = X[j].depth, X[j].kind == k)) return j;
+	return -1;
+}
+
+/* a node made at at: -1 out of memory */
+static int xadd(size_t at, int depth, char kind, const char *name, int n, int st)
+{
+	if (nX == capX) {
+		Node *g = realloc(X, (capX = capX ? 2 * capX : 64) * sizeof *X);
+		if (!g) return -1;
+		X = g;
+	}
+	size_t o = xs.n;
+	if (str_add(&xs, name, strlen(name) + 1)) return -1;
+	memmove(X + at + 1, X + at, (nX++ - at) * sizeof *X);
+	X[at] = (Node){ .id = ++xid, .depth = depth, .kind = kind, .n = n, .st = st, .name = o };
+	return 0;
+}
+
+/* node i's subtree gone, i kept */
+static void xprune(size_t i)
+{
+	size_t j = i + 1;
+	while (j < nX && X[j].depth > X[i].depth) j++;
+	memmove(X + i + 1, X + j, (nX - j) * sizeof *X), nX -= j - i - 1;
+}
+
+/* the connection that reads node i: its server, and for Postgres below
+   its databases, the database */
+static void xkey(size_t i, char k[NAME])
+{
+	long s = xup(i, 's'), d = X[s].pg && X[i].kind != 'D' ? xup(i, 'd') : -1;
+	snprintf(k, NAME, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
+}
+
+static void xfail(size_t i, const char *m)   /* on its node's one line: the server's line breaks as blanks */
+{
+	size_t o = xs.n;
+	X[i].st = -1;
+	if (str_add(&xs, m, strlen(m) + 1)) { X[i].err = X[i].name; return; }
+	X[i].err = o;
+	for (char *p = xs.s + o; *p; p++) if (*p == '\n' || *p == '\r') *p = ' ';
+}
+
+/* the query that reads node i's children into one result set */
+static int xquery(size_t i, Str *q)
+{
+	static const char *const ms[] = { "'U'", "'V'", "'P'", "'FN', 'IF', 'TF'" }, *const pg[] = { "relkind IN ('r', 'p')", "relkind IN ('v', 'm')", "prokind = 'p'", "prokind = 'f'" };
+	long d = xup(i, 'd'), c = xup(i, 'c');
+	const char *f = strchr("TVPF", X[i].kind), *dn = d >= 0 ? xname((size_t)d) : "", *cn = c >= 0 ? xname((size_t)c) : "";
+	int k = f ? (int)(f - "TVPF") : 0, r = 0;
+	if (X[i].kind == 'D') return str_addf(q, X[i].pg ? "SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate ORDER BY 1" : "SELECT name, CASE WHEN database_id <= 4 THEN 1 ELSE 0 END FROM sys.databases ORDER BY name");
+	if (X[i].pg && X[i].kind == 'd') return str_addf(q, "SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg\\_%%' AND nspname <> 'information_schema' ORDER BY 1");
+	if (!X[i].pg) {   /* a database's name in brackets, ] doubled; every object of its own */
+		Str b = { 0 };
+		for (const char *p = dn; !r && *p; p++) r = str_add(&b, p, *p == ']' ? 2 : 1) || (*p == ']' && (b.s[b.n - 1] = ']', 0));
+		int n = (int)b.n;
+		const char *s = n ? b.s : "";
+		for (int j = 0; !r && X[i].kind == 'd' && j < 4; j++)   /* no positional printf arguments: Windows's has none */
+			r = str_addf(q, "%s(SELECT count(*) FROM [%.*s].sys.objects WHERE is_ms_shipped = 0 AND type IN (%s))", j ? ", " : "SELECT ", n, s, ms[j]);
+		if (!r && X[i].kind != 'd') r = str_addf(q, "SELECT s.name + '.' + o.name FROM [%.*s].sys.objects o JOIN [%.*s].sys.schemas s ON s.schema_id = o.schema_id WHERE o.is_ms_shipped = 0 AND o.type IN (%s) ORDER BY 1", n, s, n, s, ms[k]);
+		str_free(&b);
+		return r;
+	}
+	Str l = { 0 };   /* the schema as a literal, ' doubled */
+	for (const char *p = cn; !r && *p; p++) r = str_add(&l, *p == '\'' ? "''" : p, *p == '\'' ? 2 : 1);
+	for (int j = 0; !r && X[i].kind == 'c' && j < 4; j++)
+		r = str_addf(q, "%s(SELECT count(*) FROM %s = n.oid AND %s)%s", j ? ", " : "SELECT ", j < 2 ? "pg_class WHERE relnamespace" : "pg_proc WHERE pronamespace", pg[j], j < 3 ? "" : " FROM pg_namespace n WHERE nspname = '");
+	if (!r && X[i].kind == 'c') r = str_addf(q, "%.*s'", (int)l.n, l.n ? l.s : "");
+	else if (!r) r = str_addf(q, k < 2 ? "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE nspname = '%.*s' AND %s ORDER BY 1" : "SELECT proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE nspname = '%.*s' AND %s ORDER BY 1", (int)l.n, l.n ? l.s : "", pg[k]);
+	str_free(&l);
+	return r;
+}
+
+static void xwake(void *ctx, int fd);
+
+/* c's next asked node read, if it is idle */
+static void xpump(Xc *c)
+{
+	char k[NAME];
+	Str q = { 0 };
+	for (size_t i = 0; c->ready && !c->id && i < nX; i++) {
+		if (X[i].st != 1 || (xkey(i, k), strcmp(k, c->key))) continue;
+		if (xquery(i, &q) || db_query(&c->db, q.s)) { xfail(i, "sql: out of memory"); continue; }
+		X[i].st = 3, c->id = X[i].id;
+		loop_write(c->fd, db_pending(&c->db));
+	}
+	str_free(&q);
+}
+
+/* c gone with its error m: each node it was to read says so, with the fix */
+static void xdrop(Xc *c, const char *m)
+{
+	char k[NAME], w[1200];
+	const char *f = c->ready ? "" : fix(c->key, m);
+	snprintf(w, sizeof w, "%s%s%s", m, *f ? " " : "", f);
+	for (size_t i = 0; i < nX; i++) if ((X[i].st == 1 || X[i].st == 3) && (xkey(i, k), !strcmp(k, c->key))) xfail(i, w);
+	if (c->fd >= 0) loop_unwatch(c->fd);
+	db_close(&c->db);
+	Xc **p = &XC;
+	while (*p != c) p = &(*p)->next;
+	*p = c->next, free(c);
+}
+
+/* node i asked for its children */
+static void xask(size_t i)
+{
+	char k[NAME];
+	xkey(i, k);
+	Xc *c = XC;
+	while (c && strcmp(c->key, k)) c = c->next;
+	X[i].st = 1;
+	if (c) { xpump(c); return; }
+	Spec sp;
+	if (named(k, &sp)) { xfail(i, E->msg); return; }   /* its line's words: a password, the file */
+	if (!(c = calloc(1, sizeof *c))) { xfail(i, "sql: out of memory"); return; }
+	snprintf(c->key, sizeof c->key, "%s", k), c->next = XC, XC = c;
+	if ((c->fd = dial(&c->db, &sp, xwake, c)) < 0) xdrop(c, db_net(&c->db)->err);
+}
+
+static void xshow(void);
+
+/* a row's fields at p (after NET_ROW, to the line's end n), unescaped, NULL as "" */
+static int xfields(char *p, char *n, char **f, int max)
+{
+	int k = 0;
+	for (char *t; k < max && p <= n; p = t + 1) {
+		if (!(t = memchr(p, '\t', (size_t)(n - p)))) t = n;
+		*t = 0, f[k++] = p;
+		if (!strncmp(p, NET_NULL, 5)) *p = 0;
+		else p[net_unesc(p, (size_t)(t - p))] = 0;
+	}
+	return k;
+}
+
+/* the answer o for node id: its children, or its error */
+static void xread(int id, Str *o)
+{
+	size_t i = 0;
+	while (i < nX && X[i].id != id) i++;
+	if (i == nX || X[i].st != 3) return;   /* refreshed or gone meanwhile */
+	char *e = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *f[4];
+	if (e) { z = memchr(e + 1, NET_ERR[0], o->n - (size_t)(e + 1 - o->s)); if (z) *z = 0; xfail(i, e + 1); return; }
+	char kind = X[i].kind, child = kind == 'D' ? 'd' : kind == 'd' && X[i].pg ? 'c' : 'o';
+	int d = X[i].depth, n = 0, r = 0, k, four = kind == 'c' || (kind == 'd' && !X[i].pg);   /* four: the folders' counts */
+	size_t at = i + 1, y = 0;   /* y: the System databases folder (SSMS's), first */
+	Str rw = { 0 };   /* the rows' fields, four pointers a row */
+	for (char *p = o->s, *x = o->s + o->n, *l; !r && p < x && (l = memchr(p, '\n', (size_t)(x - p))); p = l + 1)
+		if (*p == NET_ROW[0] && (memset(f, 0, sizeof f), k = xfields(p + 1, l, f, 4)) >= (four ? 4 : 1)) r = str_add(&rw, (const char *)f, sizeof f);
+	for (int pass = kind != 'D'; !r && pass < 2; pass++)
+		for (char **g = (char **)rw.s, **gz = g + rw.n / sizeof (char *); !r && g < gz; g += 4) {
+			memcpy(f, g, sizeof f);
+			int sys = kind == 'D' && f[1] && atoi(f[1]);
+			if (sys == pass) continue;
+			if (sys && !y && !(r = xadd(at, d + 1, 'Y', "System databases", 0, 2))) y = at++;
+			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions" })[j], atoi(f[j]), atoi(f[j]) ? 0 : 2);
+			if (!four && !r) r = xadd(at++, d + 1 + sys, child, f[0], 0, 0);
+			if (sys) X[y].n++;
+			else n++;
+		}
+	X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);
+	str_free(&rw);
+	for (size_t j = i + 1; j < nX && X[j].depth > d; j++) X[j].pg = X[i].pg, X[j].color = X[i].color;
+	if (r) xfail(i, "sql: out of memory");
+}
+
+static void xwake(void *ctx, int fd)
+{
+	Xc *c = ctx;
+	int was, now, r = bgio(&c->db, &was, &now);
+	Str *o = db_out(&c->db);
+	if (!r && now == DB_READY && was != DB_READY) {
+		if (c->id) xread(c->id, o);
+		o->n = 0, c->id = 0, c->ready = 1;
+		xpump(c), xshow();
+		return;
+	}
+	if (r || now == DB_DEAD) { xdrop(c, db_net(&c->db)->err), xshow(); return; }
+	loop_write(fd, db_pending(&c->db));
+}
+
+static Str xt, xf;   /* the explorer's text and a face for each of its bytes */
+
+static int xput(const char *s, size_t n, int face)
+{
+	if (str_add(&xt, s, n) || str_add(&xf, s, n)) return -1;   /* its bytes overwritten by the face */
+	memset(xf.s + xf.n - n, face, n);
+	return 0;
+}
+
+static long xat(int id)   /* node id's index, -1 gone */
+{
+	for (size_t i = 0; i < nX; i++) if (X[i].id == id) return (long)i;
+	return -1;
+}
+
+static void xfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
+{
+	(void)b;
+	memset(f, FACE_NONE, z - a);
+	if (a < xf.n) memcpy(f, xf.s + a, (z < xf.n ? z : xf.n) - a);
+}
+
+/* a line for node id: its words in their face, then the newline */
+static int xline(int id, int ind, const char *s, int face)
+{
+	static const char sp[] = "                                                                ";
+	if ((nxl == capxl && !(xl = realloc(xl, (capxl = capxl ? 2 * capxl : 256) * sizeof *xl))) || xput(sp, (size_t)(ind < 64 ? ind : 64), FACE_NONE) || xput(s, strlen(s), face)) return -1;
+	xl[nxl++] = id;
+	return 0;
+}
+
+/* The tree drawn again (Neovim's nvim-tree redraw): a node shows when its
+   ancestors are open; the cursor stays on its node, or the nearest one
+   above that is left */
+static void xshow(void)
+{
+	Buf *b = xbuf ? core_buf_find(E, xbuf) : NULL;
+	if (!b) return;
+	for (Win *w = E->wins; !xcur && w; w = w->next) if (w->buf == b && w->line < nxl) xcur = xl[w->line];
+	long cur = xat(xcur);
+	xcur = 0;
+	size_t line = 0;
+	int r = 0, shut = INT_MAX;
+	xt.n = xf.n = nxl = 0;
+	for (size_t i = 0; !r && i < nX; i++) {
+		Node *x = &X[i];
+		if (x->depth > shut) continue;
+		shut = x->kind == 'g' || x->open ? INT_MAX : x->depth;
+		if ((long)i <= cur) line = nxl;
+		if (x->kind == 'g') { r = xline(x->id, 0, xname(i), FACE_MARKUP_HEADING) || xput("\n", 1, 0); continue; }
+		int ind = 2 * (x->depth - 1), leaf = x->kind == 'o' || (x->st == 2 && !x->n);
+		char n[32] = "";
+		if (strchr("TVPF", x->kind) || (x->kind == 'D' && x->st == 2)) snprintf(n, sizeof n, " (%d)", x->n);
+		const char *nm = xname(i), *dot = x->kind == 'o' ? strchr(nm, '.') : NULL;
+		r = xline(x->id, ind, leaf ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT)
+			|| (dot && xput(nm, (size_t)(dot + 1 - nm), FACE_COMMENT))
+			|| xput(dot ? dot + 1 : nm, strlen(dot ? dot + 1 : nm), x->kind == 's' ? COLOR[(int)x->color].dot : FACE_NONE)
+			|| (x->kind == 's' && (xput("  ", 2, 0) || xput(nm + strlen(nm) + 1, strlen(nm + strlen(nm) + 1), FACE_COMMENT)))
+			|| xput(n, strlen(n), FACE_NUMBER) || xput("\n", 1, 0);
+		if (!r && x->st < 0) r = xline(x->id, ind + 2, "\xe2\x9c\x97 ", FACE_DIAG_ERROR) || xput(xs.s + x->err, strlen(xs.s + x->err), FACE_DIAG_ERROR) || xput("\n", 1, 0);
+		else if (!r && x->open && (x->st == 1 || x->st == 3)) r = xline(x->id, ind + 2, "\xe2\x80\xa6 loading\n", FACE_COMMENT);
+	}
+	if (r) { xt.n = xf.n = nxl = 0; core_msg(E, "sql: out of memory"); }
+	core_buf_fill(E, b, xt.s ? xt.s : "", xt.n, line);
+}
+
+/* every node and connection gone, then the servers as the connections
+   file has them, under its groups, each with its Databases folder */
+static int xroots(void)
+{
+	Str names = { 0 };
+	char d[NAME + 64];
+	int r = 0;
+	while (XC) { Xc *c = XC; XC = c->next; if (c->fd >= 0) loop_unwatch(c->fd); db_close(&c->db); free(c); }
+	nX = xs.n = 0;
+	lookup("", NULL, NULL, &names);
+	for (const char *a = names.s, *z = a + names.n; !r && a < z; a = nxt(a)) {
+		const char *nm = a + 1, *rec = nm + strlen(nm) + 1;
+		if (*a == 'g') r = xadd(nX, 0, 'g', nm, 0, 2);
+		else if (*rec != 'd') {   /* Db2 for i: no catalog read yet */
+			about(rec, nm, d, sizeof d);
+			r = xadd(nX, 1, 's', nm, 1, 2) || str_add(&xs, d, strlen(d) + 1) || xadd(nX, 2, 'D', "Databases", 0, 0);   /* the host and kind right after the name */
+			for (size_t j = nX - 2; !r && j < nX; j++) X[j].pg = *rec == 'p', X[j].color = (char)(*a - '0');
+		}
+	}
+	str_free(&names);
+	return r;
+}
+
+/* F8: the explorer shown docked left (SSMS's), its window entered when
+   shown elsewhere, closed when it is the current one */
+static int xtoggle(Editor *e)
+{
+	long w = xbuf ? core_buf_shown(e, xbuf) : 0;
+	if (w && e->buf->nr == xbuf) {   /* back to the window F8 came from (CTRL-W p), one up once this one is gone */
+		long p = 0, me = 0, n = 0;
+		for (Win *v = e->wins; v; v = v->next) n++, p = v == e->prev ? n : p, me = v == e->win ? n : me;
+		return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));
+	}
+	if (w) return core_win_goto(e, 'w', w);
+	if (!nX && xroots()) return core_msg(e, "sql: out of memory"), -1;
+	if (xbuf && core_buf_find(e, xbuf) ? core_split(e, 1, 0) || core_buf_goto(e, xbuf) : core_new(e, 1)) return -1;
+	core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);
+	xbuf = e->buf->nr;
+	e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;
+	e->buf->faces = xfaces, e->buf->status = "Objects";
+	xshow();
+	return 0;
+}
+
+/* a key in the explorer: l and Enter open, h closes or goes up, Enter
+   closes an open node, R reads again (on a group: the file too) */
+static int xkeyed(Editor *e, int key)
+{
+	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1;
+	if (i < 0) return 1;
+	Node *x = &X[i];
+	int leaf = x->kind == 'o' || (x->st == 2 && !x->n);
+	xcur = x->id;
+	if (key == 'R' && x->kind == 'g') { if (xroots()) core_msg(e, "sql: out of memory"); }
+	else if (key == 'R' && x->kind != 'o') {
+		if (x->kind == 's') x = &X[++i];   /* its Databases */
+		xprune((size_t)i), x->st = 0, x->n = 0;
+		if (x->open) xask((size_t)i);
+	} else if (key == 'h' && (!x->open || leaf)) {
+		for (long j = i - 1; j >= 0; j--) if (X[j].depth < x->depth) { xcur = X[j].id; break; }
+	} else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;
+	else if (!leaf && key != 'R') {
+		x->open = 1;
+		if (!x->st || x->st < 0) xask((size_t)i);
+	}
+	xshow();
+	return 1;
 }

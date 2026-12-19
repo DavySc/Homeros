@@ -287,6 +287,33 @@ if need be (SSMS's database box). A file that
 holds a password must be readable by its owner only (`chmod 600`), libpq's
 rule for `~/.pgpass`. Otherwise the run is refused.
 
+F8 opens the object explorer, docked on the left as SSMS's Object
+Explorer (Davy, 2026-12-18: "docked left"; the explorer design): a
+read-only buffer, one line a node, the file's servers under their group
+headings with host, kind and version, the line's `color=` on the name.
+`l` (and Enter) opens a node, `h` closes it or goes to its parent, Enter on
+an open node closes it, `R` reads a node again (on a server its databases,
+on a group heading the connections file); `/`, `j`, `k`, `G` are Vim's. A
+server holds Databases; SQL Server's databases come with the four system
+ones in `System databases`, first, and a database holds Tables, Views,
+Procedures and Functions, counted, its own objects as `schema.name`
+(`sys.objects`, not `is_ms_shipped`); PostgreSQL's (`datallowconn`, no
+templates) hold their schemas (not `pg_*` or `information_schema`), each
+holding the same four folders (`relkind` r p, v m; `prokind` p, f). A
+folder with nothing in it shows `(0)` and does not open. Each node's
+children are read in the background on a connection of the explorer's
+own, one a server (PostgreSQL's one a database: a connection reaches no
+other), one read at a time, so a key never waits: `… loading` shows under
+the node until they come. A failed read shows under its node with `✗`, the
+server's words and the fix (`l` reads it again); a server that is down
+fails only its own nodes. An `R` while a node is read drops that read's
+answer and reads it again (`design/specs/SqlExplore.tla`: Fresh, Ends,
+Keys; three broken variants fail). F8 in the explorer closes it and goes
+back to the window it came from; elsewhere it goes to the explorer. The
+tree stays as it was for the run. Db2 for i lines are not listed yet.
+Measured: 10,000 tables in one folder open in 2.5 ms (median of 5,
+2.48-2.58 ms, under ASan; `G` to the last 0.04 ms): tests/test_sql_explore.c.
+
 ## The test servers
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`
