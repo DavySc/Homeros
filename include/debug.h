@@ -27,9 +27,14 @@ int debug_key(struct Editor *e, int key);
 /* :Watch {expression}: a row of Watch 1 (Visual Studio's Add Watch); with
    none, the windows shown again.  0 ok, -1 msg set. */
 int debug_watch(struct Editor *e, const char *expression);
+/* :Break if {expression}: the cursor's line's breakpoint (set if there is
+   none) stops only where the expression is not 0 (Visual Studio's
+   Breakpoint Settings, Conditions); :Break if alone, always again.  0 ok,
+   -1 msg set. */
+int debug_break(struct Editor *e, const char *args);
 /* The sign of line l (from 0) of buffer b, for the core's sign column: 0
    none, 1 a breakpoint, 2 the line the program stopped at (with or
-   without one).  No I/O, no allocation. */
+   without one), 3 a breakpoint with a condition.  No I/O, no allocation. */
 int debug_sign(const struct Buf *b, size_t l);
 /* Nonzero when b has any debug sign, in O(1): 'signcolumn' auto asks it
    at every width query. */

@@ -29,6 +29,7 @@
       (a char [8] does, a void * does not), Delete on a watch's part, a frame
       without a name or a line, a module's directory, the 40 and 60 column
       caps, the keys in Visual and insert mode, a read-only buffer.
+   8. (before 4) :Break if: a condition sent with its breakpoint's addresses.
    7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
       asked and run, and their answers taken only while the program still
       stands still (design/specs/DebugLook.tla, Cursor).
@@ -50,6 +51,7 @@
 #define debug_sign t_debug_sign
 #define debug_signs t_debug_signs
 #define debug_watch t_debug_watch
+#define debug_break t_debug_break
 #define session_start play_start
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
@@ -92,10 +94,11 @@ static void places(const char *file, size_t l, uint64_t a)
 	CHECK(q->kind == ASK_PLACES && !strcmp((const char *)(q + 1), want));
 	event((SessionEvent){.asked = true, .tag = q->tag}, (uint64_t[]){a, a + 0x40}, 16);
 }
-/* the run that follows: of kind h, by thread 7 for a step, with the n addresses from a on */
+/* the run that follows: of kind h, by thread 7 for a step, with the n addresses from a on, each with no condition */
 static void ran(uint32_t h, uint32_t n, uint64_t a)
 {
-	CHECK(command() == SESSION_RUN && got.c.how == h && got.c.count == n && got_n == sizeof got.c + 8 * n);
+	CHECK(command() == SESSION_RUN && got.c.how == h && got.c.count == n && got_n == sizeof got.c + 9 * n);
+	for (uint32_t i = 0; i < n; i++) CHECK(!((const char *)more())[8 * n + i]);
 	CHECK(h == ENGINE_RUN || got.c.thread == 7);
 	for (uint32_t i = 0; i < n; i++) CHECK(((const uint64_t *)more())[i] == a + 0x40 * i);
 	CHECK(command() == (uint32_t)-1);
@@ -317,6 +320,25 @@ int main(void)
 	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
 	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
 	CHECK(strstr(e.msg, "no code") && table[0].n == 1 && state == STOPPED);
+	/* F10 before the cursor's answer: the answer is dropped, and at the next stop the keys ask again (PR 234's review, S4) */
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR && t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, (uint64_t[]){0x5000}, 8);
+	CHECK(state == BUSY && command() == (uint32_t)-1);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	frame(path, 3);
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	CHECK(strstr(e.msg, "no code"));
+	/* a line in more places than an ask holds: the move takes the first PLACES of them */
+	static uint64_t places_many[PLACES + 900];
+	for (size_t i = 0; i < sizeof places_many / 8; i++) places_many[i] = 0x10000 + 8 * i;
+	CHECK(t_debug_key(&e, KEY_CS_F10) && command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, places_many, sizeof places_many);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO && got_n == sizeof got.c + sizeof(Ask) + QUEUE_BYTES / 2);   /* ask()'s room */
+	CHECK(!memcmp((const Ask *)more() + 1, places_many, 8 * PLACES));
+	event((SessionEvent){.asked = true, .tag = GOTO}, "", 0);
+	CHECK(strstr(e.msg, "within the current function"));
 	/* a run to the cursor that ends without reaching it: the next session's runs do not carry its places */
 	core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9);
 	core_goto(&e, 2, 0);
@@ -346,6 +368,110 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
+
+	/* 8: :Break if: the breakpoint's addresses carry its condition, the others none; set on a line without one, it
+	   sets one (⊕); alone it takes the condition away; F9 takes the breakpoint with its condition */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_break(&e, "") == -1 && strstr(e.msg, ":Break if") && t_debug_break(&e, "iffy") == -1 && !t_debug_sign(e.buf, 0));
+	char longer[VIEW_TEXT + 8];
+	memset(longer, 'x', sizeof longer - 1), longer[sizeof longer - 1] = 0, memcpy(longer, "if ", 3);
+	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if  n == 2") == 0 && t_debug_sign(e.buf, 1) == 3);
+	t_core_draw(&e, NULL, &g);
+	CHECK(sign(&g, &e, 1)->len == 3 && !memcmp(grid_text(sign(&g, &e, 1)), "\xe2\x8a\x95", 3) && sign(&g, &e, 1)->face == FACE_DEBUG_BREAKPOINT);
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + 1 + 1 + 7 + 7);
+	CHECK(!memcmp((const char *)more() + 32, "\0\0n == 2\0n == 2\0", 16));
+	stop(TARGET_TRAP, 0);
+	frame(path, 2);
+	CHECK(t_debug_sign(e.buf, 1) == 2);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_break(&e, "if\tv") == 0 && t_debug_sign(e.buf, 4) == 3 && t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 4));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)) && t_debug_break(&e, "if v") == -1 && strstr(e.msg, "needs a file"));
+	CHECK(!core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* while the answers come, F9 and :Break change the breakpoints: the run goes with them as F5 found them (review of
+	   PR 243, A and B). A: line 2's, with a condition, taken away before its answer */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if i == 1") == 0 && t_debug_key(&e, KEY_F5) && t_debug_key(&e, KEY_F9) && nbp == 1);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + 2 + 2 * 7 && !memcmp((const char *)more() + 32, "\0\0i == 1\0i == 1\0", 16));
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	/* B: line 4's answer fills all but a few bytes of the run, then it gets the longest condition before line 2's */
+	static uint64_t filling[(sizeof run.m.at - 2 * 9) / 9];
+	for (size_t i = 0; i < sizeof filling / 8; i++) filling[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, filling, sizeof filling);
+	memset(longer, 'v', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, longer) == 0 && t_debug_sign(e.buf, 3) == 3);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	CHECK(command() == SESSION_RUN && got.c.count == sizeof filling / 8 + 2 && got_n == sizeof got.c + 9 * got.c.count);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* the run's room (review of PR 243, second pass, R2b, R4, R15): line 4 with a condition of 255 bytes, whole, and an
+	   answer with more places than fit with it: as many as fit go, line 2's two after them */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	memset(longer, 'c', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	CHECK(t_debug_break(&e, longer) == 0);
+	static uint64_t spots[5000];   /* more places than a run holds with a condition each */
+	for (size_t i = 0; i < sizeof spots / 8; i++) spots[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, 8 * 300);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	size_t each = 9 + VIEW_TEXT - 1, fit = sizeof run.m.at / each;
+	const char *texts = (const char *)more() + 8 * (fit + 2);
+	CHECK(command() == SESSION_RUN && got.c.count == fit + 2 && got_n == sizeof got.c + fit * each + 2 * 9);
+	CHECK(strspn(texts, "c") == VIEW_TEXT - 1 && !texts[VIEW_TEXT - 1] && !texts[fit * VIEW_TEXT] && !texts[fit * VIEW_TEXT + 1]);
+	/* R3, R1b: Run To Cursor's two places first, with no condition, though line 4 has one, then line 4's answer
+	   fills the rest of the run, and none of line 2's fit */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if n == 4") == 0);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, sizeof spots);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	each = 9 + 6, fit = (sizeof run.m.at - 2 * 9) / each;
+	texts = (const char *)more() + 8 * (fit + 2);
+	CHECK(command() == SESSION_RUN && got.c.count == fit + 2 && got_n == sizeof got.c + 2 * 9 + fit * each);
+	CHECK(!texts[0] && !texts[1] && !strcmp(texts + 2, "n == 4"));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* R8: a condition set on a breakpoint there asks for a redraw (⊕ for ●) */
+	redrawn();
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if x") == 0 && redrawn() && t_debug_break(&e, "if") == 0 && redrawn());
 
 	/* 4 */
 	stop(TARGET_EXIT, 3);
@@ -576,6 +702,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if\n");
 	return 0;
 }
