@@ -1811,7 +1811,7 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	char *argv[11] = { "verible-verilog-format", "--indentation_spaces=4", "-" };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
 	/* clang-format finds the .clang-format above the file it is told of */
 	if (k == 4) {
@@ -1832,15 +1832,24 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   generated files (*.Designer.cs) as they are (measured in review). */
 	/* conform.nvim's rustfmt: --edition of the crate (file_cargo), run in
 	   the folder of the nearest rustfmt.toml or .rustfmt.toml, from where
-	   rustfmt finds it; the whole text, as rust-analyzer's formatting */
+	   rustfmt finds it; the whole text, as rust-analyzer's formatting.
+	   Under a flake (file_cargo 1) the first run in a session goes through
+	   `nix develop ROOT`, which also prints the dev shell's rustfmt; later
+	   runs start that rustfmt directly: nix develop evaluates the flake again
+	   once a save has changed a tracked file, 0.7 s a save (measured in PR
+	   272's review), as my-nvim pays for nix once, when rust-analyzer starts */
 	static const char *const rcfg[] = { "rustfmt.toml", ".rustfmt.toml", NULL };
+	static char froot[PATH_MAX], fbin[PATH_MAX];   /* the flake whose rustfmt is fbin */
 	char ed[24], root[PATH_MAX], *cwd = NULL;
+	int ask = 0, ms = k == 5 ? 30000 : 1000;
 	if (k == 6) {
 		int nix = file_cargo(B->full, root, ed + 10);
+		ask = nix && strcmp(root, froot), ms = ask ? 30000 : 2000;   /* Davy's conform timeout_ms; a first nix develop took 19 s in review */
 		memcpy(ed, "--edition=", 10);
 		if (!file_root(B->full, rcfg, dir)) cwd = dir;
-		char *v[] = { "nix", "develop", root, "--command", "rustfmt", "--emit=stdout", ed, NULL };
-		memcpy(argv, v + (nix ? 0 : 4), sizeof v - (nix ? 0 : 4 * sizeof *v));
+		char *v[] = { "nix", "develop", root, "--command", "sh", "-c", "command -v rustfmt && exec rustfmt \"$@\"",
+		              nix && !ask ? fbin : "rustfmt", "--emit=stdout", ed, NULL };
+		memcpy(argv, v + (ask ? 0 : 7), sizeof v - (ask ? 0 : 7 * sizeof *v));
 	}
 	FileId fid = { 0 };
 	if (k == 5) {
@@ -1853,12 +1862,12 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
-	int bad = 0, id = proc_spawn(argv, cwd, on_fmt, &bad);
+	int bad = 0, late = 0, id = proc_spawn(argv, cwd, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
 		if (k != 5) bad |= proc_write(id, in, len);
 		proc_close(id);
-		bad |= proc_wait(id, k == 5 ? 30000 : k == 6 ? 2000 : 1000);   /* rustfmt: Davy's conform timeout_ms, a cold nix develop took 0.8 s */
+		bad |= late = proc_wait(id, ms);
 	}
 	if (k == 5) {
 		char *out;
@@ -1869,8 +1878,13 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		}
 		file_remove(name);
 	}
-	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
-	*res = vout.s ? vout.s : "", *n = vout.n;
+	size_t l = 0;   /* the line nix's shell printed rustfmt's path on */
+	while (ask && !bad && l < vout.n && vout.s[l] != '\n') l++;
+	if (ask && !bad && l < vout.n && l < sizeof fbin) memcpy(fbin, vout.s, l), fbin[l] = 0, strcpy(froot, root), l++;
+	else if (ask) bad = 1;
+	if (id < 0 && k == 6) *froot = 0;   /* the flake's rustfmt is gone: ask it again */
+	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : late ? "%s: no answer in %d s" : "%s failed", argv[0], ms / 1000); return -1; }
+	*res = vout.s ? vout.s + l : "", *n = vout.n - l;
 	return 0;
 }
 

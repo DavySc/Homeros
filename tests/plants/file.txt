@@ -99,3 +99,4 @@ file: file_cargo reads an inherited edition as the crate's own default (test_fil
 file: file_cargo's default edition 2015, not conform's 2021 (test_file)~test TESTS=file~~src/file/root.c~	strcpy(ed, "2021");~	strcpy(ed, "2015");
 file: file_cargo ignores rust-project.json (test_file)~test TESTS=file~~src/file/root.c~{ "rust-project.json", NULL }~{ "rust-project.toml", NULL }
 file: file_cargo sends nix develop inside a Nix shell (test_file)~test TESTS=file~~src/file/root.c~	return !getenv("IN_NIX_SHELL") && ~	return 
+file: a Cargo.toml with no edition line ends the edition search (test_file)~test TESTS=file~~src/file/root.c~		free(t);~		if (!pass) want = 0;¶		free(t);

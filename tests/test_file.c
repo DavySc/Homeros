@@ -161,6 +161,10 @@ int main(void)
 	snprintf(mf, sizeof mf, "%s%s", dir, rel[0]);
 	put(mf, "[package]\nedition = \"2024\"\n", strlen("[package]\nedition = \"2024\"\n"));
 	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(r + strlen(dir), "/p/a") && !strcmp(ed, "2018"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[2]);   /* no edition line: on up, as conform */
+	put(mf, "[package]\nname = \"b\"\n", strlen("[package]\nname = \"b\"\n"));
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(ed, "2018"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[0]);
 	put(mf, "[workspace]\n", strlen("[workspace]\n"));
 	snprintf(mf, sizeof mf, "%s%s", dir, rel[4]);
 	put(mf, "{}", strlen("{}"));

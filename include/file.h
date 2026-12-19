@@ -99,13 +99,14 @@ int  file_root(const char *file, const char *const *marks, char *out);
    file whose Cargo.toml has a [workspace] line, else the nearest one with a
    Cargo.toml, else with a rust-project.json, else the file's own directory.
    ed: its edition as conform.nvim's parse_rust_edition reads it, the first
-   `edition = "N"` line of the nearest Cargo.toml, one that inherits it from
-   the workspace (`edition.workspace = true`) passing on to the next one up;
-   "2021" (conform's default_edition) when none says.  1 when root holds a
-   flake.nix and Homeros runs outside a Nix shell (IN_NIX_SHELL unset):
-   my-nvim's flake_cmd then runs rust-analyzer as `nix develop ROOT
-   --command rust-analyzer`, and rustfmt goes the same way here, as it runs
-   inside rust-analyzer's shell there (conform's LSP fallback); else 0. */
+   `edition = "N"` line of the Cargo.toml files from the nearest up, one
+   that inherits it from the workspace (`edition.workspace = true`) or has
+   no edition line passing on to the next one up; "2021" (conform's
+   default_edition) when none says.  1 when root holds a flake.nix and
+   Homeros runs outside a Nix shell (IN_NIX_SHELL unset): my-nvim's
+   flake_cmd then runs rust-analyzer as `nix develop ROOT --command
+   rust-analyzer`, and rustfmt comes from that shell here too, as it runs
+   inside rust-analyzer's there (conform's LSP fallback); else 0. */
 int file_cargo(const char *file, char *root, char *ed);
 
 /* Crash journal (Vim's swap file; Neovim's place for it): the buffer as it

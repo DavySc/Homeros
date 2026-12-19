@@ -388,7 +388,7 @@ static void rust(void)
 	CHECK(!mkdir(bin, 0700) && !mkdir(ws, 0700) && !mkdir(cr, 0700) && !mkdir(src, 0700) && !setenv("PATH", path, 1));
 	FILE *f = fopen(fake, "w");
 	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\npwd >> %s\nsed 's/^fn  /fn /'\n", args, args) > 0 && !fclose(f));
-	CHECK(!chmod(fake, 0700) && (f = fopen(nix, "w")) && fprintf(f, "#!/bin/sh\necho \"$*\" > %s.nix\nshift 3\nexec \"$@\"\n", args) > 0 && !fclose(f));
+	CHECK(!chmod(fake, 0700) && (f = fopen(nix, "w")) && fprintf(f, "#!/bin/sh\n[ \"$4\" = sh ] && echo \"$*\" > %s.nix\nshift 3\nexec \"$@\"\n", args) > 0 && !fclose(f));
 	CHECK(!chmod(nix, 0700) && !unsetenv("IN_NIX_SHELL"));
 	/* the crate's own edition; no rustfmt.toml: rustfmt runs where the
 	   editor does; every :w formats, with no marker file */
@@ -425,7 +425,8 @@ static void rust(void)
 	CHECK(!strcmp(disk(args), want));
 	core_free(&e);
 	/* a flake.nix at the workspace root: through nix develop, unless the
-	   editor runs inside a Nix shell already */
+	   editor runs inside a Nix shell already (the fake nix logs only
+	   rustfmt's runs, not rust-analyzer's) */
 	snprintf(cfg, sizeof cfg, "%s/flake.nix", ws);
 	put(cfg, "{}\n"); put(rf, R);
 	CHECK(!core_open(&e, rf));
@@ -433,8 +434,26 @@ static void rust(void)
 	CHECK(!strcmp(text(&e), F));
 	char log[220];
 	snprintf(log, sizeof log, "%s.nix", args);
-	snprintf(want, sizeof want, "develop %s --command rustfmt --emit=stdout --edition=2021\n", ws);
+	snprintf(want, sizeof want, "develop %s --command sh -c command -v rustfmt && exec rustfmt \"$@\" rustfmt --emit=stdout --edition=2021\n", ws);
 	CHECK(!strcmp(disk(log), want));
+	core_free(&e);
+	/* once a session: later runs start the rustfmt nix answered */
+	unlink(log); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && access(log, F_OK));
+	core_free(&e);
+	/* that rustfmt gone: the run fails, and the next asks nix again */
+	char away[200];
+	snprintf(away, sizeof away, "%s/away", dir);
+	CHECK(!rename(fake, away));
+	put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && strstr(e.msg, "Cannot run"));
+	CHECK(!rename(away, fake));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && !access(log, F_OK));
 	core_free(&e);
 	unlink(log);
 	CHECK(!setenv("IN_NIX_SHELL", "impure", 1));
@@ -445,6 +464,18 @@ static void rust(void)
 	core_free(&e);
 	CHECK(!unsetenv("IN_NIX_SHELL"));
 	unlink(cfg);
+	/* a rustfmt that hangs is killed after Davy's 2 s, and the message says so */
+	put(fake, "#!/bin/sh\nexec sleep 9\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && !strcmp(e.msg, "rustfmt: no answer in 2 s"));
+	core_free(&e);
+	/* a rustfmt that hangs is killed after Davy's 2 s, and the message says so */
+	put(fake, "#!/bin/sh\nexec sleep 9\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && !strcmp(e.msg, "rustfmt: no answer in 2 s"));
+	core_free(&e);
 	/* none on PATH: nothing changes, and the message names it */
 	unlink(fake);
 	put(rf, R);
