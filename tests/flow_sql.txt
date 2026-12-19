@@ -49,6 +49,13 @@ see Function Scan
 keys ccselect relname from pg_class<Esc>K
 see Column_name
 see relnamespace
+# gd: a view's definition from the server in a .sql buffer of its own
+keys cccreate or replace view hkfv as select 1 as one<Esc><F5>
+see (CREATE VIEW)
+keys ccselect one from hkfv<Esc>$gd
+see CREATE OR REPLACE VIEW public.hkfv AS
+see hkfv.sql
+keys :e q.sql<CR>
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist

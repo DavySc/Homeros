@@ -4,7 +4,7 @@
 # sources are nixpkgs' own (same URLs and hashes, so cache.nixos.org has
 # them).  FreeType gets only the modules Windows' fonts need (modules.h);
 # HarfBuzz is built without threads (HB_NO_MT), as Homeros has one.
-{ pkgs ? import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {} }:
+{ pkgs ? import ../../nixpkgs.nix }:
 let
   ft = pkgs.fetchurl { url = "mirror://savannah/freetype/freetype-2.14.3.tar.xz"; hash = "sha256-NrxPHMQTM1No7mVsQq/KZcWjmH6HaMwozxG6d154Wl8="; };
   hb = pkgs.fetchurl { url = "https://github.com/harfbuzz/harfbuzz/releases/download/14.5.1/harfbuzz-14.5.1.tar.xz"; hash = "sha256-fi+k6MfJjo2BQGcfV3JUKvqqaszPvXRlBohrbYX3+NY="; };

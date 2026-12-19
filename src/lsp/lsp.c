@@ -58,6 +58,9 @@ static const char *const csls_roots[] = { ".git", NULL };
    extension shows them; no roots: one per folder */
 static const char *const bombus_argv[] = { "bombus", NULL };
 static const char *const no_roots[] = { NULL };
+/* nvim-lspconfig's zls */
+static const char *const zls_argv[] = { "zls", NULL };
+static const char *const zls_roots[] = { "zls.json", "build.zig", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -67,6 +70,7 @@ static const LspServer table[] = {
 	{ "systemverilog", "systemverilog", slang_argv, slang_roots, 0 },
 	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
 	{ "sql", "sql", bombus_argv, no_roots, 0 },
+	{ "zig", "zig", zls_argv, zls_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -292,11 +296,18 @@ static void start(Srv *s)
 	o.n = 0;
 	str_addf(&o, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"processId\":%ld,\"rootUri\":\"", (long)getpid());
 	if (u) str_add(&o, u, strlen(u));
+	/* Neovim's workspace_folders, the root its name: ZLS runs its
+	   build-on-save only for a workspace folder (research/zig.md: none
+	   without it, 5 of 5 runs) */
+	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");
+	if (u) str_add(&o, u, strlen(u));
+	str_lit(&o, "\",\"name\":\"");
+	str_addq(&o, s->root, strlen(s->root));
 	free(u);
 	/* Lean: incremental diagnostics (else 420 MB of JSON, measured in
 	   kittymax) and widgets (the infoview, package 14); $/progress for the
 	   status line (lualine's lsp_status) */
-	str_lit(&o, "\",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
+	str_lit(&o, "\"}],\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
 	        "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"synchronization\":{\"didSave\":true},"
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"

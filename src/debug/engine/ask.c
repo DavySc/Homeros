@@ -136,12 +136,33 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 	return 8 + shown * (uint32_t)sizeof *to;
 }
 
-bool ask_zero(const Engine *e, uint32_t thread, const char *text)
+/* The thread's innermost frame */
+static bool innermost(const Engine *e, uint32_t thread, ViewFrame *frame)
 {
 	TargetRegs regs;
+	return target_regs(e->target, thread, &regs) && view_stack(e, regs, 0, frame, 1) == 1;
+}
+
+bool ask_zero(const Engine *e, uint32_t thread, const char *text)
+{
 	ViewFrame frame;
 	char not[1024];
 	const char *error;
-	if (!target_regs(e->target, thread, &regs) || view_stack(e, regs, 0, &frame, 1) != 1 || (size_t)snprintf(not, sizeof not, "!(%s)", text) >= sizeof not) return false;
+	if (!innermost(e, thread, &frame) || (size_t)snprintf(not, sizeof not, "!(%s)", text) >= sizeof not) return false;
 	return eval(e, &frame.at, not, &error).at == 1;   /* with no value, at is 0 */
+}
+
+uint32_t ask_say(const Engine *e, uint32_t thread, const char *text, void *out, uint32_t cap)
+{
+	ViewFrame frame;
+	char *to = out, x[VIEW_TEXT];
+	uint32_t n = 0;
+	bool here = innermost(e, thread, &frame);
+	for (const char *c = text, *close; *c && n < cap;)
+		if (*c == '{' && (close = strchr(c, '}')) && (size_t)(close - c) <= sizeof x) {
+			memcpy(x, c + 1, (size_t)(close - c - 1)), x[close - c - 1] = 0, c = close + 1;
+			if (here && cap - n > 1) view_value(e, &frame.at, x, to + n, cap - n), n += (uint32_t)strlen(to + n);
+		} else
+			to[n++] = *c++;
+	return n;
 }

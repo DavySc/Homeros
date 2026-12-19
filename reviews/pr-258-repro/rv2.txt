@@ -1,0 +1,31 @@
+rv3: gd's PostgreSQL view as CREATE VIEW~test TESTS=sql_editor~~src/sql/sql.c~(select 'CREATE OR REPLACE VIEW ' ||~(select 'CREATE VIEW ' ||
+rv5: gd's view without its line break after AS~test TESTS=sql_editor~~src/sql/sql.c~|| E' AS\\n' ||~|| ' AS ' ||
+rv6: gd replaces an unwritten buffer of that name~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = !stat(path, &st);
+rv7: gd's buffer in the working directory, not beside the query~test TESTS=sql_editor~~src/sql/sql.c~x ? (int)(x - q->full) : 1, x ? q->full : ".");~x ? 1 : 1, x ? "." : ".");
+rv8: gd's OR ALTER before CREATE~test TESTS=sql_editor~~src/sql/sql.c~str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);~str_add(&w, v, alter ? p : e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + (alter ? p : e), k - (alter ? p : e));
+rv10: gd reads only a lower-case or~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + f, "or", 2)~!strncmp(v + f, "or", 2)
+rv12: gd's text with the client's escapes~test TESTS=sql_editor~~src/sql/sql.c~size_t n = net_unesc(v, strlen(v)), k = 0;~size_t n = strlen(v), k = 0;
+rv13: gd's answer with the layout's marks~test TESTS=sql_editor~~src/sql/sql.c~	o->n = net_plain(o->s, o->n);¶	for (char *p = o->s, *n; !v~	for (char *p = o->s, *n; !v
+rv14: gd fills a file that is there~test TESTS=sql_editor~~src/sql/sql.c~	if (there) { core_msg(E, "sql: %s is there already: opened, not replaced", path); return; }¶~	if (there) core_msg(E, "sql: %s is there already: opened, not replaced", path);¶
+rv16: gd's run is K's: its answer into the results~test TESTS=sql_editor~~src/sql/sql.c~ask(s, b, a, z, ms, pg, 1);~ask(s, b, a, z, ms, pg, 0);
+rv18: gd's name cut at its first bytes~test TESTS=sql_editor~~src/sql/sql.c~s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~s->defn, z - a < 3 ? z - a : 3)] = 0;
+rv19: gd's function looked up as a relation only~test TESTS=sql_editor~~src/sql/sql.c~coalesce(pg_get_functiondef(to_regproc('\1')), ~coalesce(null, 
+rv21: gd's error cut to nothing~test TESTS=sql_editor~~src/sql/sql.c~z ? (int)(z - v - 1) : 0, v + 1); return; }~0, v + 1); return; }
+rv22: gd's no-definition message names the line's database, not the connection~test TESTS=sql_editor~~src/sql/sql.c~"sql: no definition of %s on %s", s->defn, s->spec.name~"sql: no definition of %s on %s", s->defn, s->spec.db
+n1: gd's database name with the client's escapes~test TESTS=sql_editor~~src/sql/sql.c~	d[net_unesc(d, strlen(d))] = 0;¶~
+n2: gd's PostgreSQL buffer starts with USE~test TESTS=sql_editor~~src/sql/sql.c~(!s->spec.pg && str_addf(&w, "USE %s\nGO\n", d))~(str_addf(&w, "USE %s\nGO\n", d))
+n4: gd's run makes the results K's from its start~test TESTS=sql_editor~~src/sql/sql.c~	else s->k = 1;¶~	s->k = 1;¶
+n5: gd's name kept after its run: the next F5 is gd's~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s); return; }
+n6: gd's batch marked in the results~test TESTS=sql_editor~~src/sql/sql.c~Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);~Buf *r = core_buf_find(E, s->res);
+n8: gd's view's name not quoted~test TESTS=sql_editor~~src/sql/sql.c~|| '.' || quote_ident(c.relname) ||~|| '.' || c.relname ||
+n9: gd's view in the schema public whatever its own~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' ||~|| 'public' || '.' ||
+n10: gd's database not cut from the definition~test TESTS=sql_editor~~src/sql/sql.c~d = p, v = z + 1, *z = *n = 0;~d = p, v = z + 1, *n = 0;
+n15: gd's USE with the database's bare name~test TESTS=sql_editor~~src/sql/sql.c~select quotename(db_name()) as b,~select db_name() as b,
+n17: e left at CREATE's end when no OR ALTER goes in~test TESTS=sql_editor~~src/sql/sql.c~	if (!alter) e = 0;   /* CREATE, not CREATE OR ALTER already: OR ALTER after it */¶~
+n18: gd's USE names the line's database, not the session's~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&w, "USE %s\nGO\n", d))~str_addf(&w, "USE [%s]\nGO\n", *s->spec.db ? s->spec.db : "master"))
+n19: gd's new buffer takes the folder's connection when the query's is SQL Server's~test TESTS=sql_editor~~src/sql/sql.c~	if (ns) ns->spec = s->spec;~	if (ns && s->spec.pg) ns->spec = s->spec;
+n20: gd's new buffer takes the folder's connection when the query's is PostgreSQL's~test TESTS=sql_editor~~src/sql/sql.c~	if (ns) ns->spec = s->spec;~	if (ns && !s->spec.pg) ns->spec = s->spec;
+n21: K first in a buffer asks before the connection is looked up, gd right~test TESTS=sql_editor~~src/sql/sql.c~	const char *x = s->spec.pg ? pg : ms;~	const char *x = (gd ? s->spec.pg : b->nr == s->nr && s->fd >= 0 && s->spec.pg) ? pg : ms;
+n22: gd first in a buffer asks SQL Server's query, K right~test TESTS=sql_editor~~src/sql/sql.c~	const char *x = s->spec.pg ? pg : ms;~	const char *x = (gd ? s->fd >= 0 && s->spec.pg : s->spec.pg) ? pg : ms;
+n23: Enter after a gd says K's when the results were F5's with an error~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->k = s->spec.pg; return; }
+n24: Enter after a gd on SQL Server says K's~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->k = !s->spec.pg; return; }

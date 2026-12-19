@@ -1,0 +1,40 @@
+diff --git a/src/sql/sql.c b/src/sql/sql.c
+index a43ec020..46f10992 100644
+--- a/src/sql/sql.c
++++ b/src/sql/sql.c
+@@ -1209,7 +1209,7 @@ static void opendef(Sess *s)
+ 	int alter = k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+ 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
+ 	   view's or BEGIN ATOMIC body names its tables as the query's session saw them) */
+-	int oom = !t || str_addf(&w, s->spec.pg ? "SET search_path = %s;\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
++	int oom = !t || str_addf(&w, s->spec.pg ? "-- %s;\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
+ 	if (!oom) core_buf_fill(E, E->buf, w.s, w.n, 0);
+ 	text_free(t), str_free(&w);
+ 	if (oom) { core_msg(E, "sql: out of memory"); return; }
+diff --git a/tests/test_sql_editor.c b/tests/test_sql_editor.c
+index f9a66420..dbef5cb0 100644
+--- a/tests/test_sql_editor.c
++++ b/tests/test_sql_editor.c
+@@ -366,7 +366,7 @@ int main(void)
+ 	CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPLACE FUNCTION public.hkf(x integer)") && strstr(text_of(e.buf), "select x\n+ 1"));   /* the server's CRLF as a file's lines */
+ 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 20), *e.msg = 0, sql_def(&e) == 1));
+ 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+-	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_path = \"$user\", public;\nCREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
++	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "-- \"$user\", public;\nCREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+ 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 3, 7), *e.msg = 0, sql_def(&e) == 1));   /* the server's error */
+ 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+ 	CHECK(e.buf == pq && strstr(e.msg, "dotted names"));
+@@ -375,11 +375,11 @@ int main(void)
+ 	CHECK(SET("create table if not exists public.hkt (other int);\nset search_path = \"S x\";\ncreate table if not exists hkt (wh int);\ncreate or replace view hkb as select wh from hkt;\ncreate or replace view hkw as select 2 as two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));
+ 	CHECK((core_goto(&e, 4, 23), *e.msg = 0, sql_def(&e) == 1));
+ 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+-	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "SET search_path = \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
++	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "-- \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+ 	CHECK(strstr(f5("pg/hkw2.sql", "select to_regclass('public.hkw') is null as ok\n"), one("ok", "t")) && !sql_disconnect(&e) && !core_buf_goto(&e, pq->nr));
+ 	CHECK(SET("select 1 from \"S x\".hkb\n") && (core_goto(&e, 0, 22), *e.msg = 0, sql_def(&e) == 1));
+ 	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+-	CHECK(strstr(e.buf->path, "pg/S x.hkb.sql") && !strncmp(text_of(e.buf), "SET search_path = \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkb AS\n SELECT wh\n", 61) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
++	CHECK(strstr(e.buf->path, "pg/S x.hkb.sql") && !strncmp(text_of(e.buf), "-- \"S x\";\nCREATE OR REPLACE VIEW \"S x\".hkb AS\n SELECT wh\n", 48) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
+ 	/* Enter on an F5 error after a gd: the query's place still */
+ 	CHECK(!core_buf_goto(&e, pq->nr) && SET("select nope;\nselect 1 from public.hkv\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 8)"));
+ 	CHECK((core_goto(&e, 1, 15), *e.msg = 0, sql_def(&e) == 1));

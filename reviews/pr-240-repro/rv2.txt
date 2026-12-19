@@ -1,0 +1,5 @@
+rvb1: K's name need not start at or before the cursor~test TESTS=sql_editor~~src/sql/sql.c~if (w > s && s <= at && at < e) return~if (w > s && at < e) return
+rvb2: K's name without #t and @x~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR)~(k == TQ_WORD || k == TQ_IDENT)
+rvb3: K's name joined over a gap~test TESTS=sql_editor~~src/sql/sql.c~if (w > s && p == e && (d ||~if (w > s && (d ||
+rvb4: K's selection with its leading blanks~test TESTS=sql_editor~~src/sql/sql.c~		while (a < z && text_read(b->text, a, &c, 1) && isspace((unsigned char)c)) a++;¶~
+rvb5: Enter on K's error not taken~test TESTS=sql_editor~~src/sql/sql.c~if (s->k) return core_msg(E, "sql: a place in K's query, not in yours"), 1;~if (s->k) return 0;

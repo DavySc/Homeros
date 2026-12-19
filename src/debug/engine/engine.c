@@ -346,7 +346,11 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		bool reached = ev.thread == thread && target_regs(e->target, thread, &regs) && (flags & IGNORE_SP || regs.gp[4] == depth);
 		if (reached && flags & RETURNS && e->called) returned(e, e->called, &regs), e->called = 0;   /* (a jump to behind a call comes here without one) */
 		/* over a breakpoint passed, too, unless the step ends on it; and off the trap behind a call */
-		if ((!reached || flags & STEP_AFTER || ((passed || flags & RETURNS) && !(flags & END))) && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
+		bool over = !reached || flags & STEP_AFTER || ((passed || flags & RETURNS) && !(flags & END));
+		if (over && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
+		/* a breakpoint passed in a loop can keep the target from ever waiting long enough to ask (run_on): asked here too,
+		   with the thread off it, so a halt or a quit is taken (DebugLook.tla, "starve") */
+		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};
 		if (!reached) continue;
 		if (flags & CALL) e->called = ev.addr;
 		if (flags & LEAVES && target_regs(e->target, thread, &regs)) returned(e, on, &regs);

@@ -79,6 +79,12 @@ int  tools_make(struct Editor *e, const char *cmd);
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
    warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
    and m d write it first, m r runs it in its directory, m d debugs it.
+   In a .zig buffer the keys m, r, t and n drive zig instead (FEATURES.md
+   F5.8), the file written first: under the nearest build.zig zig build,
+   zig build then zig build run on the pseudo-terminal, zig build test;
+   a file alone zig build-exe into stdpath("state")/zig/, then that
+   binary, zig test, in its directory; n zig test on the file with
+   --test-filter the test the cursor is in (none: a message).
    0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
