@@ -986,6 +986,13 @@ int main(void)
 	CHECK(!t_debug_memory(&e, "&q") && command() == (uint32_t)-1 && shows(&e, "Memory 1  &q\n  no value\n", 0));
 	CHECK(!t_debug_memory(&e, "&p") && command() == (uint32_t)-1);
 	stop(TARGET_STEP, 0);
+	stack(two, 2);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	CHECK(shows(&e, "0x0000000000402000", 0));
+	CHECK(t_debug_key(&e, KEY_F10));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
+	stop(TARGET_STEP, 0);
 	CHECK(command() == SESSION_ASK);
 	event((SessionEvent){.asked = true, .tag = STACK}, "", 0);
 	CHECK(shows(&e, "Call Stack\nLocals\nWatch 1\nMemory 1  &p\n  no value\n", 1));   /* and Memory 1 (part 11) */
