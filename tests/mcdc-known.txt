@@ -269,7 +269,6 @@ src/sql/pg.c message: condition 5 never true alone: || (f['P'] && str_addf(o, " 
 src/sql/pg.c message: condition 7 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: condition 8 never true alone: || (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 src/sql/pg.c message: not run: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
-src/sql/pg.c message: not run: return 0; /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
 src/sql/pg.c pg_cancel: condition 0 never false alone: if (p->state != PG_BUSY) return 0;
 src/sql/pg.c pg_cancel: condition 0 never false alone: int r = str_add(&s, "\x04\xD2\x16\x2E", 4) || put32(&s, p->pid) || put32(&s, p->key); /* 80877102 */
 src/sql/pg.c pg_cancel: condition 0 never false alone: r = r || net_open(&p->kill, p->host, p->port, 1) || send_msg(&p->kill, 0, s.s, s.n);
@@ -812,12 +811,8 @@ src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0
 src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_parse: condition 0 never true alone: else if (t->at > 65536) memmove(t->msg.s, t->msg.s + t->at, t->msg.n - t->at), t->msg.n -= t->at, t->at = 0;
 src/sql/tds.c tds_parse: condition 0 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
-src/sql/tds.c tds_parse: condition 0 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
 src/sql/tds.c tds_parse: condition 1 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
-src/sql/tds.c tds_parse: condition 1 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
 src/sql/tds.c tds_parse: condition 2 never true alone: if (t->eom && (t->at < t->msg.n || t->state == TDS_BUSY)) {
-src/sql/tds.c tds_parse: not run: return -1;
-src/sql/tds.c tds_parse: not run: snprintf(t->net.err, sizeof t->net.err, "the reply ends inside a token or before its last DONE");
 src/sql/tds.c tds_pending: not run: int tds_pending(const Tds *t) { return t->net.snd.n > 0; }
 src/sql/tds.c token: condition 0 never false alone: TdsCol *col = n ? calloc(n, sizeof *col) : NULL;
 src/sql/tds.c token: condition 0 never false alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
@@ -884,19 +879,16 @@ src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) &&
 src/sql/tds.c token: condition 4 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: not run: Str o = {0};
 src/sql/tds.c token: not run: case 0x79: take(c, 4); return 0; /* RETURNSTATUS */
-src/sql/tds.c token: not run: case 0xAD: case 0xA9: case 0xA4: case 0xA5: /* LOGINACK, ORDER, TABNAME, COLINFO */
 src/sql/tds.c token: not run: case 0xAE: /* FEATUREEXTACK */
 src/sql/tds.c token: not run: case 0xE4: take(c, (size_t)num(c, 4)); return 0; /* SESSIONSTATE */
 src/sql/tds.c token: not run: case 0xED: { /* SSPI: the Windows login's next token from the server; ours goes back as an SSPI message */
 src/sql/tds.c token: not run: const char *p = (const char *)take(c, len);
 src/sql/tds.c token: not run: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: not run: return 0;
-src/sql/tds.c token: not run: return 0;
 src/sql/tds.c token: not run: return r ? -1 : 0;
 src/sql/tds.c token: not run: size_t len = (size_t)num(c, 2);
 src/sql/tds.c token: not run: snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
 src/sql/tds.c token: not run: str_free(&o);
-src/sql/tds.c token: not run: take(c, (size_t)num(c, 2));
 src/sql/tds.c token: not run: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c typeinfo: condition 0 never false alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
 src/sql/tds.c typeinfo: condition 0 never false alone: if (k->type != IMAGE) take(c, 5);
