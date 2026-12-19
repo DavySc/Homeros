@@ -221,6 +221,7 @@ core: a second window on the buffer puts the message on its own cursor line (tes
 core: buf_load watches the shared fd again for every file (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_unwatch(b->watch);¶~
 core: the message's "\r" is drawn, not dropped (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~size_t n = strcspn(m, "\r\n\t");~size_t n = strcspn(m, "\n\t");
 core: Buf.faces not drawn (the goals window's colours, Lean's tokens)~test TESTS=lsp~~src/core/draw.c~			if (w->buf->faces) w->buf->faces(w->buf, ls + f0, fz, fc);¶			else syntax_faces(syn, ls + f0, fz, fc);~			syntax_faces(syn, ls + f0, fz, fc);
+core: core_free frees a buffer still in the list (a later one's close reads it: test_lsp's goals at quit)~test TESTS=lsp~~src/core/core.c~for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }~for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
 core: a buffer with a server not given lsp_faces~test TESTS=lsp~~src/core/core.c~	b->faces = b->lsp ? lsp_faces : NULL;~	b->faces = NULL;
 core: a new tab page ignores the command line's height (recorded traces)~test TESTS=core_screens~~src/core/win.c~	layout_init(e, w, ch);~	layout_init(e, w, 1 + 0 * ch);
 core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map)~test TESTS=keys_map~~src/core/win.c~	if (e->tab->next) return e->tab->next;~	if (e->tab->next) return e->tab == e->tabs ? e->tab->next : e->tabs;

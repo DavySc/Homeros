@@ -916,9 +916,10 @@ int core_open(Editor *e, const char *path)
 void core_free(Editor *e)
 {
 	core_float(e, NULL, 0, 0, NULL);
+	/* each unlinked before it is freed: its close may look buffers up
+	   (the goals window's, lsp.c) */
 	for (int k = 0; k < 2; k++)
-		for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
-	unlisted = NULL;
+		for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }
 	tab_free_all(e);
 	for (Win *w = e->wins, *nx; w; w = nx) { nx = w->next; fold_free(w->fold); free(w); }
 	layout_free(e->layout);
