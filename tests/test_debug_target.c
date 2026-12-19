@@ -11,6 +11,7 @@
    byte would run a torn instruction and fault (Whole).  At the end every thread has got somewhere,
    every kind of stop has happened, the program has handled each of its signals, and, told to quit
    by a write to its memory, it ends with its exit code.  usage: test_debug_target [rounds] [seed] */
+#include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,6 +47,47 @@ static const char spin[] =
 	"  return argc == 2 ? 7 : 1;\n"
 	"}\n";
 
+/* the cases' program: prog <case> [...] (built -no-pie: the test finds its functions with nm) */
+static const char prog[] =
+	"#define _GNU_SOURCE\n#include <pthread.h>\n#include <signal.h>\n#include <stdio.h>\n#include <string.h>\n#include <unistd.h>\n#include <sys/wait.h>\n"
+	"volatile long long ticks;\n"
+	"__attribute__((noinline)) void work(void) { ticks += 1; __asm__(\"\"); }\n"
+	"static void *spin(void *a) { (void)a; for (;;) work(); }\n"
+	"static void *nap(void *a) { (void)a; for (;;) pause(); }\n"
+	"static void on(int s) { (void)s; }\n"
+	"static void quit(int s) { (void)s; _exit(6); }\n"
+	/* each register its number in the encoding's order (rsp aside), the carry flag set, then int3 and int 3 (CD 03) */
+	"void marks(void); __asm__(\".text\\nmarks: push %rbx\\n push %rbp\\n push %r12\\n push %r13\\n push %r14\\n push %r15\\n"
+	" mov $1, %eax\\n mov $2, %ecx\\n mov $3, %edx\\n mov $4, %ebx\\n mov $6, %ebp\\n mov $7, %esi\\n mov $8, %edi\\n"
+	" mov $9, %r8d\\n mov $10, %r9d\\n mov $11, %r10d\\n mov $12, %r11d\\n mov $13, %r12d\\n mov $14, %r13d\\n mov $15, %r14d\\n mov $16, %r15d\\n"
+	" stc\\n int3\\n .byte 0xcd, 0x03\\n pop %r15\\n pop %r14\\n pop %r13\\n pop %r12\\n pop %rbp\\n pop %rbx\\n ret\\n\");\n"
+	"void leave(void); __asm__(\".text\\nleave: mov $60, %eax\\n mov $4, %edi\\n syscall\\n\");\n"
+	"int main(int argc, char **argv) {\n"
+	"  const char *c = argv[1];\n"
+	"  pthread_t t;\n"
+	"  if (!strcmp(c, \"marks\")) return marks(), 5;\n"
+	"  if (!strcmp(c, \"loop\")) for (;;) work();\n"
+	"  if (!strcmp(c, \"term\")) raise(SIGTERM);\n"
+	"  if (!strcmp(c, \"stop\")) return raise(SIGSTOP), 8;\n"
+	"  if (!strcmp(c, \"leader\")) pthread_create(&t, 0, spin, 0), pthread_exit(0);\n"
+	"  if (!strcmp(c, \"many\") || !strcmp(c, \"quit\")) {\n"
+	"    signal(SIGUSR1, c[0] == 'm' ? on : quit);\n"
+	"    for (int i = 0; i < 12; i += 1) pthread_create(&t, 0, nap, 0);\n"
+	"    for (;;) pause();\n"
+	"  }\n"
+	"  if (!strcmp(c, \"fork\") || !strcmp(c, \"vfork\")) {\n"
+	"    int st = 0;\n"
+	"    pid_t k = c[0] == 'f' ? fork() : vfork();\n"
+	"    if (!k) work(), execl(argv[0], argv[0], \"nap\", (char *)0), _exit(1);\n"
+	"    work(), waitpid(k, &st, 0);\n"
+	"    return WIFSIGNALED(st) ? 100 + WTERMSIG(st) : WEXITSTATUS(st) - 2;\n"
+	"  }\n"
+	"  if (!strcmp(c, \"exec\")) execl(argv[0], argv[0], \"loop\", (char *)0);\n"
+	"  if (!strcmp(c, \"nap\")) return usleep(200000), 2;\n"
+	"  if (!strcmp(c, \"ignore\")) return signal(SIGUSR2, SIG_IGN), raise(SIGUSR2), 2;\n"
+	"  if (!strcmp(c, \"pipe\")) { struct sigaction sa; sigaction(SIGPIPE, 0, &sa); return sa.sa_handler == SIG_IGN ? 9 : 0; }\n"
+	"  return argc;\n"
+	"}\n";
 
 static long long ms(void)
 {
@@ -212,6 +254,212 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 	return 0;
 }
 
+static char exe2[64];
+
+/* prog's function `name`, from nm's list */
+static uint64_t sym(const char *name)
+{
+	char line[300], n[64];
+	unsigned long long at = 0, found = 0;
+	snprintf(line, sizeof line, "nm %s", exe2);
+	FILE *p = popen(line, "r");
+	while (p && fgets(line, sizeof line, p)) if (sscanf(line, "%llx %*s %63s", &at, n) == 2 && !strcmp(n, name)) found = at;
+	if (p) pclose(p);
+	return found;
+}
+
+/* prog started with words after it */
+static Target *started(const char *words, TargetEvent *first)
+{
+	char line[300];
+	snprintf(line, sizeof line, "%s %s", exe2, words);
+	Target *t = target_open(line, 0, first);
+	CHECK(t);
+	return t;
+}
+
+/* Runs on (giving the program every signal) until a stop of kind `kind` or the end; the stop's event */
+static TargetEvent run_to(Target *t, int kind)
+{
+	TargetEvent e = {0};
+	for (long long start = ms(); e.kind != kind && e.kind != TARGET_EXIT; ) {
+		target_resume(t, NULL, 0, 0);
+		while (!target_wait(t, 100, &e)) CHECK(ms() - start < 5000);
+	}
+	return e;
+}
+
+/* Lets it run for `span` ms: no stop comes */
+static void idle(Target *t, long long span)
+{
+	TargetEvent e;
+	target_resume(t, NULL, 0, 0);
+	for (long long start = ms(); ms() - start < span; ) CHECK(!target_wait(t, 10, &e));
+}
+
+/* prog started on its own, not as the debugger's: the test's child, or (apart) nobody's here */
+static pid_t alone(const char *c, int apart)
+{
+	int p[2];
+	pid_t pid;
+	CHECK(!pipe(p));
+	if (!(pid = fork())) {
+		if (apart && fork()) _exit(0);
+		pid = getpid();
+		if (write(p[1], &pid, sizeof pid) == sizeof pid) execl(exe2, exe2, c, (char *)0);
+		_exit(127);
+	}
+	if (apart) waitpid(pid, NULL, 0);
+	CHECK(read(p[0], &pid, sizeof pid) == sizeof pid);
+	close(p[0]), close(p[1]);
+	usleep(100000);
+	return pid;
+}
+
+/* prog started with words after it, run to its end: its exit code */
+static uint64_t exit_of(const char *words)
+{
+	TargetEvent first;
+	Target *t = started(words, &first);
+	uint64_t code = run_to(t, TARGET_EXIT).code;
+	target_close(t);
+	return code;
+}
+
+static int ended(pid_t pid)
+{
+	int st;
+	return waitpid(pid, &st, 0) == pid && WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+}
+
+/* What the stress does not meet, one case each */
+static void cases(void)
+{
+	TargetEvent e, first;
+	TargetRegs r;
+	uint8_t b;
+	uint32_t ids[16];
+	/* the program's own breakpoints, CC and CD 03: TARGET_BREAK after each, every register as the program set it */
+	Target *t = started("marks", &first);
+	e = run_to(t, TARGET_BREAK);
+	CHECK(e.kind == TARGET_BREAK && target_regs(t, e.thread, &r) && e.addr == r.rip);
+	for (int i = 0; i < 16; i += 1) CHECK(i == 4 || r.gp[i] == (uint64_t)i + 1);
+	CHECK((r.rflags & 3) == 3);   /* the carry, and the bit that is always set */
+	CHECK(!target_read(t, 0, &b, 1));   /* no memory there */
+	target_resume(t, NULL, 0, 0);
+	while (!target_wait(t, 100, &e)) {}
+	CHECK(e.kind == TARGET_BREAK && target_regs(t, e.thread, &r) && e.addr == r.rip && target_read(t, e.addr - 2, &b, 1) && b == 0xcd);
+	CHECK(run_to(t, TARGET_EXIT).code == 5);
+	target_close(t);
+	/* a signal it does not handle: unhandled, where it was raised; given, the program ends of it */
+	t = started("term", &first);
+	e = run_to(t, TARGET_EXCEPTION);
+	CHECK(e.code == SIGTERM && e.unhandled && target_regs(t, e.thread, &r) && e.addr == r.rip && e.addr);
+	CHECK(run_to(t, TARGET_EXIT).code == 128 + SIGTERM);
+	target_close(t);
+	t = started("ignore", &first);   /* one it ignores is none either */
+	e = run_to(t, TARGET_EXCEPTION);
+	CHECK(e.code == SIGUSR2 && !e.unhandled && run_to(t, TARGET_EXIT).code == 2);
+	target_close(t);
+	/* sent SIGSTOP, it stops and stays so (not unhandled: it is no end) until SIGCONT */
+	t = started("stop", &first);
+	e = run_to(t, TARGET_EXCEPTION);
+	CHECK(e.code == SIGSTOP && !e.unhandled);
+	idle(t, 300);
+	kill((pid_t)first.thread, SIGCONT);
+	CHECK(run_to(t, TARGET_EXIT).code == 8);
+	target_close(t);
+	/* set where it runs on: at leave(), which ends it with 4; and target_close ends a program that runs */
+	t = started("loop", &first);
+	idle(t, 50);
+	target_halt(t);
+	CHECK(target_goto(t, first.thread, sym("leave")) && !target_goto(t, first.thread, sym("leave")));
+	CHECK(run_to(t, TARGET_EXIT).code == 4);
+	target_close(t);
+	t = started("loop", &first);
+	idle(t, 50);
+	target_close(t);
+	CHECK(kill((pid_t)first.thread, 0) && errno == ESRCH);
+	/* the first thread has ended while another runs on: it halts, and the other is its one thread; attached alike */
+	t = started("leader", &first);
+	idle(t, 100);
+	target_halt(t);
+	CHECK(target_threads(t, ids, 16) == 1 && ids[0] != first.thread && target_regs(t, ids[0], &r));
+	CHECK(target_goto(t, ids[0], sym("leave")) && run_to(t, TARGET_EXIT).code == 4);
+	target_close(t);
+	for (int detach = 0; detach < 2; detach += 1) {   /* its end told by the last thread's: the first's is not the debugger's to wait for */
+		pid_t pid = alone("leader", 1);
+		CHECK((t = target_open(NULL, (uint32_t)pid, &first)) && target_threads(t, ids, 16) == 1 && ids[0] != (uint32_t)pid);
+		idle(t, 50);
+		target_halt(t);
+		if (!detach) CHECK(target_goto(t, ids[0], sym("leave")) && run_to(t, TARGET_EXIT).code == 4);
+		target_close(t), kill(pid, SIGKILL);
+	}
+	/* thirteen threads: a signal to each is told, each; killed, its end is told after the thirteen threads' */
+	t = started("many", &first);
+	target_resume(t, NULL, 0, 0);
+	while (target_wait(t, 100, &e) || e.kind != TARGET_RUNNING) {}
+	target_halt(t);
+	uint32_t n = target_threads(t, ids, 16), told = 0;
+	CHECK(n == 13);
+	for (uint32_t i = 0; i < n; i += 1) syscall(SYS_tgkill, (int)first.thread, (int)ids[i], SIGUSR1);
+	for (target_resume(t, NULL, 0, 0); told < n; told += 1) {
+		while (!target_wait(t, 1000, &e)) CHECK(e.kind == TARGET_RUNNING);
+		CHECK(e.kind == TARGET_EXCEPTION && e.code == SIGUSR1 && !e.unhandled);
+		target_resume(t, NULL, 0, 0);
+	}
+	kill((pid_t)first.thread, SIGKILL);
+	target_halt(t);
+	CHECK(run_to(t, TARGET_EXIT).code == 128 + SIGKILL);
+	target_close(t);
+	/* a child it forks, or vforks (sharing its memory), runs work() and then another program, the trap on work()
+	   never its; the parent's call stops on it after (back in, for vfork's, once the child is done with the
+	   memory, at its exec); SIGCHLD is no end */
+	for (int v = 0; v < 2; v += 1) {
+		uint64_t work = sym("work");
+		uint32_t traps = 0;
+		t = started(v ? "vfork" : "fork", &first);
+		for (e.kind = TARGET_RUNNING; e.kind != TARGET_EXIT; ) {
+			target_resume(t, &work, 1, 0);
+			while (!target_wait(t, 100, &e)) {}
+			CHECK(e.kind == TARGET_EXIT || (e.kind == TARGET_TRAP && e.addr == work && e.thread == first.thread) || (e.kind == TARGET_EXCEPTION && e.code == SIGCHLD && !e.unhandled));
+			if (e.kind == TARGET_TRAP) {   /* off it, as the engine does: one step without the traps */
+				target_resume(t, NULL, 0, e.thread), traps += 1;
+				while (!target_wait(t, 100, &e)) {}
+				CHECK(e.kind == TARGET_STEP);
+			}
+		}
+		CHECK(e.code == 0 && traps == 1);
+		target_close(t);
+	}
+	/* it runs another program in its place: told as the program's file, whose memory then reads */
+	t = started("exec", &first);
+	target_resume(t, NULL, 0, 0);
+	while (!target_wait(t, 100, &e) && e.kind != TARGET_MODULE) {}
+	CHECK(e.kind == TARGET_MODULE && !strcmp(e.text, exe2));
+	CHECK(!target_wait(t, 50, &e));
+	target_halt(t);
+	CHECK(target_regs(t, first.thread, &r) && target_read(t, r.rip, &b, 1));
+	target_close(t);
+	/* attached to a program with threads: they are no events; a signal a thread stands on reaches the program
+	   when the debugger goes */
+	pid_t pid = alone("quit", 0);
+	CHECK((t = target_open(NULL, (uint32_t)pid, &first)));
+	target_resume(t, NULL, 0, 0);
+	CHECK(!target_wait(t, 100, &e) && e.kind == TARGET_RUNNING);
+	kill(pid, SIGUSR1);
+	e = run_to(t, TARGET_EXCEPTION);
+	CHECK(e.code == SIGUSR1 && !e.unhandled);
+	target_close(t);
+	CHECK(ended(pid) == 6);
+	/* the program runs as alone: SIGPIPE as by default though the debugger ignores it; its words split at blanks,
+	   double quotes kept together, nothing expanded */
+	signal(SIGPIPE, SIG_IGN);
+	CHECK(exit_of("pipe") == 0);
+	signal(SIGPIPE, SIG_DFL);
+	CHECK(exit_of("args \"a b\" c") == 4 && exit_of("args * a;b (x) $HOME a|b") == 7 && exit_of("args \\\"a b\\\"") == 4);
+}
+
 int main(int argc, char **argv)
 {
 	uint32_t rounds = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
@@ -225,6 +473,14 @@ int main(int argc, char **argv)
 	CHECK(f && fputs(spin, f) >= 0 && !fclose(f));
 	snprintf(cc, sizeof cc, "cc -O1 -pthread -o %s %s", exe, src);
 	CHECK(!system(cc));
+	snprintf(src, sizeof src, "%s/prog.c", dir), snprintf(exe2, sizeof exe2, "%s/prog", dir);
+	CHECK((f = fopen(src, "w")) && fputs(prog, f) >= 0 && !fclose(f));
+	snprintf(cc, sizeof cc, "cc -O1 -pthread -no-pie -o %s %s", exe2, src);
+	CHECK(!system(cc));
+	alarm(60);   /* a hang fails */
+	cases();
+	alarm(0);
+	printf("test_debug_target: cases pass\n");
 	int r = stress(exe, where, rounds, 0) || stress(exe, where, rounds / 2, 1);
 	/* a command line that names no program, and one that cannot run */
 	TargetEvent e;

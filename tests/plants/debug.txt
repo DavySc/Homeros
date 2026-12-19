@@ -422,7 +422,7 @@ debug win 418 (slice 4): if (step) c.EFlags |= 0x100;~win WIN=debug STEP=win~~sr
 debug win 419 (slice 4): e.dwThreadId == t->step ? TARGET_STEP : TARGET_LAT~win WIN=debug STEP=win~~src/debug/engine/target.c~e.dwThreadId == t->step ? TARGET_STEP : TARGET_LATE;~TARGET_STEP;
 debug win 420 (slice 4): (own == 0xcc || own == 0xcd)) out->kind = TARGET_B~win WIN=debug STEP=win~~src/debug/engine/target.c~(own == 0xcc || own == 0xcd)) out->kind = TARGET_BREAK;~own == 0xcd) out->kind = TARGET_BREAK;
 debug win 421 (slice 4): thread_add(t, e.dwThreadId, e.u.CreateThread.hThre~win WIN=debug STEP=win~~src/debug/engine/target.c~thread_add(t, e.dwThreadId, e.u.CreateThread.hThread), out->kind = TARGET_THREAD;~out->kind = TARGET_THREAD;
-debug win 422 (slice 4): for (int i = 0; i < 16; i += 1) regs->gp[i] = gp[i~win WIN=debug STEP=win~~src/debug/engine/target.c~for (int i = 0; i < 16; i += 1) regs->gp[i] = gp[i];~for (int i = 0; i < 16; i += 1) regs->gp[i] = gp[15 - i];
+debug win 422 (slice 4): memcpy(regs->gp, &c.Rax, sizeof regs->gp);~win WIN=debug STEP=win~~src/debug/engine/target.c~memcpy(regs->gp, &c.Rax, sizeof regs->gp);~memcpy(regs->gp, &c.Rcx, sizeof regs->gp - 8);
 debug win 423 (slice 4): regs->rip = c.Rip, regs->rflags = c.EFlags;~win WIN=debug STEP=win~~src/debug/engine/target.c~regs->rip = c.Rip, regs->rflags = c.EFlags;~regs->rip = c.Rip + 1, regs->rflags = c.EFlags;
 debug win 424 (slice 4): } else if (out->kind == TARGET_EXCEPTION) status =~win WIN=debug STEP=win~~src/debug/engine/target.c~} else if (out->kind == TARGET_EXCEPTION) status = DBG_EXCEPTION_NOT_HANDLED;~} else if (out->kind == TARGET_EXCEPTION) status = DBG_CONTINUE;
 debug win 425 (slice 4): t->held = e.dwThreadId, t->held_status = status;~win WIN=debug STEP=win~~src/debug/engine/target.c~t->held = e.dwThreadId, t->held_status = status;~t->held = e.dwThreadId, t->held_status = DBG_CONTINUE;
@@ -1308,14 +1308,40 @@ debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_
 debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
 debug linux 1 (target): a thread caught on a trap of this run is not put back~test TESTS=debug_target~~src/debug/engine/target.c~th->eat = !back || (r.rip -= 1, ptrace(PTRACE_SETREGS, th->id, 0, &r) == 0);~th->eat = true;
-debug linux 2 (target): a halted step's SIGTRAP is not eaten~test TESTS=debug_target~~src/debug/engine/target.c~if ((back || th->id == t->step) && sig_in~if (back && sig_in
+debug linux 2 (target): a halted step's SIGTRAP is not eaten~test TESTS=debug_target~~src/debug/engine/target.c~if ((back || th->id == t->step) && mask_of~if (back && mask_of
 debug linux 3 (target): a step ended during a halt is kept as a stop~test TESTS=debug_target~~src/debug/engine/target.c~e.kind != TARGET_TRAP && e.kind != TARGET_STEP && (stop~e.kind != TARGET_TRAP && (stop
-debug linux 4 (target): a stop leaves the other threads running~test TESTS=debug_target~~src/debug/engine/target.c~static void stop(Target *t)¶{¶	stop_all(t);~static void stop(Target *t)¶{
-debug linux 5 (target): every signal reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~e->unhandled = !sig_in(t->pid, "SigCgt:", sig);~e->unhandled = !sig_in(t->pid, "SigPnd:", sig);
+debug linux 4 (target): a stop leaves the other threads running~test TESTS=debug_target~~src/debug/engine/target.c~void target_halt(Target *t)¶{¶	stop_all(t);~void target_halt(Target *t)¶{
+debug linux 5 (target): every signal reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~e->unhandled = !((mask_of(th->id, "SigCgt:")~e->unhandled = !((mask_of(th->id, "SigPnd:")
 debug linux 6 (target): the image base is a page off~test TESTS=debug_target~~src/debug/engine/target.c~strlen(t->path)) && !base) base = lo;~strlen(t->path)) && !base) base = lo + 4096;
 debug linux 7 (target): the exit code is the raw status~test TESTS=debug_target~~src/debug/engine/target.c~WIFEXITED(st) ? (uint64_t)WEXITSTATUS(st)~WIFEXITED(st) ? (uint64_t)st
 debug linux 8 (target): a resume runs past a kept stop~test TESTS=debug_target~~src/debug/engine/target.c~	for (uint32_t i = 0; i < t->kept_count; i += 1) if (t->kept[i].kind >= TARGET_TRAP) return;¶~
-debug linux 9 (target): an attached program is let go with its traps in~test TESTS=debug_target~~src/debug/engine/target.c~		stop(t);¶		/* a SIGTRAP still~		stop_all(t);¶		/* a SIGTRAP still
+debug linux 9 (target): an attached program is let go with its traps in~test TESTS=debug_target~~src/debug/engine/target.c~		target_halt(t);¶		/* a SIGTRAP still~		stop_all(t);¶		/* a SIGTRAP still
 debug linux 10 (target): a step lets every thread run~test TESTS=debug_target~~src/debug/engine/target.c~if (t->threads[i].stopped && (!step_thread || t->threads[i].id == t->step)) go(t, &t->threads[i]);~if (t->threads[i].stopped) go(t, &t->threads[i]);
 debug linux 11 (target): a step over a syscall reads as a SIGTRAP of the program's, which then kills it~test TESTS=debug_target~~src/debug/engine/target.c~si.si_code > 0 && si.si_code != SI_KERNEL~si.si_code == 2
 debug linux 12 (target): swallowing one stop swallows every thread's signal~test TESTS=debug_target~~src/debug/engine/target.c~	Thread *th = thread_of(t, t->told);¶	if (th) th->sig = 0;~	for (uint32_t i = 0; i < t->thread_count; i += 1) t->threads[i].sig = 0;
+debug linux 13 (target): target_goto leaves the thread where it was~test TESTS=debug_target~~src/debug/engine/target.c~	r.rip = rip;¶	return ptrace(PTRACE_SETREGS, (pid_t)thread, 0, &r) == 0;~	return ptrace(PTRACE_SETREGS, (pid_t)thread, 0, &r) == 0;
+debug linux 14 (target): rax and rcx change places in target_regs~test TESTS=debug_target~~src/debug/engine/target.c~{r.rax, r.rcx,~{r.rcx, r.rax,
+debug linux 15 (target): no flags from target_regs~test TESTS=debug_target~~src/debug/engine/target.c~regs->rflags = r.eflags;~regs->rflags = 0;
+debug linux 16 (target): target_close leaves a started program running~test TESTS=debug_target~~src/debug/engine/target.c~		kill(t->pid, SIGKILL);¶		scan(t);~		scan(t);
+debug linux 17 (target): an end by a signal reads as exit code 0~test TESTS=debug_target~~src/debug/engine/target.c~128 + (uint64_t)WTERMSIG(st)~0
+debug linux 18 (target): no signal reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~| SPARED) & BIT(sig));~| SPARED | ~0ULL) & BIT(sig));
+debug linux 19 (target): SIGSTOP reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~BIT(SIGCONT) | BIT(SIGSTOP) |~BIT(SIGCONT) |
+debug linux 20 (target): SIGCHLD reads as unhandled~test TESTS=debug_target~~src/debug/engine/target.c~BIT(SIGCHLD) | BIT(SIGURG)~BIT(SIGURG)
+debug linux 21 (target): a program that ignores a signal reads as leaving it unhandled~test TESTS=debug_target~~src/debug/engine/target.c~ | mask_of(th->id, "SigIgn:")~
+debug linux 22 (target): an exception's address is 0~test TESTS=debug_target~~src/debug/engine/target.c~	e->addr = r.rip;¶	/* one instruction~	/* one instruction
+debug linux 23 (target): the program's CD 03 is not TARGET_BREAK~test TESTS=debug_target~~src/debug/engine/target.c~(b[1] == 0xcc || (b[0] == 0xcd && b[1] == 0x03))~b[1] == 0xcc
+debug linux 24 (target): the program's CC is not TARGET_BREAK~test TESTS=debug_target~~src/debug/engine/target.c~(b[1] == 0xcc || (b[0] == 0xcd && b[1] == 0x03))~(b[0] == 0xcd && b[1] == 0x03)
+debug linux 25 (target): a signal a thread stands on is lost at detach~test TESTS=debug_target~~src/debug/engine/target.c~ptrace(PTRACE_DETACH, id, 0, (void *)(intptr_t)t->threads[i].sig)~ptrace(PTRACE_DETACH, id, 0, 0)
+debug linux 26 (target): memory that is not there reads as read~test TESTS=debug_target~~src/debug/engine/target.c~return pread(t->mem, bytes, n, (off_t)addr) == (ssize_t)n;~return pread(t->mem, bytes, n, (off_t)addr) == (ssize_t)n || !addr;
+debug linux 27 (target): the ended first thread is waited for, and the halt never returns~test TESTS=debug_target~~src/debug/engine/target.c~else while (!(got = waitpid(th->id, &st, __WALL | WNOHANG)) && !(th->dead = zombie(th->id))) nap(50);~else got = waitpid(th->id, &st, __WALL);
+debug linux 28 (target): an attach is refused once the first thread has ended~test TESTS=debug_target~~src/debug/engine/target.c~!(dead = id == t->pid && zombie(id))~!(dead = false)
+debug linux 29 (target): the ended first thread is listed~test TESTS=debug_target~~src/debug/engine/target.c~if (!t->threads[i].dead) ids[n++]~ids[n++]
+debug linux 30 (target): attached, the program's end is never told after its first thread's~test TESTS=debug_target~~src/debug/engine/target.c~if (id != t->pid && !(t->thread_count == 1 && t->threads[0].dead)) return~if (id != t->pid) return
+debug linux 31 (target): the kept events have room for eight~test TESTS=debug_target~~src/debug/engine/target.c~static void keep(Target *t, TargetEvent e)¶{¶~static void keep(Target *t, TargetEvent e)¶{¶	if (t->kept_count == 8) return;¶
+debug linux 32 (target): a forked child keeps the traps~test TESTS=debug_target~~src/debug/engine/target.c~		traps_out(t);¶		if (event == PTRACE_EVENT_FORK) close~		if (event == PTRACE_EVENT_FORK) close
+debug linux 33 (target): the traps stay out after a vfork's child is done~test TESTS=debug_target~~src/debug/engine/target.c~if (t->traps[i].in) target_write(t, t->traps[i].addr, &(uint8_t){0xcc}, 1);~(void)0;
+debug linux 34 (target): an exec is not told~test TESTS=debug_target~~src/debug/engine/target.c~		t->trap_count = 0;¶		image(t, e);~		t->trap_count = 0;
+debug linux 35 (target): the program inherits an ignored SIGPIPE~test TESTS=debug_target~~src/debug/engine/target.c~, signal(SIGPIPE, SIG_DFL);~;
+debug linux 36 (target): double quotes do not keep a word together~test TESTS=debug_target~~src/debug/engine/target.c~else if (*s == '"') quoted = !quoted;~else if (*s == '"') quoted = false;
+debug linux 37 (target): \" is no quote~test TESTS=debug_target~~src/debug/engine/target.c~if (*s == '\\' && s[1] == '"') *out++ = *++s;¶			else if~if (0) {}¶			else if
+debug linux 38 (target): a group stop runs on~test TESTS=debug_target~~src/debug/engine/target.c~th->group ? PTRACE_LISTEN : ~
