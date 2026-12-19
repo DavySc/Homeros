@@ -1,0 +1,15 @@
+# the last 14 of the 20 new plants; the first 6 ran before (all 20 are in all.out too)
+caught        sql: gd keeps the server's CRLF (test_sql_editor): tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's text without its last line break (test_sql_editor): tests/test_sql_editor.c:368: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        sql: gd's file named with brackets (test_sql_editor): tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's file named with a slash (test_sql_editor): tests/test_sql_editor.c:550: CHECK(strstr(e.buf->path, "ms/hk_q.sql") && !strcmp(text_of(e.buf), "mine\n") && 
+caught        sql: gd leaves CREATE as it is (test_sql_editor): tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd reads a comment as the first word (test_sql_editor): tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's buffer on the folder's connection (test_sql_editor): tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd in a buffer that is not SQL (test_sql_editor): tests/test_sql_editor.c:554: CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e)) f
+caught        sql: gd's answer not opened (test_sql_editor): tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd takes the names' line (test_sql_editor): tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd replaces a file there (test_sql_editor): tests/test_sql_editor.c:550: CHECK(strstr(e.buf->path, "ms/hk_q.sql") && !strcmp(text_of(e.buf), "mine\n") && 
+caught        sql: gd makes CREATE OR REPLACE CREATE OR ALTER OR REPLACE (test_sql_editor): tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's message without the name (test_sql_editor): tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor): tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b

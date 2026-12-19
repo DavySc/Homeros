@@ -1,0 +1,22 @@
+compilers ok 134s
+test FAIL 30s
+flows ok 31s
+tsan ok 42s
+debug-dirs ok 0s
+win ok 2595s
+fuzz ok 1015s
+conform ok 225s
+org-conform ok 34s
+undo-diff ok 58s
+lean ok 2s
+frama ok 222s
+specs ok 517s
+dupes ok 3s
+stack ok 9s
+mcdc ok 132s
+trace ok 0s
+BATCH_DONE
+--- test again, alone:
+test ok 1468s
+BATCH_DONE
+--- test_core_contract alone, nothing else running: 5 of 5 pass; under the load (three plant shards, the Windows build): 2 of 4 fail at line 436

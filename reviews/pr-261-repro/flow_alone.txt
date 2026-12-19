@@ -1,0 +1,32 @@
+# PR 261's review: a Zig file alone (no build.zig), with real zig, in a
+# folder whose name has a blank and a quote: SPC m r, t and n, and a test
+# name with an escape other than \" and \\ (finding 2).
+# Run: build/san/flow build/san/homeros reviews/pr-261-repro/flow_alone.txt
+$ mkdir "it's here"
+cd it's here
+$ printf 'const std = @import("std");\n\npub fn main() void {\n    std.debug.print("{d}\\n", .{40 + 3});\n    var i: u64 = 0;\n    while (i < 1500000000) : (i += 1) std.mem.doNotOptimizeAway(i);\n}\n\ntest "one" {\n    try std.testing.expect(true);\n}\n\ntest "a\\tb" {\n    try std.testing.expect(false);\n}\n' > b.zig
+# zig's cache is new in a flow's folder: warm it outside a see's 60 s
+$ zig build-exe b.zig -femit-bin=warm && zig test b.zig --test-filter one
+start b.zig
+see NORMAL
+# (the program stays a few seconds after it prints: the pane of a program that
+# ends with 0 closes at once, as C++'s, so a quick program's output is never
+# seen: measured 2 of 2 runs without the loop, "see 43" failed)
+keys <Space>mr
+see 43
+# its end closes the pane
+$ sleep 10
+not 43
+# SPC m n in "one": it alone
+keys /one" {<CR>j<Space>mn
+see All 1 tests passed.
+# SPC m n in "a\tb", which fails when run: zig is given atb, runs nothing and says all passed
+keys /expect(false<CR><Space>mn
+see --test-filter 'atb'
+see All 0 tests passed.
+# SPC m t: both, and the failure
+keys <Space>mt
+see 1 passed
+see 1 failed
+keys :q!<CR>:q!<CR>
+end

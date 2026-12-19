@@ -3,7 +3,8 @@
    build type) and ftplugin/cpp.lua (SPC m m on a file outside a project
    compiles it alone).  Commands run in :make's buffer (make.c), the
    project's in its root, so SPC c C runs one again and the errors are the
-   quickfix list; my-nvim reads the output once the job ends. */
+   quickfix list; my-nvim reads the output once the job ends.  In a Zig
+   buffer SPC m m, r, t and n drive zig (zig(), F5.8). */
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -19,6 +20,7 @@
 #include "make.h"
 #include "str.h"
 #include "term.h"
+#include "text.h"
 
 #ifdef _WIN32
 #define EXE ".exe"
@@ -143,26 +145,35 @@ static void typed(Editor *e, int i)
 	run(e, &c, P[cur].root, NULL);
 }
 
+/* file f alone's binary out of the tree, in stdpath("state")/lang/,
+   named as ftplugin/cpp.lua's scratch_binary() names it: f's name and 8
+   hex digits of a hash of its whole path (FNV-1a here, SHA-256's first 8
+   there): no path separator, % or length limit to meet; into single, and
+   f's directory into singledir */
+static const char *scratch(const char *f, const char *lang)
+{
+	size_t n = strlen(f), dn = n, x = n;
+	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
+	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
+	unsigned h = str_hash(STR_HASH0, f, n);
+	char name[300];
+	int k = (int)(x > dn ? x - 1 - dn : n - dn);
+	snprintf(name, sizeof name, "/%s/%.*s-%08x" EXE, lang, k < 200 ? k : 200, f + dn, h);
+	file_stdpath(single, sizeof single, 1, name);
+	file_mkdirs(single);
+	snprintf(singledir, sizeof singledir, "%.*s", (int)(dn > 1 ? dn - 1 : dn), f);
+	return single;
+}
+
 /* ftplugin/cpp.lua's makeprg: file f alone, by the first compiler on
-   $PATH, into a binary out of the tree named as scratch_binary() names it,
-   f's name and 8 hex digits of a hash of its whole path (FNV-1a here,
-   SHA-256's first 8 there): no path separator, % or length limit to meet */
+   $PATH, into its scratch() binary */
 static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 {
 	size_t n = strlen(f);
 	int c = n > 2 && !strcmp(f + n - 2, ".c"), i = 0;
 	const char *const *k = c ? (const char *const[]){ "gcc", "clang", "cl" } : (const char *const[]){ "g++", "clang++", "cl" };
 	while (i < 3 && !on_path(k[i])) i++;
-	size_t dn = n, x = n;
-	while (dn > 1 && f[dn - 1] != '/' && f[dn - 1] != '\\') dn--;
-	while (x > dn && f[x - 1] != '.') x--;   /* fnamemodify(":t:r") */
-	unsigned h = str_hash(STR_HASH0, f, n);
-	char out[PATH_MAX], name[300];
-	snprintf(name, sizeof name, "/cpp/%.*s-%08x" EXE, (int)(x > dn ? x - 1 - dn : n - dn) < 200 ? (int)(x > dn ? x - 1 - dn : n - dn) : 200, f + dn, h);
-	file_stdpath(out, sizeof out, 1, name);
-	file_mkdirs(out);
-	snprintf(single, sizeof single, "%s", out);
-	snprintf(singledir, sizeof singledir, "%.*s", (int)(dn > 1 ? dn - 1 : dn), f);
+	const char *out = scratch(f, "cpp");
 	Str s = { 0 };
 	str_addz(&s, k[i % 3]);
 	if (i == 2) {
@@ -296,6 +307,83 @@ static void with_target(Editor *e)
    project was looked up since (MakeRun.tla) */
 static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
 
+/* The test the cursor is in, as zig fmt lays tests out: the nearest line
+   at or above the cursor's that opens one (`test "name" {`, `test name {`
+   or `test {`) whose block no line starting with `}` at its indent or less
+   has closed before the cursor's line; its name into nm ("" for `test {`).
+   0, -1 when the cursor is in none, -2 when its name holds an escape
+   zig would read as another byte (\t, \x41, \u{..}). */
+static int test_at(const Text *t, size_t cur, char *nm, size_t cap)
+{
+	char l[512];
+	size_t closed = SIZE_MAX;   /* the least indent of a } line between */
+	for (size_t i = cur + 1; i-- > 0; ) {
+		size_t a = text_line_start(t, i), n = text_read(t, a, l, text_line_start(t, i + 1) - a < sizeof l - 1 ? text_line_start(t, i + 1) - a : sizeof l - 1);
+		l[n] = 0;
+		size_t in = strspn(l, " ");
+		if (l[in] == '}' && i < cur && in < closed) closed = in;
+		if (strncmp(l + in, "test ", 5) || in >= closed) continue;
+		/* the name zig test matches: a string's \" and \\ as Zig reads them; any other escape is not passed on */
+		const char *b = l + in + 5;
+		size_t k = 0, esc = 0;
+		if (*b == '"') for (b++; *b && *b != '"' && k + 1 < cap; b++) {
+			esc |= *b == '\\' && b[1] != '"' && b[1] != '\\';
+			nm[k++] = *b == '\\' && b[1] ? *++b : *b;
+		} else while (*b && *b != ' ' && *b != '{' && k + 1 < cap) nm[k++] = *b++;
+		nm[k] = 0;
+		b += *b == '"';
+		b += strspn(b, " ");
+		/* its { after the name (vscode-zig's pattern); a test of one line, {}, holds that line alone */
+		if (*b != '{' || (b[1 + strspn(b + 1, " ")] == '}' && i < cur)) continue;
+		return esc ? -2 : 0;
+	}
+	return -1;
+}
+
+static char zroot[PATH_MAX];   /* the project SPC m r built, where zig build run runs */
+
+static void zrun(Editor *e) { exec(e, zroot, "zig"); }
+
+/* Zig's SPC m m, r, t and n (FEATURES.md F5.8), the file written first
+   as zig compiles it from disk: in the project of the nearest build.zig
+   (ZLS's root) zig build, zig build then zig build run on a terminal of
+   its own (a build's errors to the quickfix list first, as SPC m r for
+   CMake), zig build test, as Neovim's compiler/zig_build.vim and
+   zig_test.vim; a file outside one alone, as Doom's zig-mode
+   (zig-compile, zig-run, zig-test-buffer): zig build-exe into its
+   scratch() binary, then run, zig test, in its directory.  n: the test under
+   the cursor alone, zig test FILE --test-filter NAME (vscode-zig's test
+   provider; zig's filter is a substring, so tests whose names hold NAME
+   run too), in the project's root: a file that imports the project's
+   modules, or a file above its own folder, cannot be tested so (zig
+   build test has no filter) */
+static int zig(Editor *e, int key)
+{
+	static const char *const marks[] = { "build.zig", NULL };
+	char nm[512] = "";
+	int at = key == 'n' ? test_at(e->buf->text, e->win->line, nm, sizeof nm) : 0;
+	if (at) { core_msg(e, at == -1 ? "zig: the cursor is in no test" : "zig: a test name with escapes cannot be filtered"); return -1; }
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	const char *f = e->buf->full;
+	int pr = !file_root(f, marks, zroot);
+	const char *out = pr ? NULL : scratch(f, "zig");   /* and singledir, where a file alone builds and runs */
+	debugs = 0, strcpy(args, pr ? "build run" : "");   /* exec()'s arguments: zrun's, none for ran()'s program */
+	Str c = { 0 };
+	if (key == 'n' || (key == 't' && !pr)) {
+		str_addz(&c, "zig test");
+		quote(&c, f);
+		if (*nm) str_addz(&c, " --test-filter"), quote(&c, nm);
+	} else if (pr) str_addz(&c, key == 't' ? "zig build test" : "zig build");
+	else {
+		char o[PATH_MAX + 16];
+		snprintf(o, sizeof o, "-femit-bin=%s", out);
+		str_addz(&c, "zig build-exe");
+		quote(&c, f);
+		quote(&c, o);
+	}
+	return run(e, &c, pr ? zroot : singledir, key != 'r' ? NULL : pr ? zrun : ran);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -308,6 +396,8 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
 	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : "type");
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
+	size_t pl = e->buf->path ? strlen(e->buf->path) : 0;
+	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run

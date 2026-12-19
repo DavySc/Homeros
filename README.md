@@ -36,7 +36,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object; Db2 for i runs no queries |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
 | 24. Racket | `src/racket` `src/repl` | paused | colours, indent, DrRacket's Run with interactions; the session mechanism BQN's shares |
 | 25. BQN | `src/bqn` | partial | F5 runs the file in CBQN's REPL, its session below |
@@ -52,7 +52,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
 | Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
 | Racket | paused | P24 |
-| Zig | paused | colours, folds, zig fmt on every :w, in-process |
+| Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |

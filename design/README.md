@@ -24,7 +24,7 @@ This folder is everything a new project needs to build Davy's native editor. It 
 | `ref/` | reference-editor driver and recordings: fake LSP server, tmux driver, Neovim/Helix/Emacs results, Neovim undo-tree recording and differential test, my-nvim keymap dump |
 | `git/` | integrated magit: magit's git calls per refresh, the 5-process replacement, hunk staging times, the Emacs script that counted them |
 | `reviews/` | the two reviews and their repro files |
-| `env.nix` | the verification tool set (nixpkgs-unstable): TLC, Lean, Frama-C with Z3 and CVC5, CBMC, valgrind, Neovim, Helix, Emacs, tmux and more |
+| `env.nix` | the verification tool set (nixpkgs pinned in ../nixpkgs.nix): TLC, Lean, Frama-C with Z3 and CVC5, CBMC, valgrind, Neovim, Helix, Emacs, tmux and more |
 
 ## Outside sources
 
@@ -33,7 +33,7 @@ This folder is everything a new project needs to build Davy's native editor. It 
 
 ## Reproduce
 
-Tools: `nix build -f env.nix tools -o tools` (nixpkgs-unstable), then put `tools/bin` on PATH. Rust from rustup; Kani via `cargo install --locked kani-verifier && cargo kani setup`.
+Tools: `nix build -f env.nix tools -o tools` (nixpkgs pinned in ../nixpkgs.nix), then put `tools/bin` on PATH. Rust from rustup; Kani via `cargo install --locked kani-verifier && cargo kani setup`.
 
 | What | Command |
 | --- | --- |

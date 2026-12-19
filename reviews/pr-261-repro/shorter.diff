@@ -1,0 +1,39 @@
+diff --git a/src/keys/keys.c b/src/keys/keys.c
+index 87b7a4d7..645a38e3 100644
+--- a/src/keys/keys.c
++++ b/src/keys/keys.c
+@@ -172,7 +172,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
+ static int usable(int i)
+ {
+ 	const char *m = maps[i].lhs, *d = maps[i].desc;
+-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == (fmt_kind() == 4 ? 'C' : fmt_kind() == 3 ? 'Z' : 0))
++	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])
+ 	    && (strcmp(m, " ig") || bqn_buf(E->buf))
+ 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+ }
+diff --git a/src/tools/cmake.c b/src/tools/cmake.c
+index 30d2b528..67e1a778 100644
+--- a/src/tools/cmake.c
++++ b/src/tools/cmake.c
+@@ -336,11 +336,7 @@ static int test_at(const Text *t, size_t cur, char *nm, size_t cap)
+ 
+ static char zroot[PATH_MAX];   /* the project SPC m r built, where zig build run runs */
+ 
+-static void zrun(Editor *e)
+-{
+-	char *argv[] = { "zig", "build", "run", NULL };
+-	if (term_run(e, argv, zroot)) core_msg(e, "zig: cannot start zig");
+-}
++static void zrun(Editor *e) { exec(e, zroot, "zig"); }
+ 
+ /* Zig's SPC m m, r, t and n (FEATURES.md F5.8), the file written first
+    as zig compiles it from disk: in the project of the nearest build.zig
+@@ -362,7 +358,7 @@ static int zig(Editor *e, int key)
+ 	const char *f = e->buf->full;
+ 	int pr = !file_root(f, marks, zroot);
+ 	const char *out = scratch(f, "zig");   /* and singledir, where a file alone builds and runs */
+-	debugs = 0, args[0] = 0;   /* ran()'s run is the program alone */
++	debugs = 0, strcpy(args, pr ? "build run" : "");   /* exec()'s arguments: zrun's, none for ran()'s program */
+ 	Str c = { 0 };
+ 	if (key == 'n' || (key == 't' && !pr)) {
+ 		str_addz(&c, "zig test");

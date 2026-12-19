@@ -1,0 +1,85 @@
+caught        cmake: the nearest CMakeLists.txt is the root, not the chain's top   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: Ninja chosen without looking for it on $PATH   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: a ' in a file's name not escaped for sh   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        cmake: the chain followed past a directory without CMakeLists.txt   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: a build without a cache not configured first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: the first compiler of the list whatever is on $PATH   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: one build type for every project   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: the picked build type not kept   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: an unknown subcommand builds   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: -G Ninja given again on an existing build directory   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: a .c file compiled as C++   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        make: a relative error path read in the editor's directory, not the command's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:381: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->full + strlen(T), "/e/src/CMakeLists.txt") && e.win->line == 1) failed
+caught        make: a command's directory not kept   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: targets in the reply's order, not by name   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: run without building first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        make: a rerun calls the first run's callback   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:403: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught        cmake: the oldest index-*.json read, not the newest   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:257: CHECK(picking()) failed
+caught        cmake: the target kept across a configure   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: the program run in the editor's directory, not the project's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        make: the callback called after a failed command   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:390: CHECK(!tools_term() && stat("e/ran", &st)) failed
+caught        cmake: every configuration's targets, not the build type's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: one target picked from a list of one   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: a file alone run in the editor's directory, not its own   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        term: a program run without showing its pane   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:397: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught        cmake: a library offered as a target   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: a missing executable run anyway   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: SPC m t runs the target   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: SPC m b configures instead of picking a build type   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:257: CHECK(picking()) failed
+caught        cmake: SPC m t runs instead of picking the target   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: SPC m t keeps the old target without asking   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:257: CHECK(picking()) failed
+caught        cmake: clean without a cache configures first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: an absolute artifact path joined to build/   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:345: CHECK(logged(got, 24) == 2 && !strcmp(got[1], path)) failed
+caught        make: the same command again (SPC c c, Enter) runs in the editor's directory   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        cmake: a reply string longer than its buffer copied anyway   (make test TESTS=tools_cmake): ==20957==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f04b71a8260 at pc 0x55d0f45ad992 bp 0x7fff2647ad90 sp 0x7fff2647ad80
+caught        cmake: on_path reads only the first directory of $PATH   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:372: CHECK(!stat("e/build/compile_commands.json", &st) && !stat("e/build/build.ninja", &st) && !stat("e/build/src/hi", &st)) failed
+caught        cmake: :CMake run's arguments not passed   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        make: a plain :make keeps the callback of the run before it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: a target named twice offered twice   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: on_path takes a directory of that name   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:271: CHECK(!strcmp(got[j++], want[i])) failed
+caught        cmake: :CMake run outside a project compiles the file   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:267: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: SPC m r on a file alone does not write it first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:506: CHECK(!core_modified(e.buf)) failed
+caught        cmake: an unnamed buffer has no project (not the current directory's)   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: the build's end runs the project looked at last, not its own   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:345: CHECK(logged(got, 24) == 2 && !strcmp(got[1], path)) failed
+caught        cmake: a file alone's binary named without its path's hash   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:512: CHECK(!system(path)) failed
+caught        cmake: :CMake reads its whole argument as the subcommand   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: a file's name quoted for sh on Windows   (make win WIN=tools): tests/test_tools_win.c:197: CHECK(0) failed
+caught        term: a second run leaves the first program running   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:437: CHECK(kill(pid, 0)) failed
+caught        cmake: F5 on a file alone says there is no project   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:520: CHECK(0) failed
+caught        term: a failed program's terminal closes at once   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:397: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught        make: SPC c c with words added runs in the editor's directory   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        cmake: a file alone run on Windows where the editor is, not where it is   (make win WIN=tools): tests/test_tools_win.c:207: CHECK(0) failed
+caught        tools: :CMake test builds only, no CTest   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        term: a program that ended with 0 leaves its terminal open   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        cmake: any :CMake during a run's build takes its arguments   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:423: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4) failed
+caught        cmake: SPC m d runs the program instead of debugging it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:465: CHECK(0) failed
+caught        tools: :CMake test drops its arguments   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        term: an older program's end closes the new one   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:445: CHECK(tools_term()) failed
+caught        term: Ctrl+. never brings the program's pane back   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:440: CHECK(tools_term()) failed
+caught        cmake: :CMake debug's arguments not passed to the debugger   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:465: CHECK(0) failed
+caught        make: any command with the same first letter runs where the last ran   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        cmake: ctest without --output-on-failure   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:476: CHECK(has("no arguments")) failed
+caught        zig: a } deeper than the test's closes it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: a project's command runs in the editor's directory, not build.zig's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: the file is not written before zig reads it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:202: CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f)) failed
+caught        cmake: ctest for another build type than the project's (PR 222's review, M18)   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:89: CHECK(!"the make buffer never ended in the line expected") failed
+caught        zig: a test's name keeps Zig's \" escapes, which zig test never matches   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: a file alone builds where the editor is   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m in a Zig buffer drives CMake   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        cmake: F5 on a file alone does not write it first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:522: CHECK(!core_modified(e.buf)) failed
+caught        zig: a decltest's name runs to the line's end   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m t builds and tests nothing   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        keys: a Zig buffer offers C++'s SPC m maps, not Zig's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:218: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: a test closed by its } still holds the lines after it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:218: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: the cursor's own line is not looked at   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r runs nothing after the build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: a name with \t is passed on as t, so zig runs no test and says all passed   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:218: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: a test's { must end its line, so `test "c" { // why` is not found   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r on a file alone runs with the last run's arguments   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        keys: F5 builds and debugs in any file   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:458: CHECK(0) failed
+caught        zig: a test of one line, {}, holds the lines after it   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:218: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        keys: :CMake not a command   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:269: CHECK(logged(got, 24) > j) failed
+caught        zig: the file's path reaches zig test unquoted   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        keys: SPC m's keys all build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:257: CHECK(picking()) failed
+caught        zig: SPC m r on a file alone runs under the debugger after F5   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        keys: F5 in a C or C++ file with no session does nothing   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:465: CHECK(0) failed

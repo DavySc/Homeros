@@ -1,0 +1,32 @@
+caught        rv3: gd's PostgreSQL view as CREATE VIEW: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        rv5: gd's view without its line break after AS: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        rv6: gd replaces an unwritten buffer of that name: tests/test_sql_editor.c:388: CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) &&
+caught        rv7: gd's buffer in the working directory, not beside the query: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv8: gd's OR ALTER before CREATE: tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        rv10: gd reads only a lower-case or: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv12: gd's text with the client's escapes: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv13: gd's answer with the layout's marks: tests/test_sql_editor.c:397: CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconne
+caught        rv14: gd fills a file that is there: tests/test_sql_editor.c:388: CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) &&
+caught        rv16: gd's run is K's: its answer into the results: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv18: gd's name cut at its first bytes: tests/test_sql_editor.c:383: CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_
+caught        rv19: gd's function looked up as a relation only: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv21: gd's error cut to nothing: tests/test_sql_editor.c:372: CHECK(e.buf == pq && strstr(e.msg, "dotted names")) failed
+caught        rv22: gd's no-definition message names the line's database, not the connection: tests/test_sql_editor.c:397: CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconne
+NOT CAUGHT    n1: gd's database name with the client's escapes
+caught        n2: gd's PostgreSQL buffer starts with USE: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        n4: gd's run makes the results K's from its start: tests/test_sql_editor.c:383: CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_
+caught        n5: gd's name kept after its run: the next F5 is gd's: tests/test_sql_editor.c:377: CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+NOT CAUGHT    n6: gd's batch marked in the results
+NOT CAUGHT    n8: gd's view's name not quoted
+caught        n9: gd's view in the schema public whatever its own: tests/test_sql_editor.c:377: CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        n10: gd's database not cut from the definition: tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        n15: gd's USE with the database's bare name: tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+NOT CAUGHT    n17: e left at CREATE's end when no OR ALTER goes in
+caught        n18: gd's USE names the line's database, not the session's: tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+NOT CAUGHT    n19: gd's new buffer takes the folder's connection when the query's is SQL Server's
+caught        n20: gd's new buffer takes the folder's connection when the query's is PostgreSQL's: tests/test_sql_editor.c:589: CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf),
+caught        n21: K first in a buffer asks before the connection is looked up, gd right: tests/test_sql_editor.c:390: CHECK(!core_edit_file(&e, "pg/first2.sql", 0) && (core_goto(&e, 0, 15), sql_key(&
+caught        n22: gd first in a buffer asks SQL Server's query, K right: tests/test_sql_editor.c:388: CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) &&
+caught        n23: Enter after a gd says K's when the results were F5's with an error: tests/test_sql_editor.c:383: CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_
+NOT CAUGHT    n24: Enter after a gd on SQL Server says K's
+SHARD_DONE

@@ -3,7 +3,7 @@
 # check its Neovim, so tests/test_syntax.c compares like with like.  Only
 # sources come from nix: its libraries need a newer glibc than our compiler.
 let
-  pkgs = import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {};
+  pkgs = import ../../nixpkgs.nix;
   nv = pkgs.neovim-unwrapped;
   p = nv.treesitter-parsers;
   ts = pkgs.vimPlugins.nvim-treesitter;

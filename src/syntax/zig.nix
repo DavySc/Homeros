@@ -5,7 +5,7 @@
 # A library only, so Zig adds no compiler-rt or UBSan runtime of its own
 # (nm: its only undefined names are libc's memcpy, malloc and the like).
 # --argstr mode ReleaseSafe keeps Zig's own checks, for fuzzing (DESIGN.md).
-{ pkgs ? import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {},
+{ pkgs ? import ../../nixpkgs.nix,
   target ? "x86_64-linux-gnu.2.17", mode ? "ReleaseFast" }:
 let rel = { "15" = pkgs.zig_0_15; "16" = pkgs.zig_0_16; "17" = pkgs.zig_0_17; };
 in pkgs.runCommandLocal "homeros-zig-${target}" { } ''

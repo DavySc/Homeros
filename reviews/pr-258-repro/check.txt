@@ -1,0 +1,93 @@
+# make check on 80a4ef49, target by target (check.sh); win's first run is win.fail1
+compilers ok 92s
+debug-dirs ok 1s
+dupes ok 3s
+flows ok 8s
+frama ok 193s
+fuzz ok 1019s
+lean ok 1s
+org-conform ok 27s
+specs ok 506s
+stack ok 10s
+trace ok 0s
+tsan ok 35s
+undo-diff ok 70s
+conform FAIL 277s
+mcdc FAIL 80s
+win FAIL 2227s
+win FAIL 3584s
+test FAIL 39s
+
+# make test in stages
+testA (all but core_markdown, SQL Server without hcs) rc=2 664s
+testB (sql_editor on, hcs there) rc=2 34s
+# each test from keys_ex on, alone (hcs there)
+keys_ex FAIL 355s
+keys_flash ok 46s
+keys_gq ok 53s
+keys_map ok 50s
+keys_regex ok 45s
+kitten ok 73s
+kitten_win ok 45s
+loop ok 79s
+loop_win ok 47s
+lsp ok 95s
+lsp_locs ok 263s
+org ok 53s
+racket ok 53s
+shada ok 51s
+shada_win ok 49s
+snip ok 61s
+snip_abbrev ok 54s
+snip_sql ok 51s
+sql ok 63s
+sql_editor ok 66s
+sql_plan ok 50s
+sql_run ok 50s
+sql_vars ok 50s
+sql_wake ok 52s
+sqlfmt ok 51s
+sqlfmt_dialect ok 50s
+sqlfmt_lsp ok 53s
+str ok 51s
+syntax FAIL 8s
+syntax_bqn ok 82s
+syntax_lean ok 52s
+syntax_md ok 52s
+syntax_org ok 54s
+syntax_zig ok 75s
+text ok 50s
+text_rope ok 61s
+tools_cmake ok 65s
+tools_dash ok 52s
+tools_make ok 52s
+tools_match ok 51s
+tools_oil ok 56s
+tools_oilbuf ok 51s
+tools_pick ok 72s
+tools_term ok 61s
+tools_win ok 51s
+tsql ok 63s
+tty_input ok 69s
+tty_render ok 55s
+undo ok 50s
+undo_file ok 57s
+undo_span ok 55s
+undo_win ok 53s
+uni ok 52s
+uni_nvim FAIL 2s
+win ok 50s
+win_font ok 49s
+win_remote ok 51s
+wl ok 67s
+# the failing ones on main c8837e18
+main core_markdown FAIL
+main keys_ex FAIL
+main syntax FAIL
+main uni_nvim FAIL
+# again on the head with Neovim 0.12.7 first on PATH
+nvim-0.12.7 core_markdown FAIL
+nvim-0.12.7 keys_ex ok
+nvim-0.12.7 syntax FAIL
+nvim-0.12.7 uni_nvim ok
+nvim-0.12.7 conform ok
