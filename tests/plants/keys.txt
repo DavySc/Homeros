@@ -503,5 +503,5 @@ keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (te
 keys: :w leaves a Rust file as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 3 || k == 6 || !k~k == 3 || !k
 keys: rustfmt without the crate's edition (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--emit=stdout", ed, NULL };~"--emit=stdout", NULL, NULL };
 keys: rustfmt runs where the editor does, not at the rustfmt.toml (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (!file_root(B->full, rcfg, dir)) cwd = dir;~if (!file_root(B->full, rcfg, dir)) cwd = NULL;
-keys: rustfmt outside the flake's nix develop (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~memcpy(argv, v + (nix ? 0 : 4), sizeof v - (nix ? 0 : 4 * sizeof *v));~memcpy(argv, v + 4, sizeof v - 4 * sizeof *v);
+keys: rustfmt outside the flake's nix develop (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~memcpy(argv, v + (nix ? 0 : 4), sizeof v - (nix ? 0 : 4 * sizeof *v));~memcpy(argv, v + (nix * 0 + 4), sizeof v - 4 * sizeof *v);
 keys: Rust is no formatter's file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ : f && !strcmp(f, "rust") ? 6 : 0;~ : 0;
