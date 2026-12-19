@@ -250,7 +250,7 @@ static void clear(Set *v);
    23.6 s, 22.0-24.8, against 23.7 s, 22.4-24.9). */
 static void tokens(LspDoc *d)
 {
-	if (!d->s->ntypes || !d->s->ready) return;
+	if (!d->s->ntypes || !d->s->ready || d->parked) return;
 	cancel(d, &d->tokid);
 	d->tokid = d->s->next++;
 	d->tokver = d->ver;
@@ -377,6 +377,7 @@ static void reopen(LspDoc *d)
 	d->ver++;
 	d->floor = d->ver;
 	d->nlog = 0;
+	d->chg.n = 0;   /* its didOpen sends the whole text */
 	open_doc(d);
 }
 
@@ -527,8 +528,7 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 
 void lsp_flush(LspDoc *d)
 {
-	if (d && d->parked) d->chg.n = 0;   /* its didOpen sends the whole text */
-	if (!d || !d->chg.n) return;
+	if (!d || !d->chg.n || d->parked) return;   /* reopen() sends it all */
 	d->ver++;
 	/* Bombus's extension checks 400 ms after the last change (a check
 	   of a 585 KB script takes 34 ms: too long for every key) */
@@ -1917,12 +1917,13 @@ static void on_term(void *ctx, const char *m, size_t n)
    whether the file is shown or not (1.47 GB for `import Lean`, measured),
    so only the WORKERS Lean files shown last keep one; another is closed to
    its server, which ends its worker, and opened again once a window shows
-   it (`import Lean` is checked again in 0.54 s, measured).  VS Code keeps
-   a worker for every open tab (hypothesis). */
+   it (measured: `import Lean` is checked again in 0.54 s, a 7,219-line
+   proof file in 17.4 s; DESIGN.md's "New approaches").  VS Code keeps a
+   worker for every open tab (hypothesis). */
 enum { WORKERS = 3 };
 static void seen(LspDoc *d, long now)
 {
-	if (!d || !d->s->def->lean) return;
+	if (!d) return;
 	d->seen = now;
 	if (d->parked) d->parked = 0, reopen(d);
 }
@@ -1931,9 +1932,8 @@ static void park(Editor *e)
 {
 	static long now;
 	now++;
-	for (Win *w = e->wins; w; w = w->next) seen(w->buf->lsp, now);
 	for (Tab *t = e->tabs; t; t = t->next)
-		for (Win *w = t == e->tab ? NULL : t->wins; w; w = w->next) seen(w->buf->lsp, now);
+		for (Win *w = t == e->tab ? e->wins : t->wins; w; w = w->next) seen(w->buf->lsp, now);
 	for (;;) {
 		int n = 0;
 		LspDoc *old = NULL;
@@ -1941,7 +1941,6 @@ static void park(Editor *e)
 			for (LspDoc *d = s->docs; d; d = d->link)
 				if (s->def->lean && !d->parked && (n++, !old || d->seen < old->seen)) old = d;
 		if (n <= WORKERS || old->seen == now) return;   /* every one left is shown */
-		lsp_flush(old);
 		close_doc(old);
 		old->parked = 1;
 	}

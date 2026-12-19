@@ -1,8 +1,9 @@
 /* Lean's workers for the files shown last (lsp.c park(), Davy's card of
-   2026-12-19): with five Lean files shown one after another, a fake Lean
-   server must have at most three of them open at once, the shown one
-   always; a file shown again is opened again, with what was typed into it
-   while it was closed, and closing a closed one tells the server nothing. */
+   2026-12-19): a fake Lean server must have at most three of its files
+   open at once, and every file a window shows, in any tab page, however
+   many; a file shown again is opened again with the buffer's text, sent
+   once; a closed file hears nothing (a change, a save, a restart, its
+   buffer closed); another server's files are not capped. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,15 +13,19 @@
 #include "lsp.h"
 
 static Editor e;
-static char logf[96];
+static char dir[] = "/tmp/homeros-parkXXXXXX", logs[2][96];
 
-/* the server: each didOpen, didClose and didChange a line of the log
-   ("o uri" with the text's first line, "l uri", "h uri"), every request
-   answered with null */
+/* the server: keeps each file's text and logs a line for each initialize
+   ("i"), didOpen ("p name"), didChange ("h name"), didClose ("l name"),
+   didSave ("a name") and semantic tokens request ("n name"), with the
+   text's first line as the server holds it; every other request answered
+   with null */
 static const char fake[] =
 	"import sys, json\n"
 	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
-	"log = open(sys.argv[1], 'a')\n"
+	"log, texts = open(sys.argv[1], 'a'), {}\n"
+	"def at(s, p):\n"
+	"    return sum(len(l) + 1 for l in s.split('\\n')[:p['line']]) + p['character']\n"
 	"while True:\n"
 	"    n = 0\n"
 	"    while True:\n"
@@ -29,93 +34,157 @@ static const char fake[] =
 	"        if l.strip() == b'': break\n"
 	"        if l.lower().startswith(b'content-length:'): n = int(l.split(b':')[1])\n"
 	"    m = json.loads(r.read(n))\n"
-	"    k = m.get('method', '')\n"
-	"    if k == 'textDocument/didOpen':\n"
-	"        d = m['params']['textDocument']; log.write('o %s %s\\n' % (d['uri'].rsplit('/', 1)[1], d['text'].split('\\n')[0])); log.flush()\n"
-	"    if k in ('textDocument/didClose', 'textDocument/didChange'):\n"
-	"        log.write('%s %s\\n' % (k[17], m['params']['textDocument']['uri'].rsplit('/', 1)[1])); log.flush()\n"
+	"    k, p = m.get('method', ''), m.get('params') or {}\n"
+	"    if k == 'initialize': log.write('i - -\\n')\n"
+	"    if k.startswith('textDocument/did') or k.endswith('/full'):\n"
+	"        d = p['textDocument']; u = d['uri'].rsplit('/', 1)[1]\n"
+	"        if 'text' in d: texts[u] = d['text']\n"
+	"        for c in p.get('contentChanges', []):\n"
+	"            s = texts[u]\n"
+	"            texts[u] = s[:at(s, c['range']['start'])] + c['text'] + s[at(s, c['range']['end']):] if 'range' in c else c['text']\n"
+	"        log.write('%s %s %s\\n' % (k[17], u, texts.get(u, '').split('\\n')[0]))\n"
+	"    log.flush()\n"
 	"    if 'id' in m and k:\n"
-	"        x = {'capabilities': {}} if k == 'initialize' else None\n"
+	"        x = {'capabilities': {'semanticTokensProvider': {'legend': {'tokenTypes': ['keyword'], 'tokenModifiers': []}, 'full': True}}} if k == 'initialize' else {'data': []} if k.endswith('/full') else None\n"
 	"        b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': x}).encode()\n"
 	"        w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n";
 
-/* the files the server has open now, from the log ("f0.lean f3.lean ..."),
-   after waiting for the log to stop growing; a second open of one open,
-   or a close or change of one closed, is a failure */
-static void open_now(char *out, size_t n)
+/* once the logs stop growing: the files the servers have open now
+   ("f0 f3 f4"), and in last[i] the first line of file i as its server
+   holds it; a second open of one open, or a message to one closed, is a
+   failure */
+static char last[10][64];
+static const char *open_now(void)
 {
-	long was = -1, len = 0;
+	static char out[64];
+	long was = -1;
 	for (int quiet = 0; quiet < 30; loop_once(10)) {
-		FILE *f = fopen(logf, "r");
-		len = 0;
-		if (f) fseek(f, 0, SEEK_END), len = ftell(f), fclose(f);
+		long len = 0;
+		for (int j = 0; j < 2; j++) {
+			FILE *f = fopen(logs[j], "r");
+			if (f) fseek(f, 0, SEEK_END), len += ftell(f), fclose(f);
+		}
 		quiet = len == was ? quiet + 1 : 0;
 		was = len;
 	}
-	int on[5] = { 0 };
-	char l[256];
-	FILE *f = fopen(logf, "r");
-	CHECK(f);
-	while (fgets(l, sizeof l, f)) {
-		int i = l[3] - '0';
-		CHECK(i >= 0 && i < 5);
-		CHECK(on[i] == (l[0] != 'o'));
-		on[i] = l[0] != 'l';
+	int on[10] = { 0 };
+	char l[256], k, u[64], t[64];
+	for (int j = 0; j < 2; j++) {
+		FILE *f = fopen(logs[j], "r");
+		while (f && fgets(l, sizeof l, f)) {
+			*t = 0;
+			CHECK(sscanf(l, "%c %63s %63s", &k, u, t) >= 2);
+			if (k == 'i') {   /* a new server: none open */
+				for (int i = j * 5; i < j * 5 + 5; i++) on[i] = 0;
+				continue;
+			}
+			int i = u[1] - '0';
+			CHECK(i >= 0 && i < 10);
+			CHECK(on[i] == (k != 'p'));
+			on[i] = k != 'l';
+			snprintf(last[i], sizeof last[i], "%s", t);
+		}
+		CHECK(f && !fclose(f));
 	}
-	fclose(f);
 	*out = 0;
-	for (int i = 0; i < 5; i++)
-		if (on[i]) snprintf(out + strlen(out), n - strlen(out), "%sf%d", *out ? " " : "", i);
+	for (int i = 0; i < 10; i++)
+		if (on[i]) snprintf(out + strlen(out), sizeof out - strlen(out), "%sf%d", *out ? " " : "", i);
+	return out;
 }
 
-static void show(const char *dir, int i)
+/* file i: f0 to f4 Lean's, f5 to f9 another server's */
+static const char *path(int i)
 {
-	char p[96];
-	snprintf(p, sizeof p, "%s/f%d.lean", dir, i);
-	CHECK(!core_edit_file(&e, p, 1));
+	static char p[96];
+	snprintf(p, sizeof p, "%s/f%d.%s", dir, i, i < 5 ? "lean" : "c");
+	return p;
+}
+
+/* as main.c after a command */
+static void after(void)
+{
+	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
+}
+
+static void show(int i)
+{
+	CHECK(!core_edit_file(&e, path(i), 1));
+	after();
+}
+
+static Buf *buf(int i)
+{
+	for (Buf *b = e.bufs; b; b = b->next)
+		if (b->path && strstr(b->path, path(i) + strlen(dir))) return b;
+	CHECK(!"no buffer");
+	return NULL;
 }
 
 int main(void)
 {
-	char dir[] = "/tmp/homeros-parkXXXXXX", p[96], on[64];
+	char p[96], cmd[160];
 	CHECK(mkdtemp(dir));
-	snprintf(logf, sizeof logf, "%s/log", dir);
 	snprintf(p, sizeof p, "%s/lakefile.lean", dir);
 	FILE *f = fopen(p, "w");
 	CHECK(f && !fclose(f));
-	static const char *sargv[] = { "python3", "-c", fake, NULL, NULL }, *const roots[] = { "lakefile.lean", NULL };
-	sargv[3] = logf;
-	static const LspServer table[] = { { "lean", "lean4", sargv, roots, 1 }, { 0 } };
+	for (int j = 0; j < 2; j++) snprintf(logs[j], sizeof logs[j], "%s/log%d", dir, j);
+	static const char *lean[] = { "python3", "-c", fake, NULL, NULL }, *c[] = { "python3", "-c", fake, NULL, NULL };
+	static const char *const roots[] = { "lakefile.lean", NULL };
+	lean[3] = logs[0], c[3] = logs[1];
+	static const LspServer table[] = { { "lean", "lean4", lean, roots, 1 }, { "c", "c", c, roots, 0 }, { 0 } };
 	lsp_servers = table;
-	for (int i = 0; i < 5; i++) {
-		snprintf(p, sizeof p, "%s/f%d.lean", dir, i);
-		CHECK((f = fopen(p, "w")) && fprintf(f, "x%d\n", i) > 0 && !fclose(f));
-	}
-	snprintf(p, sizeof p, "%s/f0.lean", dir);
-	CHECK(!core_open(&e, p));
-	lsp_goals(&e);
-	for (int i = 1; i < 5; i++) show(dir, i);
-	open_now(on, sizeof on);
-	CHECK(!strcmp(on, "f2 f3 f4"));
+	for (int i = 0; i < 10; i++) CHECK((f = fopen(path(i), "w")) && fprintf(f, "x%d\n", i) > 0 && !fclose(f));
+	/* another server's files: all five stay open */
+	CHECK(!core_open(&e, path(5)));
+	after();
+	for (int i = 6; i < 10; i++) show(i);
+	/* Lean's: the three shown last */
+	for (int i = 0; i < 5; i++) show(i);
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
 	/* f0, typed into while closed, opens again with its text; f2 goes */
-	CHECK(!core_edit_file(&e, p, 1));
+	CHECK(!core_edit_file(&e, path(0), 1));
 	CHECK(!core_edit(&e, 0, 0, "y", 1));
-	lsp_flush(e.buf->lsp);
-	lsp_goals(&e);
-	open_now(on, sizeof on);
-	CHECK(!strcmp(on, "f0 f3 f4"));
-	f = fopen(logf, "r");
-	char l[256], last[256] = "";
-	while (f && fgets(l, sizeof l, f)) if (!strncmp(l, "o f0", 4)) strcpy(last, l);
-	CHECK(f && !fclose(f) && !strcmp(last, "o f0.lean yx0\n"));
-	/* closing a closed file (f1's buffer gone) tells the server nothing */
-	snprintf(p, sizeof p, "%s/f1.lean", dir);
-	for (Buf *b = e.bufs; b; b = b->next)
-		if (b->path && strstr(b->path, "f1.lean")) { CHECK(!core_buf_delete(&e, b->nr, 1)); break; }
-	open_now(on, sizeof on);
-	CHECK(!strcmp(on, "f0 f3 f4"));
-	printf("test_lsp_park: 5 Lean files, at most 3 open on the server, the shown one again with its text\n");
+	after();
+	CHECK(!strcmp(open_now(), "f0 f3 f4 f5 f6 f7 f8 f9") && !strcmp(last[0], "yx0"));
+	/* a closed file changed and shown in a window that is not current: its
+	   change reaches the server once (`:b f1 | s/^/y/ | b f4`, then `:sp f1
+	   | wincmd p`, then CTRL-W p; the review of PR 269) */
+	CHECK(!core_edit_file(&e, path(1), 1));
+	CHECK(!core_edit(&e, 0, 0, "y", 1));
+	show(4);
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, path(1), 1) && !core_win_goto(&e, 'p', 0));
+	after();
+	CHECK(!core_win_goto(&e, 'p', 0));
+	after();
+	CHECK(!strcmp(open_now(), "f0 f1 f4 f5 f6 f7 f8 f9") && !strcmp(last[1], "yx1"));
+	/* four files shown at once, in two windows of each of two tab pages:
+	   all four open, none closed for the cap */
+	Tab *first = e.tab;
+	CHECK(!core_tabnew(&e, path(2)));
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, path(3), 1));
+	after();
+	core_tab_enter(&e, first);   /* f1 (current) and f4 */
+	after();
+	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6 f7 f8 f9"));
+	/* a closed file saved, restarted, its buffer closed: nothing sent */
+	CHECK(!core_write(&e, buf(0), 1));
+	lsp_restart(buf(0)->lsp);
+	CHECK(!core_buf_delete(&e, buf(0)->nr, 1));
+	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6 f7 f8 f9"));
+	/* Lean gone, then restarted: the shown files open again, not the
+	   others (f1 is shown no more) */
+	CHECK(!core_edit_file(&e, path(3), 1));
+	after();
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
+	snprintf(cmd, sizeof cmd, "pkill -f '^python3 -c.*%s'", logs[0]);   /* not this sh */
+	CHECK(!system(cmd));
+	for (int i = 0; i < 50; i++) loop_once(10);
+	lsp_restart(e.buf->lsp);
+	after();
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
+	printf("test_lsp_park: 10 files of 2 servers: Lean's 3 shown last open, or every one shown; nothing sent to a closed one\n");
+	lsp_goals_toggle(&e);   /* core_free frees buffers still listed: the goals window's lookup would read one (to core) */
 	core_free(&e);
 	return 0;
 }
