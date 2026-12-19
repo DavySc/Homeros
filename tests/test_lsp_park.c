@@ -1,5 +1,5 @@
 /* Lean's workers for the files shown last (lsp.c park(), Davy's card of
-   2026-12-19): a fake Lean server must have at most three of its files
+   2026-12-19): a fake Lean server must have at most five of its files
    open at once, and every file a window shows, in any tab page, however
    many; a file shown again is opened again with the buffer's text, sent
    once; a closed file hears nothing (a change, a save, a restart, its
@@ -53,10 +53,12 @@ static const char fake[] =
    ("f0 f3 f4"), and in last[i] the first line of file i as its server
    holds it; a second open of one open, or a message to one closed, is a
    failure */
-static char last[10][64];
+enum { NL = 7, N = 13 };   /* files: NL Lean's, the others another server's */
+static char last[N][64];
+#define C " f7 f8 f9 f10 f11 f12"   /* the other server's, all open */
 static const char *open_now(void)
 {
-	static char out[64];
+	static char out[128];
 	long was = -1;
 	for (int quiet = 0; quiet < 30; loop_once(10)) {
 		long len = 0;
@@ -67,7 +69,7 @@ static const char *open_now(void)
 		quiet = len == was ? quiet + 1 : 0;
 		was = len;
 	}
-	int on[10] = { 0 };
+	int on[N] = { 0 };
 	char l[256], k, u[64], t[64];
 	for (int j = 0; j < 2; j++) {
 		FILE *f = fopen(logs[j], "r");
@@ -75,11 +77,11 @@ static const char *open_now(void)
 			*t = 0;
 			CHECK(sscanf(l, "%c %63s %63s", &k, u, t) >= 2);
 			if (k == 'i') {   /* a new server: none open */
-				for (int i = j * 5; i < j * 5 + 5; i++) on[i] = 0;
+				for (int i = j * NL; i < (j ? N : NL); i++) on[i] = 0;
 				continue;
 			}
-			int i = u[1] - '0';
-			CHECK(i >= 0 && i < 10);
+			int i = atoi(u + 1);
+			CHECK(i >= 0 && i < N);
 			CHECK(on[i] == (k != 'p'));
 			on[i] = k != 'l';
 			snprintf(last[i], sizeof last[i], "%s", t);
@@ -87,16 +89,16 @@ static const char *open_now(void)
 		CHECK(f && !fclose(f));
 	}
 	*out = 0;
-	for (int i = 0; i < 10; i++)
+	for (int i = 0; i < N; i++)
 		if (on[i]) snprintf(out + strlen(out), sizeof out - strlen(out), "%sf%d", *out ? " " : "", i);
 	return out;
 }
 
-/* file i: f0 to f4 Lean's, f5 to f9 another server's */
+/* file i: f0 to f6 Lean's, f7 to f12 another server's */
 static const char *path(int i)
 {
 	static char p[96];
-	snprintf(p, sizeof p, "%s/f%d.%s", dir, i, i < 5 ? "lean" : "c");
+	snprintf(p, sizeof p, "%s/f%d.%s", dir, i, i < NL ? "lean" : "c");
 	return p;
 }
 
@@ -134,56 +136,56 @@ int main(void)
 	lean[3] = logs[0], c[3] = logs[1];
 	static const LspServer table[] = { { "lean", "lean4", lean, roots, 1 }, { "c", "c", c, roots, 0 }, { 0 } };
 	lsp_servers = table;
-	for (int i = 0; i < 10; i++) CHECK((f = fopen(path(i), "w")) && fprintf(f, "x%d\n", i) > 0 && !fclose(f));
-	/* another server's files: all five stay open */
-	CHECK(!core_open(&e, path(5)));
+	for (int i = 0; i < N; i++) CHECK((f = fopen(path(i), "w")) && fprintf(f, "x%d\n", i) > 0 && !fclose(f));
+	/* another server's files: all six stay open */
+	CHECK(!core_open(&e, path(NL)));
 	after();
-	for (int i = 6; i < 10; i++) show(i);
-	/* Lean's: the three shown last */
-	for (int i = 0; i < 5; i++) show(i);
-	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
+	for (int i = NL + 1; i < N; i++) show(i);
+	/* Lean's: the five shown last */
+	for (int i = 0; i < NL; i++) show(i);
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	/* f0, typed into while closed, opens again with its text; f2 goes */
 	CHECK(!core_edit_file(&e, path(0), 1));
 	CHECK(!core_edit(&e, 0, 0, "y", 1));
 	after();
-	CHECK(!strcmp(open_now(), "f0 f3 f4 f5 f6 f7 f8 f9") && !strcmp(last[0], "yx0"));
+	CHECK(!strcmp(open_now(), "f0 f3 f4 f5 f6" C) && !strcmp(last[0], "yx0"));
 	/* a closed file changed and shown in a window that is not current: its
-	   change reaches the server once (`:b f1 | s/^/y/ | b f4`, then `:sp f1
+	   change reaches the server once (`:b f1 | s/^/y/ | b f6`, then `:sp f1
 	   | wincmd p`, then CTRL-W p; the review of PR 269) */
 	CHECK(!core_edit_file(&e, path(1), 1));
 	CHECK(!core_edit(&e, 0, 0, "y", 1));
-	show(4);
+	show(6);
 	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, path(1), 1) && !core_win_goto(&e, 'p', 0));
 	after();
 	CHECK(!core_win_goto(&e, 'p', 0));
 	after();
-	CHECK(!strcmp(open_now(), "f0 f1 f4 f5 f6 f7 f8 f9") && !strcmp(last[1], "yx1"));
-	/* four files shown at once, in two windows of each of two tab pages:
-	   all four open, none closed for the cap */
+	CHECK(!strcmp(open_now(), "f0 f1 f4 f5 f6" C) && !strcmp(last[1], "yx1"));
+	/* six files shown at once, in the windows of two tab pages: all six
+	   open, none closed for the cap */
 	Tab *first = e.tab;
 	CHECK(!core_tabnew(&e, path(2)));
-	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, path(3), 1));
+	for (int i = 3; i < 6; i++) CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, path(i), 1));
 	after();
-	core_tab_enter(&e, first);   /* f1 (current) and f4 */
+	core_tab_enter(&e, first);   /* f1 (current) and f6 */
 	after();
-	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6 f7 f8 f9"));
+	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6" C));
 	/* a closed file saved, restarted, its buffer closed: nothing sent */
 	CHECK(!core_write(&e, buf(0), 1));
 	lsp_restart(buf(0)->lsp);
 	CHECK(!core_buf_delete(&e, buf(0)->nr, 1));
-	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6 f7 f8 f9"));
+	CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6" C));
 	/* Lean gone, then restarted: the shown files open again, not the
 	   others (f1 is shown no more) */
 	CHECK(!core_edit_file(&e, path(3), 1));
 	after();
-	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	snprintf(cmd, sizeof cmd, "pkill -f '^python3 -c.*%s'", logs[0]);   /* not this sh */
 	CHECK(!system(cmd));
 	for (int i = 0; i < 50; i++) loop_once(10);
 	lsp_restart(e.buf->lsp);
 	after();
-	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6 f7 f8 f9"));
-	printf("test_lsp_park: 10 files of 2 servers: Lean's 3 shown last open, or every one shown; nothing sent to a closed one\n");
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
+	printf("test_lsp_park: 13 files of 2 servers: Lean's 5 shown last open, or every one shown; nothing sent to a closed one\n");
 	lsp_goals_toggle(&e);   /* core_free frees buffers still listed: the goals window's lookup would read one (to core) */
 	core_free(&e);
 	return 0;

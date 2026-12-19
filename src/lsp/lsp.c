@@ -1920,7 +1920,7 @@ static void on_term(void *ctx, const char *m, size_t n)
    it (measured: `import Lean` is checked again in 0.54 s, a 7,219-line
    proof file in 17.4 s; DESIGN.md's "New approaches").  VS Code keeps a
    worker for every open tab (hypothesis). */
-enum { WORKERS = 3 };
+enum { WORKERS = 5 };   /* Davy, 2026-12-19: "Up the cap to 5" */
 static void seen(LspDoc *d, long now)
 {
 	if (!d) return;
