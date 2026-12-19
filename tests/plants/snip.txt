@@ -172,7 +172,9 @@ snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/sni
 # lean.nvim's local leader keys (keys.c's maps, snip_lookup)
 snip: \r restarts nothing~test TESTS=snip_abbrev~~src/keys/keys.c~			else if (m[1] == 'r') lsp_restart(e->buf->lsp);~			else if (m[1] == 'r') ;
 snip: the local leader keys in every file~test TESTS=snip_abbrev~~src/keys/keys.c~ && (*m != '\\' || is_ft(".lean"))~
-snip: \\ names a shorter symbol than the longest there~test TESTS=snip_abbrev~~src/snip/snip.c~if (l <= n && l > best && !memcmp~if (l <= n && !best && !memcmp
-snip: \\ in table order, not the shortest first~test TESTS=snip_abbrev~~src/snip/snip.c~	for (size_t len = 1; len <= KMAX; len++)¶~	for (size_t len = 1; len <= 1; len++)¶
-snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~k > first ? " or " : " "~k > first ? " or " : " or "
-snip: \\ says nothing of a symbol none types~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!best) { core_msg(e, "No abbreviation for the symbol under the cursor"); return; }¶~
+snip: \\ names only the first symbol there~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;~		if (j < i || k) continue;
+snip: \\ names a symbol again at each abbreviation~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;   /* said at its first abbreviation */¶~
+snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " : " "~j > i ? " or " : " or "
+snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
+snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
+snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(

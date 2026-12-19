@@ -67,6 +67,17 @@ static const char *line_at(size_t i)
 
 static const char *line(void) { return line_at(0); }
 
+/* the float's text (core_float), without the line end its buffer adds */
+static const char *pop(void)
+{
+	static char b[1024];
+	CHECK(e.pop);
+	size_t n = text_read(e.pop->buf->text, 0, b, sizeof b);
+	CHECK(n && n < sizeof b && b[n - 1] == '\n');
+	b[n - 1] = 0;
+	return b;
+}
+
 /* a fake Lean server: completion offers "alphabet" */
 static const char fake[] =
 	"import sys, json\n"
@@ -237,20 +248,21 @@ int main(int argc, char **argv)
 	type("<Esc>");
 	CHECK(!strcmp(line(), was));
 	/* lean.nvim's local leader keys, in a Lean file only: \\ says how to
-	   type the symbol under the cursor; elsewhere \ does nothing (Vim's)
-	   and r replaces */
+	   type each symbol at the cursor, as VS Code's hover (every symbol
+	   the text starts with, the table's order), in a float; elsewhere \
+	   does nothing (Vim's) and r replaces */
 	start("q→y");
 	type("<Esc>0l");
 	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
-	CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow"));
-	start("⋂₀");   /* the longest symbol there, not ⋂ */
+	CHECK(!strcmp(pop(), "Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow"));
+	start("⋂₀");   /* ⋂ too, first, as the table has it first */
 	type("<Esc>0");
 	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
-	CHECK(!strcmp(e.msg, "Type ⋂₀ using \\I0 or \\sInter"));
+	CHECK(!strcmp(pop(), "Type ⋂ using \\I or \\Inter or \\bInter or \\bigcap\n\nType ⋂₀ using \\I0 or \\sInter"));
 	start("q");
 	type("<Esc>0");
 	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
-	CHECK(!strcmp(e.msg, "No abbreviation for the symbol under the cursor"));
+	CHECK(!e.pop);   /* VS Code shows no hover */
 	start_in("/tmp/homeros-abbrev.txt", "ab");
 	type("<Esc>0");
 	keys_input(&e, '\\', 0), keys_input(&e, 'r', 0), keys_input(&e, 'x', 0);

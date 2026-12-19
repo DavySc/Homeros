@@ -34,11 +34,11 @@ keys Go<CR>example (p : Prop) (hp : p) : p \and p := \<>hp, hp<Esc>
 see example (p : Prop) (hp : p) : p ∧ p := ⟨hp, hp⟩
 keys ]d
 see 6:27
-# lean.nvim's local leader keys: \\ says how to type the symbol under
-# the cursor (VS Code's hover), \i closes the goals window and opens it
-# again, \r has Lean check the file again from the start
+# lean.nvim's local leader keys: \\ says how to type the symbols at the
+# cursor (VS Code's hover), \i closes the goals window and opens it again
+# (\r: flow_lean_restart.txt)
 keys G0f∧\\
-see Type ∧ using \an or \and or \wedge
+see Type ∧ using \and or \an or \wedge
 keys \i
 not expected type
 keys \i
