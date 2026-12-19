@@ -736,6 +736,9 @@ int main(void)
 	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
 	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
+	Buf *here = e.buf;   /* and every session so far gone: the cases below open more (a train's run met the limit at the :Declare case once) */
+	for (Buf *b = e.bufs; b; b = b->next) if (!core_buf_goto(&e, b->nr)) sql_disconnect(&e);
+	CHECK(!core_buf_goto(&e, here->nr));
 	/* :Compare (Davy, 2026-12-06: the same view across databases): the
 	   query on each connection named, each into results of its own, side
 	   by side below it in the order named, the cursor staying; once all are
