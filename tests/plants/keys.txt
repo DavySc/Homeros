@@ -498,4 +498,9 @@ keys: the search highlight asks a float, which has no undo, for undo_seq() and c
 keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats
 keys: :Break goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (brk) debug_break(E, a);¶~
 keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~brk = k == 5 && !strncmp(p, "Break", 5)~brk = k >= 5 && !strncmp(p, "Break", 5)
+keys: :Use (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~use = k == 3 && !strncmp(p, "Use", 3),~use = k == 3 && !strncmp(p, "Usx", 3),
+keys: a secret never echoed (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strncat(d, sec.t + i, 1);
+keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~	if (secret(e, k)) return;~	if (0 && secret(e, k)) return;
+keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
+keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i

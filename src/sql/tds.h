@@ -26,6 +26,7 @@ typedef struct {
 	TdsCol *col; size_t ncol;
 	uint64_t rows, sets; /* rows rendered, result sets */
 	int quiet;           /* parse rows but render nothing (while cancelling) */
+	char ver[16];        /* LOGINACK's ProgVersion, major.minor (the picker shows it) */
 } Tds;
 
 enum { TDS_PRELOGIN, TDS_TLS, TDS_LOGIN, TDS_READY, TDS_BUSY, TDS_CANCEL, TDS_DEAD };

@@ -672,8 +672,41 @@ static int map(Editor *e, int k)
 	return 1;
 }
 
+/* keys_secret's: its prompt, the text typed (never drawn), what Enter calls */
+static struct { char p[512], t[256]; size_t n; void (*fn)(Editor *e, const char *text); } sec;
+
+static void secret_show(Editor *e)
+{
+	char d[3 * 64 + 1] = "";
+	for (size_t i = 0, n = 0; i < sec.n && n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");
+	core_msg(e, "%s %s", sec.p, d);
+}
+
+void keys_secret(Editor *e, const char *prompt, void (*fn)(Editor *e, const char *text))
+{
+	snprintf(sec.p, sizeof sec.p, "%s", prompt), sec.n = 0, sec.fn = fn;
+	secret_show(e);
+}
+
+static int secret(Editor *e, int k)
+{
+	void (*fn)(Editor *, const char *) = sec.fn;
+	if (!fn || k == KEY_FOCUS) return !!fn;
+	if (k == KEY_ENTER || k == KEY_ESC || k == KEY_CTRL_C) {
+		sec.fn = NULL, sec.t[sec.n] = 0, core_msg(e, "");
+		if (k == KEY_ENTER) fn(e, sec.t);   /* which may ask again */
+		memset(sec.t, 0, sizeof sec.t);   /* the password gone from memory */
+		return 1;
+	}
+	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
+	else if (k >= ' ' && k != 127 && k < 0x110000 && sec.n + 4 < sizeof sec.t) sec.n += (size_t)uni_put((unsigned char *)sec.t + sec.n, (unsigned)k);
+	secret_show(e);
+	return 1;
+}
+
 void keys_input(Editor *e, int k, int pending)
 {
+	if (secret(e, k)) return;
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
 		int m = nlead || frame;
@@ -828,19 +861,19 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name],
+	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
 	   (tools.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
-	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
+	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), brk = k == 5 && !strncmp(p, "Break", 5),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || cmp || decl || dbg || ren || watch || brk || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || brk || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '	'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -849,6 +882,7 @@ static void ex(void)
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
+		else if (use) sql_use(E, a);
 		else if (cmp) sql_compare(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
