@@ -28,7 +28,7 @@ bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 		/* SHT_NOBITS has no bytes; a compressed section (SHF_COMPRESSED) is not read: it counts as missing */
 		if (le32(sh + 4) == 8 || le64(sh + 8) & 0x800 || at > size || n > size - at || name >= str_n) continue;
 		for (int k = 0; k < DW_SECTIONS; k += 1)
-			if (strnlen((const char *)f + str_at + name, str_n - name) == strlen(names[k]) && !strcmp((const char *)f + str_at + name, names[k]))
+			if (strlen(names[k]) < str_n - name && !memcmp(f + str_at + name, names[k], strlen(names[k]) + 1))
 				d->s[k] = (DwSpan){f + at, n};
 	}
 	return d->s[DW_INFO].n != 0;
@@ -39,7 +39,7 @@ bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 uint64_t dw_u(DwRead *r, unsigned bytes)
 {
 	uint64_t v = 0;
-	if (r->bad || bytes > r->s.n || r->at > r->s.n - bytes) return r->bad = true, 0;
+	if (r->bad || bytes > 8 || bytes > r->s.n || r->at > r->s.n - bytes) return r->bad = true, 0;
 	memcpy(&v, r->s.p + r->at, bytes);
 	r->at += bytes;
 	return v;
@@ -150,7 +150,10 @@ static bool value(const DwUnit *u, DwRead *r, uint64_t form, int64_t implicit, D
 	case F_BLOCK: case F_EXPRLOC: v->cls = DW_BLOCK, v->bytes = block(r, dw_uleb(r)); break;
 	case F_SEC_OFFSET: v->cls = DW_OFFSET, v->u = dw_u(r, u->offset_size); break;
 	case F_LOCLISTX: case F_RNGLISTX: v->cls = DW_LIST, v->u = dw_uleb(r); break;
-	case F_INDIRECT: return value(u, r, dw_uleb(r), implicit, v);
+	case F_INDIRECT: {   /* once: an indirect form naming another would recurse a level per byte */
+		uint64_t f = dw_uleb(r);
+		return f != F_INDIRECT && value(u, r, f, implicit, v);
+	}
 	default: return false;
 	}
 	return !r->bad;
@@ -202,18 +205,20 @@ void dw_unit_free(DwUnit *u) { free(u->codes), u->codes = NULL; }
 
 bool dw_unit(const Dwarf *d, uint64_t *at, DwUnit *u)
 {
-	DwRead r = {d->s[DW_INFO], *at, false};
-	*u = (DwUnit){.d = d, .at = *at};
-	uint64_t n = length(&r, &u->offset_size);
-	if (r.bad || n > r.s.n - r.at) return false;
-	u->end = r.at + n, *at = u->end;
-	u->version = (uint16_t)dw_u(&r, 2);
-	if (u->version < 2 || u->version > 5) return dw_unit(d, at, u);   /* a version not known: the next unit */
-	if (u->version == 5) u->kind = (uint8_t)dw_u(&r, 1), u->addr_size = (uint8_t)dw_u(&r, 1), u->abbrev = dw_u(&r, u->offset_size);
-	else u->kind = 1, u->abbrev = dw_u(&r, u->offset_size), u->addr_size = (uint8_t)dw_u(&r, 1);
-	if (u->version == 5 && (u->kind == 4 || u->kind == 5)) dw_u(&r, 8);                     /* skeleton, split: a dwo id */
-	else if (u->version == 5 && (u->kind == 2 || u->kind == 6)) dw_u(&r, 8), dw_u(&r, u->offset_size);   /* type units */
-	if (r.bad || (u->addr_size != 4 && u->addr_size != 8)) return dw_unit(d, at, u);
+	DwRead r;
+	do {   /* a version not known, or an address size: the next unit */
+		r = (DwRead){d->s[DW_INFO], *at, false};
+		*u = (DwUnit){.d = d, .at = *at};
+		uint64_t n = length(&r, &u->offset_size);
+		if (r.bad || n > r.s.n - r.at) return false;
+		u->end = r.at + n, *at = u->end;
+		u->version = (uint16_t)dw_u(&r, 2);
+		if (u->version < 2 || u->version > 5) continue;
+		if (u->version == 5) u->kind = (uint8_t)dw_u(&r, 1), u->addr_size = (uint8_t)dw_u(&r, 1), u->abbrev = dw_u(&r, u->offset_size);
+		else u->kind = 1, u->abbrev = dw_u(&r, u->offset_size), u->addr_size = (uint8_t)dw_u(&r, 1);
+		if (u->version == 5 && (u->kind == 4 || u->kind == 5)) dw_u(&r, 8);                     /* skeleton, split: a dwo id */
+		else if (u->version == 5 && (u->kind == 2 || u->kind == 6)) dw_u(&r, 8), dw_u(&r, u->offset_size);   /* type units */
+	} while (r.bad || u->version < 2 || u->version > 5 || (u->addr_size != 4 && u->addr_size != 8));
 	u->entries = r.at;
 	/* the abbreviations: each code's offset (codes are small and mostly dense) */
 	uint32_t cap = 0;
@@ -292,6 +297,7 @@ static void table(DwLines *l, const DwUnit *u, uint64_t *format, uint8_t *format
 	*format_count = (uint8_t)dw_u(&l->r, 1), *format = l->r.at;
 	for (uint8_t i = 0; i < *format_count; i += 1) dw_uleb(&l->r), dw_uleb(&l->r);
 	*count = dw_uleb(&l->r);
+	if (l->r.at > l->end || *count > l->end - l->r.at) l->r.bad = true;   /* bounds the loops below, which a format of no bytes would not */
 	uint64_t start = l->r.at;
 	for (uint64_t i = 0; i < *count && !l->r.bad; i += 1) {
 		DwRead f = {l->r.s, *format, false};
@@ -350,6 +356,7 @@ bool dw_line(DwLines *l, DwRow *row)
 			l->addr += (uint64_t)l->min_inst * (adj / l->line_range), l->line += (uint64_t)(l->line_base + adj % l->line_range);
 		} else if (op == 0) {         /* extended */
 			uint64_t n = dw_uleb(&l->r), next = l->r.at + n;
+			if (n > l->end - l->r.at) return false;
 			uint8_t sub = n ? (uint8_t)dw_u(&l->r, 1) : 0;
 			if (sub == 1) l->end_seq = true;
 			else if (sub == 2 && n >= 2) l->addr = dw_u(&l->r, n - 1 < 8 ? (unsigned)n - 1 : 8);

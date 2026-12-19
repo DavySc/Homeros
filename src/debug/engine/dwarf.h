@@ -1,6 +1,8 @@
 /* What the converter needs from an ELF file's DWARF (versions 2 to 5): its sections, its units and their
    entries, and its line programs. Everything read from the file is bounds-checked here: a read past the
-   end of a section gives zeros and marks the reader bad, so callers get a whole record or stop. */
+   end of a section gives zeros and marks the reader bad, so callers get a whole record or stop. Not read
+   (hypothesis: Davy's builds use neither): compressed sections (-gz) and split units (-gsplit-dwarf, .dwo files),
+   so such a program has no debug info here. */
 #ifndef DBG_DWARF_H
 #define DBG_DWARF_H
 #include <stdbool.h>

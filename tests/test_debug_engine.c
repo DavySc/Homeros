@@ -2,7 +2,7 @@
 /* The engine on Linux (src/debug/engine/engine.c over target.c): a program's DWARF becomes its module's debug info,
    so a breakpoint set by line stops there each time the line runs, a line step goes to the next line, and the
    program runs on to its end. Programs built here: C by gcc (position-independent and not) and clang, and Zig by its
-   own backend and by LLVM when zig is on PATH. */
+   own backend and by LLVM. */
 #include "check.h"
 #include "../src/debug/engine/engine.h"
 #include <string.h>
@@ -91,14 +91,12 @@ int main(void)
 	}
 	snprintf(src, sizeof src, "%s/m.zig", dir);
 	CHECK((f = fopen(src, "w")) && fputs(zig_program, f) >= 0 && fclose(f) == 0);
-	if (!system("command -v zig > /dev/null"))
-		for (unsigned i = 0; i < 2; i += 1) {
-			snprintf(exe, sizeof exe, "%s/z%u", dir, i);
-			snprintf(cmd, sizeof cmd, "cd '%s' && zig build-exe m.zig %s -femit-bin='%s'", dir, i ? "-fllvm" : "", exe);
-			CHECK(!system(cmd));
-			one(exe);
-		}
-	else printf("test_debug_engine: no zig on PATH, Zig not checked\n");
+	for (unsigned i = 0; i < 2; i += 1) {
+		snprintf(exe, sizeof exe, "%s/z%u", dir, i);
+		snprintf(cmd, sizeof cmd, "cd '%s' && zig build-exe m.zig %s -femit-bin='%s'", dir, i ? "-fllvm" : "", exe);
+		CHECK(!system(cmd));
+		one(exe);
+	}
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
 	return 0;

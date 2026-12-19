@@ -1,14 +1,16 @@
 /* requirements (design/FEATURES.md): F4.15 */
 /* DWARF (src/debug/engine/dwarf.c) and its conversion to RDI (dwconv.c), against LLVM's tools on programs built here:
-   C by gcc and clang, DWARF 4 and 5, -O0 and -O2, and Zig by its own backend and by LLVM (when zig is on PATH).
-   The reader: every row of every line table is llvm-dwarfdump's. The conversion, at the start of every run of
-   statement rows (a breakpoint's address): the procedure is llvm-symbolizer's outermost function, the file and line
-   its innermost location, and the line's addresses hold it. Where a row that is not a statement follows the last
+   C by gcc (DWARF 2 to 5, -O0 to -O2, -flto, --gc-sections) and clang, C++ in two units by g++ (DWARF 2, 3) and clang++
+   (5), and Zig by its own backend and by LLVM. The reader: every row of every line table is llvm-dwarfdump's, and every
+   range. The conversion, at the start of every run of statement rows (a breakpoint's address): the procedure is
+   llvm-symbolizer's outermost function, the file and line its innermost location, the line's addresses hold it, and
+   (at 256 of them a program) it sits in as many scopes as llvm-dwarfdump finds blocks and inlined calls around it. Where a row that is not a statement follows the last
    statement at its address, llvm-symbolizer takes that row's line and the conversion does not (it keeps the
    statement's, so that a step stops only at statements): those lines are counted, not compared. */
 #include "check.h"
 #include "../src/debug/engine/conv.h"
 #include "../src/debug/engine/dwarf.h"
+#include "../src/debug/engine/le.h"
 #include "../src/debug/engine/load.h"
 #include "../src/debug/engine/rdi.h"
 #include <string.h>
@@ -28,10 +30,38 @@ static const char program[] =
 	"  }\n"
 	"  return s;\n"
 	"}\n"
+	"int unused(int x) {\n"   /* --gc-sections drops it: its lines stay at address 0 */
+	"  return x + 1;\n"
+	"}\n"
 	"int main(int argc, char **argv) {\n"
 	"  if (argc > 9) { fprintf(stderr, \"%d\\n\", argc); abort(); }\n"
 	"  struct pair ps[3] = {{1, 0.5}, {2, 1.5}, {argc, 2.5}};\n"
 	"  printf(\"%d %s\\n\", sum(ps, 3), argv[0]);\n"
+	"  return 0;\n"
+	"}\n";
+/* C++ in two units: a member defined out of its class (DW_AT_specification), blocks with their own variables, and at
+   -O2 -ffunction-sections a unit of two functions (a range list of startx_length) */
+static const char cxx_header[] = "struct S { int v; int get(int k) const; };\n";
+static const char cxx_a[] =
+	"#include \"s.h\"\n"
+	"__attribute__((noinline)) int twice(int x) { return x * 2; }\n"
+	"int S::get(int k) const {\n"
+	"  int r = v;\n"
+	"  for (int i = 0; i < k; i++) {\n"
+	"    int t = twice(i);\n"
+	"    if (t > 3) { int u = t - 3; r += u; }\n"
+	"  }\n"
+	"  return r;\n"
+	"}\n";
+static const char cxx_b[] =
+	"#include <cstdio>\n"
+	"#include \"s.h\"\n"
+	"int main(int argc, char **) {\n"
+	"  S s{argc};\n"
+	"  {\n"
+	"    int w = s.get(argc + 3);\n"
+	"    std::printf(\"%d\\n\", w);\n"
+	"  }\n"
 	"  return 0;\n"
 	"}\n";
 static const char zig_program[] =
@@ -140,7 +170,7 @@ static void ranges(const char *exe, const Dwarf *d)
 		unsigned long long a, b;
 		in = in || strstr(line, "DW_AT_ranges");
 		char *pair = strchr(line, '[');
-		if (in && pair && sscanf(pair, "[0x%llx, 0x%llx)", &a, &b) == 2 && a < b) {
+		if (in && pair && !strchr(pair, ':') && sscanf(pair, "[0x%llx, 0x%llx)", &a, &b) == 2 && a < b) {   /* a location list's entry has ": DW_OP_" */
 			if (want + 2 > ngot || got_ranges[want] != a || got_ranges[want + 1] != b) {
 				printf("test_debug_dwarf: %s range %llu: llvm-dwarfdump's [%llx, %llx), ours [%llx, %llx)\n", exe, (unsigned long long)want / 2, a, b,
 				       want + 2 > ngot ? 0ull : (unsigned long long)got_ranges[want], want + 2 > ngot ? 0ull : (unsigned long long)got_ranges[want + 1]);
@@ -161,18 +191,49 @@ static int by_addr(const void *a, const void *b)
 }
 
 /* the conversion, at each address where a run of statement rows starts */
+/* the ranges of every block and inlined call, as llvm-dwarfdump resolves them: around an address they nest, so a
+   place's depth is how many hold it */
+static uint64_t *blocks, nblocks, cap_blocks;
+static void block_ranges(const char *exe)
+{
+	char cmd[1024], line[4400];
+	snprintf(cmd, sizeof cmd, "llvm-dwarfdump --debug-info '%s'", exe);
+	FILE *p = popen(cmd, "r");
+	CHECK(p);
+	nblocks = 0;
+	unsigned long long lo = 0, a, b;
+	for (bool in = false; fgets(line, sizeof line, p); ) {
+		if (strstr(line, "DW_TAG_") || strstr(line, "NULL")) in = strstr(line, "DW_TAG_lexical_block") || strstr(line, "DW_TAG_inlined_subroutine"), lo = 0;
+		char *pair = strchr(line, '[');
+		bool low = strstr(line, "DW_AT_low_pc") && sscanf(strchr(line, '(') + 1, "0x%llx", &lo) == 1;
+		bool high = strstr(line, "DW_AT_high_pc") && sscanf(strchr(line, '(') + 1, "0x%llx", &b) == 1 && (a = lo, true);
+		if (!in || low || !(high || (pair && !strchr(pair, ':') && sscanf(pair, "[0x%llx, 0x%llx)", &a, &b) == 2)) || a >= b) continue;
+		if (nblocks + 2 > cap_blocks) CHECK(blocks = realloc(blocks, (cap_blocks = cap_blocks * 2 + 64) * sizeof *blocks));
+		blocks[nblocks++] = a, blocks[nblocks++] = b;
+	}
+	CHECK(pclose(p) == 0);
+}
+
 static void conversion(const char *exe, const Dwarf *d, uint8_t *rdi, uint64_t n, const char *dir)
 {
 	Rdi r;
 	CHECK(rdi_open(&r, rdi, n));
+	/* the image's first byte (a dropped function's address 0, in a position-independent program) has no line, no procedure;
+	   a procedure has code */
+	CHECK(!rdi_row(&r, 0).line.line && !rdi_vmap(&r, RDI_SCOPE_VMAP, 0));
+	for (uint64_t i = 1; i < r.s[RDI_SCOPES].n; i += 1) {
+		const RdiScope *s = rdi_at(&r, RDI_SCOPES, RdiScope, i);
+		CHECK(s->parent || s->voff_first < s->voff_opl);
+	}
 	/* rows in the order they were read: a statement row that starts a run (its line differs from the row before it in
 	   its sequence), and whether a later row at its address is not a statement */
 	Row *starts = malloc((nrows + 1) * sizeof *starts);
 	size_t ns = 0;
 	CHECK(starts);
-	for (size_t i = 0, run = 1; i < nrows; i += 1) {
-		if (rows[i].end) { run = 1; continue; }
-		if (!rows[i].stmt || rows[i].addr <= d->base) continue;
+	for (size_t i = 0, run = 1, dead = 0; i < nrows; i += 1) {   /* a sequence from the image's first byte is a dropped function's */
+		if (rows[i].end) { run = 1, dead = 0; continue; }
+		dead |= run && rows[i].addr <= d->base;
+		if (!rows[i].stmt || dead) continue;
 		bool fresh = run || rows[i].line != starts[ns - 1].line || rows[i].file != starts[ns - 1].file;
 		run = 0;
 		if (!fresh) continue;
@@ -182,6 +243,7 @@ static void conversion(const char *exe, const Dwarf *d, uint8_t *rdi, uint64_t n
 		ns += 1;
 	}
 	qsort(starts, ns, sizeof *starts, by_addr);
+	block_ranges(exe);
 	char path[256], cmd[1024], line[4400];
 	snprintf(path, sizeof path, "%s/addrs", dir);
 	FILE *a = fopen(path, "w");
@@ -206,6 +268,13 @@ static void conversion(const char *exe, const Dwarf *d, uint8_t *rdi, uint64_t n
 		RdiSpan name = rdi_str(&r, rdi_at(&r, RDI_PROCEDURES, RdiSymbol, s->proc)->name);
 		if (frames > 2 && !s->parent) {   /* in an inlined call: a scope of its own */
 			printf("test_debug_dwarf: %s at %llx: inlined, but in the procedure's own scope\n", exe, (unsigned long long)starts[i].addr);
+			exit(1);
+		}
+		unsigned depth = 0, want_depth = 0;   /* each block and inlined call a scope inside the one around it (256 places a program) */
+		for (const RdiScope *up = s; up->parent; up = rdi_at(&r, RDI_SCOPES, RdiScope, up->parent)) depth += 1;
+		for (uint64_t k = 0; k < nblocks && i % (ns / 256 + 1) == 0; k += 2) want_depth += blocks[k] <= starts[i].addr && starts[i].addr < blocks[k + 1];
+		if (i % (ns / 256 + 1) == 0 && depth != want_depth) {
+			printf("test_debug_dwarf: %s at %llx: %u scopes inside the procedure's, llvm-dwarfdump's %u\n", exe, (unsigned long long)starts[i].addr, depth, want_depth);
 			exit(1);
 		}
 		if (strlen(fn) != name.n || memcmp(fn, name.p, name.n)) {
@@ -251,6 +320,56 @@ static void conversion(const char *exe, const Dwarf *d, uint8_t *rdi, uint64_t n
 	free(starts);
 }
 
+/* f with bytes appended (an exact allocation, so ASan sees one byte past it) and section k (or the name table, k < 0)
+   moved onto them */
+static uint8_t *moved(const uint8_t *f, uint64_t size, int k, const void *bytes, uint64_t n, uint64_t *out)
+{
+	Dwarf d;
+	uint8_t *g = malloc(size + n);
+	CHECK(g && dwarf_open(&d, f, size));
+	memcpy(g, f, size), memcpy(g + size, bytes, n), *out = size + n;
+	uint64_t shoff = le64(f + 0x28), at = k < 0 ? le64(f + shoff + (uint64_t)le16(f + 0x3e) * 64 + 24) : (uint64_t)(d.s[k].p - f);
+	for (uint16_t i = 0; i < le16(f + 0x3c); i += 1)
+		if (le64(f + shoff + i * 64u + 24) == at) memcpy(g + shoff + i * 64u + 24, &size, 8), memcpy(g + shoff + i * 64u + 32, &n, 8);
+	return g;
+}
+
+/* inputs that once broke the reader (PR 270's review), each from the gcc DWARF 5 seed: the conversion ends (alarm), reads
+   and writes only inside the file (ASan), and recurses no deeper for longer input (ASan's stack) */
+static void broken(void)
+{
+	uint64_t size, n, m;
+	uint8_t *f = load("tests/fuzz_debug_dwarf/gcc-dwarf5", &size), *g, *h;
+	Dwarf d;
+	CHECK(f && dwarf_open(&d, f, size) && d.s[DW_LINE].n > 64 && le16(d.s[DW_LINE].p + 4) == 5);
+	uint64_t line = (uint64_t)(d.s[DW_LINE].p - f), formats = line + 17 + f[line + 17];   /* opcode_base's lengths, then the directory format */
+	uint64_t program = line + 12 + le32(f + line + 8);
+	CHECK(f[formats] == 1 && f[formats + 1] == 1);   /* one pair: the path */
+	static const uint8_t wrap[] = {0, 0xf5, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1},   /* extended, length 2^64 - 11 */
+	                     endless[] = {0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x40};   /* no format, 2^62 directories */
+	const struct { uint64_t at; const uint8_t *bytes; uint64_t n; } edits[] = {
+		{line + 6, (const uint8_t[]){16}, 1}, {formats + 2, (const uint8_t[]){1}, 1},   /* addresses of 16 bytes, and a directory that is one */
+		{program, wrap, sizeof wrap}, {formats, endless, sizeof endless}};
+	for (unsigned i = 0; i < 4; i += i ? 1 : 2) {   /* the first two together */
+		CHECK((g = malloc(size)));
+		memcpy(g, f, size);
+		for (unsigned j = i; j < (i ? i + 1 : 2); j += 1) memcpy(g + edits[j].at, edits[j].bytes, edits[j].n);
+		free(rdi_from_dwarf(g, size, &n)), free(g);
+	}
+	g = moved(f, size, -1, ".debug_str", 10, &n);   /* a name table ending inside a name */
+	free(rdi_from_dwarf(g, n, &m)), free(g);
+	static uint8_t many[2000000 * 6];   /* units of a version not known */
+	for (size_t i = 0; i < sizeof many; i += 6) memcpy(many + i, "\2\0\0\0\6\0", 6);
+	g = moved(f, size, DW_INFO, many, sizeof many, &n);
+	free(rdi_from_dwarf(g, n, &m)), free(g);
+	/* an attribute of indirect forms, each naming the next */
+	memset(many, 0x16, sizeof many), memcpy(many, (const uint8_t[]){0xfc, 0x1a, 0xb7, 0, 4, 0, 0, 0, 0, 0, 8, 1}, 12);   /* length 12,000,000 - 4 */
+	g = moved(f, size, DW_ABBREV, (const uint8_t[]){1, 0x11, 0, 3, 0x16, 0, 0, 0}, 8, &n);
+	h = moved(g, n, DW_INFO, many, sizeof many, &m);
+	free(rdi_from_dwarf(h, m, &n)), free(g), free(h), free(f);
+	printf("test_debug_dwarf: 6 broken inputs end\n");
+}
+
 static void one(const char *exe, const char *dir)
 {
 	uint64_t size, n;
@@ -267,34 +386,36 @@ static void one(const char *exe, const char *dir)
 
 int main(void)
 {
+	alarm(60);   /* a hang fails */
+	broken();
 	alarm(900);
 	char dir[] = "/tmp/test_debug_dwarfXXXXXX", src[256], exe[256], cmd[1024];
 	CHECK(mkdtemp(dir));
-	snprintf(src, sizeof src, "%s/p.c", dir);
-	FILE *f = fopen(src, "w");
-	CHECK(f && fputs(program, f) >= 0 && fclose(f) == 0);
+	static const char *const files[][2] = {{"p.c", program}, {"s.h", cxx_header}, {"a.cpp", cxx_a}, {"b.cpp", cxx_b}, {"m.zig", zig_program}};
+	FILE *f;
+	for (unsigned i = 0; i < sizeof files / sizeof *files; i += 1) {
+		snprintf(src, sizeof src, "%s/%s", dir, files[i][0]);
+		CHECK((f = fopen(src, "w")) && fputs(files[i][1], f) >= 0 && fclose(f) == 0);
+	}
 	static const char *const builds[] = {"gcc -O0 -gdwarf-4", "gcc -O0 -gdwarf-5", "gcc -O2 -gdwarf-4", "gcc -O2 -gdwarf-5", "gcc -O2 -gdwarf-4 -fno-reorder-functions",
-	                                            "gcc -O2 -gdwarf-5 -fno-reorder-functions", "clang -O0 -gdwarf-4", "clang -O2 -gdwarf-4", "clang -O2 -gdwarf-5"};
+	                                            "gcc -O2 -gdwarf-5 -fno-reorder-functions", "clang -O0 -gdwarf-4", "clang -O2 -gdwarf-4", "clang -O2 -gdwarf-5",
+	                                            "gcc -O0 -gdwarf-5 -ffunction-sections -Wl,--gc-sections", "gcc -O2 -gdwarf-5 -flto",
+	                                            "gcc -O0 -gdwarf-2", "gcc -O1 -gdwarf-3", "clang++ -O2 -gdwarf-5 -ffunction-sections", "g++ -O0 -gdwarf-2", "g++ -O1 -gdwarf-3"};
 	for (unsigned i = 0; i < sizeof builds / sizeof *builds; i += 1) {
 		snprintf(exe, sizeof exe, "%s/p%u", dir, i);
-		snprintf(cmd, sizeof cmd, "%s -g -o '%s' '%s'", builds[i], exe, src);
+		snprintf(cmd, sizeof cmd, "cd '%s' && %s -g -o '%s' %s", dir, builds[i], exe, strstr(builds[i], "++") ? "a.cpp b.cpp" : "p.c");
 		CHECK(run(cmd));
 		one(exe, dir);
 	}
 	/* Zig: its own backend, and LLVM's */
-	snprintf(src, sizeof src, "%s/m.zig", dir);
-	f = fopen(src, "w");
-	CHECK(f && fputs(zig_program, f) >= 0 && fclose(f) == 0);
-	if (run("command -v zig > /dev/null"))
-		for (unsigned i = 0; i < 2; i += 1) {
-			snprintf(exe, sizeof exe, "%s/z%u", dir, i);
-			snprintf(cmd, sizeof cmd, "cd '%s' && zig build-exe m.zig %s -femit-bin='%s'", dir, i ? "-fllvm" : "", exe);
-			CHECK(run(cmd));
-			one(exe, dir);
-		}
-	else printf("test_debug_dwarf: no zig on PATH, Zig not checked\n");
+	for (unsigned i = 0; i < 2; i += 1) {
+		snprintf(exe, sizeof exe, "%s/z%u", dir, i);
+		snprintf(cmd, sizeof cmd, "cd '%s' && zig build-exe m.zig %s -femit-bin='%s'", dir, i ? "-fllvm" : "", exe);
+		CHECK(run(cmd));
+		one(exe, dir);
+	}
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(run(cmd));
-	free(rows);
+	free(rows), free(blocks);
 	return 0;
 }

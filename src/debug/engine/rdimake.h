@@ -1,4 +1,4 @@
-/* Writing an RDI file (rdi.h) from what a converter reads: the shared half of conv.c (PDB) and dwarf2rdi.c
+/* Writing an RDI file (rdi.h) from what a converter reads: the shared half of conv.c (PDB) and dwconv.c
    (DWARF), as RAD's rdi_make is of its converters. A converter fills Out's tables, then rm_end lays them out. */
 #ifndef DBG_RDIMAKE_H
 #define DBG_RDIMAKE_H

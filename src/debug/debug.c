@@ -68,14 +68,7 @@ static int nwatch, pane, looking, again;   /* looking: the tables' answers still
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
                                   [TARGET_STEP] = "", [TARGET_HALT] = "halted", [TARGET_EXCEPTION] = "exception"};
 
-#if !defined _WIN32 && !defined DEBUG_INFO_HERE   /* the engine reads none here yet (package 23 step 2); test_debug_front plays one that does */
-#define NO_DEBUG_INFO
-#endif
-#ifdef _WIN32
 #define NO_START "debug: the program does not start"
-#else
-#define NO_START "debug: debugging is Windows only for now"   /* the engine reads no debug info elsewhere yet */
-#endif
 
 /* Wakes the editor's loop: called on the engine thread after each event (queue.h); the one call that crosses back */
 static void wake(void *arg)
@@ -320,14 +313,6 @@ static int pane_key(Editor *e, int key)
 static void stopped(Editor *e, const TargetEvent *t)
 {
 	if (state == ENDING) return;   /* sent before the quit was taken: no stop counts now (DebugLook.tla, "stopafterquit") */
-#ifdef NO_DEBUG_INFO
-	if (loader > 1 && t->kind != TARGET_EXIT) {   /* it started, but would never stop */
-		core_msg(e, NO_START);
-		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
-		state = ENDING;
-		return;
-	}
-#endif
 	if (t->kind == TARGET_EXIT) {
 		core_msg(e, loader > 1 ? NO_START : "debug: the program ended with code %llu", (unsigned long long)t->code);
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));

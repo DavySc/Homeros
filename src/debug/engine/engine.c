@@ -54,16 +54,23 @@ static void note(Engine *e, const TargetEvent *ev)
 	if (!unwind_module(target_read, e->target, ev->addr, &m->image)) return;   /* mapped and gone again while the target ran on */
 	e->module_count += 1;
 	size_t n = strlen(ev->text);
+	if (!(m->path = malloc(n + 1))) abort();
+	memcpy(m->path, ev->text, n + 1);
+	uint64_t size = 0, rdi_size = 0;
+#ifdef _WIN32   /* the PDB beside the module */
 	char *pdb_path = malloc(n + 5);
-	if (!pdb_path || !(m->path = malloc(n + 1))) abort();
-	memcpy(m->path, ev->text, n + 1), memcpy(pdb_path, ev->text, n + 1);
+	if (!pdb_path) abort();
+	memcpy(pdb_path, ev->text, n + 1);
 	char *dot = strrchr(pdb_path, '.');
 	strcpy(dot ? dot : pdb_path + n, ".pdb");
-	uint64_t size = 0, rdi_size = 0;
-	void *pdb = load(pdb_path, &size), *elf = pdb ? NULL : load(m->path, &size);
+	void *f = load(pdb_path, &size);
 	free(pdb_path);
-	m->rdi_bytes = pdb ? rdi_from_pdb(pdb, size, &rdi_size) : elf ? rdi_from_dwarf(elf, size, &rdi_size) : NULL;
-	free(pdb), free(elf);
+	m->rdi_bytes = f ? rdi_from_pdb(f, size, &rdi_size) : NULL;
+#else           /* the module's own DWARF */
+	void *f = load(m->path, &size);
+	m->rdi_bytes = f ? rdi_from_dwarf(f, size, &rdi_size) : NULL;
+#endif
+	free(f);
 	if (m->rdi_bytes && !rdi_open(&m->rdi, m->rdi_bytes, rdi_size)) free(m->rdi_bytes), m->rdi_bytes = 0, m->rdi = (Rdi){0};
 }
 

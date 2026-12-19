@@ -53,7 +53,6 @@
 #define debug_watch t_debug_watch
 #define debug_break t_debug_break
 #define session_start play_start
-#define DEBUG_INFO_HERE
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
@@ -574,7 +573,7 @@ int main(void)
 	bp[1].hits = 9;
 	CHECK(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN && !bp[1].hits && holds(&e, out, "\n", 1));   /* a session counts from 0, its Output empty */
 	stop(TARGET_EXIT, 0);
-	CHECK(strstr(e.msg, "Windows only"));
+	CHECK(strstr(e.msg, "does not start"));
 	int had = pane;   /* as before a session's first stop: no windows, and the end still redraws */
 	pane = 0, redrawn();
 	gone();

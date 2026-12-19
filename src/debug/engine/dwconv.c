@@ -7,17 +7,28 @@
 
 typedef struct { Buf *pairs; uint64_t base; } Ranges;
 
-/* a range of an entry, as an image offset; one wholly below the image (a function the linker dropped) is none */
+/* a range of an entry, as an image offset. A function the linker dropped is left at address 0, which is below the image
+   or, in a position-independent one, its first byte: the ELF header, where no code is. So one at the base is none. */
 static void range(void *ctx, uint64_t first, uint64_t opl)
 {
 	Ranges *r = ctx;
-	if (first < r->base) return;
+	if (first <= r->base) return;
 	rm_pair(r->pairs, first - r->base, opl - r->base);
 }
 
+/* `other` the unit that holds offset `at`, kept from the call before when it does */
+static bool unit_of(const Dwarf *d, uint64_t at, DwUnit *other)
+{
+	if (other->codes && at >= other->entries && at < other->end) return true;
+	dw_unit_free(other);
+	for (uint64_t next = 0; dw_unit(d, &next, other); dw_unit_free(other))
+		if (at >= other->entries && at < other->end) return true;
+	return false;
+}
+
 /* The name of an entry, or of the declaration or the abstract entry it refers to (a definition out of its class,
-   an inlined function's): at most two steps, inside its unit */
-static DwSpan name_of(const DwUnit *u, DwDie e, uint64_t attr)
+   an inlined function's): at most two steps, into another unit too (gcc -flto refers across them) */
+static DwSpan name_of(const DwUnit *u, DwUnit *other, DwDie e, uint64_t attr)
 {
 	for (int step = 0; step < 3; step += 1) {
 		DwValue n = dw_attr(u, &e, attr), up = dw_attr(u, &e, DW_AT_specification);
@@ -25,7 +36,10 @@ static DwSpan name_of(const DwUnit *u, DwDie e, uint64_t attr)
 		if (attr == DW_AT_linkage_name && (n = dw_attr(u, &e, DW_AT_MIPS_linkage_name)).cls == DW_STRING) return n.bytes;
 		if (up.cls != DW_REFERENCE) up = dw_attr(u, &e, DW_AT_abstract_origin);
 		uint64_t at = up.u;
-		if (up.cls != DW_REFERENCE || at < u->entries || at >= u->end || !dw_die(u, &at, &e)) break;
+		if (up.cls != DW_REFERENCE) break;
+		if ((at < u->entries || at >= u->end) && !unit_of(u->d, at, other)) break;
+		if (at < u->entries || at >= u->end) u = other;
+		if (!dw_die(u, &at, &e)) break;
 	}
 	return (DwSpan){0};
 }
@@ -56,12 +70,12 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 	Buf lines = {0}, maps = {0}, ranges = {0}, files = {0}, open = {0};
 	uint64_t order = 0;
 	rm_begin(&o, d.machine == 62 ? 1 : d.machine == 3 ? 2 : 0);
-	DwUnit u;
+	DwUnit u, other = {0};
 	for (uint64_t next = 0; dw_unit(&d, &next, &u); dw_unit_free(&u)) {
 		uint64_t at = u.entries;
 		DwDie e;
 		if ((u.kind != 1 && u.kind != 3) || !dw_die(&u, &at, &e) || (e.tag != DW_TAG_compile_unit && e.tag != DW_TAG_partial_unit)) continue;
-		DwSpan name = name_of(&u, e, DW_AT_name), dir = dw_attr(&u, &e, DW_AT_comp_dir).bytes;
+		DwSpan name = name_of(&u, &other, e, DW_AT_name), dir = dw_attr(&u, &e, DW_AT_comp_dir).bytes;
 		DwValue stmts = dw_attr(&u, &e, DW_AT_stmt_list);
 		uint32_t unit_index = COUNT(o.s[RDI_UNITS], RdiUnit), unit_dir = rm_path(&o, 0, dir.p, (uint32_t)dir.n);
 		/* a unit is named by the last part of its path, as conv.c names a PDB's */
@@ -81,7 +95,7 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 			uint64_t first = 0, line = 0, file = 0;
 			DwRow row;
 			for (bool ok = dw_lines(&l, &d, stmts.u, u.addr_size); ok && dw_line(&l, &row);) {
-				if (!live) live = row.addr >= d.base && !row.end, first = row.addr, line = 0;
+				if (!live) live = row.addr > d.base && !row.end, first = row.addr, line = 0;   /* as range() */
 				if (!live) continue;
 				uint64_t voff = row.addr - d.base;
 				if (row.end) {
@@ -113,7 +127,7 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 			uint32_t top = *LAST(open, uint32_t), made = top, proc = ((RdiScope *)o.s[RDI_SCOPES].p)[top].proc;
 			uint64_t start = o.s[RDI_SCOPE_VOFFS].n;
 			if (e.tag == DW_TAG_subprogram && dw_ranges(&u, &e, range, &r) && o.s[RDI_SCOPE_VOFFS].n > start) {
-				DwSpan n = name_of(&u, e, DW_AT_name), link = name_of(&u, e, DW_AT_linkage_name);
+				DwSpan n = name_of(&u, &other, e, DW_AT_name), link = name_of(&u, &other, e, DW_AT_linkage_name);
 				RdiSymbol y = {.name = rm_intern(&o.strings, n.p, (uint32_t)n.n), .link_name = rm_intern(&o.strings, link.p, (uint32_t)link.n),
 				               .container_flags = dw_attr(&u, &e, DW_AT_external).u ? 0x80 : 0};
 				uint32_t made_proc = rm_proc(&o, y, start);
@@ -126,6 +140,7 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 		unit.procs_count = COUNT(o.s[RDI_PROCEDURES], RdiSymbol) - unit.procs_first;
 		*(RdiUnit *)rm_add(&o.s[RDI_UNITS], sizeof unit) = unit;
 	}
+	dw_unit_free(&other);
 	rm_vmap(&o.s[RDI_UNIT_VMAP], &ranges);
 	uint8_t *file = rm_end(&o, &maps, out_size);
 	Buf *rest[] = {&lines, &ranges, &files, &open};
