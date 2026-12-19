@@ -1,0 +1,42 @@
+diff --git a/src/snip/snip.c b/src/snip/snip.c
+index 0391a78a..4dcfa358 100644
+--- a/src/snip/snip.c
++++ b/src/snip/snip.c
+@@ -1267,24 +1267,22 @@ int snip_key(Editor *e, int k, int pending)
+ 	return key(e, k, pending);
+ }
+ 
+-/* \\ in a Lean file: how to type the symbol under the cursor, as VS
+-   Code's hover over it says (AbbreviationHoverProvider): the longest
+-   symbol there, each abbreviation of it, the shortest first */
++/* \\ in a Lean file: how to type each symbol the text at the cursor
++   starts with, as VS Code's hover over it says (AbbreviationHoverProvider:
++   findSymbolsIn, collectAllAbbreviations), in lean.nvim's float */
+ void snip_lookup(Editor *e)
+ {
+-	size_t at = cursor(e), best = 0;
+-	char w[KMAX], s[512];
++	char w[KMAX], s[1024];
+ 	const char *const (*ab)[2] = kinds[0].ab;
+-	size_t n = text_read(e->buf->text, at, w, sizeof w);
+-	for (int i = 0; i < kinds[0].n; i++) {
++	size_t n = text_read(e->buf->text, cursor(e), w, sizeof w), k = 0;
++	for (int i = 0, j; i < kinds[0].n; i++) {
+ 		size_t l = strlen(ab[i][1]);
+-		if (l <= n && l > best && !memcmp(ab[i][1], w, l)) best = l;
++		if (l > n || memcmp(ab[i][1], w, l)) continue;
++		for (j = 0; strcmp(ab[j][1], ab[i][1]); j++) ;
++		if (j < i) continue;   /* said at its first abbreviation */
++		k += (size_t)snprintf(s + k, sizeof s - k, "%sType %s using", k ? "\n\n" : "", ab[i][1]);
++		for (; j < kinds[0].n; j++)
++			if (!strcmp(ab[j][1], ab[i][1])) k += (size_t)snprintf(s + k, sizeof s - k, "%s\\%s", j > i ? " or " : " ", ab[j][0]);
+ 	}
+-	if (!best) { core_msg(e, "No abbreviation for the symbol under the cursor"); return; }
+-	int k = snprintf(s, sizeof s, "Type %.*s using", (int)best, w), first = k;
+-	for (size_t len = 1; len <= KMAX; len++)
+-		for (int i = 0; i < kinds[0].n; i++)
+-			if (strlen(ab[i][0]) == len && strlen(ab[i][1]) == best && !memcmp(ab[i][1], w, best) && k < (int)sizeof s)
+-				k += snprintf(s + k, sizeof s - k, "%s\\%s", k > first ? " or " : " ", ab[i][0]);
+-	core_msg(e, "%s", s);
++	if (k) core_float(e, s, k, 0, NULL);
+ }
