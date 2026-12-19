@@ -1785,12 +1785,12 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
    and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
    format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
-   0 none */
+   6 rust (rustfmt, as conform.nvim's), 0 none */
 int fmt_kind(void)
 {
 	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
-	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : 0;
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : f && !strcmp(f, "rust") ? 6 : 0;
 }
 
 static Str vout;   /* the formatter's stdout */
@@ -1830,6 +1830,18 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   CR before each LF in its answer goes whatever the buffer's ends (a
 	   Windows one may write CR LF on changed lines, hypothesis).  It leaves
 	   generated files (*.Designer.cs) as they are (measured in review). */
+	/* conform.nvim's rustfmt: --edition of the crate (file_cargo), run in
+	   the folder of the nearest rustfmt.toml or .rustfmt.toml, from where
+	   rustfmt finds it; the whole text, as rust-analyzer's formatting */
+	static const char *const rcfg[] = { "rustfmt.toml", ".rustfmt.toml", NULL };
+	char ed[24], root[PATH_MAX], *cwd = NULL;
+	if (k == 6) {
+		int nix = file_cargo(B->full, root, ed + 10);
+		memcpy(ed, "--edition=", 10);
+		if (!file_root(B->full, rcfg, dir)) cwd = dir;
+		char *v[] = { "nix", "develop", root, "--command", "rustfmt", "--emit=stdout", ed, NULL };
+		memcpy(argv, v + (nix ? 0 : 4), sizeof v - (nix ? 0 : 4 * sizeof *v));
+	}
 	FileId fid = { 0 };
 	if (k == 5) {
 		const char *f = B->full, *b = f + strlen(f);
@@ -1841,12 +1853,12 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
-	int bad = 0, id = proc_spawn(argv, NULL, on_fmt, &bad);
+	int bad = 0, id = proc_spawn(argv, cwd, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
 		if (k != 5) bad |= proc_write(id, in, len);
 		proc_close(id);
-		bad |= proc_wait(id, k == 5 ? 30000 : 1000);
+		bad |= proc_wait(id, k == 5 ? 30000 : k == 6 ? 2000 : 1000);   /* rustfmt: Davy's conform timeout_ms, a cold nix develop took 0.8 s */
 	}
 	if (k == 5) {
 		char *out;
