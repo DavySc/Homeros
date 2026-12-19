@@ -49,7 +49,7 @@ static const char spin[] =
 
 /* the cases' program: prog <case> [...] (built -no-pie: the test finds its functions with nm) */
 static const char prog[] =
-	"#define _GNU_SOURCE\n#include <pthread.h>\n#include <signal.h>\n#include <stdio.h>\n#include <string.h>\n#include <unistd.h>\n#include <sys/wait.h>\n"
+	"#define _GNU_SOURCE\n#include <pthread.h>\n#include <signal.h>\n#include <stdio.h>\n#include <string.h>\n#include <unistd.h>\n#include <sys/prctl.h>\n#include <sys/wait.h>\n"
 	"volatile long long ticks;\n"
 	"__attribute__((noinline)) void work(void) { ticks += 1; __asm__(\"\"); }\n"
 	"static void *spin(void *a) { (void)a; for (;;) work(); }\n"
@@ -69,7 +69,8 @@ static const char prog[] =
 	"  if (!strcmp(c, \"loop\")) for (;;) work();\n"
 	"  if (!strcmp(c, \"term\")) raise(SIGTERM);\n"
 	"  if (!strcmp(c, \"stop\")) return raise(SIGSTOP), 8;\n"
-	"  if (!strcmp(c, \"leader\")) pthread_create(&t, 0, spin, 0), pthread_exit(0);\n"
+	/* attached apart, it is not the debugger's child: Yama's ptrace_scope 1 (Ubuntu, CI) refuses that unless the program allows it */
+	"  if (!strcmp(c, \"leader\")) prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY), pthread_create(&t, 0, spin, 0), pthread_exit(0);\n"
 	"  if (!strcmp(c, \"many\") || !strcmp(c, \"quit\")) {\n"
 	"    signal(SIGUSR1, c[0] == 'm' ? on : quit);\n"
 	"    for (int i = 0; i < 12; i += 1) pthread_create(&t, 0, nap, 0);\n"
