@@ -85,7 +85,7 @@ jobs:
       # job that saves the cache first saves both
       - id: ghostty
         uses: actions/cache@v4
-        with: { path: build/ghostty, key: "ghostty-${{ hashFiles('src/tools/ghostty.nix') }}" }
+        with: { path: build/ghostty, key: "ghostty-${{ hashFiles('src/tools/ghostty.nix', 'nixpkgs.nix') }}" }
       - if: steps.ghostty.outputs.cache-hit == 'true'
         run: touch build/ghostty/*
       - run: make build/ghostty/windows.lib
@@ -93,7 +93,7 @@ jobs:
       # zig, cached the same way
       - id: openssl
         uses: actions/cache@v4
-        with: { path: build/openssl-win, key: "openssl-win-${{ hashFiles('src/sql/openssl.nix') }}" }
+        with: { path: build/openssl-win, key: "openssl-win-${{ hashFiles('src/sql/openssl.nix', 'nixpkgs.nix') }}" }
       - if: steps.openssl.outputs.cache-hit == 'true'
         run: find build/openssl-win -type f -exec touch {} +
       - run: make build/openssl-win/lib/libssl.a
@@ -120,13 +120,13 @@ jobs:
       - run: echo "$PWD/tools-env/bin" >> "$GITHUB_PATH"
       - id: ghostty
         uses: actions/cache@v4
-        with: { path: build/ghostty, key: "ghostty-${{ hashFiles('src/tools/ghostty.nix') }}" }
+        with: { path: build/ghostty, key: "ghostty-${{ hashFiles('src/tools/ghostty.nix', 'nixpkgs.nix') }}" }
       - if: steps.ghostty.outputs.cache-hit == 'true'
         run: touch build/ghostty/*
       # OpenSSL for Windows, cached as in check (winlink links src/sql)
       - id: openssl
         uses: actions/cache@v4
-        with: { path: build/openssl-win, key: "openssl-win-${{ hashFiles('src/sql/openssl.nix') }}" }
+        with: { path: build/openssl-win, key: "openssl-win-${{ hashFiles('src/sql/openssl.nix', 'nixpkgs.nix') }}" }
       - if: steps.openssl.outputs.cache-hit == 'true'
         run: find build/openssl-win -type f -exec touch {} +
       # make reads every build.mk's pkg-config before any target

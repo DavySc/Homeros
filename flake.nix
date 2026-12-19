@@ -25,7 +25,7 @@
       # The Makefile names /bin/bash and /usr/include/{stb,nanosvg}, which NixOS
       # lacks.  It also runs `nix build` itself (ghostty, zig, grammars), so the
       # editor cannot be a sandboxed derivation: build it in the checkout.  Those
-      # .nix files fetch nixpkgs-unstable as it is on the day, not this lock.
+      # .nix files build from nixpkgs.nix's pinned revision, not this lock.
       homeros-make = pkgs.writeShellScriptBin "homeros-make" ''
         exec make SHELL=${pkgs.bash}/bin/bash STB=${stb} NSVG=${pkgs.nanosvg}/include/nanosvg "$@"
       '';
