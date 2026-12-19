@@ -9,11 +9,11 @@ lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)
 lsp: the end of a range does not follow a deleted last character~test TESTS=lsp~~src/lsp/lsp.c~z <= pos + ndel ? pos :~z <= pos + ndel ? z :
 lsp: the start of a range does not follow a deleted first character~test TESTS=lsp~~src/lsp/lsp.c~(g->a > pos + ndel ? g->a : pos + ndel)~g->a
 lsp: incremental diagnostics replace the earlier ones~test TESTS=lsp~~src/lsp/lsp.c~json_true(m, tk, json_get(m, tk, p, "isIncremental"))~0
-lsp: versions jump by 2~test TESTS=lsp~~src/lsp/lsp.c~	if (!d || !d->chg.n) return;¶	d->ver++;~	if (!d || !d->chg.n) return;¶	d->ver += 2;
+lsp: versions jump by 2~test TESTS=lsp~~src/lsp/lsp.c~	d->ver++;¶	/* Bombus~	d->ver += 2;¶	/* Bombus
 lsp: messages sent before the initialize reply~test TESTS=lsp~~src/lsp/lsp.c~	if (!s->ready && !now) {~	if (!s->ready && !now && 0) {
 lsp: a new request does not cancel the last~test TESTS=lsp~~src/lsp/lsp.c~	if (w->hover) cancel(d, &d->hovid);¶~¶
 lsp: a hover's answer shown after the next K cancelled it~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->hovid != w->id) return -2;~	if (!d) return -2;
-lsp: a reopened file never gets didOpen~test TESTS=lsp~~src/lsp/lsp.c~	d->nlog = 0;¶	open_doc(d);~	d->nlog = 0;
+lsp: a reopened file never gets didOpen~test TESTS=lsp~~src/lsp/lsp.c~ sends the whole text */¶	open_doc(d);~ sends the whole text */
 lsp: a request from the server left unanswered~test TESTS=lsp~~src/lsp/lsp.c~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");¶		send(s);~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 lsp: columns sent as bytes, not UTF-16~test TESTS=lsp~~src/lsp/lsp.c~	*c = lsp_u16(b, n);~	*c = n; (void)b;
 lsp: a column inside a surrogate pair goes to the next character~test TESTS=lsp~~src/lsp/u16.c~		if (c < u + w) return i;~		if (c <= u) return i;
