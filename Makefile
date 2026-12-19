@@ -93,6 +93,7 @@ test: build/san/homeros
 	$(call tests,$(TESTS),$(SAN),san)
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
+	python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
 	@python3 tests/hup.py build/san/homeros || { echo "FAIL hup"; exit 1; }
 	@python3 tests/start.py build/san/homeros || { echo "FAIL start"; exit 1; }

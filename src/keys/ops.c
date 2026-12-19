@@ -60,6 +60,39 @@ Reg *get_reg(int r, int yank)
 
 static void free_reg(Reg *r) { free(r->s); r->s = NULL; r->n = 0; }
 
+/* A cascade's registers (mc.c): each replay starts from those the
+   primary cursor had, which it has again after (Neovim's mc_start.ctx).
+   dirty: those written since (yank_into, set_reg, the delete's shift) */
+static Reg base[38];
+static Reg *base_prev;
+static unsigned long long dirty;
+
+static void written(const Reg *r)
+{
+	for (int i = 0; i < 38; i++) if (r == &y_regs[i]) dirty |= 1ULL << i;
+}
+
+static void reg_copy(Reg *to, const Reg *from)
+{
+	*to = *from;
+	to->s = from->s ? malloc((size_t)from->n + 1) : NULL;
+	if (to->s) memcpy(to->s, from->s, (size_t)from->n), to->s[to->n] = 0;
+	else to->n = 0;
+}
+
+/* 1: keep them; 2: back to them; 0: back to them, kept no longer */
+void regs_keep(int how)
+{
+	for (int i = 0; i < 38; i++) {
+		if (how == 1) reg_copy(&base[i], &y_regs[i]);
+		else if (dirty >> i & 1) free(y_regs[i].s), reg_copy(&y_regs[i], &base[i]);
+		if (!how) free_reg(&base[i]);
+	}
+	if (how == 1) base_prev = y_previous;
+	else y_previous = base_prev;
+	dirty = 0;
+}
+
 void set_reg(int r, const char *s, long n, int type)
 {
 	Reg *y = &y_regs[op_reg_index(r) < 0 ? 0 : op_reg_index(r)];
@@ -68,6 +101,7 @@ void set_reg(int r, const char *s, long n, int type)
 	char *b = realloc(append ? y->s : NULL, (size_t)(old + n + 2));
 	if (!b) return;
 	if (!append) free_reg(y);
+	written(y);
 	if (append && (y->type == MLINE || type == MLINE) && 0) b[old++] = '\n';
 	memcpy(b + old, s, (size_t)n);
 	y->s = b;
@@ -130,7 +164,7 @@ static void clip_text(const Reg *r, Sbuf *b)
 
 static void set_clipboard(int r, const Reg *y)
 {
-	if (!E->clip_set || (r && r != '+' && r != '*')) return;
+	if (!E->clip_set || (r && r != '+' && r != '*') || mc_replay) return;
 	Sbuf b = { 0 };
 	clip_text(y, &b);
 	if (!E->clip_set(b.s, (size_t)b.n) && y != &y_regs[37]) {
@@ -269,6 +303,7 @@ void block_prep(Oparg *oap, long l, int is_del, long *textcol, long *textlen,
 /* op_yank_reg(): the text of the operated region */
 static void yank_into(Oparg *oap, Reg *reg, int append)
 {
+	written(reg);
 	int type = oap->motion_type;
 	long yanklines = oap->line_count, endl = oap->end.lnum;
 	if (type == MCHAR && oap->start.col == 0 && !oap->inclusive && !oap->is_visual && oap->end.col == 0 && yanklines > 1) {
@@ -372,6 +407,7 @@ int op_yank(Oparg *oap)
 
 static void shift_delete_registers(int y_append)
 {
+	dirty |= 0x3FEULL;   /* 1 to 9 */
 	free(y_regs[9].s);
 	for (int n = 9; n > 1; n--) y_regs[n] = y_regs[n - 1];
 	if (!y_append) y_previous = &y_regs[1];
@@ -658,6 +694,7 @@ void op_shift(Oparg *oap, long amount)
 		beginline(BL_SOL | BL_FIX);
 	}
 	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */
+	B->tick++;            /* its changed_lines(), also when no indent changed: the cursors' cascade sees an edit */
 	b_op_start = oap->start;
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
@@ -1029,6 +1066,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 {
 	long l0 = (long)W->line;
 	u_save_cursor();
+	size_t a = core_line_start(E, (size_t)l0);
 	Sbuf b = { 0 };
 	long col = 0, currsize = 0;
 	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
@@ -1060,6 +1098,9 @@ int do_join(long count, int insert_space, int use_formatoptions)
 		   spaces skipped beyond those inserted are spaces_removed */
 		long removed = (long)(curr - ml_get(l0 + t)) - spaces;
 		core_mark_join(E, (size_t)(l0 + t), 0, -t, col - removed, (int)removed);
+		/* do_join()'s extmark_splice(): the line break and the white
+		   space skipped become the spaces, joint by joint */
+		if (t > 0) core_mc_follow(B, a + (size_t)b.n, (size_t)(curr - ml_get(l0 + t)) + 1, (size_t)spaces);
 		bspaces(&b, spaces);
 		bput(&b, curr, currsize);
 		endcurr1 = endcurr2 = 0;
@@ -1075,10 +1116,11 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	}
 	/* one edit over the joined lines; core_mark_join() marks the step a
 	   join, so lines that join to nothing undo and redo as do_join()'s */
-	size_t a = core_line_start(E, (size_t)l0);
 	size_t z = core_line_start(E, (size_t)(l0 + count)) - 1;
 	long len = b.n;
+	mc_hold(1);   /* the cursors moved above (curbuf_splice_pending) */
 	core_edit(E, a, z - a, b.s, (size_t)b.n);
+	mc_hold(0);
 	replace_bytes(l0, 0, 0, "", 0);
 	free(b.s);
 	b_op_end.lnum = l0;
@@ -1545,7 +1587,7 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 
 /* ---- recording and executing registers ---- */
 
-int reg_recording, reg_recorded;
+int reg_recording;
 static int execreg_lastc;
 
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
@@ -1607,7 +1649,7 @@ void ops_reset(void)
 	free(last_cmdline);
 	last_cmdline = NULL;
 	recordbuff.n = recordbuff_last = 0;
-	reg_recording = reg_recorded = execreg_lastc = 0;
+	reg_recording = execreg_lastc = 0;
 }
 
 void record_key(int k)
@@ -1632,7 +1674,6 @@ int do_record(int c)
 	/* get_recorded(): without the key that stopped the recording */
 	long n = recordbuff.n - recordbuff_last;
 	if (n < 0) n = 0;
-	reg_recorded = reg_recording;
 	reg_recording = 0;
 	Reg *keep = y_previous;
 	/* stuff_yank() */
@@ -1669,6 +1710,7 @@ int do_execreg(int regname)
 	}
 	if (regname == '%' || regname == '#' || !valid_yank_reg(regname, 0)) { beep(); return 0; }
 	execreg_lastc = regname;
+	mc_ran_reg = 1;   /* the cursors replay the command as typed (mc.c) */
 	if (regname == '_') return 1;
 	if (regname == ':') {
 		if (!last_cmdline) { core_msg(E, "E30: No previous command line"); return 0; }

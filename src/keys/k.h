@@ -44,6 +44,8 @@ int  dec_cursor(void);
 int  lt(Pos a, Pos b);
 int  eq(Pos a, Pos b);
 Pos  cur(void);
+Pos  pos_at(size_t a);              /* byte a of the text, the last line for one past them */
+size_t pos_byte(Pos p);
 void setcur(Pos p);
 int virtual_active(void);
 void getvvcol(Pos p, long *start, long *end);
@@ -139,6 +141,8 @@ void op_tilde(Oparg *oap);
 void op_format(Oparg *oap);
 int  is_ft(const char *ext);   /* the buffer's name ends in ext (".sql"): its file type */
 void lsp_go(const char *method, const char *tag);   /* keys.c: what a language server says about the cursor (tools_locs); tag: C-]'s keyword */
+#define IDENT_PAT ((long)sizeof E->cmd * 2 + 8)
+long ident_pat(char buf[IDENT_PAT], int g, int c);   /* normal.c: the pattern * searches for, its column (-1 none) */
 long find_ident(int str, long *z, int *ip);   /* normal.c: find_ident_at_pos(), the keyword's start (-1 none), its end *z (grn's default too) */
 int  fmt_kind(void);
 int  fmt_on(int save);   /* keys.c: fmt_kind when its formatter runs now (save: on :w), else 0 */
@@ -237,12 +241,28 @@ int normal_mappable(int drop);
 void normal_reset(void), ops_reset(void), edit_reset(void), motion_reset(void);
 extern int finish_op;
 extern int redo_busy;
+void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around a cascade */
+void search_set(const char *pat);   /* setreg('/') */
+
+/* multiple cursors (mc.c) */
+extern int mc_replay, mc_edit, mc_ran_reg;
+long mc_n(void);
+void mc_Q(long count0);
+void mc_clear(void);
+void mc_restore(void);
+int  mc_jump(int fwd, long count);
+int  mc_next(void);
+void mc_typed(int k, int start);
+void mc_hold(int on);
+void mc_clock_edge(void);
+void keys_run(const int *k, long n, int typed);   /* keys.c: a replay's keys, to their end, then out of Insert and Visual mode */
+void regs_keep(int how);   /* ops.c: a cascade's registers */
 extern int searchc_inclusive;
 
 /* ops.c: the '[ and '] marks, registers, recording */
 extern Pos b_op_start, b_op_end, b_op_start_orig;
 extern Reg *put_override;
-extern int reg_recording, reg_recorded;
+extern int reg_recording;
 int  swapchar(int op_type, Pos *pos);
 int  do_record(int c);
 int  do_execreg(int regname);

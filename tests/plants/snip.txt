@@ -3,7 +3,7 @@
 # vim.snippet, then checks the popup's keys, the catalogue's odd blocks, the
 # groups from the file name and SPC i s (the picker, surround with).
 snip: the core never tells the stops of an edit~test TESTS=snip~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~
-snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~src/snip/snip.c~	else if (k->at >= pos) k->at = k->right ? pos + nins : pos;~	else if (k->at >= pos) k->at = pos;
+snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~include/text.h~right ? pos + nins : pos;~right ? pos : pos;
 snip: the stops jumped to do not grow at their start~test TESTS=snip~~src/snip/snip.c~{ t->a.right = 0; t->z.right = 1; continue; }~{ t->a.right = 1; t->z.right = 1; continue; }
 snip: a stop next to the stops jumped to is pushed on (no lock)~test TESTS=snip~~src/snip/snip.c~		t->a.right = t->z.right = !lock;~		t->a.right = t->z.right = 1;
 snip: text inside a placeholder counted as a placement~test TESTS=snip~~src/snip/snip.c~		if (!text) o->place += !braced, text = 1;~		if (!text) o->place++, text = 1;
@@ -154,10 +154,10 @@ snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test
 snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		return 1;¶	}¶	return key(e, k, pending);~	}¶	return key(e, k, pending);
 snip: abbreviation: the popup stays open over a conversion~test TESTS=snip_abbrev~~src/snip/snip.c~		close_pum(e);¶		return 1;~		return 1;
 snip: abbreviation: not drawn underlined~test TESTS=snip_abbrev~~src/core/draw.c~	if (e->under.b == w->buf && e->under.a < le~	if (!e && e->under.b == w->buf && e->under.a < le
-snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n);¶	while (next(&k));¶	snip_after(e);
-snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	snip_before(e, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));
+snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n);¶	while (next(&k));¶	snip_after(E);
+snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));~	snip_before(E, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));
 snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;
-snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(e, k), buf_changed(), key(~snip_before(e, k), key(
+snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(E, k), buf_changed(), key(~snip_before(E, k), key(
 snip: BQN's \a types ⌽ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "a", "⍉" }~{ "a", "⌽" }
 snip: \\ in BQN is no abbreviation (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "\\", "\\" }, ~
 snip: BQN's \<space> is not ‿ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ " ", "‿" },~
@@ -169,3 +169,4 @@ snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=sn
 snip: a BQN one ends only on Esc (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~(q && q->lmap && (k < ~(q && q->lmap && 0 && (k < 
 snip: BQN's Tab is taken as Lean's convert key, not typed (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
 snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/snip.c~bqn_buf(b) ?~ext(b, ".bqn") ?
+snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow~dupes~~src/snip/snip.c~{ k->at = text_follow(k->at, k->right, pos, ndel, nins); }~{ k->at = k->at > pos + ndel ? k->at - ndel + nins : k->at < pos ? k->at : k->right ? pos + nins : pos; }
