@@ -13,7 +13,8 @@
      are shown within 2 s;
    and the server checks the protocol: versions +1, nothing before the
    initialize reply, every change applies, a new request cancels the last,
-   a reply for each of its requests.  The test binary is also the fake
+   a reply for each of its requests.  Rust's rust-analyzer is started as
+   Davy's my-nvim starts it (rust()).  The test binary is also the fake
    server (run with --fake). */
 #include <stdarg.h>
 #include <stdint.h>
@@ -1816,6 +1817,76 @@ static void units(void)
 	free(tk);
 }
 
+#ifndef _WIN32
+/* Rust as Davy's my-nvim starts rust-analyzer: in the workspace that holds
+   the file (file_cargo), clippy its check, through `nix develop ROOT` when
+   that root holds a flake.nix; a fake rust-analyzer on PATH records where
+   it runs and what it is told first, a fake nix its arguments */
+static void rust(const LspServer *real)
+{
+	char d[200], bin[220], ws[220], src[240], rf[260], f[300], log[260], got[8192], path[4096];
+	snprintf(d, sizeof d, "%s/homeros-lsp-rust-%d", tmp(), (int)getpid());
+	snprintf(bin, sizeof bin, "%s/bin", d);
+	snprintf(log, sizeof log, "%s/log", d);
+	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH"));
+	CHECK(!mkdir(d, 0700) && !mkdir(bin, 0700) && !setenv("PATH", path, 1) && !unsetenv("IN_NIX_SHELL"));
+	FILE *o;
+	snprintf(f, sizeof f, "%s/rust-analyzer", bin);
+	CHECK((o = fopen(f, "w")) && fprintf(o, "#!/bin/sh\npwd > %s.t\ntimeout 1 cat >> %s.t\nmv %s.t %s\n", log, log, log, log) > 0 && !fclose(o) && !chmod(f, 0700));
+	snprintf(f, sizeof f, "%s/nix", bin);
+	CHECK((o = fopen(f, "w")) && fprintf(o, "#!/bin/sh\necho \"$*\" > %s.nix\nshift 3\nexec \"$@\"\n", log) > 0 && !fclose(o) && !chmod(f, 0700));
+	lsp_servers = real;
+	lsp_tap = NULL;
+	for (int nix = 0; nix < 2; nix++) {
+		snprintf(ws, sizeof ws, "%s/ws%d", d, nix);
+		snprintf(src, sizeof src, "%s/c", ws);
+		CHECK(!mkdir(ws, 0700) && !mkdir(src, 0700));
+		snprintf(f, sizeof f, "%s/Cargo.toml", ws);
+		CHECK((o = fopen(f, "w")) && fputs("[workspace]\nmembers = [\"c\"]\n", o) >= 0 && !fclose(o));
+		snprintf(f, sizeof f, "%s/Cargo.toml", src);
+		CHECK((o = fopen(f, "w")) && fputs("[package]\nname = \"c\"\n", o) >= 0 && !fclose(o));
+		snprintf(f, sizeof f, "%s/flake.nix", ws);
+		CHECK(!nix || ((o = fopen(f, "w")) && !fclose(o)));
+		snprintf(rf, sizeof rf, "%s/m.rs", src);
+		Text *tx = text_new("fn main() {}\n", 13);
+		LspDoc *doc = lsp_open(rf, tx);
+		CHECK(doc);
+		FILE *g = NULL;
+		for (long long t0 = ms(); !(g = fopen(log, "r")) && ms() - t0 < 5000; ) loop_once(10);
+		CHECK(g);
+		size_t n = fread(got, 1, sizeof got - 1, g);
+		got[n] = 0;
+		fclose(g);
+		char want[300];
+		snprintf(want, sizeof want, "%s\n", ws);
+		CHECK(!strncmp(got, want, strlen(want)) && strstr(got, ",\"initializationOptions\":{\"check\":{\"command\":\"clippy\"}}"));
+		snprintf(want, sizeof want, "%s.nix", log);
+		g = fopen(want, "r");
+		CHECK(nix == (g != NULL));
+		if (g) {
+			n = fread(got, 1, sizeof got - 1, g);
+			got[n] = 0;
+			fclose(g);
+			snprintf(f, sizeof f, "develop %s --command rust-analyzer\n", ws);
+			CHECK(!strcmp(got, f));
+			unlink(want);
+		}
+		lsp_close(doc);
+		text_free(tx);
+		unlink(log);
+		snprintf(f, sizeof f, "%s/flake.nix", ws); unlink(f);
+		snprintf(f, sizeof f, "%s/Cargo.toml", src); unlink(f);
+		snprintf(f, sizeof f, "%s/Cargo.toml", ws); unlink(f);
+		rmdir(src); rmdir(ws);
+	}
+	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
+	snprintf(f, sizeof f, "%s/rust-analyzer", bin); unlink(f);
+	snprintf(f, sizeof f, "%s/nix", bin); unlink(f);
+	rmdir(bin); rmdir(d);
+	CHECK(!setenv("PATH", strchr(path, ':') + 1, 1));
+}
+#endif
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -1823,6 +1894,9 @@ int main(int argc, char **argv)
 #endif
 	if (argc == 4 && !strcmp(argv[1], "--fake")) return fake(argv[2], argv[3]);
 	units();
+#ifndef _WIN32
+	rust(lsp_servers);
+#endif
 	char log[1100];
 	snprintf(log, sizeof log, "%s/homeros-lsp-%d", tmp(), (int)getpid());
 	FILE *lf = fopen(log, "w");

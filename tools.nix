@@ -9,7 +9,8 @@ in {
     paths = [ (import ./design/env.nix).tools
       pkgs.wineWow64Packages.stable   # package 9's tests; the minimal Wine has no X11 driver
       pkgs.cbqn                       # BQN's session (test_bqn, flow_bqn)
-      pkgs.zls ];                     # Zig's language server (flow_zig), the release of env.nix's zig
+      pkgs.zls                        # Zig's language server (flow_zig), the release of env.nix's zig
+      pkgs.rust-analyzer pkgs.cargo pkgs.rustc pkgs.clippy pkgs.rustfmt ];   # Rust (flow_rust, F5.5)
     ignoreCollisions = true;
   };
 }

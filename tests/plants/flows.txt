@@ -24,5 +24,6 @@ flows: the editor's exit leaves a busy BQN running~flows FLOWS=tests/flow_bqn.tx
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
 flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
-flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()]~"\0\0\0CC"[fmt_kind()]
+flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC\0"[fmt_kind()]~"\0\0\0CC\0"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ exec(e, zroot, "zig"); }~{ (void)e; }
+flows: rust-analyzer checks with cargo check, so clippy's findings never show~flows FLOWS=tests/flow_rust.txt~~src/lsp/lsp.c~{\"check\":{\"command\":\"clippy\"}}~{\"check\":{\"command\":\"check\"}}

@@ -40,6 +40,11 @@
           cbqn # BQN, which F5 in a .bqn file runs (FEATURES.md F5.7)
           zig # whose release picks Zig's parser and zig fmt (F5.8)
           zls # Zig's language server, of the same release as zig
+          rust-analyzer # Rust's language server (F5.5), with cargo, rustc and
+          cargo # clippy, its check on save
+          rustc
+          clippy
+          rustfmt # on every :w of a .rs file
           pkg-config
           openssl
           freetype
@@ -50,6 +55,7 @@
           wayland-scanner
           libxkbcommon
         ];
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}"; # std's sources, for rust-analyzer
       };
     };
 }

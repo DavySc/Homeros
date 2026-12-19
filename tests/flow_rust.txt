@@ -1,0 +1,31 @@
+# requirements (design/FEATURES.md): F5.9
+# Write Rust in a Cargo workspace as Davy's my-nvim does (2026-12-19:
+# "Best in class Rust support"): rust-analyzer at the workspace's root
+# (file.h file_cargo), clippy its check, so its findings show after a :w
+# (lsp.h); rustfmt on every :w with the crate's edition, inherited from
+# the workspace (keys.h); gd and K.
+$ mkdir -p app/src && printf '[workspace]\nmembers = ["app"]\nresolver = "3"\n\n[workspace.package]\nedition = "2024"\n' > Cargo.toml
+$ printf '[package]\nname = "app"\nversion = "0.1.0"\nedition.workspace = true\n' > app/Cargo.toml
+$ printf 'use std::num::{NonZeroU16, NonZeroU8};\n\n/// Twice x.\nfn twice(x: u8) -> u16 {\n    return u16::from(x) * 2;\n}\n\nfn main() {\n    let a = NonZeroU8::new(1).map(|n| NonZeroU16::from(n));\n    println!("{} {:?}", twice(21), a);\n}\n' > app/src/main.rs
+start app/src/main.rs
+see NORMAL
+# rustfmt with the workspace's edition 2024: u8 sorts before u16 (2021 keeps
+# them as typed)
+keys :w<CR>
+see use std::num::{NonZeroU8, NonZeroU16};
+# clippy's finding on its line, from rust-analyzer's check after :w (cargo
+# check has none)
+keys /return<CR>
+see remove `return`: `u16::from(x) * 2`
+# a let returned instead: clippy's next finding, on the line the cursor
+# is on, replaces the first once its check after :w has run
+keys cwlet y =<Esc>A<CR>y<Esc>:w<CR>
+see returning the result of a `let` binding from a block
+not remove `return`
+# gd from the call to the function, K its documentation
+keys gg/twice(21<CR>gd
+see 4:4
+keys K
+see Twice x.
+keys <Esc>:q!<CR>
+end

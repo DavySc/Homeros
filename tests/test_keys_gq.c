@@ -20,7 +20,10 @@
    that fails, hangs or is missing changes nothing.  Zig goes through zig fmt in-process
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
-   write's message is the one shown, so :Format says why). */
+   write's message is the one shown, so :Format says why).  Rust goes
+   through rustfmt as conform.nvim runs it (--emit=stdout, the crate's
+   --edition, in the nearest rustfmt.toml's folder) on every :w, gq and
+   :Format, the whole text, through `nix develop ROOT` under a flake.nix. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -385,7 +388,7 @@ static void rust(void)
 	CHECK(!mkdir(bin, 0700) && !mkdir(ws, 0700) && !mkdir(cr, 0700) && !mkdir(src, 0700) && !setenv("PATH", path, 1));
 	FILE *f = fopen(fake, "w");
 	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\npwd >> %s\nsed 's/^fn  /fn /'\n", args, args) > 0 && !fclose(f));
-	CHECK(!chmod(fake, 0700) && (f = fopen(nix, "w")) && fprintf(f, "#!/bin/sh\necho \"$*\" > %s.nix\nshift 4\nexec \"$@\"\n", args) > 0 && !fclose(f));
+	CHECK(!chmod(fake, 0700) && (f = fopen(nix, "w")) && fprintf(f, "#!/bin/sh\necho \"$*\" > %s.nix\nshift 3\nexec \"$@\"\n", args) > 0 && !fclose(f));
 	CHECK(!chmod(nix, 0700) && !unsetenv("IN_NIX_SHELL"));
 	/* the crate's own edition; no rustfmt.toml: rustfmt runs where the
 	   editor does; every :w formats, with no marker file */
@@ -445,7 +448,7 @@ static void rust(void)
 	/* none on PATH: nothing changes, and the message names it */
 	unlink(fake);
 	put(rf, R);
-	CHECK(!core_open(&e, rf));
+	CHECK(!setenv("PATH", bin, 1) && !core_open(&e, rf));
 	keys(&e, ":Format\n");
 	CHECK(!strcmp(text(&e), R) && strstr(e.msg, "rustfmt"));
 	core_free(&e);

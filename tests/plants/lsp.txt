@@ -191,3 +191,6 @@ lsp: SPC s s takes the answer to a query asked from another file before~test TES
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
 lsp: no workspace folder, so ZLS never builds on save (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
 lsp: the workspace folder named by its URI, not its path (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_addq(&o, s->root, strlen(s->root));~	if (u) str_add(&o, u, strlen(u));
+lsp: rust-analyzer at the nearest Cargo.toml, not its workspace (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	if (ok && def->roots == ra_roots) nix = file_cargo(abs, r, ed);¶	else if (ok)~	if (ok)
+lsp: rust-analyzer checks with cargo check, not clippy (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~{\"check\":{\"command\":\"clippy\"}}~{\"check\":{\"command\":\"check\"}}
+lsp: rust-analyzer outside the flake's nix develop (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~(s->nix ? nix : s->def->argv)~(s->def->argv)

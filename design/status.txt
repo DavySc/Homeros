@@ -45,7 +45,7 @@ zig | partial | Zig | | colours, folds, zig fmt on every :w, in-process; ZLS wit
 org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
-rust | built | Rust | | colours, folds, rust-analyzer
+rust | partial | Rust | | colours, folds; rust-analyzer at the workspace root with clippy on save, through nix develop under a flake; rustfmt with the crate's edition on every :w; no cargo keys, inlay hints, crates or debugger yet (F5.9)
 bqn | partial | BQN | | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode, F5 and its session in CBQN (P25), K's glyph help and SPC i g's picker; no F5 on Visual lines yet (F5.7)
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
@@ -101,6 +101,7 @@ F5.4 | partial | Markdown | | rendered view; no list continuation, sections or c
 F5.6 | paused | Racket | | P24
 F5.7 | partial | BQN | | see the BQN row of the languages
 F5.8 | partial | Zig | | see the Zig row of the languages
+F5.9 | partial | Rust | | see the Rust row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode
