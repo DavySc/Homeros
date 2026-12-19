@@ -430,11 +430,12 @@ LspDoc *lsp_open(const char *path, const Text *t)
 		s->def = def; s->root = root;
 		start(s);
 		if (s->proc < 0 && !builtin(s)) {
-			/* Neovim's words (vim/lsp/_transport.lua), but the command alone:
-			   its whole cmd, as vim.inspect() writes it, would push the
-			   reason off the one message line */
+			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
+			   wraps its 148 bytes under a hit-enter prompt, our one message
+			   line would cut the reason off at 80 columns (review of PR 264);
+			   this one fits there with every server in the table */
 			fail.n = 0;
-			str_addf(&fail, "Spawning language server with cmd: `%s` failed. The language server is either not installed, missing from PATH, or not executable.", def->argv[0]);
+			str_addf(&fail, "Spawning `%s` failed: not installed, not on PATH, or not executable", def->argv[0]);
 			lsp_failed = fail.s;
 			free(root); free(s); free(d); free(u); return NULL;
 		}
