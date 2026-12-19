@@ -345,7 +345,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
 | 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries |
-| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); nothing on Linux yet |
 | 24. Racket | `src/racket` `src/repl` | paused | colours, indent, DrRacket's Run with interactions; the session mechanism BQN's shares |
 | 25. BQN | `src/bqn` | partial | F5 runs the file in CBQN's REPL, its session below |
 <!-- status:end -->

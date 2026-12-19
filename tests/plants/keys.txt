@@ -500,3 +500,5 @@ keys: :Break goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c
 keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~brk = k == 5 && !strncmp(p, "Break", 5)~brk = k >= 5 && !strncmp(p, "Break", 5)
 keys: a .bqn file indents by 4 (test_bqn)~test TESTS=bqn~~src/keys/motion.c~long sw(void) { return lisp() || is_ft(".bqn") ? 2 : 4; }~long sw(void) { return lisp() ? 2 : 4; }
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
+keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~

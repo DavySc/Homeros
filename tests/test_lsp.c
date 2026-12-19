@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "file.h"
 #include "loop.h"
 #include "lsp.h"
 #include "syntax.h"
@@ -1816,12 +1817,48 @@ static void units(void)
 	free(tk);
 }
 
+/* A server that cannot start: Neovim's message for it, shortened to fit 80
+   columns (vim/lsp/_transport.lua), after the file's; the journal's message
+   wins over it; none at the next file whose server starts or which has none */
+static const LspServer *real;   /* the editor's table, before tests replace it */
+static void missing(void)
+{
+	static const char *argv[] = { "homeros-no-such-server", "--flag", NULL };
+	static char *const roots[] = { NULL };
+	static LspServer table[2];
+	table[0] = (LspServer){ "c", "c", argv, (const char *const *)roots, 0 };
+	lsp_servers = table;
+	char path[1200];
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.c", tmp(), (int)getpid());
+	Editor e;
+	CHECK(!core_open(&e, path) && !e.buf->lsp && lsp_failed);
+	CHECK(!strcmp(e.msg, "Spawning `homeros-no-such-server` failed: not installed, not on PATH, or not executable"));
+	/* with every command of the real table it fits 80 columns */
+	for (const LspServer *d = real; d->ft; d++) CHECK(strlen(e.msg) - strlen(argv[0]) + strlen(d->argv[0]) <= 80);
+	core_free(&e);
+	Journal *j;
+	Text *t;
+	unsigned st;
+	FileId id;
+	CHECK(journal_open(path, &j, &t, &st, &id) == 0);
+	CHECK(!core_open(&e, path) && lsp_failed && !strncmp(e.msg, "E303: ", 6));
+	core_free(&e);
+	journal_close(j);
+	/* a second failure says it once */
+	CHECK(!core_open(&e, path) && !strncmp(e.msg, "Spawning", 8) && strlen(e.msg) == strlen(lsp_failed) && !strstr(e.msg + 1, "Spawning"));
+	core_free(&e);
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.txt", tmp(), (int)getpid());
+	CHECK(!core_open(&e, path) && !e.buf->lsp && !lsp_failed && !strstr(e.msg, "Spawning"));
+	core_free(&e);
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
 	CHECK(_setmode(0, _O_BINARY) >= 0 && _setmode(1, _O_BINARY) >= 0);   /* the fake's frames as sent */
 #endif
 	if (argc == 4 && !strcmp(argv[1], "--fake")) return fake(argv[2], argv[3]);
+	real = lsp_servers;
 	units();
 	char log[1100];
 	snprintf(log, sizeof log, "%s/homeros-lsp-%d", tmp(), (int)getpid());
@@ -1840,6 +1877,7 @@ int main(int argc, char **argv)
 	}
 	goals(log);
 	semtok(log);
+	missing();
 	FILE *f = fopen(log, "r");
 	char line[512];
 	if (f && fgets(line, sizeof line, f)) { fputs(line, stderr); CHECK(!"the fake server saw a protocol violation"); }
