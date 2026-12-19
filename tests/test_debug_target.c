@@ -33,6 +33,7 @@ static const char spin[] =
 	"static void *brief(void *a) { third((long)a); return 0; }\n"
 	"static void on(int s) { (void)s; handled += 1; }\n"
 	"int main(int argc, char **argv) {\n"
+	"  alarm(120);\n"   /* a failed test leaves no program spinning */
 	"  signal(SIGUSR1, on);\n"
 	"  FILE *f = fopen(argv[1], \"w\");\n"
 	"  fprintf(f, \"spin %p %p %p %p %p %p\\n\", (void *)first, (void *)second, (void *)third, (void *)counts, (void *)&quit, (void *)&handled);\n"
@@ -63,6 +64,7 @@ static const char prog[] =
 	" stc\\n int3\\n .byte 0xcd, 0x03\\n pop %r15\\n pop %r14\\n pop %r13\\n pop %r12\\n pop %rbp\\n pop %rbx\\n ret\\n\");\n"
 	"void leave(void); __asm__(\".text\\nleave: mov $60, %eax\\n mov $4, %edi\\n syscall\\n\");\n"
 	"int main(int argc, char **argv) {\n"
+	"  alarm(120);\n"   /* a failed test leaves no program spinning */
 	"  const char *c = argv[1];\n"
 	"  pthread_t t;\n"
 	"  if (!strcmp(c, \"marks\")) return marks(), 5;\n"
