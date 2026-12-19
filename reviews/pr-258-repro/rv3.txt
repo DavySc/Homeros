@@ -1,0 +1,7 @@
+m1: the path is the database's name again~test TESTS=sql_editor~~src/sql/sql.c~select current_setting('search_path') as b~select current_database() as b
+m2: the SET line without its semicolon~test TESTS=sql_editor~~src/sql/sql.c~"SET search_path = %s;\n" :~"SET search_path = %s\n" :
+m3: SET LOCAL (gone when the statement's transaction ends)~test TESTS=sql_editor~~src/sql/sql.c~"SET search_path = %s;\n" :~"SET LOCAL search_path = %s;\n" :
+m4: the two first lines swapped~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg ? "SET search_path = %s;\n" : "USE %s\nGO\n"~!s->spec.pg ? "SET search_path = %s;\n" : "USE %s\nGO\n"
+m12: only a view gets the path, a function none~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg ? "SET search_path = %s;\n" : "USE %s\nGO\n"~s->spec.pg ? strncmp(v, "CREATE OR REPLACE VIEW", 22) ? "-- %s\n" : "SET search_path = %s;\n" : "USE %s\nGO\n"
+m13: the server's default path, not the session's~test TESTS=sql_editor~~src/sql/sql.c~select current_setting('search_path') as b~select (select reset_val from pg_settings where name = 'search_path') as b
+m14: the path without its unescape (pass 2's n1, PostgreSQL's side now)~test TESTS=sql_editor~~src/sql/sql.c~	d[net_unesc(d, strlen(d))] = 0;¶~

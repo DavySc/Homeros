@@ -1,0 +1,26 @@
+=== empty
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+=== empty2
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ set_config
+1 │ 
+  │ wh          
+1 │ S 258's rows
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows

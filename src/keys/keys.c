@@ -233,6 +233,7 @@ static void found(void *ctx, const LspLoc *v, int n)
 
 void lsp_go(const char *method, const char *tag)
 {
+	if (!strcmp(method, "textDocument/definition") && sql_def(E)) return;   /* SSMS's Modify (sql.h) */
 	int k = tag ? 4 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
 	      : !strncmp(method, "callHierarchy/", 14) ? 3 : !strcmp(method, "textDocument/hover") ? 5 : !strcmp(method, "textDocument/signatureHelp") ? 6 : 0;
 	if (k >= 5) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;

@@ -1,0 +1,581 @@
+=== a file of that name there already
+--- show
+msg: sql: /tmp/probe258tnRTYR/ms/dbo.hkp258.sql is there already: opened, not replaced
+buffer: /tmp/probe258tnRTYR/ms/dbo.hkp258.sql (full /tmp/probe258tnRTYR/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+mine
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258tnRTYR/ms/dbo.hkp258.sql (full /tmp/probe258tnRTYR/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+mine
+<<<
+=== a buffer of that name there already, edited, not written
+--- show
+msg: sql: /tmp/probe258B6O6La/ms/dbo.hkp258.sql is there already: opened, not replaced
+buffer: /tmp/probe258B6O6La/ms/dbo.hkp258.sql (full /tmp/probe258B6O6La/ms/dbo.hkp258.sql) modified 1 line 0 col 6
+status: ms
+text:
+my edit
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258B6O6La/ms/dbo.hkp258.sql (full /tmp/probe258B6O6La/ms/dbo.hkp258.sql) modified 1 line 0 col 6
+status: ms
+text:
+my edit
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== no connection
+--- show
+msg: sql: no connection for this folder: :Connect name, or a dir line in /tmp/probe258d8Lcmm/homeros/sql
+buffer: none/x.sql (full /tmp/probe258d8Lcmm/none/x.sql) modified 0 line 0 col 10
+status: 
+text:
+exec dbo.hkp258
+<<<
+--- end
+msg: 
+buffer: none/x.sql (full /tmp/probe258d8Lcmm/none/x.sql) modified 0 line 0 col 10
+status: 
+text:
+exec dbo.hkp258
+<<<
+=== Visual mode: gd, CTRL-]
+--- show
+msg: 
+buffer: ms/x.sql (full /tmp/probe258b22MRH/ms/x.sql) modified 0 line 0 col 14
+status: ms
+text:
+exec dbo.hkp258
+<<<
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258b22MRH/ms/dbo.hkp258.sql (full /tmp/probe258b22MRH/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258b22MRH/ms/dbo.hkp258.sql (full /tmp/probe258b22MRH/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== CTRL-]
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe2580n4Df0/ms/dbo.hkp258.sql (full /tmp/probe2580n4Df0/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe2580n4Df0/ms/dbo.hkp258.sql (full /tmp/probe2580n4Df0/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== in the results: the language server's
+--- show
+msg: vim.lsp: method "textDocument/definition" is not supported by any server activated for this buffer
+buffer: (none) (results) (full (none)) modified 0 line 8 col 0
+status: 
+text:
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 24 ms
+<<<
+--- end
+msg: 
+buffer: (none) (results) (full (none)) modified 0 line 8 col 0
+status: 
+text:
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 24 ms
+<<<
+=== while a query runs
+--- show
+msg: sql: a query is running (Ctrl-C or Alt+Break cancels)
+buffer: ms/x.sql (full /tmp/probe258RP3q1G/ms/x.sql) modified 0 line 0 col 34
+status: ms
+text:
+waitfor delay '00:00:01' exec dbo.hkp258
+<<<
+--- show
+msg: 
+buffer: ms/x.sql (full /tmp/probe258RP3q1G/ms/x.sql) modified 0 line 0 col 34
+status: ms ✓
+text:
+waitfor delay '00:00:01' exec dbo.hkp258
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258RP3q1G/ms/x.sql) modified 0 line 0 col 34
+status: ms ✓
+text:
+waitfor delay '00:00:01' exec dbo.hkp258
+<<<
+=== undo in the new buffer
+--- show
+msg: 
+buffer: /tmp/probe258DW0keO/ms/dbo.hkp258.sql (full /tmp/probe258DW0keO/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- show
+msg: Already at oldest change
+buffer: /tmp/probe258DW0keO/ms/dbo.hkp258.sql (full /tmp/probe258DW0keO/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258DW0keO/ms/dbo.hkp258.sql (full /tmp/probe258DW0keO/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== gd, then to the results window before the answer
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258ADSole/ms/dbo.hkp258.sql (full /tmp/probe258ADSole/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258ADSole/ms/dbo.hkp258.sql (full /tmp/probe258ADSole/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== gd, then Insert mode before the answer
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258jc9GRE/ms/dbo.hkp258.sql (full /tmp/probe258jc9GRE/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258jc9GRE/ms/dbo.hkp258.sql (full /tmp/probe258jc9GRE/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+=== gd then Ctrl-C at once
+--- show
+msg: sql: no definition of sp_who on ms
+buffer: ms/x.sql (full /tmp/probe2580QsFDh/ms/x.sql) modified 0 line 0 col 6
+status: ms
+text:
+exec sp_who
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe2580QsFDh/ms/x.sql) modified 0 line 0 col 6
+status: ms
+text:
+exec sp_who
+<<<
+=== an open transaction: gd, TRAN stays
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258w0AHGS/ms/dbo.hkp258.sql (full /tmp/probe258w0AHGS/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- show
+msg: 
+buffer: ms/x.sql (full /tmp/probe258w0AHGS/ms/x.sql) modified 0 line 1 col 10
+status: ms ✓ TRAN
+text:
+begin tran
+exec dbo.hkp258
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258w0AHGS/ms/x.sql) modified 1 line 0 col 7
+status: ms ✓
+text:
+rollback
+<<<
+=== a quote in the name, @var, #temp, a name of 300 bytes
+--- show
+msg: sql: no definition of [it's] on ms
+buffer: ms/x.sql (full /tmp/probe258yJrMAh/ms/x.sql) modified 0 line 0 col 7
+status: ms ✓
+text:
+exec [it's]
+select @x, #t.a from #t
+exec aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbb
+<<<
+--- show
+msg: sql: no definition of @x on ms
+buffer: ms/x.sql (full /tmp/probe258yJrMAh/ms/x.sql) modified 0 line 1 col 8
+status: ms ✓
+text:
+exec [it's]
+select @x, #t.a from #t
+exec aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbb
+<<<
+--- show
+msg: sql: no definition of #t.a on ms
+buffer: ms/x.sql (full /tmp/probe258yJrMAh/ms/x.sql) modified 0 line 1 col 12
+status: ms ✓
+text:
+exec [it's]
+select @x, #t.a from #t
+exec aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbb
+<<<
+--- show
+msg: sql: no definition of aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbb
+buffer: ms/x.sql (full /tmp/probe258yJrMAh/ms/x.sql) modified 0 line 2 col 8
+status: ms ✓
+text:
+exec [it's]
+select @x, #t.a from #t
+exec aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbb
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258yJrMAh/ms/x.sql) modified 0 line 2 col 8
+status: ms ✓
+text:
+exec [it's]
+select @x, #t.a from #t
+exec aaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbbbbbbbaaaaaaaaaabbbbb
+<<<
+=== gd then K then F5 in the query
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: ms/x.sql (full /tmp/probe258vupAj8/ms/x.sql) modified 0 line 1 col 16
+status: ms ✓
+text:
+exec dbo.hkp258
+select * from hkt258
+<<<
+results:
+  │ Name   │ Owner │ Type       │ Created_datetime       
+──┼────────┼───────┼────────────┼────────────────────────
+1 │ hkt258 │ dbo   │ user table │ 2026-12-18 10:38:09.033
+(1 row)
+
+── Messages ────────
+ 
+ 
+
+  │ Column_name │ Type │ Computed │ Length │ Prec  │ Scale │ Nullable │ TrimTrailingBlanks │ FixedLenNullInSource │ Collation
+──┼─────────────┼──────┼──────────┼────────┼───────┼───────┼──────�
+1 │ a           │ int  │ no       │ 4      │ 10    │ 0     │ yes      │ (n/a)              │ (n/a)                │ NULL
+(1 row)
+
+── Messages ────────
+ 
+
+  │ Identity                    │ Seed │ Increment │ Not For Replication
+──┼─────────────────────────────┼──────┼───────────┼──────────────�
+1 │ No identity column defined. │ NULL │ NULL      │ NULL
+(1 row)
+
+── Messages ────────
+ 
+
+  │ RowGuidCol                   
+──┼──────────────────────────────
+1 │ No rowguidcol column defined.
+(1 row)
+
+── Messages ────────
+ 
+
+  │ Data_located_on_filegroup
+──┼──────────────────────────
+1 │ PRIMARY
+(1 row)
+
+── Messages ────────
+ 
+The object 'hkt258' does not have any indexes, or you do not have permissions.
+ 
+No constraints are defined on object 'hkt258', or you do not have permissions.
+ 
+No foreign keys reference table 'hkt258', or you do not have permissions on referencing tables.
+No views with schema binding reference table 'hkt258'.
+
+Completion time: 825 ms
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258vupAj8/ms/x.sql) modified 0 line 1 col 16
+status: ms ✓
+text:
+exec dbo.hkp258
+select * from hkt258
+<<<
+results:
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ a
+──┼──
+(0 rows)
+
+── Messages ────────
+(0 rows affected)
+
+Completion time: 1 ms
+<<<
+=== :Compare ms mt, gd, :Compare again
+--- show
+msg: 
+buffer: ms/x.sql (full /tmp/probe258SPZBuj/ms/x.sql) modified 0 line 1 col 10
+status: ms
+text:
+select db_name() as d
+exec dbo.hkp258
+<<<
+results:
+  │ d     
+──┼───────
+1 │ master
+  │ 
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 79 ms
+<<<
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258SPZBuj/ms/dbo.hkp258.sql (full /tmp/probe258SPZBuj/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+results:
+  │ d     
+──┼───────
+1 │ master
+  │ 
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 79 ms
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258SPZBuj/ms/x.sql) modified 0 line 1 col 10
+status: ms ✓
+text:
+select db_name() as d
+exec dbo.hkp258
+<<<
+results:
+  │ d     
+──┼───────
+1 │ master
+  │ 
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 3 ms
+<<<
+=== :Connect ms/hk258db, gd, edit, F5: the edit lands in hk258db
+--- show
+msg: sql: dbo.hkp258 from ms/hk258db (:w writes it, F5 runs it)
+buffer: /tmp/probe258bnh7A5/ms/dbo.hkp258.sql (full /tmp/probe258bnh7A5/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms/hk258db
+text:
+USE [hk258db]
+GO
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+<<<
+results:
+<<<
+--- end
+msg: 
+buffer: ms/x.sql (full /tmp/probe258bnh7A5/ms/x.sql) modified 1 line 0 col 113
+status: ms/hk258db ✓
+text:
+select iif(object_definition(object_id(N'hk258db.dbo.hkp258')) like '%EDITED%','yes','no') as there, db_name() cur
+<<<
+results:
+  │ there │ cur    
+──┼───────┼────────
+1 │ yes   │ hk258db
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 5 ms
+<<<
+=== PostgreSQL: a function edited and applied with F5
+--- show
+msg: 
+buffer: /tmp/probe258vgaL54/pg/hkf258.sql (full /tmp/probe258vgaL54/pg/hkf258.sql) modified 1 line 3 col 0
+status: pg ✓
+text:
+CREATE OR REPLACE FUNCTION public.hkf258(x integer)
+ RETURNS integer
+ LANGUAGE sql
+AS $function$select x + 41$function$
+<<<
+results:
+── Messages ────────
+(CREATE FUNCTION)
+
+Completion time: 19 ms
+<<<
+--- end
+msg: 
+buffer: pg/x.sql (full /tmp/probe258vgaL54/pg/x.sql) modified 0 line 0 col 9
+status: pg ✓
+text:
+select hkf258(1)
+<<<
+results:
+  │ hkf258
+──┼───────
+1 │ 42
+(1 row)
+
+── Messages ────────
+(SELECT 1)
+
+Completion time: 1 ms
+<<<
+=== PostgreSQL: the server's error
+--- show
+msg: sql: ERROR 42601: improper relation name (too many dotted names): a.b.c.d
+buffer: pg/x.sql (full /tmp/probe258hTTNxd/pg/x.sql) modified 0 line 0 col 20
+status: pg ✓
+text:
+select hkf258(1), a.b.c.d
+<<<
+--- end
+msg: 
+buffer: pg/x.sql (full /tmp/probe258hTTNxd/pg/x.sql) modified 0 line 0 col 20
+status: pg ✓
+text:
+select hkf258(1), a.b.c.d
+<<<
+=== backslashes, Unicode, a tab, the word NULL in the text
+setup: ok
+--- show
+msg: sql: hkesc from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258a9F4Dk/ms/hkesc.sql (full /tmp/probe258a9F4Dk/ms/hkesc.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER   procedure hkesc as select N'C:\new\table\\x' as p, N'üñ → λ' as u, '	tab' as t -- NULL
+<<<
+--- show
+msg: sql: hknull from ms (:w writes it, F5 runs it)
+buffer: /tmp/probe258a9F4Dk/ms/hknull.sql (full /tmp/probe258a9F4Dk/ms/hknull.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER   procedure hknull as
+select NULL
+<<<
+--- end
+msg: 
+buffer: /tmp/probe258a9F4Dk/ms/hknull.sql (full /tmp/probe258a9F4Dk/ms/hknull.sql) modified 0 line 0 col 0
+status: ms
+text:
+USE [master]
+GO
+create OR ALTER   procedure hknull as
+select NULL
+<<<
