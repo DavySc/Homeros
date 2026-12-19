@@ -56,7 +56,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig |
 | [F4.13](#F4.13) Emacs-only groups | partial |  | SPC pp and SPC i s; no SPC b s n t q H |
 | [F4.14](#F4.14) Git UI (magit) | built | tests/test_git.c | P17 |
-| [F4.15](#F4.15) Debugger | partial | tests/test_debug_front.c | P23 |
+| [F4.15](#F4.15) Debugger | partial | tests/test_debug_dwarf.c | P23 |
 | [F4.16](#F4.16) Claude integration | planned |  |  |
 | [F4.17](#F4.17) RSS | out |  |  |
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |

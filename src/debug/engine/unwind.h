@@ -12,7 +12,8 @@
 typedef struct { uint64_t base, size; uint8_t *table; uint32_t count; } UnwindModule;
 
 /* Reads the module mapped at base out of the target's memory (read: target_read, or a test's stand-in
-   for it); the caller frees m->table. False when there is no 64-bit program image at base. */
+   for it); the caller frees m->table. False when there is no 64-bit program image at base. An ELF image (Linux)
+   has no table here yet. */
 bool unwind_module(TargetRead *read, Target *t, uint64_t base, UnwindModule *m);
 
 /* m: the module that holds regs->rip, or null (then the function made no frame: only the return

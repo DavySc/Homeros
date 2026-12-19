@@ -1345,3 +1345,19 @@ debug linux 35 (target): the program inherits an ignored SIGPIPE~test TESTS=debu
 debug linux 36 (target): double quotes do not keep a word together~test TESTS=debug_target~~src/debug/engine/target.c~else if (*s == '"') quoted = !quoted;~else if (*s == '"') quoted = false;
 debug linux 37 (target): \" is no quote~test TESTS=debug_target~~src/debug/engine/target.c~if (*s == '\\' && s[1] == '"') *out++ = *++s;¶			else if~if (0) {}¶			else if
 debug linux 38 (target): a group stop runs on~test TESTS=debug_target~~src/debug/engine/target.c~th->group ? PTRACE_LISTEN : ~
+debug dwarf 1 (dwarf): a special opcode's line advance loses its base~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->line += (uint64_t)(l->line_base + adj % l->line_range);~l->line += (uint64_t)(adj % l->line_range);
+debug dwarf 2 (dwarf): advance_pc is off by one~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr += l->min_inst * dw_uleb(&l->r); continue;~l->addr += l->min_inst * dw_uleb(&l->r) + 1; continue;
+debug dwarf 3 (dwarf): negate_stmt sets instead of flipping~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->stmt = !l->stmt;~l->stmt = true;
+debug dwarf 4 (dwarf): const_add_pc adds one address too many~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~((255u - l->opcode_base) / l->line_range)~((255u - l->opcode_base) / l->line_range + 1)
+debug dwarf 5 (dwarf): set_address is not taken~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr = dw_u(&l->r, n - 1 < 8 ? (unsigned)n - 1 : 8);~dw_u(&l->r, n - 1 < 8 ? (unsigned)n - 1 : 8);
+debug dwarf 6 (dwarf): a sequence restarts on file 0~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr = 0, l->file = 1,~l->addr = 0, l->file = 0,
+debug dwarf 7 (dwarf): a range list's offset pair ignores the base~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~case 4: a = base + dw_uleb(&r), b = base + dw_uleb(&r); break;~case 4: a = dw_uleb(&r), b = dw_uleb(&r); break;
+debug dwarf 8 (dwarf): ranges count from 0, not the unit's low_pc~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~uint64_t base = u->low,~uint64_t base = 0,
+debug dwarf 9 (dwarf): high_pc as a length is read as an address~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~uint64_t opl = hi.cls == DW_ADDRESS ? hi.u : lo.u + hi.u;~uint64_t opl = hi.u;
+debug dwarf 10 (dwarf): rows that are no statement are kept~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~if (!row.stmt || (row.line == line && row.file == file)) continue;~if (row.line == line && row.file == file) continue;
+debug dwarf 11 (dwarf): a relative directory is not joined to the unit's~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~rm_path(o, dir.n && rm_slash(dir.p[0]) ? 0 : unit_dir, dir.p, (uint32_t)dir.n);~rm_path(o, dir.n && rm_slash(dir.p[0]) ? 0 : unit_dir & 0, dir.p, (uint32_t)dir.n);
+debug dwarf 12 (dwarf): inlined calls open no scope~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~(e.tag == DW_TAG_lexical_block || e.tag == DW_TAG_inlined_subroutine)~e.tag == DW_TAG_lexical_block
+debug engine linux 1 (engine): an ELF module has no size~test TESTS=debug_engine~~src/debug/engine/unwind.c~return m->size = hi - lo, lo <= hi;~return m->size = 0, lo <= hi;
+debug engine linux 2 (engine): a program's own DWARF is not read~test TESTS=debug_engine~~src/debug/engine/engine.c~elf ? rdi_from_dwarf(elf, size, &rdi_size) : NULL~NULL
+debug dwarf fuzz 1 (dwarf): a fixed-size read is not checked~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=60~~src/debug/engine/dwarf.c~if (r->bad || bytes > r->s.n || r->at > r->s.n - bytes)~if (r->bad)
+debug dwarf fuzz 2 (dwarf): a section's end is not checked~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=60~~src/debug/engine/dwarf.c~at > size || n > size - at || name >= str_n~at > size || name >= str_n

@@ -36,7 +36,8 @@ const EngineModule *engine_module(const Engine *e, uint64_t addr)
 
 static void module_free(EngineModule *m) { free(m->image.table), free(m->path), free(m->rdi_bytes); }
 
-/* Keeps the lists of modules and threads as the target tells of them. A module's debug info is the PDB beside it, under its name. */
+/* Keeps the lists of modules and threads as the target tells of them. A module's debug info is the PDB beside it, under its
+   name, or (Linux) the DWARF in the file itself. */
 static void note(Engine *e, const TargetEvent *ev)
 {
 	if (ev->kind == TARGET_THREAD) ROOM(e, threads, thread_cap, e->thread_count + 1), e->threads[e->thread_count++] = (EngineThread){ev->thread, 0};
@@ -59,11 +60,10 @@ static void note(Engine *e, const TargetEvent *ev)
 	char *dot = strrchr(pdb_path, '.');
 	strcpy(dot ? dot : pdb_path + n, ".pdb");
 	uint64_t size = 0, rdi_size = 0;
-	void *pdb = load(pdb_path, &size);
+	void *pdb = load(pdb_path, &size), *elf = pdb ? NULL : load(m->path, &size);
 	free(pdb_path);
-	if (!pdb) return;
-	m->rdi_bytes = rdi_from_pdb(pdb, size, &rdi_size);
-	free(pdb);
+	m->rdi_bytes = pdb ? rdi_from_pdb(pdb, size, &rdi_size) : elf ? rdi_from_dwarf(elf, size, &rdi_size) : NULL;
+	free(pdb), free(elf);
 	if (m->rdi_bytes && !rdi_open(&m->rdi, m->rdi_bytes, rdi_size)) free(m->rdi_bytes), m->rdi_bytes = 0, m->rdi = (Rdi){0};
 }
 

@@ -16,6 +16,16 @@ bool unwind_module(TargetRead *read, Target *t, uint64_t base, UnwindModule *m)
 {
 	uint8_t dos[0x40], pe[24 + 144];   /* signature, file header, and the optional header as far as the exception table's entry */
 	*m = (UnwindModule){.base = base};
+	if (read(t, base, dos, sizeof dos) && !memcmp(dos, "\177ELF\2", 5)) {   /* Linux: its loaded segments, from where the first has the file's start */
+		uint64_t lo = 1, hi = 0;
+		for (uint16_t i = 0; i < le16(dos + 0x38); i += 1) {
+			if (!read(t, base + le64(dos + 0x20) + i * (uint64_t)le16(dos + 0x36), pe, 56)) return false;
+			if (le32(pe) != 1) continue;   /* PT_LOAD */
+			if (lo > hi) lo = le64(pe + 16) - le64(pe + 8);
+			if (le64(pe + 16) + le64(pe + 40) > hi) hi = le64(pe + 16) + le64(pe + 40);
+		}
+		return m->size = hi - lo, lo <= hi;
+	}
 	if (!read(t, base, dos, sizeof dos) || le16(dos) != 0x5a4d || !read(t, base + le32(dos + 0x3c), pe, sizeof pe) || le32(pe) != 0x4550 || le16(pe + 24) != 0x20b) return false;
 	m->size = le32(pe + 24 + 56), m->count = le32(pe + 24 + 112 + 3 * 8 + 4) / 12;
 	if (!m->count) return true;
