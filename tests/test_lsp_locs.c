@@ -212,17 +212,18 @@ static void rows(Editor *e, Str *have)
 }
 
 static char first[PATH_MAX + 64];   /* where the case's Enter went */
-/* the files' picker (SPC f f) as drawn, after its list is in */
+/* the files' picker (SPC f f) as drawn, after its list is in, down to the line under its title, prompt and count: which
+   files its list shows first is in the finder's order, which differs from run to run (review of PR 264) */
 static void files_shown(Editor *e, Str *have)
 {
 	Str last = { 0 };
 	type(e, " ff", 0);
-	/* drawn once the list stops changing for 300 ms (the finder runs as a child: under load it takes longer) */
+	/* drawn once the count stops changing for 300 ms (the finder runs as a child: under load it takes longer) */
 	for (int same = 0, t = 0; same < 3 && t < 100; t++) {
 		loop_once(100);
 		have->n = 0;
 		tools_draw(e, &wg);
-		for (int i = 0; i < wg.rows * wg.cols; i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+		for (int i = 0; i < wg.rows * wg.cols && !(i % wg.cols == 0 && have->n && strstr(have->s, "\xe2\x94\x9c")); i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
 		same = last.n == have->n && !memcmp(last.s, have->s, have->n) ? same + 1 : 0;
 		last.n = 0, str_add(&last, have->s, have->n);
 	}

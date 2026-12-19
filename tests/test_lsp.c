@@ -91,6 +91,7 @@ static const char *tmp(void)
 #else
 #include <poll.h>
 #include <sys/ioctl.h>
+#include <sys/wait.h>
 static int waiting(void) { int n = 0; return ioctl(0, FIONREAD, &n) == 0 && n > 0; }
 static int ready(int t) { struct pollfd pf = { 0, POLLIN, 0 }; return poll(&pf, 1, t) > 0; }
 static void self(char *exe, size_t n) { ssize_t k = readlink("/proc/self/exe", exe, n - 1); CHECK(k > 0); exe[k] = 0; }
@@ -1847,6 +1848,18 @@ static void missing(void)
 	/* a second failure says it once */
 	CHECK(!core_open(&e, path) && !strncmp(e.msg, "Spawning", 8) && strlen(e.msg) == strlen(lsp_failed) && !strstr(e.msg + 1, "Spawning"));
 	core_free(&e);
+#ifndef _WIN32
+	/* an editor killed after an edit: the journal's "recovered" wins too */
+	pid_t p = fork();
+	if (!p) {
+		Text *base = text_new("\n", 1);
+		_exit(journal_open(path, &j, &t, &st, &id) || journal_base(j, base, 0, &id) || journal_edit(j, 0, 0, "x", 1, 0));
+	}
+	int status;
+	CHECK(p > 0 && waitpid(p, &status, 0) == p && WIFEXITED(status) && !WEXITSTATUS(status));
+	CHECK(!core_open(&e, path) && lsp_failed && strstr(e.msg, "recovered from the crash journal"));
+	core_free(&e);
+#endif
 	snprintf(path, sizeof path, "%s/homeros-missing-%d.txt", tmp(), (int)getpid());
 	CHECK(!core_open(&e, path) && !e.buf->lsp && !lsp_failed && !strstr(e.msg, "Spawning"));
 	core_free(&e);
