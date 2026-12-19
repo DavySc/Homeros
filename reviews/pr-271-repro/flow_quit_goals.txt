@@ -1,0 +1,11 @@
+# quit with the goals of a file that is not the first buffer (PR 271)
+$ printf 'theorem t (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n  exact hp\n  exact hp\n' > a.lean
+$ echo hi > b.txt
+start b.txt
+see hi
+keys :e a.lean<CR>
+see E   3   exact hp
+keys ]d
+see case right
+keys :q!<CR>:q!<CR>
+end

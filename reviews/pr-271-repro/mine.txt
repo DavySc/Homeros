@@ -1,0 +1,7 @@
+# The reviewer's own plants for PR 271 (tests/plants format).
+# 1: each buffer unlinked only after its close.  NOT caught by test TESTS=lsp, and equivalent for
+#    memory safety: the buffers freed before it are off the list, and the one closing is not freed yet.
+review: a buffer leaves the list only after its close~test TESTS=lsp~~src/core/core.c~for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }~for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { Buf *nx = b->next; buf_free(b); *h = nx; }
+# 2: the unlisted buffers freed the old way, the list left dangling (the PR drops "unlisted = NULL").
+#    Caught by test TESTS=core_contract (ASan, core_buf_path reads a freed buffer in the next editor).
+review: the unlisted list left dangling after core_free~test TESTS=core_contract~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }~	for (Buf **h = &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }¶	for (Buf *b = unlisted, *nx; b; b = nx) { nx = b->next; buf_free(b); }
