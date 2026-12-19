@@ -215,10 +215,19 @@ static char first[PATH_MAX + 64];   /* where the case's Enter went */
 /* the files' picker (SPC f f) as drawn, after its list is in */
 static void files_shown(Editor *e, Str *have)
 {
+	Str last = { 0 };
 	type(e, " ff", 0);
-	for (int t = 0; t < 100; t++) loop_once(10);
-	tools_draw(e, &wg);
-	for (int i = 0; i < wg.rows * wg.cols; i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+	/* drawn once the list stops changing for 300 ms (the finder runs as a child: under load it takes longer) */
+	for (int same = 0, t = 0; same < 3 && t < 100; t++) {
+		loop_once(100);
+		have->n = 0;
+		tools_draw(e, &wg);
+		for (int i = 0; i < wg.rows * wg.cols; i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+		same = last.n == have->n && !memcmp(last.s, have->s, have->n) ? same + 1 : 0;
+		last.n = 0, str_add(&last, have->s, have->n);
+	}
+	str_add(have, "", 1);
+	str_free(&last);
 	tools_key(e, 0x1b), tools_key(e, 0x1b);
 }
 static int wsym_case(Editor *e, const char *m)
@@ -323,7 +332,6 @@ static int wsym_case(Editor *e, const char *m)
 		if (stat(cf, &c1) || c1.st_size <= c0.st_size) bad = 1, fprintf(stderr, "SPC s s: no earlier query cancelled\n");
 		/* asked, closed and the files' picker opened before the answer: the files' picker as it is without */
 		Str files = { 0 }, after = { 0 };
-		str_add(&files, "", 0), str_add(&after, "", 0);
 		files_shown(e, &files);
 		type(e, " ss", 0);
 		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
