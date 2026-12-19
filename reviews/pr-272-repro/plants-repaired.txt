@@ -1,0 +1,4 @@
+keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : k == 6 ? 2000 : 1000)~30000 : k == 6 ? 2000 : 1 << 30)
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || k == 6 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || k == 6 || !k || !save) return k;
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : f && !strcmp(f, "rust") ? 6 : 0~f && !strcmp(f, "rust") ? 6 : 0
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : k == 6 ? 2000 : 1000)~proc_wait(id, k == 6 ? 2000 : 1000)

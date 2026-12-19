@@ -1,0 +1,14 @@
+$ mkdir -p app/src && printf '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2021"\n' > app/Cargo.toml && echo '{}' > app/flake.nix
+$ printf 'fn  main() {}\n' > app/src/main.rs
+$ rustfmt --version
+start app/src/main.rs
+see NORMAL
+$ date +%s.%N > t0
+keys :w<CR>
+see written
+$ date +%s.%N > t1
+keys :w<CR>:w<CR>:w<CR>ihello<Esc>
+see hello
+$ date +%s.%N > t2
+$ echo "first :w $(echo "$(cat t1) - $(cat t0)" | bc) s; three more + insert $(echo "$(cat t2) - $(cat t1)" | bc) s" >&2; cat app/src/main.rs >&2
+see ZZZZ

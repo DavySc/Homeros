@@ -1,0 +1,14 @@
+$ cp -r /tmp/rv/fl p && cd p && git checkout -q . && git status --short | head -3
+$ rustfmt --version && nix develop $PWD/p --command rustfmt --version
+start p/src/main.rs
+see NORMAL
+$ date +%s.%N > t0
+keys :w<CR>
+see written
+$ date +%s.%N > t1
+keys Gox<Esc>:w<CR>Goy<Esc>:w<CR>Goz<Esc>:w<CR>ggOdone<Esc>
+see done
+$ date +%s.%N > t2
+$ echo "first :w $(echo "$(cat t1) - $(cat t0)" | bc) s; three more edits and saves $(echo "$(cat t2) - $(cat t1)" | bc) s" >&2; head -4 p/src/main.rs >&2
+keys :q!<CR>
+end

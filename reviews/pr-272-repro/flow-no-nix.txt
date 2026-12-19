@@ -1,0 +1,11 @@
+$ mkdir -p app/src && printf '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2021"\n' > app/Cargo.toml && echo '{}' > app/flake.nix
+$ printf 'fn  main() {\n    let x: u8 = "a";\n}\n' > app/src/main.rs
+$ rustfmt --version
+start app/src/main.rs
+see NORMAL
+keys :w<CR>
+see written
+keys :Format<CR>
+see nix
+keys :q!<CR>
+end

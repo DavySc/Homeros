@@ -1,0 +1,10 @@
+R1 a manifest with no edition line stops the search (conform goes on to the next one up)~test TESTS="file keys_gq"~~src/file/root.c~		free(t);~		if (!pass) want = 0;¶		free(t);
+R2 [workspace.package] alone counts as the workspace root~test TESTS="file keys_gq lsp"~~src/file/root.c~"[workspace]"~"[workspace"
+R3 a hanging rustfmt is never killed~test TESTS=keys_gq~~src/keys/ops.c~k == 6 ? 2000 : 1000~k == 6 ? 1 << 30 : 1000
+R4 rustfmt waits 1 s, not 2~test TESTS=keys_gq~~src/keys/ops.c~k == 6 ? 2000 : 1000~k == 6 ? 1000 : 1000
+R5 nix develop given "." in place of the root~test TESTS=lsp~~src/lsp/lsp.c~nix[2] = s->root;~nix[2] = ".";
+R6 a Rust buffer offers C++'s SPC m maps~test TESTS="keys_map lsp_locs tools_cmake keys_gq"~~src/keys/keys.c~"\0\0\0ZC\0"[fmt_kind()]~"\0\0\0ZCC"[fmt_kind()]
+R7 an edition is read without its closing quote~test TESTS="file keys_gq"~~src/file/root.c~ && v[k] == '"') memcpy~) memcpy
+R8 every server is sent clippy's initializationOptions~test TESTS=lsp~~src/lsp/lsp.c~	if (s->def->roots == ra_roots) str_lit(~	if (!s->def->lean) str_lit(
+R9 edition.workspace = false read as inheriting~test TESTS="file keys_gq"~~src/file/root.c~word(word(word(q, z, ".workspace"), z, "="), z, "true")~word(word(q, z, ".workspace"), z, "=")
+R10 the flake is looked for beside the nearest Cargo.toml's parent walk's last folder, not the root~test TESTS="file keys_gq lsp"~~src/file/root.c~snprintf(p, sizeof p, "%s/flake.nix", root);~snprintf(p, sizeof p, "%s/flake.nix", d);
