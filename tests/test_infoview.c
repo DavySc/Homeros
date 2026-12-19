@@ -316,7 +316,7 @@ int main(int argc, char **argv)
 	snprintf(s, sizeof s, "%s/dist/index.css", root); put_file(s, "body{}");
 	snprintf(s, sizeof s, "%s/dist/index.production.min.js", root); put_file(s, "export {}");
 	snprintf(s, sizeof s, "%s/secret", dir); put_file(s, "secret");
-	snprintf(s, sizeof s, "%s/lean-toolchain", dir); put_file(s, "leanprover/lean4:v4.35.0\n");
+	snprintf(s, sizeof s, "%s/lean-toolchain", dir); put_file(s, "leanprover/lean4:v4.37.0\n");
 	snprintf(path, sizeof path, "%s/A.lean", dir);
 	put_file(path, "theorem t : True := by\n  trivial\n");
 	snprintf(cpath, sizeof cpath, "%s/b.c", dir);
