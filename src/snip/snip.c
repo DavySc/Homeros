@@ -1266,3 +1266,24 @@ int snip_key(Editor *e, int k, int pending)
 	}
 	return key(e, k, pending);
 }
+
+/* \\ in a Lean file: how to type each symbol the text at the cursor
+   starts with, as VS Code's hover over it says (AbbreviationHoverProvider:
+   findSymbolsIn, collectAllAbbreviations; not its "can be auto-closed
+   with" line), in lean.nvim's float */
+void snip_lookup(Editor *e)
+{
+	char w[KMAX], s[1024];   /* the longest text is 197 bytes (each symbol tried) */
+	const char *const (*ab)[2] = kinds[0].ab;
+	size_t n = text_read(e->buf->text, cursor(e), w, sizeof w), k = 0;
+	for (int i = 0, j; i < kinds[0].n; i++) {
+		size_t l = strlen(ab[i][1]);
+		if (l > n || memcmp(ab[i][1], w, l)) continue;
+		for (j = 0; strcmp(ab[j][1], ab[i][1]); j++) ;
+		if (j < i) continue;   /* said at its first abbreviation */
+		k += (size_t)snprintf(s + k, sizeof s - k, "%sType %s using", k ? "\n\n" : "", ab[i][1]);
+		for (; j < kinds[0].n; j++)
+			if (!strcmp(ab[j][1], ab[i][1])) k += (size_t)snprintf(s + k, sizeof s - k, "%s\\%s", j > i ? " or " : " ", ab[j][0]);
+	}
+	if (k) core_float(e, s, k, 0, NULL);
+}

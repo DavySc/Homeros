@@ -1,0 +1,6 @@
+mine: \r restarts nothing (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/keys/keys.c~			else if (m[1] == 'r') lsp_restart(e->buf->lsp);~			else if (m[1] == 'r') ;
+mine: \i and \r swapped~test TESTS=snip_abbrev~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'r') lsp_goals_toggle(e);
+mine: \\ looks at the line's start, not the cursor~test TESTS=snip_abbrev~~src/snip/snip.c~text_read(e->buf->text, cursor(e), w, sizeof w)~text_read(e->buf->text, core_line_start(e, e->win->line), w, sizeof w)
+mine: \\ lists the abbreviations before a symbol's first too~test TESTS=snip_abbrev~~src/snip/snip.c~		for (; j < kinds[0].n; j++)~		for (j = i + 1; j < kinds[0].n; j++)
+mine: \\ in a Lean file does nothing (flow)~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else snip_lookup(e);~			else (void)0;
+mine: \\ as a markdown float~test TESTS=snip_abbrev~~src/snip/snip.c~core_float(e, s, k, 0, NULL)~core_float(e, s, k, 1, NULL)

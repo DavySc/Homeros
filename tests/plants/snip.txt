@@ -169,3 +169,12 @@ snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=sn
 snip: a BQN one ends only on Esc (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~(q && q->lmap && (k < ~(q && q->lmap && 0 && (k < 
 snip: BQN's Tab is taken as Lean's convert key, not typed (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
 snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/snip.c~bqn_buf(b) ?~ext(b, ".bqn") ?
+# lean.nvim's local leader keys (keys.c's maps, snip_lookup)
+snip: \r restarts nothing~test TESTS=snip_abbrev~~src/keys/keys.c~			else if (m[1] == 'r') lsp_restart(e->buf->lsp);~			else if (m[1] == 'r') ;
+snip: the local leader keys in every file~test TESTS=snip_abbrev~~src/keys/keys.c~ && (*m != '\\' || is_ft(".lean"))~
+snip: \\ names only the first symbol there~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;~		if (j < i || k) continue;
+snip: \\ names a symbol again at each abbreviation~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;   /* said at its first abbreviation */¶~
+snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " : " "~j > i ? " or " : " or "
+snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
+snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
+snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
