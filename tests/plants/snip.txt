@@ -35,7 +35,7 @@ snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (s
 snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
 snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
 snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
-snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~end, d, strlen(d), a ? a : ATTR_DIM~end, d, 0, a ? a : ATTR_DIM
+snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), a ? a : ATTR_DIM~c + 1, end, d, 0, a ? a : ATTR_DIM
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
 snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
 snip: SPC i s not in Visual mode~test TESTS=keys_map~~src/keys/keys.c~(e->mode != MODE_NORMAL || !normal_mappable(0))~(e->mode != MODE_NORMAL || e->ks.visual || !normal_mappable(0))

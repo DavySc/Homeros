@@ -21,6 +21,19 @@ see 2 │ 3 │ 9
 see (2 rows)
 see ✓ Query executed successfully · 2 rows
 see pg / postgres
+# the connections picker (the Connect design, Davy 2026-12-18): the server
+# just logged in to under Recent, with its version and the time since; Tab
+# lists its databases in place; :Use db moves the buffer to one of them
+keys :Connect<CR>
+see Recent
+see PostgreSQL 1
+see just now
+keys <Tab>
+see pg/postgres
+keys <Esc><Esc>:Use template1<CR>
+see q.sql  pg/template1 
+keys :Use postgres<CR>
+see q.sql  pg/postgres 
 # into the results, which cannot be changed; SPC r closes and opens them
 keys <C-w>jx
 see E21

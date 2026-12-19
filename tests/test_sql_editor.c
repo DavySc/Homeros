@@ -19,6 +19,7 @@
 #endif
 #include "check.h"
 #include "core.h"
+#include "file.h"
 #include "keys.h"
 #include "loop.h"
 #include "lsp.h"
@@ -104,9 +105,9 @@ static void hcat(void *ctx, const char *schema, const char *table, const char *c
 
 /* the catalog of the current buffer's connection once read (3 s at most): its columns, hcat's in o */
 /* the screen's text after a redraw, each row's cells' bytes */
+static Grid g;
 static const char *screen(void)
 {
-	static Grid g;
 	static char t[1 << 14];
 	size_t n = 0;
 	CHECK(!grid_resize(&g, 24, 100));
@@ -115,13 +116,74 @@ static const char *screen(void)
 	return t[n] = 0, t;
 }
 
+/* the picker's item name: its face, its detail into *d; -3 none */
+static int item(const char *name, const char **d)
+{
+	const char *n;
+	int f;
+	for (int i = 0; (n = sql_pick(&e, i, d, &f)); i++) if (!strcmp(n, name)) return f;
+	return -3;
+}
+
+/* the face of the first cell s is drawn from, after a redraw; -1 not drawn */
+static int face_of(const char *s)
+{
+	screen();
+	for (int i = 0, n = g.rows * g.cols; i < n; i++) {
+		size_t k = 0;
+		for (int j = i; j < n && s[k] && g.c[j].len && !memcmp(g.c[j].ch, s + k, g.c[j].len); j++) k += g.c[j].len;
+		if (!s[k]) return g.c[i].face;
+	}
+	return -1;
+}
+
+/* the row of the screen's last box corner, after a redraw */
+static int bottom(void)
+{
+	int r = -1;
+	screen();
+	for (int i = 0; i < g.rows * g.cols; i++) if (g.c[i].len == 3 && !memcmp(g.c[i].ch, "\xe2\x95\xb0", 3)) r = i / g.cols;
+	return r;
+}
+
+/* the picker's "N more (Tab)" under server's databases: N, -1 none */
+static int more(const char *server)
+{
+	const char *n, *d, *last = "";
+	int f, m = -1;
+	for (int i = 0; (n = sql_pick(&e, i, &d, &f)); i++)
+		if (f != -1) last = n;
+		else if (!strncmp(last, server, strlen(server)) && last[strlen(server)] == '/' && sscanf(n + strspn(n, " "), "\xe2\x94\x94 %d more (Tab)", &m) == 1) return m;
+	return -1;
+}
+
+/* the items an empty prompt shows: all but those for Tab or a prompt */
+static int shown(void)
+{
+	const char *d;
+	int f, n = 0;
+	for (int i = 0; sql_pick(&e, i, &d, &f); i++) n += f != -2;
+	return n;
+}
+
+/* the picker's count, shown/all, as drawn */
+static const char *count(void)
+{
+	static char c[32];
+	const char *s = strstr(screen(), " Connections ");
+	for (s = s ? strchr(s, '/') : NULL; s && s[-1] >= '0' && s[-1] <= '9';) s--;
+	snprintf(c, sizeof c, "%.*s", s ? (int)strcspn(s, " ") : 0, s ? s : "");
+	return c;
+}
+
 /* the connections picker's items, each followed by a space */
 static const char *picked(void)
 {
 	static char t[4096];
-	const char *n;
+	const char *n, *d;
+	int f;
 	*t = 0;
-	for (int i = 0; (n = sql_pick(&e, i)) && strlen(t) + strlen(n) + 2 < sizeof t; i++) strcat(strcat(t, n), " ");
+	for (int i = 0; (n = sql_pick(&e, i, &d, &f)) && strlen(t) + strlen(n) + 2 < sizeof t; i++) if (f != -1) strcat(strcat(t, n), " ");   /* not a heading */
 	return t;
 }
 
@@ -167,6 +229,7 @@ int main(void)
 	CHECK(!mkdir("ms/deep", 0700) && !mkdir("msx", 0700) && !mkdir("a b", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
 	setenv("HOME", dir, 1), setenv("USERPROFILE", dir, 1);   /* ~ (Windows: USERPROFILE) */
+	setenv("XDG_STATE_HOME", dir, 1);   /* the picker's recent servers */
 	snprintf(conf, sizeof conf, "%s/homeros/sql", dir);
 	/* no connections file, then one that others can read with a password in it */
 	put("ms/a.sql", "select 1 as one\ngo\nprint 'between'\ngo 2\nselect 2 as two\n", 0600);
@@ -177,11 +240,11 @@ int main(void)
 	   space; Postgres's port by default */
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\n"
 		"dir %s/ms/deep pg\ndir ~/ms ms\ndir %s/pg pg\ndir  %s/a b   ms \n"
-		"bad mssql 127.0.0.1:99999 sa master pass=x\nletters mssql 127.0.0.1:1433x sa master pass=x\nnopass mssql 127.0.0.1 sa master\nv6 mssql [::1]:1433 sa master pass=x\n"
+		"bad mssql 127.0.0.1:99999 sa master pass=x\nletters mssql 127.0.0.1:1433x sa master pass=x\nnopass mssql 127.0.0.1 sa master trust\nnopw mssql 127.0.0.1 sa master\nv6 mssql [::1]:1433 sa master pass=x\n"
 		"cs mssql 127.0.0.1 sa hcs trust pass=%s\nlim pg 127.0.0.1 hlim postgres trust pass=%s\nnohost mssql nohost.invalid sa master pass=x\n"
 		"sp mssql 127.0.0.1 hsp master trust pass=Ho meros 1 x\r\nbypass=x mssql 127.0.0.1 hpw master trust\tpass=Ho pass=1  \n"
-		"notrust mssql 127.0.0.1 sa master pass=%s\nbadpw mssql 127.0.0.1 sa master trust pass=x\n"
-		"srv mssql 127.0.0.1 sa - trust pass=%s\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, pg, sa);
+		"notrust mssql 127.0.0.1 sa master pass=%s\nnt mssql 127.0.0.1 sa - pass=%s\nnopa mssql 127.0.0.1 sa master trust\nbadpw mssql 127.0.0.1 sa master trust pass=x\n"
+		"# group  Production \nsrv mssql 127.0.0.1 sa - trust color=red pass=%s\npink mssql 127.0.0.1 sa master color=pink pass=x\npgs pg 127.0.0.1 postgres - trust pass=%s\nsrvx mssql nohost.invalid sa - pass=x\n#old mssql 10.0.0.1 sa master pass=x\nhalf mssql 127.0.0.1 sa\npgms mssql 127.0.0.1 sa - trust pass=%s\nfresh mssql 127.0.0.1 sa tempdb trust pass=%s\n", sa, pg, dir, dir, dir, sa, pg, sa, sa, sa, pg, sa, sa);
 	put(conf, f, 0644);
 #ifndef _WIN32   /* there the profile is the user's (sql.c, as libpq) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it"));
@@ -488,7 +551,31 @@ int main(void)
 	CHECK(!core_edit_file(&e, "msx/n.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "no connection for this folder"));
 	/* a wrong port, no password, an IPv6 address */
 	CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_connect(&e, "letters") && strstr(e.msg, "port in 127.0.0.1:1433x"));
-	CHECK(sql_connect(&e, "nopass") && strstr(e.msg, "no pass="));
+	/* no pass=: asked for on the message line, a dot for each character,
+	   kept for this run; Esc drops the answer; a failed login forgets it */
+	CHECK(!sql_connect(&e, "nopass") && strstr(e.msg, "Password for sa on nopass (kept for this run only, never written) "));
+	typed("x");
+	CHECK(strstr(e.msg, "written) \xe2\x80\xa2") && (keys_input(&e, KEY_ESC, 0), !*e.msg) && !sql_status(&e, e.buf) && !sql_connect(&e, "nopass"));
+	typed("wr"), keys_input(&e, 0xf6, 0), typed("ng");   /* keys come as code points */
+	CHECK(strstr(e.msg, "written) \xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2") && !strstr(e.msg, "\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2") && !strstr(e.msg, "wr\xc3\xb6ng") && !strstr(e.msg, "ng"));   /* a dot a character, BS takes one */
+	keys_input(&e, KEY_BS, 0);
+	CHECK(!strstr(e.msg, "\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2"));
+	typed("x\r");
+	CHECK(!strcmp(sql_status(&e, e.buf), "nopass") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "Login failed") && !sql_connect(&e, "nopass") && strstr(e.msg, "Password for sa on nopass"));
+	typed(sa), typed("\r");
+	CHECK(!strstr(e.msg, sa) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "1 \xe2\x94\x82") && !sql_disconnect(&e));
+	CHECK(!sql_connect(&e, "nopass") && !strcmp(sql_status(&e, e.buf), "nopass"));   /* kept: not asked again */
+	/* kept under the line's name, matched whole: nopa (nopass's start) asked
+	   for; Ctrl-C drops the prompt; more than its 256 bytes typed and taken
+	   back; nopa/master's answer kept for nopa */
+	CHECK(!sql_connect(&e, "nopa/master") && strstr(e.msg, "Password for sa on nopa/master") && (keys_input(&e, KEY_CTRL_C, 0), !*e.msg) && !sql_connect(&e, "nopa/master"));
+	for (int i = 0; i < 300; i++) keys_input(&e, 'x', 0);
+	for (int i = 0; i < 300; i++) keys_input(&e, KEY_BS, 0);
+	CHECK(!strstr(e.msg, "\xe2\x80\xa2"));
+	typed(sa), typed("\r");
+	CHECK(!strcmp(sql_status(&e, e.buf), "nopa/master") && !sql_connect(&e, "nopa") && !strcmp(sql_status(&e, e.buf), "nopa"));
+	/* a typed password is not the file's: its mode no matter */
+	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "nopass") && !strcmp(sql_status(&e, e.buf), "nopass") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "1 \xe2\x94\x82") && !sql_disconnect(&e) && !chmod(conf, 0600));
 	CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)"));
 	/* pass= takes the rest of the line: a password with spaces, on a CRLF line */
 	CHECK(strstr(f5("ms/sp.sql", "if suser_id('hsp') is null create login hsp with password = 'Ho meros 1 x', check_policy = off\n"), "Completion"));
@@ -500,7 +587,7 @@ int main(void)
 	CHECK(!sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY_F5) == 1 && !strncmp(until("Completion time"), one("who", "hpw"), strlen(one("who", "hpw"))));
 	/* without trust the server's own certificate is refused */
-	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "notrust") && sql_key(&e, KEY_F5) == 1 && strstr(until("verify failed"), "certificate verify failed"));
+	CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "notrust") && sql_key(&e, KEY_F5) == 1 && strstr(until("add trust"), "certificate verify failed") && strstr(until("add trust"), "add trust to its line"));
 	/* SPC r from the results: closed, the cursor back in the query */
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	core_win_goto(&e, 'w', 2);
@@ -601,9 +688,9 @@ int main(void)
 	typed("gd");   /* the language server's, as before */
 	CHECK(strstr(e.msg, "textDocument/definition"));
 	/* F5 on a server that cannot be opened says why */
-	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("nohost.invalid"), "nohost.invalid"));
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("Check the host"), "nohost.invalid") && strstr(until("Check the host"), "Check the host on its line"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));
-	CHECK(!sql_connect(&e, "badpw") && sql_key(&e, KEY_F5) == 1 && strstr(until("Login failed"), "Login failed"));
+	CHECK(!sql_connect(&e, "badpw") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "Login failed"));
 	CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with errors", 31));
 	/* the catalog (completion's): read when a session on the connection
 	   logs in, on a connection of its own, closed once read; the columns
@@ -767,13 +854,61 @@ int main(void)
 	CHECK(!sql_connect(&e, "pgms") && (typed("j"), 1));
 	for (int i = 0; i < 300 && !strstr(picked(), "pgms/master"); i++) loop_once(10);
 	CHECK(strstr(picked(), " pgms/master ") && strstr(picked(), " pg/postgres ") && !strstr(picked(), " pg/master"));
-	CHECK(!sql_connect(&e, "srvx"));   /* a server that cannot be reached: its error, no picker */
+	CHECK(!sql_connect(&e, "srvx"));   /* a server that cannot be reached: the picker again, its error and the fix (the Connect design) */
 	for (int i = 0; i < 500 && !strstr(e.msg, "srvx: "); i++) loop_once(10);
-	CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && !strstr(screen(), " Connections "));
+	CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && strstr(e.msg, "Check the host on its line") && strstr(screen(), " Connections ") && strstr(screen(), "Check the host") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
+	CHECK(!sql_connect(&e, "nt"));
+	for (int i = 0; i < 500 && !strstr(e.msg, "nt: "); i++) loop_once(10);
+	CHECK(strstr(e.msg, "certificate verify failed") && strstr(e.msg, "add trust to its line") && strstr(screen(), " Connections ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	put("pg/cn.sql", "select current_database() as d\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/cn.sql", 0) && !sql_connect(&e, "pgs") && (typed("j"), 1));
 	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
 	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 postgres\n") && !sql_disconnect(&e));
+	/* a :Connect since drops the picker's reopening: none over a password prompt (whose keys never reach sql_key) */
+	CHECK(!sql_connect(&e, "pgs") && !sql_connect(&e, "nopw") && strstr(e.msg, "Password for sa on nopw"));
+	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
+	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(screen(), " Connections ") && strstr(e.msg, "Password for sa on nopw") && (keys_input(&e, KEY_ESC, 0), !*e.msg));
+	/* the Connect design (Davy, 2026-12-18): the five servers logged in to
+	   last first, with the time since, each once, then the file's lines
+	   under a heading of their own; a # group heading over its lines; a
+	   line's color= its dot; host, kind, version (the login's, kept in the
+	   state file) or a password asked; three databases, the rest for Tab
+	   or a prompt */
+	const char *d;
+	char rc[6][64], sr[4096];
+	int dot;
+	CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_MODE_REPLACE_FG && item("nopw", &d) == FACE_NONE);
+	CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && strchr(strstr(d, "PostgreSQL 1"), '.') && item("nopw", &d) >= 0 && strstr(d, "SQL Server  password needed") && item("nopass", &d) >= 0 && !strstr(d, "needed"));
+	CHECK(item("srv", &d) >= 0 && strstr(d, "SQL Server 16.") && !strncmp(sql_pick(&e, 0, &d, NULL), "Recent", 6) && !strcmp(sql_pick(&e, 1, &d, NULL), "pgs") && strstr(d, "just now"));
+	for (int i = 0; i < 6; i++) snprintf(rc[i], sizeof rc[i], "%s", sql_pick(&e, i + 1, &d, &dot));
+	CHECK(dot == -1 && !strcmp(rc[5], "Connections"));
+	for (int i = 0; i < 5; i++) for (int j = 0; j < i; j++) CHECK(strcmp(rc[i], rc[j]));
+	file_stdpath(sr, sizeof sr, 1, "/sql-recent");   /* the state folder: homeros-data on Windows */
+	FILE *sf = fopen(sr, "r");
+	CHECK(sf && fgets(sr, sizeof sr, sf) && strstr(sr, "\tpgs\t1") && !fclose(sf));
+	CHECK(item("srv/master", &d) == FACE_NONE && item("srv/tempdb", &d) == -2 && more("srv") > 0 && !sql_connect(&e, "") && strstr(screen(), "  just now") && atoi(count()) == shown()
+		&& bottom() > 20   /* one box, no preview: its rows the list's */
+		&& (typed("srv/temp"), strstr(screen(), "srv/tempdb")) && !strstr(screen(), "Recent") && !strstr(screen(), "more (Tab)"));   /* a prompt: every database, no heading */
+	typed("\x17\x17\x17");   /* the prompt empty again: the cursor on Recent's first, not its heading; Tab on the second, srv: its databases all, the cursor kept */
+	snprintf(sr, sizeof sr, "%s", count());
+	CHECK(*sr && (keys_input(&e, 14, 0), typed("\t"), strcmp(count(), sr)) && item("srv/tempdb", &d) == FACE_NONE && more("srv") < 0 && (typed("\r"), !strcmp(sql_status(&e, e.buf), "srv")) && !strstr(screen(), " Connections "));
+	CHECK(!sql_connect(&e, "") && (typed("\r"), !strcmp(sql_status(&e, e.buf), "pgs")));
+	CHECK(!sql_connect(&e, "") && (typed("\x0e\x0e\x0e\x0e\x0e\r"), !strcmp(sql_status(&e, e.buf), "ms")));   /* down Recent's five, over the Connections heading to its ms (a heading picked: no connection) */
+	CHECK(!sql_connect(&e, "lim") && item("lim/postgres", &d) == -3 && !sql_connect(&e, "") && (typed("lim\t"), !strstr(screen(), "lim/postgres")));   /* :Connect dropped its list: Tab reads it again, the picker as it was */
+	for (int i = 0; i < 300 && !strstr(screen(), "lim/postgres"); i++) loop_once(10);
+	CHECK(strstr(screen(), "lim/postgres") && strstr(screen(), "> lim ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "lim") && sql_expand(&e, "nosuch") < 0 && (*e.msg = 0, sql_expand(&e, "Edit connections") < 0) && !*e.msg);   /* Tab on Edit, Save, Use: nothing */
+	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
+	/* color=: the status line's connection on that colour's pill; :Use db
+	   another database of the server; :Use alone lists them, read first
+	   if need be */
+	CHECK(!sql_connect(&e, "srv/hcs") && sql_face(&e, e.buf, &dot) == FACE_MODE_REPLACE && dot == FACE_MODE_REPLACE_FG && face_of(" srv/hcs ") != FACE_MODE_REPLACE && face_of("srv/hcs") == FACE_MODE_REPLACE);
+	CHECK(!sql_connect(&e, "pgs") && sql_face(&e, e.buf, &dot) == FACE_NONE && dot == FACE_NONE && face_of(" pgs ") == FACE_STATUS_LINE);
+	CHECK(!sql_connect(&e, "srv") && (keys_input(&e, ':', 0), typed("Use tempdb\r"), !strcmp(sql_status(&e, e.buf), "srv/tempdb")));
+	CHECK((keys_input(&e, ':', 0), typed("Use\r"), strstr(screen(), " srv ")) && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "srv/msdb")));
+	CHECK(!sql_connect(&e, "fresh") && !sql_use(&e, "") && strstr(e.msg, "its databases come in a list"));
+	for (int i = 0; i < 300 && !strstr(screen(), "msdb"); i++) loop_once(10);
+	CHECK(strstr(screen(), "\xe2\x94\x80 fresh \xe2\x94\x80") && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "fresh/msdb")));
+	CHECK(!core_edit_file(&e, "nc.sql", 0) && sql_use(&e, "x") && strstr(e.msg, ":Connect one first"));
 	/* F5 asks for an undeclared @variable on the command line, the file's
 	   own DECLARE as its default; Enter runs; the value is kept, before
 	   each batch that needs it, on its first line */
@@ -982,33 +1117,33 @@ int main(void)
 	   it, and a picked host/db keeps the word */
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1,1433"));   /* off Windows the error comes at once */
 	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
-	CHECK(strstr(e.msg, "sql: 127.0.0.1,1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && strstr(picked(), " 127.0.0.1,1433 "));
+	CHECK(strstr(e.msg, "sql: 127.0.0.1,1433: ") && strstr(e.msg, "Windows login") && strstr(screen(), " Connections ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && strstr(picked(), " 127.0.0.1,1433 "));
 	CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/my db") && strstr(e.msg, "sql: 127.0.0.1/my db (127.0.0.1, trust)") && sql_key(&e, KEY_F5) == 1 && strstr(until("Windows login"), "Windows login"));
 	CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1)"));   /* the word kept per host */
 	/* a host typed again with the word takes it (a self-signed server
 	   refused, then trusted); the word after a line's name gives it nothing
 	   (PR 207's second review) */
-	CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1, trust)"));
+	CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && strstr(screen(), " Connections ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1, trust)"));
 	CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1)"));
 	/* no connections file: the picker lists the hosts taken, without a word on the file */
 	snprintf(f, sizeof f, "%.4000s.off", conf);
 	*e.msg = 0;
-	CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf));
+	CHECK(!rename(conf, f) && sql_pick(&e, 0, NULL, NULL) && !strstr(e.msg, "no connections file") && !rename(f, conf));
 	/* host\INSTANCE asks the host's SQL Browser for the port (none listens
 	   here); a port given is used without asking; no name, or PostgreSQL,
 	   refused */
 	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE"));
 	for (int i = 0; i < 300 && !strstr(e.msg, "Browser"); i++) loop_once(10);
-	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE"));
+	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));   /* in the picker again */
 	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE,1433"));
 	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
-	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login"));
+	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\"));
 	/* a server whose line goes is no host; a line naming a host lists it once */
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\npi pg 127.0.0.1\\I postgres - trust pass=x\n", sa, sa);
 	put(conf, f, 0600);
 	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
-	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(picked(), " 127.0.0.1,1433 "));
+	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") < strstr(picked(), " Save "));   /* the hosts after the lines, before their Save, Recent or not */
 	/* server management in the editor (Davy, 2026-12-06): after the
 	   connections, Save for each host no line names, Use for a connection
 	   :Connect set that the folder's is not, then Edit; each opens the file,
@@ -1016,10 +1151,10 @@ int main(void)
 	CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connection ") && !strstr(picked(), "Save 127.0.0.1 ")
 		&& strstr(picked(), " Use 127.0.0.1\\NOPE,1433 for ") && !strcmp(picked() + strlen(picked()) - 17, "Edit connections "));
 	char use[600] = "";
-	for (int i = 0; sql_pick(&e, i); i++) if (!strncmp(sql_pick(&e, i), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i));
-	CHECK(strstr(use, " for ") && !strcmp(use + strlen(use) - 2, "ms"));   /* the buffer's folder */
+	for (int i = 0; sql_pick(&e, i, NULL, NULL); i++) if (!strncmp(sql_pick(&e, i, NULL, NULL), "Use ", 4)) snprintf(use, sizeof use, "%s", sql_pick(&e, i, NULL, NULL));
+	CHECK(!strcmp(use, "Use 127.0.0.1\\NOPE,1433 for this folder"));   /* its path at Enter: the buffer's (the Connect design's words) */
 	CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ")   /* a database is a connection the folder can use */
-		&& !sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433"));   /* a dir line's name is its last word */
+		&& !sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));   /* a dir line's name is its last word; its error at once, in the picker */
 #ifndef _WIN32
 	Buf *was = e.buf;   /* a file in the root folder: no folder to name */
 	CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && strstr(picked(), " Save ") && !strstr(picked(), " Use ") && !core_buf_goto(&e, was->nr));
@@ -1037,13 +1172,21 @@ int main(void)
 #ifndef _WIN32
 	CHECK(!(fs.st_mode & 077));
 #endif
-	CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 && !memcmp(lt, "dir ", 4));
+	size_t cd = strlen(cn->full);
+	while (cn->full[cd - 1] != '/' && cn->full[cd - 1] != '\\') cd--;   /* Windows's folders end in either */
+	snprintf(use + 300, 300, "dir %.*s 127.0.0.1\\NOPE,1433", (int)cd - 1, cn->full);   /* the buffer's folder, its name */
+	CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use + 300) && !memcmp(lt, use + 300, ln));
 	CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use "));
 	/* Edit opens the file as it is, made owner-only; with no file or folder
 	   it makes them, the format as comments */
 #ifndef _WIN32
 	CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !stat(conf, &fs) && !(fs.st_mode & 077));
 #endif
+	/* its passwords drawn as dots, three at most, the cursor's line as typed (Neovim's concealcursor "") */
+	CHECK(!sql_connect(&e, "Edit connections") && strstr(screen(), "pass=\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2 ") && strstr(screen(), "pass=\xe2\x80\xa2 ") && !strstr(screen(), "pass=Ho") && !strstr(screen(), "pass=x"));
+	CHECK(!mkdir("cc", 0700) && !mkdir("cc/homeros", 0700));   /* any file named so; the first pass= after a blank */
+	put("cc/homeros/sql", "# c\nbypass=x mssql h u - pass=secret 1\nk mssql h u - pass=ab\n", 0600);
+	CHECK(!core_edit_file(&e, "cc/homeros/sql", 0) && strstr(screen(), "bypass=x mssql h u - pass=\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2 ") && strstr(screen(), "pass=\xe2\x80\xa2\xe2\x80\xa2 ") && !strstr(screen(), "secret"));
 	snprintf(f, sizeof f, "%s/homeros.off", dir);
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
 	cf = fopen(conf, "r");
