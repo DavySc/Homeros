@@ -3,7 +3,7 @@
 # nixpkgs' own cross build of it does not build (its mingw headers fail to
 # configure, 2026-11-23).  Only the libraries: no apps, tests, docs,
 # engines or loadable modules; no assembly, so zig's assembler is not asked.
-{ pkgs ? import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {} }:
+{ pkgs ? import ../../nixpkgs.nix }:
 pkgs.stdenvNoCC.mkDerivation {
   name = "openssl-${pkgs.openssl.version}-x86_64-windows-gnu";
   src = pkgs.openssl.src;

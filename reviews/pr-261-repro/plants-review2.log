@@ -1,0 +1,8 @@
+caught        review2: the two refusals' messages swapped   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:218: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        review2: a Zig buffer is offered no SPC m maps   (make test TESTS="keys_map tools_cmake"): tests/test_keys_map.c:307: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, z ? " SPC \xc2\xbb +Zig " : " SPC \xc2\xbb +C/C++ ")) failed
+caught        review2: the closing quote is not stepped over, so no test with a quoted name is found   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    review2: a name with \\, which zig reads as the one backslash passed on, is refused   (make test TESTS=tools_cmake passed)
+caught        review2: the cursor on a test of one line finds no test   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        review2: an escaped quote in a name is refused   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+caught        review2: a project's SPC m r runs zig build, not zig build run, after its build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:137: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    review2: a line that starts with test and has no { opens a test   (make test TESTS=tools_cmake passed)

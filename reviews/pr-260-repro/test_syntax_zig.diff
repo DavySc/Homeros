@@ -1,0 +1,45 @@
+diff --git a/tests/test_syntax_zig.c b/tests/test_syntax_zig.c
+index 793443d9..d5955764 100644
+--- a/tests/test_syntax_zig.c
++++ b/tests/test_syntax_zig.c
+@@ -132,6 +132,7 @@ static void releases(void)
+ 	static const struct { const char *zig; int r; } c[] = {
+ 		{ NULL, -3 }, { "echo 0.14.1", -3 }, { "echo 0.18.0", -3 }, { "sleep 2; echo 0.17.1", -3 },
+ 		{ "[ -e \"$0.asked\" ] && exec echo 0.17.1; touch \"$0.asked\"; sleep 2", -1 },   /* slow once (a cold disk): asked again */
++		{ "[ -e \"$0.asked2\" ] && exec echo 0.16.0; touch \"$0.asked2\"; sleep 2", 0 },   /* slow once, then another release than the colours' */
+ 		{ "echo 0.15.2", 0 }, { "echo 0.16.0", 0 }, { "echo 0.17.1", -1 },
+ 	};
+ 	char bin[96], z[128];
+@@ -149,10 +150,23 @@ static void releases(void)
+ 		if (!p) {
+ 			setenv("PATH", bin, 1);
+ 			Text *t = text_new("const a = a ** 2;\n", 18);
++			if (i == 5 && getenv("ZSRC")) {
++				FILE *zf = fopen(getenv("ZSRC"), "r");
++				static char zb[1 << 22];
++				size_t zn = fread(zb, 1, sizeof zb, zf);
++				fclose(zf);
++				text_free(t);
++				t = text_new(zb, zn);
++			}
+ 			Syntax *s = syntax_open("x.zig", t);
+ 			const char *res;
+ 			size_t rn;
+-			_exit(syntax_zig_fmt(s, &res, &rn) + 8);
++			int r = syntax_zig_fmt(s, &res, &rn);
++			fprintf(stderr, "case %zu: %d\n", i, r);
++			if (i == 5 && !r && getenv("ZOUT")) { FILE *of = fopen(getenv("ZOUT"), "w"); fwrite(res, 1, rn, of); fclose(of); }
++			syntax_free(s);
++			text_free(t);
++			_exit(r + 8);
+ 		}
+ 		int st;
+ 		CHECK(waitpid(p, &st, 0) == p && WIFEXITED(st));
+@@ -175,6 +189,7 @@ int main(void)
+ 	add_dir("json");
+ 	CHECK(mkdtemp(dir));
+ 	releases();
++	if (getenv("ZSRC")) return 0;
+ 	char cmd[1 << 14], path[512];
+ 	int n = snprintf(cmd, sizeof cmd, "nvim --headless --clean -l tests/test_syntax.lua %s/out %s", dir, dir);
+ 	for (int i = 0; i < nf; i++) {

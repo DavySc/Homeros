@@ -204,6 +204,27 @@ is not a relation, so K on one says so; a `#temp` table is `sp_help`'s
 only in tempdb. Enter on such an error stays: its place is in K's query or
 in `sp_help`, not in yours. Elsewhere K stays the language server's hover.
 
+gd (and CTRL-]) on a procedure, function or view (the same name as K's)
+opens its definition from the server in a `.sql` buffer of its own, as
+SSMS's Modify: on the query's own connection and database, named for the
+object (`dbo.[My proc]` is `dbo.My proc.sql`) beside the query, not yet
+written. The new buffer has a session of its own, which starts in the
+line's database with the server's search path, so the text names where it
+came from: SQL Server's (`object_definition`) starts `USE [db]` and `GO`
+with the database the query's session was in (SSMS's Modify writes the
+same) and gets `CREATE OR ALTER` for its `CREATE`, so F5 in it applies an
+edit there; PostgreSQL's `pg_get_functiondef` names the schema and is
+`CREATE OR REPLACE` already, and a view gets `CREATE OR REPLACE VIEW
+schema.name AS` before `pg_get_viewdef`; both start with a
+`set_config('search_path', …)` of the query's session's path, since a
+view's (or a `BEGIN ATOMIC`) body names its tables as that session saw
+them (`SET` cannot give back an empty path; F5 shows its one row). The buffer is checked in the
+query's dialect, whatever its folder's connection. A buffer or file of
+that name already there is opened as it is, not replaced. A name the
+server has no text for (a table, an overloaded PostgreSQL function, an
+encrypted procedure, a materialized view) says so; the results are left
+as they were, and Enter on an error in them still goes to the query.
+
 An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
 ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
 status line, and `:Connect` (and the picker), `:Disconnect` and quitting

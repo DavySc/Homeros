@@ -1,0 +1,109 @@
+ok test_bqn 2 s
+ok test_bqn_keys 3 s
+ok test_bqn_pipe 2 s
+ok test_core_conceal 1 s
+ok test_core_contract 2 s
+ok test_core_diag 3 s
+ok test_core_fold 4 s
+FAIL test_core_markdown 7 s: test_core_markdown: 1348 render-markdown screens: 342 differ (29 known, not compared)
+ok test_core_screens 2 s
+ok test_core_search 2 s
+ok test_core_signs 2 s
+ok test_core_status 1 s
+ok test_core_undo 1 s
+ok test_core_visual 2 s
+ok test_date 1 s
+ok test_debug_conv 4 s
+ok test_debug_eval 2 s
+ok test_debug_front 3 s
+ok test_debug_pdb 1 s
+ok test_debug_queue 2 s
+ok test_debug_rdi 0 s
+ok test_debug_session 15 s
+
+real	1m1.412s
+user	0m35.051s
+sys	0m7.100s
+ok test_debug_unwind 1 s
+ok test_debug_x64 0 s
+ok test_file 1 s
+ok test_file_core 3 s
+ok test_file_eol 2 s
+ok test_file_journal 6 s
+ok test_file_save 1 s
+ok test_file_win 0 s
+ok test_fold 1 s
+ok test_font 4 s
+ok test_frames_main 1 s
+ok test_git 127 s
+ok test_git_signs 44 s
+ok test_git_win 1 s
+ok test_grid 0 s
+ok test_grid_diff 6 s
+ok test_image 25 s
+ok test_infoview 25 s
+ok test_infoview_win 1 s
+ok test_json 2 s
+ok test_keys_clip 7 s
+FAIL test_keys_ex 353 s: 837 v?b.r?2|d.: line 1 col 0 [search hit TOP, continuing at BOTTOM], Neovim 1 0 E486 (text differs) (hlsearch differs)
+ok test_keys_flash 1 s
+ok test_keys_gq 8 s
+ok test_keys_map 5 s
+ok test_keys_regex 1 s
+ok test_kitten 27 s
+ok test_kitten_win 1 s
+ok test_loop 33 s
+ok test_loop_win 1 s
+ok test_lsp 48 s
+ok test_lsp_locs 211 s
+ok test_org 6 s
+ok test_racket 10 s
+FAIL test_shada 1 s: tests/test_shada.c:116: CHECK(x && *x) failed
+ok test_shada_win 0 s
+ok test_snip 11 s
+ok test_snip_abbrev 6 s
+FAIL test_snip_sql 0 s: 
+FAIL test_sql 1 s: 
+FAIL test_sql_editor 2 s: 
+ok test_sql_plan 1 s
+ok test_sql_run 0 s
+ok test_sql_vars 1 s
+ok test_sql_wake 2 s
+ok test_sqlfmt 1 s
+ok test_sqlfmt_dialect 0 s
+ok test_sqlfmt_lsp 4 s
+ok test_str 0 s
+FAIL test_syntax 5 s: tests/test_syntax.c:740: CHECK(!strcmp(ft ? ft : "-", want)) failed
+ok test_syntax_bqn 30 s
+ok test_syntax_lean 2 s
+ok test_syntax_md 1 s
+ok test_syntax_org 2 s
+ok test_syntax_zig 26 s
+ok test_text 0 s
+ok test_text_rope 11 s
+ok test_tools_cmake 22 s
+ok test_tools_dash 1 s
+ok test_tools_make 1 s
+ok test_tools_match 1 s
+ok test_tools_oil 4 s
+FAIL test_tools_oilbuf 1 s: tests/test_tools_oilbuf.c:86: CHECK(!strcmp(e.buf->path, url) && core_lines(&e) == 4 && !core_modified(e.buf)) failed
+FAIL test_tools_pick 1 s: 
+ok test_tools_term 10 s
+ok test_tools_win 0 s
+ok test_tsql 11 s
+ok test_tty_input 17 s
+ok test_tty_render 3 s
+ok test_undo 1 s
+ok test_undo_file 5 s
+ok test_undo_span 1 s
+ok test_undo_win 1 s
+ok test_uni 1 s
+FAIL test_uni_nvim 2 s: tests/test_uni_nvim.c:180: CHECK(w1 == p[c][2] && w2 == p[c][3]) failed
+ok test_win 0 s
+ok test_win_font 1 s
+ok test_win_remote 0 s
+ok test_wl 18 s
+
+real	19m32.104s
+user	8m1.060s
+sys	2m1.333s

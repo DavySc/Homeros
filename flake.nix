@@ -25,7 +25,7 @@
       # The Makefile names /bin/bash and /usr/include/{stb,nanosvg}, which NixOS
       # lacks.  It also runs `nix build` itself (ghostty, zig, grammars), so the
       # editor cannot be a sandboxed derivation: build it in the checkout.  Those
-      # .nix files fetch nixpkgs-unstable as it is on the day, not this lock.
+      # .nix files build from nixpkgs.nix's pinned revision, not this lock.
       homeros-make = pkgs.writeShellScriptBin "homeros-make" ''
         exec make SHELL=${pkgs.bash}/bin/bash STB=${stb} NSVG=${pkgs.nanosvg}/include/nanosvg "$@"
       '';
@@ -38,6 +38,8 @@
           homeros-make
           clang-tools # clangd and clang-format, which C and C++ files start
           cbqn # BQN, which F5 in a .bqn file runs (FEATURES.md F5.7)
+          zig # whose release picks Zig's parser and zig fmt (F5.8)
+          zls # Zig's language server, of the same release as zig
           pkg-config
           openssl
           freetype

@@ -1,0 +1,8 @@
+plant does not apply: '\t\t\tif (typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;'
+BROKEN PLANT  keys: which-key's trail names a group by its key, not its name (test_keys_map)
+plant does not apply: '(strncmp(m, " m", 2) || fmt_kind() == 4)'
+BROKEN PLANT  keys: SPC m a not mapped in a C file
+plant does not apply: '(strncmp(m, " m", 2) || fmt_kind() == 4)'
+BROKEN PLANT  keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)
+plant does not apply: '"\\"workspace\\":{\\"semanticTokens\\":{\\"refreshSupport\\":true},'
+BROKEN PLANT  lsp: tokens: no refreshSupport offered

@@ -140,6 +140,10 @@ int main(void)
 	e.msg[0] = 0;
 	feed(&e, ":Watch x\r");   /* its :Watch: Watch 1 shown below, the cursor staying, nothing said */
 	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
+	feed(&e, ":Break\r");   /* its :Break if {expression} */
+	CHECK(strstr(e.msg, ":Break if"));
+	feed(&e, ":Breakx\r");   /* no command of the debugger's */
+	CHECK(!strstr(e.msg, ":Break if"));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect 127.0.0.1:1\r");
 	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */
@@ -299,6 +303,18 @@ int main(void)
 	feed(&e, "u0v ");                          /* Visual: SPC i s only */
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
+	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig */
+	char *p0 = e.buf->path, cpp[] = "w.cpp", zig[] = "w.zig";
+	for (int z = 0; z < 2; z++) {
+		e.buf->path = z ? zig : cpp;
+		feed(&e, " m");
+		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, z ? " SPC \xc2\xbb +Zig " : " SPC \xc2\xbb +C/C++ "));
+		int zs = 0, cs = 0;
+		for (int r = 0; r < 22; r++) zs += row_has(&g, r, "Zig: "), cs += row_has(&g, r, "C++: ");
+		CHECK(z ? zs && !cs : cs && !zs);
+		feed(&e, "\033");
+	}
+	e.buf->path = p0;
 	static Grid small;                         /* shorter than the list: cut, no write outside */
 	CHECK(!grid_resize(&small, 6, 30));
 	small.crow = 5;                            /* under the panel: it stays */

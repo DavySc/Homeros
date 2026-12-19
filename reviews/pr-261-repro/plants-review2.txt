@@ -1,0 +1,10 @@
+# Second pass (head 02c21fff): the reviewer's plants in the fix commit's code.
+review2: only a name's last escape counts, so "a\tb" is passed on~test TESTS=tools_cmake~~src/tools/cmake.c~			esc |= *b == '\\'~			esc = *b == '\\'
+review2: the two refusals' messages swapped~test TESTS=tools_cmake~~src/tools/cmake.c~at == -1 ? "zig: the cursor is in no test"~at == -2 ? "zig: the cursor is in no test"
+review2: the closing quote is not stepped over, so no test with a quoted name is found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶~
+review2: the cursor on a test of one line finds no test~test TESTS=tools_cmake~~src/tools/cmake.c~== '}' && i < cur)) continue;~== '}')) continue;
+review2: a project's SPC m r runs zig build, not zig build run, after its build~test TESTS=tools_cmake~~src/tools/cmake.c~pr ? "build run" : ""~pr ? "build" : ""
+review2: a Zig buffer is offered no SPC m maps~test TESTS="keys_map tools_cmake"~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()]~"\0\0\0\0C"[fmt_kind()]
+review2: a name with \\, which zig reads as the one backslash passed on, is refused~test TESTS=tools_cmake~~src/tools/cmake.c~ && b[1] != '"' && b[1] != '\\';~ && b[1] != '"';
+review2: an escaped quote in a name is refused~test TESTS=tools_cmake~~src/tools/cmake.c~ && b[1] != '"' && b[1] != '\\';~ && b[1] != '\\';
+review2: a line that starts with test and has no { opens a test~test TESTS=tools_cmake~~src/tools/cmake.c~		if (*b != '{' || (b[1~		if (!*b || (b[1

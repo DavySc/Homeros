@@ -59,7 +59,8 @@ typedef struct {
 	   the clients' text of its run, laid out again once every run is in
 	   with the widths fix (one Grid per set) the runs share */
 	int cmp, nfix;
-	int k;                  /* the run is K's: its errors' places are in its own text */
+	int k;                  /* the results are K's: their errors' places are in its own text */
+	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
 	struct Grid *fix;
@@ -300,10 +301,13 @@ static void take(void *ctx, char *p, size_t n)
 /* n bytes of the clients' text at the end of the results
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
+static void opendef(Sess *s);
+
 static void put(Sess *s, const char *p, size_t n)
 {
 	Buf *b = s->res ? core_buf_find(E, s->res) : NULL;
-	if (!b) return;
+	if (*s->defn && str_add(&s->raw, p, n)) core_msg(E, "sql: out of memory");
+	if (!b || *s->defn) return;
 	s->o.n = s->lo = 0, s->at = text_len(b->text), s->line = text_lines(b->text);
 	int r = (s->cmp && !s->fix && str_add(&s->raw, p, n)) || str_lines(&s->part, p, n, take, s);
 	if (!r && s->in && !s->q.n) r = endset(s);   /* the run is over */
@@ -327,6 +331,7 @@ static void end(Sess *s)
 	int ran = s->q.n != 0;
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
+	if (*s->defn) { opendef(s), *s->defn = 0; return; }   /* gd's: the results as they were */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
 		s->bad > 1 ? "Query was canceled by user" : s->bad ? "\xe2\x9c\x97 Query completed with errors" : "\xe2\x9c\x93 Query executed successfully",
@@ -909,9 +914,9 @@ static void next(Sess *s)
 	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
-	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);
-	Buf *r = core_buf_find(E, s->res);
-	if (m && r) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
+	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */
+	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;
+	if (m) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
 	send(s, s->sql.s);
 }
 
@@ -1015,6 +1020,9 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 	return r;
 }
 
+/* the dialect of connection c (sql_dialect) */
+static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
+
 /* s may start a run: none running, its connection known.  0 yes, -1 msg set */
 static int idle(Sess *s, const Buf *b)
 {
@@ -1025,8 +1033,9 @@ static int idle(Sess *s, const Buf *b)
 /* s's run of s->text in the batches s->q, into its results */
 static int go(Sess *s)
 {
-	if (show(s, 1)) { s->q.n = 0; return -1; }
-	clear(s);
+	if (*s->defn) s->raw.n = 0;
+	else if (show(s, 1)) { s->q.n = 0; return -1; }
+	else clear(s);
 	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
 	if (s->fd >= 0) { next(s); return 0; }
 	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { fail(s, db_net(&s->db)->err); db_close(&s->db), end(s); return -1; }
@@ -1078,16 +1087,48 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 		n = tsql_token(&r, p, &k);
 		int part = n > p && (k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR), d = n > p && k == TQ_PUNCT && tsql_byte(&r, p) == '.';
 		if (w > s && p == e && (d || (part && dot))) { e = n, dot = d, w = part ? n : w; continue; }
-		if (w > s && s <= at && at < e) return *a = s, *z = w, 1;
+		if (w > s && at < e) return *a = s, *z = w, 1;
 		if (n <= p || p > at) return 0;
 		s = p, e = n, w = part ? n : p, dot = 0;
 	}
 }
 
+/* s's run of template ms (SQL Server's) or pg with \1 the text [a, z) of
+   b, its quotes doubled: one batch, at a; the dialect known once idle has
+   looked the connection up.  K's (gd 0): its errors' places are in the
+   template, not Davy's text, and Enter on one says so (at); gd's: the
+   name into defn, the results left as they are */
+static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const char *pg, int gd)
+{
+	if (idle(s, b)) return -1;
+	int oom = 0;
+	char c;
+	const char *x = s->spec.pg ? pg : ms;
+	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
+	else s->k = 1;
+	s->text.n = 0, s->base = a, s->plan = 0;
+	for (const char *p = x; *p && !oom; p++)
+		for (size_t i = a; *p == '\1' ? i < z : i == a; i++) {
+			if (*p == '\1') text_read(b->text, i, &c, 1);
+			oom = oom || str_add(&s->text, *p == '\1' ? &c : p, 1) || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));
+		}
+	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
+	if (!q) return core_msg(E, "sql: out of memory"), -1;
+	s->q.b = q, s->q.cap = s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
+	return go(s);
+}
+
+/* the name at the cursor (name_at) into [*a, *z), or a message saying
+   what key wants one */
+static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
+{
+	if (name_at(e->buf->text, text_line_start(e->buf->text, e->win->line) + e->win->col, a, z)) return 0;
+	return core_msg(e, "sql: %s the name under the cursor", what), -1;
+}
+
 /* K: the object the cursor is on (or the selection) described in the
    results, SSMS's Alt+F1 (sp_help); Postgres's psql's \d in sp_help's
-   sets: the relation, its columns, indexes and constraints.  Its errors'
-   places are in this text, not Davy's: Enter on one says so (at) */
+   sets: the relation, its columns, indexes and constraints */
 static int help(Editor *e, Sess *s)
 {
 	static const char *const ms = "exec sp_help N'\1'";
@@ -1104,19 +1145,79 @@ static int help(Editor *e, Sess *s)
 		core_visual(e, &a, &z);
 		while (a < z && text_read(b->text, a, &c, 1) && isspace((unsigned char)c)) a++;
 		while (z > a && text_read(b->text, z - 1, &c, 1) && isspace((unsigned char)c)) z--;
-	} else if (!name_at(b->text, text_line_start(b->text, e->win->line) + e->win->col, &a, &z)) return core_msg(e, "sql: K describes the name under the cursor"), -1;
-	if (idle(s, b)) return -1;
-	int oom = 0;
-	s->text.n = 0, s->base = a, s->plan = 0, s->k = 1;
-	for (const char *p = s->spec.pg ? pg : ms; *p && !oom; p++)   /* \1: the name, its quotes doubled */
-		for (size_t i = a; *p == '\1' ? i < z : i == a; i++) {
-			if (*p == '\1') text_read(b->text, i, &c, 1);
-			oom = oom || str_add(&s->text, *p == '\1' ? &c : p, 1) || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));
-		}
-	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
-	if (!q) return core_msg(e, "sql: out of memory"), -1;
-	s->q.b = q, s->q.cap = s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
-	return go(s);
+	} else if (named_at(e, "K describes", &a, &z)) return -1;
+	return ask(s, b, a, z, ms, pg, 0);
+}
+
+int sql_def(Editor *e)
+{
+	static const char *const ms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
+	static const char *const pg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
+		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
+	E = e;
+	Buf *b = e->buf;
+	if (!is_sql(b)) return 0;
+	Sess *s = sess(b->nr, 1);
+	size_t a, z;
+	if (!s) return core_msg(e, "sql: out of memory"), 1;
+	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, ms, pg, 1);
+	return 1;
+}
+
+/* the first token at or after p that is not a blank or a comment: its
+   start, its end into *e, its kind into *k */
+static size_t token(TsqlRd *r, size_t p, size_t *e, int *k)
+{
+	while ((*e = tsql_token(r, p, k)) > p && (*k == TQ_SPACE || *k == TQ_COMMENT)) p = *e;
+	return p;
+}
+
+/* gd's answer, in raw (its database or search path, then its
+   definition): the definition in a buffer of its own beside the query,
+   named for the object, on the query's connection and, as SSMS's Modify,
+   that place first and CREATE OR ALTER (Postgres's own text is CREATE OR
+   REPLACE already, the view's schema named) */
+static void opendef(Sess *s)
+{
+	Str *o = &s->raw, w = { 0 };
+	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL;
+	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); return; }
+	o->n = net_plain(o->s, o->n);
+	for (char *p = o->s, *n; !v && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)
+		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) d = p, v = z + 1, *z = *n = 0;
+	if (!v || !strcmp(v, "NULL")) { core_msg(E, "sql: no definition of %s on %s", s->defn, s->spec.name); return; }
+	size_t n = net_unesc(v, strlen(v)), k = 0;
+	d[net_unesc(d, strlen(d))] = 0;
+	for (size_t i = 0; i < n; i++) if (v[i] != '\r' || i + 1 == n || v[i + 1] != '\n') v[k++] = v[i];   /* the server's CRLF: lines as files load them */
+	if (!k || v[k - 1] != '\n') v[k++] = '\n';
+	Buf *q = core_buf_find(E, s->nr);
+	char path[PATH_MAX], *x = NULL;
+	for (char *c = q && q->full ? q->full : ""; *c; c++) if (*c == '/' || *c == '\\') x = c;
+	int m = snprintf(path, sizeof path, "%.*s/", x ? (int)(x - q->full) : 1, x ? q->full : ".");
+	for (const char *p = s->defn; *p && m < (int)sizeof path - 5; p++)   /* [a b].[c] as a b.c: a file's name */
+		if (!strchr("[]\"", *p)) path[m++] = strchr("/\\:*?<>|", *p) ? '_' : *p;
+	snprintf(path + m, sizeof path - (size_t)m, ".sql");
+	struct stat st;
+	int there = core_buf_path(E, path) || !stat(path, &st);
+	if (core_edit_file(E, path, 0)) return;
+	if (there) { core_msg(E, "sql: %s is there already: opened, not replaced", path); return; }
+	Text *t = text_new(v, k);
+	TsqlRd r = { .t = t };
+	size_t e = 0, g = 0, p = 0, f = 0;
+	int k1 = 0, k2 = 0;
+	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
+	int alter = k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+	/* where it came from: SQL Server's database, PostgreSQL's search path (a
+	   view's or BEGIN ATOMIC body names its tables as the query's session saw
+	   them); set_config takes any path back, SET none that is empty */
+	int oom = !t || str_addf(&w, s->spec.pg ? "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
+	if (!oom) core_buf_fill(E, E->buf, w.s, w.n, 0);
+	text_free(t), str_free(&w);
+	if (oom) { core_msg(E, "sql: out of memory"); return; }
+	Sess *ns = sess(E->buf->nr, 1);
+	if (ns) ns->spec = s->spec;
+	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */
+	core_msg(E, "sql: %s from %s (:w writes it, F5 runs it)", s->defn, s->spec.name);
 }
 
 /* F5's query (the selection, or the whole buffer; in the results their
@@ -1178,9 +1279,6 @@ int sql_results(Editor *e)
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
 	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s, 0);
 }
-
-/* the dialect of connection c (sql_dialect) */
-static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
 
 /* The picker's own items after the connections: server management in the
    editor, the connections file still the one truth (Davy, 2026-12-06).

@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.2 */
+/* requirements (design/FEATURES.md): F5.2 F5.8 */
 /* SPC m m, m g, m b and :CMake (tools.h): each step of
    tests/test_tools_cmake.txt runs what Davy's my-nvim runs there (recorded
    by tests/test_tools_cmake.lua), in the same directory, through stand-ins
@@ -103,6 +103,128 @@ static int has(const char *s)
 			return k;
 		}
 	return 0;
+}
+
+/* Zig's SPC m m, r, t and n: each key runs, in the directory it should,
+   what Neovim's compiler/zig_build.vim and zig_test.vim (a project) or
+   Doom's zig-mode (a file alone) run, through a stand-in zig that logs its
+   arguments and directory; SPC m n the test the cursor is in, from each
+   line of a file of tests as zig fmt lays them out.  Real zig runs in
+   tests/flow_zig.txt. */
+
+/* the log's lines joined by " / ", once n lines are there (or 5 s
+   passed) and the editor is idle; then the log goes */
+static const char *zlogged(int n)
+{
+	static char out[2048];
+	char l[8][512];
+	for (int i = 0; i < 500 && logged(l, 8) < n; i++) loop_once(10);
+	for (int i = 0; i < 20; i++) loop_once(10);
+	*out = 0;
+	for (int i = 0, m = logged(l, 8); i < m; i++) strcat(strcat(out, i ? " / " : ""), l[i]);
+	snprintf(path, sizeof path, "%s/log", T);
+	remove(path);
+	return out;
+}
+
+/* key in file f gives log want (n lines) */
+static void zkey(const char *f, const char *key, int n, const char *want)
+{
+	CHECK(!core_edit_file(&e, f, 0));
+	feed(key);
+	const char *got = zlogged(n);
+	if (strcmp(got, want)) printf("%s %s: %s\n   not %s (%s)\n", f, key, got, want, e.msg);
+	CHECK(!strcmp(got, want));
+}
+
+static const char ztests[] =
+	"const std = @import(\"std\");\n"                  /* 1 */
+	"\n"
+	"test \"one\" {\n"                                 /* 3 */
+	"    if (true) {\n"
+	"        try std.testing.expect(true);\n"
+	"    }\n"                                          /* 6: a } deeper than the test's */
+	"}\n"                                              /* 7 */
+	"\n"                                               /* 8: between */
+	"fn two() void {}\n"                               /* 9 */
+	"\n"
+	"test two {\n"                                     /* 11: a decltest */
+	"    two();\n"
+	"}\n"
+	"\n"
+	"const S = struct {\n"                             /* 15 */
+	"    test \"inner \\\"q\\\"\" {\n"                 /* 16 */
+	"        try std.testing.expect(true);\n"
+	"    }\n"                                          /* 18 */
+	"    fn f() void {}\n"                             /* 19: in S, after the test */
+	"};\n"
+	"\n"
+	"test {\n"                                         /* 22 */
+	"    _ = S;\n"
+	"}\n"
+	"test \"c\" { // why\r\n"                          /* 25: a comment after {, a CRLF line */
+	"    _ = 1;\r\n"
+	"}\r\n"
+	"test \"e\" {}\n"                                  /* 28: a test of one line */
+	"const z = 1;\n"                                  /* 29: after it */
+	"test \"a\\tb\" {\n"                               /* 30: an escape zig reads as a tab */
+	"}\n";
+
+static void zig_keys(void)
+{
+	char p[PATH_MAX + 32];
+	CHECK(!chdir(T));
+	put("zbin/zig", "#!/bin/sh\n[ \"$1\" = version ] && echo 0.17.1 && exit\necho \"$PWD|$*\" | sed 's|-femit-bin=.*|-femit-bin=OUT|' >> \"$T/log\"\n"
+	                "for a; do case \"$a\" in -femit-bin=*) printf '#!/bin/sh\\necho \"$PWD|ran$*\" >> \"$T/log\"\\n' > \"${a#-femit-bin=}\"; chmod +x \"${a#-femit-bin=}\";; esac; done\n");
+	CHECK(!chmod("zbin/zig", 0755));
+	snprintf(p, sizeof p, "%s/zbin:/bin:/usr/bin", T);
+	setenv("PATH", p, 1);
+
+	/* a project: its root, the nearest build.zig; SPC m r runs zig build run on its terminal */
+	put("zp/build.zig", "");
+	put("zp/src/a.zig", ztests);
+	zkey("zp/src/a.zig", " mm", 1, "$T/zp|build");
+	zkey("zp/src/a.zig", " mt", 1, "$T/zp|build test");
+	zkey("zp/src/a.zig", " mr", 2, "$T/zp|build / $T/zp|build run");
+	/* a file alone, after a run with arguments and F5's debugging (above): built into its
+	   scratch binary, then run alone, in its directory, its path quoted */
+	put("it's/b.zig", "pub fn main() void {}\n");
+	zkey("it's/b.zig", " mm", 1, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT");
+	zkey("it's/b.zig", " mr", 2, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran");
+	zkey("it's/b.zig", " mt", 1, "$T/it's|test $T/it's/b.zig");
+	/* the file is written first, as zig reads it from disk */
+	CHECK(!core_edit_file(&e, "it's/b.zig", 0));
+	feed("Oconst x = 1;\033");
+	feed(" mm");
+	zlogged(1);
+	FILE *f = fopen("it's/b.zig", "r");
+	char l[64];
+	CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f));
+
+	/* SPC m n from every line: the test the cursor is in; "!" a name zig would read otherwise */
+	static const char *const want[] = {
+		NULL, NULL, "one", "one", "one", "one", "one", NULL, NULL, NULL,
+		"two", "two", "two", NULL, NULL, "inner \"q\"", "inner \"q\"", "inner \"q\"", NULL, NULL,
+		NULL, "", "", "", "c", "c", "c", "e", NULL, "!", "!",
+	};
+	for (int i = 0; i < (int)(sizeof want / sizeof *want); i++) {
+		char k[32], w[256];
+		snprintf(k, sizeof k, "%dG mn", i + 1);
+		if (!want[i] || *want[i] == '!') {
+			const char *m = want[i] ? "zig: a test name with escapes cannot be filtered" : "zig: the cursor is in no test";
+			CHECK(!core_edit_file(&e, "zp/src/a.zig", 0));
+			feed(k);
+			if (strcmp(e.msg, m)) printf("line %d: %s\n", i + 1, e.msg);
+			CHECK(!strcmp(e.msg, m) && !*zlogged(0));
+			continue;
+		}
+		snprintf(w, sizeof w, "$T/zp|test $T/zp/src/a.zig%s%s", *want[i] ? " --test-filter " : "", want[i]);
+		zkey("zp/src/a.zig", k, 1, w);
+	}
+	/* C++'s keys are not Zig's */
+	CHECK(!core_edit_file(&e, "zp/src/a.zig", 0));
+	feed(" mg");
+	CHECK(!*zlogged(0));
 }
 
 int main(void)
@@ -399,6 +521,7 @@ int main(void)
 	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
 	CHECK(!core_modified(e.buf));
 
+	zig_keys();
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);
 	CHECK(!system(path));
