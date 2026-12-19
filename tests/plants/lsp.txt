@@ -191,3 +191,9 @@ lsp: SPC s s takes the answer to a query asked from another file before~test TES
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
 lsp: no workspace folder, so ZLS never builds on save (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
 lsp: the workspace folder named by its URI, not its path (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_addq(&o, s->root, strlen(s->root));~	if (u) str_add(&o, u, strlen(u));
+lsp: a Lean file not shown keeps its worker (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~		close_doc(old);¶~		(void)close_doc;¶
+lsp: a parked Lean file shown again is not opened again (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) d->parked = 0, reopen(d);~	if (d->parked) d->parked = 0;
+lsp: one Lean worker fewer than the cap (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~		if (n <= WORKERS ||~		if (n < WORKERS ||
+lsp: a parked file's buffer closed tells the server again (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (!d->parked) close_doc(d);~	close_doc(d);
+lsp: the least recently shown Lean file is not the one parked (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~d->seen < old->seen)) old = d;~d->seen > old->seen)) old = d;
+lsp: a parked file sends its changes while closed (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d && d->parked) d->chg.n = 0;   /* its didOpen sends the whole text */¶~¶
