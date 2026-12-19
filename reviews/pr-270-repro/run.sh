@@ -25,3 +25,8 @@ lto)   # D2: gcc -flto leaves procedures without names
 	gcc -g -O2 -flto -o $T/lto-gcc $R/src/a.c $R/src/b.c; clang -g -O2 -flto -fuse-ld=lld -o $T/lto-clang $R/src/a.c $R/src/b.c
 	for x in lto-gcc lto-clang; do echo "== $x"; $T/q $T/$x | grep -v "'_\|printf\|register_tm\|frame_dummy"; done;;
 esac; done
+# Second pass. Step Out on Linux (B8), needs build/san/homeros and python3 with pyte:
+#   mkdir /tmp/pr270/w && cp reviews/pr-270-repro/src/stepout.c /tmp/pr270/w/main.c && (cd /tmp/pr270/w && cc -g -O0 -o prog main.c &&
+#   python3 $OLDPWD/reviews/pr-270-repro/drive.py $OLDPWD/build/san/homeros '2j\x1b[20~' ':Debug ./prog\r' '\x1b[23;2~' '\x1b[20~\x1b[15~')
+#   the last screen says "ended with code 42"; ./prog alone exits 0.
+# A slow file (N1): (cd reviews/pr-270-repro && python3 slow.py /tmp/pr270/bad/slow 60000 1000000) && time /tmp/pr270/run-O2 /tmp/pr270/bad/slow

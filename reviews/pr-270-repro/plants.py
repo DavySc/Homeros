@@ -7,6 +7,7 @@ base = '/tmp/pr270-plants/base'; san = '-O1 -g -fsanitize=address,undefined -fno
 caught = missed = 0
 shutil.rmtree(base, ignore_errors=True); os.makedirs(base + '/tests'); shutil.copytree('src/debug/engine', base + '/src/debug/engine')
 for t in ('check.h', 'test_debug_dwarf.c', 'test_debug_engine.c'): shutil.copy('tests/' + t, base + '/tests/')
+shutil.copytree('tests/fuzz_debug_dwarf', base + '/tests/fuzz_debug_dwarf')   # the test builds its bad files from a seed
 for line in open(sys.argv[1]):
     p = line.rstrip('\n').split('@@') if '@@' in line else line.rstrip('\n').split('~')
     if len(p) > 4: p = [p[0], p[3], p[4], '~'.join(p[5:])]
