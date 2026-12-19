@@ -583,6 +583,14 @@ static void fhandle(const char *m, size_t n)
 		char ru[1200] = "", cwd[1100];
 		int x = json_get(m, ft, p, "rootUri");
 		if (x >= 0 && ft[x].z - ft[x].a < sizeof ru) json_str(m, ft, x, ru);
+		/* the root as Neovim's one workspace folder (ZLS's build-on-save
+		   needs it), named by its path */
+		char wu[1200] = "", wn[1100] = "", wp[1100] = "";
+		int w = json_at(ft, json_get(m, ft, p, "workspaceFolders"), 0), wx = json_get(m, ft, w, "uri"), wy = json_get(m, ft, w, "name");
+		if (wx >= 0 && ft[wx].z - ft[wx].a < sizeof wu) json_str(m, ft, wx, wu);
+		if (wy >= 0 && ft[wy].z - ft[wy].a < sizeof wn) json_str(m, ft, wy, wn);
+		if (strcmp(wu, ru) || !here(wp, sizeof wp) || strcmp(wn, wp) || json_at(ft, json_get(m, ft, p, "workspaceFolders"), 1) >= 0)
+			wrong("workspace folder %s named %s, not the root %s named %s", wu, wn, ru, wp);
 		if (gmode && (strcmp(ru, guri) || !here(cwd, sizeof cwd) || strcmp(cwd, groot)) && strcmp(ru, gouri))
 			wrong("the project is %s, not %s", ru, guri);
 		if (rnd(2)) usleep(rnd(30000));               /* messages pile up behind it */

@@ -8,7 +8,8 @@ in {
     name = "homeros-tools";
     paths = [ (import ./design/env.nix).tools
       pkgs.wineWow64Packages.stable   # package 9's tests; the minimal Wine has no X11 driver
-      pkgs.cbqn ];                    # BQN's session (test_bqn, flow_bqn)
+      pkgs.cbqn                       # BQN's session (test_bqn, flow_bqn)
+      pkgs.zls ];                     # Zig's language server (flow_zig), the release of env.nix's zig
     ignoreCollisions = true;
   };
 }
