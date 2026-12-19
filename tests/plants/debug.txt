@@ -1311,13 +1311,13 @@ debug front: K's value shown while it runs (test_debug_front part 10, DebugLook 
 debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
 debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
 debug front: K's value shown in another buffer (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->buf->nr != tip.nr~
-debug front: K's value shown after a stop's frames came in (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || frames_in != tip.frames) continue;~) continue;
+debug front: K's value shown after a stop's frames came in (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || frames_in != tip.frames || cur~ || cur
 debug front: a run leaves K's float (test_debug_front part 10, DebugLook tipkept)~test TESTS=debug_front~~src/debug/debug.c~core_float(e, NULL, 0, 0, NULL), how = h~(void)e, how = h
 debug front: a stop's frames leave K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~frames_in += 1, core_float(e, NULL, 0, 0, NULL);~frames_in += 1;
 debug front: Shift+F5 leaves K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, "debug: ended");¶		core_float(e, NULL, 0, 0, NULL);~		core_msg(e, "debug: ended");
-debug front: a K while one is out asks again (test_debug_front part 10, DebugLook OneTip)~test TESTS=debug_front~~src/debug/debug.c~		if (!tip.out) {~		if (1) {
+debug front: a K while one is out asks again (test_debug_front part 10, DebugLook OneTip)~test TESTS=debug_front~~src/debug/debug.c~else if (!tip.out) {~else if (1) {
 debug front: K asks at the innermost frame, not the one looked at (test_debug_front part 6)~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .roots = ASK_TEXTS, .most = 1~.frame = 0, .roots = ASK_TEXTS, .most = 1
-debug front: K without its file check (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~e->mode == MODE_NORMAL && e->buf->path && under(~e->mode == MODE_NORMAL && under(
+debug front: K without its file check (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~e->buf->path && (n = under(~(n = under(
 debug front: K taken while it runs (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (key == 'K' && state == STOPPED~if (key == 'K' && state != NONE
 debug front: K's name without what it is a member of by . (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (a && t[a - 1] == '.') q = a - 1;~if (0) q = a - 1;
 debug front: K's name without what it points at by -> (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~else if (a > 1 && t[a - 2] == '-' && t[a - 1] == '>') q = a - 2;~else if (0) q = a - 2;
@@ -1370,3 +1370,14 @@ debug front: Disassembly asked from the frame's instruction (test_debug_front pa
 debug front: Disassembly's bytes taken as Memory 1's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~				Bytes *to = ev->tag == MEMORY ? &mem : &code;~				Bytes *to = &mem;
 debug front: :Disassembly never goes (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	dis = !dis;~	dis = 1;
 debug editor: Disassembly's bytes read after the frame's instruction (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE, .first = (uint64_t)CODE_BEFORE}
+debug front: K taken in Insert mode (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~state == STOPPED && e->mode == MODE_NORMAL && ~state == STOPPED && 
+debug front: K's Visual area of VIEW_TEXT bytes read past x (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (x[text_read~return 1 ? (x[text_read
+debug front: K's name of VIEW_TEXT bytes copied past x (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (memcpy~return 1 ? (memcpy
+debug front: K's VIEW_TEXT bytes asked, not too long (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (n >= VIEW_TEXT) core_msg~if (n > VIEW_TEXT) core_msg
+debug front: K's answer without its row shown (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~ev->answer < 8 + sizeof r || ~
+debug front: K's answer shown at another frame than asked (test_debug_front part 6; review of PR 264, B4)~test TESTS=debug_front~~src/debug/debug.c~ || cur != tip.cur) continue;~) continue;
+debug front: Memory 1's and Disassembly's answers taken while it runs (test_debug_front part 11; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (state == STOPPED && ev->tag >= MEMORY)~if (ev->tag >= MEMORY)
+debug front: Disassembly with no start running into the frame's skips its own (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	n = from < CODE_BEFORE ? n : 0;¶~
+debug front: Disassembly without sizes (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);¶~
+debug front: Disassembly shown with no frame (test_debug_front; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (dis && nframes) disassembly(&s);~if (dis) disassembly(&s);
+debug front: :Memory anew shows the last expression's bytes (test_debug_front; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~strdup(expression) : NULL, mem.ok = 0;~strdup(expression) : NULL;

@@ -39,7 +39,7 @@ static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names n
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
 static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
 /* K's ask out (DebugLook.tla, Tip); where it was typed, and at which of the stops' frames: its answer shows only there */
-static struct Tip { int out, nr; size_t line, col; uint32_t frames; } tip;
+static struct Tip { int out, nr; size_t line, col; uint32_t frames, cur; } tip;
 static uint32_t frames_in;
 /* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
    not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line) */
@@ -455,7 +455,7 @@ static void woke(void *ctx, int fd)
 			AskRow r;
 			char t[sizeof r.row.text + sizeof r.value + 4];
 			tip.out = 0;
-			if (state != STOPPED || ev->answer < 8 + sizeof r || e->buf->nr != tip.nr || e->win->line != tip.line || e->win->col != tip.col || frames_in != tip.frames) continue;
+			if (state != STOPPED || ev->answer < 8 + sizeof r || e->buf->nr != tip.nr || e->win->line != tip.line || e->win->col != tip.col || frames_in != tip.frames || cur != tip.cur) continue;
 			memcpy(&r, (const char *)(ev + 1) + 8, sizeof r);
 			core_float(e, t, (size_t)snprintf(t, sizeof t, "%s = %s", r.row.text, r.value), 0, NULL);
 		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
@@ -502,13 +502,14 @@ int debug_start(Editor *e, const char *cmdline)
 
 /* F9: a breakpoint on the cursor's line, or none again (Visual Studio's Toggle Breakpoint); it goes with the next run */
 /* What K shows at a stop, into x: the Visual area, or the C name under the cursor with what it is a member of (at c in
-   a->b[i].c: a->b[i].c; at b: a->b), as Visual Studio's DataTip takes it; its length (0: none), less than VIEW_TEXT */
+   a->b[i].c: a->b[i].c; at b: a->b), as Visual Studio's DataTip takes it; its length (0: none; VIEW_TEXT or more: too
+   long, x not written) */
 static size_t under(Editor *e, char *x)
 {
 	size_t len, a, z, c = e->win->col;
 	if (e->ks.visual) {
 		core_visual(e, &a, &z);
-		return x[a = text_read(e->buf->text, a, x, z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1)] = 0, a;
+		return z - a < VIEW_TEXT ? (x[text_read(e->buf->text, a, x, z - a)] = 0, z - a) : z - a;
 	}
 	const unsigned char *t = core_line(e, e->win->line, &len);
 #define NAMED(k) (isalnum(t[k]) || t[k] == '_')
@@ -527,8 +528,7 @@ static size_t under(Editor *e, char *x)
 		while (q && NAMED(q - 1)) q -= 1;
 	}
 #undef NAMED
-	z = z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1;
-	return memcpy(x, t + a, z), x[z] = 0, z;
+	return z - a < VIEW_TEXT ? (memcpy(x, t + a, z - a), x[z - a] = 0, z - a) : z - a;
 }
 
 static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
@@ -559,9 +559,11 @@ int debug_key(Editor *e, int key)
 	/* K at a stop, in a file: the value of what is under the cursor, in a float there (Visual Studio's DataTip), at the frame
 	   looked at; one ask out (a K meanwhile does nothing).  Elsewhere K is the language server's (hover) */
 	static char x[sizeof(View) + VIEW_TEXT];
-	if (key == 'K' && state == STOPPED && e->mode == MODE_NORMAL && e->buf->path && under(e, x + sizeof(View))) {
-		if (!tip.out) {
-			tip = (struct Tip){1, e->buf->nr, e->win->line, e->win->col, frames_in};
+	size_t n;
+	if (key == 'K' && state == STOPPED && e->mode == MODE_NORMAL && e->buf->path && (n = under(e, x + sizeof(View)))) {
+		if (n >= VIEW_TEXT) core_msg(e, "debug: the expression is too long");   /* as :Watch says */
+		else if (!tip.out) {
+			tip = (struct Tip){1, e->buf->nr, e->win->line, e->win->col, frames_in, cur};
 			ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = ASK_TEXTS, .most = 1, .tag = TIP}, x, sizeof(View) + strlen(x + sizeof(View)) + 1);
 		}
 		return 1;
