@@ -70,6 +70,18 @@ int main(int argc, char **argv)
 		CHECK(on("dbo.t2") && key('R')); fprintf(stderr, "R on object dbo.t2, at once: line %zu: %s", e.win->line, cursor()); seen("dbo.t2"); spin(300); fprintf(stderr, "after the answer: line %zu: %s", e.win->line, cursor());
 		CHECK(on("System databases") && key('R')); fprintf(stderr, "R on System databases, at once: line %zu: %s", e.win->line, cursor()); seen("zrv"); spin(300); fprintf(stderr, "after the answer: line %zu: %s", e.win->line, cursor());
 		CHECK(on("G\n") && key('R')); fprintf(stderr, "R on group G: line %zu: %s", e.win->line, cursor()); show("after R on the group");
+	} else if (!strcmp(p, "xhere")) {
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("zrv") && key('l') && seen("Tables (") && on("Tables (") && key('l') && seen("dbo.t2"));
+		CHECK(on("dbo.t2") && key('R')); keys_input(&e, 'k', 0); seen("dbo.t2"); spin(300); fprintf(stderr, "R on dbo.t2, k, after the answer: line %zu: %s", e.win->line, cursor());
+		CHECK(on("Tables (") && key('R')); fprintf(stderr, "later R on Tables itself, at once: line %zu: %s", e.win->line, cursor()); seen("dbo.t2"); spin(300); fprintf(stderr, "after the answer: line %zu: %s", e.win->line, cursor());
+	} else if (!strcmp(p, "xhere2")) {
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("zrv") && key('l') && seen("Tables (") && on("Tables (") && key('l') && seen("dbo.t2"));
+		CHECK(on("dbo.t2") && key('R') && key(KEY_CTRL_C)); spin(300); show("R on dbo.t2 then Ctrl-C");
+		CHECK(on("Tables") && key('R')); seen("dbo.t2"); spin(300); fprintf(stderr, "later R on Tables itself, after the answer: line %zu: %s", e.win->line, cursor());
+	} else if (!strcmp(p, "syskeep")) {
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("System databases") && key('l') && on("master") && key('l') && seen("Tables (") && on("zrv") && key('l') && seen("Views"));
+		show("before R on Databases");
+		CHECK(on("Databases") && key('R')); seen("zrv"); spin(1500); show("after R on Databases");
 	} else if (!strcmp(p, "version")) {
 		show("start"); CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv")); show("after the login");
 		key(KEY_F8), key(KEY_F8); show("after F8 F8");

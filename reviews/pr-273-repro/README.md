@@ -14,3 +14,8 @@ Repro files of the PR 273 review (reviews/pr-273.md).
 - out/: what each printed on 7cd634d1.
 
 Second pass (ce6d500b): out2/ holds the same probes again, with `rcursor` (the cursor after R) added to probe.c and the terminal runs in out2/modes.out; rv2.txt is that pass's plants.
+
+Third pass (444653a8): out3/ holds `rcursor` again, the new probes `xhere`, `xhere2`
+(a saved place left behind) and `syskeep` (a system database open under its folder,
+R on Databases), the terminal runs (terminal.out), the PR's 62 explorer and prompt
+plants (pr-plants.out) and rv3.txt's plants (rv3.out).
