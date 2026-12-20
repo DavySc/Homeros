@@ -206,11 +206,10 @@ void dash_draw(Editor *e, Grid *g)
 	}
 	int top, art_on, first, h = height(e);
 	geometry(e, &top, &art_on, &first);
-	/* the window, blank, with "~" past the buffer's last line */
-	int end = first + NKEY * 2 + 1;
+	/* the window, blank: snacks' "~" past the buffer's last line left
+	   out, a column of noise under the menu (Davy, 2026-12-20) */
 	for (int r = 0; r < h; r++)
-		for (int c = 0; c < g->cols; c++) cell(g, r, c, c || r < end ? " " : "~", 1, 1, 0);
-	for (int r = end; r < h; r++) g->c[r * g->cols].attr = ATTR_DIM;
+		for (int c = 0; c < g->cols; c++) cell(g, r, c, " ", 1, 1, 0);
 	/* D:render: the pane starts at (cols - WIDTH) / 2; a text item is
 	   centred in WIDTH */
 	int col = (e->cols - WIDTH) / 2, r = top;
