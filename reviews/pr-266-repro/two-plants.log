@@ -1,0 +1,7 @@
+caught        keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)   (make test TESTS=): 2185 sequences: 112 differ from Neovim
+caught        main: the remote window stops after the backend closed (Remote "late")   (make test TESTS=frames_main): tests/test_frames_main.c:22: CHECK(!t_closed) failed
+
+real	2m23.763s
+user	3m3.521s
+sys	0m53.552s
+rc=0

@@ -12,14 +12,13 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include "bqn.h"
 #include "debug.h"
 #include "git.h"
 #include "k.h"
 #include "kitten.h"
 #include "loop.h"
 #include "snip.h"
-#include "repl.h"
+#include "racket.h"
 #include "sql.h"
 #include "str.h"
 #include "tools.h"
@@ -142,7 +141,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
-	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
+	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
@@ -176,7 +175,6 @@ static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
 	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])
-	    && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -613,7 +611,6 @@ static int map(Editor *e, int k)
 			return 1;
 		}
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
-		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
@@ -648,7 +645,7 @@ static int map(Editor *e, int k)
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
-		case 'r': if (repl_interactions(e) > 0) sql_results(e); break;
+		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -684,8 +681,41 @@ static int map(Editor *e, int k)
 	return 1;
 }
 
+/* keys_secret's: its prompt, the text typed (never drawn), what Enter calls */
+static struct { char p[512], t[256]; size_t n; void (*fn)(Editor *e, const char *text); } sec;
+
+static void secret_show(Editor *e)
+{
+	char d[3 * 64 + 1] = "";
+	for (size_t i = 0, n = 0; i < sec.n && n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");
+	core_msg(e, "%s %s", sec.p, d);
+}
+
+void keys_secret(Editor *e, const char *prompt, void (*fn)(Editor *e, const char *text))
+{
+	snprintf(sec.p, sizeof sec.p, "%s", prompt), sec.n = 0, sec.fn = fn;
+	secret_show(e);
+}
+
+static int secret(Editor *e, int k)
+{
+	void (*fn)(Editor *, const char *) = sec.fn;
+	if (!fn || k == KEY_FOCUS) return !!fn;
+	if (k == KEY_ENTER || k == KEY_ESC || k == KEY_CTRL_C) {
+		sec.fn = NULL, sec.t[sec.n] = 0, core_msg(e, "");
+		if (k == KEY_ENTER) fn(e, sec.t);   /* which may ask again */
+		memset(sec.t, 0, sizeof sec.t);   /* the password gone from memory */
+		return 1;
+	}
+	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
+	else if (k >= ' ' && k != 127 && k < 0x110000 && sec.n + 4 < sizeof sec.t) sec.n += (size_t)uni_put((unsigned char *)sec.t + sec.n, (unsigned)k);
+	secret_show(e);
+	return 1;
+}
+
 void keys_input(Editor *e, int k, int pending)
 {
+	if (secret(e, k)) return;
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
 		int m = nlead || frame;
@@ -695,7 +725,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || repl_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */
@@ -840,19 +870,19 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name],
+	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
 	   (tools.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
-	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7),
+	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), brk = k == 5 && !strncmp(p, "Break", 5),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || cmp || decl || dbg || ren || watch || brk || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || brk || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '	'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -861,6 +891,7 @@ static void ex(void)
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
+		else if (use) sql_use(E, a);
 		else if (cmp) sql_compare(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);

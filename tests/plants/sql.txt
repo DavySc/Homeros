@@ -92,7 +92,7 @@ sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~
 sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
-sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-"))~if (0)
+sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-") && kp < 0)~if (0)
 sql: [IPv6] keeps its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *h = a[2] + (a[2][0] == '[')~char *h = a[2] + 0
 specs: SqlSess's cancelled run goes on with its batches~specs~find design/specs -name '*.cfg' ! -name SqlSess_ok.cfg -delete~design/specs/SqlSess_ok.cfg~Variant = "ok"~Variant = "keep"
 sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : S[i], drop(S[i]);~d = d ? d : S[i];
@@ -110,7 +110,7 @@ sql: the catalog not read again on NULL (test_sql_editor)~test TESTS=sql_editor~
 sql: one catalog for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while (c && strcmp(c->name, name)) c = c->next;~while (c && 0) c = c->next;
 sql: :Connect keeps the connection's catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k) uncat(k, 0);   /* read again~	if (0) uncat(k, 0);   /* read again
 sql: the catalog's lookup leaves its message (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	memcpy(E->msg, m, sizeof m);¶~
-sql: F5's open error lost before it is shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~fail(s, db_net(&s->db)->err); db_close(&s->db), end(s);~db_close(&s->db), fail(s, db_net(&s->db)->err); end(s);
+sql: F5's open error lost before it is shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~{ lost(s, 1); db_close(&s->db), end(s);~{ db_close(&s->db), lost(s, 1); end(s);
 sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT s, t, c FROM (SELECT TABLE_SCHEMA s, TABLE_NAME t, COLUMN_NAME c, ORDINAL_POSITION o FROM INFORMATION_SCHEMA.COLUMNS"~"SELECT s, t, c FROM (select table_schema s, table_name t, column_name c, ordinal_position o from information_schema.columns"
 sql: the catalog's columns by name, not position (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~x ORDER BY 1, 2, o");   /* hcs~x ORDER BY 1, 2, 3");   /* hcs
 sql: Postgres's own schemas in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ WHERE s NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2, o"~ ORDER BY 1, 2, o"
@@ -119,7 +119,7 @@ sql: the catalog of a buffer that is not .sql (test_sql_editor)~test TESTS=sql_e
 sql: the catalog's connection left open once read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		uncat(c, r ? -1 : 2);~		c->st = r ? -1 : 2;
 sql: a catalog's dead connection kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (r || now == DB_DEAD) { uncat(c, -1); return; }~	if (r || now == DB_DEAD) return;
 sql: a name's escaped tab kept escaped in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~net_unesc(p, (size_t)(n + 1 - p))~(size_t)(n + 1 - p)
-sql: the catalog not read at a login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec);¶~
+sql: the catalog not read at a login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec), used(s->spec.name, db_ver(&s->db));~	if (was < DB_READY && db_state(&s->db) >= DB_READY) used(s->spec.name, db_ver(&s->db));
 sql: a dropped catalog keeps its rows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (st != 2) c->cols.n = c->tabs.n = 0;¶~
 specs: SqlCat read once only, not again after a failure~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "noretry"
 sql: a NULL without its mark~test TESTS=sql~~src/sql/tds.c~str_add(&t->out, NET_NULL, 5)~str_add(&t->out, "NULL", 4)
@@ -165,8 +165,8 @@ sql: Enter shows a cut value as cut~test TESTS=sql_editor~~src/sql/sql.c~if (lo 
 sql: Enter's value not unescaped~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s ? v.s : "", v.n);~
 sql: Enter on a row number opens a cell~test TESTS=sql_editor~~src/sql/sql.c~if (k > n || E->win->col + 4 < k) return 0;~if (k > n) return 0;
 sql: Enter on the names opens a cell~test TESTS=sql_editor~~src/sql/sql.c~g && l - g->line >= 2 ? text(~g ? text(
-sql: Enter taken in insert mode~test TESTS=sql_editor~~src/sql/sql.c~e->mode == MODE_NORMAL && !e->ks.pending~!e->ks.pending
-sql: Enter taken in a half typed command~test TESTS=sql_editor~~src/sql/sql.c~e->mode == MODE_NORMAL && !e->ks.pending~e->mode == MODE_NORMAL
+sql: Enter taken in insert mode~test TESTS=sql_editor~~src/sql/sql.c~s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending~s->res == e->buf->nr && !e->ks.pending
+sql: Enter taken in a half typed command~test TESTS=sql_editor~~src/sql/sql.c~s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending~s->res == e->buf->nr && e->mode == MODE_NORMAL
 sql: Enter taken outside the results~test TESTS=sql_editor~~src/sql/sql.c~return s && s->res == e->buf->nr &&~return s &&
 sql: a value wider than its column but within the cap cut~test TESTS=sql_editor~~src/sql/sql.c~size_t c, k = fit(p, n, CAP, &c);~size_t c, k = fit(p, n, (size_t)w, &c);
 sql: a wider value's row cells taken at the column's width~test TESTS=sql_editor~~src/sql/sql.c~	while (i < g->n - 1 && e + 3 <= n && memcmp(t + e, "\xe2\x94\x82", 3)) e++;¶~
@@ -185,7 +185,7 @@ sql: the catalog read again at every login (test_sql_editor)~test TESTS=sql_edit
 sql: the catalog dialled on NULL before the buffer's login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s->fd >= 0 && db_state(&s->db) >= DB_READY) catread(&s->spec);~		catread(&s->spec);
 sql: pass= found inside a word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !match_space(pw[-1]));~ && 0);
 sql: only a space before pass=, not a tab (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!match_space(pw[-1])~pw[-1] != ' '
-sql: trust on for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = 1;
+sql: trust on for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = tr1, o->color = co;~o->trust = tr1 || 1, o->color = co;
 sql: the password's trailing spaces dropped (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~snprintf(pass, sizeof pass, "%s", pw + 5),~snprintf(pass, sizeof pass, "%s", pw + 5), ({ size_t m = strlen(pass); while (m && pass[m - 1] == ' ') pass[--m] = 0; }),
 sql: an EXEC's parameter names asked for (test_sql_vars)~test TESTS=sql_vars~~src/sql/run.c~else if (in_exec && prev != 2) memcpy(c, w, n + 1);~else if (0) memcpy(c, w, n + 1);
 sql: EXEC @rc = p's @rc taken for a parameter name (test_sql_vars)~test TESTS=sql_vars~~src/sql/run.c~else if (in_exec && prev != 2) memcpy~else if (in_exec) memcpy
@@ -227,32 +227,32 @@ sql: a server alone logs in to database - (test_sql_editor)~test TESTS=sql_edito
 sql: a Postgres server alone not on postgres (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? "postgres" : ""~o->pg ? "template1" : ""
 sql: the catalog lists databases as tables (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (!*p) continue;   /* a database */~		if (0) continue;   /* a database */
 sql: the databases' names in the server's collation (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~name COLLATE DATABASE_DEFAULT,~name,
-sql: the picker does not open again with a server's databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (mine && st > 0 && !tools_term()) tools_pick(E, PICK_SQL), core_changed = 1;~	if (mine && st > 0 && !tools_term()) core_changed = 1;
-sql: a server that cannot be reached says nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (mine && st < 0) core_msg(E,~	if (0) core_msg(E,
+sql: the picker does not open again with a server's databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (mine && (st > 0 || !pickuse) && !tools_term()) pickuse ? uselist(E, c->name) : tools_pick(E, PICK_SQL), core_changed = 1;~	if (mine && (st > 0 || !pickuse) && !tools_term()) core_changed = 1;
+sql: a server that cannot be reached says nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (*m) core_msg(E, "%s", m);~	if (0) core_msg(E, "%s", m);
 sql: a key before the databases come keeps the picker waiting (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	W = NULL, *pickfor = 0;~	W = NULL;
-sql: a server alone reads no databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), catread(&c);~	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name);
+sql: a server alone reads no databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), pickuse = 0, catread(&c);~	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), pickuse = 0;
 sql: no mark while live (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	return live ? (snprintf(m, sizeof m, "%s \xe2\x9c\x93", name), m) : name;~	return live ? (snprintf(m, sizeof m, "%s", name), m) : name;
-sql: the picker's databases missing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~j < nt && !k->cols.s[o[j]]; j++)~j < nt && 0; j++)
+sql: the picker's databases missing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (const char *b; (b = dbat(k, j)); j++)~for (const char *b; 0 && (b = dbat(k, j)); j++)
 sql: :Connect alone does not open the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!name || !*name) return tools_pick(e, PICK_SQL);~	if (!name || !*name) return 0;
-sql: the status line without the connection (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~		stl_add(&t, conn, c, 0);~		stl_add(&t, "", c, 0);
+sql: the status line without the connection (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, "", pill ? (unsigned char)pill : c, 0);
 sql: the picker's Enter connects nothing (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~		sql_connect(e, c);~		(void)c;
 sql: the picker lists no connections (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();~	if (what == PICK_SNIPPETS) snippets();
 sql: a name matches a longer name's start (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncmp(a[0], want, wn) && !a[0][wn])~!strncmp(a[0], want, wn))
 sql: name/db on a server-alone line counts as alone (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.alone = !db && !strcmp(a[4], "-")~.alone = !strcmp(a[4], "-")
-sql: every database of a live connection marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~live = up(S[j]) && !strcmp(S[j]->spec.name, items.s + at);~live = up(S[j]) && !strncmp(S[j]->spec.name, items.s + at, strcspn(S[j]->spec.name, "/"));
-sql: a connection lists another's databases whose name it starts (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k->name[an] && k->name[an] != '/')~(0 && k->name[an] != '/')
-sql: Postgres's templates in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ WHERE datallowconn AND NOT datistemplate~ WHERE datallowconn
+sql: every database of a live connection marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~live = up(S[j]) && !strcmp(S[j]->spec.name, nm);~live = up(S[j]) && !strncmp(S[j]->spec.name, nm, strcspn(S[j]->spec.name, "/"));
+sql: a connection lists another's databases whose name it starts (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k->name[sn] && k->name[sn] != '/')~(0 && k->name[sn] != '/')
+sql: Postgres's templates in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ WHERE datallowconn AND NOT datistemplate) x"~ WHERE datallowconn) x"
 sql: the folder's connection looked up at every frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s && !s->spec.name[0] && !s->looked) {~if (s && !s->spec.name[0]) {
 sql: a commented connection in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k < 3 || a[0][0] == '#') continue;~if (k < 3 || (a[0][0] == '#' && !all)) continue;
 sql: a connection line with too few fields in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~round == 1 && k >= 5 && (all ||~round == 1 && (k >= 5 || all) && (all ||
 sql: :Connect cuts a database's name at its space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n = strcspn(name, " ");
-sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && st > 0 && !tools_term()) tools_pick~if (mine && st > 0) tools_pick
+sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && (st > 0 || !pickuse) && !tools_term()) pickuse~if (mine && (st > 0 || !pickuse)) pickuse
 sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp && !*name && !(all && hosts.n)) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp && !*name && !(all && hosts.n)) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
 sql: the picker's live mark not cut by :Connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n -= 0;
 sql: a name no line has is no host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(round && !all && !host++ &&~(round && !all && !host++ && 0 &&
 sql: a host's line not a Windows login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -%s"~"%.*s mssql %.*s sa -%s"
-sql: a host :Connect took left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (0 && a >= z && str_add(&names, h + 1, strlen(h)))
-sql: a host a line names listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a >= z && str_add(&names, h + 1, strlen(h)))~if (str_add(&names, h + 1, strlen(h)))
+sql: a host :Connect took left out of the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: item('0', h + 1, version(h + 1))))~: 0))
+sql: a host a line names listed twice (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!line_of(&names, h + 1, strlen(h + 1)) && (save ?~1 && (save ?
 sql: no host without a connections file (test_keys_map)~test TESTS=keys_map~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n)) {~if (!fp && !(all && hosts.n)) {
 sql: a name no host answers drops the connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (c->bare && net_known(c->host, why, sizeof why)) {~if (0 && c->bare && net_known(c->host, why, sizeof why)) {
 sql: :Connect host trust drops the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);~	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 0);
@@ -274,7 +274,7 @@ sql: the instance left in the host (test_sql_editor)~test TESTS=sql_editor~~src/
 sql: an empty instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && o->pg)
 sql: a PostgreSQL instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && !il)
 sql: a host typed again with trust keeps its old word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
-sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = !strcmp(x, "trust");~o->trust = tr || !strcmp(x, "trust");
+sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = tr1, o->color = co;~o->trust = tr || tr1, o->color = co;
 sql: no connections file said over a host list (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n))~if (!fp && !*name)
 sql: the Browser's port not used for the connect (test_sql)~test TESTS=sql~~src/sql/tds.c~if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;~if (inst && net_browse(host, 1434, inst, t->net.err, sizeof t->net.err) < 0) return -1;
 sql: the Browser asked on another port (test_sql)~test TESTS=sql~~src/sql/tds.c~net_browse(host, 1434, inst~net_browse(host, 1435, inst
@@ -300,15 +300,15 @@ sql: the query shown nowhere: Enter does not show it (test_sql_editor)~test TEST
 sql: a batch's mark replaced by the next's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (m) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };~	if (m) s->mk = m, s->nmk = 1, m[0] = (struct Mark){ text_len(r->text), b.a };
 sql: a run's marks kept from the last run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->ng = s->nsp = s->ncut = s->nmk = s->raw.n = 0,~	s->ng = s->nsp = s->ncut = s->raw.n = 0,
 sql: a procedure's error not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~			if (*pr.p) r |=~			if (0) r |=
-sql: no Save item for a host no line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&items, "Save %s%s", a, SAVE)~str_addf(&items, "Saved %s%s", a, SAVE)
-sql: Save offered for a host a line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		for (const char *a = names.s + nf, *z~		for (const char *a = names.s + 0 * nf, *z
-sql: Use offered though the folder's connection is the buffer's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (~if ((folder(full, &c) || 1) && (
+sql: no Save item for a host no line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&items, "0Save %s%s", h + 1, SAVE)~str_addf(&items, "0Saved %s%s", h + 1, SAVE)
+sql: Save offered for a host a line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!line_of(&names, h + 1, strlen(h + 1)) && (save ?~(save || !line_of(&names, h + 1, strlen(h + 1))) && (save ?
+sql: Use offered though the folder's connection is the buffer's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((folder(e->buf->full, &c) || strcmp(c.name, s->spec.name)) && (~if ((folder(e->buf->full, &c) || 1) && (
 sql: no Use item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s && s->spec.name[0] && !strchr~		if (0 && s->spec.name[0] && !strchr
-sql: no Edit item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;~
+sql: no Edit item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (str_addf(&items, "0%s", EDIT) || str_add(&items, "\0", 2)) return NULL;~
 sql: Save's line loses the host's trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~h && *h == 'T' ? " trust" : "");~h && *h == 't' ? " trust" : "");
 sql: an added line glued to the last line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (core_edit(E, z, 0, l, strlen(l)))~	if (core_edit(E, z ? z - 1 : 0, 0, l, strlen(l)))
 sql: the cursor not on the added line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	core_goto(E, text_line_of(E->buf->text, z), 0);~
-sql: Use's dir line names the folder wrong (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"dir %s %.*s\n", fo + sizeof FOR - 1~"dir %s %.*s\n", fo + sizeof FOR
+sql: Use's dir line names the folder wrong (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"dir %.*s %.*s\n", (int)(dn - 1), E->buf->full~"dir %.*s %.*s\n", (int)dn, E->buf->full
 sql: no connections file made for Edit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "wx"))~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "r"))
 sql: an error that is its batch's first line taken as the batch before's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->mk[m].at <= ls) lo = m + 1;~if (s->mk[m].at < ls) lo = m + 1;
 sql: Enter after the query is gone reads it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| !lo || !q) return 0;~|| !lo) return 0;
@@ -329,7 +329,7 @@ sql: :Compare replays the last run's text too (test_sql_editor)~test TESTS=sql_e
 sql: Edit adds an empty edit and says :w keeps it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!*l) return 0;~	if (0) return 0;
 sql: the connections file's folder not made (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w~		int w
 sql: the made file lacks the dir line's format (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~\n# dir folder name\n", fp)~\n", fp)
-sql: Use offered for a name a dir line cannot hold (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~dn > 1
+sql: Use offered for a name a dir line cannot hold (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dirlen(e->buf->full) > 1~dirlen(e->buf->full) > 1
 sql: the connections file, made or found, left readable by others (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	chmod(f, 0600);   /* it may come to hold a password, typed~	if (0) chmod(f, 0600);   /* it may come to hold a password, typed
 sql: :Compare's runs without the query's :Declare values (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (str_add(&s->vars, m->vars.s, m->vars.n))~if (0 && str_add(&s->vars, m->vars.s, m->vars.n))
 sql: the estimated plan runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "SHOWPLAN_XML"~s->plan == 9 ? "SHOWPLAN_XML"
@@ -351,9 +351,9 @@ sql: the batch's cost one statement's~test TESTS=sql_plan~~src/sql/plan.c~batch 
 sql: a plan's last statement read past the bytes (fuzz)~fuzz FUZZERS=sql_plan FUZZ_SECONDS=60~~src/sql/plan.c~(size_t)(e - p) > 12 && !memcmp(p, "<StmtSimple ", 12)~(size_t)(e - p) > 2 && !memcmp(p, "<StmtSimple ", 12)
 sql: F5 splits here though another frame shows the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;~if (any < 0 && s->res && core_buf_elsewhere(E, s->res)) return 0;
 sql: results never cleared when shown in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_buf_elsewhere(E, s->res)) return 0;~core_buf_elsewhere(E, s->res)) return -1;
-sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, ' ') && dn > 0
+sql: Use offered for a file in the root folder (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dirlen(e->buf->full) > 1~!strchr(s->spec.name, ' ') && dirlen(e->buf->full) > 0
 sql: Edit makes the target of a link to nowhere (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int w = !(fp = fopen(f, "wx"))~int w = !(fp = fopen(f, "w"))
-sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strpbrk(s->spec.name, " /") && dn > 1
+sql: Use hidden for a connection to a database (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dirlen(e->buf->full) > 1~!strpbrk(s->spec.name, " /") && dirlen(e->buf->full) > 1
 sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a->kn != b->kn && (!c || na))~if (a->kn != b->kn && !c)
 sql: :Compare's key a run lacks: no filler (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (me == nr) { bad = str_add(&o[i], "\xfa\n", 2); continue; }~if (me == nr) continue;
 sql: :Compare's key some run lacks not marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char d = (char)(h - g < (size_t)hk);~char d = 0;
@@ -456,6 +456,47 @@ sql: K's PostgreSQL indexes of no relation (test_sql_editor)~test TESTS=sql_edit
 sql: K's PostgreSQL constraints of no relation (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~where conrelid = '\1'::regclass~where conrelid = 0
 sql: K's batches over their room (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.b = q, s->q.cap = s->q.n = 1,~s->q.b = q, s->q.n = 1,
 sql: a Postgres run's batches over sql_split's room (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.b = q, s->q.cap = nu + 1;~s->q.b = q;
+sql: the SQL Server version from LOGINACK (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~"%u.%u", p[len - 4], p[len - 3]~"%u.%u", p[len - 3], p[len - 4]
+sql: the PostgreSQL version from ParameterStatus (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~!strcmp(s, "server_version")~!strcmp(s, "server_versio")
+sql: the PostgreSQL version whole (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~(int)strcspn(s + 15, " ")~(int)strcspn(s + 15, ".")
+sql: color= read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~co = strncmp(x[i], "color=", 6) ? 0 : color(x[i] + 6);~co = strncmp(x[i], "colour=", 7) ? 0 : color(x[i] + 7);
+sql: a colour no line may name refused (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (co < 0) { core_msg(~if (co < -1) { core_msg(
+sql: # group headings (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (all && !strncmp(g, "# group ", 8)) {~if (all && !strncmp(g, "# groupx ", 9)) {
+sql: a heading without its trailing blanks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t n = strlen(g); n && match_space(g[n - 1]);) g[--n] = 0;~(void)0;
+sql: password needed marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strcmp(a[3], "-") ? '1' : '0', a[2])~strcmp(a[3], "-") ? '0' : '0', a[2])
+sql: a password typed is no longer needed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ?~rec[1] == '1' ?
+sql: Recent holds five (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~shown < 5 && (rv = recent_at(~shown < 6 && (rv = recent_at(
+sql: just now (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (ago < 60) strcat(w, "just now");~if (ago < 0) strcat(w, "just now");
+sql: about reads the file again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~snprintf(r, sizeof r, "%s", rn), rn = r;~(void)r;
+sql: a name once in Recent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| t[1 + strlen(name)] != '\t') r = str_add(~|| 1) r = str_add(
+sql: the recent file written (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~FILE *fp = fopen(f, "w");~FILE *fp = fopen(f, "r");
+sql: a login recorded (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~catread(&s->spec), used(s->spec.name, db_ver(&s->db));~catread(&s->spec);¶	if (0) used(s->spec.name, db_ver(&s->db));
+sql: the Connections heading (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (items.n && names.n && *names.s != 'g' && item(~if (0 && item(
+sql: three databases shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~item(j < all ? '0' : 'x', d, "")~item('0', d, "")
+sql: Tab shows them all (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~all = !strcmp(wide, nm) ? (size_t)-1 : 3;~all = !strcmp(wide, nm) ? 3 : 3;
+sql: N more (Tab) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (j > all && (snprintf(d, sizeof d, "     \xe2\x94\x94 %zu more (Tab)"~if (j > all + 99 && (snprintf(d, sizeof d, "     \xe2\x94\x94 %zu more (Tab)"
+sql: Tab on a read server relists now (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k && k->st == 2) return 0;~if (k && k->st == 2) return 1;
+sql: Tab reads a server not read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~snprintf(pickfor, sizeof pickfor, "%s", nm), catread(&c);¶	return 1;~return 1;
+sql: a heading face (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~*face = h ? -1 : *it == 'x' ? -2 :~*face = h ? -2 : *it == 'x' ? -2 :
+sql: the status line colour (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int c = s && s->spec.color > 0 ? s->spec.color : 0;~int c = s && s->spec.color > 9 ? s->spec.color : 0;
+:Use db (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*db) return sql_connect(e, nm);~if (*db == 1) return sql_connect(e, nm);
+:Use lists a read server (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return k ? tools_select(e, nm, v, n, usedb) : 1;~return k && 0 ? tools_select(e, nm, v, n, usedb) : 1;
+:Use reads first (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~snprintf(pickfor, sizeof pickfor, "%s", nm), pickuse = 1, catread(&c);~snprintf(pickfor, sizeof pickfor, "%s", nm), pickuse = 0, catread(&c);
+:Use without a connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!s) { core_msg(e, "sql: :Use picks~if (!s && 0) { core_msg(e, "sql: :Use picks
+:Use picked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (b) sql_use(e, b);~if (b && 0) sql_use(e, b);
+sql: the fix a login error names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (*f) putz(s, f), putz(s, "\n");~	if (0) putz(s, f), putz(s, "\n");
+sql: a dial error names its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~{ lost(s, 1); db_close~{ lost(s, 0); db_close
+sql: a failed login forgets its password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k >= 0) memset(&keep[k], 0, sizeof keep[k]);~	if (0 && k >= 0) memset(&keep[k], 0, sizeof keep[k]);
+sql: the Use item names the folder (review 262 finding 6) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~FOR[] = " for this folder";~FOR[] = " for this folde";
+sql: N more (Tab) at the edge (review 262 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"     \xe2\x94\x94 %zu more (Tab)"~"%zu more (Tab)"
+sql: Tab on Edit connections looks for a connection (review 262 finding 7) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (strchr(nm, ' ')) return -1;~	if (0) return -1;
+sql: a :Connect keeps another's pending picker (review 262 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E = e, *pickfor = 0;¶	Sess *s = sess(e->buf->nr, name && *name);~	E = e;¶	Sess *s = sess(e->buf->nr, name && *name);
+sql: the picker not opened again after a failed read (review 262 finding 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (mine && (st > 0 || !pickuse) && !tools_term())~if (mine && st > 0 && !tools_term())
+sql: the picker's failed read without its fix (review 262 finding 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *f = mine && st < 0 && c->st == 1 ? fix(c->name, err) : "";~const char *f = "";
+sql: a typed password checked against the file's mode (review 262 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }¶				if (kp >= 0 && !*o->pass)~				if (kp >= 0 && !*o->pass) snprintf(o->pass, sizeof o->pass, "%s", keep[kp].pass);¶				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }¶				if (0)
+sql: the password typed used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (kp >= 0 && !*o->pass) snprintf(~if (0 && kp >= 0 && !*o->pass) snprintf(
+sql: no pass= asks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *asking ? (askx = 0, askpass(e, c.user)) : -1;~return *asking && 0 ? (askx = 0, askpass(e, c.user)) : -1;
+sql: the answer connects (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!askx) sql_connect(e, nm);~if (0) sql_connect(e, nm);
 sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn && str_add(&s->raw, p, n))~if (0 && str_add(&s->raw, p, n))
 sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || *s->defn) return;~if (!b) return;
 sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;~if (*s->defn) s->raw.n += 0;
@@ -491,3 +532,70 @@ sql: gd's SQL Server name not a Unicode string (rv20) (test_sql_editor)~test TES
 sql: gd drops a lone CR (rv23) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n || v[i + 1] != '\n') v[k++] = v[i];~if (v[i] != '\r' || i + 1 == n) v[k++] = v[i];
 sql: gd's file name keeps a colon (rv25) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("/\\:*?<>|", *p) ? '_' : *p;~strchr("/\\", *p) ? '_' : *p;
 sql: gd's quote kept in the file's name (rv26) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!strchr("[]\"", *p)) path[m++]~if (!strchr("[]", *p)) path[m++]
+sql: explorer puts system databases among the rest (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~int sys = kind == 'D' && f[1] && atoi(f[1]);~int sys = 0;
+sql: explorer leaves ] in a database's name undoubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~r = str_add(&b, p, *p == ']' ? 2 : 1) || (*p == ']' && (b.s[b.n - 1] = ']', 0));~r = str_add(&b, p, 1);
+sql: explorer leaves ' in a schema's name undoubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~r = str_add(&l, *p == '\'' ? "''" : p, *p == '\'' ? 2 : 1);~r = str_add(&l, p, 1);
+sql: explorer R keeps the old children (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xprune(i), X[i].st = 0;~(void)xprune, X[i].st = 0;
+sql: explorer shows a closed node's children (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (x->depth > shut) continue;~if (x->depth > shut && 0) continue;
+sql: explorer h on a leaf or a closed node stays (rv17) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = p >= 0 ? X[p].id : xcur;~(void)p;
+sql: explorer cursor goes to the top on a redraw (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if ((long)i <= cur) line = nxl;~(void)cur;
+sql: explorer hides a node's error (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!r && x->st < 0) r =~if (0 && x->st < 0) r =
+sql: explorer leaves a dead server's nodes loading (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~for (size_t i = 0; i < nX; i++) if ((X[i].st == 1 || X[i].st == 3) && (xkey(i, k), !strcmp(k, c->key))) xfail(i, w);~(void)k, (void)w;
+sql: explorer F8 closing stays in the window that is left (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));~return core_close(e, 0);
+sql: explorer lists Db2 for i lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*rec == 'd') continue;~if (*rec == 'd' && 0) continue;
+sql: explorer R on a server does not read its databases again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);~(xcur = X[i].id, k == 's')) (void)0;
+sql: explorer lists pg_ schemas (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nspname NOT LIKE 'pg\\_%%' AND ~
+sql: explorer lists template databases (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate~SELECT datname, 0 FROM pg_database WHERE datallowconn
+sql: explorer reads Postgres below a server as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].pg = X[i].pg, X[j].color~X[j].color
+sql: explorer reads a Postgres database on the server's connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = X[s].pg && X[i].kind != 'D' ? xup(i, 'd') : -1;~d = -1;
+sql: explorer drops color= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[k].pg = *rec == 'p', X[k].color = (char)(*a - '0');~X[k].pg = *rec == 'p';
+sql: explorer Enter does not close (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;~else if (key == 'h') x->open = 0;
+sql: explorer is not redrawn when a read ends (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xpump(c), xshow();¶		return;~xpump(c);¶		return;
+sql: explorer keeps a line break in a name or the server's words (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*p == '\n' || *p == '\r') *p = ' ';~if (*p == '\r') *p = ' ';
+sql: explorer R does not dial again while a login hangs (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (c && (!c->ready || c->id == X[i].id)) xclose(c);~if (c && c->id == X[i].id) xclose(c);
+sql: explorer R takes the answer of a read asked before it (SqlExplore Fresh, rv1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (c && (!c->ready || c->id == X[i].id)) xclose(c);~if (c && !c->ready) xclose(c);
+sql: explorer Ctrl-C does not end a read (SqlExplore Stops) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;~if (key == KEY_BREAK && xstop()) return 1;
+sql: explorer Ctrl-C taken with nothing to end (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~n += !c->ready || c->id ? (xdrop(c, NULL), 1) : 0;~n += (xdrop(c, NULL), 1);
+sql: explorer Ctrl-C leaves no word (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~m ? m : "sql: cancelled (R reads again)"~m ? m : ""
+sql: explorer l on a failed node does not read again (rv36) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!x->st || x->st < 0) xask((size_t)i, 1);~if (!x->st) xask((size_t)i, 1);
+sql: explorer R loses the Databases count while it reads (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'D' && (x->st == 2 || x->n))~(x->kind == 'D' && x->st == 2)
+sql: explorer R loses a folder's count while it reads (review finding 3) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xprune(i), X[i].st = 0;~xprune(i), X[i].st = 0, X[i].n = 0;
+sql: explorer R closes what was open below (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);~if (0 && keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
+sql: explorer R on System databases reads the folder itself (review finding 2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'o' || x->kind == 'Y')) {~(x->kind == 'o')) {
+sql: explorer R on an object reads the object (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'o' || x->kind == 'Y')) {~(x->kind == 'Y')) {
+sql: explorer no version from its own login (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!c->ready) used(c->key, db_ver(&c->db));~if (0) used(c->key, db_ver(&c->db));
+sql: explorer no password asked for a line without pass= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*asking && keyed) askx = X[i].id, askpass(E, sp.user);~if (*asking && keyed && 0) askx = X[i].id, askpass(E, sp.user);
+sql: explorer the password answered does not read the node (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (askx = 0, i >= 0) xask((size_t)i, 0), xshow();~else askx = 0, (void)i;
+sql: explorer F8 leaves Insert and Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (0) keys_feed(e, KEY_ESC, 0);
+sql: explorer F8 leaves Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);
+sql: explorer takes l in Insert mode (rv10) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {~!e->ks.visual && !e->ks.pending) {
+sql: explorer F8 as the only window says nothing (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (n == 1) return core_msg(e, "sql: the explorer is the only window"), 0;¶~
+sql: explorer F8 does not read the file again (rv21) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (xroots()) return core_msg(e, "sql: out of memory"), -1;~if (!nX && xroots()) return core_msg(e, "sql: out of memory"), -1;
+sql: explorer a server whose line is the same loses its tree (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j < no) { if (!(r = xgrow(e - j)))~if (j < no && 0) { if (!(r = xgrow(e - j)))
+sql: explorer a server gone keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j == nX) xclose(c);~(void)j;
+sql: explorer never names a failed login's fix (rv3) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~const char *f = c->ready || !m ? "" : fix(c->key, m);~const char *f = "";
+sql: explorer window not 40 columns (rv5) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_win_move(e, 'H', 0);
+sql: explorer not moved to the far left (rv6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_resize(e, 1, 40, 1);
+sql: explorer sends a second read while one runs (rv2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~c->ready && !c->id && i < nX~c->ready && i < nX
+sql: explorer Databases count leaves out the system ones (rv18) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);~X[i].st = 2, X[i].n = n;
+sql: explorer shows loading under a closed node (rv20) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (!r && x->open && (x->st == 1 || x->st == 3))~else if (!r && (x->st == 1 || x->st == 3))
+sql: explorer keeps the last answer's rows for the next (rv23) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~o->n = 0, c->id = 0, c->ready = 1;~c->id = 0, c->ready = 1;
+sql: explorer Postgres procedures and functions swapped (rv32) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"prokind = 'p'", "prokind = 'f'"~"prokind = 'f'", "prokind = 'p'"
+sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nofile = 1;
+sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nomodifiable = 1;
+sql: explorer error not in the error face (rv35) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xword(xs.s + x->err, FACE_DIAG_ERROR)~xword(xs.s + x->err, FACE_NONE)
+sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
+sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')~(k == 's')
+sql: explorer R on an object leaves the cursor on the first line while it reads (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;~if (!xpath((size_t)i)) str_add(&xhere, xp.s, xp.n);
+sql: explorer R on an object leaves the cursor on its folder (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = xon() == X[i].id ? X[j].id : xcur;~xcur = xcur;
+sql: explorer R puts the cursor back though it moved meanwhile (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = xon() == X[i].id ? X[j].id : xcur;~xcur = X[j].id;
+sql: explorer keeps a server's tree though its color= changed (m1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~old[j].color != *a - '0' || ~
+sql: explorer R keeps the open nodes of an earlier R (m2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	xkeep.n = 0;¶~	
+sql: explorer Alt+Break does not end a read (m7) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(key == KEY_CTRL_C || key == KEY_BREAK)~key == KEY_CTRL_C
+sql: explorer R on Databases closes an open system database (review 273 pass 3, C) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (X[j].kind == 'Y') py = xp.n - 1;~(void)py;
+sql: explorer an older R's place kept at the next R (pass 3, D; n1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (key == 'R') xhere.n = 0;   /* an older R's place goes */¶~
+sql: explorer a failed read's place kept (pass 3, D) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	xhere.n = 0;   /* a read ended without it (perhaps its own) */¶~
+sql: explorer a kept path opens every node made there later (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if ((keep = !strcmp(p, xp.s))) *p = 0x1f;~keep = !strcmp(p, xp.s);
+sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
+sql: explorer the saved place kept once used (review 273 pass 4, F) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xhere.n = 0, xcur = xon()~xcur = xon()
+sql: explorer a child's path without its kind (pass 4, G) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j))~str_addf(&xp, "%s\x1f", xname(j))
