@@ -1,0 +1,10 @@
+caught        keys: SPC r runs nothing (test_keys_map): tests/test_keys_map.c:121: CHECK(!strcmp(e.msg, "sql: no results yet (F5 runs the query)") && !e.ks.pending) f
+caught        keys: :Use (test_sql_editor): tests/test_sql_editor.c:909: CHECK(!sql_connect(&e, "srv") && (keys_input(&e, ':', 0), typed("Use tempdb\r"), 
+caught        keys: a secret never echoed (test_sql_editor): tests/test_sql_editor.c:558: CHECK(strstr(e.msg, "written) \xe2\x80\xa2") && (keys_input(&e, KEY_ESC, 0), !*e
+caught        keys: a secret takes the keys first (test_sql_editor): tests/test_sql_editor.c:558: CHECK(strstr(e.msg, "written) \xe2\x80\xa2") && (keys_input(&e, KEY_ESC,
+caught        keys: Enter answers a secret (test_sql_editor): tests/test_sql_editor.c:564:2: runtime error: null pointer passed as argument 1, which is declared to never 
+caught        keys: BS in a secret (test_sql_editor): tests/test_sql_editor.c:562: CHECK(!strstr(e.msg, "\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa
+caught        syntax: the connections file found (test_sql_editor): tests/test_sql_editor.c:1189: CHECK(!sql_connect(&e, "Edit connections") && strstr(screen(), "pass=\xe
+caught        syntax: pass= after a blank only (test_sql_editor): tests/test_sql_editor.c:1192: CHECK(!core_edit_file(&e, "cc/homeros/sql", 0) && strstr(screen(), "bypass
+caught        syntax: the rest of the line in the third dot (test_sql_editor): tests/test_sql_editor.c:1189: CHECK(!sql_connect(&e, "Edit connections") && strstr(screen()
+caught        snip: no SPC i s map: tests/test_keys_map.c:155: CHECK(picked(&e) && e.ks.visual) failed

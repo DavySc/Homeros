@@ -1,0 +1,19 @@
+caught        racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket): tests/test_racket.c:121: CHECK(!racket_key(&e, KEY_CTRL_C)) failed
+caught        racket: a location names the line after its own (test_racket): tests/test_racket.c:176: CHECK(e.buf != bad) failed
+caught        racket: keys typed right after output that ends in a line break come before the input and are lost (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: Enter's blank line stays above the output (test_racket): tests/test_racket.c:106: CHECK(strstr(shown(), "\n> (define (f x)\n  (* x 3))\n> \n")) failed
+caught        racket: the error's offset counts characters, not bytes (test_racket): tests/test_racket.c:173: CHECK(fc[0] == FACE_DIAG_UNDER_ERROR && fc[6] == FACE_DIAG_UNDER_ERROR && fc[7] != FA
+caught        racket: a new Run leaves the last program running (test_racket): tests/test_racket.c:211: CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4)) failed
+caught        racket: an unfinished expression is dropped, not kept for the next Enter (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: Enter while a program runs is evaluated, not the program's input (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a string's quote is sent unescaped (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a NUL in the program's output starts a record (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: input the program left unread is dropped (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: an error in another file is drawn in the Run's file (test_racket): tests/test_racket.c:197: CHECK(uf[i] != FACE_DIAG_UNDER_ERROR) failed
+caught        racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: output while the user types lands in the input (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: output before the input moves the cursor out of it (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a new Run shows what the last program printed before its shutdown (test_racket): tests/test_racket.c:224: CHECK(!strcmp(shown(), "new run\n> \n")) failed
+caught        racket: a Run's start is not reported, so its output never shows (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed
+caught        racket: a new Run leaves a flooding program running, so its output never ends (test_racket): tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed

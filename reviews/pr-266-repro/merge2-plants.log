@@ -1,0 +1,1 @@
+caught        syntax: an 80-line corpus window past the test's buffers (test_syntax; train 68h)   (make test TESTS=syntax): tests/test_syntax.c:857: CHECK(wz && wz <= MAXT - 2 && wide[wz - 1] == '\n') failed
