@@ -889,9 +889,10 @@ static void ex(void)
 		   it is not there yet; none is :e, the buffer read again */
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
 		/* :sp[lit] and :vs[plit] [file] (ex_splitview()): CTRL-W s or v,
-		   then :e file; :new and :vne[w] [file] edit an empty buffer */
+		   then :e file; :new and :vne[w] alone an empty buffer (core_new) */
+		else if (!*a && (nw || vnw)) core_new(E, vnw);
 		else if (sp || vs || nw || vnw) {
-			if (!core_split(E, vs || vnw, 0) && (*a || nw || vnw)) core_edit_file(E, a, 0);
+			if (!core_split(E, vs || vnw, 0) && *a) core_edit_file(E, a, 0);
 		}
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);

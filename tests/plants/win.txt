@@ -78,3 +78,5 @@ win: every mouse move with the button down is a drag~win WIN=win~~src/win/backen
 win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
 win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
 win: F8 sends nothing~win WIN=win~~src/win/backend.c~case VK_F8: put(KEY_F8, x->id); return 0;~case VK_F8: break;
+win: Ctrl+= changes nothing (test_win)~win WIN=win~~src/win/backend.c~int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom + 1~int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom
+win: Ctrl+0 leaves the text zoomed (test_win)~win WIN=win~~src/win/backend.c~: k == '0' || k == VK_NUMPAD0 ? 0 : 99;~: k == '0' || k == VK_NUMPAD0 ? zoom : 99;
