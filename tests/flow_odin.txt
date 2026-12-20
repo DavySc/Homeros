@@ -35,11 +35,16 @@ see Undeclared name: y
 see Compilation exited abnormally
 keys gg]qiQQ<Esc>
 see return x * QQy
+# :w with no odinfmt.json leaves the line as typed
+keys A   ;<Esc>:w<CR>
+see B written
+see QQy   ;
 # odinfmt on :w under an odinfmt.json: the one beside the file, not in
 # the editor's folder
 $ printf '{"brace_style": "Allman"}' > hello/odinfmt.json
 keys :w<CR>
 see main :: proc()
 not main :: proc() {
+not QQy   ;
 keys :q!<CR>:q!<CR>
 end
