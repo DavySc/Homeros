@@ -105,14 +105,12 @@ static void oracle(void)
 static void compare_signs(const char *when)
 {
 	oracle();
-	int any = 0;
 	for (int l = 1; l <= nline; l++) {
 		int got = git_sign(e.buf, (size_t)l - 1), want = owner[l] == -2 ? got : sign[l];
 		if (got != want) { fprintf(stderr, "%s: line %d sign '%c', gitsigns '%c'\n", when, l, got ? got : '.', want ? want : '.'); fails++; }
-		any |= got;
 	}
-	/* git_signs: some line has a sign ('signcolumn' auto) */
-	if (!git_signs(e.buf) != !any) { fprintf(stderr, "%s: git_signs %d, a sign on some line %d\n", when, git_signs(e.buf), !!any); fails++; }
+	/* git_signs: in a repository, signs or not (the column kept) */
+	if (!git_signs(e.buf)) { fprintf(stderr, "%s: git_signs 0 in a repository\n", when); fails++; }
 }
 
 /* the text after hunk h is taken back (side 0: the index's lines replace
@@ -244,7 +242,7 @@ int main(void)
 	Buf never = { 0 };
 	never.nr = 9999;
 	never.path = x;
-	CHECK(!git_branch(&never) && !git_sign(&never, 0) && !git_signs(&never));
+	CHECK(git_signs(e.buf) && !git_signs(&never) && !git_branch(&never) && !git_sign(&never, 0));
 	for (Repo *r = git_repos; r; r = r->next) CHECK(!strstr(r->top, "/other"));
 	/* as the core on reading each file of "homeros f.txt g.txt", before
 	   the first key gives git the editor: both stay attached (attached
