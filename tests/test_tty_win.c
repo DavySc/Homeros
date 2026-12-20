@@ -23,14 +23,16 @@
 #include "keys.h"
 #include "loop.h"
 
-static int child(const char *path)
+static char path[MAX_PATH], rec[MAX_PATH + 4], want[4096];
+
+static int child(const char *file)
 {
-	FILE *f = fopen(path, "wb");
+	FILE *f = fopen(file, "wb"), *rf = fopen(rec, "wb");
 	HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
 	DWORD m0, m1;
 	int r, c, fds[2], k[64], w[64];
 	Grid g = { 0 }, shown = { 0 };
-	if (!f || !GetConsoleMode(in, &m0) || backend_tty.open()) return 2;
+	if (!f || !rf || !GetConsoleMode(in, &m0) || backend_tty.open()) return 2;
 	backend_tty.size(0, &r, &c);
 	if (grid_resize(&g, r, c)) return 2;
 	grid_str(&g, 0, 0, "h\xc3\xa9llo", 0);
@@ -40,6 +42,16 @@ static int child(const char *path)
 	backend_tty.fds(fds);
 	for (int q = 0; !q;) {
 		WaitForSingleObject((HANDLE)(INT_PTR)fds[0], INFINITE);
+		/* the records as the console gives them, for a failure's report */
+		INPUT_RECORD ir[64];
+		DWORD np = 0;
+		PeekConsoleInputW(in, ir, 64, &np);
+		for (DWORD i = 0; i < np; i++)
+			if (ir[i].EventType == KEY_EVENT)
+				fprintf(rf, "down %d char %u vk %u ctrl %lx\n", ir[i].Event.KeyEvent.bKeyDown, ir[i].Event.KeyEvent.uChar.UnicodeChar,
+				        ir[i].Event.KeyEvent.wVirtualKeyCode, (unsigned long)ir[i].Event.KeyEvent.dwControlKeyState);
+			else fprintf(rf, "event %d\n", ir[i].EventType);
+		fflush(rf);
 		for (int i = 0, n = backend_tty.input(k, w, 64); i < n; i++) {
 			if (k[i] == KEY_RESIZE) { backend_tty.size(0, &r, &c); fprintf(f, "resize %d %d\n", r, c); }
 			else fprintf(f, "%d\n", k[i]);
@@ -52,10 +64,10 @@ static int child(const char *path)
 	grid_free(&shown);
 	fprintf(f, "modes %s\n", GetConsoleMode(in, &m1) && m1 == m0 ? "kept" : "changed");
 	fclose(f);
+	fclose(rf);
 	return 0;
 }
 
-static char path[MAX_PATH], want[4096];
 static char out[1 << 16];
 static size_t nout;
 static int ended;
@@ -80,7 +92,15 @@ static void until(void)
 		if (f) fclose(f);
 		got[n] = 0;
 		if (!strcmp(got, want)) return;
-		if (ms() > end) { fprintf(stderr, "want:\n%s\ngot:\n%s\n", want, got); CHECK(0); }
+		if (ms() > end) {
+			fprintf(stderr, "want:\n%s\ngot:\n%s\nrecords seen:\n", want, got);
+			f = fopen(rec, "rb");
+			n = f ? fread(got, 1, sizeof got - 1, f) : 0;
+			if (f) fclose(f);
+			got[n] = 0;
+			fprintf(stderr, "%s", got);
+			CHECK(0);
+		}
 		CHECK(loop_once(50) == 0);
 	}
 }
@@ -94,10 +114,12 @@ static void key(int id, const char *s, int code)
 
 int main(int argc, char **argv)
 {
+	if (argc == 3) snprintf(rec, sizeof rec, "%s.rec", argv[2]);
 	if (argc == 3 && !strcmp(argv[1], "child")) return child(argv[2]);
 	char self[MAX_PATH], dir[MAX_PATH];
 	GetModuleFileNameA(NULL, self, sizeof self);
 	CHECK(GetTempPathA(sizeof dir, dir) && GetTempFileNameA(dir, "tty", 0, path));
+	snprintf(rec, sizeof rec, "%s.rec", path);
 	char *args[] = { self, "child", path, NULL };
 	int id = proc_pty(args, NULL, 24, 80, on_proc, NULL);
 	CHECK(id >= 0);
@@ -131,6 +153,7 @@ int main(int argc, char **argv)
 		CHECK(0);
 	}
 	DeleteFileA(path);
+	DeleteFileA(rec);
 	printf("test_tty_win: keys, resize, UTF-8 text and modes through a pseudoconsole\n");
 	return 0;
 }
