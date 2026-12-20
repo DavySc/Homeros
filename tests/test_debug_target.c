@@ -224,6 +224,22 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 			FAIL("after a halted step: event %d code %llu", e.kind, (unsigned long long)e.code);
 		raised += e.kind == TARGET_EXCEPTION;
 	}
+	/* halts as the threads run onto the traps, which the rounds meet rarely: a thread stopped by the halt after
+	   its trap byte ran, its SIGTRAP not yet taken, is put back onto the trap, never left behind it */
+	uint64_t all[3] = { fn[0], fn[1], fn[2] };
+	for (int i = 0; i < 3000; i += 1) {
+		target_resume(t, all, 3, 0);
+		for (volatile int spin = (int)rnd(2000); spin > 0; spin -= 1) {}
+		if (!target_wait(t, 0, &e)) target_halt(t), e.kind = TARGET_RUNNING;
+		if (e.kind == TARGET_LATE || e.kind == TARGET_STEP || (e.kind == TARGET_EXCEPTION && e.code != SIGUSR1) || e.kind == TARGET_EXIT)
+			FAIL("halted on the traps: event %d code %llu", e.kind, (unsigned long long)e.code);
+		raised += e.kind == TARGET_EXCEPTION;
+		uint32_t ids[70], n = target_threads(t, ids, 70);
+		TargetRegs regs;
+		for (uint32_t k = 0; k < n; k += 1)
+			for (int j = 0; j < 3; j += 1)
+				if (target_regs(t, ids[k], &regs) && regs.rip == all[j] + 1) FAIL("halted on the traps: thread %u stands behind a trap byte", ids[k]);
+	}
 	/* a signal the target stands on is still to be handled: the program runs on until none is on its way */
 	long long did = 0;
 	for (int more = 0; more < 200; more += 1) {
@@ -235,7 +251,6 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 	if (did - base != raised - (e.kind == TARGET_EXCEPTION)) FAIL("the program handled %lld of its %u signals", did - base, raised);
 	if (attach) {   /* the debugger goes while the program runs on its traps; it runs on without them, and quits when told (as its parent) */
 		int st, one = 1;
-		uint64_t all[3] = { fn[0], fn[1], fn[2] };
 		target_resume(t, all, 3, 0);
 		target_close(t);
 		snprintf(line, sizeof line, "/proc/%d/mem", (int)pid);
