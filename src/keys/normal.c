@@ -1817,7 +1817,13 @@ static void execute(Cmdarg *cap)
 	case 'K': if (!checkclearopq(cap->oap)) { if (B->lsp) lsp_go("textDocument/hover", NULL); else clearopbeep(cap->oap); } break;
 	case 9: nv_pcmark(cap); break;
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
-	default: if (c >= KEY_MOUSE) do_mouse(cap->oap, c);   /* nv_mouse() */
+	default:
+		if (c < KEY_MOUSE) break;
+		/* nv_mousescroll(): the scroll is not built, but its
+		   nv_scroll_line() ends a pending operator, so "<" then the wheel
+		   shifts nothing (measured in nvim 0.12.7) */
+		if (mouse_what(c) == KEY_WHEEL_UP || mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);
+		else do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }
 
