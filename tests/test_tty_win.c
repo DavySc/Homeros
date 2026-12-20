@@ -10,7 +10,7 @@
    2. A resize is KEY_RESIZE with the new size (on Windows: Wine does not
       resize a pseudoconsole).
    3. A frame's text reaches the screen as UTF-8.
-   4. Close gives back the console's input mode.
+   4. Close gives back the console's input and output modes and code page.
    Runs on Windows or under Wine (src/tty/check.sh). */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -28,11 +28,12 @@ static char path[MAX_PATH], rec[MAX_PATH + 4], want[4096];
 static int child(const char *file)
 {
 	FILE *f = fopen(file, "wb"), *rf = fopen(rec, "wb");
-	HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
-	DWORD m0, m1;
+	HANDLE in = GetStdHandle(STD_INPUT_HANDLE), out = GetStdHandle(STD_OUTPUT_HANDLE);
+	DWORD m0, m1, o0, o1;
+	UINT cp0 = GetConsoleOutputCP();
 	int r, c, fds[2], k[64], w[64];
 	Grid g = { 0 }, shown = { 0 };
-	if (!f || !rf || !GetConsoleMode(in, &m0) || backend_tty.open()) return 2;
+	if (!f || !rf || !GetConsoleMode(in, &m0) || !GetConsoleMode(out, &o0) || backend_tty.open()) return 2;
 	backend_tty.size(0, &r, &c);
 	if (grid_resize(&g, r, c)) return 2;
 	grid_str(&g, 0, 0, "h\xc3\xa9llo", 0);
@@ -62,7 +63,7 @@ static int child(const char *file)
 	backend_tty.close();
 	grid_free(&g);
 	grid_free(&shown);
-	fprintf(f, "modes %s\n", GetConsoleMode(in, &m1) && m1 == m0 ? "kept" : "changed");
+	fprintf(f, "modes %s\n", GetConsoleMode(in, &m1) && m1 == m0 && GetConsoleMode(out, &o1) && o1 == o0 && GetConsoleOutputCP() == cp0 ? "kept" : "changed");
 	fclose(f);
 	fclose(rf);
 	return 0;

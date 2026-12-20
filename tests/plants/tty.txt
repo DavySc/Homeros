@@ -48,3 +48,5 @@ tty win: the console's output code page not UTF-8~win WIN=tty~~src/tty/tty.c~ &&
 tty win: a surrogate pair not joined~win WIN=tty~~src/tty/tty.c~c = hi ? 0x10000 + (hi - 0xD800) * 0x400 + (c - 0xDC00) : 0xFFFD;~c = hi ? 0xFFFD : 0xFFFD;
 tty win: key-up records taken as keys~win WIN=tty~~src/tty/tty.c~(!e->bKeyDown && e->wVirtualKeyCode != VK_MENU)~(0)
 tty win: close keeps the console's raw modes~win WIN=tty~~src/tty/tty.c~(SetConsoleMode(hin, inmode), ~(
+tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
+tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
