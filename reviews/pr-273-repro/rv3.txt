@@ -1,0 +1,8 @@
+# reviewer's plants for PR 273, third pass (444653a8)
+n1: explorer R on an object keeps an older saved place~test TESTS=sql_explore~~src/sql/sql.c~		xhere.n = 0;¶		if (!xpath((size_t)i)~		if (!xpath((size_t)i)
+n2: explorer a kept path of another parent opens a child~test TESTS=sql_explore~~src/sql/sql.c~return !strncmp(q, xp.s, pn) && q[pn] == X[j].kind~return q[pn] == X[j].kind
+n3: explorer a kept path matches a child of another kind~test TESTS=sql_explore~~src/sql/sql.c~return !strncmp(q, xp.s, pn) && q[pn] == X[j].kind && ~return !strncmp(q, xp.s, pn) && 
+n4: explorer a kept name matches a longer one by its start~test TESTS=sql_explore~~src/sql/sql.c~ && !strcmp(q + pn + 1 + n, "\x1f");~;
+n5: explorer the cursor not put back when nothing was open below~test TESTS=sql_explore~~src/sql/sql.c~size_t pn = (xkeep.n || xhere.n) && ~size_t pn = xkeep.n && 
+n6: explorer R on a heading goes to a server of that name~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
+n7: explorer the saved place kept after the cursor went back~test TESTS=sql_explore~~src/sql/sql.c~xcur = X[j].id, xhere.n = 0;~xcur = X[j].id;

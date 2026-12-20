@@ -96,7 +96,7 @@ F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
-F5.3 | partial | SQL | | SSMS's F5 and grid, K object info; no statement objects
+F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.7 | partial | BQN | | see the BQN row of the languages

@@ -56,6 +56,23 @@ keys ccselect one from hkfv<Esc>$gd
 see CREATE OR REPLACE VIEW public.hkfv AS
 see hkfv.sql
 keys :e q.sql<CR>
+# F8: the object explorer docked left (the explorer design, Davy
+# 2026-12-18): the servers, a database's schemas and a schema's folders
+# with their counts, read in the background; F8 again: back to the query
+keys <F8>
+see ▸ pg  127.0.0.1
+keys l
+see ▸ Databases
+keys jl
+see ▸ postgres
+keys /postgres<CR>l
+see ▸ public
+keys /public<CR>l
+see ▸ Views (
+keys /Views<CR>l
+see hkfv
+keys <F8>
+not ▸ Views (
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist
