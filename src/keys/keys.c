@@ -147,6 +147,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
+	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -166,13 +167,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig: the first letter of the description after a +); in
+   (C or C++, Zig, Odin: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
 	    && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
@@ -772,7 +773,9 @@ void keys_feed(Editor *e, int k, int pending)
    Davy's config: clang-format only under a .clang-format (gq, :Format and
    :w alike), verible on :w only under a .slang, Bombus and zig fmt
    always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
-   format on gq and :Format only */
+   format on gq and :Format only; odinfmt on :w under an odinfmt.json, as
+   clang-format under a .clang-format (Odin's own core library is not laid
+   out as odinfmt's defaults), and on gq and :Format always */
 int fmt_on(int save)
 {
 	char d[4096];
@@ -780,7 +783,7 @@ int fmt_on(int save)
 	int k = fmt_kind();
 	if (k == 5 && save) return 0;
 	if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;
-	const char *mark = k == 4 ? ".clang-format" : ".slang";
+	const char *mark = k == 4 ? ".clang-format" : k == 6 ? "odinfmt.json" : ".slang";
 	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
 		n = strlen(d);
