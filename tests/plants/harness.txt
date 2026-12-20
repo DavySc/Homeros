@@ -84,3 +84,4 @@ status: out in FEATURES.md, not in status.txt~trace~python3 tools/trace.py --wri
 status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~P3 | built | Unicode kernels | src/uni |~P3 | built | Unicode kernels | src/uni |¶P3 | built | Unicode kernels | |
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
+conform: the driver's view of a wheel case one line off, which the recorded wheel traces must catch~test TESTS=~~tests/conform_drv.c~w->top + 1, w->left~w->top + 2, w->left

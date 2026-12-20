@@ -51,3 +51,9 @@ tty win: close keeps the console's raw modes~win WIN=tty~~src/tty/tty.c~(SetCons
 tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
 tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
 tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, -1, KEY_F9,
+tty: a wheel report down read as up (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 65 ? KEY_WHEEL_DOWN~b == 65 ? KEY_WHEEL_UP
+tty: a wheel report sideways read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 67 ? KEY_WHEEL_RIGHT : 0~b == 67 ? 0 : 0
+tty: a mouse report with Shift, Alt or Ctrl read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~			b = b % 4 + b / 32 * 32;¶~
+tty: the button's release report read as a press (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~(s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE)~KEY_MOUSE_LEFT
+tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
+tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h

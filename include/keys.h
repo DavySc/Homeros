@@ -34,6 +34,7 @@ enum {
 	   (Focus.tla) */
 	KEY_RAISED,
 	KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE,   /* the left button moved while held, let go */
+	KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT,     /* the wheel sideways: Neovim's <ScrollWheelLeft> and <ScrollWheelRight> */
 	/* the first mouse key: each carries its cell, as Neovim's input
 	   carries <LeftMouse><col,row>, since keys queued before a draw would
 	   otherwise all find the last one */
@@ -42,8 +43,8 @@ enum {
 	KEY_CTRL_Z = 26, KEY_ESC = 27, KEY_BS = 127
 };
 
-/* The mouse key of what (KEY_MOUSE_LEFT, KEY_WHEEL_*, KEY_MOUSE_DRAG,
-   KEY_MOUSE_RELEASE) at cell row, col of the window input names, each kept
+/* The mouse key of what (KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE,
+   KEY_WHEEL_UP, _DOWN, _LEFT, _RIGHT) at cell row, col of the window input names, each kept
    to 0 to 4095 (a drag goes on outside the window; the core keeps it to
    the screen), and its parts */
 static inline int mouse_cell(int v) { return v < 0 ? 0 : v > 4095 ? 4095 : v; }

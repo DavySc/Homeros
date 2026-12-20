@@ -62,7 +62,7 @@ void clearop(Oparg *oap)
 
 static void clearopbeep(Oparg *oap) { clearop(oap); beep(); }
 
-static int checkclearop(Oparg *oap)
+int checkclearop(Oparg *oap)
 {
 	if (oap->op_type == OP_NOP) return 0;
 	clearopbeep(oap);
@@ -1819,11 +1819,8 @@ static void execute(Cmdarg *cap)
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
 	default:
 		if (c < KEY_MOUSE) break;
-		/* nv_mousescroll(): the scroll is not built, but its
-		   nv_scroll_line() ends a pending operator, so "<" then the wheel
-		   shifts nothing (measured in nvim 0.12.7) */
-		if (mouse_what(c) == KEY_WHEEL_UP || mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);
-		do_mouse(cap->oap, c);   /* nv_mouse() */
+		if (is_wheel(c)) do_mousescroll(cap->oap, c);   /* nv_mousescroll() */
+		else do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }
 

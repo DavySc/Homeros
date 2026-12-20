@@ -32,7 +32,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		'\'', '`', 'm', 'q', 'z', 'H', 'M', 'L', 'n', 'p', '1', '2', '3', '_', '-', ' ', '(', '"', '\'', '<',
 		KEY_ESC, KEY_ESC, KEY_ENTER, KEY_BS, KEY_TAB, KEY_CTRL_R, 22, 1, 24, 15, 23, 20, 4, 21, 5, 25,
 		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_DEL, KEY_MOUSE_LEFT, KEY_MOUSE_LEFT, KEY_MOUSE_DRAG,
-		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
+		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, KEY_WHEEL_DOWN, KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
 	};
 	static char before[1 << 16], after[1 << 16], now[1 << 16];
 	static Editor e;
@@ -57,7 +57,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		if (k >= '0' && k <= '9' && prev >= '0' && prev <= '9') continue;
 		/* a mouse key takes its cell from the next two bytes, past the
 		   screen too (a drag goes on outside the window) */
-		if (k == KEY_MOUSE_LEFT || k == KEY_MOUSE_DRAG || k == KEY_MOUSE_RELEASE || k == KEY_WHEEL_UP) {
+		if ((k >= KEY_MOUSE_LEFT && k <= KEY_WHEEL_DOWN) || (k >= KEY_MOUSE_DRAG && k <= KEY_WHEEL_RIGHT)) {
 			int row = i + 1 < n ? d[++i] % 32 : 0;
 			k = key_mouse(k, row, i + 1 < n ? d[++i] : 0);
 		}

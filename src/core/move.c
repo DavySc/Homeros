@@ -4,6 +4,7 @@
    CTRL-B switch 'smoothscroll' on for the moment as Neovim does.  Lines are
    counted from 0 here and from 1 in Neovim: Neovim's "lnum == 1" is "l == 0",
    its w_botline (the line below the window) is bot, at most the line count. */
+#include <stdlib.h>
 #include "core_int.h"
 #include "debug.h"
 #include "fold.h"
@@ -782,9 +783,13 @@ void win_cursor_pos(Editor *e, Win *w, int *wrow, int *wcol)
 
 /* ---- scrolling commands ---- */
 
+/* one more past the line's end in Insert mode and in Visual mode
+   ('selection' inclusive) */
+static int one_more(const Editor *e) { return e->mode == MODE_INSERT || e->ks.visual; }
+
 static void coladvance(Editor *e, Win *w)
 {
-	w->col = core_col_at(e, w->line, w->want, e->mode == MODE_INSERT);
+	w->col = core_col_at(e, w->line, w->want, one_more(e));
 }
 
 /* cursor_correct(): scrolloff lines above and below the cursor if possible */
@@ -797,7 +802,7 @@ static void cursor_correct(Editor *e, Win *w)
 	}
 	validate_botline(w);
 	Bot b = comp_botline(w);
-	if (b.bot == nlines(w)) {
+	if (b.bot == nlines(w) && !e->dragging) {
 		below_wanted = 0;
 		if (above_wanted > (w->h - 1) / 2) above_wanted = (w->h - 1) / 2;
 	}
@@ -1022,6 +1027,78 @@ void core_scroll(Editor *e, long n)
 	if (n > 0) scroll_redraw(e, e->win, 1, n);
 	else if (n < 0) scroll_redraw(e, e->win, 0, -n);
 	core_update(e);
+}
+
+/* coladvance() to screen column v: 0 (FAIL) when the character reached
+   starts before v */
+static int advance(Editor *e, Win *w, long v)
+{
+	size_t s, x;
+	w->col = core_col_at(e, w->line, v < 0 ? 0 : (size_t)v, one_more(e));
+	win_vcols(w, w->line, w->col, &s, &x);
+	return v >= 0 && (long)s >= v;
+}
+
+/* scroll_line_len(): where the line's last character starts */
+static long scroll_line_len(Editor *e, Win *w, size_t l)
+{
+	size_t n, s, x;
+	const unsigned char *t = core_line(e, l, &n);
+	if (!n) return 0;
+	win_vcols(w, l, uni_gprev(t, n, n), &s, &x);
+	return (long)s;
+}
+
+/* do_mousescroll_horiz(): none with 'wrap' */
+static int scroll_horiz(Editor *e, Win *w, long left)
+{
+	if (w->wrap || (long)w->left == left) return 0;
+	/* virtual_active() is Visual block mode ('virtualedit' block) */
+	if (e->ks.visual != 22 && left > scroll_line_len(e, w, w->line)) {
+		/* find_longest_lnum(): the longest line in view, the nearest the
+		   cursor of those */
+		lnr cur = (lnr)w->line, best = cur, bot = (lnr)w->frame->s.bot;
+		if ((lnr)w->top <= cur && cur < bot) {
+			long max = 0;
+			best = -1;   /* Neovim's line 0, which the cursor line is nearer */
+			for (lnr l = (lnr)w->top; l < bot; l++) {
+				long n = scroll_line_len(e, w, (size_t)l);
+				if (n > max || (n == max && labs(l - cur) < labs(best - cur))) max = n, best = l;
+			}
+		}
+		w->line = (size_t)best;
+		w->col = 0;
+	}
+	/* set_leftcol(): the cursor onto the first or last column in view,
+	   then onto a character that starts there; past the line's end
+	   leftcol follows the last one instead */
+	w->left = (size_t)left;
+	long last = left + width1(w) - 1;
+	size_t v = win_vcol(e, w, NULL, NULL), s, x;
+	int moved = 0;
+	if ((long)v > last) moved = 1, advance(e, w, last);
+	else if ((long)v < left) moved = 1, advance(e, w, left);
+	win_vcols(w, w->line, w->col, &s, &x);
+	if ((long)x > last) moved = 1, advance(e, w, (long)s - 1);
+	else if ((long)s < left) {
+		moved = 1;
+		if (!advance(e, w, (long)x + 1)) w->left = s;
+	}
+	w->frame->s.topvalid = 0;   /* changed_cline_bef_curs(): update_topline() looks again */
+	return moved;
+}
+
+int core_wheel(Editor *e, Win *w, int horiz, long n)
+{
+	Win *ow = e->win;
+	Buf *ob = e->buf;
+	int moved = 0;
+	e->win = w, e->buf = w->buf;
+	if (horiz) moved = scroll_horiz(e, w, n);
+	else if (w != ow) scroll_redraw(e, w, n > 0, n > 0 ? n : -n);
+	else core_scroll(e, n);
+	e->win = ow, e->buf = ob;
+	return moved;
 }
 
 /* scroll_with_sms(): scroll with 'smoothscroll' on, then finish a line left

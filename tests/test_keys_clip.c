@@ -197,8 +197,8 @@ int main(void)
 	usleep(600000);
 	click(&e, 0, 2);
 	CHECK(!e.ks.visual && e.win->line == 0 && e.win->col == 2);
-	/* the wheel is no release of a held button (nv_mousescroll() is not
-	   built: it does nothing) */
+	/* the wheel is no release of a held button (the text fits the window,
+	   so it scrolls nothing) */
 	mouse(&e, KEY_MOUSE_LEFT, 0, 4);
 	mouse(&e, KEY_WHEEL_UP, 2, 1);
 	CHECK(e.win->line == 0 && e.win->col == 4);

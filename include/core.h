@@ -116,6 +116,7 @@ typedef struct Win {
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
 	int y, x, h, w;
+	int set_want;              /* w_set_curswant left by the wheel while not current: keys takes it when it is */
 	struct Frame *frame;       /* its leaf in the layout */
 	/* CTRL-O CTRL-I, oldest first.  :bd forgets the buffer's entries in the
 	   current window only (do_buffer_ext); other windows may keep a buffer
@@ -426,6 +427,13 @@ void core_scroll(Editor *e, long n);
 int  core_scroll_half(Editor *e, int dir, long count);
 int  core_scroll_page(Editor *e, int dir, long count);
 void core_scroll_cursor(Editor *e, int how);
+/* The wheel over window w, which stays as current as it was
+   (nv_mousescroll()): n lines as CTRL-E (n > 0) and CTRL-Y do, or with
+   horiz its leftcol to n (do_mousescroll_horiz(), set_leftcol(); none with
+   'wrap'): a cursor line shorter than that first gives the cursor to the
+   longest line in view, then the cursor moves into view.  1 when it moved
+   there (w_set_curswant). */
+int  core_wheel(Editor *e, Win *w, int horiz, long n);
 /* The line H, M or L goes to (how 'H' 'M' 'L'; count lines from the top or
    bottom).  so: apply scrolloff (cursor_correct()); nv_scroll() passes 0
    while an operator is pending, so d L reaches the last line shown. */
