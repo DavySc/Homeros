@@ -1,0 +1,31 @@
+tree:
+▸ ms  127.0.0.1 SQL Server 16.0
+Production
+▾ red  127.0.0.1 SQL Server 16.0
+  ▾ Databases (7)
+    ▾ System databases
+      ▾ master
+          Tables (0)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+      ▸ model
+      ▸ msdb
+      ▸ tempdb
+    ▸ z]x
+    ▸ zexp
+    ▸ zoff
+▸ pg  127.0.0.1 PostgreSQL 17.12
+▸ nopw  127.0.0.1 SQL Server  password needed
+▸ np2  127.0.0.1 SQL Server  password needed
+▸ Down  127.0.0.1:1 SQL Server
+Down
+▸ dead  127.0.0.1:1 SQL Server
+▸ mute  127.0.0.1:47153 SQL Server
+▸ badpw  127.0.0.1 SQL Server
+
+want: ▾ master
+        ▸ Tables (
+tests/test_sql_explore.c:226: CHECK(on("      \xe2\x96\xb8 master") && key('l') == 1 && seen("\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables (") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables (")) failed
+FAIL test_sql_explore
+make: *** [Makefile:93: test] Error 1

@@ -19,7 +19,6 @@
 #include "tsql.h"
 #include "tsql_words.h"
 #include "index.h"
-#include "uni.h"
 
 enum { CK = 4096, FAR = 4 * CK, NWORDS = sizeof words / sizeof *words };
 
@@ -31,37 +30,6 @@ int tsql_byte(TsqlRd *r, size_t i)
 		if (!r->n) return -1;
 	}
 	return (unsigned char)r->b[i - r->a];
-}
-
-/* index.h: the lexers by lines read code points with these */
-unsigned tsql_cpn(TsqlRd *r, size_t p, size_t *n)
-{
-	unsigned char b[4];
-	size_t k = 0;
-	int c = tsql_byte(r, p);
-	if (c >= 0 && c < 0x80) return *n = 1, (unsigned)c;
-	for (; k < 4 && (c = tsql_byte(r, p + k)) >= 0; k++) b[k] = (unsigned char)c;
-	if (!k) return *n = 0, '\n';
-	*n = uni_len(b, k, 0);
-	return *n == 1 && b[0] >= 0x80 ? 0xfffd : uni_cp(b, k, 0);
-}
-
-unsigned tsql_cp(TsqlRd *r, size_t p)
-{
-	size_t n;
-	return tsql_cpn(r, p, &n);
-}
-
-size_t tsql_adv(TsqlRd *r, size_t p)
-{
-	size_t n;
-	tsql_cpn(r, p, &n);
-	return p + (n ? n : 1);
-}
-
-void tsql_paint(unsigned char *f, size_t a, size_t z, size_t p, size_t e, int c)
-{
-	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;
 }
 
 struct Tsql {
@@ -436,7 +404,8 @@ static unsigned char (*const lang_face[])(TsqlRd *, size_t, size_t, int) = { fac
 static void paint(Tsql *q, size_t p, size_t e, int k, size_t a, size_t z, unsigned char *f)
 {
 	TsqlRd *r = &q->r;
-	tsql_paint(f, a, z, p, e, lang_face[q->lang](r, p, e, k));
+	unsigned char c = lang_face[q->lang](r, p, e, k);
+	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = c;
 	if (!q->lang || k != TQ_STRING) return;
 	/* a backslash and the byte after it (tree-sitter-json's escape_sequence,
 	   also the u of \u0041; scanner.ll's \\.), found from the window's start, or from the run

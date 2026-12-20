@@ -17,6 +17,7 @@ enum {
 	KEY_S_TAB,           /* Shift-Tab: a snippet's previous stop, else a Tab in insert mode */
 	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
+	KEY_F8,              /* opens and closes the SQL object explorer (sql_key; SSMS) */
 	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10,   /* the debugger's (debug_key; Visual Studio) */
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
@@ -89,6 +90,12 @@ void keys_feed(struct Editor *e, int key, int pending);
    keys_feed.  While a command or a map is half typed (ks.pending) the key
    goes to the map, if one is incomplete, or straight to keys_feed */
 void keys_input(struct Editor *e, int key, int pending);
+/* A hidden answer on the message line: prompt, then a dot for each
+   character typed, never the characters, which go to no history and no
+   register; Enter calls fn with the text (zeroed after), Esc or Ctrl-C
+   drop it.  Every key goes to it until then (the connections file's
+   missing password, package 22's: SSMS's Connect dialog). */
+void keys_secret(struct Editor *e, const char *prompt, void (*fn)(struct Editor *e, const char *text));
 /* which-key's panel: the maps that complete what keys_input holds, drawn
    200 ms after it began waiting (core_changed then says so).  main.c,
    after tools_draw (over the start screen).  No allocation. */
