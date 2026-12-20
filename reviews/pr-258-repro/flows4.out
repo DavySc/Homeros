@@ -1,0 +1,9 @@
+unplanted: ok
+caught        flows: the keys no longer give F5 to the SQL buffer: tests/flow_sql.txt:19: FAIL see Completion time
+caught        flows: :Compare no longer reaches the SQL client: tests/flow_sql_compare.txt:13: FAIL see ms / master
+caught        flows: SPC L turns the estimated plan on: tests/flow_sql_compare.txt:25: FAIL see F5 brings the actual plan
+caught        flows: SPC l after :Compare leaves comparison windows open: tests/flow_sql_compare.txt:20: FAIL not tm / tempdb
+caught        flows: SPC l on PostgreSQL shows the plan's JSON, not its tree: tests/flow_sql.txt:33: FAIL see Query 1: Total cost
+caught        flows: an open transaction's TRAN not on the status line (flow_sql): tests/flow_sql.txt:51: FAIL see TRAN
+caught        flows: K not taken (flow_sql): tests/flow_sql.txt:37: FAIL see Column_name
+caught        flows: gd not SQL's (flow_sql): tests/flow_sql.txt:43: FAIL see CREATE OR REPLACE VIEW public.hkfv AS

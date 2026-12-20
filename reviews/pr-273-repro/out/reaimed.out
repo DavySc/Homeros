@@ -1,0 +1,5 @@
+caught        sql: the catalog takes the login's own batch for its rows (test_sql_editor): tests/test_sql_editor.c:704: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !strcmp(cat
+caught        sql: the catalog not read at a login (test_sql_editor): tests/test_sql_editor.c:704: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !strcmp(cat
+caught        sql: Enter taken in insert mode: tests/test_sql_editor.c:1099: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INSERT, sql_key(&e, KEY_ENTER) == 0) && (e
+caught        sql: Enter taken in a half typed command: tests/test_sql_editor.c:1099: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INSERT, sql_key(&e, KEY_ENTER) == 0) && (e
+caught        sql: Postgres's templates in the picker (test_sql_editor): tests/test_sql_editor.c:869: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") && sql_key

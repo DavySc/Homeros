@@ -9,11 +9,11 @@ lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)
 lsp: the end of a range does not follow a deleted last character~test TESTS=lsp~~src/lsp/lsp.c~z <= pos + ndel ? pos :~z <= pos + ndel ? z :
 lsp: the start of a range does not follow a deleted first character~test TESTS=lsp~~src/lsp/lsp.c~(g->a > pos + ndel ? g->a : pos + ndel)~g->a
 lsp: incremental diagnostics replace the earlier ones~test TESTS=lsp~~src/lsp/lsp.c~json_true(m, tk, json_get(m, tk, p, "isIncremental"))~0
-lsp: versions jump by 2~test TESTS=lsp~~src/lsp/lsp.c~	if (!d || !d->chg.n) return;¶	d->ver++;~	if (!d || !d->chg.n) return;¶	d->ver += 2;
+lsp: versions jump by 2~test TESTS=lsp~~src/lsp/lsp.c~	d->ver++;¶	/* Bombus~	d->ver += 2;¶	/* Bombus
 lsp: messages sent before the initialize reply~test TESTS=lsp~~src/lsp/lsp.c~	if (!s->ready && !now) {~	if (!s->ready && !now && 0) {
 lsp: a new request does not cancel the last~test TESTS=lsp~~src/lsp/lsp.c~	if (w->hover) cancel(d, &d->hovid);¶~¶
 lsp: a hover's answer shown after the next K cancelled it~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->hovid != w->id) return -2;~	if (!d) return -2;
-lsp: a reopened file never gets didOpen~test TESTS=lsp~~src/lsp/lsp.c~	d->nlog = 0;¶	open_doc(d);~	d->nlog = 0;
+lsp: a reopened file never gets didOpen~test TESTS=lsp~~src/lsp/lsp.c~ sends the whole text */¶	open_doc(d);~ sends the whole text */
 lsp: a request from the server left unanswered~test TESTS=lsp~~src/lsp/lsp.c~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");¶		send(s);~		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 lsp: columns sent as bytes, not UTF-16~test TESTS=lsp~~src/lsp/lsp.c~	*c = lsp_u16(b, n);~	*c = n; (void)b;
 lsp: a column inside a surrogate pair goes to the next character~test TESTS=lsp~~src/lsp/u16.c~		if (c < u + w) return i;~		if (c <= u) return i;
@@ -195,3 +195,19 @@ lsp: SPC s s's earlier query not cancelled (test_lsp_locs, PR 222's review M27)~
 lsp: a server that cannot start leaves its message for the next file (test_lsp missing)~test TESTS=lsp~~src/lsp/lsp.c~	const char *ft = syntax_filetype(path, t);¶	lsp_failed = NULL;~	const char *ft = syntax_filetype(path, t);
 lsp: a server that cannot start says nothing (test_lsp missing)~test TESTS=lsp~~src/lsp/lsp.c~			lsp_failed = fail.s;~			(void)fail;
 lsp: a second start failure appends to the first's message (test_lsp missing; review of PR 264)~test TESTS=lsp~~src/lsp/lsp.c~			fail.n = 0;¶~
+lsp: a Lean file not shown keeps its worker (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~		close_doc(old);¶~		(void)close_doc;¶
+lsp: a parked Lean file shown again is not opened again (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) d->parked = 0, reopen(d);~	if (d->parked) d->parked = 0;
+lsp: one Lean worker fewer than the cap (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~		if (n <= WORKERS ||~		if (n < WORKERS ||
+lsp: a parked file's buffer closed tells the server again (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (!d->parked) close_doc(d);~	close_doc(d);
+lsp: the least recently shown Lean file is not the one parked (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~d->seen < old->seen)) old = d;~d->seen > old->seen)) old = d;
+lsp: a parked file sends its changes while closed (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (!d || !d->chg.n || d->parked) return;~	if (!d || !d->chg.n) return;
+lsp: a file opened again sends its changes again (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	d->chg.n = 0;   /* its didOpen sends the whole text */¶~¶
+lsp: a parked file saved sends didSave (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) return;¶	if (builtin~	if (builtin
+lsp: a restart of a dead server opens parked files too (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~if (!e->parked) reopen(e);~reopen(e);
+lsp: a restart of a parked file closes and opens it (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) return;   /* opened again when shown */¶~¶
+lsp: more Lean files shown than the cap: a shown one is parked (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~if (n <= WORKERS || old->seen == now) return;~if (n <= WORKERS) return;
+lsp: files shown in other tab pages are not counted (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~t == e->tab ? e->wins : t->wins~t == e->tab ? e->wins : NULL
+lsp: only the current window counts as shown (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~; w = w->next) seen(w->buf->lsp, now);~; w = w->next) seen(t == e->tab && w != e->win ? NULL : w->buf->lsp, now);
+lsp: other servers' files are capped too (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~if (s->def->lean && !d->parked~if (!d->parked
+lsp: a parked file is asked for semantic tokens (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~|| !d->s->ready || d->parked) return;~|| !d->s->ready) return;
+lsp: one Lean worker more than the cap (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~enum { WORKERS = 5 };~enum { WORKERS = 6 };

@@ -1,0 +1,4 @@
+flows: main.c no longer asks Lean for the goals after a key~flows FLOWS=tests/flow_lean.txt~~src/main.c~				bridge_update(&e);¶				lsp_goals(&e);~				bridge_update(&e);
+flows: the core no longer tells the abbreviations of a change (no \and to ∧)~flows FLOWS=tests/flow_lean.txt~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~	(void)ins;
+lean: inv_inv states something false~lean~~design/proofs/Undo.lean~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e~theorem Edit.inv_inv (e : Edit α) : e.inv = e
+lean: a proof left as sorry~lean~~design/proofs/Undo.lean~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e := by cases e <;> rfl~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e := by sorry

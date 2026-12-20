@@ -1,0 +1,18 @@
+NOT CAUGHT    rv1: explorer takes the answer of a read asked again since (SqlExplore's stale)
+caught        rv2: explorer sends a second read while one runs: tests/test_sql_explore.c:163: CHECK(on("Tables (3)") && key('R') == 1 && key('R') == 1 && strstr(tree(), "\xe2\x80\xa6 loading") && seen("dbo.t3") && 
+NOT CAUGHT    rv3: explorer never names a failed login's fix
+NOT CAUGHT    rv5: explorer window not 40 columns
+caught        rv6: explorer not moved to the far left: tests/test_sql_explore.c:136: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiable && e.buf->nonumber) failed
+NOT CAUGHT    rv8: explorer R on a closed node reads it
+NOT CAUGHT    rv10: explorer takes l in Insert mode
+NOT CAUGHT    rv17: explorer h on a closed folder stays
+NOT CAUGHT    rv18: explorer Databases count leaves out the system ones
+NOT CAUGHT    rv19: a background login's messages kept in its output
+NOT CAUGHT    rv20: explorer shows loading under a closed node
+caught        rv21: explorer reads the file again at each F8: tests/test_sql_explore.c:185: CHECK(key(KEY_F8) == 1 && e.buf == xb && e.win == e.wins && !strcmp(tree(), was)) failed
+caught        rv23: explorer keeps the last answer's rows for the next: tests/test_sql_explore.c:152: CHECK(on("Tables (2)") && key('l') == 1 && seen("dbo.t1") && strstr(tree(), "\xe2\x96\xbe Tables (2)\n          dbo.t1\n
+NOT CAUGHT    rv32: explorer Postgres procedures and functions swapped
+caught        rv33: explorer buffer can be changed: tests/test_sql_explore.c:136: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiable && e.buf->nonumber) failed
+NOT CAUGHT    rv34: explorer buffer asks to be saved
+NOT CAUGHT    rv35: explorer error not in the error face
+NOT CAUGHT    rv36: explorer keeps a dead connection in its list's place (no retry dial)

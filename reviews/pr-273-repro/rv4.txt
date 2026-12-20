@@ -1,0 +1,5 @@
+# reviewer's plants for PR 273, fourth pass (d7dbdcb3)
+q1: explorer a system database's path built on Databases'~test TESTS=sql_explore~~src/sql/sql.c~xp.n = X[j].depth > d + 1 ? py : pn,~xp.n = pn,
+q2: explorer a used kept path opens again~test TESTS=sql_explore~~src/sql/sql.c~if ((keep = !strcmp(p, xp.s))) *p = 0x1f;~if ((keep = !strcmp(p, xp.s))) (void)0;
+q3: explorer the cursor put back with nothing kept open~test TESTS=sql_explore~~src/sql/sql.c~size_t pn = (xkeep.n || xhere.n) && ~size_t pn = xkeep.n && 
+q4: explorer a failed read of another node empties the place~test TESTS=sql_explore~~src/sql/sql.c~if (X[i].id == xhid) xhere.n = 0;~xhere.n = 0;

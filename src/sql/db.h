@@ -24,6 +24,8 @@ static inline Str *db_out(Db *d) { return d->pg ? &d->g.out : &d->t.out; }
 /* a transaction open: the server's word (TDS's ENVCHANGE, Postgres's
    ReadyForQuery T or E), never guessed from the text sent */
 static inline int db_txn(const Db *d) { return d->pg ? d->g.txn == 'T' || d->g.txn == 'E' : d->t.txn != 0; }
+/* the server's version from the login ("16.0", "17.2"), "" before it */
+static inline const char *db_ver(const Db *d) { return d->pg ? d->g.ver : d->t.ver; }
 static inline Net *db_net(Db *d) { return d->pg ? &d->g.net : &d->t.net; }
 /* Postgres's cancel connection while it is open (the cancel is done when
    the server closes it, pg.c), else NULL */

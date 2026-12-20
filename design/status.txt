@@ -20,7 +20,7 @@ P8 | built | Wayland backend | src/wl | xdg-shell window, frame callbacks, clipb
 P9 | built | Win32 backend | src/win | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop
 P10 | built | Loop and processes | src/loop | one poll loop, timers, child processes, Ctrl-C polling
 P11 | built | Files and crash journal | src/file | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206)
-P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, BQN, Org and Zig
+P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig
 P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process)
 P14 | built | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138)
 P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
@@ -32,8 +32,7 @@ P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
 P22 | partial | SQL client | src/sql | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries
 P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); nothing on Linux yet
-P24 | paused | Racket | src/racket src/repl | colours, indent, DrRacket's Run with interactions; the session mechanism BQN's shares
-P25 | partial | BQN | src/bqn | F5 runs the file in CBQN's REPL, its session below
+P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
 
 [languages]
 sql | partial | SQL | | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9)
@@ -46,7 +45,6 @@ org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
 rust | built | Rust | | colours, folds, rust-analyzer
-bqn | partial | BQN | | colours as BQN's Vim syntax file gives them, 'shiftwidth' 2, its backslash keymap in Insert mode, F5 and its session in CBQN (P25), K's glyph help and SPC i g's picker; no F5 on Visual lines yet (F5.7)
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]
@@ -96,10 +94,9 @@ F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
-F5.3 | partial | SQL | | SSMS's F5 and grid, K object info; no statement objects
+F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
-F5.7 | partial | BQN | | see the BQN row of the languages
 F5.8 | partial | Zig | | see the Zig row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
