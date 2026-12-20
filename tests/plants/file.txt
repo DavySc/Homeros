@@ -90,7 +90,7 @@ core wiring: autoread loses the cursor's buffer: the reload edits the current bu
 core wiring: a reload keeps the old identity, so a plain :w is refused~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);¶	b->id = id;~	if (lines > 10000) undo_drop(b);
 core wiring: a reload leaves its records in the journal~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
 core wiring: cursors past the end of a file cut short~test TESTS=file_core~~src/core/core.c~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);¶	core_changed = 1;   /* drawn though no key came (the watch) */~	core_changed = 1;   /* drawn though no key came (the watch) */
-core wiring: read at the event, a writer's O_TRUNC before its data~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, 100);~loop_timer(settle, e, 0);
+core wiring: read at the event, a writer's O_TRUNC before its data~test TESTS=file_core~~src/core/core.c~ms < 100 ? (int)ms : 100);~ms < 100 ? (int)ms : 0);
 core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);¶~
 core wiring: the reload's own edit warns W11~test TESTS=file_core~~src/core/core.c~	else if (b->changed == 1 && !reloading) {~	else if (b->changed == 1) {
 core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines > 100000000) undo_drop(b);
@@ -100,3 +100,6 @@ file: file_cargo's default edition 2015, not conform's 2021 (test_file)~test TES
 file: file_cargo ignores rust-project.json (test_file)~test TESTS=file~~src/file/root.c~{ "rust-project.json", NULL }~{ "rust-project.toml", NULL }
 file: file_cargo sends nix develop inside a Nix shell (test_file)~test TESTS=file~~src/file/root.c~	return !getenv("IN_NIX_SHELL") && ~	return 
 file: a Cargo.toml with no edition line ends the edition search (test_file)~test TESTS=file~~src/file/root.c~		free(t);~		if (!pass) want = 0;¶		free(t);
+core wiring: a file that keeps changing never read until it pauses~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);~loop_timer(settle, e, 100 + 0 * (int)ms);
+core wiring: W11 again at each outside change after the warning~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			b->changed = 1;
+core wiring: 'undoreload' drops the undo step at 10000 lines, not past them~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines >= 10000) undo_drop(b);

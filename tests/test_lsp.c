@@ -1569,6 +1569,15 @@ static void goals(const char *log)
 		CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == 19 && !memcmp(got, "Processing file...\n", 19));
 		gcheck(&e, &w, got);
 	}
+	/* quit with the goals of a file that is not the first buffer: its
+	   close shows them again after the first is freed (core_free) */
+	CHECK(!core_edit_file(&e, path, 1) && e.buf->nr != e.bufs->nr);
+	lsp_goals(&e);
+	/* its new server answered first: on Windows the fake takes a pipe
+	   closed before that for a message sent early (waiting()) */
+	size_t ni = 0;
+	for (long long t0 = ms(); !lsp_init(e.buf->lsp, &ni) && ms() - t0 < 5000; ) loop_once(10);
+	CHECK(ni);
 	free(w.s);
 	core_free(&e);
 	for (long long t1 = ms(); ms() - t1 < 300; ) loop_once(20);

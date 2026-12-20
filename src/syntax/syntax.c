@@ -15,6 +15,7 @@
 #include "grid.h"
 #include "loop.h"
 #include "syntax.h"
+#include "uni.h"
 #include "lmatch.h"
 #include "org.h"
 #include "tsql.h"
@@ -268,7 +269,7 @@ typedef struct LTree {
 
 struct Syntax {
 	Tsql *sql;                 /* T-SQL by word lists, or JSON, instead (tsql.c) */
-	int oil;                   /* or the file manager's buffer (tools.h), oil's syntax/oil.vim */
+	int oil;                   /* or the file manager's buffer (tools.h), oil's syntax/oil.vim; 2 the SQL connections file (sql.h) */
 	OrgFx *org;                /* or Org's */
 	const ZigRel *zig;         /* or Zig's own parser of this release */
 	ZigH *zh, *zfh;            /* its last parse (folds, zig fmt), and zig fmt's own */
@@ -557,9 +558,11 @@ static ZigH *zig_parse(Syntax *s, const ZigRel *r, const Text *t, int face)
 
 Syntax *syntax_open(const char *path, const Text *t)
 {
-	if (path && !strncmp(path, "oil://", 6)) {
+	size_t pn = path ? strlen(path) : 0;
+	int conns = pn > 12 && strchr("/\\", path[pn - 12]) && !strncmp(path + pn - 11, "homeros", 7) && strchr("/\\", path[pn - 4]) && !strcmp(path + pn - 3, "sql");   /* either separator: Windows's file_stdpath mixes them */
+	if (path && (!strncmp(path, "oil://", 6) || conns)) {
 		Syntax *s = calloc(1, sizeof *s);
-		if (s) s->oil = 1, s->t = t;
+		if (s) s->oil = 1 + conns, s->t = t;
 		return s;
 	}
 	int i = ft_of(path), li = i < 0 ? BY_NONE : fts[i].lang;
@@ -1307,8 +1310,25 @@ static size_t oil_id(const Text *t, size_t l)
 	return k < n && b[k] == ' ' ? k + 1 : 0;
 }
 
+/* the SQL connections file's pass=, as sql.c reads it (the first after a
+   blank, to the line's end): a dot for each of its first two characters
+   and one for the rest, so a shoulder sees neither the password nor its
+   length past two */
+static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
+{
+	char b[4096];
+	size_t a = text_line_start(t, l), z = text_line_start(t, l + 1) - 1 - a, n = text_read(t, a, b, z < sizeof b - 1 ? z : sizeof b - 1), k = 0;
+	b[n] = 0;
+	char *p = b;
+	while ((p = strstr(p + 1, "pass=")) && p[-1] != ' ' && p[-1] != '\t') {}
+	for (size_t i = p ? (size_t)(p - b) + 5 : z, j; i < z && k < cap; i = j)
+		j = k == 2 || i >= n ? z : i + uni_len((const unsigned char *)b, n, i), out[k++] = (Conceal){ i, j, "\xe2\x80\xa2" };
+	return k;
+}
+
 size_t syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap)
 {
+	if (s->oil == 2) return line < text_lines(s->t) ? pass_conceal(s->t, line, out, cap) : 0;
 	if (s->oil) {
 		size_t k = line < text_lines(s->t) && cap ? oil_id(s->t, line) : 0;
 		if (k) out[0] = (Conceal){ 0, k, "" };
@@ -1323,7 +1343,7 @@ void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 	if (!s || a >= z) return;
 	if (s->oil) {
 		/* a directory's line in Directory's colour (OilDir, its icon too) */
-		for (size_t l = text_line_of(s->t, a); l < text_lines(s->t) && text_line_start(s->t, l) < z; l++) {
+		for (size_t l = text_line_of(s->t, a); s->oil == 1 && l < text_lines(s->t) && text_line_start(s->t, l) < z; l++) {
 			size_t ls = text_line_start(s->t, l), le = text_line_start(s->t, l + 1) - 1;
 			char c;
 			if (le > ls && text_read(s->t, le - 1, &c, 1) == 1 && c == '/')

@@ -89,6 +89,12 @@ void keys_feed(struct Editor *e, int key, int pending);
    keys_feed.  While a command or a map is half typed (ks.pending) the key
    goes to the map, if one is incomplete, or straight to keys_feed */
 void keys_input(struct Editor *e, int key, int pending);
+/* A hidden answer on the message line: prompt, then a dot for each
+   character typed, never the characters, which go to no history and no
+   register; Enter calls fn with the text (zeroed after), Esc or Ctrl-C
+   drop it.  Every key goes to it until then (the connections file's
+   missing password, package 22's: SSMS's Connect dialog). */
+void keys_secret(struct Editor *e, const char *prompt, void (*fn)(struct Editor *e, const char *text));
 /* which-key's panel: the maps that complete what keys_input holds, drawn
    200 ms after it began waiting (core_changed then says so).  main.c,
    after tools_draw (over the start screen).  No allocation. */
