@@ -1368,14 +1368,24 @@ static int f5(Editor *e, Sess *s, int plan)
 	return 1;
 }
 
-static int xbuf;   /* the object explorer's buffer, 0 none (below) */
-static int xtoggle(Editor *e), xkeyed(Editor *e, int key);
+static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
+static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void);
+static long xat(int id);
+static void xask(size_t i, int keyed), xshow(void);
 
 int sql_key(Editor *e, int key)
 {
 	W = NULL, *pickfor = 0;
-	if (key == KEY_F8) return E = e, xtoggle(e), 1;
-	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.pending && (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER)) return E = e, xkeyed(e, key);
+	if (key == KEY_F8) {   /* from any mode, ended as Esc ends it: SSMS's F8 lands ready to move */
+		E = e;
+		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);
+		return xtoggle(e), 1;
+	}
+	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {
+		E = e;
+		if (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER) return xkeyed(e, key);
+		if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;   /* else Vim's */
+	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
@@ -1496,7 +1506,9 @@ static void answered(Editor *e, const char *pass)
 	int k = at++ % (int)(sizeof keep / sizeof *keep);   /* asked only while none is kept */
 	snprintf(keep[k].name, sizeof keep[k].name, "%.*s", (int)n, asking), snprintf(keep[k].pass, sizeof keep[k].pass, "%s", pass);
 	snprintf(nm, sizeof nm, "%s", asking);
-	sql_connect(e, nm);
+	long i = askx ? xat(askx) : -1;
+	if (!askx) sql_connect(e, nm);
+	else if (askx = 0, i >= 0) xask((size_t)i, 0), xshow();   /* the explorer's node read again */
 }
 
 /* asking's line has no pass=: user's password is asked for, the typing hidden */
@@ -1679,10 +1691,10 @@ static int item(int f, const char *name, const char *detail)
 }
 
 /* a server line's detail: its host, its kind and version, or that it needs a password */
-static const char *about(const char *rec, const char *name, char *d, size_t n)
+static const char *about(const char *rec, const char *name, char *d, size_t n, int pad)   /* pad: the host's width */
 {
 	const char *v = version(name);
-	snprintf(d, n, "%-18s %s%s%s", rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
+	snprintf(d, n, "%-*s %s%s%s", pad, rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
 	return d;
 }
 
@@ -1784,7 +1796,7 @@ const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 			snprintf(r, sizeof r, "%s", rn), rn = r;   /* about's version reads the file again */
 			if (!(f = line_of(&names, rn, sn)) && !known(rn, sn)) continue;
 			ago = now - t;
-			snprintf(w, sizeof w, "%s  ", f ? about(f + strlen(f) + 1, f + 1, d, sizeof d) : "");
+			snprintf(w, sizeof w, "%s  ", f ? about(f + strlen(f) + 1, f + 1, d, sizeof d, 18) : "");
 			if (ago < 60) strcat(w, "just now");
 			else snprintf(w + strlen(w), sizeof w - strlen(w), ago < 3600 ? "%lld min ago" : ago < 86400 ? "%lld h ago" : ago < 172800 ? "yesterday" : "%lld days ago",
 				ago < 3600 ? ago / 60 : ago < 86400 ? ago / 3600 : ago / 86400);
@@ -1795,7 +1807,7 @@ const char *sql_pick(Editor *e, int i, const char **detail, int *face)
 			if (*a == 'g') { if (item('h', a + 1, "")) return NULL; continue; }
 			const char *nm = a + 1;
 			size_t an = strlen(nm);
-			if (item(*a, nm, about(nm + an + 1, nm, d, sizeof d))) return NULL;
+			if (item(*a, nm, about(nm + an + 1, nm, d, sizeof d, 18))) return NULL;
 			const Cat *k = dbs(nm, an);
 			size_t j = 0, all = !strcmp(wide, nm) ? (size_t)-1 : 3;   /* three shown, all once Tab asked or a prompt typed */
 			for (const char *b; (b = dbat(k, j)); j++)
@@ -1892,51 +1904,75 @@ int sql_dialect(const Text *t)
    node.  A node opened reads its children on a connection of the
    explorer's own, one per server (Postgres's one per database: a
    connection reaches no other), in the background, so no key waits on a
-   server (SqlExplore.tla); a failed read shows under its node with its
-   fix.  Kinds: g a group, s a server, D its databases, Y the system
-   ones, d a database, c a schema (Postgres's), T V P F the tables,
-   views, procedures and functions, o an object. */
-typedef struct { int id, depth, st, n, open; char kind, pg, color; size_t name, err; } Node;   /* st: 0 not read, 1 asked, 3 reading, 2 read, -1 failed (err its words) */
+   server: a key only marks nodes and dials (design/specs/SqlExplore.tla);
+   a failed read shows under its node with its fix.  Kinds: g a group, s
+   a server, D its databases, Y the system ones, d a database, c a schema
+   (Postgres's), T V P F the tables, views, procedures and functions, o an
+   object. */
+typedef struct { int id, depth, st, n, open; char kind, pg, color; size_t name, err; } Node;   /* st: 0 not read, 1 asked, 3 reading, 2 read, -1 failed (err its words); a server's line (kind, password, host) follows its name in xs */
 static Node *X;
 static size_t nX, capX;
 static Str xs;            /* the nodes' names and errors, each with its 0 */
-static int xid, xcur;   /* the last node's id; the node the cursor goes to (0: the one it is on) */
-static int *xl;           /* each line's node, -1 its node's state */
+static int xid, xcur;     /* the last node's id; the node the cursor goes to (0: the one it is on) */
+static int *xl;           /* each line's node's id */
 static size_t nxl, capxl;
+static Str xt, xf, xkeep, xp;   /* the text and a face for each of its bytes; the nodes open before an R, as paths (xpath), opened again as they come back */
 
 typedef struct Xc { struct Xc *next; char key[NAME]; Db db; int fd, id, ready; } Xc;   /* id: the node it reads, 0 none */
 static Xc *XC;
 
 static const char *xname(size_t i) { return xs.s + X[i].name; }
 
-/* node i's nearest ancestor of kind k (i itself if it is one), -1 none */
+static long xat(int id)   /* node id's index, -1 gone */
+{
+	for (size_t i = 0; i < nX; i++) if (X[i].id == id) return (long)i;
+	return -1;
+}
+
+/* node i's nearest ancestor of kind k (i itself if it is one; 0: any
+   other than i), -1 none */
 static long xup(size_t i, char k)
 {
 	for (long j = (long)i, d = X[i].depth + 1; j >= 0; j--)
-		if (X[j].depth < d && (d = X[j].depth, X[j].kind == k)) return j;
+		if (X[j].depth < d && (d = X[j].depth, X[j].kind == k || (!k && j < (long)i))) return j;
 	return -1;
+}
+
+/* nothing to open: an object, or a folder known empty (its count is its parent's read) */
+static int xleaf(size_t i) { return X[i].kind == 'o' || (!X[i].n && (X[i].st == 2 || strchr("TVPF", X[i].kind))); }
+
+static int xgrow(size_t n)
+{
+	while (nX + n > capX) {
+		size_t c = capX ? 2 * capX : 64;
+		Node *g = realloc(X, c * sizeof *X);
+		if (!g) return -1;
+		X = g, capX = c;
+	}
+	return 0;
 }
 
 /* a node made at at: -1 out of memory */
 static int xadd(size_t at, int depth, char kind, const char *name, int n, int st)
 {
-	if (nX == capX) {
-		Node *g = realloc(X, (capX = capX ? 2 * capX : 64) * sizeof *X);
-		if (!g) return -1;
-		X = g;
-	}
 	size_t o = xs.n;
-	if (str_add(&xs, name, strlen(name) + 1)) return -1;
+	if (xgrow(1) || str_add(&xs, name, strlen(name) + 1)) return -1;
 	memmove(X + at + 1, X + at, (nX++ - at) * sizeof *X);
 	X[at] = (Node){ .id = ++xid, .depth = depth, .kind = kind, .n = n, .st = st, .name = o };
 	return 0;
 }
 
-/* node i's subtree gone, i kept */
-static void xprune(size_t i)
+static size_t xend(size_t i)   /* past node i's subtree */
 {
 	size_t j = i + 1;
 	while (j < nX && X[j].depth > X[i].depth) j++;
+	return j;
+}
+
+/* node i's subtree gone, i kept */
+static void xprune(size_t i)
+{
+	size_t j = xend(i);
 	memmove(X + i + 1, X + j, (nX - j) * sizeof *X), nX -= j - i - 1;
 }
 
@@ -1948,13 +1984,10 @@ static void xkey(size_t i, char k[NAME])
 	snprintf(k, NAME, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
 }
 
-static void xfail(size_t i, const char *m)   /* on its node's one line: the server's line breaks as blanks */
+static void xfail(size_t i, const char *m)
 {
 	size_t o = xs.n;
-	X[i].st = -1;
-	if (str_add(&xs, m, strlen(m) + 1)) { X[i].err = X[i].name; return; }
-	X[i].err = o;
-	for (char *p = xs.s + o; *p; p++) if (*p == '\n' || *p == '\r') *p = ' ';
+	X[i].st = -1, X[i].err = str_add(&xs, m, strlen(m) + 1) ? X[i].name : o;
 }
 
 /* the query that reads node i's children into one result set */
@@ -1996,20 +2029,15 @@ static void xpump(Xc *c)
 	Str q = { 0 };
 	for (size_t i = 0; c->ready && !c->id && i < nX; i++) {
 		if (X[i].st != 1 || (xkey(i, k), strcmp(k, c->key))) continue;
-		if (xquery(i, &q) || db_query(&c->db, q.s)) { xfail(i, "sql: out of memory"); continue; }
+		if ((q.n = 0, xquery(i, &q)) || db_query(&c->db, q.s)) { xfail(i, "sql: out of memory"); continue; }
 		X[i].st = 3, c->id = X[i].id;
 		loop_write(c->fd, db_pending(&c->db));
 	}
 	str_free(&q);
 }
 
-/* c gone with its error m: each node it was to read says so, with the fix */
-static void xdrop(Xc *c, const char *m)
+static void xclose(Xc *c)
 {
-	char k[NAME], w[1200];
-	const char *f = c->ready ? "" : fix(c->key, m);
-	snprintf(w, sizeof w, "%s%s%s", m, *f ? " " : "", f);
-	for (size_t i = 0; i < nX; i++) if ((X[i].st == 1 || X[i].st == 3) && (xkey(i, k), !strcmp(k, c->key))) xfail(i, w);
 	if (c->fd >= 0) loop_unwatch(c->fd);
 	db_close(&c->db);
 	Xc **p = &XC;
@@ -2017,23 +2045,44 @@ static void xdrop(Xc *c, const char *m)
 	*p = c->next, free(c);
 }
 
-/* node i asked for its children */
-static void xask(size_t i)
+/* c gone with its error m (NULL: Ctrl-C): each node it was to read says
+   so, a failed login with its fix */
+static void xdrop(Xc *c, const char *m)
+{
+	char k[NAME], w[1200];
+	const char *f = c->ready || !m ? "" : fix(c->key, m);
+	snprintf(w, sizeof w, "%s%s%s", m ? m : "sql: cancelled (R reads again)", *f ? " " : "", f);
+	for (size_t i = 0; i < nX; i++) if ((X[i].st == 1 || X[i].st == 3) && (xkey(i, k), !strcmp(k, c->key))) xfail(i, w);
+	xclose(c);
+}
+
+static Xc *xconn(const char *k)
+{
+	Xc *c = XC;
+	while (c && strcmp(c->key, k)) c = c->next;
+	return c;
+}
+
+/* node i asked for its children; keyed: by a key, which may ask for a
+   password the line lacks, as :Connect does */
+static void xask(size_t i, int keyed)
 {
 	char k[NAME];
 	xkey(i, k);
-	Xc *c = XC;
-	while (c && strcmp(c->key, k)) c = c->next;
+	Xc *c = xconn(k);
 	X[i].st = 1;
 	if (c) { xpump(c); return; }
 	Spec sp;
-	if (named(k, &sp)) { xfail(i, E->msg); return; }   /* its line's words: a password, the file */
+	*asking = 0;
+	if (named(k, &sp)) {   /* its line's words: a password, the file */
+		xfail(i, E->msg);
+		if (*asking && keyed) askx = X[i].id, askpass(E, sp.user);
+		return;
+	}
 	if (!(c = calloc(1, sizeof *c))) { xfail(i, "sql: out of memory"); return; }
 	snprintf(c->key, sizeof c->key, "%s", k), c->next = XC, XC = c;
 	if ((c->fd = dial(&c->db, &sp, xwake, c)) < 0) xdrop(c, db_net(&c->db)->err);
 }
-
-static void xshow(void);
 
 /* a row's fields at p (after NET_ROW, to the line's end n), unescaped, NULL as "" */
 static int xfields(char *p, char *n, char **f, int max)
@@ -2048,17 +2097,29 @@ static int xfields(char *p, char *n, char **f, int max)
 	return k;
 }
 
-/* the answer o for node id: its children, or its error */
+/* node j's path from its server, its kinds and names: the same node
+   after a read again */
+static int xpath(size_t j)
+{
+	long a[16];
+	int n = 0, r = 0;
+	for (long k = (long)j; k >= 0 && n < 16 && X[k].kind != 'g'; k = xup((size_t)k, 0)) a[n++] = k;
+	xp.n = 0;
+	while (!r && n--) r = str_addf(&xp, "%c%s\x1f", X[a[n]].kind, xname((size_t)a[n]));
+	return r || str_add(&xp, "", 1);
+}
+
+/* the answer o for node id: its children, or its error; those open
+   before an R open again (the plan's "refresh keeps them open") */
 static void xread(int id, Str *o)
 {
-	size_t i = 0;
-	while (i < nX && X[i].id != id) i++;
-	if (i == nX || X[i].st != 3) return;   /* refreshed or gone meanwhile */
+	long i = xat(id);
+	if (i < 0) return;   /* gone meanwhile (an R above it) */
 	char *e = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *f[4];
-	if (e) { z = memchr(e + 1, NET_ERR[0], o->n - (size_t)(e + 1 - o->s)); if (z) *z = 0; xfail(i, e + 1); return; }
+	if (e) { z = memchr(e + 1, NET_ERR[0], o->n - (size_t)(e + 1 - o->s)); if (z) *z = 0; xfail((size_t)i, e + 1); return; }
 	char kind = X[i].kind, child = kind == 'D' ? 'd' : kind == 'd' && X[i].pg ? 'c' : 'o';
 	int d = X[i].depth, n = 0, r = 0, k, four = kind == 'c' || (kind == 'd' && !X[i].pg);   /* four: the folders' counts */
-	size_t at = i + 1, y = 0;   /* y: the System databases folder (SSMS's), first */
+	size_t at = (size_t)i + 1, y = 0;   /* y: the System databases folder (SSMS's), first */
 	Str rw = { 0 };   /* the rows' fields, four pointers a row */
 	for (char *p = o->s, *x = o->s + o->n, *l; !r && p < x && (l = memchr(p, '\n', (size_t)(x - p))); p = l + 1)
 		if (*p == NET_ROW[0] && (memset(f, 0, sizeof f), k = xfields(p + 1, l, f, 4)) >= (four ? 4 : 1)) r = str_add(&rw, (const char *)f, sizeof f);
@@ -2068,16 +2129,23 @@ static void xread(int id, Str *o)
 			int sys = kind == 'D' && f[1] && atoi(f[1]);
 			if (sys == pass) continue;
 			if (sys && !y && !(r = xadd(at, d + 1, 'Y', "System databases", 0, 2))) y = at++;
-			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions" })[j], atoi(f[j]), atoi(f[j]) ? 0 : 2);
+			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions" })[j], atoi(f[j]), 0);
 			if (!four && !r) r = xadd(at++, d + 1 + sys, child, f[0], 0, 0);
 			if (sys) X[y].n++;
 			else n++;
 		}
 	X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);
 	str_free(&rw);
-	for (size_t j = i + 1; j < nX && X[j].depth > d; j++) X[j].pg = X[i].pg, X[j].color = X[i].color;
-	if (r) xfail(i, "sql: out of memory");
+	for (size_t j = (size_t)i + 1; j < at; j++) {
+		X[j].pg = X[i].pg, X[j].color = X[i].color;
+		int keep = 0;
+		for (const char *p = xkeep.s, *pz = p + xkeep.n; !keep && p < pz; p += strlen(p) + 1) keep = !xpath(j) && !strcmp(p, xp.s);
+		if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
+	}
+	if (r) xfail((size_t)i, "sql: out of memory");
 }
+
+static void xshow(void);
 
 static void xwake(void *ctx, int fd)
 {
@@ -2085,6 +2153,7 @@ static void xwake(void *ctx, int fd)
 	int was, now, r = bgio(&c->db, &was, &now);
 	Str *o = db_out(&c->db);
 	if (!r && now == DB_READY && was != DB_READY) {
+		if (!c->ready) used(c->key, db_ver(&c->db));   /* its version on the server's line, as the picker's */
 		if (c->id) xread(c->id, o);
 		o->n = 0, c->id = 0, c->ready = 1;
 		xpump(c), xshow();
@@ -2094,8 +2163,6 @@ static void xwake(void *ctx, int fd)
 	loop_write(fd, db_pending(&c->db));
 }
 
-static Str xt, xf;   /* the explorer's text and a face for each of its bytes */
-
 static int xput(const char *s, size_t n, int face)
 {
 	if (str_add(&xt, s, n) || str_add(&xf, s, n)) return -1;   /* its bytes overwritten by the face */
@@ -2103,10 +2170,14 @@ static int xput(const char *s, size_t n, int face)
 	return 0;
 }
 
-static long xat(int id)   /* node id's index, -1 gone */
+/* a name or a server's words: a line break in it a blank, so each node
+   keeps its one line (both servers allow them in a name) */
+static int xword(const char *s, int face)
 {
-	for (size_t i = 0; i < nX; i++) if (X[i].id == id) return (long)i;
-	return -1;
+	size_t n = strlen(s);
+	if (xput(s, n, face)) return -1;
+	for (char *p = xt.s + xt.n - n; p < xt.s + xt.n; p++) if (*p == '\n' || *p == '\r') *p = ' ';
+	return 0;
 }
 
 static void xfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
@@ -2116,7 +2187,7 @@ static void xfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	if (a < xf.n) memcpy(f, xf.s + a, (z < xf.n ? z : xf.n) - a);
 }
 
-/* a line for node id: its words in their face, then the newline */
+/* a line for node id: indented, its first words in their face */
 static int xline(int id, int ind, const char *s, int face)
 {
 	static const char sp[] = "                                                                ";
@@ -2137,50 +2208,77 @@ static void xshow(void)
 	xcur = 0;
 	size_t line = 0;
 	int r = 0, shut = INT_MAX;
+	char d[NAME + 64];
 	xt.n = xf.n = nxl = 0;
 	for (size_t i = 0; !r && i < nX; i++) {
 		Node *x = &X[i];
 		if (x->depth > shut) continue;
 		shut = x->kind == 'g' || x->open ? INT_MAX : x->depth;
 		if ((long)i <= cur) line = nxl;
-		if (x->kind == 'g') { r = xline(x->id, 0, xname(i), FACE_MARKUP_HEADING) || xput("\n", 1, 0); continue; }
-		int ind = 2 * (x->depth - 1), leaf = x->kind == 'o' || (x->st == 2 && !x->n);
+		if (x->kind == 'g') { r = xline(x->id, 0, "", 0) || xword(xname(i), FACE_MARKUP_HEADING) || xput("\n", 1, 0); continue; }
+		int ind = 2 * (x->depth - 1);
 		char n[32] = "";
-		if (strchr("TVPF", x->kind) || (x->kind == 'D' && x->st == 2)) snprintf(n, sizeof n, " (%d)", x->n);
+		if (strchr("TVPF", x->kind) || (x->kind == 'D' && (x->st == 2 || x->n))) snprintf(n, sizeof n, " (%d)", x->n);
 		const char *nm = xname(i), *dot = x->kind == 'o' ? strchr(nm, '.') : NULL;
-		r = xline(x->id, ind, leaf ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT)
+		r = xline(x->id, ind, xleaf(i) ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT)
 			|| (dot && xput(nm, (size_t)(dot + 1 - nm), FACE_COMMENT))
-			|| xput(dot ? dot + 1 : nm, strlen(dot ? dot + 1 : nm), x->kind == 's' ? COLOR[(int)x->color].dot : FACE_NONE)
-			|| (x->kind == 's' && (xput("  ", 2, 0) || xput(nm + strlen(nm) + 1, strlen(nm + strlen(nm) + 1), FACE_COMMENT)))
+			|| xword(dot ? dot + 1 : nm, x->kind == 's' ? COLOR[(int)x->color].dot : FACE_NONE)
+			|| (x->kind == 's' && (xput("  ", 2, 0) || xword(about(nm + strlen(nm) + 1, nm, d, sizeof d, 0), FACE_COMMENT)))
 			|| xput(n, strlen(n), FACE_NUMBER) || xput("\n", 1, 0);
-		if (!r && x->st < 0) r = xline(x->id, ind + 2, "\xe2\x9c\x97 ", FACE_DIAG_ERROR) || xput(xs.s + x->err, strlen(xs.s + x->err), FACE_DIAG_ERROR) || xput("\n", 1, 0);
+		if (!r && x->st < 0) r = xline(x->id, ind + 2, "\xe2\x9c\x97 ", FACE_DIAG_ERROR) || xword(xs.s + x->err, FACE_DIAG_ERROR) || xput("\n", 1, 0);
 		else if (!r && x->open && (x->st == 1 || x->st == 3)) r = xline(x->id, ind + 2, "\xe2\x80\xa6 loading\n", FACE_COMMENT);
 	}
 	if (r) { xt.n = xf.n = nxl = 0; core_msg(E, "sql: out of memory"); }
 	core_buf_fill(E, b, xt.s ? xt.s : "", xt.n, line);
 }
 
-/* every node and connection gone, then the servers as the connections
-   file has them, under its groups, each with its Databases folder */
+/* The servers as the connections file has them now, under its groups,
+   each with its Databases folder; a server whose line is as it was keeps
+   its subtree and connections (pgAdmin's tree lives for the run), one
+   whose line changed or went loses them.  Read at each F8 that opens the
+   explorer and on R on a group or a server. */
 static int xroots(void)
 {
 	Str names = { 0 };
-	char d[NAME + 64];
-	int r = 0;
-	while (XC) { Xc *c = XC; XC = c->next; if (c->fd >= 0) loop_unwatch(c->fd); db_close(&c->db); free(c); }
-	nX = xs.n = 0;
+	Node *old = X;
+	size_t no = nX;
+	int r = 0, first = xid;
+	X = NULL, nX = capX = 0;
 	lookup("", NULL, NULL, &names);
 	for (const char *a = names.s, *z = a + names.n; !r && a < z; a = nxt(a)) {
 		const char *nm = a + 1, *rec = nm + strlen(nm) + 1;
-		if (*a == 'g') r = xadd(nX, 0, 'g', nm, 0, 2);
-		else if (*rec != 'd') {   /* Db2 for i: no catalog read yet */
-			about(rec, nm, d, sizeof d);
-			r = xadd(nX, 1, 's', nm, 1, 2) || str_add(&xs, d, strlen(d) + 1) || xadd(nX, 2, 'D', "Databases", 0, 0);   /* the host and kind right after the name */
-			for (size_t j = nX - 2; !r && j < nX; j++) X[j].pg = *rec == 'p', X[j].color = (char)(*a - '0');
-		}
+		size_t j = 0, e;
+		if (*a == 'g') { r = xadd(nX, 0, 'g', nm, 0, 2); continue; }
+		if (*rec == 'd') continue;   /* Db2 for i: no catalog read yet */
+		while (j < no && (old[j].kind != 's' || old[j].color != *a - '0' || strcmp(xs.s + old[j].name, nm) || strcmp(xs.s + old[j].name + strlen(nm) + 1, rec))) j++;
+		for (e = j + 1; e < no && old[e].depth > 1; e++) ;
+		if (j < no) { if (!(r = xgrow(e - j))) memcpy(X + nX, old + j, (e - j) * sizeof *X), nX += e - j; continue; }
+		r = xadd(nX, 1, 's', nm, 1, 2) || str_add(&xs, rec, strlen(rec) + 1) || xadd(nX, 2, 'D', "Databases", 0, 0);
+		for (size_t k = nX - 2; !r && k < nX; k++) X[k].pg = *rec == 'p', X[k].color = (char)(*a - '0');
 	}
-	str_free(&names);
+	free(old), str_free(&names);
+	for (Xc *c = XC, *nc; c; c = nc) {   /* a connection whose server was not kept */
+		size_t sn = strcspn(c->key, "/"), j = 0;
+		nc = c->next;
+		while (j < nX && (X[j].kind != 's' || X[j].id > first || strlen(xname(j)) != sn || strncmp(xname(j), c->key, sn))) j++;
+		if (j == nX) xclose(c);
+	}
 	return r;
+}
+
+/* R on node i: read again, the nodes open below it opened again as they
+   come; a read still logging in or out for it is dropped, its connection
+   dialled anew (a server that never answers: SqlExplore.tla's Fresh) */
+static void xrefresh(size_t i)
+{
+	char k[NAME];
+	xkeep.n = 0;
+	for (size_t j = i + 1, e = xend(i); j < e; j++) if (X[j].open && (xpath(j) || str_add(&xkeep, xp.s, xp.n))) break;
+	xkey(i, k);
+	Xc *c = xconn(k);
+	if (c && (!c->ready || c->id == X[i].id)) xclose(c);   /* the nodes it was to read stay asked */
+	xprune(i), X[i].st = 0;   /* its count stays until the read gives it */
+	xask(i, 1);
 }
 
 /* F8: the explorer shown docked left (SSMS's), its window entered when
@@ -2191,10 +2289,11 @@ static int xtoggle(Editor *e)
 	if (w && e->buf->nr == xbuf) {   /* back to the window F8 came from (CTRL-W p), one up once this one is gone */
 		long p = 0, me = 0, n = 0;
 		for (Win *v = e->wins; v; v = v->next) n++, p = v == e->prev ? n : p, me = v == e->win ? n : me;
+		if (n == 1) return core_msg(e, "sql: the explorer is the only window"), 0;
 		return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));
 	}
 	if (w) return core_win_goto(e, 'w', w);
-	if (!nX && xroots()) return core_msg(e, "sql: out of memory"), -1;
+	if (xroots()) return core_msg(e, "sql: out of memory"), -1;
 	if (xbuf && core_buf_find(e, xbuf) ? core_split(e, 1, 0) || core_buf_goto(e, xbuf) : core_new(e, 1)) return -1;
 	core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);
 	xbuf = e->buf->nr;
@@ -2205,26 +2304,35 @@ static int xtoggle(Editor *e)
 }
 
 /* a key in the explorer: l and Enter open, h closes or goes up, Enter
-   closes an open node, R reads again (on a group: the file too) */
+   closes an open node, R reads again (an object: its folder; the system
+   databases: the databases; a server: the file, then its databases; a
+   group: the file) */
 static int xkeyed(Editor *e, int key)
 {
-	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1;
+	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1, p = i >= 0 ? xup((size_t)i, 0) : -1;
 	if (i < 0) return 1;
 	Node *x = &X[i];
-	int leaf = x->kind == 'o' || (x->st == 2 && !x->n);
 	xcur = x->id;
-	if (key == 'R' && x->kind == 'g') { if (xroots()) core_msg(e, "sql: out of memory"); }
-	else if (key == 'R' && x->kind != 'o') {
-		if (x->kind == 's') x = &X[++i];   /* its Databases */
-		xprune((size_t)i), x->st = 0, x->n = 0;
-		if (x->open) xask((size_t)i);
-	} else if (key == 'h' && (!x->open || leaf)) {
-		for (long j = i - 1; j >= 0; j--) if (X[j].depth < x->depth) { xcur = X[j].id; break; }
-	} else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;
-	else if (!leaf && key != 'R') {
+	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {
+		int id = x->id, s = x->kind == 's';
+		if (xroots()) core_msg(e, "sql: out of memory");
+		if (s && (i = xat(id)) >= 0) xrefresh((size_t)i + 1);   /* its line as it was: its databases */
+	} else if (key == 'R') xrefresh((size_t)(x->kind == 'o' || x->kind == 'Y' ? p : i));
+	else if (key == 'h' && (!x->open || xleaf((size_t)i))) xcur = p >= 0 ? X[p].id : xcur;
+	else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;
+	else if (!xleaf((size_t)i)) {
 		x->open = 1;
-		if (!x->st || x->st < 0) xask((size_t)i);
+		if (!x->st || x->st < 0) xask((size_t)i, 1);
 	}
 	xshow();
 	return 1;
+}
+
+/* Ctrl-C in the explorer: every read under way ends, its nodes failed */
+static int xstop(void)
+{
+	int n = 0;
+	for (Xc *c = XC, *nc; c; c = nc) nc = c->next, n += !c->ready || c->id ? (xdrop(c, NULL), 1) : 0;
+	if (n) xshow();
+	return n;
 }

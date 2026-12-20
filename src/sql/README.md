@@ -292,27 +292,49 @@ Explorer (Davy, 2026-12-18: "docked left"; the explorer design): a
 read-only buffer, one line a node, the file's servers under their group
 headings with host, kind and version, the line's `color=` on the name.
 `l` (and Enter) opens a node, `h` closes it or goes to its parent, Enter on
-an open node closes it, `R` reads a node again (on a server its databases,
-on a group heading the connections file); `/`, `j`, `k`, `G` are Vim's. A
-server holds Databases; SQL Server's databases come with the four system
-ones in `System databases`, first, and a database holds Tables, Views,
-Procedures and Functions, counted, its own objects as `schema.name`
-(`sys.objects`, not `is_ms_shipped`); PostgreSQL's (`datallowconn`, no
-templates) hold their schemas (not `pg_*` or `information_schema`), each
-holding the same four folders (`relkind` r p, v m; `prokind` p, f). A
-folder with nothing in it shows `(0)` and does not open. Each node's
+an open node closes it; `/`, `j`, `k`, `G` are Vim's, and these keys are
+the explorer's in Normal mode only. F8 from Insert or Visual mode ends it
+first, as Esc does. A server holds Databases; SQL Server's databases come
+with the four system ones in `System databases`, first (counted in
+Databases), and a database holds Tables, Views, Procedures and Functions,
+counted, its own objects as `schema.name` (`sys.objects`, not
+`is_ms_shipped`); PostgreSQL's (`datallowconn`, no templates) hold their
+schemas (not `pg_*` or `information_schema`), each holding the same four
+folders (`relkind` r p, v m; `prokind` p, f). A folder with nothing in it
+shows `(0)` and does not open. A line break in a name or in the server's
+words is drawn as a blank, so each node keeps its one line. Each node's
 children are read in the background on a connection of the explorer's
 own, one a server (PostgreSQL's one a database: a connection reaches no
 other), one read at a time, so a key never waits: `… loading` shows under
-the node until they come. A failed read shows under its node with `✗`, the
-server's words and the fix (`l` reads it again); a server that is down
-fails only its own nodes. An `R` while a node is read drops that read's
-answer and reads it again (`design/specs/SqlExplore.tla`: Fresh, Ends,
-Keys; three broken variants fail). F8 in the explorer closes it and goes
-back to the window it came from; elsewhere it goes to the explorer. The
-tree stays as it was for the run. Db2 for i lines are not listed yet.
-Measured: 10,000 tables in one folder open in 2.5 ms (median of 5,
-2.48-2.58 ms, under ASan; `G` to the last 0.04 ms): tests/test_sql_explore.c.
+an open node until they come. The server's line gets its version from the
+first login, the explorer's or a query's. A line without `pass=` asks for
+the password as `:Connect` does, kept for the run. A failed read shows
+under its node with `✗`, the server's words in the error face and the fix
+(`l` reads it again); a server that is down fails only its own nodes.
+
+`R` reads a node again at once: a folder or database keeps its count
+until the answer gives the new one, and the nodes open below it open
+again as they come (pgAdmin's Refresh). On an object it reads the
+object's folder, on `System databases` the databases, on a server the
+connections file and then its databases, on a group heading the file. An
+`R` on a node whose connection is logging in, or is reading that node,
+closes the connection and dials again, so an answer asked before the `R`
+is never shown and a server that never answers can be tried again.
+Ctrl-C (or Alt+Break) in the explorer ends every read under way, each
+node saying `✗ sql: cancelled (R reads again)`; with none under way it is
+Vim's. `design/specs/SqlExplore.tla`: Fresh, Ends (on a server that
+answers), Stops (Ctrl-C), with a server that never answers in the model;
+three broken variants fail.
+
+F8 in the explorer closes it and goes back to the window it came from
+(when it is the only window it says so and stays); elsewhere it goes to
+the explorer. Each F8 that opens it reads the connections file again: a
+server whose line is as it was keeps its tree and its connections, open
+where it was (for the run); one whose line changed or went loses them.
+Db2 for i lines are not listed yet. Measured, each with its frame drawn
+(core_draw): 10,000 tables in one folder open in 3.0 ms (median of 5,
+2.95-3.21 ms, under ASan; `G` to the last 0.40 ms; under Wine 1.0 ms):
+tests/test_sql_explore.c.
 
 ## The test servers
 

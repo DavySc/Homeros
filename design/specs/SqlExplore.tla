@@ -1,19 +1,24 @@
 ---- MODULE SqlExplore ----
-\* The object explorer's reads (src/sql/sql.c, xask, xpump, xread, xdrop):
-\* nodes on one server share the explorer's connection to it, which reads
-\* one node's children at a time; a key (l, Enter, R) asks for a node's
-\* children and returns at once; R reads a node again, also while it is
-\* being read; the server may die at any step, logging in or reading.
+\* The object explorer's reads (src/sql/sql.c, xask, xpump, xread, xdrop,
+\* xrefresh, xstop): nodes on one server share the explorer's connection
+\* to it, which reads one node's children at a time; a key (l, Enter, R)
+\* asks for a node's children and returns at once; R reads a node again,
+\* also while it is being read; Ctrl-C ends every read under way; the
+\* server may die at any step, logging in or reading, or never answer.
 \* The properties come first:
 \*   Fresh   a node shown read holds the answer to its last ask, never an
 \*           answer asked for before an R
-\*   Ends    a node asked for ends read or failed, a dead server too
-\*   Keys    a key never waits on the server: it is done before the next
-\*           server step
-\* Variant "ok" is sql.c.  "stale" takes an answer for a node asked again
-\* since (xread without its st check); "hang" leaves a dead server's nodes
-\* asked (xdrop without its loop); "wait" makes a key wait for the answer
-\* (a read in the key, as SSMS's tree does on a slow server).
+\*   Ends    on a server that answers, a node asked for ends read or
+\*           failed, a dead server too
+\*   Stops   Ctrl-C leaves no node asked or being read (a server that
+\*           never answers: the person's way out)
+\* Keys never wait on the server: a key changes state and is done, as
+\* each action below is one step (sql.c's keys only send).
+\* Variant "ok" is sql.c.  "stale" keeps the connection on an R of the
+\* node it is reading (xrefresh without its xclose), so the old answer
+\* comes and is taken; "hang" leaves a dead server's nodes asked (xdrop
+\* without its loop); "nocancel" closes the connection on Ctrl-C but
+\* leaves its nodes as they were.
 EXTENDS Naturals
 CONSTANTS Nodes, Keys, Variant
 
@@ -24,58 +29,55 @@ VARIABLES st,      \* each node: "none", "asked", "reading", "read", "failed"
           sent,    \* the node being read (0 none) and its ask
           sentgen,
           keys,    \* keys so far (bounds the model)
-          kwait    \* a key not yet done
-vars == <<st, gen, shown, conn, sent, sentgen, keys, kwait>>
+          mute     \* the server never answers (it takes the connection)
+vars == <<st, gen, shown, conn, sent, sentgen, keys, mute>>
 
 Init == st = [n \in Nodes |-> "none"] /\ gen = [n \in Nodes |-> 0] /\ shown = [n \in Nodes |-> 0]
-        /\ conn = "closed" /\ sent = 0 /\ sentgen = 0 /\ keys = 0 /\ kwait = FALSE
+        /\ conn = "closed" /\ sent = 0 /\ sentgen = 0 /\ keys = 0 /\ mute \in BOOLEAN
 
-\* xask: asked; dial when there is no connection, else pump
-Ask(n) == /\ gen' = [gen EXCEPT ![n] = @ + 1]
-          /\ IF conn = "closed" THEN conn' = "auth" /\ st' = [st EXCEPT ![n] = "asked"] /\ UNCHANGED <<sent, sentgen>>
-             ELSE IF conn = "idle"
-                  THEN conn' = "busy" /\ st' = [st EXCEPT ![n] = "reading"] /\ sent' = n /\ sentgen' = gen[n] + 1
-                  ELSE conn' = conn /\ st' = [st EXCEPT ![n] = "asked"] /\ UNCHANGED <<sent, sentgen>>
+\* the first node asked read on an idle connection, else the connection idle
+Pump(s) == IF \E n \in Nodes : s[n] = "asked"
+           THEN LET n == CHOOSE m \in Nodes : s[m] = "asked" IN
+                conn' = "busy" /\ st' = [s EXCEPT ![n] = "reading"] /\ sent' = n /\ sentgen' = gen'[n]
+           ELSE conn' = "idle" /\ st' = s /\ sent' = 0 /\ sentgen' = 0
 
-\* a key: l or Enter on a node not read or failed, R on any node; with
-\* "wait" it is done only when its answer is in (Answer, Die)
-Key == /\ keys < Keys /\ ~kwait /\ keys' = keys + 1
-       /\ \E n \in Nodes : Ask(n)
-       /\ kwait' = (Variant = "wait")
-       /\ UNCHANGED shown
+\* a key: l or Enter on a node not read or failed, R on any node (xask:
+\* dial when there is no connection, else pump).  R on a node while the
+\* connection logs in or reads that node: the connection closed and
+\* dialled again, what it was to read asked again (xrefresh)
+Key == /\ keys < Keys /\ keys' = keys + 1
+       /\ \E n \in Nodes :
+          /\ gen' = [gen EXCEPT ![n] = @ + 1]
+          /\ LET redial == Variant # "stale" /\ (conn = "auth" \/ (conn = "busy" /\ sent = n))
+                 s1 == [m \in Nodes |-> IF m = n \/ (redial /\ st[m] = "reading") THEN "asked" ELSE st[m]]
+             IN IF conn = "closed" \/ redial THEN conn' = "auth" /\ st' = s1 /\ sent' = 0 /\ sentgen' = 0
+                ELSE IF conn = "idle" THEN Pump(s1)
+                ELSE conn' = conn /\ st' = s1 /\ UNCHANGED <<sent, sentgen>>
+       /\ UNCHANGED <<shown, mute>>
 
 \* the login ends: the first node asked is read
-Auth == /\ conn = "auth"
-        /\ IF \E n \in Nodes : st[n] = "asked"
-           THEN LET n == CHOOSE m \in Nodes : st[m] = "asked" IN
-                conn' = "busy" /\ st' = [st EXCEPT ![n] = "reading"] /\ sent' = n /\ sentgen' = gen[n]
-           ELSE conn' = "idle" /\ UNCHANGED <<st, sent, sentgen>>
-        /\ UNCHANGED <<gen, shown, keys, kwait>>
+Auth == /\ conn = "auth" /\ ~mute
+        /\ UNCHANGED <<gen, shown, keys, mute>>
+        /\ Pump(st)
 
-\* xread then xpump: the answer kept only for a node still reading
-\* (an R since made it asked again); then the next node asked is read
-Answer == /\ conn = "busy"
-          /\ LET take == st[sent] = "reading" \/ (Variant = "stale" /\ st[sent] = "asked")
-                 s1 == IF take THEN [st EXCEPT ![sent] = "read"] ELSE st
-             IN /\ shown' = IF take THEN [shown EXCEPT ![sent] = sentgen] ELSE shown
-                /\ IF \E n \in Nodes : s1[n] = "asked"
-                   THEN LET n == CHOOSE m \in Nodes : s1[m] = "asked" IN
-                        conn' = "busy" /\ st' = [s1 EXCEPT ![n] = "reading"] /\ sent' = n /\ sentgen' = gen[n]
-                   ELSE conn' = "idle" /\ st' = s1 /\ sent' = 0 /\ sentgen' = 0
-          /\ kwait' = FALSE
-          /\ UNCHANGED <<gen, keys>>
+\* xread then xpump: the answer is the node's; then the next node asked is read
+Answer == /\ conn = "busy" /\ ~mute
+          /\ UNCHANGED <<gen, keys, mute>>
+          /\ shown' = [shown EXCEPT ![sent] = sentgen]
+          /\ Pump([st EXCEPT ![sent] = "read"])
 
-\* xdrop: the server gone, its nodes asked or reading failed
-Die == /\ conn # "closed"
-       /\ conn' = "closed" /\ sent' = 0 /\ sentgen' = 0
-       /\ st' = [n \in Nodes |-> IF st[n] \in {"asked", "reading"} /\ Variant # "hang" THEN "failed" ELSE st[n]]
-       /\ kwait' = FALSE
-       /\ UNCHANGED <<gen, shown, keys>>
+\* xdrop: the server gone (or Ctrl-C, xstop), its nodes asked or reading failed
+Drop(keep) == /\ conn # "closed"
+              /\ conn' = "closed" /\ sent' = 0 /\ sentgen' = 0
+              /\ st' = [n \in Nodes |-> IF st[n] \in {"asked", "reading"} /\ ~keep THEN "failed" ELSE st[n]]
+              /\ UNCHANGED <<gen, shown, keys, mute>>
+Die == Drop(Variant = "hang")
+Cancel == conn \in {"auth", "busy"} /\ Drop(Variant = "nocancel")
 
-Next == Key \/ Auth \/ Answer \/ Die
+Next == Key \/ Auth \/ Answer \/ Die \/ Cancel
 Spec == Init /\ [][Next]_vars /\ WF_vars(Auth) /\ WF_vars(Answer)
 
 Fresh == \A n \in Nodes : st[n] = "read" => shown[n] = gen[n]
-NoWait == ~kwait
-Ends == \A n \in Nodes : st[n] \in {"asked", "reading"} ~> st[n] \in {"read", "failed"}
+Ends == \A n \in Nodes : (~mute /\ st[n] \in {"asked", "reading"}) ~> st[n] \in {"read", "failed"}
+Stops == [][Cancel => \A n \in Nodes : st'[n] \notin {"asked", "reading"}]_vars
 ====

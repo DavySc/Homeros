@@ -62,7 +62,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
 | [F5.1](#F5.1) Lean | partial | tests/test_infoview.c | see the Lean row of the languages |
 | [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
-| [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid, K object info; no statement objects |
+| [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects |
 | [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
 | [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
 | [F5.7](#F5.7) BQN | partial | tests/test_bqn.c | see the BQN row of the languages |
