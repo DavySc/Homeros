@@ -180,17 +180,12 @@ int main(int argc, char **argv)
 	   manifest's consoleAllocationPolicy "detached" (Windows 11 24H2) gives
 	   it no console from Explorer.  A window started from a shell runs again
 	   without the console and gives the shell back at once, as the window
-	   program it was before -t; an older Windows' console from Explorer,
-	   ours alone, closes. */
+	   program it was before -t (loop.h's child gets a hidden console of its
+	   own, and its job does not end it when this one exits; no function
+	   is called back, as no loop runs here); an older Windows' console
+	   from Explorer, ours alone, closes. */
 	DWORD pid;
-	STARTUPINFOW si = { .cb = sizeof si };
-	PROCESS_INFORMATION pi;
-	if (!tty && GetConsoleProcessList(&pid, 1) > 1
-	    && CreateProcessW(NULL, GetCommandLineW(), NULL, NULL, FALSE, DETACHED_PROCESS, NULL, NULL, &si, &pi)) {
-		CloseHandle(pi.hThread);
-		CloseHandle(pi.hProcess);
-		return 0;
-	}
+	if (!tty && GetConsoleProcessList(&pid, 1) > 1 && proc_spawn(argv, NULL, NULL, NULL) >= 0) return 0;
 	if (!tty) FreeConsole();
 #endif
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
