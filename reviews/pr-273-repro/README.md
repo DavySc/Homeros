@@ -19,3 +19,8 @@ Third pass (444653a8): out3/ holds `rcursor` again, the new probes `xhere`, `xhe
 (a saved place left behind) and `syskeep` (a system database open under its folder,
 R on Databases), the terminal runs (terminal.out), the PR's 62 explorer and prompt
 plants (pr-plants.out) and rv3.txt's plants (rv3.out).
+
+Fourth pass (d7dbdcb3): out4/ holds the probes again with `sysname` (a database named
+"System databases") and `anew` (a server made anew after an R on an object) added, the
+terminal runs for C and D, the two logs of tests/test_sql_explore.c failing on a new
+SQL Server (test-fresh-*.log), the PR's 68 plants and rv4.txt's.

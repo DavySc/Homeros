@@ -82,6 +82,21 @@ int main(int argc, char **argv)
 		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("System databases") && key('l') && on("master") && key('l') && seen("Tables (") && on("zrv") && key('l') && seen("Views"));
 		show("before R on Databases");
 		CHECK(on("Databases") && key('R')); seen("zrv"); spin(1500); show("after R on Databases");
+	} else if (!strcmp(p, "sysname")) {
+		run("sn.sql", "ms", "if db_id('System databases') is null create database [System databases]\n");
+		CHECK(!core_buf_goto(&e, xb->nr));
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("    \xe2\x96\xb8 System databases") && down());
+		while (!strstr(cursor(), "System databases")) down();
+		fprintf(stderr, "cursor on: %s", cursor());
+		CHECK(key('l') && seen("Tables (")); show("a database named System databases open, the folder closed");
+		CHECK(on("Databases") && key('R')); seen("zrv"); spin(1500); show("after R on Databases");
+		run("sn2.sql", "ms", "drop database [System databases]\n");
+	} else if (!strcmp(p, "anew")) {
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("zrv") && key('l') && seen("Tables (") && on("Tables (") && key('l') && seen("dbo.t2"));
+		CHECK(on("dbo.t2") && key('R')); seen("dbo.t2"); spin(300); fprintf(stderr, "R on dbo.t2, after the answer: %s", cursor());
+		snprintf(all, sizeof all, "ms mssql 127.0.0.1 sa master trust color=green pass=%s\n", sa); put("homeros/sql", all);
+		CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1);
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("zrv") && key('l') && seen("Tables (") && on("Tables (") && key('l')); fprintf(stderr, "server made anew (color=), l on Tables, at once: %s", cursor()); seen("dbo.t2"); spin(300); fprintf(stderr, "after the answer: %s", cursor());
 	} else if (!strcmp(p, "version")) {
 		show("start"); CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv")); show("after the login");
 		key(KEY_F8), key(KEY_F8); show("after F8 F8");
