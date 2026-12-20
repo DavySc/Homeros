@@ -851,10 +851,9 @@ int main(void)
 	self_injection(dir);
 	folds_follow_edits(dir);
 	filetypes();
-	static char wide[80 * 1000];
-	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % 1000 == 999 ? '\n' : 'x';
-	size_t wz = window(wide, sizeof wide, 0);
-	CHECK(wz && wz <= MAXT - 2 && wide[wz - 1] == '\n');
+	static char wide[3 * MAXT / 2];   /* lines of MAXT / 2: two are past the bound */
+	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % (MAXT / 2) == MAXT / 2 - 1 ? '\n' : 'x';
+	CHECK(window(wide, sizeof wide, 0) == MAXT / 2);
 	char path[2048], vrt[1024] = "";
 	FILE *p = popen("nvim --headless --clean -l /dev/stdin <<'E'\nio.write(vim.env.VIMRUNTIME)\nE", "r");
 	CHECK(p && fgets(vrt, sizeof vrt, p));
