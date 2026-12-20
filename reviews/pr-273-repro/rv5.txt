@@ -1,0 +1,3 @@
+# reviewer's plants for PR 273, fifth pass (e59d2980)
+r1: explorer a node's own path without its kinds~test TESTS=sql_explore~~src/sql/sql.c~r = str_addf(&xp, "%c%s\x1f", X[a[n]].kind, xname((size_t)a[n]));~r = str_addf(&xp, "%c%s\x1f", 'x', xname((size_t)a[n]));
+r2: explorer the saved place emptied only when the cursor goes back~test TESTS=sql_explore~~src/sql/sql.c~xhere.n = 0, xcur = xon() == X[i].id ? X[j].id : xcur;~xcur = xon() == X[i].id ? (xhere.n = 0, X[j].id) : xcur;

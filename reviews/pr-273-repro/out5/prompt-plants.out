@@ -1,0 +1,2 @@
+caught        sql: no pass= asks (test_sql_editor): tests/test_sql_editor.c:556: CHECK(!sql_connect(&e, "nopass") && str
+caught        sql: the answer connects (test_sql_editor): tests/test_sql_editor.c:564:2: runtime error: null pointer pas

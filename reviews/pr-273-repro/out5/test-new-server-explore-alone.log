@@ -1,0 +1,11 @@
+test_sql_explore: 10,000 tables, open: median 2.90 ms, range 2.86-2.97 ms (5 runs)
+test_sql_explore: 10,000 tables, to the last: median 0.31 ms, range 0.30-0.38 ms (5 runs)
+2185 sequences: 0 differ from Neovim
+pasted 40000 bytes (5000 lines); file has 40001 bytes (5001 lines): all there
+hang-up: exit status -1; after reopening, the file holds 'hello\n'
+start: with no file the start screen shows; its recent picker lists alpha.txt
+ctrlz: Ctrl+Z in the terminal stops the shell's job
+watch: a file given at start, changed outside while idle: shown, the next edit does not warn W11
+watch: a file opened from the start screen, changed outside while idle: shown, the next edit does not warn W11
+watch: a file with changes, changed outside while idle: not shown, the next edit warns W11
+watch: a file made in the file manager's directory while idle shows

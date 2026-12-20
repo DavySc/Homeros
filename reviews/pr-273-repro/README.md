@@ -24,3 +24,8 @@ Fourth pass (d7dbdcb3): out4/ holds the probes again with `sysname` (a database 
 "System databases") and `anew` (a server made anew after an R on an object) added, the
 terminal runs for C and D, the two logs of tests/test_sql_explore.c failing on a new
 SQL Server (test-fresh-*.log), the PR's 68 plants and rv4.txt's.
+
+Fifth pass (e59d2980): out5/ holds the explorer test alone on a new SQL Server
+(test-new-server-explore-alone.log), every probe again, the PR's 67 explorer plants
+run on that server before test_sql_editor touched it (pr-plants.out; 16 of them again
+in pr-plants-again.out), the 2 prompt plants and rv5.txt's.

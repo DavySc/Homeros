@@ -1,0 +1,2 @@
+caught        r1: explorer a node's own path without its kinds: tests/test_sql_explore.c:222: CHECK(key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n") &&
+NOT CAUGHT    r2: explorer the saved place emptied only when the cursor goes back

@@ -1,0 +1,27 @@
+R on object dbo.t2, at once: line 8:       ▾ Tables (2)
+after the answer: line 10:           dbo.t2
+R on System databases, at once: line 1:   ▾ Databases (9)
+after the answer: line 2:     ▸ System databases
+R on group G: line 14: G
+---- after R on the group (cursor: G
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (9)
+    ▸ System databases
+    ▸ System databases
+    ▸ z]x
+    ▸ zexp
+    ▸ zoff
+    ▾ zrv
+      ▾ Tables (2)
+          dbo.t1
+          dbo.t2
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server

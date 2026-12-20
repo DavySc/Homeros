@@ -1,0 +1,56 @@
+---- before R on Databases (cursor:     ▾ zrv
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (9)
+    ▾ System databases
+      ▾ master
+          Tables (0)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+      ▸ model
+      ▸ msdb
+      ▸ tempdb
+    ▸ System databases
+    ▸ z]x
+    ▸ zexp
+    ▸ zoff
+    ▾ zrv
+      ▸ Tables (2)
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- after R on Databases (cursor:   ▾ Databases (9)
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (9)
+    ▾ System databases
+      ▾ master
+          Tables (0)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+      ▸ model
+      ▸ msdb
+      ▸ tempdb
+    ▸ System databases
+    ▸ z]x
+    ▸ zexp
+    ▸ zoff
+    ▾ zrv
+      ▸ Tables (2)
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
