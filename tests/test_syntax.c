@@ -822,6 +822,20 @@ static void v_files(const char *dir)
 	printf("test_syntax: %d .v files, %d of them Verilog, as Neovim's\n", nv + 1, n);
 }
 
+/* the corpus window from line start a: up to 80 lines, whole lines cut so
+   it fits the buffers here with its final '\n' (an 80-line window of
+   DESIGN.md passed MAXT and overflowed them: train 68h) */
+static size_t window(const char *src, size_t sn, size_t a)
+{
+	size_t z = a;
+	for (int l = 0; l < 80 && z < sn; z++) l += src[z] == '\n';
+	while (z - a > MAXT - 2) {
+		do z--;
+		while (z > a && src[z - 1] != '\n');
+	}
+	return z;
+}
+
 int main(void)
 {
 	if (getenv("SEED")) rng = 2 * strtoull(getenv("SEED"), NULL, 10) + 1;   /* distinct seeds stay distinct */
@@ -837,6 +851,10 @@ int main(void)
 	self_injection(dir);
 	folds_follow_edits(dir);
 	filetypes();
+	static char wide[80 * 1000];
+	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % 1000 == 999 ? '\n' : 'x';
+	size_t wz = window(wide, sizeof wide, 0);
+	CHECK(wz && wz <= MAXT - 2 && wide[wz - 1] == '\n');
 	char path[2048], vrt[1024] = "";
 	FILE *p = popen("nvim --headless --clean -l /dev/stdin <<'E'\nio.write(vim.env.VIMRUNTIME)\nE", "r");
 	CHECK(p && fgets(vrt, sizeof vrt, p));
@@ -913,8 +931,7 @@ int main(void)
 		const char *src = fx ? fx : corpus[lang][rnd((unsigned)ncorpus[lang])];
 		size_t sn = strlen(src), a = fx ? 0 : rnd((unsigned)sn), z;
 		while (a && src[a - 1] != '\n') a--;
-		z = a;
-		for (int l = 0; l < 80 && z < sn; z++) l += src[z] == '\n';
+		z = window(src, sn, a);
 		Text *t = text_new(src + a, z - a);
 		CHECK(t);
 		if (!text_len(t) || (text_read(t, text_len(t) - 1, buf, 1), buf[0] != '\n'))
