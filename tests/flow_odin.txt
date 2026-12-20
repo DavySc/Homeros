@@ -31,6 +31,8 @@ $ sleep 1
 # SPC m m with an error: odin's file(line:col) in the quickfix list, ]q to it
 keys /x \* 2<CR>$ry<Space>mm
 see Undeclared name: y
+# (ols says so too, after the save SPC m m makes: wait for odin to end)
+see Compilation exited abnormally
 keys gg]qiQQ<Esc>
 see return x * QQy
 # odinfmt on :w under an odinfmt.json: the one beside the file, not in
