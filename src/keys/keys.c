@@ -139,7 +139,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
 	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
-	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
+	{ " gg", "Stage and commit" },   /* my-nvim's "Neogit (magit)", named by what it does (Davy, 2026-12-20) */
+	{ " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
@@ -425,11 +426,15 @@ static int typed(const char *m)
 	return j;
 }
 
-/* maps[i] is one key more than the keys typed: a row of the panel */
+/* maps[i] is one key more than the keys typed: a row of the panel.  SPC
+   l, L and r are SQL's: they still run elsewhere (SPC r shows a REPL's
+   interactions too), but are shown in a SQL buffer only, so a C file's
+   panel lists what applies to it */
 static int child(int i)
 {
 	const char *m = maps[i].lhs;
-	return usable(i) && typed(m) == nlead && m[nlead] && !m[nlead + 1];
+	return usable(i) && typed(m) == nlead && m[nlead] && !m[nlead + 1]
+	    && (m[0] != ' ' || m[2] || !strchr("lLr", m[1]) || is_ft(".sql"));
 }
 
 /* which-key.nvim's delay (200 ms, its default and Davy's): typed fast, a

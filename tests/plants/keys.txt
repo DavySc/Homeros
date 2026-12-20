@@ -507,3 +507,4 @@ keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
 keys: :vs splits above, not beside (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~if (!core_split(E, vs || vnw, 0)~if (!core_split(E, vnw, 0)
 keys: :new keeps the buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~(*a || nw || vnw)) core_edit_file~(*a || vnw)) core_edit_file
+keys: SPC l, L and r shown in a C file's which-key panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~|| !strchr("lLr", m[1]) || is_ft(".sql"));~|| !strchr("lLr", m[1]) || 1);
