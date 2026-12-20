@@ -40,7 +40,6 @@
 
 /* FONT_PX: pixels per em at scale 1 (hypothesis: Davy's size is not recorded) */
 enum { FONT_PX = 16, NBUF = 2, KQ = 1024, PRE = 256 };
-static const char FAMILY[] = "JetBrains Mono";
 /* linux/input-event-codes.h's, whose KEY_* names clash with keys.h's */
 enum { BTN_LEFT = 0x110 };
 static const char MIME[] = "text/plain;charset=utf-8";
@@ -69,7 +68,7 @@ static int cell_w, cell_h, cell_b;  /* the font's cell and baseline, in pixels *
 /* a size already open is used again at once (font.h) */
 static int font(int px)
 {
-	if (font_open(FAMILY, px)) return -1;
+	if (font_open(FONT_FAMILY, px)) return -1;
 	font_cell(&cell_w, &cell_h, &cell_b);
 	return 0;
 }

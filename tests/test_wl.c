@@ -475,6 +475,13 @@ static void test_sway(void)
 		}
 	}
 	g.crow = 5;
+	/* a face's italic draws from the family's italic font, in the same span
+	   as regular text: the same letter inks other pixels */
+	grid_clear(&g);
+	grid_puts(&g, 0, 0, g.cols, "a a", 3, ATTR_NONE, FACE_NONE);
+	g.c[2].face = FACE_COMMENT;   /* italic in the theme */
+	show();
+	CHECK(ink(0, 0, cellw(), cellh(), 2) != ink(2 * cellw(), 0, cellw(), cellh(), 2));
 
 	/* keys, with the Control transformation and the keys keys.h names */
 	k0 = nkeys;

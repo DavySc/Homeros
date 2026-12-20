@@ -28,8 +28,6 @@
 #include <windowsx.h>
 
 enum { RING = 256, PT = 12 };   /* font size in points (hypothesis: Davy's size is not recorded) */
-/* JetBrains Mono's Nerd Font builds first (DESIGN.md), for the icons */
-static const char FAMILY[] = "JetBrainsMono Nerd Font Mono,JetBrainsMono NFM,JetBrainsMono Nerd Font,JetBrains Mono";
 
 /* A window per tab page, each with its monitor's DPI (so its own font
    size) and refresh period (so its own pacing) */
@@ -110,7 +108,7 @@ static void measure_period(struct win *w)
    nothing (font.h), so each window's present calls it */
 static int make_font(struct win *w)
 {
-	if (font_open(FAMILY, MulDiv(PT, w->dpi, 72))) return -1;
+	if (font_open(FONT_FAMILY, MulDiv(PT, w->dpi, 72))) return -1;
 	int b;
 	font_cell(&w->cw, &w->ch, &b);
 	return 0;
