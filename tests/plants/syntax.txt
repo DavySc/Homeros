@@ -160,12 +160,12 @@ syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim'
 syntax: a .cc file coloured by C's grammar, not C++'s (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cc", "cpp", 9 }~{ ".cc", "cpp", 0 }
 syntax: a .h file coloured by C's grammar, not C++'s (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".h", "cpp", 9 }~{ ".h", "cpp", 0 }
 syntax: a .cs file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".cs", "cs", 10 }~{ ".cs", "cs", BY_NONE }
-syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp racket; do for f~systemverilog cpp racket; do for f
+syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp racket odin; do for f~systemverilog cpp racket odin; do for f
 syntax: a cs fence is not C# (test_syntax, Markdown's ```cs)~test TESTS=syntax~~src/syntax/syntax.c~{ "cs", 10 }~{ "cs", -1 }
 syntax: a csharp fence is not C# (test_syntax, Markdown's ```csharp)~test TESTS=syntax~~src/syntax/syntax.c~{ "csharp", 10 }~{ "csharp", -1 }
 syntax: a ```cpp fence (a hover float's C++) not coloured as C++, C++ (langs[] 9) and later not injected (test_core_markdown)~test TESTS=core_markdown~~src/syntax/syntax.c~	for (int i = 0; i < NLANGS; i++)¶		if (strlen(langs[i].name)~	for (int i = 0; i < 9; i++)¶		if (strlen(langs[i].name)
 syntax: a .rkt file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rkt", "racket", 11 }~{ ".rkt", "racket", BY_NONE }
-syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket; do for f~cpp c_sharp; do for f
+syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket odin; do for f~cpp c_sharp odin; do for f
 syntax: a .rktl file has no colours (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rktl", "racket", 11 }~{ ".rktl", "racket", BY_NONE }
 syntax: oil's ids not concealed~test TESTS=tools_oilbuf~~src/syntax/syntax.c~		if (k) out[0] = (Conceal){ 0, k, "" };~		k = 0;
 bqn: •Upper is plain, not a function name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~		else if (upper(tsql_cp(x->r, e))) face = FUN, e = run(x, e, tail);~		else if (upper(tsql_cp(x->r, e))) face = PLAIN, e = run(x, e, tail);
@@ -176,7 +176,7 @@ bqn: "" in a string is the string's colour (test_syntax_bqn)~test TESTS=syntax_b
 bqn: a string ends with its line (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	s->w[0] = (uint32_t)open;~	s->w[0] = 0;
 bqn: a backslash is an error, as bqnfun's \- might suggest (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~in(c, "{}⟨⟩[]\\‿⋄,")~in(c, "{}⟨⟩[]‿⋄,")
 bqn: a moved token start is kept whatever its state (test_syntax_bqn, edits read as afresh)~test TESTS=syntax_bqn~~src/syntax/tsql.c~(q->ck[q->v] == p && memcmp(&q->st[q->v], s, sizeof *s))~(q->ck[q->v] == p && 0)
-bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/syntax.c~	{ ".bqn", "bqn", BY_BQN },¶~
+bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/syntax.c~{ ".bqn", "bqn", BY_BQN }, { ".odin"~{ ".odin"
 colours: the replay compares no byte (test_syntax_bqn, test_syntax_lean)~test TESTS=syntax_bqn~~tests/colours.h~				if (strcmp(k, w)) {~				if (0) {
 bqn: a line's end is never passed, so a .bqn file hangs (fuzz_tsql)~fuzz FUZZERS=tsql FUZZ_SECONDS=60~~src/syntax/bqn.c~	return x.eol + (tsql_byte(r, x.eol) >= 0);~	return x.eol;
 tsql: tsql_paint writes the face past the window's end (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/tsql.c~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;¶	if (z > a && e > z) f[z - a] = (unsigned char)c;
