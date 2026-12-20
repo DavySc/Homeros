@@ -1,0 +1,10 @@
+rv1: a kept password matched by a longer name's prefix~test TESTS=sql_editor~~src/sql/sql.c~if (*keep[i].name && strlen(keep[i].name) == n && !strncmp~if (*keep[i].name && !strncmp
+rv2: a login drops other names' Recent lines that start with its name~test TESTS=sql_editor~~src/sql/sql.c~ || t[1 + strlen(name)] != '\t') r = str_add~) r = str_add
+rv3: a server's version taken from another whose name starts with it~test TESTS=sql_editor~~src/sql/sql.c~if (!strncmp(n, server, sn) && (!n[sn] || n[sn] == '/') && *v) return v;~if (!strncmp(n, server, sn) && *v) return v;
+rv4: Recent's minutes miscounted~test TESTS=sql_editor~~src/sql/sql.c~ago < 3600 ? ago / 60 : ago < 86400~ago < 3600 ? ago / 61 : ago < 86400
+rv5: Ctrl-C does not drop the password prompt~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER || k == KEY_ESC || k == KEY_CTRL_C) {~if (k == KEY_ENTER || k == KEY_ESC) {
+rv6: the prompt's text past its buffer~test TESTS=sql_editor~~src/keys/keys.c~k < 0x110000 && sec.n + 4 < sizeof sec.t)~k < 0x110000 && sec.n < sizeof sec.t + 64)
+rv7: a typed password kept under name/db, not the line's name~test TESTS=sql_editor~~src/sql/sql.c~	size_t n = strcspn(asking, "/");~	size_t n = strlen(asking);
+rv8: the connections file's lines ending in / coloured as oil's directories~test TESTS=sql_editor~~src/syntax/syntax.c~s->oil == 1 && l < text_lines(s->t)~s->oil && l < text_lines(s->t)
+rv9: j and k stop on headings~test TESTS=sql_editor~~src/tools/pick.c~	over(d);~
+rv10: the password prompt's characters drawn~test TESTS=sql_editor~~src/keys/keys.c~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strncat(d, sec.t + i, 1);
