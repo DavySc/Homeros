@@ -172,7 +172,7 @@ int main(void)
 	/* 30 rows: with the windows below it, the code's window still shows its first lines with scrolloff 6 */
 	CHECK(!core_open(&e, "f.c") && !grid_resize(&g, 30, 40));
 	git_attach(e.buf);
-	for (int i = 0; i < 400 && !git_signs(e.buf); i++) CHECK(loop_once(20) == 0);
+	for (int i = 0; i < 400 && git_sign(e.buf, 1) != '~'; i++) CHECK(loop_once(20) == 0);
 	snprintf(path, sizeof path, "%s/f.c", dir);
 
 	/* 1 */
