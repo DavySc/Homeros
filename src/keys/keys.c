@@ -12,14 +12,13 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include "bqn.h"
 #include "debug.h"
 #include "git.h"
 #include "k.h"
 #include "kitten.h"
 #include "loop.h"
 #include "snip.h"
-#include "repl.h"
+#include "racket.h"
 #include "sql.h"
 #include "str.h"
 #include "tools.h"
@@ -142,7 +141,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
-	{ " i", "+insert" }, { " ig", "Glyph (BQN)" }, { " is", "Snippet" },
+	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
@@ -173,7 +172,6 @@ static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
 	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])
-	    && (strcmp(m, " ig") || bqn_buf(E->buf))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -604,7 +602,6 @@ static int map(Editor *e, int k)
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
-		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
@@ -639,7 +636,7 @@ static int map(Editor *e, int k)
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
-		case 'r': if (repl_interactions(e) > 0) sql_results(e); break;
+		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
 		case 'c':
@@ -719,7 +716,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || repl_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */

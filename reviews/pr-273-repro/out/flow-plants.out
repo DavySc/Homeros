@@ -1,0 +1,8 @@
+caught        flows: the keys no longer give F5 to the SQL buffer: tests/flow_sql.txt:19: FAIL see Completion time
+caught        flows: SPC l on PostgreSQL shows the plan's JSON, not its tree: tests/flow_sql.txt:46: FAIL see Query 1: Total cost
+caught        flows: an open transaction's TRAN not on the status line (flow_sql): tests/flow_sql.txt:81: FAIL see TRAN
+caught        flows: K not taken (flow_sql): tests/flow_sql.txt:50: FAIL see Column_name
+caught        flows: gd not SQL's (flow_sql): tests/flow_sql.txt:56: FAIL see CREATE OR REPLACE VIEW public.hkfv AS
+caught        flows: Tab in the picker no longer reaches the SQL client (flow_sql): tests/flow_sql.txt:32: FAIL see pg/postgres
+caught        flows: :Use no longer reaches the SQL client (flow_sql): tests/flow_sql.txt:34: FAIL see q.sql  pg/template1 
+caught        flows: F8 from the terminal does not reach the SQL explorer: tests/flow_sql.txt:63: FAIL see ▸ pg  127.0.0.1

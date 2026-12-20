@@ -1,0 +1,4 @@
+head 7cd634d1:
+after R, h, R, 2 s, l: loading shown (the old answer was dropped)
+rv1 (xread without its st check):
+after R, h, R, 2 s, l: NO loading: the dropped read's answer was taken

@@ -1,0 +1,13 @@
+---- database a/b opened (cursor:     ▾ a/b
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▾ pg  127.0.0.1          PostgreSQL
+  ▾ Databases (2)
+    ▾ a/b
+      ▸ public
+    ▸ postgres
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server

@@ -12,7 +12,7 @@
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
-                   <F9> <F10> <F11> <Up> <Down>)
+                   <F8> <F9> <F10> <F11> <Up> <Down>)
      see TEXT      the screen shows TEXT within a row, within 60 s
      not TEXT      the screen, once still for 200 ms, does not show TEXT
      end           the editor has exited 0 (under ASan: no leak) within 60 s
@@ -100,7 +100,7 @@ static int pump(int ms)
 static void type(const char *s)
 {
 	static const struct { const char *n, *b; } named[] = {
-		{ "<F5>", "\x1b[15~" }, { "<S-F5>", "\x1b[15;2~" }, { "<F9>", "\x1b[20~" }, { "<F10>", "\x1b[21~" },
+		{ "<F5>", "\x1b[15~" }, { "<S-F5>", "\x1b[15;2~" }, { "<F8>", "\x1b[19~" }, { "<F9>", "\x1b[20~" }, { "<F10>", "\x1b[21~" },
 		{ "<F11>", "\x1b[23~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
 	};

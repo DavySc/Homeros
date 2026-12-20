@@ -12,7 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include "bqn.h"
 #include "core.h"
 #include "loop.h"
 #include "lsp.h"
@@ -1108,42 +1107,23 @@ static int key(Editor *e, int k, int pending)
    modes).  Each is tracked by where its text starts (after the '\') and its
    length, as VS Code's ranges, which every change moves (snip_edit).
    src/snip/conform/abbrev.py is these rules in Python; it recorded what
-   tests/test_snip_abbrev.c replays.  A .bqn buffer types BQN's keymap
-   the same way: each of its abbreviations is one key, so the one typed
-   after a '\' replaces both at once, as Vim's lmap (tests/test_bqn_keys). */
-static const char *const lean[][2] = {
+   tests/test_snip_abbrev.c replays. */
+static const char *const ab[][2] = {
 #include "abbrev.h"
-}, *const bqn[][2] = {
-#include "bqn_keys.h"
 };
-/* lmap: each abbreviation is one key, and a key the table lacks ends the
-   one typed, its '\\' staying, as Vim's lmap inserts what it waited on */
-typedef struct { const char *const (*ab)[2]; int n, lmap; } Kind;
-static const Kind kinds[] = {
-	{ lean, sizeof lean / sizeof *lean, 0 }, { bqn, sizeof bqn / sizeof *bqn, 1 },
-};
-enum { KMAX = 32, NT = 4 };   /* KMAX: past the longest abbreviation (25) */
+enum { NAB = sizeof ab / sizeof *ab, KMAX = 32, NT = 4 };   /* KMAX: past the longest abbreviation (25) */
 typedef struct { const Buf *b; size_t o, n; int fin; } Abbr;
 static Abbr T[NT];
 static int nt, busy;   /* busy: replace() writes (its '\' starts none: doNotTrackNewAbbr) */
 
-/* b's abbreviations, NULL for none */
-static const Kind *kind(const Buf *b)
-{
-	/* BQN's session too: glyphs are typed there as often as in a file */
-	return ext(b, ".lean") ? &kinds[0] : bqn_buf(b) ? &kinds[1] : NULL;
-}
-
-/* findSymbolsByAbbreviationPrefix: how many of b's abbreviations start
-   with the n bytes of p, in *best the first of the shortest (its stable
-   sort) */
-static int starting(const Buf *b, const char *p, size_t n, int *best)
+/* findSymbolsByAbbreviationPrefix: how many abbreviations start with the n
+   bytes of p, in *best the first of the shortest (its stable sort) */
+static int starting(const char *p, size_t n, int *best)
 {
 	int c = 0;
-	const Kind *k = kind(b);
-	for (int i = 0; k && i < k->n; i++) {
-		size_t l = strlen(k->ab[i][0]);
-		if (l >= n && !memcmp(k->ab[i][0], p, n) && (!c++ || l < strlen(k->ab[*best][0]))) *best = i;
+	for (int i = 0; i < NAB; i++) {
+		size_t l = strlen(ab[i][0]);
+		if (l >= n && !memcmp(ab[i][0], p, n) && (!c++ || l < strlen(ab[*best][0]))) *best = i;
 	}
 	return c;
 }
@@ -1162,7 +1142,7 @@ static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s
 		size_t o = T[i].o, n = T[i].n;
 		if (T[i].b != b) continue;
 		if (o <= p && p + l <= o + n) {
-			if (p == o + n && (n + m > KMAX || (text_read(t, o, w, n), memcpy(w + n, s, m), !starting(b, w, n + m, &x)))) {
+			if (p == o + n && (n + m > KMAX || (text_read(t, o, w, n), memcpy(w + n, s, m), !starting(w, n + m, &x)))) {
 				T[i].fin = 1;
 				continue;
 			}
@@ -1170,7 +1150,7 @@ static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s
 		} else if (p + l < o) T[i].o = o - l + m;
 		else if (p < o + n) untrack(i--);
 	}
-	if (m == 1 && *s == '\\' && !hit && !busy && kind(b)) {
+	if (m == 1 && *s == '\\' && !hit && !busy && ext(b, ".lean")) {
 		if (nt == NT) untrack(0);
 		T[nt++] = (Abbr){ b, p + 1, 0, 0 };
 	}
@@ -1189,9 +1169,9 @@ static void replace(Editor *e, int i)
 	int best = 0;
 	text_read(e->buf->text, o, w, k);
 	untrack(i);
-	while (k && !starting(e->buf, w, k, &best)) k--;
+	while (k && !starting(w, k, &best)) k--;
 	if (!k) return;
-	const char *y = kind(e->buf)->ab[best][1], *c = strstr(y, "$CURSOR");
+	const char *y = ab[best][1], *c = strstr(y, "$CURSOR");
 	size_t ny = strlen(y) - (c ? 7 : 0), m = ny + n - k;
 	char *r = malloc(m);
 	if (!r) return;
@@ -1226,7 +1206,7 @@ void snip_after(Editor *e)
 			size_t o = T[i].o, n = T[i].n, at = cursor(e);
 			if (T[i].b != e->buf || e->ks.replace) { untrack(i); continue; }
 			int go = pass ? e->mode != MODE_INSERT || at + 1 < o || at > o + n
-			              : T[i].fin || (n <= KMAX && (text_read(e->buf->text, o, w, n), starting(e->buf, w, n, &x) == 1 && strlen(kind(e->buf)->ab[x][0]) == n));
+			              : T[i].fin || (n <= KMAX && (text_read(e->buf->text, o, w, n), starting(w, n, &x) == 1 && strlen(ab[x][0]) == n));
 			if (go) replace(e, i);
 			else i++;
 		}
@@ -1242,23 +1222,18 @@ static void convert(Editor *e)
 }
 
 /* leaving Insert mode converts before the cursor steps back (one is
-   tracked only in Insert mode: snip_after); in BQN a key its table lacks
-   does too (BQN's table maps every printable ASCII key), typed or
-   replayed by a repeat, count or register */
+   tracked only in Insert mode: snip_after) */
 void snip_before(Editor *e, int k)
 {
-	const Kind *q = nt ? kind(e->buf) : NULL;
-	if (nt && (k == KEY_ESC || k == KEY_CTRL_C || (q && q->lmap && (k < ' ' || k > '~')))) convert(e);
+	if (nt && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
 }
 
 int snip_key(Editor *e, int k, int pending)
 {
 	int on = 0;
 	for (int i = 0; i < nt; i++) on |= T[i].b == e->buf;
-	/* Tab converts (lean4.input.convert, over the popup and a snippet's
-	   Tab); in BQN it is a key the table lacks: snip_before converts and
-	   it is typed */
-	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {
+	/* Tab converts (lean4.input.convert, over the popup and a snippet's Tab) */
+	if (on && k == KEY_TAB) {
 		convert(e);
 		snip_after(e);
 		close_pum(e);

@@ -1,0 +1,130 @@
+caught        keys: SPC r runs nothing (test_keys_map): tests/test_keys_map.c:121: CHECK(!strcmp(e.msg, "sql: no results yet (F5 runs the query)") && !e.ks.pending) f
+SKIPPED       keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)   (test TESTS=)
+NOT CAUGHT    main: the remote window stops after the backend closed (Remote "late")
+caught        snip: no SPC i s map: tests/test_keys_map.c:153: CHECK(picked(&e)) failed
+caught        json: a .json file is T-SQL (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a block comment ends a byte early (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a closed string leaves its closing quote out (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a colon is a bracket (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a key is a plain string (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a key's colon is not found past a comment (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a line comment runs past its line (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a minus starts no number (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a string runs past its line's end (test_json, lines): tests/test_json.c:181: CHECK(!strcmp(got, lines[i][1])) failed
+caught        json: a window takes T-SQL's faces (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a word runs on over digits (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: an escape takes the line's end (test_json, lines): tests/test_json.c:181: CHECK(!strcmp(got, lines[i][1])) failed
+caught        json: an escape's second byte starts another (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: an exponent takes no plus (test_json, lines): tests/test_json.c:181: CHECK(!strcmp(got, lines[i][1])) failed
+caught        json: an unclosed block comment is no comment (test_json, lines): tests/test_json.c:181: CHECK(!strcmp(got, lines[i][1])) failed
+caught        json: brackets are plain (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: escapes are looked for from the window, not its run of backslashes (test_json, long strings): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: escapes are looked for only up to the window's start (test_json, long strings): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: escapes are not coloured (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: false is plain (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: null is a boolean (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: the cached token's kind is lost between reads (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: the index is filled with T-SQL's tokens (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: true is plain (test_json): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        syntax: /- inside a doc comment's Markdown block deepens the comment, which VS Code's does not (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: Lean's keywords (theorem, where, fun) are plain (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: [^\]\s]* is read again from each position, so a line of trace[ takes a quarter second (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: \s* in a comment is read again from each position, so a doc comment of blanks takes a second (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a Lean character's escape keeps the string's colour (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a Lean number's exponent is not tried after its fraction, so 3.5e-2 is plain (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a comment reads the '\n' past its line, so on a line longer than tsql_byte's 4 KB window each position reads the window again (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a comment's budget starts again at each comment, so a line of short comments takes a second (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a comment's line has no budget, so a line of 1,200 backticks takes a second (test_syntax_lean): tests/test_syntax_lean.c:103: CHECK(read_ms(n) >= 0 && got[n - 2] == FACE_NONE) failed
+caught        syntax: a def's {..} is searched again from each {, so a line of def { is quadratic (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a doc comment's code fence ends at a shorter fence (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a doc comment's heading of only blanks to the line's end is not one, which VS Code's is (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a line at VS Code's limit is read, so a 20,000-character one in a comment opens it (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a line that ran out of budget passes on the state it made, not the one it found (test_syntax_lean): tests/test_syntax_lean.c:103: CHECK(read_ms(n) >= 0 && got[n - 2] == FACE_NONE) failed
+caught        syntax: a link definition's lone < is not given back to its URL (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a link definition's title ends at its first closing quote, while VS Code's .+? reaches one with only blanks after it (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a link's URL keeps its first 63 item ends and its last, so a title in its last two items is missed (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a list's continuation takes 5 spaces, so a heading 8 spaces in starts at \G (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a nested /- does not deepen a Lean comment, so its -/ ends the outer one (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a quote's marker does not take its space, so a heading 4 spaces after > starts at \G (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: a spent line's rest keeps no colour, not the comment's (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: an interpolated string's { stays in the string (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: each comment finds its line's end again, so a line of short comments is quadratic (test_syntax_lean, long lines): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: italic does not end at a single * before a pair, (?=\1\1) (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: the line limit counts an astral code point as one unit, so a line of 20,001 units in 𝔽 is read (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        syntax: the line limit counts bytes, not UTF-16 units, so a line of 19,999 é is plain (test_syntax_lean): tests/test_syntax_lean.c:131: CHECK(ncase && !bad && worst < 8) failed
+caught        souffle: .dl files are lexed as T-SQL (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: 10.0.0.1 is not one number (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: :- is two tokens (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a # line is not a directive (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a dot is not punctuation (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a name before a paren is no relation (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a relation's paren after spaces is not seen (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a relation's paren is looked for past the line's end (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a string ends at its line's end (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: a string's escapes are not painted (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: decl is no directive (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: the dot of .decl is punctuation (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: the word after a dot is not a directive (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: the word table is out of order, so a word is not found (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: type is a keyword without its dot (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+caught        souffle: words are matched in any case, so Count is count (test_tsql, Soufflé's lines): tests/test_tsql.c:314: CHECK(!strcmp(got, dlines[i][1])) failed
+SKIPPED       syntax: Lean keeps a fence's line as a byte position, which an edit before it moves, so the kept states after the edit go stale (test_tsql, an insertion before a comment's fence)   (test TESTS=tsql)
+caught        syntax: a kept Lean line's state is not compared, so an edit that opens a comment leaves later lines as they were (test_tsql): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        syntax: an edit moves kept starts without their states, so a kept start reached in its state passes the rest, which hold others' (test_tsql, a deletion takes a kept start): tests/test_tsql.c:262: CHECK(!memcmp(f, g, n)) failed
+caught        syntax: an edit that resets the frame's place keeps the old place's state (test_tsql): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        syntax: the index takes the frame's last line from the frame without the state after it (test_tsql, the frame ends on a comment's first line): tests/test_tsql.c:262: CHECK(!memcmp(f, g, n)) failed
+caught        tsql: ( is an operator token, not punctuation (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: .sql files are not T-SQL (test_tsql): tests/test_tsql.c:39: CHECK(s) failed
+caught        tsql: 0x takes letters past f (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: << and >> are two operators (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: <> is two operators (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: @@globals are plain (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+NOT CAUGHT    tsql: CONCAT_WS is not in the word list, so plain (test_tsql, lines)
+caught        tsql: N'..' is a word and a string (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a -- comment takes the \r of a CR LF (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: a NUL starts a two-byte operator (test_tsql): tests/test_tsql.c:334: CHECK(t0 && tsql_token(&r0, 0, &k0) == 1) failed
+caught        tsql: a dot is an operator (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a doubled quote ends the string (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: a far window stays plain once the index is filled (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: a function word beats an operator word, so LEFT JOIN is a function (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a keyword word beats a function word, so DATEADD's day is a keyword (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a moved start a read passed stays (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: a number takes .. (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: a number takes the letters after it (test_tsql, tokens and lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a read starts from a moved start (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: a word it lacks still gets an id (test_tsql): tests/test_tsql.c:338: CHECK(tsql_word("selectx", 7, &id) == 0 && id == 0 && tsql_word("@@rowcount", 10, NULL)
+caught        tsql: an edit among moved starts keeps those after it (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: an edit keeps the last token's end (test_tsql, random edits): tests/test_tsql.c:236: CHECK(!memcmp(f + 4096, g + 4096, n + il - 4096)) failed
+caught        tsql: an edit keeps the old text's window (test_tsql, random edits): tests/test_tsql.c:236: CHECK(!memcmp(f + 4096, g + 4096, n + il - 4096)) failed
+caught        tsql: an edit keeps the starts after it as known (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: an edit keeps the token start at its own byte (test_tsql, edit near a kept start): tests/test_tsql.c:236: CHECK(!memcmp(f + 4096, g + 4096, n + il - 4096)) failed
+caught        tsql: an edit keeps the token start two bytes before it (test_tsql, edit near a kept start): tests/test_tsql.c:236: CHECK(!memcmp(f + 4096, g + 4096, n + il - 4096)) failed
+caught        tsql: an edit keeps where the last faces ended (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: an edit two bytes past the last token keeps its end (test_tsql, edit near a kept start): tests/test_tsql.c:236: CHECK(!memcmp(f + 4096, g + 4096, n + il - 4096)) failed
+caught        tsql: an exponent needs no digit (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: an operator takes the comments' grey, not the operator face (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: an unclosed comment is not flagged open (test_tsql, open): tests/test_tsql.c:352: CHECK(r.open == opens[i].open) failed
+caught        tsql: an unclosed string is not flagged open (test_tsql, open): tests/test_tsql.c:352: CHECK(r.open == opens[i].open) failed
+caught        tsql: comments do not nest (test_tsql, tokens): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: moved starts do not move (test_tsql, random edits): tests/test_tsql.c:262: CHECK(!memcmp(f, g, n)) failed
+caught        tsql: moved starts of an older edit stay (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: numbers are plain (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: sp_ alone is a procedure (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: sp_ procedures are plain (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: syntax_update does not ask for a redraw after a plain window (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: syntax_update stops without saying so (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: the end of the text is a one-byte token (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+caught        tsql: the filled index does not mark the text's end (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: the index is filled from past a token start (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: the last token's kind is not kept (test_tsql, random edits): tests/test_tsql.c:415: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: the open flag keeps the last token's (test_tsql, open): tests/test_tsql.c:352: CHECK(r.open == opens[i].open) failed
+caught        tsql: the schema's name is read from byte 1 (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: what is in sys is plain (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: words are looked up as typed, not lower case (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: words of 20 bytes and more are not looked up (test_tsql, lines): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: || is two operators (test_tsql, tokens): tests/test_tsql.c:322: CHECK(e == toks[i].end && k == toks[i].kind) failed
+
+real	6m26.828s
+user	5m40.067s
+sys	0m42.222s
+rc=1

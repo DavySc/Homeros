@@ -1,0 +1,25 @@
+---- R on closed System databases (cursor:     ▸ System databases
+)
+▾ ms  127.0.0.1          SQL Server
+  ▾ Databases (5)
+    ▸ System databases
+    ▸ zrv
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+---- then l (cursor:     ▾ System databases
+)
+▾ ms  127.0.0.1          SQL Server
+  ▾ Databases (5)
+    ▾ System databases
+      ✗ Msg 1038, Level 15, State 4, Line 1 An object or column name is missing or empty. For SELECT INTO statements, verify each column has a name. For other statements, look for empty alias names. Aliases defined as "" or [] are not allowed. Change the alias to a valid name.
+    ▸ zrv
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server

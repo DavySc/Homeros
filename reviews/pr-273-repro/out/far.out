@@ -1,0 +1,36 @@
+key took 5.9 ms
+---- after 3 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▾ far  10.255.255.1       SQL Server
+  ▾ Databases
+    ✗ send: Connection refused
+---- after 30 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▾ far  10.255.255.1       SQL Server
+  ▾ Databases
+    ✗ send: Connection refused
+R took 0.9 ms
+---- R, 1 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▾ far  10.255.255.1       SQL Server
+  ▾ Databases
+    ✗ send: Connection refused
+other server: 1
