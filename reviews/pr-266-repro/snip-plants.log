@@ -1,0 +1,158 @@
+caught        snip: the core never tells the stops of an edit: ==17531==ERROR: AddressSanitizer: requested allocation size 0xfffffffffffffff2 (0x7f8 after adjustments for al
+caught        snip: a mark at an edge of the change ignores its gravity: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: the stops jumped to do not grow at their start: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a stop next to the stops jumped to is pushed on (no lock): tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: text inside a placeholder counted as a placement: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: mirrors never set: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: TextChanged forgotten when a typed key leaves Insert mode: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: the cursor may leave the stops: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a join spliced as its whole lines: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a mirror spliced as only what changed: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: Enter at the end of a line spliced after the break: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: Enter in a line moves the rest of it whole: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: CTRL-W in select mode a window command: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: Enter with nothing picked takes the first item: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the popup's Tab does not pick: tests/test_snip.c:129: CHECK(e->pumsel == want[i] && e->npum == n) failed
+caught        snip: the popup opens in any buffer: tests/test_snip.c:112: CHECK(!e->pum) failed
+caught        snip: a block with no name line taken as a snippet: tests/test_snip.c:510: CHECK(i == total) failed
+caught        snip: a bare stop left empty: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: unmapped S-Tab does nothing in Insert mode: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: an unnamed buffer asks for its .sql ending: /tmp/tmp9gcb_79b/snip.c:99:13: runtime error: null pointer passed as argument 1, which is declared to never be
+caught        snip: a cursor inside a rewritten mirror stays past its text: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a jump's mirror write comes after its keys (its own undo step): tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a change on the cursor's line does not rerun CursorMoved: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: a stop ending at a line start selects up to its last byte: tests/test_snip.c:631: CHECK(!bad) failed
+caught        snip: the file's group not ranked first: tests/test_snip.c:158: CHECK(j < e->npum && !strcmp(e->pum[j].word, c[i].first)) failed
+caught        snip: task snippets outside task files: tests/test_snip.c:159: CHECK(strcmp(e->pum[j].word, "gtsk") || c[i].n == 3) failed
+caught        snip: proc files ranked by the word proc, not the helpers: tests/test_snip.c:158: CHECK(j < e->npum && !strcmp(e->pum[j].word, c[i].first)) failed
+caught        snip: a later word of the file name wins: tests/test_snip.c:158: CHECK(j < e->npum && !strcmp(e->pum[j].word, c[i].first)) failed
+caught        snip: a surrounded line keeps the first line's indent: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: no $0, the area is lost: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: a line area includes its indent: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: a character area misses its last character: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the picker lists no snippets: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the picker shows no description: tests/test_snip.c:552: CHECK(strstr(screen, "wrp w") && strstr(screen, "begin")) failed
+caught        snip: the picker previews no body: tests/test_snip.c:552: CHECK(strstr(screen, "wrp w") && strstr(screen, "begin")) failed
+caught        snip: the picker opens a file on Enter: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: SPC i s not in Visual mode: tests/test_keys_map.c:155: CHECK(picked(&e) && e.ks.visual) failed
+caught        snip: no SPC i s map: tests/test_keys_map.c:153: CHECK(picked(&e)) failed
+caught        snip: a surround takes the text's last line break: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: a block surrounded corner to corner: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: a blank first line's indent counted one short: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the list is not ranked again for a new buffer or prompt: tests/test_snip.c:511: CHECK(!strcmp(snip_get(e, "wr", 2, 0, &d, &b), "wrp") && !snip_get(e, "wr", 2, 1, &d, &
+caught        snip: a heading's words after its '(' count: tests/test_snip.c:166: CHECK(e->npum == 1) failed
+caught        snip: later lines of the area are not indented as the $0 line: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the picker's prompt filters the first list, not the popup's order: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the preview shows the description: tests/test_snip.c:552: CHECK(strstr(screen, "wrp w") && strstr(screen, "begin")) failed
+caught        snip: SPC i s runs git's leader: tests/test_keys_map.c:153: CHECK(picked(&e)) failed
+caught        snip: group() takes the last word, not the first: tests/test_snip.c:158: CHECK(j < e->npum && !strcmp(e->pum[j].word, c[i].first)) failed
+caught        snip: a task file ranks no group first: tests/test_snip.c:158: CHECK(j < e->npum && !strcmp(e->pum[j].word, c[i].first)) failed
+caught        snip: a new prompt keeps the old preview: tests/test_snip.c:552: CHECK(strstr(screen, "wrp w") && strstr(screen, "begin")) failed
+caught        snip: Enter inserts the first snippet, not the selected one: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the picker sorts by score again: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the area takes the text's last byte on a V area too: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: a new prompt keeps the old selection: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: the popup matches inside word parts (snacks' fuzzy): tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: snippets ranked with the words: tests/test_snip.c:160: CHECK(n == c[i].n) failed
+caught        snip: no shorter word first: tests/test_snip.c:236: CHECK(!strcmp(shown(e), "id city")) failed
+caught        snip: the popup matches case as snacks' smartcase: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: an alias not taken to its table: tests/test_snip.c:236: CHECK(!strcmp(shown(e), "id city")) failed
+caught        snip: a column list not read: tests/test_snip.c:249: CHECK(!strcmp(shown(e), "at msg")) failed
+caught        snip: an alias after AS not read: tests/test_snip.c:278: CHECK(strstr(shown(e), "cust") && !strstr(shown(e), "city")) failed
+caught        snip: a CTE not a table: tests/test_snip.c:259: CHECK(!strcmp(shown(e), "recent")) failed
+caught        snip: after FROM the words too: tests/test_snip.c:259: CHECK(!strcmp(shown(e), "recent")) failed
+caught        snip: a column of every table in the statement's words: tests/test_snip.c:278: CHECK(strstr(shown(e), "cust") && !strstr(shown(e), "city")) failed
+caught        snip: the word typed is a name of the file: tests/test_snip.c:259: CHECK(!strcmp(shown(e), "recent")) failed
+caught        snip: the popup in a comment: tests/test_snip.c:319: CHECK(!e->pum) failed
+caught        snip: a keyword typed in capitals comes in small letters: tests/test_snip.c:94: CHECK(!strcmp(b, want)) failed
+caught        snip: Tab in a snippet picks in the popup: tests/test_snip.c:314: CHECK(!e->pum) failed
+caught        snip: a statement's aliases leak into the next: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: an exact match not first: tests/test_snip.c:312: CHECK(e->pum) failed
+caught        snip: fact() keeps pointers into the pool it grows: ==7064==ERROR: AddressSanitizer: heap-use-after-free on address 0x7fd841d5e6f5 at pc 0x7fd8444fb42e bp 0x7ffda
+caught        snip: the list kept for an empty word: tests/test_snip.c:327: CHECK(e->pum && !strcmp(e->pum[0].word, "@count")) failed
+caught        snip: the file walked at every word start: tests/test_snip.c:371: CHECK(strstr(shown(e), "gone")) failed
+caught        snip: the index made again under an open popup: tests/test_snip.c:467: CHECK(n == 20 && !memcmp(line, "select * from orders", 20)) failed
+caught        snip: no popup yet taken for an open one: the timer wakes every second: tests/test_snip.c:207: CHECK(loop_now() - t0 > 1400000000LL) failed
+caught        snip: the index's statements stay where an edit moved the text: tests/test_snip.c:371: CHECK(strstr(shown(e), "gone")) failed
+caught        snip: no timer after an edit: tests/test_snip.c:376: CHECK(!strstr(shown(e), "gone")) failed
+caught        snip: schema.table: the schema a table: tests/test_snip.c:236: CHECK(!strcmp(shown(e), "id city")) failed
+caught        snip: [x] loses brackets it needs: tests/test_snip.c:337: CHECK(n > 15 && !memcmp(line, "select [My Col] ", 16)) failed
+caught        snip: DECLARE @t TABLE (...) gives no columns: tests/test_snip.c:249: CHECK(!strcmp(shown(e), "at msg")) failed
+caught        snip: a word of a kind listed once per table: tests/test_snip.c:259: CHECK(!strcmp(shown(e), "recent")) failed
+caught        snip: after @ the @@ words with the variables: tests/test_snip.c:401: CHECK(!strcmp(e->pum[0].kind, "Variable") && !strcmp(e->pum[1].kind, "Variable") && !st
+caught        snip: DELETE offers no words: tests/test_snip.c:419: CHECK(strstr(shown(e), " fact ") && strstr(shown(e), " from ")) failed
+caught        snip: @@rowcount is a variable of the file: tests/test_snip.c:401: CHECK(!strcmp(e->pum[0].kind, "Variable") && !strcmp(e->pum[1].kind, "Variable") && !st
+caught        snip: FROM a, b: b no table: tests/test_snip.c:413: CHECK(!strcmp(shown(e), "k")) failed
+caught        snip: a table's name kept past a keyword: tests/test_snip.c:416: CHECK(!e->pum) failed
+caught        snip: columns of a #temp matched by case: tests/test_snip.c:410: CHECK(!strcmp(shown(e), "id name")) failed
+caught        snip: a word after a pause outside its statement: tests/test_snip.c:236: CHECK(!strcmp(shown(e), "id city")) failed
+caught        snip: the list kept after the popup closes: tests/test_snip.c:426: CHECK(!strcmp(shown(e), "qq")) failed
+caught        snip: T-SQL's words after @ too: tests/test_snip.c:340: CHECK(!strcmp(shown(e), "total")) failed
+caught        snip: no bare name a column: tests/test_snip.c:435: CHECK(!strcmp(shown(e), "z id")) failed
+caught        snip: a bare name a column of any statement's first table: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: f( a bare name: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: an alias without AS a bare name: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: a variable a bare name: tests/test_snip.c:249: CHECK(!strcmp(shown(e), "at msg")) failed
+caught        snip: Q of Q.x a bare name: tests/test_snip.c:249: CHECK(!strcmp(shown(e), "at msg")) failed
+caught        snip: every T-SQL word at one rank (sel: self before select): tests/test_snip.c:283: CHECK(!strncmp(shown(e), "as abs ", 7)) failed
+caught        snip: the file's group's snippets among T-SQL's other words: tests/test_snip.c:160: CHECK(n == c[i].n) failed
+caught        snip: a buffer without an index waits a second for it: tests/test_snip.c:203: CHECK(loop_now() - t0 < 500000000LL) failed
+caught        snip: flush keeps a pointer to its one table's name, which fact() moves: ==8160==ERROR: AddressSanitizer: heap-use-after-free on address 0x7fd95a3e06f5 at pc 0x7fd95c8c7ea5 bp 0x7ffe1
+caught        snip: the file's own T-SQL words ranked with the rest: tests/test_snip.c:449: CHECK(!strcmp(e->pum[1].word, "int")) failed
+caught        snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT): tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: SELECT y = x: y a bare name: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: SET a = 1, b = 2: b taken for an alias: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: a T-SQL word after an operator no column: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: a T-SQL word after a comma no column: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: a formatter-only word (OFFSET) a column anywhere: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: MATCHED after WHEN a column: tests/test_snip.c:445: CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status")) failed
+caught        snip: Q. never asks the connection for Q's columns: rc 1
+caught        snip: a FROM never asks the connection for its tables: rc 1
+caught        snip: the statement's tables' columns never asked for: rc 1
+caught        snip: the connection's tables lose their schema: rc 1
+caught        snip: a completion word stays where an #include above moved it from (test_lsp_locs): rc 1
+caught        snip: abbreviation: no eager replacement of a unique one: rc 1
+caught        snip: abbreviation: a character no abbreviation goes on with is taken in: rc 1
+caught        snip: abbreviation: the last shortest one, not the first: rc 1
+caught        snip: abbreviation: an abbreviation shorter than the text compared past its end: rc 1
+caught        snip: abbreviation: the cursor not put at $CURSOR: rc 1
+caught        snip: abbreviation: a change before it does not move it: rc 1
+caught        snip: abbreviation: a change that ends at its '\' ends it: rc 1
+caught        snip: abbreviation: kept when its '\' goes: rc 1
+caught        snip: abbreviation: finished stays set after a change inside: rc 1
+caught        snip: abbreviation: no change in the middle grows it: rc 1
+caught        snip: abbreviation: another buffer's change moves it: rc 1
+caught        snip: abbreviation: text past KMAX read into w (track): rc 1
+caught        snip: abbreviation: text past KMAX read into w (after a change): rc 1
+caught        snip: abbreviation: text past KMAX read into w (replace): rc 1
+caught        snip: abbreviation: a fifth tracked one overruns the table: rc 1
+caught        snip: abbreviation: a '\' typed inside one starts another: rc 1
+caught        snip: abbreviation: a replacement's '\' starts one: rc 1
+caught        snip: abbreviation: a '\' in another file type starts one: rc 1
+caught        snip: abbreviation: no abbreviation starts with the text: the first of the table: rc 1
+caught        snip: abbreviation: the text after the matched start dropped: rc 1
+caught        snip: abbreviation: a cursor after it does not move with it: rc 1
+caught        snip: abbreviation: a cursor inside stays where it was: rc 1
+caught        snip: abbreviation: kept when the cursor goes before its '\': rc 1
+caught        snip: abbreviation: out of Insert mode (Ctrl-O) it stays: rc 1
+caught        snip: abbreviation: another buffer's converted after a change: rc 1
+caught        snip: abbreviation: Replace mode keeps them: rc 1
+caught        snip: abbreviation: its underline stays once none is left: rc 1
+caught        snip: abbreviation: the underline starts after the '\': rc 1
+caught        snip: abbreviation: the underline ends one byte early: rc 1
+caught        snip: abbreviation: leaving Insert mode converts another buffer's: rc 1
+caught        snip: abbreviation: Esc converts after the cursor steps back: rc 1
+caught        snip: abbreviation: Ctrl-C converts after the cursor steps back: rc 1
+caught        snip: abbreviation: Tab in a buffer with none tracked converts and is taken: rc 1
+caught        snip: abbreviation: Tab is typed after converting: rc 1
+caught        snip: abbreviation: the popup stays open over a conversion: rc 1
+caught        snip: abbreviation: not drawn underlined: rc 1
+caught        snip: abbreviation: a repeat or a macro types the raw text: rc 1
+caught        snip: abbreviation: a repeat's Esc converts after the cursor steps back: rc 1
+caught        snip: abbreviation: the newest one underlined, not the oldest: rc 1
+caught        snip: abbreviation: keys not told of a conversion between its keys: rc 1
+
+real	20m12.384s
+user	9m49.034s
+sys	1m59.348s
+rc=0

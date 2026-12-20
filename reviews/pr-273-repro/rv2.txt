@@ -1,0 +1,4 @@
+# reviewer's plants for PR 273, second pass (ce6d500b); the first pass's are in tests/plants/sql.txt now
+m1: explorer keeps a server's tree though its colour changed~test TESTS=sql_explore~~src/sql/sql.c~(old[j].kind != 's' || old[j].color != *a - '0' || strcmp(~(old[j].kind != 's' || strcmp(
+m2: explorer opens again what an earlier R kept~test TESTS=sql_explore~~src/sql/sql.c~	xkeep.n = 0;¶	for (size_t j = i + 1, e = xend(i);~	for (size_t j = i + 1, e = xend(i);
+m7: explorer Alt+Break does not end a read~test TESTS=sql_explore~~src/sql/sql.c~if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;~if (key == KEY_CTRL_C && xstop()) return 1;

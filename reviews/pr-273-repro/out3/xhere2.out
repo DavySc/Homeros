@@ -1,0 +1,20 @@
+---- R on dbo.t2 then Ctrl-C (cursor:       ▾ Tables (2)
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (7)
+    ▸ System databases
+    ▸ hcs
+    ▸ my db
+    ▾ zrv
+      ▾ Tables (2)
+        ✗ sql: cancelled (R reads again)
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+later R on Tables itself, after the answer: line 8:           dbo.t2

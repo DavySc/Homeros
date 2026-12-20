@@ -77,3 +77,4 @@ win: Shift+F11 sends F11~win WIN=win~~src/win/backend.c~put(GetKeyState(VK_SHIFT
 win: every mouse move with the button down is a drag~win WIN=win~~src/win/backend.c~	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;¶~
 win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
 win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
+win: F8 sends nothing~win WIN=win~~src/win/backend.c~case VK_F8: put(KEY_F8, x->id); return 0;~case VK_F8: break;

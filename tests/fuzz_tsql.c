@@ -1,8 +1,8 @@
-/* libFuzzer: T-SQL's, JSON's, Soufflé's, Lean's and BQN's colours (src/syntax/tsql.c) on
+/* libFuzzer: T-SQL's, JSON's, Soufflé's and Lean's colours (src/syntax/tsql.c) on
    text, edits and windows decoded from the input, raw bytes included, so
    every lexing path meets every byte, and runs of spaces in 1 KB steps, so
    the text passes the 4,096 bytes between kept token starts.  Each T-SQL
-   token advances and ends inside the text (a JSON, Soufflé, Lean or BQN one that did
+   token advances and ends inside the text (a JSON, Soufflé or Lean one that did
    not would hang syntax_update, the fuzzer's timeout), and a window read
    through the kept token starts equals a fresh read from 0. */
 #include <stdint.h>
@@ -14,7 +14,7 @@
 
 static size_t r1, r2;   /* syntax_update's changed fold rows, unused here */
 
-static const char *const tok0[48] = {
+static const char *const tok[48] = {
 	"'", "N'", "\"", "[", "]", "/*", "*/", "--", "\n", "<", ">", "=", "@@ERROR", "LEFT(", "sys.", "x ",
 	"1", "0x", "e", "E", "+", "-", ".", "as", "f", "9", " ", "|", "*", "N", "@", "#",
 	"\\", ":", "{", "}", "//", "true", "null", ",", ".decl ", ":-", "->", "count", "number", "_", "?", "u",
@@ -29,13 +29,7 @@ static int stop(void) { return byte() & 1; }
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	d = data, n = size, at = 0;
-	const char *path = (const char *const[]){ "f.sql", "f.json", "f.dl", "f.lean", "f.bqn" }[byte() % 5];
-	static const char *const btok[48] = {
-		"'", "\"", "\"\"", "#", "\n", "_", "\xe2\x80\xa2", "\xf0\x9d\x95\xa3", "\xc2\xaf", "\xcf\x80", "\xe2\x88\x9e", "e", "E", "i", "I", ".",
-		"1", "0", "d", "\\", "a", "A", "_a", "_a_", " ", "\t", "\r", "@", "\xc2\xb7", "{", "}", "\xe2\x80\xbf",
-		"(", ")", ":", ";", "?", "+", "\xcb\x9c", "\xe2\x88\x98", "\xf0\x9d\x95\x8a", "\xe2\x86\x90", "$", "\xf0", "\xe2", "\x80", "9", "x1",
-	};
-	const char *const *tok = strstr(path, "bqn") ? btok : tok0;
+	const char *path = (const char *const[]){ "f.sql", "f.json", "f.dl", "f.lean" }[byte() % 4];
 	static char b[MAX];
 	size_t bn = 0;
 	for (unsigned k = byte() % 64; k--; ) {

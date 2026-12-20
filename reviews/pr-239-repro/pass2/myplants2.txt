@@ -1,0 +1,6 @@
+rv2: a reload of a warned-of buffer warns W11~test TESTS="file_core core_contract"~~src/core/core.c~	else if (b->changed == 1 && !reloading) {~	else if (b->changed == 1) {
+rv2: settle reads every buffer without changes, marked or not~test TESTS="file_core core_contract"~~src/core/core.c~		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b);~		if (b->text && b->path && !core_modified(b)) buf_reload(e, b);
+rv2: an event after the warning warns again~test TESTS="file_core core_contract"~~src/core/core.c~			if (!b->changed) b->changed = 1;~			b->changed = 1;
+rv2: undoreload's limit one line off~test TESTS="file_core core_contract"~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines >= 10000) undo_drop(b);
+rv2: edit_in leaves the borrowed window current~test TESTS="file_core core_contract"~~src/core/core.c~	int r = edit(e, pos, ndel, s, n, after);¶	e->buf = ob, e->win = ow;~	int r = edit(e, pos, ndel, s, n, after);¶	e->buf = ob;
+rv2: the undo back to no changes waits 100 ms more~test TESTS="file_core core_contract"~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);

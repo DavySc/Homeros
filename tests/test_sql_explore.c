@@ -1,0 +1,364 @@
+/* requirements (design/FEATURES.md): F5.3 */
+/* The object explorer (sql.c, F8) against the test servers (see
+   test_sql.c): docked left, the servers under their groups, a node's
+   children read in the background (the key returns at once with
+   "… loading"), SQL Server's system databases in their folder, the object
+   folders with their counts, Postgres's schemas, names that need quoting
+   or hold a line break, a server that is down, one that never answers
+   (R dials again, Ctrl-C ends it), a wrong password and none (a prompt
+   left with Esc not taking :Connect's answer), R (keeping counts, open
+   nodes and the cursor; during a load and with its answer on the way),
+   h and l, F8 from any mode, closing and reopening with the tree kept and
+   the file read again, and 10,000 tables within a frame. */
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <direct.h>
+#define mkdir(p, m) _mkdir(p)
+#define setenv(k, v, o) _putenv_s(k, v)
+#define TMP getenv("TEMP")
+#define nap(ms) Sleep(ms)
+#else
+#include <fcntl.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#define SOCKET int
+#define TMP "/tmp"
+#define nap(ms) usleep((ms) * 1000)
+#endif
+#include "check.h"
+#include "core.h"
+#include "grid.h"
+#include "keys.h"
+#include "loop.h"
+#include "sql.h"
+#include "text.h"
+#include "../src/sql/db.h"
+
+static Editor e;
+static Buf *xb;   /* the explorer's buffer */
+
+static const char *tree(void)   /* the explorer's text */
+{
+	static char t[1 << 20];
+	return t[text_read(xb->text, 0, t, sizeof t - 1)] = 0, t;
+}
+
+/* runs the loop until the tree holds s (and no "loading"), as the editor
+   runs between keys */
+static int seen(const char *s)
+{
+	for (int i = 0; i < 3000 && (!strstr(tree(), s) || strstr(tree(), "\xe2\x80\xa6 loading")); i++) loop_once(10);
+	if (!strstr(tree(), s)) fprintf(stderr, "tree:\n%s\nwant: %s\n", tree(), s);
+	return !!strstr(tree(), s);
+}
+
+/* the cursor to the tree's first line holding s after the first a */
+static int onin(const char *a, const char *s)
+{
+	const char *t = tree(), *m = strstr(t, a);
+	if (!m || !(m = strstr(m, s))) { fprintf(stderr, "tree:\n%s\nnot in it: %s after %s\n", t, s, a); return 0; }
+	core_goto(&e, text_line_of(xb->text, (size_t)(m - t)), 0);
+	return 1;
+}
+static int on(const char *s) { return onin("", s); }
+static int down(void) { return core_goto(&e, e.win->line + 1, 0), 1; }
+static void typed(const char *s) { while (*s) keys_input(&e, (unsigned char)*s++, 0); }
+
+static int to(const Win *t)   /* window t entered (CTRL-W w with its number) */
+{
+	long n = 0, k = 0;
+	for (Win *w = e.wins; w; w = w->next) n++, k = w == t ? n : k;
+	return k && !core_win_goto(&e, 'w', k);
+}
+
+static int lines(const char *p)   /* the tree's lines that start with p */
+{
+	int n = 0;
+	for (const char *l = tree(); l; l = strchr(l, '\n'), l = l ? l + 1 : l) n += !strncmp(l, p, strlen(p));
+	return n;
+}
+
+/* a server that takes connections and never answers: the connections
+   it has had */
+static SOCKET mute;
+static int dialed(void)
+{
+	static int n;
+	for (int i = 0; i < 20; i++) loop_once(10);
+	while (accept(mute, NULL, NULL) != (SOCKET)-1) n++;   /* left open: a close is an answer */
+	return n;
+}
+
+static int face(const char *s)   /* the face of the tree's first s */
+{
+	unsigned char f[1];
+	const char *t = tree(), *m = strstr(t, s);
+	if (!m) return -1;
+	xb->faces(xb, (size_t)(m - t), (size_t)(m - t) + 1, f);
+	return f[0];
+}
+
+static int key(int k) { return sql_key(&e, k); }
+
+static const char *cursor(void)   /* the cursor's line */
+{
+	static char l[256];
+	size_t a = text_line_start(xb->text, e.win->line), z = text_line_start(xb->text, e.win->line + 1);
+	if (z > a + sizeof l - 1) z = a + sizeof l - 1;
+	l[text_read(xb->text, a, l, z - a)] = 0;
+	return l;
+}
+
+static void put(const char *path, const char *s)
+{
+	FILE *f = fopen(path, "w");
+	CHECK(f && fputs(s, f) >= 0 && !fclose(f) && !chmod(path, 0600));
+}
+
+/* s run on connection c in a buffer of its own, to its end, with no error */
+static void run(const char *path, const char *c, const char *s)
+{
+	static char t[1 << 16];
+	put(path, s);
+	CHECK(!core_edit_file(&e, path, 0) && !sql_connect(&e, c) && sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 12000 && !strstr(t, "Completion time"); i++) {
+		loop_once(10), *t = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) t[text_read(w->buf->text, 0, t, sizeof t - 1)] = 0;
+	}
+	if (!strstr(t, "Completion time") || strstr(t, "Msg ") || strstr(t, "ERROR")) { fprintf(stderr, "%s:\n%s\n", path, t); CHECK(0); }
+	*t = 0;
+	CHECK(!sql_disconnect(&e));
+}
+
+/* s run on a connection of the test's own, to its end, without the
+   loop: an answer the explorer has not read waits in its socket */
+static void aside(const char *s)
+{
+	Db d = { 0 };
+	CHECK(!db_open(&d, 0, "127.0.0.1", 1433, NULL, "sa", getenv("SQL_SA_PASSWORD"), "master", 1));
+	for (int q = 0; q < 2; q++) {
+		CHECK(!q || !db_query(&d, s));
+		for (int i = 0; i < 10000 && (db_state(&d) != DB_READY || !i) && db_state(&d) != DB_DEAD; i++) { CHECK(db_io(&d, 1) >= 0); nap(1); }
+	}
+	CHECK(db_state(&d) == DB_READY && !strchr(db_out(&d)->s ? db_out(&d)->s : "", NET_ERR[0]));
+	db_close(&d);
+}
+
+static Grid g;
+static void draw(void) { core_draw(&e, NULL, &g); }   /* a frame, as main.c draws it */
+
+static double now(void)
+{
+	struct timespec t;
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return (double)t.tv_sec + t.tv_nsec / 1e9;
+}
+
+int main(void)
+{
+	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD");
+	if (!sa || !pg) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD and SQL_PG_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
+	char dir[512], f[4096];
+	snprintf(dir, sizeof dir, "%s/sql_exploreXXXXXX", TMP);
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700));
+	setenv("XDG_CONFIG_HOME", dir, 1), setenv("XDG_STATE_HOME", dir, 1);
+	setenv("HOME", dir, 1), setenv("USERPROFILE", dir, 1);
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(0x7F000001) };
+	socklen_t al = sizeof a;
+#ifdef _WIN32
+	WSADATA wd;
+	u_long nb = 1;
+	CHECK(!WSAStartup(MAKEWORD(2, 2), &wd) && (mute = socket(AF_INET, SOCK_STREAM, 0)) != INVALID_SOCKET && !ioctlsocket(mute, FIONBIO, &nb));
+#else
+	CHECK((mute = socket(AF_INET, SOCK_STREAM, 0)) >= 0 && !fcntl(mute, F_SETFL, O_NONBLOCK));
+#endif
+	CHECK(!bind(mute, (struct sockaddr *)&a, al) && !listen(mute, 8) && !getsockname(mute, (struct sockaddr *)&a, &al));
+	char all[2048];
+	snprintf(all, sizeof all, "ms mssql 127.0.0.1 sa master trust pass=%s\n# group Production\nred mssql 127.0.0.1 sa master trust color=red pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\n"
+		"i db2 127.0.0.1 u -\nnopw mssql 127.0.0.1 sa master trust\nnp2 mssql 127.0.0.1 sa master trust\nDown mssql 127.0.0.1:1 sa master trust pass=x\n# group Down\ndead mssql 127.0.0.1:1 sa master trust pass=x\nmute mssql 127.0.0.1:%d sa master trust pass=x\nbadpw mssql 127.0.0.1 sa master trust pass=x\n", sa, sa, pg, ntohs(a.sin_port));
+	put("homeros/sql", all);
+	CHECK(!core_open(&e, "a.sql"));
+	/* the objects: a database whose name needs brackets, each kind once; a
+	   Postgres schema whose name needs quotes */
+	run("ms.sql", "ms", "if db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (a int)\ngo\n"
+		"create view dbo.v1 as select a from dbo.t1\ngo\ncreate procedure dbo.p1 as select 1\ngo\ncreate function dbo.f1() returns int as begin return 1 end\ngo\n"
+		"create schema [s]]x]\ngo\ncreate table [s]]x].t2 (a int)\ngo\nif db_id('z]x') is not null drop database [z]]x]\ngo\ncreate database [z]]x]\ngo\nuse [z]]x]\ngo\ncreate table dbo.tq (a int)\ngo\nuse master\ngo\n"
+		"if db_id('System databases') is null create database [System databases]\ngo\nif db_id('zoff') is not null begin alter database zoff set online; drop database zoff end\ngo\ncreate database zoff\ngo\nalter database zoff set offline\n");
+	run("pg.sql", "pg", "drop schema if exists \"h'x\" cascade;\ncreate schema \"h'x\";\ncreate table \"h'x\".t1 (a int);\ncreate table \"h'x\".t2 (a int);\ncreate view \"h'x\".v1 as select 1 as a;\n"
+		"create function \"h'x\".f1() returns int language sql as 'select 1';\ncreate procedure \"h'x\".p1() language sql as 'select 1';\n"
+		"drop schema if exists \"n\nl\" cascade;\ncreate schema \"n\nl\";\ncreate table \"n\nl\".t9 (a int);\n");
+	run("pgd.sql", "pg", "drop database if exists zexp2\n");   /* a database of its own: a connection reads it */
+	run("pgc.sql", "pg", "create database zexp2\n");
+	run("pgs.sql", "pg/zexp2", "create schema hx2;\n");
+	CHECK(!core_edit_file(&e, "a.sql", 0));
+	Win *query = e.win;
+
+	CHECK(!grid_resize(&g, 50, 160) && (draw(), e.cols == 160));
+	/* F8: a window of its own on the left, 40 wide, full height; the servers under
+	   their groups, with host and kind; Db2 for i is not there */
+	CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiable && e.buf->nonumber && e.buf->nofile);
+	xb = e.buf;
+	CHECK((draw(), e.win->w == 40));   /* of 160 */
+	CHECK(!strncmp(tree(), "\xe2\x96\xb8 ms  ", 8) && strstr(tree(), "\nProduction\n\xe2\x96\xb8 red  127.0.0.1") && strstr(tree(), "SQL Server") && strstr(tree(), "\xe2\x96\xb8 pg  127.0.0.1") && strstr(tree(), "PostgreSQL"));
+	CHECK(!strstr(tree(), "\xe2\x96\xb8 i ") && strstr(tree(), "\nDown\n\xe2\x96\xb8 dead") && strstr(tree(), "\xe2\x96\xb8 nopw  127.0.0.1 SQL Server  password needed\n"));
+	CHECK((e.mode = MODE_INSERT, key('l') == 0) && (e.mode = MODE_NORMAL, 1));   /* the tree's keys in Normal mode only */
+	CHECK(face("red ") == FACE_MODE_REPLACE_FG && face("ms ") == FACE_NONE && face("Production") == FACE_MARKUP_HEADING);   /* color= on its name */
+	/* l opens a server: its Databases, not yet read */
+	CHECK(on("red ") && key('l') == 1 && strstr(cursor(), "\xe2\x96\xbe red") && strstr(tree(), "\n  \xe2\x96\xb8 Databases\n"));
+	/* l on Databases: the key returns at once, "… loading" under it, the
+	   rest after; the system databases first, in their folder, closed */
+	CHECK(on("Databases") && key('l') == 1 && strstr(tree(), "  \xe2\x96\xbe Databases\n    \xe2\x80\xa6 loading\n"));
+	CHECK(seen("zexp") && strstr(tree(), "  \xe2\x96\xbe Databases (") && strstr(tree(), "\n    \xe2\x96\xb8 System databases\n    \xe2\x96\xb8 ") && strstr(tree(), "\n    \xe2\x96\xb8 z]x\n") && strstr(tree(), "\n    \xe2\x96\xb8 zexp\n") && !strstr(tree(), "tempdb"));
+	CHECK(strstr(cursor(), "Databases"));   /* the cursor stays on its node */
+	CHECK(on("System databases") && key(KEY_ENTER) == 1 && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n      \xe2\x96\xb8 model\n      \xe2\x96\xb8 msdb\n      \xe2\x96\xb8 tempdb\n"));
+	/* R on it reads the databases again, the folder open as it was; the
+	   databases' count holds the system ones */
+	CHECK(key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n") && !strstr(tree(), "\xe2\x9c\x97") && strstr(cursor(), "System databases"));
+	snprintf(f, sizeof f, "Databases (%d)\n", lines("    \xe2\x96\xb8 ") + lines("      \xe2\x96\xb8 "));
+	CHECK(strstr(tree(), f) != NULL);
+	/* R on Databases: a system database open below System databases stays open */
+	CHECK(on("      \xe2\x96\xb8 master") && key('l') == 1 && seen("\xe2\x96\xbe master\n") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("tempdb") && strstr(strstr(tree(), "\xe2\x96\xbe master\n") ? strstr(tree(), "\xe2\x96\xbe master\n") : "", "Tables ("));   /* what master holds no matter */
+	CHECK(on("\xe2\x96\xbe master") && key(KEY_ENTER) == 1);
+	/* a database named as the folder: open, the folder closed; R keeps each as it was */
+	CHECK(on("    \xe2\x96\xbe System databases") && key(KEY_ENTER) == 1 && onin("databases\n", " System databases") && key('l') == 1 && seen("\xe2\x96\xbe System databases\n      ") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("zoff")
+		&& strstr(tree(), "    \xe2\x96\xb8 System databases\n") && strstr(tree(), "    \xe2\x96\xbe System databases\n      ") && onin("databases\n", " System databases") && key(KEY_ENTER) == 1 && on("    \xe2\x96\xb8 System databases") && key(KEY_ENTER) == 1);
+	CHECK(on("System databases") && key(KEY_ENTER) == 1 && !strstr(tree(), "tempdb"));   /* Enter closes it again */
+	/* a database: its four folders, counted; empty ones say (0) and do not open */
+	CHECK(on("zexp") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Procedures (1)\n      \xe2\x96\xb8 Functions (1)\n"));
+	CHECK(on("Tables (2)") && key('l') == 1 && seen("dbo.t1") && strstr(tree(), "\xe2\x96\xbe Tables (2)\n          dbo.t1\n          s]x.t2\n"));
+	CHECK(on("z]x") && key('l') == 1 && seen("Tables (1)") && strstr(tree(), "  Views (0)\n") && on("  Views (0)") && key('l') == 1 && !strstr(tree(), "Views (0)\n          "));
+	/* the server's error, on the node's one line */
+	CHECK(on("zoff") && key('l') == 1 && seen("\xe2\x9c\x97 ") && strstr(tree(), "\xe2\x96\xbe zoff\n      \xe2\x9c\x97 Msg 942, Level 14, State 4, Line 1 Database 'zoff' cannot be opened because it is offline.\n"));
+	CHECK(on("Procedures (1)") && key('l') == 1 && seen("dbo.p1") && on("Functions (1)") && key('l') == 1 && seen("dbo.f1"));
+	/* h on an object: up to its folder; h on an open folder closes it */
+	CHECK(on("dbo.t1") && key('h') == 1 && strstr(cursor(), "Tables (2)") && key('h') == 1 && !strstr(tree(), "dbo.t1") && strstr(cursor(), "\xe2\x96\xb8 Tables (2)"));
+	CHECK(key('h') == 1 && strstr(cursor(), "\xe2\x96\xbe zexp"));   /* on a closed one: up */
+	/* R on a closed folder: its count until the read gives it, nothing under it */
+	run("ms2.sql", "ms", "use zexp\ngo\ncreate table dbo.t3 (a int)\n");
+	CHECK(!core_buf_goto(&e, xb->nr) && on("Tables (2)") && key('R') == 1 && strstr(tree(), "\xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n") && seen("\xe2\x96\xb8 Tables (3)\n      \xe2\x96\xb8 Views (1)\n"));
+	CHECK(on("  Views (0)") && key('R') == 1 && seen("\n        Views (0)\n"));   /* an empty one: no triangle */
+	/* R on an open one: read again (a table made since shows) */
+	run("ms3.sql", "ms", "use zexp\ngo\ncreate table dbo.t4 (a int)\n");
+	CHECK(!core_buf_goto(&e, xb->nr) && on("Tables (3)") && key('l') == 1 && seen("dbo.t3") && !strstr(tree(), "dbo.t4") && key('R') == 1 && seen("dbo.t4") && strstr(tree(), "Tables (4)"));
+	/* R during a load: the answer to the first read is dropped, the second one shown */
+	CHECK(on("Tables (4)") && key('R') == 1 && key('R') == 1 && strstr(tree(), "\xe2\x80\xa6 loading") && seen("dbo.t4") && strstr(tree(), "Tables (4)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          s]x.t2\n"));
+	/* R while an answer is on its way: dropped, its connection dialled
+	   again (SqlExplore.tla's Fresh): the answer was from before t5 */
+	CHECK(key('R') == 1 && (loop_once(0), nap(300), 1));
+	aside("create table zexp.dbo.t5 (a int)");
+	CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)"));
+	/* R on an object reads its folder; R on a database keeps open what was */
+	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
+	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n") && strstr(cursor(), "dbo.t3"));
+	CHECK(key('R') == 1 && (keys_input(&e, 'k', 0), seen("dbo.t6")) && !strstr(cursor(), "dbo.t3") && !strstr(cursor(), "Tables ("));   /* moved meanwhile: left there */
+	/* the place an R saved goes with the next R, and with its read failing */
+	CHECK(on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && key('R') == 1 && seen("dbo.t6") && strstr(cursor(), "Tables ("));
+	CHECK(on("dbo.t3") && key('R') == 1 && key(KEY_CTRL_C) == 1 && strstr(cursor(), "Tables (") && key('l') == 1 && seen("dbo.t6") && strstr(cursor(), "Tables ("));
+	CHECK(on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xbe Tables (6)\n          dbo.t1\n") && strstr(tree(), "\xe2\x96\xbe Functions (1)\n          dbo.f1\n"));
+	CHECK(on("\xe2\x96\xbe Tables (6)") && key('h') == 1 && on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xb8 Tables (6)\n"));   /* closed since: stays closed */
+	/* an R ended by Ctrl-C: its open nodes not opened by a later read after another R */
+	CHECK(on("    \xe2\x96\xbe zexp") && key('R') == 1 && key(KEY_CTRL_C) == 1 && on("z]x") && key('R') == 1 && seen("z]x") && on("zexp\n") && key('l') == 1 && seen("\xe2\x96\xb8 Procedures (1)\n") && strstr(tree(), "\xe2\x96\xb8 Procedures (1)\n"));
+
+	/* a server that is down: the error under its node, the fix with it;
+	   other servers go on */
+	CHECK(on("dead") && key('l') == 1 && on("Databases\n") && key('l') == 1 && seen("\xe2\x9c\x97 "));
+	CHECK(strstr(tree(), "\xe2\x96\xbe Databases\n    \xe2\x9c\x97 ") && face("\xe2\x9c\x97 ") == FACE_DIAG_ERROR);   /* the system's words (Windows's differ) */
+	/* a server that never answers: loading until R, which dials again, or
+	   Ctrl-C, which ends it; l then reads again; Ctrl-C with nothing to
+	   end is Vim's (SqlExplore.tla's Fresh and Cancel) */
+	CHECK(key(KEY_CTRL_C) == 0);   /* nothing under way: Vim's (red's connection idle) */
+	CHECK(on("mute") && key('l') == 1 && down() && key('l') == 1 && dialed() == 1 && strstr(strstr(tree(), "mute"), "\xe2\x96\xbe Databases\n    \xe2\x80\xa6 loading\n"));
+	CHECK(key('R') == 1 && dialed() == 2 && strstr(strstr(tree(), "mute"), "\xe2\x80\xa6 loading\n"));
+	CHECK(key(KEY_CTRL_C) == 1 && strstr(strstr(tree(), "mute"), "\xe2\x96\xbe Databases\n    \xe2\x9c\x97 sql: cancelled (R reads again)\n"));
+	CHECK(key('l') == 1 && dialed() == 3 && strstr(strstr(tree(), "mute"), "\xe2\x80\xa6 loading\n") && key(KEY_BREAK) == 1);
+	/* a wrong password: the server's words in the error's face, the fix with them */
+	CHECK(on("badpw") && key('l') == 1 && down() && key('l') == 1 && seen("Login failed") && strstr(tree(), "Check the user and pass= on its line") && face("Login failed") == FACE_DIAG_ERROR);
+	/* no pass=: asked for, as :Connect asks; the answer reads the node */
+	CHECK(on("nopw") && key('l') == 1 && down() && key('l') == 1 && strstr(e.msg, "Password for sa on nopw"));
+	typed(sa), typed("\r");
+	CHECK(seen("\xe2\x96\xbe nopw") && strstr(strstr(tree(), "nopw"), "Databases (") && !strstr(tree(), sa));
+	CHECK(on("nopw") && key('h') == 1);
+	/* a prompt left with Esc: the next one's answer is :Connect's, its buffer connected */
+	CHECK(on("np2") && key('l') == 1 && down() && key('l') == 1 && strstr(e.msg, "Password for sa on np2") && (keys_input(&e, KEY_ESC, 0), to(query)));
+	CHECK(!sql_connect(&e, "np2") && strstr(e.msg, "Password for sa on np2") && (typed(sa), typed("\r"), !strcmp(sql_status(&e, e.buf), "np2")));
+	CHECK(to(e.wins) && e.buf == xb);
+	CHECK(on("\nDown\n") && down() && key('R') == 1 && !strcmp(cursor(), "Down\n"));   /* R on a heading: the cursor on it, made anew */
+	/* R on a server reads its databases again */
+	CHECK(on("red ") && key('R') == 1 && strstr(tree(), "red  127.0.0.1 SQL Server 16") && strstr(tree(), ")\n    \xe2\x80\xa6 loading\n\xe2\x96\xb8 pg") && seen("zexp") && strstr(tree(), "Databases ("));
+	/* Postgres: databases, its schemas (those of its own), then the folders */
+	CHECK(on("pg ") && key('l') == 1 && on("Databases\n") && key('l') == 1 && seen("postgres") && !strstr(tree(), "template1"));
+	CHECK(on("    \xe2\x96\xb8 zexp2") && key('l') == 1 && seen("\xe2\x96\xb8 hx2\n") && !strstr(tree(), "zexp2\n      \xe2\x96\xb8 h'x"));   /* on a connection to it */
+	CHECK(on("    \xe2\x96\xb8 postgres") && key('l') == 1 && seen("h'x") && !strstr(tree(), "pg_catalog") && !strstr(tree(), "information_schema"));
+	CHECK(on("h'x") && key('l') == 1 && seen("Tables (2)\n        \xe2\x96\xb8 Views (1)\n        \xe2\x96\xb8 Procedures (1)\n        \xe2\x96\xb8 Functions (1)"));
+	CHECK(on("Tables (2)\n        \xe2\x96\xb8 Views (1)\n        \xe2\x96\xb8 Procedures (1)") && key('l') == 1 && seen("            t1\n            t2\n"));
+	CHECK(onin("h'x", "Procedures (1)") && key('l') == 1 && onin("h'x", "Functions (1)") && key('l') == 1 && seen("Functions (1)\n            f1\n") && strstr(tree(), "Procedures (1)\n            p1\n"));
+	/* a name with a line break: a blank in its place, each node on its own line */
+	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
+
+	/* F8 from another window goes to the explorer; F8 there closes it, back
+	   where it came from; F8 again: the same tree, as it was */
+	char was[1 << 14];
+	snprintf(was, sizeof was, "%s", tree());
+	CHECK(query != e.wins && to(query) && key(KEY_F8) == 1 && e.buf == xb && key(KEY_F8) == 1 && !core_buf_shown(&e, xb->nr) && e.win == query);
+	CHECK(key(KEY_F8) == 1 && e.buf == xb && e.win == e.wins && !strcmp(tree(), was));
+	/* F8 from Insert or Visual mode: ended, as Esc ends them */
+	CHECK(key(KEY_F8) == 1 && e.win == query && (keys_input(&e, 'i', 0), e.mode == MODE_INSERT) && key(KEY_F8) == 1 && e.buf == xb && e.mode == MODE_NORMAL);
+	CHECK(key(KEY_F8) == 1 && (keys_input(&e, 'v', 0), e.ks.visual) && key(KEY_F8) == 1 && e.buf == xb && !e.ks.visual && e.mode == MODE_NORMAL);
+	/* F8 reads the file again: a server added since shows, the others as they were */
+	snprintf(f, sizeof f, "%smore mssql 127.0.0.1 sa master trust pass=x\n", all);
+	put("homeros/sql", f);
+	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && e.buf == xb && strstr(tree(), "\n\xe2\x96\xb8 more  127.0.0.1") && strstr(tree(), "\xe2\x96\xbe red  127.0.0.1"));
+	/* R on a group: the file again; a server whose line is the same keeps
+	   its tree, open where it was */
+	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=red pass=%s\nnew mssql 127.0.0.1 sa master trust pass=%s\n", sa, sa);
+	put("homeros/sql", f);
+	CHECK(on("Production") && key('R') == 1 && !strncmp(tree(), "Production\n\xe2\x96\xbe red  127.0.0.1", 26) && strstr(tree(), "\n    \xe2\x96\xbe zexp\n") && strstr(tree(), "\n\xe2\x96\xb8 new  127.0.0.1") && !strstr(tree(), "pg") && !strstr(tree(), "dead") && strstr(cursor(), "Production"));
+	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=green pass=%s\n", sa);   /* its color changed: a server anew */
+	put("homeros/sql", f);
+	CHECK(on("Production") && key('R') == 1 && strstr(tree(), "\xe2\x96\xb8 red  127.0.0.1") && !strstr(tree(), "zexp") && face("red ") == FACE_MODE_INSERT_FG);
+
+	/* 10,000 tables in one folder: open and scroll each within a frame */
+	run("big.sql", "red", "if db_id('zbig') is not null drop database zbig\ngo\ncreate database zbig\ngo\nuse zbig\ngo\n"
+		"set nocount on;\ndeclare @i int = 0, @s nvarchar(max) = '';\nwhile @i < 10000 select @s += 'create table t' + cast(@i as varchar) + ' (a int);', @i += 1;\nexec (@s)\n");
+	CHECK(!core_buf_goto(&e, xb->nr) && on("red ") && key('l') == 1 && on("Databases") && key('l') == 1 && seen("zbig") && on("zbig") && key('l') == 1 && seen("Tables (10000)"));
+	CHECK(on("Tables (10000)") && key('l') == 1 && seen("dbo.t9999"));
+	double t[2][5];   /* open, then to the last line, each with its frame: 5 runs each, the median and range */
+	for (int i = 0; i < 5; i++) {
+		CHECK(on("Tables (10000)") && key('h') == 1);
+		draw();
+		double t0 = now();
+		CHECK(key('l') == 1);
+		draw();
+		double t1 = now();
+		keys_input(&e, 'G', 0), draw();
+		t[0][i] = t1 - t0, t[1][i] = now() - t1;
+	}
+	for (int k = 0; k < 2; k++) {
+		for (int i = 1; i < 5; i++) for (int j = i; j > 0 && t[k][j - 1] > t[k][j]; j--) { double x = t[k][j]; t[k][j] = t[k][j - 1], t[k][j - 1] = x; }
+		fprintf(stderr, "test_sql_explore: 10,000 tables, %s: median %.2f ms, range %.2f-%.2f ms (5 runs)\n", k ? "to the last" : "open", t[k][2] * 1e3, t[k][0] * 1e3, t[k][4] * 1e3);
+		CHECK(t[k][2] < 1 / 60.0);   /* a frame */
+	}
+	/* R on Databases: a database closed stays closed, though another's folder of that name was open */
+	CHECK(on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("dbo.t9999") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (6)\n") && strstr(tree(), "\xe2\x96\xbe Tables (10000)\n"));
+	/* the place an R saved, used: a later read at that path, with no R, leaves the cursor */
+	CHECK(on("\xe2\x96\xb8 Tables (6)") && key('l') == 1 && seen("dbo.t3") && onin("zexp\n", "dbo.t3") && key('R') == 1 && seen("dbo.t3") && strstr(cursor(), "dbo.t3"));
+	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=blue pass=%s\n", sa);   /* red anew */
+	put("homeros/sql", f);
+	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
+	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
+	/* the databases gone, so the other tests see the server they expect
+	   (an offline one leaves its files when dropped: online first) */
+	put("homeros/sql", all);
+	run("end.sql", "ms", "drop database zexp\ngo\ndrop database [System databases]\ngo\ndrop database [z]]x]\ngo\ndrop database zbig\ngo\nalter database zoff set online\ngo\ndrop database zoff\n");
+	run("pgend.sql", "pg", "drop database zexp2\n");
+	run("pgend2.sql", "pg", "drop schema \"n\nl\" cascade;\n");
+	grid_free(&g);
+	core_free(&e);
+	return 0;
+}

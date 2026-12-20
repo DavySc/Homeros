@@ -308,11 +308,14 @@ static Buf *buf_find(Editor *e, int nr)
 	return b ? b : find(unlisted, nr);
 }
 
-/* the undo history goes, as undolevels -1 drops it */
+static void umarks_drop(const Buf *b);
+
+/* the undo history goes, as undolevels -1 drops it, and the marks it kept */
 static void undo_drop(Buf *b)
 {
 	Undo *u = undo_new();
 	if (u) {
+		umarks_drop(b);
 		undo_free(b->undo);
 		b->undo = u;
 		undo_hook(u, undo_seen, b);
@@ -944,10 +947,12 @@ int core_open(Editor *e, const char *path)
 
 void core_free(Editor *e)
 {
+	loop_timer(settle, e, -1);   /* e may be gone when it fires (a test's) */
 	core_float(e, NULL, 0, 0, NULL);
+	/* each unlinked before it is freed: its close may look buffers up
+	   (the goals window's, lsp.c) */
 	for (int k = 0; k < 2; k++)
-		for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
-	unlisted = NULL;
+		for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }
 	tab_free_all(e);
 	for (Win *w = e->wins, *nx; w; w = nx) { nx = w->next; fold_free(w->fold); free(w); }
 	layout_free(e->layout);
@@ -1789,8 +1794,11 @@ int core_write(Editor *e, Buf *b, int force)
 /* 'autoread' (Davy, 2026-12-04): a buffer whose file changed and that has
    no changes is read again (buf_check_timestamp()); one with changes, or
    whose file cannot be read, is warned at its next edit (W11), once */
+static long long busy;   /* when the first change settle has not read came */
+
 static void settle(void *e)
 {
+	busy = 0;
 	for (Buf *b = ((Editor *)e)->bufs; b; b = b->next)
 		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b);
 }
@@ -1803,8 +1811,11 @@ void core_watch(Editor *e, int fd)
 			/* read once the writer is done: O_TRUNC has an event of its own
 			   before the data's, so wait until the file is quiet for 100 ms, a
 			   writer's steps being closer than that (hypothesis: FileReload.tla's
-			   "slow" variant is a writer that pauses longer; review of PR 239) */
-			loop_timer(settle, e, 100);
+			   "slow" variant is a writer that pauses longer; review of PR 239);
+			   but a file that keeps changing, a log, is read at least once a
+			   second (Davy, 2026-12-12) */
+			long long now = loop_now(), ms = ((busy ? busy : (busy = now)) + 1000000000 - now) / 1000000;
+			loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);
 		}
 	tools_watch(e, fd);
 }
