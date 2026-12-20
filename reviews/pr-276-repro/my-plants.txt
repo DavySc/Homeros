@@ -1,0 +1,8 @@
+tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
+tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
+tty win: a resize never seen~win WIN=tty~~src/tty/tty.c~	if (r == rows0 && c == cols0) return 0;~	return 0;
+tty win: no VT input~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hin, ENABLE_VIRTUAL_TERMINAL_INPUT | ENABLE_WINDOW_INPUT)~SetConsoleMode(hin, ENABLE_WINDOW_INPUT)
+tty win: an Esc alone waits for more forever~win WIN=tty~~src/tty/tty.c~static int more(void) { return WaitForSingleObject(hin, TTIMEOUTLEN) != WAIT_TIMEOUT; }~static int more(void) { return 1; }
+tty win: Ctrl-C a signal~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hin, ENABLE_VIRTUAL_TERMINAL_INPUT | ENABLE_WINDOW_INPUT)~SetConsoleMode(hin, ENABLE_VIRTUAL_TERMINAL_INPUT | ENABLE_WINDOW_INPUT | ENABLE_PROCESSED_INPUT)
+tty win: Alt's key-up (an emoji, Alt+numpad) dropped~win WIN=tty~~src/tty/tty.c~(!e->bKeyDown && e->wVirtualKeyCode != VK_MENU)~!e->bKeyDown
+tty win: a record with no character ends a surrogate pair~win WIN=tty~~src/tty/tty.c~		if (!c) continue;~		if (!c) { hi = 0; continue; }

@@ -1,0 +1,2 @@
+tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
+tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
