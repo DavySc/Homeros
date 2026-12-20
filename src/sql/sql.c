@@ -1542,7 +1542,7 @@ int sql_connect(Editor *e, const char *name)
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
 	*asking = 0;
-	if (named(name, &c)) return *asking ? askpass(e, c.user) : -1;   /* lookup filled the user before it found no pass= */
+	if (named(name, &c)) return *asking ? (askx = 0, askpass(e, c.user)) : -1;   /* the answer this buffer's, not an explorer node's (abandoned) */   /* lookup filled the user before it found no pass= */
 	size_t bl = strcspn(c.name, "/");
 	const char *h = c.bare ? known(c.name, bl) : NULL;
 	if (h) *(char *)h = c.trust ? 'T' : '-';
@@ -1916,7 +1916,7 @@ static Str xs;            /* the nodes' names and errors, each with its 0 */
 static int xid, xcur;     /* the last node's id; the node the cursor goes to (0: the one it is on) */
 static int *xl;           /* each line's node's id */
 static size_t nxl, capxl;
-static Str xt, xf, xkeep, xp;   /* the text and a face for each of its bytes; the nodes open before an R, as paths (xpath), opened again as they come back */
+static Str xt, xf, xkeep, xp, xhere;   /* the text and a face for each of its bytes; the nodes open before an R, as paths (xpath), opened again as they come back; the node R was pressed on, the cursor put back on it as it comes */
 
 typedef struct Xc { struct Xc *next; char key[NAME]; Db db; int fd, id, ready; } Xc;   /* id: the node it reads, 0 none */
 static Xc *XC;
@@ -2097,6 +2097,19 @@ static int xfields(char *p, char *n, char **f, int max)
 	return k;
 }
 
+/* q is the path of node j, a child of the node whose path xp holds (pn bytes) */
+static int xis(const char *q, size_t j, size_t pn)
+{
+	size_t n = strlen(xname(j));
+	return !strncmp(q, xp.s, pn) && q[pn] == X[j].kind && !strncmp(q + pn + 1, xname(j), n) && !strcmp(q + pn + 1 + n, "\x1f");
+}
+
+static int xon(void)   /* the node under the explorer's cursor, 0 none */
+{
+	for (Win *w = E->wins; w; w = w->next) if (w->buf->nr == xbuf && w->line < nxl) return xl[w->line];
+	return 0;
+}
+
 /* node j's path from its server, its kinds and names: the same node
    after a read again */
 static int xpath(size_t j)
@@ -2136,10 +2149,12 @@ static void xread(int id, Str *o)
 		}
 	X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);
 	str_free(&rw);
+	size_t pn = (xkeep.n || xhere.n) && !xpath((size_t)i) ? strlen(xp.s) : 0;   /* one path for all its children: a long folder stays linear */
 	for (size_t j = (size_t)i + 1; j < at; j++) {
 		X[j].pg = X[i].pg, X[j].color = X[i].color;
 		int keep = 0;
-		for (const char *p = xkeep.s, *pz = p + xkeep.n; !keep && p < pz; p += strlen(p) + 1) keep = !xpath(j) && !strcmp(p, xp.s);
+		for (const char *p = xkeep.s, *pz = p + xkeep.n; pn && !keep && p < pz; p += strlen(p) + 1) keep = xis(p, j, pn);
+		if (pn && xhere.n && xis(xhere.s, j, pn) && xon() == X[i].id) xcur = X[j].id, xhere.n = 0;
 		if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
 	}
 	if (r) xfail((size_t)i, "sql: out of memory");
@@ -2203,7 +2218,7 @@ static void xshow(void)
 {
 	Buf *b = xbuf ? core_buf_find(E, xbuf) : NULL;
 	if (!b) return;
-	for (Win *w = E->wins; !xcur && w; w = w->next) if (w->buf == b && w->line < nxl) xcur = xl[w->line];
+	if (!xcur) xcur = xon();
 	long cur = xat(xcur);
 	xcur = 0;
 	size_t line = 0;
@@ -2313,11 +2328,17 @@ static int xkeyed(Editor *e, int key)
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
-	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {
-		int id = x->id, s = x->kind == 's';
+	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {   /* the cursor on the line of that name, made anew */
+		char k = x->kind;
+		size_t o = x->name;   /* xs only grows */
 		if (xroots()) core_msg(e, "sql: out of memory");
-		if (s && (i = xat(id)) >= 0) xrefresh((size_t)i + 1);   /* its line as it was: its databases */
-	} else if (key == 'R') xrefresh((size_t)(x->kind == 'o' || x->kind == 'Y' ? p : i));
+		for (i = 0; i < (long)nX && (X[i].kind != k || strcmp(xname((size_t)i), xs.s + o)); i++) ;
+		if (i < (long)nX && (xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);   /* its databases */
+	} else if (key == 'R' && (x->kind == 'o' || x->kind == 'Y')) {   /* its parent read, the cursor there until it comes back */
+		xhere.n = 0;
+		if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;
+		xrefresh((size_t)p);
+	} else if (key == 'R') xrefresh((size_t)i);
 	else if (key == 'h' && (!x->open || xleaf((size_t)i))) xcur = p >= 0 ? X[p].id : xcur;
 	else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;
 	else if (!xleaf((size_t)i)) {

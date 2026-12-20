@@ -495,7 +495,7 @@ sql: the picker not opened again after a failed read (review 262 finding 3) (tes
 sql: the picker's failed read without its fix (review 262 finding 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *f = mine && st < 0 && c->st == 1 ? fix(c->name, err) : "";~const char *f = "";
 sql: a typed password checked against the file's mode (review 262 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }¶				if (kp >= 0 && !*o->pass)~				if (kp >= 0 && !*o->pass) snprintf(o->pass, sizeof o->pass, "%s", keep[kp].pass);¶				if (*o->pass && !open) { core_msg(E, "sql: %s holds a password but others can read it (chmod 600)", f); return -1; }¶				if (0)
 sql: the password typed used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (kp >= 0 && !*o->pass) snprintf(~if (0 && kp >= 0 && !*o->pass) snprintf(
-sql: no pass= asks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *asking ? askpass(e, c.user) : -1;~return *asking && 0 ? askpass(e, c.user) : -1;
+sql: no pass= asks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *asking ? (askx = 0, askpass(e, c.user)) : -1;~return *asking && 0 ? (askx = 0, askpass(e, c.user)) : -1;
 sql: the answer connects (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!askx) sql_connect(e, nm);~if (0) sql_connect(e, nm);
 sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn && str_add(&s->raw, p, n))~if (0 && str_add(&s->raw, p, n))
 sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || *s->defn) return;~if (!b) return;
@@ -543,7 +543,7 @@ sql: explorer hides a node's error (test_sql_explore)~test TESTS=sql_explore~~sr
 sql: explorer leaves a dead server's nodes loading (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~for (size_t i = 0; i < nX; i++) if ((X[i].st == 1 || X[i].st == 3) && (xkey(i, k), !strcmp(k, c->key))) xfail(i, w);~(void)k, (void)w;
 sql: explorer F8 closing stays in the window that is left (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));~return core_close(e, 0);
 sql: explorer lists Db2 for i lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*rec == 'd') continue;~if (*rec == 'd' && 0) continue;
-sql: explorer R on a server does not read its databases again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (s && (i = xat(id)) >= 0) xrefresh((size_t)i + 1);~if (s && (i = xat(id)) >= 0) (void)0;
+sql: explorer R on a server does not read its databases again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);~(xcur = X[i].id, k == 's')) (void)0;
 sql: explorer lists pg_ schemas (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nspname NOT LIKE 'pg\\_%%' AND ~
 sql: explorer lists template databases (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate~SELECT datname, 0 FROM pg_database WHERE datallowconn
 sql: explorer reads Postgres below a server as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].pg = X[i].pg, X[j].color~X[j].color
@@ -561,8 +561,8 @@ sql: explorer l on a failed node does not read again (rv36) (test_sql_explore)~t
 sql: explorer R loses the Databases count while it reads (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'D' && (x->st == 2 || x->n))~(x->kind == 'D' && x->st == 2)
 sql: explorer R loses a folder's count while it reads (review finding 3) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xprune(i), X[i].st = 0;~xprune(i), X[i].st = 0, X[i].n = 0;
 sql: explorer R closes what was open below (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);~if (0 && keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
-sql: explorer R on System databases reads the folder itself (review finding 2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~x->kind == 'o' || x->kind == 'Y' ? p : i~x->kind == 'o' ? p : i
-sql: explorer R on an object reads the object (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~x->kind == 'o' || x->kind == 'Y' ? p : i~x->kind == 'Y' ? p : i
+sql: explorer R on System databases reads the folder itself (review finding 2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'o' || x->kind == 'Y')) {~(x->kind == 'o')) {
+sql: explorer R on an object reads the object (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(x->kind == 'o' || x->kind == 'Y')) {~(x->kind == 'Y')) {
 sql: explorer no version from its own login (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!c->ready) used(c->key, db_ver(&c->db));~if (0) used(c->key, db_ver(&c->db));
 sql: explorer no password asked for a line without pass= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*asking && keyed) askx = X[i].id, askpass(E, sp.user);~if (*asking && keyed && 0) askx = X[i].id, askpass(E, sp.user);
 sql: explorer the password answered does not read the node (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (askx = 0, i >= 0) xask((size_t)i, 0), xshow();~else askx = 0, (void)i;
@@ -584,3 +584,11 @@ sql: explorer Postgres procedures and functions swapped (rv32) (test_sql_explore
 sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nofile = 1;
 sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nomodifiable = 1;
 sql: explorer error not in the error face (rv35) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xword(xs.s + x->err, FACE_DIAG_ERROR)~xword(xs.s + x->err, FACE_NONE)
+sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
+sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')~(k == 's')
+sql: explorer R on an object leaves the cursor on the first line while it reads (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;~if (!xpath((size_t)i)) str_add(&xhere, xp.s, xp.n);
+sql: explorer R on an object leaves the cursor on its folder (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = X[j].id, xhere.n = 0;~xhere.n = 0;
+sql: explorer R puts the cursor back though it moved meanwhile (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xis(xhere.s, j, pn) && xon() == X[i].id)~xis(xhere.s, j, pn))
+sql: explorer keeps a server's tree though its color= changed (m1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~old[j].color != *a - '0' || ~
+sql: explorer R keeps the open nodes of an earlier R (m2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	xkeep.n = 0;¶~	
+sql: explorer Alt+Break does not end a read (m7) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(key == KEY_CTRL_C || key == KEY_BREAK)~key == KEY_CTRL_C

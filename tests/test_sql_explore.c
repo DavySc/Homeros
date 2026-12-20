@@ -5,8 +5,9 @@
    "… loading"), SQL Server's system databases in their folder, the object
    folders with their counts, Postgres's schemas, names that need quoting
    or hold a line break, a server that is down, one that never answers
-   (R dials again, Ctrl-C ends it), a wrong password and none, R (keeping
-   counts and open nodes; during a load and with its answer on the way),
+   (R dials again, Ctrl-C ends it), a wrong password and none (a prompt
+   left with Esc not taking :Connect's answer), R (keeping counts, open
+   nodes and the cursor; during a load and with its answer on the way),
    h and l, F8 from any mode, closing and reopening with the tree kept and
    the file read again, and 10,000 tables within a frame. */
 #include <stdlib.h>
@@ -67,6 +68,14 @@ static int onin(const char *a, const char *s)
 }
 static int on(const char *s) { return onin("", s); }
 static int down(void) { return core_goto(&e, e.win->line + 1, 0), 1; }
+static void typed(const char *s) { while (*s) keys_input(&e, (unsigned char)*s++, 0); }
+
+static int to(const Win *t)   /* window t entered (CTRL-W w with its number) */
+{
+	long n = 0, k = 0;
+	for (Win *w = e.wins; w; w = w->next) n++, k = w == t ? n : k;
+	return k && !core_win_goto(&e, 'w', k);
+}
 
 static int lines(const char *p)   /* the tree's lines that start with p */
 {
@@ -172,7 +181,7 @@ int main(void)
 	CHECK(!bind(mute, (struct sockaddr *)&a, al) && !listen(mute, 8) && !getsockname(mute, (struct sockaddr *)&a, &al));
 	char all[2048];
 	snprintf(all, sizeof all, "ms mssql 127.0.0.1 sa master trust pass=%s\n# group Production\nred mssql 127.0.0.1 sa master trust color=red pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\n"
-		"i db2 127.0.0.1 u -\nnopw mssql 127.0.0.1 sa master trust\n# group Down\ndead mssql 127.0.0.1:1 sa master trust pass=x\nmute mssql 127.0.0.1:%d sa master trust pass=x\nbadpw mssql 127.0.0.1 sa master trust pass=x\n", sa, sa, pg, ntohs(a.sin_port));
+		"i db2 127.0.0.1 u -\nnopw mssql 127.0.0.1 sa master trust\nnp2 mssql 127.0.0.1 sa master trust\n# group Down\ndead mssql 127.0.0.1:1 sa master trust pass=x\nmute mssql 127.0.0.1:%d sa master trust pass=x\nbadpw mssql 127.0.0.1 sa master trust pass=x\n", sa, sa, pg, ntohs(a.sin_port));
 	put("homeros/sql", all);
 	CHECK(!core_open(&e, "a.sql"));
 	/* the objects: a database whose name needs brackets, each kind once; a
@@ -210,7 +219,7 @@ int main(void)
 	CHECK(on("System databases") && key(KEY_ENTER) == 1 && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n      \xe2\x96\xb8 model\n      \xe2\x96\xb8 msdb\n      \xe2\x96\xb8 tempdb\n"));
 	/* R on it reads the databases again, the folder open as it was; the
 	   databases' count holds the system ones */
-	CHECK(key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n") && !strstr(tree(), "\xe2\x9c\x97"));
+	CHECK(key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n") && !strstr(tree(), "\xe2\x9c\x97") && strstr(cursor(), "System databases"));
 	snprintf(f, sizeof f, "Databases (%d)\n", lines("    \xe2\x96\xb8 ") + lines("      \xe2\x96\xb8 "));
 	CHECK(strstr(tree(), f) != NULL);
 	CHECK(on("System databases") && key(KEY_ENTER) == 1 && !strstr(tree(), "tempdb"));   /* Enter closes it again */
@@ -240,8 +249,10 @@ int main(void)
 	CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)"));
 	/* R on an object reads its folder; R on a database keeps open what was */
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
-	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n"));
+	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n") && strstr(cursor(), "dbo.t3"));
+	CHECK(key('R') == 1 && (keys_input(&e, 'k', 0), seen("dbo.t6")) && !strstr(cursor(), "dbo.t3") && !strstr(cursor(), "Tables ("));   /* moved meanwhile: left there */
 	CHECK(on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xbe Tables (6)\n          dbo.t1\n") && strstr(tree(), "\xe2\x96\xbe Functions (1)\n          dbo.f1\n"));
+	CHECK(on("\xe2\x96\xbe Tables (6)") && key('h') == 1 && on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xb8 Tables (6)\n"));   /* closed since: stays closed */
 
 	/* a server that is down: the error under its node, the fix with it;
 	   other servers go on */
@@ -254,15 +265,19 @@ int main(void)
 	CHECK(on("mute") && key('l') == 1 && down() && key('l') == 1 && dialed() == 1 && strstr(strstr(tree(), "mute"), "\xe2\x96\xbe Databases\n    \xe2\x80\xa6 loading\n"));
 	CHECK(key('R') == 1 && dialed() == 2 && strstr(strstr(tree(), "mute"), "\xe2\x80\xa6 loading\n"));
 	CHECK(key(KEY_CTRL_C) == 1 && strstr(strstr(tree(), "mute"), "\xe2\x96\xbe Databases\n    \xe2\x9c\x97 sql: cancelled (R reads again)\n"));
-	CHECK(key('l') == 1 && dialed() == 3 && strstr(strstr(tree(), "mute"), "\xe2\x80\xa6 loading\n") && key(KEY_CTRL_C) == 1);
+	CHECK(key('l') == 1 && dialed() == 3 && strstr(strstr(tree(), "mute"), "\xe2\x80\xa6 loading\n") && key(KEY_BREAK) == 1);
 	/* a wrong password: the server's words in the error's face, the fix with them */
 	CHECK(on("badpw") && key('l') == 1 && down() && key('l') == 1 && seen("Login failed") && strstr(tree(), "Check the user and pass= on its line") && face("Login failed") == FACE_DIAG_ERROR);
 	/* no pass=: asked for, as :Connect asks; the answer reads the node */
 	CHECK(on("nopw") && key('l') == 1 && down() && key('l') == 1 && strstr(e.msg, "Password for sa on nopw"));
-	for (const char *c = sa; *c; c++) keys_input(&e, (unsigned char)*c, 0);
-	keys_input(&e, '\r', 0);
+	typed(sa), typed("\r");
 	CHECK(seen("\xe2\x96\xbe nopw") && strstr(strstr(tree(), "nopw"), "Databases (") && !strstr(tree(), sa));
 	CHECK(on("nopw") && key('h') == 1);
+	/* a prompt left with Esc: the next one's answer is :Connect's, its buffer connected */
+	CHECK(on("np2") && key('l') == 1 && down() && key('l') == 1 && strstr(e.msg, "Password for sa on np2") && (keys_input(&e, KEY_ESC, 0), to(query)));
+	CHECK(!sql_connect(&e, "np2") && strstr(e.msg, "Password for sa on np2") && (typed(sa), typed("\r"), !strcmp(sql_status(&e, e.buf), "np2")));
+	CHECK(to(e.wins) && e.buf == xb);
+	CHECK(on("\nDown\n") && down() && key('R') == 1 && !strcmp(cursor(), "Down\n"));   /* R on a heading: the cursor on it, made anew */
 	/* R on a server reads its databases again */
 	CHECK(on("red ") && key('R') == 1 && strstr(tree(), "red  127.0.0.1 SQL Server 16") && strstr(tree(), ")\n    \xe2\x80\xa6 loading\n\xe2\x96\xb8 pg") && seen("zexp") && strstr(tree(), "Databases ("));
 	/* Postgres: databases, its schemas (those of its own), then the folders */
@@ -279,9 +294,7 @@ int main(void)
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
 	snprintf(was, sizeof was, "%s", tree());
-	long qn = 0, n = 0;
-	for (Win *w = e.wins; w; w = w->next) n++, qn = w == query ? n : qn;
-	CHECK(qn > 1 && !core_win_goto(&e, 'w', qn) && key(KEY_F8) == 1 && e.buf == xb && key(KEY_F8) == 1 && !core_buf_shown(&e, xb->nr) && e.win == query);
+	CHECK(query != e.wins && to(query) && key(KEY_F8) == 1 && e.buf == xb && key(KEY_F8) == 1 && !core_buf_shown(&e, xb->nr) && e.win == query);
 	CHECK(key(KEY_F8) == 1 && e.buf == xb && e.win == e.wins && !strcmp(tree(), was));
 	/* F8 from Insert or Visual mode: ended, as Esc ends them */
 	CHECK(key(KEY_F8) == 1 && e.win == query && (keys_input(&e, 'i', 0), e.mode == MODE_INSERT) && key(KEY_F8) == 1 && e.buf == xb && e.mode == MODE_NORMAL);
@@ -294,12 +307,15 @@ int main(void)
 	   its tree, open where it was */
 	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=red pass=%s\nnew mssql 127.0.0.1 sa master trust pass=%s\n", sa, sa);
 	put("homeros/sql", f);
-	CHECK(on("Production") && key('R') == 1 && !strncmp(tree(), "Production\n\xe2\x96\xbe red  127.0.0.1", 26) && strstr(tree(), "\n    \xe2\x96\xbe zexp\n") && strstr(tree(), "\n\xe2\x96\xb8 new  127.0.0.1") && !strstr(tree(), "pg") && !strstr(tree(), "dead"));
+	CHECK(on("Production") && key('R') == 1 && !strncmp(tree(), "Production\n\xe2\x96\xbe red  127.0.0.1", 26) && strstr(tree(), "\n    \xe2\x96\xbe zexp\n") && strstr(tree(), "\n\xe2\x96\xb8 new  127.0.0.1") && !strstr(tree(), "pg") && !strstr(tree(), "dead") && strstr(cursor(), "Production"));
+	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=green pass=%s\n", sa);   /* its color changed: a server anew */
+	put("homeros/sql", f);
+	CHECK(on("Production") && key('R') == 1 && strstr(tree(), "\xe2\x96\xb8 red  127.0.0.1") && !strstr(tree(), "zexp") && face("red ") == FACE_MODE_INSERT_FG);
 
 	/* 10,000 tables in one folder: open and scroll each within a frame */
 	run("big.sql", "red", "if db_id('zbig') is not null drop database zbig\ngo\ncreate database zbig\ngo\nuse zbig\ngo\n"
 		"set nocount on;\ndeclare @i int = 0, @s nvarchar(max) = '';\nwhile @i < 10000 select @s += 'create table t' + cast(@i as varchar) + ' (a int);', @i += 1;\nexec (@s)\n");
-	CHECK(!core_buf_goto(&e, xb->nr) && on("Databases (") && key('R') == 1 && seen("zbig") && on("zbig") && key('l') == 1 && seen("Tables (10000)"));
+	CHECK(!core_buf_goto(&e, xb->nr) && on("red ") && key('l') == 1 && on("Databases") && key('l') == 1 && seen("zbig") && on("zbig") && key('l') == 1 && seen("Tables (10000)"));
 	CHECK(on("Tables (10000)") && key('l') == 1 && seen("dbo.t9999"));
 	double t[2][5];   /* open, then to the last line, each with its frame: 5 runs each, the median and range */
 	for (int i = 0; i < 5; i++) {
