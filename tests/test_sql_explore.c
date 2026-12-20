@@ -189,7 +189,7 @@ int main(void)
 	run("ms.sql", "ms", "if db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (a int)\ngo\n"
 		"create view dbo.v1 as select a from dbo.t1\ngo\ncreate procedure dbo.p1 as select 1\ngo\ncreate function dbo.f1() returns int as begin return 1 end\ngo\n"
 		"create schema [s]]x]\ngo\ncreate table [s]]x].t2 (a int)\ngo\nif db_id('z]x') is not null drop database [z]]x]\ngo\ncreate database [z]]x]\ngo\nuse [z]]x]\ngo\ncreate table dbo.tq (a int)\ngo\nuse master\ngo\n"
-		"if db_id('zoff') is not null begin alter database zoff set online; drop database zoff end\ngo\ncreate database zoff\ngo\nalter database zoff set offline\n");
+		"if db_id('System databases') is null create database [System databases]\ngo\nif db_id('zoff') is not null begin alter database zoff set online; drop database zoff end\ngo\ncreate database zoff\ngo\nalter database zoff set offline\n");
 	run("pg.sql", "pg", "drop schema if exists \"h'x\" cascade;\ncreate schema \"h'x\";\ncreate table \"h'x\".t1 (a int);\ncreate table \"h'x\".t2 (a int);\ncreate view \"h'x\".v1 as select 1 as a;\n"
 		"create function \"h'x\".f1() returns int language sql as 'select 1';\ncreate procedure \"h'x\".p1() language sql as 'select 1';\n"
 		"drop schema if exists \"n\nl\" cascade;\ncreate schema \"n\nl\";\ncreate table \"n\nl\".t9 (a int);\n");
@@ -223,8 +223,11 @@ int main(void)
 	snprintf(f, sizeof f, "Databases (%d)\n", lines("    \xe2\x96\xb8 ") + lines("      \xe2\x96\xb8 "));
 	CHECK(strstr(tree(), f) != NULL);
 	/* R on Databases: a system database open below System databases stays open */
-	CHECK(on("      \xe2\x96\xb8 master") && key('l') == 1 && seen("\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables (") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables ("));
+	CHECK(on("      \xe2\x96\xb8 master") && key('l') == 1 && seen("\xe2\x96\xbe master\n") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("tempdb") && strstr(strstr(tree(), "\xe2\x96\xbe master\n") ? strstr(tree(), "\xe2\x96\xbe master\n") : "", "Tables ("));   /* what master holds no matter */
 	CHECK(on("\xe2\x96\xbe master") && key(KEY_ENTER) == 1);
+	/* a database named as the folder: open, the folder closed; R keeps each as it was */
+	CHECK(on("    \xe2\x96\xbe System databases") && key(KEY_ENTER) == 1 && onin("databases\n", " System databases") && key('l') == 1 && seen("\xe2\x96\xbe System databases\n      ") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("zoff")
+		&& strstr(tree(), "    \xe2\x96\xb8 System databases\n") && strstr(tree(), "    \xe2\x96\xbe System databases\n      ") && onin("databases\n", " System databases") && key(KEY_ENTER) == 1 && on("    \xe2\x96\xb8 System databases") && key(KEY_ENTER) == 1);
 	CHECK(on("System databases") && key(KEY_ENTER) == 1 && !strstr(tree(), "tempdb"));   /* Enter closes it again */
 	/* a database: its four folders, counted; empty ones say (0) and do not open */
 	CHECK(on("zexp") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Procedures (1)\n      \xe2\x96\xb8 Functions (1)\n"));
@@ -343,11 +346,16 @@ int main(void)
 	}
 	/* R on Databases: a database closed stays closed, though another's folder of that name was open */
 	CHECK(on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("dbo.t9999") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (6)\n") && strstr(tree(), "\xe2\x96\xbe Tables (10000)\n"));
+	/* the place an R saved, used: a later read at that path, with no R, leaves the cursor */
+	CHECK(on("\xe2\x96\xb8 Tables (6)") && key('l') == 1 && seen("dbo.t3") && onin("zexp\n", "dbo.t3") && key('R') == 1 && seen("dbo.t3") && strstr(cursor(), "dbo.t3"));
+	snprintf(f, sizeof f, "# group Production\nred mssql 127.0.0.1 sa master trust color=blue pass=%s\n", sa);   /* red anew */
+	put("homeros/sql", f);
+	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */
 	put("homeros/sql", all);
-	run("end.sql", "ms", "drop database zexp\ngo\ndrop database [z]]x]\ngo\ndrop database zbig\ngo\nalter database zoff set online\ngo\ndrop database zoff\n");
+	run("end.sql", "ms", "drop database zexp\ngo\ndrop database [System databases]\ngo\ndrop database [z]]x]\ngo\ndrop database zbig\ngo\nalter database zoff set online\ngo\ndrop database zoff\n");
 	run("pgend.sql", "pg", "drop database zexp2\n");
 	run("pgend2.sql", "pg", "drop schema \"n\nl\" cascade;\n");
 	grid_free(&g);

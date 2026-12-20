@@ -1916,7 +1916,6 @@ static Str xs;            /* the nodes' names and errors, each with its 0 */
 static int xid, xcur;     /* the last node's id; the node the cursor goes to (0: the one it is on) */
 static int *xl;           /* each line's node's id */
 static size_t nxl, capxl;
-static int xhid;   /* the node read for xhere */
 static Str xt, xf, xkeep, xp, xhere;   /* the text and a face for each of its bytes; the nodes open before an R, as paths (xpath), opened again as they come back; the node R was pressed on, the cursor put back on it as it comes */
 
 typedef struct Xc { struct Xc *next; char key[NAME]; Db db; int fd, id, ready; } Xc;   /* id: the node it reads, 0 none */
@@ -1989,7 +1988,7 @@ static void xfail(size_t i, const char *m)
 {
 	size_t o = xs.n;
 	X[i].st = -1, X[i].err = str_add(&xs, m, strlen(m) + 1) ? X[i].name : o;
-	if (X[i].id == xhid) xhere.n = 0;   /* its read ended without it */
+	xhere.n = 0;   /* a read ended without it (perhaps its own) */
 }
 
 /* the query that reads node i's children into one result set */
@@ -2113,7 +2112,7 @@ static int xpath(size_t j)
 	int n = 0, r = 0;
 	for (long k = (long)j; k >= 0 && n < 16 && X[k].kind != 'g'; k = xup((size_t)k, 0)) a[n++] = k;
 	xp.n = 0;
-	while (!r && n--) r = str_addf(&xp, "%s\x1f", xname((size_t)a[n]));
+	while (!r && n--) r = str_addf(&xp, "%c%s\x1f", X[a[n]].kind, xname((size_t)a[n]));
 	return r || str_add(&xp, "", 1);
 }
 
@@ -2150,9 +2149,9 @@ static void xread(int id, Str *o)
 	for (size_t j = (size_t)i + 1; j < at; j++) {
 		X[j].pg = X[i].pg, X[j].color = X[i].color;
 		int keep = 0;
-		if (pn && (xp.n = X[j].depth > d + 1 ? py : pn, str_addf(&xp, "%s\x1f", xname(j)) || str_add(&xp, "", 1))) pn = 0;
+		if (pn && (xp.n = X[j].depth > d + 1 ? py : pn, str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j)) || str_add(&xp, "", 1))) pn = 0;
 		for (char *p = xkeep.s, *pz = p + xkeep.n; pn && !keep && p < pz; p += strlen(p) + 1) if ((keep = !strcmp(p, xp.s))) *p = 0x1f;   /* used, its length kept (no path starts so): a node made there later is not opened */
-		if (pn && xhere.n && !strcmp(xhere.s, xp.s) && xon() == X[i].id) xcur = X[j].id;
+		if (pn && xhere.n && !strcmp(xhere.s, xp.s)) xhere.n = 0, xcur = xon() == X[i].id ? X[j].id : xcur;   /* used once, the cursor not taken from elsewhere */
 		if (X[j].kind == 'Y') py = xp.n - 1;
 		if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
 	}
@@ -2335,7 +2334,7 @@ static int xkeyed(Editor *e, int key)
 		for (i = 0; i < (long)nX && (X[i].kind != k || strcmp(xname((size_t)i), xs.s + o)); i++) ;
 		if (i < (long)nX && (xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);   /* its databases */
 	} else if (key == 'R' && (x->kind == 'o' || x->kind == 'Y')) {   /* its parent read, the cursor there until it comes back */
-		if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = xhid = X[p].id;
+		if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;
 		xrefresh((size_t)p);
 	} else if (key == 'R') xrefresh((size_t)i);
 	else if (key == 'h' && (!x->open || xleaf((size_t)i))) xcur = p >= 0 ? X[p].id : xcur;
