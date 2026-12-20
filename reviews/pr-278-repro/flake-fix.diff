@@ -1,0 +1,7 @@
+--- a/tests/flow_odin.txt
++++ b/tests/flow_odin.txt
+@@
+ keys /x \* 2<CR>$ry<Space>mm
+ see Undeclared name: y
++see Compilation exited abnormally
+ keys gg]qiQQ<Esc>
