@@ -19,7 +19,10 @@ struct Buf;
    to the query line it names (SSMS's double-click on the error).  K in
    Normal mode describes the object the cursor is on, or the selection, in
    the results (SSMS's Alt+F1: sp_help; on PostgreSQL its sets from the
-   catalog).  Only in a .sql buffer or its results: 1 taken, 0 not. */
+   catalog).  F8 anywhere opens the object explorer docked left, goes to
+   it, or in it closes it; there l, h, Enter and R open, close and read
+   its nodes again (SSMS's Object Explorer).  Otherwise only in a .sql
+   buffer or its results: 1 taken, 0 not. */
 int  sql_key(struct Editor *e, int key);
 /* gd (and CTRL-]) in a .sql buffer: the procedure, function or view the
    cursor is on, its definition from the server opened in a .sql buffer of
