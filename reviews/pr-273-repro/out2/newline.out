@@ -1,0 +1,54 @@
+---- schemas (cursor:     ▾ postgres
+)
+▸ ms  127.0.0.1 SQL Server
+G
+▾ pg  127.0.0.1 PostgreSQL 17.12
+  ▾ Databases (1)
+    ▾ postgres
+      ▸ n l
+      ▸ public
+      ▸ zlast
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- l on the line that shows zlast (cursor:       ▾ zlast
+)
+▸ ms  127.0.0.1 SQL Server
+G
+▾ pg  127.0.0.1 PostgreSQL 17.12
+  ▾ Databases (1)
+    ▾ postgres
+      ▸ n l
+      ▸ public
+      ▾ zlast
+        ▸ Tables (1)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- pos (cursor:         ▸ Tables (2)
+)
+▸ ms  127.0.0.1 SQL Server
+G
+▾ pg  127.0.0.1 PostgreSQL 17.12
+  ▾ Databases (1)
+    ▾ postgres
+      ▸ n l
+      ▾ public
+        ▸ Tables (2)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+      ▾ zlast
+        ▸ Tables (1)
+          Views (0)
+          Procedures (0)
+          Functions (0)
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server

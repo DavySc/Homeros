@@ -1,0 +1,33 @@
+---- start (cursor: ▸ ms  127.0.0.1 SQL Server
+)
+▸ ms  127.0.0.1 SQL Server
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- after the login (cursor:   ▾ Databases (5)
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (5)
+    ▸ System databases
+    ▸ zrv
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- after F8 F8 (cursor:   ▾ Databases (5)
+)
+▾ ms  127.0.0.1 SQL Server 16.0
+  ▾ Databases (5)
+    ▸ System databases
+    ▸ zrv
+G
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server

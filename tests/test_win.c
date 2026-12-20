@@ -171,10 +171,11 @@ int main(void)
 	PostMessageW(win, WM_SYSKEYDOWN, VK_PAUSE, 0);   /* Alt+Break */
 	PostMessageW(win, WM_SYSKEYDOWN, VK_LEFT, 0);    /* Alt+Left: the system's */
 	CHECK(input(k, 4) == 3 && k[0] == KEY_F5 && k[1] == KEY_BREAK && k[2] == KEY_BREAK);
+	PostMessageW(win, WM_KEYDOWN, VK_F8, 0);
 	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);   /* F10 comes as a system key */
 	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
-	CHECK(input(k, 4) == 3 && k[0] == KEY_F9 && k[1] == KEY_F10 && k[2] == KEY_F11);
+	CHECK(input(k, 5) == 4 && k[0] == KEY_F8 && k[1] == KEY_F9 && k[2] == KEY_F10 && k[3] == KEY_F11);
 	ks[VK_SHIFT] = 0x80;
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_KEYDOWN, VK_F5, 0);

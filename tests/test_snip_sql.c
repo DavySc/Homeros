@@ -56,7 +56,7 @@ int main(void)
 	CHECK(!strcmp(after("q.sql", "."), ""));   /* no login yet: the file has no columns of scat */
 	CHECK(!core_edit_file(&e, "make.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	int n = 0;
-	for (int i = 0; i < 300 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;
+	for (int i = 0; i < 3000 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;   /* the login and the catalog: 3 s was too short under CI's load (PR 270's run) */
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
 	/* an edit and a pause make the index again; the catalog stays in it */
 	CHECK(!core_edit_file(&e, "q.sql", 0));

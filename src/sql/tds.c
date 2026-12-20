@@ -386,7 +386,13 @@ static int token(Tds *t, Cur *c)
 		str_free(&o);
 		return r ? -1 : 0;
 	}
-	case 0xAD: case 0xA9: case 0xA4: case 0xA5:   /* LOGINACK, ORDER, TABNAME, COLINFO */
+	case 0xAD: {   /* LOGINACK: interface, TDS version, the program's name (UTF-16), its version */
+		size_t len = (size_t)num(c, 2);
+		const uint8_t *p = take(c, len);
+		if (p && len >= 10 && len == 10 + 2u * p[5]) snprintf(t->ver, sizeof t->ver, "%u.%u", p[len - 4], p[len - 3]);
+		return 0;
+	}
+	case 0xA9: case 0xA4: case 0xA5:   /* ORDER, TABNAME, COLINFO */
 		take(c, (size_t)num(c, 2));
 		return 0;
 	case 0x79: take(c, 4); return 0;                    /* RETURNSTATUS */
