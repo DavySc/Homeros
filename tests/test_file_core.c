@@ -224,6 +224,32 @@ static void outside(void)
 	core_watch(&e, e.buf->watch);
 	settle();
 	CHECK(core_lines(&e) == 10003 && e.buf->changed && !rmdir(path));
+	/* a file that grew from what is shown: its end appended, its noeol
+	   too; one that only starts the same but for a byte: read with an undo
+	   step (review of PR 275) */
+	outside_put(&e, "x");
+	outside_put(&e, "x\ny\n");
+	CHECK(core_lines(&e) == 2 && !e.buf->noeol);
+	outside_put(&e, "x\nyz\nw\n");
+	l = core_line(&e, 1, &n);
+	CHECK(core_lines(&e) == 3 && n == 2 && !memcmp(l, "yz", 2));
+	keys_feed(&e, 'u', 0);
+	l = core_line(&e, 1, &n);
+	CHECK(core_lines(&e) == 2 && n == 1 && *l == 'y');
+	keys_feed(&e, 0x12, 0);
+	/* an undo back to an empty buffer, a log's end appended since: not
+	   empty, so :w writes it */
+	outside_put(&e, "");
+	for (const char *k = "ihello\x1b"; *k; k++) keys_feed(&e, *k, 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	a = open(path, O_WRONLY | O_APPEND);
+	CHECK(a >= 0 && write(a, "world\n", 6) == 6 && !close(a) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	keys_feed(&e, 'u', 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	char w[16];
+	CHECK(slurp(path, w, sizeof w) == 7 && !memcmp(w, "\nworld\n", 7));
 	outside_put(&e, "outside 3\n");
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed);

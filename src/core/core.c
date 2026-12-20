@@ -1665,7 +1665,9 @@ int core_undo(Editor *e, int redo)
 	size_t n = core_lines(e);
 	size_t first = text_line_of(e->buf->text, w.lo), last;
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == e->buf) win_invalidate(v);
-	e->buf->flags = w.flags;
+	/* an empty buffer's state, but a log's end appended since with no undo
+	   step (buf_reload) is not empty (review of PR 275) */
+	e->buf->flags = text_len(b->text) == 1 ? w.flags : w.flags & ~(unsigned)CORE_EMPTY;
 	int at_start = w.lo == core_line_start(e, first);
 	UndoMarks *u = umarks_get(b, seq);
 	/* whole lines removed: none left.  Only if the line count dropped (an

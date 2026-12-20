@@ -103,3 +103,7 @@ core wiring: :e! over changes that left the start of the file, with no undo step
 core wiring: a file that only grew past 10000 lines drops the history~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 10000) undo_drop(b);
 core wiring: undo_drop keeps the old history's marks (review of PR 249)~test TESTS=file_core~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
 core wiring: an overdue cap waits 100 ms more (review of PR 249)~test TESTS=file_core~~src/core/core.c~ms < 0 ? 0 : ms < 100~ms < 0 ? 100 : ms < 100
+core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)~test TESTS=file_core~~src/core/core.c~	e->buf->flags = text_len(b->text) == 1 ? w.flags~	e->buf->flags = 1 ? w.flags
+core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)~test TESTS=file_core~~src/core/core.c~		reloading = at ? 2 : 1;~		reloading = follow && nn >= len ? 2 : 1;
+core wiring: the start compared but for its last byte (review of PR 275)~test TESTS=file_core~~src/core/core.c~text_has(b->text, 0, data, len) ? len : 0;~text_has(b->text, 0, data, len ? len - 1 : 0) ? len : 0;
+core wiring: the follow path keeps the old noeol (review of PR 275)~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
