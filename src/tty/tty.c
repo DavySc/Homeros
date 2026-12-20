@@ -90,7 +90,7 @@ static int tty_open(void)
 /* The key-down records' characters as UTF-8, at most room bytes: 4 a
    record, a surrogate pair's 4 on its second half, whose first is kept
    for the next record; a half alone gives nothing or U+FFFD, as broken
-   UTF-8 does.  A NUL is a key with no character (Shift alone). */
+   UTF-8 does. */
 static long rd(unsigned char *b, int room)
 {
 	static unsigned hi;
@@ -105,10 +105,11 @@ static long rd(unsigned char *b, int room)
 		   as Alt and its number (libuv's uv_process_tty_read_raw_req) */
 		if (r[i].EventType != KEY_EVENT || (!e->bKeyDown && e->wVirtualKeyCode != VK_MENU)) continue;
 		unsigned c = e->uChar.UnicodeChar;
+		if (!c) continue;   /* no character (Shift, Alt's key-down): a pair's halves stay joined across it */
 		if (c >= 0xD800 && c < 0xDC00) { hi = c; continue; }
 		if (c >= 0xDC00 && c < 0xE000) c = hi ? 0x10000 + (hi - 0xD800) * 0x400 + (c - 0xDC00) : 0xFFFD;
 		hi = 0;
-		if (c) len += uni_put(b + len, c);
+		len += uni_put(b + len, c);
 	}
 	return len;
 }
