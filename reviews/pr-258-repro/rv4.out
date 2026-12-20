@@ -1,0 +1,7 @@
+caught        q1 the path bare, not a literal: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_con
+caught        q2 the path quoted as a name: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_con
+NOT CAUGHT    q3 a path of no text becomes public
+NOT CAUGHT    q4 the path between apostrophes, none doubled
+caught        q5 set_config for the transaction only: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_con
+caught        q6 the path's line after the definition: tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_con
+SHARD_DONE

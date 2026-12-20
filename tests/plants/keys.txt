@@ -328,7 +328,7 @@ keys: which-key's help offers scroll on a panel that fits (test_keys_map)~test T
 keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	if (wtop > wmax) wtop = wmax;~	(void)wmax;
 keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~while (j < nlead && m[j] && m[j] == lead[j])~while (j < nlead && m[j] == lead[j])
 keys: which-key's scroll stops one line early (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~wh = H, wmax = h + 3 - H;~wh = H, wmax = h + 2 - H;
-keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': if (repl_interactions(e) > 0) sql_results(e); break;¶~
+keys: SPC r runs nothing (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;¶~
 keys: :Connect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~conn = k == 7 && !strncmp(p, "Connect", 7)~conn = 0
 keys: :Disconnect is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~"KittenPaw", "Disconnect", "Dashboard"~"KittenPaw", "Disconect", "Dashboard"
 keys: a focus change keeps Visual mode~test TESTS=keys_map~~src/keys/keys.c~		if (e->mode == MODE_INSERT || e->ks.visual || (!m~		if (e->mode == MODE_INSERT || (!m
@@ -429,7 +429,7 @@ keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	be
 keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
 keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
 keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
-keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() || is_ft(".bqn") ? 2 : 4;~return is_ft(".bqn") ? 2 : 4;
+keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && W->fold && stuff_empty()) core_update(E);~	(void)0;
@@ -498,7 +498,6 @@ keys: the search highlight asks a float, which has no undo, for undo_seq() and c
 keys: a float draws no search highlight (test_core_diag)~test TESTS=core_diag~~src/keys/search.c~	if (no_hlsearch || !spats~	if (!B->undo || no_hlsearch || !spats
 keys: :Break goes to :Debug (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (brk) debug_break(E, a);¶~
 keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~brk = k == 5 && !strncmp(p, "Break", 5)~brk = k >= 5 && !strncmp(p, "Break", 5)
-keys: a .bqn file indents by 4 (test_bqn)~test TESTS=bqn~~src/keys/motion.c~long sw(void) { return lisp() || is_ft(".bqn") ? 2 : 4; }~long sw(void) { return lisp() ? 2 : 4; }
 keys: :Use (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~use = k == 3 && !strncmp(p, "Use", 3),~use = k == 3 && !strncmp(p, "Usx", 3),
 keys: a secret never echoed (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strcat(d, "\xe2\x80\xa2");~n < 64; i += uni_len((const unsigned char *)sec.t, sec.n, i), n++) strncat(d, sec.t + i, 1);
 keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~	if (secret(e, k)) return;~	if (0 && secret(e, k)) return;

@@ -1,0 +1,36 @@
+key took 6.2 ms
+---- after 3 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▾ hole  127.0.0.1:9999     SQL Server
+  ▾ Databases
+    … loading
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+---- after 30 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▾ hole  127.0.0.1:9999     SQL Server
+  ▾ Databases
+    … loading
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+R took 0.1 ms
+---- R, 1 s (cursor:   ▾ Databases
+)
+▸ ms  127.0.0.1          SQL Server
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▾ hole  127.0.0.1:9999     SQL Server
+  ▾ Databases
+    … loading
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+other server: 1
