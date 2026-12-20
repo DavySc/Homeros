@@ -50,3 +50,4 @@ tty win: key-up records taken as keys~win WIN=tty~~src/tty/tty.c~(!e->bKeyDown &
 tty win: close keeps the console's raw modes~win WIN=tty~~src/tty/tty.c~(SetConsoleMode(hin, inmode), ~(
 tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
 tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
+tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, -1, KEY_F9,

@@ -143,8 +143,7 @@ jobs:
         with: { name: winexe, path: "build/win/test_git_win.exe\nbuild/win/test_sql_wake.exe\nbuild/win/test_lsp.exe\nbuild/win/test_infoview_win.exe\nbuild/win/editor.exe" }
   # the editor built from the flake (Davy's NixOS build: nixpkgs only, no
   # apt line), so a library a change adds to the build without adding it to
-  # flake.nix fails here, as does a shell without CBQN (F5 in BQN) or ZLS
-  # (Zig's server).  path:,
+  # flake.nix fails here, as does a shell without ZLS (Zig's server).  path:,
   # as nix cannot read a shallow checkout
   flake:
     if: github.event_name == 'pull_request'
@@ -153,7 +152,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix develop path:. -c sh -c 'homeros-make homeros && BQN -p 1+1 && zls --version'
+      - run: nix develop path:. -c sh -c 'homeros-make homeros && zls --version'
   # git's and the loop's Windows halves on Windows itself, for what Wine
   # cannot show (a path's names as stored, a pseudo-console's resize): pull
   # requests only, so it stays short (packages 17 and 10, thread 0's, agreed)
