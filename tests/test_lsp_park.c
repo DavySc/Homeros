@@ -186,7 +186,6 @@ int main(void)
 	after();
 	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	printf("test_lsp_park: 13 files of 2 servers: Lean's 5 shown last open, or every one shown; nothing sent to a closed one\n");
-	lsp_goals_toggle(&e);   /* core_free frees buffers still listed: the goals window's lookup would read one (to core) */
 	core_free(&e);
 	return 0;
 }
