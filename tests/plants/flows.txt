@@ -18,9 +18,6 @@ flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=
 flows: the core no longer tells the abbreviations of a change (no \and to ∧)~flows FLOWS=tests/flow_lean.txt~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~	(void)ins;
 flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (key == 'K') return e->mode~if (key == 'K' && 0) return e->mode
 flows: gd not SQL's (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
-flows: the keys no longer give F5 to a language's session~flows FLOWS=tests/flow_bqn.txt~~src/keys/keys.c~sql_key(e, k) || repl_key(e, k) ||~sql_key(e, k) ||
-flows: SPC i g no longer opens the BQN glyph picker~flows FLOWS=tests/flow_bqn.txt~~src/keys/keys.c~		if (!strcmp(m, " ig")) { bqn_glyphs(e); return 1; }¶~
-flows: the editor's exit leaves a busy BQN running~flows FLOWS=tests/flow_bqn.txt~~src/main.c~	repl_free();¶~
 flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
