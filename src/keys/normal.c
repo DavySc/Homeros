@@ -1823,7 +1823,7 @@ static void execute(Cmdarg *cap)
 		   nv_scroll_line() ends a pending operator, so "<" then the wheel
 		   shifts nothing (measured in nvim 0.12.7) */
 		if (mouse_what(c) == KEY_WHEEL_UP || mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);
-		else do_mouse(cap->oap, c);   /* nv_mouse() */
+		do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }
 
