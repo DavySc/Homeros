@@ -50,8 +50,8 @@ int main(int argc, char **argv)
 		char w[32]; snprintf(w, sizeof w, "%s ", p);
 		CHECK(on(w) && key('l')); keys_input(&e, 'j', 0);
 		double t0 = now(); key('l'); fprintf(stderr, "key took %.1f ms\n", (now() - t0) * 1e3);
-		spin(3000); show("after 3 s"); spin(27000); show("after 30 s");
-		t0 = now(); key('R'); fprintf(stderr, "R took %.1f ms\n", (now() - t0) * 1e3); spin(1000); show("R, 1 s");
+		spin(3000); show("after 3 s");
+		t0 = now(); key('R'); fprintf(stderr, "R took %.1f ms\n", (now() - t0) * 1e3); spin(1000); show("R, 1 s"); fprintf(stderr, "Ctrl-C taken: %d\n", key(KEY_CTRL_C)); show("Ctrl-C");
 		on("ms "); key('l'); keys_input(&e, 'j', 0); key('l'); fprintf(stderr, "other server: %d\n", seen("zrv"));
 	} else if (!strcmp(p, "nogroup")) {
 		show("no groups"); FILE *f = fopen("homeros/sql", "a"); fprintf(f, "added mssql 127.0.0.1 sa master trust pass=%s\n", sa); fclose(f);
@@ -65,6 +65,11 @@ int main(int argc, char **argv)
 		spin(2000);
 		CHECK(key('l'));
 		fprintf(stderr, "after R, h, R, 2 s, l: %s\n", strstr(tree(), "loading") ? "loading shown (the old answer was dropped)" : "NO loading: the dropped read's answer was taken");
+	} else if (!strcmp(p, "rcursor")) {
+		CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv") && on("zrv") && key('l') && seen("Tables (") && on("Tables (") && key('l') && seen("dbo.t2"));
+		CHECK(on("dbo.t2") && key('R')); fprintf(stderr, "R on object dbo.t2, at once: line %zu: %s", e.win->line, cursor()); seen("dbo.t2"); spin(300); fprintf(stderr, "after the answer: line %zu: %s", e.win->line, cursor());
+		CHECK(on("System databases") && key('R')); fprintf(stderr, "R on System databases, at once: line %zu: %s", e.win->line, cursor()); seen("zrv"); spin(300); fprintf(stderr, "after the answer: line %zu: %s", e.win->line, cursor());
+		CHECK(on("G\n") && key('R')); fprintf(stderr, "R on group G: line %zu: %s", e.win->line, cursor()); show("after R on the group");
 	} else if (!strcmp(p, "version")) {
 		show("start"); CHECK(on("ms ") && key('l') && on("Databases") && key('l') && seen("zrv")); show("after the login");
 		key(KEY_F8), key(KEY_F8); show("after F8 F8");

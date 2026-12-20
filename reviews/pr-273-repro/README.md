@@ -12,3 +12,5 @@ Repro files of the PR 273 review (reviews/pr-273.md).
 - rv.txt: the reviewer's plants; fast.sh runs plants one at a time in a copy of the
   tree that keeps its build.
 - out/: what each printed on 7cd634d1.
+
+Second pass (ce6d500b): out2/ holds the same probes again, with `rcursor` (the cursor after R) added to probe.c and the terminal runs in out2/modes.out; rv2.txt is that pass's plants.
