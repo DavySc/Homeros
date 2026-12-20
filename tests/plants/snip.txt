@@ -39,7 +39,7 @@ snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, e
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
 snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
 snip: SPC i s not in Visual mode~test TESTS=keys_map~~src/keys/keys.c~(e->mode != MODE_NORMAL || !normal_mappable(0))~(e->mode != MODE_NORMAL || e->ks.visual || !normal_mappable(0))
-snip: no SPC i s map~test TESTS=keys_map~~src/keys/keys.c~{ " ig", "Glyph (BQN)" }, { " is", "Snippet" },¶~{ " ig", "Glyph (BQN)" },¶
+snip: no SPC i s map~test TESTS=keys_map~~src/keys/keys.c~	{ " i", "+insert" }, { " is", "Snippet" },¶~¶
 snip: a surround takes the text's last line break~test TESTS=snip~~src/snip/snip.c~		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;¶~¶
 snip: a block surrounded corner to corner~test TESTS=snip~~src/core/core.c~	int chars = e->ks.visual == 'v';~	int chars = e->ks.visual != 'V';
 snip: a blank first line's indent counted one short~test TESTS=snip~~src/snip/snip.c~a += indent(e, ~a += core_first_nonblank(e, 
@@ -118,9 +118,9 @@ snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/s
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
 snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
 # Lean's abbreviations (test_snip_abbrev replays abbrev.py's cases; the flow types two)
-snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~starting(e->buf, w, n, &x) == 1 &&~starting(e->buf, w, n, &x) == 2 &&
+snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~starting(w, n, &x) == 2 && strlen(ab[x][0]) == n)
 snip: abbreviation: a character no abbreviation goes on with is taken in~test TESTS=snip_abbrev~~src/snip/snip.c~				T[i].fin = 1;¶				continue;~				T[i].fin = 0;
-snip: abbreviation: the last shortest one, not the first~test TESTS=snip_abbrev~~src/snip/snip.c~l < strlen(k->ab[*best][0])~l <= strlen(k->ab[*best][0])
+snip: abbreviation: the last shortest one, not the first~test TESTS=snip_abbrev~~src/snip/snip.c~l < strlen(ab[*best][0])~l <= strlen(ab[*best][0])
 snip: abbreviation: an abbreviation shorter than the text compared past its end~test TESTS=snip_abbrev~~src/snip/snip.c~if (l >= n && !memcmp~if (!memcmp
 snip: abbreviation: the cursor not put at $CURSOR~test TESTS=snip_abbrev~~src/snip/snip.c~	if (c && at == o - 1 + m) at = o - 1 + (size_t)(c - y);¶~
 snip: abbreviation: a change before it does not move it~test TESTS=snip_abbrev~~src/snip/snip.c~		} else if (p + l < o) T[i].o = o - l + m;~		} else if (p + l < o) ;
@@ -133,9 +133,9 @@ snip: abbreviation: text past KMAX read into w (track)~test TESTS=snip_abbrev~~s
 snip: abbreviation: text past KMAX read into w (after a change)~test TESTS=snip_abbrev~~src/snip/snip.c~(n <= KMAX && (text_read~((text_read
 snip: abbreviation: text past KMAX read into w (replace)~test TESTS=snip_abbrev~~src/snip/snip.c~k = n < KMAX ? n : KMAX,~k = n,
 snip: abbreviation: a fifth tracked one overruns the table~test TESTS=snip_abbrev~~src/snip/snip.c~		if (nt == NT) untrack(0);¶~
-snip: abbreviation: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && kind~(hit || 1) && !busy && kind
-snip: abbreviation: a replacement's '\' starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && kind~!hit && kind
-snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~bqn_buf(b) ? &kinds[1] : NULL;~bqn_buf(b) ? &kinds[1] : &kinds[0];
+snip: abbreviation: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~(hit || 1) && !busy && ext
+snip: abbreviation: a replacement's '\' starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~!hit && ext
+snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!busy && ext(b, ".lean")~!busy
 snip: abbreviation: no abbreviation starts with the text: the first of the table~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!k) return;¶~
 snip: abbreviation: the text after the matched start dropped~test TESTS=snip_abbrev~~src/snip/snip.c~	text_read(e->buf->text, o + k, r + ny, n - k);~	memset(r + ny, '?', n - k);
 snip: abbreviation: a cursor after it does not move with it~test TESTS=snip_abbrev~~src/snip/snip.c~	if (at >= o + n) at = at - n - 1 + m;¶	else if~	if
@@ -148,9 +148,9 @@ snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev
 snip: abbreviation: the underline starts after the '\'~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.a = T[0].o - 1~e->under.a = T[0].o
 snip: abbreviation: the underline ends one byte early~test TESTS=snip_abbrev~~src/snip/snip.c~T[0].o + T[0].n;~T[0].o + T[0].n - 1;
 snip: abbreviation: leaving Insert mode converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b == e->buf) replace(e, i);~		replace(e, i);
-snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C || (q~(k == KEY_CTRL_C || (q
-snip: abbreviation: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C || (q~(k == KEY_ESC || (q
-snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && k == KEY_TAB && ~if (nt && k == KEY_TAB && 
+snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_CTRL_C)) convert
+snip: abbreviation: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_ESC)) convert
+snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && k == KEY_TAB)~if (nt && k == KEY_TAB)
 snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		return 1;¶	}¶	return key(e, k, pending);~	}¶	return key(e, k, pending);
 snip: abbreviation: the popup stays open over a conversion~test TESTS=snip_abbrev~~src/snip/snip.c~		close_pum(e);¶		return 1;~		return 1;
 snip: abbreviation: not drawn underlined~test TESTS=snip_abbrev~~src/core/draw.c~	if (e->under.b == w->buf && e->under.a < le~	if (!e && e->under.b == w->buf && e->under.a < le
@@ -158,14 +158,3 @@ snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbre
 snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	snip_before(e, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));
 snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;
 snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(e, k), buf_changed(), key(~snip_before(e, k), key(
-snip: BQN's \a types ⌽ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "a", "⍉" }~{ "a", "⌽" }
-snip: \\ in BQN is no abbreviation (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ "\\", "\\" }, ~
-snip: BQN's \<space> is not ‿ (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/bqn_keys.h~{ " ", "‿" },~
-snip: a key BQN's table lacks does not end the one typed (test_bqn_keys: \<Right>h)~test TESTS=bqn_keys~~src/snip/snip.c~sizeof bqn / sizeof *bqn, 1 },~sizeof bqn / sizeof *bqn, 0 },
-snip: an unmapped key past ASCII does not end a BQN one (test_bqn_keys: \é)~test TESTS=bqn_keys~~src/snip/snip.c~q->lmap && (k < ' ' || k > ~q->lmap && (k < ' ' || 0 * k > 
-snip: a .bqn buffer takes Lean's table (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~bqn_buf(b) ? &kinds[1]~bqn_buf(b) ? &kinds[0]
-snip: a .bqn buffer starts no abbreviation (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~: bqn_buf(b) ? &kinds[1] : NULL;~: NULL;
-snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)~test TESTS=snip_abbrev~~src/snip/snip.c~{ lean, sizeof lean / sizeof *lean, 0 }~{ lean, sizeof lean / sizeof *lean, 1 }
-snip: a BQN one ends only on Esc (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~(q && q->lmap && (k < ~(q && q->lmap && 0 && (k < 
-snip: BQN's Tab is taken as Lean's convert key, not typed (test_bqn_keys)~test TESTS=bqn_keys~~src/snip/snip.c~	if (on && k == KEY_TAB && !kind(e->buf)->lmap) {~	if (on && k == KEY_TAB) {
-snip: BQN's keymap is off in its session (test_bqn)~test TESTS=bqn~~src/snip/snip.c~bqn_buf(b) ?~ext(b, ".bqn") ?

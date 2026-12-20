@@ -1,0 +1,91 @@
+######## Esc out of the explorer's password prompt, then :Connect np in a buffer
+---- prompt
+▸ ms  127.0.0.1 SQL Server              │1   select 1
+▾ np  127.0.0.1 SQL Server  password nee│~
+  ▾ Databases                           │~
+    ✗ sql: np has no pass=              │~
+Production                              │~
+▸ pg  127.0.0.1 PostgreSQL              │~
+ NORMAL  Objects         3:1   50%   q.sql                                                1:1
+Password for sa on np (kept for this run only, never written)
+cursor row 2 col 0
+---- esc
+▸ ms  127.0.0.1 SQL Server              │1   select 1
+▾ np  127.0.0.1 SQL Server  password nee│~
+  ▾ Databases                           │~
+    ✗ sql: np has no pass=              │~
+Production                              │~
+▸ pg  127.0.0.1 PostgreSQL              │~
+ NORMAL  Objects         3:1   50%   q.sql                                                1:1
+
+cursor row 2 col 0
+---- connectprompt
+1   select 1
+ NORMAL  q.sql                                                        sql · utf-8    1:1   Top 
+Password for sa on np (kept for this run only, never written)
+cursor row 0 col 4
+---- after
+1   select 1
+ NORMAL  q.sql                                                        sql · utf-8    1:1   Top 
+
+cursor row 0 col 4
+---- f5
+1   select 1
+ NORMAL  q.sql                                                        sql · utf-8    1:1   Top 
+sql: no connection for this folder: :Connect name, or a dir line in /tmp/rvhome/homeros/sql
+cursor row 0 col 4
+exit 0 0
+######## insert mode F8
+---- ins
+▸ ms  127.0.0.1 SQL Server              │1   hihello
+▸ np  127.0.0.1 SQL Server  password nee│  1 world
+Production                              │~
+▸ pg  127.0.0.1 PostgreSQL              │~
+ NORMAL  Objects         1:1   Top   a.txt ●                                              1:2
+"a.txt" 2L, 12B
+cursor row 0 col 0
+exit 0 0
+######## R on an object
+---- before
+▾ ms  127.0.0.1 SQL Server 16.0         │1   hello
+  ▾ Databases (5)                       │  1 world
+    ▸ System databases                  │~
+    ▾ zrv                               │~
+      ▾ Tables (2)                      │~
+          dbo.t1                        │~
+          dbo.t2                        │~
+        Views (0)                       │~
+        Procedures (0)                  │~
+        Functions (0)                   │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+ NORMAL  Objects         7:15  53%   a.txt                                                1:1
+/t2
+cursor row 6 col 14
+---- afterR
+▾ ms  127.0.0.1 SQL Server 16.0         │1   hello
+  ▾ Databases (5)                       │  1 world
+    ▸ System databases                  │~
+    ▾ zrv                               │~
+      ▾ Tables (2)                      │~
+          dbo.t1                        │~
+          dbo.t2                        │~
+        Views (0)                       │~
+        Procedures (0)                  │~
+        Functions (0)                   │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+ NORMAL  Objects         1:1   Top   a.txt                                                1:1
+/t2
+cursor row 0 col 0
+exit 0 0
+######## only window
+---- only
+▸ ms  127.0.0.1 SQL Server
+▸ np  127.0.0.1 SQL Server  password needed
+Production
+▸ pg  127.0.0.1 PostgreSQL
+ NORMAL  Objects                                                                     1:1   Top 
+sql: the explorer is the only window
+cursor row 0 col 0
+exit 0 0
