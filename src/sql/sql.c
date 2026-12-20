@@ -1542,7 +1542,7 @@ int sql_connect(Editor *e, const char *name)
 	if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 	Spec c;
 	*asking = 0;
-	if (named(name, &c)) return *asking ? (askx = 0, askpass(e, c.user)) : -1;   /* the answer this buffer's, not an explorer node's (abandoned) */   /* lookup filled the user before it found no pass= */
+	if (named(name, &c)) return *asking ? (askx = 0, askpass(e, c.user)) : -1;   /* lookup filled the user before it found no pass=; the answer this buffer's, not an abandoned explorer prompt's */
 	size_t bl = strcspn(c.name, "/");
 	const char *h = c.bare ? known(c.name, bl) : NULL;
 	if (h) *(char *)h = c.trust ? 'T' : '-';
@@ -1916,6 +1916,7 @@ static Str xs;            /* the nodes' names and errors, each with its 0 */
 static int xid, xcur;     /* the last node's id; the node the cursor goes to (0: the one it is on) */
 static int *xl;           /* each line's node's id */
 static size_t nxl, capxl;
+static int xhid;   /* the node read for xhere */
 static Str xt, xf, xkeep, xp, xhere;   /* the text and a face for each of its bytes; the nodes open before an R, as paths (xpath), opened again as they come back; the node R was pressed on, the cursor put back on it as it comes */
 
 typedef struct Xc { struct Xc *next; char key[NAME]; Db db; int fd, id, ready; } Xc;   /* id: the node it reads, 0 none */
@@ -1988,6 +1989,7 @@ static void xfail(size_t i, const char *m)
 {
 	size_t o = xs.n;
 	X[i].st = -1, X[i].err = str_add(&xs, m, strlen(m) + 1) ? X[i].name : o;
+	if (X[i].id == xhid) xhere.n = 0;   /* its read ended without it */
 }
 
 /* the query that reads node i's children into one result set */
@@ -2097,13 +2099,6 @@ static int xfields(char *p, char *n, char **f, int max)
 	return k;
 }
 
-/* q is the path of node j, a child of the node whose path xp holds (pn bytes) */
-static int xis(const char *q, size_t j, size_t pn)
-{
-	size_t n = strlen(xname(j));
-	return !strncmp(q, xp.s, pn) && q[pn] == X[j].kind && !strncmp(q + pn + 1, xname(j), n) && !strcmp(q + pn + 1 + n, "\x1f");
-}
-
 static int xon(void)   /* the node under the explorer's cursor, 0 none */
 {
 	for (Win *w = E->wins; w; w = w->next) if (w->buf->nr == xbuf && w->line < nxl) return xl[w->line];
@@ -2118,7 +2113,7 @@ static int xpath(size_t j)
 	int n = 0, r = 0;
 	for (long k = (long)j; k >= 0 && n < 16 && X[k].kind != 'g'; k = xup((size_t)k, 0)) a[n++] = k;
 	xp.n = 0;
-	while (!r && n--) r = str_addf(&xp, "%c%s\x1f", X[a[n]].kind, xname((size_t)a[n]));
+	while (!r && n--) r = str_addf(&xp, "%s\x1f", xname((size_t)a[n]));
 	return r || str_add(&xp, "", 1);
 }
 
@@ -2149,12 +2144,16 @@ static void xread(int id, Str *o)
 		}
 	X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);
 	str_free(&rw);
-	size_t pn = (xkeep.n || xhere.n) && !xpath((size_t)i) ? strlen(xp.s) : 0;   /* one path for all its children: a long folder stays linear */
+	/* each child's path built on its parent's (System databases' for the
+	   system ones), not walked up: a long folder stays linear */
+	size_t pn = (xkeep.n || xhere.n) && !xpath((size_t)i) ? xp.n - 1 : 0, py = pn;
 	for (size_t j = (size_t)i + 1; j < at; j++) {
 		X[j].pg = X[i].pg, X[j].color = X[i].color;
 		int keep = 0;
-		for (const char *p = xkeep.s, *pz = p + xkeep.n; pn && !keep && p < pz; p += strlen(p) + 1) keep = xis(p, j, pn);
-		if (pn && xhere.n && xis(xhere.s, j, pn) && xon() == X[i].id) xcur = X[j].id, xhere.n = 0;
+		if (pn && (xp.n = X[j].depth > d + 1 ? py : pn, str_addf(&xp, "%s\x1f", xname(j)) || str_add(&xp, "", 1))) pn = 0;
+		for (char *p = xkeep.s, *pz = p + xkeep.n; pn && !keep && p < pz; p += strlen(p) + 1) if ((keep = !strcmp(p, xp.s))) *p = 0x1f;   /* used, its length kept (no path starts so): a node made there later is not opened */
+		if (pn && xhere.n && !strcmp(xhere.s, xp.s) && xon() == X[i].id) xcur = X[j].id;
+		if (X[j].kind == 'Y') py = xp.n - 1;
 		if (keep && !xleaf(j) && (X[j].open = 1, !X[j].st)) xask(j, 0);
 	}
 	if (r) xfail((size_t)i, "sql: out of memory");
@@ -2328,6 +2327,7 @@ static int xkeyed(Editor *e, int key)
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
+	if (key == 'R') xhere.n = 0;   /* an older R's place goes */
 	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {   /* the cursor on the line of that name, made anew */
 		char k = x->kind;
 		size_t o = x->name;   /* xs only grows */
@@ -2335,8 +2335,7 @@ static int xkeyed(Editor *e, int key)
 		for (i = 0; i < (long)nX && (X[i].kind != k || strcmp(xname((size_t)i), xs.s + o)); i++) ;
 		if (i < (long)nX && (xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);   /* its databases */
 	} else if (key == 'R' && (x->kind == 'o' || x->kind == 'Y')) {   /* its parent read, the cursor there until it comes back */
-		xhere.n = 0;
-		if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;
+		if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = xhid = X[p].id;
 		xrefresh((size_t)p);
 	} else if (key == 'R') xrefresh((size_t)i);
 	else if (key == 'h' && (!x->open || xleaf((size_t)i))) xcur = p >= 0 ? X[p].id : xcur;

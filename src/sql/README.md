@@ -332,8 +332,9 @@ the explorer. Each F8 that opens it reads the connections file again: a
 server whose line is as it was keeps its tree and its connections, open
 where it was (for the run); one whose line changed or went loses them.
 Db2 for i lines are not listed yet. Measured, each with its frame drawn
-(core_draw): 10,000 tables in one folder open in 4.7 ms (median of 5,
-4.66-4.77 ms, under ASan; `G` to the last 0.59 ms; under Wine 0.99 ms):
+(core_draw): 10,000 tables in one folder open in 3.0 to 5.0 ms (the
+median of 5, over runs on a shared machine; under ASan; `G` to the last
+0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
 tests/test_sql_explore.c.
 
 ## The test servers

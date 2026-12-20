@@ -181,7 +181,7 @@ int main(void)
 	CHECK(!bind(mute, (struct sockaddr *)&a, al) && !listen(mute, 8) && !getsockname(mute, (struct sockaddr *)&a, &al));
 	char all[2048];
 	snprintf(all, sizeof all, "ms mssql 127.0.0.1 sa master trust pass=%s\n# group Production\nred mssql 127.0.0.1 sa master trust color=red pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\n"
-		"i db2 127.0.0.1 u -\nnopw mssql 127.0.0.1 sa master trust\nnp2 mssql 127.0.0.1 sa master trust\n# group Down\ndead mssql 127.0.0.1:1 sa master trust pass=x\nmute mssql 127.0.0.1:%d sa master trust pass=x\nbadpw mssql 127.0.0.1 sa master trust pass=x\n", sa, sa, pg, ntohs(a.sin_port));
+		"i db2 127.0.0.1 u -\nnopw mssql 127.0.0.1 sa master trust\nnp2 mssql 127.0.0.1 sa master trust\nDown mssql 127.0.0.1:1 sa master trust pass=x\n# group Down\ndead mssql 127.0.0.1:1 sa master trust pass=x\nmute mssql 127.0.0.1:%d sa master trust pass=x\nbadpw mssql 127.0.0.1 sa master trust pass=x\n", sa, sa, pg, ntohs(a.sin_port));
 	put("homeros/sql", all);
 	CHECK(!core_open(&e, "a.sql"));
 	/* the objects: a database whose name needs brackets, each kind once; a
@@ -222,6 +222,9 @@ int main(void)
 	CHECK(key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe System databases\n      \xe2\x96\xb8 master\n") && !strstr(tree(), "\xe2\x9c\x97") && strstr(cursor(), "System databases"));
 	snprintf(f, sizeof f, "Databases (%d)\n", lines("    \xe2\x96\xb8 ") + lines("      \xe2\x96\xb8 "));
 	CHECK(strstr(tree(), f) != NULL);
+	/* R on Databases: a system database open below System databases stays open */
+	CHECK(on("      \xe2\x96\xb8 master") && key('l') == 1 && seen("\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables (") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("tempdb") && strstr(tree(), "\xe2\x96\xbe master\n        \xe2\x96\xb8 Tables ("));
+	CHECK(on("\xe2\x96\xbe master") && key(KEY_ENTER) == 1);
 	CHECK(on("System databases") && key(KEY_ENTER) == 1 && !strstr(tree(), "tempdb"));   /* Enter closes it again */
 	/* a database: its four folders, counted; empty ones say (0) and do not open */
 	CHECK(on("zexp") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Procedures (1)\n      \xe2\x96\xb8 Functions (1)\n"));
@@ -251,8 +254,13 @@ int main(void)
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
 	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n") && strstr(cursor(), "dbo.t3"));
 	CHECK(key('R') == 1 && (keys_input(&e, 'k', 0), seen("dbo.t6")) && !strstr(cursor(), "dbo.t3") && !strstr(cursor(), "Tables ("));   /* moved meanwhile: left there */
+	/* the place an R saved goes with the next R, and with its read failing */
+	CHECK(on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && key('R') == 1 && seen("dbo.t6") && strstr(cursor(), "Tables ("));
+	CHECK(on("dbo.t3") && key('R') == 1 && key(KEY_CTRL_C) == 1 && strstr(cursor(), "Tables (") && key('l') == 1 && seen("dbo.t6") && strstr(cursor(), "Tables ("));
 	CHECK(on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xbe Tables (6)\n          dbo.t1\n") && strstr(tree(), "\xe2\x96\xbe Functions (1)\n          dbo.f1\n"));
 	CHECK(on("\xe2\x96\xbe Tables (6)") && key('h') == 1 && on("    \xe2\x96\xbe zexp") && key('R') == 1 && seen("dbo.p1") && strstr(tree(), "\xe2\x96\xb8 Tables (6)\n"));   /* closed since: stays closed */
+	/* an R ended by Ctrl-C: its open nodes not opened by a later read after another R */
+	CHECK(on("    \xe2\x96\xbe zexp") && key('R') == 1 && key(KEY_CTRL_C) == 1 && on("z]x") && key('R') == 1 && seen("z]x") && on("zexp\n") && key('l') == 1 && seen("\xe2\x96\xb8 Procedures (1)\n") && strstr(tree(), "\xe2\x96\xb8 Procedures (1)\n"));
 
 	/* a server that is down: the error under its node, the fix with it;
 	   other servers go on */
@@ -333,6 +341,8 @@ int main(void)
 		fprintf(stderr, "test_sql_explore: 10,000 tables, %s: median %.2f ms, range %.2f-%.2f ms (5 runs)\n", k ? "to the last" : "open", t[k][2] * 1e3, t[k][0] * 1e3, t[k][4] * 1e3);
 		CHECK(t[k][2] < 1 / 60.0);   /* a frame */
 	}
+	/* R on Databases: a database closed stays closed, though another's folder of that name was open */
+	CHECK(on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("dbo.t9999") && strstr(tree(), "\xe2\x96\xbe zexp\n      \xe2\x96\xb8 Tables (6)\n") && strstr(tree(), "\xe2\x96\xbe Tables (10000)\n"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */

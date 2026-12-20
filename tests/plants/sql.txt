@@ -586,9 +586,15 @@ sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_e
 sql: explorer error not in the error face (rv35) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xword(xs.s + x->err, FACE_DIAG_ERROR)~xword(xs.s + x->err, FACE_NONE)
 sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
 sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')~(k == 's')
-sql: explorer R on an object leaves the cursor on the first line while it reads (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = X[p].id;~if (!xpath((size_t)i)) str_add(&xhere, xp.s, xp.n);
-sql: explorer R on an object leaves the cursor on its folder (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = X[j].id, xhere.n = 0;~xhere.n = 0;
-sql: explorer R puts the cursor back though it moved meanwhile (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xis(xhere.s, j, pn) && xon() == X[i].id)~xis(xhere.s, j, pn))
+sql: explorer R on an object leaves the cursor on the first line while it reads (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xcur = xhid = X[p].id;~if (!xpath((size_t)i) && !str_add(&xhere, xp.s, xp.n)) xhid = X[p].id;
+sql: explorer R on an object leaves the cursor on its folder (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~&& xon() == X[i].id) xcur = X[j].id;~&& xon() == X[i].id) (void)0;
+sql: explorer R puts the cursor back though it moved meanwhile (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~!strcmp(xhere.s, xp.s) && xon() == X[i].id)~!strcmp(xhere.s, xp.s))
 sql: explorer keeps a server's tree though its color= changed (m1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~old[j].color != *a - '0' || ~
 sql: explorer R keeps the open nodes of an earlier R (m2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	xkeep.n = 0;¶~	
 sql: explorer Alt+Break does not end a read (m7) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(key == KEY_CTRL_C || key == KEY_BREAK)~key == KEY_CTRL_C
+sql: explorer R on Databases closes an open system database (review 273 pass 3, C) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (X[j].kind == 'Y') py = xp.n - 1;~(void)py;
+sql: explorer an older R's place kept at the next R (pass 3, D; n1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (key == 'R') xhere.n = 0;   /* an older R's place goes */¶~
+sql: explorer a failed read's place kept (pass 3, D) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (X[i].id == xhid) xhere.n = 0;   /* its read ended without it */¶~
+sql: explorer the folder R read not the place's (pass 3, D) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xcur = xhid = X[p].id;~xcur = X[p].id;
+sql: explorer a kept path opens every node made there later (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if ((keep = !strcmp(p, xp.s))) *p = 0x1f;~keep = !strcmp(p, xp.s);
+sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
