@@ -1,0 +1,25 @@
+2G<j                           -> 	one|two|three|	four|	five|	six cur=2,2 mode=n
+2G>j                           -> 	one|		two|		three|	four|	five|	six cur=2,0 mode=n
+2Gdj                           -> 	one|	four|	five|	six cur=2,0 mode=n
+3 fewer lines2G2dj                          -> 	one|	five|	six cur=2,0 mode=n
+2G"adj                         -> 	one|	four|	five|	six cur=2,0 mode=n
+2Gg~j                          -> 	one|	TWO|	THREE|	four|	five|	six cur=2,0 mode=n
+2G<<                           -> 	one|two|	three|	four|	five|	six cur=2,2 mode=n
+2Gyj                           -> 	one|	two|	three|	four|	five|	six cur=2,0 mode=n
+2G<<ScrollWheelUp>j            -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G><ScrollWheelUp>j            -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2Gd<ScrollWheelUp>j            -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G2d<ScrollWheelUp>j           -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G"ad<ScrollWheelUp>j          -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2Gg~<ScrollWheelUp>j           -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G<<ScrollWheelUp><            -> 	one|	two|	three|	four|	five|	six cur=2,0 mode=n
+2Gy<ScrollWheelUp>j            -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G<<ScrollWheelDown>j          -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G><ScrollWheelDown>j          -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2Gd<ScrollWheelDown>j          -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G2d<ScrollWheelDown>j         -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G"ad<ScrollWheelDown>j        -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2Gg~<ScrollWheelDown>j         -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G<<ScrollWheelDown><          -> 	one|	two|	three|	four|	five|	six cur=2,0 mode=n
+2Gy<ScrollWheelDown>j          -> 	one|	two|	three|	four|	five|	six cur=3,0 mode=n
+2G<<ScrollWheelUp>jp           -> 	one|	two|	three|	two|	three|	four|	five|	six cur=4,1 mode=n
