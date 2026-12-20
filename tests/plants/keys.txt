@@ -505,3 +505,5 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: :vs splits above, not beside (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~if (!core_split(E, vs || vnw, 0)~if (!core_split(E, vnw, 0)
+keys: :new keeps the buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~(*a || nw || vnw)) core_edit_file~(*a || vnw)) core_edit_file
