@@ -1,6 +1,6 @@
 /* Package 22's clients against live servers (src/sql/README.md starts
    them; CI has them as services): cancel, transactions, refusals, then the
-   value oracles tests/test_sql_tds.py and tests/test_sql_pg.py, which check
+   value oracles tests/test_sql_tds.py, _pg.py and _ora.py, which check
    every type's text against the server's own, through this program's
    driver mode:
      test_sql run [-p|-d|-o] [-t] [-q] [-c ROWS] < batch
@@ -152,10 +152,11 @@ static int driver(int argc, char **argv)
 /* a server's password and a login to it, or a clear line why not */
 static int up(Db *d, int pg)
 {
-	const char *env = pg ? "SQL_PG_PASSWORD" : "SQL_SA_PASSWORD";
+	static const char *const srv[] = { [DB_TDS] = "SQL Server", [DB_PG] = "PostgreSQL", [DB_ORA] = "Oracle" };
+	const char *env = pg == DB_ORA ? "SQL_ORA_PASSWORD" : pg ? "SQL_PG_PASSWORD" : "SQL_SA_PASSWORD";
 	if (!(pass = getenv(env))) { fprintf(stderr, "test_sql: %s is not set: start the test servers as src/sql/README.md says\n", env); return 0; }
 	if (!login(d, pg, 1)) return 1;
-	fprintf(stderr, "test_sql: no %s on 127.0.0.1:%d (%s): start it as src/sql/README.md says\n", pg ? "PostgreSQL" : "SQL Server", pg ? 5432 : 1433, db_net(d)->err);
+	fprintf(stderr, "test_sql: no %s on 127.0.0.1 (%s): start it as src/sql/README.md says\n", srv[pg], db_net(d)->err);
 	db_close(d);
 	return 0;
 }
@@ -437,6 +438,68 @@ static void oracle(const char *py, const char *argv0)
 	CHECK(!system(cmd));
 }
 
+/* Oracle: its replies' text, a run cut into statements, blocks and their
+   output, compile errors, places, cancels, transactions, refusals */
+static int oracle_db(const char *argv0)
+{
+	Db d;
+	if (!up(&d, DB_ORA)) return 1;
+	CHECK(raw(&d, "select 1 a, null b, '\U0001F600é' c from dual; select 1/0 x from dual;\nselect 2 b from dual", NET_HEAD "A\tB\tC\n" NET_ROW "1\t" NET_NULL "\t\U0001F600é\n" NET_END
+		NET_HEAD "X\n" NET_ERR "ORA-01476: divisor is equal to zero (at character 47)" NET_ERR "\n" NET_END NET_HEAD "B\n" NET_ROW "2\n" NET_END));
+	CHECK(is(&d, "select 'a' || chr(9) || 'b' \"a\tb\" from dual", "a\\tb\na\\tb\n"));
+	/* the cut: a ; in a string, a quoted string, a name and comments; a
+	   block to its line of only /, none run again; WITH FUNCTION */
+	CHECK(is(&d, "select ';' a from dual; -- ; \n/* ; */ select q'[it's;]' b, nq'!;'!' c, 1 \";\" from dual;\n/\nselect 4/2 d from dual", "A\n;\nB\tC\t;\nit's;\t;'\t1\nD\n2\n"));
+	CHECK(is(&d, "begin null; end;\n/\nwith function f return number is begin return 7; end; select f from dual\n  /  \nselect 1 a from dual", "F\n7\nA\n1\n"));
+	/* DBMS_OUTPUT after the block that printed, a message's text as it is */
+	CHECK(raw(&d, "begin dbms_output.put_line('a' || chr(9) || 'é'); dbms_output.put_line(''); end;", NET_END "a\té\n\n"));
+	/* a CREATE's errors at their places in the run, a trigger's lines
+	   counted from its body; a block's own at its first line */
+	CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop procedure hora_p",
+		"A\né\nPLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+	CHECK(is(&d, "create table hora_t (a number, l long);\ncreate or replace trigger \"hora t\" before insert on hora_t\nfor each row begin\n  hnope; end;\n/\n",
+		"PLS-00201: identifier 'HNOPE' must be declared (at character 121)\nPL/SQL: Statement ignored (at character 121)\n"));
+	CHECK(is(&d, "drop trigger \"hora t\"; begin\n  hnope; end;", "ORA-06550: line 2, column 3: (at character 32)\nPLS-00201: identifier 'HNOPE' must be declared\nORA-06550: line 2, column 3:\nPL/SQL: Statement ignored\n"));
+	/* rows changed, and a transaction as the server says */
+	CHECK(!db_txn(&d) && is(&d, "insert into hora_t values (1, 'long'); insert into hora_t select 2, null from dual connect by level < 3", "(1 row affected)\n(2 rows affected)\n") && db_txn(&d));
+	CHECK(is(&d, "select * from hora_t order by a; rollback", "A\tL\n1\tlong\n2\tNULL\n2\tNULL\n") && !db_txn(&d));
+	CHECK(!batch(&d, "drop table hora_t purge", 0));
+	/* equal cells the server leaves out; more rows than one fetch; a value past one packet */
+	CHECK(is(&d, "select count(*) n from (select level l from dual connect by level < 4)", "N\n3\n"));
+	CHECK(!batch(&d, "select 'same' s, mod(level, 2) m, rpad('y', 4000, 'y') y from dual connect by level < 2501", 0) && db_out(&d)->n > 2500 * 4007 && !memcmp(db_out(&d)->s + db_out(&d)->n - 4008 - strlen(NET_ROW NET_END), NET_ROW "same\t0\tyyy", 10));
+	/* what has no text of its own: the server's */
+	CHECK(is(&d, "select json('{\"a\":1}') j, xmltype('<a>1</a>') x, sys.odcinumberlist(3) o, 1 n from dual", "J\tX\tO\tN\n{\"a\":1}\t<a>1</a>\t<object><ODCINUMBERLIST><NUMBER>3</NUMBER></ODCINUMBERLIST></object>\t1\n"));
+	/* cancels: one while nothing runs sends nothing; amid the rows, a
+	   procedure and one whose reply is all here, unread (OraCancel.tla);
+	   none shows an error or ends the next run */
+	CHECK(!db_cancel(&d) && db_state(&d) == DB_READY && !db_pending(&d));
+	for (int i = 0; i < 20; i++) {
+		db_out(&d)->n = 0;
+		CHECK(!db_query(&d, i & 1 ? "select 1 a from dual" : "begin null; end;") && !db_io(&d, 0) && !nanosleep(&(struct timespec){0, i * 1000000L}, NULL));
+		CHECK(!db_cancel(&d) && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"));
+	}
+	CHECK(!batch(&d, "select level l from dual connect by level < 3000000; select 1 a from dual", 1000) && !strstr(db_out(&d)->s, "ORA-") && !strstr(db_out(&d)->s, "\xFE" "A") && d.o.rows < 100000);
+	db_out(&d)->n = 0, kill_at = now() + 100;
+	CHECK(!db_query(&d, "begin loop null; end loop; end;") && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"));
+	CHECK(!*d.o.pass);   /* the password is not kept past the login */
+	db_close(&d);
+	/* refusals: once a password, as the server locks an account after ten */
+	const char *good = pass;
+	pass = "not the password";
+	CHECK(login(&d, DB_ORA, 1) && strstr(db_net(&d)->err, "ORA-01017"));
+	db_close(&d), pass = good;
+	CHECK(login(&d, DB_ORA, 0) && strstr(db_net(&d)->err, "trust on its line"));   /* TLS to a listener without */
+	db_close(&d);
+	CHECK((db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "system", pass, "nosuch", 1) || run(&d, DB_READY, 0)) && strstr(db_net(&d)->err, "ORA-12514") && strstr(db_net(&d)->err, "nosuch"));
+	db_close(&d);
+	CHECK(db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "system", pass, "a)(b", 1) && strstr(db_net(&d)->err, "no name"));
+	db_close(&d);
+	CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "sys", pass, "FREEPDB1", 1) && !run(&d, DB_READY, 0) && is(&d, "select sys_context('userenv', 'isdba') d from dual", "D\nTRUE\n"));
+	db_close(&d);
+	oracle("tests/test_sql_ora.py", argv0);
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
@@ -570,8 +633,9 @@ int main(int argc, char **argv)
 	unlink(ca);
 #endif
 	oracle("tests/test_sql_pg.py", argv[0]);
+	if (oracle_db(argv[0])) return 1;
 #ifdef _WIN32   /* winpass.sh's summary line */
-	fprintf(stderr, "test_sql: both servers: login, text, cancel, transactions, refusals\n");
+	fprintf(stderr, "test_sql: the servers: login, text, cancel, transactions, refusals\n");
 #endif
 	return 0;
 }
