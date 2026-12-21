@@ -5,6 +5,7 @@
    only` parses in PostgreSQL and Db2 for i, not in T-SQL; `||` is newer
    T-SQL (a version finding) only in T-SQL; `::` and `limit` parse in
    PostgreSQL alone. */
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,6 +117,7 @@ int main(void)
 	CHECK(!core_buf_goto(&e, nr[1]));
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	CHECK(shown("Db2 for i needs a user and pass="));
+	CHECK(fcntl(0, F_GETFD) != -1);   /* its close is of no descriptor: 0, the terminal's, stays open */
 	/* Oracle's: Bombus has no dialect for it, so its text is not judged or changed */
 	put("o/a.sql", Q);
 	CHECK(!core_edit_file(&e, "o/a.sql", 0) && (sql_status(&e, e.buf), sql_dialect(e.buf->text) == 'o') && kept(e.buf->nr) == 0);

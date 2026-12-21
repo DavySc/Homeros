@@ -820,7 +820,7 @@ static void wake(void *ctx, int fd);
 static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 {
 	/* Db2 for i: a user and a password always (its line's dialect is read without them) */
-	if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) { d->pg = 0, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i needs a user and pass=", c->name); return -1; }
+	if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) { *d = (Db){ .t.net.fd = -1 }, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i needs a user and pass=", c->name); return -1; }
 	int r = db_open(d, c->ora ? DB_ORA : c->db2 ? DB_DB2 : c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
 	Net *n = db_net(d);
 	if (r || loop_watch(n->fd, fn, ctx)) {
