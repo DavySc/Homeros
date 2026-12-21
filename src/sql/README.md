@@ -369,14 +369,23 @@ key, each in a query buffer of its own on the object's database, opened
 as Ctrl-N opens one. Enter on a table or view is Select Top 1000 Rows:
 `SELECT TOP (1000) * FROM [dbo].[t];` (PostgreSQL's `LIMIT 1000`), run
 at once, its results below. K describes it as K on its name in a query
-does (sp_help; PostgreSQL's in sp_help's sets). gd on a view, procedure
+does (sp_help; PostgreSQL's in sp_help's sets, for tables and views as
+psql's `\d`: on a function or procedure K says gd shows its definition).
+gd on a view, procedure
 or function is Modify: a buffer named for it, as gd in a query names
 one, whose text becomes the definition the server holds, with `USE`
 (PostgreSQL: its search path) first and `CREATE OR ALTER`; a file of
-that name already there is opened and not replaced. Names are quoted as
-the server quotes them (quotename, `format('%I')`), and PostgreSQL's
-functions carry their arguments (`hx2.g(integer)`), so gd finds one of
-several of the same name; gd in a query takes such a name too. Enter on
+that name already there is opened and not replaced. When no definition
+comes back (the object dropped meanwhile) the buffer goes again and the
+window shows what it showed before. Names are quoted as the server
+quotes them (quotename, `format('%I')`), and PostgreSQL's functions and
+procedures carry their arguments' types (`hx2.g(integer)`, as
+`oidvectortypes` writes them: `to_regprocedure` takes no names or
+modes), so gd finds one of several of the same name; gd in a query
+takes such a name too. A name ending in `)` goes to `to_regprocedure`,
+any other to `to_regproc` and `to_regclass`, since before PostgreSQL 16
+each raises on text it cannot parse (gd, CALL and DROP measured on 13
+and 15). Enter on
 a folder, server or database opens or closes it as before; K, gd and s
 there say they want an object.
 
@@ -389,8 +398,11 @@ from its catalog) into a `SQLQueryN.sql` on the object's database, with
 `USE` or the search path first, as gd's buffer has; INSERT and UPDATE
 leave SSMS's `<name, type,>` places to fill, and leave out identity and
 computed (PostgreSQL: generated) columns; EXECUTE gives each parameter
-`= NULL` (PostgreSQL: `CALL f(NULL, ...)`). Nothing runs until F5. y (the quoted name into a register) is
-not here yet: registers are keys.c's own.
+`= NULL` (PostgreSQL: `CALL f(NULL, ...)`, one for each argument, OUT
+ones too). Nothing runs until F5. Not yet: y (the quoted name into a
+register; registers are keys.c's own), a type's length in SQL Server's
+places (`<a, varchar,>`), OUTPUT parameters scripted with a variable,
+and SQL Server before 2017 (`string_agg`).
 Keeping each object's quoted name costs no measurable time: 10,000
 tables open in 4.94 ms against 4.96 ms before (the medians of five
 alternating test runs, each the median of 5 opens; ranges 4.68 to 5.33
