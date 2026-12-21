@@ -1698,6 +1698,20 @@ int do_execreg(int regname)
 	return 1;
 }
 
+/* get_spec_reg() for ":" and "%", else the register's text, its lines
+   apart by "\n"; -1: none.  "." and "/" are not kept as text here. */
+long reg_text(int regname, const char **s)
+{
+	if (!valid_yank_reg(regname, 0) || regname == '.' || regname == '/') return -1;
+	if (regname == ':' || regname == '%') {
+		*s = regname == ':' ? last_cmdline : B->path;
+		return *s ? (long)strlen(*s) : -1;
+	}
+	Reg *reg = regname == '_' ? NULL : get_reg(regname, 0);
+	*s = reg ? reg->s : "";
+	return !*s ? -1 : reg ? reg->n : 0;
+}
+
 /* CTRL-R in Insert mode: the register's text, typed */
 /* ins_reg() and insert_reg(): CTRL-R {register} in Insert mode, after
    CTRL-R, CTRL-O or CTRL-P when "literally" is one of them; 0 to beep */
@@ -1719,9 +1733,10 @@ int insert_reg(int regname, int literally)
 	if (regname == '_') return 1;
 	if (regname == '.') return stuff_inserted(0, 1, 1);
 	if (regname == ':' || regname == '%') {
-		const char *s = regname == ':' ? last_cmdline : B->path;
-		if (!s) return 0;
-		stuff_bytes(s, (long)strlen(s), 0, literally);
+		const char *s;
+		long n = reg_text(regname, &s);
+		if (n < 0) return 0;
+		stuff_bytes(s, n, 0, literally);
 		return 1;
 	}
 	Reg *reg = get_reg(regname, 0);

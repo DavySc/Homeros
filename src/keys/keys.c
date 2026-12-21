@@ -934,8 +934,33 @@ static void cmdline_end(int entered)
 	restart_insert();
 }
 
+/* put_on_cmdline() at the end: as much as fits, a line break between a
+   register's lines going in as CR (cmdline_paste_reg()) */
+static void cmdline_put(const char *s, long n)
+{
+	for (long i = 0, l; i < n && E->cmdlen + 4 < sizeof E->cmd; i += l) {
+		l = (long)uni_len((const unsigned char *)s, (size_t)n, (size_t)i);
+		memcpy(E->cmd + E->cmdlen, s[i] == '\n' ? "\r" : s + i, (size_t)l);
+		E->cmdpos = E->cmdlen += (size_t)l;
+	}
+}
+
 static void cmdline_key(int k)
 {
+	/* CTRL-R {register} (Davy, 2026-12-21: paste a server after
+	   :Connect): getcmdline()'s CTRL-R, which reads the clipboard for "+
+	   and "*; CTRL-R CTRL-R, CTRL-O or CTRL-P first change nothing here,
+	   as the text goes in as it is; Esc cancels and stays */
+	static int reg;
+	if (reg) {
+		const char *s;
+		long n;
+		if (reg++ == 1 && (k == 18 || k == 15 || k == 16)) return;
+		reg = 0;
+		if ((n = reg_text(k, &s)) >= 0) cmdline_put(s, n);
+		return;
+	}
+	if (k == KEY_CTRL_R) { reg = 1; return; }
 	if (k == KEY_ESC || k == KEY_CTRL_C) { cmdline_end(0); return; }
 	if (k == KEY_ENTER || k == '\n') { core_msg(E, ""); cmdline_end(1); return; }
 	if (k == KEY_BS || k == 8) {
@@ -943,9 +968,7 @@ static void cmdline_key(int k)
 		E->cmdlen = E->cmdpos = uni_gprev((unsigned char *)E->cmd, E->cmdlen, E->cmdlen);
 		return;
 	}
-	if (k < 0x20 || k >= KEY_UP || E->cmdlen + 4 >= sizeof E->cmd) return;
+	if (k < 0x20 || k >= KEY_UP) return;
 	char b[4];
-	long n = key_to_bytes(k, b);
-	memcpy(E->cmd + E->cmdlen, b, (size_t)n);
-	E->cmdpos = E->cmdlen += (size_t)n;
+	cmdline_put(b, key_to_bytes(k, b));
 }

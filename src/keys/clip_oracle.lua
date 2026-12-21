@@ -19,4 +19,15 @@ end
 run({'one two', 'three'}, {{k='yy'}, {k='dw'}, {k='"ayyj"_dd'}, {ext={'x','y',''}, k='p'}, {ext={'ab'}, k='gg0P'}, {k='"*yiw'}, {ext={'q'}, k='"+P'}})
 run({'ab', 'cd'}, {{k='<C-v>jy'}, {k='$p'}})
 run({'ab cd'}, {{ext={'XY'}, k='wviwp'}})
+-- CTRL-R on the command line (test_keys_clip.c, 2026-12-21): the command line each gives
+local function cmd(ext, k)
+  if ext then C = ext end
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(k .. '<Cmd>let g:got=getcmdline()<CR><C-c><Esc>', true, false, true), 'xt', false)
+  print(k, vim.inspect(vim.g.got))
+end
+vim.cmd('enew!'); vim.api.nvim_buf_set_lines(0, 0, -1, false, {'word one'})
+cmd({'srv1\\INST,1433'}, ':Connect <C-r>+')
+cmd({'a', 'b', ''}, ':<C-r>*')
+vim.cmd('normal! "ayiw')
+cmd({'x'}, ':<C-r><Esc>y<C-r><C-r>+<C-r><C-o>+<C-r>!z<C-r>bz<C-r>_z<C-r>"')
 vim.cmd('qa!')
