@@ -519,6 +519,8 @@ static int value(Ora *o, Rd *r, const OraCol *c, int dry)
 static int row(Ora *o, Rd *r, int dry)
 {
 	o->row.n = 0;
+	if (!o->last.s) o->nsent = 0;   /* the first row has none before it */
+	if (str_add(&o->row, "", 0)) return -1;
 	for (int i = 0; i < o->ncol && !r->stop; i++) {
 		if (o->nsent && !(o->sent[i / 8] >> i % 8 & 1)) {
 			size_t a = i ? o->was[i - 1] : 0;
@@ -747,9 +749,10 @@ static int error(Ora *o, Rd *r, Str *t)
 	o->status = status, o->count = count, o->warned = warned, o->failed = code && code != 1403, o->more = !code;   /* 1403, no data found: the rows' end */
 	if (cursor) o->cursor = cursor;
 	while (t->n && isspace((unsigned char)t->s[t->n - 1])) t->s[--t->n] = 0;
-	if (o->failed && o->state < ORA_READY) snprintf(o->net.err, sizeof o->net.err, "%s", t->n ? t->s : "login refused");
+	if (o->failed && !t->n && str_addf(t, "ORA-%05lld", code)) return -1;
+	if (o->failed && o->state < ORA_READY) snprintf(o->net.err, sizeof o->net.err, "%s", t->s);
 	if (!o->failed || o->state < ORA_READY || o->quiet || o->own) return 0;
-	size_t l = t->n ? strcspn(t->s, "\n") : 0;   /* its place on its first line */
+	size_t l = strcspn(t->s, "\n");   /* its place on its first line */
 	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (uint8_t *)t->s, l, 1) || (at > 0 && o->odd < 2 && place(o, o->from + (size_t)at))
 		|| utf8(&o->out, (uint8_t *)t->s + l, t->n - l, 1) || str_add(&o->out, NET_ERR "\n", 2);
 }

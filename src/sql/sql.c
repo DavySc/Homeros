@@ -1324,8 +1324,8 @@ int sql_def(Editor *e)
 	static const char *const ms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
 	static const char *const pg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
 		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
-	static const char *const ora = ORA_ID "FUNCTION ddl RETURN CLOB IS s VARCHAR2(128); a VARCHAR2(128); t VARCHAR2(128); "
-		"BEGIN SELECT owner, object_name, REPLACE(REPLACE(object_type, ' BODY'), ' ', '_') INTO s, a, t FROM all_objects WHERE object_id = id; "
+	static const char *const ora = ORA_ID "FUNCTION ddl RETURN CLOB IS s VARCHAR2(128); a VARCHAR2(128); t VARCHAR2(128); i NUMBER := id; "
+		"BEGIN SELECT owner, object_name, REPLACE(REPLACE(object_type, ' BODY'), ' ', '_') INTO s, a, t FROM all_objects WHERE object_id = i; "
 		"DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SQLTERMINATOR', TRUE); RETURN DBMS_METADATA.GET_DDL(t, a, s); EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL; END; "
 		"SELECT '\"' || SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') || '\"' AS b, ddl AS d FROM dual";
 	E = e;
@@ -1682,9 +1682,10 @@ static int folder(const char *path, Spec *c)
 static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
-	Spec c;
+	Spec c = { 0 };
 	if (s && !s->spec.name[0] && !s->looked) {
 		if (!folder(b->full, &c)) s->spec = c;
+		else s->spec.ora = c.ora;   /* no password yet: its dialect all the same, or :w formats it as T-SQL */
 		s->looked = 1;
 		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
 	}

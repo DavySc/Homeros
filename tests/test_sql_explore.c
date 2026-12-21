@@ -131,7 +131,7 @@ static void run(const char *path, const char *c, const char *s)
 		loop_once(10), *t = 0;
 		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) t[text_read(w->buf->text, 0, t, sizeof t - 1)] = 0;
 	}
-	if (!strstr(t, "Completion time") || strstr(t, "Msg ") || strstr(t, "ERROR")) { fprintf(stderr, "%s:\n%s\n", path, t); CHECK(0); }
+	if (!strstr(t, "Completion time") || strstr(t, "Msg ") || strstr(t, "ERROR") || strstr(t, "ORA-")) { fprintf(stderr, "%s:\n%s\n", path, t); CHECK(0); }
 	*t = 0;
 	CHECK(!sql_disconnect(&e));
 }
@@ -162,8 +162,8 @@ static double now(void)
 
 int main(void)
 {
-	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD");
-	if (!sa || !pg) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD and SQL_PG_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
+	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
+	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], f[4096];
 	snprintf(dir, sizeof dir, "%s/sql_exploreXXXXXX", TMP);
 	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700));
@@ -358,6 +358,17 @@ int main(void)
 	run("end.sql", "ms", "drop database zexp\ngo\ndrop database [System databases]\ngo\ndrop database [z]]x]\ngo\ndrop database zbig\ngo\nalter database zoff set online\ngo\ndrop database zoff\n");
 	run("pgend.sql", "pg", "drop database zexp2\n");
 	run("pgend2.sql", "pg", "drop schema \"n\nl\" cascade;\n");
+	/* Oracle: its schemas, its own in their folder; packages, and
+	   procedures and functions in one; a name that needs quotes */
+	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\n", ora);
+	put("homeros/sql", f);
+	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key);\ncreate table \"h'x\".\"t 2\" (a number);\n"
+		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1 is begin null; end;\n/\ncreate function \"h'x\".f1 return number is begin return 1; end;\n/\n");
+	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
+	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
+	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (2)\n"));
+	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(2)\n          F1\n          P1\n"));
+	run("oraend.sql", "ora", "drop user \"h'x\" cascade;\n");
 	grid_free(&g);
 	core_free(&e);
 	return 0;

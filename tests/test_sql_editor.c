@@ -219,10 +219,64 @@ static const char *one(const char *name, const char *val)
 
 static int nwins(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; return n; }
 
+/* sql_def on name, the cursor put on its first place in the buffer; what came of it: the buffer opened, or NULL and e.msg */
+static Buf *def(const char *name)
+{
+	Buf *q = e.buf;
+	const char *t = text_of(q);
+	size_t at = (size_t)(strstr(t, name) - t), l = text_line_of(q->text, at);
+	core_goto(&e, l, at - text_line_start(q->text, l)), *e.msg = 0;
+	CHECK(sql_def(&e) == 1);
+	for (int i = 0; i < 1000 && !*e.msg; i++) loop_once(10);
+	return e.buf != q ? e.buf : NULL;
+}
+
+/* Oracle in the editor: F5, a block's output, Enter on an error, a
+   transaction kept, K, gd, completion's catalog, what it lacks */
+static void oracle(const char *conf, const char *pass)
+{
+	char f[1024], cat[256];
+	const char *d;
+	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\noi oracle 127.0.0.1\\I system FREEPDB1 pass=x\nop oracle 127.0.0.1 system FREEPDB1\ndir ~/ora ora\n", pass);
+	put(conf, f, 0600);
+	CHECK(!mkdir("ora", 0700));
+	CHECK(strstr(f5("ora/a.sql", "select 1 as one from dual;\nbegin dbms_output.put_line('said'); end;\n/\n"), one("ONE", "1")) && strstr(res, "said\n") && !strstr(res, "ORA-"));
+	CHECK(item("ora \xe2\x9c\x93", &d) != -3 && strstr(d, "Oracle 23.") && item("op", &d) != -3 && strstr(d, "password needed") && sql_connect(&e, "oi") && strstr(e.msg, "sql: oi: only SQL Server has named instances"));
+	CHECK(!sql_plan(&e, 0) && strstr(e.msg, "Oracle shows no query plans yet"));
+	/* the error's place, counted from the run's first character */
+	f5("ora/e.sql", "select '\xc3\xa9' as x from dual;\nselect nosuch from dual\n");
+	Buf *q = e.buf;
+	CHECK(strstr(res, "ORA-00904") && enter_at("(at character ", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7);
+	/* a schema's things, its names in capitals, quoted, and behind a synonym */
+	CHECK(strstr(f5("ora/m.sql", "begin execute immediate 'drop user hed cascade'; exception when others then null; end;\n/\ncreate user hed no authentication quota unlimited on users;\n"
+		"create table hed.hcat (k number(9) primary key, \"v w\" varchar2(9 char) default 'x' not null, b date);\ncreate or replace synonym hed_s for hed.hcat;\n"
+		"create or replace view hed.hview as select k from hcat;\ncreate or replace procedure hed.\"h p\"(a in number, b out varchar2) is\nbegin\n  b := 'it''s';\nend;\n/\n"), "Completion time") && !strstr(res, "ORA-"));
+	/* a transaction: TRAN on the status line, :Disconnect refused until it ends */
+	tran = 0, f5("ora/t.sql", "insert into hed.hcat (k) values (1)\n");
+	CHECK(strstr(res, "(1 row affected)") && tran && sql_txn(&e) && strstr(sql_status(&e, e.buf), "TRAN") && sql_disconnect(&e) && strstr(e.msg, "transaction"));
+	f5("ora/t.sql", "rollback\n");
+	CHECK(!sql_txn(&e) && !sql_disconnect(&e));
+	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && f5("ora/t.sql", "select 1 as one from dual\n") && catalog(cat) == 3 && !strcmp(cat, "HED.HCAT.K HED.HCAT.v w HED.HCAT.B "));
+	/* K: the table through its synonym, a procedure's arguments; no such name: empty sets */
+	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\n", 0600);
+	CHECK(!core_edit_file(&e, "ora/k.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1));
+	until("Completion time");
+	CHECK(strstr(res, "HCAT") && strstr(res, "VARCHAR2(9)") && strstr(res, "NUMBER(9,0)") && strstr(res, "primary key") && strstr(res, "UNIQUE") && !strstr(res, "ORA-"));
+	CHECK((core_goto(&e, 2, 11), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "PROCEDURE") && strstr(res, "OUT") && !strstr(res, "ORA-"));
+	/* gd: the server's own text, in its schema's words, which runs as it is */
+	q = e.buf;
+	CHECK(def("h p") && strstr(text_of(e.buf), "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(text_of(e.buf), "\"HED\".\"h p\"") && strstr(text_of(e.buf), "b := 'it''s';"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "ORA-") && !strstr(res, "PLS-") && !sql_disconnect(&e) && !core_buf_goto(&e, q->nr));
+	CHECK(def("hview") && strstr(text_of(e.buf), "\"HED\".\"HVIEW\"") && !core_buf_goto(&e, q->nr));
+	CHECK(def("hed_s") && strstr(text_of(e.buf), "CREATE TABLE \"HED\".\"HCAT\"") && !core_buf_goto(&e, q->nr));
+	CHECK(!def("hnone") && strstr(e.msg, "no definition of hnone on ora"));
+	CHECK(strstr(f5("ora/z.sql", "drop user hed cascade;\ndrop synonym hed_s;\n"), "Completion time") && !strstr(res, "ORA-"));
+}
+
 int main(void)
 {
-	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD");
-	if (!sa || !pg) { fprintf(stderr, "test_sql_editor: SQL_SA_PASSWORD and SQL_PG_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
+	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
+	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_editor: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], conf[4096], f[4096];
 	snprintf(dir, sizeof dir, "%s/sql_editorXXXXXX", TMP);
 	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700));
@@ -1145,7 +1199,7 @@ int main(void)
 	/* a server whose line goes is no host; a line naming a host lists it once */
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\n127.0.0.1 mssql 127.0.0.1 sa - trust pass=%s\npi pg 127.0.0.1\\I postgres - trust pass=x\n", sa, sa);
 	put(conf, f, 0600);
-	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances"));
+	CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: only SQL Server has named instances"));
 	CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 ") + 1, " 127.0.0.1 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") && strstr(strstr(picked(), " pi "), " 127.0.0.1,1433 ") < strstr(picked(), " Save "));   /* the hosts after the lines, before their Save, Recent or not */
 	/* server management in the editor (Davy, 2026-12-06): after the
 	   connections, Save for each host no line names, Use for a connection
@@ -1204,6 +1258,8 @@ int main(void)
 	CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connections") < 0 && strstr(e.msg, "could not be made") && access("homeros/gone", F_OK));
 #endif
 	CHECK(!remove(conf) && !rmdir("homeros") && !rename(f, "homeros"));   /* Windows renames onto no folder */
+	for (Buf *b = e.bufs; b; b = b->next) if (!core_buf_goto(&e, b->nr)) sql_disconnect(&e);
+	oracle(conf, ora);
 	/* not a SQL buffer: F5 is not ours */
 	put("x.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "x.txt", 0) && !sql_key(&e, KEY_F5));

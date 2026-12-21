@@ -5,7 +5,7 @@ sql: dates a day late~test TESTS=sql~~src/sql/tds.c~	date_civil(days - 719162, &
 sql: datetime's 1/300 s truncated, not rounded~test TESTS=sql~~src/sql/tds.c~(le(s + 4, 4) * 10 + 1) / 3~le(s + 4, 4) * 10 / 3
 sql: code page 1252's euro sign wrong~test TESTS=sql~~src/sql/tds.c~	0x20AC, 0xFFFD, 0x201A,~	0x20AD, 0xFFFD, 0x201A,
 sql: surrogate pairs from the server combined wrong~test TESTS=sql~~src/sql/net.c~u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00)~u = 0x10000 + (u - 0xD800) * 1023 + (v - 0xDC00)
-sql: floats at 15 digits, not the shortest that reads back~test TESTS=sql~~src/sql/tds.c~	for (int p = single ? 6 : 15; p <= 17; p++) {~	for (int p = single ? 6 : 15; p <= 15; p++) {
+sql: floats at 15 digits, not the shortest that reads back~test TESTS=sql~~src/sql/net.c~	for (int p = single ? 6 : 15; p <= 17; p++) {~	for (int p = single ? 6 : 15; p <= 15; p++) {
 sql: datetimeoffset's sign swapped~test TESTS=sql~~src/sql/tds.c~" %c%02d:%02d", off < 0 ? '-' : '+'~" %c%02d:%02d", off > 0 ? '-' : '+'
 sql: NBCROW's null bits read from the top~test TESTS=sql~~src/sql/tds.c~bits[i / 8] >> (i % 8) & 1~bits[i / 8] >> (7 - i % 8) & 1
 sql: negative money shown as its two's complement~test TESTS=sql~~src/sql/tds.c~m[i] = (uint8_t)((neg ? 0 - v : v) >> (8 * i));~m[i] = (uint8_t)(v >> (8 * i));
@@ -197,7 +197,7 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = s->spec.pg || s->spec.db2 ? 0 : params(s, b, a, z);~int p = params(s, b, a, z);
+sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = kind(&s->spec) ? 0 : params(s, b, a, z);~int p = params(s, b, a, z);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
 sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f ? f : ""
 sql: a default the command line cannot hold typed cut (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~> (int)sizeof k - 4) snprintf~> 99999) snprintf
@@ -271,8 +271,8 @@ sql: the wrong instance asked for (test_sql)~test TESTS=sql~~src/sql/net.c~int q
 sql: the instance never reaches the connect (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~*c->inst ? c->inst : NULL,~NULL,
 sql: a given port still asks the Browser (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (p) *o->inst = 0;~(void)0;
 sql: the instance left in the host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs) snprintf(o->inst, sizeof o->inst, "%.*s", (int)il, bs + 1), memmove(bs, bs + 1 + il, strlen(bs + 1 + il) + 1);~if (bs) snprintf(o->inst, sizeof o->inst, "%.*s", (int)il, bs + 1);
-sql: an empty instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && o->pg)
-sql: a PostgreSQL instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || !il))~if (bs && !il)
+sql: an empty instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || o->ora || !il))~if (bs && (o->pg || o->ora))
+sql: a PostgreSQL instance taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bs && (o->pg || o->ora || !il))~if (bs && (o->ora || !il))
 sql: a host typed again with trust keeps its old word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (h) *(char *)h = c.trust ? 'T' : '-';~if (h) (void)0;
 sql: :Connect line trust gives the line the word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = tr1, o->color = co;~o->trust = tr || tr1, o->color = co;
 sql: no connections file said over a host list (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!fp && !*name && !(all && hosts.n))~if (!fp && !*name)
@@ -432,7 +432,7 @@ sql: a comparison's transaction guarded where F5 cannot end it (test_sql_editor)
 sql: quitting keeps only the current buffer's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (txn(S[i]) && b) return~if (txn(S[i]) && b == e->buf) return
 sql: K's name with a quote not doubled (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));~;
 sql: K taken in Insert mode (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (key == 'K') return e->mode == MODE_NORMAL &&~if (key == 'K') return
-sql: K on PostgreSQL sends sp_help (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *x = s->spec.pg ? pg : ms;~const char *x = s->spec.pg ? ms : pg;
+sql: K on PostgreSQL sends sp_help (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *x = s->spec.pg ? pg : s->spec.ora ? ora : ms;~const char *x = s->spec.pg ? ms : s->spec.ora ? ora : pg;
 sql: K's batch without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.z = a + s->text.n, .count = 1 };~.z = a + s->text.n - 1, .count = 1 };
 sql: K's name without its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR)~(k == TQ_WORD || k == TQ_VAR)
 sql: K's name without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(d || (part && dot))) { e = n,~(part && dot)) { e = n,
@@ -507,7 +507,7 @@ sql: gd keeps the server's CRLF (test_sql_editor)~test TESTS=sql_editor~~src/sql
 sql: gd's text without its last line break (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!k || v[k - 1] != '\n') v[k++] = '\n';¶~
 sql: gd's file named with brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!strchr("[]\"", *p)) path[m++]~if (1) path[m++]
 sql: gd's file named with a slash (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("/\\:*?<>|", *p) ? '_' : *p;~*p;
-sql: gd leaves CREATE as it is (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int alter = k1 == TQ_WORD && e - p == 6~int alter = 0 && k1 == TQ_WORD && e - p == 6
+sql: gd leaves CREATE as it is (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int alter = !s->spec.ora && k1 == TQ_WORD && e - p == 6~int alter = 0 && k1 == TQ_WORD && e - p == 6
 sql: gd reads a comment as the first word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while ((*e = tsql_token(r, p, k)) > p && (*k == TQ_SPACE || *k == TQ_COMMENT)) p = *e;~while ((*e = tsql_token(r, p, k)) > p && *k == TQ_SPACE) p = *e;
 sql: gd's buffer on the folder's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (ns) ns->spec = s->spec;~if (0) ns->spec = s->spec;
 sql: gd in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!is_sql(b)) return 0;¶	Sess *s = sess(b->nr, 1);~	Sess *s = sess(b->nr, 1);
@@ -517,12 +517,12 @@ sql: gd replaces a file there (test_sql_editor)~test TESTS=sql_editor~~src/sql/s
 sql: gd makes CREATE OR REPLACE CREATE OR ALTER OR REPLACE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~&& !(k2 == TQ_WORD && g - f == 2~&& !(0 && k2 == TQ_WORD && g - f == 2
 sql: gd's message without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1) * 0 + 1] = 0, *s->defn = 'x';
 sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
-sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)~"SELECT set_config('search_path', %s, false);\n" : "-- %s\nGO\n", d)
-sql: gd's PostgreSQL buffer without the search path (review 258 pass 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)~"-- %s;\n" : "USE %s\nGO\n", d)
-sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)~strncmp(v, "CREATE OR REPLACE VIEW", 22) ? "-- %s\n" : "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)
+sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: "USE %s\nGO\n", d)~: "-- %s\nGO\n", d)
+sql: gd's PostgreSQL buffer without the search path (review 258 pass 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : s->spec.ora~"-- %s;\n" : s->spec.ora
+sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : s->spec.ora~strncmp(v, "CREATE OR REPLACE VIEW", 22) ? "-- %s\n" : "SELECT set_config('search_path', %s, false);\n" : s->spec.ora
 sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~select quote_literal(current_setting('search_path')) as b,~select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b,
 sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' || quote_ident(c.relname) ||~|| quote_ident(c.relname) ||
-sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;¶	const char *x = s->spec.pg ? pg : ms;~	const char *x = s->spec.pg ? pg : ms;¶	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;
+sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;¶	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : ms;~	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : ms;¶	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;
 sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->k = 1; return; }
 sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
 sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
@@ -546,9 +546,9 @@ sql: explorer lists Db2 for i lines (test_sql_explore)~test TESTS=sql_explore~~s
 sql: explorer R on a server does not read its databases again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')) xrefresh((size_t)i + 1);~(xcur = X[i].id, k == 's')) (void)0;
 sql: explorer lists pg_ schemas (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nspname NOT LIKE 'pg\\_%%' AND ~
 sql: explorer lists template databases (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate~SELECT datname, 0 FROM pg_database WHERE datallowconn
-sql: explorer reads Postgres below a server as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].pg = X[i].pg, X[j].color~X[j].color
+sql: explorer reads Postgres below a server as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].pg = X[i].pg, X[j].ora~X[j].ora
 sql: explorer reads a Postgres database on the server's connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = X[s].pg && X[i].kind != 'D' ? xup(i, 'd') : -1;~d = -1;
-sql: explorer drops color= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[k].pg = *rec == 'p', X[k].color = (char)(*a - '0');~X[k].pg = *rec == 'p';
+sql: explorer drops color= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[k].ora = *rec == 'o', X[k].color = (char)(*a - '0');~X[k].ora = *rec == 'o';
 sql: explorer Enter does not close (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (key == 'h' || (key == KEY_ENTER && x->open)) x->open = 0;~else if (key == 'h') x->open = 0;
 sql: explorer is not redrawn when a read ends (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xpump(c), xshow();¶		return;~xpump(c);¶		return;
 sql: explorer keeps a line break in a name or the server's words (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*p == '\n' || *p == '\r') *p = ' ';~if (*p == '\r') *p = ' ';
