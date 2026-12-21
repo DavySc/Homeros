@@ -207,7 +207,7 @@ cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].
 make: a rerun calls the first run's callback~test TESTS=tools_cmake~~src/tools/make.c~!show(e, 0)) M.done = NULL, run();~!show(e, 0)) run();
 make: the callback called after a failed command~test TESTS=tools_cmake~~src/tools/make.c~	if (!n && M.done) M.done(M.e);~	if (M.done) M.done(M.e);
 term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
-cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'T' ? "test" : "type");~key == 'T' ? "test" : "configure");
+cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'n' ? "nearest" : "type");~key == 'n' ? "nearest" : "configure");
 cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" :~key == 't' ? "run" :
 make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;¶~
 make: a plain :make keeps the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
@@ -269,8 +269,8 @@ dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ ke
 dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
 dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" : "~"~FullyQualifiedName%s%s%s", "~"
 dotnet: a nested class after '.', not '+'~test TESTS=tools_cmake~~src/tools/cmake.c~!f.n ? "" : cl && k ? "+" : "."~!f.n ? "" : "."
-dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~at < v[i].a || at >= v[i].z~at < v[i].a || at > v[i].z
-dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~at < v[i].a || at >= v[i].z~at < v[i].line || at >= v[i].z
+dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].a || nline > v[i].z
+dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].line || nline >= v[i].z
 dotnet: test at the cursor reads another buffer's text~test TESTS=tools_cmake~~src/tools/cmake.c~ || strcmp(v[i].path, e->buf->full)) { meth = 0;~) { meth = 0;
 dotnet: a class's filter takes the classes beginning with its name~test TESTS=tools_cmake~~src/tools/cmake.c~f.s, meth ? "" : ".");~f.s, "");
 dotnet: a namespace's name only its last part~test TESTS=tools_cmake~~src/tools/cmake.c~w[j] == '_' || w[j] == '.' ||~w[j] == '_' ||
