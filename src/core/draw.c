@@ -365,6 +365,12 @@ static int hl_at(Editor *e, const Win *w, size_t l, size_t i, int mh, size_t *ms
 	return mh;
 }
 
+/* a line's 'hlsearch' matches, as hl_at() meets them: line_in()'s list
+   (it grows to the most matches a line had, then stays) */
+typedef struct { size_t a, z, h; } HlMatch;   /* no padding: the memo keys it */
+static HlMatch *hlm;
+static size_t hlmc;
+
 /* The window the user types in (curwin), in whichever frame is drawn: its
    Visual area, yank flash, cursor line and mode belong to it alone */
 static const Win *typing;
@@ -446,12 +452,18 @@ static unsigned char visual(Editor *e, Win *w, size_t l, size_t *from, size_t *t
    would draw as it did. */
 typedef struct {
 	size_t ls, le;                     /* where the line and the next start */
-	/* render-markdown's marks on the line (draw_md), if on */
+	/* from here to cs the memo keys as bytes (line_key) */
+	/* render-markdown's marks on the line (draw_md), if on; rm (see
+	   line_in) */
 	SyntaxMd md;
-	int on;
-	/* the Visual area or flash, visual()'s */
+	int on, rm;
+	/* the Visual area or flash, visual()'s; eol: its line-end cell may be
+	   inverted (block mode: only on the lines of the area's two ends) */
 	size_t from, to, xf, xt;
-	unsigned char area, flash, cl;
+	unsigned char area, flash, cl, eol;
+	/* the line that shows the diagnostics' virtual text */
+	int vt;
+	size_t nm;                         /* matches in hlm */
 	/* conceal (win_line(): conceallevel=2): spans drawn as one character
 	   or none, but not on the current window's cursor line unless
 	   'concealcursor' has the mode (Org's "n", Davy's choice: entities stay
@@ -459,6 +471,7 @@ typedef struct {
 	   the Visual area */
 	int cur;
 	size_t nc;
+	int nu;
 	Conceal cs[64];
 	/* the diagnostics' underline: [a, z) of those over the line
 	   (diag_span()).  Of those over a byte the one that starts last wins,
@@ -467,21 +480,24 @@ typedef struct {
 	   a newer mark before an older one at its position; measured: with
 	   more at one place its B-tree's order, not copied, see
 	   tests/test_core_diag.py).  Kept: the last 64 */
-	int nu;
 	struct { size_t a, z; unsigned char f; } us[64];
 } LineIn;
 
 /* rm: render-markdown draws the line (2), or only what its anti_conceal
    leaves on the cursor line, a code block's background (1;
    anti_conceal.ignore), or nothing (0; see draw_win) */
-static void line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
+static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 {
 	struct Syntax *syn = w->buf->syn;
 	const Text *t = w->buf->text;
-	memset(&in->md, 0, sizeof in->md);   /* padding too: the memo compares its bytes */
+	/* padding too: the memo compares these bytes */
+	memset(&in->md, 0, (size_t)((char *)in->cs - (char *)&in->md));
+	in->rm = rm;
 	in->on = rm && syntax_md(syn, t, l, &in->md);
 	in->area = visual(e, w, l, &in->from, &in->to, &in->xf, &in->xt);
 	in->flash = in->area && e->ks.yank.type;
+	in->eol = e->ks.visual != 22 || l == typing->line || l == e->ks.vline;
+	in->vt = l == (w->buf == typing->buf ? typing->line : w->line);
 	const char *cm = w->buf->concealcursor;
 	in->cur = w == typing && l == w->line;
 	int hide = !in->cur || (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));
@@ -490,7 +506,6 @@ static void line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	const LspDiag *dv = lsp_diags(w->buf->lsp, &nd);
 	/* (one past the last line is on it: diag_span()) */
 	size_t ls = in->ls = text_line_start(t, l), le = in->le = text_line_start(t, l + 1), lim = l + 1 < text_lines(t) ? le : (size_t)-1;
-	in->nu = 0;
 	/* the Lean abbreviation being typed (snip.c), VS Code's underline */
 	if (e->under.b == w->buf && e->under.a < le && e->under.z > ls)
 		in->us[in->nu].a = e->under.a, in->us[in->nu].z = e->under.z, in->us[in->nu++].f = FACE_MARKUP_UNDERLINE;
@@ -507,12 +522,43 @@ static void line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	   (low priority: it has no fg), not in the current window in Visual
 	   mode (win_line()); not under skipcol's "<<<" */
 	in->cl = l == w->line && w != e->pop && !(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;
+	/* the matches, at each character's first byte and the line's end,
+	   as draw_line meets them */
+	size_t ms = 0, mz = 0, i = 0, k;
+	int mh = keys_hl(e, w, l, 0, &ms, &mz);
+	if (!mh) return 0;
+	LineIt it;
+	const unsigned char *s;
+	lit_init(&it, w->buf, l);
+	do {
+		if (!(mh = hl_at(e, w, l, i, mh, &ms, &mz))) break;
+		if (in->nm && hlm[in->nm - 1].a == ms && hlm[in->nm - 1].z == mz) continue;
+		if (in->nm == hlmc) {
+			HlMatch *n = realloc(hlm, (hlmc ? 2 * hlmc : 64) * sizeof *n);
+			if (!n) return -1;
+			hlm = n, hlmc = hlmc ? 2 * hlmc : 64;
+		}
+		hlm[in->nm++] = (HlMatch){ ms, mz, (size_t)mh };
+	} while ((k = lit_next(&it, &s)) && ((i += k), 1));
+	return 0;
+}
+
+/* hl_at() over in's matches, from the *k-th on: the one that holds byte i
+   or comes after it, [*ms, *mz), and its keys_hl() answer; 0 when none */
+static int match_at(const LineIn *in, size_t i, size_t *k, size_t *ms, size_t *mz)
+{
+	while (*k < in->nm && (hlm[*k].z > hlm[*k].a ? i >= hlm[*k].z : i > hlm[*k].a)) ++*k;
+	if (*k == in->nm) return 0;
+	*ms = hlm[*k].a, *mz = hlm[*k].z;
+	return (int)hlm[*k].h;
 }
 
 /* Line l from window row r: in rows of the text width with wrap (the top
-   line from skipcol), else one row from leftcol, showing in (line_in()'s,
-   rm's).  Returns 1 if the line was drawn to its end. */
-static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const LineIn *in)
+   line from skipcol), else one row from leftcol, showing in (line_in()'s).
+   It reads nothing of the editor but in and w, so the memo's key (in, the
+   text, its colours and w's fields) holds all it draws from.  Returns 1 if
+   the line was drawn to its end. */
+static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 {
 	int nw = win_numw(w), tw = w->w - nw;
 	size_t skip = w->wrap ? (l == w->top ? w->skipcol : 0) : w->left;
@@ -538,9 +584,8 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const 
 	   :s's c-flag match but over the yank flash, an extmark: measured):
 	   the keys' matches [ms, mz) from col 0 on, an empty one over the
 	   character at ms; CurSearch for one that holds w's cursor (keys_hl's 2) */
-	int flash = in->flash;
-	size_t ms = 0, mz = 0;
-	int mh = keys_hl(e, w, l, 0, &ms, &mz);
+	int flash = in->flash, mh;
+	size_t mk = 0, ms = 0, mz = 0;
 	/* off counts the cells conceal freed on row orow, which a Tab gives
 	   back (fix_for_boguscols()) */
 	const Conceal *cs = in->cs;
@@ -579,7 +624,7 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const 
 		   cells of the character; a blank 'linebreak' widened, then blanks */
 		int gt = *s >= 0x80 && cw - hd == 3, lead = gt + hd, wide = *s >= 0x80 && cw - lead == 2,
 		    cn = *s != '\t' && *s >= 0x20 && *s < 0x7f ? 1 : cw - lead;
-		mh = hl_at(e, w, l, i, mh, &ms, &mz);
+		mh = match_at(in, i, &mk, &ms, &mz);
 		int im = mh && i >= ms;
 		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
 		while (ci < nc && i >= cs[ci].z) ci++;
@@ -648,7 +693,7 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const 
 		i += k;
 	}
 	/* and past the line's end (Insert mode's A): after its last cell */
-	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {
+	if (nc && in->cur && i == w->col && v >= skip) {
 		size_t d = v - skip;
 		int row = w->wrap ? r + (int)(d / (size_t)tw) : r;
 		w->frame->s.wcol = nw + (int)(w->wrap ? d % (size_t)tw : d) - (row == orow ? (int)off : 0);
@@ -660,13 +705,13 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const 
 	   start, where an area that starts earlier starts too. */
 	size_t vs = v > skip ? v : skip;
 	if (area == FACE_VISUAL && drawn == 1 && (v > skip ? from == v : from <= skip) && vs < to && (vs < xf || vs > xt)
-	    && (e->ks.visual != 22 || l == typing->line || l == e->ks.vline)) {
+	    && in->eol) {
 		Cell *z = eol_cell(g, w, r, vs - skip, tw, nw);
 		if (z) z->bg = FACE_VISUAL;
 	}
 	/* a match that takes the line break: the cell after the last
 	   character */
-	mh = hl_at(e, w, l, i, mh, &ms, &mz);
+	mh = match_at(in, i, &mk, &ms, &mz);
 	/* (one that takes the line break at the view's start when the line
 	   ends before it, as the Visual area; an empty one with wrap only
 	   where the end is in view, without wrap where 'leftcol' does not
@@ -681,13 +726,13 @@ static int draw_line(Editor *e, Grid *g, Win *w, size_t l, int r, int rm, const 
 	/* a code block's empty or short row: its background from the block's
 	   column (padding() pads it) */
 	if (a0 == (size_t)-1) a0 = v + md.mark - i;
-	if (rm == 1) md.head = md.list = md.task = 0, md.code = md.code == 2 ? 2 : 0;
+	if (in->rm == 1) md.head = md.list = md.task = 0, md.code = md.code == 2 ? 2 : 0;
 	if (on) draw_md(g, w, l, r, skip, cover, &md, a0, a1, b1, t0, cl);
 	/* the diagnostics' virtual text on the cursor line (CursorMoved
 	   renders it there; in another buffer's window, its cursor line) */
 	int lo, hi;
 	const LspDiag *dv = diags_on(w, l, &lo, &hi);
-	if (drawn == 1 && hi > lo && l == (w->buf == typing->buf ? typing->line : w->line)) {
+	if (drawn == 1 && hi > lo && in->vt) {
 		size_t d = vs - skip;
 		int row = w->wrap ? r + (int)(d / (size_t)tw) : r;
 		if (row < r + line_rows(w, l) && row < w->h) draw_vt(g, w, row, nw, (int)(w->wrap ? d % (size_t)tw : d) + 1, dv, lo, hi, cl);
@@ -792,16 +837,18 @@ static void draw_fold(Grid *g, Win *w, size_t a, size_t z, int lv, int r)
 /* The line memo (win_update()'s line validity, told by content rather
    than by Neovim's redraw_later() calls): a line drawn in a window last
    frame is copied, not drawn again, when everything it is drawn from is
-   byte for byte as it was then (line_key(): its text and colours, its
-   hlsearch matches, what line_in() works out, the window's width, number
-   column and options).  Keys are compared whole, never hashed, so no
+   byte for byte as it was then (line_key(): its text and colours, what
+   line_in() works out from the editor, and the window's width, number
+   column and options: draw_line() takes no Editor, so it reads nothing
+   else).  Keys are compared whole, never hashed, so no
    collision can show a stale line, and no other module has to say what
    it changed.  The number column is drawn afresh (relative numbers,
-   signs).  Always drawn: the cursor line, the line that shows the
-   diagnostics' virtual text, a top line cut by skipcol, a line cut at the
-   window's bottom or longer than 256 bytes, and one holding a cluster the
-   grid keeps by number (grid_frame() may empty that store).  Buffers grow
-   to the largest window, then stay for the editor's life. */
+   signs).  Always drawn: the line that shows the diagnostics' virtual
+   text (in the current window its cursor line), a top line cut by
+   skipcol, a line cut at the window's bottom, one with colours longer
+   than 256 bytes, and one holding a cluster the grid keeps by number
+   (grid_frame() may empty that store).  Buffers grow to the largest
+   window, then stay for the editor's life. */
 enum { MEMO_WINS = 16 };
 typedef struct { size_t at, n; int r, rows; } MemoLine;
 static struct Memo {
@@ -847,53 +894,37 @@ static int memo_put(struct Memo *m, const void *p, size_t n)
 
 static int memo_putz(struct Memo *m, size_t v) { return memo_put(m, &v, sizeof v); }
 
-/* line l's key, appended to this frame's keys: 0, or -1 out of memory */
-static int line_key(struct Memo *m, Editor *e, Win *w, size_t l, int rm, int rows, const LineIn *in)
+/* a line's key, appended to this frame's keys: 0, or -1 out of memory.
+   It holds what draw_line() reads: w's fields, in, the text and its
+   colours */
+static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 {
-	struct {
-		size_t left, vis[5];
-		int ww, nw, wrap, lbr, conceal, rm, rows, cur;
-	} h;
+	struct { size_t left; int ww, nw, wrap, lbr, rows; } h;
 	memset(&h, 0, sizeof h);   /* padding too: the keys are compared as bytes */
 	h.left = w->left;
-	h.ww = w->w, h.nw = win_numw(w), h.wrap = w->wrap, h.lbr = w->lbr, h.conceal = w->conceal;
-	h.rm = rm, h.rows = rows, h.cur = w == typing;
-	/* the Visual area, the yank flash and :s's c-flag match: where the
-	   cursor and the area's other end are (visual()'s inputs) */
-	if (e->ks.visual || e->ks.yank.type || e->ks.inc.type) {
-		size_t v[5] = { typing->line, typing->col, typing->want, e->ks.vline, e->ks.vcol };
-		memcpy(h.vis, v, sizeof v);
-	}
-	size_t ls = in->ls, le = in->le;
-	size_t f[8] = { in->from, in->to, in->xf, in->xt, in->area, in->flash, in->cl, (size_t)in->on };
-	if (memo_put(m, &h, sizeof h) || memo_put(m, f, sizeof f) || (in->on && memo_put(m, &in->md, sizeof in->md))
-	    || memo_putz(m, in->nc) || memo_putz(m, (size_t)in->nu)) return -1;
+	h.ww = w->w, h.nw = win_numw(w), h.wrap = w->wrap, h.lbr = w->lbr, h.rows = rows;
+	size_t ls = in->ls, n = in->le - ls;
+	if (memo_put(m, &h, sizeof h) || memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))
+	    || memo_put(m, hlm, in->nm * sizeof *hlm)) return -1;
 	for (size_t i = 0; i < in->nc; i++) {
-		size_t n = strlen(in->cs[i].s);
-		if (memo_putz(m, in->cs[i].a) || memo_putz(m, in->cs[i].z) || memo_putz(m, n) || memo_put(m, in->cs[i].s, n)) return -1;
+		size_t k = strlen(in->cs[i].s);
+		if (memo_putz(m, in->cs[i].a) || memo_putz(m, in->cs[i].z) || memo_putz(m, k) || memo_put(m, in->cs[i].s, k)) return -1;
 	}
 	for (int i = 0; i < in->nu; i++)
 		if (memo_putz(m, in->us[i].a - ls) || memo_putz(m, in->us[i].z - ls) || memo_putz(m, in->us[i].f)) return -1;
-	/* every match, as draw_line meets them (hl_at) */
-	size_t ms = 0, mz = 0, i = 0;
-	for (int mh = keys_hl(e, w, l, 0, &ms, &mz); mh; mh = keys_hl(e, w, l, i, &ms, &mz)) {
-		if (memo_putz(m, ms) || memo_putz(m, mz) || memo_putz(m, (size_t)mh)) return -1;
-		i = mz > ms ? mz : ms + 1;
-		if (i > le - ls + 1) break;
-	}
-	if (memo_putz(m, (size_t)-1) || memo_put(m, NULL, le - ls)) return -1;
-	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - (le - ls), le - ls);
+	if (memo_put(m, NULL, n)) return -1;
+	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);
 	/* and its colours, asked as draw_line asks for them (a line of up to
 	   its 256 bytes at once, the same call): a reparse, an injection
 	   found or a server's tokens change them without a key.  A longer
-	   line is always drawn: draw_line asks for its colours in pieces
-	   that start where its characters do, and only up to the window's
-	   edge */
-	if ((!w->buf->syn && !w->buf->faces) || le - 1 == ls) return 0;
-	if (le - 1 - ls > 256 || memo_put(m, NULL, le - 1 - ls)) return -1;
-	unsigned char *fc = m->k[1] + m->kn[1] - (le - 1 - ls);
-	if (w->buf->faces) w->buf->faces(w->buf, ls, le - 1, fc);
-	else syntax_faces(w->buf->syn, ls, le - 1, fc);
+	   line with colours is always drawn: draw_line asks for them in
+	   pieces that start where its characters do, and only up to the
+	   window's edge */
+	if ((!w->buf->syn && !w->buf->faces) || n == 1) return 0;
+	if (n - 1 > 256 || memo_put(m, NULL, n - 1)) return -1;
+	unsigned char *fc = m->k[1] + m->kn[1] - (n - 1);
+	if (w->buf->faces) w->buf->faces(w->buf, ls, ls + n - 1, fc);
+	else syntax_faces(w->buf->syn, ls, ls + n - 1, fc);
 	return 0;
 }
 
@@ -950,7 +981,7 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 	   buffer (anti_conceal).  Another buffer keeps what it drew while it was
 	   current: rendered unless its window is scrolled sideways. */
 	int cur = w->buf == typing->buf, rm = cur ? e->mode != MODE_INSERT && !e->ks.visual && !typing->left : !w->left;
-	size_t raw = cur ? typing->line : (size_t)-1, vt = cur ? typing->line : w->line;
+	size_t raw = cur ? typing->line : (size_t)-1;
 	/* a window past a terminal that shrank is drawn clipped, without the memo */
 	struct Memo *m = nomemo || w->y + w->h > g->rows || w->x + w->w > g->cols ? NULL : memo_of(w);
 	int j = 0;   /* the next of last frame's lines to look at */
@@ -965,10 +996,13 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 		}
 		int rows = line_rows(w, l), lrm = rm ? 1 + (l != raw) : 0;
 		LineIn in;
-		line_in(e, w, l, lrm, &in);
+		int got = !line_in(e, w, l, lrm, &in);
 		size_t at = m ? m->kn[1] : 0;
-		int keep = m && l != w->line && l != vt && !(w->wrap && l == w->top && w->skipcol) && r + rows <= w->h
-		           && (m->ln[1] < m->lc[1] || !memo_grow(m)) && !line_key(m, e, w, l, lrm, rows, &in);
+		/* never the line of the diagnostics' virtual text, which the key
+		   leaves out; in the current window it is the cursor line, whose
+		   cursor cell on a concealed line comes from w->col, left out too */
+		int keep = m && got && !in.vt && !(w->wrap && l == w->top && w->skipcol) && r + rows <= w->h
+		           && (m->ln[1] < m->lc[1] || !memo_grow(m)) && !line_key(m, w, rows, &in);
 		if (keep) {
 			size_t kn = m->kn[1] - at;
 			int k = j;
@@ -988,7 +1022,7 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 				continue;
 			}
 		} else if (m) m->kn[1] = at;
-		if (!draw_line(e, g, w, l, r, lrm, &in)) {
+		if (!draw_line(g, w, l, r, &in)) {
 			/* a double-width character the "@@@" starts in becomes '@' too
 			   (measured: four '@' after one) */
 			int c0 = w->w - 3 < 0 ? 0 : w->w - 3, y = w->y + w->h - 1, x = w->x + c0;
