@@ -2351,7 +2351,8 @@ static int xkeyed(Editor *e, int key)
 
 /* Ctrl-N in the explorer: SSMS's New Query, a new SQLQueryN.sql (unsaved,
    as SSMS's) on the server under the cursor and the database it is in, in
-   the window F8 came from (Davy 2026-12-21: "a key for new query") */
+   the window F8 came from, or a split beside it when that is the explorer
+   or results (Davy 2026-12-21: "a key for new query") */
 static void xquery_new(Editor *e)
 {
 	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1, s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 ? xup((size_t)i, 'd') : -1;
@@ -2360,7 +2361,7 @@ static void xquery_new(Editor *e)
 	if (s < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }
 	snprintf(nm, sizeof nm, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
 	for (int k = 1; snprintf(path, sizeof path, "SQLQuery%d.sql", k), core_buf_path(e, path) || !stat(path, &st); k++) ;
-	if ((core_win_goto(e, 'p', 1) && core_new(e, 1)) || core_edit_file(e, path, 0)) return;
+	if (((void)core_win_goto(e, 'p', 1), e->buf->nonumber && core_new(e, 1)) || core_edit_file(e, path, 0)) return;   /* beside the explorer, or results, left to show */
 	sql_connect(e, nm);
 }
 
