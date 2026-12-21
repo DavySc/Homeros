@@ -5,11 +5,15 @@
    driver mode:
      test_sql run [-p] [-t] [-q] [-c ROWS] < batch
    runs the batch on SQL Server (sa on 127.0.0.1:1433, SQL_SA_PASSWORD) or
-   with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD),
+   with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD), or
+   with -d on Db2 for i (SQL_DB2_HOST, SQL_DB2_USER, SQL_DB2_PASSWORD, with
+   SQL_DB2_SCHEMA as the default schema: the only one the tests touch),
    prints the reply (rows and messages in order) on stdout and the times on
    stderr: login, first row, total (ms), rows.  -t trusts the server's own
    certificate; -q prints no rows; -c ROWS pauses 300 ms after ROWS rows,
-   cancels, and reports how long the cancel took. */
+   cancels, and reports how long the cancel took; -k MS cancels MS ms
+   after the query went, rows or not (a statement the server is still
+   working on), and reports the same. */
 #include <fcntl.h>
 #include <string.h>
 #include <time.h>
@@ -32,6 +36,8 @@
 #endif
 
 static const char *pass;
+static double kill_at;   /* -k: when run() cancels (0: never) */
+static double kill_took;
 
 static double now(void)
 {
@@ -45,15 +51,21 @@ static int run(Db *d, int until, uint64_t stop)
 {
 	while (db_state(d) != until && db_state(d) != DB_DEAD && !(stop && db_rows(d) >= stop)) {
 		Net *k = db_kill(d);
+		double w = kill_at ? kill_at - now() : 0;   /* -k: the wait ends at the cancel's time */
+		if (w < 0) w = 0;
 #ifdef _WIN32   /* the sockets' events: every wake reads (net.h) */
 		HANDLE h[2] = {(HANDLE)(INT_PTR)db_net(d)->fd, k ? (HANDLE)(INT_PTR)k->fd : NULL};
-		if (WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, INFINITE) == WAIT_FAILED) return -1;
+		if (WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, kill_at ? (DWORD)w : INFINITE) == WAIT_FAILED) return -1;
 		int in = 1;
 #else
 		struct pollfd p[2] = {{db_net(d)->fd, (short)(POLLIN | (db_pending(d) ? POLLOUT : 0)), 0}, {k ? k->fd : -1, (short)(POLLIN | (k && k->snd.n ? POLLOUT : 0)), 0}};
-		if (poll(p, 2, -1) < 0) return -1;
+		if (poll(p, 2, kill_at ? (int)w : -1) < 0) return -1;
 		int in = p[0].revents & (POLLIN | POLLHUP | POLLERR);
 #endif
+		if (kill_at && now() >= kill_at) {   /* MS after the query went, rows come or not */
+			kill_at = 0, kill_took = now();
+			if (db_state(d) == DB_BUSY && db_cancel(d)) return -1;
+		}
 		if (db_io(d, in) < 0) return -1;
 	}
 	return db_state(d) == DB_DEAD ? -1 : 0;
@@ -61,6 +73,11 @@ static int run(Db *d, int until, uint64_t stop)
 
 static int login(Db *d, int pg, int trust)
 {
+	if (pg == DB_DB2) {   /* a shared IBM i: its host, user and the one schema the tests may touch */
+		const char *h = getenv("SQL_DB2_HOST"), *u = getenv("SQL_DB2_USER"), *s = getenv("SQL_DB2_SCHEMA");
+		if (!h || !u || !s || !*s) return fprintf(stderr, "test_sql: SQL_DB2_HOST, SQL_DB2_USER and SQL_DB2_SCHEMA are needed\n"), -1;
+		return db_open(d, DB_DB2, h, 9471, NULL, u, pass, s, trust) || run(d, DB_READY, 0);
+	}
 	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, NULL, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
 }
 
@@ -85,12 +102,15 @@ static int driver(int argc, char **argv)
 {
 	int pg = 0, trust = 0, quiet = 0;
 	uint64_t stop = 0;
+	double after = 0;
 	for (int a = 2; a < argc; a++)
-		if (!strcmp(argv[a], "-p")) pg = 1;
+		if (!strcmp(argv[a], "-p")) pg = DB_PG;
+		else if (!strcmp(argv[a], "-d")) pg = DB_DB2;
 		else if (!strcmp(argv[a], "-t")) trust = 1;
 		else if (!strcmp(argv[a], "-q")) quiet = 1;
 		else if (!strcmp(argv[a], "-c") && a + 1 < argc) stop = strtoull(argv[++a], NULL, 10);
-	if (pg) pass = getenv("SQL_PG_PASSWORD");
+		else if (!strcmp(argv[a], "-k") && a + 1 < argc) after = strtod(argv[++a], NULL);
+	if (pg) pass = getenv(pg == DB_DB2 ? "SQL_DB2_PASSWORD" : "SQL_PG_PASSWORD");
 #ifdef _WIN32   /* the oracles read the bytes the server sent */
 	_setmode(0, _O_BINARY), _setmode(1, _O_BINARY);
 #endif
@@ -99,7 +119,7 @@ static int driver(int argc, char **argv)
 	Db d;
 	double t0 = now(), t1, first = 0;
 	int r = !pass || login(&d, pg, trust);
-	if (!r && !(t1 = now(), r = db_query(&d, sql)))
+	if (!r && !(t1 = now(), kill_at = after ? t1 + after : 0, r = db_query(&d, sql)))
 		while (!r && db_state(&d) != DB_READY) {
 			db_out(&d)->n = 0;
 			r = run(&d, DB_READY, db_rows(&d) + 1);
@@ -115,6 +135,7 @@ static int driver(int argc, char **argv)
 				if (!quiet) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
 			}
 		}
+	if (kill_took) fprintf(stderr, "cancel %.2f\n", now() - kill_took);
 	if (r) fprintf(stderr, "test_sql: %s\n", pass ? db_net(&d)->err : "no password");
 	else fprintf(stderr, "login %.2f first_row %.2f total %.2f rows %llu\n", t1 - t0, first ? first - t1 : 0, now() - t1, (unsigned long long)db_rows(&d));
 	if (pass) db_close(&d);

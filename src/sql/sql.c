@@ -675,8 +675,8 @@ static int whole(Sess *s)
 /* The connections file's line for name, or with name "" the connection of
    the longest "dir" line holding path.  A line is
      name mssql|pg|db2 host[\INSTANCE][:port] user database [trust] [pass=...]
-   (db2: the dialect of its files, sql_dialect, Db2 for i running no
-   queries yet; user - : the Windows login, SQL Server's from Windows; database - :
+   (db2: Db2 for i's host server, port 9471 unless given, database the
+   default schema (- the user's own), a password always; user - : the Windows login, SQL Server's from Windows; database - :
    the server alone, its default database), and name/db is name's with
    database db.  With all, every connection's name goes there, each ended by
    a 0 (the picker's list), and o is not set
@@ -782,7 +782,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				char *h = a[2] + (a[2][0] == '['), *c = strrchr(h, a[2][0] == '[' ? ']' : ':');
 				if (a[2][0] == '[' && c) *c++ = 0, c = *c == ':' ? c : NULL;
 				const char *p = c ? c + 1 : NULL;
-				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : 1433;
+				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : o->db2 ? 9471 : 1433;
 				if (fp) fclose(fp);
 				if (port <= 0 || port > 65535 || (p && *p)) { core_msg(E, "sql: %s: the port in %s is not a number from 1 to 65535", a[0], a[2]); return -1; }
 				if (bs && (o->pg || !il)) { core_msg(E, o->pg ? "sql: %s: PostgreSQL has no named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
@@ -818,8 +818,9 @@ static void wake(void *ctx, int fd);
    error set (the caller closes d once it has read it: db_close clears it) */
 static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 {
-	if (c->db2) { d->pg = 0, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i runs no queries yet", c->name); return -1; }
-	int r = db_open(d, c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
+	/* Db2 for i: a user and a password always (its line's dialect is read without them) */
+	if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) { d->pg = 0, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i needs a user and pass=", c->name); return -1; }
+	int r = db_open(d, c->db2 ? DB_DB2 : c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
 	Net *n = db_net(d);
 	if (r || loop_watch(n->fd, fn, ctx)) {
 		if (!*n->err) snprintf(n->err, sizeof n->err, "sql: too many watches");
@@ -930,6 +931,7 @@ static void catwake(void *ctx, int fd)
 
 static void catread(const Spec *p)   /* a session on p logged in: its catalog read, unless read or reading */
 {
+	if (p->db2) return;   /* Db2 for i's catalog (QSYS2) comes with step 6 of the plan */
 	Cat *c = cat(p->name, 1);
 	if (!c || c->st > 0) return;
 	c->st = 1, c->pg = p->pg;
@@ -1183,7 +1185,8 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	if (idle(s, b)) return -1;
 	long bad = 0;
 	s->q.n = 0;
-	if (s->spec.pg) {   /* one batch; a plan's statements one by one, as EXPLAIN takes one */
+	if (plan && s->spec.db2) return core_msg(E, "sql: Db2 for i shows no query plans yet (SPC L turns the actual plan off)"), 0;
+	if (s->spec.pg || s->spec.db2) {   /* one batch (Db2's client splits it on ;); a plan's statements one by one, as EXPLAIN takes one */
 		size_t (*u)[2], nu = plan ? sqlfmt_units(b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
@@ -1199,7 +1202,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		return bad ? -1 : 0;
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
-	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
+	int p = s->spec.pg || s->spec.db2 ? 0 : params(s, b, a, z);   /* Postgres and Db2 have no @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
 	char t[4096];
 	int oom = 0;
@@ -1238,6 +1241,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	if (idle(s, b)) return -1;
 	int oom = 0;
 	char c;
+	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;
 	const char *x = s->spec.pg ? pg : ms;
 	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
 	else s->k = 1;

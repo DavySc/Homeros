@@ -599,3 +599,6 @@ sql: explorer a kept path opens every node made there later (test_sql_explore)~t
 sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
 sql: explorer the saved place kept once used (review 273 pass 4, F) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xhere.n = 0, xcur = xon()~xcur = xon()
 sql: explorer a child's path without its kind (pass 4, G) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j))~str_addf(&xp, "%s\x1f", xname(j))
+sql: Db2 for i's parameter read past its reply (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~		if (ll < 6 || ll > n - o) break;~		if (ll < 6) break;
+sql: Db2 for i's reply parsed before all of it came (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~		if (l->in.n - l->at < len) break;~		if (l->in.n - l->at < 20) break;
+sql: Db2 for i's rows of no bytes, as many as the count says (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~(int)nc != d->ncol || !nc || !size ||~(int)nc != d->ncol ||

@@ -140,6 +140,32 @@ int net_esc(Str *b, const char *s, size_t n)
 	return str_add(b, s + a, n - a);
 }
 
+unsigned long long net_be(const unsigned char *s, int n)
+{
+	unsigned long long v = 0;
+	while (n-- > 0) v = v << 8 | *s++;
+	return v;
+}
+
+int net_put(Str *b, unsigned long long v, int n)
+{
+	char s[8];
+	for (int i = 0; i < n; i++) s[i] = (char)(v >> 8 * (n - 1 - i));
+	return str_add(b, s, (size_t)n);
+}
+
+int net_u16(Str *b, const unsigned char *s, size_t n, int be, int raw)
+{
+	for (size_t i = 0; i + 1 < n; i += 2) {
+		unsigned u = be ? s[i] << 8 | s[i + 1] : s[i + 1] << 8 | s[i];
+		unsigned v = i + 3 < n ? (be ? s[i + 2] << 8 | s[i + 3] : s[i + 3] << 8 | s[i + 2]) : 0;
+		if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+		else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+		if (net_cp(b, u, raw)) return -1;
+	}
+	return 0;
+}
+
 size_t net_plain(char *s, size_t n)
 {
 	size_t w = 0;

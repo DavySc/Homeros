@@ -112,10 +112,10 @@ int main(void)
 	CHECK(!sql_connect(&e, "p") && sql_dialect(e.buf->text) == 'p');
 	found(nr[2], 0, 0);
 	CHECK(kept(nr[2]) == 0);
-	/* a Db2 for i connection runs nothing yet */
+	/* a Db2 for i connection is dialed with a user and a password only */
 	CHECK(!core_buf_goto(&e, nr[1]));
 	CHECK(sql_key(&e, KEY_F5) == 1);
-	CHECK(shown("Db2 for i runs no queries yet"));
+	CHECK(shown("Db2 for i needs a user and pass="));
 	/* :e! makes a new text: the dialect stays, with no status line between */
 	CHECK(!core_buf_goto(&e, nr[0]) && !core_edit_file(&e, NULL, 1) && sql_dialect(e.buf->text) == 'p');
 	/* a deleted buffer's dialect is no new buffer's, whatever its text's

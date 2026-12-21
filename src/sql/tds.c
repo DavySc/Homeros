@@ -48,17 +48,6 @@ static int send_msg(Tds *t, uint8_t type, const char *s, size_t n)
 	return net_flush(&t->net);
 }
 
-/* n bytes of UTF-16LE as text (net_cp's raw); a lone surrogate is U+FFFD */
-static int put_u16(Str *b, const uint8_t *s, size_t n, int raw)
-{
-	for (size_t i = 0; i + 1 < n; i += 2) {
-		unsigned u = (unsigned)le(s + i, 2), v = i + 3 < n ? (unsigned)le(s + i + 2, 2) : 0;
-		if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-		else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
-		if (net_cp(b, u, raw)) return -1;
-	}
-	return 0;
-}
 /* single-byte text, read as code page 1252, the code page of Davy's
    servers' collations.  The server does not convert: a varchar in another
    code page (Greek_CI_AS) shows wrong (PR 133's review, measured); UTF-8
@@ -197,7 +186,7 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 		return str_addf(b, "%08X-%04X-%04X-", (unsigned)le(s, 4), (unsigned)le(s + 4, 2), (unsigned)le(s + 6, 2))
 			|| str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
 	case BIGVARCHR: case BIGCHAR: case TEXT: return put_char(b, s, n);
-	case NVARCHAR: case NCHAR: case NTEXT: case XML: return put_u16(b, s, n, 0);
+	case NVARCHAR: case NCHAR: case NTEXT: case XML: return net_u16(b, s, n, 0, 0);
 	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return put_hex(b, s, n);
 	case SSVARIANT: {   /* base type, property bytes, properties, value */
 		uint8_t pb = s[1];
@@ -213,7 +202,7 @@ static void name(Cur *c, int wide, Str *out)   /* B_VARCHAR (wide 0) or US_VARCH
 {
 	size_t n = (size_t)num(c, wide ? 2 : 1) * 2;
 	const uint8_t *s = take(c, n);
-	if (s && out) put_u16(out, s, n, 0);
+	if (s && out) net_u16(out, s, n, 0, 0);
 }
 
 static int typeinfo(Cur *c, TdsCol *k)
@@ -355,7 +344,7 @@ static int token(Tds *t, Cur *c)
 			if (*pr.p) r |= str_add(&t->out, "Procedure ", 10), name(&pr, 0, &t->out), r |= str_add(&t->out, ", ", 2);
 			r |= str_addf(&t->out, "Line %u\n", line);
 		}
-		if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+		if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 		if (t->state == TDS_LOGIN && k == 0xAA)
 			snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
 		return 0;

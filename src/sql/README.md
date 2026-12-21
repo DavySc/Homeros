@@ -10,7 +10,8 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | `net.c` | one non-blocking connection: socket, TLS on OpenSSL memory buffers, certificate check; a value's text escaped for one cell |
 | `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, batches, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
 | `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none and the line says `trust`, as libpq's `sslmode=prefer`), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
-| `db.c` | one interface over both clients, for the editor and the tests |
+| `db2.c` | Db2 for i (the IBM i database host server, TLS on 9471): the SHA-1 password substitute, SQL naming with the line's schema as the default, prepare and fetch in blocks or execute, cancel on a second connection; values as the server's own VARCHAR shows them, character data in CCSID 37, 1140, 273, 1208, 1200 and 819 (`ccsid.inc`, recorded from an IBM i 7.5) |
+| `db.c` | one interface over the three clients, for the editor and the tests |
 | `run.c` | a script's batches, split on GO as sqlcmd 18 splits them (`GO n` too); the @variables a batch uses undeclared |
 | `sql.c` | the editor's side (`include/sql.h`): F5, Alt+Break and Ctrl-C, the results split, the connections file, `:Connect`, `:Declare`, the catalog for completion |
 
@@ -150,6 +151,13 @@ local   pg      localhost    davy  postgres
 dir ~/work/sql work
 dir ~/notes/db local
 ```
+
+A `db2` line is a Db2 for i (port 9471 unless given): its user and a
+`pass=` always, its database the default schema (`-`: the user's own), so
+unqualified names go nowhere else; a server that does not take the schema
+ends the connection. Its batch is cut on `;` outside strings, comments and
+BEGIN … END, a statement each request. Not yet: query plans, K, `gd`,
+completion and the explorer, which need its catalog (QSYS2).
 
 A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
 `host,port`, `host/db`) on the Windows login, alone unless a database
@@ -352,3 +360,10 @@ fails and says so.  For a local `make check`:
       -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
 
 The passwords are test servers' only; the clients never read one from a file.
+
+Db2 for i has no container. `./build/san/test_sql run -d` runs a batch on
+one, with `SQL_DB2_HOST`, `SQL_DB2_USER`, `SQL_DB2_PASSWORD` and
+`SQL_DB2_SCHEMA`, the one schema the batch may touch (`-t` trusts the
+server's certificate, `-k MS` cancels MS ms after the query went). CI has
+none: there `tests/fuzz_sql_db2.c` checks the reply parser, on replies
+recorded from a 7.5 with no name of the machine, its user or its jobs.
