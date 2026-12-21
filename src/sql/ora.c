@@ -191,7 +191,7 @@ static int login(Ora *o)
 	size_t pn = strlen(o->pass);
 	int new = o->vtype == 0x4815, kn = new ? 32 : 24, sn, n;
 	if (!new && o->vtype != 0xB152 && o->vtype != 0x1B25) return dead(o, "the server keeps this user's password in a form older than 11g's: set the password again");
-	if ((sn = unhex(salt, 64, o->vfr)) < 0 || (n = unhex(enc, 48, o->sess)) < (new ? 32 : 48) || n % 16) return dead(o, "a bad login challenge");
+	if ((sn = unhex(salt, 64, o->vfr)) < 0 || ((n = unhex(enc, 48, o->sess)) != 32 && n != 48)) return dead(o, "a bad login challenge");
 	/* the counts are the server's: a hostile one does not hold the editor (pg.c's limit) */
 	if (new && (o->vgen < 1 || o->vgen > 100000)) return dead(o, "a bad login challenge: PBKDF2 rounds");
 	if (new) {
@@ -474,7 +474,7 @@ static int describe(Ora *o, Rd *r, Str *t)
 		OraCol *c = o->col + i;
 		o->cell.n = 0;
 		c->type = (uint8_t)byte(r), raw(r, 2), c->scale = (uint8_t)byte(r);
-		if (!integer(r)) c->type = 0;   /* no size: a NULL literal, never sent */
+		if (!integer(r) && c->type != T_LONG && c->type != T_LONGRAW && c->type != T_UROWID) c->type = 0;   /* no size: a NULL literal, never sent */
 		if (c->scale > 9) c->scale = 0;
 		skip(r, 2), text(r, NULL), skip(r, 1), c->wide = integer(r) == 2000, byte(r), skip(r, o->field >= 8 ? 2 : 1), raw(r, 2);
 		int bad = text(r, &o->cell) < 0 || str_add(t, i ? "\t" : NET_HEAD, 1) || utf8(t, (uint8_t *)o->cell.s, o->cell.n, 0);
@@ -689,6 +689,10 @@ static int errors(Ora *o)
 	bad = bad || str_add(&p[np], "", 1) || (np && str_add(&p[0], "", 1))
 		|| str_addf(&q, "SELECT line || ' ' || position, text FROM all_errors WHERE type = '%s%s' AND name = '%s' AND owner = %s%s%s AND attribute = 'ERROR' ORDER BY sequence",
 			kinds[kind(s, n, o->src)], body ? " BODY" : "", p[np].s, np ? "'" : "", np ? p[0].s : "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')", np ? "'" : "");
+	if (sql_word(s, n, o->src, "TRIGGER")) {   /* its lines count from its body */
+		for (size_t w; i < n && !any(s, n, i, (const char *const[]){ "DECLARE", "BEGIN", "COMPOUND", NULL }); i = w > i ? w : i + 1) w = past(s, n, i);
+		o->src = i;
+	}
 	int r = bad ? -1 : ours(o, ERRORS, q.s);
 	str_free(&q), str_free(&p[0]), str_free(&p[1]);
 	return r;
@@ -928,7 +932,7 @@ int ora_io(Ora *o, int readable)
 {
 	if (net_flush(&o->net)) return dead(o, NULL);
 	if (!readable) return 0;
-	if (net_read(&o->net, &o->in)) return dead(o, NULL);
+	if (net_read(&o->net, &o->in)) return dead(o, o->state == ORA_TLS ? "the listener closed the connection at our TLS hello: name its TLS port, or trust on its line for a plain one" : NULL);
 	if (o->state != ORA_TLS) return ora_parse(o);
 	int r = net_shake(&o->net, o->in.s, o->in.n, &o->net.snd);
 	o->in.n = 0;

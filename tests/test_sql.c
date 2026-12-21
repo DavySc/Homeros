@@ -8,8 +8,8 @@
    with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD), or
    with -d on Db2 for i (SQL_DB2_HOST, SQL_DB2_USER, SQL_DB2_PASSWORD, with
    SQL_DB2_SCHEMA as the default schema: the only one the tests touch), or
-   with -o on Oracle (system on 127.0.0.1:1521, service SQL_ORA_SERVICE or
-   FREEPDB1, SQL_ORA_PASSWORD),
+   with -o on Oracle (SQL_ORA_USER or system on 127.0.0.1, SQL_ORA_PORT or 1521,
+   service SQL_ORA_SERVICE or FREEPDB1, SQL_ORA_PASSWORD),
    prints the reply (rows and messages in order) on stdout and the times on
    stderr: login, first row, total (ms), rows.  -t trusts the server's own
    certificate; -q prints no rows; -c ROWS pauses 300 ms after ROWS rows,
@@ -81,8 +81,8 @@ static int login(Db *d, int pg, int trust)
 		return db_open(d, DB_DB2, h, 9471, NULL, u, pass, s, trust) || run(d, DB_READY, 0);
 	}
 	if (pg == DB_ORA) {
-		const char *s = getenv("SQL_ORA_SERVICE"), *p = getenv("SQL_ORA_PORT");
-		return db_open(d, DB_ORA, "127.0.0.1", p ? atoi(p) : 1521, NULL, "system", pass, s ? s : "FREEPDB1", trust) || run(d, DB_READY, 0);
+		const char *s = getenv("SQL_ORA_SERVICE"), *p = getenv("SQL_ORA_PORT"), *u = getenv("SQL_ORA_USER");
+		return db_open(d, DB_ORA, "127.0.0.1", p ? atoi(p) : 1521, NULL, u ? u : "system", pass, s ? s : "FREEPDB1", trust) || run(d, DB_READY, 0);
 	}
 	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, NULL, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
 }
