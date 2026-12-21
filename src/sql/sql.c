@@ -1370,6 +1370,7 @@ static int f5(Editor *e, Sess *s, int plan)
 
 static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
 static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void);
+static void xcompare(Editor *e);
 static long xat(int id);
 static void xask(size_t i, int keyed), xshow(void);
 
@@ -1381,6 +1382,7 @@ int sql_key(Editor *e, int key)
 		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);
 		return xtoggle(e), 1;
 	}
+	if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual) return E = e, xcompare(e), 1;
 	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {
 		E = e;
 		if (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER) return xkeyed(e, key);
@@ -2345,6 +2347,30 @@ static int xkeyed(Editor *e, int key)
 	}
 	xshow();
 	return 1;
+}
+
+/* F5 on a selection in the explorer: the query in the window F8 came from
+   compared (:Compare) on the servers and databases the selected lines are
+   on, each once (Davy 2026-12-21: "Starting a compare from the explorer") */
+static void xcompare(Editor *e)
+{
+	size_t a, z;
+	char nm[NAME + 1];
+	Str v = { 0 };
+	size_t last = 0;   /* the last name's start: a node's lines are together, so one name comes once */
+	core_visual(e, &a, &z);
+	keys_feed(e, KEY_ESC, 0);
+	for (size_t l = text_line_of(e->buf->text, a), lz = text_line_of(e->buf->text, z ? z - 1 : 0); l <= lz && l < nxl; l++) {
+		long i = xat(xl[l]), s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 ? xup((size_t)i, 'd') : -1;
+		if (s < 0) continue;
+		size_t n = (size_t)snprintf(nm, sizeof nm, " %s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
+		if (v.n - last == n && !memcmp(v.s + last, nm, n)) continue;
+		if (last = v.n, str_add(&v, nm, n)) { core_msg(e, "sql: out of memory"); str_free(&v); return; }
+	}
+	if (str_add(&v, "", 1)) core_msg(e, "sql: out of memory");
+	else if (core_win_goto(e, 'p', 1)) core_msg(e, "sql: F5 in the explorer compares the query of the window F8 came from: there is none");
+	else sql_compare(e, v.s + (v.n > 1));
+	str_free(&v);
 }
 
 /* Ctrl-C in the explorer: every read under way ends, its nodes failed */

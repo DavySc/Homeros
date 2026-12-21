@@ -599,3 +599,10 @@ sql: explorer a kept path opens every node made there later (test_sql_explore)~t
 sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
 sql: explorer the saved place kept once used (review 273 pass 4, F) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xhere.n = 0, xcur = xon()~xcur = xon()
 sql: explorer a child's path without its kind (pass 4, G) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j))~str_addf(&xp, "%s\x1f", xname(j))
+sql: explorer F5 on a selection not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual)~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && !e->ks.visual)
+sql: explorer compare keeps Visual mode (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	core_visual(e, &a, &z);¶	keys_feed(e, KEY_ESC, 0);~	core_visual(e, &a, &z);
+sql: explorer compare leaves out the last line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~l <= lz && l < nxl; l++)~l < lz && l < nxl; l++)
+sql: explorer compare drops the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~s >= 0 ? xup((size_t)i, 'd') : -1;¶		if (s < 0) continue;~-1;¶		if (s < 0) continue;
+sql: explorer compare names a database twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (v.n - last == n && !memcmp~if (0 && v.n - last == n && !memcmp
+sql: explorer compare runs in the explorer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	else if (core_win_goto(e, 'p', 1)) core_msg~	else if (0) core_msg
+sql: explorer compare on a heading names nothing right (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0) s = 0;¶		size_t n

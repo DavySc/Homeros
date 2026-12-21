@@ -301,6 +301,22 @@ int main(void)
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
 
+	/* F5 on a selection: the query of the window F8 came from compared on
+	   the servers and databases selected, each once; a heading names none */
+	CHECK(to(query) && (typed("iselect db_name() as d\x1b"), to(e.wins)) && onin("red ", "    \xe2\x96\xbe z]x") && (typed("V"), onin("red ", "    \xe2\x96\xbe zexp")));
+	int nw = 0;
+	for (Win *w = e.wins; w; w = w->next) nw -= w->buf->nonumber && w->buf != xb;
+	CHECK(key(KEY_F5) == 1 && !e.ks.visual);
+	for (int i = 0; i < 3000 && !(strstr(f, "z]x") && strstr(f, "zexp\n")); i++) {
+		loop_once(10), *f = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[strlen(f) + text_read(w->buf->text, 0, f + strlen(f), sizeof f - strlen(f) - 1)] = 0;
+	}
+	CHECK(strstr(f, "1 \xe2\x94\x82 z]x\n") && strstr(f, "1 \xe2\x94\x82 zexp\n") && e.buf == query->buf);
+	for (Win *w = e.wins; w; w = w->next) nw += w->buf->nonumber && w->buf != xb;
+	CHECK(nw == 2 && !sql_disconnect(&e));   /* one window a database */
+	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb);   /* the comparison's windows gone: run() reads the windows' results */
+	CHECK(to(e.wins) && on("Production") && (typed("Vj"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));
+
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
