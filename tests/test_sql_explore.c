@@ -324,7 +324,6 @@ int main(void)
 	   them: closing the explorer then lands there, unless F8 goes back */
 	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
 
-	for (Win *w = e.wins; w; w = w->next) fprintf(stderr, "WIN %s%s y=%d x=%d\n", w->buf->path ? w->buf->path : "(none)", w == query ? " QUERY" : "", w->y, w->x);
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
