@@ -153,12 +153,7 @@ static int aes(uint8_t *out, const uint8_t *key, int kn, const uint8_t *in, int 
 	EVP_CIPHER_CTX_free(c);
 	return r ? 0 : -1;
 }
-/* hex both ways: n bytes of s as capitals (o holds 2n + 1); the bytes of s into o, -1 unless they are 1 to max */
-static void hex(char *o, const uint8_t *s, size_t n)
-{
-	*o = 0;
-	for (size_t i = 0; i < n; i++) o += sprintf(o, "%02X", s[i]);
-}
+/* the bytes of the hex s into o, -1 unless they are 1 to max */
 static int unhex(uint8_t *o, int max, const char *s)
 {
 	long n = 0;
@@ -204,7 +199,7 @@ static int login(Ora *o)
 		memset(h + 20, 0, 4);
 	}
 	if (aes(a, h, kn, enc, n, 0) || RAND_bytes(z, n) != 1 || aes(enc, h, kn, z, n, 1)) return dead(o, "the login's session key");
-	hex(xs, enc, (size_t)n);
+	OPENSSL_buf2hexstr_ex(xs, sizeof xs, NULL, enc, n, 0);
 	if (n == 48) {   /* 11g's: MD5 of the two halves, xored */
 		for (int i = 0; i < 24; i++) x[i] = a[16 + i] ^ z[16 + i];
 		if (!EVP_Digest(x, 16, y, NULL, EVP_md5(), NULL) || !EVP_Digest(x + 16, 8, y + 16, NULL, EVP_md5(), NULL)) return dead(o, "MD5");
@@ -212,7 +207,7 @@ static int login(Ora *o)
 	} else {
 		xs[64] = 0;
 		memcpy(x, z, (size_t)kn), memcpy(x + kn, a, (size_t)kn);
-		hex(t, x, 2 * (size_t)kn);
+		OPENSSL_buf2hexstr_ex(t, sizeof t, NULL, x, 2 * kn, 0);
 		if ((sn = unhex(csk, sizeof csk, o->csk)) < 0 || o->sder < 1 || o->sder > 100000
 			|| !PKCS5_PBKDF2_HMAC(t, 4 * kn, csk, sn, (int)o->sder, EVP_sha512(), kn, o->key)) return dead(o, "a bad login challenge: the session key's salt");
 	}
@@ -221,8 +216,8 @@ static int login(Ora *o)
 	int m = 16 + (int)pn, pad = 16 - m % 16;
 	memcpy(pin + 16, o->pass, pn), memset(pin + m, pad, (size_t)pad);
 	int bad = RAND_bytes(pin, 16) != 1 || aes(pout, o->key, kn, pin, m + pad, 1);
-	hex(pw, pout, (size_t)(m + pad));
-	if (new) bad = bad || RAND_bytes(x, 16) != 1, memcpy(x + 16, pk, 64), bad = bad || aes(y, o->key, kn, x, 80, 1), hex(sp, y, 80);
+	OPENSSL_buf2hexstr_ex(pw, sizeof pw, NULL, pout, m + pad, 0);
+	if (new) bad = bad || RAND_bytes(x, 16) != 1, memcpy(x + 16, pk, 64), bad = bad || aes(y, o->key, kn, x, 80, 1), OPENSSL_buf2hexstr_ex(sp, sizeof sp, NULL, y, 80, 0);
 	Str b = {0};
 	bad = bad || user(o, &b, 115, new ? 6 : 5) || pair(&b, "AUTH_SESSKEY", xs, 1) || (new && pair(&b, "AUTH_PBKDF2_SPEEDY_KEY", sp, 0)) || pair(&b, "AUTH_PASSWORD", pw, 0)
 		|| pair(&b, "SESSION_CLIENT_CHARSET", "873", 0) || pair(&b, "SESSION_CLIENT_DRIVER_NAME", "homeros", 0) || pair(&b, "SESSION_CLIENT_VERSION", "318767104", 0);
@@ -396,7 +391,7 @@ static int date(Str *b, const uint8_t *s, size_t n, int scale)
 {
 	int zone = n >= 13, off = zone && !(s[11] & 0x80) ? (s[11] - 20) * 60 + s[12] - 60 : 0;
 	int y = (s[0] - 100) * 100 + s[1] - 100, m = s[2], d = s[3], t = (s[4] - 1) * 60 + s[5] - 1 + off;
-	if (off) date_civil(date_days(y, m, d) + date_fdiv(t, 1440), &y, &m, &d), t = (t + 2880) % 1440;
+	if (off) date_civil(date_days(y, m, d) + date_fdiv(t, 1440), &y, &m, &d), y = y ? y : off < 0 ? -1 : 1, t = (t + 2880) % 1440;   /* Oracle has no year 0 */
 	int bad = str_addf(b, "%s%04d-%02d-%02d %02d:%02d:%02d", y < 0 ? "-" : "", abs(y), m, d, t / 60, t % 60, s[6] - 1);
 	if (scale) bad = bad || str_addf(b, ".%09lu", (unsigned long)(n >= 11 ? net_be(s + 7, 4) : 0)) || (b->n -= (size_t)(9 - scale), 0);
 	return bad || (zone && str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', abs(off) / 60, abs(off) % 60)) ? -1 : 0;
@@ -466,7 +461,7 @@ static int describe(Ora *o, Rd *r, Str *t)
 	long long n = integer(r);
 	if (r->stop) return 0;
 	if (n < 1 || n > MAXCOL) return dead(o, "bad column count");
-	free(o->col), free(o->end), free(o->was);
+	free(o->col), free(o->end), free(o->was), o->nsent = 0;   /* the bits were for the columns before */
 	o->col = calloc((size_t)n, sizeof *o->col), o->end = calloc((size_t)n, sizeof *o->end), o->was = calloc((size_t)n, sizeof *o->was);
 	if (!o->col || !o->end || !o->was) return dead(o, "out of memory");
 	byte(r);
@@ -509,7 +504,7 @@ static int value(Ora *o, Rd *r, const OraCol *c, int dry)
 		return b && (net_put(b, 1, 1) || net_put(b, a, 4) || net_put(b, f, 2) || net_put(b, h, 4) || net_put(b, l, 2)) ? -1 : 1;
 	}
 	case T_UROWID: return data(r, NULL) ? data(r, b) : 0;   /* its length first */
-	case T_LONG: case T_LONGRAW: k = data(r, b), skip(r, 2); return k;   /* an indicator and return code */
+	case T_LONG: case T_LONGRAW: k = data(r, b), skip(r, 2); return k;   /* an indicator and return code: a NULL's for an empty LOB too */
 	}
 	return data(r, b);
 }
@@ -726,6 +721,7 @@ static int ended(Ora *o)
 	}
 	if (o->own) return next(o);
 	if (!o->quiet && (str_add(&o->out, NET_END, 2) || (o->dml && !failed && str_addf(&o->out, "(%llu row%s affected)\n", (unsigned long long)o->count, o->count == 1 ? "" : "s")))) return -1;
+	if (on && warned && str_addz(&o->out, NET_ERR "Warning: compiled with errors" NET_ERR "\n")) return -1;
 	if (on && warned && o->src) return errors(o);
 	return on && o->plsql ? ours(o, OUTPUT, lines) : next(o);
 }
@@ -775,10 +771,12 @@ static int infos(Ora *o, Rd *r)
 	return bad ? -1 : 0;
 }
 
-/* which columns the next row has: a bit each in p[0, n) */
-static int columns(Ora *o, const uint8_t *p, size_t n)
+/* which columns the next row has: a bit each in n bytes */
+static int columns(Ora *o, Rd *r, size_t n)
 {
-	uint8_t *q = p && n * 8 >= (size_t)o->ncol ? realloc(o->sent, n) : NULL;
+	if (!n || n * 8 < (size_t)o->ncol) r->stop = 2;
+	const uint8_t *p = raw(r, n);
+	uint8_t *q = p ? realloc(o->sent, n) : NULL;
 	if (q) memcpy(o->sent = q, p, n), o->nsent = n;
 	return p && !q;
 }
@@ -807,11 +805,11 @@ static int message(Ora *o)
 	case 4: bad = error(o, &r, &t); break;
 	case 6:   /* a row header */
 		byte(&r), skip(&r, 4);
-		if ((n = (size_t)integer(&r))) byte(&r), bad = columns(o, raw(&r, n), n);
+		if ((n = (size_t)integer(&r))) byte(&r), bad = columns(o, &r, n);
 		text(&r, NULL);
 		break;
 	case 7:
-		if (o->step != S_ROWS) { r.stop = 2; break; }
+		if (o->step != S_ROWS || !o->ncol) { r.stop = 2; break; }
 		if (o->dry) d = r, bad = row(o, &d, 1), r.stop = d.stop;
 		if (!r.stop && !bad) bad = row(o, &r, 0);
 		o->dry = r.stop == 1;
@@ -832,7 +830,7 @@ static int message(Ora *o)
 	case 16:
 		if (!(bad = describe(o, &r, &t)) && !r.stop && !o->own) bad = o->odd < 2 && !o->quiet && str_add(&o->out, t.s, t.n), o->sets += o->odd < 2;
 		break;
-	case 21: integer(&r), n = (size_t)(o->ncol + 7) / 8, bad = columns(o, raw(&r, n), n); break;
+	case 21: integer(&r), bad = columns(o, &r, (size_t)(o->ncol + 7) / 8); break;
 	case 23: aside(&r); break;
 	default: if (!r.stop) r.stop = 2;
 	}

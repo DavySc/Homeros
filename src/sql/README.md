@@ -169,7 +169,8 @@ certificate. Without `trust` it is TLS with a certificate the system
 trusts, and a listener without TLS is refused. The run is cut as SQL*Plus
 cuts it: a statement ends at `;`, a PL/SQL block or a CREATE of one at a
 line of only `/`; a `/` after a `;` runs nothing again. What a block prints
-(DBMS_OUTPUT) comes after it; a CREATE that compiles with errors shows
+(DBMS_OUTPUT) comes after it, what a trigger prints after the next block; a
+statement that compiles with errors says so, a CREATE of PL/SQL shows
 them, and Enter on an error's `(at character n)` goes there. Nothing is
 committed until COMMIT, as in SQL*Plus and SQL Developer, so the first
 INSERT shows `TRAN` and `:Disconnect` and `:q` refuse until it ends; a DDL
@@ -191,7 +192,9 @@ Not yet: query plans (SPC l says so), `@`-scripts and SQL*Plus's own
 commands (SET, SPOOL), bind variables, the wallet and Kerberos, native
 network encryption (a server that insists on it is told so), a listener
 that redirects (RAC's SCAN), implicit results. A time zone given by a
-region's name shows in UTC. A cancel ends a query in 1 to 2 ms, a PL/SQL
+region's name shows in UTC. An empty LOB shows as NULL (the server sends the same
+for both), and a time with an offset around the end of February is a day
+off in a century's year before 1582 (Oracle has a 29 February 1500). A cancel ends a query in 1 to 2 ms, a PL/SQL
 loop in about a second, and not a `DBMS_SESSION.SLEEP`, which the server
 finishes first (python-oracledb's the same: **measured**). An Oracle buffer
 is neither formatted nor linted: Bombus has no Oracle dialect.

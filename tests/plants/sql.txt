@@ -636,7 +636,25 @@ sql: Oracle: the explorer's Oracle below a server read as SQL Server (test_sql_e
 sql: Oracle: a reply read past its end (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~if (!r->stop && r->n - r->i < n) r->stop = 1;~if (!r->stop && r->n < n) r->stop = 1;
 sql: Oracle: an error cut short taken as whole (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~if (r.stop) return 0;¶	o->at += r.i;~if (r.stop && k != 4) return 0;¶	o->at += r.i;
 sql: Oracle: a value shorter than its type (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n < least[c->type]~n < 1
-sql: Oracle: the columns' bits fewer than the columns (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n * 8 >= (size_t)o->ncol ?~1 ?
+sql: Oracle: the columns' bits fewer than the columns (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~!n || n * 8 < (size_t)o->ncol~!n
+sql: Oracle: bits before any column (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~!n || n * 8 < (size_t)o->ncol~n * 8 < (size_t)o->ncol
+sql: Oracle: the last result's bits kept for the next (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~free(o->was), o->nsent = 0;~free(o->was);
+sql: Oracle: a row before any describe (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~o->step != S_ROWS || !o->ncol~o->step != S_ROWS
+sql: Oracle: a compile that fails outside CREATE says nothing (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && str_addz~if (0 && warned && str_addz
+sql: Oracle: a login without the server's proof (test_sql)~test TESTS=sql~~src/sql/ora.c~if (!o->proved) return dead~if (0) return dead
+sql: Oracle: any proof of the server's taken (test_sql)~test TESTS=sql~~src/sql/ora.c~ || memcmp(d + 16, "SERVER_TO_CLIENT", 16)) return dead~) return dead
+sql: Oracle: 11g's verifier not padded (test_sql)~test TESTS=sql~~src/sql/ora.c~memset(h + 20, 0, 4)~memset(h + 20, 1, 4)
+sql: Oracle: a year 0 (test_sql)~test TESTS=sql~~src/sql/ora.c~, y = y ? y : off < 0 ? -1 : 1, t =~, t =
+sql: Oracle: 253 to 255 bytes in the short form (test_sql)~test TESTS=sql~~src/sql/ora.c~if (n <= 252) return~if (n <= 255) return
+sql: Oracle: a package body's errors asked as the package's (test_sql)~test TESTS=sql~~src/sql/ora.c~body ? " BODY" : ""~""
+sql: Oracle: rows affected after a failed statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(o->dml && !failed && str_addf~(o->dml && str_addf
+sql: Oracle: a request's second packet not sent (test_sql)~test TESTS=sql~~src/sql/ora.c~} while (!bad && at < b->n);~} while (0);
+sql: Oracle: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
+sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = past~if (0) i = past
+sql: Oracle: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
+sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && place~(at > 0 && place
+sql: Oracle: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad = call(o, &b, 17, 105) || net_put(&b, 1, 1) || num(&b, 1) || num(&b, o->cursor), ~if (!def) 
+sql: Oracle: no output after CALL (test_sql)~test TESTS=sql~~src/sql/ora.c~"BEGIN", "DECLARE", "CALL", NULL~"BEGIN", "DECLARE", NULL
 sql: Db2 for i's row size not bounded, so the check wraps (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~!size || size > b.n ||~!size ||
 sql: an empty Db2 for i statement ends the batch (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);~
 sql: Db2 for i's bytes that are no UTF-8 reach the layout as marks (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (net_cp(o, uni_cp(s, n, i), raw)) return -1;~if (str_add(o, (const char *)s + i, uni_len(s, n, i))) return -1;

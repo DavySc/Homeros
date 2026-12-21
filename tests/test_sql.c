@@ -37,6 +37,7 @@
 #include <signal.h>
 #endif
 
+#define WARN "Warning: compiled with errors\n"   /* Oracle's flag in a reply */
 static const char *pass;
 static double kill_at;   /* -k: when run() cancels (0: never) */
 static double kill_took;
@@ -441,6 +442,46 @@ static void oracle(const char *py, const char *argv0)
 	CHECK(!system(cmd));
 }
 
+#ifndef _WIN32
+/* a login to Oracle through a relay that changes the byte at `at` from the
+   first of AUTH_SVR_RESPONSE, the server's proof (0: its name; 22: its
+   value's third digit): why it was refused, in err */
+static void relayed(int at, char *err, size_t n)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, to = a;
+	socklen_t al = sizeof a;
+	int l = socket(AF_INET, SOCK_STREAM, 0);
+	CHECK(l >= 0 && !bind(l, (struct sockaddr *)&a, al) && !getsockname(l, (struct sockaddr *)&a, &al) && !listen(l, 1));
+	pid_t parent = getpid(), pid = fork();
+	if (!pid) {
+		static char b[65536];
+		to.sin_port = htons(1521);
+		int s = socket(AF_INET, SOCK_STREAM, 0), c = accept(l, NULL, NULL);
+		if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != parent || connect(s, (struct sockaddr *)&to, sizeof to)) _exit(1);
+		for (;;) {
+			struct pollfd p[2] = {{s, POLLIN, 0}, {c, POLLIN, 0}};
+			poll(p, 2, -1);
+			int i = !p[0].revents;
+			long k = read(p[i].fd, b, sizeof b - 1);
+			if (k <= 0) _exit(0);
+			for (long j = 0; !i && j + 22 < k; j++)
+				if (!memcmp(b + j, "AUTH_SVR_RESPONSE", 17)) b[j + at] = b[j + at] == '0' ? '1' : '0';
+			if (write(p[!i].fd, b, (size_t)k) != k) _exit(0);
+		}
+	}
+	Db d;
+	CHECK(pid > 0 && (db_open(&d, DB_ORA, "127.0.0.1", ntohs(a.sin_port), NULL, "system", pass, "FREEPDB1", 1) || run(&d, DB_READY, 0)));
+	snprintf(err, n, "%s", db_net(&d)->err);
+	db_close(&d), browser_down(pid), close(l);
+}
+#endif
+
+static int cursors(Db *d)   /* open in the session on the server */
+{
+	CHECK(!batch(d, "select a.value from v$mystat a join v$statname b using (statistic#) where b.name = 'opened cursors current'", 0));
+	return atoi(strstr(db_out(d)->s, NET_ROW) + strlen(NET_ROW));
+}
+
 /* Oracle: its replies' text, a run cut into statements, blocks and their
    output, compile errors, places, cancels, transactions, refusals */
 static int oracle_db(const char *argv0)
@@ -460,10 +501,22 @@ static int oracle_db(const char *argv0)
 	/* a CREATE's errors at their places in the run, a trigger's lines
 	   counted from its body; a block's own at its first line */
 	CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop procedure hora_p",
-		"A\né\nPLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+		"A\né\n" WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
 	CHECK(is(&d, "create table hora_t (a number, l long);\ncreate or replace trigger \"hora t\" before insert on hora_t\nfor each row begin\n  hnope; end;\n/\n",
-		"PLS-00201: identifier 'HNOPE' must be declared (at character 121)\nPL/SQL: Statement ignored (at character 121)\n"));
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 121)\nPL/SQL: Statement ignored (at character 121)\n"));
 	CHECK(is(&d, "drop trigger \"hora t\"; begin\n  hnope; end;", "ORA-06550: line 2, column 3: (at character 32)\nPLS-00201: identifier 'HNOPE' must be declared\nORA-06550: line 2, column 3:\nPL/SQL: Statement ignored\n"));
+	/* a package's body, a schema, IF NOT EXISTS; one compiled again and a
+	   view, whose errors the reply only flags */
+	CHECK(is(&d, "create or replace package hora_k is procedure p; end;\n/\ncreate or replace package body hora_k is procedure p is begin hnope; end; end;\n/\ndrop package hora_k",
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 119)\nPL/SQL: Statement ignored (at character 119)\n"));
+	CHECK(is(&d, "alter session set current_schema = outln;\ncreate or replace procedure system.hora_p is begin hnope; end;\n/\nalter session set current_schema = system",
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 94)\nPL/SQL: Statement ignored (at character 94)\n"));
+	CHECK(is(&d, "drop procedure hora_p;\ncreate procedure if not exists hora_p is begin hnope; end;\n/\n", WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+	CHECK(raw(&d, "alter procedure hora_p compile; drop procedure hora_p", NET_END NET_ERR "Warning: compiled with errors" NET_ERR "\n" NET_END));
+	CHECK(is(&d, "create or replace force view hora_v as select nope from nosuch; drop view hora_v", WARN));
+	/* CALL's output; no count after a failure; no place in a query asked again */
+	CHECK(is(&d, "call dbms_output.put_line('called')", "called\n") && !batch(&d, "insert into hora_t values ('x', 1)", 0) && strstr(db_out(&d)->s, "ORA-01722") && !strstr(db_out(&d)->s, "affected"));
+	CHECK(is(&d, "select json('{}') j, 1/0 x from dual", "J\tX\nORA-01476: divisor is equal to zero\n"));
 	/* rows changed, and a transaction as the server says */
 	CHECK(!db_txn(&d) && is(&d, "insert into hora_t values (1, 'long'); insert into hora_t select 2, null from dual connect by level < 3", "(1 row affected)\n(2 rows affected)\n") && db_txn(&d));
 	CHECK(is(&d, "select * from hora_t order by a; rollback", "A\tL\n1\tlong\n2\tNULL\n2\tNULL\n") && !db_txn(&d));
@@ -473,6 +526,20 @@ static int oracle_db(const char *argv0)
 	CHECK(!batch(&d, "select 'same' s, mod(level, 2) m, rpad('y', 4000, 'y') y from dual connect by level < 2501", 0) && db_out(&d)->n > 2500 * 4007 && !memcmp(db_out(&d)->s + db_out(&d)->n - 4008 - strlen(NET_ROW NET_END), NET_ROW "same\t0\tyyy", 10));
 	/* what has no text of its own: the server's */
 	CHECK(is(&d, "select json('{\"a\":1}') j, xmltype('<a>1</a>') x, sys.odcinumberlist(3) o, 1 n from dual", "J\tX\tO\tN\n{\"a\":1}\t<a>1</a>\t<object><ODCINUMBERLIST><NUMBER>3</NUMBER></ODCINUMBERLIST></object>\t1\n"));
+	CHECK(is(&d, "select xmltype('<a>1</a>') x from dual; select sys.odcinumberlist(3) o from dual", "X\n<a>1</a>\nO\n<object><ODCINUMBERLIST><NUMBER>3</NUMBER></ODCINUMBERLIST></object>\n"));
+	/* a zone's offset over the years -1 and 1, and a region, shown in UTC */
+	CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at time zone '-05:00' b, timestamp '2026-07-01 12:00:00 Europe/Amsterdam' c from dual",
+		"A\tB\tC\n0001-01-01 00:00:00.000000000 +14:00\t-0001-12-31 23:00:00.000000000 -05:00\t2026-07-01 10:00:00.000000000 +00:00\n"));
+	/* a statement around the short form's 252 bytes, and past one packet;
+	   each cursor closed by the next call */
+	static char big[80000];
+	int open = cursors(&d);
+	for (int i = 0; i < 8; i++) {
+		int n = snprintf(big, sizeof big, "%*s", i < 7 ? 250 + i : 79000, "from dual");
+		memcpy(big, "select 1 a", 10);
+		CHECK(n > 249 && is(&d, big, "A\n1\n"));
+	}
+	CHECK(cursors(&d) < open + 4);
 	/* cancels: one while nothing runs sends nothing; amid the rows, a
 	   procedure and one whose reply is all here, unread (OraCancel.tla);
 	   none shows an error or ends the next run */
@@ -486,7 +553,19 @@ static int oracle_db(const char *argv0)
 	db_out(&d)->n = 0, kill_at = now() + 100;
 	CHECK(!db_query(&d, "begin loop null; end loop; end;") && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"));
 	CHECK(!*d.o.pass);   /* the password is not kept past the login */
+	/* a user who has 11g's verifier only (of "hora 11", its salt the bytes 0 to 9) */
+	batch(&d, "drop user hora11", 0);
+	CHECK(is(&d, "create user hora11 identified by values 'S:F4ED4D2770B791DC4905A6569732ED5EF023719C00010203040506070809'; grant create session to hora11", ""));
 	db_close(&d);
+	CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "hora11", "hora 11", "FREEPDB1", 1) && !run(&d, DB_READY, 0) && is(&d, "select user u from dual", "U\nHORA11\n"));
+	db_close(&d);
+#ifndef _WIN32   /* a server that does not know the password: a wrong proof, none */
+	char err[256];
+	relayed(22, err, sizeof err);
+	CHECK(strstr(err, "the server's proof is wrong"));
+	relayed(0, err, sizeof err);
+	CHECK(strstr(err, "gave no proof"));
+#endif
 	/* refusals: once a password, as the server locks an account after ten */
 	const char *good = pass;
 	pass = "not the password";
