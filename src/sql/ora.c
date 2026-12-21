@@ -749,7 +749,9 @@ static int error(Ora *o, Rd *r, Str *t)
 	while (t->n && isspace((unsigned char)t->s[t->n - 1])) t->s[--t->n] = 0;
 	if (o->failed && o->state < ORA_READY) snprintf(o->net.err, sizeof o->net.err, "%s", t->n ? t->s : "login refused");
 	if (!o->failed || o->state < ORA_READY || o->quiet || o->own) return 0;
-	return str_add(&o->out, NET_ERR, 1) || str_add(&o->out, t->s, t->n) || (at > 0 && o->odd < 2 && place(o, o->from + (size_t)at)) || str_add(&o->out, NET_ERR "\n", 2);
+	size_t l = t->n ? strcspn(t->s, "\n") : 0;   /* its place on its first line */
+	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (uint8_t *)t->s, l, 1) || (at > 0 && o->odd < 2 && place(o, o->from + (size_t)at))
+		|| utf8(&o->out, (uint8_t *)t->s + l, t->n - l, 1) || str_add(&o->out, NET_ERR "\n", 2);
 }
 
 /* the login's keys and values, once all are in */
