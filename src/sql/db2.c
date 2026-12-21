@@ -525,7 +525,14 @@ static int split(Db2 *d, size_t *a, size_t *e)
 	return *a < *e;
 }
 
-static int done(Db2 *d) { d->state = DB2_READY, d->quiet = 0; return 0; }
+/* the query's end; a cancel's only once its own connection has closed: a
+   statement sent before then could be cancelled instead (pg_io) */
+static int done(Db2 *d)
+{
+	d->ready = d->kill.net.fd >= 0;
+	if (!d->ready) d->state = DB2_READY, d->quiet = 0;
+	return 0;
+}
 
 /* the next statement, or the query's end */
 static int next(Db2 *d)
@@ -676,6 +683,7 @@ int db2_parse(Db2 *d) { return parse(d, &d->m); }
 
 static int open_link(Db2 *d, Db2Link *l)
 {
+	str_free(&l->in);   /* the last cancel's */
 	*l = (Db2Link){ .net.fd = -1 };
 	if (net_open(&l->net, d->host, d->port, d->trust)) return -1;
 	return net_shake(&l->net, NULL, 0, &l->net.snd) < 0 ? -1 : 0;   /* the ClientHello, sent once connected */
@@ -741,9 +749,10 @@ int db2_io(Db2 *d, int readable)
 	if (d->kill.net.fd >= 0) {
 		if (net_flush(&d->kill.net)) net_close(&d->kill.net);
 		else if (!d->kill.net.snd.n && io(d, &d->kill)) return -1;
+		if (d->ready) done(d);
 	}
 	if (!readable) return 0;
-	return io(d, &d->m) || db2_io(d, 0) ? -1 : 0;
+	return io(d, &d->m) ? -1 : net_flush(&d->m.net) ? dead(d, NULL) : 0;
 }
 
 void db2_close(Db2 *d)

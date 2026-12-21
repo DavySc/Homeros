@@ -39,6 +39,7 @@ typedef struct {
 	int level;            /* the server's functional level */
 	uint64_t rows, sets;  /* rows rendered, result sets */
 	int quiet;            /* parse rows but render nothing (while cancelling) */
+	int ready;            /* the query ended while the cancel's connection was still open */
 	int dml;              /* the statement running says how many rows it changed */
 	int ncol;             /* the open cursor's columns */
 	Db2Col *col;          /* their formats */
