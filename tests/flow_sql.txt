@@ -71,8 +71,15 @@ keys /public<CR>l
 see ▸ 󰉋 Views (
 keys /Views<CR>l
 see hkfv
-keys <F8>
+# Enter on a view: its first 1000 rows in a query buffer of its own, run
+# (SSMS's Select Top 1000 Rows); F8 to the tree, F8 again closes it
+see 󱂔 hkfv
+keys /hkfv<CR><CR>
+see SELECT * FROM public.hkfv LIMIT 1000;
+see (1 row)
+keys <F8><F8>
 not ▾ 󰝰 Views (
+keys :e q.sql<CR>
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist

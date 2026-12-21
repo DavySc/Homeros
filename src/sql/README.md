@@ -380,6 +380,10 @@ several of the same name; gd in a query takes such a name too. Enter on
 a folder, server or database opens or closes it as before; K and gd
 there say they want an object. y (the quoted name into a register) is
 not here yet: registers are keys.c's own.
+Keeping each object's quoted name costs no measurable time: 10,000
+tables open in 4.94 ms against 4.96 ms before (the medians of five
+alternating test runs, each the median of 5 opens; ranges 4.68 to 5.33
+and 4.63 to 6.51 ms, under ASan).
 
 ## The test servers
 
