@@ -4,7 +4,7 @@ sql: decimal point one digit early~test TESTS=sql~~src/sql/tds.c~(i == scale && 
 sql: dates a day late~test TESTS=sql~~src/sql/tds.c~	date_civil(days - 719162, &y, &m, &d);~	date_civil(days - 719161, &y, &m, &d);
 sql: datetime's 1/300 s truncated, not rounded~test TESTS=sql~~src/sql/tds.c~(le(s + 4, 4) * 10 + 1) / 3~le(s + 4, 4) * 10 / 3
 sql: code page 1252's euro sign wrong~test TESTS=sql~~src/sql/tds.c~	0x20AC, 0xFFFD, 0x201A,~	0x20AD, 0xFFFD, 0x201A,
-sql: surrogate pairs from the server combined wrong~test TESTS=sql~~src/sql/tds.c~u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00)~u = 0x10000 + (u - 0xD800) * 1023 + (v - 0xDC00)
+sql: surrogate pairs from the server combined wrong~test TESTS=sql~~src/sql/net.c~u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00)~u = 0x10000 + (u - 0xD800) * 1023 + (v - 0xDC00)
 sql: floats at 15 digits, not the shortest that reads back~test TESTS=sql~~src/sql/tds.c~	for (int p = single ? 6 : 15; p <= 17; p++) {~	for (int p = single ? 6 : 15; p <= 15; p++) {
 sql: datetimeoffset's sign swapped~test TESTS=sql~~src/sql/tds.c~" %c%02d:%02d", off < 0 ? '-' : '+'~" %c%02d:%02d", off > 0 ? '-' : '+'
 sql: NBCROW's null bits read from the top~test TESTS=sql~~src/sql/tds.c~bits[i / 8] >> (i % 8) & 1~bits[i / 8] >> (7 - i % 8) & 1
@@ -58,7 +58,7 @@ win: the socket inherited by child processes~win WIN=sql~~src/sql/net.c~WSA_FLAG
 sql: SCRAM: the server's proof never checked~test TESTS=sql~~src/sql/pg.c~? 0 : dead(p, "SCRAM: the server's proof is wrong")~? 0 : 0
 sql: SCRAM: the server's nonce need not extend ours~test TESTS=sql~~src/sql/pg.c~ || strncmp(r + 2, p->nonce, strlen(p->nonce)))~ || !strncmp(r + 2, p->nonce, 0))
 sql: the host name never checked~test TESTS=sql~~src/sql/net.c~ || !SSL_set1_host(c->ssl, host))~ || !(host || 1))
-sql: SQL Server column names not escaped~test TESTS=sql~~src/sql/tds.c~if (s && out) put_u16(out, s, n, 0);~if (s && out) put_u16(out, s, n, 1);
+sql: SQL Server column names not escaped~test TESTS=sql~~src/sql/tds.c~if (s && out) net_u16(out, s, n, 0, 0);~if (s && out) net_u16(out, s, n, 0, 1);
 sql: Postgres column names not escaped~test TESTS=sql~~src/sql/pg.c~|| net_esc(o, s, (size_t)(z - s))))~|| str_add(o, s, (size_t)(z - s))))
 sql: Postgres 57014 hidden outside a cancel too~test TESTS=sql~~src/sql/pg.c~if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0;~if (f['C'] && !strcmp(f['C'], "57014")) return 0;
 sql: the Postgres password kept after the login~test TESTS=sql~~src/sql/pg.c~memset(p->pass, 0, sizeof p->pass), p->asked~memset(p->pass, 0, 0), p->asked
@@ -86,7 +86,7 @@ sql: dir /a/ms holds /a/msx (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql
 sql: a tilde in a dir line not HOME (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int home = *fs~int home = 0 * *fs
 sql: a dir folder ends at its first space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(int)(fe - fs - home), fs + home);~(int)strcspn(fs + home, " "), fs + home);
 sql: Alt+Break while logging in sends a cancel (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_cancel(&s->db)) drop(s);
-sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : 1433~o->pg ? 5433 : 1433
+sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : o->db2~o->pg ? 5433 : o->db2
 sql: GO 0 runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->left <= 0)~s->left < 0)
 sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		drop(s);¶		core_changed = 1;~		core_changed = 1;
 sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
@@ -197,7 +197,7 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = s->spec.pg ? 0 : params(s, b, a, z);~int p = params(s, b, a, z);
+sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = s->spec.pg || s->spec.db2 ? 0 : params(s, b, a, z);~int p = params(s, b, a, z);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
 sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f ? f : ""
 sql: a default the command line cannot hold typed cut (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~> (int)sizeof k - 4) snprintf~> 99999) snprintf
@@ -522,7 +522,7 @@ sql: gd's PostgreSQL buffer without the search path (review 258 pass 2) (test_sq
 sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)~strncmp(v, "CREATE OR REPLACE VIEW", 22) ? "-- %s\n" : "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d)
 sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~select quote_literal(current_setting('search_path')) as b,~select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b,
 sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' || quote_ident(c.relname) ||~|| quote_ident(c.relname) ||
-sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	const char *x = s->spec.pg ? pg : ms;~	const char *x = s->spec.pg ? pg : ms;¶	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;
+sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;¶	const char *x = s->spec.pg ? pg : ms;~	const char *x = s->spec.pg ? pg : ms;¶	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;
 sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->k = 1; return; }
 sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
 sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
@@ -602,3 +602,5 @@ sql: explorer a child's path without its kind (pass 4, G) (test_sql_explore)~tes
 sql: Db2 for i's parameter read past its reply (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~		if (ll < 6 || ll > n - o) break;~		if (ll < 6) break;
 sql: Db2 for i's reply parsed before all of it came (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~		if (l->in.n - l->at < len) break;~		if (l->in.n - l->at < 20) break;
 sql: Db2 for i's rows of no bytes, as many as the count says (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~(int)nc != d->ncol || !nc || !size ||~(int)nc != d->ncol ||
+sql: the next Db2 for i query sent before the cancel is done (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->ready = d->kill.net.fd >= 0;~d->ready = 0;
+sql: a cancelled Db2 for i query never ends (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->ready) done(d);~

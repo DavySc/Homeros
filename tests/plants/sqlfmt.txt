@@ -27,7 +27,7 @@ sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect
 sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
 sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~.db2 = a[1][0] == 'd',~.db2 = 0,
 sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_TSQL
-sql: a Db2 for i connection is dialled (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2) {~if (0) {
+sql: a Db2 for i connection is dialled with no password (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) {~if (0) {
 sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_DB2~d == 'd' ? BM_TSQL
 sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;
 sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_DB2
