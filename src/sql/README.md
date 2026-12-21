@@ -337,6 +337,14 @@ median of 5, over runs on a shared machine; under ASan; `G` to the last
 0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
 tests/test_sql_explore.c.
 
+Each node has an icon (Davy, 2026-12-21: "good informative icons in the
+object explorer"), a Nerd Font glyph as oil's column has, in a colour of
+its kind: the server's product (SQL Server, PostgreSQL's elephant), a
+folder shut or open, the system databases' folder, a database, a
+schema, and a table, view, procedure or function. Drawing them costs
+about 1.4 ms more on 10,000 tables (5.3 to 5.4 ms against 3.9 to 4.1 ms
+on main, the medians of three alternating runs of 5, under ASan).
+
 ## The test servers
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`

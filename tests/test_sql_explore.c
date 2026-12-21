@@ -43,10 +43,24 @@
 static Editor e;
 static Buf *xb;   /* the explorer's buffer */
 
+/* s's first n bytes with each node's icon and its blank left out (the
+   icons have cases of their own), at[k] where its k-th byte was */
+static size_t at[1 << 20];
+static char *bare(char *s, size_t n)
+{
+	size_t k = 0;
+	for (size_t i = 0; i < n; i++) {
+		size_t g = (unsigned char)s[i] == 0xee ? 3 : (unsigned char)s[i] == 0xf3 ? 4 : 0;   /* a private-use glyph */
+		if (g && i + g < n && s[i + g] == ' ') { i += g; continue; }
+		at[k] = i, s[k++] = s[i];
+	}
+	return s[k] = 0, s;
+}
+
 static const char *tree(void)   /* the explorer's text */
 {
 	static char t[1 << 20];
-	return t[text_read(xb->text, 0, t, sizeof t - 1)] = 0, t;
+	return bare(t, text_read(xb->text, 0, t, sizeof t - 1));
 }
 
 /* runs the loop until the tree holds s (and no "loading"), as the editor
@@ -63,7 +77,7 @@ static int onin(const char *a, const char *s)
 {
 	const char *t = tree(), *m = strstr(t, a);
 	if (!m || !(m = strstr(m, s))) { fprintf(stderr, "tree:\n%s\nnot in it: %s after %s\n", t, s, a); return 0; }
-	core_goto(&e, text_line_of(xb->text, (size_t)(m - t)), 0);
+	core_goto(&e, text_line_of(xb->text, at[m - t]), 0);
 	return 1;
 }
 static int on(const char *s) { return onin("", s); }
@@ -100,7 +114,7 @@ static int face(const char *s)   /* the face of the tree's first s */
 	unsigned char f[1];
 	const char *t = tree(), *m = strstr(t, s);
 	if (!m) return -1;
-	xb->faces(xb, (size_t)(m - t), (size_t)(m - t) + 1, f);
+	xb->faces(xb, at[m - t], at[m - t] + 1, f);
 	return f[0];
 }
 
@@ -111,8 +125,7 @@ static const char *cursor(void)   /* the cursor's line */
 	static char l[256];
 	size_t a = text_line_start(xb->text, e.win->line), z = text_line_start(xb->text, e.win->line + 1);
 	if (z > a + sizeof l - 1) z = a + sizeof l - 1;
-	l[text_read(xb->text, a, l, z - a)] = 0;
-	return l;
+	return bare(l, text_read(xb->text, a, l, z - a));
 }
 
 static void put(const char *path, const char *s)
@@ -300,6 +313,21 @@ int main(void)
 	CHECK(onin("h'x", "Procedures (1)") && key('l') == 1 && onin("h'x", "Functions (1)") && key('l') == 1 && seen("Functions (1)\n            f1\n") && strstr(tree(), "Procedures (1)\n            p1\n"));
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
+
+	/* each node's icon: the server's product, a folder shut or open, the
+	   system databases', a database, a schema and each kind of object */
+	CHECK(onin("red ", "Views (1)") && key('l') == 1 && seen("dbo.v1"));
+	char raw[1 << 14];
+	raw[text_read(xb->text, 0, raw, sizeof raw - 1)] = 0;
+	CHECK(strstr(raw, "\xee\x9e\xad red ") && strstr(raw, "\xee\x9d\xae pg ") && strstr(raw, "\xe2\x96\xbe \xf3\xb0\x9d\xb0 Databases") && strstr(raw, "\xe2\x96\xb8 \xf3\xb0\x89\x8b Procedures (1)")
+		&& strstr(raw, "\xf3\xb1\x81\xbf System databases") && strstr(raw, "\xf3\xb0\x86\xbc zexp\n") && strstr(raw, "\xf3\xb0\x99\x85 h'x\n") && strstr(raw, "\xf3\xb0\x93\xab t1\n")
+		&& strstr(raw, "\xf3\xb1\x82\x94 dbo.v1\n") && strstr(raw, "\xf3\xb0\xaf\x82 p1\n") && strstr(raw, "\xf3\xb0\xa1\xb1 f1\n"));
+	{
+		unsigned char fc[1];
+		size_t o = (size_t)(strstr(raw, "\xf3\xb0\x86\xbc zexp") - raw);
+		xb->faces(xb, o, o + 1, fc);
+		CHECK(fc[0] == FACE_CONSTANT);   /* a database's icon in its colour */
+	}
 
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
