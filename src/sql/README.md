@@ -363,6 +363,24 @@ F8 came from results, or the explorer is the only window, it opens in a
 split beside that window, so the results stay shown. On a group
 heading it says to put the cursor on a server.
 
+On an object in the explorer (the SQL plan's PR 3, "script a
+procedure": Davy, 2026-12-18), each SSMS menu item Davy uses is one
+key, each in a query buffer of its own on the object's database, opened
+as Ctrl-N opens one. Enter on a table or view is Select Top 1000 Rows:
+`SELECT TOP (1000) * FROM [dbo].[t];` (PostgreSQL's `LIMIT 1000`), run
+at once, its results below. K describes it as K on its name in a query
+does (sp_help; PostgreSQL's in sp_help's sets). gd on a view, procedure
+or function is Modify: a buffer named for it, as gd in a query names
+one, whose text becomes the definition the server holds, with `USE`
+(PostgreSQL: its search path) first and `CREATE OR ALTER`; a file of
+that name already there is opened and not replaced. Names are quoted as
+the server quotes them (quotename, `format('%I')`), and PostgreSQL's
+functions carry their arguments (`hx2.g(integer)`), so gd finds one of
+several of the same name; gd in a query takes such a name too. Enter on
+a folder, server or database opens or closes it as before; K and gd
+there say they want an object. y (the quoted name into a register) is
+not here yet: registers are keys.c's own.
+
 ## The test servers
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`
