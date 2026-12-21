@@ -244,7 +244,7 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(item("ora \xe2\x9c\x93", &d) != -3 && strstr(d, "Oracle 23.") && item("op", &d) != -3 && strstr(d, "password needed") && sql_connect(&e, "oi") && strstr(e.msg, "sql: oi: only SQL Server has named instances"));
 	CHECK(!sql_plan(&e, 0) && strstr(e.msg, "Oracle shows no query plans yet"));
 	put("ora/b.sql", "select 1 from dual\n", 0600);
-	CHECK(!core_edit_file(&e, "ora/b.sql", 0) && !sql_connect(&e, "obad") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "ORA-01017"));
+	CHECK(!core_edit_file(&e, "ora/b.sql", 0) && !sql_connect(&e, "obad") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "ORA-01017") && strstr(res, "pass= on its line"));
 	/* the error's place, counted from the run's first character */
 	f5("ora/e.sql", "select '\xc3\xa9' as x from dual;\nselect nosuch from dual\n");
 	Buf *q = e.buf;

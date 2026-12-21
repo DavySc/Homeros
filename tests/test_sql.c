@@ -48,7 +48,8 @@ static double now(void)
 	return (double)t.tv_sec * 1e3 + (double)t.tv_nsec / 1e6;
 }
 
-/* one poll loop until state is `until` or there are stop rows (0: no stop) */
+/* one poll loop until state is `until` or there are stop rows (0: no stop);
+   nothing from the server for 30 s is a hang */
 static int run(Db *d, int until, uint64_t stop)
 {
 	while (db_state(d) != until && db_state(d) != DB_DEAD && !(stop && db_rows(d) >= stop)) {
@@ -57,11 +58,13 @@ static int run(Db *d, int until, uint64_t stop)
 		if (w < 0) w = 0;
 #ifdef _WIN32   /* the sockets' events: every wake reads (net.h) */
 		HANDLE h[2] = {(HANDLE)(INT_PTR)db_net(d)->fd, k ? (HANDLE)(INT_PTR)k->fd : NULL};
-		if (WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, kill_at ? (DWORD)w : INFINITE) == WAIT_FAILED) return -1;
+		DWORD got = WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, kill_at ? (DWORD)w : 30000);
+		if (got == WAIT_FAILED || (got == WAIT_TIMEOUT && !kill_at)) return -1;
 		int in = 1;
 #else
 		struct pollfd p[2] = {{db_net(d)->fd, (short)(POLLIN | (db_pending(d) ? POLLOUT : 0)), 0}, {k ? k->fd : -1, (short)(POLLIN | (k && k->snd.n ? POLLOUT : 0)), 0}};
-		if (poll(p, 2, kill_at ? (int)w : -1) < 0) return -1;
+		int got = poll(p, 2, kill_at ? (int)w : 30000);
+		if (got < 0 || (!got && !kill_at)) return -1;
 		int in = p[0].revents & (POLLIN | POLLHUP | POLLERR);
 #endif
 		if (kill_at && now() >= kill_at) {   /* MS after the query went, rows come or not */

@@ -3,8 +3,10 @@
    speaks them, to Oracle Database 12.1 and later.  The caller polls
    o->net.fd (for writing too while ora_pending) and calls ora_io; rows and
    messages come out as text in o->out in the order the server sent them,
-   with net.h's marks.  Every column is asked for as text, so a value is
-   the server's own conversion of it (ISO dates, set at the login); a
+   with net.h's marks.  The server sends most types as it stores them,
+   whatever a client asks for, so ora.c writes them as text itself; LOBs it
+   converts, and what has no text of its own (JSON, XMLTYPE, objects) is
+   asked for again through the server's own functions.  A
    PL/SQL block's DBMS_OUTPUT and a CREATE's compilation errors come after
    it, as messages.  TLS, unless the line says trust: then plain text, but
    on port 2484, Oracle's for TLS, TLS with any certificate. */

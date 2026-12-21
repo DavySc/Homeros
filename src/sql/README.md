@@ -182,7 +182,8 @@ lists the schemas, Oracle's own in `System schemas`, and in each its
 Tables, Views, Packages, and Procedures and functions. Dates show as
 `YYYY-MM-DD HH:MM:SS`, a NUMBER with all its digits (an exponent past 40),
 RAW in hex, a BOOLEAN as 1 or 0, JSON, XMLTYPE and objects as the server
-writes them; the session keeps the server's NLS settings, so a `TO_CHAR` or
+writes them (the query asked again inside a WITH, so one that returns them
+cannot be FOR UPDATE); the session keeps the server's NLS settings, so a `TO_CHAR` or
 a date literal in the text means what it means there. Against the server's
 own text: `tests/test_sql_ora.py`, 3,235 values a run, 0 differ (seeds 1 to 3
 on 23ai; seed 9 on 21c and 18c, 1,635 each: **measured**).

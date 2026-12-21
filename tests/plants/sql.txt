@@ -609,7 +609,7 @@ sql: Oracle: a time zone's offset not added (test_sql)~test TESTS=sql~~src/sql/o
 sql: Oracle: the cells equal to the last row's read from the reply (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->nsent && !(o->sent[i / 8] >> i % 8 & 1))~if (0)
 sql: Oracle: an error's two later fields not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->late) skip(r, 2);~
 sql: Oracle: a ; in q'[..]' ends the statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i - 1] | 32) == 'q'~(s[i - 1] | 32) == 'Q'
-sql: Oracle: a block ends at its first ; (test_sql)~test TESTS=sql~~src/sql/ora.c~c == ';' && !block~c == ';'
+sql: Oracle: a block ends at its first ; (test_sql)~test TESTS=sql~~src/sql/ora.c~c == ';' && !block~c == ';' && block < 2
 sql: Oracle: a / after a ; runs nothing not known (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i] == ';' || s[i] == '/')~s[i] == ';'
 sql: Oracle: a cancelled run ends at the first ended reply (OraCancel.tla) (test_sql)~test TESTS=sql~~src/sql/ora.c~	if (o->broke) return 0;~	if (0) return 0;
 sql: Oracle: no DBMS_OUTPUT (test_sql)~test TESTS=sql~~src/sql/ora.c~return on && o->plsql ? ours~return 0 && o->plsql ? ours
