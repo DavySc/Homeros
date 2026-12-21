@@ -619,7 +619,7 @@ sql: Oracle: a transaction not seen (test_sql)~test TESTS=sql~~src/sql/ora.h~(o-
 sql: Oracle: SYS not as SYSDBA (test_sql)~test TESTS=sql~~src/sql/ora.c~(strcasecmp(o->user, "sys") ? 0 : 0x20)~0
 sql: Oracle: a query with an XMLTYPE not asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~c->type == T_JSON || c->type == T_OBJECT ||~c->type == T_JSON ||
 sql: Oracle: the password kept past the login (test_sql)~test TESTS=sql~~src/sql/ora.c~OPENSSL_cleanse(o->pass, sizeof o->pass), ~
-sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~break;
+sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~if (on && !failed && more > 1) return fetch(o); break;
 sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
 sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora;~int pg = s->spec.pg;
 sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mo", a[1][0])~strchr("m", a[1][0])

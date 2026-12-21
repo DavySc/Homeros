@@ -267,7 +267,7 @@ static void oracle(const char *conf, const char *pass)
 	CHECK((core_goto(&e, 2, 11), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "PROCEDURE") && strstr(res, "OUT") && !strstr(res, "ORA-"));
 	/* gd: the server's own text, in its schema's words, which runs as it is */
 	q = e.buf;
-	CHECK(def("h p") && strstr(text_of(e.buf), "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(text_of(e.buf), "\"HED\".\"h p\"") && strstr(text_of(e.buf), "b := 'it''s';"));
+	CHECK(def("h p") && strstr(text_of(e.buf), "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(text_of(e.buf), "\"HED\".\"h p\"") && strstr(text_of(e.buf), "b := 'it''s';\nend;\n/\n"));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "ORA-") && !strstr(res, "PLS-") && !sql_disconnect(&e) && !core_buf_goto(&e, q->nr));
 	CHECK(def("hview") && strstr(text_of(e.buf), "\"HED\".\"HVIEW\"") && !core_buf_goto(&e, q->nr));
 	CHECK(def("hed_s") && strstr(text_of(e.buf), "CREATE TABLE \"HED\".\"HCAT\"") && !core_buf_goto(&e, q->nr));
