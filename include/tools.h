@@ -88,7 +88,14 @@ int  tools_make(struct Editor *e, const char *cmd);
    Exe or WinExe, or with none whose SDK is Web or Worker; not tests), a
    root holding both a CMakeLists.txt and a solution keeping one of each,
    run builds, then dotnet run --no-build of it in its directory, debug
-   says there is no C# debugger yet.  0 ok, -1 msg set. */
+   says there is no C# debugger yet.
+   In a .zig buffer the keys m, r, t and n drive zig instead (FEATURES.md
+   F5.8), the file written first: under the nearest build.zig zig build,
+   zig build then zig build run on the pseudo-terminal, zig build test;
+   a file alone zig build-exe into stdpath("state")/zig/, then that
+   binary, zig test, in its directory; n zig test on the file with
+   --test-filter the test the cursor is in (none: a message).
+   0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */

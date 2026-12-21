@@ -1,0 +1,10 @@
+mine 1: a parked file saved sends didSave~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) return;¶	if (builtin~	if (builtin
+mine 2: a restart of a dead server opens parked files too~test TESTS=lsp_park~~src/lsp/lsp.c~if (!e->parked) reopen(e);~reopen(e);
+mine 3: restart of a parked file closes and opens it~test TESTS=lsp_park~~src/lsp/lsp.c~	if (d->parked) return;   /* opened again when shown */¶~¶
+mine 4: park does not flush first~test TESTS=lsp_park~~src/lsp/lsp.c~		lsp_flush(old);¶~¶
+mine 5: more Lean files shown at once than the cap: a shown one is parked~test TESTS=lsp_park~~src/lsp/lsp.c~if (n <= WORKERS || old->seen == now) return;~if (n <= WORKERS) return;
+mine 6: files shown in other tab pages (frames) are not counted as shown~test TESTS=lsp_park~~src/lsp/lsp.c~		for (Win *w = t == e->tab ? NULL : t->wins; w; w = w->next) seen(w->buf->lsp, now);~		;
+mine 7: other servers' files are capped too~test TESTS=lsp_park~~src/lsp/lsp.c~				if (s->def->lean && !d->parked~				if (!d->parked
+mine 8: the cap is 4~test TESTS=lsp_park~~src/lsp/lsp.c~enum { WORKERS = 3 };~enum { WORKERS = 4 };
+mine 9: a file in a window that is not current is not counted as shown~test TESTS=lsp_park~~src/lsp/lsp.c~	for (Win *w = e->wins; w; w = w->next) seen(w->buf->lsp, now);~	seen(e->buf->lsp, now);
+mine 10: seen() also for other servers' files~test TESTS=lsp_park~~src/lsp/lsp.c~	if (!d || !d->s->def->lean) return;¶	d->seen = now;~	if (!d) return;¶	d->seen = now;

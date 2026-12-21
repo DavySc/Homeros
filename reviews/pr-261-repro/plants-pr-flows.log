@@ -1,0 +1,9 @@
+caught        flows: a Zig file finds no language server (ZLS's row not reached by its file type)   (make flows FLOWS=tests/flow_zig.txt): tests/flow_zig.txt:19: FAIL see type 'u8' cannot represent integer value '300'
+caught        flows: ZLS gets no workspace folder, so the compiler's errors never come on :w   (make flows FLOWS=tests/flow_zig.txt): tests/flow_zig.txt:19: FAIL see type 'u8' cannot represent integer value '300'
+caught        flows: :w no longer formats before it writes   (make flows FLOWS=tests/flow_zig.txt): tests/flow_zig.txt:16: FAIL see _ = twice(300);
+caught        flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)   (make flows FLOWS=tests/flow_zig.txt): tests/flow_zig.txt:34: FAIL see All 1 tests passed.
+caught        flows: SPC m r's build ends and nothing runs in the terminal   (make flows FLOWS=tests/flow_zig.txt): tests/flow_zig.txt:37: FAIL see 42
+
+real	17m59.613s
+user	13m39.574s
+sys	0m55.347s

@@ -1,0 +1,29 @@
+# PR 261's review: SPC m in a Zig buffer with no zig on PATH, and in a file
+# that cannot be written (its folder is missing: the tests run as root, which
+# writes a read-only file).  Run with a PATH without zig:
+#   PATH=/usr/bin:/bin build/san/flow build/san/homeros reviews/pr-261-repro/flow_nozig.txt
+$ ! command -v zig
+$ printf 'pub fn main() void {}\n' > b.zig
+start b.zig
+see NORMAL
+# no zig: the shell's message in the build's buffer, its exit code 127
+keys <Space>mm
+see zig build-exe
+see not found
+see Compilation exited abnormally with code 127
+# SPC m r: the failed build runs nothing
+keys <Space>mr
+see Compilation exited abnormally with code 127
+not cannot start
+# SPC m n where there is no test
+keys <Space>mn
+see zig: the cursor is in no test
+# a file that cannot be written: SPC m m says so, as :w does, and runs nothing
+keys :only<CR>:e nodir/ro.zig<CR>
+see ro.zig
+keys Oconst x = 1;<Esc><Space>mm
+see E212
+# (the build's buffer still shows b.zig's command)
+not ro.zig'
+keys :q!<CR>:q!<CR>
+end

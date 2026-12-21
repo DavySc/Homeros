@@ -1,0 +1,31 @@
+# PR 261's review: which-key's SPC m by language, in the editor itself.
+# Run: build/san/flow build/san/homeros reviews/pr-261-repro/flow_whichkey.txt
+$ printf 'test "t" {\n    _ = 1;\n}\n' > a.zig
+$ printf 'int main(void) { return 0; }\n' > a.c
+$ printf 'words\n' > a.txt
+# a text file: no SPC m group of either language
+start a.txt
+see NORMAL
+keys <Space>
+see +search
+not +Zig
+not +C/C++
+# Zig: its group and its four maps, none of C++'s
+keys <Esc>:e a.zig<CR><Space>
+see +Zig
+not +C/C++
+keys m
+see Zig: test under cursor
+see Zig: build
+see Zig: run
+see Zig: test
+not C++:
+# C: C++'s group and maps, none of Zig's
+keys <Esc>:e a.c<CR><Space>
+see +C/C++
+not +Zig
+keys m
+see C++: configure
+not Zig:
+keys <Esc>:q!<CR>
+end

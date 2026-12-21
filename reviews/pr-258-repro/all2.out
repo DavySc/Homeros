@@ -1,0 +1,334 @@
+caught        sql: a password in a connections file others can read is used (test_sql_editor): tests/test_sql_editor.c:187: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed
+caught        sql: :Connect does not change the buffer's connection (test_sql_editor): tests/test_sql_editor.c:402: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "three") && !s
+caught        sql: Alt+Break's line not written (test_sql_editor): tests/test_sql_editor.c:238: CHECK(sql_key(&e, KEY_BREAK) == 1 && strstr(until("cancelled by user"), "Query wa
+caught        sql: a cancelled run's later batches still run (test_sql_editor): tests/test_sql_editor.c:445: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by use
+caught        sql: the login's messages shown in the results (test_sql_editor): tests/test_sql_editor.c:197: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: a tilde in a dir line not HOME (test_sql_editor): tests/test_sql_editor.c:187: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed
+caught        sql: Postgres's port by default not 5432 (test_sql_editor): tests/test_sql_editor.c:251: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 
+caught        sql: the results modifiable (test_sql_editor): tests/test_sql_editor.c:200: CHECK(e.wins->next && e.wins->next->buf->nomodifiable && e.wins->next->line == te
+caught        sql: no pass= sends an empty password (test_sql_editor): tests/test_sql_editor.c:482: CHECK(sql_connect(&e, "nopass") && strstr(e.msg, "no pass=")) failed
+caught        sql: a second F5 during a run starts another (test_sql_editor): tests/test_sql_editor.c:440: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "a query is running")) failed
+caught        sql: Ctrl-C does not cancel a run (test_sql_editor): tests/test_sql_editor.c:443: CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0) failed
+caught        sql: the catalog takes the login's own batch for its rows (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: :Connect keeps the connection's catalog (test_sql_editor): tests/test_sql_editor.c:618: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog
+caught        sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor): tests/test_sql_editor.c:640: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(c
+caught        sql: a failed catalog not read again at the next login (test_sql_editor): tests/test_sql_editor.c:633: CHECK(catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v
+caught        sql: a catalog's dead connection kept (test_sql_editor): tests/test_sql_editor.c:633: CHECK(catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v
+caught        sql: a dropped catalog keeps its rows (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: a long set's row numbers as wide as its first rows': tests/test_sql_editor.c:949: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(re
+caught        sql: a column without a name blank: tests/test_sql_editor.c:852: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) &&
+caught        sql: a NULL in no face: tests/test_sql_editor.c:866: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && f
+caught        sql: a new run keeps the last one's grids: ==1==ERROR: AddressSanitizer: attempting double-free on 0x50200001c1f0 in thread T0:
+caught        sql: the status line misses a cancel: tests/test_sql_editor.c:240: CHECK(!strncmp(e.wins->next->buf->status, "Query was canceled by user \xc2\xb7 ",
+caught        sql: the Messages rule in no face (review): tests/test_sql_editor.c:882: CHECK(fc[0] == FACE_ORG_TABLE && fc[6] == FACE_ORG_TABLE && fc[7] == FACE_NONE &&
+caught        sql: the lines before a grid counted twice: tests/test_sql_editor.c:913: CHECK(m && fc[0] == FACE_PMENU_SEL && fc[3] == FACE_PMENU_SEL) failed
+caught        sql: a control byte counted as one cell (review): tests/test_sql_editor.c:918: CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n")) failed
+caught        sql: a message inside a set laid out in the grid: tests/test_sql_editor.c:852: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) &&
+caught        sql: the client's own error not marked: tests/test_sql_editor.c:596: CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with erro
+caught        sql: Enter shows a cut value as cut: tests/test_sql_editor.c:892: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50) 
+caught        sql: Enter on the names opens a cell: tests/test_sql_editor.c:900: CHECK(sql_key(&e, KEY_ENTER) == 0 && !core_win_goto(&e, 'k', 1)) failed
+caught        sql: Enter taken outside the results: tests/test_sql_editor.c:923: CHECK(sql_key(&e, KEY_ENTER) == 0) failed
+caught        sql: each Enter a new Cell value buffer: tests/test_sql_editor.c:896: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len
+caught        rv2: a blank first line: tests/test_sql_editor.c:197: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: pass= ends at a space (test_sql_editor): tests/test_sql_editor.c:488: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e
+caught        sql: the catalog's tables indexed by schema only (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the catalog dialled on NULL before the buffer's login (test_sql_editor): tests/test_sql_editor.c:704: CHECK(!sql_catalog(&e, e.buf, "hcat", hcat, cat) && sql_key(&e, KEY_F5) == 1 && u
+caught        sql: trust on for every connection (test_sql_editor): tests/test_sql_editor.c:483: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed
+caught        sql: a procedure's parameters asked for (test_sql_editor): tests/test_sql_editor.c:840: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Complet
+caught        sql: :Declare keeps the old value beside the new (test_sql_editor): tests/test_sql_editor.c:780: CHECK(!sql_declare(&e, "@A  int = 5") && !sql_declare(&e, "") && !strcmp(e.msg, "
+caught        sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor): tests/test_sql_editor.c:813: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @s ", 1
+caught        sql: Esc leaves the F5 waiting, so a :Declare typed later runs it (test_sql_editor): tests/test_sql_editor.c:791: CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_
+caught        sql: a comma inside ( ) ends a DECLARE item (test_sql_editor): tests/test_sql_editor.c:815: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @t ", 1
+caught        sql: a table's lookup runs on into the tables after it (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the index splits tables by name only, not schema (test_sql_editor): tests/test_sql_editor.c:641: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "d
+caught        sql: a default of 253 to 255 bytes typed, and keys cuts it (test_sql_editor): tests/test_sql_editor.c:826: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 11 && !me
+caught        sql: name/db keeps the line's database (test_sql_editor): tests/test_sql_editor.c:726: CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Com
+caught        sql: the catalog lists databases as tables (test_sql_editor): tests/test_sql_editor.c:641: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "d
+caught        sql: a server that cannot be reached says nothing (test_sql_editor): tests/test_sql_editor.c:763: CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && !strstr(
+caught        sql: no mark while live (test_sql_editor): tests/test_sql_editor.c:346: CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("C
+caught        sql: the status line without the connection (test_sql_editor): tests/test_sql_editor.c:518: CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(
+caught        sql: a name matches a longer name's start (test_sql_editor): tests/test_sql_editor.c:729: CHECK(!sql_disconnect(&e) && sql_connect(&e, "sr") && strstr(e.msg, "unknown host
+caught        sql: a connection lists another's databases whose name it starts (test_sql_editor): tests/test_sql_editor.c:760: CHECK(strstr(picked(), " pgms/master ") && strstr(picked(), " pg/postgres ") && !
+caught        sql: a commented connection in the picker (test_sql_editor): tests/test_sql_editor.c:715: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked
+caught        sql: the picker opens under the terminal (test_sql_editor): tests/test_sql_editor.c:756: CHECK(tools_term() && strstr(picked(), "srv/hcs") && !strstr(screen(), " Connecti
+caught        sql: a name no line has is no host (test_sql_editor): tests/test_sql_editor.c:728: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line na
+caught        sql: a host a line names listed twice (test_sql_editor): tests/test_sql_editor.c:1002: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picke
+caught        sql: a picked host/db forgets its trust (test_sql_editor): tests/test_sql_editor.c:978: CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") &&
+caught        sql: the instance never reaches the connect (test_sql_editor): tests/test_sql_editor.c:993: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not a
+caught        sql: an empty instance taken (test_sql_editor): tests/test_sql_editor.c:997: CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the
+caught        sql: :Connect line trust gives the line the word (test_sql_editor): tests/test_sql_editor.c:983: CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1
+caught        sql: SPC r does not show results here that show in another frame (test_sql_editor): tests/test_sql_editor.c:219: CHECK(!sql_results(&e) && nwins() == 2 && e.buf == q && !core_tabclose(&e, e.tabs
+caught        sql: a procedure's line taken as the query's (test_sql_editor): tests/test_sql_editor.c:266: CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") &&
+caught        sql: the query shown nowhere: Enter does not show it (test_sql_editor): tests/test_sql_editor.c:268: CHECK(!core_only(&e) && enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line 
+caught        sql: a procedure's error not named (test_sql_editor): tests/test_sql_editor.c:266: CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") &&
+caught        sql: Use offered though the folder's connection is the buffer's (test_sql_editor): tests/test_sql_editor.c:1032: CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strst
+caught        sql: Save's line loses the host's trust (test_sql_editor): tests/test_sql_editor.c:1023: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && 
+caught        sql: Use's dir line names the folder wrong (test_sql_editor): tests/test_sql_editor.c:1031: CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_lin
+caught        sql: Enter after the query is gone reads it (test_sql_editor): src/sql/sql.c:592:23: runtime error: member access within null pointer of type 'struct Buf'
+caught        sql: a SQL Server error's "(at character n)" taken as Postgres's (test_sql_editor): tests/test_sql_editor.c:279: CHECK(enter_at("y (at character 3)", 0) == 0) failed
+caught        sql: :Compare lays out before every run is in (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's replay loses the status line (test_sql_editor): tests/test_sql_editor.c:660: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master"
+caught        sql: the connections file's folder not made (test_sql_editor): tests/test_sql_editor.c:1039: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_conne
+caught        sql: the connections file, made or found, left readable by others (test_sql_editor): tests/test_sql_editor.c:1036: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modifi
+caught        sql: a cancel leaves the plans on (test_sql_editor): tests/test_sql_editor.c:305: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 &&
+caught        sql: SPC L turns the actual plan on only (test_sql_editor): tests/test_sql_editor.c:305: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 &&
+caught        sql: Use offered for a file in the root folder (test_sql_editor): tests/test_sql_editor.c:1016: CHECK(!core_edit_file(&e, "/homeros-root.sql", 0) && !sql_connect(&e, "ms") && s
+caught        sql: :Compare's keys as text, 10 before 9 (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's differing cells not found (test_sql_editor): tests/test_sql_editor.c:670: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA &&
+caught        sql: :Compare's fillers counted under the grid (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's differing cell not marked (test_sql_editor): tests/test_sql_editor.c:670: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA &&
+caught        sql: :Compare's marks read on from the last comparison (test_sql_editor): tests/test_sql_editor.c:679: CHECK(dc[14] == FACE_DIFF_DELTA) failed
+caught        sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor): tests/test_sql_editor.c:699: CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && 
+caught        sql: :Compare with another name keeps the old connection (test_sql_editor): tests/test_sql_editor.c:683: CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94
+caught        sql: SPC l on PostgreSQL runs the statements (test_sql_editor): tests/test_sql_editor.c:330: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Co
+caught        sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor): tests/test_sql_editor.c:350: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql
+caught        sql: Postgres's plan tag shown (test_sql_editor): tests/test_sql_editor.c:331: CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && s
+caught        sql: SPC L's message on Postgres SQL Server's (test_sql_editor): tests/test_sql_editor.c:335: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "rolled back") && sql_key(&e, KEY_F5) == 
+caught        sql: the plan's savepoint never released (test_sql_editor): tests/test_sql_editor.c:351: CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("C
+caught        sql: F5's own EXPLAIN on Postgres read as a plan (test_sql_editor): tests/test_sql_editor.c:340: CHECK(strstr(f5("pg/p3.sql", "explain select 1\n"), "QUERY PLAN") && strstr(res, 
+caught        sql: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor): tests/test_sql_editor.c:261: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character
+caught        sql: a Postgres plan's own BEGIN taken as Davy's transaction (test_sql_editor): tests/test_sql_editor.c:344: CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) ==
+caught        sql: quitting drops an open transaction (test_sql_editor): tests/test_sql_editor.c:521: CHECK(!core_only(&e) && core_close(&e, 0) && !e.quit && strstr(e.msg, "p.sql\" ho
+caught        sql: :Connect drops an open transaction (test_sql_editor): tests/test_sql_editor.c:347: CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && sql_connect(&
+caught        sql: K's name with a quote not doubled (test_sql_editor): tests/test_sql_editor.c:534: CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") &&
+caught        sql: K's batch without the name (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: K's name without master..t's second dot (test_sql_editor): tests/test_sql_editor.c:536: CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") &&
+caught        sql: K takes a name before the cursor (test_sql_editor): tests/test_sql_editor.c:356: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion t
+caught        sql: K after SPC l runs a plan (test_sql_editor): tests/test_sql_editor.c:553: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && sql_key
+caught        sql: Enter on F5's error after K's stays (test_sql_editor): tests/test_sql_editor.c:360: CHECK(SET("select nope\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completio
+caught        sql: K's PostgreSQL columns with a dropped one (test_sql_editor): tests/test_sql_editor.c:357: CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82
+caught        sql: K's PostgreSQL defaults left out (test_sql_editor): tests/test_sql_editor.c:357: CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82
+caught        sql: K's batches over their room (test_sql_editor): ==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x5040000db6f8 at pc 0x556dacc24434 bp 0x7ffc7cd
+caught        sql: gd's answer into the results (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's error not said (test_sql_editor): tests/test_sql_editor.c:372: CHECK(e.buf == pq && strstr(e.msg, "dotted names")) failed
+caught        sql: gd's text without its last line break (test_sql_editor): tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        sql: gd leaves CREATE as it is (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd in a buffer that is not SQL (test_sql_editor): tests/test_sql_editor.c:591: CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e)) f
+caught        sql: gd replaces a file there (test_sql_editor): tests/test_sql_editor.c:577: CHECK(strstr(e.buf->path, "ms/hk_q.sql") && !strcmp(text_of(e.buf), "mine\n") && 
+caught        sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor): tests/test_sql_editor.c:388: CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) &&
+caught        sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor): tests/test_sql_editor.c:589: CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf),
+caught        sql: gd's SQL Server name not a Unicode string (rv20) (test_sql_editor): tests/test_sql_editor.c:583: CHECK(strstr(e.buf->path, "ms/dbo.hk\xcf\x80.sql") && strstr(text_of(e.buf), "USE
+caught        sql: gd's quote kept in the file's name (rv26) (test_sql_editor): tests/test_sql_editor.c:395: CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\
+caught        sql: GO n runs its batch once (test_sql_editor): tests/test_sql_editor.c:197: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: a refused GO line not named (test_sql_editor): tests/test_sql_editor.c:246: CHECK(!core_edit_file(&e, "ms/c.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.
+caught        sql: a batch read from the buffer as it is when sent, not as it was at F5 (test_sql_editor): tests/test_sql_editor.c:356: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion t
+caught        sql: no room for the split leaves the run set (test_sql_editor): tests/test_sql_editor.c:507: CHECK(!core_only(&e) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time
+caught        sql: the last dir line wins, not the longest (test_sql_editor): tests/test_sql_editor.c:475: CHECK(!core_edit_file(&e, "ms/deep/l.sql", 0) && sql_key(&e, KEY_F5) == 1 && strs
+caught        sql: a dir folder ends at its first space (test_sql_editor): tests/test_sql_editor.c:477: CHECK(!core_edit_file(&e, "a b/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(u
+caught        sql: GO 0 runs its batch once (test_sql_editor): tests/test_sql_editor.c:197: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: F5 in the results is not their query's (test_sql_editor): tests/test_sql_editor.c:500: CHECK(!sql_results(&e) && !core_win_goto(&e, 'w', 2) && sql_key(&e, KEY_F5) == 1 
+caught        sql: [IPv6] keeps its brackets (test_sql_editor): tests/test_sql_editor.c:483: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed
+caught        sql: the cancel flag outlives its answer (test_sql_editor): tests/test_sql_editor.c:448: CHECK(f5_once_idle() && strstr(until("Completion time"), one("c", "3"))) failed
+caught        sql: Ctrl-C taken from Vim with no run to cancel (test_sql_editor): tests/test_sql_editor.c:443: CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0) failed
+caught        sql: the catalog not read again on NULL (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the catalog's lookup leaves its message (test_sql_editor): tests/test_sql_editor.c:709: CHECK(!core_edit_file(&e, "msx/o.sql", 0) && strcpy(e.msg, "kept") && !sql_catalo
+caught        sql: the catalog's columns by name, not position (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the catalog of a buffer that is not .sql (test_sql_editor): tests/test_sql_editor.c:707: CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "hcat", hcat,
+caught        sql: a name's escaped tab kept escaped in the catalog (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the results' widths not capped: ==1==ERROR: AddressSanitizer: global-buffer-overflow on address 0x555cf9b7622a at pc 0x7f0e236fb42e bp 0x7fff3
+caught        sql: a long set held to its end: tests/test_sql_editor.c:966: CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 lo
+caught        sql: the results' | in no face: tests/test_sql_editor.c:866: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && f
+caught        sql: an error message in no face: tests/test_sql_editor.c:258: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && 
+caught        sql: the status line's rows not counted: tests/test_sql_editor.c:199: CHECK(e.wins->next && strstr(e.wins->next->buf->status, "\xe2\x9c\x93 Query execu
+caught        sql: the status line redone with no run: tests/test_sql_editor.c:858: CHECK(!sql_disconnect(&e) && !strcmp(rb->status, st)) failed
+caught        sql: the row count in no face (review): tests/test_sql_editor.c:882: CHECK(fc[0] == FACE_ORG_TABLE && fc[6] == FACE_ORG_TABLE && fc[7] == FACE_NONE &&
+caught        sql: the running status line's text (review): tests/test_sql_editor.c:942: CHECK(!strncmp(e.wins->next->buf->status, "Executing query... \xc2\xb7 ms / maste
+caught        sql: an empty set shows no grid (review): tests/test_sql_editor.c:852: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) &&
+caught        sql: messages held to the run's end: tests/test_sql_editor.c:197: CHECK(!strncmp(until("Completion time"), want, strlen(want))) failed
+caught        sql: a waiting set's rows not shown: tests/test_sql_editor.c:949: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(re
+caught        sql: Enter's value not unescaped: tests/test_sql_editor.c:921: CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) =
+caught        sql: Enter taken in insert mode: tests/test_sql_editor.c:952: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INS
+caught        sql: a value wider than its column but within the cap cut: tests/test_sql_editor.c:966: CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 lo
+caught        rv2: a trickling set never laid out early: tests/test_sql_editor.c:949: CHECK(strstr(until("\n      1 \xe2\x94\x82 1 "), "\xe2\x94\x82 g ") && !strstr(re
+caught        rv2: a new run keeps the last one's cut values: tests/test_sql_editor.c:905: CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 40 && !core_close(&
+caught        sql: pass= keeps a Windows editor's CR (test_sql_editor): tests/test_sql_editor.c:488: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e
+caught        sql: the table list gives a table once per column (test_sql_editor): tests/test_sql_editor.c:611: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "db
+caught        sql: pass= found inside a word (test_sql_editor): tests/test_sql_editor.c:492: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_
+caught        sql: the password's trailing spaces dropped (test_sql_editor): tests/test_sql_editor.c:492: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_
+caught        sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor): tests/test_sql_editor.c:777: CHECK(e.mode == MODE_NORMAL && strstr(until("Completion time"), "\n1 \xe2\x94\x82
+caught        sql: Postgres's @x asked for (test_sql_editor): tests/test_sql_editor.c:832: CHECK(strstr(f5("pg/pd.sql", "select @n as a from (select -3 as n) t\n"), "\n1 \x
+caught        sql: a default the command line cannot hold typed cut (test_sql_editor): tests/test_sql_editor.c:815: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @t ", 1
+caught        sql: a :Declare by hand runs the session's last F5 (test_sql_editor): tests/test_sql_editor.c:791: CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_
+caught        sql: a ; does not end a DECLARE item (test_sql_editor): tests/test_sql_editor.c:809: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !me
+caught        sql: a lookup matches a table its name begins (test_sql_editor): tests/test_sql_editor.c:610: CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hc
+caught        sql: a lookup stops at the first schema's table (test_sql_editor): tests/test_sql_editor.c:640: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(c
+caught        sql: the results do not say which kept value ran (test_sql_editor): tests/test_sql_editor.c:783: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Complet
+caught        sql: a server alone logs in to database - (test_sql_editor): tests/test_sql_editor.c:738: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(p
+caught        sql: the databases' names in the server's collation (test_sql_editor): tests/test_sql_editor.c:640: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(c
+caught        sql: a key before the databases come keeps the picker waiting (test_sql_editor): tests/test_sql_editor.c:763: CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && !strstr(
+caught        sql: the picker's databases missing (test_sql_editor): tests/test_sql_editor.c:715: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked
+caught        sql: the picker's Enter connects nothing (test_sql_editor): tests/test_sql_editor.c:738: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(p
+caught        sql: name/db on a server-alone line counts as alone (test_sql_editor): tests/test_sql_editor.c:742: CHECK(!strcmp(sql_status(&e, e.buf), "srv/hcs") && !strstr(screen(), " Connection
+caught        sql: Postgres's templates in the picker (test_sql_editor): tests/test_sql_editor.c:767: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strs
+caught        sql: a connection line with too few fields in the picker (test_sql_editor): tests/test_sql_editor.c:715: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked
+caught        sql: the picker empty with no word why (test_sql_editor): tests/test_sql_editor.c:175: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") 
+caught        sql: a host's line not a Windows login (test_sql_editor): tests/test_sql_editor.c:728: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line na
+caught        sql: a name no host answers drops the connection (test_sql_editor): tests/test_sql_editor.c:728: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line na
+caught        sql: the hosts' words mixed (test_sql_editor): tests/test_sql_editor.c:978: CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") &&
+caught        sql: a given port still asks the Browser (test_sql_editor): tests/test_sql_editor.c:996: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows logi
+caught        sql: a PostgreSQL instance taken (test_sql_editor): tests/test_sql_editor.c:1001: CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named i
+caught        sql: no connections file said over a host list (test_sql_editor): tests/test_sql_editor.c:987: CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file"
+caught        sql: Postgres's position counted in bytes (test_sql_editor): tests/test_sql_editor.c:258: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && 
+caught        sql: any line with ", Line n" taken as an error's (test_sql_editor): tests/test_sql_editor.c:265: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught        sql: a batch's mark replaced by the next's (test_sql_editor): tests/test_sql_editor.c:265: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught        sql: no Save item for a host no line names (test_sql_editor): tests/test_sql_editor.c:1007: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked
+caught        sql: no Use item (test_sql_editor): tests/test_sql_editor.c:1007: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked
+caught        sql: an added line glued to the last line (test_sql_editor): tests/test_sql_editor.c:1023: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && 
+caught        sql: no connections file made for Edit (test_sql_editor): tests/test_sql_editor.c:1039: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_conne
+caught        sql: the query's own window not preferred (test_sql_editor): tests/test_sql_editor.c:281: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->ne
+caught        sql: :Compare's results not in the order named (test_sql_editor): tests/test_sql_editor.c:660: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master"
+caught        sql: :Compare with one connection (test_sql_editor): tests/test_sql_editor.c:654: CHECK(!core_edit_file(&e, "ms/cmp.sql", 0) && !core_only(&e) && sql_compare(&e, "
+caught        sql: :Compare replays the last run's text too (test_sql_editor): tests/test_sql_editor.c:676: CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows
+caught        sql: the made file lacks the dir line's format (test_sql_editor): tests/test_sql_editor.c:1042: CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(
+caught        sql: :Compare's runs without the query's :Declare values (test_sql_editor): tests/test_sql_editor.c:660: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master"
+caught        sql: a plan's set laid out as a grid (test_sql_editor): tests/test_sql_editor.c:292: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (
+caught        sql: F5 splits here though another frame shows the results (test_sql_editor): tests/test_sql_editor.c:215: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e
+caught        sql: Edit makes the target of a link to nowhere (test_sql_editor): tests/test_sql_editor.c:1049: CHECK(!remove(conf) && !symlink("gone", conf) && sql_connect(&e, "Edit connectio
+caught        sql: :Compare's key a run lacks: no filler (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's repeated key all in one pair (test_sql_editor): tests/test_sql_editor.c:664: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2,
+caught        sql: :Compare's filler not marked (test_sql_editor): tests/test_sql_editor.c:668: CHECK(dc[0] == FACE_DIFF_MINUS && dc[13] == FACE_DIFF_MINUS) failed
+caught        sql: :Compare's paired rows not kept (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's sets mixed (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor): tests/test_sql_editor.c:314: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\
+caught        sql: F5 in the query closes one of its comparison's windows (test_sql_editor): tests/test_sql_editor.c:685: CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Co
+caught        sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor): tests/test_sql_editor.c:336: CHECK(strstr(f5("pg/p1.sql", "select a from hpl\n"), "\n1 \xe2\x94\x82 1\n") && !
+caught        sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor): tests/test_sql_editor.c:331: CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && s
+caught        sql: Postgres's plan sent whole besides its statements (test_sql_editor): tests/test_sql_editor.c:259: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) f
+caught        sql: Postgres's error place counts EXPLAIN's prefix (test_sql_editor): tests/test_sql_editor.c:259: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) f
+caught        sql: a selection's statement explained whole, not cut to it (test_sql_editor): tests/test_sql_editor.c:333: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr
+caught        sql: an error in a plan's run leaves our BEGIN open (test_sql_editor): tests/test_sql_editor.c:261: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character
+caught        sql: an open SQL Server transaction not seen (test_sql_editor): tests/test_sql_editor.c:518: CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strcmp(sql_status(
+caught        sql: :Disconnect drops an open transaction (test_sql_editor): tests/test_sql_editor.c:347: CHECK(sql_disconnect(&e) && strstr(e.msg, "transaction is open") && sql_connect(&
+caught        sql: a Postgres plan's transaction Davy's once its ROLLBACK is sent (test_sql_editor): tests/test_sql_editor.c:344: CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) ==
+caught        sql: a comparison's transaction guarded where F5 cannot end it (test_sql_editor): tests/test_sql_editor.c:696: CHECK(strstr(text_of(c1), "seven") && strstr(text_of(c2), "seven") && !strstr(sql
+caught        sql: K taken in Insert mode (test_sql_editor): tests/test_sql_editor.c:546: CHECK(strstr(text_of(e.buf), "selectKKh.*")) failed
+caught        sql: K's name without its brackets (test_sql_editor): tests/test_sql_editor.c:356: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion t
+caught        sql: K's name with a dot after its last part (test_sql_editor): tests/test_sql_editor.c:538: CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "The object 'h' d
+caught        sql: K without the selection (test_sql_editor): tests/test_sql_editor.c:549: CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") &&
+caught        sql: K while a query runs (test_sql_editor): tests/test_sql_editor.c:388: CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) &&
+caught        sql: K in a buffer that is not SQL (test_sql_editor): tests/test_sql_editor.c:591: CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e)) f
+caught        sql: K's PostgreSQL columns out of order (test_sql_editor): tests/test_sql_editor.c:357: CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82
+caught        sql: K's PostgreSQL indexes of no relation (test_sql_editor): tests/test_sql_editor.c:358: CHECK(strstr(res, "\n1 \xe2\x94\x82 \"S x\".ix   \xe2\x94\x82 CREATE INDEX ix ON 
+caught        sql: a Postgres run's batches over sql_split's room (test_sql_editor): ==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50400005caf8 at pc 0x55e6eaa3b434 bp 0x7ffe265
+caught        sql: gd's answer read with the last one's (test_sql_editor): tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        sql: gd opens a NULL (test_sql_editor): tests/test_sql_editor.c:397: CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconne
+caught        sql: gd's file named with brackets (test_sql_editor): tests/test_sql_editor.c:395: CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\
+caught        sql: gd reads a comment as the first word (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's answer not opened (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd makes CREATE OR REPLACE CREATE OR ALTER OR REPLACE (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor): tests/test_sql_editor.c:383: CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_
+caught        sql: gd takes a materialized view for a view (rv4) (test_sql_editor): tests/test_sql_editor.c:397: CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconne
+caught        sql: gd drops a lone CR (rv23) (test_sql_editor): tests/test_sql_editor.c:395: CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\
+caught        sql: F5 runs the whole buffer, not the selection (test_sql_editor): tests/test_sql_editor.c:205: CHECK(!strncmp(until("Completion time"), one("two", "2"), strlen(one("two", "2"))
+caught        sql: SPC r never closes the results (test_sql_editor): tests/test_sql_editor.c:208: CHECK(!sql_results(&e) && nwins() == 1 && !e.buf->nonumber) failed
+caught        sql: Alt+Break ends the run before the server answers the cancel (test_sql_editor): tests/test_sql_editor.c:240: CHECK(!strncmp(e.wins->next->buf->status, "Query was canceled by user \xc2\xb7 ",
+caught        sql: a second F5 during a run is not refused (test_sql_editor): tests/test_sql_editor.c:426: CHECK(sql_key(&e, KEY_BREAK) == 1 && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "n
+caught        sql: dir /a/ms holds /a/msx (test_sql_editor): tests/test_sql_editor.c:479: CHECK(!core_edit_file(&e, "msx/n.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e
+caught        sql: Alt+Break while logging in sends a cancel (test_sql_editor): tests/test_sql_editor.c:435: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "three")) fail
+caught        sql: a connection the server ended kept (test_sql_editor): tests/test_sql_editor.c:461: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("1 row)"), one("five", "5"))) fail
+caught        sql: a wrong port used (test_sql_editor): tests/test_sql_editor.c:481: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_c
+caught        sql: :Disconnect keeps the session (test_sql_editor): tests/test_sql_editor.c:485: CHECK(strstr(f5("ms/sp.sql", "if suser_id('hsp') is null create login hsp with pa
+caught        sql: a port with letters after it is taken (test_sql_editor): tests/test_sql_editor.c:481: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_c
+caught        sql: the catalog's header line taken as a row (test_sql_editor): tests/test_sql_editor.c:641: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "d
+caught        sql: one catalog for every connection (test_sql_editor): tests/test_sql_editor.c:626: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, 
+caught        sql: F5's open error lost before it is shown (test_sql_editor): tests/test_sql_editor.c:595: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key
+caught        sql: Postgres's own schemas in the catalog (test_sql_editor): tests/test_sql_editor.c:625: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "pu
+caught        sql: the catalog's connection left open once read (test_sql_editor): tests/test_sql_editor.c:614: CHECK(same) failed
+caught        sql: the catalog not read at a login (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: a cut value's last cell not kept for its ...: tests/test_sql_editor.c:852: CHECK(!strncmp(g, "  \xe2\x94\x82 s    \xe2\x94\x82 n    \xe2\x94\x82 l ", 26) &&
+caught        sql: a laid out set's later rows dropped: tests/test_sql_editor.c:955: CHECK(strstr(until("Completion time"), "\n      3 \xe2\x94\x82 3 ") && strstr(res
+caught        sql: a span's faces from its start, not the window's: ==1==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fe9bf70047f at pc 0x564a99c812e7 bp 0x7ffc5e
+caught        sql: the messages held after the run: tests/test_sql_editor.c:238: CHECK(sql_key(&e, KEY_BREAK) == 1 && strstr(until("cancelled by user"), "Query wa
+caught        sql: the status line misses an error: tests/test_sql_editor.c:596: CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with erro
+caught        sql: the results without their status line: tests/test_sql_editor.c:596: CHECK(!strncmp(e.wins->next->buf->status, "\xe2\x9c\x97 Query completed with erro
+caught        sql: a later grid's faces at the first one's line (review): tests/test_sql_editor.c:670: CHECK(dc[0] == FACE_LINE_NR && dc[7] == FACE_NONE && dc[14] == FACE_DIFF_DELTA &&
+caught        sql: a wide character counted as one cell (review): tests/test_sql_editor.c:918: CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n")) failed
+caught        sql: Postgres's error without its mark (editor: status) (review): tests/test_sql_editor.c:258: CHECK(enter_at("(at character 25)", 0) == 1 && e.buf == q && e.win->line == 1 && 
+caught        sql: a set's end not taken: tests/test_sql_editor.c:265: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught        sql: the names' bar shorter than the rule: tests/test_sql_editor.c:251: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 
+caught        sql: Enter on a row number opens a cell: tests/test_sql_editor.c:898: CHECK(sql_key(&e, KEY_ENTER) == 0) failed
+caught        sql: Enter taken in a half typed command: tests/test_sql_editor.c:952: CHECK(!core_win_goto(&e, 'j', 1) && (core_goto(&e, r1 + 1, 10), e.mode = MODE_INS
+caught        sql: a wider value's row cells taken at the column's width: tests/test_sql_editor.c:866: CHECK(fc[0] == FACE_LINE_NR && fc[2] == FACE_ORG_TABLE && fc[5] == FACE_NONE && f
+caught        rv2: SQL Server's statement end unmarked (editor): tests/test_sql_editor.c:265: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught        rv2: Enter on a later cell shows the first: tests/test_sql_editor.c:892: CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50) 
+caught        sql: a table's columns asked for in its own case only (test_sql_editor): tests/test_sql_editor.c:705: CHECK(sql_catalog(&e, e.buf, "HCAT", hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, 
+caught        sql: the catalog read again at every login (test_sql_editor): tests/test_sql_editor.c:617: CHECK(catalog(cat) > 0 && !strstr(cat, ".z ")) failed
+caught        sql: only a space before pass=, not a tab (test_sql_editor): tests/test_sql_editor.c:492: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_
+caught        sql: a variable declared after its use asked for (test_sql_editor): tests/test_sql_editor.c:834: CHECK(strstr(f5("ms/pb.sql", "select @q as q\ndeclare @q int\n"), "Must declare t
+caught        sql: a kept value asked for again (test_sql_editor): tests/test_sql_editor.c:314: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\
+caught        sql: the file's own DECLARE not the prompt's default (test_sql_editor): tests/test_sql_editor.c:775: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !me
+caught        sql: the default typed byte by byte, not as characters (test_sql_editor): tests/test_sql_editor.c:811: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 38 && !memcmp(e.cmd, "Declare @n nvar
+caught        sql: the defaults read across GO (test_sql_editor): tests/test_sql_editor.c:844: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !me
+caught        sql: a default's tokens run together, no space for a gap or a comment (test_sql_editor): tests/test_sql_editor.c:775: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !me
+caught        sql: a lookup matches a table that begins its name (test_sql_editor): tests/test_sql_editor.c:608: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, N
+caught        sql: the empty name matches every table (test_sql_editor): tests/test_sql_editor.c:610: CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hc
+caught        sql: name/db looked up as a name of its own (test_sql_editor): tests/test_sql_editor.c:726: CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && strstr(until("Com
+caught        sql: a Postgres server alone not on postgres (test_sql_editor): tests/test_sql_editor.c:767: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strs
+caught        sql: the picker does not open again with a server's databases (test_sql_editor): tests/test_sql_editor.c:739: CHECK(!strcmp(sql_status(&e, e.buf), "srv") && strstr(screen(), " Connections "))
+caught        sql: a server alone reads no databases (test_sql_editor): tests/test_sql_editor.c:738: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(p
+caught        sql: :Connect alone does not open the picker (test_sql_editor): tests/test_sql_editor.c:175: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") 
+caught        sql: the picker lists no connections (test_sql_editor): tests/test_sql_editor.c:175: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") 
+caught        sql: every database of a live connection marked (test_sql_editor): tests/test_sql_editor.c:743: CHECK(strstr(picked(), " srv/hcs \xe2\x9c\x93 ") && !strstr(picked(), " srv/maste
+caught        sql: the folder's connection looked up at every frame (test_sql_editor): tests/test_sql_editor.c:723: CHECK(cf && fprintf(cf, "dir %s/msx ms\n", dir) > 0 && !fclose(cf) && !sql_status
+caught        sql: :Connect cuts a database's name at its space (test_sql_editor): tests/test_sql_editor.c:747: CHECK(!sql_connect(&e, "") && (typed("srv/my db\r"), !strcmp(sql_status(&e, e.buf
+caught        sql: the picker's live mark not cut by :Connect (test_sql_editor): tests/test_sql_editor.c:744: CHECK(!sql_connect(&e, "srv/hcs \xe2\x9c\x93") && !strcmp(sql_status(&e, e.buf), 
+caught        sql: a host :Connect took left out of the picker (test_sql_editor): tests/test_sql_editor.c:1002: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picke
+caught        sql: :Connect host trust drops the word (test_sql_editor): tests/test_sql_editor.c:977: CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf),
+caught        sql: SSMS's host,port not taken (test_sql_editor): tests/test_sql_editor.c:974: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1,1433")) 
+caught        sql: the instance left in the host (test_sql_editor): tests/test_sql_editor.c:991: CHECK(!sql_connect(&e, "127.0.0.1\\NOPE")) failed
+caught        sql: a host typed again with trust keeps its old word (test_sql_editor): tests/test_sql_editor.c:982: CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,143
+caught        sql: F5 splits here though the results show in another frame (test_sql_editor): tests/test_sql_editor.c:215: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e
+caught        sql: an error's line counted from the run's first batch (test_sql_editor): tests/test_sql_editor.c:260: CHECK(enter_at("(at character 8)", 0) == 1 && e.buf == q && e.win->line == 1 && e
+caught        sql: the line under an error's Msg line not taken (test_sql_editor): tests/test_sql_editor.c:265: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught        sql: a run's marks kept from the last run (test_sql_editor): tests/test_sql_editor.c:273: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 5 && !sql_disco
+caught        sql: Save offered for a host a line names (test_sql_editor): tests/test_sql_editor.c:1002: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picke
+caught        sql: no Edit item (test_sql_editor): tests/test_sql_editor.c:1007: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked
+caught        sql: the cursor not on the added line (test_sql_editor): tests/test_sql_editor.c:1023: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && 
+caught        sql: an error that is its batch's first line taken as the batch before's (test_sql_editor): tests/test_sql_editor.c:281: CHECK(enter_at("Msg 208", 0) == 1 && e.buf == q && e.win->line == 2 && e.wins->ne
+caught        sql: a PRINT's "Msg .., Line n" taken as an error's (test_sql_editor): tests/test_sql_editor.c:267: CHECK(enter_at("(1 row)", 0) == 0 && enter_at("Msg 1, Level", 0) == 0) failed
+caught        sql: :Compare's shared widths not applied (test_sql_editor): tests/test_sql_editor.c:664: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2,
+caught        sql: :Compare's runs not recorded for the replay (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: Edit adds an empty edit and says :w keeps it (test_sql_editor): tests/test_sql_editor.c:1036: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modifi
+caught        sql: Use offered for a name a dir line cannot hold (test_sql_editor): tests/test_sql_editor.c:1012: CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ") &
+caught        sql: the estimated plan runs the query (test_sql_editor): tests/test_sql_editor.c:292: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (
+caught        sql: a plan's row count shown (test_sql_editor): tests/test_sql_editor.c:292: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Query cost (
+caught        sql: results never cleared when shown in another frame (test_sql_editor): tests/test_sql_editor.c:215: CHECK(nwins() == 1 && sql_key(&e, KEY_F5) == 1 && nwins() == 1 && e.buf == q && e
+caught        sql: Use hidden for a connection to a database (test_sql_editor): tests/test_sql_editor.c:1012: CHECK(!sql_connect(&e, "ms/master") && strstr(picked(), " Use ms/master for ") &
+caught        sql: :Compare's key some run lacks not marked (test_sql_editor): tests/test_sql_editor.c:672: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE &&
+caught        sql: :Compare's fillers numbered (test_sql_editor): tests/test_sql_editor.c:664: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2,
+caught        sql: :Compare's row number not marked (test_sql_editor): tests/test_sql_editor.c:672: CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE &&
+caught        sql: :Compare's filler taken as a message (test_sql_editor): tests/test_sql_editor.c:662: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr
+caught        sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor): tests/test_sql_editor.c:691: CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), 
+caught        sql: a dropped connection still counts its SET as sent (test_sql_editor): tests/test_sql_editor.c:320: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr
+caught        sql: F5 leaves another query's results split open (test_sql_editor): tests/test_sql_editor.c:242: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(un
+caught        sql: a plan inside an open Postgres transaction ends it (test_sql_editor): tests/test_sql_editor.c:348: CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) =
+caught        sql: Postgres's plan shown as a grid of JSON (test_sql_editor): tests/test_sql_editor.c:330: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Co
+caught        sql: Postgres's plan of statements outside the selection (test_sql_editor): ==1==ERROR: AddressSanitizer: negative-size-param: (size=-1)
+caught        sql: EXPLAIN's prefix not told to the Postgres client (test_sql_editor): tests/test_sql_editor.c:259: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) f
+caught        sql: SPC L before any run: SQL Server's message on Postgres (test_sql_editor): tests/test_sql_editor.c:339: CHECK(!core_edit_file(&e, "pg/p3.sql", 0) && !sql_plan(&e, 1) && strstr(e.msg, "r
+caught        sql: SPC l with no statement says nothing (test_sql_editor): tests/test_sql_editor.c:343: CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "n
+caught        sql: a failed Postgres transaction taken as none (test_sql_editor): tests/test_sql_editor.c:350: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql
+caught        sql: the status line without TRAN (test_sql_editor): tests/test_sql_editor.c:346: CHECK(!core_edit_file(&e, "pg/p2.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("C
+caught        sql: a Postgres plan's ROLLBACK not answered yet taken as Davy's transaction (test_sql_editor): tests/test_sql_editor.c:344: CHECK(SET("select pg_sleep(0.5)\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) ==
+caught        sql: quitting keeps only the current buffer's transaction (test_sql_editor): tests/test_sql_editor.c:522: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && core_close(&e, 0) && !e.quit && strst
+caught        sql: K on PostgreSQL sends sp_help (test_sql_editor): tests/test_sql_editor.c:356: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion t
+caught        sql: K's name without its schema (test_sql_editor): tests/test_sql_editor.c:356: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion t
+caught        sql: K's name read in a comment (test_sql_editor): tests/test_sql_editor.c:540: CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "name under the cursor")) failed
+caught        sql: K's selection with V's line break (test_sql_editor): tests/test_sql_editor.c:549: CHECK(sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") &&
+caught        sql: Enter on K's error jumps into the query (test_sql_editor): tests/test_sql_editor.c:359: CHECK((core_goto(&e, 1, 7), sql_key(&e, 'K') == 1) && strstr(until("Completion ti
+caught        sql: K's PostgreSQL columns with the system ones (test_sql_editor): tests/test_sql_editor.c:357: CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82
+caught        sql: K's PostgreSQL Nullable swapped (test_sql_editor): tests/test_sql_editor.c:357: CHECK(strstr(res, "\n  \xe2\x94\x82 Column_name \xe2\x94\x82 Type    \xe2\x94\x82
+caught        sql: K's PostgreSQL constraints of no relation (test_sql_editor): tests/test_sql_editor.c:358: CHECK(strstr(res, "\n1 \xe2\x94\x82 \"S x\".ix   \xe2\x94\x82 CREATE INDEX ix ON 
+caught        sql: gd's answer not kept (test_sql_editor): src/sql/sql.c:1186:38: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught        sql: gd clears the results (test_sql_editor): tests/test_sql_editor.c:383: CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_
+caught        sql: gd keeps the server's CRLF (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's file named with a slash (test_sql_editor): tests/test_sql_editor.c:395: CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\
+caught        sql: gd's buffer on the folder's connection (test_sql_editor): tests/test_sql_editor.c:589: CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf),
+caught        sql: gd takes the names' line (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's message without the name (test_sql_editor): tests/test_sql_editor.c:366: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        sql: gd's view without its schema (review 258 finding 1) (test_sql_editor): tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor): ==1==ERROR: AddressSanitizer: attempting double-free on 0x5020000cc370 in thread T0:
+caught        sql: gd leaves an upper-case CREATE as it is (rv9) (test_sql_editor): tests/test_sql_editor.c:564: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        sql: gd's file name keeps a colon (rv25) (test_sql_editor): tests/test_sql_editor.c:395: CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\

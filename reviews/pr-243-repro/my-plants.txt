@@ -1,0 +1,14 @@
+R1: the cursor's places take a breakpoint's condition~test TESTS=debug_front~~src/debug/debug.c~return i < ahead || !bp[of[i]].cond ? "" : bp[of[i]].cond;~return !bp[of[i]].cond ? "" : bp[of[i]].cond;
+R2: a condition's bytes not counted in the run's room~test TESTS=debug_front~~src/debug/debug.c~size_t each = 9 + strlen(bp[ev->tag].cond ? bp[ev->tag].cond : ""),~size_t each = 9,
+R3: the cursor's places not counted in the run's room~test TESTS=debug_front~~src/debug/debug.c~	used = 9 * (size_t)ahead;~	used = 0;
+R4: a breakpoint's places past the run's room~test TESTS=debug_front~~src/debug/debug.c~room = (sizeof run.m.at - used) / each;~room = sizeof run.m.at / 8;
+R5: :Break if with 64 breakpoints set writes a 65th~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp) return -1;   /* none could be set: said */¶~
+R6: F9 leaks the condition~test TESTS=debug_front~~src/debug/debug.c~free(bp[i].path), free(bp[i].cond), bp[i] = bp[--nbp];~free(bp[i].path), bp[i] = bp[--nbp];
+R7: a new breakpoint keeps the slot's old condition~test TESTS=debug_front~~src/debug/debug.c~bp[nbp].path = strdup(path), bp[nbp].cond = NULL,~bp[nbp].path = strdup(path),
+R8: :Break if on a breakpoint asks for no redraw~test TESTS=debug_front~~src/debug/debug.c~	free(bp[i].cond), bp[i].cond = *x ? strdup(x) : NULL;¶	core_changed = 1;~	free(bp[i].cond), bp[i].cond = *x ? strdup(x) : NULL;
+R9: a new condition leaks the old~test TESTS=debug_front~~src/debug/debug.c~	free(bp[i].cond), bp[i].cond = *x~	bp[i].cond = *x
+R10: a condition of VIEW_TEXT bytes taken~test TESTS=debug_front~~src/debug/debug.c~if (strlen(x) >= VIEW_TEXT) { core_msg(e, "debug: the condition~if (strlen(x) > VIEW_TEXT) { core_msg(e, "debug: the condition
+R11: the conditional breakpoint's sign in the stopped face~test TESTS=debug_front~~src/core/draw.c~k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);~k >= 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
+R12: :Break ifx taken as :Break if x~test TESTS=debug_front~~src/debug/debug.c~!strncmp(args, "if", 2) && (!args[2] || args[2] == ' ' || args[2] == '\t')~!strncmp(args, "if", 2)
+R13: :Breakx taken as :Break~test TESTS=keys_map~~src/keys/keys.c~brk = k == 5 && !strncmp(p, "Break", 5),~brk = k >= 5 && !strncmp(p, "Break", 5),
+R14: the cursor's line answered with more places than a run holds with their ends~test TESTS=debug_front~~src/debug/debug.c~uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p~uint32_t k = ev->answer / 8, p
