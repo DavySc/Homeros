@@ -442,8 +442,9 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 	uint64_t nr = net_be(b.p + 4, 4), nc = net_be(b.p + 8, 2), ind = net_be(b.p + 10, 2), size = net_be(b.p + 16, 4), need = 0;
 	if (!nr) return 0;   /* an end of data after a warning: no columns (measured) */
 	for (int i = 0; i < d->ncol; i++) need += d->col[i].len;
-	/* a row has bytes, so no more rows than the reply has bytes (fuzz_sql_db2: four billion empty rows) */
-	if ((int)nc != d->ncol || !nc || !size || (ind != 0 && ind != 2) || size < need || 20 + nr * nc * ind + nr * size > b.n) {
+	/* a row has bytes, so no more rows than the reply has bytes (fuzz_sql_db2: four billion empty rows);
+	   size first, so the products stay under 2^64 (its rows-wrap) */
+	if ((int)nc != d->ncol || !nc || !size || size > b.n || (ind != 0 && ind != 2) || size < need || 20 + nr * nc * ind + nr * size > b.n) {
 		char why[160];
 		snprintf(why, sizeof why, "bad row data: %llu rows of %llu columns (%d described), %llu bytes a row (%llu described), %u bytes",
 			(unsigned long long)nr, (unsigned long long)nc, d->ncol, (unsigned long long)size, (unsigned long long)need, (unsigned)b.n);
