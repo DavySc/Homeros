@@ -156,8 +156,9 @@ A `db2` line is a Db2 for i (port 9471 unless given): its user and a
 `pass=` always, its database the default schema (`-`: the user's own), so
 unqualified names go nowhere else; a server that does not take the schema
 ends the connection. Its batch is cut on `;` outside strings, comments and
-BEGIN … END, a statement each request. Not yet: query plans, K, `gd`,
-completion and the explorer, which need its catalog (QSYS2).
+BEGIN … END, a statement each request. Completion reads the columns of
+that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
+library's). Not yet: query plans, K, `gd` and the explorer.
 
 A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
 `host,port`, `host/db`) on the Windows login, alone unless a database

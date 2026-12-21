@@ -28,7 +28,7 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare, color; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: the dialect only (sql_dialect); color: COLOR's */
+typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare, color; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: Db2 for i (db its default schema); color: COLOR's */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
@@ -838,6 +838,7 @@ typedef struct Cat {
 	char name[NAME];
 	Db db;
 	int fd, st, pg;         /* its connection while it reads (-1 none); 0 not read, 1 logging in, 3 reading, 2 read, -1 failed */
+	char db2[2 * NAME + 3]; /* Db2 for i: its schema as a literal, '' none */
 	Str cols, tabs;         /* the rows as schema\0table\0column\0 (the server sorted them); each table's first row's offset, as size_t */
 } Cat;
 
@@ -906,7 +907,10 @@ static void catwake(void *ctx, int fd)
 	   for a case-sensitive SQL Server database (Postgres folds them) */
 	/* the server's databases come first, as rows with schema '' (none has
 	   that name), for the connections picker (SSMS's Object Explorer) */
-	if (!r && was != DB_READY && now == DB_READY && c->st == 1) c->st = 3, r = db_query(&c->db, c->pg
+	char q[sizeof c->db2 + 128];
+	/* Db2 for i: the line's schema only (QSYS2 holds every library's) */
+	if (*c->db2) snprintf(q, sizeof q, "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME FROM QSYS2.SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);
+	if (!r && was != DB_READY && now == DB_READY && c->st == 1) c->st = 3, r = db_query(&c->db, *c->db2 ? q : c->pg
 		? "SELECT s, t, c FROM (SELECT TABLE_SCHEMA::text s, TABLE_NAME::text t, COLUMN_NAME::text c, ORDINAL_POSITION::int o FROM INFORMATION_SCHEMA.COLUMNS"
 		  " UNION ALL SELECT '', datname, '', 0 FROM pg_database WHERE datallowconn AND NOT datistemplate) x"
 		  " WHERE s NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2, o"
@@ -931,10 +935,18 @@ static void catwake(void *ctx, int fd)
 
 static void catread(const Spec *p)   /* a session on p logged in: its catalog read, unless read or reading */
 {
-	if (p->db2) return;   /* Db2 for i's catalog (QSYS2) comes with step 6 of the plan */
 	Cat *c = cat(p->name, 1);
 	if (!c || c->st > 0) return;
-	c->st = 1, c->pg = p->pg;
+	c->st = 1, c->pg = p->pg, *c->db2 = 0;
+	if (p->db2) {   /* the default schema db2_open sets: the line's, else the user's, in capitals, quoted */
+		char *o = c->db2;
+		*o++ = '\'';
+		for (const char *n = *p->db ? p->db : p->user; *n; n++) {
+			if (*n == '\'') *o++ = '\'';
+			*o++ = (char)toupper((unsigned char)*n);
+		}
+		*o++ = '\'', *o = 0;
+	}
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
