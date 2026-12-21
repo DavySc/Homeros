@@ -37,6 +37,7 @@
 #include "keys.h"
 #include "loop.h"
 #include "sql.h"
+#include "tools.h"
 #include "text.h"
 #include "../src/sql/db.h"
 
@@ -163,25 +164,27 @@ static void aside(const char *s)
 	db_close(&d);
 }
 
-/* key k pressed in the explorer ('g': gd; 'G': gd, then back to the
-   explorer before its answer), the loop run until the
-   windows it opened hold until (all: each of them; else any), their
-   texts into t, each with its connection after an @; then each
-   disconnected, closed and its buffer gone, so the next has the name
-   this one had.  The windows it opened, -1 not taken */
-static int acted(int k, const char *until, int all, char *t, size_t cap)
+/* the windows a key changed: those not there before, or showing
+   another buffer (old, ob: each window then, its buffer) */
+static Win *old[64];
+static Buf *ob[64];
+static int no;
+static int changed(const Win *w)
 {
-	Win *old[64];
-	Buf *ob[64];
-	int no = 0, n = 0, done = 0;
-	for (Win *w = e.wins; w && no < 64; w = w->next) ob[no] = w->buf, old[no++] = w;
-	if ((k == 'g' || k == 'G' ? sql_def(&e) : key(k)) != 1 || e.ks.visual || (k == 'G' && !to(e.wins))) return -1;
+	for (int j = 0; j < no; j++) if (old[j] == w && ob[j] == w->buf) return 0;
+	return 1;
+}
+
+/* the loop run until the changed windows hold until (all: each of them;
+   else any): their texts into t, each with its connection after an @;
+   their count */
+static int gather(const char *until, int all, char *t, size_t cap)
+{
+	int n = 0, done = 0;
 	for (int i = 0; i < 3000 && !done; i++) {
 		loop_once(10), *t = 0, n = 0, done = all;
 		for (Win *w = e.wins; w; w = w->next) {
-			int was = 0;
-			for (int j = 0; j < no; j++) was |= old[j] == w && ob[j] == w->buf;
-			if (was) continue;
+			if (!changed(w)) continue;
 			size_t l = strlen(t);
 			const char *c = sql_status(&e, w->buf);
 			t[l + text_read(w->buf->text, 0, t + l, cap - l - 1)] = 0;
@@ -189,13 +192,34 @@ static int acted(int k, const char *until, int all, char *t, size_t cap)
 			if (c) snprintf(t + strlen(t), cap - strlen(t), "@%s\n", c);
 		}
 	}
+	return n;
+}
+
+/* key k pressed in the explorer ('g': gd; 'G': gd, then back to the
+   explorer before its answer; 's': s, then the menu's item pick), the
+   windows it changed gathered (gather) into t; back: then F5 in the
+   first with a connection, its results gathered too.  Then each
+   disconnected, closed or given its buffer back, and its buffer gone.
+   The windows it changed, -1 not taken */
+static const char *pick;
+static int acted(int k, const char *until, int all, int back, char *t, size_t cap)
+{
+	no = 0;
+	for (Win *w = e.wins; w && no < 64; w = w->next) ob[no] = w->buf, old[no++] = w;
+	if ((k == 'g' || k == 'G' ? sql_def(&e) : key(k)) != 1 || e.ks.visual || (k == 'G' && !to(e.wins))) return -1;
+	for (const char *p = k == 's' ? pick : ""; *p; p++) tools_key(&e, (unsigned char)*p);
+	if (k == 's' && !tools_key(&e, KEY_ENTER)) return -1;
+	int n = gather(until, all, t, cap);
+	Win *q = e.wins;
+	while (back && q && !(changed(q) && sql_status(&e, q->buf))) q = q->next;
+	if (back && (!q || !to(q) || key(KEY_F5) != 1 || (n = gather("Completion time", 0, t, cap), !strstr(t, "Completion time")))) return -1;
 	if (k == KEY_F5) CHECK(!sql_disconnect(&e));   /* the comparison's sessions, the query's */
 	for (int again = 1; again; ) {
 		again = 0;
 		for (Win *w = e.wins; w && !again; w = w->next) {
 			int j = 0, nr = w->buf->nr;
 			while (j < no && old[j] != w) j++;
-			if (j < no && ob[j] == w->buf) continue;
+			if (!changed(w)) continue;
 			CHECK(to(w) && (!sql_status(&e, e.buf) || !sql_disconnect(&e) || 1) && (j < no ? !core_buf_goto(&e, ob[j]->nr) : !core_close(&e, 0)) && (core_buf_shown(&e, nr) || !core_buf_delete(&e, nr, 1)));
 			again = 1;
 		}
@@ -205,7 +229,7 @@ static int acted(int k, const char *until, int all, char *t, size_t cap)
 
 /* F5 on a selection in the explorer: the windows it opened, each with
    its run ended, and their texts in t */
-static int compare(char *t, size_t cap) { return acted(KEY_F5, "Completion time", 1, t, cap); }
+static int compare(char *t, size_t cap) { return acted(KEY_F5, "Completion time", 1, 0, t, cap); }
 
 static Grid g;
 static void draw(void) { core_draw(&e, NULL, &g); }   /* a frame, as main.c draws it */
@@ -381,48 +405,78 @@ int main(void)
 	}
 
 	/* an object's keys (the SQL plan's PR 3), each in a query buffer of
-	   its own on its database (SQLQuery1 to 3: a name stays taken once
+	   its own on its database (SQLQuery1 to 16: a name stays taken once
 	   its buffer is gone, as SSMS counts on): Enter on a table or view runs its first
 	   1000 rows, K describes it, gd opens a definition to edit in place
 	   of its name (SSMS's Select Top 1000 Rows, sp_help, Modify) */
-	CHECK(onin("red ", "dbo.v1") && acted(KEY_ENTER, "Completion time", 0, f, sizeof f) == 2 && strstr(f, "SELECT TOP (1000) * FROM [dbo].[v1];\n@red/zexp \xe2\x9c\x93\n") && strstr(f, "a\n") && !strstr(f, "Msg "));
-	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('K', "Completion time", 0, f, sizeof f) == 2 && strstr(f, "[dbo].[v1]@red/zexp \xe2\x9c\x93\n") && strstr(f, "view") && !strstr(f, "Msg "));
+	CHECK(onin("red ", "dbo.v1") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT TOP (1000) * FROM [dbo].[v1];\n@red/zexp \xe2\x9c\x93\n") && strstr(f, "a\n") && !strstr(f, "Msg "));
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "[dbo].[v1]@red/zexp \xe2\x9c\x93\n") && strstr(f, "view") && !strstr(f, "Msg "));
 	CHECK(to(e.wins) && onin("red ", "    \xe2\x96\xbe zexp") && onin("zexp", "Procedures (1)") && key('l') == 1 && seen("dbo.p1"));
-	CHECK(onin("red ", "dbo.p1") && acted('g', "GO\n", 0, f, sizeof f) == 1 && !strncmp(f, "USE [zexp]\nGO\ncreate OR ALTER procedure dbo.p1 as select 1\n@red/zexp \xe2\x9c\x93\n", 66) && !strstr(e.msg, "there"));
+	CHECK(onin("red ", "dbo.p1") && acted('g', "GO\n", 0, 1, f, sizeof f) == 2 && !strncmp(f, "USE [zexp]\nGO\ncreate OR ALTER procedure dbo.p1 as select 1\n@red/zexp \xe2\x9c\x93\n", 66) && !strstr(e.msg, "there") && !strstr(f, "Msg "));   /* and runs back */
 	CHECK(to(e.wins) && onin("red ", "dbo.p1") && key(KEY_ENTER) == 1 && e.buf == xb && strstr(cursor(), "dbo.p1"));   /* a procedure has no rows */
 	Buf *qb = query->buf;
 	CHECK(to(e.wins) && onin("red ", "dbo.p1") && sql_def(&e) == 1 && strstr(e.msg, "sql: ./dbo.p1.sql is there already") && e.win == query && strstr(e.buf->path, "dbo.p1.sql") && !core_buf_goto(&e, qb->nr));   /* as gd's: opened, not replaced */
 	CHECK(to(e.wins) && on("Production") && key('K') == 1 && e.buf == xb && strstr(e.msg, "K describes a table"));
 	CHECK(onin("red ", "Procedures (1)") && key(KEY_ENTER) == 1 && e.buf == xb && seen("\xe2\x96\xb8 Procedures (1)\n") && key('l') == 1);   /* Enter elsewhere: the tree's own */
+	/* s: SSMS's Script As, the object's scripts in a menu, each built by
+	   the server in a query buffer of its own; those that can run, run */
+	CHECK(to(e.wins) && on("Production") && key('s') == 1 && e.buf == xb && strstr(e.msg, "s scripts a table"));
+	CHECK(onin("    \xe2\x96\xbe zexp", "Tables (") && key('l') == 1 && seen("dbo.t1\n"));
+	pick = "SELECT";
+	CHECK(onin("red ", "dbo.t1\n") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "USE [zexp]\nGO\nSELECT [a]\n  FROM [dbo].[t1];\n@red/zexp") && strstr(f, "(0 rows)") && !strstr(f, "Msg "));
+	pick = "INSERT";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nINSERT INTO [dbo].[t1] ([a])\nVALUES (<a, int,>);\n@red/zexp"));
+	pick = "UPDATE";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nUPDATE [dbo].[t1]\n   SET [a] = <a, int,>\n WHERE <Search Conditions,,>;\n"));
+	pick = "DELETE";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDELETE FROM [dbo].[t1]\n      WHERE <Search Conditions,,>;\n"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDROP TABLE [dbo].[t1];\n"));
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDROP VIEW [dbo].[v1];\n"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("red ", "dbo.p1") && acted('s', "EXECUTE", 0, 1, f, sizeof f) == 2 && strstr(f, "GO\nEXECUTE [dbo].[p1];\n") && strstr(f, "(1 row)") && !strstr(f, "Msg "));
+	pick = "CREATE";
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "GO\n", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\ncreate OR ALTER view dbo.v1 as select a from dbo.t1"));   /* gd's */
 	/* Postgres's: the name quoted as it quotes it, a function by its arguments */
-	CHECK(onin("h'x", "t1") && acted(KEY_ENTER, "Completion time", 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".t1 LIMIT 1000;\n@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".t1 LIMIT 1000;\n@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
 	CHECK(to(e.wins) && onin("h'x", "t1") && sql_def(&e) == 1 && e.buf == xb && strstr(e.msg, "gd opens a view's, procedure's or function's definition"));   /* a table has none to edit */
-	CHECK(onin("h'x", "f1") && acted('g', "CREATE OR REPLACE FUNCTION", 0, f, sizeof f) == 1 && strstr(f, "SELECT set_config('search_path', ") && strstr(f, "CREATE OR REPLACE FUNCTION \"h'x\".f1()") && strstr(f, "@pg/postgres \xe2\x9c\x93\n"));
+	CHECK(onin("h'x", "f1") && acted('g', "CREATE OR REPLACE FUNCTION", 0, 1, f, sizeof f) == 2 && strstr(f, "SELECT set_config('search_path', ") && strstr(f, "CREATE OR REPLACE FUNCTION \"h'x\".f1()") && strstr(f, "@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
 	/* an overloaded one by its arguments; the answer into its own buffer,
 	   though the cursor went back to the tree */
 	CHECK(to(e.wins) && onin("pg ", " zexp2") && key('l') == 1 && seen("hx2\n") && onin("zexp2", "hx2") && key('l') == 1 && seen("Functions (2)") && onin("hx2", "Functions (2)") && key('l') == 1 && seen("Functions (2)\n            g\n            g\n"));
-	CHECK(onin("hx2", "  g\n") && acted('G', "CREATE OR REPLACE FUNCTION", 0, f, sizeof f) == 1 && strstr(f, "CREATE OR REPLACE FUNCTION hx2.g(") && strstr(f, "@pg/zexp2 \xe2\x9c\x93\n"));
+	CHECK(onin("hx2", "  g\n") && acted('G', "CREATE OR REPLACE FUNCTION", 0, 0, f, sizeof f) == 1 && strstr(f, "CREATE OR REPLACE FUNCTION hx2.g(") && strstr(f, "@pg/zexp2 \xe2\x9c\x93\n"));
+	pick = "SELECT";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nSELECT a\n  FROM \"h'x\".t1;\n@pg/postgres") && strstr(f, "(0 rows)") && !strstr(f, "ERROR"));
+	pick = "INSERT";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nINSERT INTO \"h'x\".t1 (a)\nVALUES (<a, integer,>);\n"));
+	pick = "UPDATE";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nUPDATE \"h'x\".t1\n   SET a = <a, integer,>\n WHERE <Search Conditions,,>;\n"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("h'x", "f1") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP FUNCTION \"h'x\".f1();\n"));
+	CHECK(to(e.wins) && onin("hx2", "  g\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP FUNCTION hx2.g(") && strstr(f, "@pg/zexp2"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("h'x", "p1") && acted('s', "CALL", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nCALL \"h'x\".p1();\n") && !strstr(f, "ERROR"));
 	CHECK(to(e.wins));
 
 	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
 	   the server under the cursor and the database it is in */
-	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery4.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery17.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
 	typed("iselect db_name() as d\x1b");
-	CHECK(key(KEY_F5) == 1);
+	CHECK((*f = 0, key(KEY_F5) == 1));   /* no earlier run's text */
 	for (int i = 0; i < 3000 && !strstr(f, "Completion time"); i++) {
 		loop_once(10), *f = 0;
 		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[text_read(w->buf->text, 0, f, sizeof f - 1)] = 0;
 	}
 	CHECK(strstr(f, "1 \xe2\x94\x82 zexp\n") != NULL);
 	CHECK(!sql_disconnect(&e));   /* zexp is dropped at the end */
-	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery5.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
-	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery6.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
+	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery18.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
+	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery19.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
 	CHECK(to(e.wins) && on("Production") && key(14) == 1 && e.buf == xb && strstr(e.msg, "New Query opens on a server"));
 	/* F8 from results: the query beside them, the results still shown */
 	Win *rw = NULL;
 	for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) rw = w;
 	Buf *rb = rw ? rw->buf : NULL;
-	CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery7.sql") && core_buf_shown(&e, rb->nr) && rw->buf == rb);
+	CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery20.sql") && core_buf_shown(&e, rb->nr) && rw->buf == rb);
 	/* the results below the explorer again, as main.c's first F5s leave
 	   them: closing the explorer then lands there, unless F8 goes back */
 	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
@@ -490,8 +544,8 @@ int main(void)
 	CHECK(on("red ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "there is none") && e.buf == xb);   /* no window F8 came from */
 	/* Ctrl-N with the explorer alone: the query in a window beside it; a
 	   name taken by a file on disk is passed over */
-	put("SQLQuery8.sql", "");
-	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery9.sql"));
+	put("SQLQuery21.sql", "");
+	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery22.sql"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb && !core_only(&e));
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */

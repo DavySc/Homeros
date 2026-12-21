@@ -377,8 +377,19 @@ that name already there is opened and not replaced. Names are quoted as
 the server quotes them (quotename, `format('%I')`), and PostgreSQL's
 functions carry their arguments (`hx2.g(integer)`), so gd finds one of
 several of the same name; gd in a query takes such a name too. Enter on
-a folder, server or database opens or closes it as before; K and gd
-there say they want an object. y (the quoted name into a register) is
+a folder, server or database opens or closes it as before; K, gd and s
+there say they want an object.
+
+s on an object is SSMS's Script As, its items in a menu (the picker's
+select, as code actions): a table's SELECT, INSERT, UPDATE, DELETE and
+DROP; a view's CREATE OR ALTER (gd's), SELECT and DROP; a procedure's
+CREATE OR ALTER, EXECUTE and DROP; a function's CREATE OR ALTER and
+DROP. The server writes each script (its columns, parameters and kind
+from its catalog) into a `SQLQueryN.sql` on the object's database, with
+`USE` or the search path first, as gd's buffer has; INSERT and UPDATE
+leave SSMS's `<name, type,>` places to fill, and leave out identity and
+computed (PostgreSQL: generated) columns; EXECUTE gives each parameter
+`= NULL` (PostgreSQL: `CALL f(NULL, ...)`). Nothing runs until F5. y (the quoted name into a register) is
 not here yet: registers are keys.c's own.
 Keeping each object's quoted name costs no measurable time: 10,000
 tables open in 4.94 ms against 4.96 ms before (the medians of five

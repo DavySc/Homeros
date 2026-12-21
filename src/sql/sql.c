@@ -1287,11 +1287,30 @@ static int help(Editor *e, Sess *s)
 	return ask(s, b, a, z, ms, pg, 0);
 }
 
-/* gd's query, SQL Server's and PostgreSQL's (ask), the object's
-   database or search path, then its definition */
-static const char *const defms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
-static const char *const defpg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(coalesce(to_regprocedure('\1'), to_regproc('\1'))), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
-		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
+/* gd's query and the explorer's scripts (SSMS's Script As, its s menu),
+   each its name, then SQL Server's and PostgreSQL's (ask): the object's
+   database or search path, then its text (opendef), \1 its name */
+static const char *const scr[][3] = {
+	{ "CREATE OR ALTER", "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d",
+		"select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(coalesce(to_regprocedure('\1'), to_regproc('\1'))), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
+		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d" },
+	{ "SELECT", "select quotename(db_name()) as b, 'SELECT ' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + char(10) + '  FROM \1;' as d from sys.columns where object_id = object_id(N'\1')",
+		"select quote_literal(current_setting('search_path')) as b, 'SELECT ' || string_agg(quote_ident(attname), ', ' order by attnum) || chr(10) || '  FROM \1;' as d from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped" },
+	{ "INSERT", "select quotename(db_name()) as b, 'INSERT INTO \1 (' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + ')' + char(10) + 'VALUES (' + string_agg(cast('<' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + ');' as d "
+		"from sys.columns where object_id = object_id(N'\1') and is_identity = 0 and is_computed = 0",
+		"select quote_literal(current_setting('search_path')) as b, 'INSERT INTO \1 (' || string_agg(quote_ident(attname), ', ' order by attnum) || ')' || chr(10) || 'VALUES (' || string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');' as d "
+		"from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a'" },
+	{ "UPDATE", "select quotename(db_name()) as b, 'UPDATE \1' + char(10) + '   SET ' + string_agg(cast(quotename(name) + ' = <' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + char(10) + ' WHERE <Search Conditions,,>;' as d "
+		"from sys.columns where object_id = object_id(N'\1') and is_identity = 0 and is_computed = 0",
+		"select quote_literal(current_setting('search_path')) as b, 'UPDATE \1' || chr(10) || '   SET ' || string_agg(quote_ident(attname) || ' = <' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || chr(10) || ' WHERE <Search Conditions,,>;' as d "
+		"from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a'" },
+	{ "DELETE", "select quotename(db_name()) as b, 'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d", "select quote_literal(current_setting('search_path')) as b, 'DELETE FROM \1' || chr(10) || '      WHERE <Search Conditions,,>;' as d" },
+	{ "EXECUTE", "select quotename(db_name()) as b, 'EXECUTE \1' + isnull(' ' + string_agg(cast(name + ' = NULL' as nvarchar(max)), ', ') within group (order by parameter_id), '') + ';' as d from sys.parameters where object_id = object_id(N'\1')",
+		"select quote_literal(current_setting('search_path')) as b, format('CALL %I.%I(%s);', nspname, proname, (select string_agg('NULL', ', ') from generate_series(1, coalesce(array_length(proallargtypes, 1), pronargs)))) as d "
+		"from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = to_regprocedure('\1')" },
+	{ "DROP", "select quotename(db_name()) as b, 'DROP ' + case type when 'U' then 'TABLE' when 'V' then 'VIEW' when 'P' then 'PROCEDURE' else 'FUNCTION' end + ' \1;' as d from sys.objects where object_id = object_id(N'\1')",
+		"select quote_literal(current_setting('search_path')) as b, 'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = to_regprocedure('\1')), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = to_regclass('\1'))) || ' \1;' as d" },
+};
 
 int sql_def(Editor *e)
 {
@@ -1302,7 +1321,7 @@ int sql_def(Editor *e)
 	Sess *s = sess(b->nr, 1);
 	size_t a, z;
 	if (!s) return core_msg(e, "sql: out of memory"), 1;
-	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, defms, defpg, 1);
+	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, scr[0][1], scr[0][2], 1);
 	return 1;
 }
 
@@ -1405,7 +1424,7 @@ int sql_key(Editor *e, int key)
 		E = e;
 		if (key == 'l' || key == 'h' || key == 'R') return xkeyed(e, key);
 		if (key == 14) return xopen(e, xat(xon()), NULL, ""), 1;   /* Ctrl-N: SSMS's New Query */
-		if (key == 'K' || key == KEY_ENTER) return xact(e, key);
+		if (key == 'K' || key == KEY_ENTER || key == 's') return xact(e, key);
 		if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;   /* else Vim's */
 	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
@@ -2440,25 +2459,52 @@ static int xopen(Editor *e, long i, const char *path, const char *text)
 	return sql_connect(e, nm) ? -1 : 0;
 }
 
+static int xsel;   /* the object s's menu is for */
+static const char *const xmenu[] = { "12346", "016", "056", "06" };   /* a table's, view's, procedure's and function's scripts, by scr's index */
+
+/* script c of scr for object i in a query buffer of its own whose text
+   becomes it, in place of the object's name: CREATE OR ALTER's named for
+   the object, as gd in a query names one; the others SSMS's SQLQueryN */
+static void xscript(Editor *e, long i, int c)
+{
+	const char *q = xname((size_t)i) + strlen(xname((size_t)i)) + 1;
+	char path[PATH_MAX];
+	Sess *s;
+	if (!c) defpath(path, NULL, q);
+	if (!xopen(e, i, c ? NULL : path, q) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], 1)) s->into = 1;   /* the whole name (a function's arguments too) */
+}
+
+static void xpicked(Editor *e, int k)   /* item k of s's menu */
+{
+	long i = xat(xsel);
+	E = e;
+	if (i >= 0) xscript(e, i, xmenu[strchr("TVPF", X[xup((size_t)i, 0)].kind) - "TVPF"][k] - '0');
+}
+
 /* a key on an object in the explorer, an SSMS menu item each (the SQL
    plan's PR 3): Enter on a table or view runs its first 1000 rows
    (Select Top 1000 Rows), K describes it (sp_help), gd opens a view's,
-   procedure's or function's definition to edit (Modify), each in a
-   query buffer of its own on its database; Enter elsewhere is the
-   tree's.  The name as its server quotes it (xread) */
+   procedure's or function's definition to edit (Modify), s offers its
+   scripts (Script As), each in a query buffer of its own on its
+   database; Enter elsewhere is the tree's.  The name as its server
+   quotes it (xread) */
 static int xact(Editor *e, int key)
 {
 	long i = xat(xon()), f = i >= 0 && X[i].kind == 'o' ? xup((size_t)i, 0) : -1;
-	const char *q = f >= 0 ? xname((size_t)i) + strlen(xname((size_t)i)) + 1 : "";
-	char t[NAME + 40], path[PATH_MAX];
+	const char *q = f >= 0 ? xname((size_t)i) + strlen(xname((size_t)i)) + 1 : "", *m = f >= 0 ? xmenu[strchr("TVPF", X[f].kind) - "TVPF"] : "", *v[8];
+	char t[NAME + 40];
+	int n = 0;
 	if (key == KEY_ENTER && (f < 0 || !strchr("TV", X[f].kind))) return xkeyed(e, key);
 	if (key == KEY_ENTER) snprintf(t, sizeof t, X[i].pg ? "SELECT * FROM %s LIMIT 1000;\n" : "SELECT TOP (1000) * FROM %s;\n", q);
-	if (f < 0 || (key == 'g' && X[f].kind == 'T')) return core_msg(e, key == 'K' ? "sql: K describes a table, view, procedure or function: the cursor on one" : "sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;
-	if (key != 'g') return xopen(e, i, NULL, key == 'K' ? q : t) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
-	defpath(path, NULL, q);
-	Sess *s;
-	if (!xopen(e, i, path, q) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), defms, defpg, 1)) s->into = 1;   /* the answer in place of the whole name (a function's arguments too) */
-	return 1;
+	if (f < 0 || (key == 'g' && X[f].kind == 'T'))
+		return core_msg(e, key == 'K' ? "sql: K describes a table, view, procedure or function: the cursor on one" : key == 's' ? "sql: s scripts a table, view, procedure or function: the cursor on one"
+			: "sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;
+	if (key == 'g') return xscript(e, i, 0), 1;
+	if (key != 's') return xopen(e, i, NULL, key == 'K' ? q : t) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
+	while (m[n]) v[n] = scr[m[n] - '0'][0], n++;
+	snprintf(t, sizeof t, "Script %s as", xname((size_t)i));
+	xsel = X[i].id;
+	return tools_select(e, t, v, n, xpicked), 1;
 }
 
 /* Ctrl-C in the explorer: every read under way ends, its nodes failed */

@@ -77,6 +77,9 @@ see 󱂔 hkfv
 keys /hkfv<CR><CR>
 see SELECT * FROM public.hkfv LIMIT 1000;
 see (1 row)
+# s: its scripts in a menu (SSMS's Script As); SELECT's from its columns
+keys <F8>sSELECT<CR>
+see   FROM public.hkfv;
 keys <F8><F8>
 not ▾ 󰝰 Views (
 keys :e q.sql<CR>
