@@ -1,11 +1,23 @@
 /* Package 22: Db2 for i's client without a server (CI has none).  The
    main and the cancel's connections are socket pairs still in the clear;
    the replies are templates with no parameters. */
+#include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #include "check.h"
 #include "../src/sql/db2.h"
+
+/* a reply with return code rc (100: the end of the rows) and one parameter cp, n bytes at v (none: cp 0) */
+static int reply(Db2 *d, unsigned rc, unsigned cp, const char *v, size_t n)
+{
+	Str b = {0};
+	size_t k = cp ? 6 + n : 0;
+	int r = net_put(&b, 40 + k, 4) || str_add(&b, (char[30]){0}, 30) || net_put(&b, rc > 0, 2) || net_put(&b, rc, 4) || (cp && (net_put(&b, k, 4) || net_put(&b, cp, 2) || str_add(&b, v, n)))
+		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d);
+	str_free(&b);
+	return r;
+}
 
 int main(void)
 {
@@ -16,13 +28,43 @@ int main(void)
 	   (PgCancel.tla's rule) */
 	Db2 d = { .m.net.fd = m[0], .m.net.tls = 1, .kill.net.fd = k[0], .kill.net.tls = 1, .state = DB2_CANCEL, .quiet = 1, .ccsid = 37 };
 	d.m.step = 6;   /* S_EXEC (db2.c) */
-	char ok[40] = {0, 0, 0, 40};
-	CHECK(!str_add(&d.m.in, ok, sizeof ok) && !db2_parse(&d));
+	CHECK(!reply(&d, 0, 0, NULL, 0));
 	CHECK(d.state == DB2_CANCEL && db2_query(&d, "DELETE FROM T") == -1);
 	CHECK(!db2_io(&d, 0) && d.state == DB2_CANCEL);
 	close(k[1]);
 	CHECK(!db2_io(&d, 0) && d.state == DB2_READY && !d.quiet && d.kill.net.fd == -1);
-	d.m.net.tls = 0;   /* no TLS to say goodbye through */
+	d.m.net.tls = 0;   /* no TLS to talk through from here */
+	/* an empty statement does not end the batch: two statements, two replies */
+	CHECK(!db2_query(&d, "DELETE FROM T;;\n-- a note\n;\nDELETE FROM U;") && !reply(&d, 0, 0, NULL, 0));
+	CHECK(d.state == DB2_BUSY && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
+	/* a CHAR(5) in CCSID 1208 that is no UTF-8: no byte of it is a mark (net.h) */
+	const char f[64] = {[7] = 1, [16 + 2] = 452 >> 8, 452 & 255, [16 + 7] = 5, [16 + 12] = 1208 >> 8, (char)(1208 & 255)};
+	const char v[25] = {[7] = 1, [9] = 1, [19] = 5, 'a', '\xFF', 'b', '\xFC', 'c'};
+	d.out.n = 0;
+	CHECK(!db2_query(&d, "SELECT A FROM T") && !reply(&d, 0, 0x3812, f, sizeof f) && !reply(&d, 100, 0x380E, v, sizeof v));
+	const char want[] = NET_HEAD "\n" NET_ROW "a\xEF\xBF\xBD" "b\xEF\xBF\xBD" "c\n" NET_END;
+	CHECK(d.out.n == sizeof want - 1 && !memcmp(d.out.s, want, sizeof want - 1));
+	/* a CHAR(1) in each EBCDIC table, at a byte where they differ */
+	static const struct { int ccsid; char b; const char *t; } eb[] = {{37, '\x43', "\xC3\xA4"}, {1140, '\x9F', "\xE2\x82\xAC"}, {273, '\xC0', "\xC3\xA4"}};
+	for (int i = 0; i < 3; i++) {
+		const char c[64] = {[7] = 1, [16 + 2] = 452 >> 8, 452 & 255, [16 + 7] = 1, [16 + 12] = (char)(eb[i].ccsid >> 8), (char)eb[i].ccsid};
+		const char w[21] = {[7] = 1, [9] = 1, [19] = 1, eb[i].b};
+		char t[32];
+		snprintf(t, sizeof t, NET_HEAD "\n" NET_ROW "%s\n" NET_END, eb[i].t);
+		d.out.n = 0;
+		CHECK(!db2_query(&d, "SELECT A FROM T") && !reply(&d, 0, 0x3812, c, sizeof c) && !reply(&d, 100, 0x380E, w, sizeof w));
+		CHECK(d.out.n == strlen(t) && !memcmp(d.out.s, t, d.out.n));
+	}
+	/* the fuzzer's recorded SELECT (an IBM i 7.5's replies after two bytes for the fuzzer): each value's text */
+	char rec[2048];
+	FILE *g = fopen("tests/fuzz_sql_db2/select", "rb");
+	CHECK(g);
+	size_t rn = fread(rec, 1, sizeof rec, g);
+	fclose(g);
+	d.out.n = 0;
+	CHECK(rn > 2 && !db2_query(&d, "SELECT 1") && !str_add(&d.m.in, rec + 2, rn - 2) && !db2_parse(&d));
+	const char row[] = NET_ROW "-12.50\tab\t" NET_NULL "\t3.14159\t-98.7\t1\t1.5E0\t2026-12-21\t0102\t\xC3\xA4\n" NET_END;
+	CHECK(d.out.n > sizeof row && !memcmp(d.out.s + d.out.n - (sizeof row - 1), row, sizeof row - 1));
 	db2_close(&d);
 	close(m[1]);
 	return 0;

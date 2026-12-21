@@ -120,7 +120,7 @@ static int start(Db2 *d, Db2Link *l, const uint8_t *sseed)
 	if (!r) SHA1((unsigned char *)t.s, t.n, tok);
 	r = r || str_add(&s, (char *)tok, 20) || str_add(&s, (char *)sseed, 8) || str_add(&s, (char *)l->cseed, 8) || u16be(&s, uid, 10) || net_put(&s, 1, 8);
 	if (!r) SHA1((unsigned char *)s.s, s.n, sub);
-	OPENSSL_cleanse(t.s, t.n), OPENSSL_cleanse(tok, sizeof tok);
+	OPENSSL_cleanse(t.s, t.n), OPENSSL_cleanse(s.s, s.n), OPENSSL_cleanse(tok, sizeof tok);
 	str_free(&t), str_free(&s);
 	if (r || ebcdic(uid, e, 10)) return -1;
 	/* header with client attribute 2 (job information back), template:
@@ -168,7 +168,11 @@ static int text(Str *o, unsigned ccsid, const uint8_t *s, size_t n, int raw)
 			if (net_cp(o, t[s[i]], raw)) return -1;
 		return 0;
 	}
-	if (ccsid == 1208) return raw ? (n && str_add(o, (const char *)s, n)) : net_esc(o, (const char *)s, n);
+	if (ccsid == 1208) {   /* decoded: Db2 may hold bytes that are no UTF-8, which would read as net.h's marks */
+		for (size_t i = 0; i < n; i += uni_len(s, n, i))
+			if (net_cp(o, uni_cp(s, n, i), raw)) return -1;
+		return 0;
+	}
 	if (ccsid == 1200 || ccsid == 13488) return net_u16(o, s, n, 1, raw);
 	if (ccsid == 819 || ccsid == 367) {
 		for (size_t i = 0; i < n; i++)
@@ -443,8 +447,9 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 	uint64_t nr = net_be(b.p + 4, 4), nc = net_be(b.p + 8, 2), ind = net_be(b.p + 10, 2), size = net_be(b.p + 16, 4), need = 0;
 	if (!nr) return 0;   /* an end of data after a warning: no columns (measured) */
 	for (int i = 0; i < d->ncol; i++) need += d->col[i].len;
-	/* a row has bytes, so no more rows than the reply has bytes (fuzz_sql_db2: four billion empty rows) */
-	if ((int)nc != d->ncol || !nc || !size || (ind != 0 && ind != 2) || size < need || 20 + nr * nc * ind + nr * size > b.n) {
+	/* a row has bytes, so no more rows than the reply has bytes (fuzz_sql_db2: four billion empty rows);
+	   size first, so the products stay under 2^64 (its rows-wrap) */
+	if ((int)nc != d->ncol || !nc || !size || size > b.n || (ind != 0 && ind != 2) || size < need || 20 + nr * nc * ind + nr * size > b.n) {
 		char why[160];
 		snprintf(why, sizeof why, "bad row data: %llu rows of %llu columns (%d described), %llu bytes a row (%llu described), %u bytes",
 			(unsigned long long)nr, (unsigned long long)nc, d->ncol, (unsigned long long)size, (unsigned long long)need, (unsigned)b.n);
@@ -475,6 +480,7 @@ static int split(Db2 *d, size_t *a, size_t *e)
 	const char *s = d->sql.s;
 	size_t n = d->sql.n, i = sql_skip(s, n, d->next);
 	int depth = 0, cases = 0;
+	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);   /* an empty statement ends nothing */
 	*a = i;
 	while (i < n) {
 		char c = s[i];
@@ -505,7 +511,9 @@ static int split(Db2 *d, size_t *a, size_t *e)
 }
 
 /* the query's end; a cancel's only once its own connection has closed: a
-   statement sent before then could be cancelled instead (pg_io) */
+   statement sent before then could be cancelled instead (PgCancel.tla's
+   rule; that the host server has cancelled before it answers 0x1818, which
+   closes ours, is a hypothesis) */
 static int done(Db2 *d)
 {
 	d->ready = d->kill.net.fd >= 0;

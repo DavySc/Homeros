@@ -637,3 +637,9 @@ sql: Oracle: a reply read past its end (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=
 sql: Oracle: an error cut short taken as whole (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~if (r.stop) return 0;¶	o->at += r.i;~if (r.stop && k != 4) return 0;¶	o->at += r.i;
 sql: Oracle: a value shorter than its type (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n < least[c->type]~n < 1
 sql: Oracle: the columns' bits fewer than the columns (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n * 8 >= (size_t)o->ncol ?~1 ?
+sql: Db2 for i's row size not bounded, so the check wraps (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~!size || size > b.n ||~!size ||
+sql: an empty Db2 for i statement ends the batch (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);~
+sql: Db2 for i's bytes that are no UTF-8 reach the layout as marks (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (net_cp(o, uni_cp(s, n, i), raw)) return -1;~if (str_add(o, (const char *)s + i, uni_len(s, n, i))) return -1;
+sql: a negative Db2 for i DECIMAL without its sign (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (neg && !zero && str_add(o, "-", 1)) return -1;~if (neg && zero && str_add(o, "-", 1)) return -1;
+sql: a Db2 for i DOUBLE keeps its trailing zeros (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~	while (z[-1] == '0') z--;~
+sql: Db2 for i's CCSID 273 read by another table (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ccsid == 273 ? ccsid273 :~ccsid == 273 ? ccsid37 :
