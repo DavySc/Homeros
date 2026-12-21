@@ -38,3 +38,4 @@ sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt
 sqlfmt: a statement nested past Bombus's limit is shown as information, not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev = r <= BM_DEPTH ? 1~sev = r <= BM_FORMAT ? 1
 sqlfmt: a statement nested past Bombus's limit is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~ || f[i].rule == BM_DEPTH) && f[i].at~) && f[i].at
 sqlfmt: a text kept whole for its size is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH~f[i].rule == BM_PARSE || f[i].rule == BM_DEPTH
+sql: a Db2 for i line refused closes descriptor 0 (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~*d = (Db){ .t.net.fd = -1 }, snprintf~d->pg = 0, snprintf
