@@ -4,16 +4,18 @@
 # Oracle dialect, F5 with a block's output, Enter on an error, a
 # transaction, K, and the explorer's schemas.
 $ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
-$ printf "begin dbms_output.put_line('said so'); end;\n/\nselect  level*2 twice  from dual connect by level<3\n" > o.sql
+$ printf "begin dbms_output.put_line('said so'); end;\n/\nselect  1 one  from dual;\nselect  level*2 twice  from dual connect by level<3\n" > o.sql
 start o.sql
 see o.sql  ora 
 keys GA order by 1;<Esc>:w<CR>
 see written
+$ grep -qx 'select  1 one  from dual;' o.sql
 $ grep -qx 'select  level\*2 twice  from dual connect by level<3 order by 1;' o.sql
 keys <F5>
-see Completion time
+see · 3 rows
 see said so
 see 2 │ 4
+see 1 │ 1
 see (2 rows)
 see ora / FREEPDB1
 # the server's error at its character, Enter there
