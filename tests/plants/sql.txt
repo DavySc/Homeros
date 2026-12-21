@@ -606,3 +606,5 @@ sql: explorer icon an object's kind from the wrong folder (test_sql_explore)~tes
 sql: explorer icon a folder as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~strchr("TVPF", X[i].kind) ? 'D' : X[i].kind~strchr("TVPF", X[i].kind) ? 'd' : X[i].kind
 sql: explorer icon in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_NONE + 0 * f[j]);
 sql: explorer icon the system databases' as a folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~static const char k[] = "sDYdctvpf";~static const char k[] = "sDDdctvpf";
+sql: explorer icon a table's in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_MODULE, FACE_STRING,~FACE_MODULE, FACE_NONE,
+sql: explorer icons all in a database's colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_CONSTANT + 0 * f[j]);

@@ -322,11 +322,18 @@ int main(void)
 	CHECK(strstr(raw, "\xee\x9c\x86 red ") && strstr(raw, "\xee\x9d\xae pg ") && strstr(raw, "\xe2\x96\xbe \xf3\xb0\x9d\xb0 Databases") && strstr(raw, "\xe2\x96\xb8 \xf3\xb0\x89\x8b Procedures (1)")
 		&& strstr(raw, "\xf3\xb1\x81\xbf System databases") && strstr(raw, "\xf3\xb0\x86\xbc zexp\n") && strstr(raw, "\xf3\xb0\x99\x85 h'x\n") && strstr(raw, "\xf3\xb0\x93\xab t1\n")
 		&& strstr(raw, "\xf3\xb1\x82\x94 dbo.v1\n") && strstr(raw, "\xf3\xb0\xaf\x82 p1\n") && strstr(raw, "\xf3\xb0\xa1\xb1 f1\n"));
-	{
+	/* each in the colour of its kind */
+	static const struct { const char *g; int face; } ic[] = {
+		{ "\xee\x9c\x86 red", FACE_FUNCTION }, { "\xee\x9d\xae pg", FACE_FUNCTION }, { "\xf3\xb0\x9d\xb0 Databases", FACE_TYPE }, { "\xf3\xb0\x89\x8b Procedures", FACE_TYPE },
+		{ "\xf3\xb1\x81\xbf System", FACE_TYPE }, { "\xf3\xb0\x86\xbc zexp", FACE_CONSTANT }, { "\xf3\xb0\x99\x85 h'x", FACE_MODULE }, { "\xf3\xb0\x93\xab t1", FACE_STRING },
+		{ "\xf3\xb1\x82\x94 dbo.v1", FACE_CONSTANT_BUILTIN }, { "\xf3\xb0\xaf\x82 p1", FACE_KEYWORD }, { "\xf3\xb0\xa1\xb1 f1", FACE_FUNCTION },
+	};
+	for (size_t k = 0; k < sizeof ic / sizeof *ic; k++) {
 		unsigned char fc[1];
-		size_t o = (size_t)(strstr(raw, "\xf3\xb0\x86\xbc zexp") - raw);
+		size_t o = (size_t)(strstr(raw, ic[k].g) - raw);
 		xb->faces(xb, o, o + 1, fc);
-		CHECK(fc[0] == FACE_CONSTANT);   /* a database's icon in its colour */
+		if (fc[0] != ic[k].face) fprintf(stderr, "icon %zu: face %d, want %d\n", k, fc[0], ic[k].face);
+		CHECK(fc[0] == ic[k].face);
 	}
 
 	/* F8 from another window goes to the explorer; F8 there closes it, back

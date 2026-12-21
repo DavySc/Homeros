@@ -2209,9 +2209,6 @@ static int xline(int id, int ind, const char *s, int face)
 	return 0;
 }
 
-/* The tree drawn again (Neovim's nvim-tree redraw): a node shows when its
-   ancestors are open; the cursor stays on its node, or the nearest one
-   above that is left */
 /* node i's icon and a blank (Davy 2026-12-21: "good informative icons in
    the object explorer"): Nerd Font glyphs, as oil's column; the server's
    product, folders shut or open (SSMS's yellow), and an object's kind */
@@ -2224,13 +2221,14 @@ static int xicon(size_t i, char folder)
 	};
 	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
 	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind;
-	const char *p = strchr(k, kind);
-	if (!p || !*p) return 0;
-	size_t j = (size_t)(p - k);
+	size_t j = (size_t)(strchr(k, kind) - k);   /* every kind but a group's, which xshow draws itself */
 	const char *c = j == 0 && X[i].pg ? "\xee\x9d\xae " : j == 1 && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* PostgreSQL's elephant; a folder open */
 	return xput(c, strlen(c), f[j]);
 }
 
+/* The tree drawn again (Neovim's nvim-tree redraw): a node shows when its
+   ancestors are open; the cursor stays on its node, or the nearest one
+   above that is left */
 static void xshow(void)
 {
 	Buf *b = xbuf ? core_buf_find(E, xbuf) : NULL;
