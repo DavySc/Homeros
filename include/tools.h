@@ -91,7 +91,14 @@ int  tools_make(struct Editor *e, const char *cmd);
    says there is no C# debugger yet.  SPC m n (Visual Studio's Run Tests in
    a test): dotnet test of the method, else class, holding the cursor by
    the language server's symbols (lsp_locs' a and z), as a --filter on its
-   full name.  0 ok, -1 msg set. */
+   full name.
+   In a .zig buffer the keys m, r, t and n drive zig instead (FEATURES.md
+   F5.8), the file written first: under the nearest build.zig zig build,
+   zig build then zig build run on the pseudo-terminal, zig build test;
+   a file alone zig build-exe into stdpath("state")/zig/, then that
+   binary, zig test, in its directory; n zig test on the file with
+   --test-filter the test the cursor is in (none: a message).
+   0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */

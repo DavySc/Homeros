@@ -1,0 +1,41 @@
+compilers ok 594s
+test ok 1591s
+flows ok 20s
+tsan ok 34s
+debug-dirs ok 1s
+win FAIL 3039s
+tee: /home/claude/rv2/check/win.fail: No space left on device
+fuzz FAIL 1s
+tee: /home/claude/rv2/check/fuzz.fail: No space left on device
+conform FAIL 0s
+org-conform FAIL 0s
+undo-diff FAIL 0s
+tee: /home/claude/rv2/check/undo-diff.fail: No space left on device
+lean FAIL 2s
+tee: /home/claude/rv2/check/lean.fail: No space left on device
+frama FAIL 4s
+specs FAIL 20s
+tee: /home/claude/rv2/check/specs.fail: No space left on device
+stack FAIL 0s
+tee: /home/claude/rv2/check/stack.fail: No space left on device
+mcdc FAIL 0s
+tee: /home/claude/rv2/check/mcdc.fail: No space left on device
+trace FAIL 0s
+tee: /home/claude/rv2/check/trace.fail: No space left on device
+BATCH_DONE
+win FAIL 2749s
+fuzz ok 1021s
+conform ok 237s
+org-conform ok 34s
+undo-diff ok 83s
+stack ok 14s
+mcdc ok 148s
+trace ok 0s
+BATCH_DONE
+batch2.out:specs ok 709s
+batch2.out:lean ok 0s
+batch2.out:frama ok 236s
+batch2.out:dupes ok 3s
+batch2.out:BATCH_DONE
+batch3.out:win ok 2798s
+batch3.out:BATCH_DONE

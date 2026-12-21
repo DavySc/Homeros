@@ -1,0 +1,3 @@
+NOT CAUGHT    m1: explorer keeps a server's tree though its colour changed
+NOT CAUGHT    m2: explorer opens again what an earlier R kept
+NOT CAUGHT    m7: explorer Alt+Break does not end a read

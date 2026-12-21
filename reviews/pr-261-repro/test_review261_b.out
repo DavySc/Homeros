@@ -1,0 +1,121 @@
+--- finding 3's layouts ---
+same 1 a comment after the {
+     got  $T/p|[test][$T/p/a.zig][--test-filter][c]
+     want $T/p|[test][$T/p/a.zig][--test-filter][c]
+same 2 an empty test, cursor on it
+     got  $T/p|[test][$T/p/a.zig][--test-filter][e]
+     want $T/p|[test][$T/p/a.zig][--test-filter][e]
+same 3 the line after an empty test is in no test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 4 test after an empty test
+     got  $T/p|[test][$T/p/a.zig][--test-filter][f]
+     want $T/p|[test][$T/p/a.zig][--test-filter][f]
+same 5 an empty test with a comment after it, cursor on it
+     got  $T/p|[test][$T/p/a.zig][--test-filter][n]
+     want $T/p|[test][$T/p/a.zig][--test-filter][n]
+same 6 and the line after it
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 7 a comment after the { that holds a " and a }
+     got  $T/p|[test][$T/p/a.zig][--test-filter][c]
+     want $T/p|[test][$T/p/a.zig][--test-filter][c]
+same 8 a comment after the { that is only }
+     got  $T/p|[test][$T/p/a.zig][--test-filter][c]
+     want $T/p|[test][$T/p/a.zig][--test-filter][c]
+same 9 a { in the name
+     got  $T/p|[test][$T/p/a.zig][--test-filter][a{b]
+     want $T/p|[test][$T/p/a.zig][--test-filter][a{b]
+same 10 {} in the name, the cursor in its body
+     got  $T/p|[test][$T/p/a.zig][--test-filter][x {}]
+     want $T/p|[test][$T/p/a.zig][--test-filter][x {}]
+same 11 a name that ends in \\ (one backslash to zig)
+     got  $T/p|[test][$T/p/a.zig][--test-filter][a\]
+     want $T/p|[test][$T/p/a.zig][--test-filter][a\]
+same 12 an empty decltest, cursor on it
+     got  $T/p|[test][$T/p/a.zig][--test-filter][two]
+     want $T/p|[test][$T/p/a.zig][--test-filter][two]
+same 13 a struct's empty test, then a sibling function
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+--- CRLF (the trim loop is gone) ---
+same 14 CRLF, in the test
+     got  $T/p|[test][$T/p/a.zig][--test-filter][r]
+     want $T/p|[test][$T/p/a.zig][--test-filter][r]
+same 15 CRLF, on the test's line
+     got  $T/p|[test][$T/p/a.zig][--test-filter][r]
+     want $T/p|[test][$T/p/a.zig][--test-filter][r]
+same 16 CRLF, after the test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 17 CRLF, an empty test, cursor on it
+     got  $T/p|[test][$T/p/a.zig][--test-filter][e]
+     want $T/p|[test][$T/p/a.zig][--test-filter][e]
+same 18 CRLF, the line after an empty test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 19 CRLF, a decltest
+     got  $T/p|[test][$T/p/a.zig][--test-filter][two]
+     want $T/p|[test][$T/p/a.zig][--test-filter][two]
+same 20 CRLF, test {
+     got  $T/p|[test][$T/p/a.zig]
+     want $T/p|[test][$T/p/a.zig]
+same 21 blanks after the { (before :w)
+     got  $T/p|[test][$T/p/a.zig][--test-filter][b]
+     want $T/p|[test][$T/p/a.zig][--test-filter][b]
+same 22 the last line, no newline at the end
+     got  $T/p|[test][$T/p/a.zig][--test-filter][l]
+     want $T/p|[test][$T/p/a.zig][--test-filter][l]
+same 23 the file is one line, no newline
+     got  $T/p|[test][$T/p/a.zig][--test-filter][l]
+     want $T/p|[test][$T/p/a.zig][--test-filter][l]
+--- finding 2's escapes ---
+same 24 \t
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 25 \x41
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 26 \u{e9}
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 27 \n
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 28 \'
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 29 \\t is a backslash and a t, no escape
+     got  $T/p|[test][$T/p/a.zig][--test-filter][a\tb]
+     want $T/p|[test][$T/p/a.zig][--test-filter][a\tb]
+same 30 \" then \t
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 31 an empty test with an escape, cursor on it
+     got  msg:zig: a test name with escapes cannot be filtered
+     want msg:zig: a test name with escapes cannot be filtered
+same 32 an empty test with an escape above another test: not refused
+     got  $T/p|[test][$T/p/a.zig][--test-filter][f]
+     want $T/p|[test][$T/p/a.zig][--test-filter][f]
+same 33 an escape in a test closed above the cursor: in no test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+--- before the first :w ---
+DIFF 34 a body on the test's line, the cursor after it (zig fmt splits it)
+     got  $T/p|[test][$T/p/a.zig][--test-filter][o]
+     want msg:zig: the cursor is in no test
+same 35 { } with a blank, the line after
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 36 no blank before the {
+     got  $T/p|[test][$T/p/a.zig][--test-filter][u]
+     want $T/p|[test][$T/p/a.zig][--test-filter][u]
+same 37 a name of 520 bytes (a line past the 511 read)
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 38 a name of 300 bytes (nm is 512 now)
+     got  $T/p|[test][$T/p/a.zig][--test-filter][nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn]
+     want $T/p|[test][$T/p/a.zig][--test-filter][nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn]
+--- scratch() only for a file alone ---
+same 39 in a project /tmp/review261nSUV10/homeros/zig is not made
+test_review261b: 1 DIFF

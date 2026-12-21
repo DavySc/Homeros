@@ -105,7 +105,7 @@ static void report(const SessionEvent *ev)
 int main(int argc, char **argv)
 {
 	static const char *const runs[] = {[ENGINE_RUN] = "c", [ENGINE_STEP_INTO_INST] = "si", [ENGINE_STEP_OVER_INST] = "ni", [ENGINE_STEP_INTO_LINE] = "s", [ENGINE_STEP_OVER_LINE] = "n", [ENGINE_STEP_OUT] = "o"};
-	struct { SessionCommand c; union { char text[sizeof breakpoints + sizeof conditions]; uint64_t at[64]; }; } m = {.c.kind = SESSION_OPEN};
+	struct { SessionCommand c; union { char text[sizeof breakpoints + sizeof conditions + 64 * (2 + sizeof(SessionBreak))]; uint64_t at[64]; }; } m = {.c.kind = SESSION_OPEN};
 	char line[1000];
 	size_t used = 0;
 	if (argc == 3 && !strcmp(argv[1], "-p")) m.c.count = (uint32_t)strtoul(argv[2], NULL, 10);
@@ -127,7 +127,9 @@ int main(int argc, char **argv)
 		if (how < sizeof runs / sizeof *runs) {
 			m.c = (SessionCommand){SESSION_RUN, how, thread, count}, memcpy(m.at, breakpoints, sizeof breakpoints);
 			used = count * 8;
-			for (uint32_t i = 0; i < count; i += 1) used += (size_t)sprintf(m.text + used, "%s", conditions[i]) + 1;
+			for (uint32_t i = 0; i < count; i += 1) m.text[used++] = (char)i;   /* each address a breakpoint of its own */
+			for (uint32_t i = 0; i < count; i += 1)
+				memset(m.text + used, 0, sizeof(SessionBreak)), used += sizeof(SessionBreak) + (size_t)sprintf(m.text + used + sizeof(SessionBreak), "%s", conditions[i]) + 1, m.text[used++] = 0;
 			push(&m, sizeof m.c + used);
 			report(take(*more ? (uint32_t)strtoul(more, NULL, 10) : INFINITE));
 		} else if (!strcmp(line, "b")) {

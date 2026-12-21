@@ -1,0 +1,98 @@
+######## C: master open under System databases, R on Databases
+---- before
+▾ ms  127.0.0.1 SQL Server 16.0         │1   select 1
+  ▾ Databases (11)                      │~
+    ▾ System databases                  │~
+      ▾ master                          │~
+        ▸ Tables (5)                    │~
+          Views (0)                     │~
+          Procedures (0)                │~
+          Functions (0)                 │~
+      ▸ model                           │~
+      ▸ msdb                            │~
+      ▸ tempdb                          │~
+    ▸ hcs                               │~
+    ▸ my db                             │~
+    ▸ z]x                               │~
+    ▸ zbig                              │~
+    ▸ zexp                              │~
+    ▸ zoff                              │~
+    ▸ zrv                               │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+ NORMAL  Objects         4:1   19%   q.sql                                                1:1
+"q.sql" 1L, 9B
+cursor row 3 col 0
+---- after R on Databases
+▾ ms  127.0.0.1 SQL Server 16.0         │1   select 1
+  ▾ Databases (11)                      │~
+    ▾ System databases                  │~
+      ▾ master                          │~
+        ▸ Tables (5)                    │~
+          Views (0)                     │~
+          Procedures (0)                │~
+          Functions (0)                 │~
+      ▸ model                           │~
+      ▸ msdb                            │~
+      ▸ tempdb                          │~
+    ▸ hcs                               │~
+    ▸ my db                             │~
+    ▸ z]x                               │~
+    ▸ zbig                              │~
+    ▸ zexp                              │~
+    ▸ zoff                              │~
+    ▸ zrv                               │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+ NORMAL  Objects         2:1    9%   q.sql                                                1:1
+"q.sql" 1L, 9B
+cursor row 1 col 0
+exit 0 0
+######## D: R on an object then k; later R on its folder
+---- R on dbo.t2 then k
+▾ ms  127.0.0.1 SQL Server 16.0         │1   select 1
+  ▾ Databases (11)                      │~
+    ▸ System databases                  │~
+    ▸ hcs                               │~
+    ▸ my db                             │~
+    ▸ z]x                               │~
+    ▸ zbig                              │~
+    ▸ zexp                              │~
+    ▸ zoff                              │~
+    ▾ zrv                               │~
+      ▾ Tables (2)                      │~
+          dbo.t1                        │~
+          dbo.t2                        │~
+        Views (0)                       │~
+        Procedures (0)                  │~
+        Functions (0)                   │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+▸ pg  127.0.0.1 PostgreSQL              │~
+ NORMAL  Objects        10:1   52%   q.sql                                                1:1
+/t2
+cursor row 9 col 0
+---- after R on Tables
+▾ ms  127.0.0.1 SQL Server 16.0         │1   select 1
+  ▾ Databases (11)                      │~
+    ▸ System databases                  │~
+    ▸ hcs                               │~
+    ▸ my db                             │~
+    ▸ z]x                               │~
+    ▸ zbig                              │~
+    ▸ zexp                              │~
+    ▸ zoff                              │~
+    ▾ zrv                               │~
+      ▾ Tables (2)                      │~
+          dbo.t1                        │~
+          dbo.t2                        │~
+        Views (0)                       │~
+        Procedures (0)                  │~
+        Functions (0)                   │~
+▸ np  127.0.0.1 SQL Server  password nee│~
+Production                              │~
+▸ pg  127.0.0.1 PostgreSQL              │~
+ NORMAL  Objects        11:1   57%   q.sql                                                1:1
+/Tables
+cursor row 10 col 0
+exit 0 0

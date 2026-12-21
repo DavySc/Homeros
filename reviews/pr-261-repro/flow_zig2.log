@@ -1,0 +1,10 @@
+run 1: rc=0 105 s: flow tests/flow_zig.txt: ok 
+run 2: rc=0 109 s: flow tests/flow_zig.txt: ok 
+run 3: rc=0 108 s: flow tests/flow_zig.txt: ok 
+run 4: rc=0 112 s: flow tests/flow_zig.txt: ok 
+run 5: rc=0 109 s: flow tests/flow_zig.txt: ok 
+run 6: rc=0 116 s: flow tests/flow_zig.txt: ok 
+run L3 (4 busy loops beside it): rc=0 135 s: flow tests/flow_zig.txt: ok 
+run L4 (4 busy loops beside it): rc=0 131 s: flow tests/flow_zig.txt: ok 
+run L5 (4 busy loops beside it): rc=0 132 s: flow tests/flow_zig.txt: ok 
+run L6 (4 busy loops beside it): rc=0 123 s: flow tests/flow_zig.txt: ok 

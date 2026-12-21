@@ -1,0 +1,16 @@
+caught        zig: a test closed by its } still holds the lines after it   (make test TESTS=tools_zig): tests/test_tools_zig.c:149: CHECK(!strcmp(e.msg, "zig: the cursor is in no test") && !*logged(0)) failed
+caught        zig: a } deeper than the test's closes it   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: a test's name keeps Zig's \" escapes, which zig test never matches   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: a decltest's name runs to the line's end   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: the cursor's own line is not looked at   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: a project's command runs in the editor's directory, not build.zig's   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: a file alone builds where the editor is   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m t builds and tests nothing   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r runs nothing after the build   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        zig: the file is not written before zig reads it   (make test TESTS=tools_zig): tests/test_tools_zig.c:134: CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f)) failed
+caught        zig: SPC m in a Zig buffer drives CMake   (make test TESTS=tools_zig): tests/test_tools_zig.c:72: CHECK(!strcmp(got, want)) failed
+caught        keys: a Zig buffer offers C++'s SPC m maps, not Zig's   (make test TESTS=tools_zig): tests/test_tools_zig.c:149: CHECK(!strcmp(e.msg, "zig: the cursor is in no test") && !*logged(0)) failed
+
+real	11m29.636s
+user	13m24.550s
+sys	1m35.874s

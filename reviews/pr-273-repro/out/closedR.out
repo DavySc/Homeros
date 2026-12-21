@@ -1,0 +1,48 @@
+---- before (cursor:     ▾ zrv
+)
+▾ ms  127.0.0.1          SQL Server
+  ▾ Databases (5)
+    ▸ System databases
+    ▾ zrv
+      ▸ Tables (2)
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+---- R on closed Tables (cursor:       ▸ Tables (0)
+)
+▾ ms  127.0.0.1          SQL Server
+  ▾ Databases (5)
+    ▸ System databases
+    ▾ zrv
+      ▸ Tables (0)
+        Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server
+---- R on empty Views (cursor:       ▸ Views (0)
+)
+▾ ms  127.0.0.1          SQL Server
+  ▾ Databases (5)
+    ▸ System databases
+    ▾ zrv
+      ▸ Tables (0)
+      ▸ Views (0)
+        Procedures (0)
+        Functions (0)
+G
+▸ pg  127.0.0.1          PostgreSQL
+▸ np  127.0.0.1          SQL Server  password needed
+▸ hole  127.0.0.1:9999     SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1       SQL Server

@@ -36,11 +36,23 @@ static int state, wakefd = -1, loader, asks;
 static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
 static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
-static struct { char *path; size_t line; } bp[BREAKPOINTS], at;   /* at: where the program stands (path NULL: no line) */
+/* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
+   not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line) */
+static struct { char *path, *cond, *say; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
 static int nbp;
+static uint32_t ids;
 static char said[64];   /* why it stopped, said once the frame is in */
-/* the run being made: its head, then the addresses the answers bring */
+/* the run being made: its head, then the addresses the answers bring, then each one's breakpoint and the breakpoints
+   (session.h); of: the breakpoint each address is of (the cursor's line's: none); used: the bytes all that takes */
 static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint64_t at[(QUEUE_BYTES - 4 - sizeof(SessionCommand)) / 8]; } m; } run;
+enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings: 9 bytes each fit in a run, 8 in an ask */
+static uint8_t of[sizeof run.m.at / 9];
+static int out;   /* the Output buffer (Visual Studio's Output window): the breakpoints' messages */
+static size_t used;
+/* the run's breakpoints as go() found them (F9 and :Break change bp[] while the answers come), and which each is, by id:
+   their hits come back in this order */
+static struct { SessionBreak b; char cond[VIEW_TEXT], say[VIEW_TEXT]; uint32_t id; } took[BREAKPOINTS];
+static int ntook;
 static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the event last taken, with its answer */
 /* The windows (Visual Studio's debugging layout has them below the code): one buffer, numbered pane, 0 before the first
    stop.  The stop's frames and the one looked at (Call Stack's Switch To Frame; a stop looks at the innermost again); for
@@ -112,11 +124,32 @@ static void ask_line(const char *path, size_t line, uint32_t tag)
 	ask((Ask){.kind = ASK_PLACES, .tag = tag}, place, k < sizeof place ? k : sizeof place);
 }
 
+static const char *z(const char *s) { return s ? s : ""; }
+
+/* A text with its 0 at t; where it ends */
+static char *put_text(char *t, const char *s) { size_t n = strlen(s) + 1; return (char *)memcpy(t, s, n) + n; }
+
+/* The run, once all its addresses are in: each one's breakpoint after them, then the breakpoints */
+static void send_run(void)
+{
+	char *t = (char *)memcpy(run.m.at + run.m.c.count, of, run.m.c.count) + run.m.c.count;
+	for (int i = 0; i < ntook; i += 1) t = put_text(put_text((char *)memcpy(t, &took[i].b, sizeof took[i].b) + sizeof took[i].b, took[i].cond), took[i].say);
+	push(&run.m, (size_t)(t - (char *)&run.m));
+}
+
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
 static void go(void)
 {
+	used = 0, ntook = nbp;
+	for (int i = 0; i < nbp; i += 1) {
+		took[i].b = (SessionBreak){bp[i].hits, bp[i].rule, bp[i].every}, took[i].id = bp[i].id;
+		used += sizeof(SessionBreak) + (size_t)snprintf(took[i].cond, VIEW_TEXT, "%s", z(bp[i].cond)) + (size_t)snprintf(took[i].say, VIEW_TEXT, "%s", z(bp[i].say)) + 2;
+	}
+	/* the breakpoints take at most half the run (BREAKPOINTS of 2 * VIEW_TEXT bytes and more), Run To Cursor's places what fits after */
+	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
-	if (!(asks = nbp)) push(&run.m, sizeof run.m.c + 8 * (size_t)ahead);
+	used += 9 * (size_t)ahead, memset(of, SESSION_NONE, ahead);
+	if (!(asks = nbp)) send_run();
 	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].line, (uint32_t)i);
 	forget(&at.path);
 }
@@ -161,11 +194,11 @@ static void look(void)
 	}
 }
 
-/* The windows' buffer in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
-static int show(Editor *e)
+/* Buffer *nr (the windows', Output) in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
+static int show(Editor *e, int *nr)
 {
-	if (core_below(e, &pane, 0)) return -1;
-	Buf *b = core_buf_find(e, pane);
+	if (core_below(e, nr, 0)) return -1;
+	Buf *b = core_buf_find(e, *nr);
 	b->nonumber = b->nomodifiable = 1;
 	return 0;
 }
@@ -231,7 +264,7 @@ static void framed(Editor *e, const void *answer, uint32_t n)
 	nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;
 	memcpy(frames, answer, nframes * sizeof *frames);
 	stood(e, nframes ? frames : NULL);
-	show(e);
+	show(e, &pane);
 	if (nframes) look();
 	else empty(e);
 }
@@ -325,14 +358,24 @@ static void woke(void *ctx, int fd)
 			nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
 			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
 		}
-		if (!ev->asked) stopped(e, &ev->stop);
+		if (ev->said) {   /* a breakpoint's message, the program running on: a line of Output */
+			Buf *b = show(e, &out) ? NULL : core_buf_find(e, out);
+			char *t = (char *)(&in.ev + 1);
+			t[ev->answer] = '\n';   /* the answer has room for it (session.c, ROOM) */
+			if (b && text_len(b->text) == 1) core_buf_fill(e, b, t, ev->answer + 1, SIZE_MAX);   /* an empty buffer's one line is the first */
+			else if (b) core_buf_append(e, b, t, ev->answer + 1);
+		} else if (!ev->asked) {   /* a run's end: its breakpoints' hits, which go on from there */
+			for (uint32_t k = 0; k < ev->answer / 4 && k < (uint32_t)ntook; k += 1)
+				for (int i = 0; i < nbp; i += 1) if (bp[i].id == took[k].id) memcpy(&bp[i].hits, (const char *)(ev + 1) + 4 * k, 4);
+			stopped(e, &ev->stop);
+		}
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
 		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
 			looking -= looking > 0;
 			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
 		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
-			uint32_t k = ev->answer / 8 < sizeof run.m.at / 8 ? ev->answer / 8 : (uint32_t)(sizeof run.m.at / 8), p = (uint32_t)placing;
+			uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
 			placing = 0;
 			if (state != STOPPED) continue;
 			if (!k) core_msg(e, "debug: no code at this line");
@@ -342,10 +385,12 @@ static void woke(void *ctx, int fd)
 			if (state != STOPPED) continue;
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
 			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
-		} else {   /* a breakpoint's addresses: the run goes once all are in */
-			uint32_t room = (uint32_t)(sizeof run.m.at / 8) - run.m.c.count, k = ev->answer / 8 < room ? ev->answer / 8 : room;
-			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), run.m.c.count += k;
-			if (--asks == 0) push(&run.m, sizeof run.m.c + 8 * (size_t)run.m.c.count);
+		} else {   /* a breakpoint's addresses, as many as fit: the run goes once all are in */
+			size_t room = (sizeof run.m.at - used) / 9;
+			uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
+			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
+			run.m.c.count += k, used += 9 * (size_t)k;
+			if (--asks == 0) send_run();
 		}
 	}
 }
@@ -370,6 +415,8 @@ int debug_start(Editor *e, const char *cmdline)
 	}
 	memcpy(m.text, cmdline, n);
 	state = BUSY, loader = 2;
+	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0;   /* each session counts from 0, as Visual Studio's */
+	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);
 	session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
 	core_msg(e, "debug: starting %s", cmdline);   /* said now: the first stop comes on a later turn of the loop */
@@ -377,16 +424,24 @@ int debug_start(Editor *e, const char *cmdline)
 }
 
 /* F9: a breakpoint on the cursor's line, or none again (Visual Studio's Toggle Breakpoint); it goes with the next run */
+static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
+
+/* The cursor's line's breakpoint; nbp: none */
+static int find(const Editor *e)
+{
+	int i = 0;
+	while (i < nbp && (bp[i].line != e->win->line || !same(bp[i].path, e->buf))) i += 1;
+	return i;
+}
+
 static void toggle(Editor *e)
 {
 	const char *path = e->buf->path;
-	size_t line = e->win->line;
-	int i = 0;
+	int i = find(e);
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
-	while (i < nbp && (bp[i].line != line || strcmp(bp[i].path, path))) i += 1;
-	if (i < nbp) free(bp[i].path), bp[i] = bp[--nbp];
+	if (i < nbp) free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp];
 	else if (nbp == BREAKPOINTS) core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS);
-	else bp[nbp].path = strdup(path), bp[nbp++].line = line;
+	else bp[nbp].path = strdup(path), bp[nbp].line = e->win->line, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1;
 	core_changed = 1;
 }
 
@@ -420,18 +475,46 @@ int debug_watch(Editor *e, const char *expression)
 	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }
 	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
 	nwatch += *expression != 0;
-	if (show(e)) return -1;
+	if (show(e, &pane)) return -1;
 	if (state == STOPPED && nframes) look();
 	else fill(e);
 	return 0;
 }
 
-static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
-
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.line == l && same(at.path, b)) return 2;
-	for (int i = 0; i < nbp; i += 1) if (bp[i].line == l && same(bp[i].path, b)) return 1;
+	for (int i = 0; i < nbp; i += 1) if (bp[i].line == l && same(bp[i].path, b)) return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
+	return 0;
+}
+
+/* :Break if {expression}, hits [>= | %] {count}, log {message}: Visual Studio's Breakpoint Settings, Conditions (Conditional
+   Expression, Hit Count) and Actions (a message, Continue code execution): the engine looks at them where the thread comes
+   to the breakpoint (session.c, pass); with none after the word, that one is gone again */
+int debug_break(Editor *e, const char *args)
+{
+	static const char *const word[] = {"if", "hits", "log"}, *const rules[] = {"", "=", ">=", "%"};
+	size_t w = 0, n = 0;
+	while (w < 3 && (n = strlen(word[w]), strncmp(args, word[w], n) || (args[n] && args[n] != ' ' && args[n] != '\t'))) w += 1;
+	const char *x = w < 3 ? args + n + strspn(args + n, " \t") : NULL;
+	uint32_t rule = 0;
+	unsigned long long every = 1;   /* long has 32 bits on Windows */
+	char *end = NULL;
+	if (w == 1 && *x) {   /* = alone is the rule Visual Studio's dialog starts with */
+		rule = SESSION_MULTIPLE;
+		while (rule > SESSION_EQUAL && strncmp(x, rules[rule], strlen(rules[rule]))) rule -= 1;
+		x += strncmp(x, rules[rule], 1) ? 0 : strlen(rules[rule]), x += strspn(x, " \t");
+		every = *x >= '0' && *x <= '9' ? strtoull(x, &end, 10) : 0;
+		if (end) end += strspn(end, " \t");
+	}
+	if (!x || (end && *end) || !every || every > UINT32_MAX) { core_msg(e, "debug: :Break if {expression}, :Break hits [= | >= | %%] {count}, :Break log {message}"); return -1; }
+	if (strlen(x) >= VIEW_TEXT) { core_msg(e, "debug: the %s is too long", w ? "message" : "condition"); return -1; }
+	int i = find(e);
+	if (i == nbp) toggle(e);
+	if (i == nbp) return -1;   /* none could be set: said */
+	if (w == 1) bp[i].rule = rule, bp[i].every = (uint32_t)every;
+	else free(w ? bp[i].say : bp[i].cond), *(w ? &bp[i].say : &bp[i].cond) = *x ? strdup(x) : NULL;
+	core_changed = 1;
 	return 0;
 }
 

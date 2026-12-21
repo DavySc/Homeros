@@ -1,0 +1,7 @@
+NOT CAUGHT    n1: explorer R on an object keeps an older saved place
+NOT CAUGHT    n2: explorer a kept path of another parent opens a child
+NOT CAUGHT    n3: explorer a kept path matches a child of another kind
+NOT CAUGHT    n4: explorer a kept name matches a longer one by its start
+caught        n5: explorer the cursor not put back when nothing was open below: tests/test_sql_explore.c:252: CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && s
+NOT CAUGHT    n6: explorer R on a heading goes to a server of that name
+NOT CAUGHT    n7: explorer the saved place kept after the cursor went back

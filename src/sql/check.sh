@@ -33,3 +33,7 @@ done
 exe=build/win/test_sql_editor.exe
 winlink "$exe" tests/test_sql_editor.c
 pass 300 "$exe" wine || { echo "FAIL test_sql_editor (Windows)"; exit 1; }
+# the object explorer (tests/test_sql_explore.c): its connections on Windows's loop
+exe=build/win/test_sql_explore.exe
+winlink "$exe" tests/test_sql_explore.c
+pass 300 "$exe" wine || { echo "FAIL test_sql_explore (Windows)"; exit 1; }

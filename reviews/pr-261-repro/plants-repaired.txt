@@ -1,0 +1,4 @@
+# The three keys.txt plants PR 261 left unapplicable (lines 266, 312, 361), with texts that apply on 02c21fff.
+keys: which-key's trail names a group by its key, not its name (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~			if (usable(j) && typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;~			if (usable(j) && typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) (void)s;
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC"[fmt_kind()])~"\0\0\0Z\0"[fmt_kind()])
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC"[fmt_kind()])~d[*d == '+'] != 'Z')

@@ -174,8 +174,11 @@ static int message(Pg *p, char k, const char *s, size_t n)
 		return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
 			|| (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 	}
+	case 'S':   /* ParameterStatus */
+		if (n > 15 && !strcmp(s, "server_version")) snprintf(p->ver, sizeof p->ver, "%.*s", (int)strcspn(s + 15, " "), s + 15);
+		return 0;
 	}
-	return 0;   /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
+	return 0;   /* the rest (EmptyQueryResponse, notifications...) is not shown */
 }
 
 int pg_parse(Pg *p)
