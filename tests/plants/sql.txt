@@ -609,3 +609,12 @@ sql: explorer compare on a heading names nothing right (test_sql_explore)~test T
 sql: (review 284 rv1) explorer compare skips a server's own lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0 || d < 0) continue;¶		size_t n
 sql: (review 284 rv2) explorer compare takes the line after the selection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~lz = text_line_of(e->buf->text, z ? z - 1 : 0)~lz = text_line_of(e->buf->text, z)
 sql: (review 284 rv3) explorer compare on the previous window, not checked for a query (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: F5 in the explorer compares the query of the window F8 came from: there is none");~"");
+sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 14) return~if (key == 15) return
+sql: New Query drops the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 ? xup((size_t)i, 'd') : -1;~d = -1;
+sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (s < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }~if (s < 0) s = 0;
+sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~!stat(path, &st); k++) ;
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~core_buf_path(e, path) || (!stat(path, &st) && 0); k++) ;
+sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	sql_connect(e, nm);¶}¶¶/* Ctrl-C in the explorer~	(void)nm;¶}¶¶/* Ctrl-C in the explorer

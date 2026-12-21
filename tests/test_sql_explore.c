@@ -333,6 +333,29 @@ int main(void)
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
 
+	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
+	   the server under the cursor and the database it is in */
+	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery1.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	typed("iselect db_name() as d\x1b");
+	CHECK(key(KEY_F5) == 1);
+	for (int i = 0; i < 3000 && !strstr(f, "Completion time"); i++) {
+		loop_once(10), *f = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[text_read(w->buf->text, 0, f, sizeof f - 1)] = 0;
+	}
+	CHECK(strstr(f, "1 \xe2\x94\x82 zexp\n") != NULL);
+	CHECK(!sql_disconnect(&e));   /* zexp is dropped at the end */
+	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery2.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
+	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery3.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
+	CHECK(to(e.wins) && on("Production") && key(14) == 1 && e.buf == xb && strstr(e.msg, "New Query opens on a server"));
+	/* F8 from results: the query beside them, the results still shown */
+	Win *rw = NULL;
+	for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) rw = w;
+	Buf *rb = rw ? rw->buf : NULL;
+	CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery4.sql") && core_buf_shown(&e, rb->nr) && rw->buf == rb);
+	/* the results below the explorer again, as main.c's first F5s leave
+	   them: closing the explorer then lands there, unless F8 goes back */
+	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
+
 	/* F5 on a selection: the query of the window F8 came from compared on
 	   the servers and databases selected, each once; a heading names none */
 	CHECK(to(query) && (typed("iselect db_name() as d\x1b"), to(e.wins)) && onin("red ", "    \xe2\x96\xbe z]x") && (typed("V"), onin("red ", "    \xe2\x96\xbe zexp")));
@@ -394,6 +417,11 @@ int main(void)
 	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
 	CHECK(on("red ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "there is none") && e.buf == xb);   /* no window F8 came from */
+	/* Ctrl-N with the explorer alone: the query in a window beside it; a
+	   name taken by a file on disk is passed over */
+	put("SQLQuery5.sql", "");
+	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery6.sql"));
+	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb && !core_only(&e));
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */
 	put("homeros/sql", all);
