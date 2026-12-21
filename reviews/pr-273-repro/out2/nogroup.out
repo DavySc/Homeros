@@ -1,0 +1,17 @@
+---- no groups (cursor: ▸ ms  127.0.0.1 SQL Server
+)
+▸ ms  127.0.0.1 SQL Server
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+---- line added, F8 F8, R on a server (cursor: ▸ ms  127.0.0.1 SQL Server 16.0
+)
+▸ ms  127.0.0.1 SQL Server 16.0
+▸ pg  127.0.0.1 PostgreSQL
+▸ np  127.0.0.1 SQL Server  password needed
+▸ hole  127.0.0.1:9999 SQL Server
+▸ nx  no-such-host.invalid SQL Server
+▸ far  10.255.255.1 SQL Server
+▸ added  127.0.0.1 SQL Server

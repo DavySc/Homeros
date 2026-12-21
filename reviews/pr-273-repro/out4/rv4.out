@@ -1,0 +1,4 @@
+FAILED OTHERWISE  q1: explorer a system database's path built on Databases': make: *** [Makefile:72: san-objs] Error 2
+caught        q2: explorer a used kept path opens again: tests/test_sql_explore.c:345: CHECK(on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("  \xe2\x96\xbe Databases (") && key('R')
+caught        q3: explorer the cursor put back with nothing kept open: tests/test_sql_explore.c:255: CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && s
+NOT CAUGHT    q4: explorer a failed read of another node empties the place

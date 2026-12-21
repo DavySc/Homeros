@@ -1,0 +1,15 @@
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', '"S 258"', true);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+SELECT set_config('search_path', '"S 258"', true);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ set_config
+1 │ "S 258"
+  │ wh          
+1 │ S 258's rows
