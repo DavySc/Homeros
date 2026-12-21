@@ -346,6 +346,23 @@ schema, and a table, view, procedure or function. Drawing them costs
 about 1.4 ms more on 10,000 tables (5.3 to 5.4 ms against 3.9 to 4.1 ms
 on main, the medians of three alternating runs of 5, under ASan).
 
+F5 on a selection in the explorer (Davy, 2026-12-21: "Starting a compare
+from the explorer"; select with V, then F5, his pick) runs `:Compare` on
+the query in the window F8 came from: one connection for each server and
+database the selected lines are on (a folder or object counts as its
+database, a server's own lines as the server), each once, headings none.
+`:Compare` splits its names at blanks, so a database whose name holds a
+blank cannot be compared this way yet.
+
+Ctrl-N in the explorer is SSMS's New Query (Davy, 2026-12-21: "I want a
+key for new query"): a new `SQLQueryN.sql` (the first N with no buffer
+or file of that name, written only by `:w`, as SSMS's) opens in the
+window F8 came from, connected as `:Connect` connects to the server
+under the cursor and, on a database or below one, that database. When
+F8 came from results, or the explorer is the only window, it opens in a
+split beside that window, so the results stay shown. On a group
+heading it says to put the cursor on a server.
+
 ## The test servers
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`

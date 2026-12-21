@@ -608,3 +608,22 @@ sql: explorer icon in no colour (test_sql_explore)~test TESTS=sql_explore~~src/s
 sql: explorer icon the system databases' as a folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~static const char k[] = "sDYdctvpf";~static const char k[] = "sDDdctvpf";
 sql: explorer icon a table's in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_MODULE, FACE_STRING,~FACE_MODULE, FACE_NONE,
 sql: explorer icons all in a database's colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_CONSTANT + 0 * f[j]);
+sql: explorer F5 on a selection not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual)~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && !e->ks.visual)
+sql: explorer compare keeps Visual mode (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	core_visual(e, &a, &z);¶	keys_feed(e, KEY_ESC, 0);~	core_visual(e, &a, &z);
+sql: explorer compare leaves out the last line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~l <= lz && l < nxl; l++)~l < lz && l < nxl; l++)
+sql: explorer compare drops the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~s >= 0 ? xup((size_t)i, 'd') : -1;¶		if (s < 0) continue;~-1;¶		if (s < 0) continue;
+sql: explorer compare names a database twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (v.n - last == n && !memcmp~if (0 && v.n - last == n && !memcmp
+sql: explorer compare runs in the explorer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	else if (core_win_goto(e, 'p', 1)) core_msg~	else if (0) core_msg
+sql: explorer compare on a heading names nothing right (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0) s = 0;¶		size_t n
+sql: (review 284 rv1) explorer compare skips a server's own lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0 || d < 0) continue;¶		size_t n
+sql: (review 284 rv2) explorer compare takes the line after the selection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~lz = text_line_of(e->buf->text, z ? z - 1 : 0)~lz = text_line_of(e->buf->text, z)
+sql: (review 284 rv3) explorer compare on the previous window, not checked for a query (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: F5 in the explorer compares the query of the window F8 came from: there is none");~"");
+sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 14) return~if (key == 15) return
+sql: New Query drops the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 ? xup((size_t)i, 'd') : -1;~d = -1;
+sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (s < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }~if (s < 0) s = 0;
+sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~!stat(path, &st); k++) ;
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~core_buf_path(e, path) || (!stat(path, &st) && 0); k++) ;
+sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	sql_connect(e, nm);¶}¶¶/* Ctrl-C in the explorer~	(void)nm;¶}¶¶/* Ctrl-C in the explorer
