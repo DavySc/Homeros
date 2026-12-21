@@ -5,6 +5,7 @@
    only` parses in PostgreSQL and Db2 for i, not in T-SQL; `||` is newer
    T-SQL (a version finding) only in T-SQL; `::` and `limit` parse in
    PostgreSQL alone. */
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,6 +117,7 @@ int main(void)
 	CHECK(!core_buf_goto(&e, nr[1]));
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	CHECK(shown("Db2 for i needs a user and pass="));
+	CHECK(fcntl(0, F_GETFD) != -1);   /* its close is of no descriptor: 0, the terminal's, stays open */
 	/* :e! makes a new text: the dialect stays, with no status line between */
 	CHECK(!core_buf_goto(&e, nr[0]) && !core_edit_file(&e, NULL, 1) && sql_dialect(e.buf->text) == 'p');
 	/* a deleted buffer's dialect is no new buffer's, whatever its text's
