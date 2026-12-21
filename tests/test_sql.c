@@ -447,6 +447,7 @@ static int oracle_db(const char *argv0)
 {
 	Db d;
 	if (!up(&d, DB_ORA)) return 1;
+	batch(&d, "drop table hora_t purge", 0);   /* a run that failed or was stopped leaves it */
 	CHECK(raw(&d, "select 1 a, null b, '\U0001F600é' c from dual; select 1/0 x from dual;\nselect 2 b from dual", NET_HEAD "A\tB\tC\n" NET_ROW "1\t" NET_NULL "\t\U0001F600é\n" NET_END
 		NET_HEAD "X\n" NET_ERR "ORA-01476: divisor is equal to zero (at character 47)" NET_ERR "\n" NET_END NET_HEAD "B\n" NET_ROW "2\n" NET_END));
 	CHECK(is(&d, "select 'a' || chr(9) || 'b' \"a\tb\" from dual", "a\\tb\na\\tb\n"));

@@ -554,8 +554,6 @@ src/sql/tds.c put_char: condition 1 never false alone: if (net_esc(b, (const cha
 src/sql/tds.c put_char: condition 1 never true alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
 src/sql/tds.c put_char: not run: a = i + 1;
 src/sql/tds.c put_char: not run: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
-src/sql/tds.c put_dbl: condition 0 never false alone: for (int p = single ? 6 : 15; p <= 17; p++) {
-src/sql/tds.c put_dbl: condition 0 never false alone: if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
 src/sql/tds.c put_dec: condition 0 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 src/sql/tds.c put_dec: condition 0 never true alone: if (neg && ch(b, '-')) return -1;
 src/sql/tds.c put_dec: condition 0 never true alone: while (nd <= scale) d[nd++] = '0';
@@ -568,7 +566,6 @@ src/sql/tds.c put_dec: condition 2 never true alone: if (ch(b, d[i]) || (i == sc
 src/sql/tds.c put_dec: condition 2 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
 src/sql/tds.c put_dec: condition 3 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 src/sql/tds.c put_dec: condition 3 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
-src/sql/tds.c put_hex: condition 1 never false alone: for (size_t i = 0; i < n && !r; i += 256) {
 src/sql/tds.c put_le: condition 0 never false alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
 src/sql/tds.c put_le: condition 0 never true alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
 src/sql/tds.c put_le: not run: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));

@@ -167,7 +167,7 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 			|| str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
 	case BIGVARCHR: case BIGCHAR: case TEXT: return put_char(b, s, n);
 	case NVARCHAR: case NCHAR: case NTEXT: case XML: return net_u16(b, s, n, 0, 0);
-	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return str_add(b, "0x", 2) || net_hex(b, s, n);
+	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return str_add(b, "0x", 2) | net_hex(b, s, n);
 	case SSVARIANT: {   /* base type, property bytes, properties, value */
 		uint8_t pb = s[1];
 		unsigned sc = (s[0] == DECIMALN || s[0] == NUMERICN) && pb >= 2 ? s[3]
