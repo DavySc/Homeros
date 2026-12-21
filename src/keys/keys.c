@@ -949,13 +949,14 @@ static void cmdline_key(int k)
 {
 	/* CTRL-R {register} (Davy, 2026-12-21: paste a server after
 	   :Connect): getcmdline()'s CTRL-R, which reads the clipboard for "+
-	   and "*; CTRL-R CTRL-R, CTRL-O or CTRL-P first change nothing here,
-	   as the text goes in as it is; Esc cancels and stays */
+	   and "*; CTRL-R CTRL-R or CTRL-O first change nothing here, as the
+	   text goes in as it is (CTRL-R CTRL-P, the path under the cursor, is
+	   not built: nothing goes in); Esc cancels and stays */
 	static int reg;
 	if (reg) {
 		const char *s;
 		long n;
-		if (reg++ == 1 && (k == 18 || k == 15 || k == 16)) return;
+		if (reg++ == 1 && (k == 18 || k == 15)) return;
 		reg = 0;
 		if ((n = reg_text(k, &s)) >= 0) cmdline_put(s, n);
 		return;

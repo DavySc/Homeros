@@ -185,7 +185,7 @@ int main(void)
 	open_with(&e, path, "word one\n");
 	strcpy(clip, "srv1\\INST,1433"); clipn = 14;
 	keys(&e, ":Connect \x12+");
-	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 22 && !memcmp(e.cmd, "Connect srv1\\INST,1433", 22));
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 22 && e.cmdpos == 22 && !memcmp(e.cmd, "Connect srv1\\INST,1433", 22));
 	strcpy(clip, "a\nb\n"); clipn = 4;
 	keys(&e, "\x1b:\x12*");
 	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 3 && !memcmp(e.cmd, "a\rb", 3));
@@ -195,7 +195,16 @@ int main(void)
 	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 10 && !memcmp(e.cmd, "yxxzzzword", 10));
 	memset(clip, 'x', 255); clipn = 255;
 	keys(&e, "\x12+");
-	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 252 && !memcmp(e.cmd, "yxxzzzwordx", 11));
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 252 && e.cmdpos == 252 && !memcmp(e.cmd, "yxxzzzwordx", 11));
+	/* CTRL-R CTRL-P is c_CTRL-R_CTRL-P, no register modifier: the key
+	   after it is typed (Neovim: "xey"); ": is the last command line, "%
+	   the file */
+	keys(&e, "\x1b:x\x12\x10" "ey");
+	CHECK(e.cmdlen == 3 && e.cmdpos == 3 && !memcmp(e.cmd, "xey", 3));
+	keys(&e, "\x1b:1\n:\x12:");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 1 && e.cmd[0] == '1');
+	keys(&e, "\x1b:\x12%");
+	CHECK(e.cmdlen == strlen(path) && e.cmdpos == e.cmdlen && !memcmp(e.cmd, path, e.cmdlen));
 	clipn = -1;
 	core_free(&e);
 
