@@ -708,7 +708,10 @@ int db2_cancel(Db2 *d)
 	return 0;
 }
 
-int db2_pending(const Db2 *d) { return d->m.net.snd.n > 0 || d->kill.net.snd.n > 0; }
+/* the main link's only: the cancel's link is watched on its own (its
+   bytes wait for its connect, and the main socket, always writable, would
+   wake the loop until then) */
+int db2_pending(const Db2 *d) { return d->m.net.snd.n > 0; }
 
 /* a link's bytes: the TLS handshake, then replies */
 static int io(Db2 *d, Db2Link *l)
