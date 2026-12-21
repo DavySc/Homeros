@@ -313,7 +313,7 @@ static void pt_source(void *d, struct wl_pointer *p, uint32_t s)
 	(void)d; (void)p;
 	finger = s != WL_POINTER_AXIS_SOURCE_WHEEL;
 }
-static void pt_stop(void *d, struct wl_pointer *p, uint32_t t, uint32_t a) { (void)d; (void)p; (void)t; wheel[a != 0] = 0; }
+static void pt_stop(void *d, struct wl_pointer *p, uint32_t t, uint32_t a) { (void)d; (void)p; (void)t; (void)a; wheel[0] = wheel[1] = 0; }
 static void pt_value120(void *d, struct wl_pointer *p, uint32_t a, int32_t v)
 {
 	(void)d; (void)p;

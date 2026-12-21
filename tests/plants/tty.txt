@@ -57,3 +57,4 @@ tty: a mouse report with Shift, Alt or Ctrl read as no key (test_tty_input)~test
 tty: the button's release report read as a press (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~(s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE)~KEY_MOUSE_LEFT
 tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
 tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h
+tty: a mouse report with a field too many read as a key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~c > 0 && r > 0 && p == e ?~c > 0 && r > 0 ?

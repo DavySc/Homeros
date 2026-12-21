@@ -35,6 +35,8 @@ enum {
 	KEY_RAISED,
 	KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE,   /* the left button moved while held, let go */
 	KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT,     /* the wheel sideways: Neovim's <ScrollWheelLeft> and <ScrollWheelRight> */
+	/* (key_mouse() keeps 32 values for what a mouse key is, counted from
+	   KEY_MOUSE_LEFT: the last mouse kind must stay within them) */
 	/* the first mouse key: each carries its cell, as Neovim's input
 	   carries <LeftMouse><col,row>, since keys queued before a draw would
 	   otherwise all find the last one */

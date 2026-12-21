@@ -57,7 +57,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		if (k >= '0' && k <= '9' && prev >= '0' && prev <= '9') continue;
 		/* a mouse key takes its cell from the next two bytes, past the
 		   screen too (a drag goes on outside the window) */
-		if ((k >= KEY_MOUSE_LEFT && k <= KEY_WHEEL_DOWN) || (k >= KEY_MOUSE_DRAG && k <= KEY_WHEEL_RIGHT)) {
+		static const int mouse[] = { KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE, KEY_WHEEL_UP, KEY_WHEEL_DOWN, KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT };
+		int m = 0;
+		for (size_t j = 0; j < sizeof mouse / sizeof *mouse; j++) m |= k == mouse[j];
+		if (m) {
 			int row = i + 1 < n ? d[++i] % 32 : 0;
 			k = key_mouse(k, row, i + 1 < n ? d[++i] : 0);
 		}

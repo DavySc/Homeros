@@ -62,12 +62,12 @@ static void token(size_t *n, int *nw, int last)
 		const char *s = bad[rnd(9)];
 		put(n, s);
 		for (size_t i = 0; s[i]; i++) want[(*nw)++] = 0xFFFD;
-	} else if (t < 11) {               /* an SGR mouse report, Shift, Alt or Ctrl held or not */
-		static const int b[] = { 0, 0, 32, 64, 65, 66, 67, 2, 1, 35 };
+	} else if (t < 11) {               /* an SGR mouse report, Shift, Alt or Ctrl held or not; the last with a field too many */
+		static const int b[] = { 0, 0, 32, 64, 65, 66, 67, 2, 1, 35, 0 };
 		static const int what[] = { KEY_MOUSE_LEFT, KEY_MOUSE_RELEASE, KEY_MOUSE_DRAG, KEY_WHEEL_UP, KEY_WHEEL_DOWN, KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT };
-		unsigned i = rnd(10), col = 1 + rnd(300), row = 1 + rnd(5000);
+		unsigned i = rnd(11), col = 1 + rnd(300), row = 1 + rnd(5000);
 		char m[64];
-		snprintf(m, sizeof m, "\x1b[<%u;%u;%u%c", b[i] + (unsigned[]){ 0, 4, 8, 16 }[rnd(4)], col, row, i == 1 ? 'm' : 'M');
+		snprintf(m, sizeof m, "\x1b[<%u;%u;%u%s%c", b[i] + (unsigned[]){ 0, 4, 8, 16 }[rnd(4)], col, row, i == 10 ? ";5" : "", i == 1 ? 'm' : 'M');
 		put(n, m);
 		if (i < 7) want[(*nw)++] = key_mouse(what[i], (int)row - 1, (int)col - 1);   /* the middle and right buttons and a move give none */
 	} else if (last) {                 /* Esc at the very end: Esc after the wait */
