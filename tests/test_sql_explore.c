@@ -301,6 +301,25 @@ int main(void)
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
 
+	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
+	   the server under the cursor and the database it is in */
+	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery1.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	typed("iselect db_name() as d\x1b");
+	CHECK(key(KEY_F5) == 1);
+	for (int i = 0; i < 3000 && !strstr(f, "Completion time"); i++) {
+		loop_once(10), *f = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[text_read(w->buf->text, 0, f, sizeof f - 1)] = 0;
+	}
+	CHECK(strstr(f, "1 \xe2\x94\x82 zexp\n") != NULL);
+	CHECK(!sql_disconnect(&e));   /* zexp is dropped at the end */
+	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery2.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
+	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery3.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
+	CHECK(to(e.wins) && on("Production") && key(14) == 1 && e.buf == xb && strstr(e.msg, "New Query opens on a server"));
+	/* the explorer alone: the query in a window of its own on its right */
+	CHECK(!core_only(&e) && on("pg ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && strstr(e.buf->path, "SQLQuery4.sql"));
+	query = e.win;
+	CHECK(to(e.wins));
+
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
