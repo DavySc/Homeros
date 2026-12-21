@@ -27,10 +27,10 @@ static unsigned long tick0;  /* b:changedtick then */
    the command that began the insert once it has, the keys a preview cannot
    show (BS, arrows, ...) as they are typed, the rest at Esc.  from: the
    first of the typed keys not run yet; k: the temps past the end of
-   B->mclast, where each preview begins (left gravity: an id past LEFT)
-   and ends (its cursor's id), then the primary's own text (the last two) */
+   B->mclast, where each preview begins (left gravity: an id past
+   SIZE_MAX / 2, core_mc_follow()) and ends, then the primary's own text
+   (the last two); tick, at: the text and the cursor before the last key */
 static struct { int on, first, joined, dead; long from; size_t k, at; unsigned long tick; } sp;
-#define LEFT (SIZE_MAX / 2)
 
 static MCursor *at(void) { return (MCursor *)B->mc.s; }
 long mc_n(void) { return (long)(B->mc.n / sizeof(MCursor)); }
@@ -327,17 +327,11 @@ int mc_ins_replaying(void) { return mc_replay && sp.on; }
 static MCursor *tmp(void) { return (MCursor *)(B->mclast.s + B->mclast.n) - sp.k; }
 
 /* a region, empty at a (mc_region_mark_set()) */
-static void push(size_t a, size_t id)
+static void push(size_t a)
 {
-	MCursor t[2] = { { a, LEFT + 1 + id }, { a, id } };
+	MCursor t[2] = { { a, SIZE_MAX }, { a, 0 } };
 	str_add(&B->mclast, (const char *)t, sizeof t);
 	sp.k += 2;
-}
-
-static int live(size_t id)
-{
-	for (long i = 0; i < mc_n(); i++) if (at()[i].id == id) return 1;
-	return 0;
 }
 
 /* ml_region_text(): bytes [a, z) of the text into s, which only grows */
@@ -355,26 +349,23 @@ static void rebase(void)
 {
 	B->mclast.n -= sp.k * sizeof(MCursor);
 	sp.k = 0;
-	for (long i = 0; i < mc_n(); i++) if (at()[i].id != over) push(at()[i].at, at()[i].id);
-	push(pos_byte(cur()), 0);
+	for (long i = 0; i < mc_n(); i++) if (at()[i].id != over) push(at()[i].at);
+	push(pos_byte(cur()));
 }
 
-/* mc_ins_preview_set(): text s, n bytes, as every preview whose cursor
-   is there still (the first one's text tells whether it changed), the
-   primary cursor kept on its text */
+/* mc_ins_preview_set(): text s, n bytes, as every preview (the first
+   one's text tells whether it changed), the primary cursor kept on its
+   text; a cursor goes only in a cascade, which a rebase() follows */
 static void preview(const char *s, size_t n)
 {
 	static Str was;
-	size_t f = 0, np = sp.k - 2;
-	while (f < np && !live(tmp()[f + 1].id)) f += 2;
-	if (f == np) return;
-	region(&was, tmp()[f].at, tmp()[f + 1].at);
+	if (sp.k == 2) return;
+	region(&was, tmp()[0].at, tmp()[1].at);
 	if (was.n == n && !memcmp(was.s, s, n)) return;
 	MCursor t = { pos_byte(cur()), 0 };
 	str_add(&B->mclast, (const char *)&t, sizeof t);
 	sp.k++;
-	for (; f < np; f += 2)
-		if (live(tmp()[f + 1].id)) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
+	for (size_t f = 0; f + 3 < sp.k; f += 2) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
 	B->mclast.n -= sizeof t;
 	sp.k--;
 	setcur(pos_at(((MCursor *)(B->mclast.s + B->mclast.n))->at));

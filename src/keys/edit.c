@@ -767,7 +767,7 @@ void ins_state(int save)
 	static struct { INS_STATE } s;
 #undef X
 #define X(v) s.v = v;
-	if (save) { INS_STATE did_ai_flag = 0, ai_col = 0; return; }
+	if (save) { INS_STATE return; }
 #undef X
 #define X(v) v = s.v;
 	INS_STATE

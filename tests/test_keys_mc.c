@@ -275,5 +275,56 @@ int main(void)
 
 	unlink(other);
 	unlink(path);
+	/* the column j keeps is the primary's after a cascade: its dj put
+	   it on a shorter line, to be taken as it is (set_curswant), where
+	   the replay's dj beeped on the last line and kept its own column
+	   (review of PR 257, rv20) */
+	fresh("abcdef\nabcdef\nxy\nabcdefgh");
+	feed("GQgg6|djj");
+	CHECK(e.win->line == 1 && e.win->col == 1);
+	/* <C-n> on a place that has a cursor adds none there (rv28) */
+	fresh("foo bar foo");
+	feed("Q\x0e");
+	CHECK(is("foo bar foo\n", 8, 1));
+
+	/* Insert mode (mc_ins_cascade()): the command that began it runs at
+	   every cursor at once, what is typed shows there as it is typed, a
+	   BS runs there as it is typed, the rest at Esc; one undo step */
+	fresh("ab\nab");
+	feed("QjAxy");
+	CHECK(is("abxy\nabxy\n", 4, 1) && e.mode == MODE_INSERT);
+	feed("\x7f");
+	CHECK(is("abx\nabx\n", 3, 1) && e.mode == MODE_INSERT);
+	feed("\x1b");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	feed("u");
+	CHECK(is("ab\nab\n", 1, 1));
+	/* C stuffs c$, which runs before the replay's Esc */
+	fresh("ab\nab");
+	feed("QjlCx\x1b");
+	CHECK(is("x\nax\n", 1, 1));
+	/* two cursors the command meets on one place merge before the text */
+	fresh("ab");
+	feed("QlIx\x1b");
+	CHECK(is("xab\n", 0, 0));
+	/* an autoindent the replay's Esc would take: the command runs once
+	   text is typed, and its Esc keeps the indent there */
+	fresh("  a\nb");   /* autoindent types the second one's */
+	feed("QjoX\x1b");
+	CHECK(is("  a\n  X\n  b\n  X\n", 2, 1) && e.win->line == 3);
+	/* a replayed BS joins lines only if the primary's did */
+	fresh("xa\nb");
+	feed("jQkli\x7f\x1b");
+	CHECK(is("a\nb\n", 0, 1));
+	/* a counted change runs whole at Esc: 3S on the one line left beeps
+	   at the cursor, which stays (atom_ins_start()'s count) */
+	fresh("  ab\n");
+	feed("Qg_3S0\x1b");
+	CHECK(is("  0\n", 2, 1) && cursor(0) == 0);
+	/* a cursor the Enter splits its line at goes with the text after it */
+	fresh("abcd");
+	feed("$Q0i\r");
+	CHECK(is("\nabc\nd\n", 0, 1) && cursor(0) == 5);
+
 	return 0;
 }
