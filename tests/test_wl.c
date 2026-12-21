@@ -769,6 +769,24 @@ static void test_sway(void)
 		pump(100);
 		backend_wl.cell(0, &bw, &bh);
 		CHECK(bw == zw && bh == zh);
+		/* Ctrl+- smaller; 50% and 300% are the ends */
+		int lw, lh, hw, hh;
+		run("wtype -M ctrl -k minus -k minus -k minus -k minus -k minus -m ctrl");
+		pump(300);
+		backend_wl.cell(0, &lw, &lh);
+		run("wtype -M ctrl -k minus -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(lh < zh && bw == lw && bh == lh);
+		run("wtype -M ctrl 0 = = = = = = = = = = = = = = = = = = = = -m ctrl");
+		pump(600);
+		backend_wl.cell(0, &hw, &hh);
+		run("wtype -M ctrl = -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(hh > zh && bw == hw && bh == hh);
+		run("wtype -M ctrl 0 -m ctrl");
+		pump(100);
 	}
 	run(SWAYMSG "move position 0 0");   /* the resize above grew it past the output's top left */
 	pump(100);

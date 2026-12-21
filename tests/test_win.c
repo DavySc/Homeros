@@ -205,6 +205,19 @@ int main(void)
 	for (int i = 0; i < nz; i++) CHECK(k[i] == KEY_RESIZE);
 	b->cell(0, &bw, &bh);
 	CHECK(bw == zw && bh == zh);
+	/* Ctrl+- smaller; 50% and 300% are the ends */
+	int ends[2][2];
+	for (int up = 0; up < 2; up++) {
+		for (int i = 0; i < (up ? 21 : 6); i++) {
+			PostMessageW(win, WM_KEYDOWN, up ? VK_OEM_PLUS : VK_OEM_MINUS, 0);
+			input(k, 4);
+			if (i == (up ? 19 : 4)) b->cell(0, &ends[up][0], &ends[up][1]);
+		}
+		b->cell(0, &bw, &bh);
+		CHECK(bw == ends[up][0] && bh == ends[up][1] && (up ? bh > zh : bh < zh));
+		PostMessageW(win, WM_KEYDOWN, '0', 0);
+		input(k, 4);
+	}
 	ks[VK_CONTROL] = 0;
 	SetKeyboardState(ks);
 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);

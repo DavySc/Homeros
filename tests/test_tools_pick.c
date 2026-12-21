@@ -189,6 +189,12 @@ static void projects(void)
 	type("zzqq");
 	CHECK(drawn("No matches"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* a comment opened above the shown lines colours them too */
+	CHECK(!system("cd proj && { echo '/*'; seq 99 | sed 's/^/filler /'; echo 'deepneedle */'; } > sub/d.c"));
+	CHECK(!tools_pick(&e, PICK_GREP));
+	type("deepneedle");
+	CHECK(cell_of("filler 99") && cell_of("filler 99")->face == FACE_COMMENT);
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!tools_pick(&e, PICK_SMART) && drawn(" Files ") && !drawn("No matches"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* Enter opens the project's a.c, not the cwd's */

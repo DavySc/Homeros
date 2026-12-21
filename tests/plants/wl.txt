@@ -54,3 +54,6 @@ wl: a held button's pointer changes with the cell under it~test TESTS=wl~~src/wl
 wl: Ctrl+Shift+F9 sends F9~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9 : KEY_F9~0 ? KEY_CS_F9 : KEY_F9
 wl: F9 with Control or Shift deletes all (PR 307's review R9)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_CTRL) || held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
 wl: F9 with Shift alone deletes all (PR 307's review R10)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
+wl: Ctrl+- does nothing~test TESTS=wl~~src/wl/wl.c~case XKB_KEY_minus: case XKB_KEY_KP_Subtract: zoom_by(-1); return 0;~case XKB_KEY_minus: case XKB_KEY_KP_Subtract: return 0;
+wl: the text grows past 300%~test TESTS=wl~~src/wl/wl.c~if (z < -5 || z > 20) return;~if (z < -5) return;
+wl: the text shrinks below 50%~test TESTS=wl~~src/wl/wl.c~if (z < -5 || z > 20) return;~if (z > 20) return;
