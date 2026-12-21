@@ -2218,8 +2218,8 @@ static int xline(int id, int ind, const char *s, int face)
 static int xicon(size_t i, char folder)
 {
 	static const char k[] = "sDYdctvpf";
-	static const char *const g[] = {   /* SQL Server, a folder, the system databases', a database, a schema, a table, view, procedure, function */
-		"\xee\x9e\xad ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), a folder, the system databases', a database, a schema, a table, view, procedure, function */
+		"\xee\x9c\x86 ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
 		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
 	};
 	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };

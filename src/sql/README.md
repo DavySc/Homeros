@@ -339,7 +339,8 @@ tests/test_sql_explore.c.
 
 Each node has an icon (Davy, 2026-12-21: "good informative icons in the
 object explorer"), a Nerd Font glyph as oil's column has, in a colour of
-its kind: the server's product (SQL Server, PostgreSQL's elephant), a
+its kind: the server's product (SQL Server a blue database cylinder, as
+Davy chose; PostgreSQL its elephant), a
 folder shut or open, the system databases' folder, a database, a
 schema, and a table, view, procedure or function. Drawing them costs
 about 1.4 ms more on 10,000 tables (5.3 to 5.4 ms against 3.9 to 4.1 ms
