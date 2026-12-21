@@ -605,3 +605,8 @@ sql: Db2 for i's rows of no bytes, as many as the count says (fuzz)~fuzz FUZZERS
 sql: the next Db2 for i query sent before the cancel is done (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->ready = d->kill.net.fd >= 0;~d->ready = 0;
 sql: a cancelled Db2 for i query never ends (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->ready) done(d);~
 sql: Db2 for i's row size not bounded, so the check wraps (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~!size || size > b.n ||~!size ||
+sql: an empty Db2 for i statement ends the batch (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~while (i < n && s[i] == ';') i = skip(s, n, i + 1);~
+sql: Db2 for i's bytes that are no UTF-8 reach the layout as marks (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (net_cp(o, uni_cp(s, n, i), raw)) return -1;~if (str_add(o, (const char *)s + i, uni_len(s, n, i))) return -1;
+sql: a negative Db2 for i DECIMAL without its sign (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (neg && !zero && str_add(o, "-", 1)) return -1;~if (neg && zero && str_add(o, "-", 1)) return -1;
+sql: a Db2 for i DOUBLE keeps its trailing zeros (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~	while (z[-1] == '0') z--;~
+sql: Db2 for i's CCSID 273 read by another table (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ccsid == 273 ? ccsid273 :~ccsid == 273 ? ccsid37 :
