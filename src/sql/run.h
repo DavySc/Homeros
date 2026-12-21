@@ -28,4 +28,9 @@ long sql_split(const Text *t, size_t a, size_t z, SqlBatches *out);
    DECLARE's names and what follows them ("@a\0int = 1\0") go there too:
    the prompt's default.  0 ok, -1 out of memory. */
 int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls);
+/* Reading a statement's text s[0, n), the Db2 and Oracle clients' (each
+   splits a run its own way): is the word at i w (capitals; any case in s);
+   the place at or after i past blanks and comments. */
+int sql_word(const char *s, size_t n, size_t i, const char *w);
+size_t sql_skip(const char *s, size_t n, size_t i);
 #endif

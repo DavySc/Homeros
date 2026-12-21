@@ -140,6 +140,28 @@ int net_esc(Str *b, const char *s, size_t n)
 	return str_add(b, s + a, n - a);
 }
 
+int net_hex(Str *b, const unsigned char *s, size_t n)
+{
+	char h[512];   /* 256 bytes at a time: one str_addf a byte was 4 times text's cost (PR 133's review) */
+	int r = 0;
+	for (size_t i = 0; i < n && !r; i += 256) {
+		size_t k = n - i < 256 ? n - i : 256;
+		for (size_t j = 0; j < k; j++) h[2 * j] = "0123456789ABCDEF"[s[i + j] / 16], h[2 * j + 1] = "0123456789ABCDEF"[s[i + j] % 16];
+		r = str_add(b, h, 2 * k);
+	}
+	return r;
+}
+
+int net_dbl(Str *b, double v, int single)
+{
+	char s[40];
+	for (int p = single ? 6 : 15; p <= 17; p++) {
+		snprintf(s, sizeof s, "%.*g", p, v);
+		if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
+	}
+	return str_addz(b, s);
+}
+
 unsigned long long net_be(const unsigned char *s, int n)
 {
 	unsigned long long v = 0;

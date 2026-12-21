@@ -58,6 +58,10 @@ int  net_esc(Str *b, const char *s, size_t n);
 /* n bytes of UTF-16 (big-endian if be: Db2's; else little-endian: TDS's)
    as net_cp's text; a lone surrogate is U+FFFD */
 int  net_u16(Str *b, const unsigned char *s, size_t n, int be, int raw);
+/* n bytes as capital hex; a double (single: a float's value) as the
+   shortest text that reads back the same */
+int  net_hex(Str *b, const unsigned char *s, size_t n);
+int  net_dbl(Str *b, double v, int single);
 /* Big-endian integers on the wire (PostgreSQL's and Db2's): the n-byte
    value at s, and v as n bytes at b's end */
 unsigned long long net_be(const unsigned char *s, int n);

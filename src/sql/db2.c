@@ -13,6 +13,7 @@
 #include <string.h>
 #include <openssl/rand.h>
 #include <openssl/sha.h>
+#include "run.h"
 #include "uni.h"
 #include "ccsid.inc"
 
@@ -466,35 +467,13 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 
 /* ---- statements */
 
-static int word(const char *s, size_t n, size_t i, const char *w)
-{
-	size_t k = strlen(w);
-	if (i + k > n) return 0;
-	for (size_t j = 0; j < k; j++)
-		if (toupper((unsigned char)s[i + j]) != w[j]) return 0;
-	return i + k == n || !(isalnum((unsigned char)s[i + k]) || strchr("_$#@", s[i + k]));
-}
-static size_t skip(const char *s, size_t n, size_t i)   /* blanks and comments */
-{
-	for (;;) {
-		while (i < n && isspace((unsigned char)s[i])) i++;
-		if (i + 1 < n && s[i] == '-' && s[i + 1] == '-') { while (i < n && s[i] != '\n') i++; continue; }
-		if (i + 1 < n && s[i] == '/' && s[i + 1] == '*') {
-			const char *e = i + 2 < n ? strstr(s + i + 2, "*/") : NULL;
-			i = e && (size_t)(e - s) < n ? (size_t)(e - s) + 2 : n;
-			continue;
-		}
-		return i;
-	}
-}
-
 /* the next statement of d->sql: [*a, *e), and d->next after it; 0 when
    none is left.  A ; ends one outside strings, delimited names, comments
    and BEGIN ... END (CASE ... END and END IF and the like count apart) */
 static int split(Db2 *d, size_t *a, size_t *e)
 {
 	const char *s = d->sql.s;
-	size_t n = d->sql.n, i = skip(s, n, d->next);
+	size_t n = d->sql.n, i = sql_skip(s, n, d->next);
 	int depth = 0, cases = 0;
 	*a = i;
 	while (i < n) {
@@ -502,17 +481,17 @@ static int split(Db2 *d, size_t *a, size_t *e)
 		if (c == '\'' || c == '"') {
 			for (i++; i < n && !(s[i] == c && !(i + 1 < n && s[i + 1] == c)); i += s[i] == c ? 2 : 1) {}
 			i++;
-		} else if ((c == '-' && i + 1 < n && s[i + 1] == '-') || (c == '/' && i + 1 < n && s[i + 1] == '*')) i = skip(s, n, i);
+		} else if ((c == '-' && i + 1 < n && s[i + 1] == '-') || (c == '/' && i + 1 < n && s[i + 1] == '*')) i = sql_skip(s, n, i);
 		else if (isalpha((unsigned char)c) || c == '_') {
 			size_t j = i;
 			while (j < n && (isalnum((unsigned char)s[j]) || strchr("_$#@", s[j]))) j++;
 			if (i && (isalnum((unsigned char)s[i - 1]) || strchr("_$#@.", s[i - 1]))) { i = j; continue; }
-			if (word(s, n, i, "BEGIN")) depth++;
-			else if (word(s, n, i, "CASE")) cases++;
-			else if (word(s, n, i, "END")) {
-				size_t k = skip(s, n, j);
-				if (word(s, n, k, "CASE")) { if (cases) cases--; }
-				else if (word(s, n, k, "IF") || word(s, n, k, "LOOP") || word(s, n, k, "WHILE") || word(s, n, k, "FOR") || word(s, n, k, "REPEAT")) {}
+			if (sql_word(s, n, i, "BEGIN")) depth++;
+			else if (sql_word(s, n, i, "CASE")) cases++;
+			else if (sql_word(s, n, i, "END")) {
+				size_t k = sql_skip(s, n, j);
+				if (sql_word(s, n, k, "CASE")) { if (cases) cases--; }
+				else if (sql_word(s, n, k, "IF") || sql_word(s, n, k, "LOOP") || sql_word(s, n, k, "WHILE") || sql_word(s, n, k, "FOR") || sql_word(s, n, k, "REPEAT")) {}
 				else if (cases) cases--;
 				else if (depth) depth--;
 			}
@@ -534,7 +513,7 @@ static int next(Db2 *d)
 	if (d->state == DB2_CANCEL || !split(d, &a, &e)) return done(d);
 	const char *s = d->sql.s + a;
 	size_t n = e - a;
-	int sel = word(s, n, 0, "SELECT") || word(s, n, 0, "VALUES") || word(s, n, 0, "WITH");
+	int sel = sql_word(s, n, 0, "SELECT") || sql_word(s, n, 0, "VALUES") || sql_word(s, n, 0, "WITH");
 	d->m.step = sel ? S_PREP : S_EXEC;
 	Str t = {0};
 	Par p = {0};
@@ -542,7 +521,7 @@ static int next(Db2 *d)
 	str_free(&t);
 	if (r) { str_free(&p.b); return -1; }
 	/* INSERT, UPDATE, DELETE and MERGE say how many rows */
-	d->dml = word(s, n, 0, "INSERT") || word(s, n, 0, "UPDATE") || word(s, n, 0, "DELETE") || word(s, n, 0, "MERGE");
+	d->dml = sql_word(s, n, 0, "INSERT") || sql_word(s, n, 0, "UPDATE") || sql_word(s, n, 0, "DELETE") || sql_word(s, n, 0, "MERGE");
 	return request(&d->m, sel ? 0x1803 : 0x1806, RPB, O_DATA | O_SQLCA | O_MSG | (sel ? O_FORMAT : 0), &p) || net_flush(&d->m.net);
 }
 

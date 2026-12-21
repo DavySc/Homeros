@@ -65,17 +65,6 @@ static int put_char(Str *b, const uint8_t *s, size_t n)
 		}
 	return net_esc(b, (const char *)s + a, n - a);
 }
-static int put_hex(Str *b, const uint8_t *s, size_t n)
-{
-	char h[512];   /* 256 bytes at a time: one str_addf a byte was 4 times text's cost (PR 133's review) */
-	int r = str_add(b, "0x", 2);
-	for (size_t i = 0; i < n && !r; i += 256) {
-		size_t k = n - i < 256 ? n - i : 256;
-		for (size_t j = 0; j < k; j++) h[2 * j] = "0123456789ABCDEF"[s[i + j] / 16], h[2 * j + 1] = "0123456789ABCDEF"[s[i + j] % 16];
-		r = str_add(b, h, 2 * k);
-	}
-	return r;
-}
 /* an exact decimal: magnitude m (n <= 16 bytes, little-endian), scale digits after the point */
 static int put_dec(Str *b, int neg, const uint8_t *m, size_t n, unsigned scale)
 {
@@ -96,15 +85,6 @@ static int put_dec(Str *b, int neg, const uint8_t *m, size_t n, unsigned scale)
 	for (unsigned i = nd; i-- > 0;)
 		if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 	return 0;
-}
-static int put_dbl(Str *b, double v, int single)   /* the shortest text that reads back the same */
-{
-	char s[40];
-	for (int p = single ? 6 : 15; p <= 17; p++) {
-		snprintf(s, sizeof s, "%.*g", p, v);
-		if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
-	}
-	return str_addz(b, s);
 }
 static int put_date(Str *b, long days)   /* days since 0001-01-01 */
 {
@@ -158,8 +138,8 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 	}
 	case BIT: case BITN: return ch(b, s[0] ? '1' : '0');
 	case FLT4: case FLT8: case FLTN: {
-		if (n == 4) { float x; memcpy(&x, s, 4); return put_dbl(b, x, 1); }
-		double x; memcpy(&x, s, 8); return put_dbl(b, x, 0);
+		if (n == 4) { float x; memcpy(&x, s, 4); return net_dbl(b, x, 1); }
+		double x; memcpy(&x, s, 8); return net_dbl(b, x, 0);
 	}
 	case MONEY: case MONEY4: case MONEYN: {   /* 8 bytes: the high half first */
 		uint64_t v = n == 4 ? (uint64_t)(int64_t)(int32_t)(uint32_t)le(s, 4) : le(s, 4) << 32 | le(s + 4, 4);
@@ -187,7 +167,7 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 			|| str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
 	case BIGVARCHR: case BIGCHAR: case TEXT: return put_char(b, s, n);
 	case NVARCHAR: case NCHAR: case NTEXT: case XML: return net_u16(b, s, n, 0, 0);
-	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return put_hex(b, s, n);
+	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return str_add(b, "0x", 2) || net_hex(b, s, n);
 	case SSVARIANT: {   /* base type, property bytes, properties, value */
 		uint8_t pb = s[1];
 		unsigned sc = (s[0] == DECIMALN || s[0] == NUMERICN) && pb >= 2 ? s[3]

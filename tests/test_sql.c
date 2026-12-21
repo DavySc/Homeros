@@ -3,11 +3,13 @@
    value oracles tests/test_sql_tds.py and tests/test_sql_pg.py, which check
    every type's text against the server's own, through this program's
    driver mode:
-     test_sql run [-p] [-t] [-q] [-c ROWS] < batch
+     test_sql run [-p|-d|-o] [-t] [-q] [-c ROWS] < batch
    runs the batch on SQL Server (sa on 127.0.0.1:1433, SQL_SA_PASSWORD) or
    with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD), or
    with -d on Db2 for i (SQL_DB2_HOST, SQL_DB2_USER, SQL_DB2_PASSWORD, with
-   SQL_DB2_SCHEMA as the default schema: the only one the tests touch),
+   SQL_DB2_SCHEMA as the default schema: the only one the tests touch), or
+   with -o on Oracle (system on 127.0.0.1:1521, service SQL_ORA_SERVICE or
+   FREEPDB1, SQL_ORA_PASSWORD),
    prints the reply (rows and messages in order) on stdout and the times on
    stderr: login, first row, total (ms), rows.  -t trusts the server's own
    certificate; -q prints no rows; -c ROWS pauses 300 ms after ROWS rows,
@@ -78,6 +80,10 @@ static int login(Db *d, int pg, int trust)
 		if (!h || !u || !s || !*s) return fprintf(stderr, "test_sql: SQL_DB2_HOST, SQL_DB2_USER and SQL_DB2_SCHEMA are needed\n"), -1;
 		return db_open(d, DB_DB2, h, 9471, NULL, u, pass, s, trust) || run(d, DB_READY, 0);
 	}
+	if (pg == DB_ORA) {
+		const char *s = getenv("SQL_ORA_SERVICE"), *p = getenv("SQL_ORA_PORT");
+		return db_open(d, DB_ORA, "127.0.0.1", p ? atoi(p) : 1521, NULL, "system", pass, s ? s : "FREEPDB1", trust) || run(d, DB_READY, 0);
+	}
 	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, NULL, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
 }
 
@@ -106,11 +112,12 @@ static int driver(int argc, char **argv)
 	for (int a = 2; a < argc; a++)
 		if (!strcmp(argv[a], "-p")) pg = DB_PG;
 		else if (!strcmp(argv[a], "-d")) pg = DB_DB2;
+		else if (!strcmp(argv[a], "-o")) pg = DB_ORA;
 		else if (!strcmp(argv[a], "-t")) trust = 1;
 		else if (!strcmp(argv[a], "-q")) quiet = 1;
 		else if (!strcmp(argv[a], "-c") && a + 1 < argc) stop = strtoull(argv[++a], NULL, 10);
 		else if (!strcmp(argv[a], "-k") && a + 1 < argc) after = strtod(argv[++a], NULL);
-	if (pg) pass = getenv(pg == DB_DB2 ? "SQL_DB2_PASSWORD" : "SQL_PG_PASSWORD");
+	if (pg) pass = getenv(pg == DB_ORA ? "SQL_ORA_PASSWORD" : pg == DB_DB2 ? "SQL_DB2_PASSWORD" : "SQL_PG_PASSWORD");
 #ifdef _WIN32   /* the oracles read the bytes the server sent */
 	_setmode(0, _O_BINARY), _setmode(1, _O_BINARY);
 #endif
@@ -124,7 +131,7 @@ static int driver(int argc, char **argv)
 			db_out(&d)->n = 0;
 			r = run(&d, DB_READY, db_rows(&d) + 1);
 			if (db_rows(&d) && !first) first = now();
-			if (!quiet) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
+			if (!quiet && db_out(&d)->n) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
 			if (!r && stop && db_rows(&d) >= stop && db_state(&d) == DB_BUSY) {
 				nanosleep(&(struct timespec){0, 300000000}, NULL);
 				uint64_t at = db_rows(&d);
