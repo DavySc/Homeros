@@ -606,3 +606,6 @@ sql: explorer compare drops the database (test_sql_explore)~test TESTS=sql_explo
 sql: explorer compare names a database twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (v.n - last == n && !memcmp~if (0 && v.n - last == n && !memcmp
 sql: explorer compare runs in the explorer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	else if (core_win_goto(e, 'p', 1)) core_msg~	else if (0) core_msg
 sql: explorer compare on a heading names nothing right (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0) s = 0;¶		size_t n
+sql: (review 284 rv1) explorer compare skips a server's own lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0 || d < 0) continue;¶		size_t n
+sql: (review 284 rv2) explorer compare takes the line after the selection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~lz = text_line_of(e->buf->text, z ? z - 1 : 0)~lz = text_line_of(e->buf->text, z)
+sql: (review 284 rv3) explorer compare on the previous window, not checked for a query (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: F5 in the explorer compares the query of the window F8 came from: there is none");~"");
