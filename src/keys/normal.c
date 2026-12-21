@@ -1876,6 +1876,7 @@ static int run(void)
 	   command, even <Ignore>, finds column 6; nvim_win_get_cursor() right
 	   after the D says 7) */
 	check_cursor_col();
+	mc_anchor = 0;   /* normal_cmd()'s State = MODE_NORMAL_BUSY: an insert span's anchor holds for its first command only */
 	update_curswant();
 	long old_col = curswant();
 	GET(c);

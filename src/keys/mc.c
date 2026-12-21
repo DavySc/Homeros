@@ -16,11 +16,21 @@ static Buf *ob;             /* the buffer the typed command began in */
 static Win *ow;             /* the window a cascade began in */
 static size_t over;         /* the id of the cursor the primary stood on then (the overlap), or 0 */
 int mc_ran_reg;             /* it ran a register (do_execreg()) */
+int mc_anchor;              /* an insert span starts at its anchor, which may be past the line's end (Neovim's State = MODE_INSERT) */
 static int *ck, nck, cck;   /* its typed keys */
 static int ins;             /* one of them was typed in Insert mode */
 static int vis;             /* one of them in Visual mode */
 int mc_edit;                /* it set the redo buffer (prep_redo()) */
 static unsigned long tick0;  /* b:changedtick then */
+/* the insert-cascade (mc_ins_span): what is typed shows at every cursor as
+   it is typed (a preview, the same text at each), and runs there in spans:
+   the command that began the insert once it has, the keys a preview cannot
+   show (BS, arrows, ...) as they are typed, the rest at Esc.  from: the
+   first of the typed keys not run yet; k: the temps past the end of
+   B->mclast, where each preview begins (left gravity: an id past LEFT)
+   and ends (its cursor's id), then the primary's own text (the last two) */
+static struct { int on, first, joined, dead; long from; size_t k, at; unsigned long tick; } sp;
+#define LEFT (SIZE_MAX / 2)
 
 static MCursor *at(void) { return (MCursor *)B->mc.s; }
 long mc_n(void) { return (long)(B->mc.n / sizeof(MCursor)); }
@@ -197,7 +207,7 @@ void mc_typed(int k, int start)
 {
 	if (start) {
 		long o = mark_at(pos_byte(cur()), 0);
-		ob = B, over = o < 0 ? 0 : at()[o].id, mc_ran_reg = nck = mc_edit = ins = vis = 0, tick0 = B->tick;
+		ob = B, over = o < 0 ? 0 : at()[o].id, mc_ran_reg = nck = mc_edit = ins = vis = sp.dead = 0, tick0 = B->tick;
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
@@ -212,16 +222,18 @@ void mc_typed(int k, int start)
 /* mc_sandbox_enter() and _leave(): what the primary cursor keeps.  Its
    place and the view's top line follow the replays' edits as cursors do
    (mc_track_upd(): two more past gQ's, which also follow, while they run) */
-typedef struct { size_t want, left, skipcol; int curswant, busy; Pos op[2]; Mark m[3]; } Sandbox;
+typedef struct { size_t want, left, skipcol; int curswant, busy, mode; Pos op[2]; Mark m[3]; } Sandbox;
 
 static void enter(Sandbox *s)
 {
-	*s = (Sandbox){ W->want, W->left, W->skipcol, set_curswant, redo_busy, { b_op_start, b_op_end },
+	*s = (Sandbox){ W->want, W->left, W->skipcol, set_curswant, redo_busy, E->mode, { b_op_start, b_op_end },
 	                { B->mark[MARK_LT], B->mark[MARK_GT], B->mark[MARK_CARET] } };
 	MCursor t[2] = { { pos_byte(cur()), 0 }, { text_line_start(B->text, W->top), 0 } };
 	str_add(&B->mclast, (const char *)t, sizeof t);
 	redo_keep(1);
 	regs_keep(1);
+	ins_state(1);
+	E->mode = MODE_NORMAL;
 	mc_replay = 1;
 }
 
@@ -232,6 +244,8 @@ static int home(void) { return B == ob && W == ow; }
 static void leave(Sandbox *s)
 {
 	mc_replay = 0;
+	ins_state(0);
+	E->mode = s->mode;
 	regs_keep(0);
 	redo_keep(0);
 	for (Buf *b = E->bufs; b; b = b->next)
@@ -247,27 +261,230 @@ static void leave(Sandbox *s)
 	B->mark[MARK_LT] = s->m[0], B->mark[MARK_GT] = s->m[1], B->mark[MARK_CARET] = s->m[2];
 }
 
-/* mc_execute(): the atom at cursor i, as feedkeys(…, "x") runs it */
-static void execute(long i, const int *k, long n)
+/* mc_execute(): the atom at cursor i, as feedkeys(…, "x") runs it; an
+   insert span from its anchor, which may be one past the line's end
+   (check_pos(), not check_cursor()), to its '^ mark (where the next span
+   inserts); a cursor whose entry command beeped and changed nothing goes
+   ("ct;" with no ;) */
+static void execute(long i, const int *k, long n, int span)
 {
 	setcur(pos_at(at()[i].at));
-	check_cursor();
+	if (!span) check_cursor();
 	set_curswant = 1;
 	regs_keep(2);
-	keys_run(k, n, mc_ran_reg || vis);
-	if (home()) move(i, pos_byte(cur()));
+	int b0 = beeped, b;
+	unsigned long t = B->tick;
+	beeped = 0, mc_anchor = span;
+	keys_run(k, n, !span && (mc_ran_reg || vis));
+	b = beeped, beeped |= b0;
+	if (!home()) return;
+	if (span && sp.first && b && B->tick == t) { cut(i); return; }
+	Mark c = B->mark[MARK_CARET];
+	move(i, span ? pos_byte((Pos){ (long)c.line, (long)c.col, 0 }) : pos_byte(cur()));
 }
 
-/* mc_clock_edge() and mc_cascade(): at a typed command's end, one that
-   changed the text runs again at every cursor */
+/* the cursor placed next after id d, in the order they were placed
+   (mc_cursors), the ids'; -1 when none */
+static long after(size_t d)
+{
+	long j = -1;
+	for (long i = 0; i < mc_n(); i++) if (at()[i].id > d && (j < 0 || at()[i].id < at()[j].id)) j = i;
+	return j;
+}
+
+/* mc_cascade(): the keys again at every cursor but the overlap, in the
+   order they were placed (mc_cursors), the ids' */
+static void cascade(const int *k, long n, int span)
+{
+	dedupe(NULL);
+	/* the overlap moves with the primary: its edit may have moved it */
+	if (!span) sync(pos_byte(cur()));
+	Sandbox s;
+	ow = W;
+	enter(&s);
+	size_t d = 0;
+	for (long j; home() && (j = after(d)) >= 0;)
+		if ((d = at()[j].id) != over) execute(j, k, n, span);
+	leave(&s);
+	sp.joined = 0;   /* the next span decides whether its replays may join lines */
+	if (!home()) return;
+	size_t p = pos_byte(cur());
+	dedupe(&p);
+	sync(p);
+}
+
+/* mc_ins_join() and mc_ins_replay_can_join(): a replayed BS or Del joins
+   lines only if the primary's own span did (it could collapse other
+   cursors' lines into one) */
+int mc_join(void)
+{
+	if (!mc_replay) sp.joined = 1;
+	return sp.joined;
+}
+
+int mc_ins_replaying(void) { return mc_replay && sp.on; }
+
+static MCursor *tmp(void) { return (MCursor *)(B->mclast.s + B->mclast.n) - sp.k; }
+
+/* a region, empty at a (mc_region_mark_set()) */
+static void push(size_t a, size_t id)
+{
+	MCursor t[2] = { { a, LEFT + 1 + id }, { a, id } };
+	str_add(&B->mclast, (const char *)t, sizeof t);
+	sp.k += 2;
+}
+
+static int live(size_t id)
+{
+	for (long i = 0; i < mc_n(); i++) if (at()[i].id == id) return 1;
+	return 0;
+}
+
+/* ml_region_text(): bytes [a, z) of the text into s, which only grows */
+static void region(Str *s, size_t a, size_t z)
+{
+	char b[256];
+	s->n = 0;
+	str_add(s, "", 0);
+	for (size_t k = 1; a < z && k; a += k) k = text_read(B->text, a, b, z - a < sizeof b ? z - a : sizeof b), str_add(s, b, k);
+}
+
+/* mc_ins_preview_rebase(): the primary's region and the previews start
+   empty at the cursors */
+static void rebase(void)
+{
+	B->mclast.n -= sp.k * sizeof(MCursor);
+	sp.k = 0;
+	for (long i = 0; i < mc_n(); i++) if (at()[i].id != over) push(at()[i].at, at()[i].id);
+	push(pos_byte(cur()), 0);
+}
+
+/* mc_ins_preview_set(): text s, n bytes, as every preview whose cursor
+   is there still (the first one's text tells whether it changed), the
+   primary cursor kept on its text */
+static void preview(const char *s, size_t n)
+{
+	static Str was;
+	size_t f = 0, np = sp.k - 2;
+	while (f < np && !live(tmp()[f + 1].id)) f += 2;
+	if (f == np) return;
+	region(&was, tmp()[f].at, tmp()[f + 1].at);
+	if (was.n == n && !memcmp(was.s, s, n)) return;
+	MCursor t = { pos_byte(cur()), 0 };
+	str_add(&B->mclast, (const char *)&t, sizeof t);
+	sp.k++;
+	for (; f < np; f += 2)
+		if (live(tmp()[f + 1].id)) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
+	B->mclast.n -= sizeof t;
+	sp.k--;
+	setcur(pos_at(((MCursor *)(B->mclast.s + B->mclast.n))->at));
+}
+
+/* the keys from the first not run yet, after i, as an insert span */
+static void flush(int esc)
+{
+	long n = nck - sp.from;
+	int *k = malloc((size_t)(n + 2) * sizeof *k);
+	if (!k) return;
+	k[0] = 'i';
+	memcpy(k + 1, ck + sp.from, (size_t)n * sizeof *k);
+	if (esc) k[++n] = KEY_ESC;
+	sp.from = nck;
+	preview("", 0);
+	cascade(k, n + 1, 1);
+	free(k);
+	sp.first = 0;
+}
+
+/* keys a preview cannot show (kKeyInsFlush): ones that delete, shift an
+   indent, or move the insertion point */
+static int nonliteral(int k)
+{
+	return k == KEY_BS || k == 8 || k == 23 || k == 21 || k == 4 || k == 20 || k == 7 || k == 18
+	    || k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);
+}
+
+/* mc_ins_cascade(): after each key in Insert mode; the first time, the
+   command that began the insert (but not while an autoindent waits: the
+   replay's Esc would take it away) */
+static void ins_step(void)
+{
+	if (!sp.on) {
+		if (sp.dead || B != ob || !mc_n() || mc_ran_reg || vis || !ins_plain()) { sp.dead = 1; return; }
+		sp.on = sp.first = 1, sp.joined = 0, sp.k = 0;
+		/* one undo step over the lines of every cursor (u_save(lo - 1,
+		   hi + 1)), before the replays move them */
+		size_t lo = W->line;
+		for (long i = 0; i < mc_n(); i++) {
+			size_t l = (size_t)pos_at(at()[i].at).lnum;
+			lo = l < lo ? l : lo;
+		}
+		core_u_save(E, lo);
+	}
+	if (sp.first) {
+		if (did_ai_flag) return;
+		int *k = malloc((size_t)(nck + 1) * sizeof *k);
+		if (!k) return;
+		memcpy(k, ck, (size_t)nck * sizeof *k);
+		k[nck] = KEY_ESC;
+		sp.from = nck;
+		cascade(k, nck + 1, 1);
+		free(k);
+		sp.first = 0;
+		rebase();
+		return;
+	}
+	for (long i = sp.from; i < nck; i++)
+		if (nonliteral(ck[i])) { flush(1); rebase(); return; }
+	static Str t;
+	region(&t, tmp()[sp.k - 2].at, tmp()[sp.k - 1].at);
+	preview(t.s, t.n);
+}
+
+/* a BS or an arrow key that did nothing never reached the redo buffer the
+   spans come from (ins_bs() and ins_left() beep first) */
+static void ins_cascade(void)
+{
+	int c = nck ? ck[nck - 1] : 0;
+	if (sp.on && B->tick == sp.tick && pos_byte(cur()) == sp.at
+	    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;
+	ins_step();
+	sp.tick = B->tick, sp.at = pos_byte(cur());
+}
+
+/* mc_ins_commit(): at the insert's end the rest of it runs at the cursors,
+   which then step back one character as Esc moved the primary (never to
+   the line before); an insert whose entry never ran (an autoindent waited
+   all along) is the command's to cascade whole.  0: that, 1: done */
+static int commit(void)
+{
+	int esc = nck > sp.from && (ck[nck - 1] == KEY_ESC || ck[nck - 1] == KEY_CTRL_C), first = sp.first;
+	sp.on = 0;   /* the commit's replays are not a session's spans */
+	if (!first && esc) {
+		ck[nck - 1] = KEY_ESC;
+		flush(0);
+		size_t d = 0;
+		for (long j; (j = after(d)) >= 0;) {
+			Pos p = pos_at(at()[j].at);
+			if ((d = at()[j].id) != over && p.col > 0) dec(&p), move(j, pos_byte(p));
+		}
+	}
+	B->mclast.n -= sp.k * sizeof(MCursor);
+	return !first;
+}
+
+/* mc_clock_edge(): at a typed command's end, one that changed the text
+   runs again at every cursor; in Insert mode, mc_ins_cascade() */
 void mc_clock_edge(void)
 {
+	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }
 	if (E->mode != MODE_NORMAL || VIsual_active || normal_pending()) return;   /* not the command's end yet */
 	/* atom_cmd_end()'s effect: a redoable command that edited (Neovim's
 	   other effect, a register written, comes with each cursor's own
 	   registers: no command here writes one without an edit) */
 	int edit = mc_edit && B == ob && B->tick != tick0;
 	mc_edit = 0;
+	if (sp.on && commit()) return;
 	/* an insert that changed nothing: the overlap still follows the
 	   primary, which Esc moved (mc_ins_cascade_end()) */
 	if (!edit && ins && B == ob) sync(pos_byte(cur()));
@@ -280,24 +497,6 @@ void mc_clock_edge(void)
 	int *atom = malloc((size_t)(n ? n : 1) * sizeof *atom);
 	if (!atom) return;
 	if (n) memcpy(atom, k, (size_t)n * sizeof *atom);   /* k may be NULL */
-	dedupe(NULL);
-	/* the overlap moves with the primary: its edit may have moved it */
-	sync(pos_byte(cur()));
-	Sandbox s;
-	ow = W;
-	enter(&s);
-	/* in the order they were placed (mc_cursors), the ids' */
-	for (size_t done = 0;;) {
-		long j = -1;
-		for (long i = 0; home() && i < mc_n(); i++) if (at()[i].id > done && (j < 0 || at()[i].id < at()[j].id)) j = i;
-		if (j < 0) break;
-		done = at()[j].id;
-		if (done != over) execute(j, atom, n);
-	}
-	leave(&s);
+	cascade(atom, n, 0);
 	free(atom);
-	if (!home()) return;
-	size_t p = pos_byte(cur());
-	dedupe(&p);
-	sync(p);
 }

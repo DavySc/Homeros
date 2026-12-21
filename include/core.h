@@ -102,7 +102,8 @@ typedef struct Buf {
 	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
 	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
 	   last cleared with the cursor's first, for gQ.  Every edit moves them
-	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   as extmarks (text_follow, right gravity; left past SIZE_MAX / 2,
+	   the ids of an insert's regions), and an undo or redo puts
 	   those it finds back where they were before it (MCursor); a reload or
 	   a buffer's unload drops them; the core draws them in CurSearch
 	   (hl-MCursor) */
