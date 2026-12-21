@@ -29,8 +29,9 @@ void edit_reset(void) { free(last_ins); last_ins = NULL; last_ins_n = last_ins_s
 
 static int replacing(void) { return E->ks.replace; }
 /* an insert multiple cursors may run in spans (mc_ins_cascade_start()):
-   no count, not Replace mode */
-int ins_plain(void) { return count_s <= 1 && !replacing(); }
+   no count, also none on c ("3S", "c2w": change_count), not Replace mode */
+long change_count;
+int ins_plain(void) { return count_s <= 1 && change_count <= 1 && !replacing(); }
 
 /* ---- the replace stack: what Replace mode overtyped, for BS ---- */
 
@@ -631,6 +632,7 @@ void edit_start(int cmdchar, long count)
 	Insstart = cur();
 	if (startln) Insstart.col = 0;
 	if (!did_ai_flag) ai_col = 0;
+	if (cmdchar) change_count = 0;
 	if (cmdchar && !restart_edit) {
 		redo_reset();
 		redo_num_append(count);

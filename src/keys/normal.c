@@ -2242,6 +2242,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		   (a drag, CTRL-O v) does not go back to it (typed keys keep no
 		   restart_edit_save) */
 		restart_edit = 0;
+		change_count = cap->count0;
 		if (op_change(oap)) cap->retval |= CA_COMMAND_BUSY;
 		break;
 	case OP_TILDE: case OP_UPPER: case OP_LOWER:
