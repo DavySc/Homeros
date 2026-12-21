@@ -18,14 +18,14 @@ export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/w
 # test_X.exe from tests/test_X.c and the clients; the windows job runs test_sql_wake.exe on Windows itself
 for t in sql_wake sql; do
 	zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g \
-	  -fsanitize=undefined -fsanitize-trap=undefined -o build/win/test_$t.exe tests/test_$t.c src/sql/net.c src/sql/tds.c src/sql/pg.c src/sql/db2.c src/sql/db.c src/str/*.c src/uni/*.c src/date/*.c \
+	  -fsanitize=undefined -fsanitize-trap=undefined -o build/win/test_$t.exe tests/test_$t.c src/sql/net.c src/sql/tds.c src/sql/pg.c src/sql/db2.c src/sql/ora.c src/sql/db.c src/str/*.c src/uni/*.c src/date/*.c \
 	  src/tools/match.c $SQL_WIN
 	pass 120 build/win/test_$t.exe wine || { echo "FAIL test_$t (Windows)"; exit 1; }
 done
 exe=build/win/test_sql.exe
 printf '#!/bin/sh\nexec wine %s "$@"\n' "$PWD/$exe" > build/win/test_sql.sh
 chmod +x build/win/test_sql.sh
-for o in tds pg; do
+for o in tds pg ora; do
 	python3 tests/test_sql_$o.py build/win/test_sql.sh "${SEED:-1}" || { echo "FAIL test_sql_$o oracle (Windows)"; exit 1; }
 done
 # F5 in the editor (tests/test_sql_editor.c), linked with every module as

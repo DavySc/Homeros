@@ -604,3 +604,36 @@ sql: Db2 for i's reply parsed before all of it came (fuzz)~fuzz FUZZERS=sql_db2 
 sql: Db2 for i's rows of no bytes, as many as the count says (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~(int)nc != d->ncol || !nc || !size ||~(int)nc != d->ncol ||
 sql: the next Db2 for i query sent before the cancel is done (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->ready = d->kill.net.fd >= 0;~d->ready = 0;
 sql: a cancelled Db2 for i query never ends (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->ready) done(d);~
+sql: Oracle: a negative NUMBER's digits one low (test_sql)~test TESTS=sql~~src/sql/ora.c~neg ? 101 - s[i] : s[i] - 1~neg ? 100 - s[i] : s[i] - 1
+sql: Oracle: a time zone's offset not added (test_sql)~test TESTS=sql~~src/sql/ora.c~s[5] - 1 + off;~s[5] - 1;
+sql: Oracle: the cells equal to the last row's read from the reply (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->nsent && !(o->sent[i / 8] >> i % 8 & 1))~if (0)
+sql: Oracle: an error's two later fields not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->late) skip(r, 2);~
+sql: Oracle: a ; in q'[..]' ends the statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i - 1] | 32) == 'q'~(s[i - 1] | 32) == 'Q'
+sql: Oracle: a block ends at its first ; (test_sql)~test TESTS=sql~~src/sql/ora.c~c == ';' && !block~c == ';'
+sql: Oracle: a / after a ; runs nothing not known (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i] == ';' || s[i] == '/')~s[i] == ';'
+sql: Oracle: a cancelled run ends at the first ended reply (OraCancel.tla) (test_sql)~test TESTS=sql~~src/sql/ora.c~	if (o->broke) return 0;~	if (0) return 0;
+sql: Oracle: no DBMS_OUTPUT (test_sql)~test TESTS=sql~~src/sql/ora.c~return on && o->plsql ? ours~return 0 && o->plsql ? ours
+sql: Oracle: no compilation errors (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && o->src)~if (0 && warned && o->src)
+sql: Oracle: an error's place in the run's bytes (test_sql)~test TESTS=sql~~src/sql/ora.c~p += uni_len((unsigned char *)o->sql.s, o->sql.n, p)) c++~p++) c++
+sql: Oracle: a transaction not seen (test_sql)~test TESTS=sql~~src/sql/ora.h~(o->status & 2) != 0~(o->status & 4) != 0
+sql: Oracle: SYS not as SYSDBA (test_sql)~test TESTS=sql~~src/sql/ora.c~(strcasecmp(o->user, "sys") ? 0 : 0x20)~0
+sql: Oracle: a query with an XMLTYPE not asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~c->type == T_JSON || c->type == T_OBJECT ||~c->type == T_JSON ||
+sql: Oracle: the password kept past the login (test_sql)~test TESTS=sql~~src/sql/ora.c~OPENSSL_cleanse(o->pass, sizeof o->pass), ~
+sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~break;
+sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
+sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora;~int pg = s->spec.pg;
+sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mo", a[1][0])~strchr("m", a[1][0])
+sql: Oracle: a refused login does not name its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strstr(m, "ORA-01017")~
+sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ORDER BY 1, 2, column_id~ORDER BY 1, 2, 3
+sql: Oracle: K leaves no object id (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SET_ACTION(id)~SET_ACTION(NULL)
+sql: Oracle: gd's text not ended by its ; or / (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'SQLTERMINATOR', TRUE~'SQLTERMINATOR', FALSE
+sql: Oracle: gd's buffer without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ALTER SESSION SET CURRENT_SCHEMA = %s;\n"~"-- %s\n"
+sql: Oracle: SPC l sends a run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan && (s->spec.db2 || s->spec.ora))~if (plan && s->spec.db2)
+sql: Oracle: a line without pass= read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~		else s->spec.ora = c.ora;~		else s->spec.ora = 0;
+sql: Oracle: the explorer's packages are procedures (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'PACKAGE'"~"'PROCEDURE'"
+sql: Oracle: the explorer's schema's ' not doubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~*p == '\'' ? "''" : p, *p == '\'' ? 2 : 1~p, 1
+sql: Oracle: the explorer's Oracle below a server read as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].ora = X[i].ora, ~
+sql: Oracle: a reply read past its end (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~if (!r->stop && r->n - r->i < n) r->stop = 1;~if (!r->stop && r->n < n) r->stop = 1;
+sql: Oracle: an error cut short taken as whole (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~if (r.stop) return 0;¶	o->at += r.i;~if (r.stop && k != 4) return 0;¶	o->at += r.i;
+sql: Oracle: a value shorter than its type (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n < least[c->type]~n < 1
+sql: Oracle: the columns' bits fewer than the columns (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~n * 8 >= (size_t)o->ncol ?~1 ?

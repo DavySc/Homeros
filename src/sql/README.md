@@ -11,7 +11,8 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, batches, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
 | `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none and the line says `trust`, as libpq's `sslmode=prefer`), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
 | `db2.c` | Db2 for i (the IBM i database host server, TLS on 9471): the SHA-1 password substitute, SQL naming with the line's schema as the default, prepare and fetch in blocks or execute, cancel on a second connection; values as the server's own VARCHAR shows them, character data in CCSID 37, 1140, 273, 1208, 1200 and 819 (`ccsid.inc`, recorded from an IBM i 7.5) |
-| `db.c` | one interface over the three clients, for the editor and the tests |
+| `ora.c` | Oracle Database 12.1 and later (Oracle Net and TTC, as python-oracledb's thin mode speaks them; no Oracle client installed): a login with a 12c or 11g password verifier, the server proving its key too, statements cut as SQL*Plus cuts them, DBMS_OUTPUT, compilation errors, cancel on the same connection (`design/specs/OraCancel.tla`), every type decoded here |
+| `db.c` | one interface over the four clients, for the editor and the tests |
 | `run.c` | a script's batches, split on GO as sqlcmd 18 splits them (`GO n` too); the @variables a batch uses undeclared |
 | `sql.c` | the editor's side (`include/sql.h`): F5, Alt+Break and Ctrl-C, the results split, the connections file, `:Connect`, `:Declare`, the catalog for completion |
 
@@ -159,6 +160,40 @@ ends the connection. Its batch is cut on `;` outside strings, comments and
 BEGIN … END, a statement each request. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). Not yet: query plans, K, `gd` and the explorer.
+
+An `oracle` line is an Oracle Database: port 1521 unless given, its database
+the service (`FREEPDB1`), its user `sys` logged in as SYSDBA, a line without
+`pass=` asking for it. With `trust` it is plain TCP, as SQL Developer's
+Basic connection is; on port 2484, Oracle's for TLS, TLS with any
+certificate. Without `trust` it is TLS with a certificate the system
+trusts, and a listener without TLS is refused. The run is cut as SQL*Plus
+cuts it: a statement ends at `;`, a PL/SQL block or a CREATE of one at a
+line of only `/`; a `/` after a `;` runs nothing again. What a block prints
+(DBMS_OUTPUT) comes after it; a CREATE that compiles with errors shows
+them, and Enter on an error's `(at character n)` goes there. Nothing is
+committed until COMMIT, as in SQL*Plus and SQL Developer, so the first
+INSERT shows `TRAN` and `:Disconnect` and `:q` refuse until it ends; a DDL
+statement commits, which is Oracle's rule. K shows the object (through
+synonyms), its columns, indexes, constraints and arguments: 0.2 s, up to
+2 s the first time on a server (**measured**, 5 objects); it leaves the
+object's number as the session's ACTION. gd opens `DBMS_METADATA`'s text,
+a table's too, after the `CURRENT_SCHEMA` it was read in. The explorer
+lists the schemas, Oracle's own in `System schemas`, and in each its
+Tables, Views, Packages, and Procedures and functions. Dates show as
+`YYYY-MM-DD HH:MM:SS`, a NUMBER with all its digits (an exponent past 40),
+RAW in hex, a BOOLEAN as 1 or 0, JSON, XMLTYPE and objects as the server
+writes them; the session keeps the server's NLS settings, so a `TO_CHAR` or
+a date literal in the text means what it means there. Against the server's
+own text: `tests/test_sql_ora.py`, 3,235 values a run, 0 differ (seeds 1 to 3
+on 23ai; seed 9 on 21c and 18c, 1,635 each: **measured**).
+Not yet: query plans (SPC l says so), `@`-scripts and SQL*Plus's own
+commands (SET, SPOOL), bind variables, the wallet and Kerberos, native
+network encryption (a server that insists on it is told so), a listener
+that redirects (RAC's SCAN), implicit results. A time zone given by a
+region's name shows in UTC. A cancel ends a query in 1 to 2 ms, a PL/SQL
+loop in about a second, and not a `DBMS_SESSION.SLEEP`, which the server
+finishes first (python-oracledb's the same: **measured**). An Oracle buffer
+is neither formatted nor linted: Bombus has no Oracle dialect.
 
 A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
 `host,port`, `host/db`) on the Windows login, alone unless a database
@@ -350,15 +385,18 @@ tests/test_sql_explore.c.
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`
 password in `SQL_SA_PASSWORD`, and PostgreSQL on 127.0.0.1:5432 with its
-`postgres` password in `SQL_PG_PASSWORD` (CI has all four); without them it
-fails and says so.  For a local `make check`:
+`postgres` password in `SQL_PG_PASSWORD`, and Oracle on 127.0.0.1:1521 with
+its service FREEPDB1 and its `system` password in `SQL_ORA_PASSWORD`; without
+them it fails and says so.  For a local `make check`:
 
-    export SQL_SA_PASSWORD=Homeros_Test1 SQL_PG_PASSWORD=Homeros_Test1
+    export SQL_SA_PASSWORD=Homeros_Test1 SQL_PG_PASSWORD=Homeros_Test1 SQL_ORA_PASSWORD=Homeros_Test1
     docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SQL_SA_PASSWORD" \
       -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
     docker run -d --name pg -e POSTGRES_PASSWORD="$SQL_PG_PASSWORD" -p 5432:5432 postgres:17 \
       -c ssl=on -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem \
       -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+    docker run -d --name ora -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" -p 1521:1521 \
+      gvenzl/oracle-free:23-slim-faststart   # ready at "DATABASE IS READY TO USE!" in its log
 
 The passwords are test servers' only; the clients never read one from a file.
 

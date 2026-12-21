@@ -237,12 +237,14 @@ static void oracle(const char *conf, const char *pass)
 {
 	char f[1024], cat[256];
 	const char *d;
-	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\noi oracle 127.0.0.1\\I system FREEPDB1 pass=x\nop oracle 127.0.0.1 system FREEPDB1\ndir ~/ora ora\n", pass);
+	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\noi oracle 127.0.0.1\\I system FREEPDB1 pass=x\nop oracle 127.0.0.1 system FREEPDB1\nobad oracle 127.0.0.1 hnobody FREEPDB1 trust pass=x\ndir ~/ora ora\n", pass);
 	put(conf, f, 0600);
 	CHECK(!mkdir("ora", 0700));
 	CHECK(strstr(f5("ora/a.sql", "select 1 as one from dual;\nbegin dbms_output.put_line('said'); end;\n/\n"), one("ONE", "1")) && strstr(res, "said\n") && !strstr(res, "ORA-"));
 	CHECK(item("ora \xe2\x9c\x93", &d) != -3 && strstr(d, "Oracle 23.") && item("op", &d) != -3 && strstr(d, "password needed") && sql_connect(&e, "oi") && strstr(e.msg, "sql: oi: only SQL Server has named instances"));
 	CHECK(!sql_plan(&e, 0) && strstr(e.msg, "Oracle shows no query plans yet"));
+	put("ora/b.sql", "select 1 from dual\n", 0600);
+	CHECK(!core_edit_file(&e, "ora/b.sql", 0) && !sql_connect(&e, "obad") && sql_key(&e, KEY_F5) == 1 && strstr(until("pass= on its line"), "ORA-01017"));
 	/* the error's place, counted from the run's first character */
 	f5("ora/e.sql", "select '\xc3\xa9' as x from dual;\nselect nosuch from dual\n");
 	Buf *q = e.buf;

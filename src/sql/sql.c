@@ -1282,9 +1282,14 @@ static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
 
 /* Oracle's object of a name as its SQL reads it (schema, synonyms, case):
    DBMS_UTILITY's resolver, asked for each kind (tables, PL/SQL, sequences,
-   triggers, types, indexes); a block, so each statement ends at a / */
-#define ORA_ID "WITH FUNCTION id RETURN NUMBER IS s VARCHAR2(128); a VARCHAR2(128); b VARCHAR2(128); l VARCHAR2(128); t NUMBER; o NUMBER; " \
+   triggers, types, indexes) */
+#define ORA_ID "FUNCTION id RETURN NUMBER IS s VARCHAR2(128); a VARCHAR2(128); b VARCHAR2(128); l VARCHAR2(128); t NUMBER; o NUMBER; " \
 	"BEGIN FOR c IN 0 .. 9 LOOP BEGIN DBMS_UTILITY.NAME_RESOLVE('\1', c, s, a, b, l, t, o); RETURN o; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; RETURN NULL; END; "
+/* K leaves it as the session's ACTION, so that the text of its queries is
+   the same for every object and the server parses them once: 0.2 s, not 1.7
+   to 3.9 (measured, 5 objects) */
+#define ORA_IT "SYS_CONTEXT('USERENV', 'ACTION')"
+#define ORA_REL "(SELECT owner, object_name FROM all_objects WHERE object_id = " ORA_IT " AND object_type IN ('TABLE', 'VIEW'))"
 
 /* K: the object the cursor is on (or the selection) described in the
    results, SSMS's Alt+F1 (sp_help); Postgres's psql's \d in sp_help's
@@ -1298,16 +1303,17 @@ static int help(Editor *e, Sess *s)
 		"from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum where a.attrelid = '\1'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;\n"
 		"select indexrelid::regclass as \"index_name\", pg_get_indexdef(indexrelid) as \"index_description\" from pg_index where indrelid = '\1'::regclass;\n"
 		"select conname as \"constraint_name\", pg_get_constraintdef(oid) as \"constraint_keys\" from pg_constraint where conrelid = '\1'::regclass\n";
-	static const char *const ora = ORA_ID "SELECT owner, object_name, object_type, status, created, last_ddl_time FROM all_objects WHERE object_id = (SELECT id FROM dual)\n/\n"
-		ORA_ID "SELECT c.column_name, c.data_type || CASE WHEN c.char_length > 0 THEN '(' || c.char_length || ')' WHEN c.data_type = 'NUMBER' AND c.data_precision > 0 THEN '(' || c.data_precision || ',' || c.data_scale || ')' END AS type, c.nullable, c.data_default "
-		"FROM all_tab_columns c JOIN all_objects o ON o.owner = c.owner AND o.object_name = c.table_name AND o.object_type IN ('TABLE', 'VIEW') WHERE o.object_id = (SELECT id FROM dual) ORDER BY c.column_id\n/\n"
-		ORA_ID "SELECT i.index_name, i.uniqueness, (SELECT LISTAGG(k.column_name, ', ') WITHIN GROUP (ORDER BY k.column_position) FROM all_ind_columns k WHERE k.index_owner = i.owner AND k.index_name = i.index_name) AS index_keys "
-		"FROM all_indexes i JOIN all_objects o ON o.owner = i.table_owner AND o.object_name = i.table_name AND o.object_type = 'TABLE' WHERE o.object_id = (SELECT id FROM dual) ORDER BY 1\n/\n"
-		ORA_ID "SELECT c.constraint_name, DECODE(c.constraint_type, 'P', 'primary key', 'U', 'unique', 'R', 'foreign key', 'C', 'check', c.constraint_type) AS type, "
+	static const char *const ora = "DECLARE " ORA_ID "BEGIN DBMS_APPLICATION_INFO.SET_ACTION(id); END;\n/\n"
+		"SELECT owner, object_name, object_type, status, created, last_ddl_time FROM all_objects WHERE object_id = " ORA_IT ";\n"
+		"SELECT column_name, data_type || CASE WHEN char_length > 0 THEN '(' || char_length || ')' WHEN data_type = 'NUMBER' AND data_precision > 0 THEN '(' || data_precision || ',' || data_scale || ')' END AS type, nullable, data_default "
+		"FROM all_tab_columns WHERE (owner, table_name) = " ORA_REL " ORDER BY column_id;\n"
+		"SELECT index_name, uniqueness, (SELECT LISTAGG(k.column_name, ', ') WITHIN GROUP (ORDER BY k.column_position) FROM all_ind_columns k WHERE k.index_owner = i.owner AND k.index_name = i.index_name) AS index_keys "
+		"FROM all_indexes i WHERE (table_owner, table_name) = " ORA_REL " ORDER BY 1;\n"
+		"SELECT constraint_name, DECODE(constraint_type, 'P', 'primary key', 'U', 'unique', 'R', 'foreign key', 'C', 'check', constraint_type) AS type, "
 		"(SELECT LISTAGG(k.column_name, ', ') WITHIN GROUP (ORDER BY k.position) FROM all_cons_columns k WHERE k.owner = c.owner AND k.constraint_name = c.constraint_name) AS constraint_keys, "
-		"(SELECT r.owner || '.' || r.table_name FROM all_constraints r WHERE r.owner = c.r_owner AND r.constraint_name = c.r_constraint_name) AS referenced, c.search_condition "
-		"FROM all_constraints c JOIN all_objects o ON o.owner = c.owner AND o.object_name = c.table_name AND o.object_type IN ('TABLE', 'VIEW') WHERE o.object_id = (SELECT id FROM dual) ORDER BY 2, 1\n/\n"
-		ORA_ID "SELECT object_name, argument_name, in_out, data_type, defaulted FROM all_arguments WHERE object_id = (SELECT id FROM dual) ORDER BY subprogram_id, overload, sequence\n";
+		"(SELECT r.owner || '.' || r.table_name FROM all_constraints r WHERE r.owner = c.r_owner AND r.constraint_name = c.r_constraint_name) AS referenced, search_condition "
+		"FROM all_constraints c WHERE (owner, table_name) = " ORA_REL " ORDER BY 2, 1;\n"
+		"SELECT object_name, argument_name, in_out, data_type, defaulted FROM all_arguments WHERE object_id = " ORA_IT " ORDER BY subprogram_id, overload, sequence\n";
 	Buf *b = e->buf;
 	size_t a, z;
 	char c;
@@ -1324,7 +1330,7 @@ int sql_def(Editor *e)
 	static const char *const ms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
 	static const char *const pg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
 		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
-	static const char *const ora = ORA_ID "FUNCTION ddl RETURN CLOB IS s VARCHAR2(128); a VARCHAR2(128); t VARCHAR2(128); i NUMBER := id; "
+	static const char *const ora = "WITH " ORA_ID "FUNCTION ddl RETURN CLOB IS s VARCHAR2(128); a VARCHAR2(128); t VARCHAR2(128); i NUMBER := id; "
 		"BEGIN SELECT owner, object_name, REPLACE(REPLACE(object_type, ' BODY'), ' ', '_') INTO s, a, t FROM all_objects WHERE object_id = i; "
 		"DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SQLTERMINATOR', TRUE); RETURN DBMS_METADATA.GET_DDL(t, a, s); EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL; END; "
 		"SELECT '\"' || SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') || '\"' AS b, ddl AS d FROM dual";

@@ -312,7 +312,7 @@ You will run development as a Claude project, with a coordinator and one thread 
 | 15. Daily tools: terminal pane, project search, Claude Code integration, file manager | src/tools/ | tools.h | recorded SSMS and Emacs behaviour | 10 | 4, 10 |
 | 16. Org | src/org/ | org.h | the phase 5 gate | 10 | 1, 4, 10 |
 | 17. Git (magit) | src/git/ | git.h; Git.tla | recorded magit traces (evil-collection keys) reproduced on a scratch repository; a refresh runs at most 5 git processes; reads never take index.lock; Git.tla passes | 10 | 4, 10 |
-| 22. SQL client (moved from 15 by Davy's approved SQL plan, 2026-11-21): our own SQL Server, PostgreSQL and Db2 for i clients on one socket and TLS module, the result grid, catalog and refactors | src/sql/ | sql.h | every value against the server's own text (value oracles), fuzzed wire readers, recorded SSMS behaviour; login and 100k rows no slower than the plan's bake-off | 10 | 4, 10 |
+| 22. SQL client (moved from 15 by Davy's approved SQL plan, 2026-11-21): our own SQL Server, PostgreSQL, Db2 for i and Oracle clients on one socket and TLS module, the result grid, catalog and refactors | src/sql/ | sql.h | every value against the server's own text (value oracles), fuzzed wire readers, recorded SSMS behaviour; login and 100k rows no slower than the plan's bake-off | 10 | 4, 10 |
 | 23. Debugger (moved from 15 when Davy said "Do it" to starting it, 2026-11-28; its prototype branch never merges): native, no DAP; Visual Studio's keys, breakpoints and stepping first, C on Windows | src/debug/, its engine thread's side in src/debug/engine/ | debug.h | the six rules of "The one exception" (the queue model checked by TLC, tests under ThreadSanitizer, the directory check with its plant); stepping and breakpoints against Visual Studio's recorded behaviour | 10 | 4, 10 |
 
 What main implements, package by package (README.md has the languages, FEATURES.md each requirement):
@@ -344,7 +344,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
