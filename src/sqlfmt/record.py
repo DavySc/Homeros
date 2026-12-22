@@ -20,7 +20,7 @@ while p < len(rec):
     p = e + 1 + i + o
 with tempfile.TemporaryDirectory() as d:
     B = os.path.join(d, "bombus")
-    subprocess.run(["cc", "-std=c17", "-O2", "-I" + os.path.join(S, "include"), "-o", B, os.path.join(S, "tools", "bombus.c"),
+    subprocess.run(["cc", "-std=c17", "-O2", "-I" + os.path.join(S, "include"), "-o", B, os.path.join(S, "tools", "bombus.c"), os.path.join(S, "tools", "config.c"),
                     os.path.join(R, "build", "bombus", "libbombus.a")], check=True)
     rev = subprocess.run(["nix", "eval", "--raw", "-f", os.path.join(R, "src", "sqlfmt", "bombus.nix"), "rev"],
                          capture_output=True, text=True, check=True).stdout[:12]
@@ -28,6 +28,6 @@ with tempfile.TemporaryDirectory() as d:
     out = []
     for c in cases:
         assert b"```" not in c   # the command formats only a Markdown text's SQL blocks; the library all of it
-        o = subprocess.run([B, "-q", "-"], input=c, capture_output=True).stdout
+        o = subprocess.run([B, "-q", "--no-config", "-"], input=c, capture_output=True).stdout
         if len(o) <= 1 << 16: out.append(b"%d %d\n" % (len(c), len(o)) + c + o)
     w.write(b"bombus %s, %d cases\n" % (rev.encode(), len(out)) + b"".join(out))
