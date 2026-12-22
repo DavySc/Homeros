@@ -337,6 +337,15 @@ median of 5, over runs on a shared machine; under ASan; `G` to the last
 0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
 tests/test_sql_explore.c.
 
+Ctrl-N in the explorer is SSMS's New Query (Davy, 2026-12-21: "I want a
+key for new query"): a new `SQLQueryN.sql` (the first N with no buffer
+or file of that name, written only by `:w`, as SSMS's) opens in the
+window F8 came from, connected as `:Connect` connects to the server
+under the cursor and, on a database or below one, that database. When
+F8 came from results, or the explorer is the only window, it opens in a
+split beside that window, so the results stay shown. On a group
+heading it says to put the cursor on a server.
+
 ## The test servers
 
 `tests/test_sql.c` needs SQL Server on 127.0.0.1:1433 with its `sa`

@@ -599,3 +599,12 @@ sql: explorer a kept path opens every node made there later (test_sql_explore)~t
 sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(X[i].kind != k || strcmp(~(strcmp(
 sql: explorer the saved place kept once used (review 273 pass 4, F) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xhere.n = 0, xcur = xon()~xcur = xon()
 sql: explorer a child's path without its kind (pass 4, G) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j))~str_addf(&xp, "%s\x1f", xname(j))
+sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 14) return~if (key == 15) return
+sql: New Query drops the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 ? xup((size_t)i, 'd') : -1;~d = -1;
+sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (s < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }~if (s < 0) s = 0;
+sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~!stat(path, &st); k++) ;
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~core_buf_path(e, path) || (!stat(path, &st) && 0); k++) ;
+sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	sql_connect(e, nm);¶}¶¶/* Ctrl-C in the explorer~	(void)nm;¶}¶¶/* Ctrl-C in the explorer

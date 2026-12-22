@@ -1370,6 +1370,7 @@ static int f5(Editor *e, Sess *s, int plan)
 
 static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
 static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void);
+static void xquery_new(Editor *e);
 static long xat(int id);
 static void xask(size_t i, int keyed), xshow(void);
 
@@ -1384,6 +1385,7 @@ int sql_key(Editor *e, int key)
 	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {
 		E = e;
 		if (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER) return xkeyed(e, key);
+		if (key == 14) return xquery_new(e), 1;   /* Ctrl-N */
 		if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;   /* else Vim's */
 	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
@@ -2345,6 +2347,22 @@ static int xkeyed(Editor *e, int key)
 	}
 	xshow();
 	return 1;
+}
+
+/* Ctrl-N in the explorer: SSMS's New Query, a new SQLQueryN.sql (unsaved,
+   as SSMS's) on the server under the cursor and the database it is in, in
+   the window F8 came from, or a split beside it when that is the explorer
+   or results (Davy 2026-12-21: "a key for new query") */
+static void xquery_new(Editor *e)
+{
+	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1, s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 ? xup((size_t)i, 'd') : -1;
+	char nm[NAME], path[32];
+	struct stat st;
+	if (s < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }
+	snprintf(nm, sizeof nm, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
+	for (int k = 1; snprintf(path, sizeof path, "SQLQuery%d.sql", k), core_buf_path(e, path) || !stat(path, &st); k++) ;
+	if (((void)core_win_goto(e, 'p', 1), e->buf->nonumber && core_new(e, 1)) || core_edit_file(e, path, 0)) return;   /* beside the explorer, or results, left to show */
+	sql_connect(e, nm);
 }
 
 /* Ctrl-C in the explorer: every read under way ends, its nodes failed */
