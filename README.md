@@ -25,7 +25,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
 | 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
 | 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
-| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
+| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning, autoread |
 | 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
 | 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process) |
 | 14. Infoview bridge | `src/infoview` | built | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138) |
