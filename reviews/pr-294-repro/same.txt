@@ -1,0 +1,27 @@
+# review of PR 294, finding 1: s DROP on the table ORDERS and on the procedure ORDERS of one schema send one statement
+# run: REPRO=$PWD/reviews/pr-294-repro ./build/san/flow build/san/homeros reviews/pr-294-repro/same.txt
+$ python3 "$FLOW_SRC/db2host.py" "$REPRO/same-ans.txt" "$FLOW_DIR" 'pw' > host.log 2>&1 &
+$ for i in $(seq 100); do test -f port && break; sleep 0.1; done; test -f port
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pw\ndir %s i\n' "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 1 from t\n" > d.sql
+start d.sql
+see d.sql  i 
+keys <F8>
+see Db2 for i
+keys ljl
+see APP
+keys /IT.S<CR>l
+see Tables (2)
+keys /Tables<CR>l
+see lines
+keys /ORDERS<CR>sDROP<CR>
+$ for i in $(seq 50); do test "$(grep -c "'DROP '" sql)" = 1 && break; sleep 0.1; done; test $i -lt 50
+see DROP WHAT
+keys <F8>/Procedures<CR>l
+$ for i in $(seq 50); do grep -q "ROUTINE_TYPE = 'PROCEDURE' AND ROUTINE_SCHEMA = 'IT''S' ORDER" sql && break; sleep 0.1; done; sleep 0.5
+keys jsDROP<CR>
+$ for i in $(seq 50); do test "$(grep -c "'DROP '" sql)" = 2 && break; sleep 0.1; done; test $i -lt 50
+# the two statements differ (they do not: this line fails)
+$ test "$(grep "'DROP '" sql | sort -u | wc -l)" = 2
+keys <F8><F8>:q!<CR>:q!<CR>
+end
