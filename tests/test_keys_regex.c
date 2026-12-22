@@ -130,6 +130,8 @@ int main(void)
 			const char *x = lines[i];
 			long len = (long)strlen(x), tail = 0, zero = -1;
 			Pos s, z;
+			/* the line is not one a search passes by */
+			if (re_exec(i, 0, &s, &z, NULL, NULL) > 0) CHECK(re_line(i, i + 1) == i);
 			for (int r; (r = re_exec(i, tail, &s, &z, NULL, NULL)) != 0;) {
 				if (r < 0) { strcpy(got, "T"); break; }
 				if (s.col == z.col) {
@@ -169,6 +171,14 @@ int main(void)
 			fprintf(stderr, "%d: ic %d /%s/ on [%s]: ours %s, Neovim %s (backtracking %s)%s%s\n", i, ics[i], pats[i], lines[i], got, want, bt, msg && got[0] == 'E' ? " -- " : "", msg && got[0] == 'E' ? msg : "");
 	}
 	fclose(o);
+	const char *msg;
+	CHECK(!re_compile("zz", 1, &msg) && re_line(0, N) == N);   /* and those without the text are */
+	core_free(&e);
+	/* a match that lies across two pieces of the text (its leaves) is seen */
+	CHECK((t = fopen(text, "w")));
+	for (int i = 0; i < N; i++) fprintf(t, "%*s\n", 3 + (int)rnd(12), "fox");
+	CHECK(!fclose(t) && !core_open(&e, text) && !re_compile("fox", 0, &msg));
+	for (int i = 0; i < N; i++) CHECK(re_line(i, N) == i);
 	core_free(&e);
 	if (bad) fprintf(stderr, "%d of %d differ; cases in %s\n", bad, N, dir);
 	else unlink(text), unlink(cases), unlink(out), unlink(one), unlink(oneout), rmdir(dir);
