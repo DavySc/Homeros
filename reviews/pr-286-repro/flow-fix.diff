@@ -1,0 +1,30 @@
+diff --git a/tests/flow_sql.txt b/tests/flow_sql.txt
+index 8b433218..fe130782 100644
+--- a/tests/flow_sql.txt
++++ b/tests/flow_sql.txt
+@@ -60,19 +60,19 @@ keys :e q.sql<CR>
+ # 2026-12-18): the servers, a database's schemas and a schema's folders
+ # with their counts, read in the background; F8 again: back to the query
+ keys <F8>
+-see ▸ pg  127.0.0.1
++see ▸  pg  127.0.0.1
+ keys l
+-see ▸ Databases
++see ▸ 󰉋 Databases
+ keys jl
+-see ▸ postgres
++see ▸ 󰆼 postgres
+ keys /postgres<CR>l
+-see ▸ public
++see ▸ 󰙅 public
+ keys /public<CR>l
+-see ▸ Views (
++see ▸ 󰉋 Views (
+ keys /Views<CR>l
+ see hkfv
+ keys <F8>
+-not ▸ Views (
++not ▾ 󰝰 Views (
+ # a wrong query: the server's error in the messages
+ keys ccselect nope<Esc><F5>
+ see column "nope" does not exist

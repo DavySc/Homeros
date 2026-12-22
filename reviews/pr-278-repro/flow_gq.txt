@@ -1,0 +1,8 @@
+$ mkdir p && printf 'package p\n\na :: proc() -> int {\n\treturn 1+1\n}\n\nb :: proc() -> int {\n\treturn 2+2\n}\n' > p/m.odin
+start p/m.odin
+see NORMAL
+keys /1+1<CR>gqq
+see return 1 + 1
+see return 2+2
+keys :q!<CR>
+end
