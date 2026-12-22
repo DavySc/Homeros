@@ -5,7 +5,7 @@ LIBS += -pthread
 # the editor, as homeros-infoview, so ICorDebug's threads and the runtime it
 # loads stay out of the editor; dlopen for dbgshim, -rdynamic for its
 # waitpid (clr.c)
-CLR = src/debug/clr/clr.c src/debug/engine/ppdb.c
+CLR = src/debug/clr/clr.c src/debug/engine/ppdb.c $(call pick,uni)
 CLR_FLAGS = -D_GNU_SOURCE -rdynamic
 CLR_LIBS = -ldl -pthread
 homeros: homeros-clr

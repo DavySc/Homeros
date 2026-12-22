@@ -10,9 +10,11 @@
 #include <stdint.h>
 
 typedef struct {
-	const unsigned char *blob, *doc, *mdi;   /* the #Blob heap; the Document and MethodDebugInformation rows */
-	uint32_t nblob, ndoc, nmdi, wdoc, wmdi;  /* the heap's bytes; each table's rows and bytes a row */
-	int bigblob, bigdoc;                     /* #Blob and Document indexes are 4 bytes */
+	const unsigned char *blob, *str, *doc, *mdi, *scope, *var;   /* the #Blob and #Strings heaps; the Document, MethodDebugInformation,
+	                                                                LocalScope and LocalVariable rows */
+	uint32_t nblob, nstr, ndoc, nmdi, nscope, nvar, wdoc, wmdi, wscope, wvar;   /* the heaps' bytes; each table's rows and bytes a row */
+	uint32_t vlist;                          /* where a LocalScope row's VariableList is */
+	int bigblob, bigdoc, bigvar;             /* #Blob, Document and LocalVariable indexes are 4 bytes */
 } Ppdb;
 
 /* A sequence point: IL offset of a method, its document (Document row,
@@ -33,6 +35,14 @@ long ppdb_doc(const Ppdb *p, uint32_t d, char *out, size_t cap);
    MethodDef row) into v, cap of them, in the blob's order: how many, 0 for
    a method with none, -1 for no such row, a damaged blob or more than cap. */
 long ppdb_points(const Ppdb *p, uint32_t m, PpdbPoint *v, size_t cap);
+/* A local variable in scope: its slot (ICorDebugILFrame::GetLocalVariable's
+   index), its attributes (1: DebuggerHidden, the compiler's own), its name
+   in the #Strings heap. */
+typedef struct { uint32_t slot, attrs; const char *name; } PpdbLocal;
+/* The local variables of method m in scope at IL offset il into v, cap of
+   them, the outermost scope's first, each scope's in the table's order: how
+   many, -1 for a damaged row or name or more than cap. */
+long ppdb_locals(const Ppdb *p, uint32_t m, uint32_t il, PpdbLocal *v, size_t cap);
 /* The number of MethodDebugInformation rows (methods). */
 uint32_t ppdb_methods(const Ppdb *p);
 

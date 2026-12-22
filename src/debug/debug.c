@@ -10,6 +10,7 @@
    rows open and what is watched, sent with each ask for rows (ask.h). */
 #include "debug.h"
 #include "core.h"
+#include "grid.h"
 #include "keys.h"
 #include "loop.h"
 #include "str.h"
@@ -210,6 +211,10 @@ static int show(Editor *e, int *nr)
 	return 0;
 }
 
+/* A row's name: the part it adds to its parent's, a member's without its dot; its cells (a name or a string may not be ASCII) */
+static const char *named(const AskRow *r) { const char *n = r->row.text + r->row.label; return n + (*n == '.'); }
+static int cells(const char *s) { return grid_width(s, strlen(s)); }
+
 /* The windows as text, into their buffer when it is there (not named draw: test_debug_front builds core/draw.c with
    this file).  Call Stack's frames as Visual Studio writes them (module!function() Line n), the one looked at with the
    arrow the sign column has for a stop; Locals' and Watch 1's rows each as Name, Value and Type in columns, a row's
@@ -226,7 +231,7 @@ static void fill(Editor *e)
 	for (int t = 0; t < 2; t += 1)
 		for (uint32_t i = 0; i < table[t].n; i += 1) {
 			const AskRow *r = &table[t].rows[i];
-			int k = 2 * (int)r->row.depth + (int)strlen(r->row.text + r->row.label) - (r->row.text[r->row.label] == '.'), v = (int)strlen(r->value);
+			int k = 2 * (int)r->row.depth + cells(named(r)), v = cells(r->value);
 			wide = k > wide ? k : wide, value = v > value ? v : value;
 		}
 	wide = wide < 40 ? wide : 40, value = value < 60 ? value : 60;   /* a longer one pushes its type on */
@@ -245,10 +250,10 @@ static void fill(Editor *e)
 		table[t].line = ++line;
 		for (uint32_t i = 0; i < table[t].n; i += 1) {
 			const AskRow *r = &table[t].rows[i];
-			const char *name = r->row.text + r->row.label;
-			name += *name == '.';
-			str_addf(&s, "%*s%s %-*s  %-*s  %s\n", 2 * (int)r->row.depth, "", !r->parts ? " " : view_opened(&table[t].open, r->row.parent, r->row.child) < table[t].open.count ? "\xe2\x96\xbe" : "\xe2\x96\xb8",
-			         wide - 2 * (int)r->row.depth, name, value, r->value, r->type);
+			const char *name = named(r);
+			int k = wide - 2 * (int)r->row.depth - cells(name), v = value - cells(r->value);
+			str_addf(&s, "%*s%s %s%*s  %s%*s  %s\n", 2 * (int)r->row.depth, "", !r->parts ? " " : view_opened(&table[t].open, r->row.parent, r->row.child) < table[t].open.count ? "\xe2\x96\xbe" : "\xe2\x96\xb8",
+			         name, k > 0 ? k : 0, "", r->value, v > 0 ? v : 0, "", r->type);
 		}
 		line += table[t].n;
 		if (table[t].all > table[t].n) str_addf(&s, "  ... %llu more\n", (unsigned long long)(table[t].all - table[t].n)), line += 1;
@@ -431,12 +436,8 @@ int debug_start(Editor *e, const char *cmdline)
 	/* a .NET program (dotnet and its assembly, as SPC m d starts it): homeros-clr beside the editor's binary, else on PATH */
 	size_t w = strcspn(cmdline, " ");
 	if (w >= 6 && !strncmp(cmdline + w - 6, "dotnet", 6) && (w == 6 || cmdline[w - 7] == '/' || cmdline[w - 7] == '\\')) {
-		char exe[4096] = "homeros-clr";
-#ifndef _WIN32
-		ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 20);
-		char *slash = k > 0 ? (exe[k] = 0, strrchr(exe, '/')) : NULL;
-		if (!slash || (strcpy(slash, "/homeros-clr"), access(exe, X_OK))) strcpy(exe, "homeros-clr");
-#endif
+		char exe[4096];
+		proc_beside(exe, sizeof exe, "homeros-clr");
 		char *argv[] = { exe, NULL };
 		if ((clr = proc_spawn(argv, NULL, heard, e)) < 0) { core_msg(e, "debug: %s does not start", exe); return -1; }
 	}

@@ -16,6 +16,12 @@ foreach (var f in args) {
             if (m.SequencePointsBlob.IsNil) continue;
             foreach (var q in m.GetSequencePoints())
                 Console.WriteLine($"sp {MetadataTokens.GetRowNumber(h)} {q.Offset} {MetadataTokens.GetRowNumber(q.Document)} {q.StartLine} {q.StartColumn} {q.EndLine} {q.EndColumn}");
+            // the local variables in scope at each point's offset, the outermost scope's first
+            foreach (var at in m.GetSequencePoints().Select(q => q.Offset).Distinct()) {
+                var l = r.GetLocalScopes(h.ToDefinitionHandle()).Select(r.GetLocalScope).Where(c => c.StartOffset <= at && at < c.EndOffset)
+                    .SelectMany(c => c.GetLocalVariables().Select(r.GetLocalVariable)).Select(v => $" {v.Index}:{(int)v.Attributes}:{r.GetString(v.Name)}");
+                if (l.Any()) Console.WriteLine($"lv {MetadataTokens.GetRowNumber(h)} {at}{string.Concat(l)}");
+            }
         }
     } catch (Exception) { Console.WriteLine("not a pdb"); }
 }

@@ -99,29 +99,58 @@ int ppdb_open(Ppdb *p, const unsigned char *b, size_t n)
 		at += 8 + ((size_t)(z - name) / 4 + 1) * 4;
 		if (at > n) return -1;
 		if (!strcmp((const char *)name, "#Blob")) p->blob = b + off, p->nblob = size;
+		else if (!strcmp((const char *)name, "#Strings")) p->str = b + off, p->nstr = size;
 		else if (!strcmp((const char *)name, "#~")) tables = b + off, ntables = size;
 	}
 	/* #~: heap sizes, which tables are present, their row counts; a
-	   standalone PDB holds only tables 0x30 to 0x37, Document first, then
-	   MethodDebugInformation */
+	   standalone PDB holds only tables 0x30 to 0x37, in that order:
+	   Document, MethodDebugInformation, LocalScope, LocalVariable,
+	   LocalConstant, ImportScope, ... */
 	if (!tables || !p->blob || ntables < 24) return -1;
 	int heaps = tables[6], bigg = heaps / 2 % 2;
 	p->bigblob = heaps / 4 % 2;
-	uint32_t lo = u32(tables + 8), hi = u32(tables + 12), has[2] = { hi >> 16 & 1, hi >> 17 & 1 }, k = 0;
+	uint32_t lo = u32(tables + 8), hi = u32(tables + 12), rows[8] = { 0 }, k = 0;
 	if (lo || hi & 0xFF00FFFFu) return -1;
-	for (uint32_t t = hi >> 16; t; t /= 2) k += t % 2;
-	if (ntables - 24 < 4 * k) return -1;
-	p->ndoc = has[0] ? u32(tables + 24) : 0;
-	p->nmdi = has[1] ? u32(tables + 24 + 4 * has[0]) : 0;
-	p->bigdoc = p->ndoc > 0xFFFF;
+	for (uint32_t t = 0; t < 8; t += 1)
+		if (hi >> (16 + t) & 1) {
+			if (ntables - 24 < 4 * (k + 1)) return -1;
+			rows[t] = u32(tables + 24 + 4 * k++);
+		}
+	p->ndoc = rows[0], p->nmdi = rows[1], p->nscope = rows[2], p->nvar = rows[3];
+	p->bigdoc = p->ndoc > 0xFFFF, p->bigvar = p->nvar > 0xFFFF;
 	p->wdoc = 2 * (p->bigblob ? 4 : 2) + 2 * (bigg ? 4 : 2);   /* Name, HashAlgorithm, Hash, Language */
 	p->wmdi = (p->bigdoc ? 4 : 2) + (p->bigblob ? 4 : 2);      /* Document, SequencePoints */
+	/* Method (MethodDef: as many rows as MethodDebugInformation), ImportScope, VariableList, ConstantList, StartOffset, Length */
+	p->vlist = (p->nmdi > 0xFFFF ? 4 : 2) + (rows[5] > 0xFFFF ? 4 : 2);
+	p->wscope = p->vlist + (p->bigvar ? 4 : 2) + (rows[4] > 0xFFFF ? 4 : 2) + 8;
+	p->wvar = 4 + (heaps % 2 ? 4 : 2);                          /* Attributes, Index, Name */
 	size_t data = 24 + 4 * (size_t)k;
-	if ((ntables - data) / p->wdoc < p->ndoc) return -1;
-	p->doc = tables + data, data += (size_t)p->ndoc * p->wdoc;
-	if ((ntables - data) / p->wmdi < p->nmdi) return -1;
-	p->mdi = tables + data;
+	const unsigned char **to[4] = { &p->doc, &p->mdi, &p->scope, &p->var };
+	uint32_t w[4] = { p->wdoc, p->wmdi, p->wscope, p->wvar };
+	for (int t = 0; t < 4; t += 1) {
+		if ((ntables - data) / w[t] < rows[t]) return -1;
+		*to[t] = tables + data, data += (size_t)rows[t] * w[t];
+	}
 	return 0;
+}
+
+long ppdb_locals(const Ppdb *p, uint32_t m, uint32_t il, PpdbLocal *v, size_t cap)
+{
+	size_t n = 0;
+	for (uint32_t i = 0; i < p->nscope; i += 1) {
+		const unsigned char *r = p->scope + (size_t)i * p->wscope;
+		uint32_t start = u32(r + p->wscope - 8), len = u32(r + p->wscope - 4);
+		if (idx(r, p->nmdi > 0xFFFF) != m || il < start || il - start >= len) continue;
+		uint32_t a = idx(r + p->vlist, p->bigvar), z = i + 1 < p->nscope ? idx(r + p->wscope + p->vlist, p->bigvar) : p->nvar + 1;
+		if (a < 1 || z > p->nvar + 1 || a > z) return -1;
+		for (; a < z; a += 1) {
+			const unsigned char *x = p->var + (size_t)(a - 1) * p->wvar;
+			uint32_t s = idx(x + 4, p->wvar == 8);
+			if (n == cap || s >= p->nstr || !memchr(p->str + s, 0, p->nstr - s)) return -1;
+			v[n++] = (PpdbLocal){ u16(x + 2), u16(x), (const char *)p->str + s };
+		}
+	}
+	return (long)n;
 }
 
 uint32_t ppdb_methods(const Ppdb *p) { return p->nmdi; }

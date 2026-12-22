@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 static PpdbPoint v[4096];
+static PpdbLocal lv[256];
 
 /* what ppdb_oracle prints for a PDB, into o (NULL: read only) */
 static void print(const unsigned char *b, size_t n, FILE *o)
@@ -25,6 +26,15 @@ static void print(const unsigned char *b, size_t n, FILE *o)
 		if (o && k < 0) fprintf(o, "bad %u\n", m);
 		for (long i = 0; o && i < k; i++)
 			fprintf(o, "sp %u %u %u %u %u %u %u\n", m, v[i].il, v[i].doc, v[i].line, v[i].col, v[i].eline, v[i].ecol);
+		for (long i = 0; i < k; i++) {   /* the locals at each point's offset, once an offset */
+			long j = 0, n;
+			while (j < i && v[j].il != v[i].il) j++;
+			if (j < i || (n = ppdb_locals(&p, m, v[i].il, lv, sizeof lv / sizeof *lv)) == 0) continue;
+			if (o && n < 0) fprintf(o, "bad locals %u %u\n", m, v[i].il);
+			if (o && n > 0) fprintf(o, "lv %u %u", m, v[i].il);
+			for (long q = 0; o && q < n; q++) fprintf(o, " %u:%u:%s", lv[q].slot, lv[q].attrs, lv[q].name);
+			if (o && n > 0) fputc('\n', o);
+		}
 	}
 }
 

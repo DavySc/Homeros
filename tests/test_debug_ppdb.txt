@@ -19,6 +19,7 @@ doc 17 /_/src/runtime/artifacts/obj/System.Net.Http.Json/Release/net10.0/.NETCor
 doc 18 /_/src/runtime/artifacts/obj/System.Net.Http.Json/Release/net10.0/System.SR.cs
 doc 19 /_/src/runtime/artifacts/obj/System.Net.Http.Json/Release/net10.0/System.Net.Http.Json.AssemblyInfo.cs
 sp 1 0 15 13 66 13 187
+lv 1 0 0:0:usingResourceKeys
 sp 2 0 15 19 53 19 72
 sp 3 0 15 33 13 33 37
 sp 3 7 15 35 17 35 36
@@ -28,6 +29,14 @@ sp 3 23 15 47 13 47 14
 sp 3 25 15 48 13 48 53
 sp 3 26 15 48 56 48 57
 sp 3 28 15 50 13 50 36
+lv 3 0 0:0:resourceString
+lv 3 7 0:0:resourceString
+lv 3 9 0:0:resourceString
+lv 3 11 0:0:resourceString
+lv 3 23 0:0:resourceString
+lv 3 25 0:0:resourceString
+lv 3 26 0:0:resourceString
+lv 3 28 0:0:resourceString
 sp 4 0 15 67 13 67 37
 sp 4 7 15 69 17 69 62
 sp 4 54 15 72 13 72 54
@@ -48,6 +57,8 @@ sp 16 0 1 110 13 110 103
 sp 17 0 1 128 13 128 103
 sp 18 0 1 138 13 138 107
 sp 18 22 1 140 13 140 97
+lv 18 0 0:0:jsonTypeInfo
+lv 18 22 0:0:jsonTypeInfo
 sp 19 0 1 149 13 149 55
 sp 19 11 1 151 13 151 78
 sp 20 0 2 20 13 20 254
@@ -68,12 +79,31 @@ sp 24 63 2 62 17 62 38
 sp 24 72 2 63 17 63 23
 sp 24 74 2 66 13 66 88
 sp 24 86 2 69 13 69 135
+lv 24 0 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 11 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 18 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 20 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 33 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 41 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 48 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 49 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 60 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 62 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 63 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 72 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 74 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
+lv 24 86 0:0:timeout 1:0:linkedCTS 2:0:responseTask 3:0:usingResponseHeadersRead
 sp 25 0 2 112 13 112 88
 sp 26 0 2 121 13 121 79
 sp 26 8 2 123 13 123 116
 sp 26 47 2 125 17 125 84
 sp 26 53 2 128 13 128 123
 sp 26 66 2 132 13 132 98
+lv 26 0 0:0:contentLengthLimit 1:0:contentLength 2:0:task
+lv 26 8 0:0:contentLengthLimit 1:0:contentLength 2:0:task
+lv 26 47 0:0:contentLengthLimit 1:0:contentLength 2:0:task
+lv 26 53 0:0:contentLengthLimit 1:0:contentLength 2:0:task
+lv 26 66 0:0:contentLengthLimit 1:0:contentLength 2:0:task
 sp 28 0 5 34 13 34 97
 sp 29 0 5 49 13 49 99
 sp 30 0 5 64 13 64 99
@@ -101,45 +131,81 @@ sp 51 0 6 71 13 71 91
 sp 52 0 7 18 13 18 55
 sp 52 11 7 20 13 20 87
 sp 52 20 7 21 13 21 77
+lv 52 0 0:0:content
+lv 52 11 0:0:content
+lv 52 20 0:0:content
 sp 53 0 7 28 13 28 55
 sp 53 11 7 30 13 30 87
 sp 53 20 7 31 13 31 77
+lv 53 0 0:0:content
+lv 53 11 0:0:content
+lv 53 20 0:0:content
 sp 54 0 7 37 16 37 91
 sp 55 0 7 42 16 42 91
 sp 56 0 7 46 13 46 55
 sp 56 11 7 48 13 48 75
 sp 56 20 7 49 13 49 77
+lv 56 0 0:0:content
+lv 56 11 0:0:content
+lv 56 20 0:0:content
 sp 57 0 7 54 13 54 55
 sp 57 11 7 56 13 56 75
 sp 57 20 7 57 13 57 77
+lv 57 0 0:0:content
+lv 57 11 0:0:content
+lv 57 20 0:0:content
 sp 58 0 8 18 13 18 55
 sp 58 11 8 20 13 20 87
 sp 58 20 8 21 13 21 76
+lv 58 0 0:0:content
+lv 58 11 0:0:content
+lv 58 20 0:0:content
 sp 59 0 8 28 13 28 55
 sp 59 11 8 30 13 30 87
 sp 59 20 8 31 13 31 76
+lv 59 0 0:0:content
+lv 59 11 0:0:content
+lv 59 20 0:0:content
 sp 60 0 8 37 16 37 90
 sp 61 0 8 42 16 42 90
 sp 62 0 8 46 13 46 55
 sp 62 11 8 48 13 48 75
 sp 62 20 8 49 13 49 76
+lv 62 0 0:0:content
+lv 62 11 0:0:content
+lv 62 20 0:0:content
 sp 63 0 8 54 13 54 55
 sp 63 11 8 56 13 56 75
 sp 63 20 8 57 13 57 76
+lv 63 0 0:0:content
+lv 63 11 0:0:content
+lv 63 20 0:0:content
 sp 64 0 9 29 13 29 55
 sp 64 11 9 31 13 31 87
 sp 64 20 9 32 13 32 78
+lv 64 0 0:0:content
+lv 64 11 0:0:content
+lv 64 20 0:0:content
 sp 65 0 9 50 13 50 55
 sp 65 11 9 52 13 52 87
 sp 65 20 9 53 13 53 78
+lv 65 0 0:0:content
+lv 65 11 0:0:content
+lv 65 20 0:0:content
 sp 66 0 9 69 16 69 92
 sp 67 0 9 84 16 84 92
 sp 68 0 9 99 13 99 55
 sp 68 11 9 101 13 101 75
 sp 68 20 9 102 13 102 78
+lv 68 0 0:0:content
+lv 68 11 0:0:content
+lv 68 20 0:0:content
 sp 69 0 9 118 13 118 55
 sp 69 11 9 120 13 120 75
 sp 69 20 9 121 13 121 78
+lv 69 0 0:0:content
+lv 69 11 0:0:content
+lv 69 20 0:0:content
 sp 70 0 5 18 9 19 89
 sp 70 21 6 18 9 19 128
 sp 73 0 2 16707566 0 16707566 0
@@ -174,6 +240,11 @@ sp 73 658 2 16707566 0 16707566 0
 sp 73 659 2 16707566 0 16707566 0
 sp 73 684 2 108 13 108 14
 sp 73 692 2 16707566 0 16707566 0
+lv 73 485 12:0:oce
+lv 73 499 12:0:oce
+lv 73 550 12:0:oce
+lv 73 551 12:0:oce
+lv 73 586 12:0:oce
 sp 76 0 1 16707566 0 16707566 0
 sp 76 7 1 16707566 0 16707566 0
 sp 76 70 1 159 17 160 44
@@ -209,6 +280,9 @@ sp 76 946 1 171 13 171 14
 sp 76 962 1 16707566 0 16707566 0
 sp 76 1069 1 172 9 172 10
 sp 76 1077 1 16707566 0 16707566 0
+lv 76 488 10:0:value
+lv 76 501 10:0:value
+lv 76 524 10:0:value
 sp 90 0 2 20 104 20 217
 sp 91 0 2 28 104 28 188
 sp 92 0 6 29 69 29 145
@@ -231,6 +305,8 @@ sp 105 0 3 77 13 77 56
 sp 105 11 3 79 13 79 96
 sp 106 0 3 89 13 89 107
 sp 106 22 3 90 13 90 96
+lv 106 0 0:0:jsonTypeInfo
+lv 106 22 0:0:jsonTypeInfo
 sp 108 0 10 32 13 32 56
 sp 108 11 10 34 13 34 85
 sp 109 0 10 48 13 48 106
@@ -243,6 +319,8 @@ sp 115 0 10 111 13 111 56
 sp 115 11 10 113 13 113 84
 sp 118 0 10 134 13 134 88
 sp 118 8 10 136 13 138 29
+lv 118 0 0:0:task 1:0:sourceEncoding
+lv 118 8 0:0:task 1:0:sourceEncoding
 sp 120 0 13 15 13 15 65
 sp 121 0 13 20 13 20 141
 sp 122 0 10 16707566 0 16707566 0
@@ -279,6 +357,9 @@ sp 125 710 3 16707566 0 16707566 0
 sp 125 729 3 16707566 0 16707566 0
 sp 125 829 3 107 9 107 10
 sp 125 837 3 16707566 0 16707566 0
+lv 125 295 7:0:value
+lv 125 308 7:0:value
+lv 125 331 7:0:value
 sp 137 0 10 16707566 0 16707566 0
 sp 137 7 10 16707566 0 16707566 0
 sp 137 14 10 86 20 86 120
@@ -344,6 +425,16 @@ sp 146 97 4 47 17 47 18
 sp 146 99 4 48 17 48 44
 sp 146 100 4 50 21 50 79
 sp 146 112 4 56 13 56 29
+lv 146 0 0:0:encoding 1:0:charset
+lv 146 2 0:0:encoding 1:0:charset
+lv 146 29 0:0:encoding 1:0:charset
+lv 146 67 0:0:encoding 1:0:charset
+lv 146 88 0:0:encoding 1:0:charset
+lv 146 90 0:0:encoding 1:0:charset
+lv 146 97 0:0:encoding 1:0:charset
+lv 146 99 0:0:encoding 1:0:charset 2:0:e
+lv 146 100 0:0:encoding 1:0:charset 2:0:e
+lv 146 112 0:0:encoding 1:0:charset
 sp 147 0 11 19 35 19 49
 sp 148 0 11 20 32 20 36
 sp 149 0 11 22 9 25 45
@@ -368,6 +459,8 @@ sp 155 0 11 109 13 109 24
 sp 155 4 11 110 13 110 26
 sp 156 0 11 115 13 115 70
 sp 156 7 11 117 13 119 100
+lv 156 0 0:0:targetEncoding
+lv 156 7 0:0:targetEncoding
 sp 158 0 11 167 13 167 93
 sp 158 17 11 169 17 169 112
 sp 158 40 11 171 9 171 10
@@ -376,6 +469,11 @@ sp 159 18 14 18 17 18 133
 sp 159 41 14 16707566 0 16707566 0
 sp 159 42 14 22 17 22 68
 sp 159 60 14 24 9 24 10
+lv 159 0 0:0:targetEncoding
+lv 159 18 0:0:targetEncoding
+lv 159 41 0:0:targetEncoding
+lv 159 42 0:0:targetEncoding
+lv 159 60 0:0:targetEncoding
 sp 160 0 14 27 16 27 69
 sp 161 0 11 16707566 0 16707566 0
 sp 161 14 11 16707566 0 16707566 0
@@ -420,9 +518,20 @@ sp 170 34 12 55 17 55 44
 sp 170 42 12 56 17 56 40
 sp 170 49 12 57 17 57 49
 sp 170 56 12 60 13 60 35
+lv 170 0 0:0:readTask
+lv 170 14 0:0:readTask
+lv 170 23 0:0:readTask
+lv 170 25 0:0:readTask
+lv 170 34 0:0:readTask 1:0:read
+lv 170 42 0:0:readTask 1:0:read
+lv 170 49 0:0:readTask 1:0:read
+lv 170 56 0:0:readTask
 sp 171 0 12 80 13 80 65
 sp 171 15 12 81 13 81 36
 sp 171 22 12 82 13 82 25
+lv 171 0 0:0:read
+lv 171 15 0:0:read
+lv 171 22 0:0:read
 sp 172 0 12 85 41 85 61
 sp 173 0 12 86 81 86 123
 sp 174 0 12 87 70 87 103
@@ -440,6 +549,10 @@ sp 181 126 12 66 17 66 29
 sp 181 130 12 16707566 0 16707566 0
 sp 181 155 12 67 13 67 14
 sp 181 163 12 16707566 0 16707566 0
+lv 181 17 3:0:read
+lv 181 40 3:0:read
+lv 181 119 3:0:read
+lv 181 126 3:0:read
 file test_debug_ppdb/System.Net.WebProxy.pdb
 doc 1 /_/src/runtime/src/libraries/System.Net.WebProxy/src/System/Net/IWebProxyScript.cs
 doc 2 /_/src/runtime/src/libraries/System.Net.WebProxy/src/System/Net/WebProxy.cs
@@ -483,6 +596,11 @@ sp 18 8 2 77 21 77 50
 sp 18 14 2 80 17 80 64
 sp 18 31 2 81 17 81 48
 sp 18 43 2 82 17 82 35
+lv 18 0 0:0:bypassList
+lv 18 8 0:0:bypassList
+lv 18 14 0:0:bypassList
+lv 18 31 0:0:bypassList
+lv 18 43 0:0:bypassList
 sp 19 0 2 86 17 86 89
 sp 19 18 2 87 17 87 35
 sp 19 24 2 88 13 88 14
@@ -501,6 +619,14 @@ sp 26 32 2 120 13 120 45
 sp 26 39 2 122 13 122 57
 sp 26 56 2 124 17 124 79
 sp 26 81 2 127 13 127 29
+lv 26 0 0:0:proxyUri
+lv 26 3 0:0:proxyUri
+lv 26 5 0:0:proxyUri
+lv 26 19 0:0:proxyUri
+lv 26 32 0:0:proxyUri
+lv 26 39 0:0:proxyUri
+lv 26 56 0:0:proxyUri
+lv 26 81 0:0:proxyUri
 sp 27 0 2 132 13 132 67
 sp 27 10 2 134 17 134 49
 sp 27 12 2 135 17 135 42
@@ -515,6 +641,20 @@ sp 27 79 2 145 17 145 46
 sp 27 88 2 16707566 0 16707566 0
 sp 27 89 2 149 17 149 41
 sp 27 96 2 151 9 151 10
+lv 27 0 0:0:bypassList
+lv 27 10 0:0:bypassList 1:0:regexBypassList
+lv 27 12 0:0:bypassList 1:0:regexBypassList
+lv 27 21 0:0:bypassList 1:0:regexBypassList
+lv 27 33 0:0:bypassList 1:0:regexBypassList 2:0:i
+lv 27 35 0:0:bypassList 1:0:regexBypassList 2:0:i
+lv 27 37 0:0:bypassList 1:0:regexBypassList 2:0:i
+lv 27 62 0:0:bypassList 1:0:regexBypassList 2:0:i
+lv 27 66 0:0:bypassList 1:0:regexBypassList 2:0:i
+lv 27 72 0:0:bypassList 1:0:regexBypassList
+lv 27 79 0:0:bypassList 1:0:regexBypassList
+lv 27 88 0:0:bypassList
+lv 27 89 0:0:bypassList
+lv 27 96 0:0:bypassList
 sp 28 0 2 156 13 156 91
 sp 28 20 2 160 21 160 39
 sp 28 26 2 161 17 161 18
@@ -535,6 +675,26 @@ sp 28 370 2 187 25 187 37
 sp 28 372 2 16707566 0 16707566 0
 sp 28 378 2 183 34 183 36
 sp 28 386 2 192 13 192 26
+lv 28 0 0:0:bypassList 1:0:regexBypassList
+lv 28 20 0:0:bypassList 1:0:regexBypassList
+lv 28 26 0:0:bypassList 1:0:regexBypassList
+lv 28 28 0:0:bypassList 1:0:regexBypassList
+lv 28 29 0:0:bypassList 1:0:regexBypassList
+lv 28 36 0:0:bypassList 1:0:regexBypassList
+lv 28 38 0:0:bypassList 1:0:regexBypassList
+lv 28 51 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 58 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 92 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 139 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 331 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 343 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 349 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 351 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 356 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 370 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 372 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 378 0:0:bypassList 1:0:regexBypassList 2:0:isDefaultPort 3:0:lengthRequired 4:0:charsWritten 5:0:url
+lv 28 386 0:0:bypassList 1:0:regexBypassList
 sp 29 0 2 197 13 197 53
 sp 29 11 2 199 13 202 43
 sp 30 0 2 207 9 207 99
@@ -555,6 +715,19 @@ sp 34 92 4 36 17 36 29
 sp 34 94 4 40 13 40 47
 sp 34 99 4 41 13 41 105
 sp 34 139 4 42 13 44 114
+lv 34 0 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 8 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 10 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 17 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 27 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 32 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 66 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 79 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 88 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 92 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 94 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 99 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
+lv 34 139 0:0:hostString 1:0:hostAddress 2:0:dot 3:0:local
 sp 35 0 4 50 13 50 44
 sp 35 7 4 52 17 52 28
 sp 35 12 4 74 9 74 10
@@ -615,6 +788,10 @@ sp 3 0 2 7 5 7 6
 sp 3 1 2 8 9 8 24
 sp 3 7 2 9 9 9 35
 sp 3 20 2 10 5 10 6
+lv 3 0 0:0:s
+lv 3 1 0:0:s
+lv 3 7 0:0:s
+lv 3 20 0:0:s
 sp 4 0 2 15 5 15 6
 sp 4 1 2 16 9 16 28
 sp 4 9 2 17 5 17 6
