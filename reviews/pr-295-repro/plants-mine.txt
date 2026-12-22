@@ -1,0 +1,11 @@
+rv1: keywords come out in capitals (a style sneaks in)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.keyword_case = BMS_UPPER, o.style = &st;
+rv2: leading commas~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.comma = BMS_COMMA_LEADING, o.style = &st;
+rv3: indent of 2~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.indent_width = 2, o.style = &st;
+rv4: line ends forced to LF~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.eol = BMS_EOL_LF, o.style = &st;
+rv5: a final line break always~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.final_newline = BMS_FINAL_ALWAYS, o.style = &st;
+rv6: the long-line limit is 100~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.long_line = 100, o.style = &st;
+rv7: the caps lint is off~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	static BmStyle st = BM_STYLE_INIT;¶	int d = sql_dialect(t);¶	st.severity[BM_CAPS] = BMS_OFF, o.style = &st;
+rv8: the lint has a style the formatter has not (tabs)~test TESTS="sqlfmt sqlfmt_lsp"~~src/sqlfmt/sqlfmt.c~	if (!s || bm_check(s, len, opts(t), &f, &nf, NULL)) return -1;~	static BmStyle st = BM_STYLE_INIT;¶	BmOptions co = *opts(t);¶	st.indent_style = BMS_TABS, co.style = &st;¶	if (!s || bm_check(s, len, &co, &f, &nf, NULL)) return -1;
+rv9: the options carry no size~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~static BmOptions o = BM_OPTIONS_INIT;~static BmOptions o = { 0 };
+rv10: the pin moved back to the last pin 7d7be76~test TESTS="sqlfmt sqlfmt_lsp sqlfmt_dialect"~~src/sqlfmt/bombus.nix~2714491a9b62f5fd2b054b47c2a51d4159d422f2~7d7be76ff235c662dd6192a62cf30df797d08739
+rv11: the pin moved back to the first style commit 3ff60da~test TESTS="sqlfmt sqlfmt_lsp sqlfmt_dialect"~~src/sqlfmt/bombus.nix~2714491a9b62f5fd2b054b47c2a51d4159d422f2~3ff60dafce9f7045b4bacc0ded6daf21af0bf1d7
