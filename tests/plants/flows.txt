@@ -38,3 +38,20 @@ flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the 
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {
+flows: what is below a db2 server is read as SQL Server's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[j].db2 = X[i].db2, ~
+flows: a Db2 for i function by its name, so its overloads are one (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~k < 2 ? t : "SPECIFIC"~t
+flows: a Db2 for i schema taken for a database to connect to (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!X[i].ora && !X[i].db2 ? xup~!X[i].ora ? xup
+flows: a Db2 for i function's scripts are SQL Server's, no EXECUTE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(X[f].ora + 2 * X[f].db2)~X[f].ora
+flows: Enter on a Db2 for i table asks TOP (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[i].ora || X[i].db2 ? "SELECT * FROM %s FETCH~X[i].ora ? "SELECT * FROM %s FETCH
+flows: a Db2 for i name's plain part not in capitals (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~char u = in ? c : (char)toupper((unsigned char)c);~char u = c;
+flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!w->n ? str_addz(&s->text, "CURRENT SCHEMA")~!w->n ? 0
+flows: a . in a Db2 for i delimited name splits it (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~c == '.' && !in)~c == '.')
+flows: Db2 for i's definition is its first line (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(!v || s->spec.db2) &&~!v &&
+flows: Db2 for i's definition gets OR ALTER (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int alter = !kind(&s->spec) &&~int alter = !s->spec.ora &&
+flows: a db2 line with - opens a list of databases (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~a[1][0] != 'd' && ~
+flows: Db2 for i's catalog of every library read (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);~SYSCOLUMNS ORDER BY 1, 2, ORDINAL_POSITION");
+flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~str_add(&s, (char *)sseed, 8) || str_add(&s, (char *)l->cseed, 8)~str_add(&s, (char *)l->cseed, 8) || str_add(&s, (char *)sseed, 8)
+flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->job, 26, 0)~d->user, 26, 0)
+flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~c == ';' && !depth~c == ';'
+flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)

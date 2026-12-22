@@ -1,0 +1,75 @@
+# requirements (design/FEATURES.md): F5.3
+# A Db2 for i script and the explorer on its server (Davy, 2026-12-22: "db2
+# config doesn't show yet in the object explorer?"), against a stand-in for
+# the host server (db2host.py: no Db2 for i runs in CI), so what it checks
+# is the login, the statements sent and what the editor makes of the
+# answers, not that a real catalog gives them.
+$ python3 "$FLOW_SRC/db2host.py" "$FLOW_SRC/db2host.txt" "$FLOW_DIR" 'pä55 w' > host.log 2>&1 &
+$ for i in $(seq 100); do test -f port && break; sleep 0.1; done; test -f port
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pä55 w\ndir %s i\n' "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 'WAIT' from t\n" > d.sql
+start d.sql
+see d.sql  i 
+# a query that runs until its cancel, from a second connection; then another
+keys <F5>
+see Executing query
+$ for i in $(seq 100); do grep -q WAIT sql 2>/dev/null && break; sleep 0.1; done; grep -q WAIT sql
+keys <C-c>
+see Query was cancelled by user.
+keys ggdGiUPDATE PAY SET A = 1; select 'AFTER' from t;<Esc><F5>
+see after the cancel
+see (3 rows affected)
+# the explorer: the server, its schemas, the system's apart, the folders
+keys <F8>
+see Db2 for i 7.5
+keys ljl
+see APP
+see System schemas
+keys /IT.S<CR>l
+see Tables (2)
+see Views (1)
+see Procedures (1)
+see Functions (2)
+keys /Tables<CR>l
+see lines
+# a table's first rows, in a query of its own
+keys /ORDERS<CR><CR>
+see (2 rows)
+see FROM "IT'S"."ORDERS" FETCH FIRST 1000 ROWS
+see 1  │ first
+# K: each set, those after an error too
+keys <F8>
+keys K
+see VARCHAR(40)
+see NOTE DESC
+see pleted with errors
+# s: a script by its item
+keys <F8>
+keys sINSERT<CR>
+see SET CURRENT SCHEMA = "ME";
+see INSERT INTO "IT'S"."ORDERS" ("ID", "NOTE")
+# gd on the second of two functions of one name: its text, a line a row
+keys <F8>
+keys /Functions<CR>l
+see NET
+keys /NET<CR>ngd
+see CREATE FUNCTION "IT'S".NET (X INTEGER)
+see RETURNS INTEGER
+see RETURN X ;
+$ grep -q '^BEGIN .*GENERATE_SQL.* END$' sql
+keys <F8>
+keys sEXECUTE<CR>
+see VALUES "IT'S"."NET"("X" => NULL);
+# K in a query: a name as Db2 for i reads it
+keys ggdGiapp.orders<Esc>K
+see plet
+$ for i in $(seq 50); do grep -q "TABLE_SCHEMA = 'APP' AND 'ORDERS' IN" sql && break; sleep 0.1; done; test $i -lt 50
+keys ggdGi"o.""r"<Esc>K
+$ for i in $(seq 50); do grep -q "TABLE_SCHEMA = CURRENT SCHEMA AND 'o.\"r' IN" sql && break; sleep 0.1; done; test $i -lt 50
+$ grep -q "TABLE_SCHEMA = 'IT''S' AND 'ORDERS' IN (TABLE_NAME" sql
+$ grep -q "SYSCOLUMNS WHERE TABLE_SCHEMA = 'ME' ORDER BY" sql
+$ grep -q "FROM QSYS2.SYSPARMS WHERE" sql
+$ grep -q "|| SPECIFIC_NAME ||.*FROM QSYS2.SYSROUTINES WHERE ROUTINE_TYPE = 'FUNCTION'" sql
+$ grep -q "'NET00001' IN (SPECIFIC_NAME, ROUTINE_NAME)" sql
+keys <F8><F8>:q!<CR>:q!<CR>
+end

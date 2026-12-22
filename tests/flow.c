@@ -9,6 +9,7 @@
    a script; its lines:
      # ...         a comment (a requirement id here counts for tools/trace.py)
      $ COMMAND     sh -c COMMAND in the flow's folder; it must exit 0
+                   ($FLOW_DIR that folder, $FLOW_SRC tests/)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
@@ -123,9 +124,9 @@ static void start(const char *argv0, char *args)
 int main(int argc, char **argv)
 {
 	CHECK(argc == 3);
-	static char dir[] = "/var/tmp/flowXXXXXX", line[4096], bin[4096];
+	static char dir[] = "/var/tmp/flowXXXXXX", line[4096], bin[4096], src[4096];
 	FILE *f = fopen(script = argv[2], "r");
-	CHECK(f && realpath(argv[1], bin) && mkdtemp(dir) && !chdir(dir));
+	CHECK(f && realpath(argv[1], bin) && realpath("tests", src) && !setenv("FLOW_SRC", src, 1) && mkdtemp(dir) && !chdir(dir));
 	static const char *const env[] = { "HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME" };
 	for (size_t i = 0; i < sizeof env / sizeof *env; i++) {
 		char p[64];
