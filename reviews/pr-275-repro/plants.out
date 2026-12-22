@@ -1,0 +1,9 @@
+caught        core wiring: a file that only grew read with an undo step   (make test TESTS=file_core): tests/test_file_core.c:220: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught        core wiring: any longer file taken as grown, its start not compared   (make test TESTS=file_core): tests/test_file_core.c:137: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: :e! over changes that left the start of the file, with no undo step   (make test TESTS=file_core): tests/test_file_core.c:171: CHECK(core_lines(&e) == 1) failed
+caught        core wiring: a file that only grew past 10000 lines drops the history   (make test TESTS=file_core): tests/test_file_core.c:220: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught        core wiring: undo_drop keeps the old history's marks (review of PR 249)   (make test TESTS=file_core): tests/test_file_core.c:211: CHECK(e.buf->mark['b' - 'a'].set && e.buf->mark['c' - 'a'].set && core_lines(&e) == 10002) failed
+caught        core wiring: an overdue cap waits 100 ms more (review of PR 249)   (make test TESTS=file_core): tests/test_file_core.c:253: CHECK(core_lines(&e) == had + 2) failed
+NOT CAUGHT    rv275: any reload follows when the file is longer, a rewrite with no undo step   (make test TESTS=file_core passed)
+NOT CAUGHT    rv275: the start compared but for its last byte   (make test TESTS=file_core passed)
+NOT CAUGHT    rv275: the follow path keeps the old noeol   (make test TESTS=file_core passed)

@@ -1,0 +1,8 @@
+debug linux q1: a thread in a group stop is let run~test TESTS=debug_target~~src/debug/engine/target.c~		th->group = sig != SIGTRAP;~		th->group = false;
+debug linux q3: the old program's traps stay listed after an exec~test TESTS=debug_target~~src/debug/engine/target.c~		t->trap_count = 0;¶		image(t, e);~		image(t, e);
+debug linux q4: the thread that ran exec stays listed under its old id~test TESTS=debug_target~~src/debug/engine/target.c~		if (was && was != th) *was = t->threads[--t->thread_count];¶~		(void)was;¶
+debug linux q6: the program starts with the signals its starter blocks~test TESTS=debug_target~~src/debug/engine/target.c~sigemptyset(&none), sigprocmask(SIG_SETMASK, &none, NULL), signal(SIGPIPE, SIG_DFL);~sigemptyset(&none), signal(SIGPIPE, SIG_DFL);
+debug linux q7: scan takes no thread it could not seize as ours~test TESTS=debug_target~~src/debug/engine/target.c~ && !ours(id) && !(dead = ~ && !(ours(id) && 0) && !(dead = 
+debug linux q15: a tab does not part two words~test TESTS=debug_target~~src/debug/engine/target.c~(quoted || (*s != ' ' && *s != '\t'))~(quoted || *s != ' ')
+debug linux q17: a SIGTRAP after one instruction of a thread not stepped reads as a step~test TESTS=debug_target~~src/debug/engine/target.c~si.si_code != SI_KERNEL && th->id == t->step) return~si.si_code != SI_KERNEL) return
+debug linux q19: the naps do not start short again at a resume~test TESTS=debug_target~~src/debug/engine/target.c~t->step = (pid_t)step_thread, t->nap = 1;~t->step = (pid_t)step_thread;

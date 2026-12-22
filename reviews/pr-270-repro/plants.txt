@@ -1,0 +1,28 @@
+r1 sleb128 loses its sign@@src/debug/engine/dwarf.c@@return (int64_t)(shift < 64 && (b & 0x40) ? v | ~0ull << shift : v);@@return (int64_t)v;
+r2 fixed_advance_pc is skipped@@src/debug/engine/dwarf.c@@else if (op == 9) { l->addr += dw_u(&l->r, 2); continue; }@@else if (op == 9) { dw_u(&l->r, 2); continue; }
+r4 strx forms ignore str_offsets_base@@src/debug/engine/dwarf.c@@indexed(u, DW_STR_OFFSETS, u->str_offsets, i, u->offset_size)@@indexed(u, DW_STR_OFFSETS, 8, i, u->offset_size)
+r5 addrx forms ignore addr_base@@src/debug/engine/dwarf.c@@v->cls = DW_ADDRESS, v->u = indexed(u, DW_ADDR, u->addr, i, u->addr_size);@@v->cls = DW_ADDRESS, v->u = indexed(u, DW_ADDR, 8, i, u->addr_size);
+r6 rnglistx forgets rnglists_base@@src/debug/engine/dwarf.c@@rg.cls == DW_LIST ? u->rnglists + indexed(@@rg.cls == DW_LIST ? indexed(
+r7 startx_length reads a second index@@src/debug/engine/dwarf.c@@case 3: a = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size), b = a + dw_uleb(&r); break;@@case 3: a = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size), b = dw_uleb(&r); break;
+r8 a .debug_ranges base selection is ignored@@src/debug/engine/dwarf.c@@if (a == max) base = b;@@if (a == max) {}
+r9 a range below the image is kept@@src/debug/engine/dwconv.c@@	if (first < r->base) return;¶@@
+r10 a line sequence below the image is kept@@src/debug/engine/dwconv.c@@live = row.addr >= d.base && !row.end,@@live = !row.end,
+r11 no name through abstract_origin@@src/debug/engine/dwconv.c@@if (up.cls != DW_REFERENCE) up = dw_attr(u, &e, DW_AT_abstract_origin);@@
+r12 no name through specification@@src/debug/engine/dwconv.c@@DwValue n = dw_attr(u, &e, attr), up = dw_attr(u, &e, DW_AT_specification);@@DwValue n = dw_attr(u, &e, attr), up = {0};
+r13 an absolute file name is joined to its directory@@src/debug/engine/dwconv.c@@if (name.n && !rm_slash(name.p[0])) node@@if (name.n) node
+r14 line 0 gets a file@@src/debug/engine/dwconv.c@@uint32_t f = row.line ? file_of(&o, &l, row.file, unit_dir, &files) : 0;@@uint32_t f = file_of(&o, &l, row.file, unit_dir, &files);
+r15 a sequence's end writes no record@@src/debug/engine/dwconv.c@@rm_rec(&lines, voff, order++, 0, 0);@@order++;
+r16 a sequence adds nothing to the unit map@@src/debug/engine/dwconv.c@@if (first < row.addr) rm_rec(&ranges, first - d.base, ~voff, unit_index, 0);@@if (0 && first < row.addr) rm_rec(&ranges, first - d.base, ~voff, unit_index, 0);
+r17 external is never set@@src/debug/engine/dwconv.c@@dw_attr(&u, &e, DW_AT_external).u ? 0x80 : 0@@0
+r18 no link name@@src/debug/engine/dwconv.c@@link = name_of(&u, e, DW_AT_linkage_name);@@link = {0};
+r19 a row in another file on the same line is dropped@@src/debug/engine/dwconv.c@@if (!row.stmt || (row.line == line && row.file == file)) continue;@@if (!row.stmt || (row.line == line && (row.file == file || row.file))) continue;
+r20 a file's directory is off by one (before DWARF 5)@@src/debug/engine/dwarf.c@@if (d) string_entry(l->dirs, d - 1, false, dir, &(uint64_t){0});@@if (d) string_entry(l->dirs, d, false, dir, &(uint64_t){0});
+r21 high_pc as an address is added to low_pc@@src/debug/engine/dwarf.c@@uint64_t opl = hi.cls == DW_ADDRESS ? hi.u : lo.u + hi.u;@@uint64_t opl = lo.u + hi.u;
+r22 an ELF image's size counts file bytes, not memory@@src/debug/engine/unwind.c@@if (le64(pe + 16) + le64(pe + 40) > hi) hi = le64(pe + 16) + le64(pe + 40);@@if (le64(pe + 16) + le64(pe + 32) > hi) hi = le64(pe + 16) + le64(pe + 32);
+r23 lexical blocks open no scope@@src/debug/engine/dwconv.c@@(e.tag == DW_TAG_lexical_block || e.tag == DW_TAG_inlined_subroutine)@@e.tag == DW_TAG_inlined_subroutine
+r24 a list of children never closes@@src/debug/engine/dwconv.c@@if (open.n > 4) open.n -= 4;@@
+r26 the first row of a new sequence on the last line is dropped@@src/debug/engine/dwconv.c@@first = row.addr, line = 0;@@first = row.addr;
+r27 a unit's name keeps its directories@@src/debug/engine/dwconv.c@@if (rm_slash(name.p[i])) last = (DwSpan){name.p + i + 1, name.n - i - 1};@@{}
+r28 the unit's source path is not joined to its directory@@src/debug/engine/dwconv.c@@.source_path = rm_path(&o, name.n && rm_slash(name.p[0]) ? 0 : unit_dir, name.p, (uint32_t)name.n)@@.source_path = rm_path(&o, 0, name.p, (uint32_t)name.n)
+r29 DWARF 5 file 0's directory index is ignored@@src/debug/engine/dwarf.c@@if (k == i && type == 2) *dir = v.u;@@if (k == i && type == 2) *dir = 0 * v.u;
+r30 a second ELF PT_LOAD sets the image's start@@src/debug/engine/unwind.c@@if (lo > hi) lo = le64(pe + 16) - le64(pe + 8);@@lo = le64(pe + 16) - le64(pe + 8);
