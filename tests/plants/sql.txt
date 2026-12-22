@@ -661,7 +661,7 @@ sql: explorer DELETE script without its WHERE (test_sql_explore)~test TESTS=sql_
 sql: explorer INSERT script of Postgres without its types (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');'~string_agg('<' || attname || ',>', ', ' order by attnum) || ');'
 sql: explorer script's name without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~snprintf(t, sizeof t, "%s\n", q);   /* a line~snprintf(t, sizeof t, "%s", q);   /* a line
 sql: explorer K's name without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~snprintf(t, sizeof t, key != KEY_ENTER ? "%s\n" :~snprintf(t, sizeof t, key != KEY_ENTER ? "%s" :
-sql: explorer gd with no answer keeps its empty buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), drop(s);~core_win_goto(E, 'w', me);
+sql: explorer gd with no answer keeps its empty buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), hang(s);~core_win_goto(E, 'w', me);
 sql: explorer gd with no answer closes the query window (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;~(void)k;
 sql: explorer gd after :bd says the name is there (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~int there = (b && core_buf_find(e, b->nr)) || !stat(path, &st);~int there = b || !stat(path, &st);
 sql: explorer K on a Postgres function runs psql's \d (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 'K' && f >= 0 && X[i].pg && strchr("PF", X[f].kind))~if (0)
@@ -673,4 +673,4 @@ sql: explorer view's menu without SELECT (test_sql_explore)~test TESTS=sql_explo
 sql: explorer function's menu with EXECUTE (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"056", "06" }~"056", "056" }
 sql: explorer keys take the first explorer window's line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (E->win->buf->nr == xbuf) return E->win->line < nxl ? xl[E->win->line] : 0;¶~
 sql: explorer gd with no answer shows the explorer twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	while (s->into == 1 && (k~	while ((k
-sql: explorer gd with no answer keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~, core_buf_delete(E, s->nr, 1), drop(s);~, core_buf_delete(E, s->nr, 1);
+sql: explorer gd with no answer keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~, core_buf_delete(E, s->nr, 1), hang(s);~, core_buf_delete(E, s->nr, 1);

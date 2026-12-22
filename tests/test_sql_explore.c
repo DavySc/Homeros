@@ -442,7 +442,8 @@ int main(void)
 	/* a file of the name there: opened, not replaced, as gd's */
 	Buf *qb = query->buf;
 	put("dbo.v1.sql", "-- mine\n");
-	CHECK(to(e.wins) && onin("red ", "dbo.v1") && sql_def(&e) == 1 && strstr(e.msg, "sql: ./dbo.v1.sql is there already") && e.win == query && strstr(e.buf->path, "dbo.v1.sql") && !core_buf_goto(&e, qb->nr) && !unlink("dbo.v1.sql"));
+	int vb = 0;
+	CHECK(to(query) && to(e.wins) && onin("red ", "dbo.v1") && sql_def(&e) == 1 && strstr(e.msg, "sql: ./dbo.v1.sql is there already") && e.win == query && strstr(e.buf->path, "dbo.v1.sql") && (vb = e.buf->nr) && !core_buf_goto(&e, qb->nr) && !core_buf_delete(&e, vb, 1) && !unlink("dbo.v1.sql"));   /* deleted first: Windows keeps a watched file open */
 	/* no answer (the procedure gone meanwhile): the buffer that waited
 	   goes with it, so the next gd opens one anew */
 	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
@@ -485,7 +486,7 @@ int main(void)
 	pick = "DROP";
 	CHECK(to(e.wins) && onin("hx2", "  q\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP PROCEDURE hx2.q(integer, text);\n"));
 	CHECK(to(e.wins) && onin("hx2", "  q\n") && acted('g', "CREATE OR REPLACE PROCEDURE", 0, 1, f, sizeof f) == 2 && strstr(f, "CREATE OR REPLACE PROCEDURE hx2.q(IN a integer, INOUT b text)") && !strstr(f, "ERROR"));
-	CHECK(to(e.wins));
+	CHECK(to(query) && to(e.wins));   /* F8 came from the query (the last run may end elsewhere: Windows) */
 
 	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
 	   the server under the cursor and the database it is in */

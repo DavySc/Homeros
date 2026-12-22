@@ -939,14 +939,18 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
-static void drop(Sess *s)   /* the connection, gone or replaced */
+static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
 {
 	if (s->fd >= 0) loop_unwatch(s->fd);
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
 	s->fd = s->kill = -1;
 	s->i = s->cancel = 0;
-	end(s);
+}
+
+static void drop(Sess *s)   /* the connection, gone or replaced */
+{
+	hang(s), end(s);
 }
 
 static void send(Sess *s, const char *q)
@@ -1375,7 +1379,7 @@ static void nodef(Sess *s)
 	/* each window it took shows again what it showed (CTRL-^); :bd closes
 	   one opened for it (into 2) */
 	while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;
-	core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), drop(s);   /* its connection with it (end() ran: q.n is 0) */
+	core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), hang(s);   /* its connection with it (in end(): no second) */
 }
 
 static void opendef(Sess *s)
