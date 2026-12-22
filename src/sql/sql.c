@@ -1370,6 +1370,8 @@ static int f5(Editor *e, Sess *s, int plan)
 
 static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
 static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void);
+static void xcompare(Editor *e);
+static void xquery_new(Editor *e);
 static long xat(int id);
 static void xask(size_t i, int keyed), xshow(void);
 
@@ -1381,9 +1383,11 @@ int sql_key(Editor *e, int key)
 		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);
 		return xtoggle(e), 1;
 	}
+	if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual) return E = e, xcompare(e), 1;
 	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {
 		E = e;
 		if (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER) return xkeyed(e, key);
+		if (key == 14) return xquery_new(e), 1;   /* Ctrl-N */
 		if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;   /* else Vim's */
 	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
@@ -2209,6 +2213,23 @@ static int xline(int id, int ind, const char *s, int face)
 	return 0;
 }
 
+/* node i's icon and a blank (Davy 2026-12-21: "good informative icons in
+   the object explorer"): Nerd Font glyphs, as oil's column; the server's
+   product, folders shut or open (SSMS's yellow), and an object's kind */
+static int xicon(size_t i, char folder)
+{
+	static const char k[] = "sDYdctvpf";
+	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), a folder, the system databases', a database, a schema, a table, view, procedure, function */
+		"\xee\x9c\x86 ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
+	};
+	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
+	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind;
+	size_t j = (size_t)(strchr(k, kind) - k);   /* every kind but a group's, which xshow draws itself */
+	const char *c = j == 0 && X[i].pg ? "\xee\x9d\xae " : j == 1 && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* PostgreSQL's elephant; a folder open */
+	return xput(c, strlen(c), f[j]);
+}
+
 /* The tree drawn again (Neovim's nvim-tree redraw): a node shows when its
    ancestors are open; the cursor stays on its node, or the nearest one
    above that is left */
@@ -2221,7 +2242,7 @@ static void xshow(void)
 	xcur = 0;
 	size_t line = 0;
 	int r = 0, shut = INT_MAX;
-	char d[NAME + 64];
+	char d[NAME + 64], folder = 0;   /* the last folder of objects: an object's kind (xup would make 10,000 tables quadratic) */
 	xt.n = xf.n = nxl = 0;
 	for (size_t i = 0; !r && i < nX; i++) {
 		Node *x = &X[i];
@@ -2230,10 +2251,11 @@ static void xshow(void)
 		if ((long)i <= cur) line = nxl;
 		if (x->kind == 'g') { r = xline(x->id, 0, "", 0) || xword(xname(i), FACE_MARKUP_HEADING) || xput("\n", 1, 0); continue; }
 		int ind = 2 * (x->depth - 1);
+		if (strchr("TVPF", x->kind)) folder = x->kind;
 		char n[32] = "";
 		if (strchr("TVPF", x->kind) || (x->kind == 'D' && (x->st == 2 || x->n))) snprintf(n, sizeof n, " (%d)", x->n);
 		const char *nm = xname(i), *dot = x->kind == 'o' ? strchr(nm, '.') : NULL;
-		r = xline(x->id, ind, xleaf(i) ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT)
+		r = xline(x->id, ind, xleaf(i) ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT) || xicon(i, folder)
 			|| (dot && xput(nm, (size_t)(dot + 1 - nm), FACE_COMMENT))
 			|| xword(dot ? dot + 1 : nm, x->kind == 's' ? COLOR[(int)x->color].dot : FACE_NONE)
 			|| (x->kind == 's' && (xput("  ", 2, 0) || xword(about(nm + strlen(nm) + 1, nm, d, sizeof d, 0), FACE_COMMENT)))
@@ -2345,6 +2367,54 @@ static int xkeyed(Editor *e, int key)
 	}
 	xshow();
 	return 1;
+}
+
+/* node i's place to query, as :Connect names it: its server and, on a
+   database or below one, that database; its length, -1 none (a group) */
+static int xwhere(long i, char nm[NAME])
+{
+	long s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 ? xup((size_t)i, 'd') : -1;
+	int n = s < 0 ? -1 : snprintf(nm, NAME, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
+	return n < NAME ? n : NAME - 1;   /* cut as written */
+}
+
+/* F5 on a selection in the explorer: the query in the window F8 came from
+   compared (:Compare) on the servers and databases the selected lines are
+   on, each once (Davy 2026-12-21: "Starting a compare from the explorer") */
+static void xcompare(Editor *e)
+{
+	size_t a, z;
+	char nm[NAME + 1];
+	Str v = { 0 };
+	size_t last = 0;   /* the last name's start: a node's lines are together, so one name comes once */
+	core_visual(e, &a, &z);
+	keys_feed(e, KEY_ESC, 0);
+	for (size_t l = text_line_of(e->buf->text, a), lz = text_line_of(e->buf->text, z ? z - 1 : 0); l <= lz && l < nxl; l++) {
+		int w = xwhere(xat(xl[l]), nm + 1);
+		if (w < 0) continue;
+		size_t n = (size_t)w + 1;
+		*nm = ' ';
+		if (v.n - last == n && !memcmp(v.s + last, nm, n)) continue;
+		if (last = v.n, str_add(&v, nm, n)) { core_msg(e, "sql: out of memory"); str_free(&v); return; }
+	}
+	if (str_add(&v, "", 1)) core_msg(e, "sql: out of memory");
+	else if (core_win_goto(e, 'p', 1)) core_msg(e, "sql: F5 in the explorer compares the query of the window F8 came from: there is none");
+	else sql_compare(e, v.s + (v.n > 1));
+	str_free(&v);
+}
+
+/* Ctrl-N in the explorer: SSMS's New Query, a new SQLQueryN.sql (unsaved,
+   as SSMS's) on the server under the cursor and the database it is in, in
+   the window F8 came from, or a split beside it when that is the explorer
+   or results (Davy 2026-12-21: "a key for new query") */
+static void xquery_new(Editor *e)
+{
+	char nm[NAME], path[32];
+	struct stat st;
+	if (xwhere(e->win->line < nxl ? xat(xl[e->win->line]) : -1, nm) < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }
+	for (int k = 1; snprintf(path, sizeof path, "SQLQuery%d.sql", k), core_buf_path(e, path) || !stat(path, &st); k++) ;
+	if (((void)core_win_goto(e, 'p', 1), e->buf->nonumber && core_new(e, 1)) || core_edit_file(e, path, 0)) return;   /* beside the explorer, or results, left to show */
+	sql_connect(e, nm);
 }
 
 /* Ctrl-C in the explorer: every read under way ends, its nodes failed */

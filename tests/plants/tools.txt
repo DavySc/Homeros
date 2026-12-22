@@ -309,7 +309,7 @@ zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~
 zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
 zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
 zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
-keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC."[fmt_kind()]~"\0\0\0CC."[fmt_kind()]
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0CC.O"[fmt_kind()]
 zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
 zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
 zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
@@ -324,3 +324,4 @@ dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmak
 dotnet: F5 builds but never debugs the assembly MSBuild names~test TESTS=tools_cmake~~src/tools/cmake.c~)) debug_start(path_ed, c.s);~)) (void)c;
 dotnet: F5 asks MSBuild for the Debug assembly whatever the configuration~test TESTS=tools_cmake~~src/tools/cmake.c~"-p:Configuration=%s", configs[P[cur].type & 1]~"-p:Configuration=%s", configs[0]
 keys: F5 in a C# file does nothing (C and C++ only)~flows FLOWS=tests/flow_cs_debug.txt~~src/keys/keys.c~k == KEY_F5 && fmt_kind() >= 4)~k == KEY_F5 && fmt_kind() == 4)
+cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
