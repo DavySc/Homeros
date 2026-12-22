@@ -86,9 +86,9 @@ static void wake(void *arg)
 }
 
 /* A .NET program's engine is a program of its own, homeros-clr (clr/clr.c), on this process's pipes: the same messages, each
-   after its 4-byte length; clr is its process while a session of it is open, got its output not yet a whole message */
+   after its 4-byte length; clr is its process while a session of it is open, clr_in its output not yet a whole message */
 static int clr = -1;
-static Str got;
+static Str clr_in;
 
 /* One command; the editor sends only a few at a time and each is small, so there is room (else the queues' contract is broken) */
 static void push(const void *m, size_t n)
@@ -353,7 +353,7 @@ static int take(Editor *e)
 	const SessionEvent *ev = &in.ev;
 	if (ev->gone) {
 		if (clr < 0) pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
-		clr = -1, got.n = 0;   /* homeros-clr ends by itself after its last word */
+		clr = -1, clr_in.n = 0;   /* homeros-clr ends by itself after its last word */
 		state = NONE, ahead = 0, placing = 0, core_changed = 1;   /* a run to the cursor that ended without a stop ends here */
 		forget(&at.path);
 		nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
@@ -412,12 +412,12 @@ static void heard(void *ctx, int stream, const char *b, size_t n)
 {
 	uint32_t k;
 	size_t at = 0;
-	if (stream == 1 && b && str_add(&got, b, n)) abort();
-	while (clr >= 0 && got.n - at >= 4 && (memcpy(&k, got.s + at, 4), k < sizeof in && got.n - at - 4 >= k)) {
-		memcpy(&in, got.s + at + 4, k), at += 4 + k;
+	if (stream == 1 && b && str_add(&clr_in, b, n)) abort();
+	while (clr >= 0 && clr_in.n - at >= 4 && (memcpy(&k, clr_in.s + at, 4), k < sizeof in && clr_in.n - at - 4 >= k)) {
+		memcpy(&in, clr_in.s + at + 4, k), at += 4 + k;
 		if (take(ctx)) return;
 	}
-	if (at) got.n -= at, memmove(got.s, got.s + at, got.n);
+	if (at) clr_in.n -= at, memmove(clr_in.s, clr_in.s + at, clr_in.n);
 	if (!stream && clr >= 0) in.ev = (SessionEvent){.gone = true}, take(ctx);
 }
 

@@ -260,7 +260,6 @@ dotnet: a .sln's backslashes kept~test TESTS=tools_cmake~~src/tools/cmake.c~		fo
 dotnet: run builds again (no --no-build)~test TESTS=tools_cmake~~src/tools/cmake.c~(char *)configs[P[cur].type & 1] : NULL, "--no-build", "--" };~(char *)configs[P[cur].type & 1] : NULL, "--", "--" };
 dotnet: run's arguments go to dotnet, not the program~test TESTS=tools_cmake~~src/tools/cmake.c~	int n = net ? 8 : 1;~	int n = net ? 7 : 1;
 dotnet: the program runs in the solution's directory~test TESTS=tools_cmake~~src/tools/cmake.c~		dir = pd;~		(void)pd;
-dotnet: SPC m d builds and runs~test TESTS=tools_cmake~~src/tools/cmake.c~		if (d) { core_msg(e, "dotnet: no C# debugger yet"); return -1; }~
 dotnet: restore is given a configuration~test TESTS=tools_cmake~~src/tools/cmake.c~		if (strcmp(sub, "configure")) str_addf(&c,~		str_addf(&c,
 dotnet: :CMake test's arguments dropped~test TESTS=tools_cmake~~src/tools/cmake.c~ts ? " " : "", ts ? rest : "");~"", "");
 dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (key && (key == 'm' || r) && e->buf->path) {
@@ -322,3 +321,6 @@ dotnet: Directory.Build.props not read~test TESTS=tools_cmake~~src/tools/cmake.c
 dotnet: the props' OutputType wins over the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;~	char *o = b && strstr(b, "<outputtype>") ? b : strstr(p, "<outputtype>") ? p : NULL;
 dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake.c~ || (b && strstr(b, "<istestproject>true<"))) return 0;~) return 0;
 dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
+dotnet: F5 builds but never debugs the assembly MSBuild names~test TESTS=tools_cmake~~src/tools/cmake.c~)) debug_start(path_ed, c.s);~)) (void)c;
+dotnet: F5 asks MSBuild for the Debug assembly whatever the configuration~test TESTS=tools_cmake~~src/tools/cmake.c~"-p:Configuration=%s", configs[P[cur].type & 1]~"-p:Configuration=%s", configs[0]
+keys: F5 in a C# file does nothing (C and C++ only)~flows FLOWS=tests/flow_cs_debug.txt~~src/keys/keys.c~k == KEY_F5 && fmt_kind() >= 4)~k == KEY_F5 && fmt_kind() == 4)

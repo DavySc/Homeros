@@ -1319,3 +1319,7 @@ debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
 ppdb: a negative compressed integer one off (Frama-C)~frama~~src/debug/engine/ppdb.c~	*v = u % 2 ? u / 2 - span : u / 2;~	*v = u % 2 ? u / 2 - span + 1 : u / 2;
 ppdb: a two-byte compressed integer read with one byte left (Frama-C)~frama~~src/debug/engine/ppdb.c~if (p[0] < 0xC0) return e - p < 2 ? -1~if (p[0] < 0xC0) return e - p < 1 ? -1
+clr: the editor reads homeros-clr's messages without their lengths~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~memcpy(&in, clr_in.s + at + 4, k), at += 4 + k;~memcpy(&in, clr_in.s + at + 4, k), at += k;
+clr: the program's module never known (its breakpoints never made)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~&n, w) && ends(utf8(~&n, w) && !ends(utf8(
+clr: a quoted assembly not found (no PDB, no breakpoint)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~		int q = *w == '"';~		int q = 0;
+clr: Call Stack's module its full path, cut to 31 bytes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~strrchr(path, '/') ? strrchr(path, '/') + 1 : path);~path);

@@ -247,7 +247,7 @@ static void targeted(void *ctx, int stream, const char *b, size_t n)
 	if (stream || !path_of.s) return;
 	path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
 	Str c = { 0 };
-	if (!n && path_of.n && !str_addf(&c, "dotnet \"%s\" %s", path_of.s, args)) debug_start(path_ed, c.s);
+	if (!n && path_of.n && !str_addf(&c, "dotnet \"%s\"%s%s", path_of.s, *args ? " " : "", args)) debug_start(path_ed, c.s);
 	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing");
 	str_free(&c), str_free(&path_of);
 }

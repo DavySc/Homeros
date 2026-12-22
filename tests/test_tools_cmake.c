@@ -560,7 +560,8 @@ int main(void)
 	   first through a stand-in that logs how it was called */
 	snprintf(path, sizeof path, "%s/log", T);
 	remove(path);
-	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\n");
+	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\n[ \"$1\" = msbuild ] && echo \"$T/x y/App.dll\"\nexit 0\n");
+	setenv("HOMEROS_DBGSHIM", "/none", 1);   /* homeros-clr starts nothing: no dbgshim */
 	CHECK(!chmod("bin/dotnet", 0755));
 	snprintf(path, sizeof path, "%s/bin", T);
 	setenv("PATH", path, 1);
@@ -625,7 +626,10 @@ int main(void)
 		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
 		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b", 0, NULL, NULL, NULL },
 		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
-		{ NULL, ":CMake debug\r", "! dotnet: no C# debugger yet", 0, NULL, NULL, NULL },   /* SPC m d is not mapped in a C# buffer */
+		/* F5 (SPC m d is not mapped in a C# buffer): built, its assembly asked of MSBuild, then debugged by homeros-clr */
+		{ NULL, ":CMake debug\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s|dotnet msbuild $T/s/app/App.csproj -getProperty:TargetPath -p:Configuration=Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "! debug: the program does not start (Output says why)", 0, NULL, NULL, NULL },
 		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'", 0, NULL, NULL, NULL },
 		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug", 0, NULL, NULL, NULL },
 		{ NULL, " mt", "! dotnet: startup project B", 2, "Startup project", NULL, NULL },   /* by name */
