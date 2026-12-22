@@ -1184,7 +1184,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	long bad = 0;
 	s->q.n = 0;
 	if (s->spec.pg) {   /* one batch; a plan's statements one by one, as EXPLAIN takes one */
-		size_t (*u)[2], nu = plan ? sqlfmt_units(b->text, &u) : 0;
+		size_t (*u)[2], nu = plan ? sqlfmt_units(b->path, b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
 		s->q.b = q, s->q.cap = nu + 1;   /* sql_split's own, after a :Connect to SQL Server */

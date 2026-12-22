@@ -40,7 +40,7 @@ static int kept(int nr)
 	const Text *t = core_buf_find(&e, nr)->text;
 	size_t a = 0, z = text_len(t), n;
 	const char *r;
-	return sqlfmt(t, &a, &z, &r, &n);
+	return sqlfmt(NULL, t, &a, &z, &r, &n);
 }
 
 /* whether a buffer (the results) holds s */
@@ -86,23 +86,23 @@ int main(void)
 	size_t a, z, n, (*u)[2];
 	for (int i = 0; i < 3; i += 2) {
 		CHECK(!core_buf_goto(&e, nr[i]) && !core_edit(&e, 0, text_len(e.buf->text), E1, sizeof E1 - 1));
-		CHECK((a = 0, z = 21, sqlfmt(e.buf->text, &a, &z, &r, &n)) >= 0);
+		CHECK((a = 0, z = 21, sqlfmt(e.buf->path, e.buf->text, &a, &z, &r, &n)) >= 0);
 		CHECK(i ? a == z && !n : a == 16 && z == 18 && n == 2 && !memcmp(r, ", ", 2));
 		CHECK(!core_edit(&e, 0, text_len(e.buf->text), D, sizeof D - 1));
-		n = sqlfmt_units(e.buf->text, &u);
+		n = sqlfmt_units(e.buf->path, e.buf->text, &u);
 		CHECK(i ? n == 5 && u[0][0] == 0 && u[0][1] == 22 : n == 3 && u[0][0] == 12 && u[0][1] == 22 && u[2][0] == 42 && u[2][1] == 51);
 		/* set name = value is PostgreSQL's; T-SQL keeps it as written
 		   (Bombus a611a7f failed it in PostgreSQL too) */
 		static const char S[] = "SET work_mem='64kB';\nset search_path = MySchema, public;\n";
 		CHECK(!core_edit(&e, 0, text_len(e.buf->text), S, sizeof S - 1));
-		CHECK((a = 0, z = sizeof S - 1, sqlfmt(e.buf->text, &a, &z, &r, &n)) == (i ? 2 : 0));
+		CHECK((a = 0, z = sizeof S - 1, sqlfmt(e.buf->path, e.buf->text, &a, &z, &r, &n)) == (i ? 2 : 0));
 		CHECK(i ? a == z : a == 0 && z == 3 && n == 3 && !memcmp(r, "set", 3));
 		/* a SET line is recased whole, names after schema or to keep theirs
 		   (4597cb1 left SERIALIZABLE and the like as typed) */
 		static const char T[] = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nSET ROLE MyRole;\n";
 		CHECK(!core_edit(&e, 0, text_len(e.buf->text), T, sizeof T - 1));
 		static const char W[] = "set transaction isolation level serializable;\nset role";
-		CHECK(i || ((a = 0, z = sizeof T - 1, sqlfmt(e.buf->text, &a, &z, &r, &n)) == 0 && a == 0 && z == sizeof W - 1 && n == z && !memcmp(r, W, n)));
+		CHECK(i || ((a = 0, z = sizeof T - 1, sqlfmt(e.buf->path, e.buf->text, &a, &z, &r, &n)) == 0 && a == 0 && z == sizeof W - 1 && n == z && !memcmp(r, W, n)));
 	}
 	CHECK(!core_edit(&e, 0, text_len(e.buf->text), Q, sizeof Q - 1));
 	lsp_saved(e.buf->lsp);   /* checked at once, as on :w */

@@ -39,3 +39,8 @@ sqlfmt: a statement nested past Bombus's limit is shown as information, not an e
 sqlfmt: a statement nested past Bombus's limit is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~ || f[i].rule == BM_DEPTH) && f[i].at~) && f[i].at
 sqlfmt: a text kept whole for its size is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH~f[i].rule == BM_PARSE || f[i].rule == BM_DEPTH
 sqlfmt: the pin moved back to c524bca, before the bm_facts fix (test_sqlfmt, ASan: the last recorded text)~test TESTS=sqlfmt~~src/sqlfmt/bombus.nix~2714491a9b62f5fd2b054b47c2a51d4159d422f2~c524bca37b9bdff435fa50f814695df501b1c81a
+sqlfmt: the bombus.toml is looked for from the current directory, not the file's (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~cfg_resolve(c, path, &base, &co)~cfg_resolve(c, path && 0 ? path : NULL, &base, &co)
+sqlfmt: lint.RULE in bombus.toml does not set a finding's severity (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_severity(o, r)~bm_rule_severity(NULL, r)
+sqlfmt: a bombus.toml with a mistake shows no error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	if (!o) {   /* the extension~	if (0) {   /* the extension
+sqlfmt: a bombus.toml with a mistake formats in the Bombus style (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	if (!o) return *a = *z = 0~	if (0) return *a = *z = 0
+sqlfmt: the bombus.toml's dialect wins over the buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~(d && cfg_flag(c,~(0 && cfg_flag(c,

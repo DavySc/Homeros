@@ -815,7 +815,7 @@ static void column(void *ctx, const char *schema, const char *table, const char 
 static void scan(Editor *e, size_t a, size_t z)
 {
 	const Text *t = e->buf->text;
-	size_t (*u)[2], nu = sqlfmt_units(t, &u);
+	size_t (*u)[2], nu = sqlfmt_units(e->buf->path, t, &u);
 	Tok ctx[2];
 	pool.n = facts.n = I.u.n = I.np = 0, I.nf = 0, I.b = NULL;
 	memset(I.seen, 0, sizeof I.seen);
