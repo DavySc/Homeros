@@ -49,8 +49,8 @@ static const Guid IUNKNOWN = {0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}},
 	GENERIC = {0xcc7bcaf8, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
 	REFERENCE = {0xcc7bcaf9, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
 	STRING = {0xcc7bcafd, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
-	OBJECT = {0x18ad3d6e, 0xb7d2, 0x11d2, {0xbd, 0x04, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
-	ARRAY = {0x0405b0df, 0xa660, 0x11d2, {0xbd, 0x02, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}};
+	ARRAY = {0x0405b0df, 0xa660, 0x11d2, {0xbd, 0x02, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
+	VALUE2 = {0x5e0b54e7, 0xd88a, 0x4626, {0x94, 0x20, 0xa6, 0x91, 0xe0, 0xa7, 0x8b, 0x49}};
 enum { BREAKPOINT = 0, STEP_COMPLETE = 1, EXCEPTION = 3, EXIT_PROCESS = 7, LOAD_MODULE = 10, CALLBACK_2 = 100 };
 
 /* The callbacks' events, noted (ClrStop.tla, Callback): the main thread takes them in turn */
@@ -315,11 +315,23 @@ static void type_name(Obj *m, uint32_t tok, char *out, size_t cap)
 }
 
 /* ASK_STACK: Call Stack's frames as Visual Studio writes them, module!Type.Method() Line n */
+/* A method's metadata importer (released by the caller), name, class and attributes, by its MethodDef row: 0 if unknown */
+static int method(Obj *m, uint32_t row, Obj **md, char *name, size_t cap, uint32_t *cls, uint32_t *attr)
+{
+	char16_t w[256];
+	uint32_t len = 0;
+	if (CALL(m, 14, HR (*)(Obj *, const Guid *, Obj **), &METADATA, md)   /* GetMetaDataInterface, GetMethodProps */
+	    || CALL(*md, 30, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *, uint32_t, uint32_t *, uint32_t *, void *, void *, void *, void *), row | 0x06000000, cls, w, 256, &len, attr, 0, 0, 0, 0))
+		return 0;
+	utf8(w, len, name, cap);
+	return 1;
+}
+
 static void framed(Obj *fr, Obj *il, uint32_t n, void *ctx)
 {
 	AskFrame *x = (AskFrame *)ctx + n;
 	Obj *m = NULL, *md = NULL;
-	uint32_t cls = 0, len = 0;
+	uint32_t cls = 0, attr, len = 0;
 	char16_t w[512];
 	char path[4096], name[256] = "?", type[256] = "";
 	memset(x, 0, sizeof *x);
@@ -327,10 +339,7 @@ static void framed(Obj *fr, Obj *il, uint32_t n, void *ctx)
 	if (!m) return;
 	if (!CALL(m, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 512, &len, w))   /* GetName: its full path; the module is its file's name */
 		utf8(w, len, path, sizeof path), snprintf(x->module, sizeof x->module, "%.31s", strrchr(path, '/') ? strrchr(path, '/') + 1 : path);
-	if (!CALL(m, 14, HR (*)(Obj *, const Guid *, Obj **), &METADATA, &md)   /* GetMetaDataInterface, GetMethodProps */
-	    && !CALL(md, 30, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *, uint32_t, uint32_t *, void *, void *, void *, void *, void *), (uint32_t)(x->addr >> 32) | 0x06000000, &cls, w, 256, &len, 0, 0, 0, 0, 0))
-		utf8(w, len, name, sizeof name);
-	if (cls) type_name(m, cls, type, sizeof type);
+	if (method(m, (uint32_t)(x->addr >> 32), &md, name, sizeof name, &cls, &attr) && cls) type_name(m, cls, type, sizeof type);
 	snprintf(x->name, sizeof x->name, "%.40s%s%.50s", type, *type ? "." : "", name);   /* cut to fit (ask.h) */
 	PpdbPoint v[1024], *p;
 	if (m == app && (p = point_at((uint32_t)(x->addr >> 32), (uint32_t)x->addr, v, 1024)) && p->line != PPDB_HIDDEN && ppdb_doc(&pdb, p->doc, x->file, sizeof x->file) > 0) x->line = p->line;
@@ -339,15 +348,49 @@ static void framed(Obj *fr, Obj *il, uint32_t n, void *ctx)
 
 /* A value as Visual Studio's Locals writes it, with its type as C# names it: a number, true, 97 'a', "text", null, {Type},
    {string[3]} */
+static const char *const keyword[] = {[2] = "bool", "char", "sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double",
+                                      "string", [0x18] = "nint", "nuint", [0x1c] = "object"};   /* by CorElementType */
+
+/* An ICorDebugType's name without its type arguments: C#'s keyword, else its class's (generic's `n cut) */
+static void base_name(Obj *t, char *out, size_t cap)
+{
+	uint32_t et = 0, tok = 0;
+	Obj *c = NULL, *m = NULL;
+	CALL(t, 3, HR (*)(Obj *, uint32_t *), &et);   /* GetType */
+	if (et < sizeof keyword / sizeof *keyword && keyword[et]) snprintf(out, cap, "%s", keyword[et]);
+	else if (!CALL(t, 4, HR (*)(Obj *, Obj **), &c) && c && !CALL(c, 4, HR (*)(Obj *, uint32_t *), &tok) && !CALL(c, 3, HR (*)(Obj *, Obj **), &m))   /* GetClass, GetToken, GetModule */
+		type_name(m, tok, out, cap), out[strcspn(out, "`")] = 0;
+	else snprintf(out, cap, "?");
+	RELEASE(m), RELEASE(c);
+}
+
+/* A value's type as C# writes it: int, string, System.Collections.Generic.List<int>, string[]; arrays its brackets in *dims */
+static void type_of(Obj *v, char *out, size_t cap, int *dims)
+{
+	Obj *v2 = NULL, *t = NULL, *e = NULL, *ps = NULL, *p = NULL;
+	uint32_t et = 0, got = 0;
+	*out = 0, *dims = 0;
+	if (CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &VALUE2, (void **)&v2) || CALL(v2, 3, HR (*)(Obj *, Obj **), &t)) { RELEASE(v2); return; }   /* GetExactType */
+	while (!CALL(t, 3, HR (*)(Obj *, uint32_t *), &et) && (et == 0x1d || et == 0x14) && !CALL(t, 6, HR (*)(Obj *, Obj **), &e) && e)   /* an array: its element's */
+		RELEASE(t), t = e, e = NULL, *dims += 1;
+	base_name(t, out, cap);
+	size_t n = strlen(out);
+	int k = 0;
+	if ((et == 0x12 || et == 0x11 || et == 0x15) && !CALL(t, 5, HR (*)(Obj *, Obj **), &ps))   /* EnumerateTypeParameters: <T, U> */
+		for (; n + 4 < cap && !CALL(ps, 7, HR (*)(Obj *, uint32_t, Obj **, uint32_t *), 1, &p, &got) && got; k += 1)
+			n += (size_t)snprintf(out + n, cap - n, k ? ", " : "<"), base_name(p, out + n, cap - n - 1), n += strlen(out + n), RELEASE(p);
+	if (k) n += (size_t)snprintf(out + n, cap - n, ">");
+	for (int i = 0; i < *dims && n + 3 < cap; i += 1) memcpy(out + n, "[]", 3), n += 2;
+	RELEASE(ps), RELEASE(t), RELEASE(v2);
+}
+
 static void shown(Obj *v, AskRow *r)
 {
-	static const char *const names[] = {[2] = "bool", "char", "sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "string",
-	                                    [0x18] = "nint", "nuint", [0x1c] = "object"};
 	uint32_t et = 0, n = 0;
-	int null = 0;
-	Obj *x = NULL, *o = NULL, *c = NULL, *m = NULL;
+	int null = 0, dims;
+	Obj *x = NULL, *o = NULL;
 	CALL(v, 3, HR (*)(Obj *, uint32_t *), &et);   /* GetType: its CorElementType */
-	snprintf(r->type, sizeof r->type, "%s", et < sizeof names / sizeof *names && names[et] ? names[et] : "");
+	type_of(v, r->type, sizeof r->type, &dims);
 	if (et >= 2 && et <= 0x0d) {   /* a primitive: its bytes */
 		union { uint8_t b[8]; int8_t i8; int16_t i16; int32_t i32; int64_t i64; uint16_t u16; uint32_t u32; uint64_t u64; float f; double d; } u = {0};
 		if (CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &GENERIC, (void **)&x) || CALL(x, 7, HR (*)(Obj *, void *), &u)) strcpy(r->value, "?");
@@ -372,38 +415,48 @@ static void shown(Obj *v, AskRow *r)
 	if (et == 0x0e && !CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &STRING, (void **)&x) && !CALL(x, 10, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 64, &n, w)) {   /* GetString */
 		char t[sizeof r->value - 8];
 		snprintf(r->value, sizeof r->value, "\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");
-	} else if ((et == 0x1d || et == 0x14) && !CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &ARRAY, (void **)&x) && !CALL(x, 11, HR (*)(Obj *, uint32_t *), &n))   /* GetCount */
-		snprintf(r->value, sizeof r->value, "{%u}", n), snprintf(r->type, sizeof r->type, "[]");
-	else if (!CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &OBJECT, (void **)&x) && !CALL(x, 7, HR (*)(Obj *, Obj **), &c)   /* GetClass, GetToken, GetModule */
-	         && !CALL(c, 4, HR (*)(Obj *, uint32_t *), &n) && !CALL(c, 3, HR (*)(Obj *, Obj **), &m)) {
-		type_name(m, n, r->type, sizeof r->type);
-		snprintf(r->value, sizeof r->value, "{%s}", r->type);
-	} else strcpy(r->value, "?");
-	RELEASE(m), RELEASE(c), RELEASE(x), RELEASE(o);
+	} else if (dims && !CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &ARRAY, (void **)&x) && !CALL(x, 11, HR (*)(Obj *, uint32_t *), &n))   /* GetCount */
+		snprintf(r->value, sizeof r->value, "{%.*s[%u]%s}", (int)strlen(r->type) - 2 * dims, r->type, n, r->type + strlen(r->type) - 2 * (dims - 1));   /* {string[3]} */
+	else snprintf(r->value, sizeof r->value, "{%s}", *r->type ? r->type : "?");
+	RELEASE(x), RELEASE(o);
 }
 
-/* ASK_ROWS of ASK_LOCALS: the frame's local variables in scope, as the PDB names them (not the compiler's hidden ones), each
-   with its value; rows from `first`, at most `most` */
+/* ASK_ROWS of ASK_LOCALS: the frame's variables as Visual Studio's Locals lists them, `this`, the arguments, then the local
+   variables in scope as the PDB names them (not the compiler's hidden ones), each with its value; rows from `first`, at most
+   `most` */
 typedef struct { const Ask *a; char *out; uint32_t cap, n; uint64_t all; } Rows;
+static void row(Rows *q, const char *name, Obj *v)
+{
+	if (q->all++ >= q->a->first && q->n < q->a->most && 8 + (q->n + 1) * sizeof(AskRow) <= q->cap) {
+		AskRow *r = (AskRow *)(q->out + 8) + q->n++;
+		memset(r, 0, sizeof *r);
+		r->row.child = q->all, snprintf(r->row.text, sizeof r->row.text, "%s", name);
+		if (v) shown(v, r); else strcpy(r->value, "?");
+	}
+	RELEASE(v);
+}
 static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 {
 	Rows *q = ctx;
-	Obj *m = NULL;
+	Obj *m = NULL, *md = NULL, *v;
 	uint64_t place = at_frame(fr, il, &m);
+	uint32_t tok = (uint32_t)(place >> 32) | 0x06000000, attr = 0, cls, len, pd;
+	char16_t w[256];
+	char name[256];
+	(void)k;
+	/* from its metadata: an instance method's `this` is argument 0, its parameters by their sequence numbers from 1 */
+	if (m && method(m, (uint32_t)(place >> 32), &md, name, sizeof name, &cls, &attr)) {
+		uint32_t self = !(attr & 0x10);   /* mdStatic */
+		if (self) v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), 0, &v), row(q, "this", v);   /* GetArgument */
+		for (uint32_t i = 1; i < 256 && !CALL(md, 52, HR (*)(Obj *, uint32_t, uint32_t, uint32_t *), tok, i, &pd)   /* GetParamForMethodIndex, GetParamProps */
+		     && !CALL(md, 59, HR (*)(Obj *, uint32_t, void *, void *, char16_t *, uint32_t, uint32_t *, void *, void *, void *, void *), pd, 0, 0, w, 256, &len, 0, 0, 0, 0); i += 1)
+			v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), i - 1 + self, &v), row(q, utf8(w, len, name, sizeof name), v);
+	}
 	PpdbLocal l[256];
 	long n = m == app && have_pdb ? ppdb_locals(&pdb, (uint32_t)(place >> 32), (uint32_t)place, l, 256) : 0;
-	(void)k;
-	for (long i = 0; i < n; i += 1) {
-		Obj *v = NULL;
-		if (l[i].attrs & 1 || q->all++ < q->a->first || q->n >= q->a->most || 8 + (q->n + 1) * sizeof(AskRow) > q->cap) continue;
-		AskRow *r = (AskRow *)(q->out + 8) + q->n++;
-		memset(r, 0, sizeof *r);
-		r->row.child = q->all, snprintf(r->row.text, sizeof r->row.text, "%s", l[i].name);
-		if (CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v)) strcpy(r->value, "?");   /* GetLocalVariable */
-		else shown(v, r);
-		RELEASE(v);
-	}
-	RELEASE(m);
+	for (long i = 0; i < n; i += 1)
+		if (!(l[i].attrs & 1)) v = NULL, CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v), row(q, l[i].name, v);   /* GetLocalVariable */
+	RELEASE(md), RELEASE(m);
 }
 
 static uint32_t threads(uint32_t *ids, uint32_t cap)

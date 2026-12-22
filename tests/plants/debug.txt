@@ -1329,3 +1329,7 @@ ppdb: the last scope's variables stop one short of the table's end~test TESTS=de
 clr: Locals shows a string without its quotes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~"\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");~"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "");
 clr: Locals asked of the innermost frame whatever frame is looked at~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~frames(a->thread, a->frame, 1, locals, &q);~frames(a->thread, 0, 0, locals, &q);
 debug: Locals' columns by bytes, not cells (a value not ASCII pushes its type)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~v = cells(r->value);~v = (int)strlen(r->value);
+clr: Locals leaves out an instance method's `this`~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (self) v = NULL, CALL(il, 16~if (0) v = NULL, CALL(il, 16
+clr: Locals reads a parameter as the argument before it (`this` not counted)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~), i - 1 + self, &v)~), i - 1, &v)
+clr: an array's type shown as its element's (string, not string[])~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~RELEASE(t), t = e, e = NULL, *dims += 1;~RELEASE(t), t = e, e = NULL;
+clr: C#'s keywords one CorElementType off (int named short)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~keyword[] = {[2] = "bool"~keyword[] = {[3] = "bool"
