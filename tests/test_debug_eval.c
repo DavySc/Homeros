@@ -20,6 +20,7 @@ bool target_read(Target *t, uint64_t addr, void *bytes, uint32_t n)
 	return memcpy(bytes, memory + (addr - MEMORY), n), true;
 }
 const EngineModule *engine_module(const Engine *e, uint64_t addr) { return e->module_count && addr - e->modules->image.base < e->modules->image.size ? e->modules : NULL; }
+bool engine_unwind(const Engine *e, TargetRegs *regs) { const EngineModule *m = engine_module(e, regs->rip); return unwind_step(target_read, e->target, m ? &m->image : NULL, regs); }   /* the made-up module is PE */
 
 #define REG(code) 5, code, 8, 0, 0
 #define U8(v) 11, v

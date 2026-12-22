@@ -1,0 +1,3 @@
+rv275: any reload follows when the file is longer, a rewrite with no undo step~test TESTS=file_core~~src/core/core.c~		reloading = at ? 2 : 1;~		reloading = follow && nn >= len ? 2 : 1;
+rv275: the start compared but for its last byte~test TESTS=file_core~~src/core/core.c~text_has(b->text, 0, data, len) ? len : 0;~text_has(b->text, 0, data, len ? len - 1 : 0) ? len : 0;
+rv275: the follow path keeps the old noeol~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
