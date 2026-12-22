@@ -771,7 +771,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2") || !strcmp(a[1], "oracle"))) {
 				if (all) {   /* its colour, its name; its kind, a password it lacks, its host */
 					if (str_addf(all, "%c%s", '0' + (co > 0 ? co : 0), a[0]) || str_add(all, "", 1)
-					    || str_addf(all, "%c%c%s", a[1][0], !*pass && strchr("mo", a[1][0]) && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
+					    || str_addf(all, "%c%c%s", a[1][0], !*pass && strchr("mod", a[1][0]) && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
 					continue;
 				}
 				*o = (Spec){ .pg = a[1][0] == 'p', .db2 = a[1][0] == 'd', .ora = a[1][0] == 'o', .alone = !db && a[1][0] != 'd' && !strcmp(a[4], "-"), .bare = host };
@@ -1256,13 +1256,17 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 /* s's run of template ms (SQL Server's), pg, ora or db2 with \1 the text
    [a, z) of b, its quotes doubled: one batch, at a; the dialect known once
    idle has looked the connection up.  Db2 for i has no resolver to ask:
-   \2 and \3 the name's schema and object as literals, read as its SQL
+   \2 and \3 the name's schema and object as literals, \4 the kind of it
+   the explorer knows (askof), read as its SQL
    does (capitals unless in "..", the schema's default CURRENT SCHEMA).
    K's (gd 0): its errors' places are in the template, not Davy's text, and
    Enter on one says so (at); gd's: the name into defn, the results left as
    they are */
+static char askof;   /* the folder (T V P F) of the object the next ask is for: a table and a routine may share a name; 0 not known */
 static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const char *pg, const char *ora, const char *db2, int gd)
 {
+	char of[2] = { askof };
+	askof = 0;
 	if (idle(s, b)) return -1;
 	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;
 	int oom = 0, in = 0;   /* in: inside ".." */
@@ -1282,7 +1286,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	}
 	for (const char *p = x; *p && !oom; p++) {
 		const Str *w = *p >= '\1' && *p <= '\3' ? &v[*p - '\1'] : NULL;
-		oom = !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, "CURRENT SCHEMA")
+		oom = *p == '\4' ? str_addz(&s->text, of) : !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, "CURRENT SCHEMA")
 			: str_addf(&s->text, *p == '\1' ? "%.*s" : "'%.*s'", (int)w->n, w->n ? w->s : "");
 	}
 	for (int i = 0; i < 3; i++) str_free(&v[i]);
@@ -1314,12 +1318,13 @@ static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
 /* Db2 for i's catalog (QSYS2, IBM's SQL reference): a table's or view's
    rows by its name, long or the system's; one routine's by its specific
    name (the explorer's), else its name; the object's kind, as DROP and
-   GENERATE_SQL name it, and its own name */
-#define D2T "TABLE_SCHEMA = \2 AND \3 IN (TABLE_NAME, SYSTEM_TABLE_NAME)"
-#define D2R "SPECIFIC_SCHEMA = \2 AND SPECIFIC_NAME = (SELECT SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE ROUTINE_SCHEMA = \2 AND \3 IN (SPECIFIC_NAME, ROUTINE_NAME) " \
+   GENERATE_SQL name it, and its own name, a table before a routine of the
+   same name when the kind is not known */
+#define D2T "TABLE_SCHEMA = \2 AND \3 IN (TABLE_NAME, SYSTEM_TABLE_NAME) AND '\4' IN ('', 'T', 'V')"
+#define D2R "SPECIFIC_SCHEMA = \2 AND SPECIFIC_NAME = (SELECT SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE ROUTINE_SCHEMA = \2 AND \3 IN (SPECIFIC_NAME, ROUTINE_NAME) AND '\4' IN ('', LEFT(ROUTINE_TYPE, 1)) " \
 	"ORDER BY CASE SPECIFIC_NAME WHEN \3 THEN 0 ELSE 1 END FETCH FIRST 1 ROW ONLY)"
 #define D2KIND "CASE TABLE_TYPE WHEN 'V' THEN 'VIEW' WHEN 'L' THEN 'VIEW' WHEN 'A' THEN 'ALIAS' ELSE 'TABLE' END AS KIND"
-#define D2O "(SELECT " D2KIND ", TABLE_NAME AS NAME FROM QSYS2.SYSTABLES WHERE " D2T " UNION ALL SELECT ROUTINE_TYPE, SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE " D2R ") AS X"
+#define D2O "(SELECT " D2KIND ", TABLE_NAME AS NAME FROM QSYS2.SYSTABLES WHERE " D2T " UNION ALL SELECT ROUTINE_TYPE, SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE " D2R ") AS X ORDER BY CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 1 ELSE 0 END FETCH FIRST 1 ROW ONLY"
 #define D2TYPE "DATA_TYPE || CASE WHEN DATA_TYPE IN ('DECIMAL', 'NUMERIC') THEN '(' || VARCHAR(NUMERIC_PRECISION) || ',' || VARCHAR(NUMERIC_SCALE) || ')' WHEN CHARACTER_MAXIMUM_LENGTH > 0 THEN '(' || VARCHAR(CHARACTER_MAXIMUM_LENGTH) || ')' ELSE '' END"
 /* x of each row in one text (a VARCHAR long enough: LISTAGG's own is 4000) */
 #define D2LIST(x) "LISTAGG(CAST(" x " AS VARCHAR(16000)), ', ') WITHIN GROUP (ORDER BY ORDINAL_POSITION)"
@@ -1390,8 +1395,9 @@ static int help(Editor *e, Sess *s)
 	"WHERE (owner, table_name) = (SELECT owner, object_name FROM all_objects WHERE object_id = i) AND hidden_column = 'NO' AND (p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO')) ORDER BY column_id) " \
 	"LOOP x := x || CASE WHEN x IS NOT NULL THEN ', ' END || CASE WHEN p <> 2 THEN '\"' || r.n || '\"' END || CASE p WHEN 3 THEN ' = ' END || CASE WHEN p > 1 THEN r.v END; END LOOP; RETURN x; END; " ORAB
 
-#define D2B "SELECT '\"' || CURRENT SCHEMA || '\"' AS B, "
-#define D2COL "'\"' || COLUMN_NAME || '\"'"
+#define D2Q(x) "'\"' || REPLACE(" x ", '\"', '\"\"') || '\"'"
+#define D2COL D2Q("COLUMN_NAME")
+#define D2B "SELECT " D2Q("CURRENT SCHEMA") " AS B, "
 #define D2VAL "'<' || COLUMN_NAME || ', ' || DATA_TYPE || ',>'"
 /* the columns INSERT and UPDATE set: with a default or none, not generated */
 #define D2IN " FROM QSYS2.SYSCOLUMNS WHERE " D2T " AND HAS_DEFAULT IN ('N', 'Y')"
@@ -1408,7 +1414,7 @@ static const char *const scr[][5] = {
 		"DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SQLTERMINATOR', TRUE); RETURN DBMS_METADATA.GET_DDL(t, a, s); EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL; END; "
 		ORAB "ddl AS d FROM dual",
 		/* the text in the job's own file, a line a row (opendef) */
-		"BEGIN DECLARE T VARCHAR(10); DECLARE N VARCHAR(128); SELECT KIND, NAME INTO T, N FROM " D2O " FETCH FIRST 1 ROW ONLY; "
+		"BEGIN DECLARE T VARCHAR(10); DECLARE N VARCHAR(128); SELECT KIND, NAME INTO T, N FROM " D2O "; "
 		"IF T IS NULL THEN SIGNAL SQLSTATE '42704' SET MESSAGE_TEXT = 'no definition of \1'; END IF; "
 		"CALL QSYS2.GENERATE_SQL(DATABASE_OBJECT_NAME => N, DATABASE_OBJECT_LIBRARY_NAME => \2, DATABASE_OBJECT_TYPE => T, CREATE_OR_REPLACE_OPTION => '1', HEADER_OPTION => '0'); END;\n"
 		D2B "RTRIM(SRCDTA) AS D FROM QTEMP.Q_GENSQL ORDER BY SRCSEQ" },
@@ -1437,14 +1443,14 @@ static const char *const scr[][5] = {
 		"WITH " ORA_ID "FUNCTION args RETURN CLOB IS x CLOB; i NUMBER := id; BEGIN FOR r IN (SELECT '\"' || argument_name || '\" => ' || CASE in_out WHEN 'IN' THEN 'NULL' ELSE '<' || argument_name || ', ' || data_type || ',>' END AS v FROM all_arguments "
 		"WHERE object_id = i AND data_level = 0 AND argument_name IS NOT NULL ORDER BY position) LOOP x := x || CASE WHEN x IS NOT NULL THEN ', ' END || r.v; END LOOP; RETURN x; END; "
 		ORAB "CASE object_type WHEN 'FUNCTION' THEN 'SELECT \1(' || args || ') FROM dual;' ELSE 'BEGIN' || CHR(10) || '  \1(' || args || ');' || CHR(10) || 'END;' || CHR(10) || '/' END AS d FROM all_objects WHERE object_id = (SELECT id FROM dual)",
-		D2B "CASE WHEN ROUTINE_TYPE = 'PROCEDURE' THEN 'CALL ' WHEN FUNCTION_TYPE = 'T' THEN 'SELECT * FROM TABLE(' ELSE 'VALUES ' END || '\"' || ROUTINE_SCHEMA || '\".\"' || ROUTINE_NAME || '\"(' || COALESCE((SELECT "
-		D2LIST("COALESCE('\"' || PARAMETER_NAME || '\" => ', '') || CASE PARAMETER_MODE WHEN 'IN' THEN 'NULL' ELSE '<' || COALESCE(PARAMETER_NAME, '') || ', ' || DATA_TYPE || ',>' END")
+		D2B "CASE WHEN ROUTINE_TYPE = 'PROCEDURE' THEN 'CALL ' WHEN FUNCTION_TYPE = 'T' THEN 'SELECT * FROM TABLE(' ELSE 'VALUES ' END || " D2Q("ROUTINE_SCHEMA") " || '.' || " D2Q("ROUTINE_NAME") " || '(' || COALESCE((SELECT "
+		D2LIST("COALESCE(" D2Q("PARAMETER_NAME") " || ' => ', '') || CASE PARAMETER_MODE WHEN 'IN' THEN 'NULL' ELSE '<' || COALESCE(PARAMETER_NAME, '') || ', ' || DATA_TYPE || ',>' END")
 		" FROM QSYS2.SYSPARMS P WHERE P.SPECIFIC_SCHEMA = R.SPECIFIC_SCHEMA AND P.SPECIFIC_NAME = R.SPECIFIC_NAME AND COALESCE(ROW_TYPE, 'P') = 'P'), '') || CASE FUNCTION_TYPE WHEN 'T' THEN ')) AS T;' ELSE ');' END AS D FROM QSYS2.SYSROUTINES R WHERE " D2R },
 	{ "DROP", MSB "'DROP ' + case type when 'U' then 'TABLE' when 'V' then 'VIEW' when 'P' then 'PROCEDURE' else 'FUNCTION' end + ' \1;' as d from sys.objects where object_id = object_id(N'\1')",
 		PGB "'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = " PGFN "), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = " PGREL ")) || ' \1;' as d",
 		"WITH " ORA_ID ORAB "'DROP ' || MIN(object_type) || ' \1;' AS d FROM all_objects WHERE (owner, object_name) = (SELECT owner, object_name FROM all_objects WHERE object_id = (SELECT id FROM dual)) "
 		"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE')",
-		D2B "'DROP ' || CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 'SPECIFIC ' ELSE '' END || KIND || ' \1;' AS D FROM " D2O " FETCH FIRST 1 ROW ONLY" },
+		D2B "'DROP ' || CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 'SPECIFIC ' ELSE '' END || KIND || ' \1;' AS D FROM " D2O },
 };
 
 int sql_def(Editor *e)
@@ -2220,7 +2226,7 @@ static int xquery(size_t i, Str *q)
 	if (X[i].db2) {   /* a routine by its specific name: overloads share the other */
 		for (int j = 0; !r && X[i].kind == 'd' && j < 4; j++) r = str_addf(q, "%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s')", j ? ", " : "SELECT ", db2[j], j < 2 ? "TABLE" : "ROUTINE", (int)l.n, l.n ? l.s : "");
 		const char *t = k < 2 ? "TABLE" : "ROUTINE";
-		r = r || (X[i].kind == 'd' ? str_addz(q, " FROM SYSIBM.SYSDUMMY1") : str_addf(q, "SELECT %s_NAME, '\"' || %s_SCHEMA || '\".\"' || %s_NAME || '\"' FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s' ORDER BY 1, 2", t, t, k < 2 ? t : "SPECIFIC", db2[k], t, (int)l.n, l.n ? l.s : ""));
+		r = r || (X[i].kind == 'd' ? str_addz(q, " FROM SYSIBM.SYSDUMMY1") : str_addf(q, "SELECT %s_NAME, " D2Q("%s_SCHEMA") " || '.' || " D2Q("%s_NAME") " FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s' ORDER BY 1, 2", t, t, k < 2 ? t : "SPECIFIC", db2[k], t, (int)l.n, l.n ? l.s : ""));
 		str_free(&l);
 		return r;
 	}
@@ -2645,7 +2651,7 @@ static void xscript(Editor *e, long i, int c)
 	Sess *s;
 	if (!c) defpath(path, NULL, q);
 	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */
-	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], scr[c][4], 1)) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
+	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && (askof = X[xup((size_t)i, 0)].kind, !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], scr[c][4], 1))) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
 }
 
 static void xpicked(Editor *e, int k)   /* item k of s's menu */
@@ -2675,7 +2681,7 @@ static int xact(Editor *e, int key)
 		return core_msg(e, key == 'K' ? "sql: K describes a table, view, procedure or function: the cursor on one" : key == 's' ? "sql: s scripts a table, view, procedure or function: the cursor on one"
 			: "sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;
 	if (key == 'g') return xscript(e, i, 0), 1;
-	if (key != 's') return xopen(e, i, NULL, t) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
+	if (key != 's') return xopen(e, i, NULL, t) || (askof = key == 'K' ? X[f].kind : 0, 0) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
 	while (m[n]) v[n] = scr[m[n] - '0'][0], n++;
 	snprintf(t, sizeof t, "Script %s as", xname((size_t)i));
 	xsel = X[i].id;

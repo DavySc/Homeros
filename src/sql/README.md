@@ -161,12 +161,14 @@ BEGIN … END, a statement each request. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). K shows the object, its columns, indexes, constraints and
 parameters from QSYS2, by its long or its system name, a name without a
-schema in CURRENT SCHEMA; `gd` opens what `QSYS2.GENERATE_SQL` writes (a
+schema in CURRENT SCHEMA (a table and a routine of one name: K shows
+both, `gd` the table; in the explorer the one the cursor is on); `gd` opens what `QSYS2.GENERATE_SQL` writes (a
 table's too), read back from its file in QTEMP, after the schema it was
 read in. The explorer lists the schemas, those named `Q…` and `SYS…` in
 `System schemas` (QGPL too), and in each its Tables (materialized query
 tables too), Views (logical files too), Procedures and Functions, a
-routine by its specific name, so each overload is its own; the keys on an
+routine by its specific name, so each overload is its own (aliases are
+not listed); the keys on an
 object there (below) are the other servers': Enter takes `FETCH FIRST 1000
 ROWS ONLY`, EXECUTE writes a CALL, a VALUES or a SELECT from the table
 function with the parameters named, and INSERT and UPDATE leave out
@@ -502,4 +504,6 @@ server's certificate, `-k MS` cancels MS ms after the query went). CI has
 none: there `tests/fuzz_sql_db2.c` checks the reply parser, on replies
 recorded from a 7.5 with no name of the machine, its user or its jobs, and
 `tests/flow_sql_db2.txt` runs the editor on `tests/db2host.py`, a stand-in
-for the host server that checks the login and answers by a table of texts.
+for the host server that checks the login and answers by a table of texts;
+the statements it got must be those of `tests/db2host.sql`, which ran on
+Db2 for Linux: one that changes runs there again first.

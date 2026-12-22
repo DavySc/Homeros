@@ -28,7 +28,7 @@ see System schemas
 keys /IT.S<CR>l
 see Tables (2)
 see Views (1)
-see Procedures (1)
+see Procedures (2)
 see Functions (2)
 keys /Tables<CR>l
 see lines
@@ -56,20 +56,50 @@ keys /NET<CR>ngd
 see CREATE FUNCTION "IT'S".NET (X INTEGER)
 see RETURNS INTEGER
 see RETURN X ;
-$ grep -q '^BEGIN .*GENERATE_SQL.* END$' sql
 keys <F8>
 keys sEXECUTE<CR>
 see VALUES "IT'S"."NET"("X" => NULL);
+# every script of a table, and those of a procedure of its name: each
+# statement asked (got waits for one that holds all of the texts)
+$ printf 'for i in $(seq 100); do q=$(cat sql); for t; do q=$(printf %%s "$q" | grep -F -- "$t"); done; test "$q" && exit; sleep 0.1; done; exit 1' > got
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sSELECT<CR>
+$ sh got "'SELECT '" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sUPDATE<CR>
+$ sh got "'UPDATE" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sDELETE<CR>
+$ sh got "'DELETE FROM"
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sDROP<CR>
+$ sh got "'DROP '" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sCREATE<CR>
+$ sh got "GENERATE_SQL" "'T' IN ("
+keys <F8>
+keys gg/Procedures<CR>l
+see SETTLE
+keys /ORDERS<CR>K
+$ sh got "FROM QSYS2.SYSPARMS" "'P' IN ("
+keys <F8>
+keys gg/Procedures<CR>/ORDERS<CR>sEXECUTE<CR>
+$ sh got "'CALL '" "'P' IN ("
+keys <F8>
+keys gg/Procedures<CR>/ORDERS<CR>sDROP<CR>
+$ sh got "'DROP '" "'P' IN ("
+keys <F8>
+keys gg/SETTLE<CR>sCREATE<CR>
+$ sh got "GENERATE_SQL" "'P' IN ("
 # K in a query: a name as Db2 for i reads it
 keys ggdGiapp.orders<Esc>K
-see plet
-$ for i in $(seq 50); do grep -q "TABLE_SCHEMA = 'APP' AND 'ORDERS' IN" sql && break; sleep 0.1; done; test $i -lt 50
+$ sh got "FROM QSYS2.SYSPARMS" "= 'APP'" "'ORDERS' IN"
 keys ggdGi"o.""r"<Esc>K
-$ for i in $(seq 50); do grep -q "TABLE_SCHEMA = CURRENT SCHEMA AND 'o.\"r' IN" sql && break; sleep 0.1; done; test $i -lt 50
-$ grep -q "TABLE_SCHEMA = 'IT''S' AND 'ORDERS' IN (TABLE_NAME" sql
-$ grep -q "SYSCOLUMNS WHERE TABLE_SCHEMA = 'ME' ORDER BY" sql
-$ grep -q "FROM QSYS2.SYSPARMS WHERE" sql
-$ grep -q "|| SPECIFIC_NAME ||.*FROM QSYS2.SYSROUTINES WHERE ROUTINE_TYPE = 'FUNCTION'" sql
-$ grep -q "'NET00001' IN (SPECIFIC_NAME, ROUTINE_NAME)" sql
+$ sh got "FROM QSYS2.SYSPARMS" "= CURRENT SCHEMA" "'o.\"r' IN"
+keys ggdGipay<Esc>gd
+$ sh got GENERATE_SQL "'PAY' IN"
+# each statement the server got, as recorded: what a real Db2 is asked (a
+# change here is run on one again, as README.md says)
+$ LC_ALL=C sort -u sql > now; diff now "$FLOW_SRC/db2host.sql"
 keys <F8><F8>:q!<CR>:q!<CR>
 end

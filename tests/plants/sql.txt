@@ -622,7 +622,7 @@ sql: Oracle: the password kept past the login (test_sql)~test TESTS=sql~~src/sql
 sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~if (on && !failed && more > 1) return fetch(o); break;
 sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
 sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora;~int pg = s->spec.pg;
-sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mo", a[1][0])~strchr("m", a[1][0])
+sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mod", a[1][0])~strchr("md", a[1][0])
 sql: Oracle: a refused login does not name its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strstr(m, "ORA-01017")~
 sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ORDER BY 1, 2, column_id~ORDER BY 1, 2, 3
 sql: Oracle: K leaves no object id (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SET_ACTION(id)~SET_ACTION(NULL)
@@ -701,9 +701,9 @@ sql: explorer Postgres functions without their arguments (test_sql_explore)~test
 sql: gd takes no function by its arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~then to_regprocedure('\1') else~then to_regproc('\1') else
 sql: explorer gd on a table asks for its definition (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (f < 0 || (key == 'g' && *m != '0'))~if (f < 0)
 sql: explorer K on a heading opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;~"sql: gd opens a view's, procedure's or function's definition: the cursor on one"), f >= 0;
-sql: explorer gd opens the definition beside, not in place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~scr[c][4], 1)) s->into = 1 + xsplit;~scr[c][4], 1)) s->into = 0;
+sql: explorer gd opens the definition beside, not in place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~scr[c][4], 1))) s->into = 1 + xsplit;~scr[c][4], 1))) s->into = 0;
 sql: explorer gd's answer into the current buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!oom) core_buf_fill(E, into, w.s, w.n, 0);~if (!oom) core_buf_fill(E, into != q ? into : E->buf, w.s, w.n, 0);
-sql: explorer gd takes the name up to its arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~!ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], scr[c][4], 1)) s->into = 1 + xsplit;~!sql_def(e)) s->into = 1 + xsplit;
+sql: explorer gd takes the name up to its arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~!ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], scr[c][4], 1))) s->into = 1 + xsplit;~!sql_def(e))) s->into = 1 + xsplit;
 sql: explorer gd replaces a file that is there (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (there) return core_msg(e, "sql: %s is there already: opened, not replaced", path), 1;~	(void)there;
 sql: explorer gd's file in another folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	int m = snprintf(path, PATH_MAX, "%.*s/", x ? (int)(x - full) : 1, x ? full : ".");~	int m = snprintf(path, PATH_MAX, "%.*s/", x ? (int)(x - full) : 3, x ? full : "tmp");
 sql: explorer gd's file keeps the brackets (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (!strchr("[]\"", *p)) path[m++]~		if (!strchr("\"", *p)) path[m++]

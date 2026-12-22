@@ -55,3 +55,12 @@ flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2)~flo
 flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->job, 26, 0)~d->user, 26, 0)
 flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~c == ';' && !depth~c == ';'
 flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)
+flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
+flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
+flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
+flows: a Db2 for i table offers no CREATE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"012346", "016", "056", "056" }~"12346", "016", "056", "056" }
+flows: a Db2 for i routine is the first of its name, not its specific name's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ORDER BY CASE SPECIFIC_NAME WHEN \3 THEN 0 ELSE 1 END FETCH~FETCH
+flows: Db2 for i's folders count every schema's objects (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s')"~"%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA <> '%.*s')"
+flows: Db2 for i's DROP of a routine by its specific name without SPECIFIC (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~THEN 'SPECIFIC ' ELSE~THEN '' ELSE
+flows: a Db2 for i table and routine of one name, the routine first (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~THEN 1 ELSE 0 END FETCH FIRST~THEN 0 ELSE 1 END FETCH FIRST
+flows: a " in a Db2 for i name not doubled (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~REPLACE(" x ", '\"', '\"\"')~(" x ")

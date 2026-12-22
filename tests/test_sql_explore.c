@@ -289,7 +289,7 @@ int main(void)
 	xb = e.buf;
 	CHECK((draw(), e.win->w == 40));   /* of 160 */
 	CHECK(!strncmp(tree(), "\xe2\x96\xb8 ms  ", 8) && strstr(tree(), "\nProduction\n\xe2\x96\xb8 red  127.0.0.1") && strstr(tree(), "SQL Server") && strstr(tree(), "\xe2\x96\xb8 pg  127.0.0.1") && strstr(tree(), "PostgreSQL"));
-	CHECK(strstr(tree(), "\xe2\x96\xb8 i  127.0.0.1 Db2 for i\n") && strstr(tree(), "\nDown\n\xe2\x96\xb8 dead") && strstr(tree(), "\xe2\x96\xb8 nopw  127.0.0.1 SQL Server  password needed\n"));
+	CHECK(strstr(tree(), "\xe2\x96\xb8 i  127.0.0.1 Db2 for i  password needed\n") && strstr(tree(), "\nDown\n\xe2\x96\xb8 dead") && strstr(tree(), "\xe2\x96\xb8 nopw  127.0.0.1 SQL Server  password needed\n"));
 	CHECK((e.mode = MODE_INSERT, key('l') == 0) && (e.mode = MODE_NORMAL, 1));   /* the tree's keys in Normal mode only */
 	CHECK(face("red ") == FACE_MODE_REPLACE_FG && face("ms ") == FACE_NONE && face("Production") == FACE_MARKUP_HEADING);   /* color= on its name */
 	/* l opens a server: its Databases, not yet read */
