@@ -43,10 +43,24 @@
 static Editor e;
 static Buf *xb;   /* the explorer's buffer */
 
+/* s's first n bytes with each node's icon and its blank left out (the
+   icons have cases of their own), at[k] where its k-th byte was */
+static size_t at[1 << 20];
+static char *bare(char *s, size_t n)
+{
+	size_t k = 0;
+	for (size_t i = 0; i < n; i++) {
+		size_t g = (unsigned char)s[i] == 0xee ? 3 : (unsigned char)s[i] == 0xf3 ? 4 : 0;   /* a private-use glyph */
+		if (g && i + g < n && s[i + g] == ' ') { i += g; continue; }
+		at[k] = i, s[k++] = s[i];
+	}
+	return s[k] = 0, s;
+}
+
 static const char *tree(void)   /* the explorer's text */
 {
 	static char t[1 << 20];
-	return t[text_read(xb->text, 0, t, sizeof t - 1)] = 0, t;
+	return bare(t, text_read(xb->text, 0, t, sizeof t - 1));
 }
 
 /* runs the loop until the tree holds s (and no "loading"), as the editor
@@ -63,7 +77,7 @@ static int onin(const char *a, const char *s)
 {
 	const char *t = tree(), *m = strstr(t, a);
 	if (!m || !(m = strstr(m, s))) { fprintf(stderr, "tree:\n%s\nnot in it: %s after %s\n", t, s, a); return 0; }
-	core_goto(&e, text_line_of(xb->text, (size_t)(m - t)), 0);
+	core_goto(&e, text_line_of(xb->text, at[m - t]), 0);
 	return 1;
 }
 static int on(const char *s) { return onin("", s); }
@@ -100,7 +114,7 @@ static int face(const char *s)   /* the face of the tree's first s */
 	unsigned char f[1];
 	const char *t = tree(), *m = strstr(t, s);
 	if (!m) return -1;
-	xb->faces(xb, (size_t)(m - t), (size_t)(m - t) + 1, f);
+	xb->faces(xb, at[m - t], at[m - t] + 1, f);
 	return f[0];
 }
 
@@ -111,8 +125,7 @@ static const char *cursor(void)   /* the cursor's line */
 	static char l[256];
 	size_t a = text_line_start(xb->text, e.win->line), z = text_line_start(xb->text, e.win->line + 1);
 	if (z > a + sizeof l - 1) z = a + sizeof l - 1;
-	l[text_read(xb->text, a, l, z - a)] = 0;
-	return l;
+	return bare(l, text_read(xb->text, a, l, z - a));
 }
 
 static void put(const char *path, const char *s)
@@ -148,6 +161,38 @@ static void aside(const char *s)
 	}
 	CHECK(db_state(&d) == DB_READY && !strchr(db_out(&d)->s ? db_out(&d)->s : "", NET_ERR[0]));
 	db_close(&d);
+}
+
+/* F5 on the explorer's selection: the comparison's windows' text in t,
+   each to its end; the query's sessions then dropped and those windows
+   closed, so later cases see the windows as they were.  Their count. */
+static int compare(char *t, size_t cap)
+{
+	Win *old[64];
+	int no = 0, k = 0, done = 0;
+	for (Win *w = e.wins; w && no < 64; w = w->next) old[no++] = w;
+	if (key(KEY_F5) != 1 || e.ks.visual) return -1;
+	for (int i = 0; i < 3000 && !done; i++) {
+		loop_once(10), *t = 0, k = 0, done = 1;
+		for (Win *w = e.wins; w; w = w->next) {
+			int was = 0;
+			for (int j = 0; j < no; j++) was |= old[j] == w;
+			if (was) continue;
+			size_t l = strlen(t);
+			t[l + text_read(w->buf->text, 0, t + l, cap - l - 1)] = 0;
+			k++, done &= strstr(t + l, "Completion time") != NULL;
+		}
+	}
+	CHECK(!sql_disconnect(&e));
+	for (int again = 1; again; ) {
+		again = 0;
+		for (Win *w = e.wins; w && !again; w = w->next) {
+			int was = 0;
+			for (int j = 0; j < no; j++) was |= old[j] == w;
+			if (!was) { CHECK(to(w) && !core_close(&e, 0)); again = 1; }
+		}
+	}
+	return k;
 }
 
 static Grid g;
@@ -301,6 +346,60 @@ int main(void)
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
 
+	/* each node's icon: the server's product, a folder shut or open, the
+	   system databases', a database, a schema and each kind of object */
+	CHECK(onin("red ", "Views (1)") && key('l') == 1 && seen("dbo.v1"));
+	char raw[1 << 14];
+	raw[text_read(xb->text, 0, raw, sizeof raw - 1)] = 0;
+	CHECK(strstr(raw, "\xee\x9c\x86 red ") && strstr(raw, "\xee\x9d\xae pg ") && strstr(raw, "\xe2\x96\xbe \xf3\xb0\x9d\xb0 Databases") && strstr(raw, "\xe2\x96\xb8 \xf3\xb0\x89\x8b Procedures (1)")
+		&& strstr(raw, "\xf3\xb1\x81\xbf System databases") && strstr(raw, "\xf3\xb0\x86\xbc zexp\n") && strstr(raw, "\xf3\xb0\x99\x85 h'x\n") && strstr(raw, "\xf3\xb0\x93\xab t1\n")
+		&& strstr(raw, "\xf3\xb1\x82\x94 dbo.v1\n") && strstr(raw, "\xf3\xb0\xaf\x82 p1\n") && strstr(raw, "\xf3\xb0\xa1\xb1 f1\n"));
+	/* each in the colour of its kind */
+	static const struct { const char *g; int face; } ic[] = {
+		{ "\xee\x9c\x86 red", FACE_FUNCTION }, { "\xee\x9d\xae pg", FACE_FUNCTION }, { "\xf3\xb0\x9d\xb0 Databases", FACE_TYPE }, { "\xf3\xb0\x89\x8b Procedures", FACE_TYPE },
+		{ "\xf3\xb1\x81\xbf System", FACE_TYPE }, { "\xf3\xb0\x86\xbc zexp", FACE_CONSTANT }, { "\xf3\xb0\x99\x85 h'x", FACE_MODULE }, { "\xf3\xb0\x93\xab t1", FACE_STRING },
+		{ "\xf3\xb1\x82\x94 dbo.v1", FACE_CONSTANT_BUILTIN }, { "\xf3\xb0\xaf\x82 p1", FACE_KEYWORD }, { "\xf3\xb0\xa1\xb1 f1", FACE_FUNCTION },
+	};
+	for (size_t k = 0; k < sizeof ic / sizeof *ic; k++) {
+		unsigned char fc[1];
+		size_t o = (size_t)(strstr(raw, ic[k].g) - raw);
+		xb->faces(xb, o, o + 1, fc);
+		if (fc[0] != ic[k].face) fprintf(stderr, "icon %zu: face %d, want %d\n", k, fc[0], ic[k].face);
+		CHECK(fc[0] == ic[k].face);
+	}
+
+	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
+	   the server under the cursor and the database it is in */
+	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery1.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	typed("iselect db_name() as d\x1b");
+	CHECK(key(KEY_F5) == 1);
+	for (int i = 0; i < 3000 && !strstr(f, "Completion time"); i++) {
+		loop_once(10), *f = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[text_read(w->buf->text, 0, f, sizeof f - 1)] = 0;
+	}
+	CHECK(strstr(f, "1 \xe2\x94\x82 zexp\n") != NULL);
+	CHECK(!sql_disconnect(&e));   /* zexp is dropped at the end */
+	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery2.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
+	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery3.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
+	CHECK(to(e.wins) && on("Production") && key(14) == 1 && e.buf == xb && strstr(e.msg, "New Query opens on a server"));
+	/* F8 from results: the query beside them, the results still shown */
+	Win *rw = NULL;
+	for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) rw = w;
+	Buf *rb = rw ? rw->buf : NULL;
+	CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery4.sql") && core_buf_shown(&e, rb->nr) && rw->buf == rb);
+	/* the results below the explorer again, as main.c's first F5s leave
+	   them: closing the explorer then lands there, unless F8 goes back */
+	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
+
+	/* F5 on a selection: the query of the window F8 came from compared on
+	   the servers and databases selected, each once; a heading names none */
+	CHECK(to(query) && (typed("iselect db_name() as d\x1b"), to(e.wins)) && onin("red ", "    \xe2\x96\xbe z]x") && (typed("V"), onin("red ", "    \xe2\x96\xbe zexp")));
+	CHECK(compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 z]x\n") && strstr(f, "1 \xe2\x94\x82 zexp\n"));   /* one window a database */
+	/* a server's own line: the server, on its own database */
+	CHECK(to(e.wins) && on("ms ") && (typed("V"), on("\xe2\x96\xbe red ")) && compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 master\n") && strstr(strstr(f, "1 \xe2\x94\x82 master\n") + 1, "1 \xe2\x94\x82 master\n"));
+	CHECK(to(e.wins) && on("Production") && (typed("Vj"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));
+	CHECK(on("nopw ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));   /* the line after the selection not in it */
+
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
@@ -352,6 +451,12 @@ int main(void)
 	put("homeros/sql", f);
 	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
+	CHECK(on("red ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "there is none") && e.buf == xb);   /* no window F8 came from */
+	/* Ctrl-N with the explorer alone: the query in a window beside it; a
+	   name taken by a file on disk is passed over */
+	put("SQLQuery5.sql", "");
+	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery6.sql"));
+	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb && !core_only(&e));
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */
 	put("homeros/sql", all);

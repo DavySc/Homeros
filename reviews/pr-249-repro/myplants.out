@@ -1,0 +1,8 @@
+NOT CAUGHT    rv: core_free leaves the settle timer set   (make test TESTS=file_core passed)
+caught        rv: the cap is 3 s   (make test TESTS=file_core): tests/test_file_core.c:211: CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000) failed
+FAILED OTHERWISE  rv: undo_drop keeps the marks, all core and keys tests   (make test TESTS="core_contract core_marks keys keys_ex undo tools_oilbuf file_core"): make: *** [Makefile:93: test] Error 1
+NOT CAUGHT    rv: undo_drop keeps the old history's marks   (make test TESTS=file_core passed)
+NOT CAUGHT    rv: an overdue cap waits 100 ms more   (make test TESTS=file_core passed)
+caught        rv: settle never ends the busy second   (make test TESTS=file_core): tests/test_file_core.c:175: CHECK(e.win->line == 1 && core_lines(&e) == 4) failed
+caught        rv: the busy second starts again at every change   (make test TESTS=file_core): tests/test_file_core.c:211: CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000) failed
+NOT CAUGHT    rv: undo_drop keeps the marks, all core, keys, undo and oil tests   (make test TESTS="core_conceal core_co

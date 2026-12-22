@@ -198,7 +198,7 @@ static void zig_keys(void)
 	   scratch binary, then run alone, in its directory, its path quoted */
 	put("it's/b.zig", "pub fn main() void {}\n");
 	zkey("it's/b.zig", " mm", 1, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT");
-	feed(":CMake debug\r");   /* :CMake's, not zig's: it finds no CMake project, but leaves the next run debugged */
+	feed(":CMake debug a b\r");   /* :CMake's, not zig's: it finds no CMake project, but leaves the next run debugged, with arguments */
 	CHECK(!strcmp(zlogged(0), ""));
 	zkey("it's/b.zig", " mr", 2, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran");
 	zkey("it's/b.zig", " mt", 1, "$T/it's|test $T/it's/b.zig");
@@ -481,7 +481,7 @@ int main(void)
 	CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 8);
 	/* F5 with no debugging session, in a C or C++ file, is SPC m d: the
 	   build, then the target and :CMake debug's arguments under the
-	   debugger (here the engine says it is Windows only) */
+	   debugger, which runs it to its end (it has no breakpoint) */
 	put("e/notes.txt", "");
 	put("e/q.sql", "SELECT 1\n");
 	for (const char *const *f = (const char *const[]){ "e/notes.txt", "e/q.sql", NULL }; *f; f++) {
@@ -490,14 +490,15 @@ int main(void)
 		for (int i = 0; i < 20; i++) loop_once(10);
 		if (!strncmp(e.msg, "debug: ", 7) || (f[1] ? 0 : !strstr(e.msg, "onnect"))) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
 	}
+	put("e/src/main.cpp", "int main(int argc, char **) { return argc; }\n");   /* its arguments reach it */
 	CHECK(!core_edit_file(&e, "e/src/main.cpp", 0));
 	for (int k = 0; k < 2; k++) {
 		k ? feed(":CMake debug a  b\r") : keys_input(&e, KEY_F5, 0);
 		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
-		snprintf(path, sizeof path, "debug: starting '%s/e/build/src/hi'%s", T, k ? " a  b" : " ");
+		snprintf(path, sizeof path, "debug: starting \"%s/e/build/src/hi\"%s", T, k ? " a  b" : " ");
 		if (strcmp(e.msg, path)) { fprintf(stderr, "F5: %s\n", e.msg); CHECK(0); }
-		for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
-		CHECK(!strcmp(e.msg, "debug: debugging is Windows only for now"));
+		for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
+		if (strcmp(e.msg, k ? "debug: the program ended with code 3" : "debug: the program ended with code 1")) { fprintf(stderr, "F5 end: %s\n", e.msg); CHECK(0); }
 	}
 
 	/* :CMake test: the build, then CTest, the rest its arguments, for the build type */
@@ -549,10 +550,10 @@ int main(void)
 	CHECK(!core_edit(&e, 0, 0, "\n", 1) && core_modified(e.buf));   /* written first */
 	keys_input(&e, KEY_F5, 0);
 	for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
-	snprintf(path, sizeof path, "debug: starting '%s/homeros/cpp/a%%b-", T);
+	snprintf(path, sizeof path, "debug: starting \"%s/homeros/cpp/a%%b-", T);
 	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
-	for (int i = 0; i < 500 && !strstr(e.msg, "Windows only"); i++) loop_once(10);
-	CHECK(!core_modified(e.buf));
+	for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
+	CHECK(!strcmp(e.msg, "debug: the program ended with code 0") && !core_modified(e.buf));
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 
 	/* C#: the same keys drive the dotnet CLI on Visual Studio's solution,

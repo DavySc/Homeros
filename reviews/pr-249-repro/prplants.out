@@ -1,0 +1,30 @@
+caught        core wiring: journal kept after a save   (make test TESTS=file_core): tests/test_file_core.c:263: CHECK(!stat(jname, &sb) && sb.st_size == 0) failed
+caught        core wiring: recovered identity replaced by the file's   (make test TESTS=file_core): tests/test_file_core.c:218: CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13")) failed
+caught        core wiring: no look after adding the watch (review of PR 16, 9)   (make test TESTS=file_core): tests/test_file_core.c:317: CHECK(strstr(e.msg, "W11")) failed
+caught        core wiring: [dos] not shown   (make test TESTS=file_eol): tests/test_file_eol.c:113: CHECK(!strstr(e.msg, "[dos]") == !e.buf->dos) failed
+caught        core wiring: an edit's record without the format   (make test TESTS=file_eol): tests/test_file_eol.c:174: CHECK(jn[0] == jn[1]) failed
+caught        core wiring: autoread off, a file changed outside only warned   (make test TESTS=file_core): tests/test_file_core.c:135: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: a file read again by the watch not drawn until a key (watch.py)   (make test TESTS=shada): watch: a file given at start, changed outside while idle: not shown, the next edit does not warn W11  WRONG
+caught        core wiring: a reload leaves its records in the journal   (make test TESTS=file_core): tests/test_file_core.c:137: CHECK(!stat(jname, &sb) && sb.st_size == 0) failed
+caught        core wiring: an undo back to no changes leaves the file it missed unread   (make test TESTS=file_core): tests/test_file_core.c:158: CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: a file that keeps changing never read until it pauses   (make test TESTS=file_core): tests/test_file_core.c:211: CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000) failed
+caught        core wiring: flags not journalled   (make test TESTS=file_core): tests/test_file_core.c:91: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: recovery requires the old identity (review of PR 16, 3)   (make test TESTS=file_core): tests/test_file_core.c:246: CHECK(!core_open(&e, path) && (e.buf->flags & CORE_EMPTY) && !core_modified(e.buf)) failed
+caught        core wiring: recovery ignores noeol in the bytes a buffer saves   (make test TESTS=file_core): tests/test_file_core.c:95: CHECK(core_modified(g.buf) == differs) failed
+caught        core wiring: the written message counts the buffer's bytes, not the file's   (make test TESTS=file_eol): tests/test_file_eol.c:123: CHECK(strstr(e.msg, cmd)) failed
+caught        core wiring: recovery ignores the format when the lines equal the file's   (make test TESTS=file_eol): tests/test_file_eol.c:183: CHECK(!core_open(&e, path) && core_modified(e.buf) && e.buf->dos && strstr(e.msg, "recovered")) failed
+caught        core wiring: autoread reads a buffer with changes again, dropping them   (make test TESTS=file_core): tests/test_file_core.c:144: CHECK(n == 5 && !memcmp(l, "tside", 5)) failed
+caught        core wiring: autoread loses the cursor's buffer: the reload edits the current buffer   (make test TESTS=core_contract): tests/test_core_contract.c:444: CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa)) failed
+caught        core wiring: cursors past the end of a file cut short   (make test TESTS=file_core): tests/test_file_core.c:163: CHECK(e.win->line == 1 && core_lines(&e) == 2) failed
+caught        core wiring: the reload's own edit warns W11   (make test TESTS=file_core): tests/test_file_core.c:139: CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0)) failed
+caught        core wiring: W11 again at each outside change after the warning   (make test TESTS=file_core): tests/test_file_core.c:152: CHECK(!strstr(e.msg, "W11")) failed
+caught        core wiring: outside change never noted   (make test TESTS=file_core): tests/test_file_core.c:135: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: an edit journalled with the state before it (review of PR 16, 7)   (make test TESTS=file_core): tests/test_file_core.c:91: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: the format not passed to the save   (make test TESTS=file_eol): tests/test_file_eol.c:129: CHECK(na == nb && !memcmp(a, b, na) && na == len[i] && !memcmp(a, data[i], na)) failed
+caught        core wiring: the journal's base without the format   (make test TESTS=file_eol): tests/test_file_eol.c:156: CHECK(!core_open(&e, path) && core_modified(e.buf) && e.buf->dos) failed
+caught        core wiring: :e keeps the old format   (make test TESTS=file_eol): tests/test_file_eol.c:191: CHECK(!core_edit_file(&e, NULL, 0) && e.buf->dos && strstr(e.msg, " [dos] 2L, 6B")) failed
+caught        core wiring: a buffer once warned (W11) never read again   (make test TESTS=file_core): tests/test_file_core.c:201: CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: a reload keeps the old identity, so a plain :w is refused   (make test TESTS=file_core): tests/test_file_core.c:139: CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0)) failed
+caught        core wiring: read at the event, a writer's O_TRUNC before its data   (make test TESTS=file_core): tests/test_file_core.c:175: CHECK(e.win->line == 1 && core_lines(&e) == 4) failed
+caught        core wiring: past 'undoreload' the reload keeps an undo step   (make test TESTS=file_core): tests/test_file_core.c:193: CHECK(core_lines(&e) == 10002) failed
+caught        core wiring: 'undoreload' drops the undo step at 10000 lines, not past them   (make test TESTS=file_core): tests/test_file_core.c:188: CHECK(core_lines(&e) == 10000) failed
