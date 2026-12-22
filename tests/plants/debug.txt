@@ -1323,7 +1323,7 @@ clr: the editor reads homeros-clr's messages without their lengths~flows FLOWS=t
 clr: the program's module never known (its breakpoints never made)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~&n, w) && ends(utf8(~&n, w) && !ends(utf8(
 clr: a quoted assembly not found (no PDB, no breakpoint)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~		int q = *w == '"';~		int q = 0;
 clr: Call Stack's module its full path, cut to 31 bytes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~strrchr(path, '/') ? strrchr(path, '/') + 1 : path);~path);
-clr: a run after a stop never continues the program (the Continue owed forgotten)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (owed) owed = 0, CALL(process~if (0) owed = 0, CALL(process
+clr: a run after a stop never continues the program (the Continue owed forgotten)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */~if (0) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
 ppdb: a local's scope taken to include its end offset~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~il < start || il - start >= len) continue;~il < start || il - start > len) continue;
 ppdb: the last scope's variables stop one short of the table's end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigvar) : p->nvar + 1;~p->bigvar) : p->nvar;
 clr: Locals shows a string without its quotes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~"\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");~"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "");
@@ -1345,3 +1345,5 @@ clr: Watch 1's [index] takes the element after~flows FLOWS=tests/flow_cs_debug.t
 clr: Watch 1's steps after the variable ignored~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	while (w.found && *s) {~	while (0 && w.found && *s) {
 clr: Watch 1 answers no rows~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			root(&q, t, watched(a, t));~			RELEASE(watched(a, t));
 clr: Watch 1's variable looked for takes the first in scope, whatever its name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (!q->found && !strcmp(name, q->want)) q->found = v;~else if (!q->found) q->found = v;
+
+clr: Shift+F5 does not terminate the program, which runs on to its end~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING;   /* Terminate */~state = RUNNING;   /* Terminate */

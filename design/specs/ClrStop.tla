@@ -34,10 +34,17 @@
    tells the editor and waits for its Go like a breakpoint's stop, and owes
    that stop one Continue (clr.c's owed), events queued meanwhile taken
    after it.
+   The editor's Stop Debugging (Shift+F5, SESSION_QUIT): the engine calls
+   ICorDebugProcess::Terminate, and Continue for the stop it owes (the
+   runtime dispatches ExitProcess only to a process that runs: its
+   documentation of Terminate); every event taken after is continued
+   without a word to the editor, until ExitProcess ends the engine.
    Broken variants that must fail: "cbcontinue" (the callback continues as
    well as the engine), "early" (the engine continues as it takes an event,
    then decides), "exitcontinue" (Continue after ExitProcess), "haltowes"
-   (the Go after a Break continues nothing). *)
+   (the Go after a Break continues nothing), "quitowes" (Terminate at a stop
+   without its Continue), "quitstops" (an event taken after Terminate waits
+   for a Go that never comes). *)
 EXTENDS Naturals, Sequences
 CONSTANTS MaxEv, Variant
 
@@ -54,12 +61,13 @@ VARIABLES pending,   \* events the runtime still holds back (dispatched by Conti
           conts,     \* Continue calls made
           exited,    \* ExitProcess dispatched
           made,      \* events the debuggee produced
-          halts      \* Breaks made (Stop calls)
-vars == <<pending, rcet, q, stop, eng, cur, disp, done, conts, exited, made, halts>>
+          halts,     \* Breaks made (Stop calls)
+          quit       \* Terminate called
+vars == <<pending, rcet, q, stop, eng, cur, disp, done, conts, exited, made, halts, quit>>
 
 Init == /\ pending = <<>> /\ rcet = "idle" /\ q = <<>> /\ stop = 0
         /\ eng = "wait" /\ cur = "none" /\ disp = <<>> /\ done = <<>>
-        /\ conts = 0 /\ exited = FALSE /\ made = 0 /\ halts = 0
+        /\ conts = 0 /\ exited = FALSE /\ made = 0 /\ halts = 0 /\ quit = FALSE
 
 \* ---- the debuggee and the runtime ----
 \* running, the debuggee raises one event, or two at once (two threads):
@@ -69,33 +77,33 @@ Raise == /\ stop = 0 /\ pending = <<>> /\ rcet = "idle" /\ ~exited /\ made < Max
               LET ev == IF k2 = "none" \/ k = "exit" THEN <<k>> ELSE <<k, k2>> IN
               /\ pending' = ev
               /\ made' = IF "exit" \in {ev[i] : i \in 1..Len(ev)} THEN MaxEv ELSE made + Len(ev)
-         /\ UNCHANGED <<rcet, q, stop, eng, cur, disp, done, conts, exited, halts>>
+         /\ UNCHANGED <<rcet, q, stop, eng, cur, disp, done, conts, exited, halts, quit>>
 \* the RCET dispatches the first held event while the process is stopped by
 \* nothing else (stop 0) or by the Continue that asked for it: stop + 2 (the holder)
 Dispatch == /\ rcet = "idle" /\ pending # <<>> /\ stop = 0
             /\ rcet' = "in" /\ stop' = 2
             /\ disp' = Append(disp, Head(pending)) /\ pending' = Tail(pending)
             /\ exited' = (exited \/ Head(pending) = "exit")
-            /\ UNCHANGED <<q, eng, cur, done, conts, made, halts>>
+            /\ UNCHANGED <<q, eng, cur, done, conts, made, halts, quit>>
 \* the callback: copy into the queue (engine woken), maybe Continue (cbcontinue), return
 Return == /\ rcet = "in"
           /\ q' = Append(q, disp[Len(disp)])
           /\ stop' = IF Variant = "cbcontinue" THEN stop - 2 ELSE stop - 1
           /\ conts' = IF Variant = "cbcontinue" THEN conts + 1 ELSE conts
           /\ rcet' = "idle"
-          /\ UNCHANGED <<pending, eng, cur, disp, done, exited, made, halts>>
+          /\ UNCHANGED <<pending, eng, cur, disp, done, exited, made, halts, quit>>
 Runtime == Raise \/ Dispatch \/ Return
 
 \* ---- the engine thread ----
 Take == /\ eng = "wait" /\ q # <<>>
         /\ cur' = Head(q) /\ q' = Tail(q) /\ done' = Append(done, Head(q))
-        /\ eng' = IF Head(q) = "bp" THEN "user" ELSE "decide"
+        /\ eng' = IF Head(q) = "bp" /\ (~quit \/ Variant = "quitstops") THEN "user" ELSE "decide"
         /\ IF Variant = "early" /\ Head(q) # "exit"
              THEN conts' = conts + 1 /\ stop' = (IF stop > 0 THEN stop - 1 ELSE stop)
              ELSE UNCHANGED <<stop, conts>>
-        /\ UNCHANGED <<pending, rcet, disp, exited, made, halts>>
-Go == /\ eng = "user" /\ eng' = "decide"     \* the editor's F5 (or a step) arrives
-      /\ UNCHANGED <<pending, rcet, q, stop, cur, disp, done, conts, exited, made, halts>>
+        /\ UNCHANGED <<pending, rcet, disp, exited, made, halts, quit>>
+Go == /\ eng = "user" /\ ~quit /\ eng' = "decide"     \* the editor's F5 (or a step) arrives
+      /\ UNCHANGED <<pending, rcet, q, stop, cur, disp, done, conts, exited, made, halts, quit>>
 Cont == /\ eng = "decide"
         /\ IF cur = "exit" /\ Variant # "exitcontinue"
              THEN eng' = "done" /\ UNCHANGED <<stop, conts>>
@@ -105,16 +113,25 @@ Cont == /\ eng = "decide"
                 /\ stop' = IF stop > 0 THEN stop - 1 ELSE stop
                 /\ eng' = IF cur = "exit" THEN "done" ELSE "wait"
         /\ cur' = "none"
-        /\ UNCHANGED <<pending, rcet, q, disp, done, exited, made, halts>>
+        /\ UNCHANGED <<pending, rcet, q, disp, done, exited, made, halts, quit>>
 \* the editor's Break while the engine waits on a running process (a Stop on an exited one fails: no stop)
-Halt == /\ eng = "wait" /\ ~exited /\ halts < 2
+Halt == /\ eng = "wait" /\ ~exited /\ ~quit /\ halts < 2
         /\ stop' = stop + 1 /\ halts' = halts + 1 /\ eng' = "user" /\ cur' = "halt"
-        /\ UNCHANGED <<pending, rcet, q, disp, done, conts, exited, made>>
+        /\ UNCHANGED <<pending, rcet, q, disp, done, conts, exited, made, quit>>
 \* the editor's Detach: only while stopped with nothing queued or held
-Detach == /\ eng = "user" /\ q = <<>> /\ pending = <<>> /\ rcet = "idle"
+Detach == /\ eng = "user" /\ ~quit /\ q = <<>> /\ pending = <<>> /\ rcet = "idle"
           /\ eng' = "done" /\ cur' = "none"
-          /\ UNCHANGED <<pending, rcet, q, stop, disp, done, conts, exited, made, halts>>
-Engine == Take \/ Go \/ Cont \/ Detach \/ Halt
+          /\ UNCHANGED <<pending, rcet, q, stop, disp, done, conts, exited, made, halts, quit>>
+\* the editor's Stop Debugging, while the process is there: it is ended (its ExitProcess comes after what is held);
+\* at a stop the engine owes, Continue
+Quit == /\ eng \in {"wait", "user"} /\ ~quit /\ ~exited
+        /\ quit' = TRUE /\ made' = MaxEv /\ pending' = Append(pending, "exit")
+        /\ IF eng = "user" /\ Variant # "quitowes"
+             THEN conts' = conts + 1 /\ stop' = stop - 1
+             ELSE UNCHANGED <<conts, stop>>
+        /\ eng' = "wait" /\ cur' = "none"
+        /\ UNCHANGED <<rcet, q, disp, done, exited, halts>>
+Engine == Take \/ Go \/ Cont \/ Detach \/ Halt \/ Quit
 
 Next == Runtime \/ Engine \/ (eng = "done" /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars /\ WF_vars(Dispatch \/ Return) /\ WF_vars(Take \/ Go \/ Cont)
@@ -129,5 +146,6 @@ RunsDrained == Runs => q = <<>> /\ eng = "wait" /\ Len(done) = Len(disp)
 Order       == done = SubSeq(disp, 1, Len(done))
 Handled     == <>[](rcet = "idle" /\ q = <<>> /\ Len(done) = Len(disp)) \/ <>(eng = "done")
 Ends        == [](exited => <>(eng = "done"))
+QuitEnds    == [](quit => <>(eng = "done"))
 Resumed     == eng = "wait" /\ q = <<>> /\ rcet = "idle" => stop = 0
 =============================================================================

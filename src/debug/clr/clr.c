@@ -723,7 +723,7 @@ int main(void)
 			}
 			RELEASE(m);
 			if (e.kind == BREAKPOINT || e.kind == STEP_COMPLETE || e.kind == EXCEPTION || e.kind == LOAD_MODULE) RELEASE(e.a);
-			if (stop.kind == TARGET_RUNNING) { CALL(process, 4, HR (*)(Obj *, int), 0); continue; }   /* Continue */
+			if (stop.kind == TARGET_RUNNING || (quit && stop.kind != TARGET_EXIT)) { CALL(process, 4, HR (*)(Obj *, int), 0); continue; }   /* Continue: no stop after Terminate */
 			state = stop.kind == TARGET_EXIT ? DONE : HELD, owed = state == HELD;
 			if (!quit) tell((SessionEvent){.stop = stop});
 			continue;
@@ -753,8 +753,9 @@ int main(void)
 			if (!CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) state = HELD, owed = 1, tell((SessionEvent){.stop = {.kind = TARGET_HALT, .thread = step_thread}});
 		} else if (cmd.c.kind == SESSION_ASK) answer(n, state == HELD);
 		else if (cmd.c.kind == SESSION_QUIT) {
-			quit = 1;   /* Terminate, from any state the process is in: its ExitProcess comes (DONE), the events before it continued */
-			if (state == HELD || state == RUNNING) CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING, owed = 0;
+			quit = 1;   /* Terminate, from any state the process is in: its ExitProcess comes (DONE), the events before it continued (ClrStop.tla, Quit) */
+			if (state == HELD || state == RUNNING) CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING;   /* Terminate */
+			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* its ExitProcess comes to a process that runs */
 		}
 	}
 	if (cordb) CALL0(cordb, 4);   /* Terminate */
