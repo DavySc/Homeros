@@ -1,0 +1,5 @@
+rv1 table icon in no colour~x~~src/sql/sql.c~FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN~FACE_MODULE, FACE_NONE, FACE_CONSTANT_BUILTIN
+rv2 every icon in the database's colour~x~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), f[3]);
+rv3 guard gone (dead?)~x~~src/sql/sql.c~	if (!p || !*p) return 0;¶~
+rv4 folder tracked before the shut skip~x~~src/sql/sql.c~		if (x->depth > shut) continue;¶~		if (strchr("TVPF", x->kind)) folder = x->kind;¶		if (x->depth > shut) continue;¶
+rv5 function icon as procedure's~x~~src/sql/sql.c~"\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",~"\xf3\xb0\xaf\x82 ", "\xf3\xb0\xaf\x82 ",

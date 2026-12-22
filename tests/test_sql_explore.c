@@ -37,16 +37,31 @@
 #include "keys.h"
 #include "loop.h"
 #include "sql.h"
+#include "tools.h"
 #include "text.h"
 #include "../src/sql/db.h"
 
 static Editor e;
 static Buf *xb;   /* the explorer's buffer */
 
+/* s's first n bytes with each node's icon and its blank left out (the
+   icons have cases of their own), at[k] where its k-th byte was */
+static size_t at[1 << 20];
+static char *bare(char *s, size_t n)
+{
+	size_t k = 0;
+	for (size_t i = 0; i < n; i++) {
+		size_t g = (unsigned char)s[i] == 0xee ? 3 : (unsigned char)s[i] == 0xf3 ? 4 : 0;   /* a private-use glyph */
+		if (g && i + g < n && s[i + g] == ' ') { i += g; continue; }
+		at[k] = i, s[k++] = s[i];
+	}
+	return s[k] = 0, s;
+}
+
 static const char *tree(void)   /* the explorer's text */
 {
 	static char t[1 << 20];
-	return t[text_read(xb->text, 0, t, sizeof t - 1)] = 0, t;
+	return bare(t, text_read(xb->text, 0, t, sizeof t - 1));
 }
 
 /* runs the loop until the tree holds s (and no "loading"), as the editor
@@ -63,7 +78,7 @@ static int onin(const char *a, const char *s)
 {
 	const char *t = tree(), *m = strstr(t, a);
 	if (!m || !(m = strstr(m, s))) { fprintf(stderr, "tree:\n%s\nnot in it: %s after %s\n", t, s, a); return 0; }
-	core_goto(&e, text_line_of(xb->text, (size_t)(m - t)), 0);
+	core_goto(&e, text_line_of(xb->text, at[m - t]), 0);
 	return 1;
 }
 static int on(const char *s) { return onin("", s); }
@@ -100,7 +115,7 @@ static int face(const char *s)   /* the face of the tree's first s */
 	unsigned char f[1];
 	const char *t = tree(), *m = strstr(t, s);
 	if (!m) return -1;
-	xb->faces(xb, (size_t)(m - t), (size_t)(m - t) + 1, f);
+	xb->faces(xb, at[m - t], at[m - t] + 1, f);
 	return f[0];
 }
 
@@ -111,8 +126,7 @@ static const char *cursor(void)   /* the cursor's line */
 	static char l[256];
 	size_t a = text_line_start(xb->text, e.win->line), z = text_line_start(xb->text, e.win->line + 1);
 	if (z > a + sizeof l - 1) z = a + sizeof l - 1;
-	l[text_read(xb->text, a, l, z - a)] = 0;
-	return l;
+	return bare(l, text_read(xb->text, a, l, z - a));
 }
 
 static void put(const char *path, const char *s)
@@ -150,6 +164,75 @@ static void aside(const char *s)
 	db_close(&d);
 }
 
+/* the windows a key changed: those not there before, or showing
+   another buffer (old, ob: each window then, its buffer) */
+static Win *old[64];
+static Buf *ob[64];
+static int no;
+static int changed(const Win *w)
+{
+	for (int j = 0; j < no; j++) if (old[j] == w && ob[j] == w->buf) return 0;
+	return 1;
+}
+
+/* the loop run until the changed windows hold until (all: each of them;
+   else any): their texts into t, each with its connection after an @;
+   their count */
+static int gather(const char *until, int all, char *t, size_t cap)
+{
+	int n = 0, done = 0;
+	for (int i = 0; i < 3000 && !done; i++) {
+		loop_once(10), *t = 0, n = 0, done = all;
+		for (Win *w = e.wins; w; w = w->next) {
+			if (!changed(w)) continue;
+			size_t l = strlen(t);
+			const char *c = sql_status(&e, w->buf);
+			t[l + text_read(w->buf->text, 0, t + l, cap - l - 1)] = 0;
+			n++, done = all ? done && strstr(t + l, until) : done || strstr(t + l, until);
+			if (c) snprintf(t + strlen(t), cap - strlen(t), "@%s\n", c);
+		}
+	}
+	return n;
+}
+
+/* key k pressed in the explorer ('g': gd; 'G': gd, then back to the
+   explorer before its answer; 's': s, then the menu's item pick), the
+   windows it changed gathered (gather) into t; back: then F5 in the
+   first with a connection, its results gathered too.  Then each
+   disconnected, closed or given its buffer back, and its buffer gone.
+   The windows it changed, -1 not taken */
+static const char *pick;
+static int acted(int k, const char *until, int all, int back, char *t, size_t cap)
+{
+	no = 0;
+	for (Win *w = e.wins; w && no < 64; w = w->next) ob[no] = w->buf, old[no++] = w;
+	if ((k == 'g' || k == 'G' ? sql_def(&e) : key(k)) != 1 || e.ks.visual || (k == 'G' && !to(e.wins))) return -1;
+	for (const char *p = k == 's' ? pick : ""; *p; p++) tools_key(&e, (unsigned char)*p);
+	if (k == 's' && !tools_key(&e, KEY_ENTER)) return -1;
+	if ((k == 'g' || k == 's') && sql_status(&e, e.buf)) typed("ggA x\x1b" "xx");   /* keys before the answer, in the name it holds */
+	int n = gather(until, all, t, cap);
+	Win *q = e.wins;
+	while (q && !(changed(q) && sql_status(&e, q->buf))) q = q->next;
+	if (q && to(q)) typed("ggA x\x1b" "xxddu");   /* ordinary keys there (a line without its break once aborted them) */
+	if (back && (!q || !to(q) || key(KEY_F5) != 1 || (n = gather("Completion time", 0, t, cap), !strstr(t, "Completion time")))) return -1;
+	if (k == KEY_F5) CHECK(!sql_disconnect(&e));   /* the comparison's sessions, the query's */
+	for (int again = 1; again; ) {
+		again = 0;
+		for (Win *w = e.wins; w && !again; w = w->next) {
+			int j = 0, nr = w->buf->nr;
+			while (j < no && old[j] != w) j++;
+			if (!changed(w)) continue;
+			CHECK(to(w) && (!sql_status(&e, e.buf) || !sql_disconnect(&e) || 1) && (j < no ? !core_buf_goto(&e, ob[j]->nr) : !core_close(&e, 0)) && (core_buf_shown(&e, nr) || !core_buf_delete(&e, nr, 1)));
+			again = 1;
+		}
+	}
+	return n;
+}
+
+/* F5 on a selection in the explorer: the windows it opened, each with
+   its run ended, and their texts in t */
+static int compare(char *t, size_t cap) { return acted(KEY_F5, "Completion time", 1, 0, t, cap); }
+
 static Grid g;
 static void draw(void) { core_draw(&e, NULL, &g); }   /* a frame, as main.c draws it */
 
@@ -186,16 +269,16 @@ int main(void)
 	CHECK(!core_open(&e, "a.sql"));
 	/* the objects: a database whose name needs brackets, each kind once; a
 	   Postgres schema whose name needs quotes */
-	run("ms.sql", "ms", "if db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (a int)\ngo\n"
+	run("ms.sql", "ms", "if db_id('zbig') is not null drop database zbig\ngo\nif db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (id int identity, a int, c as a + 1)\ngo\n"
 		"create view dbo.v1 as select a from dbo.t1\ngo\ncreate procedure dbo.p1 as select 1\ngo\ncreate function dbo.f1() returns int as begin return 1 end\ngo\n"
 		"create schema [s]]x]\ngo\ncreate table [s]]x].t2 (a int)\ngo\nif db_id('z]x') is not null drop database [z]]x]\ngo\ncreate database [z]]x]\ngo\nuse [z]]x]\ngo\ncreate table dbo.tq (a int)\ngo\nuse master\ngo\n"
 		"if db_id('System databases') is null create database [System databases]\ngo\nif db_id('zoff') is not null begin alter database zoff set online; drop database zoff end\ngo\ncreate database zoff\ngo\nalter database zoff set offline\n");
-	run("pg.sql", "pg", "drop schema if exists \"h'x\" cascade;\ncreate schema \"h'x\";\ncreate table \"h'x\".t1 (a int);\ncreate table \"h'x\".t2 (a int);\ncreate view \"h'x\".v1 as select 1 as a;\n"
+	run("pg.sql", "pg", "drop schema if exists \"h'x\" cascade;\ncreate schema \"h'x\";\ncreate table \"h'x\".t1 (id int generated always as identity, a int, g int generated always as (a + 1) stored);\ncreate table \"h'x\".t2 (a int);\ncreate view \"h'x\".v1 as select 1 as a;\n"
 		"create function \"h'x\".f1() returns int language sql as 'select 1';\ncreate procedure \"h'x\".p1() language sql as 'select 1';\n"
 		"drop schema if exists \"n\nl\" cascade;\ncreate schema \"n\nl\";\ncreate table \"n\nl\".t9 (a int);\n");
 	run("pgd.sql", "pg", "drop database if exists zexp2\n");   /* a database of its own: a connection reads it */
 	run("pgc.sql", "pg", "create database zexp2\n");
-	run("pgs.sql", "pg/zexp2", "create schema hx2;\n");
+	run("pgs.sql", "pg/zexp2", "create schema hx2;\ncreate function hx2.g(x int) returns int language sql as 'select 1';\ncreate function hx2.g(inout y text) returns text language sql as 'select y';\ncreate procedure hx2.q(a int, inout b text) language sql as 'select ''x''';\n");
 	CHECK(!core_edit_file(&e, "a.sql", 0));
 	Win *query = e.win;
 
@@ -301,6 +384,142 @@ int main(void)
 	/* a name with a line break: a blank in its place, each node on its own line */
 	CHECK(on("\n      \xe2\x96\xb8 n l\n") && down() && key('l') == 1 && seen("\xe2\x96\xbe n l\n        \xe2\x96\xb8 Tables (1)\n") && down() && key('l') == 1 && seen("Tables (1)\n            t9\n          Views (0)\n"));
 
+	/* each node's icon: the server's product, a folder shut or open, the
+	   system databases', a database, a schema and each kind of object */
+	CHECK(onin("red ", "Views (1)") && key('l') == 1 && seen("dbo.v1"));
+	char raw[1 << 14];
+	raw[text_read(xb->text, 0, raw, sizeof raw - 1)] = 0;
+	CHECK(strstr(raw, "\xee\x9c\x86 red ") && strstr(raw, "\xee\x9d\xae pg ") && strstr(raw, "\xe2\x96\xbe \xf3\xb0\x9d\xb0 Databases") && strstr(raw, "\xe2\x96\xb8 \xf3\xb0\x89\x8b Procedures (1)")
+		&& strstr(raw, "\xf3\xb1\x81\xbf System databases") && strstr(raw, "\xf3\xb0\x86\xbc zexp\n") && strstr(raw, "\xf3\xb0\x99\x85 h'x\n") && strstr(raw, "\xf3\xb0\x93\xab t1\n")
+		&& strstr(raw, "\xf3\xb1\x82\x94 dbo.v1\n") && strstr(raw, "\xf3\xb0\xaf\x82 p1\n") && strstr(raw, "\xf3\xb0\xa1\xb1 f1\n"));
+	/* each in the colour of its kind */
+	static const struct { const char *g; int face; } ic[] = {
+		{ "\xee\x9c\x86 red", FACE_FUNCTION }, { "\xee\x9d\xae pg", FACE_FUNCTION }, { "\xf3\xb0\x9d\xb0 Databases", FACE_TYPE }, { "\xf3\xb0\x89\x8b Procedures", FACE_TYPE },
+		{ "\xf3\xb1\x81\xbf System", FACE_TYPE }, { "\xf3\xb0\x86\xbc zexp", FACE_CONSTANT }, { "\xf3\xb0\x99\x85 h'x", FACE_MODULE }, { "\xf3\xb0\x93\xab t1", FACE_STRING },
+		{ "\xf3\xb1\x82\x94 dbo.v1", FACE_CONSTANT_BUILTIN }, { "\xf3\xb0\xaf\x82 p1", FACE_KEYWORD }, { "\xf3\xb0\xa1\xb1 f1", FACE_FUNCTION },
+	};
+	for (size_t k = 0; k < sizeof ic / sizeof *ic; k++) {
+		unsigned char fc[1];
+		size_t o = (size_t)(strstr(raw, ic[k].g) - raw);
+		xb->faces(xb, o, o + 1, fc);
+		if (fc[0] != ic[k].face) fprintf(stderr, "icon %zu: face %d, want %d\n", k, fc[0], ic[k].face);
+		CHECK(fc[0] == ic[k].face);
+	}
+
+	/* an object's keys (the SQL plan's PR 3), each in a query buffer of
+	   its own on its database (SQLQuery1 to 19: a name stays taken once
+	   its buffer is gone, as SSMS counts on): Enter on a table or view runs its first
+	   1000 rows, K describes it, gd opens a definition to edit in place
+	   of its name (SSMS's Select Top 1000 Rows, sp_help, Modify) */
+	CHECK(onin("red ", "dbo.v1") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT TOP (1000) * FROM [dbo].[v1];\n@red/zexp \xe2\x9c\x93\n") && strstr(f, "a\n") && !strstr(f, "Msg "));
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "[dbo].[v1]\n@red/zexp \xe2\x9c\x93\n") && strstr(f, "view") && !strstr(f, "Msg "));
+	CHECK(to(e.wins) && onin("red ", "    \xe2\x96\xbe zexp") && onin("zexp", "Procedures (1)") && key('l') == 1 && seen("dbo.p1"));
+	CHECK(onin("red ", "dbo.p1") && acted('g', "GO\n", 0, 1, f, sizeof f) == 2 && !strncmp(f, "USE [zexp]\nGO\ncreate OR ALTER procedure dbo.p1 as select 1\n@red/zexp \xe2\x9c\x93\n", 66) && !strstr(e.msg, "there") && !strstr(f, "Msg "));   /* and runs back */
+	CHECK(to(e.wins) && onin("red ", "dbo.p1") && key(KEY_ENTER) == 1 && e.buf == xb && strstr(cursor(), "dbo.p1"));   /* a procedure has no rows */
+	CHECK(to(e.wins) && on("Production") && key('K') == 1 && e.buf == xb && strstr(e.msg, "K describes a table"));
+	CHECK(onin("red ", "Procedures (1)") && key(KEY_ENTER) == 1 && e.buf == xb && seen("\xe2\x96\xb8 Procedures (1)\n") && key('l') == 1);   /* Enter elsewhere: the tree's own */
+	/* s: SSMS's Script As, the object's scripts in a menu, each built by
+	   the server in a query buffer of its own; those that can run, run */
+	CHECK(to(e.wins) && on("Production") && key('s') == 1 && e.buf == xb && strstr(e.msg, "s scripts a table"));
+	CHECK(onin("    \xe2\x96\xbe zexp", "Tables (") && key('l') == 1 && seen("dbo.t1\n"));
+	pick = "SELECT";
+	CHECK(onin("red ", "dbo.t1\n") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "USE [zexp]\nGO\nSELECT [id], [a], [c]\n  FROM [dbo].[t1];\n@red/zexp") && strstr(f, "(0 rows)") && !strstr(f, "Msg "));
+	pick = "INSERT";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nINSERT INTO [dbo].[t1] ([a])\nVALUES (<a, int,>);\n@red/zexp"));
+	pick = "UPDATE";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nUPDATE [dbo].[t1]\n   SET [a] = <a, int,>\n WHERE <Search Conditions,,>;\n"));
+	pick = "DELETE";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDELETE FROM [dbo].[t1]\n      WHERE <Search Conditions,,>;\n"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDROP TABLE [dbo].[t1];\n"));
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nDROP VIEW [dbo].[v1];\n"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("red ", "dbo.p1") && acted('s', "EXECUTE", 0, 1, f, sizeof f) == 2 && strstr(f, "GO\nEXECUTE [dbo].[p1];\n") && strstr(f, "(1 row)") && !strstr(f, "Msg "));
+	pick = "CREATE";
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "GO\n", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\ncreate OR ALTER view dbo.v1 as select a from dbo.t1"));   /* gd's */
+	pick = "SELECT";
+	CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "FROM", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\nSELECT [a]\n  FROM [dbo].[v1];\n"));
+	/* a file of the name there: opened, not replaced, as gd's */
+	Buf *qb = query->buf;
+	put("dbo.v1.sql", "-- mine\n");
+	int vb = 0;
+	CHECK(to(query) && to(e.wins) && onin("red ", "dbo.v1") && sql_def(&e) == 1 && strstr(e.msg, "sql: ./dbo.v1.sql is there already") && e.win == query && strstr(e.buf->path, "dbo.v1.sql") && (vb = e.buf->nr) && !core_buf_goto(&e, qb->nr) && !core_buf_delete(&e, vb, 1) && !unlink("dbo.v1.sql"));   /* deleted first: Windows keeps a watched file open */
+	/* no answer (the procedure gone meanwhile): the buffer that waited
+	   goes with it, so the next gd opens one anew */
+	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
+	Buf *pb = NULL;
+	CHECK(to(e.wins) && onin("red ", "dbo.p1") && sql_def(&e) == 1 && (pb = e.buf) != xb);
+	for (int i = 0; i < 3000 && !strstr(e.msg, "no definition"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "no definition of [dbo].[p1] on red/zexp") && !core_buf_find(&e, pb->nr) && query->buf == qb && e.win == query);   /* the query window shows its query again */
+	aside("exec zexp.sys.sp_executesql N'create procedure dbo.p1 as select 1'");
+	CHECK(to(e.wins) && onin("red ", "dbo.p1") && acted('g', "GO\n", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\ncreate OR ALTER procedure dbo.p1 as select 1\n"));
+	/* Postgres's: the name quoted as it quotes it, a function by its arguments */
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".t1 LIMIT 1000;\n@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
+	CHECK(to(e.wins) && onin("h'x", "t1") && sql_def(&e) == 1 && e.buf == xb && strstr(e.msg, "gd opens a view's, procedure's or function's definition"));   /* a table has none to edit */
+	CHECK(onin("h'x", "f1") && acted('g', "CREATE OR REPLACE FUNCTION", 0, 1, f, sizeof f) == 2 && strstr(f, "SELECT set_config('search_path', ") && strstr(f, "CREATE OR REPLACE FUNCTION \"h'x\".f1()") && strstr(f, "@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
+	/* an overloaded one by its arguments; the answer into its own buffer,
+	   though the cursor went back to the tree */
+	CHECK(to(e.wins) && onin("pg ", " zexp2") && key('l') == 1 && seen("hx2\n") && onin("zexp2", "hx2") && key('l') == 1 && seen("Functions (2)") && onin("hx2", "Functions (2)") && key('l') == 1 && seen("Functions (2)\n            g\n            g\n"));
+	CHECK(onin("hx2", "  g\n") && acted('G', "CREATE OR REPLACE FUNCTION", 0, 0, f, sizeof f) == 1 && strstr(f, "CREATE OR REPLACE FUNCTION hx2.g(") && strstr(f, "@pg/zexp2 \xe2\x9c\x93\n"));
+	CHECK(to(e.wins) && onin("h'x", "f1") && key('K') == 1 && e.buf == xb && strstr(e.msg, "K describes PostgreSQL's tables and views"));
+	int nw = 0, nw2 = 0;
+	for (Win *w = e.wins; w; w = w->next) nw++;
+	CHECK(key('s') == 1 && (pick = "EXECUTE", 1));
+	for (const char *p = pick; *p; p++) tools_key(&e, (unsigned char)*p);
+	tools_key(&e, KEY_ENTER), tools_key(&e, KEY_ESC), tools_key(&e, KEY_ESC);
+	for (Win *w = e.wins; w; w = w->next) nw2++;
+	CHECK(nw2 == nw && e.buf == xb && strstr(cursor(), "f1"));   /* a function's menu: no EXECUTE */
+	pick = "SELECT";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nSELECT id, a, g\n  FROM \"h'x\".t1;\n@pg/postgres") && strstr(f, "(0 rows)") && !strstr(f, "ERROR"));
+	pick = "INSERT";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nINSERT INTO \"h'x\".t1 (a)\nVALUES (<a, integer,>);\n"));
+	pick = "UPDATE";
+	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nUPDATE \"h'x\".t1\n   SET a = <a, integer,>\n WHERE <Search Conditions,,>;\n"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("h'x", "f1") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP FUNCTION \"h'x\".f1();\n"));
+	CHECK(to(e.wins) && onin("hx2", "  g\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP FUNCTION hx2.g(") && strstr(f, "@pg/zexp2"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("h'x", "p1") && acted('s', "CALL", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nCALL \"h'x\".p1();\n") && !strstr(f, "ERROR"));
+	/* arguments with names and modes: found by their types, each one's place in CALL */
+	CHECK(to(e.wins) && onin("hx2", "Procedures (1)") && key('l') == 1 && seen("            q\n"));
+	CHECK(onin("hx2", "  q\n") && acted('s', "CALL", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nCALL hx2.q(NULL, NULL);\n") && !strstr(f, "ERROR"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("hx2", "  q\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "false);\nDROP PROCEDURE hx2.q(integer, text);\n"));
+	CHECK(to(e.wins) && onin("hx2", "  q\n") && acted('g', "CREATE OR REPLACE PROCEDURE", 0, 1, f, sizeof f) == 2 && strstr(f, "CREATE OR REPLACE PROCEDURE hx2.q(IN a integer, INOUT b text)") && !strstr(f, "ERROR"));
+	CHECK(to(query) && to(e.wins));   /* F8 came from the query (the last run may end elsewhere: Windows) */
+
+	/* Ctrl-N: SSMS's New Query, SQLQueryN.sql in the window F8 came from, on
+	   the server under the cursor and the database it is in */
+	CHECK(onin("red ", "    \xe2\x96\xbe zexp") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery20.sql") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	typed("iselect db_name() as d\x1b");
+	CHECK((*f = 0, key(KEY_F5) == 1));   /* no earlier run's text */
+	for (int i = 0; i < 3000 && !strstr(f, "Completion time"); i++) {
+		loop_once(10), *f = 0;
+		for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) f[text_read(w->buf->text, 0, f, sizeof f - 1)] = 0;
+	}
+	CHECK(strstr(f, "1 \xe2\x94\x82 zexp\n") != NULL);
+	CHECK(!sql_disconnect(&e));   /* zexp is dropped at the end */
+	CHECK(to(e.wins) && onin("pg ", "h'x") && key(14) == 1 && e.win == query && strstr(e.buf->path, "SQLQuery21.sql") && !strcmp(sql_status(&e, e.buf), "pg/postgres"));
+	CHECK(to(e.wins) && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery22.sql") && !strcmp(sql_status(&e, e.buf), "pg"));
+	CHECK(to(e.wins) && on("Production") && key(14) == 1 && e.buf == xb && strstr(e.msg, "New Query opens on a server"));
+	/* F8 from results: the query beside them, the results still shown */
+	Win *rw = NULL;
+	for (Win *w = e.wins; w; w = w->next) if (w->buf->nonumber && w->buf != xb) rw = w;
+	Buf *rb = rw ? rw->buf : NULL;
+	CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) == 1 && strstr(e.buf->path, "SQLQuery23.sql") && core_buf_shown(&e, rb->nr) && rw->buf == rb);
+	/* the results below the explorer again, as main.c's first F5s leave
+	   them: closing the explorer then lands there, unless F8 goes back */
+	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
+
+	/* F5 on a selection: the query of the window F8 came from compared on
+	   the servers and databases selected, each once; a heading names none */
+	CHECK(to(query) && (typed("iselect db_name() as d\x1b"), to(e.wins)) && onin("red ", "    \xe2\x96\xbe z]x") && (typed("V"), onin("red ", "    \xe2\x96\xbe zexp")));
+	CHECK(compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 z]x\n") && strstr(f, "1 \xe2\x94\x82 zexp\n"));   /* one window a database */
+	/* a server's own line: the server, on its own database */
+	CHECK(to(e.wins) && on("ms ") && (typed("V"), on("\xe2\x96\xbe red ")) && compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 master\n") && strstr(strstr(f, "1 \xe2\x94\x82 master\n") + 1, "1 \xe2\x94\x82 master\n"));
+	CHECK(to(e.wins) && on("Production") && (typed("Vj"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));
+	CHECK(on("nopw ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));   /* the line after the selection not in it */
+
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
@@ -352,6 +571,24 @@ int main(void)
 	put("homeros/sql", f);
 	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
+	CHECK(on("red ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "there is none") && e.buf == xb);   /* no window F8 came from */
+	/* Ctrl-N with the explorer alone: the query in a window beside it; a
+	   name taken by a file on disk is passed over */
+	put("SQLQuery24.sql", "");
+	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery25.sql"));
+	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb && !core_only(&e));
+	/* gd with no answer, the explorer alone: the window opened for it
+	   closes (it does not show the explorer twice) */
+	CHECK(onin("    \xe2\x96\xbe zexp", "Procedures (") && key('l') == 1 && seen("dbo.p1") && onin("zexp", "dbo.p1"));
+	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
+	CHECK(sql_def(&e) == 1 && e.wins->next && e.buf != xb);
+	for (int i = 0; i < 3000 && !strstr(e.msg, "no definition"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "no definition of [dbo].[p1]") && !e.wins->next && e.buf == xb);
+	/* the explorer in two windows: the keys take the current one's line */
+	CHECK(!core_split(&e, 1, 0) && !core_win_goto(&e, 'w', 2) && (e.wins->next && e.wins->buf == xb && e.buf == xb && e.win != e.wins) && onin("zexp", "dbo.t1\n") && e.wins->line != e.win->line);
+	CHECK(acted('K', "Completion time", 0, 0, f, sizeof f) >= 1 && strstr(f, "[dbo].[t1]\n@red/zexp"));
+	CHECK(!core_win_goto(&e, 'w', 2) && e.buf == xb && key(14) == 1 && strstr(e.buf->path, "SQLQuery") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	CHECK(!core_buf_delete(&e, 0, 1) && (core_only(&e), e.buf == xb));   /* New Query dials at F5 */
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */
 	put("homeros/sql", all);
@@ -362,12 +599,39 @@ int main(void)
 	   procedures and functions in one; a name that needs quotes */
 	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\n", ora);
 	put("homeros/sql", f);
-	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key);\ncreate table \"h'x\".\"t 2\" (a number);\n"
-		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1 is begin null; end;\n/\ncreate function \"h'x\".f1 return number is begin return 1; end;\n/\n");
+	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date);\ncreate table \"h'x\".\"t 2\" (a number);\n"
+		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
 	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
 	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (2)\n"));
 	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(2)\n          F1\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
+	/* its objects: Enter, K, gd and s, the statements run as they come */
+	CHECK(onin("h'x\n", "Views") && key('l') == 1 && seen("V1"));
+	CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".\"T1\" FETCH FIRST 1000 ROWS ONLY;\n@ora \xe2\x9c\x93\n") && !strstr(f, "ORA-"));
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "\"h'x\".\"T1\"\n@ora \xe2\x9c\x93\n") && strstr(f, "TABLE") && !strstr(f, "ORA-"));
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "CREATE TABLE \"h'x\".\"T1\"") && !strstr(f, "ORA-"));
+	CHECK(to(e.wins) && onin("h'x\n", "V1\n") && acted('g', "VIEW", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "VIEW \"h'x\".\"V1\"") && !strstr(f, "ORA-"));
+	pick = "SELECT";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "SELECT \"A\", \"ID\", \"V\", \"d e\"\n  FROM \"h'x\".\"T1\";\n@ora") && strstr(f, "(0 rows)") && !strstr(f, "ORA-"));
+	pick = "INSERT";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nINSERT INTO \"h'x\".\"T1\" (\"A\", \"d e\")\nVALUES (<A, NUMBER,>, <d e, DATE,>);\n") && !strstr(f, "ORA-"));
+	pick = "UPDATE";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nUPDATE \"h'x\".\"T1\"\n   SET \"A\" = <A, NUMBER,>, \"d e\" = <d e, DATE,>\n WHERE <Search Conditions,,>;\n") && !strstr(f, "ORA-"));
+	pick = "DELETE";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nDELETE FROM \"h'x\".\"T1\"\n      WHERE <Search Conditions,,>;\n") && !strstr(f, "ORA-"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nDROP TABLE \"h'x\".\"T1\";\n") && !strstr(f, "ORA-"));
+	pick = "CREATE";
+	CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "CREATE TABLE", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "CREATE TABLE \"h'x\".\"T1\"") && !strstr(f, "ORA-"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("h'x\n", "V1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nDROP VIEW \"h'x\".\"V1\";\n") && !strstr(f, "ORA-"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nDROP PACKAGE \"h'x\".\"K1\";\n") && !strstr(f, "ORA-"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nBEGIN\n  \"h'x\".\"P1\"(\"A\" => NULL, \"B\" => <B, VARCHAR2,>);\nEND;\n/\n") && !strstr(f, "ORA-"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nSELECT \"h'x\".\"F1\"(\"X\" => NULL) FROM dual;\n") && strstr(f, "(1 row)") && !strstr(f, "ORA-"));
+	CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('g', "PACKAGE", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "PACKAGE \"h'x\".\"K1\"") && !strstr(f, "ORA-"));
 	run("oraend.sql", "ora", "drop user \"h'x\" cascade;\n");
 	grid_free(&g);
 	core_free(&e);

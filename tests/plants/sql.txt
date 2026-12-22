@@ -511,7 +511,7 @@ sql: gd leaves CREATE as it is (test_sql_editor)~test TESTS=sql_editor~~src/sql/
 sql: gd reads a comment as the first word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while ((*e = tsql_token(r, p, k)) > p && (*k == TQ_SPACE || *k == TQ_COMMENT)) p = *e;~while ((*e = tsql_token(r, p, k)) > p && *k == TQ_SPACE) p = *e;
 sql: gd's buffer on the folder's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (ns) ns->spec = s->spec;~if (0) ns->spec = s->spec;
 sql: gd in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!is_sql(b)) return 0;¶	Sess *s = sess(b->nr, 1);~	Sess *s = sess(b->nr, 1);
-sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { if (0) opendef(s); *s->defn = 0; return; }
+sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { if (0) opendef(s); *s->defn = 0, s->into = 0; return; }
 sql: gd takes the names' line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(h || !(h = p))) d = p~(h || (h = p))) d = p
 sql: gd replaces a file there (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = core_buf_path(E, path) || (stat(path, &st), 0);
 sql: gd makes CREATE OR REPLACE CREATE OR ALTER OR REPLACE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~&& !(k2 == TQ_WORD && g - f == 2~&& !(0 && k2 == TQ_WORD && g - f == 2
@@ -520,13 +520,13 @@ sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor)~test
 sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: "USE %s\nGO\n", d)~: "-- %s\nGO\n", d)
 sql: gd's PostgreSQL buffer without the search path (review 258 pass 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : s->spec.ora~"-- %s;\n" : s->spec.ora
 sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : s->spec.ora~strncmp(v, "CREATE OR REPLACE VIEW", 22) ? "-- %s\n" : "SELECT set_config('search_path', %s, false);\n" : s->spec.ora
-sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~select quote_literal(current_setting('search_path')) as b,~select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b,
+sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~#define PGB "select quote_literal(current_setting('search_path')) as b, "~#define PGB "select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b, "
 sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' || quote_ident(c.relname) ||~|| quote_ident(c.relname) ||
 sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;¶	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : ms;~	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : ms;¶	if (idle(s, b)) return -1;¶	int oom = 0;¶	char c;¶	if (s->spec.db2) return core_msg(E, "sql: K and gd come with Db2 for i's catalog (not yet)"), 0;
-sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->k = 1; return; }
+sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0, s->k = 1; return; }
 sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
 sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
-sql: gd takes a materialized view for a view (rv4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d";~)) as d";
+sql: gd takes a materialized view for a view (rv4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d",~)) as d",
 sql: gd leaves an upper-case CREATE as it is (rv9) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + p, "create", 6)~!strncmp(v + p, "create", 6)
 sql: gd's SQL Server name not a Unicode string (rv20) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~object_definition(object_id(N'\1')) as d~object_definition(object_id('\1')) as d
 sql: gd drops a lone CR (rv23) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n || v[i + 1] != '\n') v[k++] = v[i];~if (v[i] != '\r' || i + 1 == n) v[k++] = v[i];
@@ -661,3 +661,88 @@ sql: Db2 for i's bytes that are no UTF-8 reach the layout as marks (test_sql_db2
 sql: a negative Db2 for i DECIMAL without its sign (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (neg && !zero && str_add(o, "-", 1)) return -1;~if (neg && zero && str_add(o, "-", 1)) return -1;
 sql: a Db2 for i DOUBLE keeps its trailing zeros (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~	while (z[-1] == '0') z--;~
 sql: Db2 for i's CCSID 273 read by another table (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ccsid == 273 ? ccsid273 :~ccsid == 273 ? ccsid37 :
+sql: explorer icons gone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_COMMENT) || xicon(i, folder)~FACE_COMMENT) || (0 && xicon(i, folder))
+sql: explorer icon PostgreSQL's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~j == 0 && X[i].pg ?~j == 0 && 0 ?
+sql: explorer icon open folder as shut (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~j == 1 && X[i].open ?~j == 1 && 0 ?
+sql: explorer icon an object's kind from the wrong folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (strchr("TVPF", x->kind)) folder = x->kind;~		if (strchr("TVPF", x->kind)) folder = 'T';
+sql: explorer icon a folder as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~strchr("TVPF", X[i].kind) ? 'D' : X[i].kind~strchr("TVPF", X[i].kind) ? 'd' : X[i].kind
+sql: explorer icon in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_NONE + 0 * f[j]);
+sql: explorer icon the system databases' as a folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~static const char k[] = "sDYdctvpf";~static const char k[] = "sDDdctvpf";
+sql: explorer icon a table's in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_MODULE, FACE_STRING,~FACE_MODULE, FACE_NONE,
+sql: explorer icons all in a database's colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_CONSTANT + 0 * f[j]);
+sql: explorer F5 on a selection not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual)~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && !e->ks.visual)
+sql: explorer compare keeps Visual mode (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	core_visual(e, &a, &z);¶	keys_feed(e, KEY_ESC, 0);~	core_visual(e, &a, &z);
+sql: explorer compare leaves out the last line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~l <= lz && l < nxl; l++)~l < lz && l < nxl; l++)
+sql: explorer compare names a database twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (v.n - last == n && !memcmp~if (0 && v.n - last == n && !memcmp
+sql: explorer compare runs in the explorer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	else if (core_win_goto(e, 'p', 1)) core_msg~	else if (0) core_msg
+sql: explorer compare on a heading names nothing right (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~int n = s < 0 ? -1 : snprintf~if (s < 0) s = 0;¶	int n = snprintf
+sql: (review 284 rv1) explorer compare skips a server's own lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (w < 0) continue;~		if (w < 0 || !strchr(nm, '/')) continue;
+sql: (review 284 rv2) explorer compare takes the line after the selection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~lz = text_line_of(e->buf->text, z ? z - 1 : 0)~lz = text_line_of(e->buf->text, z)
+sql: (review 284 rv3) explorer compare on the previous window, not checked for a query (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: F5 in the explorer compares the query of the window F8 came from: there is none");~"");
+sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 14) return~if (key == 15) return
+sql: explorer New Query and compare drop the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora ? xup((size_t)i, 'd') : -1;~d = -1;
+sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nm) < 0) return core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"), -1;~nm) < 0) core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it");
+sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = !stat(q, &st) ? NULL : q;
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = core_buf_path(e, q) || (!stat(q, &st) && 0) ? NULL : q;
+sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return sql_connect(e, nm) ? -1 : 0;~	return (void)nm, 0;
+sql: explorer Enter and K on an object not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (key == 'K' || key == KEY_ENTER || key == 's') return xact(e, key);~		if (key == 's') return xact(e, key);
+sql: explorer Enter on a table opens its query, not run (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
+sql: explorer Enter on a table selects all its rows (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT TOP (1000) * FROM %s;\n"~"SELECT * FROM %s;\n"
+sql: explorer Enter on a Postgres table selects all its rows (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT * FROM %s LIMIT 1000;\n"~"SELECT * FROM %s;\n"
+sql: explorer Enter on a procedure runs it (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(f < 0 || !strchr("TV", X[f].kind))) return xkeyed~(f < 0 || !strchr("TVPF", X[f].kind))) return xkeyed
+sql: explorer Enter elsewhere does nothing (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~!strchr("TV", X[f].kind))) return xkeyed(e, key);~!strchr("TV", X[f].kind))) return 1;
+sql: explorer objects keep their shown name, unquoted (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~str_add(&xs, f[f[1] != NULL], strlen(f[f[1] != NULL]) + 1)~str_add(&xs, f[0], strlen(f[0]) + 1)
+sql: explorer SQL Server names not bracketed (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~quotename(s.name) + '.' + quotename(o.name) FROM~s.name + '.' + o.name FROM
+sql: explorer Postgres names not quoted (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT relname, format('%%I.%%I', nspname, relname) FROM~"SELECT relname, nspname || '.' || relname FROM
+sql: explorer Postgres functions without their arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~format('%%I.%%I(%%s)', nspname, proname, oidvectortypes(p.proargtypes))~format('%%I.%%I', nspname, proname)
+sql: gd takes no function by its arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~then to_regprocedure('\1') else~then to_regproc('\1') else
+sql: explorer gd on a table asks for its definition (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (f < 0 || (key == 'g' && *m != '0'))~if (f < 0)
+sql: explorer K on a heading opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;~"sql: gd opens a view's, procedure's or function's definition: the cursor on one"), f >= 0;
+sql: explorer gd opens the definition beside, not in place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~scr[c][3], 1)) s->into = 1 + xsplit;~scr[c][3], 1)) s->into = 0;
+sql: explorer gd's answer into the current buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!oom) core_buf_fill(E, into, w.s, w.n, 0);~if (!oom) core_buf_fill(E, into != q ? into : E->buf, w.s, w.n, 0);
+sql: explorer gd takes the name up to its arguments (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~!ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], 1)) s->into = 1 + xsplit;~!sql_def(e)) s->into = 1 + xsplit;
+sql: explorer gd replaces a file that is there (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (there) return core_msg(e, "sql: %s is there already: opened, not replaced", path), 1;~	(void)there;
+sql: explorer gd's file in another folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	int m = snprintf(path, PATH_MAX, "%.*s/", x ? (int)(x - full) : 1, x ? full : ".");~	int m = snprintf(path, PATH_MAX, "%.*s/", x ? (int)(x - full) : 3, x ? full : "tmp");
+sql: explorer gd's file keeps the brackets (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (!strchr("[]\"", *p)) path[m++]~		if (!strchr("\"", *p)) path[m++]
+sql: explorer Enter on a view's query not on its database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return sql_connect(e, nm) ? -1 : 0;~	return sql_connect(e, strtok(nm, "/")) ? -1 : 0;
+sql: explorer s not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
+sql: explorer s on a heading opens a menu (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key == 's' ? "sql: s scripts~key == 0 ? "sql: s scripts
+sql: explorer s on a table offers no DROP (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xmenu[] = { "12346",~xmenu[] = { "12345",
+sql: explorer s runs the item above the one picked (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~[k] - '0');~[k ? k - 1 : k] - '0');
+sql: explorer SELECT script on one line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~within group (order by column_id) + char(10) + '  FROM \1;'~within group (order by column_id) + '  FROM \1;'
+sql: explorer EXECUTE script of a procedure without parameters empty (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'EXECUTE \1' + isnull(' ' + string_agg~'EXECUTE \1' + (' ' + string_agg
+sql: explorer CALL script with an argument too many (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~coalesce(array_length(proallargtypes, 1), pronargs)~pronargs + 1
+sql: explorer DROP script of a Postgres function drops a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc~when 'p' then 'PROCEDURE' else 'PROCEDURE' end from pg_proc
+sql: explorer DROP script of a view drops a table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~when 'V' then 'VIEW' when 'P'~when 'V' then 'TABLE' when 'P'
+sql: explorer scripts in a file named for the object (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (!c) defpath(path, NULL, q);¶	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */¶	if (!xopen(e, i, c ? NULL : path, t)~	defpath(path, NULL, q);¶	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */¶	if (!xopen(e, i, path, t)
+sql: explorer UPDATE script's Postgres SET wrong (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~string_agg(quote_ident(attname) || ' = <'~string_agg(quote_ident(attname) || ' := <'
+sql: explorer DELETE script without its WHERE (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d"~'DELETE FROM \1;' as d"
+sql: explorer INSERT script of Postgres without its types (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');'~string_agg('<' || attname || ',>', ', ' order by attnum) || ');'
+sql: explorer script's name without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~snprintf(t, sizeof t, "%s\n", q);   /* a line~snprintf(t, sizeof t, "%s", q);   /* a line
+sql: explorer K's name without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~snprintf(t, sizeof t, key != KEY_ENTER ? "%s\n" :~snprintf(t, sizeof t, key != KEY_ENTER ? "%s" :
+sql: explorer gd with no answer keeps its empty buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), hang(s);~core_win_goto(E, 'w', me);
+sql: explorer gd with no answer closes the query window (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;~(void)k;
+sql: explorer gd after :bd says the name is there (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~int there = (b && core_buf_find(e, b->nr)) || !stat(path, &st);~int there = b || !stat(path, &st);
+sql: explorer K on a Postgres function runs psql's \d (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == 'K' && f >= 0 && X[i].pg && strchr("PF", X[f].kind))~if (0)
+sql: explorer INSERT/UPDATE scripts set the identity column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~ and is_identity = 0 and is_computed~ and is_computed
+sql: explorer INSERT/UPDATE scripts set the computed column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~is_identity = 0 and is_computed = 0"~is_identity = 0"
+sql: explorer INSERT/UPDATE scripts of Postgres set generated columns (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~ and attgenerated = ''~
+sql: explorer INSERT/UPDATE scripts of Postgres set identity columns (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~ and attidentity <> 'a'"~"
+sql: explorer view's menu without SELECT (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~{ "12346", "016",~{ "12346", "06",
+sql: explorer function's menu with EXECUTE (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"056", "06", "012346"~"056", "056", "012346"
+sql: explorer keys take the first explorer window's line (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (E->win->buf->nr == xbuf) return E->win->line < nxl ? xl[E->win->line] : 0;¶~
+sql: explorer gd with no answer shows the explorer twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	while (s->into == 1 && (k~	while ((k
+sql: explorer gd with no answer keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~, core_buf_delete(E, s->nr, 1), hang(s);~, core_buf_delete(E, s->nr, 1);
+sql: explorer Enter on an Oracle table selects all its rows (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT * FROM %s FETCH FIRST 1000 ROWS ONLY;\n"~"SELECT * FROM %s;\n"
+sql: explorer Oracle query names its schema as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora ? xup~d = s >= 0 ? xup
+sql: explorer Oracle object without its schema (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT object_name, '\"' || owner || '\".\"' || object_name~SELECT object_name, '\"' || object_name
+sql: explorer gd refuses an Oracle table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key == 'g' && *m != '0'~key == 'g' && X[f].kind == 'T'
+sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"TVPF" + 4 * X[f].ora~"TVPF"
+sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO'))~p >= 0
+sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE p WHEN 3 THEN ' = ' END~CASE p WHEN 4 THEN ' = ' END
+sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
+sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN 'SELECT~CASE object_type WHEN 'NONE' THEN 'SELECT
+sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'

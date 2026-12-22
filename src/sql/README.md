@@ -180,7 +180,12 @@ synonyms), its columns, indexes, constraints and arguments: 0.2 s, up to
 object's number as the session's ACTION. gd opens `DBMS_METADATA`'s text,
 a table's too, after the `CURRENT_SCHEMA` it was read in. The explorer
 lists the schemas, Oracle's own in `System schemas`, and in each its
-Tables, Views, Packages, and Procedures and functions. Dates show as
+Tables, Views, Packages, and Procedures and functions; the keys on an
+object there (below) are the other servers': Enter takes `FETCH FIRST 1000
+ROWS ONLY`, gd and s's CREATE a table too, EXECUTE writes a block (a
+function: a SELECT from dual) that names its parameters, an OUT one left as
+a place to fill, and INSERT and UPDATE leave out virtual and identity
+columns. Dates show as
 `YYYY-MM-DD HH:MM:SS`, a NUMBER with all its digits (an exponent past 40),
 RAW in hex, a BOOLEAN as 1 or 0, JSON, XMLTYPE and objects as the server
 writes them (the query asked again inside a WITH, so one that returns them
@@ -384,6 +389,77 @@ Db2 for i lines are not listed yet. Measured, each with its frame drawn
 median of 5, over runs on a shared machine; under ASan; `G` to the last
 0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
 tests/test_sql_explore.c.
+
+Each node has an icon (Davy, 2026-12-21: "good informative icons in the
+object explorer"), a Nerd Font glyph as oil's column has, in a colour of
+its kind: the server's product (SQL Server a blue database cylinder, as
+Davy chose; PostgreSQL its elephant), a
+folder shut or open, the system databases' folder, a database, a
+schema, and a table, view, procedure or function. Drawing them costs
+about 1.4 ms more on 10,000 tables (5.3 to 5.4 ms against 3.9 to 4.1 ms
+on main, the medians of three alternating runs of 5, under ASan).
+
+F5 on a selection in the explorer (Davy, 2026-12-21: "Starting a compare
+from the explorer"; select with V, then F5, his pick) runs `:Compare` on
+the query in the window F8 came from: one connection for each server and
+database the selected lines are on (a folder or object counts as its
+database, a server's own lines as the server), each once, headings none.
+`:Compare` splits its names at blanks, so a database whose name holds a
+blank cannot be compared this way yet.
+
+Ctrl-N in the explorer is SSMS's New Query (Davy, 2026-12-21: "I want a
+key for new query"): a new `SQLQueryN.sql` (the first N with no buffer
+or file of that name, written only by `:w`, as SSMS's) opens in the
+window F8 came from, connected as `:Connect` connects to the server
+under the cursor and, on a database or below one, that database. When
+F8 came from results, or the explorer is the only window, it opens in a
+split beside that window, so the results stay shown. On a group
+heading it says to put the cursor on a server.
+
+On an object in the explorer (the SQL plan's PR 3, "script a
+procedure": Davy, 2026-12-18), each SSMS menu item Davy uses is one
+key, each in a query buffer of its own on the object's database, opened
+as Ctrl-N opens one. Enter on a table or view is Select Top 1000 Rows:
+`SELECT TOP (1000) * FROM [dbo].[t];` (PostgreSQL's `LIMIT 1000`), run
+at once, its results below. K describes it as K on its name in a query
+does (sp_help; PostgreSQL's in sp_help's sets, for tables and views as
+psql's `\d`: on a function or procedure K says gd shows its definition).
+gd on a view, procedure
+or function is Modify: a buffer named for it, as gd in a query names
+one, whose text becomes the definition the server holds, with `USE`
+(PostgreSQL: its search path) first and `CREATE OR ALTER`; a file of
+that name already there is opened and not replaced. When no definition
+comes back (the object dropped meanwhile) the buffer goes again and the
+window shows what it showed before. Names are quoted as the server
+quotes them (quotename, `format('%I')`), and PostgreSQL's functions and
+procedures carry their arguments' types (`hx2.g(integer)`, as
+`oidvectortypes` writes them: `to_regprocedure` takes no names or
+modes), so gd finds one of several of the same name; gd in a query
+takes such a name too. A name ending in `)` goes to `to_regprocedure`,
+any other to `to_regproc` and `to_regclass`, since before PostgreSQL 16
+each raises on text it cannot parse (gd, CALL and DROP measured on 13
+and 15). Enter on
+a folder, server or database opens or closes it as before; K, gd and s
+there say they want an object.
+
+s on an object is SSMS's Script As, its items in a menu (the picker's
+select, as code actions): a table's SELECT, INSERT, UPDATE, DELETE and
+DROP; a view's CREATE OR ALTER (gd's), SELECT and DROP; a procedure's
+CREATE OR ALTER, EXECUTE and DROP; a function's CREATE OR ALTER and
+DROP. The server writes each script (its columns, parameters and kind
+from its catalog) into a `SQLQueryN.sql` on the object's database, with
+`USE` or the search path first, as gd's buffer has; INSERT and UPDATE
+leave SSMS's `<name, type,>` places to fill, and leave out identity and
+computed (PostgreSQL: generated) columns; EXECUTE gives each parameter
+`= NULL` (PostgreSQL: `CALL f(NULL, ...)`, one for each argument, OUT
+ones too). Nothing runs until F5. Not yet: y (the quoted name into a
+register; registers are keys.c's own), a type's length in SQL Server's
+places (`<a, varchar,>`), OUTPUT parameters scripted with a variable,
+and SQL Server before 2017 (`string_agg`).
+Keeping each object's quoted name costs no measurable time: 10,000
+tables open in 4.94 ms against 4.96 ms before (the medians of five
+alternating test runs, each the median of 5 opens; ranges 4.68 to 5.33
+and 4.63 to 6.51 ms, under ASan).
 
 ## The test servers
 

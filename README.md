@@ -25,7 +25,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
 | 9. Win32 backend | `src/win` | built | the window with the shared painter, frame pacing, single instance; tested under Wine, trial builds on Davy's laptop |
 | 10. Loop and processes | `src/loop` | built | one poll loop, timers, child processes, Ctrl-C polling |
-| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning (autoread waits in PR 206) |
+| 11. Files and crash journal | `src/file` | built | safe save on Linux and Windows, crash journal, external-change warning, autoread |
 | 12. Syntax | `src/syntax` | built | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig |
 | 13. LSP and Lean | `src/lsp` | built | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process) |
 | 14. Infoview bridge | `src/infoview` | built | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138) |
@@ -37,7 +37,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
 | 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs, cancels and completes a schema's columns, without plans, K, gd or the explorer |
-| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; nothing on Linux yet |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line and line steps, measured on C, C++ and Zig programs), no call stack or types yet |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
 
@@ -52,6 +52,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
 | Racket | paused | P24 |
 | Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
+| Odin | partial | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10) |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |
