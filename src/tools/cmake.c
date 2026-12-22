@@ -567,7 +567,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		return 0;
 	}
 	if (!strcmp(sub, "nearest")) {
-		at = e->win->line;
+		nline = e->win->line;
 		if (net && !lsp_locs(e->buf->lsp, "textDocument/documentSymbol", 0, 0, nearest, e)) return 0;
 		core_msg(e, net ? "dotnet: no language server to find the test at the cursor" : "cmake: test at the cursor is C#'s");
 		return -1;

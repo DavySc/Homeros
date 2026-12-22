@@ -737,7 +737,7 @@ int main(void)
 	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
 	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
 	e.msg[0] = 0;
-	feed(":e p/src/deep/x.cpp\r mn");
+	feed(":e p/src/deep/x.cpp\r:CMake nearest\r");   /* SPC m n is not mapped in a C++ buffer */
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
 	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
 	for (int i = 0; i < 10; i++) loop_once(10);
