@@ -25,7 +25,8 @@ typedef struct {
 int file_load(const char *path, char **data, size_t *n, FileId *id);
 /* The file as a text, its line ends as file_eol() leaves them (*dos), read a
    block at a time, so the bytes are in memory once; *n is the file's size on
-   disk in bytes (before any CR is dropped).  A missing file gives an empty text and id->exists = 0.  NULL on error. */
+   disk in bytes (before any CR is dropped).  A missing file gives an empty
+   text and id->exists = 0.  NULL on error. */
 Text *file_text(const char *path, int *dos, size_t *n, FileId *id);
 /* path's FileId without reading it (the image cache looks on every
    lookup; on Windows only this module turns UTF-8 paths into wide ones).
