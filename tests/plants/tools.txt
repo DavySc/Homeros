@@ -277,3 +277,4 @@ zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~sr
 zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
+cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
