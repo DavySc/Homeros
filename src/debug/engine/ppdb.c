@@ -9,8 +9,28 @@
 static uint32_t u16(const unsigned char *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8; }
 static uint32_t u32(const unsigned char *b) { return u16(b) | u16(b + 2) << 16; }
 
+/*@ logic integer culen(unsigned char *p) = p[0] < 0x80 ? 1 : p[0] < 0xC0 ? 2 : 4;
+    logic integer cuval(unsigned char *p) = p[0] < 0x80 ? p[0]
+      : p[0] < 0xC0 ? (p[0] - 0x80) * 0x100 + p[1]
+      : (((p[0] - 0xC0) * 0x100 + p[1]) * 0x100 + p[2]) * 0x100 + p[3];
+    predicate cuok(unsigned char *p, unsigned char *e) = p < e && p[0] < 0xE0 && e - p >= culen(p);
+    logic integer span(integer n) = n == 1 ? 0x40 : n == 2 ? 0x2000 : 0x10000000;
+*/
+
 /* II.23.2's compressed unsigned integer at *b (below e): 1, 2 or 4 bytes,
    *b moved past it; -1 when it runs past e or its first byte is 111xxxxx */
+/*@ requires \valid(b) && \base_addr(*b) == \base_addr(e) && *b <= e;
+    requires \valid_read(*b + (0 .. e - *b - 1)) && \separated(b, *b + (0 .. e - *b - 1));
+    assigns *b;
+    behavior ok:
+      assumes cuok(*b, e);
+      ensures \result == cuval(\old(*b)) && *b == \old(*b) + culen(\old(*b));
+    behavior bad:
+      assumes !cuok(*b, e);
+      ensures \result == -1 && *b == \old(*b);
+    complete behaviors;
+    disjoint behaviors;
+*/
 static int64_t cu(const unsigned char **b, const unsigned char *e)
 {
 	const unsigned char *p = *b;
@@ -23,6 +43,19 @@ static int64_t cu(const unsigned char **b, const unsigned char *e)
 
 /* II.23.2's compressed signed integer: the unsigned form, its lowest bit
    the sign, the rest the value's bits (6, 13 or 28) */
+/*@ requires \valid(b) && \valid(v) && \base_addr(*b) == \base_addr(e) && *b <= e;
+    requires \valid_read(*b + (0 .. e - *b - 1)) && \separated(b, v, *b + (0 .. e - *b - 1));
+    assigns *b, *v;
+    behavior ok:
+      assumes cuok(*b, e);
+      ensures \result == 0 && *b == \old(*b) + culen(\old(*b));
+      ensures *v == (cuval(\old(*b)) % 2 == 1 ? cuval(\old(*b)) / 2 - span(culen(\old(*b))) : cuval(\old(*b)) / 2);
+    behavior bad:
+      assumes !cuok(*b, e);
+      ensures \result == -1 && *b == \old(*b);
+    complete behaviors;
+    disjoint behaviors;
+*/
 static int cs(const unsigned char **b, const unsigned char *e, int64_t *v)
 {
 	const unsigned char *p = *b;

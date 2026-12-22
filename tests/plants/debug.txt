@@ -1317,3 +1317,5 @@ debug front: Run To Cursor's places not bounded by the room the breakpoints leav
 debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~strtoull(x, &end, 10) : 0;~(unsigned long long)(uint32_t)strtoull(x, &end, 10) : 0;
 debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
+ppdb: a negative compressed integer one off (Frama-C)~frama~~src/debug/engine/ppdb.c~	*v = u % 2 ? u / 2 - span : u / 2;~	*v = u % 2 ? u / 2 - span + 1 : u / 2;
+ppdb: a two-byte compressed integer read with one byte left (Frama-C)~frama~~src/debug/engine/ppdb.c~if (p[0] < 0xC0) return e - p < 2 ? -1~if (p[0] < 0xC0) return e - p < 1 ? -1
