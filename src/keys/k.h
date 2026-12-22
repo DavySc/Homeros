@@ -252,6 +252,7 @@ int  swapchar(int op_type, Pos *pos);
 int  do_record(int c);
 int  do_execreg(int regname);
 int  insert_reg(int regname, int literally);
+long reg_text(int regname, const char **s);
 void record_key(int k);
 long key_to_bytes(int k, char *b);
 void set_last_cmdline(const char *s);

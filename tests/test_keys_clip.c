@@ -174,6 +174,40 @@ int main(void)
 	CHECK(is(&e, "aab\n") && sets == 0);
 	core_free(&e);
 
+	/* Davy's ask (2026-12-21): paste a server after :Connect.  CTRL-R
+	   {register} on the command line, getcmdline()'s: "+ and "* read the
+	   clipboard, lines go in apart by CR, Esc after CTRL-R stays on the
+	   line, CTRL-R CTRL-R and CTRL-O wait for the register, one that cannot
+	   be read ("!", an empty "b") puts nothing and "_ nothing, "" is the
+	   last yank's; a paste past the line's room keeps what fits.
+	   clip_oracle.lua types the same keys into Neovim 0.12.7 (measured
+	   2026-12-21, 1 run: the same command lines) */
+	open_with(&e, path, "word one\n");
+	strcpy(clip, "srv1\\INST,1433"); clipn = 14;
+	keys(&e, ":Connect \x12+");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 22 && e.cmdpos == 22 && !memcmp(e.cmd, "Connect srv1\\INST,1433", 22));
+	strcpy(clip, "a\nb\n"); clipn = 4;
+	keys(&e, "\x1b:\x12*");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 3 && !memcmp(e.cmd, "a\rb", 3));
+	keys(&e, "\x1b\"ayiw");
+	strcpy(clip, "x"); clipn = 1;
+	keys(&e, ":\x12\x1by\x12\x12+\x12\x0f+\x12!z\x12" "bz\x12_z\x12\"");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 10 && !memcmp(e.cmd, "yxxzzzword", 10));
+	memset(clip, 'x', 255); clipn = 255;
+	keys(&e, "\x12+");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 252 && e.cmdpos == 252 && !memcmp(e.cmd, "yxxzzzwordx", 11));
+	/* CTRL-R CTRL-P is c_CTRL-R_CTRL-P, no register modifier: the key
+	   after it is typed (Neovim: "xey"); ": is the last command line, "%
+	   the file */
+	keys(&e, "\x1b:x\x12\x10" "ey");
+	CHECK(e.cmdlen == 3 && e.cmdpos == 3 && !memcmp(e.cmd, "xey", 3));
+	keys(&e, "\x1b:1\n:\x12:");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 1 && e.cmd[0] == '1');
+	keys(&e, "\x1b:\x12%");
+	CHECK(e.cmdlen == strlen(path) && e.cmdpos == e.cmdlen && !memcmp(e.cmd, path, e.cmdlen));
+	clipn = -1;
+	core_free(&e);
+
 	/* Davy's ask (2026-12-01): select with the mouse, and letting go of
 	   the button copies, Visual mode staying on.  A drag, a double
 	   click's word, a triple click's line; two clicks further apart than

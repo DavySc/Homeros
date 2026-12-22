@@ -1,0 +1,12 @@
+pr1~~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
+pr2~~~src/keys/keys.c~s[i] == '\n' ? "\r" : s + i~s + i
+pr3~~~src/keys/keys.c~		if (reg++ == 1 && (k == 18 || k == 15 || k == 16)) return;¶~¶
+pr4~~~src/keys/keys.c~i < n && E->cmdlen + 4 < sizeof E->cmd~i < n && E->cmdlen < sizeof E->cmd
+rv-cmdpos~~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+rv-colon~~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
+rv-escends~~~src/keys/keys.c~		if ((n = reg_text(k, &s)) >= 0) cmdline_put(s, n);¶		return;~		if ((n = reg_text(k, &s)) >= 0) cmdline_put(s, n);¶		else if (k == KEY_ESC) cmdline_end(0);¶		return;
+rv-noreset~~~src/keys/keys.c~		reg = 0;¶		if ((n~		if ((n
+rv-bytes~~~src/keys/keys.c~		l = (long)uni_len((const unsigned char *)s, (size_t)n, (size_t)i);~		l = 1;
+rv-ctrlo~~~src/keys/keys.c~k == 18 || k == 15 || k == 16~k == 18 || k == 16
+rv-unnamed~~~src/keys/ops.c~	*s = reg ? reg->s : "";~	reg = regname == '"' ? NULL : reg;¶	*s = reg ? reg->s : "";
+rv-typedctl~~~src/keys/keys.c~	if (k < 0x20 || k >= KEY_UP) return;¶	char b[4];~	if (k >= KEY_UP) return;¶	char b[4];

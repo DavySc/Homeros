@@ -46,9 +46,9 @@ enum {
 };
 
 /* The mouse key of what (KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE,
-   KEY_WHEEL_UP, _DOWN, _LEFT, _RIGHT) at cell row, col of the window input names, each kept
-   to 0 to 4095 (a drag goes on outside the window; the core keeps it to
-   the screen), and its parts */
+   KEY_WHEEL_UP, _DOWN, _LEFT, _RIGHT) at cell row, col of the window
+   input names, each kept to 0 to 4095 (a drag goes on outside the window;
+   the core keeps it to the screen), and its parts */
 static inline int mouse_cell(int v) { return v < 0 ? 0 : v > 4095 ? 4095 : v; }
 static inline int key_mouse(int what, int row, int col) { return KEY_MOUSE + ((mouse_cell(row) * 4096 + mouse_cell(col)) * 32 + what - KEY_MOUSE_LEFT); }
 static inline int mouse_what(int k) { return KEY_MOUSE_LEFT + (k - KEY_MOUSE) % 32; }
