@@ -284,6 +284,13 @@ int main(void)
 		CHECK(e.win->line == steps[i].line - 1 && t_debug_sign(e.buf, steps[i].line - 1) == 2);
 	}
 	CHECK(!e.msg[0]);   /* a step says nothing: the breakpoint's word is gone */
+	/* Step Out that stays where it stood (no frame above it: Linux has no unwinding yet) says so */
+	CHECK(t_debug_key(&e, KEY_S_F11));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OUT, 4, 0x1000);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7, .addr = 0x1000}}, "", 0);
+	frame(path, 2);
+	CHECK(strstr(e.msg, "no frame above this one to step out to"));
 	/* a halt names no thread: the next step is still thread 7's */
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
@@ -743,7 +750,7 @@ int main(void)
 	bp[1].hits = 9;
 	CHECK(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN && !bp[1].hits && holds(&e, out, "\n", 1));   /* a session counts from 0, its Output empty */
 	stop(TARGET_EXIT, 0);
-	CHECK(strstr(e.msg, "Windows only"));
+	CHECK(strstr(e.msg, "does not start"));
 	int had = pane;   /* as before a session's first stop: no windows, and the end still redraws */
 	pane = 0, redrawn();
 	gone();

@@ -1,0 +1,3 @@
+rv1: explorer compare skips a server's own lines (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (s < 0) continue;¶		size_t n~		if (s < 0 || d < 0) continue;¶		size_t n
+rv2: explorer compare takes the line after the selection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~lz = text_line_of(e->buf->text, z ? z - 1 : 0)~lz = text_line_of(e->buf->text, z)
+rv3: explorer compare on the previous window, not checked for a query (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sql: F5 in the explorer compares the query of the window F8 came from: there is none");~"");

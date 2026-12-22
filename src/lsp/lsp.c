@@ -61,6 +61,10 @@ static const char *const no_roots[] = { NULL };
 /* nvim-lspconfig's zls */
 static const char *const zls_argv[] = { "zls", NULL };
 static const char *const zls_roots[] = { "zls.json", "build.zig", ".git", NULL };
+/* nvim-lspconfig's ols: its last marker, *.odin, is the file's own
+   folder, which file_root gives when neither is found */
+static const char *const ols_argv[] = { "ols", NULL };
+static const char *const ols_roots[] = { "ols.json", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -71,6 +75,7 @@ static const LspServer table[] = {
 	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
 	{ "sql", "sql", bombus_argv, no_roots, 0 },
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
+	{ "odin", "odin", ols_argv, ols_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;

@@ -5,5 +5,5 @@
 # read `git diff tests/test_sqlfmt.txt`, and run `make check`.
 builtins.fetchGit {
   url = "https://github.com/DavySc/Bombus";
-  rev = "c524bca37b9bdff435fa50f814695df501b1c81a";
+  rev = "7d7be76ff235c662dd6192a62cf30df797d08739";
 }
