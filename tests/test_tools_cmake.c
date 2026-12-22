@@ -194,10 +194,12 @@ static void zig_keys(void)
 	zkey("zp/src/a.zig", " mm", 1, "$T/zp|build");
 	zkey("zp/src/a.zig", " mt", 1, "$T/zp|build test");
 	zkey("zp/src/a.zig", " mr", 2, "$T/zp|build / $T/zp|build run");
-	/* a file alone, after a run with arguments and F5's debugging (above): built into its
+	/* a file alone, after a run with arguments and a debugging one: built into its
 	   scratch binary, then run alone, in its directory, its path quoted */
 	put("it's/b.zig", "pub fn main() void {}\n");
 	zkey("it's/b.zig", " mm", 1, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT");
+	feed(":CMake debug\r");   /* :CMake's, not zig's: it finds no CMake project, but leaves the next run debugged */
+	CHECK(!strcmp(zlogged(0), ""));
 	zkey("it's/b.zig", " mr", 2, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran");
 	zkey("it's/b.zig", " mt", 1, "$T/it's|test $T/it's/b.zig");
 	/* the file is written first, as zig reads it from disk */
