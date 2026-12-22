@@ -52,6 +52,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
 | Racket | paused | P24 |
 | Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
+| Odin | partial | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10) |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format |

@@ -1,0 +1,16 @@
+caught        flows: odin's file(line:col) errors are not in the quickfix list   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:35: FAIL see return x * QQy
+FAILED OTHERWISE  flows: SPC m in a .odin file takes CMake's keys, not odin's   (make flows FLOWS=tests/flow_odin.txt): make: *** [Makefile:72: san-objs] Error 2
+caught        flows: SPC m r in a .odin file builds but runs nothing   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:29: FAIL see 42
+caught        flows: a .odin file has no formatter, so gq is Vim's   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:22: FAIL see return x * 2
+caught        flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:41: FAIL not main :: proc() {
+caught        flows: :w looks for a .slang, not an odinfmt.json, above a .odin file   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:41: FAIL not main :: proc() {
+caught        flows: SPC m t runs odin build, not odin test   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:25: FAIL see The test was successful.
+FAILED OTHERWISE  lsp: a .odin file has no ols (test_syntax)   (make test TESTS=syntax): make: *** [Makefile:72: san-objs] Error 2
+caught        syntax: a .odin file has no colours (test_syntax, filetypes)   (make test TESTS=syntax): tests/test_syntax.c:672: CHECK(y) failed
+caught        syntax: Odin's queries left out, so its captures are none (test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:739: CHECK(fodin[0] != 0) failed
+NOT CAUGHT    mine: :w formats a .odin file with no odinfmt.json   (make flows FLOWS=tests/flow_odin.txt passed)
+caught        mine: odin's binary left in the package folder   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:29: FAIL see 42
+NOT CAUGHT    mine: which-key offers C++'s SPC m in an Odin buffer, not Odin's   (make test TESTS=keys_map passed)
+NOT CAUGHT    mine: ols rooted at .git only, never at ols.json   (make test TESTS="syntax lsp" passed)
+caught        mine: SPC m r runs the program in the editor's folder   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:25: FAIL see The test was successful.
+exit 1
