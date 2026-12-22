@@ -53,6 +53,7 @@
 #define debug_watch t_debug_watch
 #define debug_break t_debug_break
 #define session_start play_start
+#define DEBUG_INFO_HERE
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
