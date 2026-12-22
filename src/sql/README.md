@@ -337,6 +337,14 @@ median of 5, over runs on a shared machine; under ASan; `G` to the last
 0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
 tests/test_sql_explore.c.
 
+F5 on a selection in the explorer (Davy, 2026-12-21: "Starting a compare
+from the explorer"; select with V, then F5, his pick) runs `:Compare` on
+the query in the window F8 came from: one connection for each server and
+database the selected lines are on (a folder or object counts as its
+database, a server's own lines as the server), each once, headings none.
+`:Compare` splits its names at blanks, so a database whose name holds a
+blank cannot be compared this way yet.
+
 Ctrl-N in the explorer is SSMS's New Query (Davy, 2026-12-21: "I want a
 key for new query"): a new `SQLQueryN.sql` (the first N with no buffer
 or file of that name, written only by `:w`, as SSMS's) opens in the

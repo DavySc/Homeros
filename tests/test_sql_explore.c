@@ -150,6 +150,38 @@ static void aside(const char *s)
 	db_close(&d);
 }
 
+/* F5 on the explorer's selection: the comparison's windows' text in t,
+   each to its end; the query's sessions then dropped and those windows
+   closed, so later cases see the windows as they were.  Their count. */
+static int compare(char *t, size_t cap)
+{
+	Win *old[64];
+	int no = 0, k = 0, done = 0;
+	for (Win *w = e.wins; w && no < 64; w = w->next) old[no++] = w;
+	if (key(KEY_F5) != 1 || e.ks.visual) return -1;
+	for (int i = 0; i < 3000 && !done; i++) {
+		loop_once(10), *t = 0, k = 0, done = 1;
+		for (Win *w = e.wins; w; w = w->next) {
+			int was = 0;
+			for (int j = 0; j < no; j++) was |= old[j] == w;
+			if (was) continue;
+			size_t l = strlen(t);
+			t[l + text_read(w->buf->text, 0, t + l, cap - l - 1)] = 0;
+			k++, done &= strstr(t + l, "Completion time") != NULL;
+		}
+	}
+	CHECK(!sql_disconnect(&e));
+	for (int again = 1; again; ) {
+		again = 0;
+		for (Win *w = e.wins; w && !again; w = w->next) {
+			int was = 0;
+			for (int j = 0; j < no; j++) was |= old[j] == w;
+			if (!was) { CHECK(to(w) && !core_close(&e, 0)); again = 1; }
+		}
+	}
+	return k;
+}
+
 static Grid g;
 static void draw(void) { core_draw(&e, NULL, &g); }   /* a frame, as main.c draws it */
 
@@ -324,6 +356,15 @@ int main(void)
 	   them: closing the explorer then lands there, unless F8 goes back */
 	CHECK(!core_close(&e, 0) && to(rw) && !core_close(&e, 0) && to(e.wins) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'j', 1) && !core_buf_goto(&e, rb->nr) && to(e.wins) && e.buf == xb);
 
+	/* F5 on a selection: the query of the window F8 came from compared on
+	   the servers and databases selected, each once; a heading names none */
+	CHECK(to(query) && (typed("iselect db_name() as d\x1b"), to(e.wins)) && onin("red ", "    \xe2\x96\xbe z]x") && (typed("V"), onin("red ", "    \xe2\x96\xbe zexp")));
+	CHECK(compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 z]x\n") && strstr(f, "1 \xe2\x94\x82 zexp\n"));   /* one window a database */
+	/* a server's own line: the server, on its own database */
+	CHECK(to(e.wins) && on("ms ") && (typed("V"), on("\xe2\x96\xbe red ")) && compare(f, sizeof f) == 2 && strstr(f, "1 \xe2\x94\x82 master\n") && strstr(strstr(f, "1 \xe2\x94\x82 master\n") + 1, "1 \xe2\x94\x82 master\n"));
+	CHECK(to(e.wins) && on("Production") && (typed("Vj"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));
+	CHECK(on("nopw ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "2 to 8 connections") && to(e.wins));   /* the line after the selection not in it */
+
 	/* F8 from another window goes to the explorer; F8 there closes it, back
 	   where it came from; F8 again: the same tree, as it was */
 	char was[1 << 14];
@@ -375,6 +416,7 @@ int main(void)
 	put("homeros/sql", f);
 	CHECK(key(KEY_F8) == 1 && key(KEY_F8) == 1 && on("red ") && key('l') == 1 && down() && key('l') == 1 && seen("zexp") && on("    \xe2\x96\xb8 zexp") && key('l') == 1 && seen("Tables (6)") && on("Tables (6)") && key('l') == 1 && seen("dbo.t3") && strstr(cursor(), "Tables (6)"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && strstr(e.msg, "sql: the explorer is the only window") && e.buf == xb);
+	CHECK(on("red ") && (typed("V"), key(KEY_F5) == 1) && strstr(e.msg, "there is none") && e.buf == xb);   /* no window F8 came from */
 	/* Ctrl-N with the explorer alone: the query in a window beside it; a
 	   name taken by a file on disk is passed over */
 	put("SQLQuery5.sql", "");
