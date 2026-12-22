@@ -279,7 +279,8 @@ static uint32_t stack(const Ask *a, AskFrame *f, uint32_t cap)
 					CALL(il, 11, HR (*)(Obj *, uint32_t *, int *), &off, &map), CALL(fr, 6, HR (*)(Obj *, uint32_t *), &tok);
 					x->addr = (uint64_t)(tok & 0xffffff) << 32 | off;
 					if (!CALL(fr, 5, HR (*)(Obj *, Obj **), &fn) && !CALL(fn, 3, HR (*)(Obj *, Obj **), &m)) {
-						if (!CALL(m, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 512, &len, w)) utf8(w, len, x->module, sizeof x->module);   /* GetName */
+						char path[4096];   /* GetName: its full path; Call Stack's module is its file's name */
+						if (!CALL(m, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 512, &len, w)) utf8(w, len, path, sizeof path), snprintf(x->module, sizeof x->module, "%.31s", strrchr(path, '/') ? strrchr(path, '/') + 1 : path);
 						if (!CALL(m, 14, HR (*)(Obj *, const Guid *, Obj **), &METADATA, &md)) {   /* GetMetaDataInterface */
 							char name[256], type[256] = "";
 							if (!CALL(md, 30, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *, uint32_t, uint32_t *, void *, void *, void *, void *, void *), tok, &cls, w, 256, &len, 0, 0, 0, 0, 0))   /* GetMethodProps */
@@ -344,16 +345,15 @@ static int open_program(const char *line)
 	HR (*reg)(uint32_t, void (*)(Obj *, void *, HR), void *, void **) = h ? (HR (*)(uint32_t, void (*)(Obj *, void *, HR), void *, void **))dlsym(h, "RegisterForRuntimeStartup") : NULL;
 	HR (*resume)(void *) = h ? (HR (*)(void *))dlsym(h, "ResumeProcess") : NULL;
 	if (!launch || !reg || !resume) return fprintf(stderr, "homeros-clr: no dbgshim (HOMEROS_DBGSHIM, or libdbgshim.so beside homeros-clr)\n"), -1;
-	/* the assembly: the first word ending in .dll; its PDB beside it */
+	/* the assembly: the first word ending in .dll, quoted or not (as dbgshim splits the line); its PDB beside it */
 	const char *w = line;
-	for (const char *e; *w; w = e + strspn(e, " ")) {
-		e = w + strcspn(w, " ");
+	for (const char *e; *w; w = e + (*e == '"'), w += strspn(w, " ")) {
+		int q = *w == '"';
+		w += q, e = w + strcspn(w, q ? "\"" : " ");
 		snprintf(dll, sizeof dll, "%.*s", (int)(e - w), w);
 		if (ends(dll, ".dll")) break;
 		*dll = 0;
 	}
-	char real[4096];
-	if (*dll && realpath(dll, real)) strcpy(dll, real);   /* as the runtime names the module */
 	if (*dll) {
 		char p[4100];
 		snprintf(p, sizeof p, "%.*s.pdb", (int)strlen(dll) - 4, dll);
@@ -417,7 +417,7 @@ int main(void)
 			char16_t w[1024];
 			uint32_t n = 0;
 			char name[4096];
-			if (e.kind == LOAD_MODULE && !app && !CALL(e.a, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 1024, &n, w) && !strcmp(utf8(w, n, name, sizeof name), dll))
+			if (e.kind == LOAD_MODULE && !app && !CALL(e.a, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 1024, &n, w) && ends(utf8(w, n, name, sizeof name), strrchr(dll, '/') ? strrchr(dll, '/') : dll))   /* the runtime names it by its full path */
 				CALL0(e.a, 1), app = e.a, arm();
 			if (e.kind == BREAKPOINT || e.kind == STEP_COMPLETE || e.kind == EXCEPTION) {
 				CALL(e.a, 4, HR (*)(Obj *, uint32_t *), &stop.thread);   /* GetID */
@@ -446,7 +446,7 @@ int main(void)
 		}
 		if (!fds[0].revents) continue;
 		uint32_t n = command();
-		if (!n) cmd.c.kind = SESSION_QUIT;   /* the editor is gone */
+		if (!n) cmd.c.kind = SESSION_QUIT, in = -1;   /* the editor is gone: not polled again */
 		if (cmd.c.kind == SESSION_OPEN && state == NONE) {
 			((char *)&cmd)[n - 1] = 0;
 			int ok = n > sizeof cmd.c && !open_program((const char *)(&cmd.c + 1));

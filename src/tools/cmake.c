@@ -20,6 +20,7 @@
 #include "debug.h"
 #include "file.h"
 #include "json.h"
+#include "loop.h"
 #include "lsp.h"
 #include "make.h"
 #include "str.h"
@@ -235,8 +236,31 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 
 /* program exe started in dir on a pseudo-terminal of its own (snacks'
    terminal.open), args its arguments, split at blanks as :CMake's fargs */
+/* F5 on a C# project, built: its assembly, as MSBuild names it (TargetPath), under the debugger (debug.c starts homeros-clr for
+   it); asked of dotnet msbuild once the build is in, as Visual Studio's launch takes it from the project */
+static Str path_of;
+static Editor *path_ed;
+static void targeted(void *ctx, int stream, const char *b, size_t n)
+{
+	(void)ctx;
+	if (stream == 1 && b) str_add(&path_of, b, n);
+	if (stream || !path_of.s) return;
+	path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
+	Str c = { 0 };
+	if (!n && path_of.n && !str_addf(&c, "dotnet \"%s\" %s", path_of.s, args)) debug_start(path_ed, c.s);
+	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing");
+	str_free(&c), str_free(&path_of);
+}
+
 static void exec(Editor *e, const char *dir, const char *exe)
 {
+	if (debugs && net) {
+		char *argv[] = { "dotnet", "msbuild", (char *)exe, "-getProperty:TargetPath", "-p:Configuration=", NULL }, cfg[32];
+		snprintf(cfg, sizeof cfg, "-p:Configuration=%s", configs[P[cur].type & 1]), argv[4] = cfg;
+		path_ed = e, path_of.n = 0;
+		if (proc_spawn(argv, dir, targeted, NULL) < 0) core_msg(e, "dotnet: cannot start dotnet msbuild");
+		return;
+	}
 	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
 		Str c = { 0 };
 		quote(&c, exe);
@@ -586,7 +610,6 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	if (net) {
 		/* Ctrl+Shift+B, Run All Tests, Restore, Clean: the dotnet CLI on the
 		   solution; test and run build first, as Visual Studio does */
-		if (d) { core_msg(e, "dotnet: no C# debugger yet"); return -1; }
 		str_addf(&c, "dotnet %s", r ? "build" : !strcmp(sub, "configure") ? "restore" : sub);
 		quote(&c, P[cur].sln);
 		if (strcmp(sub, "configure")) str_addf(&c, " -c %s%s%s", t, ts ? " " : "", ts ? rest : "");

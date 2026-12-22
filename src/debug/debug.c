@@ -85,10 +85,17 @@ static void wake(void *arg)
 #endif
 }
 
+/* A .NET program's engine is a program of its own, homeros-clr (clr/clr.c), on this process's pipes: the same messages, each
+   after its 4-byte length; clr is its process while a session of it is open, got its output not yet a whole message */
+static int clr = -1;
+static Str got;
+
 /* One command; the editor sends only a few at a time and each is small, so there is room (else the queues' contract is broken) */
 static void push(const void *m, size_t n)
 {
-	if (!queue_push(&s.commands, m, (uint32_t)n, false)) abort();
+	uint32_t k = (uint32_t)n;
+	if (clr >= 0) (void)(proc_write(clr, &k, 4) || proc_write(clr, m, n));   /* a program gone says so by its end (heard) */
+	else if (!queue_push(&s.commands, m, (uint32_t)n, false)) abort();
 }
 
 static void shut(void)
@@ -318,7 +325,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 {
 	if (state == ENDING) return;   /* sent before the quit was taken: no stop counts now (DebugLook.tla, "stopafterquit") */
 	if (t->kind == TARGET_EXIT) {
-		core_msg(e, loader > 1 ? NO_START : "debug: the program ended with code %llu", (unsigned long long)t->code);
+		core_msg(e, loader > 1 ? (clr >= 0 ? "debug: the program does not start (Output says why)" : NO_START) : "debug: the program ended with code %llu", (unsigned long long)t->code);
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
 		return;
 	}
@@ -340,59 +347,78 @@ static void stopped(Editor *e, const TargetEvent *t)
 	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 }
 
+/* The event in `in`: 1 when it is the engine's last */
+static int take(Editor *e)
+{
+	const SessionEvent *ev = &in.ev;
+	if (ev->gone) {
+		if (clr < 0) pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
+		clr = -1, got.n = 0;   /* homeros-clr ends by itself after its last word */
+		state = NONE, ahead = 0, placing = 0, core_changed = 1;   /* a run to the cursor that ended without a stop ends here */
+		forget(&at.path);
+		nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
+		return 1;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
+	}
+	if (ev->said) {   /* a breakpoint's message, the program running on: a line of Output */
+		Buf *b = show(e, &out) ? NULL : core_buf_find(e, out);
+		char *t = (char *)(&in.ev + 1);
+		t[ev->answer] = '\n';   /* the answer has room for it (session.c, ROOM) */
+		if (b && text_len(b->text) == 1) core_buf_fill(e, b, t, ev->answer + 1, SIZE_MAX);   /* an empty buffer's one line is the first */
+		else if (b) core_buf_append(e, b, t, ev->answer + 1);
+	} else if (!ev->asked) {   /* a run's end: its breakpoints' hits, which go on from there */
+		for (uint32_t k = 0; k < ev->answer / 4 && k < (uint32_t)ntook; k += 1)
+			for (int i = 0; i < nbp; i += 1) if (bp[i].id == took[k].id) memcpy(&bp[i].hits, (const char *)(ev + 1) + 4 * k, 4);
+		stopped(e, &ev->stop);
+	}
+	else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
+	else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
+		looking -= looking > 0;
+		if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
+		if (!looking && again && state == STOPPED) look();
+	} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
+		uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
+		placing = 0;
+		if (state != STOPPED) return 0;
+		if (!k) core_msg(e, "debug: no code at this line");
+		else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
+		else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
+	} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
+		if (state != STOPPED) return 0;
+		if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
+		else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
+	} else {   /* a breakpoint's addresses, as many as fit: the run goes once all are in */
+		size_t room = (sizeof run.m.at - used) / 9;
+		uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
+		memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
+		run.m.c.count += k, used += 9 * (size_t)k;
+		if (--asks == 0) send_run();
+	}
+	return 0;
+}
+
 /* The engine thread's events, taken when it woke the loop: cleared first, then all taken, so none is left behind a wake (DebugQueue.tla) */
 static void woke(void *ctx, int fd)
 {
-	Editor *e = ctx;
 #ifndef _WIN32
 	uint64_t n;
 	if (read(fd, &n, 8) < 0) return;
 #endif
 	(void)fd;
-	while (queue_pop(&s.events, &in, sizeof in, false)) {
-		const SessionEvent *ev = &in.ev;
-		if (ev->gone) {
-			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();
-			state = NONE, ahead = 0, placing = 0, core_changed = 1;   /* a run to the cursor that ended without a stop ends here */
-			forget(&at.path);
-			nframes = 0, empty(e);   /* no program, nothing to show (Visual Studio empties them) */
-			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
-		}
-		if (ev->said) {   /* a breakpoint's message, the program running on: a line of Output */
-			Buf *b = show(e, &out) ? NULL : core_buf_find(e, out);
-			char *t = (char *)(&in.ev + 1);
-			t[ev->answer] = '\n';   /* the answer has room for it (session.c, ROOM) */
-			if (b && text_len(b->text) == 1) core_buf_fill(e, b, t, ev->answer + 1, SIZE_MAX);   /* an empty buffer's one line is the first */
-			else if (b) core_buf_append(e, b, t, ev->answer + 1);
-		} else if (!ev->asked) {   /* a run's end: its breakpoints' hits, which go on from there */
-			for (uint32_t k = 0; k < ev->answer / 4 && k < (uint32_t)ntook; k += 1)
-				for (int i = 0; i < nbp; i += 1) if (bp[i].id == took[k].id) memcpy(&bp[i].hits, (const char *)(ev + 1) + 4 * k, 4);
-			stopped(e, &ev->stop);
-		}
-		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
-		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
-			looking -= looking > 0;
-			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
-			if (!looking && again && state == STOPPED) look();
-		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
-			uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
-			placing = 0;
-			if (state != STOPPED) continue;
-			if (!k) core_msg(e, "debug: no code at this line");
-			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
-			else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
-		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
-			if (state != STOPPED) continue;
-			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
-			else said[0] = 0, ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
-		} else {   /* a breakpoint's addresses, as many as fit: the run goes once all are in */
-			size_t room = (sizeof run.m.at - used) / 9;
-			uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
-			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
-			run.m.c.count += k, used += 9 * (size_t)k;
-			if (--asks == 0) send_run();
-		}
+	while (queue_pop(&s.events, &in, sizeof in, false) && !take(ctx)) {}
+}
+
+/* homeros-clr's output: each whole message taken; its end without its last word (it failed) taken as that word */
+static void heard(void *ctx, int stream, const char *b, size_t n)
+{
+	uint32_t k;
+	size_t at = 0;
+	if (stream == 1 && b && str_add(&got, b, n)) abort();
+	while (clr >= 0 && got.n - at >= 4 && (memcpy(&k, got.s + at, 4), k < sizeof in && got.n - at - 4 >= k)) {
+		memcpy(&in, got.s + at + 4, k), at += 4 + k;
+		if (take(ctx)) return;
 	}
+	if (at) got.n -= at, memmove(got.s, got.s + at, got.n);
+	if (!stream && clr >= 0) in.ev = (SessionEvent){.gone = true}, take(ctx);
 }
 
 int debug_start(Editor *e, const char *cmdline)
@@ -402,13 +428,25 @@ int debug_start(Editor *e, const char *cmdline)
 	struct { SessionCommand c; char text[1024]; } m = {.c.kind = SESSION_OPEN};
 	size_t n = strlen(cmdline) + 1;
 	if (n > sizeof m.text) { core_msg(e, "debug: the command line is too long"); return -1; }
+	/* a .NET program (dotnet and its assembly, as SPC m d starts it): homeros-clr beside the editor's binary, else on PATH */
+	size_t w = strcspn(cmdline, " ");
+	if (w >= 6 && !strncmp(cmdline + w - 6, "dotnet", 6) && (w == 6 || cmdline[w - 7] == '/' || cmdline[w - 7] == '\\')) {
+		char exe[4096] = "homeros-clr";
+#ifndef _WIN32
+		ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 20);
+		char *slash = k > 0 ? (exe[k] = 0, strrchr(exe, '/')) : NULL;
+		if (!slash || (strcpy(slash, "/homeros-clr"), access(exe, X_OK))) strcpy(exe, "homeros-clr");
+#endif
+		char *argv[] = { exe, NULL };
+		if ((clr = proc_spawn(argv, NULL, heard, e)) < 0) { core_msg(e, "debug: %s does not start", exe); return -1; }
+	}
 #ifdef _WIN32
-	HANDLE h = CreateEventA(NULL, FALSE, FALSE, NULL);   /* auto-reset: the loop's wait clears it (rule 3) */
+	HANDLE h = clr >= 0 ? NULL : CreateEventA(NULL, FALSE, FALSE, NULL);   /* auto-reset: the loop's wait clears it (rule 3) */
 	wakefd = h ? (int)(intptr_t)h : -1;
 #else
-	wakefd = eventfd(0, EFD_CLOEXEC);
+	wakefd = clr >= 0 ? -1 : eventfd(0, EFD_CLOEXEC);
 #endif
-	if (wakefd < 0 || loop_watch(wakefd, woke, e)) {
+	if (clr < 0 && (wakefd < 0 || loop_watch(wakefd, woke, e))) {
 		if (wakefd >= 0) shut();
 		core_msg(e, "debug: cannot watch the engine thread");
 		return -1;
@@ -417,7 +455,7 @@ int debug_start(Editor *e, const char *cmdline)
 	state = BUSY, loader = 2;
 	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0;   /* each session counts from 0, as Visual Studio's */
 	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);
-	session_start(&s, wake, NULL);
+	if (clr < 0) session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
 	core_msg(e, "debug: starting %s", cmdline);   /* said now: the first stop comes on a later turn of the loop */
 	return 0;

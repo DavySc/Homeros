@@ -1,0 +1,19 @@
+# requirements (design/FEATURES.md): F5.9
+# Debug a C# program as in Visual Studio: F9 sets a breakpoint, F5 builds the
+# startup project and runs its assembly under homeros-clr (the .NET engine,
+# a program of its own), the stop shows, F10 steps over a line whose output
+# goes to Output, F5 runs on to the program's end and its exit code.
+$ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
+$ printf 'int n = 1 + 2;\nSystem.Console.WriteLine($"sum {n}");\nreturn 7;\n' > app/Program.cs
+start app/Program.cs
+see int n = 1 + 2;
+keys j<F9>
+keys <F5>
+see App.dll!Program.<Main>$() Line 2
+keys <F10>
+see sum 3
+see Program.<Main>$() Line 3
+keys <F5>
+see the program ended with code 7
+keys <C-w>o:q!<CR>
+end
