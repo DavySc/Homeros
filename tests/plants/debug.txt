@@ -1323,3 +1323,4 @@ clr: the editor reads homeros-clr's messages without their lengths~flows FLOWS=t
 clr: the program's module never known (its breakpoints never made)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~&n, w) && ends(utf8(~&n, w) && !ends(utf8(
 clr: a quoted assembly not found (no PDB, no breakpoint)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~		int q = *w == '"';~		int q = 0;
 clr: Call Stack's module its full path, cut to 31 bytes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~strrchr(path, '/') ? strrchr(path, '/') + 1 : path);~path);
+clr: a run after a stop never continues the program (the Continue owed forgotten)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (owed) owed = 0, CALL(process~if (0) owed = 0, CALL(process
