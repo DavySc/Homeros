@@ -1,0 +1,47 @@
+=== f1-use.sh
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+  │ w                 
+1 │ the one in hk258db
+  │ in_hk258db
+1 │ edited
+  │ in_master
+1 │ not
+=== f1-searchpath.sh
+msg: sql: hkonly from pg (:w writes it, F5 runs it)
+CREATE OR REPLACE VIEW "S 258".hkonly AS
+  │ wh      
+1 │ in S 258
+  │ schemaname │ definition                   
+1 │ S 258      │  SELECT 'EDITED'::text AS wh;
+=== f5-first.sh
+gd first:
+msg: sql: hkf258 from pg (:w writes it, F5 runs it)
+buffer: /tmp/probe258mB82wx/pg/hkf258.sql (full /tmp/probe258mB82wx/pg/hkf258.sql) modified 0 line 0 col 0
+msg: sql: no definition of SET on pg
+buffer: /tmp/probe258mB82wx/pg/hkf258.sql (full /tmp/probe258mB82wx/pg/hkf258.sql) modified 0 line 0 col 0
+msg: 
+buffer: /tmp/probe258mB82wx/pg/hkf258.sql (full /tmp/probe258mB82wx/pg/hkf258.sql) modified 0 line 0 col 0
+K first:
+msg: 
+  │ Column_name │ Type    │ Nullable │ Default
+msg: 
+  │ Column_name │ Type    │ Nullable │ Default
+=== f2-enter.sh
+enter_at(Invalid column) = 1
+msg: 
+buffer: ms/x.sql (full /tmp/probe2583mAVbg/ms/x.sql) modified 0 line 0 col 0
+enter_at(Invalid column) = 1
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+buffer: ms/x.sql (full /tmp/probe2583mAVbg/ms/x.sql) modified 0 line 0 col 0
+msg: 
+buffer: ms/x.sql (full /tmp/probe2583mAVbg/ms/x.sql) modified 0 line 0 col 0
+enter_at(does not exist) = 1
+msg: 
+buffer: pg/x.sql (full /tmp/probe258hO1pf9/pg/x.sql) modified 0 line 0 col 7
+enter_at(does not exist) = 1
+msg: sql: hkf258 from pg (:w writes it, F5 runs it)
+buffer: pg/x.sql (full /tmp/probe258hO1pf9/pg/x.sql) modified 0 line 0 col 7
+msg: 
+buffer: pg/x.sql (full /tmp/probe258hO1pf9/pg/x.sql) modified 0 line 0 col 7
+=== f3-leak.sh

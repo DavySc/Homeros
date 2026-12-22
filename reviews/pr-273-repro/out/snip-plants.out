@@ -1,0 +1,4 @@
+caught        snip: Q. never asks the connection for Q's columns: tests/test_snip_sql.c:60: CHECK(!strcmp(after("q.sql", "."), "k zone qty_left ")) failed
+caught        snip: a FROM never asks the connection for its tables: tests/test_snip_sql.c:71: CHECK(!strcmp(after(NULL, "\nfrom scat_o"), "scat_only ")) failed
+caught        snip: the statement's tables' columns never asked for: tests/test_snip_sql.c:70: CHECK(strstr(after("r.sql", " qty"), "qty_left ")) failed
+caught        snip: the connection's tables lose their schema: tests/test_snip_sql.c:72: CHECK(!strcmp(after(NULL, "\nfrom public.scat_o"), "scat_only ")) failed

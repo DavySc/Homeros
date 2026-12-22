@@ -71,6 +71,7 @@ int main(void)
 	t_debug_key(&e, KEY_S_F5);
 	while (command() != SESSION_QUIT) {}
 	event((SessionEvent){.gone = true}, "", 0);
+	looking = again = 0;   /* this played engine left C's look unanswered; the real one answers before it goes */
 
 	printf("D. the same, refused by the engine (another function)\n");
 	begin(&e, path);
@@ -81,6 +82,7 @@ int main(void)
 	stack(&f, 1);
 	CHECK(command() == SESSION_ASK);
 	event((SessionEvent){.asked = true, .tag = CURSOR}, (uint64_t[]){0x9000}, 8);
+	if (state == STOPPED) rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);   /* second pass: the frame is no longer dropped, so its look comes first */
 	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO);
 	event((SessionEvent){.asked = true, .tag = GOTO}, "", 0);
 	printf("  state %s, message '%s', cursor line %zu (4 wanted), stopped sign on line 4: %d (2 wanted)\n",

@@ -153,7 +153,7 @@ syntax: a first token ? reads the token before the text (test_syntax_zig, a firs
 syntax: a first token ? reads the token before the text (fuzz_syntax, Zig)~fuzz FUZZERS=syntax FUZZ_SECONDS=60~~src/syntax/zig.zig~(tg == .question_mark and k > 0 and~(tg == .question_mark and
 syntax: zig fmt with another release's formatter (test_syntax_zig, zig fmt only with the release's own)~test TESTS=syntax_zig~~src/syntax/syntax.c~	if (!zig_own) return -3;¶~
 syntax: a Zig parse runs while a key waits (test_syntax_zig, a parse waits for a waiting key)~test TESTS=syntax_zig~~src/syntax/syntax.c~		if (stop && stop()) return 2;¶~
-syntax: zig fmt formats the last parse's text, not the buffer's (test_syntax_zig, zig fmt after an edit; reviews/pr-136.md)~test TESTS=syntax_zig~~src/syntax/syntax.c~	if (s->dirty || !h) {¶		if (s->zfh)~	if (!h) {¶		if (s->zfh)
+syntax: zig fmt formats the last parse's text, not the buffer's (test_syntax_zig, zig fmt after an edit; reviews/pr-136.md)~test TESTS=syntax_zig~~src/syntax/syntax.c~	if (s->dirty || !h || r != s->zig) {¶		if (s->zfh)~	if (r != s->zig || !h) {¶		if (s->zfh)
 syntax: text typed into a Zig buffer keeps the colours of what was there until the parse (test_syntax_zig, edits before a parse; reviews/pr-136.md)~test TESTS=syntax_zig~~src/syntax/syntax.c~			memset(s->zf + pos, 0, nins);¶~
 syntax: the Zig member before an "expected ';'" keeps its tree's colours (test_syntax_zig, broken's "or the one before it"; reviews/pr-136.md)~test TESTS=syntax_zig~~src/syntax/zig.zig~        const from = if (i > 0 and a.firstToken(decls[i]) == e.token) i - 1 else i;~        const from = i;
 syntax: Zig's comments between tokens are not coloured (test_syntax_zig, Neovim's colours)~test TESTS=syntax_zig~~src/syntax/zig.zig~        comments(a.source, gap, s, out);¶~
@@ -168,15 +168,8 @@ syntax: a .rkt file has no colours (test_syntax, filetypes)~test TESTS=syntax~~s
 syntax: Racket's queries left out, so it has no captures (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket; do for f~cpp c_sharp; do for f
 syntax: a .rktl file has no colours (test_syntax)~test TESTS=syntax~~src/syntax/syntax.c~{ ".rktl", "racket", 11 }~{ ".rktl", "racket", BY_NONE }
 syntax: oil's ids not concealed~test TESTS=tools_oilbuf~~src/syntax/syntax.c~		if (k) out[0] = (Conceal){ 0, k, "" };~		k = 0;
-bqn: •Upper is plain, not a function name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~		else if (upper(tsql_cp(x->r, e))) face = FUN, e = run(x, e, tail);~		else if (upper(tsql_cp(x->r, e))) face = PLAIN, e = run(x, e, tail);
-bqn: a number's [\d_]* takes digits, as a reading of \d would (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~return c == 'd' || c == 'D' || c == '\\' || c == '_';~return digit(c) || c == '_';
-bqn: _a_b is one 1-modifier name, not the 2-modifier _a_ (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~		if (tsql_byte(x->r, i) == '_') last = i + 1;~		if (tsql_byte(x->r, i) == '_' && i + 1 == e) last = i + 1;
-bqn: •_𝕣 is a modifier name (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	if (c == 0x1d563 && !dot) {~	if (c == 0x1d563 && (dot || 1)) {
-bqn: "" in a string is the string's colour (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~p + 2, QUO), p++;~p + 2, STR), p++;
-bqn: a string ends with its line (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~	s->w[0] = (uint32_t)open;~	s->w[0] = 0;
-bqn: a backslash is an error, as bqnfun's \- might suggest (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/bqn.c~in(c, "{}⟨⟩[]\\‿⋄,")~in(c, "{}⟨⟩[]‿⋄,")
-bqn: a moved token start is kept whatever its state (test_syntax_bqn, edits read as afresh)~test TESTS=syntax_bqn~~src/syntax/tsql.c~(q->ck[q->v] == p && memcmp(&q->st[q->v], s, sizeof *s))~(q->ck[q->v] == p && 0)
-bqn: .bqn is no file type of its own (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/syntax.c~	{ ".bqn", "bqn", BY_BQN },¶~
-colours: the replay compares no byte (test_syntax_bqn, test_syntax_lean)~test TESTS=syntax_bqn~~tests/colours.h~				if (strcmp(k, w)) {~				if (0) {
-bqn: a line's end is never passed, so a .bqn file hangs (fuzz_tsql)~fuzz FUZZERS=tsql FUZZ_SECONDS=60~~src/syntax/bqn.c~	return x.eol + (tsql_byte(r, x.eol) >= 0);~	return x.eol;
-tsql: tsql_paint writes the face past the window's end (test_syntax_bqn)~test TESTS=syntax_bqn~~src/syntax/tsql.c~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;~	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = (unsigned char)c;¶	if (z > a && e > z) f[z - a] = (unsigned char)c;
+syntax: an 80-line corpus window past the test's buffers (test_syntax; train 68h)~test TESTS=syntax~~tests/test_syntax.c~	while (z - a > MAXT - 2) {~	while (0) {
+syntax: the connections file found (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~!strcmp(path + pn - 3, "sql");~!strcmp(path + pn - 3, "sqx");
+syntax: pass= after a blank only (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~&& p[-1] != ' ' && p[-1] != '\t') {}~&& 0) {}
+syntax: the rest of the line in the third dot (test_sql_editor)~test TESTS=sql_editor~~src/syntax/syntax.c~j = k == 2 || i >= n ? z :~j = i >= n ? z :
+syntax: a zig that answers late is never asked again (test_syntax_zig, slow once; reviews/pr-136.md)~test TESTS=syntax_zig~~src/syntax/syntax.c~	known = id < 0 || !proc_wait(id, 1000);~	known = 1; if (id >= 0) proc_wait(id, 1000);

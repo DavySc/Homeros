@@ -142,8 +142,10 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  server  host[\INSTANCE][:port]  user  database  [trust]  [pass=...]
-work    mssql   sql01.corp   davy  Sales     trust    pass=secret
+# name  server  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
+# group Production
+work    mssql   sql01.corp   davy  Sales     trust color=red  pass=secret
+# group Local
 local   pg      localhost    davy  postgres
 dir ~/work/sql work
 dir ~/notes/db local
@@ -182,7 +184,7 @@ its default database, Postgres's `postgres`.
 The picker also manages the file (Davy, 2026-12-06: server management
 inside the editor, the file still the one truth). After the connections
 come `Save host as a connection` for each host `:Connect` took that no
-line names, `Use name for folder` when the buffer's connection, set by
+line names, `Use name for this folder` when the buffer's connection, set by
 `:Connect`, is not its folder's, and `Edit connections` last. Each opens
 the file as an ordinary buffer (made first if missing, owner-only, with
 the format above as comments); Save adds `host mssql host - -` (with
@@ -204,6 +206,27 @@ is not a relation, so K on one says so; a `#temp` table is `sp_help`'s
 only in tempdb. Enter on such an error stays: its place is in K's query or
 in `sp_help`, not in yours. Elsewhere K stays the language server's hover.
 
+gd (and CTRL-]) on a procedure, function or view (the same name as K's)
+opens its definition from the server in a `.sql` buffer of its own, as
+SSMS's Modify: on the query's own connection and database, named for the
+object (`dbo.[My proc]` is `dbo.My proc.sql`) beside the query, not yet
+written. The new buffer has a session of its own, which starts in the
+line's database with the server's search path, so the text names where it
+came from: SQL Server's (`object_definition`) starts `USE [db]` and `GO`
+with the database the query's session was in (SSMS's Modify writes the
+same) and gets `CREATE OR ALTER` for its `CREATE`, so F5 in it applies an
+edit there; PostgreSQL's `pg_get_functiondef` names the schema and is
+`CREATE OR REPLACE` already, and a view gets `CREATE OR REPLACE VIEW
+schema.name AS` before `pg_get_viewdef`; both start with a
+`set_config('search_path', …)` of the query's session's path, since a
+view's (or a `BEGIN ATOMIC`) body names its tables as that session saw
+them (`SET` cannot give back an empty path; F5 shows its one row). The buffer is checked in the
+query's dialect, whatever its folder's connection. A buffer or file of
+that name already there is opened as it is, not replaced. A name the
+server has no text for (a table, an overloaded PostgreSQL function, an
+encrypted procedure, a materialized view) says so; the results are left
+as they were, and Enter on an error in them still goes to the query.
+
 An open transaction (the server's word: TDS's ENVCHANGE, Postgres's
 ReadyForQuery `T` or `E`) shows as `TRAN` after the connection on the
 status line, and `:Connect` (and the picker), `:Disconnect` and quitting
@@ -217,11 +240,24 @@ only refuse; they are the comparison's, and `:Disconnect`, quitting and
 the next `:Compare` with other names end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
 
-`:Connect` alone opens the connections picker: each connection, then, for
-each server whose catalog has been read, its databases as `name/db`. A
+`:Connect` alone opens the connections picker, as drawn in the Connect
+design (Davy, 2026-12-18: SSMS's Connect dialog and pgAdmin's tree as
+the baseline). Under Recent come the five connections logged in to last,
+each once, with the time since; the file `$XDG_STATE_HOME/homeros/sql-recent`
+(`~/.local/state`) keeps them, with each server's version, across runs.
+Then the file's lines, under `Connections` and under each `# group NAME`
+line's heading. A line shows its host, its kind and the version its last
+login gave (LOGINACK's, `server_version`), or `password needed`; a
+`color=` word (red, peach, green, blue, mauve: SSMS's custom colour for a
+connection) puts a dot of that colour before it and the line's name on a
+pill of it in the status line. Under each server whose catalog has been
+read come three of its databases as `name/db` and `└ N more (Tab)`: Tab on
+the server lists them all (on Edit, Save or Use it does nothing), reading them first if need be; a typed prompt
+matches all of them and hides the headings, which the cursor skips. A
 connection a buffer is logged in on is marked ✓. Picking a server alone
 reads its databases on a connection of its own, and the picker opens again
-with them, unless a key comes first or the terminal is open
+with them, or with the read's error and its fix, unless a key or another
+`:Connect` (a password prompt's) comes first or the terminal is open
 (`design/specs/SqlCat.tla`). The databases come with the catalog's
 one query (rows with schema `''`), so a later client adds its own
 listing there. The buffer's status line shows its connection, marked ✓ while
@@ -234,9 +270,72 @@ also goes on in plain text when the server has no TLS (libpq's
 refused, so a relay that answers that it has none cannot read the
 connection. SCRAM sends no password, but its exchange in plain text can be
 guessed offline. `pass=` comes
-last and takes the rest of the line, so a password may hold spaces. A file that
+last and takes the rest of the line, so a password may hold spaces; in the
+file's buffer it shows as three dots, except on the cursor's line (Neovim's
+conceal, concealcursor empty). A SQL Server line with a user and no
+`pass=` asks for the password on the message line at `:Connect`, a dot
+for each character typed: it is kept for this run only, never written,
+and a failed login forgets it; the file's mode rule is for its own
+`pass=` only. A login that fails, from F5 or from the picker, names the
+fix after the server's words: `trust` for a certificate not trusted, the
+host for one that does not resolve, the user and `pass=` for a refused
+login.
+
+`:Use db` connects the buffer to db on its server (`:Connect name/db`);
+`:Use` alone lists the server's databases to pick one, reading them first
+if need be (SSMS's database box). A file that
 holds a password must be readable by its owner only (`chmod 600`), libpq's
 rule for `~/.pgpass`. Otherwise the run is refused.
+
+F8 opens the object explorer, docked on the left as SSMS's Object
+Explorer (Davy, 2026-12-18: "docked left"; the explorer design): a
+read-only buffer, one line a node, the file's servers under their group
+headings with host, kind and version, the line's `color=` on the name.
+`l` (and Enter) opens a node, `h` closes it or goes to its parent, Enter on
+an open node closes it; `/`, `j`, `k`, `G` are Vim's, and these keys are
+the explorer's in Normal mode only. F8 from Insert or Visual mode ends it
+first, as Esc does. A server holds Databases; SQL Server's databases come
+with the four system ones in `System databases`, first (counted in
+Databases), and a database holds Tables, Views, Procedures and Functions,
+counted, its own objects as `schema.name` (`sys.objects`, not
+`is_ms_shipped`); PostgreSQL's (`datallowconn`, no templates) hold their
+schemas (not `pg_*` or `information_schema`), each holding the same four
+folders (`relkind` r p, v m; `prokind` p, f). A folder with nothing in it
+shows `(0)` and does not open. A line break in a name or in the server's
+words is drawn as a blank, so each node keeps its one line. Each node's
+children are read in the background on a connection of the explorer's
+own, one a server (PostgreSQL's one a database: a connection reaches no
+other), one read at a time, so a key never waits: `… loading` shows under
+an open node until they come. The server's line gets its version from the
+first login, the explorer's or a query's. A line without `pass=` asks for
+the password as `:Connect` does, kept for the run. A failed read shows
+under its node with `✗`, the server's words in the error face and the fix
+(`l` reads it again); a server that is down fails only its own nodes.
+
+`R` reads a node again at once: a folder or database keeps its count
+until the answer gives the new one, and the nodes open below it open
+again as they come (pgAdmin's Refresh); the cursor stays on the node `R` was pressed on, on its folder while that is read, unless it was moved meanwhile. On an object it reads the
+object's folder, on `System databases` the databases, on a server the
+connections file and then its databases, on a group heading the file. An
+`R` on a node whose connection is logging in, or is reading that node,
+closes the connection and dials again, so an answer asked before the `R`
+is never shown and a server that never answers can be tried again.
+Ctrl-C (or Alt+Break) in the explorer ends every read under way, each
+node saying `✗ sql: cancelled (R reads again)`; with none under way it is
+Vim's. `design/specs/SqlExplore.tla`: Fresh, Ends (on a server that
+answers), Stops (Ctrl-C), with a server that never answers in the model;
+three broken variants fail.
+
+F8 in the explorer closes it and goes back to the window it came from
+(when it is the only window it says so and stays); elsewhere it goes to
+the explorer. Each F8 that opens it reads the connections file again: a
+server whose line is as it was keeps its tree and its connections, open
+where it was (for the run); one whose line changed or went loses them.
+Db2 for i lines are not listed yet. Measured, each with its frame drawn
+(core_draw): 10,000 tables in one folder open in 3.0 to 5.0 ms (the
+median of 5, over runs on a shared machine; under ASan; `G` to the last
+0.4 to 0.6 ms; under Wine 1.0 to 1.5 ms):
+tests/test_sql_explore.c.
 
 ## The test servers
 

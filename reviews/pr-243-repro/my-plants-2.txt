@@ -1,0 +1,3 @@
+R1b: the cursor's places take a breakpoint's condition~test TESTS=debug_front~~src/debug/debug.c~return i < ahead ? "" : conds[of[i]];~return conds[of[i]];
+R2b: a condition's bytes not counted in the run's room~test TESTS=debug_front~~src/debug/debug.c~size_t each = 9 + strlen(conds[ev->tag]),~size_t each = 9,
+R15: a condition cut at go() one byte short~test TESTS=debug_front~~src/debug/debug.c~snprintf(conds[i], VIEW_TEXT, "%s", bp[i].cond~snprintf(conds[i], VIEW_TEXT - 1, "%s", bp[i].cond

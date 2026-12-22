@@ -1,0 +1,27 @@
+NOT CAUGHT    rv1: gd's new buffer's looked not set
+NOT CAUGHT    rv2: gd's buffer not checked again in its dialect
+caught        rv3: gd's PostgreSQL view as CREATE VIEW: tests/test_sql_editor.c:368: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+NOT CAUGHT    rv4: gd takes a materialized view or a table for a view
+caught        rv5: gd's view without its line break after AS: tests/test_sql_editor.c:368: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "CREATE OR REP
+caught        rv6: gd replaces an unwritten buffer of that name: tests/test_sql_editor.c:543: CHECK(strstr(e.buf->path, "ms/dbo.hkp.sql") && strstr(e.msg, "there already")) fa
+COMPILE FAIL  rv7: gd's buffer in the working directory, not beside the query: src/sql/sql.c:1189:31: error: variable 'd' set but not used [-Werror=unused-but-set-variable]
+caught        rv8: gd's OR ALTER before CREATE: tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+NOT CAUGHT    rv9: gd leaves an upper-case CREATE as it is
+caught        rv10: gd reads only a lower-case or: tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+NOT CAUGHT    rv11: gd keeps the last run's error count
+caught        rv12: gd's text with the client's escapes: tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv13: gd's answer with the layout's marks: tests/test_sql_editor.c:546: CHECK(e.buf == gq && strstr(e.msg, "no definition of exec on cs")) failed
+COMPILE FAIL  rv14: gd fills a file that is there: src/sql/sql.c:1196:13: error: unused variable 'there' [-Werror=unused-variable]
+caught        rv15: gd on SQL Server asks PostgreSQL's catalog: tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv16: gd's run is K's: its answer into the results: tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+caught        rv18: gd's name cut at its first dot: tests/test_sql_editor.c:538: CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.b
+caught        rv19: gd's function looked up as a relation only: tests/test_sql_editor.c:365: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "CREATE OR REPL
+NOT CAUGHT    rv20: gd's SQL Server name not a Unicode string
+caught        rv21: gd's error cut to nothing: tests/test_sql_editor.c:371: CHECK(e.buf == pq && strstr(e.msg, "dotted names") && !sql_disconnect(&e)) failed
+caught        rv22: gd's no-definition message names the buffer's folder, not the connection: tests/test_sql_editor.c:546: CHECK(e.buf == gq && strstr(e.msg, "no definition of exec on cs")) failed
+NOT CAUGHT    rv23: gd's CR kept when it ends the text
+NOT CAUGHT    rv25: gd's file name keeps a colon
+NOT CAUGHT    rv26: gd's quote char kept in the file's name
+# rv7 and rv14 did not compile as first written; as rv.txt has them now:
+caught        rv7: gd's buffer in the working directory, not beside the query: tests/test_sql_editor.c:365
+caught        rv14: gd fills a file that is there: tests/test_sql_editor.c:543

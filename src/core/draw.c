@@ -161,7 +161,7 @@ static int put_number(Grid *g, const Win *w, int r, size_t l, int top_skipped)
 	   then gitsigns' (6) */
 	int lo, hi, k = sg ? debug_sign(w->buf, l) : 0;
 	const LspDiag *v = sg && !k ? diags_on(w, l, &lo, &hi) : NULL;
-	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
+	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : k == 3 ? "\xe2\x8a\x95" : k == 4 ? "\xe2\x97\x86" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
 	else if (v && hi > lo) {
 		char sign[2] = { "EWIH"[sev(&v[hi - 1])], 0 };
 		put_sign(g, w, r, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
@@ -880,10 +880,12 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	/* a SQL buffer's connection, marked while logged in (package 22's,
 	   agreed by thread 0): SSMS's status bar names it */
 	const char *conn = sql_status(e, b);
+	int dot, pill = conn ? sql_face(e, b, &dot) : FACE_NONE;   /* on its color='s pill */
 	if (conn) {
 		stl_add(&t, " ", c, 0);
-		stl_add(&t, conn, c, 0);
-		stl_add(&t, " ", c, 0);
+		if (pill) stl_add(&t, L, (unsigned char)dot, 0);
+		stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);
+		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, 0);
 	}
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not

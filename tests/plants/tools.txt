@@ -281,3 +281,32 @@ dotnet: a root's solution kept from its first look (review rv3)~test TESTS=tools
 dotnet: the configurations are CMake's four (review rv8)~test TESTS=tools_cmake~~src/tools/cmake.c~tools_select(e, "Configuration", configs, 2, typed)~tools_select(e, "Configuration", types, 4, typed)
 dotnet: the topmost .csproj, not the nearest (review rv9)~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy~		if (!named(d, ".csproj", s)) strcpy
 dotnet: the startup picker's title is CMake's (review rv12)~test TESTS=tools_cmake~~src/tools/cmake.c~net ? "Startup project" : "CMake target"~"CMake target"
+tools: a :Connect heading hidden by a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;~if (P.what == PICK_SQL && i->buf == -1) return i->score = 1;
+tools: a database Tab did not list shown only to a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;~if (P.what == PICK_SQL && i->buf == -3 && !P.plen) return i->score = 0;
+tools: the cursor steps over a :Connect heading (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~P.it[P.shown[P.sel]].buf == -1;) P.sel~P.it[P.shown[P.sel]].buf == -9;) P.sel
+tools: :Connect items with their detail and face (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!add(n, strlen(n), NULL, 0, 0, 0, f, 0)~!add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
+tools: Tab in :Connect (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~case '\t':~case 0x10fffe:
+tools: Tab relists (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (!sql_expand(e, t)) relist();~if (!sql_expand(e, t) && 0) relist();
+tools: relist keeps the cursor's item (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) (void)k;
+tools: an open :Connect picker relisted, not reopened (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }~if (what == PICK_SQL && P.open && P.what == what && 0) { relist(); return 0; }
+tools: the :Connect list the whole box (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL) { *list = *pv = *outer; return; }~if (0) { *list = *pv = *outer; return; }
+tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);~(void)d;
+zig: a test closed by its } still holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (l[in] == '}' && i < cur && in < closed) closed = in;~		if (l[in] == '}' && i < cur && in < closed && 0) closed = in;
+zig: a } deeper than the test's closes it~test TESTS=tools_cmake~~src/tools/cmake.c~|| in >= closed) continue;~|| closed != SIZE_MAX) continue;
+zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_cmake~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
+zig: a decltest's name runs to the line's end~test TESTS=tools_cmake~~src/tools/cmake.c~while (*b && *b != ' ' && *b != '{' && k + 1 < cap)~while (*b && k + 1 < cap)
+zig: the cursor's own line is not looked at~test TESTS=tools_cmake~~src/tools/cmake.c~	for (size_t i = cur + 1; i-- > 0; ) {~	for (size_t i = cur; i-- > 0; ) {
+zig: a project's command runs in the editor's directory, not build.zig's~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? NULL : singledir, key
+zig: a file alone builds where the editor is~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? zroot : NULL, key
+zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "zig build test" : "zig build"~key == 't' ? "zig build" : "zig build"
+zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
+zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
+zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC."[fmt_kind()]~"\0\0\0CC."[fmt_kind()]
+zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
+zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
+zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
+zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
+zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
+zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
+zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec

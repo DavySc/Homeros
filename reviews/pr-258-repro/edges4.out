@@ -1,0 +1,121 @@
+=== atomic
+msg: sql: hkfa from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ hkfa        
+1 │ S 258's rows
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE FUNCTION "S 258".hkfa()
+ RETURNS text
+ LANGUAGE sql
+BEGIN ATOMIC
+ SELECT hkt.wh
+    FROM hkt;
+END
+  │ set_config
+1 │ "S 258"
+  │ hkfa        
+1 │ S 258's rows
+=== fnset
+msg: sql: "S 258".hkfs from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', '"$user", public', false);
+CREATE OR REPLACE FUNCTION "S 258".hkfs()
+ RETURNS text
+ LANGUAGE sql
+ SET search_path TO 'S 258'
+  │ hkfs        
+1 │ S 258's rows
+SELECT set_config('search_path', '"$user", public', false);
+CREATE OR REPLACE FUNCTION "S 258".hkfs()
+ RETURNS text
+ LANGUAGE sql
+ SET search_path TO 'S 258'
+  │ set_config     
+1 │ "$user", public
+  │ hkfs        
+1 │ S 258's rows
+=== odd
+msg: sql: hkodd from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', E'"a,b", "We""i''rd", "b\\s", "$user"', false);
+CREATE OR REPLACE VIEW "b\s".hkodd AS
+ SELECT wh
+   FROM hko;
+  │ wh        
+1 │ a,b's rows
+SELECT set_config('search_path', E'"a,b", "We""i''rd", "b\\s", "$user"', false);
+CREATE OR REPLACE VIEW "b\s".hkodd AS
+ SELECT wh
+   FROM hko;
+  │ set_config                        
+1 │ "a,b", "We""i'rd", "b\\s", "$user"
+  │ wh        
+1 │ a,b's rows
+=== moved
+msg: sql: "S 258".hkbody from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', 'public', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ wh          
+1 │ S 258's rows
+SELECT set_config('search_path', 'public', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM "S 258".hkt;
+  │ set_config
+1 │ public
+show search_path;
+  │ search_path
+1 │ public
+  │ wh          
+1 │ S 258's rows
+=== leak
+msg: sql: /tmp/probe258QwGSKk/pg/hkbody.sql is there already: opened, not replaced
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ set_config
+1 │ "S 258"
+show search_path;
+  │ search_path    
+1 │ "S 258", public
+  │ wh          
+1 │ S 258's rows
+=== f6
+msg: sql: hkbody from pg (:w writes it, F5 runs it)
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ wh          
+1 │ S 258's rows
+SELECT set_config('search_path', '"S 258"', false);
+CREATE OR REPLACE VIEW "S 258".hkbody AS
+ SELECT wh
+   FROM hkt;
+  │ set_config
+1 │ "S 258"
+  │ wh          
+1 │ S 258's rows
+=== f1-use
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+create OR ALTER   procedure dbo.hkp258 as select 'the one in hk258db' as w
+  │ w                 
+1 │ the one in hk258db
+  │ in_hk258db
+1 │ edited
+  │ in_master
+1 │ not

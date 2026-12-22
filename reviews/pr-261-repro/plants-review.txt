@@ -1,0 +1,10 @@
+# The reviewer's own plants (reviews/pr-261.md), in tests/plants' format.
+# Run: reviews/pr-261-repro/planted.sh reviews/pr-261-repro/plants-review.txt
+review: which-key's heading for SPC m is the last language's (+Zig in a C++ buffer)~test TESTS="keys_map tools_zig tools_cmake"~~src/keys/keys.c~			if (usable(j) && typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;~			if (typed(maps[j].lhs) > i && !maps[j].lhs[i + 1]) s = maps[j].desc;
+review: a buffer of no language is offered C++'s SPC m maps~test TESTS="keys_map tools_zig tools_cmake"~~src/keys/keys.c~fmt_kind() == 3 ? 'Z' : 0))~fmt_kind() == 3 ? 'Z' : 'C'))
+review: a test closed by a } at its own indent still holds what follows~test TESTS=tools_zig~~src/tools/cmake.c~|| l[n - 1] != '{' || in >= closed) continue;~|| l[n - 1] != '{' || in > closed) continue;
+review: the file's path reaches the shell unquoted~test TESTS=tools_zig~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test");¶		str_addf(&c, " %s", f);
+review: Zig's SPC m r runs the program with the arguments of the last :CMake run~test TESTS="tools_zig tools_cmake"~~src/tools/cmake.c~	debugs = 0, args[0] = 0;   /* ran()'s run is the program alone */~
+review: a CRLF file's tests are not found~test TESTS=tools_zig~~src/tools/cmake.c~(l[n - 1] == '\n' || l[n - 1] == '\r' || l[n - 1] == ' ')~(l[n - 1] == '\n' || l[n - 1] == ' ')
+review: the test's name reaches the shell unquoted~test TESTS=tools_zig~~src/tools/cmake.c~str_addz(&c, " --test-filter"), quote(&c, nm);~str_addf(&c, " --test-filter %s", nm);
+review: SPC m n in a project runs zig build, not the test~test TESTS=tools_zig~~src/tools/cmake.c~	if (key == 'n' || (key == 't' && !pr)) {~	if (key == 't' && !pr) {
