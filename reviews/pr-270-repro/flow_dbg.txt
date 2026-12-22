@@ -1,0 +1,28 @@
+# reviewer's probe: the debugger in the editor on Linux
+$ mkdir p && cd p && printf 'static int add(int a, int b)\n{\n\tint s = a + b;\n\treturn s;\n}\n\nint main(void)\n{\n\tint t = 0;\n\tfor (int i = 0; i < 3; i++)\n\t\tt += add(i, 1);\n\treturn t - 6;\n}\n' > main.c && cc -g -O0 -o prog main.c
+cd p
+start main.c
+see int main
+keys 10j<F9>
+see ● 11
+keys :Debug ./prog<CR>
+see → 11
+keys <F11>
+see → 2
+keys <F10>
+see → 3
+see prog!add() Line 3
+keys <F10>
+see → 4
+keys <S-F11>
+see → 11
+keys <F10>
+see → 10
+keys :Watch t<CR>
+see Watch 1
+keys <F5>
+see → 11
+keys <F9><F5>
+see debug: the program ended with code 0
+keys :q!<CR>:q!<CR>
+end
