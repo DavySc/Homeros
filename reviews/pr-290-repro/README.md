@@ -9,3 +9,9 @@ Finding 2: ./d.sh 40 $(cat pgf) '/Odd\r' 0.3 gd 4 j 1
 Finding 3: psql on postgres:15: select to_regprocedure('public.v');
 Finding 4: ./d.sh 40 $(cat pgf) '/ f$\r' 0.3 K 4
 rv.txt: fast.sh rv.txt (planted bugs, in a worktree at /home/claude/pl).
+
+Second and third pass: rv2.txt (at ca0c51b5) and rv3.txt (at c22810af) are my planted bugs; gen.sh runs
+plants by their own make target (flows, test_sql_editor). A second pair of servers that shares no database
+with a make check running beside it: a container `netbox` (sleep infinity), SQL Server and PostgreSQL with
+`--network container:netbox`, and the runner under `nsenter --net=/proc/<netbox pid>/ns/net`.
+Finding 5: ./d.sh 40 $(sed 's/Views/Procedures/' msv) '/enc\r' 0.3 '\x17l:q\r' 1 gd 4 '/pp\r' 0.5 gd 4

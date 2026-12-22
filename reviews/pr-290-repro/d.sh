@@ -1,4 +1,5 @@
 #!/bin/bash
+rm -rf /tmp/shot/state/homeros/journal /tmp/raw.log
 # d.sh ROWS key wait key wait ...  (\e[19~ is F8)
 rows=$1; shift
 python3 - "$rows" "$@" <<'PY'

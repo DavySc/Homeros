@@ -1,0 +1,12 @@
+sql: rv1b INSERT and UPDATE keep identity and computed columns (SQL Server) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~object_id(N'\1') and is_identity = 0 and is_computed = 0"~object_id(N'\1')"
+sql: rv2 s on a view offers no SELECT (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"12346", "016",~"12346", "06",
+sql: rv3 s on a function offers EXECUTE (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"056", "06" }~"056", "056" }
+sql: rv4b INSERT and UPDATE keep generated columns (PostgreSQL) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~and not attisdropped and attgenerated = '' and attidentity <> 'a'"~and not attisdropped"
+sql: rv7 gd after a failed gd says there already (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~int there = (b && core_buf_find(e, b->nr)) ||~int there = b ||
+sql: rv8 K on a PostgreSQL function opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].pg && strchr("PF", X[f].kind)) return core_msg~X[i].pg && strchr("P", X[f].kind)) return core_msg
+sql: rv10 K's buffer without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key != KEY_ENTER ? "%s\n" : X[i].pg~key != KEY_ENTER ? "%s" : X[i].pg
+sql: rv11 a script's buffer without its line break (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~snprintf(t, sizeof t, "%s\n", q);   /* a line~snprintf(t, sizeof t, "%s", q);   /* a line
+sql: rv6b a failed gd leaves the window it took on the dead buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;¶~	(void)k;¶
+sql: rv9b a failed script's buffer stays (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), drop(s);~core_win_goto(E, 'w', me), drop(s);
+sql: rv15 a failed gd closes a window it took (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~s->into = 1 + xsplit;~s->into = 2;
+sql: rv16 a failed gd shows the explorer in the split it opened (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~s->into = 1 + xsplit;~s->into = 1;
