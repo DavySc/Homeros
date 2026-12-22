@@ -253,9 +253,9 @@ dotnet: a .sln is not a solution, only a .slnx~test TESTS=tools_cmake~~src/tools
 dotnet: the nearest .csproj wins over the solution above it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy(root, d), strcpy(sln, s);~		if (!*sln && !named(d, ".csproj", s)) { strcpy(root, d); strcpy(sln, s); return 0; }
 dotnet: of two solutions the last by name~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, best) < 0~strcmp(de->d_name, best) > 0
 dotnet: the configuration picked is not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	const char *t = net ? configs[P[cur].type & 1] : types[P[cur].type];~	const char *t = net ? configs[0] : types[P[cur].type];
-dotnet: a test project is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<istestproject>true<")) return 0;¶~
-dotnet: a library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~return strstr(p, "<outputtype>exe<") ||~return 1 ||
-dotnet: a WinExe project is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "<outputtype>winexe<");~ || 0;
+dotnet: a test project is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~if (strstr(p, "<istestproject>true<") ||~if (0 ||
+dotnet: a library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~if (o) return strstr(o, "<outputtype>exe<") ||~if (o) return 1 ||
+dotnet: a WinExe project is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(o, "<outputtype>winexe<");~ || 0;
 dotnet: a .sln's backslashes kept~test TESTS=tools_cmake~~src/tools/cmake.c~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '\\';
 dotnet: run builds again (no --no-build)~test TESTS=tools_cmake~~src/tools/cmake.c~(char *)configs[P[cur].type & 1] : NULL, "--no-build", "--" };~(char *)configs[P[cur].type & 1] : NULL, "--", "--" };
 dotnet: run's arguments go to dotnet, not the program~test TESTS=tools_cmake~~src/tools/cmake.c~	int n = net ? 8 : 1;~	int n = net ? 7 : 1;
@@ -276,9 +276,9 @@ dotnet: a class's filter takes the classes beginning with its name~test TESTS=to
 dotnet: a namespace's name only its last part~test TESTS=tools_cmake~~src/tools/cmake.c~w[j] == '_' || w[j] == '.' ||~w[j] == '_' ||
 dotnet: the namespace alone runs every test~test TESTS=tools_cmake~~src/tools/cmake.c~	if (k) {¶		Str c~	if (f.n) {¶		Str c
 dotnet: OutputType compared with its case~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);¶~
-dotnet: a web project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~strstr(p, "sdk=\"microsoft.net.sdk.web\"") || ~0 || 
-dotnet: a worker project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");~ || 0;
-dotnet: a web SDK's Library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<outputtype>")) return~	if (0) return
+dotnet: a web project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~return strstr(p, "microsoft.net.sdk.web\"") ||~return 0 ||
+dotnet: a worker project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "microsoft.net.sdk.worker\"");~ || 0;
+dotnet: a web SDK's Library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (o) return~	if (0) return
 cmake: a file alone's run reads the project list (NULL before the first)~test TESTS=tools_cmake~~src/tools/cmake.c~net ? (char *)configs[P[cur].type & 1] : NULL~(char *)configs[P[cur].type & 1]
 cmake: a file alone's build end runs as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ exec(e, singledir, single); }
 cmake: a CMake project and a solution in one root share one project~test TESTS=tools_cmake~~src/tools/cmake.c~(strcmp(P[cur].root, r) || P[cur].cs != net)~strcmp(P[cur].root, r)
@@ -318,3 +318,7 @@ zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
 zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
+dotnet: Directory.Build.props not read~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!file_root(f, props, d)) b =~		if (!file_root(f, props, d) && 0) b =
+dotnet: the props' OutputType wins over the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;~	char *o = b && strstr(b, "<outputtype>") ? b : strstr(p, "<outputtype>") ? p : NULL;
+dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake.c~ || (b && strstr(b, "<istestproject>true<"))) return 0;~) return 0;
+dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||

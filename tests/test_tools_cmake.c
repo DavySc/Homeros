@@ -594,6 +594,17 @@ int main(void)
 	put("v/Wk.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Worker\"></Project>\n");
 	put("v/Tst.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><IsTestProject>True</IsTestProject></PropertyGroup></Project>\n");
 	put("v/a.cs", "");
+	/* MSBuild's Directory.Build.props, the nearest, imported before the project: its
+	   OutputType and IsTestProject count where the project sets none; an Sdk element */
+	put("u/U.slnx", "<Solution><Project Path=\"A.csproj\" /><Project Path=\"B.csproj\" /><Project Path=\"t/T.csproj\" /><Project Path=\"s/C.csproj\" /></Solution>\n");
+	put("u/Directory.Build.props", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("u/A.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n");
+	put("u/B.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup></Project>\n");
+	put("u/t/Directory.Build.props", "<Project><PropertyGroup><IsTestProject>true</IsTestProject><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("u/t/T.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n");
+	put("u/s/Directory.Build.props", "<Project></Project>\n");
+	put("u/s/C.csproj", "<Project><Sdk Name=\"Microsoft.NET.Sdk.Web\" /></Project>\n");
+	put("u/a.cs", "");
 	/* pick: a picker opens, showing shows and not hides, and its
 	   pick'th is taken; make: a file made first */
 	static const struct { const char *file, *keys, *want; int pick; const char *shows, *hides, *make; } cs[] = {
@@ -631,6 +642,8 @@ int main(void)
 		{ "v/a.cs", " mt", "! dotnet: startup project L", 1, "Startup project", "Lib", NULL },
 		{ NULL, ":CMake target\r", "! dotnet: startup project Web", 2, NULL, "Tst", NULL },
 		{ NULL, ":CMake target\r", "! dotnet: startup project Wk", 3, NULL, NULL, NULL },
+		{ "u/a.cs", " mt", "! dotnet: startup project A", 1, "Startup project", "B", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project C", 2, "C", "T", NULL },
 		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
 		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
 	};

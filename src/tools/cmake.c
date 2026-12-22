@@ -356,16 +356,20 @@ static void startup(const char *f)
 	snprintf(X[nx++].path, sizeof X->path, "%.4000s", f);
 }
 
-/* project text p builds a program and is not a test project: its
-   OutputType, else its SDK's (Web and Worker set Exe; measured with dotnet
-   10's templates, which write none), compared without case as MSBuild
-   does (p is lowered) */
-static int program(char *p)
+/* project text p builds a program and is not a test project, b the
+   text of the nearest Directory.Build.props (NULL if none), which MSBuild
+   imports before the project's own: its OutputType, else the props', else
+   its SDK's, as Project Sdk= or an Sdk element (Web and Worker set Exe;
+   measured with dotnet 10's templates, which write none), compared without
+   case as MSBuild does (p and b are lowered) */
+static int program(char *p, char *b)
 {
 	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);
-	if (strstr(p, "<istestproject>true<")) return 0;
-	if (strstr(p, "<outputtype>")) return strstr(p, "<outputtype>exe<") || strstr(p, "<outputtype>winexe<");
-	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");
+	for (char *c = b; c && *c; c++) *c = (char)tolower((unsigned char)*c);
+	if (strstr(p, "<istestproject>true<") || (b && strstr(b, "<istestproject>true<"))) return 0;
+	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;
+	if (o) return strstr(o, "<outputtype>exe<") || strstr(o, "<outputtype>winexe<");
+	return strstr(p, "microsoft.net.sdk.web\"") || strstr(p, "microsoft.net.sdk.worker\"");
 }
 
 /* The startup projects Visual Studio offers: the solution's .csproj
@@ -383,8 +387,11 @@ static void startups(void)
 		while (a > s && a[-1] != '"') a--;
 		snprintf(f, sizeof f, "%s/%.*s.csproj", P[cur].root, (int)(z - a < 2000 ? z - a : 2000), a);
 		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */
-		if ((p = text_of(f)) && program(p)) startup(f);
-		free(p);
+		static const char *const props[] = { "Directory.Build.props", NULL };
+		char d[PATH_MAX + 32], *b = NULL;
+		if (!file_root(f, props, d)) b = text_of(strcat(d, "/Directory.Build.props"));
+		if ((p = text_of(f)) && program(p, b)) startup(f);
+		free(p), free(b);
 	}
 	free(s);
 }
