@@ -15,3 +15,5 @@ plants by their own make target (flows, test_sql_editor). A second pair of serve
 with a make check running beside it: a container `netbox` (sleep infinity), SQL Server and PostgreSQL with
 `--network container:netbox`, and the runner under `nsenter --net=/proc/<netbox pid>/ns/net`.
 Finding 5: ./d.sh 40 $(sed 's/Views/Procedures/' msv) '/enc\r' 0.3 '\x17l:q\r' 1 gd 4 '/pp\r' 0.5 gd 4
+Fourth pass (4d595f79): rv4.txt are my planted bugs there. fuzz_debug_dwarf-crash is the input on which
+main's build/fuzz/fuzz_debug_dwarf reports dwarf.c:43 (not this PR's code): build/fuzz/fuzz_debug_dwarf FILE.
