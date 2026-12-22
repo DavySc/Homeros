@@ -1345,6 +1345,7 @@ debug linux 35 (target): the program inherits an ignored SIGPIPE~test TESTS=debu
 debug linux 36 (target): double quotes do not keep a word together~test TESTS=debug_target~~src/debug/engine/target.c~else if (*s == '"') quoted = !quoted;~else if (*s == '"') quoted = false;
 debug linux 37 (target): \" is no quote~test TESTS=debug_target~~src/debug/engine/target.c~if (*s == '\\' && s[1] == '"') *out++ = *++s;¶			else if~if (0) {}¶			else if
 debug linux 38 (target): a group stop runs on~test TESTS=debug_target~~src/debug/engine/target.c~th->group ? PTRACE_LISTEN : ~
+debug linux 39 (target): a swallowed signal still reaches the program~test TESTS=debug_target~~src/debug/engine/target.c~	Thread *th = thread_of(t, t->told);¶	if (th) th->sig = 0;~	(void)t;
 debug dwarf 1 (dwarf): a special opcode's line advance loses its base~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->line += (uint64_t)(l->line_base + adj % l->line_range);~l->line += (uint64_t)(adj % l->line_range);
 debug dwarf 2 (dwarf): advance_pc is off by one~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr += l->min_inst * dw_uleb(&l->r); continue;~l->addr += l->min_inst * dw_uleb(&l->r) + 1; continue;
 debug dwarf 3 (dwarf): negate_stmt sets instead of flipping~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->stmt = !l->stmt;~l->stmt = true;
