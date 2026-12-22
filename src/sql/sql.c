@@ -2213,6 +2213,23 @@ static int xline(int id, int ind, const char *s, int face)
 	return 0;
 }
 
+/* node i's icon and a blank (Davy 2026-12-21: "good informative icons in
+   the object explorer"): Nerd Font glyphs, as oil's column; the server's
+   product, folders shut or open (SSMS's yellow), and an object's kind */
+static int xicon(size_t i, char folder)
+{
+	static const char k[] = "sDYdctvpf";
+	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), a folder, the system databases', a database, a schema, a table, view, procedure, function */
+		"\xee\x9c\x86 ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
+	};
+	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
+	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind;
+	size_t j = (size_t)(strchr(k, kind) - k);   /* every kind but a group's, which xshow draws itself */
+	const char *c = j == 0 && X[i].pg ? "\xee\x9d\xae " : j == 1 && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* PostgreSQL's elephant; a folder open */
+	return xput(c, strlen(c), f[j]);
+}
+
 /* The tree drawn again (Neovim's nvim-tree redraw): a node shows when its
    ancestors are open; the cursor stays on its node, or the nearest one
    above that is left */
@@ -2225,7 +2242,7 @@ static void xshow(void)
 	xcur = 0;
 	size_t line = 0;
 	int r = 0, shut = INT_MAX;
-	char d[NAME + 64];
+	char d[NAME + 64], folder = 0;   /* the last folder of objects: an object's kind (xup would make 10,000 tables quadratic) */
 	xt.n = xf.n = nxl = 0;
 	for (size_t i = 0; !r && i < nX; i++) {
 		Node *x = &X[i];
@@ -2234,10 +2251,11 @@ static void xshow(void)
 		if ((long)i <= cur) line = nxl;
 		if (x->kind == 'g') { r = xline(x->id, 0, "", 0) || xword(xname(i), FACE_MARKUP_HEADING) || xput("\n", 1, 0); continue; }
 		int ind = 2 * (x->depth - 1);
+		if (strchr("TVPF", x->kind)) folder = x->kind;
 		char n[32] = "";
 		if (strchr("TVPF", x->kind) || (x->kind == 'D' && (x->st == 2 || x->n))) snprintf(n, sizeof n, " (%d)", x->n);
 		const char *nm = xname(i), *dot = x->kind == 'o' ? strchr(nm, '.') : NULL;
-		r = xline(x->id, ind, xleaf(i) ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT)
+		r = xline(x->id, ind, xleaf(i) ? "  " : x->open ? "\xe2\x96\xbe " : "\xe2\x96\xb8 ", FACE_COMMENT) || xicon(i, folder)
 			|| (dot && xput(nm, (size_t)(dot + 1 - nm), FACE_COMMENT))
 			|| xword(dot ? dot + 1 : nm, x->kind == 's' ? COLOR[(int)x->color].dot : FACE_NONE)
 			|| (x->kind == 's' && (xput("  ", 2, 0) || xword(about(nm + strlen(nm) + 1, nm, d, sizeof d, 0), FACE_COMMENT)))
