@@ -58,6 +58,8 @@ core: a '>' filler cell takes the background (test_core_markdown)~test TESTS=cor
 core: a '<' filler cell keeps its colours under a code block (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ && z->ch[0] == '>'))~))
 core: a background's column from the line's start, not the view's (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (skip + (size_t)k * (size_t)tw~if (skip * 0 + (size_t)k * (size_t)tw
 core: an overlay wraps to the next row (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (x / (size_t)tw != x0 / (size_t)tw || (!w->wrap~if (x / (size_t)tw > x0 / (size_t)tw + 1 || (!w->wrap
+core: a long line's columns count the letter before a combining mark twice (test_keys_long)~test TESTS=keys_long~~src/core/core.c~	return i ? i - 1 : 0;¶}~	return i;¶}
+core: a long line's columns take a Tab for one cell (test_keys_long)~test TESTS=keys_long~~src/core/core.c~> 0x5e;¶		if (bad) break;~> 0xe0;¶		if (bad) break;
 core: an overlay past a window's edge without wrap drawn on its row (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || (!w->wrap && x >= (size_t)tw)) return v;~) return v;
 core: bullets do not cycle with the nesting level (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~(md->list - 1) % 4 * 3~(md->list - 1) % 2 * 3
 core: an ordered item keeps its number 1 or 0 (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~x > 1 ? x : md->index~x
@@ -354,5 +356,3 @@ core: core_buf_elsewhere counts the current tab page's windows (test_core_contra
 core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Tab *t = e->tabline ? NULL : e->tabs;~for (const Tab *t = e->tabs;
 core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
-core: a long line's columns count the letter before a combining mark twice (test_keys_long)~test TESTS=keys_long~~src/core/core.c~	return i ? i - 1 : 0;¶}~	return i;¶}
-core: a long line's columns take a Tab for one cell (test_keys_long)~test TESTS=keys_long~~src/core/core.c~> 0x5e;¶		if (bad) break;~> 0xe0;¶		if (bad) break;
