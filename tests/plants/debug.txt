@@ -1345,6 +1345,7 @@ debug linux 35 (target): the program inherits an ignored SIGPIPE~test TESTS=debu
 debug linux 36 (target): double quotes do not keep a word together~test TESTS=debug_target~~src/debug/engine/target.c~else if (*s == '"') quoted = !quoted;~else if (*s == '"') quoted = false;
 debug linux 37 (target): \" is no quote~test TESTS=debug_target~~src/debug/engine/target.c~if (*s == '\\' && s[1] == '"') *out++ = *++s;¶			else if~if (0) {}¶			else if
 debug linux 38 (target): a group stop runs on~test TESTS=debug_target~~src/debug/engine/target.c~th->group ? PTRACE_LISTEN : ~
+debug linux 39 (target): a swallowed signal still reaches the program~test TESTS=debug_target~~src/debug/engine/target.c~	Thread *th = thread_of(t, t->told);¶	if (th) th->sig = 0;~	(void)t;
 debug dwarf 1 (dwarf): a special opcode's line advance loses its base~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->line += (uint64_t)(l->line_base + adj % l->line_range);~l->line += (uint64_t)(adj % l->line_range);
 debug dwarf 2 (dwarf): advance_pc is off by one~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr += l->min_inst * dw_uleb(&l->r); continue;~l->addr += l->min_inst * dw_uleb(&l->r) + 1; continue;
 debug dwarf 3 (dwarf): negate_stmt sets instead of flipping~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->stmt = !l->stmt;~l->stmt = true;
@@ -1403,3 +1404,4 @@ debug unwind linux 19: a CIE's augmentation length added before it is bounded (r
 debug unwind linux 20: a caller's frame with no FDE pops a word, making up frames above the C library (review B3)~test TESTS=debug_engine~~src/debug/engine/unwind.c~	if (m && m->elf && caller) return false;~	(void)caller;
 debug engine linux 5: code no module holds (a shared library) unwound as Windows code, making up frames (review B3)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (!m && e->module_count && e->modules[0].image.elf) m = e->modules;~
 debug engine linux 6: .eh_frame found only through .eh_frame_hdr, so gcc -static has no call stack (review B4)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)~	if (0 && f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)
+debug dwarf null read: a read of no bytes from an empty section adds 0 to its null pointer~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=5~~src/debug/engine/dwarf.c~	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;~	memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;
