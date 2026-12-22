@@ -5,7 +5,7 @@
 # goes to Output, Locals shows the variables in scope with their values and
 # types, F5 runs on to the program's end and its exit code.
 $ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
-$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nreturn new C(1).Add(n, 4);\nclass C {\n    int k;\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * k;\n    }\n}\n' > app/Program.cs
+$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * k + m;\n    }\n}\nclass B { protected int b0 = 9; }\n' > app/Program.cs
 start app/Program.cs
 see int n = 1 + 2;
 keys 2j<F9>
@@ -18,12 +18,25 @@ keys <F10>
 see sum 3 héllo
 see Program.<Main>$() Line 4
 # in a method: `this`, the arguments, then the locals, as Visual Studio's Locals
-keys :10<CR><F9><C-w>o<F5>
-see App.dll!C.Add() Line 10
+keys :13<CR><F9><C-w>o<F5>
+see App.dll!C.Add() Line 13
 see this  {C}  C
 see x     3    int
 see y     4    int
 see z     7    int
+# Enter on a row opens it: an object into its fields and auto-properties, its base's too, by name
+# (Roslyn's ordinal order; no static), an array into its elements
+keys <C-w>j/this<CR><CR>
+see ▾ this    {C}       C
+see     Name  "c"       string
+see     b0    9         int
+see     k     1         int
+see   ▸ v     {int[2]}  int[]
+keys 4j<CR>
+see   ▾ v      {int[2]}  int[]
+see       [0]  5         int
+see       [1]  6         int
+see   x        3         int
 keys <F5>
 see the program ended with code 7
 keys <C-w>o:q!<CR>

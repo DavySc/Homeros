@@ -43,15 +43,6 @@ void view_type(EvalType type, char *text, uint32_t n) { type_text(type, text, n,
 
 /* ---- rows ---- */
 
-/* The key of the child `child` of the row with the key `parent` (splitmix64's last step: every bit of both counts). */
-static uint64_t mix(uint64_t parent, uint64_t child)
-{
-	uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15 * (child + 1);
-	x = (x ^ x >> 30) * 0xbf58476d1ce4e5b9;
-	x = (x ^ x >> 27) * 0x94d049bb133111eb;
-	return x ^ x >> 31;
-}
-
 typedef struct { const View *view; const Engine *e; const EvalFrame *frame;
 								 uint64_t at, first; ViewRow *rows; uint32_t most, n; } Walk;
 
@@ -163,7 +154,7 @@ static void walk(Walk *w, const char *text, uint64_t key, uint32_t depth)
 		uint64_t end = next < count ? next + 1 : count, skip = w->at < w->first ? w->first - w->at : 0;   /* skip: so many rows from here on come before the window */
 		for (uint64_t j = i + skip; skip < end - i && j < end && w->n < w->most; j += 1) w->rows[w->n++] = child(text, s, key, j, depth);
 		w->at += end - i, i = end;
-		if (next < count) walk(w, child(text, s, key, next, depth).text, mix(key, next), depth + 1);
+		if (next < count) walk(w, child(text, s, key, next, depth).text, view_key(key, next), depth + 1);
 	}
 }
 
@@ -172,8 +163,7 @@ uint64_t view_rows(const View *view, const Engine *e, const EvalFrame *frame, co
 {
 	Walk w = {view, e, frame, 0, first, rows, most, 0};
 	for (uint32_t r = 0; r < root_count; r += 1) {
-		ViewRow row = {0, 0, 0, 0, {0}};
-		for (const char *c = roots[r]; *c; c += 1) row.child = mix(row.child, (uint8_t)*c);
+		ViewRow row = {0, view_root(roots[r]), 0, 0, {0}};
 		put(row.text, VIEW_TEXT, 0, "%s", roots[r]);
 		if (w.at >= first && w.n < most) rows[w.n++] = row;
 		w.at += 1;
@@ -181,7 +171,7 @@ uint64_t view_rows(const View *view, const Engine *e, const EvalFrame *frame, co
 		/* what the rows below add comes after the root in brackets: (root).member, (root)[1] */
 		char text[VIEW_TEXT];
 		put(text, VIEW_TEXT, 0, "(%s)", roots[r]);
-		walk(&w, text, mix(0, row.child), 1);
+		walk(&w, text, view_key(0, row.child), 1);
 	}
 	*shown = w.n;
 	return w.at;

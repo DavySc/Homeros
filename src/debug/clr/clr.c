@@ -40,6 +40,7 @@ typedef struct Obj { void **v; } Obj;
 #define CALL(o, i, T, ...) ((T)((Obj *)(o))->v[i])((Obj *)(o), __VA_ARGS__)
 #define CALL0(o, i) ((uint32_t (*)(Obj *))((Obj *)(o))->v[i])((Obj *)(o))
 #define RELEASE(o) ((o) ? (void)CALL0(o, 2) : (void)0)
+#define QI(o, iid, out) CALL(o, 0, HR (*)(Obj *, const Guid *, void **), iid, (void **)(out))   /* QueryInterface */
 static const Guid IUNKNOWN = {0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}},
 	CALLBACK1 = {0x3d6f5f60, 0x7538, 0x11d3, {0x8d, 0x5b, 0x00, 0x10, 0x4b, 0x35, 0xe7, 0xef}},
 	CALLBACK2 = {0x250e5eea, 0xdb5c, 0x4c76, {0xb6, 0xf3, 0x8c, 0x46, 0xf1, 0x2e, 0x32, 0x03}},
@@ -50,6 +51,7 @@ static const Guid IUNKNOWN = {0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}},
 	REFERENCE = {0xcc7bcaf9, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
 	STRING = {0xcc7bcafd, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
 	ARRAY = {0x0405b0df, 0xa660, 0x11d2, {0xbd, 0x02, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
+	OBJECT = {0x18ad3d6e, 0xb7d2, 0x11d2, {0xbd, 0x04, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
 	VALUE2 = {0x5e0b54e7, 0xd88a, 0x4626, {0x94, 0x20, 0xa6, 0x91, 0xe0, 0xa7, 0x8b, 0x49}};
 enum { BREAKPOINT = 0, STEP_COMPLETE = 1, EXCEPTION = 3, EXIT_PROCESS = 7, LOAD_MODULE = 10, CALLBACK_2 = 100 };
 
@@ -109,7 +111,7 @@ static HR started = 1;
 static void startup(Obj *unk, void *arg, HR hr)
 {
 	(void)arg;
-	if (!hr) hr = CALL(unk, 0, HR (*)(Obj *, const Guid *, void **), &ICORDEBUG, (void **)&cordb);
+	if (!hr) hr = QI(unk, &ICORDEBUG, &cordb);
 	started = hr;
 	if (write(bell[1], "", 1) < 0) abort();
 }
@@ -197,7 +199,7 @@ static uint64_t where(Obj *t, Obj **module)
 {
 	Obj *fr = NULL, *il = NULL;
 	uint64_t at = 0;
-	if (!CALL(t, 15, HR (*)(Obj *, Obj **), &fr) && fr && !CALL(fr, 0, HR (*)(Obj *, const Guid *, void **), &ILFRAME, (void **)&il)) at = at_frame(fr, il, module);   /* GetActiveFrame */
+	if (!CALL(t, 15, HR (*)(Obj *, Obj **), &fr) && fr && !QI(fr, &ILFRAME, &il)) at = at_frame(fr, il, module);   /* GetActiveFrame */
 	RELEASE(il), RELEASE(fr);
 	return at;
 }
@@ -292,7 +294,7 @@ static uint32_t frames(uint32_t thread, uint64_t first, uint32_t most, Each *f, 
 		CALL(chain, 10, HR (*)(Obj *, int *), &managed);   /* IsManaged */
 		if (managed && !CALL(chain, 11, HR (*)(Obj *, Obj **), &all))   /* EnumerateFrames */
 			while (n < most && !CALL(all, 7, HR (*)(Obj *, uint32_t, Obj **, uint32_t *), 1, &fr, &got) && got) {
-				if (!CALL(fr, 0, HR (*)(Obj *, const Guid *, void **), &ILFRAME, (void **)&il) && k++ >= first) f(fr, il, n++, ctx);
+				if (!QI(fr, &ILFRAME, &il) && k++ >= first) f(fr, il, n++, ctx);
 				RELEASE(il), RELEASE(fr), il = NULL;
 			}
 		RELEASE(all), RELEASE(chain);
@@ -370,7 +372,7 @@ static void type_of(Obj *v, char *out, size_t cap, int *dims)
 	Obj *v2 = NULL, *t = NULL, *e = NULL, *ps = NULL, *p = NULL;
 	uint32_t et = 0, got = 0;
 	*out = 0, *dims = 0;
-	if (CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &VALUE2, (void **)&v2) || CALL(v2, 3, HR (*)(Obj *, Obj **), &t)) { RELEASE(v2); return; }   /* GetExactType */
+	if (QI(v, &VALUE2, &v2) || CALL(v2, 3, HR (*)(Obj *, Obj **), &t)) { RELEASE(v2); return; }   /* GetExactType */
 	while (!CALL(t, 3, HR (*)(Obj *, uint32_t *), &et) && (et == 0x1d || et == 0x14) && !CALL(t, 6, HR (*)(Obj *, Obj **), &e) && e)   /* an array: its element's */
 		RELEASE(t), t = e, e = NULL, *dims += 1;
 	base_name(t, out, cap);
@@ -384,6 +386,69 @@ static void type_of(Obj *v, char *out, size_t cap, int *dims)
 	RELEASE(ps), RELEASE(t), RELEASE(v2);
 }
 
+/* What a row is about: the value itself, or the object a reference points at; NULL for a null reference (*null set) */
+static Obj *target(Obj *v, int *null)
+{
+	Obj *x = NULL, *o = NULL;
+	*null = 0;
+	if (QI(v, &REFERENCE, &x)) return CALL0(v, 1), v;   /* AddRef */
+	if (!CALL(x, 7, HR (*)(Obj *, int *), null) && !*null) CALL(x, 10, HR (*)(Obj *, Obj **), &o);   /* IsNull, Dereference */
+	RELEASE(x);
+	return o;
+}
+
+/* What a row opens into, as Visual Studio's Locals: an array's elements, [0] on; an object's instance fields, its class's
+   and its bases', by name (an auto-property's by the property's: Visual Studio shows the property, whose getter gives
+   the field), as Visual Studio orders members */
+typedef struct { Obj *cls; uint32_t tok; char name[52]; } Field;
+typedef struct { Obj *o, *arr, *obj, *cls[16]; uint32_t ncls, n; Field f[64]; } Parts;
+static int by_name(const void *a, const void *b) { return strcmp(((const Field *)a)->name, ((const Field *)b)->name); }
+static uint64_t parts_of(Obj *v, Parts *p)
+{
+	int null;
+	uint32_t n = 0, et = 0, tok, got, attr, len, toks[64];
+	Obj *v2 = NULL, *t = NULL, *b, *m, *md;
+	char16_t w[64];
+	p->arr = p->obj = NULL, p->ncls = p->n = 0;
+	if (!(p->o = target(v, &null)) || CALL(p->o, 3, HR (*)(Obj *, uint32_t *), &et) || et == 0x0e) return 0;   /* a string opens into nothing */
+	if (!QI(p->o, &ARRAY, &p->arr)) return CALL(p->arr, 11, HR (*)(Obj *, uint32_t *), &n), n;   /* GetCount */
+	if (QI(p->o, &OBJECT, &p->obj) || QI(p->o, &VALUE2, &v2) || CALL(v2, 3, HR (*)(Obj *, Obj **), &t)) t = NULL;   /* GetExactType */
+	for (; t && p->ncls < 16 && !CALL(t, 4, HR (*)(Obj *, Obj **), &p->cls[p->ncls]) && p->cls[p->ncls]; RELEASE(t), t = b) {   /* GetClass */
+		Obj *c = p->cls[p->ncls++];
+		void *en = NULL;
+		m = md = b = NULL;
+		if (!CALL(c, 3, HR (*)(Obj *, Obj **), &m) && !CALL(c, 4, HR (*)(Obj *, uint32_t *), &tok) && !CALL(m, 14, HR (*)(Obj *, const Guid *, Obj **), &METADATA, &md)) {   /* GetModule, GetToken */
+			while (p->n < 64 && !CALL(md, 20, HR (*)(Obj *, void **, uint32_t, uint32_t *, uint32_t, uint32_t *), &en, tok, toks, 64 - p->n, &got) && got)   /* EnumFields */
+				for (uint32_t i = 0; i < got; i += 1)
+					if (!CALL(md, 57, HR (*)(Obj *, uint32_t, void *, char16_t *, uint32_t, uint32_t *, uint32_t *, void *, void *, void *, void *, void *), toks[i], 0, w, 64, &len, &attr, 0, 0, 0, 0, 0) && !(attr & 0x10)) {   /* GetFieldProps; fdStatic */
+						Field *f = &p->f[p->n++];
+						char *end;
+						f->cls = c, f->tok = toks[i], utf8(w, len, f->name, sizeof f->name);
+						if (*f->name == '<' && (end = strstr(f->name, ">k__BackingField"))) *end = 0, memmove(f->name, f->name + 1, strlen(f->name));
+					}
+			CALL(md, 3, void (*)(Obj *, void *), en);   /* CloseEnum */
+		}
+		RELEASE(md), RELEASE(m);
+		CALL(t, 7, HR (*)(Obj *, Obj **), &b);   /* GetBase */
+	}
+	RELEASE(t), RELEASE(v2);
+	qsort(p->f, p->n, sizeof *p->f, by_name);
+	return p->n;
+}
+/* Part i: its value, and its name into text */
+static Obj *part(Parts *p, uint64_t i, char *text, size_t cap)
+{
+	Obj *v = NULL;
+	if (p->arr) snprintf(text, cap, "[%llu]", (unsigned long long)i), CALL(p->arr, 16, HR (*)(Obj *, uint32_t, Obj **), (uint32_t)i, &v);   /* GetElementAtPosition */
+	else snprintf(text, cap, "%s", p->f[i].name), CALL(p->obj, 8, HR (*)(Obj *, Obj *, uint32_t, Obj **), p->f[i].cls, p->f[i].tok, &v);   /* GetFieldValue */
+	return v;
+}
+static void parts_end(Parts *p)
+{
+	RELEASE(p->o), RELEASE(p->arr), RELEASE(p->obj);
+	for (uint32_t i = 0; i < p->ncls; i += 1) RELEASE(p->cls[i]);
+}
+
 static void shown(Obj *v, AskRow *r)
 {
 	uint32_t et = 0, n = 0;
@@ -393,7 +458,7 @@ static void shown(Obj *v, AskRow *r)
 	type_of(v, r->type, sizeof r->type, &dims);
 	if (et >= 2 && et <= 0x0d) {   /* a primitive: its bytes */
 		union { uint8_t b[8]; int8_t i8; int16_t i16; int32_t i32; int64_t i64; uint16_t u16; uint32_t u32; uint64_t u64; float f; double d; } u = {0};
-		if (CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &GENERIC, (void **)&x) || CALL(x, 7, HR (*)(Obj *, void *), &u)) strcpy(r->value, "?");
+		if (QI(v, &GENERIC, &x) || CALL(x, 7, HR (*)(Obj *, void *), &u)) strcpy(r->value, "?");
 		else if (et == 2) strcpy(r->value, u.b[0] ? "true" : "false");
 		else if (et == 3) snprintf(r->value, sizeof r->value, u.u16 >= 0x20 && u.u16 < 0x7f ? "%u '%c'" : "%u", u.u16, u.u16);
 		else if (et == 4 || et == 6 || et == 8 || et == 0x0a) snprintf(r->value, sizeof r->value, "%lld", et == 4 ? (long long)u.i8 : et == 6 ? (long long)u.i16 : et == 8 ? (long long)u.i32 : (long long)u.i64);
@@ -402,20 +467,13 @@ static void shown(Obj *v, AskRow *r)
 		RELEASE(x);
 		return;
 	}
-	/* a reference: null, or what it points at */
-	if (!CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &REFERENCE, (void **)&x)) {
-		if (CALL(x, 7, HR (*)(Obj *, int *), &null) || null || CALL(x, 10, HR (*)(Obj *, Obj **), &o)) {   /* IsNull, Dereference */
-			strcpy(r->value, null ? "null" : "?");
-			RELEASE(x);
-			return;
-		}
-		RELEASE(x), x = NULL, v = o;
-	}
+	if (!(o = target(v, &null))) { strcpy(r->value, null ? "null" : "?"); return; }
+	v = o;
 	char16_t w[64];
-	if (et == 0x0e && !CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &STRING, (void **)&x) && !CALL(x, 10, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 64, &n, w)) {   /* GetString */
+	if (et == 0x0e && !QI(v, &STRING, &x) && !CALL(x, 10, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 64, &n, w)) {   /* GetString */
 		char t[sizeof r->value - 8];
 		snprintf(r->value, sizeof r->value, "\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");
-	} else if (dims && !CALL(v, 0, HR (*)(Obj *, const Guid *, void **), &ARRAY, (void **)&x) && !CALL(x, 11, HR (*)(Obj *, uint32_t *), &n))   /* GetCount */
+	} else if (dims && !QI(v, &ARRAY, &x) && !CALL(x, 11, HR (*)(Obj *, uint32_t *), &n))   /* GetCount */
 		snprintf(r->value, sizeof r->value, "{%.*s[%u]%s}", (int)strlen(r->type) - 2 * dims, r->type, n, r->type + strlen(r->type) - 2 * (dims - 1));   /* {string[3]} */
 	else snprintf(r->value, sizeof r->value, "{%s}", *r->type ? r->type : "?");
 	RELEASE(x), RELEASE(o);
@@ -424,16 +482,33 @@ static void shown(Obj *v, AskRow *r)
 /* ASK_ROWS of ASK_LOCALS: the frame's variables as Visual Studio's Locals lists them, `this`, the arguments, then the local
    variables in scope as the PDB names them (not the compiler's hidden ones), each with its value; rows from `first`, at most
    `most` */
-typedef struct { const Ask *a; char *out; uint32_t cap, n; uint64_t all; } Rows;
-static void row(Rows *q, const char *name, Obj *v)
+typedef struct { const Ask *a; const View *view; char *out; uint32_t cap, n; uint64_t all; } Rows;
+static int in_window(const Rows *q) { return q->all >= q->a->first && q->n < q->a->most && 8 + (q->n + 1) * sizeof(AskRow) <= q->cap; }
+/* The row, where the window is, and the rows below it while it is open (view.c's walk: rows outside the window and
+   not open are counted, not looked at) */
+static void row(Rows *q, const ViewRow *at, Obj *v)
 {
-	if (q->all++ >= q->a->first && q->n < q->a->most && 8 + (q->n + 1) * sizeof(AskRow) <= q->cap) {
-		AskRow *r = (AskRow *)(q->out + 8) + q->n++;
-		memset(r, 0, sizeof *r);
-		r->row.child = q->all, snprintf(r->row.text, sizeof r->row.text, "%s", name);
-		if (v) shown(v, r); else strcpy(r->value, "?");
+	AskRow *r = in_window(q) ? (AskRow *)(q->out + 8) + q->n++ : NULL;
+	int open = view_opened(q->view, at->parent, at->child) < q->view->count;
+	Parts p;
+	q->all += 1;
+	if (r) memset(r, 0, sizeof *r), r->row = *at, strcpy(r->value, "?");
+	if (v && (r || open)) {
+		uint64_t n = parts_of(v, &p);
+		if (r) shown(v, r), r->parts = n;
+		for (uint64_t i = 0; open && i < n; i += 1) {
+			ViewRow c = {view_key(at->parent, at->child), i, at->depth + 1, 0, {0}};
+			row(q, &c, in_window(q) || view_opened(q->view, c.parent, i) < q->view->count ? part(&p, i, c.text, sizeof c.text) : NULL);
+		}
+		parts_end(&p);
 	}
 	RELEASE(v);
+}
+static void root(Rows *q, const char *name, Obj *v)
+{
+	ViewRow r = {0, view_root(name), 0, 0, {0}};
+	snprintf(r.text, sizeof r.text, "%s", name);
+	row(q, &r, v);
 }
 static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 {
@@ -447,15 +522,15 @@ static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 	/* from its metadata: an instance method's `this` is argument 0, its parameters by their sequence numbers from 1 */
 	if (m && method(m, (uint32_t)(place >> 32), &md, name, sizeof name, &cls, &attr)) {
 		uint32_t self = !(attr & 0x10);   /* mdStatic */
-		if (self) v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), 0, &v), row(q, "this", v);   /* GetArgument */
+		if (self) v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), 0, &v), root(q, "this", v);   /* GetArgument */
 		for (uint32_t i = 1; i < 256 && !CALL(md, 52, HR (*)(Obj *, uint32_t, uint32_t, uint32_t *), tok, i, &pd)   /* GetParamForMethodIndex, GetParamProps */
 		     && !CALL(md, 59, HR (*)(Obj *, uint32_t, void *, void *, char16_t *, uint32_t, uint32_t *, void *, void *, void *, void *), pd, 0, 0, w, 256, &len, 0, 0, 0, 0); i += 1)
-			v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), i - 1 + self, &v), row(q, utf8(w, len, name, sizeof name), v);
+			v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), i - 1 + self, &v), root(q, utf8(w, len, name, sizeof name), v);
 	}
 	PpdbLocal l[256];
 	long n = m == app && have_pdb ? ppdb_locals(&pdb, (uint32_t)(place >> 32), (uint32_t)place, l, 256) : 0;
 	for (long i = 0; i < n; i += 1)
-		if (!(l[i].attrs & 1)) v = NULL, CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v), row(q, l[i].name, v);   /* GetLocalVariable */
+		if (!(l[i].attrs & 1)) v = NULL, CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v), root(q, l[i].name, v);   /* GetLocalVariable */
 	RELEASE(md), RELEASE(m);
 }
 
@@ -478,7 +553,11 @@ static void answer(uint32_t n, int stopped)
 	ev.tag = a->tag;
 	if (stopped && a->kind == ASK_STACK) ev.answer = (uint32_t)sizeof(AskFrame) * frames(a->thread, a->first, a->most < ROOM / sizeof(AskFrame) ? a->most : ROOM / sizeof(AskFrame), framed, to);
 	if (stopped && a->kind == ASK_ROWS && a->roots == ASK_LOCALS) {
-		Rows q = {a, to, ROOM, 0, 0};
+		View view;
+		if (n < sizeof(SessionCommand) + sizeof *a + sizeof view) return tell(ev);
+		memcpy(&view, a + 1, sizeof view);
+		Rows q = {a, &view, to, ROOM, 0, 0};
+		if (view.count > VIEW_OPEN) return tell(ev);
 		frames(a->thread, a->frame, 1, locals, &q);
 		memcpy(to, &q.all, 8), ev.answer = 8 + q.n * (uint32_t)sizeof(AskRow);
 	}
