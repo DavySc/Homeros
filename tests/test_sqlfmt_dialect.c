@@ -107,8 +107,11 @@ int main(void)
 	CHECK(!core_edit(&e, 0, text_len(e.buf->text), Q, sizeof Q - 1));
 	lsp_saved(e.buf->lsp);   /* checked at once, as on :w */
 	/* :Connect gives another, and the check follows it */
-	CHECK(!sql_connect(&e, "m") && sql_dialect(e.buf->text) == 0);
+	/* an SQL Server connection's T-SQL wins over a bombus.toml's dialect */
+	put("bombus.toml", "dialect = \"pg\"\n");
+	CHECK(!sql_connect(&e, "m") && sql_dialect(e.buf->text) == 't');
 	found(nr[2], 1, 1);
+	CHECK(!unlink("bombus.toml"));
 	CHECK(!sql_connect(&e, "p") && sql_dialect(e.buf->text) == 'p');
 	found(nr[2], 0, 0);
 	CHECK(kept(nr[2]) == 0);

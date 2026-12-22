@@ -208,7 +208,18 @@ int main(void)
 	char where[96];
 	snprintf(where, sizeof where, "%s:1:16: config: keyword-case", toml);
 	finding(q, strlen(q), 0, 0, 1, where);
+	/* the statements need only the dialect: the mistake keeps them */
+	t = text_new(three, strlen(three));
+	CHECK(sqlfmt_units(path, t, &u) == 2);
+	text_free(t);
+	/* a text without a path reads none, not the current directory's */
+	char cwd[4096];
+	CHECK(getcwd(cwd, sizeof cwd) && !chdir(sub));
+	put("bombus.toml", "keyword-case = \"upper\"\n");
 	path = NULL;
+	got = fmt(wide, strlen(wide), 0, strlen(wide), &n);
+	CHECK(eq(got, n, "select MyCol from t\n"));
+	CHECK(!unlink("bombus.toml") && !chdir(cwd));
 	CHECK(!unlink(toml) && !rmdir(sub) && !rmdir(dir));
 
 	static char src[4096], again[1 << 16], a[1 << 16], b[1 << 16];

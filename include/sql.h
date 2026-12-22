@@ -121,9 +121,10 @@ int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void 
 int  sql_declare(struct Editor *e, const char *arg);
 /* The SQL dialect of the .sql buffer holding t, by its connection's kind
    (:Connect's for that buffer, else its folder's dir line): 'p' for a pg
-   line, 'd' for a db2 line, else 0, T-SQL, which a text no SQL buffer
-   holds or one with no connection gets too.  The formatter and linter
-   (sqlfmt.h) read it.  A db2 line gives only the dialect: Db2 for i runs
+   line, 'd' for a db2 line, 't' for an mssql line (T-SQL), 0 for a text
+   no SQL buffer holds or one with no connection.  The formatter and
+   linter (sqlfmt.h) read it: a connection's dialect wins over a
+   bombus.toml's.  A db2 line gives only the dialect: Db2 for i runs
    no queries yet.  No allocation. */
 struct Text;
 int  sql_dialect(const struct Text *t);

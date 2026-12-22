@@ -22,24 +22,30 @@ static CfgOptions co;            /* the last call's options */
 static BmOptions opt;
 static char said[512];           /* the bombus.toml's mistake, "" none */
 
-/* Bombus's options for the file at path (NULL: none) holding t, valid
-   until the next call; NULL when its bombus.toml has a mistake (in
-   said).  The style is the nearest bombus.toml's, read by Bombus's own
-   reader (tools/config.c, as its command and VS Code extension); a
-   connection's dialect (sql.h; the call is one way: sql never calls the
-   formatter) wins over the file's, as a dialect picked for one file in
-   the extension.  Read on every call: a saved bombus.toml holds at once. */
+/* Bombus's options for the file at path holding t, valid until the next
+   call; NULL when its bombus.toml has a mistake (in said), with opt then
+   the Bombus style in the connection's dialect.  The style is the
+   bombus.toml nearest to path's folder, read by Bombus's own reader
+   (tools/config.c, as its command and VS Code extension); a text without
+   a path has none, nor the current directory's (so a test does not
+   depend on what lies above it).  A connection's dialect (sql.h; the call
+   is one way: sql never calls the formatter) wins over the file's, as a
+   dialect picked for one file in the extension.  Read on every call: a
+   saved bombus.toml holds at once (15 to 50 us, measured: no cache). */
 static const BmOptions *opts(const char *path, const Text *t)
 {
 	static const BmOptions base = BM_OPTIONS_INIT;
-	Cfg *c = cfg_new();
-	int d = sql_dialect(t), r;
+	int d = sql_dialect(t), bad = 0;
 	*said = 0;
-	cfg_errors(c, said, sizeof said);
-	r = (d && cfg_flag(c, "--dialect", "dialect", d == 'p' ? "pg" : "db2")) || cfg_resolve(c, path, &base, &co);
-	cfg_free(c);
-	opt = cfg_options(&co);
-	return r ? NULL : &opt;
+	for (int none = !path;; none = bad = 1) {   /* after a mistake: again without the file */
+		Cfg *c = cfg_new();
+		cfg_errors(c, said, sizeof said);   /* the run without the file has no mistake to tell */
+		if (none) cfg_use_file(c, NULL);
+		int r = (d && cfg_flag(c, "--dialect", "dialect", d == 'p' ? "pg" : d == 'd' ? "db2" : "tsql")) || cfg_resolve(c, path, &base, &co);
+		cfg_free(c);
+		opt = cfg_options(&co);
+		if (!r || none) return bad ? NULL : &opt;
+	}
 }
 
 /* t's bytes, in src; NULL out of memory */
@@ -82,7 +88,9 @@ size_t sqlfmt_units(const char *path, const Text *t, size_t (**u)[2])
 	const BmOptions *o = opts(path, t);
 	bm_free_spans(NULL, units), units = NULL;
 	*u = NULL;
-	if (!s || !o || bm_statements(s, len, o, &units, &n)) return 0;
+	/* the statements need only the dialect: a bombus.toml's mistake keeps
+	   them (SPC l, completion) */
+	if (!s || bm_statements(s, len, o ? o : &opt, &units, &n)) return 0;
 	*u = units;
 	return n;
 }

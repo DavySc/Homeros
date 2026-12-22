@@ -1155,8 +1155,8 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 	return r;
 }
 
-/* the dialect of connection c (sql_dialect) */
-static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
+/* the dialect of connection c (sql_dialect); 0 none found yet */
+static int kind(const Spec *c) { return !c->name[0] ? 0 : c->pg ? 'p' : c->db2 ? 'd' : 't'; }
 
 /* s may start a run: none running, its connection known.  0 yes, -1 msg set */
 static int idle(Sess *s, const Buf *b)
