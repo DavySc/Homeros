@@ -1,0 +1,5 @@
+rv292: the list is emptied when the finder ends~test TESTS=tools_pick~~src/tools/pick.c~		P.proc = -1; P.done = 1; core_changed = 1;~		P.proc = -1; P.done = 1; core_changed = 1; P.nshown = 0;
+rv292: a wrong expectation still fails after the wait~test TESTS=tools_pick~~tests/test_tools_pick.c~	expect_grep("needle", "sub/b.c:1|");~	expect_grep("needle", "sub/b.c:2|");
+rv292: set rows are not sorted~test TESTS=tools_pick~~tests/test_tools_pick.c~	qsort(row, (size_t)k, sizeof *row, by_str);~	(void)by_str;
+rv292: a grep row keeps its column and text~test TESTS=tools_pick~~tests/test_tools_pick.c~		if (c && (c = strchr(c + 1, ':'))) *c = 0;~		(void)c;
+rv292: the wait gives up at once~test TESTS=tools_pick~~tests/test_tools_pick.c~ms() - t0 < 10000; ) loop_once(100);~ms() - t0 < 0; ) loop_once(100);
