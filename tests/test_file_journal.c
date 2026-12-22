@@ -27,6 +27,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "file.h"
+#include "str.h"
 
 static int datasyncs, fsyncs;
 int fdatasync(int fd) { datasyncs++; return (int)syscall(SYS_fdatasync, fd); }
@@ -251,7 +252,9 @@ static void recovers(int i)
 	journal_close(j);
 }
 
-static void torn(void)
+/* old: the same journal as a build from before "homeros\2" wrote it, the
+   base summed a byte at a time */
+static void torn(int old)
 {
 	start(&snap[0], "base line\n");
 	snap[0].state = 1;
@@ -260,6 +263,11 @@ static void torn(void)
 	char *b = slurp(&n), copy[1 << 16];
 	CHECK(n == (size_t)end[NREC]);
 	memcpy(copy, b, n);
+	if (old) {
+		copy[7] = 1;
+		uint32_t s = str_hash(STR_HASH0, copy, (size_t)end[0] - 4);
+		memcpy(copy + end[0] - 4, &s, 4);
+	}
 	/* 2: every cut from just before the base's end to the end */
 	for (size_t cut = (size_t)end[0] - 1; cut <= n; cut++) { put(copy, cut); recovers(whole(cut)); }
 	/* 3: one changed byte anywhere drops its record and all after it */
@@ -276,8 +284,45 @@ static void torn(void)
 		put(copy, n + k);
 		recovers(NREC);
 	}
-	printf("  cut at each of %zu bytes and changed at each of %zu: whole records kept, the rest dropped, appends found again\n",
-	       n - (size_t)end[0] + 2, n);
+	printf("  %s: cut at each of %zu bytes and changed at each of %zu: whole records kept, the rest dropped, appends found again\n",
+	       old ? "an older build's journal" : "ours", n - (size_t)end[0] + 2, n);
+}
+
+/* a base of several blocks, its last one of any length; a changed byte in
+   any of its words is found */
+static void large(void)
+{
+	enum { BLOCK = 1 << 16, N = 60 };
+	static char a[3 * BLOCK + 64], b[sizeof a], f[sizeof a + 1024];
+	for (int i = 0; i < N; i++) {
+		size_t n = rnd(4) * BLOCK + rnd(64), fn;
+		for (size_t k = 0; k < n; k++) a[k] = (char)rnd(256);
+		fflush(stdout);
+		pid_t p = fork();
+		Journal *j;
+		Text *t;
+		unsigned st;
+		FileId id = { 1, 2, 3, n, 5 };
+		if (!p) {
+			CHECK(journal_open(path, &j, &t, &st, &id) == 0 && (t = text_new(a, n)));
+			_exit(journal_base(j, t, 7, &(FileId){ 1, 2, 3, n, 5 }) != 0);
+		}
+		int w, fd;
+		CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
+		CHECK((fd = open(jname, O_RDONLY)) >= 0 && (fn = (size_t)read(fd, f, sizeof f)) > n);
+		close(fd);
+		if (n && i % 2) {
+			f[fn - 5 - rnd((unsigned)n)] ^= (char)(1 << rnd(8));
+			put(f, fn);
+			CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t);
+		} else {
+			CHECK(journal_open(path, &j, &t, &st, &id) == 1 && st == 7 && id.size == n);
+			CHECK(text_len(t) == n && text_read(t, 0, b, n) == n && !memcmp(a, b, n));
+		}
+		text_free(t);
+		journal_close(j);
+	}
+	printf("  %d bases of 0 to 3 blocks and a rest: recovered, or refused with one bit changed\n", N);
 }
 
 static void locks(void)
@@ -445,7 +490,9 @@ int main(void)
 
 	CHECK(!chdir(dir));
 	killed();
-	torn();
+	torn(0);
+	torn(1);
+	large();
 	locks();
 	names();
 	durable();
