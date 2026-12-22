@@ -1,0 +1,51 @@
+# requirements (design/FEATURES.md): F5.10
+# Try Odin (Davy, 2026-12-20: "Get homeros ready for me to try Odin with
+# it"): tree-sitter-odin colours (syntax.h), ols from the editor's loop
+# (lsp.h) for errors as you type, gd and K; odinfmt on gq (keys.h); SPC m
+# runs odin on the buffer's folder (cmake.c), its errors the quickfix
+# list (make.c).
+$ mkdir hello && printf 'package hello\n\nimport "core:fmt"\nimport "core:testing"\nimport "core:time"\n\n// Twice x.\ntwice :: proc(x: int) -> int {\n\treturn x * 2\n}\n\nmain :: proc() {\n\tfmt.println("twice 21 is", twice(21))\n\ttime.sleep(200 * time.Millisecond)\n}\n\n@(test)\ntwice_test :: proc(t: ^testing.T) {\n\ttesting.expect(t, twice(2) == 4)\n}\n' > hello/main.odin
+start hello/main.odin
+see NORMAL
+# ols's errors: its odin check after :w (ols checks on save)
+keys /twice(21<CR>izz<Esc>:w<CR>
+see Undeclared name: zztwice
+keys 0fzxx:w<CR>
+not Undeclared name
+# gd from a call to the procedure, K its documentation
+keys gg/twice(21<CR>gd
+see 8:1
+keys K
+see Twice x.
+# odinfmt on gq: the spaces and tabs it puts back
+keys <Esc>/return<CR>S return   x*2<Esc>gqq
+see return x * 2
+# SPC m t: odin test of the folder
+keys <Space>mt
+see The test was successful.
+# SPC m r: odin build, then the program on a terminal of its own (it
+# waits 0.2 s, as its pane closes when it ends; then a second for that);
+# its words, as a bare 42 can be in the build line's hashed path
+keys <Space>mr
+see twice 21 is 42
+$ sleep 1
+# SPC m m with an error: odin's file(line:col) in the quickfix list, ]q to it
+keys /x \* 2<CR>$ry<Space>mm
+see Undeclared name: y
+# (ols says so too, after the save SPC m m makes: wait for odin to end)
+see Compilation exited abnormally
+keys gg]qiQQ<Esc>
+see return x * QQy
+# :w with no odinfmt.json leaves the line as typed
+keys A   ;<Esc>:w<CR>
+see B written
+see QQy   ;
+# odinfmt on :w under an odinfmt.json: the one beside the file, not in
+# the editor's folder
+$ printf '{"brace_style": "Allman"}' > hello/odinfmt.json
+keys :w<CR>
+see main :: proc()
+not main :: proc() {
+not QQy   ;
+keys :q!<CR>:q!<CR>
+end
