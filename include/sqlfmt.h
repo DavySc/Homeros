@@ -29,7 +29,8 @@ size_t sqlfmt_units(const char *path, const Text *t, size_t (**u)[2]);
 /* Bombus's findings on t (bm_check: parse problems, layout, lint) as
    diagnostics, sorted by a, each over the word it starts at, in the
    style's severities: *v (malloc, each msg too) holds them; a mistake in
-   the bombus.toml is one error at byte 0.  Returns how many, or -1 out of memory.
+   the bombus.toml is one error at byte 0.  Returns how many, or -1 out
+   of memory.
    lsp.c's server for SQL, built in, checks a .sql buffer with it when the
    file opens, when it is saved, and 400 ms after the last change. */
 int sqlfmt_check(const char *path, const Text *t, LspDiag **v);
