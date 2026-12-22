@@ -2,8 +2,8 @@
    Markdown (injections, code blocks), Rust (its scanner's raw strings
    and nested comments, macros), Nix (its scanner's strings, Lua and
    Rust injected into several strings as one tree), CMake (its scanner's
-   bracket arguments), SystemVerilog, C# (its scanner's interpolated and raw strings) and Zig (its own parser on broken code,
-   zig fmt at any moment), with parses stopped and resumed at
+   bracket arguments), SystemVerilog, C# (its scanner's interpolated and raw strings), Zig (its own parser on broken code,
+   zig fmt at any moment) and Odin (its scanner's newlines that end statements, nested comments), with parses stopped and resumed at
    input-chosen points and faces, syntax_md and folds read at any moment, stale
    trees included.
    Sanitizers catch the memory errors; the faces must be grid.h's, and a
@@ -16,7 +16,7 @@
 #include "text.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-static const char *const tok[9][16] = {
+static const char *const tok[10][16] = {
 	{ "\n", "/*", "*/", "\"", "'", "{", "}", "(", ")", "x", " ", "\xc3\xa9", "#define A(x) x\n", "int", "FOO", ";" },
 	{ "\n", "--", "[[", "]]", "\"", "'", "(", ")", "x", " ", "\xc3", "local", "function", "end", "--- @param", "vim.cmd" },
 	{ "\n", "#", "```", "```c\n", "```lua\n", "*", "1. ", "`", "[", "](", ")", "- ", "| a |", "\n\n", "\xa9", "> " },
@@ -26,8 +26,9 @@ static const char *const tok[9][16] = {
 	{ "\n", "//", "/*", "*/", "\"", "(", ")", ";", "x", " ", "`define A", "`A", "module m;", "endmodule", "begin", "end" },
 	{ "\n", "//", "?", "{", "}", "(", ")", ";", "x", " ", "fn f() void ", "const a = ", ".", "|x| ", "\"\\x", "if (a) x else " },
 	{ "\n", "//", "/*", "*/", "\"", "{", "}", "x", " ", "$\"{x}\"", "$\"\"\"{", "\"\"\"", "@\"", "#region A\n", "#endregion\n", "record R(int X);" },
+	{ "\n", "//", "/*", "*/", "\"", "`", "{", "}", "x", " ", "f :: proc() ", "#partial switch x ", "case .A:", "@(test)", "when ODIN_OS == .Linux ", "defer " },
 };
-static const char *const path[9] = { "f.c", "f.lua", "f.md", "f.rs", "f.nix", "f.cmake", "f.sv", "f.zig", "f.cs" };
+static const char *const path[10] = { "f.c", "f.lua", "f.md", "f.rs", "f.nix", "f.cmake", "f.sv", "f.zig", "f.cs", "f.odin" };
 
 static const uint8_t *d;
 static size_t n, at;
@@ -38,7 +39,7 @@ static int stop(void) { return left > 0 && --left == 0; }
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	d = data, n = size, at = 0;
-	int lang = (int)(byte() % 9);
+	int lang = (int)(byte() % 10);
 	char b[4096];
 	size_t bn = 0;
 	for (unsigned k = byte() % 32; k--; ) {

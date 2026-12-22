@@ -1,0 +1,8 @@
+rv: core_free leaves the settle timer set~test TESTS=file_core~~src/core/core.c~	loop_timer(settle, e, -1);   /* e may be gone when it fires (a test's) */¶~
+rv: undo_drop keeps the old history's marks~test TESTS=file_core~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
+rv: settle never ends the busy second~test TESTS=file_core~~src/core/core.c~	busy = 0;¶~
+rv: the cap is 3 s~test TESTS=file_core~~src/core/core.c~+ 1000000000 - now~+ 3000000000 - now
+rv: an overdue cap waits 100 ms more~test TESTS=file_core~~src/core/core.c~ms < 0 ? 0 : ms < 100~ms < 0 ? 100 : ms < 100
+rv: the busy second starts again at every change~test TESTS=file_core~~src/core/core.c~(busy ? busy : (busy = now))~(busy = now)
+rv: undo_drop keeps the marks, all core and keys tests~test TESTS="core_contract core_marks keys keys_ex undo tools_oilbuf file_core"~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
+rv: undo_drop keeps the marks, all core, keys, undo and oil tests~test TESTS="core_conceal core_contract core_diag core_fold core_markdown core_screens core_search core_signs core_status core_undo core_visual file_core keys_clip keys_ex keys_flash keys_gq keys_map keys_regex shada shada_win tools_oil tools_oilbuf undo undo_file undo_span undo_win "~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
