@@ -4,7 +4,8 @@
    compiles it alone).  Commands run in :make's buffer (make.c), the
    project's in its root, so SPC c C runs one again and the errors are the
    quickfix list; my-nvim reads the output once the job ends.  In a Zig
-   buffer SPC m m, r, t and n drive zig (zig(), F5.8). */
+   buffer SPC m m, r, t and n drive zig (zig(), F5.8), in an Odin one SPC
+   m m, r and t odin (odin(), F5.10). */
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -194,8 +195,10 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 static void exec(Editor *e, const char *dir, const char *exe)
 {
 	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
-		Str c = { 0 };
-		quote(&c, exe);
+		Str c = { 0 };   /* the program in double quotes, \" a quote, as the debugger splits a command line on every system */
+		str_addz(&c, " \"");
+		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);
+		str_addz(&c, "\"");
 		str_addf(&c, " %s", args);
 		if (c.s) debug_start(e, c.s + 1);
 		str_free(&c);
@@ -384,6 +387,23 @@ static int zig(Editor *e, int key)
 	return run(e, &c, pr ? zroot : singledir, key != 'r' ? NULL : pr ? zrun : ran);
 }
 
+/* Odin's SPC m m, r and t (F5.10): a package is its folder, so odin
+   build, odin build then the program on a terminal of its own, and odin
+   test, of the buffer's folder (odin's own "odin run ." and ols's
+   "odin build ."), its binary out of the tree as a file alone's (odin
+   would leave it in the folder, named after it) */
+static int odin(Editor *e, int key)
+{
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	char o[PATH_MAX + 8];
+	snprintf(o, sizeof o, "-out:%s", scratch(e->buf->full, "odin"));
+	debugs = 0, *args = 0;
+	Str c = { 0 };
+	str_addz(&c, key == 't' ? "odin test ." : "odin build .");
+	quote(&c, o);
+	return run(e, &c, singledir, key == 'r' ? ran : NULL);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -398,6 +418,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
 	size_t pl = e->buf->path ? strlen(e->buf->path) : 0;
 	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);
+	if (key && pl > 5 && !strcmp(e->buf->path + pl - 5, ".odin")) return odin(e, key);
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run

@@ -19,7 +19,7 @@
 #include "uni.h"
 
 enum { DEL = -1 };                 /* mark_adjust()'s MAXLNUM: the lines are deleted */
-static int reloading;              /* :e replaces the text but keeps the cursors */
+static int reloading;              /* :e replaces the text but keeps the cursors; 2: with no undo step */
 static int top_file_num;           /* the last buffer number (Neovim's), never reused */
 /* the line of the entry buflist_new() gives a buffer: lnum 0, no window */
 static const size_t UNSET = (size_t)-1;
@@ -966,10 +966,10 @@ static WinInfo *wininfo_find(Buf *b, Win *w, int opts)
    it.  'undoreload' 10000: one undo step up to that many lines, past it
    none and the history gone (measured in nvim: undotree() empty).  The
    file's size, -1 if it cannot be read, -2 out of memory, b as it was. */
-static long long buf_reload(Editor *e, Buf *b)
+static long long buf_reload(Editor *e, Buf *b, int follow)
 {
 	char *data;
-	size_t n, len = text_len(b->text), lines = buf_lines(b);
+	size_t n, len = text_len(b->text), lines = buf_lines(b), at = 0;
 	FileId id;
 	if (file_load(b->path, &data, &n, &id)) return -1;
 	size_t bytes = n;
@@ -981,15 +981,19 @@ static long long buf_reload(Editor *e, Buf *b)
 		if (noeol) data[n] = '\n';
 		size_t nn = n + (size_t)noeol;
 		unsigned fl = n ? 0 : CORE_EMPTY;
-		reloading = 1;
+		/* autoread of a file that only grew, a log: its new end is appended
+		   with no undo step, the history kept (Davy, 2026-12-18); :e! is
+		   Neovim's, one step */
+		at = follow && nn >= len && text_has(b->text, 0, data, len) ? len : 0;
+		reloading = at ? 2 : 1;
 		/* the current buffer's undo step keeps its cursor (u_savecommon()) */
-		r = (b == e->buf ? edit(e, 0, len, data, nn, fl) : edit_in(e, b, 0, len, data, nn, fl)) ? -2 : 0;
+		r = (b == e->buf ? edit(e, at, len - at, data + at, nn - at, fl) : edit_in(e, b, at, len - at, data + at, nn - at, fl)) ? -2 : 0;
 		reloading = 0;
 	}
 	free(data);
 	if (r) return r;
 	undo_close(b->undo);
-	if (lines > 10000) undo_drop(b);
+	if (lines > 10000 && !at) undo_drop(b);
 	b->id = id;
 	b->noeol = noeol;
 	b->dos = dos;
@@ -1208,7 +1212,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 		}
 		/* the file manager's BufReadCmd: its directory listed again */
 		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);
-		long long bytes = buf_reload(e, b);
+		long long bytes = buf_reload(e, b, 0);
 		if (bytes == -2) core_msg(e, "out of memory");
 		if (bytes == -1) core_msg(e, "\"%s\": cannot read", b->path);
 		if (bytes < 0) return -1;
@@ -1565,7 +1569,8 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	jnext = (unsigned)-1;
 	if (del && !text_delete(b->text, pos, ndel)) {
 		if (!text_insert(b->text, pos, ins, nins)) {
-			if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {
+			if (reloading == 2) r = 0;   /* buf_reload's growth: no undo step */
+			else if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {
 				r = 0;
 				umarks_new(b, seq, snap);
 				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1);
@@ -1661,7 +1666,9 @@ int core_undo(Editor *e, int redo)
 	size_t n = core_lines(e);
 	size_t first = text_line_of(e->buf->text, w.lo), last;
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == e->buf) win_invalidate(v);
-	e->buf->flags = w.flags;
+	/* an empty buffer's state, but a log's end appended since with no undo
+	   step (buf_reload) is not empty (review of PR 275) */
+	e->buf->flags = text_len(b->text) == 1 ? w.flags : w.flags & ~(unsigned)CORE_EMPTY;
 	int at_start = w.lo == core_line_start(e, first);
 	UndoMarks *u = umarks_get(b, seq);
 	/* whole lines removed: none left.  Only if the line count dropped (an
@@ -1757,7 +1764,7 @@ static void settle(void *e)
 {
 	busy = 0;
 	for (Buf *b = ((Editor *)e)->bufs; b; b = b->next)
-		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b);
+		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b, 1);
 }
 
 void core_watch(Editor *e, int fd)

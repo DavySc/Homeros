@@ -68,11 +68,7 @@ static int nwatch, pane, looking, again;   /* looking: the tables' answers still
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
                                   [TARGET_STEP] = "", [TARGET_HALT] = "halted", [TARGET_EXCEPTION] = "exception"};
 
-#ifdef _WIN32
 #define NO_START "debug: the program does not start"
-#else
-#define NO_START "debug: debugging is Windows only for now"   /* target.c has no target elsewhere yet */
-#endif
 
 /* Wakes the editor's loop: called on the engine thread after each event (queue.h); the one call that crosses back */
 static void wake(void *arg)
@@ -336,6 +332,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 		if (run.m.at[i] == t->addr) *(i < ahead ? &cursor : &other) = 1;
 	ahead = 0;
 	if (cursor && !other) said[0] = 0;
+	else if (how == ENGINE_STEP_OUT && t->kind == TARGET_STEP && nframes && t->addr == frames[0].addr) snprintf(said, sizeof said, "no frame above this one to step out to");
 	else snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind] ? why[t->kind] : "stopped", (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
 	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 }
