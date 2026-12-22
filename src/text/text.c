@@ -314,6 +314,18 @@ size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 	return got;
 }
 
+/*@ requires ok(t) && \valid(n) && apart(t, (char *)n, sizeof(size_t));
+    assigns *n;
+    ensures \old(pos) < \old(t->r.len) ==> *n > 0; */
+const char *text_chunk(const Text *t, size_t pos, size_t *n)
+{
+	size_t nl = 0;
+	if (pos >= t->r.len) return *n = 0, "";
+	const Node *x = find(t, &pos, &nl);
+	*n = x->n - pos;
+	return x->b + pos;
+}
+
 int text_has(const Text *t, size_t pos, const char *s, size_t n)
 {
 	char b[256];
