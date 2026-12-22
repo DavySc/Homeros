@@ -210,16 +210,24 @@ static size_t del(Kid *k, int h, size_t pos, size_t n)
    '\n' before the leaf to *nl. */
 /*@ requires ok(t) && *pos < t->r.len;
     assigns *pos, *nl;
-    ensures tree((Node *)\result, 0, \result->n) && in((Node *)\result, t->r.p, t->h) && *pos < \result->n; */
+    ensures tree((Node *)\result, 0, \result->n) && in((Node *)\result, t->r.p, t->h) && *pos < \result->n;
+    ensures \old(*pos) - *pos + \result->n <= t->r.len; */
 static const Node *find(const Text *t, size_t *pos, size_t *nl)
 {
 	const Node *x = t->r.p;
-	/*@ loop invariant 0 <= h <= t->h && \exists integer len; tree((Node *)x, h, len) && *pos < len && in((Node *)x, t->r.p, t->h - h);
+	/*@ loop invariant 0 <= h <= t->h && \exists integer len; tree((Node *)x, h, len) && *pos < len && \at(*pos, Pre) - *pos + len <= t->r.len && in((Node *)x, t->r.p, t->h - h);
 	    loop assigns h, x, *pos, *nl;
 	    loop variant h; */
 	for (int h = t->h; h; h--) {
 		const Kid *k = x->k;
-		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] && *pos < lens((Node *)x, x->n) - lens((Node *)x, i);
+		/*@ ghost
+		  /@ loop invariant 0 <= j <= x->n && \forall integer i; 0 <= i <= j ==> lens((Node *)x, i) <= lens((Node *)x, j);
+		     loop assigns j;
+		     loop variant x->n - j; @/
+		  for (size_t j = 0; j < x->n; j++);
+		*/
+		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] && *pos < lens((Node *)x, x->n) - lens((Node *)x, i) &&
+		      *pos == \at(*pos, LoopEntry) - lens((Node *)x, i) && lens((Node *)x, i + 1) <= lens((Node *)x, x->n);
 		    loop assigns k, *pos, *nl;
 		    loop variant x->n - (k - x->k); */
 		while (*pos >= k->len) { *pos -= k->len; *nl += k->nl; k++; }
@@ -294,36 +302,38 @@ int text_delete(Text *t, size_t pos, size_t n)
 	return 0;
 }
 
+/*@ requires ok(t);
+    assigns *n;
+    ensures pos >= t->r.len ==> *n == 0;
+    ensures pos < t->r.len ==> 0 < *n <= B && pos + *n <= t->r.len;
+    ensures pos < t->r.len ==>
+      \exists Node *y, integer o; in(y, t->r.p, t->h) && \valid(y) && 0 <= o && o + *n == y->n <= B && \result == &y->b[o]; */
+const char *text_chunk(const Text *t, size_t pos, size_t *n)
+{
+	size_t nl = 0, o = pos;
+	if (pos >= t->r.len) return *n = 0, "";
+	const Node *x = find(t, &o, &nl);
+	*n = x->n - o;
+	return x->b + o;
+}
+
 /*@ requires ok(t) && \valid(out + (0 .. n - 1)) && apart(t, out, n);
     assigns out[0 .. n - 1];
     ensures \result <= n; */
 size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 {
-	size_t got = 0, nl = 0;
+	size_t got = 0, k;
 	/*@ loop invariant got <= n && ok(t);
-	    loop assigns got, pos, nl, out[0 .. n - 1];
+	    loop assigns got, pos, k, out[0 .. n - 1];
 	    loop variant n - got; */
 	while (got < n && pos < t->r.len) {
-		size_t o = pos;
-		const Node *x = find(t, &o, &nl);
-		size_t m = x->n - o < n - got ? x->n - o : n - got;
-		//@ assert o + m <= x->n;
-		memcpy(out + got, x->b + o, m);
+		const char *s = text_chunk(t, pos, &k);
+		size_t m = k < n - got ? k : n - got;
+		//@ assert m <= k;
+		memcpy(out + got, s, m);
 		got += m; pos += m;
 	}
 	return got;
-}
-
-/*@ requires ok(t) && \valid(n) && apart(t, (char *)n, sizeof(size_t));
-    assigns *n;
-    ensures \old(pos) < \old(t->r.len) ==> *n > 0; */
-const char *text_chunk(const Text *t, size_t pos, size_t *n)
-{
-	size_t nl = 0;
-	if (pos >= t->r.len) return *n = 0, "";
-	const Node *x = find(t, &pos, &nl);
-	*n = x->n - pos;
-	return x->b + pos;
 }
 
 int text_has(const Text *t, size_t pos, const char *s, size_t n)

@@ -55,6 +55,13 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		if (l != nl || ls > pos || (l && m[ls - 1] != '\n') || memchr(m + ls, '\n', pos - ls)) abort();
 		for (size_t j = pos; j < mn; j++) nl += m[j] == '\n';
 		if (r_lines(t) != nl || r_line_start(t, nl + 1) != mn) abort();
+		for (size_t p = pos, z = 1; z; p += z) {
+			const char *c = r_chunk(t, p, &z);
+			if (p < mn ? !z || z > mn - p || memcmp(c, m + p, z) : z) abort();
+		}
+		size_t none = 1;
+		r_chunk(t, mn + 1 + k, &none);
+		if (none) abort();
 		size_t want = mn - pos < 3 * k + 1 ? mn - pos : 3 * k + 1;   /* a read ending inside a leaf */
 		if (r_read(t, pos, b, 3 * k + 1) != want || memcmp(b, m + pos, want)) abort();
 	}
