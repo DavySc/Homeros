@@ -6,7 +6,8 @@
    quickfix list; my-nvim reads the output once the job ends.  In a C#
    buffer the same keys drive the dotnet CLI on Visual Studio's solution
    (Davy, 2026-12-12: "visual studio is again the benchmark"); in a Zig
-   buffer SPC m m, r, t and n drive zig (zig(), F5.8). */
+   buffer SPC m m, r, t and n drive zig (zig(), F5.8), in an Odin one SPC
+   m m, r and t odin (odin(), F5.10). */
 #include <ctype.h>
 #include <dirent.h>
 #include <limits.h>
@@ -236,6 +237,15 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 
 /* program exe started in dir on a pseudo-terminal of its own (snacks'
    terminal.open), args its arguments, split at blanks as :CMake's fargs */
+/* A program and the run's arguments for debug_start: the program in double quotes, \" a quote, as the debugger splits a command
+   line on every system; 0, or -1 when out of memory */
+static int debugged(Str *c, const char *exe)
+{
+	if (str_addz(c, " \"")) return -1;
+	for (const char *p = exe; *p; p++) *p == '"' ? str_addz(c, "\\\"") : str_add(c, p, 1);
+	return str_addf(c, "\" %s", args);
+}
+
 /* F5 on a C# project, built: its assembly, as MSBuild names it (TargetPath), under the debugger (debug.c starts homeros-clr for
    it); asked of dotnet msbuild once the build is in, as Visual Studio's launch takes it from the project */
 static Str path_of;
@@ -247,7 +257,7 @@ static void targeted(void *ctx, int stream, const char *b, size_t n)
 	if (stream || !path_of.s) return;
 	path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
 	Str c = { 0 };
-	if (!n && path_of.n && !str_addf(&c, "dotnet \"%s\"%s%s", path_of.s, *args ? " " : "", args)) debug_start(path_ed, c.s);
+	if (!n && path_of.n && !str_addz(&c, "dotnet") && !debugged(&c, path_of.s)) debug_start(path_ed, c.s);
 	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing");
 	str_free(&c), str_free(&path_of);
 }
@@ -263,8 +273,7 @@ static void exec(Editor *e, const char *dir, const char *exe)
 	}
 	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
 		Str c = { 0 };
-		quote(&c, exe);
-		str_addf(&c, " %s", args);
+		debugged(&c, exe);
 		if (c.s) debug_start(e, c.s + 1);
 		str_free(&c);
 		return;
@@ -562,6 +571,23 @@ static void nearest(void *ctx, const LspLoc *v, int n)
 	str_free(&f);
 }
 
+/* Odin's SPC m m, r and t (F5.10): a package is its folder, so odin
+   build, odin build then the program on a terminal of its own, and odin
+   test, of the buffer's folder (odin's own "odin run ." and ols's
+   "odin build ."), its binary out of the tree as a file alone's (odin
+   would leave it in the folder, named after it) */
+static int odin(Editor *e, int key)
+{
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	char o[PATH_MAX + 8];
+	snprintf(o, sizeof o, "-out:%s", scratch(e->buf->full, "odin"));
+	debugs = 0, *args = 0;
+	Str c = { 0 };
+	str_addz(&c, key == 't' ? "odin test ." : "odin build .");
+	quote(&c, o);
+	return run(e, &c, singledir, key == 'r' ? ran : NULL);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -575,6 +601,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : key == 'n' ? "nearest" : "type");
 	const char *ft = syntax_filetype(e->buf->path, NULL);
 	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);
+	if (key && ft && !strcmp(ft, "odin")) return odin(e, key);
 	net = ft && !strcmp(ft, "cs");
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
