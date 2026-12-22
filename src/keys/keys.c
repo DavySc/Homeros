@@ -148,6 +148,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
 	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
 	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mn", ".NET: test under cursor" }, { " mT", ".NET: run tests" },
+	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -167,13 +168,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC."[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -771,7 +772,9 @@ void keys_feed(Editor *e, int k, int pending)
    Davy's config: clang-format only under a .clang-format (gq, :Format and
    :w alike), verible on :w only under a .slang, Bombus and zig fmt
    always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
-   format on gq and :Format only */
+   format on gq and :Format only; odinfmt on :w under an odinfmt.json, as
+   clang-format under a .clang-format (Odin's own core library is not laid
+   out as odinfmt's defaults), and on gq and :Format always */
 int fmt_on(int save)
 {
 	char d[4096];
@@ -779,7 +782,7 @@ int fmt_on(int save)
 	int k = fmt_kind();
 	if (k == 5 && save) return 0;
 	if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;
-	const char *mark = k == 4 ? ".clang-format" : ".slang";
+	const char *mark = k == 4 ? ".clang-format" : k == 6 ? "odinfmt.json" : ".slang";
 	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 		if (!getcwd(d, sizeof d - 1)) d[0] = 0;
 		n = strlen(d);
@@ -936,8 +939,34 @@ static void cmdline_end(int entered)
 	restart_insert();
 }
 
+/* put_on_cmdline() at the end: as much as fits, a line break between a
+   register's lines going in as CR (cmdline_paste_reg()) */
+static void cmdline_put(const char *s, long n)
+{
+	for (long i = 0, l; i < n && E->cmdlen + 4 < sizeof E->cmd; i += l) {
+		l = (long)uni_len((const unsigned char *)s, (size_t)n, (size_t)i);
+		memcpy(E->cmd + E->cmdlen, s[i] == '\n' ? "\r" : s + i, (size_t)l);
+		E->cmdpos = E->cmdlen += (size_t)l;
+	}
+}
+
 static void cmdline_key(int k)
 {
+	/* CTRL-R {register} (Davy, 2026-12-21: paste a server after
+	   :Connect): getcmdline()'s CTRL-R, which reads the clipboard for "+
+	   and "*; CTRL-R CTRL-R or CTRL-O first change nothing here, as the
+	   text goes in as it is (CTRL-R CTRL-P, the path under the cursor, is
+	   not built: nothing goes in); Esc cancels and stays */
+	static int reg;
+	if (reg) {
+		const char *s;
+		long n;
+		if (reg++ == 1 && (k == 18 || k == 15)) return;
+		reg = 0;
+		if ((n = reg_text(k, &s)) >= 0) cmdline_put(s, n);
+		return;
+	}
+	if (k == KEY_CTRL_R) { reg = 1; return; }
 	if (k == KEY_ESC || k == KEY_CTRL_C) { cmdline_end(0); return; }
 	if (k == KEY_ENTER || k == '\n') { core_msg(E, ""); cmdline_end(1); return; }
 	if (k == KEY_BS || k == 8) {
@@ -945,9 +974,7 @@ static void cmdline_key(int k)
 		E->cmdlen = E->cmdpos = uni_gprev((unsigned char *)E->cmd, E->cmdlen, E->cmdlen);
 		return;
 	}
-	if (k < 0x20 || k >= KEY_UP || E->cmdlen + 4 >= sizeof E->cmd) return;
+	if (k < 0x20 || k >= KEY_UP) return;
 	char b[4];
-	long n = key_to_bytes(k, b);
-	memcpy(E->cmd + E->cmdlen, b, (size_t)n);
-	E->cmdpos = E->cmdlen += (size_t)n;
+	cmdline_put(b, key_to_bytes(k, b));
 }
