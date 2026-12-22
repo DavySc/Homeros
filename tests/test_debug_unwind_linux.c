@@ -3,9 +3,11 @@
    on: single steps keep a stack of their own of each call (where it returns to, the stack pointer and the registers
    a callee keeps at the call), and at each step the unwinder must give back that call's return address, stack
    pointer and kept registers, three frames up. So prologues, epilogues, frames without a frame pointer, a variable
-   frame, calls into the C library and back (qsort's comparison), a noreturn call as a function's last instruction, a
-   cleanup (-fexceptions: an FDE with augmentation data), PLT entries (a CFA expression) and the C library's own
-   functions are all met. Programs: C by gcc and clang at -O0 and -O2, with and without frame pointers, and Zig by
+   frame, a noreturn call as a function's last instruction, a cleanup (-fexceptions: an FDE with augmentation data)
+   and PLT entries (a CFA expression) are met. The walk stops at the first frame the program has no FDE for: the C
+   programs are linked dynamically and shared libraries are not modules yet, so a frame in the C library (qsort's,
+   under its comparison) and every frame above it are not checked here (test_debug_engine checks that the walk ends
+   there). Programs: C by gcc and clang at -O0 and -O2, with and without frame pointers, and Zig by
    its own backend and LLVM (not frames over 4 KB: Zig's __zig_probe_stack has an FDE that ignores its push). */
 #include "check.h"
 #include "../src/debug/engine/unwind.h"

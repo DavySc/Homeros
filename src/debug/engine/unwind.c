@@ -53,25 +53,27 @@ static bool cie(const UnwindModule *m, uint64_t at, uint32_t id, Cie *c)
 	*c = (Cie){.code_align = dw_uleb(&r), .data_align = dw_sleb(&r)};
 	c->ra = version == 1 ? dw_u(&r, 1) : dw_uleb(&r);
 	for (uint64_t i = 0; i < aug.n && !r.bad; i += 1)
-		if (aug.p[i] == 'z') c->z = true, end = dw_uleb(&r), end += r.at;
+		if (aug.p[i] == 'z') c->z = true, end = dw_uleb(&r), r.bad |= end > r.s.n - r.at, end += r.at;   /* bounded before it is added */
 		else if (aug.p[i] == 'R') c->enc = (uint8_t)dw_u(&r, 1);
 		else if (aug.p[i] == 'P') eh_ptr(&r, (uint8_t)dw_u(&r, 1) & 0x7f, 0);   /* the personality routine: skipped */
 		else if (aug.p[i] == 'L') dw_u(&r, 1);   /* the LSDA's encoding: the FDE's augmentation data, which 'z' skips */
 		else if (aug.p[i] != 'S' && !c->z) return false;   /* what is not known can be skipped only when 'z' says how long it is */
+	if (r.bad) return false;
 	if (c->z) r.at = end;
-	c->init = (DwSpan){r.s.p + r.at, r.at <= r.s.n ? r.s.n - r.at : 0};
-	return !r.bad && r.at <= r.s.n;
+	c->init = (DwSpan){r.s.p + r.at, r.s.n - r.at};
+	return true;
 }
 
 static int by_begin(const void *a, const void *b) { return le32(a) < le32(b) ? -1 : le32(a) > le32(b); }
 
-/* Reads .eh_frame (n bytes at eh: as far as its segment goes, the terminator inside) and makes m's table of FDEs as
-   the Windows one (begin, end, the FDE's offset; from the module's base), sorted. Without it, no FDE is found. */
-static void cfi_table(TargetRead *read, Target *t, UnwindModule *m, uint64_t eh, uint64_t n)
+void unwind_eh_frame(TargetRead *read, Target *t, UnwindModule *m, uint64_t eh, uint64_t n)
 {
 	uint32_t count = 0, id;
-	if (n > 1u << 30 || !(m->table = malloc(12 * (n / 16) + n))) return;   /* an FDE has 16 bytes at least */
-	uint8_t *bytes = m->table + 12 * (n / 16);
+	/* an FDE has 10 bytes at least (its length, its id, a pointer and a size of a byte each), so the table, 12 bytes
+	   an FDE, never reaches the copy of .eh_frame after it; 256 MB of .eh_frame at most (zig's own 237 MB program
+	   has 6 MB) */
+	if (m->table || n > 1u << 28 || !(m->table = malloc(12 * (n / 10) + n))) return;
+	uint8_t *bytes = m->table + 12 * (n / 10);
 	if (!read(t, eh, bytes, (uint32_t)n)) { free(m->table), m->table = 0; return; }
 	m->eh = bytes, m->eh_n = n;
 	DwRead r;
@@ -108,7 +110,7 @@ bool unwind_module(TargetRead *read, Target *t, uint64_t base, UnwindModule *m)
 			if (!pass && hdr && read(t, hdr - lo + base, pe, 12) && pe[0] == 1) eh = eh_ptr(&r, pe[1], hdr - lo + base + 4);
 		}
 		m->size = hi - lo, m->elf = true;
-		if (n) cfi_table(read, t, m, eh, n);
+		if (n && lo <= hi) unwind_eh_frame(read, t, m, eh, n);   /* no table for what is no image */
 		return lo <= hi;
 	}
 	if (!read(t, base, dos, sizeof dos) || le16(dos) != 0x5a4d || !read(t, base + le32(dos + 0x3c), pe, sizeof pe) || le32(pe) != 0x4550 || le16(pe + 24) != 0x20b) return false;
@@ -305,7 +307,7 @@ static bool cfi_step(TargetRead *read, Target *t, const UnwindModule *m, TargetR
 		if (!to || (u->how == SAME && i != c.ra)) continue;
 		if (u->how == SAME) { *to = 0; continue; }   /* the return address undefined: the outermost frame */
 		if (u->how == AT_EXPR || u->how == VALUE_EXPR) { if (!expr(read, t, u->expr, &was, cfa, true, &v)) return false; }
-		else v = u->how == REG ? (u->n < 16 ? was.gp[gp_of[u->n]] : u->n == 16 ? was.rip : 0) : cfa + (uint64_t)u->n;
+		else v = u->how == REG ? ((uint64_t)u->n < 16 ? was.gp[gp_of[u->n]] : u->n == 16 ? was.rip : 0) : cfa + (uint64_t)u->n;
 		if ((u->how == AT || u->how == AT_EXPR) && !read(t, v, &v, 8)) return false;
 		*to = v;
 	}
@@ -316,7 +318,8 @@ bool unwind_step(TargetRead *read, Target *t, const UnwindModule *m, TargetRegs 
 {
 	bool found = false, ok = m && m->elf && cfi_step(read, t, m, regs, regs->rip - caller, &found);
 	if (found) return ok;
-	if (m && m->elf) m = 0;   /* no FDE: a function that made no frame */
+	if (m && m->elf && caller) return false;   /* a caller in code no FDE covers has no rule: the walk ends there, as gdb's */
+	if (m && m->elf) m = 0;   /* the innermost frame: a function that made no frame */
 	const uint8_t *e = m && regs->rip >= m->base ? entry_at(m, regs->rip - m->base) : 0;
 	uint8_t info[4 + 2 * 255 + 2 + 12], chain[12];
 	uint64_t frame = 0;

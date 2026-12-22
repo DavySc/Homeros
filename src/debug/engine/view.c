@@ -211,7 +211,7 @@ uint32_t view_stack(const Engine *e, TargetRegs regs, uint32_t first, ViewFrame 
 			inlined += 1;
 			if (function) break;
 		}
-		/* on until a step fails or comes to no instruction (RAD's d_unwind_from_thread; its third end, a step that changes nothing, this unwinder cannot make: it pops at least the return address) */
+		/* on until a step fails or comes to no instruction (RAD's d_unwind_from_thread; its third end, a step that changes nothing, is not asked: most bounds the walk) */
 		if (!engine_unwind(e, &regs, called) || !regs.rip) break;
 	}
 	return n;
