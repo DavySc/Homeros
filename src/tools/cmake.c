@@ -519,7 +519,8 @@ static void nearest(void *ctx, const LspLoc *v, int n)
 	Str f = { 0 };
 	int k = 0, meth = 0;   /* k: classes so far */
 	for (int i = 0; i < n && !meth; i++) {
-		const char *t = v[i].text ? v[i].text : "";
+		const char *t = v[i].text;
+		if (!t) continue;
 		int ns = !strncmp(t, "[Namespace] ", 12), cl = !strncmp(t, "[Class] ", 8) || !strncmp(t, "[Struct] ", 9);
 		meth = !strncmp(t, "[Method] ", 9);
 		if (!(ns || cl || meth) || nline < v[i].a || nline >= v[i].z || strcmp(v[i].path, e->buf->full)) { meth = 0; continue; }
