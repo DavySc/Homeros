@@ -269,16 +269,15 @@ static void line_net(Engine *e, uint64_t rip, bool into)
 	}
 }
 
-/* Step out (d_trap_net_from_thread__step_out_scope): out of the innermost scope the thread is in, which is a block
-   or an inlined call before it is the function: a trap where a jump leaves the scope, behind each of its ranges, and
-   where the function returns to. */
-bool engine_unwind(const Engine *e, TargetRegs *regs)
+bool engine_unwind(const Engine *e, TargetRegs *regs, bool caller)
 {
-	const EngineModule *m = engine_module(e, regs->rip);
-	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs);
+	const EngineModule *m = engine_module(e, regs->rip - caller);
+	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);
 }
 
-/* false when there is no frame above to return to: the step does not run */
+/* Step out (d_trap_net_from_thread__step_out_scope): out of the innermost scope the thread is in, which is a block
+   or an inlined call before it is the function: a trap where a jump leaves the scope, behind each of its ranges, and
+   where the function returns to. False when there is no frame above to return to: the step does not run */
 static bool out_net(Engine *e, TargetRegs regs)
 {
 	const EngineModule *m = engine_module(e, regs.rip);
@@ -302,7 +301,7 @@ static bool out_net(Engine *e, TargetRegs regs)
 		if (!in_ranges(e, count, hi)) net_add(e, base + hi, END | IGNORE_SP);
 	}
 	uint64_t in = regs.rip;
-	if (!engine_unwind(e, &regs) || !engine_module(e, regs.rip)) return false;   /* a trap only in code */
+	if (!engine_unwind(e, &regs, false) || !engine_module(e, regs.rip)) return false;   /* a trap only in code */
 	net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
 	return true;
 }

@@ -35,3 +35,4 @@ flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the 
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: the engine unwinds no ELF program, so the call stack has no main~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);~	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);

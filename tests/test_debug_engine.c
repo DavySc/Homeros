@@ -41,6 +41,11 @@ static void one(const char *exe)
 	Engine e;
 	uint32_t thread;
 	CHECK(engine_open(&e, exe, 0, &thread) && e.module_count == 1);
+	/* at its first instruction a program has no frame above: Step Out stays (and does not run) */
+	TargetRegs start;
+	CHECK(target_regs(e.target, thread, &start));
+	TargetEvent stay = engine_run(&e, ENGINE_STEP_OUT, thread, NULL, 0);
+	CHECK(stay.kind == TARGET_STEP && stay.addr == start.rip);
 	const EngineModule *m = &e.modules[0];
 	/* the program's add (Zig's library has functions of that name too): the one whose first line is in the program's file */
 	uint32_t file = 0;
@@ -69,15 +74,17 @@ static void one(const char *exe)
 		if (hits++ == 0) {   /* a line step from there: the next line */
 			TargetEvent s = engine_run(&e, ENGINE_STEP_OVER_LINE, ev.thread, NULL, 0);
 			CHECK(s.kind == TARGET_STEP && rdi_row(&m->rdi, s.addr - m->image.base).line.line == 4);
-		} else if (hits == 2) {   /* Step Out with no frame above (no unwinding here yet): it stays, and writes nothing */
-			TargetRegs r;
-			TargetEvent s = engine_run(&e, ENGINE_STEP_OUT, ev.thread, at, (uint32_t)places.n);
-			CHECK(s.kind == TARGET_STEP && s.addr == ev.addr && target_regs(e.target, ev.thread, &r) && !engine_unwind(&e, &r));
+		} else if (hits == 2) {   /* Step Out (the frame above from .eh_frame): back in main, on the loop's line; out of each
+		                             block first, as RAD (Zig's own backend makes a block of each expression) */
+			TargetEvent s;
+			for (int k = 0; k < 4 && rdi_row(&m->rdi, (s = engine_run(&e, ENGINE_STEP_OUT, ev.thread, at, (uint32_t)places.n)).addr - m->image.base).line.line != 9; k += 1)
+				CHECK(s.kind == TARGET_STEP || s.kind == TARGET_TRAP);
+			if (rdi_row(&m->rdi, s.addr - m->image.base).line.line != 9) printf("test_debug_engine: %s: Step Out: event %d at %llx line %u\n", exe, s.kind, (unsigned long long)s.addr, rdi_row(&m->rdi, s.addr - m->image.base).line.line), exit(1);
 		}
 	}
 	if (!(ev.kind == TARGET_EXIT && ev.code == 0 && hits == 3)) printf("test_debug_engine: %s: event %d code %llu at %llx after %u stops\n", exe, ev.kind, (unsigned long long)ev.code, (unsigned long long)ev.addr, hits), exit(1);
 	engine_close(&e);
-	printf("test_debug_engine: %s: 3 stops on line 3, a step to line 4, the end\n", exe);
+	printf("test_debug_engine: %s: 3 stops on line 3, a step to line 4, a Step Out to line 9, the end\n", exe);
 }
 
 int main(void)
