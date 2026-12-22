@@ -50,11 +50,18 @@ static void settle(void)
 	CHECK(!"the repository never settled");
 }
 
-/* lualine's branch, once git has read the change */
+/* lualine's branch, once git has read the change; the read that brings it
+   asks for a redraw by its end, or the status line waits for a key */
 static void branch_check(const char *want)
 {
 	const char *got = NULL;
-	for (int i = 0; i < 200 && (!(got = git_branch(e.buf)) || strcmp(got, want)); i++) CHECK(loop_once(20) == 0);
+	int i = 0;
+	for (; i < 200 && (!(got = git_branch(e.buf)) || strcmp(got, want)); i++) {
+		core_changed = 0;
+		CHECK(loop_once(20) == 0);
+	}
+	for (int k = 0; i && k < 200 && git_repos->busy && !core_changed; k++) CHECK(loop_once(20) == 0);
+	CHECK(!i || core_changed);
 	if (!got || strcmp(got, want)) { fprintf(stderr, "git_branch %s, lualine's %s\n", got ? got : "NULL", want); fails++; }
 }
 
