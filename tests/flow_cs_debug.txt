@@ -37,6 +37,12 @@ see   ▾ v      {int[2]}  int[]
 see       [0]  5         int
 see       [1]  6         int
 see   x        3         int
+# Watch 1: a variable, else a member of `this`, as C# finds a name; then .member and [index]
+keys :Watch this.v[1]<CR>:Watch b0<CR>:Watch x<CR>:Watch v[5]<CR>G
+see this.v[1]  6         int
+see b0         9         int
+see x          3         int
+see v[5]       ?
 keys <F5>
 see the program ended with code 7
 keys <C-w>o:q!<CR>

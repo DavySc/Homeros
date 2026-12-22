@@ -1340,3 +1340,8 @@ clr: an object's base class's fields left out~flows FLOWS=tests/flow_cs_debug.tx
 clr: an array's element i shown as element i + 1~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(uint32_t)i, &v);   /* GetElementAtPosition */~(uint32_t)i + 1, &v);   /* GetElementAtPosition */
 clr: an open row's parts not listed below it~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~for (uint64_t i = 0; open && i < n; i += 1) {~for (uint64_t i = 0; 0 && open && i < n; i += 1) {
 clr: a row does not say it opens (no ▸)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (r) shown(v, r), r->parts = n;~if (r) shown(v, r);
+clr: Watch 1 never finds a member of `this` by its name alone~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (!w.found && (w.want = "this"~if (0 && !w.found && (w.want = "this"
+clr: Watch 1's [index] takes the element after~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~== 1 && !want[end] ? i : n;~== 1 && !want[end] ? i + 1 : n;
+clr: Watch 1's steps after the variable ignored~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	while (w.found && *s) {~	while (0 && w.found && *s) {
+clr: Watch 1 answers no rows~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			root(&q, t, watched(a, t));~			RELEASE(watched(a, t));
+clr: Watch 1's variable looked for takes the first in scope, whatever its name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (!q->found && !strcmp(name, q->want)) q->found = v;~else if (!q->found) q->found = v;

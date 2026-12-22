@@ -482,7 +482,7 @@ static void shown(Obj *v, AskRow *r)
 /* ASK_ROWS of ASK_LOCALS: the frame's variables as Visual Studio's Locals lists them, `this`, the arguments, then the local
    variables in scope as the PDB names them (not the compiler's hidden ones), each with its value; rows from `first`, at most
    `most` */
-typedef struct { const Ask *a; const View *view; char *out; uint32_t cap, n; uint64_t all; } Rows;
+typedef struct { const Ask *a; const View *view; char *out; uint32_t cap, n; uint64_t all; const char *want; Obj *found; } Rows;   /* want: the variable looked for, not rows */
 static int in_window(const Rows *q) { return q->all >= q->a->first && q->n < q->a->most && 8 + (q->n + 1) * sizeof(AskRow) <= q->cap; }
 /* The row, where the window is, and the rows below it while it is open (view.c's walk: rows outside the window and
    not open are counted, not looked at) */
@@ -510,6 +510,13 @@ static void root(Rows *q, const char *name, Obj *v)
 	snprintf(r.text, sizeof r.text, "%s", name);
 	row(q, &r, v);
 }
+/* A variable in scope: a row of Locals, or the one looked for */
+static void var(Rows *q, const char *name, Obj *v)
+{
+	if (!q->want) root(q, name, v);
+	else if (!q->found && !strcmp(name, q->want)) q->found = v;
+	else RELEASE(v);
+}
 static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 {
 	Rows *q = ctx;
@@ -522,15 +529,15 @@ static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 	/* from its metadata: an instance method's `this` is argument 0, its parameters by their sequence numbers from 1 */
 	if (m && method(m, (uint32_t)(place >> 32), &md, name, sizeof name, &cls, &attr)) {
 		uint32_t self = !(attr & 0x10);   /* mdStatic */
-		if (self) v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), 0, &v), root(q, "this", v);   /* GetArgument */
+		if (self) v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), 0, &v), var(q, "this", v);   /* GetArgument */
 		for (uint32_t i = 1; i < 256 && !CALL(md, 52, HR (*)(Obj *, uint32_t, uint32_t, uint32_t *), tok, i, &pd)   /* GetParamForMethodIndex, GetParamProps */
 		     && !CALL(md, 59, HR (*)(Obj *, uint32_t, void *, void *, char16_t *, uint32_t, uint32_t *, void *, void *, void *, void *), pd, 0, 0, w, 256, &len, 0, 0, 0, 0); i += 1)
-			v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), i - 1 + self, &v), root(q, utf8(w, len, name, sizeof name), v);
+			v = NULL, CALL(il, 16, HR (*)(Obj *, uint32_t, Obj **), i - 1 + self, &v), var(q, utf8(w, len, name, sizeof name), v);
 	}
 	PpdbLocal l[256];
 	long n = m == app && have_pdb ? ppdb_locals(&pdb, (uint32_t)(place >> 32), (uint32_t)place, l, 256) : 0;
 	for (long i = 0; i < n; i += 1)
-		if (!(l[i].attrs & 1)) v = NULL, CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v), root(q, l[i].name, v);   /* GetLocalVariable */
+		if (!(l[i].attrs & 1)) v = NULL, CALL(il, 14, HR (*)(Obj *, uint32_t, Obj **), l[i].slot, &v), var(q, l[i].name, v);   /* GetLocalVariable */
 	RELEASE(md), RELEASE(m);
 }
 
@@ -544,6 +551,41 @@ static uint32_t threads(uint32_t *ids, uint32_t cap)
 	return n;
 }
 
+/* The part of v named want (a member's name, or [index]); v released */
+static Obj *member(Obj *v, const char *want)
+{
+	Parts p;
+	char t[VIEW_TEXT];
+	unsigned long long i = 0;
+	int end = 0;
+	uint64_t n = parts_of(v, &p), k = 0;
+	Obj *r = NULL;
+	if (p.arr) k = sscanf(want, "[%llu]%n", &i, &end) == 1 && !want[end] ? i : n;
+	else while (k < n && strcmp(p.f[k].name, want)) k += 1;
+	if (k < n) r = part(&p, k, t, sizeof t);
+	parts_end(&p), RELEASE(v);
+	return r;
+}
+/* Watch 1's expression, as C# finds a name: a variable in scope, else a member of `this`; then .member and [index] steps */
+static Obj *watched(const Ask *a, const char *s)
+{
+	static const char ident[] = "_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	char name[64];
+	size_t n = strspn(s, ident);
+	Rows w = {.a = a, .want = name};
+	if (!n || n >= sizeof name) return NULL;
+	memcpy(name, s, n), name[n] = 0, s += n;
+	frames(a->thread, a->frame, 1, locals, &w);
+	if (!w.found && (w.want = "this", frames(a->thread, a->frame, 1, locals, &w), w.found)) w.found = member(w.found, name);
+	while (w.found && *s) {
+		if (*s == '.' && (n = strspn(s + 1, ident)) && n < sizeof name) memcpy(name, s + 1, n), name[n] = 0, s += n + 1;
+		else if (*s == '[' && (n = strcspn(s, "]")) + 1 < sizeof name && s[n]) memcpy(name, s, n + 1), name[n + 1] = 0, s += n + 1;
+		else { RELEASE(w.found); return NULL; }
+		w.found = member(w.found, name);
+	}
+	return w.found;
+}
+
 static void answer(uint32_t n, int stopped)
 {
 	const Ask *a = (const Ask *)(&cmd.c + 1);
@@ -552,13 +594,15 @@ static void answer(uint32_t n, int stopped)
 	if (n < sizeof(SessionCommand) + sizeof *a) return tell(ev);
 	ev.tag = a->tag;
 	if (stopped && a->kind == ASK_STACK) ev.answer = (uint32_t)sizeof(AskFrame) * frames(a->thread, a->first, a->most < ROOM / sizeof(AskFrame) ? a->most : ROOM / sizeof(AskFrame), framed, to);
-	if (stopped && a->kind == ASK_ROWS && a->roots == ASK_LOCALS) {
+	if (stopped && a->kind == ASK_ROWS && a->roots != ASK_REGISTERS) {
 		View view;
 		if (n < sizeof(SessionCommand) + sizeof *a + sizeof view) return tell(ev);
 		memcpy(&view, a + 1, sizeof view);
-		Rows q = {a, &view, to, ROOM, 0, 0};
+		Rows q = {a, &view, to, ROOM, 0, 0, NULL, NULL};
 		if (view.count > VIEW_OPEN) return tell(ev);
-		frames(a->thread, a->frame, 1, locals, &q);
+		if (a->roots == ASK_LOCALS) frames(a->thread, a->frame, 1, locals, &q);
+		for (const char *t = (const char *)(a + 1) + sizeof view, *end = (const char *)&cmd + n; a->roots == ASK_TEXTS && t < end && memchr(t, 0, (size_t)(end - t)); t += strlen(t) + 1)
+			root(&q, t, watched(a, t));
 		memcpy(to, &q.all, 8), ev.answer = 8 + q.n * (uint32_t)sizeof(AskRow);
 	}
 	if (stopped && a->kind == ASK_THREADS) ev.answer = 4 * threads(to, ROOM / 4);
