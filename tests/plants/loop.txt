@@ -71,3 +71,5 @@ loop: win: pty: the editor's own std handles reach the child~win WIN=loop~~src/l
 loop: 16 watches on Linux, fewer than Windows takes~test TESTS=loop~~src/loop/loop.c~enum { MAXW = 31,~enum { MAXW = 16,
 loop on Windows: a 32nd watch, which the wait cannot take beside 32 children~win WIN=loop~~src/loop/win.c~MAXW = MAXIMUM_WAIT_OBJECTS - 1 - MAXP~MAXW = MAXIMUM_WAIT_OBJECTS - MAXP
 loop on Windows: watches short of what the wait takes~win WIN=loop~~src/loop/win.c~MAXW = MAXIMUM_WAIT_OBJECTS - 1 - MAXP~MAXW = MAXIMUM_WAIT_OBJECTS - 2 - MAXP
+loop: proc_beside takes a path beside the editor that is not there~test TESTS=loop IDLE_SECONDS=2~~src/loop/loop.c~		if (!access(exe, X_OK)) return;~		return;
+loop: proc_beside leaves the path when nothing is beside the editor~test TESTS=loop IDLE_SECONDS=2~~src/loop/loop.c~	snprintf(exe, n, "%s", name);¶}¶¶/* 'shell'~}¶¶/* 'shell'

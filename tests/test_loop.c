@@ -12,7 +12,8 @@
    back as the terminal echoes it, a resize reaching it as SIGWINCH, output
    and exit as proc_spawn's.  proc_wait
    (Neovim's system(), Wait.tla "ok"): only its child runs, another child's
-   exit during the wait is still reported after it, ms or Ctrl-C kill. */
+   exit during the wait is still reported after it, ms or Ctrl-C kill.
+   proc_beside: our programs beside the editor's binary, else by name. */
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -620,6 +621,23 @@ static void watchdog(int sig)
 	_exit(1);
 }
 
+/* proc_beside: this test's own name finds this binary; a name not beside
+   it, or no room for the path, leaves the name for PATH */
+static void beside(void)
+{
+	char self[4096], e[4096];
+	ssize_t k = readlink("/proc/self/exe", self, sizeof self - 1);
+	CHECK(k > 0);
+	self[k > 0 ? k : 0] = 0;
+	const char *me = strrchr(self, '/') + 1;
+	proc_beside(e, sizeof e, me);
+	CHECK(!strcmp(e, self));
+	proc_beside(e, sizeof e, "homeros-none");
+	CHECK(!strcmp(e, "homeros-none"));
+	proc_beside(e, strlen(self), me);
+	CHECK(!strcmp(e, me));
+}
+
 int main(void)
 {
 	/* GitHub's runner starts steps with SIGPIPE ignored: the check must not
@@ -644,6 +662,7 @@ int main(void)
 	many();
 	pty();
 	waits();
+	beside();
 	alarm(0);
 	idle();
 	return 0;
