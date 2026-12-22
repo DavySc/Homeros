@@ -140,7 +140,7 @@ static void zkey(const char *f, const char *key, int n, const char *want)
 	CHECK(!core_edit_file(&e, f, 0));
 	feed(key);
 	const char *got = zlogged(n);
-	if (strcmp(got, want)) printf("%s %s: %s\n   not %s (%s)\n", f, key, got, want, e.msg);
+	if (strcmp(got, want)) fprintf(stderr, "%s %s: %s\n   not %s (%s)\n", f, key, got, want, e.msg);
 	CHECK(!strcmp(got, want));
 }
 
@@ -683,6 +683,10 @@ int main(void)
 		FILE *rf = fopen("d/ran", "r");
 		char ran[16] = "";
 		CHECK(rf && fgets(ran, sizeof ran, rf) && !fclose(rf) && !strcmp(ran, "a,b"));
+		/* its pane closes once dotnet run ends: till then the pane's terminal takes every key (term_key), so
+		   Zig's keys below would reach the program, not the editor (CI's runner ends it late) */
+		for (int i = 0; i < 3000 && tools_term(); i++) loop_once(10);
+		CHECK(!tools_term());
 	}
 
 	zig_keys();
