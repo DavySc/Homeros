@@ -62,7 +62,7 @@ typedef struct {
 	int cmp, nfix;
 	int k;                  /* the results are K's: their errors' places are in its own text */
 	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
-	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd) */
+	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
 	struct Grid *fix;
@@ -304,7 +304,7 @@ static void take(void *ctx, char *p, size_t n)
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
 static void opendef(Sess *s);
-static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
+static int xbuf, askx, xsplit;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below); xopen's query in a window it opened */
 static int xact(Editor *e, int key);
 
 static void put(Sess *s, const char *p, size_t n)
@@ -1287,10 +1287,6 @@ static int help(Editor *e, Sess *s)
 	return ask(s, b, a, z, ms, pg, 0);
 }
 
-/* a PostgreSQL function or procedure named as the explorer names it
-   (xquery: its argument types, not its arguments' names and modes),
-   compared as text: to_regprocedure raises on a name without them before
-   PostgreSQL 16, and on names with them in any */
 /* each script's first column, the object's database or search path */
 #define MSB "select quotename(db_name()) as b, "
 #define PGB "select quote_literal(current_setting('search_path')) as b, "
@@ -1376,10 +1372,10 @@ static void nodef(Sess *s)
 	if (!s->into || !core_buf_find(E, s->nr)) return;
 	long me = 1, k;
 	for (Win *w = E->wins; w != E->win; w = w->next) me++;
-	/* each window it took shows again what it showed (CTRL-^), so :bd
-	   closes only one opened for it */
-	while ((k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;
-	core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1);
+	/* each window it took shows again what it showed (CTRL-^); :bd closes
+	   one opened for it (into 2) */
+	while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;
+	core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), drop(s);   /* its connection with it (end() ran: q.n is 0) */
 }
 
 static void opendef(Sess *s)
@@ -2171,8 +2167,9 @@ static int xfields(char *p, char *n, char **f, int max)
 	return k;
 }
 
-static int xon(void)   /* the node under the explorer's cursor, 0 none */
+static int xon(void)   /* the node under the explorer's cursor (the current window's, if on it), 0 none */
 {
+	if (E->win->buf->nr == xbuf) return E->win->line < nxl ? xl[E->win->line] : 0;
 	for (Win *w = E->wins; w; w = w->next) if (w->buf->nr == xbuf && w->line < nxl) return xl[w->line];
 	return 0;
 }
@@ -2413,7 +2410,7 @@ static int xtoggle(Editor *e)
    group: the file) */
 static int xkeyed(Editor *e, int key)
 {
-	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1, p = i >= 0 ? xup((size_t)i, 0) : -1;
+	long i = xat(xon()), p = i >= 0 ? xup((size_t)i, 0) : -1;
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
@@ -2486,7 +2483,7 @@ static int xopen(Editor *e, long i, const char *path, const char *text)
 	for (int k = 1; !path; k++) snprintf(q, sizeof q, "SQLQuery%d.sql", k), path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;
 	Buf *b = core_buf_path(e, path);
 	int there = (b && core_buf_find(e, b->nr)) || !stat(path, &st);   /* one :bd deleted (nodef's) is made anew */
-	if (((void)core_win_goto(e, 'p', 1), e->buf->nonumber && core_new(e, 1)) || core_edit_file(e, path, 0)) return -1;
+	if (((void)core_win_goto(e, 'p', 1), (xsplit = e->buf->nonumber) && core_new(e, 1)) || core_edit_file(e, path, 0)) return -1;
 	if (there) return core_msg(e, "sql: %s is there already: opened, not replaced", path), 1;
 	if (*text) core_buf_fill(e, e->buf, text, strlen(text), 0);
 	return sql_connect(e, nm) ? -1 : 0;
@@ -2505,7 +2502,7 @@ static void xscript(Editor *e, long i, int c)
 	Sess *s;
 	if (!c) defpath(path, NULL, q);
 	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */
-	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], 1)) s->into = 1;   /* the whole name (a function's arguments too) */
+	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], 1)) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
 }
 
 static void xpicked(Editor *e, int k)   /* item k of s's menu */

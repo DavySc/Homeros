@@ -269,7 +269,7 @@ int main(void)
 	CHECK(!core_open(&e, "a.sql"));
 	/* the objects: a database whose name needs brackets, each kind once; a
 	   Postgres schema whose name needs quotes */
-	run("ms.sql", "ms", "if db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (id int identity, a int, c as a + 1)\ngo\n"
+	run("ms.sql", "ms", "if db_id('zbig') is not null drop database zbig\ngo\nif db_id('zexp') is not null drop database zexp\ngo\ncreate database zexp\ngo\nuse zexp\ngo\ncreate table dbo.t1 (id int identity, a int, c as a + 1)\ngo\n"
 		"create view dbo.v1 as select a from dbo.t1\ngo\ncreate procedure dbo.p1 as select 1\ngo\ncreate function dbo.f1() returns int as begin return 1 end\ngo\n"
 		"create schema [s]]x]\ngo\ncreate table [s]]x].t2 (a int)\ngo\nif db_id('z]x') is not null drop database [z]]x]\ngo\ncreate database [z]]x]\ngo\nuse [z]]x]\ngo\ncreate table dbo.tq (a int)\ngo\nuse master\ngo\n"
 		"if db_id('System databases') is null create database [System databases]\ngo\nif db_id('zoff') is not null begin alter database zoff set online; drop database zoff end\ngo\ncreate database zoff\ngo\nalter database zoff set offline\n");
@@ -576,6 +576,18 @@ int main(void)
 	put("SQLQuery24.sql", "");
 	CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win && !e.win->next && e.win->x > 0 && strstr(e.buf->path, "SQLQuery25.sql"));
 	CHECK(!core_only(&e) && key(KEY_F8) == 1 && e.buf == xb && !core_only(&e));
+	/* gd with no answer, the explorer alone: the window opened for it
+	   closes (it does not show the explorer twice) */
+	CHECK(onin("    \xe2\x96\xbe zexp", "Procedures (") && key('l') == 1 && seen("dbo.p1") && onin("zexp", "dbo.p1"));
+	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
+	CHECK(sql_def(&e) == 1 && e.wins->next && e.buf != xb);
+	for (int i = 0; i < 3000 && !strstr(e.msg, "no definition"); i++) loop_once(10);
+	CHECK(strstr(e.msg, "no definition of [dbo].[p1]") && !e.wins->next && e.buf == xb);
+	/* the explorer in two windows: the keys take the current one's line */
+	CHECK(!core_split(&e, 1, 0) && !core_win_goto(&e, 'w', 2) && (e.wins->next && e.wins->buf == xb && e.buf == xb && e.win != e.wins) && onin("zexp", "dbo.t1\n") && e.wins->line != e.win->line);
+	CHECK(acted('K', "Completion time", 0, 0, f, sizeof f) >= 1 && strstr(f, "[dbo].[t1]\n@red/zexp"));
+	CHECK(!core_win_goto(&e, 'w', 2) && e.buf == xb && key(14) == 1 && strstr(e.buf->path, "SQLQuery") && !strcmp(sql_status(&e, e.buf), "red/zexp"));
+	CHECK(!core_buf_delete(&e, 0, 1) && (core_only(&e), e.buf == xb));   /* New Query dials at F5 */
 	/* the databases gone, so the other tests see the server they expect
 	   (an offline one leaves its files when dropped: online first) */
 	put("homeros/sql", all);
