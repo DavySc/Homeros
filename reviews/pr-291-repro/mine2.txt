@@ -1,0 +1,19 @@
+m1 no FDE in an ELF module goes on into the Windows rules~x~~src/debug/engine/unwind.c~	if (m && m->elf) m = 0;   /* the innermost frame: a function that made no frame */¶~
+m2 the personality routine's pointer not skipped~x~~src/debug/engine/unwind.c~eh_ptr(&r, (uint8_t)dw_u(&r, 1) & 0x7f, 0);~dw_u(&r, 1);
+m3 DW_CFA_restore leaves the register unchanged~x~~src/debug/engine/unwind.c~rule = reg < 17 ? init->reg[reg] : rule;   /* restore */~rule = rule;   /* restore */
+m4 def_cfa_sf read as def_cfa~x~~src/debug/engine/unwind.c~row->cfa_off = op == 0x0c ? (int64_t)dw_uleb(r)~row->cfa_off = op ? (int64_t)dw_uleb(r)
+m5 an undefined return address is not the end~x~~src/debug/engine/unwind.c~if (u->how == SAME) { *to = 0; continue; }~if (u->how == SAME) continue;
+m8 advance_loc2 read as advance_loc4~x~~src/debug/engine/unwind.c~op == 0x02 ? 1 : op == 0x03 ? 2 : 4~op == 0x02 ? 1 : 4
+m9 literals one too small~x~~src/debug/engine/unwind.c~s[n++] = op - 0x30;~s[n++] = op - 0x31;
+m10 breg16 without rip~x~~src/debug/engine/unwind.c~s[n++] = regs->rip + (uint64_t)dw_sleb(&r);~s[n++] = (uint64_t)dw_sleb(&r);
+m13 FDEs of no size are kept~x~~src/debug/engine/unwind.c~ || !size) continue;~) continue;
+m17 def_cfa leaves the CFA's expression in force~x~~src/debug/engine/unwind.c~: scaled((uint64_t)dw_sleb(r), c), row->cfa_expr.p = 0;~: scaled((uint64_t)dw_sleb(r), c);
+m19 a CIE of version 3 refused~x~~src/debug/engine/unwind.c~if (version != 1 && version != 3) return false;~if (version != 1) return false;
+m20 the expression's stack may overflow~x~~src/debug/engine/unwind.c~if (n == 16) return false;~if (n == 17) return false;
+m21 a row's rule for rsp ignored: only the CFA~x~~src/debug/engine/unwind.c~uint64_t *to = i == c.ra ? &regs->rip : i < 16 ? &regs->gp[gp_of[i]] : 0;~uint64_t *to = i == c.ra ? &regs->rip : i < 16 && i != 7 ? &regs->gp[gp_of[i]] : 0;
+m22 remember_state keeps one row only~x~~src/debug/engine/unwind.c~if (op == 0x0a && depth < 8)~if (op == 0x0a && depth < 1)
+m23 a CIE's unknown augmentation letter refused even with z~x~~src/debug/engine/unwind.c~else if (aug.p[i] != 'S' && !c->z) return false;~else if (aug.p[i] != 'S') return false;
+e1 the view asks for every frame as the innermost~x~~src/debug/engine/view.c~if (!engine_unwind(e, &regs, called) || !regs.rip) break;~if (!engine_unwind(e, &regs, false) || !regs.rip) break;
+e2 a caller's module looked up at its return address~x~~src/debug/engine/engine.c~const EngineModule *m = engine_module(e, regs->rip - caller);~const EngineModule *m = engine_module(e, regs->rip);
+m24 .eh_frame of the section read although the program headers gave a table~x~~src/debug/engine/unwind.c~if (m->table || n > 1u << 28~if (n > 1u << 28
+e3 the section's address taken as the file's, not moved to where the image is~x~~src/debug/engine/engine.c~d.eh_frame - d.base + m->image.base~d.eh_frame

@@ -1,0 +1,8 @@
+# Review of PR 291, second pass: a crash inside the C library (strlen of a bad pointer) in a dynamically linked program
+$ mkdir p && cd p && printf '#include <string.h>\n#include <stdio.h>\nint main(int argc, char **argv)\n{\n\t(void)argv;\n\treturn printf("%%s", (char *)(long)(argc * 8));\n}\n' > main.c && cc -g -o prog main.c
+cd p
+start main.c
+see stdio
+keys :Debug ./prog<CR>
+see Call Stack
+see prog!main() Line 6
