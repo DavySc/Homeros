@@ -33,6 +33,8 @@ percent | %%%02X | src/lsp/lsp.c
 civil-date | 719468|146097 | src/date/*
 # running a command line through the user's shell (proc_shell, proc_shell_path)
 shell | getenv\("(SHELL|COMSPEC)"\) | src/loop/*
+# our programs beside the editor's binary (proc_beside)
+beside | /proc/self/exe | src/loop/*
 # the buffer with a number (core_buf_find): a loop over the buffers testing nr
 buf-by-nr | bufs;[^\n]*->nr *== | src/core/*
 # a coverage or alpha value blended into a pixel (paint.c's mix and over,

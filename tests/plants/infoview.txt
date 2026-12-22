@@ -32,3 +32,4 @@ infoview: what the editor's pipe did not take is dropped (PR 138's review)~test 
 infoview: a blocking write to the editor on Linux (PR 138's review)~test TESTS=infoview~~src/infoview/serve/serve.c~	fcntl(1, F_SETFL, fcntl(1, F_GETFL) | O_NONBLOCK);~	;
 infoview: a second \w opens no browser (PR 138's review)~test TESTS=infoview~~src/infoview/infoview.c~	if (redirect) browse();~	;
 infoview: the browser opened before the child named its file (PR 138's review)~test TESTS=infoview~~src/infoview/infoview.c~		if (open_wanted) browse();~		;
+infoview: owners.txt: the editor's own path read outside src/loop~dupes~~src/infoview/infoview.c~		proc_beside(exe, sizeof exe, "homeros-infoview");~		readlink("/proc/self/exe", exe, sizeof exe);

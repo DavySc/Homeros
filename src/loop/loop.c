@@ -11,6 +11,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -190,6 +191,18 @@ void proc_resize(int id, int rows, int cols)
 {
 	struct winsize ws = { .ws_row = (unsigned short)rows, .ws_col = (unsigned short)cols };
 	if (id >= 0 && id < MAXP && p[id].pid && p[id].fd[1] >= 0) ioctl(p[id].fd[1], TIOCSWINSZ, &ws);
+}
+
+void proc_beside(char *exe, size_t n, const char *name)
+{
+	ssize_t k = readlink("/proc/self/exe", exe, n);
+	size_t l = strlen(name), d = k > 0 && (size_t)k < n ? (size_t)k : 0;
+	while (d > 0 && exe[d - 1] != '/') d--;
+	if (d > 0 && d + l < n) {
+		memcpy(exe + d, name, l + 1);
+		if (!access(exe, X_OK)) return;
+	}
+	snprintf(exe, n, "%s", name);
 }
 
 /* 'shell' as Neovim sets it */
