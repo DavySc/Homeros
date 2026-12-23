@@ -606,20 +606,28 @@ int core_buf_watch(Editor *e, Buf *b, const char *path)
 	return 0;
 }
 
+/* the name as typed and Neovim's full name (b_sfname, b_ffname, at *fullp)
+   in one block, freed with b->path; NULL out of memory */
+static char *buf_name(const char *path, char **fullp)
+{
+	char full[PATH_MAX];
+	size_t pl = strlen(path) + 1;
+	full_name(path, full);
+	char *name = malloc(pl + strlen(full) + 1);
+	if (!name) return NULL;
+	*fullp = strcpy(name + pl, full);
+	return memcpy(name, path, pl);
+}
+
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
-	char *data = NULL, *name = NULL, full[PATH_MAX];
-	size_t n = 0, bytes, pl = path ? strlen(path) + 1 : 0;
+	char *data = NULL, *name = NULL, *full = NULL;
+	size_t n = 0, bytes;
 	FileId id = { 0 };
 	Text *t;
 	Undo *u;
 	if (path) {
-		/* the name as typed and Neovim's full name (b_sfname, b_ffname) in
-		   one block, freed with b->path */
-		full_name(path, full);
-		if (!(name = malloc(pl + strlen(full) + 1))) goto oom;
-		memcpy(name, path, pl);
-		strcpy(name + pl, full);
+		if (!(name = buf_name(path, &full))) goto oom;
 		if (file_load(path, &data, &n, &id)) {
 			core_msg(e, "\"%s\": cannot read", path);
 			free(name);
@@ -640,7 +648,7 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	b->text = t;
 	b->undo = u;
 	b->path = name;
-	b->full = name ? name + pl : NULL;
+	b->full = full;
 	b->id = id;
 	b->noeol = noeol;
 	b->dos = dos;
@@ -1125,6 +1133,40 @@ Buf *core_buf_path(Editor *e, const char *path)
 		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next)
 			if (b->path && !strcmp(b->full, full)) return b;
 	return NULL;
+}
+
+int core_buf_rename(Editor *e, Buf *b, const char *path)
+{
+	char *full, *name = core_buf_path(e, path) ? NULL : buf_name(path, &full);
+	if (!name) return -1;
+	const char *was = syntax_filetype(b->path, b->text), *ft = syntax_filetype(path, b->text);
+	free(b->path);
+	b->path = name;
+	b->full = full;
+	if (!b->changed) file_id(path, &b->id);   /* a copy to another file system is another file */
+	/* the unsaved text is in the new journal before the old one goes; what
+	   an earlier file of this name left in its journal is not this text */
+	Journal *old = b->journal;
+	Text *t = NULL;
+	unsigned st;
+	FileId id;
+	b->journal = NULL;
+	if (journal_open(path, &b->journal, &t, &st, &id) == 1) journal_saved(b->journal);
+	text_free(t);
+	if (!b->journal || (core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))) b->jerr = 1;
+	journal_close(old);
+	buf_unwatch(b);
+	core_buf_watch(e, b, path);
+	lsp_close(b->lsp);
+	b->lsp = lsp_open(path, b->text);
+	b->faces = b->lsp ? lsp_faces : NULL;
+	if (!was != !ft || (ft && strcmp(was, ft))) {
+		syntax_free(b->syn);
+		b->syn = syntax_open(path, b->text);
+		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);
+	}
+	git_attach(b);
+	return 0;
 }
 
 /* changed_common(): a change at or before a window's cursor makes its

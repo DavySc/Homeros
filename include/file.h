@@ -85,6 +85,11 @@ void file_mkdirs(char *f);
    misses a non-ASCII name.  src/file removes files only through it, but for
    win.c's save, whose temp name is UTF-16 already. */
 int file_remove(const char *path);
+/* a rename, never onto a file that is there: -1, EEXIST.  On a file system
+   without the flag (NFS) it looks, then renames, so a file made between the
+   two is lost (Save.tla's check-then-rename window).  POSIX only: on
+   Windows MoveFileExW without MOVEFILE_REPLACE_EXISTING refuses by itself */
+int file_move(const char *from, const char *to);
 /* Neovim's full name of a buffer (fix_fname()) into out, PATH_MAX bytes: the
    directory resolved (symlinks too), the last part as typed, so a symlink or
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The

@@ -107,6 +107,9 @@ core wiring: an undo back to an empty state keeps it empty with a log appended s
 core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)~test TESTS=file_core~~src/core/core.c~		reloading = at ? 2 : 1;~		reloading = follow && nn >= len ? 2 : 1;
 core wiring: the start compared but for its last byte (review of PR 275)~test TESTS=file_core~~src/core/core.c~text_has(b->text, 0, data, len) ? len : 0;~text_has(b->text, 0, data, len ? len - 1 : 0) ? len : 0;
 core wiring: the follow path keeps the old noeol (review of PR 275)~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
+save: a new file cannot be saved where rename knows no flags, as on NFS~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~	return -1;¶
+save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) { errno = EEXIST; return -1; }~	if (0 && !lstat(to, &st)) { errno = EEXIST; return -1; }
+save: a file cannot be saved where rename knows no exchange~test TESTS=file_save~~src/file/file.c~			if (errno != EINVAL && errno != ENOSYS) {~			if (errno) {
 core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
 core wiring: a deleted file keeps its old identity, so :w is refused~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
 main: a start with no terminal removes the journal it recovered~test TESTS=exit_main~~src/main.c~window\n"); return 1; }~window\n"); core_free(&e); return 1; }

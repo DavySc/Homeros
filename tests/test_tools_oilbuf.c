@@ -352,6 +352,29 @@ int main(void)
 	CHECK(strstr(e.msg, "E37") && core_modified(e.buf));
 	type(":e!\r");
 	CHECK(!core_modified(e.buf) && !strcmp(line(0), "select 1"));
+
+	/* an open file with unsaved text goes with its renames: its new name
+	   and grammar, the text and undo kept, its new journal with the text in
+	   it, and :w writes there (update_moved_buffers) */
+	Buf *mv = e.buf;
+	type("ccunsaved\x1b");
+	CHECK(mv->syn && !tools_oil(&e, NULL));
+	at("brand.sql");
+	type("Cbrand.txt\x1b:w\ry");
+	CHECK(exists("brand.txt") && !exists("brand.sql"));
+	CHECK(!strcmp(mv->full + strlen(cwd), "/brand.txt") && !mv->syn && core_modified(mv));
+	CHECK(!system("grep -qs unsaved \"${XDG_STATE_HOME:-$HOME/.local/state}\"/homeros/journal/*sub%brand.txt"));
+	/* its directory too, the file manager's buffer on it following */
+	type("-");
+	at("sub/");
+	type("Cmoved/\x1b:w\ry");
+	CHECK(exists("../moved/brand.txt"));
+	CHECK(strstr(mv->full, "/moved/brand.txt"));
+	CHECK(!core_buf_enter(&e, mv));
+	type(":w\r");
+	CHECK(!core_modified(mv) && !strstr(e.msg, "E13"));
+	type("u");
+	CHECK(!strcmp(line(0), "select 1"));
 	(void)a;
 	return 0;
 }

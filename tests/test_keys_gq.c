@@ -231,6 +231,18 @@ static void clang(void)
 		core_free(&e);
 		unlink(name);
 	}
+	/* one that prints nothing, or stops in a line, and says all went well:
+	   :w keeps the text, and the message names it */
+	const char *broken[] = { "cat >/dev/null", "head -c 12" };
+	for (int i = 0; i < 2; i++) {
+		CHECK((f = fopen(fake, "w")) && fprintf(f, "#!/bin/sh\n%s\n", broken[i]) > 0 && !fclose(f));
+		CHECK((f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
+		keys(&e, ":Format\n");
+		CHECK(strstr(e.msg, "clang-format failed"));
+		keys(&e, "ix\033x:w\n");
+		CHECK(!strcmp(disk(cf), C));
+		core_free(&e);
+	}
 	/* none on PATH: nothing changes, and the message names it */
 	unlink(fake);
 	CHECK(!setenv("PATH", bin, 1) && (f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));

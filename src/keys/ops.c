@@ -1875,6 +1875,9 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		}
 		file_remove(name);
 	}
+	/* no output for a text with more than blanks is a broken formatter, as
+	   conform.nvim refuses it; so is one that lost the last line's end */
+	bad |= in[strspn(in, " \t\r\n")] && (!vout.n || (in[len - 1] == '\n' && vout.s[vout.n - 1] != '\n'));
 	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
 	*res = vout.s ? vout.s : "", *n = vout.n;
 	return 0;
@@ -1895,6 +1898,7 @@ int buf_format(size_t a, size_t z)
 		char *in = malloc(len + 1);
 		if (!in) return oom();
 		text_read(B->text, 0, in, len);
+		in[len] = 0;
 		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, in, len, a, z, &res, &n);
 		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");
 		/* a whole text: the bytes that differ from it */

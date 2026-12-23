@@ -59,7 +59,6 @@ src/undo/undo.c undo_write
 src/core/core.c core_set_wrap
 src/lsp/lsp.c lsp_goals_toggle
 src/lsp/lsp.c lsp_progress
-src/tools/oil.c oil_follow
 # called by tests, benches or fuzzers only
 src/core/move.c win_botline
 src/core/move.c win_update
