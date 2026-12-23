@@ -1,0 +1,20 @@
+MISSED	my-plants.txt:1	R1 Disassembly: no chain found still counts instructions before	the buffer holds:
+caught	my-plants.txt:2	R2 Disassembly: the last start that fits, not the first	the buffer holds:
+MISSED	my-plants.txt:3	R3 Disassembly: sizes not forced (dword ptr)	the buffer holds:
+caught	my-plants.txt:4	R4 Disassembly: numbers without MASM's h	the buffer holds:
+caught	my-plants.txt:5	R5 Disassembly: a branch's target from the wrong address	the buffer holds:
+caught	my-plants.txt:6	R6 Disassembly: the address column counts from 0	the buffer holds:
+MISSED	my-plants.txt:7	R7 Disassembly drawn with no frame	the buffer holds:
+MISSED	my-plants.txt:8	R8 :Memory of a new expression keeps the old bytes until its answer	the buffer holds:
+caught	my-plants.txt:9	R9 Disassembly asked at the innermost frame	the buffer holds:
+MISSED	my-plants.txt:10	R10 K taken in Insert mode	the buffer holds:
+MISSED	my-plants.txt:11	R11 K's Visual area copied whole, whatever its length	the buffer holds:
+MISSED	my-plants.txt:12	R12 K's name copied whole, whatever its length	the buffer holds:
+MISSED	my-plants.txt:13	R13 K's answer without a row shown	the buffer holds:
+MISSED	my-plants.txt:14	R14 a second failed start appends to the first's message	test_lsp: 12 scenarios, SEED=1797674303
+caught	my-plants.txt:15	R15 :Memoryx is :Memory	FAIL test_keys_map
+MISSED	my-plants.txt:16	R16 Memory 1's and Disassembly's bytes taken while it runs	the buffer holds:
+caught	my-plants.txt:17	R17 Disassembly decodes past the bytes answered	the buffer holds:
+caught	my-plants.txt:18	R18 the breakpoint list's entries at line + 1	the buffer holds:
+caught	my-plants.txt:19	R19 a frame switch (Enter) is no look	FAIL test_debug_front
+caught	my-plants.txt:20	R20 the server's failure shown before the file's message is set	test_lsp: 12 scenarios, SEED=1797674380
