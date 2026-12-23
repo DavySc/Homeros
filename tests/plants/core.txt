@@ -12,7 +12,6 @@ core: CTRL-F overlaps one line too many (recorded traces)~test TESTS=core_screen
 core: a split forgets the alternate buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->alt = o->alt;~	n->alt = NULL;
 core: the cursor clamp counts bytes, not characters (fuzz_core)~fuzz FUZZERS=core FUZZ_SECONDS=120~~src/core/move.c~	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p; p += k; }~	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p + k - 1; p += k; }
 core: the face of a cell past a shrunk screen is written (fuzz_core)~fuzz FUZZERS=core FUZZ_SECONDS=120~~src/core/draw.c~y >= 0 && y < g->rows && x >= 0 && x < g->cols~y >= 0 && x >= 0 && x < g->cols
-
 core: an undone insert at a line start counts as lines removed (test_core_undo)~test TESTS=core_undo~~src/core/core.c~at_start && n < before &&~at_start &&
 core: CTRL-D and CTRL-F never report that they could not move (no beep) (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	return moved ? 0 : -1;~	return 0;
 core: gj and gk never fail at the first or last screen line (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	} else r = screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n) ? 0 : -1;~	} else r = (screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n), 0);
@@ -246,7 +245,6 @@ core: a refill clamps the current frame's windows only~test TESTS=keys_map~~src/
 core: :tabnew {file} after :bd keeps column 0 on a line of blanks~test TESTS=core_screens~~src/core/core.c~how == ENTER_E || (how != ENTER_B && line1_blank(e))~how == ENTER_E || (how == ENTER_ALT && line1_blank(e))
 core: a cursor inside a character takes the next one's screen column~test TESTS=core_screens~~src/core/core.c~		if (i + k > col) break;~		if (i >= col) break;
 core: tab ids reused, so a third frame takes a closed one's window id (test_frames_main)~test TESTS=frames_main~~src/core/win.c~	t->id = tab_ids++;~	t->id = tab_ids;
-
 # closed folds (test_core_fold: recorded against nvim)
 core: a closed fold's number cells take Folded (test_core_fold)~test TESTS=core_fold~~src/core/draw.c~	for (int x = win_numw(w); x < w->w; x++) {~	for (int x = 0; x < w->w; x++) {
 core: a fold row always shows one level's dashes (test_core_fold)~test TESTS=core_fold~~src/core/draw.c~lv < 20 ? lv : 20, "~lv < 20 ? 1 : 20, "
@@ -366,6 +364,6 @@ core: the line memo keys a line without where its underlines are (test_core_memo
 core: the line memo copies the virtual text's line (the cursor line: its cursor cell on a concealed line; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~int keep = m && got && !in.vt && ~int keep = m && got && 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
-core: other packages' marks do not follow lines put or taken (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~	for (size_t i = 0; core_marks && (m = core_marks(b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);¶~¶
-core: other packages' marks unset by a deleted line (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~core_marks(b, &i));) mark_adjust1(m, 1,~core_marks(b, &i));) mark_adjust1(m, 0,
-core: other packages' marks do not follow a join (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~	for (size_t i = 0; core_marks && (m = core_marks(b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);¶~¶
+core: other packages' marks not walked (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~		if (!core_marks) return NULL;~		return NULL;
+core: other packages' marks walked twice past one skipped (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~		*i += j - k - 1;¶~¶
+core: other packages' marks unset by a deleted line (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);~	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 0, l1, l2, amount, after);

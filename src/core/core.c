@@ -1390,6 +1390,8 @@ int core_buf_delete(Editor *e, int nr, int force)
 
 /* ---- editing ---- */
 
+Mark *(*core_marks)(const Buf *b, size_t *i);
+
 /* The marks kept in lists: b's change list, then every window's jump
    list entries in b, whatever the window shows.  Call with *i = 0 until
    it returns NULL. */
@@ -1406,12 +1408,14 @@ static Mark *list_mark(Editor *e, Buf *b, size_t *i)
 			}
 			k -= (size_t)w->njump;
 		}
-		return NULL;
+		if (!core_marks) return NULL;
+		size_t j = k;   /* then the other packages' (core.h), which move j past the ones they skip: *i with it */
+		Mark *m = core_marks(b, &j);
+		*i += j - k - 1;
+		return m;
 	next:;
 	}
 }
-
-Mark *(*core_marks)(const Buf *b, size_t *i);
 
 /* ONE_ADJUST (nodel 0: a deleted line unsets the mark) and
    ONE_ADJUST_NODEL (1: it goes to the first deleted line) */
@@ -1456,7 +1460,6 @@ static void adjust(Editor *e, Buf *b, size_t l1, size_t l2, long amount, long af
 			mark_adjust1(&b->mark[k], k == MARK_LT || k == MARK_GT, l1, l2, amount, after);
 	Mark *m;
 	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);
-	for (size_t i = 0; core_marks && (m = core_marks(b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);
 	/* the current window's '' (ONE_ADJUST) */
 	if (e->win->buf == b) mark_adjust1(&e->win->pcmark, 0, l1, l2, amount, after);
 	/* foldMarkAdjust() for every window on b; rows waiting for Insert mode
@@ -1497,7 +1500,6 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
 			col_adjust(&b->mark[k], line, mincol, line_amount, col_amount, spaces_removed);
 	Mark *m;
 	for (size_t i = 0; (m = list_mark(e, b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);
-	for (size_t i = 0; core_marks && (m = core_marks(b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);
 	/* the cursor of the other windows on b */
 	FOR_ALL_TAB_WINDOWS(e, w)
 		if (w->buf == b && w != e->win) {

@@ -1116,7 +1116,11 @@ int main(void)
 
 	/* 13 (Davy, 2026-12-23): breakpoints follow their statement, as Visual Studio's: a line put above moves one down, one
 	   taken away moves it up, undo and redo move it back; a join brings it along; its own line deleted leaves it on the
-	   line in its place (Neovim's extmarks, nvim-dap's signs), and of two that meet there one is left */
+	   line in its place (Neovim's extmarks, nvim-dap's signs), and of two that meet there one is left; one in another
+	   file first, which the core skips */
+	CHECK(!core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2 && !core_edit_file(&e, "sub/g.c", 0) && e.win->line == 10);
 	typed(&e, "ggOx\x1b");
 	CHECK(t_debug_sign(e.buf, 11) == 1 && !t_debug_sign(e.buf, 10));
 	typed(&e, "ggdd");
@@ -1129,12 +1133,15 @@ int main(void)
 	CHECK(t_debug_sign(e.buf, 9) == 1 && !t_debug_sign(e.buf, 10));
 	typed(&e, "u");   /* the join undone: it stays on the first of the two lines (Neovim's extmark goes back down) */
 	CHECK(t_debug_sign(e.buf, 9) == 1 && core_line_len(&e, 10) == 2);
-	core_goto(&e, 10, 0);
-	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
-	core_goto(&e, 9, 0), typed(&e, "ddggOx\x1b");   /* both on line 9, then both move down */
-	CHECK(nbp == 2 && t_debug_sign(e.buf, 10) == 1 && !t_debug_sign(e.buf, 9) && !t_debug_sign(e.buf, 11));
-	core_goto(&e, 10, 0);
-	CHECK(t_debug_key(&e, KEY_F9) && !nbp && !t_debug_sign(e.buf, 10));
+	core_goto(&e, 8, 0), typed(&e, "0vjjd");   /* a charwise delete over it: it comes to the line the rest joins (op_delete) */
+	CHECK(t_debug_sign(e.buf, 8) == 1 && !t_debug_sign(e.buf, 9));
+	core_goto(&e, 9, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 3);
+	core_goto(&e, 8, 0), typed(&e, "ddggOx\x1b");   /* both on line 8, then both move down */
+	CHECK(nbp == 3 && t_debug_sign(e.buf, 9) == 1 && !t_debug_sign(e.buf, 8) && !t_debug_sign(e.buf, 10));
+	core_goto(&e, 9, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && !t_debug_sign(e.buf, 9));
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
 	/* while it runs (Davy, 2026-12-23): Ctrl-C halts it where it is, once a run; F9 puts a breakpoint in force at once: a
 	   halt, then on with the breakpoints as they are, the halt not shown; at a stop the arrow follows the text too */
 	char gpath[300];
