@@ -1,7 +1,9 @@
 -------------------------------- MODULE DebugPlace --------------------------------
 (* Breakpoints set while the program runs, and Ctrl-C, from the editor's side (src/debug/debug.c);
    the engine's halt is DebugHalt.tla's, the queue Queue.tla's.  Davy, 2026-12-23: F9 while the
-   program runs takes effect at once (Visual Studio), and Ctrl-C pauses it.
+   program runs takes effect at once (Visual Studio), and Ctrl-C pauses it.  A step (F10, F11,
+   Shift+F11) is not halted for F9: halted, it would end inside the call it steps over (review of
+   PR 310, 2); the step's stop takes the new breakpoints at the next run.  A run here is F5's.
 
    Properties, stated before the mechanism:
      Fresh     the program never runs with breakpoints older than the editor's unless the editor

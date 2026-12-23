@@ -437,10 +437,10 @@ static void stopped(Editor *e, const TargetEvent *t)
 		return;
 	}
 	if (t->kind == TARGET_HALT && want == 1) {   /* F9's: on at once, with the breakpoints as they are now, Run To Cursor's places kept */
-		want = 0, start_run(e, how);
+		start_run(e, how);
 		return;
 	}
-	loader = t->kind == TARGET_HALT ? loader : 0, want = 0, state = STOPPED;   /* halted before the loader's breakpoint: it is still to come */
+	want = 0, state = STOPPED;   /* stopped before the loader's breakpoint: it is still to come, and run past */
 	/* the cursor's line reached, and no breakpoint there: no word, as a step (Visual Studio says none) */
 	int cursor = 0, other = 0;
 	for (uint32_t i = 0; t->kind == TARGET_TRAP && i < run.m.c.count; i += 1)
@@ -517,10 +517,8 @@ static void woke(void *ctx, int fd)
 			if (--asks || state != BUSY) continue;   /* Shift+F5 meanwhile: no run */
 			/* wanted meanwhile, while the program stood still: F9's asks again with the breakpoints now, Ctrl-C's
 			   stops there with no run (DebugPlace.tla, Send) */
-			int w = want;
-			want = 0;
-			if (w == 1) go(e);
-			else if (w == 2) stopped(e, &(TargetEvent){.kind = TARGET_HALT});
+			if (want == 1) go(e);
+			else if (want == 2) stopped(e, &(TargetEvent){.kind = TARGET_HALT});
 			else send_run();
 		}
 	}
