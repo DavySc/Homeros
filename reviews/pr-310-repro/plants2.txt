@@ -1,0 +1,8 @@
+S1 a breakpoint just past the last line not brought back~src/debug/debug.c~if (same(bp[i].path, b) && bp[i].m.line >= text_lines(b->text))~if (same(bp[i].path, b) && bp[i].m.line > text_lines(b->text))
+S3 F9 while a step's places come is not asked again~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (state == BUSY && how == ENGINE_RUN) wish(1);
+S4 the places answered after Shift+F5 are not counted~src/debug/debug.c~			if (--asks || state != BUSY) continue;~			if (state != BUSY || --asks) continue;
+S5 the loader's breakpoint awaited after any stop~src/debug/debug.c~	loader = t->kind == TARGET_HALT ? loader : 0, want = 0~	want = 0
+S6 a run takes Ctrl-C's wish with F9's~src/debug/debug.c~	if (want == 1) want = 0;   /* it takes~	want = 0;   /* it takes
+S8 every file's breakpoints brought back to each buffer's last line~src/debug/debug.c~if (same(bp[i].path, b) && bp[i].m.line >= text_lines(b->text))~if (bp[i].m.line >= text_lines(b->text))
+S9 the sign of a breakpoint past the end on every line below it~src/debug/debug.c~(bp[i].m.line > l && l + 1 == text_lines(b->text))~bp[i].m.line > l + 1
+S10 the room for the quit not left~src/debug/debug.c~at[(QUEUE_BYTES - 4 - 3 * (4 + sizeof(SessionCommand)) - sizeof(SessionCommand)) / 8]~at[(QUEUE_BYTES - 4 - 2 * (4 + sizeof(SessionCommand)) - sizeof(SessionCommand)) / 8]

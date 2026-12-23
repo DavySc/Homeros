@@ -1,0 +1,16 @@
+--- a/src/debug/check/editor.c
++++ b/src/debug/check/editor.c
+@@ -220,8 +220,12 @@ int main(int argc, char **argv)
+ 	WANT(!debug_key(&e, KEY_F5));
+ 	/* 7 */
+ 	WANT(debug_key(&e, KEY_CS_F9));
++	core_goto(&e, 5, 0);
++	WANT(debug_key(&e, KEY_F9));   /* a breakpoint in the loop says when the program is there: no wait to guess by */
+ 	WANT(!debug_start(&e, ".\\loop.exe"));
+-	for (int i = 0; i < 20; i++) loop_once(50);   /* in the loop by now */
++	until("debug: breakpoint");
++	WANT(strstr(e.msg, "breakpoint") && e.win->line == 5 && debug_key(&e, KEY_F9));   /* off again */
++	WANT(debug_key(&e, KEY_F5));
+ 	core_goto(&e, 0, 0), e.msg[0] = 0;   /* off the loop: the halt brings the cursor there */
+ 	WANT(debug_key(&e, KEY_CTRL_C));
+ 	until("debug: halted");
