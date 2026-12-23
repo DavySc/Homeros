@@ -13,9 +13,9 @@ file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno =
 file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
 file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
 journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
-journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)end)) {}~
+journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)j->len)) {}   /* drop~	/* drop
 journal: no lock~test TESTS=file_journal~~src/file/state.c~	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;~
-journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, 0)) {}¶	j->based = 0;¶}~	if (ftruncate(j->fd, 0)) {}¶}
+journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	j->len = 0;¶	j->based = 0;¶}~	j->len = 0;¶}
 journal: due counted from the last record~test TESTS=file_journal~~src/file/journal.c~	if (!j->dirty) { j->dirty = 1; j->first_ms = loop_now() / 1000000; }~	j->dirty = 1; j->first_ms = loop_now() / 1000000;
 journal: sync without fdatasync~test TESTS=file_journal~~src/file/journal.c~	fdatasync(j->fd);~
 journal: directory never fsynced~test TESTS=file_journal~~src/file/journal.c~	if (!j->dir_synced) j->dir_synced = !state_sync_dir(j->name);~	if (0) j->dir_synced = !state_sync_dir(j->name);
