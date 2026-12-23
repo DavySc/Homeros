@@ -662,12 +662,15 @@ sql: a negative Db2 for i DECIMAL without its sign (test_sql_db2)~test TESTS=sql
 sql: a Db2 for i DOUBLE keeps its trailing zeros (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~	while (z[-1] == '0') z--;~
 sql: Db2 for i's CCSID 273 read by another table (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ccsid == 273 ? ccsid273 :~ccsid == 273 ? ccsid37 :
 sql: explorer icons gone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_COMMENT) || xicon(i, folder)~FACE_COMMENT) || (0 && xicon(i, folder))
-sql: explorer icon PostgreSQL's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~j == 0 && X[i].pg ?~j == 0 && 0 ?
-sql: explorer icon open folder as shut (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~j == 1 && X[i].open ?~j == 1 && 0 ?
+sql: explorer icon PostgreSQL's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].pg ? 'P' :~0 ? 'P' :
+sql: explorer icon Db2 for i's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].db2 ? '2' :~0 ? '2' :
+sql: explorer icon Oracle's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].ora ? 'O' :~0 ? 'O' :
+sql: explorer icon Oracle's not red (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING,~FACE_FUNCTION, FACE_FUNCTION, FACE_STRING,
+sql: explorer icon open folder as shut (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~kind == 'D' && X[i].open ?~kind == 'D' && 0 ?
 sql: explorer icon an object's kind from the wrong folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (strchr("TVPF", x->kind)) folder = x->kind;~		if (strchr("TVPF", x->kind)) folder = 'T';
 sql: explorer icon a folder as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~strchr("TVPF", X[i].kind) ? 'D' : X[i].kind~strchr("TVPF", X[i].kind) ? 'd' : X[i].kind
 sql: explorer icon in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_NONE + 0 * f[j]);
-sql: explorer icon the system databases' as a folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~static const char k[] = "sDYdctvpf";~static const char k[] = "sDDdctvpf";
+sql: explorer icon the system databases' as a folder (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"sPO2DYdctvpf";~"sPO2DDdctvpf";
 sql: explorer icon a table's in no colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_MODULE, FACE_STRING,~FACE_MODULE, FACE_NONE,
 sql: explorer icons all in a database's colour (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return xput(c, strlen(c), f[j]);~	return xput(c, strlen(c), FACE_CONSTANT + 0 * f[j]);
 sql: explorer F5 on a selection not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual)~if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && !e->ks.visual)

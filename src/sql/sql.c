@@ -2440,15 +2440,15 @@ static int xline(int id, int ind, const char *s, int face)
    product, folders shut or open (SSMS's yellow), and an object's kind */
 static int xicon(size_t i, char folder)
 {
-	static const char k[] = "sDYdctvpf";
-	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), a folder, the system databases', a database, a schema, a table, view, procedure, function */
-		"\xee\x9c\x86 ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+	static const char k[] = "sPO2DYdctvpf";
+	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), PostgreSQL's elephant, Oracle's red O, Db2 for i's machine (green, as its 5250 screens), a folder, the system databases', a database, a schema, a table, view, procedure, function */
+		"\xee\x9c\x86 ", "\xee\x9d\xae ", "\xf3\xb0\xb0\x96 ", "\xf3\xb0\x92\x8b ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
 		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
 	};
-	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
-	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind;
+	static const unsigned char f[] = { FACE_FUNCTION, FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
+	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind != 's' ? X[i].kind : X[i].pg ? 'P' : X[i].ora ? 'O' : X[i].db2 ? '2' : 's';
 	size_t j = (size_t)(strchr(k, kind) - k);   /* every kind but a group's, which xshow draws itself */
-	const char *c = j == 0 && X[i].pg ? "\xee\x9d\xae " : j == 1 && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* PostgreSQL's elephant; a folder open */
+	const char *c = kind == 'D' && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* a folder open */
 	return xput(c, strlen(c), f[j]);
 }
 
