@@ -40,7 +40,8 @@ size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
-	SAVE_CHANGED,  /* changed on disk since it was loaded or saved: nothing written */
+	SAVE_CHANGED,  /* changed on disk since it was loaded or saved (a file deleted
+	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
 	SAVE_ERR       /* nothing replaced; errno set */

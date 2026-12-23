@@ -1,5 +1,8 @@
 # Plants for src/file/ (format in tools/planted.sh), one per check of package 11.
-file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && id->exists && !file_same(id, &now)) return SAVE_CHANGED;~
+file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;~
+file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
+file: a deleted file made again over one that appeared meanwhile~test TESTS=file_save~~src/file/file.c~(force ? rename(tmp, real) : file_move(tmp, real))~(rename(tmp, real))
+file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/file.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
 file: rename without fsync (Save2_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
 file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
 file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~sed -i 's/^\tident(&st, id);$//' src/file/file.c~src/file/file.c~	close(fd);¶	if (!b) { memset~	fstat(fd, &st); ident(&st, id);¶	close(fd);¶	if (!b) { memset
@@ -35,7 +38,8 @@ core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file
 journal: an edit appended without a base (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	if (!j->based) { errno = EINVAL; return -1; }~
 # Windows (src/file/win.c, run under Wine by make win)
 win: ReplaceFileW instead of the rename (caught under Wine, whose ReplaceFileW is three renames; on Windows maybe not)~win WIN=file~~src/file/win.c~	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {~	if (now.exists ? !ReplaceFileW(w, tmp, NULL, 0, NULL, NULL) : !MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH)) {
-win: no check before saving~win WIN=file~~src/file/win.c~	if (!force && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }~
+win: no check before saving~win WIN=file~~src/file/win.c~	if (!force && now.exists && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }~
+win: a file deleted since is refused~win WIN=file~~src/file/win.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
 win: one watch handle per file, not per directory~win WIN=file~~src/file/win.c~	for (int i = 0; i < nd; i++) if (!wcscmp(d[i].dir, full)) { d[i].n++; return (int)(intptr_t)d[i].h; }~
 win: watch never reports~win WIN=file~~src/file/win.c~	return !file_same(id, &now);~	return 0 && !file_same(id, &now);
 win: journal without the lock~win WIN=file~~src/file/win.c~	if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o)) return fail();~	if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o) && 0) return fail();

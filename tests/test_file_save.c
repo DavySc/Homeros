@@ -260,6 +260,28 @@ static void loads(void)
 	printf("  outside writer before each of %d load steps: in the buffer or refused at save\n", n);
 }
 
+/* a file deleted since the load is made again, but one that appears before
+   any step of the save stays */
+static void appears(void) { strcpy(outside, "theirs\n"), put(path, outside); }
+static void deleted(void)
+{
+	Text *t = text_new(NEW, strlen(NEW));
+	int n = 0;
+	for (;; n++) {
+		FileId id;
+		char kept[512];
+		plain();
+		CHECK(!load(&id) && !unlink(path));
+		steps = 0, inject_at = n + 1, inject = appears, outside[0] = 0;
+		int r = save(t, &id, kept);
+		inject_at = 0;
+		if (!outside[0]) { CHECK(r == SAVE_OK && is(path, NEW)); break; }   /* past the last step */
+		CHECK(is(path, outside));
+	}
+	text_free(t);
+	printf("  a deleted file made again; one that appears before each of %d steps stays\n", n);
+}
+
 static void order(void)
 {
 	Text *t = text_new(NEW, strlen(NEW));
@@ -293,6 +315,16 @@ static void fallbacks(void)
 	CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK);
 	CHECK(is(path, NEW) && is(l, NEW) && !stat(path, &st) && !stat(l, &sl) && st.st_ino == sl.st_ino && st.st_nlink == 2);
 	CHECK(count_backups(state) == 0);
+	/* the backups two crashes left stay as they are */
+	char bk[2][1024];
+	for (int i = 0; i < 2; i++) {
+		int at = snprintf(bk[i], sizeof bk[i], "%s/homeros/backup/", state);
+		snprintf(bk[i] + at, sizeof bk[i] - (size_t)at, i ? "%s.1" : "%s", path);
+		for (char *c = bk[i] + at; *c; c++) if (*c == '/') *c = '%';
+		put(bk[i], OLD);
+	}
+	CHECK(save(t, &id, kept) == SAVE_OK && is(bk[0], OLD) && is(bk[1], OLD) && count_backups(state) == 2);
+	CHECK(!unlink(bk[0]) && !unlink(bk[1]));
 	/* shorter text: cut to size */
 	Text *s = text_new("x\n", 2);
 	CHECK(save(s, &id, kept) == SAVE_OK && is(path, "x\n") && is(l, "x\n"));
@@ -453,6 +485,7 @@ int main(void)
 
 	order();
 	loads();
+	deleted();
 	crashes(plain, t, 0);
 	crashes(linked, t, 1);
 	Text *shorter = text_new("x\n", 2);   /* torn in place: new text, then the old one's tail */

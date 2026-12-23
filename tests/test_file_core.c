@@ -186,6 +186,12 @@ static void outside(void)
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 3);                         /* one undo step */
 	keys_feed(&e, 0x12, 0);
+	/* deleted while it has changes: a plain :w makes it again */
+	keys_feed(&e, 'x', 0);
+	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_modified(e.buf) && !core_write(&e, e.buf, 0) && !access(path, F_OK));
 	/* 'undoreload' 10000: a buffer of 10000 lines read with an undo step,
 	   past it none, the history gone (Neovim, measured) */
 	static char big[20004];

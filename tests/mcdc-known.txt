@@ -18,17 +18,13 @@ src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) 
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 0 never true alone: else if (errno != ENOENT) return SAVE_ERR;
-src/file/file.c file_save: condition 0 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 0 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 0 never true alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 0 never true alone: if (target(path, real)) return SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: condition 0 never true alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 src/file/file.c file_save: condition 1 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 1 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 1 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 2 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 2 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 2 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 2 never true alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 2 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
