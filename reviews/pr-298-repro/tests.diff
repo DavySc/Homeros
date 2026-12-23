@@ -1,0 +1,30 @@
+--- a/tests/test_file_core.c
++++ b/tests/test_file_core.c
+@@ -312,6 +312,15 @@
+ 	put(path, "");
+ 	CHECK(!core_open(&e, path) && (e.buf->flags & CORE_EMPTY) && !core_modified(e.buf));
+ 	core_free(&e);
++	/* likewise "a" and an empty line with noeol save the bytes of "a\n": the
++	   journal's text is one byte longer than the file's, and equal up to it */
++	put(path, "a");
++	CHECK(!core_open(&e, path) && e.buf->noeol);
++	CHECK(!core_edit(&e, 2, 0, "\n", 1) && text_len(e.buf->text) == 3 && e.buf->noeol);
++	crash(&e);
++	put(path, "a\n");
++	CHECK(!core_open(&e, path) && !core_modified(e.buf) && text_len(e.buf->text) == 2 && !e.buf->noeol);
++	core_free(&e);
+ 	puts("  one empty line with noeol and the empty buffer: the same saved state across a crash");
+ }
+ 
+--- a/tests/test_file_eol.c
++++ b/tests/test_file_eol.c
+@@ -189,6 +189,9 @@
+ 	CHECK(!core_open(&e, path) && !e.buf->dos);
+ 	put(path, "a\r\nb\r\n", 6);
+ 	CHECK(!core_edit_file(&e, NULL, 0) && e.buf->dos && strstr(e.msg, " [dos] 2L, 6B"));
++	core_free(&e);
++	/* and so does opening it: the bytes are the file's, CRs counted */
++	CHECK(!core_open(&e, path) && e.buf->dos && strstr(e.msg, " [dos] 2L, 6B"));
+ 	CHECK(!core_write(&e, e.buf, 0) && strstr(e.msg, " [dos] 2L, 6B written"));
+ 	core_free(&e);
+ 	CHECK(slurp(path, b, sizeof b) == 6 && !memcmp(b, "a\r\nb\r\n", 6));
