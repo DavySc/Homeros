@@ -511,3 +511,4 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: grn without a server says so~test TESTS=keys_map~~src/keys/keys.c~	core_msg(E, "vim.lsp: method \"%s\" is not supported by any server activated for this buffer", method);~	(void)method;

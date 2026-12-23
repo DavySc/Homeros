@@ -45,3 +45,4 @@ tty: F10 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~KEY_
 tty: DapStopped red, not maroon, in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped~{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped
 tty: Ctrl+Shift+F10 taken for Ctrl+F10~test TESTS=tty_input~~src/tty/tty.c~KEY_C_F10, KEY_CS_F10 };~KEY_C_F10, KEY_C_F10 };
 tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, -1, KEY_F9,
+tty: a start without a terminal goes on~test TESTS=tty_input~~src/tty/tty.c~|| pipe(sigpipe)) return -1;~|| pipe(sigpipe)) return 0;

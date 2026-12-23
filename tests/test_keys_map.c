@@ -97,6 +97,8 @@ int main(void)
 	CHECK(picked(&e) && !e.ks.pending);
 	feed(&e, " gl");
 	CHECK(!strcmp(e.msg, "Not in a Git repository"));
+	feed(&e, "grn");                           /* no server here */
+	CHECK(!strcmp(e.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	/* - and SPC e: the file manager (tools.h), q back */
 	Buf *before = e.buf;
 	feed(&e, "-");

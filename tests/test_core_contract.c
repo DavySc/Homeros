@@ -424,7 +424,7 @@ int main(void)
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
 	int wnr = 0;
 	char many[48];
-	CHECK(!core_open(&e, NULL));
+	CHECK(!core_open(&e, NULL) && core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E32"));
 	for (int i = 0; i < 2; i++) {
 		CHECK(mkdtemp(dir[i]));
 		snprintf(wf[i], sizeof wf[i], "%s/w", dir[i]);

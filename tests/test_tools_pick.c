@@ -307,6 +307,7 @@ int main(void)
 	CHECK(!core_open(&e, "src/core/core.c"));
 	CHECK(!grid_resize(&g, 40, 140));
 	e.rows = 40; e.cols = 140;
+	expect_set(PICK_PROJECTS, "x", "");   /* typed into the first picker, empty: no array yet to sort */
 #include "../src/tools/conform/pick-expect.inc"
 	/* this session's buffers first, the last used first (b_last_used) */
 	CHECK(!core_edit_file(&e, "Makefile", 0) && !core_edit_file(&e, "picker.lua", 0) && !core_edit_file(&e, "src/core/core.c", 0));

@@ -11,6 +11,7 @@
    two keys without that wait. */
 #include <fcntl.h>
 #include <poll.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -175,6 +176,8 @@ int main(void)
 		same(feed(2, 0, few, 0, got), 2, -1);
 		CHECK(first - t < 40);
 	}
+	/* no terminal: main says so and exits, it does not run on one that is not there */
+	CHECK(freopen("/dev/null", "r", stdin) && backend_tty.open() == -1);
 	puts("test_tty_input: 400 random key streams cut anywhere give the same keys, bytes that are not UTF-8 give U+FFFD, "
 	     "150 byte soups do not depend on slot counts, a 302-byte sequence does not stall; Esc alone waits 50 ms, Esc then a key does not");
 	return 0;
