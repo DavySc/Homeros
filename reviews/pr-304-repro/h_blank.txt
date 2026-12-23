@@ -1,0 +1,9 @@
+# a formatter that prints one empty line and exits 0
+$ printf 'BasedOnStyle: LLVM\n' > .clang-format && printf 'int main(void)\n{\n\treturn 0;\n}\n' > m.c
+start m.c
+see return 0
+keys ONEW<Esc>:w<CR>
+see saved
+$ sleep 0.5; wc -c m.c; test -s m.c && grep -q return m.c
+keys :q!<CR>
+end

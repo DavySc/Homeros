@@ -1,0 +1,17 @@
+# after a rename the watch is on the new name: an outside change shows
+$ mkdir d && echo one > d/a.txt
+cd d
+start a.txt
+see one
+keys <Space>e
+see a.txt
+keys /a.txt<CR>Cb.txt<Esc>:w<CR>
+see b.txt
+keys y
+keys :e b.txt<CR>
+see one
+$ sleep 1; echo outside > b.txt
+see outside
+keys :q!<CR>
+keys :q!<CR>
+end

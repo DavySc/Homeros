@@ -1,0 +1,32 @@
+# a directory renamed onto one made after the listing; then a real directory rename with a file open in it
+$ mkdir -p d/x && echo one > d/x/f.txt
+cd d
+start x/f.txt
+see one
+keys ccunsaved<Esc>
+keys <Space>e
+see f.txt
+keys -
+see x/
+keys /x\/<CR>Cy/<Esc>
+$ mkdir y && echo keep > y/k
+keys :w<CR>
+see y/
+keys y
+see EEXIST
+$ test -e x/f.txt && test "$(cat y/k)" = keep && rm -r y
+keys /x\/<CR>Cy/<Esc>
+keys :w<CR>
+see y/
+keys y
+$ sleep 0.5; test -e y/f.txt && test ! -e x
+keys /y\/<CR><CR>
+see f.txt
+not x/
+keys :e y/f.txt<CR>
+see unsaved
+keys :w<CR>
+see written
+$ test "$(cat y/f.txt)" = unsaved && test ! -e x
+keys :q!<CR>
+end
