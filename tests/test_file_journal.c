@@ -289,6 +289,32 @@ static void torn(int old)
 	       old ? "an older build's journal" : "ours", n - (size_t)end[0] + 2, n);
 }
 
+/* a "homeros\2" journal byte for byte, its sum worked out apart from
+   journal.c: a change to the sum would leave every journal on disk unread */
+static void known(void)
+{
+	static const char P[] = "/homeros-known", T[] = "The base's text, longer than two blocks of 32 bytes, so that a rest is left.\n";
+	const uint64_t pl = sizeof P - 1, f[] = { 1, 2, 3, sizeof T - 1, 5 }, n = sizeof T - 1;
+	const uint32_t state = 1, sum = 0x713baa17;
+	const struct { const void *p; size_t n; } v[] = { { "homeros\2", 8 }, { &pl, 8 }, { P, pl }, { f, sizeof f }, { &state, 4 }, { &n, 8 }, { T, n }, { &sum, 4 } };
+	char b[256], was[sizeof jname];
+	size_t len = 0;
+	for (size_t i = 0; i < sizeof v / sizeof *v; i++) memcpy(b + len, v[i].p, v[i].n), len += v[i].n;
+	strcpy(was, jname);
+	strcpy(strrchr(jname, '/') + 1, "%homeros-known");
+	put(b, len);
+	Journal *j;
+	Text *t;
+	unsigned st;
+	FileId id;
+	CHECK(journal_open(P, &j, &t, &st, &id) == 1 && st == 1 && same_id(&id, &(FileId){ 1, 2, 3, n, 5 }));
+	CHECK(text_len(t) == n && text_has(t, 0, T, n));
+	text_free(t);
+	journal_close(j);
+	strcpy(jname, was);
+	puts("  a journal written down byte for byte is recovered");
+}
+
 /* a base of several blocks, its last one of any length; a changed byte in
    any of its words is found */
 static void large(void)
@@ -503,6 +529,7 @@ int main(void)
 	killed();
 	torn(0);
 	torn(1);
+	known();
 	large();
 	locks();
 	names();
