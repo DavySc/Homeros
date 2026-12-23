@@ -69,3 +69,4 @@ flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);
+flows: a see after a $ misses the frames read while the command ran (flow_zig's 42)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~, want = next + 4;~;

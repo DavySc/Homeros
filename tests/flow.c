@@ -165,7 +165,14 @@ int main(int argc, char **argv)
 		char *a = strchr(line, ' ');
 		a = a ? a + 1 : line + strlen(line);
 		if (!*line || *line == '#') continue;
-		if (*line == '$') { if (sh(a)) fail("command", a); }
+		if (*line == '$') {
+			/* a see after it counts the frames read while it runs too */
+			static char next[sizeof line];
+			long at = ftell(f);
+			if (fgets(next, sizeof next, f) && !strncmp(next, "see ", 4)) next[strcspn(next, "\n")] = 0, want = next + 4;
+			CHECK(!fseek(f, at, SEEK_SET));
+			if (sh(a)) fail("command", a);
+		}
 		else if (!strncmp(line, "cd ", 3)) { if (chdir(a)) fail("cd", a); }
 		else if (!strncmp(line, "start", 5)) start(bin, a);
 		else if (!strncmp(line, "keys ", 5)) type(a);
