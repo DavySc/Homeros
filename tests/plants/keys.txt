@@ -504,6 +504,8 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
+keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
 keys: a register's lines go onto the command line apart by a line break, not CR (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~s[i] == '\n' ? "\r" : s + i~s + i
 keys: CTRL-R CTRL-R on the command line takes the second CTRL-R as the register (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		if (reg++ == 1 && (k == 18 || k == 15)) return;¶~¶
