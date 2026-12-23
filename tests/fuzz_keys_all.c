@@ -117,7 +117,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 		{ "\x31\x57\x2d\x0c\x0c\x0c\x0c\x0c\x0c\x0c\x0c", 11 },
 		/* CTRL-V < click < wheel: the wheel ran "<" with the block's stale
 		   motion, its cursor past the shortened line */
-		{ "\x57\x3a\xd8\xf0\x57\x3a\x6a", 7 },
+		{ "\x57\x3a\x66\xf0\x57\x3a\x6a", 7 },
 	};
 	(void)argc; (void)argv;
 	for (size_t i = 0; i < sizeof found / sizeof *found; i++)
