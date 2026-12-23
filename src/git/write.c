@@ -24,10 +24,25 @@ static void say(const char *fmt, const char *a)
 	if (e) { core_msg(e, fmt, a); core_changed = 1; }
 }
 
+/* Git.tla: w was chosen from another repository than there is now: dropped */
+static int stale(Repo *r, Write *w)
+{
+	git_drain(r);
+	if (w->ver == r->ver) return 0;
+	say("git: %s", "the repository changed since it was shown; nothing done");
+	git_write_free(w);
+	r->own = 0;                    /* the keys after it saw that repository too: they do not wait, and are dropped */
+	git_schedule(r);
+	return 1;
+}
+
 int git_queue(Repo *r, Write *w)
 {
 	if (r->qn == QMAX) { git_write_free(w); say("git: %s", "too many commands waiting"); return -1; }
 	if (r->editing == 1 || r->editing == 2) { git_write_free(w); say("git: %s", "finish or cancel the commit message first"); return -1; }
+	/* here too, not only at its start: chosen during a read it would hold
+	   the next key, which then acts on a list not seen (Git.tla "third") */
+	if (stale(r, w)) return -1;
 	r->own = 1;
 	r->q[(r->qh + r->qn++) % QMAX] = *w;
 	*w = (Write){ 0 };
@@ -71,15 +86,7 @@ void git_start_write(Repo *r)
 	r->q[r->qh] = (Write){ 0 };
 	r->qh = (r->qh + 1) % QMAX;
 	r->qn--;
-	git_drain(r);
-	if (r->w.ver != r->ver) {
-		/* Git.tla: dropped, the user saw another repository */
-		say("git: %s", "the repository changed since it was shown; nothing done");
-		git_write_free(&r->w);
-		r->own = 0;            /* the keys after it saw that repository too: they do not wait, and are dropped */
-		git_schedule(r);
-		return;
-	}
+	if (stale(r, &r->w)) return;
 	r->busy = BUSY_WRITE;
 	r->err.n = 0;
 	r->wstep = 0;

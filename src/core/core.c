@@ -14,6 +14,7 @@
 #include "loop.h"
 #include "lsp.h"
 #include "snip.h"
+#include "str.h"
 #include "syntax.h"
 #include "tools.h"
 #include "uni.h"
@@ -1769,7 +1770,8 @@ int core_undo(Editor *e, int redo)
 
 int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->undo) != b->saved_seq; }
 
-int core_write(Editor *e, Buf *b, int force)
+/* core_write; 1: written, and the message says where another program's version is kept */
+static int save(Editor *e, Buf *b, int force)
 {
 	char kept[4096];
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
@@ -1805,23 +1807,33 @@ int core_write(Editor *e, Buf *b, int force)
 	kitten_written(e, b);
 	lsp_saved(b->lsp);
 	tools_written(e, b);
-	return 0;
+	return r == SAVE_KEPT;
 }
 
-/* do_wqall(): one that fails does not stop the others, and its error is the
-   message.  The file manager's go last: they ask first, all at once. */
+int core_write(Editor *e, Buf *b, int force) { return save(e, b, force) < 0 ? -1 : 0; }
+
+/* do_wqall(): one that fails does not stop the others.  The first that
+   failed, or kept another program's version, is the message; several are
+   all in a float (SaveAll.tla's Told).  The file manager's go last: they
+   ask first, all at once. */
 void core_write_all(Editor *e, int force)
 {
-	char err[sizeof e->msg] = "";
+	Str err = { 0 };
+	int n = 0;
 	Buf *oil = NULL;
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {
 			if (!core_modified(b)) continue;
 			if (b->path && !strncmp(b->path, "oil://", 6)) oil = b;
-			else if (core_write(e, b, force) && !*err) memcpy(err, e->msg, sizeof err);
+			else if (save(e, b, force)) {
+				if (!b->path) core_msg(e, "E141: No file name for buffer %d", b->nr);
+				n += !str_addf(&err, "%s\n", e->msg);
+			}
 		}
 	if (oil) core_write(e, oil, force);
-	if (*err) core_msg(e, "%s", err);
+	if (n) core_msg(e, "%.*s", (int)strcspn(err.s, "\n"), err.s);
+	if (n > 1) core_float(e, err.s, err.n - 1, 0, NULL);
+	str_free(&err);
 }
 
 /* 'autoread' (Davy, 2026-12-04): a buffer whose file changed and that has

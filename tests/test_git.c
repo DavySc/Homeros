@@ -1000,6 +1000,9 @@ static void hold_check(void)
 	git_key(&e, 'u');
 	settle();
 	free(run("cd '%s' && echo more >> a.txt", repo));
+	burst("sss", 0);                           /* nor a third, on the list as read again */
+	staged_is("hold-outside", "s s s", "b.txt\n");
+	free(run("cd '%s' && echo more >> a.txt", repo));
 	burst("s\n\n\ns", 0);
 	staged_is("hold-outside", "s s", "b.txt\n");
 	/* a commit's message is being written: s is refused, movements and Ctrl-C pass */

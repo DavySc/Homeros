@@ -452,6 +452,14 @@ int main(void)
 	CHECK(e.buf == cur && e.win->buf == cur && !core_modified(cur) && !strcmp(disk(txt), ""));
 	CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1)));
 	CHECK(!strcmp(disk(old), "other\n") && strstr(e.msg, "E13") && strstr(e.msg, "0.txt"));
+	CHECK(!e.pop);
+	/* two that fail: both named, in a float */
+	CHECK(!core_edit_file(&e, "", 1));
+	keys(&e, "ix\033:wa\n");
+	char told[600];
+	CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No file name for buffer "));
+	keys(&e, "u");
+	CHECK(!core_edit_file(&e, txt, 1));
 	keys(&e, ":wa!\n");
 	CHECK(!strcmp(disk(old), "xold\n"));
 	core_free(&e);

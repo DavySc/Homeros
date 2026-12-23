@@ -313,10 +313,11 @@ static int apply_edits(const LspEdit *v, int n)
 			r = core_buf_path(E, v[i].path) != B && (away = 1, core_edit_file(E, v[i].path, 0));
 			if (!r && B->nomodifiable) core_msg(E, "E21: Cannot make changes, 'modifiable' is off"), r = -1;
 		}
+	Span *s = r ? NULL : malloc((size_t)n * sizeof *s + 1);   /* with every file's place: no half a rename when it fails */
+	r |= !s;
 	for (int i = 0, j; i < n && !r; i = j) {
 		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
-		Span *s = core_buf_path(E, v[i].path) == B || !core_edit_file(E, v[i].path, 0) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
-		if (!s) { r = -1; break; }
+		if (core_buf_path(E, v[i].path) != B && (r = core_edit_file(E, v[i].path, 0))) break;
 		for (int k = i; k < j; k++) {
 			const LspEdit *x = &v[k];
 			int rev = x->el < x->l || (x->el == x->l && x->ec < x->c);
@@ -352,8 +353,8 @@ static int apply_edits(const LspEdit *v, int n)
 			l = W->line, c = W->col;
 		}
 		if (!r && eol && core_lines(E) > 1 && !core_line_len(E, core_lines(E) - 1)) r = core_delete_lines(E, core_lines(E) - 1, core_lines(E));
-		free(s);
 	}
+	free(s);
 	/* Neovim loads another file hidden (bufload()), saying nothing: not
 	   its "file" NL, NB message (PR 205's review) */
 	if (B != home) r |= core_buf_enter(E, home);

@@ -366,8 +366,10 @@ core: a moved buffer's branch is not looked up~test TESTS=core_rename~~src/core/
 core: :q! drops another buffer's changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
 core: :q! keeps the changes it should drop (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~!core_buf_enter(e, b) && 0) core
 core: E162 does not show the buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~force && !core_buf_enter(e, b)) core
-core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~&& !*err) memcpy(err, e->msg, sizeof err);~&& !*err) return;
-core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (*err) core_msg(e, "%s", err);~
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				n += !str_addf(&err, "%s\n", e->msg);~				n += !str_addf(&err, "%s\n", e->msg);¶				break;
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n) core_msg(e, "%.*s"~	if (0) core_msg(e, "%.*s"
 core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
 core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
 core: :wa! does not overwrite (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~core_write_all(E, i == 13)~core_write_all(E, 0)
+core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
+core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
