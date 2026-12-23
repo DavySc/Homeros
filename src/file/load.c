@@ -68,7 +68,8 @@ Text *file_text(const char *path, int *dos, size_t *n, FileId *id)
 	else {
 		for (int r = 1, again = 0; r > 0; again = 1) {
 			t = text_new("", 0);
-			r = !t || lseek(fd, 0, SEEK_SET) ? -1 : blocks(fd, t, again, dos, n);
+			lseek(fd, 0, SEEK_SET);   /* a regular file (file_open), so it cannot fail */
+			r = t ? blocks(fd, t, again, dos, n) : -1;
 			if (r) text_free(t), t = NULL;
 		}
 		close(fd);

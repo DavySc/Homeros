@@ -113,4 +113,7 @@ load: a CR at a block's end not kept for the LF after it~test TESTS=file_eol~~sr
 load: a CR at the file's end lost~test TESTS=file_eol~~src/file/load.c~*dos && !end && b[k - 1]~*dos && b[k - 1]
 load: the CR held not put before the next block~test TESTS=file_eol~~src/file/load.c~		b[0] = '\r';   /* the one held */~
 load: a unix LF in a later block leaves the CRs dropped before it~test TESTS=file_eol~~src/file/load.c~			else if (*dos == 1) return 1;~
-load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~lseek(fd, 0, SEEK_SET)~0
+load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~			lseek(fd, 0, SEEK_SET);~			
+load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
+load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
+load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
