@@ -4,6 +4,7 @@
      base: "homeros\2", u64 pathlen, path, u64 exists dev ino size,
            i64 mtime_ns, u32 state, u64 n, n bytes, u32 sum
      edit: u64 pos ndel nins, u32 state, nins bytes, u32 sum
+   A later base takes the place of all before it (its magic is no edit's pos).
    A sum is str_hash, but the base's n bytes go into it as sum_text's lanes.
    "homeros\1" is an older build's: its base is summed as an edit is, a byte
    at a time, and it is still recovered and appended to.
@@ -28,7 +29,8 @@ static const char MAGIC[8] = { 'h', 'o', 'm', 'e', 'r', 'o', 's', 2 };
 
 struct Journal {
 	int fd;
-	int based;          /* the base is written (since open or journal_saved) */
+	int based;          /* the base is written (since open or journal_saved), and no record missing since */
+	size_t len;         /* of the whole records; what follows is a failed write's */
 	int dirty;          /* appended since the last sync, from first_ms on */
 	int dir_synced;     /* the journal's own directory entry is durable */
 	long long first_ms;
@@ -70,14 +72,15 @@ static void sum_text(uint64_t h[4], const char *p, size_t n)
 }
 
 /* Appends one record with one writev.  A failed write may leave part of it:
-   nothing follows it, since the next change writes a new base from offset 0
-   (journal_edit), and replay drops it should we crash first. */
+   nothing follows it, since the next change cuts it off and writes a new base
+   (journal_base), and replay drops it should we crash first. */
 static int append(Journal *j, Piece *v, int k)
 {
 	for (int i = 0; i < k;) {
 		ssize_t w = writev(j->fd, v + i, k - i);
 		if (w < 0 && errno == EINTR) continue;
 		if (w < 0) return -1;
+		j->len += (size_t)w;
 		for (; i < k && (size_t)w >= v[i].iov_len; i++) w -= (ssize_t)v[i].iov_len;
 		if (i < k) { v[i].iov_base = (char *)v[i].iov_base + w; v[i].iov_len -= (size_t)w; }
 	}
@@ -93,45 +96,58 @@ static void take(Rd *r, void *out, size_t n)
 	r->p += n; r->n -= n;
 }
 
-/* Replays the journal in b into *t; *end is the length of the whole
-   records that apply.  0 ok (*t NULL: no whole base), 1 the base names
-   another file, -1 out of memory: the journal is then left untouched. */
+/* A base at *r into *t, in place of the text there.  1 done, 0 not whole,
+   -1 out of memory, or another file's (EEXIST). */
+static int replay_base(Rd *r, const char *file, Text **t, unsigned *state, FileId *id)
+{
+	const char *b = r->p;
+	char m[8];
+	uint64_t pl, f[4], len, h[4] = { 0 };
+	int64_t mt;
+	uint32_t st, s;
+	take(r, m, 8);
+	take(r, &pl, 8);
+	int old = m[7] == 1;
+	if (!r->ok || memcmp(m, MAGIC, (size_t)(8 - old)) || pl > r->n) return 0;
+	const char *p = r->p;
+	r->p += pl; r->n -= (size_t)pl;
+	take(r, f, sizeof f);
+	take(r, &mt, 8);
+	take(r, &st, 4);
+	take(r, &len, 8);
+	if (!r->ok || len > r->n) return 0;
+	const char *base = r->p;
+	r->p += len; r->n -= (size_t)len;
+	take(r, &s, 4);
+	if (!r->ok) return 0;
+	if (!old) sum_text(h, base, (size_t)len);
+	uint32_t want = str_hash(STR_HASH0, b, (size_t)((old ? r->p - 4 : base) - b));
+	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;
+	errno = EEXIST;
+	if (pl != strlen(file) || memcmp(p, file, pl)) return -1;
+	text_free(*t);
+	if (!(*t = text_new(base, (size_t)len))) return -1;
+	*id = (FileId){ (int)f[0], f[1], f[2], f[3], mt };
+	*state = st;
+	return 1;
+}
+
+/* Replays the journal in b into *t (NULL: no whole base); *end is the length
+   of the whole records that apply.  0 ok, -1 as replay_base: the journal is
+   then left untouched. */
 static int replay(const char *b, size_t n, const char *file, Text **t, unsigned *state,
                   FileId *id, size_t *end)
 {
 	Rd r = { b, n, 1 };
-	char m[8];
-	uint64_t pl, f[4], len;
-	int64_t mt;
-	uint32_t st, s;
-	*t = NULL;
-	take(&r, m, 8);
-	take(&r, &pl, 8);
-	int old = m[7] == 1;
-	if (!r.ok || memcmp(m, MAGIC, (size_t)(8 - old)) || pl > r.n) return 0;
-	const char *p = r.p;
-	r.p += pl; r.n -= (size_t)pl;
-	take(&r, f, sizeof f);
-	take(&r, &mt, 8);
-	take(&r, &st, 4);
-	take(&r, &len, 8);
-	if (!r.ok || len > r.n) return 0;
-	const char *base = r.p;
-	r.p += len; r.n -= (size_t)len;
-	take(&r, &s, 4);
-	if (!r.ok) return 0;
-	uint64_t h[4] = { 0 };
-	if (!old) sum_text(h, base, (size_t)len);
-	uint32_t want = str_hash(STR_HASH0, b, (size_t)((old ? r.p - 4 : base) - b));
-	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;
-	if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
-	if (!(*t = text_new(base, (size_t)len))) return -1;
-	*id = (FileId){ (int)f[0], f[1], f[2], f[3], mt };
-	*state = st;
-	*end = (size_t)(r.p - b);
-	for (;;) {
+	for (;; *end = (size_t)(r.p - b)) {
+		if (!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))) {
+			int k = replay_base(&r, file, t, state, id);
+			if (k <= 0) return k;
+			continue;
+		}
 		const char *at = r.p;
 		uint64_t e[3];
+		uint32_t st, s;
 		take(&r, e, sizeof e);
 		take(&r, &st, 4);
 		if (!r.ok || e[2] > r.n) return 0;
@@ -143,13 +159,8 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 		   one: only a bug writes it, and refusing it would keep the file
 		   without a journal for good */
 		if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
-		if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
-			text_free(*t);
-			*t = NULL;
-			return -1;
-		}
+		if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
 		*state = st;
-		*end = (size_t)(r.p - b);
 	}
 }
 
@@ -169,19 +180,18 @@ int journal_open(const char *path, Journal **jp, Text **t, unsigned *state, File
 	}
 	/* just opened, so the read starts at 0 */
 	char *buf = malloc((size_t)size + 1);
-	ssize_t got = buf ? read(j->fd, buf, (size_t)size) : -1;
-	if (got < 0) { free(buf); goto fail_fd; }
-	size_t end = 0;
-	int r = replay(buf, (size_t)got, j->file, t, state, id, &end);
-	free(buf);
+	size_t got = 0, k = 1;
+	/* a read gives at most 2 GiB */
+	while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
 	/* two paths can share a name ('%' in a path); leave the other's alone */
-	if (r) { errno = r > 0 ? EEXIST : ENOMEM; goto fail_fd; }
-	if (ftruncate(j->fd, (off_t)end)) {}   /* drop a torn tail before appending */
+	if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+	free(buf);
+	if (ftruncate(j->fd, (off_t)j->len)) {}   /* drop a torn tail before appending */
 	j->based = *t != NULL;
 	*jp = j;
 	return *t != NULL;
 fail_fd:
-	{ int e = errno; close(j->fd); errno = e; }
+	{ int e = errno; text_free(*t); *t = NULL; close(j->fd); errno = e; }
 fail:
 	{ int e = errno; free(j); errno = e; }
 	return -1;
@@ -198,7 +208,10 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	                 PIECE(&mt, 8), PIECE(&st, 4), PIECE(&n, 8) };
 	uint64_t h[4] = { 0 };
 	char b[1 << 16];
-	if (ftruncate(j->fd, 0)) return -1;
+	size_t len = j->len;
+	/* after what is there, not over it: until this base is whole, that is all a
+	   crash could give back (Journal.tla) */
+	if (ftruncate(j->fd, (off_t)len)) return -1;
 	if (append(j, head, 7)) goto fail;
 	for (size_t pos = 0; pos < n;) {
 		size_t k = text_read(t, pos, b, n - pos < sizeof b ? n - pos : sizeof b);
@@ -213,9 +226,9 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	j->based = 1;
 	return 0;
 fail:
-	/* a torn base is no base; the core has said E297 (the text is the
-	   file's, unless this base follows a failed append) */
-	if (ftruncate(j->fd, 0)) {}
+	/* a torn base is no base; the core has said E297 */
+	j->len = len;
+	if (ftruncate(j->fd, (off_t)len)) {}   /* the room it took */
 	return -1;
 }
 
@@ -228,9 +241,11 @@ int journal_edit(Journal *j, size_t pos, size_t ndel, const char *ins, size_t ni
 	if (!j->based) { errno = EINVAL; return -1; }
 	Piece v[] = { PIECE(e, sizeof e), PIECE(&st, 4), PIECE(ins, nins), PIECE(&h, 4) };
 	h = sums(STR_HASH0, v, 3);
+	size_t len = j->len;
 	if (!append(j, v, 4)) return 0;
 	/* the change is not in the journal, so later ones would replay onto the
 	   wrong text: the next change writes a new base instead */
+	j->len = len;
 	j->based = 0;
 	return -1;
 }
@@ -240,6 +255,7 @@ void journal_saved(Journal *j)
 	/* not synced: should a crash bring the old journal back, it recovers
 	   exactly the text just saved, which the core sees equals the file */
 	if (ftruncate(j->fd, 0)) {}
+	j->len = 0;
 	j->based = 0;
 }
 

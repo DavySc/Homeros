@@ -31,6 +31,8 @@
 
 static int datasyncs, fsyncs;
 int fdatasync(int fd) { datasyncs++; return (int)syscall(SYS_fdatasync, fd); }
+static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
+ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
@@ -308,6 +310,7 @@ static void large(void)
 		CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
 		CHECK((fd = open(jname, O_RDONLY)) >= 0 && (fn = (size_t)read(fd, f, sizeof f)) > n);
 		close(fd);
+		most = BLOCK;
 		if (n && i % 2) {
 			f[fn - 5 - rnd((unsigned)n)] ^= (char)(1 << rnd(8));
 			put(f, fn);
@@ -318,6 +321,7 @@ static void large(void)
 		}
 		text_free(t);
 		journal_close(j);
+		most = (size_t)-1;
 	}
 	printf("  %d bases of 0 to 3 blocks and a rest: recovered, or refused with one bit changed\n", N);
 }
@@ -439,6 +443,10 @@ static void durable(void)
 	CHECK(!setrlimit(RLIMIT_FSIZE, &low));
 	char big[100] = { 0 };
 	CHECK(journal_edit(j, 0, 0, big, sizeof big, 0) == -1);
+	/* nor has the new base room: what was there stays, all a crash now could
+	   give back (it was cut off first: Journal.tla) */
+	struct stat full;
+	CHECK(journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
 	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
 	CHECK(!text_insert(t, 0, big, sizeof big));
 	CHECK(journal_edit(j, 0, 0, "h", 1, 7) == -1);   /* not before the new base */

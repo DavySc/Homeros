@@ -121,3 +121,7 @@ load: a CR at the file's end lost~test TESTS=file_eol~~src/file/load.c~*dos && !
 load: the CR held not put before the next block~test TESTS=file_eol~~src/file/load.c~		b[0] = '\r';   /* the one held */~
 load: a unix LF in a later block leaves the CRs dropped before it~test TESTS=file_eol~~src/file/load.c~			else if (*dos == 1) return 1;~
 load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~lseek(fd, 0, SEEK_SET)~0
+journal: a new base cuts the old one off first, so a full disk or a kill leaves neither~test TESTS=file_journal~~src/file/journal.c~	size_t len = j->len;¶	/* after~	size_t len = j->len = 0;¶	/* after
+journal: only the first base is read back~test TESTS=file_journal~~src/file/journal.c~if (!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))) {~if (!*t) {
+journal: one read for the whole journal, which gives 2 GiB at most~test TESTS=file_journal~~src/file/journal.c~	while (buf && k && (k~	if (buf && k && (k
+core wiring: an edit rolled back out of memory stays in the journal~test TESTS=file_oom~~src/core/core.c~	if (r && del && b->journal && journal_edit~	if (0 && r && del && b->journal && journal_edit

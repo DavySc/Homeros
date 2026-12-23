@@ -1618,8 +1618,9 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 			else { text_delete(b->text, pos, nins); text_insert(b->text, pos, del, ndel); }
 		} else text_insert(b->text, pos, del, ndel);
 	}
-	/* out of memory after the syntax tree heard of the change: it is
-	   built again for the text as it was */
+	/* out of memory after the journal and the syntax tree heard of the
+	   change: the journal hears it undone, the tree is built again */
+	if (r && del && b->journal && journal_edit(b->journal, pos, nins, del, ndel, jstate(b))) b->jerr = 1;
 	if (r && del && b->syn) {
 		syntax_free(b->syn);
 		b->syn = syntax_open(b->path, b->text);
