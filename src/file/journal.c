@@ -1,9 +1,12 @@
 /* The crash journal.  Layout (native byte order: it is read back on the
    machine that wrote it), every record closed by its own sum so a torn or
    unwritten tail is found and dropped:
-     base: "homeros\1", u64 pathlen, path, u64 exists dev ino size,
+     base: "homeros\2", u64 pathlen, path, u64 exists dev ino size,
            i64 mtime_ns, u32 state, u64 n, n bytes, u32 sum
      edit: u64 pos ndel nins, u32 state, nins bytes, u32 sum
+   A sum is str_hash, but the base's n bytes go into it as sum_text's lanes.
+   "homeros\1" is an older build's: its base is summed as an edit is, a byte
+   at a time, and it is still recovered and appended to.
    The base is the whole buffer, as Vim's swap file holds the whole buffer, so
    recovery needs nothing from the file, which may have changed meanwhile. */
 #define _GNU_SOURCE
@@ -21,7 +24,7 @@
 #include "str.h"
 
 enum { SYNC_MS = 1000 };   /* DESIGN.md: fsync at most once per second */
-static const char MAGIC[8] = { 'h', 'o', 'm', 'e', 'r', 'o', 's', 1 };
+static const char MAGIC[8] = { 'h', 'o', 'm', 'e', 'r', 'o', 's', 2 };
 
 struct Journal {
 	int fd;
@@ -46,6 +49,24 @@ static uint32_t sums(uint32_t h, const Piece *v, int k)
 {
 	for (int i = 0; i < k; i++) h = str_hash(h, v[i].iov_base, v[i].iov_len);
 	return h;
+}
+
+/* The base's text, summed 32 bytes at a time: str_hash takes a multiply a
+   byte, each waiting for the one before, two thirds of the first edit's time
+   in a 100 MB file.  XXH64's round in its four lanes (xxHash, Yann Collet);
+   the lanes themselves go into the sum after it, so any change in one word
+   shows in its lane.  Only the last call's n may not be a multiple of 32: its
+   rest counts as filled up with zeros, the length being in the head. */
+static void sum_text(uint64_t h[4], const char *p, size_t n)
+{
+	for (size_t i = 0; i < n; i += 32) {
+		uint64_t w[4] = { 0 };
+		memcpy(w, p + i, n - i < 32 ? n - i : 32);
+		for (int l = 0; l < 4; l++) {
+			uint64_t x = h[l] + w[l] * 0xC2B2AE3D27D4EB4FULL;
+			h[l] = (x << 31 | x >> 33) * 0x9E3779B185EBCA87ULL;
+		}
+	}
 }
 
 /* Appends one record with one writev.  A failed write may leave part of it:
@@ -86,7 +107,8 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 	*t = NULL;
 	take(&r, m, 8);
 	take(&r, &pl, 8);
-	if (!r.ok || memcmp(m, MAGIC, 8) || pl > r.n) return 0;
+	int old = m[7] == 1;
+	if (!r.ok || memcmp(m, MAGIC, (size_t)(8 - old)) || pl > r.n) return 0;
 	const char *p = r.p;
 	r.p += pl; r.n -= (size_t)pl;
 	take(&r, f, sizeof f);
@@ -97,7 +119,11 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 	const char *base = r.p;
 	r.p += len; r.n -= (size_t)len;
 	take(&r, &s, 4);
-	if (!r.ok || s != str_hash(STR_HASH0, b, (size_t)(r.p - 4 - b))) return 0;
+	if (!r.ok) return 0;
+	uint64_t h[4] = { 0 };
+	if (!old) sum_text(h, base, (size_t)len);
+	uint32_t want = str_hash(STR_HASH0, b, (size_t)((old ? r.p - 4 : base) - b));
+	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;
 	if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
 	if (!(*t = text_new(base, (size_t)len))) return -1;
 	*id = (FileId){ (int)f[0], f[1], f[2], f[3], mt };
@@ -170,18 +196,19 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	uint64_t n = text_len(t);
 	Piece head[] = { PIECE(MAGIC, 8), PIECE(&pl, 8), PIECE(j->file, pl), PIECE(f, sizeof f),
 	                 PIECE(&mt, 8), PIECE(&st, 4), PIECE(&n, 8) };
-	uint32_t h = sums(STR_HASH0, head, 7);
+	uint64_t h[4] = { 0 };
 	char b[1 << 16];
 	if (ftruncate(j->fd, 0)) return -1;
 	if (append(j, head, 7)) goto fail;
 	for (size_t pos = 0; pos < n;) {
 		size_t k = text_read(t, pos, b, n - pos < sizeof b ? n - pos : sizeof b);
 		Piece v = PIECE(b, k);
-		h = sums(h, &v, 1);
+		sum_text(h, b, k);
 		if (append(j, &v, 1)) goto fail;
 		pos += k;
 	}
-	Piece v = PIECE(&h, 4);
+	uint32_t s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
+	Piece v = PIECE(&s, 4);
 	if (append(j, &v, 1)) goto fail;
 	j->based = 1;
 	return 0;
