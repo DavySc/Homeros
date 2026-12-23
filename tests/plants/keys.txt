@@ -514,3 +514,4 @@ keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim type
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
 keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);~mouse_what(c) == KEY_WHEEL_DOWN) {}
+keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~

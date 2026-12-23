@@ -1485,7 +1485,9 @@ void core_draw(Editor *e, Tab *t, Grid *g)
 
 /* Under the sanitizers (every test run) each frame is drawn a second
    time without the line memo, and any cell that differs stops the
-   editor: the memo's evidence (draw_win) */
+   editor: the memo's evidence (draw_win).  Not where a draw's matches
+   ran out of 'redrawtime' (keys_hl_late()): each draw's then stop where
+   its own time ran out */
 #if defined(__SANITIZE_ADDRESS__)
 #define MEMO_CHECK 1
 #elif defined(__has_feature)
@@ -1497,6 +1499,9 @@ static void draw_all(Editor *e, Grid *g, int cur);
 static void draw(Editor *e, Grid *g, int cur)
 {
 	memo_frame++;
+#ifdef MEMO_CHECK
+	keys_hl_late();
+#endif
 	draw_all(e, g, cur);
 #ifdef MEMO_CHECK
 	static Grid full;
@@ -1504,6 +1509,7 @@ static void draw(Editor *e, Grid *g, int cur)
 	nomemo = 1;
 	draw_all(e, &full, cur);
 	nomemo = 0;
+	if (keys_hl_late()) return;
 	int i = 0, n = g->rows * g->cols;
 	while (i < n && grid_cell_eq(&g->c[i], &full.c[i])) i++;
 	if (i < n || g->crow != full.crow || g->ccol != full.ccol) {

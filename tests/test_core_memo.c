@@ -6,6 +6,8 @@
    catch it.  Neovim's win_update() redraws these lines through its
    redraw_later() calls (drawscreen.c). */
 #include <string.h>
+#include <sys/syscall.h>
+#include <time.h>
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
@@ -17,6 +19,17 @@ static Editor e;
 static Grid g;
 static char file[64];
 static size_t r1, r2;
+
+/* the clock, 3 s ahead from its jump_at-th reading on (0: never) */
+static int jump_at;
+static long long ahead;
+int clock_gettime(clockid_t c, struct timespec *ts)
+{
+	long r = syscall(SYS_clock_gettime, c, ts);
+	if (jump_at && !--jump_at) ahead += 3;
+	ts->tv_sec += ahead;
+	return (int)r;
+}
 
 static void frame(void)
 {
@@ -142,6 +155,25 @@ int main(void)
 	CHECK(*grid_text(&g.c[o->y * g.cols + o->x + win_numw(o) - 1]) == '<');
 	close_text();
 
-	printf("test_core_memo: 8 cases, each line drawn anew\n");
+	/* 'redrawtime': the frame's time for a window's matches (2 s) runs
+	   out within the memo's draw (the clock jumps 3 s at its third
+	   reading, while matching) but not within the check's second draw,
+	   so the two draws light different lines; the check leaves such a
+	   frame alone (keys_hl_late()), since neither shows a stale line */
+	open_text(".txt", "aaaaaaaaaaaaaaab\naaaaaaaaaaaaaaab\naaaaaaaaaaaaaaab\nx\n", 10, 40);
+	keys("G/\\(a*\\)*c\\|b\n");
+	CHECK(at(1, 15)->bg == FACE_SEARCH && at(2, 15)->bg == FACE_SEARCH);
+	jump_at = 3;
+	frame();
+	CHECK(!jump_at && at(2, 15)->bg != FACE_SEARCH);
+	/* a frame as slow but whose matches keep their time (the clock jumps
+	   before the frame's deadline is set) is compared, and lights all */
+	keys("gg");
+	jump_at = 1;
+	frame();
+	CHECK(!jump_at && at(1, 15)->bg == FACE_SEARCH && at(2, 15)->bg == FACE_SEARCH);
+	close_text();
+
+	printf("test_core_memo: 10 cases, each line drawn anew\n");
 	return 0;
 }
