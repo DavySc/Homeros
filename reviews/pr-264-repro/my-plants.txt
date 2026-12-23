@@ -1,0 +1,20 @@
+R1 Disassembly: no chain found still counts instructions before~test TESTS=debug_front~~src/debug/debug.c~	n = from < CODE_BEFORE ? n : 0;~	;
+R2 Disassembly: the last start that fits, not the first~test TESTS=debug_front~~src/debug/debug.c~s0 < CODE_BEFORE && from == CODE_BEFORE; s0 += 1) {~s0 < CODE_BEFORE; s0 += 1) {
+R3 Disassembly: sizes not forced (dword ptr)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);¶~
+R4 Disassembly: numbers without MASM's h~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_SUFFIX, (ZyanUPointer)"h");¶~
+R5 Disassembly: a branch's target from the wrong address~test TESTS=debug_front~~src/debug/debug.c~text, sizeof text, code.at + a, NULL);~text, sizeof text, a, NULL);
+R6 Disassembly: the address column counts from 0~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(code.at + a), text);~(unsigned long long)a, text);
+R7 Disassembly drawn with no frame~test TESTS=debug_front~~src/debug/debug.c~	if (dis && nframes) disassembly(&s);~	if (dis) disassembly(&s);
+R8 :Memory of a new expression keeps the old bytes until its answer~test TESTS=debug_front~~src/debug/debug.c~memx = *expression ? strdup(expression) : NULL, mem.ok = 0;~memx = *expression ? strdup(expression) : NULL;
+R9 Disassembly asked at the innermost frame~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .most = MEMORY_BYTES, .tag = CODE~.frame = 0, .most = MEMORY_BYTES, .tag = CODE
+R10 K taken in Insert mode~test TESTS=debug_front~~src/debug/debug.c~state == STOPPED && e->mode == MODE_NORMAL && e->buf->path && under(~state == STOPPED && e->buf->path && under(
+R11 K's Visual area copied whole, whatever its length~test TESTS=debug_front~~src/debug/debug.c~text_read(e->buf->text, a, x, z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1)~text_read(e->buf->text, a, x, z - a)
+R12 K's name copied whole, whatever its length~test TESTS=debug_front~~src/debug/debug.c~	z = z - a < VIEW_TEXT - 1 ? z - a : VIEW_TEXT - 1;~	z = z - a;
+R13 K's answer without a row shown~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r || ~if (state != STOPPED || 
+R14 a second failed start appends to the first's message~test TESTS=lsp~~src/lsp/lsp.c~			fail.n = 0;¶~
+R15 :Memoryx is :Memory~test TESTS=keys_map~~src/keys/keys.c~memo = k == 6 && !strncmp(p, "Memory", 6)~memo = !strncmp(p, "Memory", 6)
+R16 Memory 1's and Disassembly's bytes taken while it runs~test TESTS=debug_front~~src/debug/debug.c~			if (state == STOPPED && ev->tag >= MEMORY) {~			if (ev->tag >= MEMORY) {
+R17 Disassembly decodes past the bytes answered~test TESTS=debug_front~~src/debug/debug.c~ZydisDecoderDecodeFull(&d, code.b + a, code.n - a, &in, op)~ZydisDecoderDecodeFull(&d, code.b + a, MEMORY_BYTES - a, &in, op)
+R18 the breakpoint list's entries at line + 1~test TESTS=debug_front~~src/debug/debug.c~.line = bp[m].line, .a = a + 2~.line = bp[m].line + 1, .a = a + 2
+R19 a frame switch (Enter) is no look~test TESTS=debug_front~~src/debug/debug.c~		stood(e, &frames[cur]);¶		look();~		stood(e, &frames[cur]);
+R20 the server's failure shown before the file's message is set~test TESTS=lsp~~src/core/core.c~	if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	return 0;¶oom:~	return 0;¶oom:

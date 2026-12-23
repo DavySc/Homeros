@@ -32,8 +32,12 @@ see Twice x.
 # SPC m n: the test the cursor is in, alone (the failing one is not run)
 keys <Esc>/twice" {<CR>j<Space>mn
 see All 1 tests passed.
-# SPC m r: zig build, then zig build run on a terminal below
+# SPC m r: zig build, then zig build run on a terminal below; the wait
+# makes the frame with 42 and the one that closes its pane (exit 0, as
+# snacks.terminal) reach the driver in one read, so see must look at
+# every frame's end, not only the last (PR 274's review)
 keys <Space>mr
+$ sleep 4
 see 42
 # its pane closes once zig build run has ended (quitting before leaves zig writing the cache)
 not 42

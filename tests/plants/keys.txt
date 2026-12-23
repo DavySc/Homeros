@@ -513,6 +513,8 @@ keys: a window entered keeps the wanted column the wheel left stale (recorded tr
 keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
 keys: < and > leave the window's first line valid, as no line changed (recorded traces)~test TESTS=~~src/keys/ops.c~	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);~
 keys: the wheel scrolls the current window under Insert mode's completion popup (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~if (!w || (!oap && w == W && E->npum)) return 0;~if (!w) return 0;
+keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
+keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
 keys: a register's lines go onto the command line apart by a line break, not CR (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~s[i] == '\n' ? "\r" : s + i~s + i
 keys: CTRL-R CTRL-R on the command line takes the second CTRL-R as the register (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		if (reg++ == 1 && (k == 18 || k == 15)) return;¶~¶
@@ -520,3 +522,4 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~if (is_wheel(c)) do_mousescroll(cap->oap, c);~if (is_wheel(c)) do_mouse(cap->oap, c);
