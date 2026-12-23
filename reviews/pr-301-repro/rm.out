@@ -1,0 +1,8 @@
+file     remove  0 0            left 0 | unlink  0 0            left 0  same
+missing  remove -1 ENOENT       left 0 | unlink -1 ENOENT       left 0  same
+dir      remove  0 EISDIR       left 0 | unlink -1 EISDIR       left 1  DIFFERENT
+fulldir  remove -1 ENOTEMPTY    left 1 | unlink -1 EISDIR       left 1  DIFFERENT
+link     remove  0 0            left 0 | unlink  0 0            left 0  same
+rofile   remove  0 0            left 0 | unlink  0 0            left 0  same
+toolong  remove -1 ENAMETOOLONG left 0 | unlink -1 ENAMETOOLONG left 0  same
+notdir   remove -1 ENOTDIR      left 0 | unlink -1 ENOTDIR      left 0  same

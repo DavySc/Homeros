@@ -1,0 +1,12 @@
+ANSI code page 1252
+plain file      remove  0 left 0 | file_remove  0 left 0  same
+plain missing   remove -1 left 0 | file_remove -1 left 0  same
+plain read-only remove -1 left 1 | file_remove -1 left 1  same
+plain directory remove -1 left 1 | file_remove -1 left 1  same
+cafe' file      remove -1 left 1 | file_remove  0 left 0  DIFFERENT
+cafe' missing   remove -1 left 0 | file_remove -1 left 0  same
+cafe' read-only remove -1 left 1 | file_remove -1 left 1  same
+cafe' directory remove -1 left 1 | file_remove -1 left 1  same
+fopen'd cafe' file: remove 0, gone
+fopen'd cafe' file: file_remove -1, left
+fopen in a file_mkdirs'd cafe' directory: fails
