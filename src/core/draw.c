@@ -1500,7 +1500,7 @@ static void draw(Editor *e, Grid *g, int cur)
 {
 	memo_frame++;
 #ifdef MEMO_CHECK
-	keys_hl_late();
+	keys_hl_late();   /* what a frame the check left early (no grid) set */
 #endif
 	draw_all(e, g, cur);
 #ifdef MEMO_CHECK

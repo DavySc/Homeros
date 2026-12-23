@@ -20,14 +20,16 @@ static Grid g;
 static char file[64];
 static size_t r1, r2;
 
-/* the clock, 3 s ahead from its jump_at-th reading on (0: never) */
-static int jump_at;
+/* the clock, 3 s ahead from its jump_at-th reading on (0: never), or
+   stopped while frozen */
+static int jump_at, frozen;
 static long long ahead;
 int clock_gettime(clockid_t c, struct timespec *ts)
 {
-	long r = syscall(SYS_clock_gettime, c, ts);
+	static struct timespec last;
+	long r = frozen ? (*ts = last, 0) : syscall(SYS_clock_gettime, c, ts);
 	if (jump_at && !--jump_at) ahead += 3;
-	ts->tv_sec += ahead;
+	if (!frozen) ts->tv_sec += ahead, last = *ts;
 	return (int)r;
 }
 
@@ -178,8 +180,27 @@ int main(void)
 	jump_at = 1;
 	frame();
 	CHECK(!jump_at && at(1, 15)->bg == FACE_SEARCH && at(2, 15)->bg == FACE_SEARCH);
+	/* and keys_hl_late() says 0 for matches that kept their time: lines
+	   searched to their ends while the clock jumps after the frame's
+	   deadline is set, and a search that gives up at its step limit
+	   ('maxmempattern'), not its time, while the clock stands still */
+	keys("/b\n");
+	keys_hl_late();
+	jump_at = 2;
+	for (size_t l = 0; l < 4; l++) keys_hl(&e, e.win, l, 0, &ms, &mz);
+	jump_at = 0;
+	CHECK(keys_hl_late() == 0);
+	close_text();
+	open_text(".txt", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n", 10, 60);
+	frozen = 1;
+	for (const char *k = "/\\(a*\\)*c\\|b"; *k; k++) keys_feed(&e, *k, 1);
+	keys_feed(&e, KEY_ENTER, 0);   /* no frame: each would search for a while */
+	keys_hl_late();
+	CHECK(!keys_hl(&e, e.win, 0, 0, &ms, &mz));
+	frozen = 0;
+	CHECK(keys_hl_late() == 0);
 	close_text();
 
-	printf("test_core_memo: 10 cases, each line drawn anew\n");
+	printf("test_core_memo: 11 cases, each line drawn anew\n");
 	return 0;
 }
