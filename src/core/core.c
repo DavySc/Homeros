@@ -1809,6 +1809,7 @@ static void settle(void *e)
 	busy = 0;
 	for (Buf *b = ((Editor *)e)->bufs; b; b = b->next)
 		if (b->changed && b->text && b->path && !core_modified(b)) {
+			if (!strncmp(b->path, "oil://", 6)) { tools_watch(e, b->watch); continue; }
 			/* a deleted file: its text stays, perhaps the last copy (Neovim's
 			   buf_check_timestamp()), and a plain :w makes it again; one made
 			   in its place later is a change again, and read */

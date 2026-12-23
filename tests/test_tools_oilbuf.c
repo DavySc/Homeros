@@ -11,6 +11,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "loop.h"
 #include "text.h"
 #include "tools.h"
 
@@ -183,6 +184,21 @@ int main(void)
 	CHECK(find("aab") >= 0 && find("aaa") < 0);
 	type("xy\x1b");
 	CHECK(find("new.txtxy") >= 0);
+	/* what it missed shows once u has taken its edits back (Davy, 2026-12-23) */
+	*e.msg = 0;
+	CHECK((o = fopen("aac", "w")) && !fclose(o));
+	core_watch(&e, top->watch);
+	type("ix\x1b");
+	CHECK(find("aac") < 0 && core_modified(top) && !strstr(e.msg, "W11"));
+	type("u");
+	loop_once(0);
+	CHECK(find("aac") < 0);
+	type("u");
+	core_changed = 0;
+	loop_once(0);
+	CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac"));
+	core_watch(&e, top->watch);
+	CHECK(find("aac") < 0);
 	type(":e!\r");
 	size_t len = text_len(top->text);
 	CHECK(!core_modified(top) && !tools_oil(&e, "/") && !remove("aab"));
