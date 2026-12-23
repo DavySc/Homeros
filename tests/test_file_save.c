@@ -312,6 +312,10 @@ static void fallbacks(void)
 		put(l, OLD);
 		CHECK(file_move(l, path) == -1 && errno == EEXIST && is(path, NEW) && !unlink(l));
 	}
+	/* the kernel's no is the answer, though the name is free by now */
+	flags_errno = EEXIST;
+	put(l, OLD);
+	CHECK(!unlink(path) && file_move(l, path) == -1 && access(path, F_OK) && !unlink(l));
 	/* any other error is one: the file stays as it was, or is not made */
 	flags_errno = EIO;
 	plain();
