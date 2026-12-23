@@ -9,9 +9,11 @@
    as long as the buffer does not stall.  An Esc alone is Esc after
    'ttimeoutlen' (Neovim: 50 ms), and an Esc followed by a key at once is
    two keys without that wait. */
+#define _XOPEN_SOURCE 700     /* posix_openpt */
 #include <fcntl.h>
 #include <poll.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -180,6 +182,11 @@ int main(void)
 	}
 	/* no terminal: main says so and exits, it does not run on one that is not there */
 	CHECK(freopen("/dev/null", "r", stdin) && backend_tty.open() == -1);
+	/* nor where only the keys come from one (homeros -t >file) */
+	int m = posix_openpt(O_RDWR | O_NOCTTY), out = dup(1), nul = open("/dev/null", O_WRONLY);
+	CHECK(m >= 0 && !grantpt(m) && !unlockpt(m) && freopen(ptsname(m), "r+", stdin) && isatty(0));
+	fflush(stdout);
+	CHECK(out >= 0 && dup2(nul, 1) == 1 && backend_tty.open() == -1 && dup2(out, 1) == 1);
 	puts("test_tty_input: 400 random key streams cut anywhere give the same keys, bytes that are not UTF-8 give U+FFFD, "
 	     "150 byte soups do not depend on slot counts, a 302-byte sequence does not stall; Esc alone waits 50 ms, Esc then a key does not");
 	return 0;

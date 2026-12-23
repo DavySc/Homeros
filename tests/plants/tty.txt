@@ -56,3 +56,4 @@ tty: Home and End swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_HOME, KEY_END,
 tty: tmux's Home and End dropped~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F9,¶			KEY_HOME, KEY_END, KEY_HOME, KEY_END,~KEY_CS_F9,¶			KEY_HOME, KEY_END, -1, -1,
 tty: Page Up and Page Down swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_PGUP, KEY_PGDN };~KEY_PGDN, KEY_PGUP };
 tty: Ctrl+Shift+F9 taken for F9~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10, KEY_CS_F9,~KEY_CS_F10, KEY_F9,
+tty: a start with its output in a file goes on~test TESTS=tty_input~~src/tty/tty.c~!isatty(1) || ~

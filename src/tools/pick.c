@@ -312,7 +312,7 @@ static void line(void *ctx, char *s, size_t n)
 static void shown(size_t at)
 {
 	if (P.nshown != at) {
-		if (P.nshown && sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
+		if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 		preview();
 		core_changed = 1;
 	}
