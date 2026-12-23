@@ -1,0 +1,61 @@
+=== z_self
+Breakpoint 1, z.main () at z.zig:35
+35	    var nums = [_]i64{ 10, -20, 30 };
+No arguments.
+nums = {18770560, 0, 2550136836}
+=== z_llvm
+Breakpoint 1, z.f (s=..., sl=..., o=..., no=..., p=..., bad=..., good=..., a=...) at z.zig:31
+31	    global += 1;
+s = {ptr = 0x101b8da <__anon_32423> "hello", len = 5}
+sl = {ptr = 0x7fffffff9f60, len = 3}
+o = {payload = 7, some = 1 '\001'}
+no = {payload = 0, some = 0 '\000'}
+p = {payload = {x = 5, y = 6}, some = 1 '\001'}
+bad = {error = error.Worse, payload = 0}
+good = {error = null, payload = 9}
+a = <optimized out>
+t = 32
+u1v = 1 '\001'
+u3v = 5 '\005'
+u24v = 11259375
+i7v = -3 '\375'
+u128v = 1267650600228229401496703205383
+i128v = -5
+f16v = 1.5
+f32v = 2.5
+f64v = -3.25
+f80v = 4.5
+f128v = 0
+col = green
+tg = {payload = {int = 8589934593, pt = {x = 1, y = 2}, none = 0}, tag = pt}
+tg2 = {payload = {int = 0, pt = {x = 0, y = 0}, none = 0}, tag = none}
+pk = {bits = 51597}
+ex = {a = 1 '\001', b = 2}
+optp = 0x0
+pt = {x = 8, y = 9}
+optp2 = 0x7fffffff9de0
+ptr = 0x7fffffff9de0
+str = {ptr = 0x101c1c7 <__anon_32499> "zero", len = 4}
+cstr = 0x101b09d <__anon_32503> "cstr"
+many = 0x7fffffff9f60
+empty = {ptr = 0x101b47e <__anon_9481> "", len = 0}
+nonascii = {ptr = 0x101c908 <__anon_32509> "h\303\251 \"q\"\n", len = 8}
+long = {ptr = 0x101c56b <__anon_32514> "01234567890123456789012345678901234567890123456789012345678901234567890123456789", len = 80}
+slsl = {ptr = 0x1018380 <__anon_32527>, len = 2}
+osl = {ptr = 0x101c911 <__anon_32531> "opt", len = 3}
+onull = {ptr = 0x0, len = 0}
+eopt = {error = null, payload = {payload = 5, some = 1 '\001'}}
+oo = {payload = {payload = 0, some = 0 '\000'}, some = 1 '\001'}
+ev = {error = error.Bad, payload = 0}
+err = error.Bad
+anyerr = error.Worse
+b = true
+arr2 = {{1, 2}, {3, 4}}
+vec = {1, 2, 3, 4}
+us = 42
+is = -42
+ch = 65 'A'
+i8v = -8 '\370'
+u16v = 65000
+cint = -1
+ps = {ptr = 0x1001560 <__anon_32585>, len = 2}
