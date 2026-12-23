@@ -62,6 +62,7 @@ typedef struct {
 	int cmp, nfix;
 	int k;                  /* the results are K's: their errors' places are in its own text */
 	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
+	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
 	struct Grid *fix;
@@ -303,6 +304,8 @@ static void take(void *ctx, char *p, size_t n)
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
 static void opendef(Sess *s);
+static int xbuf, askx, xsplit;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below); xopen's query in a window it opened */
+static int xact(Editor *e, int key);
 
 static void put(Sess *s, const char *p, size_t n)
 {
@@ -365,7 +368,7 @@ static void end(Sess *s)
 	int ran = s->q.n != 0;
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
-	if (*s->defn) { opendef(s), *s->defn = 0; return; }   /* gd's: the results as they were */
+	if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }   /* gd's: the results as they were */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
 		s->bad > 1 ? "Query was canceled by user" : s->bad ? "\xe2\x9c\x97 Query completed with errors" : "\xe2\x9c\x93 Query executed successfully",
@@ -936,14 +939,18 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
-static void drop(Sess *s)   /* the connection, gone or replaced */
+static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
 {
 	if (s->fd >= 0) loop_unwatch(s->fd);
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
 	s->fd = s->kill = -1;
 	s->i = s->cancel = 0;
-	end(s);
+}
+
+static void drop(Sess *s)   /* the connection, gone or replaced */
+{
+	hang(s), end(s);
 }
 
 static void send(Sess *s, const char *q)
@@ -1284,18 +1291,56 @@ static int help(Editor *e, Sess *s)
 	return ask(s, b, a, z, ms, pg, 0);
 }
 
+/* each script's first column, the object's database or search path */
+#define MSB "select quotename(db_name()) as b, "
+#define PGB "select quote_literal(current_setting('search_path')) as b, "
+/* the columns INSERT and UPDATE set: not identity or computed (generated) */
+#define MSIN "from sys.columns where object_id = object_id(N'\1') and is_identity = 0 and is_computed = 0"
+#define PGIN "from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped and attgenerated = '' and attidentity <> 'a'"
+/* a PostgreSQL routine's oid by its name with its arguments' types (the
+   explorer's, oidvectortypes) or without (a name in a query), a relation's
+   by its name (no relation's ends in a parenthesis, quoted or not): only
+   the function that fits is called, as before 16 each raises on text it
+   cannot parse, and the planner calls a qual's to_regclass for its
+   estimate though coalesce would not reach it (measured, 13 and 15) */
+#define PGFN "(case when right('\1', 1) = ')' then to_regprocedure('\1') else to_regproc('\1') end)"
+#define PGREL "(case when right('\1', 1) <> ')' then to_regclass('\1') end)"
+
+/* gd's query and the explorer's scripts (SSMS's Script As, its s menu),
+   each its name, then SQL Server's and PostgreSQL's (ask): the object's
+   database or search path, then its text (opendef), \1 its name */
+static const char *const scr[][3] = {
+	{ "CREATE OR ALTER", MSB "object_definition(object_id(N'\1')) as d",
+		PGB "coalesce(pg_get_functiondef(" PGFN "), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
+		"from pg_class c where c.oid = " PGREL " and c.relkind = 'v')) as d" },
+	{ "SELECT", MSB "'SELECT ' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + char(10) + '  FROM \1;' as d from sys.columns where object_id = object_id(N'\1')",
+		PGB "'SELECT ' || string_agg(quote_ident(attname), ', ' order by attnum) || chr(10) || '  FROM \1;' as d from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped" },
+	{ "INSERT", MSB "'INSERT INTO \1 (' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + ')' + char(10) + 'VALUES (' + string_agg(cast('<' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + ');' as d "
+		MSIN,
+		PGB "'INSERT INTO \1 (' || string_agg(quote_ident(attname), ', ' order by attnum) || ')' || chr(10) || 'VALUES (' || string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');' as d "
+		PGIN },
+	{ "UPDATE", MSB "'UPDATE \1' + char(10) + '   SET ' + string_agg(cast(quotename(name) + ' = <' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + char(10) + ' WHERE <Search Conditions,,>;' as d "
+		MSIN,
+		PGB "'UPDATE \1' || chr(10) || '   SET ' || string_agg(quote_ident(attname) || ' = <' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || chr(10) || ' WHERE <Search Conditions,,>;' as d "
+		PGIN },
+	{ "DELETE", MSB "'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d", PGB "'DELETE FROM \1' || chr(10) || '      WHERE <Search Conditions,,>;' as d" },
+	{ "EXECUTE", MSB "'EXECUTE \1' + isnull(' ' + string_agg(cast(name + ' = NULL' as nvarchar(max)), ', ') within group (order by parameter_id), '') + ';' as d from sys.parameters where object_id = object_id(N'\1')",
+		PGB "format('CALL %I.%I(%s);', nspname, proname, (select string_agg('NULL', ', ') from generate_series(1, coalesce(array_length(proallargtypes, 1), pronargs)))) as d "
+		"from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = " PGFN },
+	{ "DROP", MSB "'DROP ' + case type when 'U' then 'TABLE' when 'V' then 'VIEW' when 'P' then 'PROCEDURE' else 'FUNCTION' end + ' \1;' as d from sys.objects where object_id = object_id(N'\1')",
+		PGB "'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = " PGFN "), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = " PGREL ")) || ' \1;' as d" },
+};
+
 int sql_def(Editor *e)
 {
-	static const char *const ms = "select quotename(db_name()) as b, object_definition(object_id(N'\1')) as d";
-	static const char *const pg = "select quote_literal(current_setting('search_path')) as b, coalesce(pg_get_functiondef(to_regproc('\1')), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
-		"from pg_class c where c.oid = to_regclass('\1') and c.relkind = 'v')) as d";
 	E = e;
 	Buf *b = e->buf;
+	if (xbuf && b->nr == xbuf) return xact(e, 'g');
 	if (!is_sql(b)) return 0;
 	Sess *s = sess(b->nr, 1);
 	size_t a, z;
 	if (!s) return core_msg(e, "sql: out of memory"), 1;
-	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, ms, pg, 1);
+	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, scr[0][1], scr[0][2], 1);
 	return 1;
 }
 
@@ -1307,35 +1352,60 @@ static size_t token(TsqlRd *r, size_t p, size_t *e, int *k)
 	return p;
 }
 
+/* the file a definition of name goes to, in full's folder (NULL: the
+   current one): [a b].[c] as a b.c.sql, a file's name */
+static void defpath(char path[PATH_MAX], const char *full, const char *name)
+{
+	const char *x = NULL;
+	for (const char *c = full ? full : ""; *c; c++) if (*c == '/' || *c == '\\') x = c;
+	int m = snprintf(path, PATH_MAX, "%.*s/", x ? (int)(x - full) : 1, x ? full : ".");
+	for (const char *p = name; *p && m < PATH_MAX - 5; p++)
+		if (!strchr("[]\"", *p)) path[m++] = strchr("/\\:*?<>|", *p) ? '_' : *p;
+	snprintf(path + m, PATH_MAX - (size_t)m, ".sql");
+}
+
 /* gd's answer, in raw (its database or search path, then its
    definition): the definition in a buffer of its own beside the query,
    named for the object, on the query's connection and, as SSMS's Modify,
    that place first and CREATE OR ALTER (Postgres's own text is CREATE OR
    REPLACE already, the view's schema named) */
+/* no answer for the explorer's gd or script: the buffer that waited for
+   it, holding the name, goes, so the next try opens it anew (xopen) */
+static void nodef(Sess *s)
+{
+	if (!s->into || !core_buf_find(E, s->nr)) return;
+	long me = 1, k;
+	for (Win *w = E->wins; w != E->win; w = w->next) me++;
+	/* each window it took shows again what it showed (CTRL-^); :bd closes
+	   one opened for it (into 2) */
+	while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;
+	core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), hang(s);   /* its connection with it (in end(): no second) */
+}
+
 static void opendef(Sess *s)
 {
 	Str *o = &s->raw, w = { 0 };
 	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL;
-	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); return; }
+	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
 	o->n = net_plain(o->s, o->n);
 	for (char *p = o->s, *n; !v && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)
 		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) d = p, v = z + 1, *z = *n = 0;
-	if (!v || !strcmp(v, "NULL")) { core_msg(E, "sql: no definition of %s on %s", s->defn, s->spec.name); return; }
+	if (!v || !strcmp(v, "NULL")) { core_msg(E, "sql: no definition of %s on %s", s->defn, s->spec.name); nodef(s); return; }
 	size_t n = net_unesc(v, strlen(v)), k = 0;
 	d[net_unesc(d, strlen(d))] = 0;
 	for (size_t i = 0; i < n; i++) if (v[i] != '\r' || i + 1 == n || v[i + 1] != '\n') v[k++] = v[i];   /* the server's CRLF: lines as files load them */
 	if (!k || v[k - 1] != '\n') v[k++] = '\n';
-	Buf *q = core_buf_find(E, s->nr);
-	char path[PATH_MAX], *x = NULL;
-	for (char *c = q && q->full ? q->full : ""; *c; c++) if (*c == '/' || *c == '\\') x = c;
-	int m = snprintf(path, sizeof path, "%.*s/", x ? (int)(x - q->full) : 1, x ? q->full : ".");
-	for (const char *p = s->defn; *p && m < (int)sizeof path - 5; p++)   /* [a b].[c] as a b.c: a file's name */
-		if (!strchr("[]\"", *p)) path[m++] = strchr("/\\:*?<>|", *p) ? '_' : *p;
-	snprintf(path + m, sizeof path - (size_t)m, ".sql");
+	Buf *q = core_buf_find(E, s->nr), *into = s->into ? q : NULL;
+	char path[PATH_MAX];
 	struct stat st;
-	int there = core_buf_path(E, path) || !stat(path, &st);
-	if (core_edit_file(E, path, 0)) return;
-	if (there) { core_msg(E, "sql: %s is there already: opened, not replaced", path); return; }
+	if (s->into && !q) return;   /* its buffer gone meanwhile */
+	if (!s->into) {
+		defpath(path, q ? q->full : NULL, s->defn);
+		int there = core_buf_path(E, path) || !stat(path, &st);
+		if (core_edit_file(E, path, 0)) return;
+		if (there) { core_msg(E, "sql: %s is there already: opened, not replaced", path); return; }
+		into = E->buf;
+	}
 	Text *t = text_new(v, k);
 	TsqlRd r = { .t = t };
 	size_t e = 0, g = 0, p = 0, f = 0;
@@ -1346,10 +1416,10 @@ static void opendef(Sess *s)
 	   view's or BEGIN ATOMIC body names its tables as the query's session saw
 	   them); set_config takes any path back, SET none that is empty */
 	int oom = !t || str_addf(&w, s->spec.pg ? "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
-	if (!oom) core_buf_fill(E, E->buf, w.s, w.n, 0);
+	if (!oom) core_buf_fill(E, into, w.s, w.n, 0);
 	text_free(t), str_free(&w);
 	if (oom) { core_msg(E, "sql: out of memory"); return; }
-	Sess *ns = sess(E->buf->nr, 1);
+	Sess *ns = s->into ? NULL : sess(E->buf->nr, 1);   /* the explorer's is on its connection already */
 	if (ns) ns->spec = s->spec;
 	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */
 	core_msg(E, "sql: %s from %s (:w writes it, F5 runs it)", s->defn, s->spec.name);
@@ -1368,10 +1438,8 @@ static int f5(Editor *e, Sess *s, int plan)
 	return 1;
 }
 
-static int xbuf, askx;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below) */
-static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void);
+static int xtoggle(Editor *e), xkeyed(Editor *e, int key), xstop(void), xopen(Editor *e, long i, const char *path, const char *text), xon(void);
 static void xcompare(Editor *e);
-static void xquery_new(Editor *e);
 static long xat(int id);
 static void xask(size_t i, int keyed), xshow(void);
 
@@ -1386,8 +1454,9 @@ int sql_key(Editor *e, int key)
 	if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual) return E = e, xcompare(e), 1;
 	if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {
 		E = e;
-		if (key == 'l' || key == 'h' || key == 'R' || key == KEY_ENTER) return xkeyed(e, key);
-		if (key == 14) return xquery_new(e), 1;   /* Ctrl-N */
+		if (key == 'l' || key == 'h' || key == 'R') return xkeyed(e, key);
+		if (key == 14) return xopen(e, xat(xon()), NULL, ""), 1;   /* Ctrl-N: SSMS's New Query */
+		if (key == 'K' || key == KEY_ENTER || key == 's') return xact(e, key);
 		if ((key == KEY_CTRL_C || key == KEY_BREAK) && xstop()) return 1;   /* else Vim's */
 	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
@@ -2011,7 +2080,7 @@ static int xquery(size_t i, Str *q)
 		const char *s = n ? b.s : "";
 		for (int j = 0; !r && X[i].kind == 'd' && j < 4; j++)   /* no positional printf arguments: Windows's has none */
 			r = str_addf(q, "%s(SELECT count(*) FROM [%.*s].sys.objects WHERE is_ms_shipped = 0 AND type IN (%s))", j ? ", " : "SELECT ", n, s, ms[j]);
-		if (!r && X[i].kind != 'd') r = str_addf(q, "SELECT s.name + '.' + o.name FROM [%.*s].sys.objects o JOIN [%.*s].sys.schemas s ON s.schema_id = o.schema_id WHERE o.is_ms_shipped = 0 AND o.type IN (%s) ORDER BY 1", n, s, n, s, ms[k]);
+		if (!r && X[i].kind != 'd') r = str_addf(q, "SELECT s.name + '.' + o.name, quotename(s.name) + '.' + quotename(o.name) FROM [%.*s].sys.objects o JOIN [%.*s].sys.schemas s ON s.schema_id = o.schema_id WHERE o.is_ms_shipped = 0 AND o.type IN (%s) ORDER BY 1", n, s, n, s, ms[k]);
 		str_free(&b);
 		return r;
 	}
@@ -2020,7 +2089,7 @@ static int xquery(size_t i, Str *q)
 	for (int j = 0; !r && X[i].kind == 'c' && j < 4; j++)
 		r = str_addf(q, "%s(SELECT count(*) FROM %s = n.oid AND %s)%s", j ? ", " : "SELECT ", j < 2 ? "pg_class WHERE relnamespace" : "pg_proc WHERE pronamespace", pg[j], j < 3 ? "" : " FROM pg_namespace n WHERE nspname = '");
 	if (!r && X[i].kind == 'c') r = str_addf(q, "%.*s'", (int)l.n, l.n ? l.s : "");
-	else if (!r) r = str_addf(q, k < 2 ? "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE nspname = '%.*s' AND %s ORDER BY 1" : "SELECT proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE nspname = '%.*s' AND %s ORDER BY 1", (int)l.n, l.n ? l.s : "", pg[k]);
+	else if (!r) r = str_addf(q, k < 2 ? "SELECT relname, format('%%I.%%I', nspname, relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE nspname = '%.*s' AND %s ORDER BY 1" : "SELECT proname, format('%%I.%%I(%%s)', nspname, proname, oidvectortypes(p.proargtypes)) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE nspname = '%.*s' AND %s ORDER BY 1", (int)l.n, l.n ? l.s : "", pg[k]);
 	str_free(&l);
 	return r;
 }
@@ -2102,8 +2171,9 @@ static int xfields(char *p, char *n, char **f, int max)
 	return k;
 }
 
-static int xon(void)   /* the node under the explorer's cursor, 0 none */
+static int xon(void)   /* the node under the explorer's cursor (the current window's, if on it), 0 none */
 {
+	if (E->win->buf->nr == xbuf) return E->win->line < nxl ? xl[E->win->line] : 0;
 	for (Win *w = E->wins; w; w = w->next) if (w->buf->nr == xbuf && w->line < nxl) return xl[w->line];
 	return 0;
 }
@@ -2141,7 +2211,7 @@ static void xread(int id, Str *o)
 			if (sys == pass) continue;
 			if (sys && !y && !(r = xadd(at, d + 1, 'Y', "System databases", 0, 2))) y = at++;
 			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions" })[j], atoi(f[j]), 0);
-			if (!four && !r) r = xadd(at++, d + 1 + sys, child, f[0], 0, 0);
+			if (!four && !r) r = xadd(at++, d + 1 + sys, child, f[0], 0, 0) || (child == 'o' && str_add(&xs, f[f[1] != NULL], strlen(f[f[1] != NULL]) + 1));   /* an object's name as its server quotes it, after it (xact) */
 			if (sys) X[y].n++;
 			else n++;
 		}
@@ -2344,7 +2414,7 @@ static int xtoggle(Editor *e)
    group: the file) */
 static int xkeyed(Editor *e, int key)
 {
-	long i = e->win->line < nxl ? xat(xl[e->win->line]) : -1, p = i >= 0 ? xup((size_t)i, 0) : -1;
+	long i = xat(xon()), p = i >= 0 ? xup((size_t)i, 0) : -1;
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
@@ -2403,18 +2473,74 @@ static void xcompare(Editor *e)
 	str_free(&v);
 }
 
-/* Ctrl-N in the explorer: SSMS's New Query, a new SQLQueryN.sql (unsaved,
-   as SSMS's) on the server under the cursor and the database it is in, in
-   the window F8 came from, or a split beside it when that is the explorer
-   or results (Davy 2026-12-21: "a key for new query") */
-static void xquery_new(Editor *e)
+/* a query buffer for an explorer key on node i: path (NULL: SSMS's next
+   SQLQueryN.sql, unsaved as SSMS's) holding text, on i's server and the
+   database it is in, in the window F8 came from or a split beside it
+   when that is the explorer or results (left to show).  0 made, 1 path
+   was there (opened as it is), -1 none (Davy 2026-12-21: "a key for new
+   query") */
+static int xopen(Editor *e, long i, const char *path, const char *text)
 {
-	char nm[NAME], path[32];
+	char nm[NAME], q[32];
 	struct stat st;
-	if (xwhere(e->win->line < nxl ? xat(xl[e->win->line]) : -1, nm) < 0) { core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"); return; }
-	for (int k = 1; snprintf(path, sizeof path, "SQLQuery%d.sql", k), core_buf_path(e, path) || !stat(path, &st); k++) ;
-	if (((void)core_win_goto(e, 'p', 1), e->buf->nonumber && core_new(e, 1)) || core_edit_file(e, path, 0)) return;   /* beside the explorer, or results, left to show */
-	sql_connect(e, nm);
+	if (xwhere(i, nm) < 0) return core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"), -1;
+	for (int k = 1; !path; k++) snprintf(q, sizeof q, "SQLQuery%d.sql", k), path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;
+	Buf *b = core_buf_path(e, path);
+	int there = (b && core_buf_find(e, b->nr)) || !stat(path, &st);   /* one :bd deleted (nodef's) is made anew */
+	if (((void)core_win_goto(e, 'p', 1), (xsplit = e->buf->nonumber) && core_new(e, 1)) || core_edit_file(e, path, 0)) return -1;
+	if (there) return core_msg(e, "sql: %s is there already: opened, not replaced", path), 1;
+	if (*text) core_buf_fill(e, e->buf, text, strlen(text), 0);
+	return sql_connect(e, nm) ? -1 : 0;
+}
+
+static int xsel;   /* the object s's menu is for */
+static const char *const xmenu[] = { "12346", "016", "056", "06" };   /* a table's, view's, procedure's and function's scripts, by scr's index */
+
+/* script c of scr for object i in a query buffer of its own whose text
+   becomes it, in place of the object's name: CREATE OR ALTER's named for
+   the object, as gd in a query names one; the others SSMS's SQLQueryN */
+static void xscript(Editor *e, long i, int c)
+{
+	const char *q = xname((size_t)i) + strlen(xname((size_t)i)) + 1;
+	char path[PATH_MAX], t[NAME + 2];
+	Sess *s;
+	if (!c) defpath(path, NULL, q);
+	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */
+	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], 1)) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
+}
+
+static void xpicked(Editor *e, int k)   /* item k of s's menu */
+{
+	long i = xat(xsel);
+	E = e;
+	if (i >= 0) xscript(e, i, xmenu[strchr("TVPF", X[xup((size_t)i, 0)].kind) - "TVPF"][k] - '0');
+}
+
+/* a key on an object in the explorer, an SSMS menu item each (the SQL
+   plan's PR 3): Enter on a table or view runs its first 1000 rows
+   (Select Top 1000 Rows), K describes it (sp_help), gd opens a view's,
+   procedure's or function's definition to edit (Modify), s offers its
+   scripts (Script As), each in a query buffer of its own on its
+   database; Enter elsewhere is the tree's.  The name as its server
+   quotes it (xread) */
+static int xact(Editor *e, int key)
+{
+	long i = xat(xon()), f = i >= 0 && X[i].kind == 'o' ? xup((size_t)i, 0) : -1;
+	const char *q = f >= 0 ? xname((size_t)i) + strlen(xname((size_t)i)) + 1 : "", *m = f >= 0 ? xmenu[strchr("TVPF", X[f].kind) - "TVPF"] : "", *v[8];
+	char t[NAME + 40];
+	int n = 0;
+	if (key == KEY_ENTER && (f < 0 || !strchr("TV", X[f].kind))) return xkeyed(e, key);
+	snprintf(t, sizeof t, key != KEY_ENTER ? "%s\n" : X[i].pg ? "SELECT * FROM %s LIMIT 1000;\n" : "SELECT TOP (1000) * FROM %s;\n", q);
+	if (key == 'K' && f >= 0 && X[i].pg && strchr("PF", X[f].kind)) return core_msg(e, "sql: K describes PostgreSQL's tables and views (as psql's \\d); gd opens a function's or procedure's definition"), 1;
+	if (f < 0 || (key == 'g' && X[f].kind == 'T'))
+		return core_msg(e, key == 'K' ? "sql: K describes a table, view, procedure or function: the cursor on one" : key == 's' ? "sql: s scripts a table, view, procedure or function: the cursor on one"
+			: "sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;
+	if (key == 'g') return xscript(e, i, 0), 1;
+	if (key != 's') return xopen(e, i, NULL, t) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
+	while (m[n]) v[n] = scr[m[n] - '0'][0], n++;
+	snprintf(t, sizeof t, "Script %s as", xname((size_t)i));
+	xsel = X[i].id;
+	return tools_select(e, t, v, n, xpicked), 1;
 }
 
 /* Ctrl-C in the explorer: every read under way ends, its nodes failed */
