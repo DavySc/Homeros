@@ -38,6 +38,8 @@ journal: an older build's base sum not checked~test TESTS=file_journal~~src/file
 journal: the base's text left out of its sum~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (old && s != want) return 0;
 journal: the base's last bytes left out of its sum~test TESTS=file_journal~~src/file/journal.c~	for (size_t i = 0; i < n; i += 32) {~	for (size_t i = 0; i + 32 <= n; i += 32) {
 journal: one lane left out of the base's sum~test TESTS=file_journal~~src/file/journal.c~		for (int l = 0; l < 4; l++) {~		for (int l = 0; l < 3; l++) {
+journal: another multiplier in the base's sum, so journals on disk go unread~test TESTS=file_journal~~src/file/journal.c~0xC2B2AE3D27D4EB4FULL~0xC2B2AE3D27D4EB4DULL
+journal: the base's sum without its rotation, so journals on disk go unread~test TESTS=file_journal~~src/file/journal.c~(x << 31 | x >> 33) *~x *
 # Windows (src/file/win.c, run under Wine by make win)
 win: ReplaceFileW instead of the rename (caught under Wine, whose ReplaceFileW is three renames; on Windows maybe not)~win WIN=file~~src/file/win.c~	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {~	if (now.exists ? !ReplaceFileW(w, tmp, NULL, 0, NULL, NULL) : !MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH)) {
 win: no check before saving~win WIN=file~~src/file/win.c~	if (!force && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }~

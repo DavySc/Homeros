@@ -100,7 +100,7 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
                   FileId *id, size_t *end)
 {
 	Rd r = { b, n, 1 };
-	char m[8];
+	char m[8] = { 0 };   /* an empty journal is read no further */
 	uint64_t pl, f[4], len;
 	int64_t mt;
 	uint32_t st, s;
