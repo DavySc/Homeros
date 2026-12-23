@@ -59,9 +59,8 @@ enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings:
 static uint8_t of[sizeof run.m.at / 9];
 static int out;   /* the Output buffer (Visual Studio's Output window): the breakpoints' messages */
 static size_t used;
-/* the run's breakpoints as go() found them (F9 and :Break change bp[] while the answers come), and which each is, by id:
-   their hits come back in this order */
-static struct { SessionBreak b; char cond[VIEW_TEXT], say[VIEW_TEXT]; uint32_t id; } took[BREAKPOINTS];
+/* the run's breakpoints, which each is, by id: their hits come back in this order (F9 while it runs changes bp[]) */
+static uint32_t took[BREAKPOINTS];
 static int ntook;
 static union { uint64_t align[QUEUE_BYTES / 8]; SessionEvent ev; } in;   /* the event last taken, with its answer */
 /* The windows (Visual Studio's debugging layout has them below the code): one buffer, numbered pane, 0 before the first
@@ -150,11 +149,18 @@ static void wish(int w)
 	if (sent && !halted) push(&(SessionCommand){.kind = SESSION_HALT}, sizeof(SessionCommand)), halted = 1;
 }
 
+/* The breakpoints changed: drawn again, and in force at once while the program runs (Visual Studio's; DebugPlace.tla) */
+static void changed(void)
+{
+	core_changed = 1;
+	if (state == BUSY) wish(1);
+}
+
 /* The run, once all its addresses are in: each one's breakpoint after them, then the breakpoints */
 static void send_run(void)
 {
 	char *t = (char *)memcpy(run.m.at + run.m.c.count, of, run.m.c.count) + run.m.c.count;
-	for (int i = 0; i < ntook; i += 1) t = put_text(put_text((char *)memcpy(t, &took[i].b, sizeof took[i].b) + sizeof took[i].b, took[i].cond), took[i].say);
+	for (int i = 0; i < nbp; i += 1) t = put_text(put_text((char *)memcpy(t, &(SessionBreak){bp[i].hits, bp[i].rule, bp[i].every}, sizeof(SessionBreak)) + sizeof(SessionBreak), z(bp[i].cond)), z(bp[i].say));
 	push(&run.m, (size_t)(t - (char *)&run.m));
 	sent = 1;
 	if (want) wish(want);   /* wanted while the places came: right behind the run, which takes it (DebugPlace.tla, "early") */
@@ -173,10 +179,11 @@ static Mark *marks(const Buf *b, size_t *i)
 /* bp[i] gone with its strings, the last in its place */
 static void drop(int i) { free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp]; }
 
-/* Of two on one line, which deleted lines between them make (core_marks), the later goes */
+/* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while the places come,
+   which go by number */
 static void tidy(void)
 {
-	for (int i = nbp; i--;)
+	for (int i = asks ? 0 : nbp; i--;)
 		for (int j = 0; j < i; j += 1)
 			if (bp[j].m.line == bp[i].m.line && !strcmp(bp[j].path, bp[i].path)) { drop(i); break; }
 }
@@ -186,10 +193,7 @@ static void go(void)
 {
 	tidy();
 	used = 0, ntook = nbp;
-	for (int i = 0; i < nbp; i += 1) {
-		took[i].b = (SessionBreak){bp[i].hits, bp[i].rule, bp[i].every}, took[i].id = bp[i].id;
-		used += sizeof(SessionBreak) + (size_t)snprintf(took[i].cond, VIEW_TEXT, "%s", z(bp[i].cond)) + (size_t)snprintf(took[i].say, VIEW_TEXT, "%s", z(bp[i].say)) + 2;
-	}
+	for (int i = 0; i < nbp; i += 1) took[i] = bp[i].id, used += sizeof(SessionBreak) + strlen(z(bp[i].cond)) + strlen(z(bp[i].say)) + 2;
 	/* the breakpoints take at most half the run (BREAKPOINTS of 2 * VIEW_TEXT bytes and more), Run To Cursor's places what fits after */
 	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
@@ -470,7 +474,7 @@ static void woke(void *ctx, int fd)
 			else if (b) core_buf_append(e, b, t, ev->answer + 1);
 		} else if (!ev->asked) {   /* a run's end: its breakpoints' hits, which go on from there */
 			for (uint32_t k = 0; k < ev->answer / 4 && k < (uint32_t)ntook; k += 1)
-				for (int i = 0; i < nbp; i += 1) if (bp[i].id == took[k].id) memcpy(&bp[i].hits, (const char *)(ev + 1) + 4 * k, 4);
+				for (int i = 0; i < nbp; i += 1) if (bp[i].id == took[k]) memcpy(&bp[i].hits, (const char *)(ev + 1) + 4 * k, 4);
 			stopped(e, &ev->stop);
 		}
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
@@ -584,13 +588,6 @@ static int find(const Editor *e)
 	tidy();
 	while (i < nbp && (bp[i].m.line != e->win->line || !same(bp[i].path, e->buf))) i += 1;
 	return i;
-}
-
-/* The breakpoints changed: drawn again, and in force at once while the program runs (Visual Studio's; DebugPlace.tla) */
-static void changed(void)
-{
-	core_changed = 1;
-	if (state == BUSY) wish(1);
 }
 
 static void toggle(Editor *e)

@@ -1183,6 +1183,14 @@ int main(void)
 	typed(&e, "ggOx\x1b");
 	CHECK(t_debug_sign(e.buf, 8) == 2 && t_debug_sign(e.buf, 5) == 1 && t_debug_sign(e.buf, 7) == 1);
 	CHECK(t_debug_key(&e, KEY_CTRL_C) == 0);   /* stopped: Ctrl-C is not the debugger's */
+	/* two meet while the places come: both stay till the run has gone (its places go by number), :Break alone too */
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("sub/g.c", 6, 0x1000);
+	core_goto(&e, 5, 0), typed(&e, "2dd");
+	CHECK(t_debug_break(&e, "") == 0 && nbp == 3);
+	places("sub/g.c", 8, 0x1080), places("sub/g.c", 9, 0x1100);
+	ran(ENGINE_RUN, 6, 0x1000);
+	CHECK(t_debug_break(&e, "") == 0 && nbp == 2);   /* the run out: one goes */
 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
 	event((SessionEvent){.gone = true}, "", 0);
 	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0);
