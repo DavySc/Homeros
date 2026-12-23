@@ -52,8 +52,10 @@ static DwSpan name_of(const DwUnit *u, DwUnit *other, DwDie e, uint64_t attr)
 /* what: the type's entry, or the value; bits WIDTH: as many as the type has (Zig's packed fields name none); anon: no name */
 typedef struct { uint32_t owner, order, name, kind, off, bits, first; bool anon; uint64_t what; } Part;
 enum { WIDTH = UINT32_MAX };
-/* widths: (entry, DW_AT_bit_size) of the types that have one (Zig's u3: one byte, three bits), in order */
-typedef struct { Buf at, fix, parts, widths; uint32_t void_type, basic[0x20]; } Types;
+/* widths: (entry, DW_AT_bit_size) of the types that have one (Zig's u3: one byte, three bits), in order; flat: the
+   members unnamed members may still bring in, for the whole program, since K unnamed members of a record's own type
+   would bring in K^depth */
+typedef struct { Buf at, fix, parts, widths; uint32_t void_type, basic[0x20], flat; } Types;
 /* per depth of entries: see the walk in rdi_from_dwarf */
 typedef struct { uint32_t scope, owner, dim; bool own; uint64_t elem, entry; DwSpan frame; } Open;
 
@@ -179,10 +181,11 @@ static uint32_t members(Out *o, Types *t, const Part *p, uint32_t n, uint32_t ow
 {
 	uint32_t written = 0;
 	for (uint32_t k = parts_of(p, n, owner); k < n && p[k].owner == owner; k += 1) {
+		if (depth) t->flat -= t->flat > 0;
 		uint32_t type = node_of(t, p[k].what), size = size_of(o, type, 0), off = base + p[k].off, inner = type;
 		for (int hops = 0; hops < 32 && ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].kind == 0x1000; hops += 1) inner = ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].a;
 		uint16_t kind = ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].kind;
-		if (p[k].anon && kind >= 0x2000 && kind <= 0x2002 && depth < 8) {
+		if (p[k].anon && kind >= 0x2000 && kind <= 0x2002 && depth < 8 && t->flat) {
 			written += members(o, t, p, n, inner, off, depth + 1);
 			continue;
 		}
@@ -248,7 +251,7 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 	if (!dwarf_open(&d, data, size)) return 0;
 	Out o = {.pointer_size = 8};
 	Buf lines = {0}, maps = {0}, ranges = {0}, files = {0}, open = {0};
-	Types t = {0};
+	Types t = {.flat = 1 << 20};
 	uint64_t order = 0;
 	rm_begin(&o, d.machine == 62 ? 1 : d.machine == 3 ? 2 : 0);
 	t.void_type = rm_type(&o, (RdiType){.kind = 1});

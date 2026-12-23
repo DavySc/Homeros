@@ -3,7 +3,8 @@
    Seeds (tests/fuzz_debug_dwarf/): small programs built without the C library by gcc (DWARF 4 and 5) and clang;
    seed.c built by gcc and clang at -O1 and -O2 with DWARF 2 to 5 (its names say how), so location and range lists
    are read; v.zig by Zig's own backend (zig build-exe -fno-llvm -fsingle-threaded -OReleaseSmall -fno-strip: its
-   variant records, packed fields). The sources are seeds too. */
+   variant records, packed fields); gcc-unnamed-fan (unnamed-fan.s), a record with 24 unnamed members of its own
+   type. The sources are seeds too. */
 #include "../src/debug/engine/conv.h"
 #include "../src/debug/engine/rdi.h"
 #include <stdlib.h>

@@ -373,7 +373,10 @@ static void broken(void)
 	g = moved(f, size, DW_ABBREV, (const uint8_t[]){1, 0x11, 0, 3, 0x16, 0, 0, 0}, 8, &n);
 	h = moved(g, n, DW_INFO, many, sizeof many, &m);
 	free(rdi_from_dwarf(h, m, &n)), free(g), free(h), free(f);
-	printf("test_debug_dwarf: 6 broken inputs end\n");
+	/* 24 unnamed unions whose type is the record itself (unnamed-fan.s): 24^8 members if only the depth bounded them */
+	CHECK((f = load("tests/fuzz_debug_dwarf/gcc-unnamed-fan", &size)) && (g = rdi_from_dwarf(f, size, &n)) && n < 64 << 20);
+	free(g), free(f);
+	printf("test_debug_dwarf: 7 broken inputs end\n");
 }
 
 static void one(const char *exe, const char *dir)

@@ -1507,3 +1507,5 @@ debug view linux 25: a breakpoint on a function's first line stops at its first 
 debug view linux 26: a parameter at an ELF function's first instruction read from MSVC's registers~test TESTS=debug_view_linux~~src/debug/engine/eval.c~arriving && m->image.elf ? (EvalValue){0} : ~
 debug view linux 27: a record's UDT names another node (review B6)~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~(RdiUdt){.self_type = owner,~(RdiUdt){.self_type = owner + (owner & 1),
 debug view linux 28: a C++ static member taken for a member (review D1)~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~			           && !dw_attr(&u, &e, DW_AT_external).u && !dw_attr(&u, &e, DW_AT_declaration).u) {~			           && 1) {
+debug dwarf 30: unnamed members flattened with only their depth bounded (review B8)~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~kind <= 0x2002 && depth < 8 && t->flat) {~kind <= 0x2002 && depth < 8) {
+debug dwarf 31: unnamed members' budget never spent (review B8)~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~		if (depth) t->flat -= t->flat > 0;¶~
