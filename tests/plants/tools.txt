@@ -282,4 +282,5 @@ tools: the picker's preview draws a Tab as one blank (tools_pick)~test TESTS=too
 tools: the picker's preview without line numbers (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~int nw = P.what == PICK_SNIPPETS ? 0 :~int nw = 1 ? 0 :
 tools: the picker says nothing when nothing matches (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~if (!P.nshown && P.plen && P.done)~if (0)
 tools: the start screen's tilde column back under the menu (tools_dash)~test TESTS=tools_dash~~src/tools/dash.c~for (int c = 0; c < g->cols; c++) cell(g, r, c, " ", 1, 1, 0);~for (int c = 0; c < g->cols; c++) cell(g, r, c, c || r < h / 2 ? " " : "\x7e", 1, 1, 0);
+tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
