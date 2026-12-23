@@ -200,6 +200,16 @@ int main(void)
 	uint32_t looked = conditions;
 	if (!queue_push(&s.commands, &cursor, sizeof cursor.c + sizeof cursor.at + 2 + sizeof(SessionBreak) + 5, false)) abort();
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x405000 || conditions != looked || ev.answer != 4) FAIL("Run To Cursor's address went with breakpoint 0's condition (%u looks)", conditions - looked);
+	/* the run's bounds (PR 244's review, S7, S8): one with 8 bytes an address is refused (the ask after it is answered,
+	   nothing runs), and a record cut short is none, though the run before left one in its place in the engine's copy:
+	   the breakpoint stops at its first hit, its condition not asked */
+	struct { SessionCommand c; uint64_t at[2]; } eight = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x405000}};
+	if (!queue_push(&s.commands, &eight, sizeof eight, false)) abort();
+	ask(80, "after");
+	if (!take(&ev, 5000) || !is_answer(&ev, 80, "after", false)) FAIL("a run with 8 bytes an address was taken");
+	struct { SessionCommand c; uint64_t at[2]; uint8_t of[2]; } cut = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x405000}, {SESSION_NONE, 0}};
+	if (!queue_push(&s.commands, &cut, sizeof cut.c + sizeof cut.at + sizeof cut.of, false)) abort();
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x405000 || conditions != looked) FAIL("a record cut short was read (%u looks)", conditions - looked);
 	/* a breakpoint that lets its thread pass in a loop that never waits long: an ask is answered (stale) and a halt is
 	   taken all the same (reviews of PR 243 and 244: run_on() looks at the commands only when a wait times out, and this
 	   target's waits never do; a quit is asked for in the same loop below) */
