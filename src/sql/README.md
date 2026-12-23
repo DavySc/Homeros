@@ -31,7 +31,7 @@ they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
 one tab page at a time, so there they split here. Enter on an error's
 `Msg .., Line n` line, or the line under it, goes to that line of the
 query, counted from the first line of the batch the error came in, as
-SSMS's double-click; on PostgreSQL's `(at character n)` to that character
+SSMS's double-click; on PostgreSQL's, Oracle's and Db2's `(at character n)` to that character
 of the query. A line in a procedure (`Procedure p, Line n`, SSMS's form) is
 the procedure's, so Enter only says so. Lines count in the query as it is
 now. If the query is shown nowhere in this frame, the previous window shows
@@ -156,8 +156,19 @@ dir ~/notes/db local
 A `db2` line is a Db2 for i (port 9471 unless given): its user and a
 `pass=` always, its database the default schema (`-`: the user's own), so
 unqualified names go nowhere else; a server that does not take the schema
-ends the connection. Its batch is cut on `;` outside strings, comments and
-BEGIN … END, a statement each request. Completion reads the columns of
+ends the connection. Its batch is cut on `;` outside strings, comments
+(nested ones too) and BEGIN … END, IF, CASE and the loops, a statement each
+request (Davy, 2026-12-23: "dbeaver and vscode showed quirky behaviour in
+multistatement files and we don't want that"). An IF outside BEGIN … END goes
+out whole, for the server to refuse: cut at its first `;`, its second
+statement would run whatever the test says. **Measured**: the 21 statements
+of `tests/db2split.sql`, which Db2 for Linux 11.5 takes one by one, and
+5,000 random scripts of nested blocks. A column named BEGIN or IF in a
+routine's one-statement body can still hide the `;` after it: the rest of
+the file is then one statement, which the server refuses, so nothing of it
+runs. The statements after an error run too (Davy, 2026-12-23); an error
+ends in its statement's `(at character n)`, where Enter goes. The result
+sets of a CALL are not shown yet. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). K shows the object, its columns, indexes, constraints and
 parameters from QSYS2, by its long or its system name, a name without a

@@ -101,5 +101,23 @@ $ sh got GENERATE_SQL "'PAY' IN"
 # each statement the server got, as recorded: what a real Db2 is asked (a
 # change here is run on one again, as README.md says)
 $ LC_ALL=C sort -u sql > now; diff now "$FLOW_SRC/db2host.sql"
-keys <F8><F8>:q!<CR>:q!<CR>
+# a script (Davy, 2026-12-23: "dbeaver and vscode showed quirky behaviour in
+# multistatement files and we don't want that"): each statement whole, the
+# ones after an error too; Enter on the error goes to the statement it is
+# of, from a selection's run too
+$ printf "UPDATE PAY SET A = 2;\n-- a note; é\nBEGIN\n  IF 1 = 1 THEN\n    UPDATE GONE SET A = 1;\n  ELSE\n    UPDATE PAY SET A = 3;\n  END IF;\nEND;\nIF 1 = 0 THEN\n  DELETE FROM PAY;\nEND IF;\nSELECT 'AFTER' FROM T" > m.sql
+keys :e m.sql<CR><F5>
+see (1 row)
+see 42704 -204: GONE in ME not found. (at character 36)
+see (at character 133)
+$ test "$(grep -c "^BEGIN.*IF 1 = 1.*END IF;.*END$\|^IF 1 = 0 .*END IF$" sql)" = 2
+keys <C-w>jgg/GONE in<CR><CR>
+keys iHERE<Esc>
+see HEREBEGIN
+keys ugg/^IF<CR>VG<F5>
+see (at character 1)
+keys <C-w>jgg/character<CR><CR>
+keys iTHERE<Esc>
+see THEREIF 1 = 0
+keys u<F8><F8>:q!<CR>:q!<CR>
 end

@@ -136,13 +136,18 @@ int main(void)
 		CHECK(!core_edit_file(&e, "m/a.sql", 0) && !sql_dialect(e.buf->text));
 		CHECK(!core_buf_delete(&e, e.buf->nr, 1));
 	}
+	/* F5 before a status line asked for the connection: checked in its dialect too */
+	put("d/b.sql", Q);
+	CHECK(!core_edit_file(&e, "d/b.sql", 0) && sql_key(&e, KEY_F5) == 1 && sql_dialect(e.buf->text) == 'd');
+	loop_once(0);
+	found(e.buf->nr, 0, 0);
 	/* one deleted before its re-check is due is not checked */
 	put("p/b.sql", Q);
 	CHECK(!core_edit_file(&e, "p/b.sql", 0) && (sql_status(&e, e.buf), 1) && !core_buf_delete(&e, e.buf->nr, 1));
 	loop_once(0);
 	core_free(&e);
 	for (int i = 0; i < 3; i++) unlink(file[i]);
-	unlink("m/a.sql"), unlink("o/a.sql"), unlink("p/b.sql"), unlink("homeros/sql");
+	unlink("m/a.sql"), unlink("o/a.sql"), unlink("p/b.sql"), unlink("d/b.sql"), unlink("homeros/sql");
 	rmdir("o"), rmdir("p"), rmdir("d"), rmdir("m"), rmdir("homeros");
 	CHECK(!chdir("/") && !rmdir(dir));
 	puts("test_sqlfmt_dialect: ok");

@@ -2,6 +2,7 @@
    main and the cancel's connections are socket pairs still in the clear;
    the replies are templates with no parameters. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -17,6 +18,19 @@ static int reply(Db2 *d, unsigned rc, unsigned cp, const char *v, size_t n)
 		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d, &d->m);
 	str_free(&b);
 	return r;
+}
+
+/* sql run, each statement answered at once: sql's end of each, as an @ in at */
+static const char *cuts(Db2 *d, const char *sql)
+{
+	static char at[16384];
+	CHECK(strlen(sql) < sizeof at && !db2_query(d, strcpy(at, sql)));
+	while (d->state == DB2_BUSY) {
+		size_t k = d->next;
+		if (at[k - 1] == ';') at[k - 1] = '@';
+		CHECK(!reply(d, 0, 0, NULL, 0));
+	}
+	return at;
 }
 
 int main(void)
@@ -37,6 +51,35 @@ int main(void)
 	/* an empty statement does not end the batch: two statements, two replies */
 	CHECK(!db2_query(&d, "DELETE FROM T;;\n-- a note\n;\nDELETE FROM U;") && !reply(&d, 0, 0, NULL, 0));
 	CHECK(d.state == DB2_BUSY && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
+	/* a script cut where a real Db2's parser has its statements end (db2split.sql) */
+	char all[16384], *p;
+	FILE *f0 = fopen("tests/db2split.sql", "r");
+	CHECK(f0);
+	size_t an = fread(all, 1, sizeof all - 1, f0);
+	fclose(f0);
+	all[an] = 0;
+	CHECK(an < sizeof all - 1 && (p = strstr(all, "CREATE")));
+	char *was = strdup(p);
+	CHECK(was);
+	for (char *q = p; (q = strstr(q, "\n@\n")); ) q[1] = ';';
+	CHECK(!strcmp(cuts(&d, p), was));
+	free(was);
+	/* what no Db2 takes as a statement goes out whole all the same, or its
+	   second DELETE would run whatever the IF says; a label Db2 for i takes
+	   and Db2 for Linux does not; no last ; and no END */
+	static const char *const one[] = {
+		"IF 1 = 0 THEN DELETE FROM A; DELETE FROM B; END IF@ SELECT 1 FROM T@", "WHILE A > 0 DO DELETE FROM A; DELETE FROM B; END WHILE@DELETE FROM C",
+		"FOR V AS SELECT A FROM T DO DELETE FROM A; DELETE FROM B; END FOR@", "CASE A WHEN 1 THEN DELETE FROM A; ELSE DELETE FROM B; END CASE@DELETE FROM C@",
+		"L1: LOOP DELETE FROM A; LEAVE L1; END LOOP L1@DELETE FROM C@", "\"L 1\" : /* a */ BEGIN NOT ATOMIC END@DELETE FROM C@",
+		"SELECT BEGIN FROM T@ DELETE FROM U@", "VALUES 1@ -- the end; of it\n", "BEGIN IF A = 1 THEN DELETE FROM A; END; DELETE FROM B; ",
+	};
+	for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
+		char t[128];
+		for (p = strcpy(t, one[i]); (p = strchr(p, '@')); ) *p = ';';
+		CHECK(!strcmp(cuts(&d, t), one[i]));
+	}
+	/* a SELECT in parentheses is prepared for its rows, not executed */
+	CHECK(!db2_query(&d, "(SELECT 1 FROM T) UNION (SELECT 2 FROM T)") && d.m.step == 4 && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
 	/* a CHAR(5) in CCSID 1208 that is no UTF-8: no byte of it is a mark (net.h) */
 	const char f[64] = {[7] = 1, [16 + 2] = 452 >> 8, 452 & 255, [16 + 7] = 5, [16 + 12] = 1208 >> 8, (char)(1208 & 255)};
 	const char v[25] = {[7] = 1, [9] = 1, [19] = 5, 'a', '\xFF', 'b', '\xFC', 'c'};

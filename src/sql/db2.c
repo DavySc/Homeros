@@ -350,7 +350,8 @@ static Cp find(const uint8_t *r, size_t n, unsigned cp, int nth)
 }
 
 /* the reply's SQLSTATE and SQLCODE (its last SQLCA) and message, as
-   "SQLSTATE SQLCODE: text"; an error between NET_ERR marks */
+   "SQLSTATE SQLCODE: text"; an error between NET_ERR marks, with its
+   statement's place */
 static int message(Db2 *d, const uint8_t *r, size_t n, int err)
 {
 	char state[16] = "";
@@ -374,7 +375,7 @@ static int message(Db2 *d, const uint8_t *r, size_t n, int err)
 		if (k > t.n - 4) k = t.n - 4;
 		if (text(o, (unsigned)net_be(t.p, 2), t.p + 4, k, 1)) return -1;
 	} else if (str_addf(o, "class %u, return code %ld", (unsigned)net_be(r + 34, 2), (long)(int32_t)net_be(r + 36, 4))) return -1;
-	return (err && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+	return (err && (net_at(o, d->sql.s, d->from, d->sql.n) || str_add(o, NET_ERR, 1))) || str_add(o, "\n", 1);   /* its statement's start: the server names no place of its own that we know */
 }
 
 /* the server attributes (0x3804): the job's CCSID, the job, the level */
@@ -472,38 +473,58 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 
 /* ---- statements */
 
+/* a word's byte, any of a letter beyond ASCII's */
+static int part(char c) { return isalnum((unsigned char)c) || (c & 0x80) || (c && strchr("_$#@", c)); }
+
+#define ANY(i, ...) sql_any(s, n, i, (const char *const[]){ __VA_ARGS__, NULL })
+
 /* the next statement of d->sql: [*a, *e), and d->next after it; 0 when
    none is left.  A ; ends one outside strings, delimited names, comments
-   and BEGIN ... END (CASE ... END and END IF and the like count apart) */
+   and what BEGIN, IF, CASE, LOOP, REPEAT and a loop's DO open, up to its
+   END: an IF outside BEGIN ... END goes out whole, for the server to
+   refuse, or the statements after its first would run whatever its test.
+   Those words are names too (SELECT BEGIN FROM T), so they open where a
+   statement starts only, or (head) in a routine's header, a handler's
+   declaration or a loop's, whose statement starts after any word that
+   takes no name after it. */
 static int split(Db2 *d, size_t *a, size_t *e)
 {
 	const char *s = d->sql.s;
-	size_t n = d->sql.n, i = sql_skip(s, n, d->next);
-	int depth = 0, cases = 0;
-	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);   /* an empty statement ends nothing */
+	size_t n = d->sql.n, i = sql_skip(s, n, d->next, 1), j, prev;
+	int depth = 0, cases = 0, start = 1, head = 0, label = 0;
+	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1, 1);   /* an empty statement ends nothing */
 	*a = i;
-	while (i < n) {
+	if (ANY(i, "CREATE", "ALTER")) {
+		for (j = i; j < n && (j == i || ANY(j, "OR", "REPLACE")); j = sql_skip(s, n, j, 1)) while (j < n && part(s[j])) j++;
+		head = ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER");
+	}
+	for (prev = i; i < n; prev = i, i = sql_skip(s, n, j, 1)) {
+		int was = start, named = label, in = was || (head && (part(s[prev]) || strchr(")'\":", s[prev])) && !ANY(prev, "SELECT", "WHERE", "AND", "OR", "NOT", "BY", "ON", "SET"));
 		char c = s[i];
+		j = i + 1, start = label = 0;
 		if (c == '\'' || c == '"') {
-			for (i++; i < n && !(s[i] == c && !(i + 1 < n && s[i + 1] == c)); i += s[i] == c ? 2 : 1) {}
-			i++;
-		} else if ((c == '-' && i + 1 < n && s[i + 1] == '-') || (c == '/' && i + 1 < n && s[i + 1] == '*')) i = sql_skip(s, n, i);
-		else if (isalpha((unsigned char)c) || c == '_') {
-			size_t j = i;
-			while (j < n && (isalnum((unsigned char)s[j]) || strchr("_$#@", s[j]))) j++;
-			if (i && (isalnum((unsigned char)s[i - 1]) || strchr("_$#@.", s[i - 1]))) { i = j; continue; }
-			if (sql_word(s, n, i, "BEGIN")) depth++;
+			while (j < n && !(s[j] == c && !(j + 1 < n && s[j + 1] == c))) j += s[j] == c ? 2 : 1;
+			j++, label = was;
+		} else if (c == ':') start = named;
+		else if (c == ';') {
+			if (depth || head) depth += cases;   /* no expression holds a ;: a CASE still open is a statement */
+			if (!depth) break;
+			cases = head = 0, start = 1;
+		} else if (part(c)) {
+			while (j < n && part(s[j])) j++;
+			size_t k = sql_skip(s, n, j, 1);
+			if (i && s[i - 1] == '.') continue;
+			if ((in && (ANY(i, "BEGIN", "IF", "LOOP") || (sql_word(s, n, i, "REPEAT") && k < n && s[k] != '(') || (head && sql_word(s, n, i, "DO")))) || (was && !cases && sql_word(s, n, i, "CASE")))
+				depth++, head = 0, start = !ANY(i, "IF", "CASE");
 			else if (sql_word(s, n, i, "CASE")) cases++;
 			else if (sql_word(s, n, i, "END")) {
-				size_t k = sql_skip(s, n, j);
-				if (sql_word(s, n, k, "CASE")) { if (cases) cases--; }
-				else if (sql_word(s, n, k, "IF") || sql_word(s, n, k, "LOOP") || sql_word(s, n, k, "WHILE") || sql_word(s, n, k, "FOR") || sql_word(s, n, k, "REPEAT")) {}
-				else if (cases) cases--;
-				else if (depth) depth--;
-			}
-			i = j;
-		} else if (c == ';' && !depth) break;
-		else i++;
+				if (cases) cases--;
+				else if (depth && (was || sql_word(s, n, k, "REPEAT"))) depth--;   /* UNTIL's test comes before its END */
+				if (ANY(k, "IF", "CASE", "FOR", "WHILE", "LOOP", "REPEAT")) for (j = k; j < n && part(s[j]); j++) {}
+			} else if (depth || head) start = ANY(i, "THEN", "ELSE", "ATOMIC");
+			head |= (was && ANY(i, "FOR", "WHILE")) || (depth && sql_word(s, n, i, "HANDLER"));
+			label = was;
+		}
 	}
 	*e = i < n ? i : n;
 	d->next = i < n ? i + 1 : n;
@@ -526,9 +547,9 @@ static int next(Db2 *d)
 {
 	size_t a, e;
 	if (d->state == DB2_CANCEL || !split(d, &a, &e)) return done(d);
-	const char *s = d->sql.s + a;
+	const char *s = d->sql.s + (d->from = a);
 	size_t n = e - a;
-	int sel = sql_word(s, n, 0, "SELECT") || sql_word(s, n, 0, "VALUES") || sql_word(s, n, 0, "WITH");
+	int sel = *s == '(' || ANY(0, "SELECT", "VALUES", "WITH");   /* (SELECT ..) UNION .. */
 	d->m.step = sel ? S_PREP : S_EXEC;
 	Str t = {0};
 	Par p = {0};
@@ -536,7 +557,7 @@ static int next(Db2 *d)
 	str_free(&t);
 	if (r) { str_free(&p.b); return -1; }
 	/* INSERT, UPDATE, DELETE and MERGE say how many rows */
-	d->dml = sql_word(s, n, 0, "INSERT") || sql_word(s, n, 0, "UPDATE") || sql_word(s, n, 0, "DELETE") || sql_word(s, n, 0, "MERGE");
+	d->dml = ANY(0, "INSERT", "UPDATE", "DELETE", "MERGE");
 	return request(&d->m, sel ? 0x1803 : 0x1806, RPB, O_DATA | O_SQLCA | O_MSG | (sel ? O_FORMAT : 0), &p) || net_flush(&d->m.net);
 }
 

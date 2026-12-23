@@ -162,16 +162,22 @@ int sql_word(const char *s, size_t n, size_t i, const char *w)
 	return i + k <= n && !strncasecmp(s + i, w, k) && (i + k == n || !(isalnum((unsigned char)s[i + k]) || strchr("_$#@", s[i + k])));
 }
 
-size_t sql_skip(const char *s, size_t n, size_t i)
+int sql_any(const char *s, size_t n, size_t i, const char *const *w)
+{
+	while (*w && !sql_word(s, n, i, *w)) w++;
+	return *w != NULL;
+}
+
+size_t sql_skip(const char *s, size_t n, size_t i, int nest)
 {
 	for (;;) {
 		while (i < n && isspace((unsigned char)s[i])) i++;
-		if (i + 1 < n && s[i] == '-' && s[i + 1] == '-') { while (i < n && s[i] != '\n') i++; continue; }
-		if (i + 1 < n && s[i] == '/' && s[i + 1] == '*') {
-			const char *e = i + 2 < n ? strstr(s + i + 2, "*/") : NULL;
-			i = e && (size_t)(e - s) < n ? (size_t)(e - s) + 2 : n;
-			continue;
-		}
-		return i;
+		if (i + 1 < n && s[i] == '-' && s[i + 1] == '-') while (i < n && s[i] != '\n') i++;
+		else if (i + 1 < n && s[i] == '/' && s[i + 1] == '*') {
+			int in = 1;
+			for (i += 2; i < n && in; i++)
+				if (i + 1 < n && s[i] == '*' && s[i + 1] == '/') in--, i++;
+				else if (nest && i + 1 < n && s[i] == '/' && s[i + 1] == '*') in++, i++;
+		} else return i;
 	}
 }

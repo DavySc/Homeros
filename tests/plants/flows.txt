@@ -54,7 +54,7 @@ flows: a db2 line with - opens a list of databases (flow_sql_db2)~flows FLOWS=te
 flows: Db2 for i's catalog of every library read (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);~SYSCOLUMNS ORDER BY 1, 2, ORDINAL_POSITION");
 flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~str_add(&s, (char *)sseed, 8) || str_add(&s, (char *)l->cseed, 8)~str_add(&s, (char *)l->cseed, 8) || str_add(&s, (char *)sseed, 8)
 flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->job, 26, 0)~d->user, 26, 0)
-flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~c == ';' && !depth~c == ';'
+flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~			if (!depth) break;~			break;
 flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)
 flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
 flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
@@ -70,3 +70,5 @@ flows: \r closes the file for Lean and does not open it again (restart flow)~flo
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);
 flows: a see after a $ misses the frames read while the command ran (flow_zig's 42)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~, want = next + 4;~;
+flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
+flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c

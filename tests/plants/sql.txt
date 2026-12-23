@@ -613,14 +613,14 @@ sql: Oracle: a / after a ; runs nothing not known (test_sql)~test TESTS=sql~~src
 sql: Oracle: a cancelled run ends at the first ended reply (OraCancel.tla) (test_sql)~test TESTS=sql~~src/sql/ora.c~	if (o->broke) return 0;~	if (0) return 0;
 sql: Oracle: no DBMS_OUTPUT (test_sql)~test TESTS=sql~~src/sql/ora.c~return on && o->plsql ? ours~return 0 && o->plsql ? ours
 sql: Oracle: no compilation errors (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && o->src)~if (0 && warned && o->src)
-sql: Oracle: an error's place in the run's bytes (test_sql)~test TESTS=sql~~src/sql/ora.c~p += uni_len((unsigned char *)o->sql.s, o->sql.n, p)) c++~p++) c++
+sql: Oracle: an error's place in the run's bytes (test_sql)~test TESTS=sql~~src/sql/net.c~p += uni_len((const unsigned char *)s, n, p)) c++~p += (uni_len((const unsigned char *)s, n, p), 1)) c++
 sql: Oracle: a transaction not seen (test_sql)~test TESTS=sql~~src/sql/ora.h~(o->status & 2) != 0~(o->status & 4) != 0
 sql: Oracle: SYS not as SYSDBA (test_sql)~test TESTS=sql~~src/sql/ora.c~(strcasecmp(o->user, "sys") ? 0 : 0x20)~0
 sql: Oracle: a query with an XMLTYPE not asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~c->type == T_JSON || c->type == T_OBJECT ||~c->type == T_JSON ||
 sql: Oracle: the password kept past the login (test_sql)~test TESTS=sql~~src/sql/ora.c~OPENSSL_cleanse(o->pass, sizeof o->pass), ~
 sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~if (on && !failed && more > 1) return fetch(o); break;
 sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
-sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora;~int pg = s->spec.pg;
+sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora ||~int pg = s->spec.pg ||
 sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mod", a[1][0])~strchr("md", a[1][0])
 sql: Oracle: a refused login does not name its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strstr(m, "ORA-01017")~
 sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ORDER BY 1, 2, column_id~ORDER BY 1, 2, 3
@@ -651,11 +651,11 @@ sql: Oracle: a request's second packet not sent (test_sql)~test TESTS=sql~~src/s
 sql: Oracle: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
 sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = past~if (0) i = past
 sql: Oracle: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
-sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && place~(at > 0 && place
+sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && net_at~(at > 0 && net_at
 sql: Oracle: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad = call(o, &b, 17, 105) || net_put(&b, 1, 1) || num(&b, 1) || num(&b, o->cursor), ~if (!def) 
 sql: Oracle: no output after CALL (test_sql)~test TESTS=sql~~src/sql/ora.c~"BEGIN", "DECLARE", "CALL", NULL~"BEGIN", "DECLARE", NULL
 sql: Db2 for i's row size not bounded, so the check wraps (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~!size || size > b.n ||~!size ||
-sql: an empty Db2 for i statement ends the batch (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);~
+sql: an empty Db2 for i statement ends the batch (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1, 1);~
 sql: Db2 for i's bytes that are no UTF-8 reach the layout as marks (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (net_cp(o, uni_cp(s, n, i), raw)) return -1;~if (str_add(o, (const char *)s + i, uni_len(s, n, i))) return -1;
 sql: a negative Db2 for i DECIMAL without its sign (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (neg && !zero && str_add(o, "-", 1)) return -1;~if (neg && zero && str_add(o, "-", 1)) return -1;
 sql: a Db2 for i DOUBLE keeps its trailing zeros (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~	while (z[-1] == '0') z--;~
@@ -750,3 +750,18 @@ sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~
 sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
+sql: Db2 for i's split: a routine whose body is an IF or a loop (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~head = ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER");~
+sql: Db2 for i's split: a labelled block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = named;~start = named && 0;
+sql: Db2 for i's split: a column BEGIN as a block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~in = was || (head~in = 1 || (head
+sql: Db2 for i's split: a column END as a block's end (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~depth && (was || ~depth && (1 || 
+sql: Db2 for i's split: UNTIL's END REPEAT (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(was || sql_word(s, n, k, "REPEAT"))~was
+sql: Db2 for i's split: a routine whose body is a CASE (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (depth || head) depth += cases;~;
+sql: Db2 for i's split: a handler's own block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ || (depth && sql_word(s, n, i, "HANDLER"))~
+sql: Db2 for i's split: the function REPEAT as a loop (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ && k < n && s[k] != '('~
+sql: Db2 for i's split: a loop's DO (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(head && sql_word(s, n, i, "DO"))~0
+sql: Db2 for i's split: a column BEGIN in a routine's one statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(part(s[prev]) || strchr(")'\":", s[prev]))~1
+sql: Db2 for i's split: a name BEGIN after WHERE (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"SELECT", "WHERE", "AND"~"SELECT", "AND"
+sql: Db2 for i's split: THEN and ELSE start no statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = ANY(i, "THEN", "ELSE", "ATOMIC");~start = ANY(i, "ATOMIC");
+sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
+sql: a (SELECT ..) UNION .. run for no rows on Db2 for i (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~*s == '(' || ANY~ANY
+sql: F5 before the status line leaves a file checked as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before~	/* asked before

@@ -604,7 +604,7 @@ static long after(const char *t, size_t n, const char *w)
 }
 
 /* Enter on an error's "Msg .., Line n" or the line under it, or on
-   Postgres's or Oracle's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
+   Postgres's, Oracle's or Db2's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
    names, counted from the batch the message came in (SSMS's double-click
    on an error); the query's window, else the previous one (else this one)
    shows it.  1 taken, 0 not such a line. */
@@ -615,7 +615,7 @@ static int at(Sess *s)
 	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
 	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
 	if (!t) return 0;
-	int pg = s->spec.pg || s->spec.ora;
+	int pg = s->spec.pg || s->spec.ora || s->spec.db2;
 	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	size_t commas = 0;
@@ -1186,7 +1186,10 @@ static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : c->ora ? 'o
 static int idle(Sess *s, const Buf *b)
 {
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
-	return !s->spec.name[0] && lookup("", b->full, &s->spec, NULL) ? -1 : 0;
+	if (s->spec.name[0]) return 0;
+	if (lookup("", b->full, &s->spec, NULL)) return -1;
+	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before the status line did: checked in its dialect */
+	return 0;
 }
 
 /* s's run of s->text in the batches s->q, into its results */
@@ -1508,7 +1511,7 @@ static void opendef(Sess *s)
 {
 	Str *o = &s->raw, w = { 0 };
 	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL, *x = NULL;
-	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
+	if (v) { z = (z = strstr(v, " (at character ")) ? z : memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
 	o->n = net_plain(o->s, o->n);
 	for (char *p = o->s, *n; (!v || s->spec.db2) && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)   /* Db2 for i's a row a line: joined */
 		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) {

@@ -529,14 +529,6 @@ static int row(Ora *o, Rd *r, int dry)
 	return 0;
 }
 
-/* byte i of the run's text as an error's place, its 1-based character */
-static int place(Ora *o, size_t i)
-{
-	long c = 1;
-	for (size_t p = 0; p < i && p < o->sql.n; p += uni_len((unsigned char *)o->sql.s, o->sql.n, p)) c++;
-	return str_addf(&o->out, " (at character %ld)", c);
-}
-
 /* the row read: the grid's; or ours: lines printed, a compilation error at
    its line and column of the source, which starts at the CREATE's kind */
 static int keep(Ora *o)
@@ -549,7 +541,7 @@ static int keep(Ora *o)
 		char *e;
 		long l = strtol(o->row.s, &e, 10), c = strtol(e, NULL, 10);
 		for (long k = 1; k < l && p < o->stop; p++) k += o->sql.s[p] == '\n';
-		bad = str_add(t, NET_ERR, 1) || str_add(t, o->row.s + o->end[0], o->row.n - o->end[0]) || (l > 0 && c > 0 && place(o, p + (size_t)c - 1)) || str_add(t, NET_ERR "\n", 2);
+		bad = str_add(t, NET_ERR, 1) || str_add(t, o->row.s + o->end[0], o->row.n - o->end[0]) || (l > 0 && c > 0 && net_at(t, o->sql.s, p + (size_t)c - 1, o->sql.n)) || str_add(t, NET_ERR "\n", 2);
 	} else if (!o->quiet) {
 		for (int i = 0; i < o->ncol && !bad; i++) {
 			size_t a = i ? o->end[i - 1] : 0;
@@ -576,27 +568,22 @@ static int kind(const char *s, size_t n, size_t i)   /* the one at i, NKIND none
 	while (k < NKIND && !sql_word(s, n, i, kinds[k])) k++;
 	return k;
 }
-static int any(const char *s, size_t n, size_t i, const char *const *w)   /* one of w at i */
-{
-	while (*w && !sql_word(s, n, i, *w)) w++;
-	return *w != NULL;
-}
 static size_t past(const char *s, size_t n, size_t i)   /* the word after the one at i */
 {
 	while (i < n && (isalnum((unsigned char)s[i]) || s[i] == '_')) i++;
-	return sql_skip(s, n, i);
+	return sql_skip(s, n, i, 0);
 }
 
 /* the next statement of o->sql: [*a, o->stop), o->next after it; 0 when none is left */
 static int split(Ora *o, size_t *a)
 {
 	const char *s = o->sql.s;
-	size_t n = o->sql.n, i = sql_skip(s, n, o->next), w;
-	while (i < n && (s[i] == ';' || s[i] == '/')) i = sql_skip(s, n, i + 1);   /* a / after a ; runs nothing again */
+	size_t n = o->sql.n, i = sql_skip(s, n, o->next, 0), w;
+	while (i < n && (s[i] == ';' || s[i] == '/')) i = sql_skip(s, n, i + 1, 0);   /* a / after a ; runs nothing again */
 	*a = i, o->src = 0, w = past(s, n, i);
-	int block = any(s, n, i, (const char *const[]){ "BEGIN", "DECLARE", NULL }) || (sql_word(s, n, i, "WITH") && kind(s, n, w) < 2);
+	int block = sql_any(s, n, i, (const char *const[]){ "BEGIN", "DECLARE", NULL }) || (sql_word(s, n, i, "WITH") && kind(s, n, w) < 2);
 	if (sql_word(s, n, i, "CREATE")) {
-		while (any(s, n, w, (const char *const[]){ "OR", "REPLACE", "EDITIONABLE", "NONEDITIONABLE", NULL })) w = past(s, n, w);
+		while (sql_any(s, n, w, (const char *const[]){ "OR", "REPLACE", "EDITIONABLE", "NONEDITIONABLE", NULL })) w = past(s, n, w);
 		if (kind(s, n, w) < NKIND) block = 1, o->src = w;
 	}
 	for (; i < n; i++) {
@@ -614,7 +601,7 @@ static int split(Ora *o, size_t *a)
 			for (m = i + 1; m < n && strchr(" \t\r", s[m]); m++) {}
 			while (l && strchr(" \t", s[l - 1])) l--;
 			if (c == '/' && (!l || s[l - 1] == '\n') && (m == n || s[m] == '\n')) break;
-			if ((m = sql_skip(s, n, i)) > i) i = m - 1;
+			if ((m = sql_skip(s, n, i, 0)) > i) i = m - 1;
 		}
 	}
 	size_t e = i < n ? i : n;
@@ -631,9 +618,9 @@ static int next(Ora *o)
 	if (o->state == ORA_CANCEL || !split(o, &o->from)) { o->state = ORA_READY, o->quiet = 0; return 0; }
 	const char *s = o->sql.s + o->from;
 	size_t n = o->stop - o->from;
-	o->query = *s == '(' || any(s, n, 0, (const char *const[]){ "SELECT", "WITH", NULL });
-	o->plsql = any(s, n, 0, (const char *const[]){ "BEGIN", "DECLARE", "CALL", NULL });
-	o->dml = any(s, n, 0, (const char *const[]){ "INSERT", "UPDATE", "DELETE", "MERGE", NULL });
+	o->query = *s == '(' || sql_any(s, n, 0, (const char *const[]){ "SELECT", "WITH", NULL });
+	o->plsql = sql_any(s, n, 0, (const char *const[]){ "BEGIN", "DECLARE", "CALL", NULL });
+	o->dml = sql_any(s, n, 0, (const char *const[]){ "INSERT", "UPDATE", "DELETE", "MERGE", NULL });
 	return execute(o, o->query ? S_DESCRIBE : S_EXEC, s, n);
 }
 
@@ -687,7 +674,7 @@ static int errors(Ora *o)
 		|| str_addf(&q, "SELECT line || ' ' || position, text FROM all_errors WHERE type = '%s%s' AND name = '%s' AND owner = %s%s%s AND attribute = 'ERROR' ORDER BY sequence",
 			kinds[kind(s, n, o->src)], body ? " BODY" : "", p[np].s, np ? "'" : "", np ? p[0].s : "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')", np ? "'" : "");
 	if (sql_word(s, n, o->src, "TRIGGER")) {   /* its lines count from its body */
-		for (size_t w; i < n && !any(s, n, i, (const char *const[]){ "DECLARE", "BEGIN", "COMPOUND", NULL }); i = w > i ? w : i + 1) w = past(s, n, i);
+		for (size_t w; i < n && !sql_any(s, n, i, (const char *const[]){ "DECLARE", "BEGIN", "COMPOUND", NULL }); i = w > i ? w : i + 1) w = past(s, n, i);
 		o->src = i;
 	}
 	int r = bad ? -1 : ours(o, ERRORS, q.s);
@@ -749,7 +736,7 @@ static int error(Ora *o, Rd *r, Str *t)
 	if (o->failed && o->state < ORA_READY) snprintf(o->net.err, sizeof o->net.err, "%s", t->s);
 	if (!o->failed || o->state < ORA_READY || o->quiet || o->own) return 0;
 	size_t l = strcspn(t->s, "\n");   /* its place on its first line */
-	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (uint8_t *)t->s, l, 1) || (at > 0 && o->odd < 2 && place(o, o->from + (size_t)at))
+	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (uint8_t *)t->s, l, 1) || (at > 0 && o->odd < 2 && net_at(&o->out, o->sql.s, o->from + (size_t)at, o->sql.n))
 		|| utf8(&o->out, (uint8_t *)t->s + l, t->n - l, 1) || str_add(&o->out, NET_ERR "\n", 2);
 }
 
