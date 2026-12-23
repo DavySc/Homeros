@@ -1,7 +1,7 @@
 /* src/main.c when the editor cannot go on: poll or a resize's memory fails,
    and it must exit as on a hang-up (tests/hup.py), each buffer's unsaved
-   text kept in its journal, not as after :qa, which removes them; and
-   while it runs, every buffer's journal is made durable, not only the
+   text kept in its journal, not as after :qa, which removes them; a
+   start with no terminal keeps the one it recovered; and while it runs, every buffer's journal is made durable, not only the
    current one's (DESIGN.md: fsync at most once a second). */
 #include <string.h>
 #include <sys/wait.h>
@@ -52,6 +52,7 @@ static int t_input(int *out, int *win, int n)
 	return 1;
 }
 static int zero(void) { return 0; }
+static int fails(void) { return -1; }
 static void none(void) {}
 static int t_win(int id) { (void)id; return 0; }
 static void t_winv(int id) { (void)id; }
@@ -63,7 +64,7 @@ static int t_set(const char *s, size_t n) { (void)s; (void)n; return -1; }
 static long t_get(char *s, size_t n) { (void)s; (void)n; return -1; }
 static void t_cell(int id, int *w, int *h) { (void)id; *w = *h = 0; }
 static void t_title(int id, const char *s) { (void)id; (void)s; }
-static const Backend t_backend = { zero, none, t_win, t_winv, t_winv, t_fds, t_input, t_size, t_ready, t_present, none, t_set, t_get, t_cell, t_title };
+static Backend t_backend = { zero, none, t_win, t_winv, t_winv, t_fds, t_input, t_size, t_ready, t_present, none, t_set, t_get, t_cell, t_title };
 
 int main(void)
 {
@@ -84,6 +85,12 @@ int main(void)
 		}
 		int st;
 		CHECK(waitpid(p, &st, 0) == p && !st);
+		if (!(p = fork())) {   /* a start that finds no terminal: the journal it recovered stays */
+			t_backend.open = fails;
+			b = &t_backend;
+			_exit(homeros_main(2, (char *[]){ "homeros", a, NULL }) != 1);
+		}
+		CHECK(waitpid(p, &st, 0) == p && !st);
 		for (int i = 0; i < 2; i++) {
 			Editor r;
 			CHECK(!core_open(&r, i ? bb : a));
@@ -92,6 +99,6 @@ int main(void)
 			core_free(&r);   /* its journal goes, for the next round */
 		}
 	}
-	puts("test_exit_main: two edited buffers, both journals synced within a second; poll failing, or a resize without memory: exit 1, both texts recovered at the next open");
+	puts("test_exit_main: two edited buffers, both journals synced within a second; poll failing, or a resize without memory: exit 1, both texts recovered at the next open, after a start with no terminal between");
 	return 0;
 }

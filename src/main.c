@@ -197,7 +197,7 @@ int main(int argc, char **argv)
 	if (!tty && remote_open(file)) return 0;   /* the editor already open took it */
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
-	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); core_free(&e); return 1; }
+	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* no core_free: it removes the journal core_open recovered */
 	e.clip_set = b->clip_set;
 	e.clip_get = b->clip_get;
 	e.tabline = b == &backend_tty;
