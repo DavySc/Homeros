@@ -1,0 +1,6 @@
+review 299: the writer's blocks not a multiple of 32~test TESTS=file_journal~~src/file/journal.c~	char b[1 << 16];~	char b[(1 << 16) - 8];
+review 299: the last block summed past its end~test TESTS=file_journal~~src/file/journal.c~		memcpy(w, p + i, n - i < 32 ? n - i : 32);~		memcpy(w, p + i, 32);
+review 299: another multiplier in the round (a format change nobody announced)~test TESTS=file_journal~~src/file/journal.c~			uint64_t x = h[l] + w[l] * 0xC2B2AE3D27D4EB4FULL;~			uint64_t x = h[l] + w[l] * 0xC2B2AE3D27D4EB4DULL;
+review 299: the round without its rotation~test TESTS=file_journal~~src/file/journal.c~			h[l] = (x << 31 | x >> 33) * 0x9E3779B185EBCA87ULL;~			h[l] = x * 0x9E3779B185EBCA87ULL;
+review 299: any version byte read as an older build's~test TESTS=file_journal~~src/file/journal.c~	int old = m[7] == 1;~	int old = m[7] != 2;
+review 299: an older build's journal appended to as ours~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)end)) {}   /* drop a torn tail before appending */~	if (ftruncate(j->fd, (off_t)end)) {}¶	if (*t) { if (pwrite(j->fd, MAGIC, 8, 0)) {} }
