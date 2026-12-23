@@ -1534,10 +1534,10 @@ static void opendef(Sess *s)
 	}
 	Text *t = text_new(v, k);
 	TsqlRd r = { .t = t };
-	size_t e = 0, g = 0, p = 0, f = 0;
-	int k1 = 0, k2 = 0;
-	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
-	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+	size_t e = 0, p = 0;
+	int k1 = 0;
+	if (t) p = token(&r, 0, &e, &k1);
+	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6);   /* SQL Server keeps OR ALTER as blanks */
 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
 	   view's or BEGIN ATOMIC body names its tables as the query's session saw
 	   them); set_config takes any path back, SET none that is empty */
