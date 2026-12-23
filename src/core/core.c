@@ -303,6 +303,7 @@ static void undo_drop(Buf *b)
 
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
+	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);   /* a script the SQL explorer writes is coloured */
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
 	/* the buffer is as written (the file manager's, which edits it) */
@@ -677,6 +678,9 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	else if (core_modified(b))
 		core_msg(e, "\"%s\" recovered from the crash journal%s", path,
 		         b->changed ? "; the file changed since (:w! overwrites it)" : "");
+	/* vim.lsp.start()'s error, after the file's (FileType comes after
+	   BufRead), on the one line we have; the journal's say more */
+	else if (lsp_failed) core_msg(e, "%s", lsp_failed);
 	/* readfile()'s message */
 	else if (!id.exists) core_msg(e, "\"%s\" [New]", path);
 	else core_msg(e, "\"%s\"%s%s %zuL, %zuB", path, noeol && n ? " [noeol]" : "", ff(b, noeol && n), n ? buf_lines(b) : 0, bytes);

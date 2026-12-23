@@ -181,6 +181,10 @@ jobs:
       # the pseudo-console (ConPTY), which Wine cannot resize (the terminal's)
       - run: bash src/loop/check.sh
         shell: bash
+      # the terminal mode's console: keys as VT sequences, which Wine does
+      # not make, and a resize
+      - run: bash src/tty/check.sh
+        shell: bash
       # the LSP client against its fake servers (built by winexe)
       - run: . tools/winpass.sh && pass 600 build/win/test_lsp.exe
         shell: bash

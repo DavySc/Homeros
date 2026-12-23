@@ -1838,6 +1838,14 @@ static int folder(const char *path, Spec *c)
 	return r;
 }
 
+/* buffer nr checked as T-SQL when it opened: again in its dialect, not
+   while the status line, drawn after the text, asks for its connection */
+static void recheck(void *nr)
+{
+	Buf *b = core_buf_find(E, (int)(intptr_t)nr);
+	if (b) lsp_restart(b->lsp);
+}
+
 /* b's session with its connection, or NULL; the folder's looked up once */
 static Sess *conn(const Buf *b)
 {
@@ -1847,7 +1855,7 @@ static Sess *conn(const Buf *b)
 		if (!folder(b->full, &c)) s->spec = c;
 		else s->spec.ora = c.ora;   /* no password yet: its dialect all the same, or :w formats it as T-SQL */
 		s->looked = 1;
-		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
+		if (kind(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
 	}
 	return s && s->spec.name[0] ? s : NULL;
 }

@@ -74,6 +74,9 @@ static void fail(const char *what, const char *arg)
 	exit(1);
 }
 
+static const char *want;   /* a see's text, looked for at every frame's end */
+static int seen;
+
 /* reads what the editor writes within ms: 1 something, 0 nothing, -1 the
    editor closed the terminal (it ended) */
 static int pump(int ms)
@@ -83,7 +86,15 @@ static int pump(int ms)
 	if (fd < 0) return -1;
 	if (poll(&p, 1, ms) <= 0) return 0;
 	ssize_t n = read(fd, b, sizeof b);
-	if (n > 0) return vt_feed(&t, b, (size_t)n), 1;
+	if (n > 0) {
+		/* one read can hold several frames: a see's text counts if any showed it */
+		for (ssize_t i = 0; i < n; i++) {
+			int was = t.sync;
+			vt_feed(&t, b + i, 1);
+			seen |= want && was && !t.sync && strstr(screen(), want);
+		}
+		return 1;
+	}
 	if (n < 0 && errno == EINTR) return 0;
 	return close(fd), fd = -1;   /* EIO */
 }
@@ -159,8 +170,9 @@ int main(int argc, char **argv)
 		else if (!strncmp(line, "start", 5)) start(bin, a);
 		else if (!strncmp(line, "keys ", 5)) type(a);
 		else if (!strncmp(line, "see ", 4)) {
-			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), a) && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
+			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
 			if (t.bad) fail("see", a);
+			want = NULL, seen = 0;
 		}
 		else if (!strncmp(line, "not ", 4)) {
 			while (pump(200) > 0 && !t.bad) continue;

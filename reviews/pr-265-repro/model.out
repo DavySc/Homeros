@@ -1,0 +1,8 @@
+1865 abbreviations, 1300 symbols
+Homeros shows one symbol where both references show more: 35 symbols
+order of the abbreviations differs from lean.nvim: 66; from VS Code: 181; whole message equals VS Code: 1099
+  \n | Type \n using \n | ['Type \\n with: \\n', 'Type \\ with: \\\\ \\setminus']
+  ⁻¹ | Type ⁻¹ using \- or \-1 or \sy or \inv or \^-1 | ['Type ⁻¹ with: \\- \\-1 \\sy \\^-1 \\inv', 'Type ⁻ with: \\^-']
+  ⋂₀ | Type ⋂₀ using \I0 or \sInter | ['Type ⋂₀ with: \\I0 \\sInter', 'Type ⋂ with: \\I \\Inter \\bInter \\bigcap']
+  Type → using \r or \-> or \to or \r- or \imp or \rightarrow | nvim ['Type → with: \\r \\-> \\r- \\to \\imp \\rightarrow'] | vscode ['Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow']
+  Type ⋂₀ using \I0 or \sInter | nvim ['Type ⋂₀ with: \\I0 \\sInter', 'Type ⋂ with: \\I \\Inter \\bInter \\bigcap'] | vscode ['Type ⋂ using \\I or \\Inter or \\bInter or \\bigcap', 'Type ⋂₀ using \\I0 or \\sInter']

@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "loop.h"
 #include "lsp.h"
 #include "sql.h"
 #include "sqlfmt.h"
@@ -74,7 +75,9 @@ int main(void)
 		sql_status(&e, e.buf);
 		CHECK(sql_dialect(e.buf->text) == want[i]);
 	}
-	/* each in its own, at once (the open's check was T-SQL's) */
+	/* each in its own on the loop's next pass, not in the draw that asked
+	   (the open's check was T-SQL's) */
+	loop_once(0);
 	found(nr[0], 0, 0), found(nr[1], 0, 0), found(nr[2], 1, 1);
 	CHECK(kept(nr[0]) == 0 && kept(nr[1]) == 0 && kept(nr[2]) == 1);
 	for (int i = 0; i < 2; i++) CHECK(!core_buf_goto(&e, nr[i]) && !core_edit(&e, 0, text_len(e.buf->text), P, sizeof P - 1));
@@ -121,6 +124,7 @@ int main(void)
 	/* Oracle's: Bombus has no dialect for it, so its text is not judged or changed */
 	put("o/a.sql", Q);
 	CHECK(!core_edit_file(&e, "o/a.sql", 0) && (sql_status(&e, e.buf), sql_dialect(e.buf->text) == 'o') && kept(e.buf->nr) == 0);
+	loop_once(0);
 	found(e.buf->nr, 0, 0);
 	CHECK((a = 0, z = text_len(e.buf->text), sqlfmt(e.buf->text, &a, &z, &r, &n)) == 0 && a == z && !n);
 	/* :e! makes a new text: the dialect stays, with no status line between */
