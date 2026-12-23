@@ -267,7 +267,7 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		   (;5) with F10 and Control+Shift (;6) with F10 and F9 */
 		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "20;6~" };
 		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9 };
-		for (int i = 0; i < 10; i++)
+		for (int i = 0; i < (int)(sizeof fs / sizeof *fs); i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
 		return j + 1;
 	}
