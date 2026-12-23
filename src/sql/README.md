@@ -161,12 +161,12 @@ ends the connection. Its batch is cut on `;` outside strings, comments
 request (Davy, 2026-12-23: "dbeaver and vscode showed quirky behaviour in
 multistatement files and we don't want that"). An IF outside BEGIN … END goes
 out whole, for the server to refuse: cut at its first `;`, its second
-statement would run whatever the test says. **Measured**: the 21 statements
+statement would run whatever the test says. **Measured**: the 25 statements
 of `tests/db2split.sql`, which Db2 for Linux 11.5 takes one by one, and
-5,000 random scripts of nested blocks. A column named BEGIN or IF in a
-routine's one-statement body can still hide the `;` after it: the rest of
-the file is then one statement, which the server refuses, so nothing of it
-runs. The statements after an error run too (Davy, 2026-12-23); an error
+480,000 random ones of the review of PR 309's generator (blocks in blocks,
+columns and aliases named BEGIN, IF, DO). A net under it: no statement
+starts with END, ELSE, ELSEIF, UNTIL or WHEN, so when a piece does (a block
+cut in two, or a stray END) nothing of the script runs. The statements after an error run too (Davy, 2026-12-23); an error
 ends in its statement's `(at character n)`, where Enter goes. The result
 sets of a CALL are not shown yet. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every

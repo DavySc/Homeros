@@ -35,4 +35,7 @@ int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls);
 int sql_word(const char *s, size_t n, size_t i, const char *w);
 int sql_any(const char *s, size_t n, size_t i, const char *const *w);
 size_t sql_skip(const char *s, size_t n, size_t i, int nest);
+/* a word's byte, any of a letter beyond ASCII's; what comes after the word at i */
+int sql_part(char c);
+size_t sql_past(const char *s, size_t n, size_t i, int nest);
 #endif

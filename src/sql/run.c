@@ -156,10 +156,12 @@ int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls)
 	return bad ? -1 : 0;
 }
 
+int sql_part(char c) { return isalnum((unsigned char)c) || (c & 0x80) || (c && strchr("_$#@", c)); }
+
 int sql_word(const char *s, size_t n, size_t i, const char *w)
 {
 	size_t k = strlen(w);
-	return i + k <= n && !strncasecmp(s + i, w, k) && (i + k == n || !(isalnum((unsigned char)s[i + k]) || strchr("_$#@", s[i + k])));
+	return i + k <= n && !strncasecmp(s + i, w, k) && (i + k == n || !sql_part(s[i + k]));
 }
 
 int sql_any(const char *s, size_t n, size_t i, const char *const *w)
@@ -180,4 +182,10 @@ size_t sql_skip(const char *s, size_t n, size_t i, int nest)
 				else if (nest && i + 1 < n && s[i] == '/' && s[i + 1] == '*') in++, i++;
 		} else return i;
 	}
+}
+
+size_t sql_past(const char *s, size_t n, size_t i, int nest)
+{
+	while (i < n && sql_part(s[i])) i++;
+	return sql_skip(s, n, i, nest);
 }

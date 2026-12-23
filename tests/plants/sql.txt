@@ -649,7 +649,7 @@ sql: Oracle: a package body's errors asked as the package's (test_sql)~test TEST
 sql: Oracle: rows affected after a failed statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(o->dml && !failed && str_addf~(o->dml && str_addf
 sql: Oracle: a request's second packet not sent (test_sql)~test TESTS=sql~~src/sql/ora.c~} while (!bad && at < b->n);~} while (0);
 sql: Oracle: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
-sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = past~if (0) i = past
+sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = sql_past~if (0) i = sql_past
 sql: Oracle: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
 sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && net_at~(at > 0 && net_at
 sql: Oracle: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad = call(o, &b, 17, 105) || net_put(&b, 1, 1) || num(&b, 1) || num(&b, o->cursor), ~if (!def) 
@@ -750,18 +750,22 @@ sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~
 sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
-sql: Db2 for i's split: a routine whose body is an IF or a loop (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~head = ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER");~
-sql: Db2 for i's split: a labelled block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = named;~start = named && 0;
-sql: Db2 for i's split: a column BEGIN as a block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~in = was || (head~in = 1 || (head
-sql: Db2 for i's split: a column END as a block's end (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~depth && (was || ~depth && (1 || 
-sql: Db2 for i's split: UNTIL's END REPEAT (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(was || sql_word(s, n, k, "REPEAT"))~was
-sql: Db2 for i's split: a routine whose body is a CASE (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (depth || head) depth += cases;~;
-sql: Db2 for i's split: a handler's own block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ || (depth && sql_word(s, n, i, "HANDLER"))~
-sql: Db2 for i's split: the function REPEAT as a loop (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ && k < n && s[k] != '('~
-sql: Db2 for i's split: a loop's DO (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(head && sql_word(s, n, i, "DO"))~0
-sql: Db2 for i's split: a column BEGIN in a routine's one statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(part(s[prev]) || strchr(")'\":", s[prev]))~1
-sql: Db2 for i's split: a name BEGIN after WHERE (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"SELECT", "WHERE", "AND"~"SELECT", "AND"
-sql: Db2 for i's split: THEN and ELSE start no statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = ANY(i, "THEN", "ELSE", "ATOMIC");~start = ANY(i, "ATOMIC");
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
 sql: a (SELECT ..) UNION .. run for no rows on Db2 for i (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~*s == '(' || ANY~ANY
 sql: F5 before the status line leaves a file checked as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before~	/* asked before
+sql: Db2 for i's split: a routine's body is no statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~head = HEAD, prev = i, i = j;~i = j;
+sql: Db2 for i's split: a labelled block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = named;~start = named && 0;
+sql: Db2 for i's split: a column BEGIN as a block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~in = was || (head == HEAD~in = 1 || (head == HEAD
+sql: Db2 for i's split: a column END as a block's end (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~depth && (was || ~depth && (1 || 
+sql: Db2 for i's split: UNTIL's END REPEAT (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(was || sql_word(s, n, k, "REPEAT"))~was
+sql: Db2 for i's split: a handler's own block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_word(s, n, i, "HANDLER")) head = HEAD;~sql_word(s, n, i, "HANDLER")) head = NONE;
+sql: Db2 for i's split: a loop's DO (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_word(s, n, i, "DO"))~sql_word(s, n, i, "DO") && 0)
+sql: Db2 for i's split: a plain statement's words open blocks in a routine (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~ "UPDATE", "VALUES")) head = NONE;~ "UPDATE", "VALUES")) head = HEAD;
+sql: Db2 for i's split: a trigger's INSERT as its statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!ANY(prev, "AFTER", "BEFORE", "OR") && ~
+sql: Db2 for i's split: a trigger's columns as its statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!ANY(prev, "OF", "ON", "AS")~1
+sql: Db2 for i's split: a routine whose body is a FOR (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(was || (sql_word(s, n, sql_past(s, n, k, 1), "AS")))~was
+sql: Db2 for i's split: THEN and ELSE start no statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"THEN", "ELSE", "ATOMIC", "DO"~"ATOMIC", "DO"
+sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~depth && !cases && !par && ANY~depth && !par && ANY
+sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
+sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
+sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"

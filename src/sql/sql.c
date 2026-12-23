@@ -956,11 +956,20 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
+static void next(Sess *s);
+static void none(void *ctx)
+{
+	Sess *s = ctx;
+	put(s, db_out(&s->db)->s, db_out(&s->db)->n), db_out(&s->db)->n = 0;
+	next(s);
+}
+
 static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
 {
 	if (s->fd >= 0) loop_unwatch(s->fd);
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
+	loop_timer(none, s, -1);
 	s->fd = s->kill = -1;
 	s->i = s->cancel = 0;
 }
@@ -974,6 +983,7 @@ static void send(Sess *s, const char *q)
 {
 	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); drop(s); return; }
 	loop_write(s->fd, db_pending(&s->db));
+	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);   /* nothing sent (only comments; Db2's refusal), so no answer will wake us */
 }
 
 /* SSMS's plans: SET SHOWPLAN_XML (nothing runs) or STATISTICS XML ON in a

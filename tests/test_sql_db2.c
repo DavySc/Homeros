@@ -71,13 +71,17 @@ int main(void)
 		"IF 1 = 0 THEN DELETE FROM A; DELETE FROM B; END IF@ SELECT 1 FROM T@", "WHILE A > 0 DO DELETE FROM A; DELETE FROM B; END WHILE@DELETE FROM C",
 		"FOR V AS SELECT A FROM T DO DELETE FROM A; DELETE FROM B; END FOR@", "CASE A WHEN 1 THEN DELETE FROM A; ELSE DELETE FROM B; END CASE@DELETE FROM C@",
 		"L1: LOOP DELETE FROM A; LEAVE L1; END LOOP L1@DELETE FROM C@", "\"L 1\" : /* a */ BEGIN NOT ATOMIC END@DELETE FROM C@",
-		"SELECT BEGIN FROM T@ DELETE FROM U@", "VALUES 1@ -- the end; of it\n", "BEGIN IF A = 1 THEN DELETE FROM A; END; DELETE FROM B; ",
+		"BEGIN WHILE X <> ARR[I] DO SET I = 1; END WHILE; DELETE FROM A; END@", "BEGIN WHILE X < 1. DO SET I = 1; END WHILE; DELETE FROM A; END@",
+		"BEGIN IF O. CASE = 1 THEN BEGIN DELETE FROM A; END; END IF; DELETE FROM B; END@", "BEGIN SET X = CASE WHEN A = 1 THEN BEGIN ELSE IF END; END@ DELETE FROM B@", "SELECT BEGIN FROM T@ DELETE FROM U@", "VALUES 1@ -- the end; of it\n", "BEGIN IF A = 1 THEN DELETE FROM A; END; DELETE FROM B; ",
 	};
 	for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
-		char t[128];
+		char t[160];
 		for (p = strcpy(t, one[i]); (p = strchr(p, '@')); ) *p = ';';
 		CHECK(!strcmp(cuts(&d, t), one[i]));
 	}
+	/* no statement starts with an END: a cut that leaves one, or a stray one, runs nothing at all */
+	d.out.n = 0;
+	CHECK(!db2_query(&d, "DELETE FROM A;\nBEGIN END; END IF; DELETE FROM B") && d.state == DB2_READY && !strcmp(d.out.s, NET_ERR "Nothing was run: no BEGIN, IF, CASE or loop is open here for this END (at character 27)" NET_ERR "\n"));
 	/* a SELECT in parentheses is prepared for its rows, not executed */
 	CHECK(!db2_query(&d, "(SELECT 1 FROM T) UNION (SELECT 2 FROM T)") && d.m.step == 4 && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
 	/* a CHAR(5) in CCSID 1208 that is no UTF-8: no byte of it is a mark (net.h) */

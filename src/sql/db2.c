@@ -473,9 +473,6 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 
 /* ---- statements */
 
-/* a word's byte, any of a letter beyond ASCII's */
-static int part(char c) { return isalnum((unsigned char)c) || (c & 0x80) || (c && strchr("_$#@", c)); }
-
 #define ANY(i, ...) sql_any(s, n, i, (const char *const[]){ __VA_ARGS__, NULL })
 
 /* the next statement of d->sql: [*a, *e), and d->next after it; 0 when
@@ -484,46 +481,50 @@ static int part(char c) { return isalnum((unsigned char)c) || (c & 0x80) || (c &
    END: an IF outside BEGIN ... END goes out whole, for the server to
    refuse, or the statements after its first would run whatever its test.
    Those words are names too (SELECT BEGIN FROM T), so they open where a
-   statement starts only, or (head) in a routine's header, a handler's
-   declaration or a loop's, whose statement starts after any word that
-   takes no name after it. */
+   statement starts only: first, after ; THEN ELSE and what opens, and in a
+   routine's header or a handler's declaration (HEAD), whose one statement
+   starts anywhere outside parentheses, up to a word that starts a plain
+   one.  A loop's header (LOOP) ends at its DO. */
 static int split(Db2 *d, size_t *a, size_t *e)
 {
+	enum { NONE, HEAD, LOOP };
 	const char *s = d->sql.s;
-	size_t n = d->sql.n, i = sql_skip(s, n, d->next, 1), j, prev;
-	int depth = 0, cases = 0, start = 1, head = 0, label = 0;
+	size_t n = d->sql.n, i = sql_skip(s, n, d->next, 1), j, k, prev;
+	int depth = 0, cases = 0, par = 0, start = 1, head = NONE, label = 0;
 	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1, 1);   /* an empty statement ends nothing */
-	*a = i;
+	*a = prev = i;
 	if (ANY(i, "CREATE", "ALTER")) {
-		for (j = i; j < n && (j == i || ANY(j, "OR", "REPLACE")); j = sql_skip(s, n, j, 1)) while (j < n && part(s[j])) j++;
-		head = ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER");
+		for (j = sql_past(s, n, i, 1); ANY(j, "OR", "REPLACE"); ) j = sql_past(s, n, j, 1);
+		if (ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER")) head = HEAD, prev = i, i = j;
 	}
-	for (prev = i; i < n; prev = i, i = sql_skip(s, n, j, 1)) {
-		int was = start, named = label, in = was || (head && (part(s[prev]) || strchr(")'\":", s[prev])) && !ANY(prev, "SELECT", "WHERE", "AND", "OR", "NOT", "BY", "ON", "SET"));
+	for (; i < n; prev = i, i = k) {
 		char c = s[i];
+		int was = start, named = label, in = was || (head == HEAD && !par && (sql_part(s[prev]) || strchr(")'\":", s[prev])) && !ANY(prev, "OF", "ON", "AS"));
 		j = i + 1, start = label = 0;
 		if (c == '\'' || c == '"') {
 			while (j < n && !(s[j] == c && !(j + 1 < n && s[j + 1] == c))) j += s[j] == c ? 2 : 1;
 			j++, label = was;
-		} else if (c == ':') start = named;
+		} else while (sql_part(c) && j < n && (sql_part(s[j]) || (isdigit((unsigned char)c) && s[j] == '.'))) j++;
+		k = sql_skip(s, n, j, 1);
+		if (c == ':') start = named;
+		else if (c == '(') par++;
+		else if (c == ')') par -= par > 0;
 		else if (c == ';') {
-			if (depth || head) depth += cases;   /* no expression holds a ;: a CASE still open is a statement */
 			if (!depth) break;
-			cases = head = 0, start = 1;
-		} else if (part(c)) {
-			while (j < n && part(s[j])) j++;
-			size_t k = sql_skip(s, n, j, 1);
-			if (i && s[i - 1] == '.') continue;
-			if ((in && (ANY(i, "BEGIN", "IF", "LOOP") || (sql_word(s, n, i, "REPEAT") && k < n && s[k] != '(') || (head && sql_word(s, n, i, "DO")))) || (was && !cases && sql_word(s, n, i, "CASE")))
-				depth++, head = 0, start = !ANY(i, "IF", "CASE");
+			cases = par = 0, head = NONE, start = 1;
+		} else if (sql_part(c) && s[prev] != '.') {
+			label = was;
+			if ((in && ANY(i, "BEGIN", "IF", "CASE", "LOOP", "REPEAT")) || (head == LOOP && !par && sql_word(s, n, i, "DO")))
+				depth++, start = !ANY(i, "IF", "CASE"), head = NONE;
 			else if (sql_word(s, n, i, "CASE")) cases++;
 			else if (sql_word(s, n, i, "END")) {
 				if (cases) cases--;
 				else if (depth && (was || sql_word(s, n, k, "REPEAT"))) depth--;   /* UNTIL's test comes before its END */
-				if (ANY(k, "IF", "CASE", "FOR", "WHILE", "LOOP", "REPEAT")) for (j = k; j < n && part(s[j]); j++) {}
-			} else if (depth || head) start = ANY(i, "THEN", "ELSE", "ATOMIC");
-			head |= (was && ANY(i, "FOR", "WHILE")) || (depth && sql_word(s, n, i, "HANDLER"));
-			label = was;
+				if (ANY(k, "IF", "CASE", "FOR", "WHILE", "LOOP", "REPEAT")) k = sql_past(s, n, k, 1);
+			} else if (depth && !cases && !par && ANY(i, "THEN", "ELSE", "ATOMIC", "DO")) start = 1;   /* DO: a column's name ended the header */
+			else if (in && (sql_word(s, n, i, "WHILE") || (sql_word(s, n, i, "FOR") && (was || (sql_word(s, n, sql_past(s, n, k, 1), "AS")))))) head = LOOP;
+			else if (depth && sql_word(s, n, i, "HANDLER")) head = HEAD;
+			else if (in && head == HEAD && !ANY(prev, "AFTER", "BEFORE", "OR") && !sql_word(s, n, k, "OPTION") && ANY(i, "ALTER", "CALL", "CREATE", "DELETE", "DROP", "EXECUTE", "FETCH", "INSERT", "MERGE", "OPEN", "RETURN", "SELECT", "SET", "SIGNAL", "TRUNCATE", "UPDATE", "VALUES")) head = NONE;
 		}
 	}
 	*e = i < n ? i : n;
@@ -582,6 +583,13 @@ int db2_query(Db2 *d, const char *sql)
 	d->sql.n = d->next = 0;
 	if (str_add(&d->sql, sql, strlen(sql) + 1)) return -1;
 	d->sql.n--;
+	/* a net under split: no statement starts so, so one that does shows a
+	   block cut in two, whose rest would run on its own; or a stray END */
+	const char *s = d->sql.s;
+	for (size_t a, e, n = d->sql.n; split(d, &a, &e); )
+		if (ANY(a, "END", "ELSE", "ELSEIF", "UNTIL", "WHEN"))
+			return str_addf(&d->out, NET_ERR "Nothing was run: no BEGIN, IF, CASE or loop is open here for this %.*s", (int)strcspn(s + a, " \t\r\n;"), s + a) || net_at(&d->out, s, a, n) || str_addz(&d->out, NET_ERR "\n");
+	d->next = 0;
 	d->state = DB2_BUSY;
 	return next(d);
 }

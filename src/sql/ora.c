@@ -568,11 +568,6 @@ static int kind(const char *s, size_t n, size_t i)   /* the one at i, NKIND none
 	while (k < NKIND && !sql_word(s, n, i, kinds[k])) k++;
 	return k;
 }
-static size_t past(const char *s, size_t n, size_t i)   /* the word after the one at i */
-{
-	while (i < n && (isalnum((unsigned char)s[i]) || s[i] == '_')) i++;
-	return sql_skip(s, n, i, 0);
-}
 
 /* the next statement of o->sql: [*a, o->stop), o->next after it; 0 when none is left */
 static int split(Ora *o, size_t *a)
@@ -580,10 +575,10 @@ static int split(Ora *o, size_t *a)
 	const char *s = o->sql.s;
 	size_t n = o->sql.n, i = sql_skip(s, n, o->next, 0), w;
 	while (i < n && (s[i] == ';' || s[i] == '/')) i = sql_skip(s, n, i + 1, 0);   /* a / after a ; runs nothing again */
-	*a = i, o->src = 0, w = past(s, n, i);
+	*a = i, o->src = 0, w = sql_past(s, n, i, 0);
 	int block = sql_any(s, n, i, (const char *const[]){ "BEGIN", "DECLARE", NULL }) || (sql_word(s, n, i, "WITH") && kind(s, n, w) < 2);
 	if (sql_word(s, n, i, "CREATE")) {
-		while (sql_any(s, n, w, (const char *const[]){ "OR", "REPLACE", "EDITIONABLE", "NONEDITIONABLE", NULL })) w = past(s, n, w);
+		while (sql_any(s, n, w, (const char *const[]){ "OR", "REPLACE", "EDITIONABLE", "NONEDITIONABLE", NULL })) w = sql_past(s, n, w, 0);
 		if (kind(s, n, w) < NKIND) block = 1, o->src = w;
 	}
 	for (; i < n; i++) {
@@ -656,10 +651,10 @@ static int odd(Ora *o)
 static int errors(Ora *o)
 {
 	const char *s = o->sql.s;
-	size_t n = o->stop, i = past(s, n, o->src);
+	size_t n = o->stop, i = sql_past(s, n, o->src, 0);
 	int body = sql_word(s, n, i, "BODY"), bad = 0, np = 0;
-	if (body) i = past(s, n, i);
-	if (sql_word(s, n, i, "IF")) i = past(s, n, past(s, n, past(s, n, i)));   /* IF NOT EXISTS */
+	if (body) i = sql_past(s, n, i, 0);
+	if (sql_word(s, n, i, "IF")) i = sql_past(s, n, sql_past(s, n, sql_past(s, n, i, 0), 0), 0);   /* IF NOT EXISTS */
 	Str q = {0}, p[2] = {0};
 	for (;; np = 1, i++) {
 		size_t quo = i < n && s[i] == '"';
@@ -674,7 +669,7 @@ static int errors(Ora *o)
 		|| str_addf(&q, "SELECT line || ' ' || position, text FROM all_errors WHERE type = '%s%s' AND name = '%s' AND owner = %s%s%s AND attribute = 'ERROR' ORDER BY sequence",
 			kinds[kind(s, n, o->src)], body ? " BODY" : "", p[np].s, np ? "'" : "", np ? p[0].s : "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')", np ? "'" : "");
 	if (sql_word(s, n, o->src, "TRIGGER")) {   /* its lines count from its body */
-		for (size_t w; i < n && !sql_any(s, n, i, (const char *const[]){ "DECLARE", "BEGIN", "COMPOUND", NULL }); i = w > i ? w : i + 1) w = past(s, n, i);
+		for (size_t w; i < n && !sql_any(s, n, i, (const char *const[]){ "DECLARE", "BEGIN", "COMPOUND", NULL }); i = w > i ? w : i + 1) w = sql_past(s, n, i, 0);
 		o->src = i;
 	}
 	int r = bad ? -1 : ours(o, ERRORS, q.s);
