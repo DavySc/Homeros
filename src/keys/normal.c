@@ -823,7 +823,7 @@ static void nv_replace(Cmdarg *cap)
 		stuff_key(KEY_ESC);
 		return;
 	}
-	u_save_cursor();
+	if (u_save_cursor()) return;
 	if (cap->nchar == '\r' || cap->nchar == '\n') {
 		long z = c;
 		for (long i = 0; i < cap->count1; i++) z += clen(s, len, z);
@@ -1033,14 +1033,17 @@ static void nv_undo(Cmdarg *cap)
 	   check_cursor_col() lets the cursor stay past the end (restart_edit),
 	   which core_clamp() allows in Insert mode */
 	long n = cap->count1;
+	int redo = cap->cmdchar == 'g' ? 2 : cap->cmdchar == KEY_CTRL_R;
+	if (redo > 1 && !undo_time(B->undo, cap->nchar == '-' ? -n : n, UNDO_SEQ))
+		core_msg(E, "Already at %s change", cap->nchar == '-' ? "oldest" : "newest");
 	/* a step marks the jump (u_undoredo() calls setpcmark()) */
-	for (Mark p = W->pcmark; n && core_undo(E, cap->cmdchar == KEY_CTRL_R) >= 0; p = W->pcmark) n--, prev_pcmark = p;
-	if (n) beep();
+	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;
+	if (n && redo < 2) beep();
 	opmarks(1);
 	/* u_undo_end(), after a step undone only: 'foldopen' "undo" */
 	if (n < cap->count1 && key_typed) fold_open_cursor();
 	buf_changed();
-	core_set_want(E);
+	if (redo < 2) core_set_want(E);   /* undo_time() leaves curswant as it was */
 	E->mode = mode;
 	set_curswant = 0;
 }
@@ -1060,7 +1063,7 @@ static void nv_regname(Cmdarg *cap)
 	} else clearopbeep(cap->oap);
 }
 
-extern int reg_recording, reg_recorded;
+extern int reg_recorded;
 int  do_record(int c);
 int  do_execreg(int regname);
 
@@ -1326,6 +1329,7 @@ static void nv_g_cmd(Cmdarg *cap)
 		break;
 	}
 	case 'J': nv_join(cap); break;
+	case '-': case '+': nv_undo(cap); break;
 	case '_': {
 		/* g_: the last non-blank, count - 1 lines down */
 		oap->motion_type = MCHAR;
@@ -1882,7 +1886,7 @@ static int run(void)
 	} else {
 		int fl = cmd_flags(c), pending_op = oa.op_type != OP_NOP;
 		int need = (fl & NCH) && (((fl & NCH_NOP) == NCH_NOP && !pending_op) || (fl & NCH_ALW) == NCH_ALW
-		                          || (c == 'q' && !pending_op && !reg_recording && !E->ks.executing)
+		                          || (c == 'q' && !pending_op && !E->ks.recording && !E->ks.executing)
 		                          || ((c == 'a' || c == 'i') && (pending_op || VIsual_active)));
 		if (need) {
 			GET(ca.nchar);

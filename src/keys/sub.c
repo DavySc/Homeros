@@ -186,6 +186,7 @@ void ex_sub(long l1, long l2, int cmd, char *arg)
 	}
 	while (*arg == ' ' || *arg == '\t') arg++;
 	if (*arg && *arg != '"') { core_msg(E, "E488: Trailing characters: %s", arg); return; }
+	if (!fl.count && !core_modifiable(E)) return;   /* the lines a \r adds would be counted, not made */
 	const char *msg;
 	int r = search_regcomp(pat, RE_SUBST, which, fl.ic, &msg);
 	if (r) {

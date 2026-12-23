@@ -158,3 +158,4 @@ snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbre
 snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));~	snip_before(e, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);¶	while (next(&k));
 snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;
 snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(e, k), buf_changed(), key(~snip_before(e, k), key(
+snip: the popup opens while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || ~ || 

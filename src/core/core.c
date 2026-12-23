@@ -1082,6 +1082,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 }
 
 int core_changed;
+int core_error;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
    list (jumpoptions "clean", not "stack": nothing after the current entry
@@ -1656,10 +1657,10 @@ int core_undo(Editor *e, int redo)
 	unsigned js = jstate(b);
 	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
-	int r = redo ? undo_redo(b->undo, b->text, &w) : undo_undo(b->undo, b->text, &w);
-	if (redo) seq = undo_seq(b->undo);                 /* the group redone */
+	int r = (redo > 1 ? undo_step : redo ? undo_redo : undo_undo)(b->undo, b->text, &w);
+	if (undo_seq(b->undo) > seq) seq = undo_seq(b->undo);   /* the group redone */
 	if (r <= 0) {
-		core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
+		if (r || redo < 2) core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
 		return -1;
 	}
 	/* u_undoredo(): a step that does something marks the jump before it
@@ -1801,6 +1802,7 @@ void core_msg(Editor *e, const char *fmt, ...)
 	va_start(ap, fmt);
 	vsnprintf(e->msg, sizeof e->msg, fmt, ap);
 	va_end(ap);
+	core_error |= e->msg[0] == 'E' && e->msg[1] >= '0' && e->msg[1] <= '9';
 }
 
 /* ---- columns ---- */

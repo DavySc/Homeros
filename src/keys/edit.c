@@ -100,7 +100,7 @@ static void replace_pop_ins(void)
 
 static int del_char(int fixpos)
 {
-	long l = (long)W->line, n = ml_len(l), c = (long)W->col;
+	long l = (long)W->line, n = ml_len(l), c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));   /* mb_adjust_cursor(): I stops on a blank's combining mark */
 	if (c >= n) return 0;
 	long k = clen(ml_get(l), n, c);
 	/* del_bytes(): taking off the last character backs up, before the edit */
@@ -704,6 +704,7 @@ static int ins_esc(int nomove)
 	insert_block_done(Insstart);
 	change_done();
 	virtual_op = -1;          /* op_change() and op_insert() return */
+	check_cursor();           /* normal_check(): off a line's end a block's Down left it past */
 	return 1;
 }
 
@@ -811,6 +812,7 @@ void insert_key(int k, int pending)
 		lastc = c;
 		/* edit() returns to normal_cmd(), which may start it again */
 		if (ins_esc(0)) restart_insert();
+		else insert_check(1);   /* edit()'s loop starts state_enter() again */
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';

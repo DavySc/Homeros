@@ -113,9 +113,6 @@ Not traced to a fix yet (owner package 5):
 - after A x Esc, v 3B y, then a linewise yank (y 2j or y ][), Neovim's
   wanted column is 5 cells and ours 0 ("\tab\n    cd", A b x Esc v 3 B y
   y 2 j j: Neovim's column 5, ours 0).
-- block $ I with CTRL-W and CTRL-R over a ZWJ emoji that r and s split
-  earlier: Neovim and ours write different split characters (the case is
-  the example in tests/conform-known.json; no shorter one found).
 - s on a Tab that ends its line, then Tab ("(\t", l s Tab): Neovim's cached
   w_virtcol stays the Tab's last cell, since del_bytes() backs the cursor up
   and op_change() steps it forward again before check_cursor_moved() looks,
@@ -159,9 +156,6 @@ Neovim's own oddities, not copied:
   PR 90 against 'regexpengine' 1.
 - r, then R and CTRL-U or BS back over the replaced character ("  0", r 3 l R
   C-u): Neovim's replace stack still holds what r replaced and puts it back.
-- block I, then Left past the block's start and text ("abcd\nefgh", l C-v j
-  I Left x): Neovim puts "a" in the other lines, ours "x" (its
-  Insstart_orig stays at the block's start; not traced further).
 - block > over blanks that end in a combining mark ("    \u0301", C-v >):
   Neovim drops the mark.
 - an operator with v over a sentence that ends the buffer in a multibyte
@@ -223,7 +217,9 @@ Choices:
   does), <BS> goes up a level, as which-key's state.lua.  Maps that only
   exist later (SPC i s snippets, SPC u k, SPC x, SPC c, SPC d, SPC a,
   SPC o) join the table with their packages; a map
-  typed in a macro is not recorded.
+  typed in a macro is not recorded.  A macro ends at an error message, as at
+  a beep (emsg()); the completion popup stays closed while one is recorded
+  (nvim-cmp's default).
 - 'clipboard' is unnamedplus (Davy, 2026-11-18): every yank, delete and
   put of the unnamed register, "+ and "* goes through the system clipboard
   of the Windows or Wayland window (the terminal has none, as Neovim

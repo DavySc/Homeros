@@ -196,6 +196,9 @@ typedef struct Editor {
    list, a git refresh, a language server's reply): main.c redraws after the
    loop and clears it.  One flag for every package, defined in the core. */
 extern int core_changed;
+/* an error message (E486: ...) came: keys.c ends a macro at it, as emsg()
+   does, and clears it before each key */
+extern int core_error;
 
 /* The first buffer, on path, in the first window.  0 ok, -1 error (msg set). */
 int  core_open(Editor *e, const char *path);
@@ -238,7 +241,8 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
    the oldest falling off a full list; keys call it before a jump (G, gg,
    searches), the core before its buffer commands. */
 void core_setpcmark(Editor *e);
-/* One undo or redo step, placing the cursor as u_undoredo() does; the caller
+/* One undo or redo step (redo 2: g+, a step forward in time, as
+   undo_time()), placing the cursor as u_undoredo() does; the caller
    recomputes the wanted column once its count is done, even on failure.
    1 if the step invalidated Neovim's cached cursor column, 0 if not, -1 if
    there was nothing to undo or redo. */

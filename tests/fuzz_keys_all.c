@@ -82,8 +82,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	}
 	/* end whatever is open: an insert, Visual mode, an operator, a recording */
 	for (int i = 0; i < 4; i++) keys_feed(&e, KEY_ESC, 0);
-	if (reg_recording) keys_feed(&e, 'q', 0);
-	if (e.mode != MODE_NORMAL || VIsual_active || reg_recording || e.ks.pending) abort();
+	if (e.ks.recording) keys_feed(&e, 'q', 0);
+	if (e.mode != MODE_NORMAL || VIsual_active || e.ks.recording || e.ks.pending) abort();
 	/* CTRL-W n and CTRL-O may have left another buffer current: check undo
 	   on the file's (buffers stay loaded: 'hidden') */
 	if (e.buf->nr != nr && core_buf_goto(&e, nr)) abort();

@@ -27,7 +27,9 @@
 Editor *E;
 int key_stuffed, key_typed;
 
-typedef struct { int *k; long head, n, cap; } Queue;
+/* at: how many keys after head the next ones go in: one key's come before
+   those still to be read (start_stuff()) */
+typedef struct { int *k; long head, n, cap, at; } Queue;
 static Queue rb1, rb2, tb;
 
 static void q_room(Queue *q, long n)
@@ -49,8 +51,11 @@ static void q_add(Queue *q, const int *k, long n)
 	if (n <= 0) return;
 	q_room(q, n);
 	if (q->head + q->n + n > q->cap) return;
-	memcpy(q->k + q->head + q->n, k, sizeof(int) * (size_t)n);
+	int *p = q->k + q->head + q->at;
+	memmove(p + n, p, sizeof(int) * (size_t)(q->n - q->at));
+	memcpy(p, k, sizeof(int) * (size_t)n);
 	q->n += n;
+	q->at += n;
 }
 
 void stuff(const int *k, long n) { q_add(&rb1, k, n); }
@@ -87,18 +92,23 @@ void typebuf_ins(const int *k, long n)
 
 int stuff_empty(void) { return !rb1.n && !rb2.n; }
 
+/* flush_buffers(FLUSH_MINIMAL) */
+static void flush(void) { rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0; }
+
 void beep(void)
 {
-	rb1.n = rb2.n = tb.n = 0;
+	flush();
 	beeped = 1;
 }
 
 static int next(int *k)
 {
+	if (core_error) flush();   /* emsg(): the rest of a macro is not run */
 	/* check_end_reg_executing(): a read with none of the register's keys
 	   left in the typeahead ends its execution */
 	if (!tb.n) E->ks.executing = 0;
 	Queue *q = rb1.n ? &rb1 : rb2.n ? &rb2 : tb.n ? &tb : NULL;
+	rb1.at = rb2.at = 0;
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
@@ -751,8 +761,9 @@ void keys_feed(Editor *e, int k, int pending)
 	if (B != op_buf) opmarks(1);
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
-	if (reg_recording) record_key(k);
+	if (e->ks.recording) record_key(k);
 	key_stuffed = 0, key_typed = 1;
+	core_error = 0;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	/* around each key, typed or stuffed (a repeat, a macro): Lean's
 	   abbreviations (snip.h), which may change the text between keys */

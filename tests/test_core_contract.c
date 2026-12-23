@@ -65,6 +65,11 @@ int main(void)
 	CHECK(!core_edit(&e, 0, 1, "x", 1) && core_undo(&e, 0) > 0);
 	e.buf->nomodifiable = 1;
 	CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1);
+	/* :s too, before it counts the lines its \r would add; its n flag changes nothing */
+	for (const char *s = ":$s/$/\\r/\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
+	for (const char *s = ":s/1/x/gn\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(strstr(e.msg, "match"));
 	char c0;
 	CHECK(text_read(e.buf->text, 0, &c0, 1) == 1 && c0 == '1' && !core_edit_file(&e, NULL, 1));
 	e.buf->nomodifiable = 0;

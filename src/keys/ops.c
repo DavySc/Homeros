@@ -471,8 +471,8 @@ int op_delete(Oparg *oap)
 			/* del_bytes() with fixpos backs up off the last character
 			   (not in a CTRL-O command: restart_edit) before the edit, so
 			   the core sees the cursor where it ends (the view keeps its
-			   top line: PR 20's review, rg1_84) */
-			if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+			   top line: PR 20's review, rg1_84; c and Visual d too) */
+			if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)
 				W->col = (size_t)head(ml_get(l), c - 1);
 			/* del_bytes() refuses a count below 1 (E292): ]] with an
 			   operator past a last line that starts with "}" ends before
@@ -657,6 +657,7 @@ void op_shift(Oparg *oap, long amount)
 		W->line = (size_t)oap->start.lnum;
 		beginline(BL_SOL | BL_FIX);
 	}
+	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);   /* also when no line had an indent to lose: the view is looked at again */
 	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */
 	b_op_start = oap->start;
 	b_op_end.lnum = oap->end.lnum;
@@ -949,6 +950,8 @@ void insert_block_done(Pos insstart)
 	ins_block.active = 0;
 	Oparg *oap = &ins_block.oa;
 	Block bd = ins_block.bd, bd2 = { 0 };
+	/* what was before the insert went too (CTRL-U, or a Tab made of it) */
+	if (oap->start.lnum == b_op_start_orig.lnum && lt(b_op_start_orig, oap->start)) oap->start = b_op_start_orig;
 	if ((long)W->line != oap->start.lnum) return;
 	const char *s = ml_get(oap->start.lnum);
 	long i = 0;
@@ -1456,6 +1459,7 @@ static int do_addsub(int op_type, Pos *pos, long length, long Prenum1, int visua
 	W->col = (size_t)col;
 	Pos startpos = cur();
 	did_change = 1;
+	long todel = length;
 	{
 		/* the old number goes; a hex number keeps the case of its last letter */
 		for (long i = 0; i < length; i++) {
@@ -1484,15 +1488,8 @@ static int do_addsub(int op_type, Pos *pos, long length, long Prenum1, int visua
 	if (firstdigit == '0') while (length-- > 0) buf1[b1++] = '0';
 	memcpy(buf1 + b1, buf2, (size_t)b2);
 	b1 += b2;
-	{
-		/* the deleted span: the sign if any, then the parsed digits */
-		int ov, p2;
-		long todel;
-		unsigned long long dummy;
-		str2nr(ptr + col, &p2, &todel, &dummy, maxlen, &ov);
-		replace_bytes(pos->lnum, col, todel, buf1, b1);
-		free(buf1);
-	}
+	replace_bytes(pos->lnum, col, todel, buf1, b1);
+	free(buf1);
 	W->col = (size_t)(col + b1);
 	Pos endpos = cur();
 	if (W->col) W->col--;
@@ -1545,12 +1542,12 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 
 /* ---- recording and executing registers ---- */
 
-int reg_recording, reg_recorded;
+int reg_recorded;
 static int execreg_lastc;
 
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
 static const struct { int key; char a, b; } special[] = {
-	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' },
+	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' }, { KEY_S_TAB, 'k', 'B' },
 };
 
 long key_to_bytes(int k, char *b)
@@ -1607,7 +1604,7 @@ void ops_reset(void)
 	free(last_cmdline);
 	last_cmdline = NULL;
 	recordbuff.n = recordbuff_last = 0;
-	reg_recording = reg_recorded = execreg_lastc = 0;
+	reg_recorded = execreg_lastc = 0;
 }
 
 void record_key(int k)
@@ -1621,10 +1618,10 @@ void record_key(int k)
 int do_record(int c)
 {
 	static int regname;
-	if (reg_recording == 0) {
+	if (E->ks.recording == 0) {
 		if (c < 0 || c >= 0x80 || !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '"'))
 			return 0;
-		reg_recording = c;
+		E->ks.recording = c;
 		regname = c;
 		recordbuff.n = 0;
 		return 1;
@@ -1632,8 +1629,8 @@ int do_record(int c)
 	/* get_recorded(): without the key that stopped the recording */
 	long n = recordbuff.n - recordbuff_last;
 	if (n < 0) n = 0;
-	reg_recorded = reg_recording;
-	reg_recording = 0;
+	reg_recorded = E->ks.recording;
+	E->ks.recording = 0;
 	Reg *keep = y_previous;
 	/* stuff_yank() */
 	if (regname == '"') regname = 0;
