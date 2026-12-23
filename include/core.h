@@ -47,6 +47,12 @@ typedef struct WinInfo {
    change list, jump list, < and > go to the first deleted line.  [ ] never
    move.  Keys set and read them. */
 typedef struct { size_t line, col; int set; } Mark;
+/* Marks of another package that follow b's text as < and > do (one on a
+   deleted line goes to the line in its place, as Neovim's extmarks under
+   nvim-dap's signs): from *i on the next one on b, *i past it; NULL after
+   the last.  The debugger's breakpoints and its arrow, which follow their
+   statement as Visual Studio's do.  NULL: none. */
+extern Mark *(*core_marks)(const struct Buf *b, size_t *i);
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
 enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */

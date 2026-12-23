@@ -161,6 +161,11 @@ static void code_of(uint32_t f, uint64_t pc, uint64_t off, const unsigned char *
 	memcpy(m.b, &a, 8), memcpy(m.b + 8, b, n);
 	event((SessionEvent){.asked = true, .tag = CODE}, m.b, 8 + n);
 }
+/* keys typed, as keys_feed takes them */
+static void typed(Editor *e, const char *k)
+{
+	while (*k) keys_feed(e, (unsigned char)*k++, 0);
+}
 /* a stop at line l (from 1) of path, in a function with no variables */
 static void frame(const char *path, uint32_t l)
 {
@@ -242,6 +247,10 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F9));
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && t_debug_sign(e.buf, 1) == 1 && t_debug_sign(e.buf, 3) == 1 && !t_debug_sign(e.buf, 2));
+	typed(&e, "ggOx\x1b");   /* they follow the text from the first (part 13) */
+	CHECK(t_debug_sign(e.buf, 2) == 1 && t_debug_sign(e.buf, 4) == 1 && !t_debug_sign(e.buf, 1));
+	typed(&e, "u");
+	CHECK(t_debug_sign(e.buf, 1) == 1 && t_debug_sign(e.buf, 3) == 1 && !t_debug_sign(e.buf, 2) && !core_modified(e.buf));
 	CHECK(!t_debug_key(&e, KEY_F5) && !t_debug_key(&e, KEY_F10) && !t_debug_key(&e, KEY_C_F10) && !t_debug_key(&e, KEY_CS_F10));   /* no session: not the debugger's (F5 stays SQL's elsewhere) */
 	CHECK(t_debug_start(&e, "") == -1 && !strcmp(e.msg, "E471: Argument required") && state == NONE);
 	char huge[1100];
@@ -477,21 +486,22 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
-	/* while the answers come, F9 and :Break change the breakpoints: the run goes with them as F5 found them (review of
-	   PR 243, A and B). A: line 2's, with a condition, taken away before its answer */
+	/* while the answers come, F9 and :Break change the breakpoints: they are asked for again, and the run goes with them as
+	   they are then (in force at once, as Visual Studio's; DebugPlace.tla, Send), from copies (review of PR 243, A and B).
+	   A: line 2's, with a condition, taken away before its answer */
 	stop(TARGET_TRAP, 0);
 	frame(path, 4);
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_break(&e, "if i == 1") == 0 && t_debug_key(&e, KEY_F5) && t_debug_key(&e, KEY_F9) && nbp == 1);
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
-	static const char gone_cond[] = "\0\0\1\1" "\0\0\0\0\0\0\0\0\0\0\0\0" "\0\0" "\0\0\0\0\0\0\0\0\0\0\0\0" "i == 1\0";
-	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof gone_cond && !memcmp((const char *)more() + 32, gone_cond, sizeof gone_cond));
+	places("f.c", 4, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
 	stop(TARGET_TRAP, 0);
 	frame(path, 4);
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
 	/* B: line 4 has the longest condition; its answer fills all but two places of the run, then it gets another as long
-	   and line 2 one, before line 2's answer: the run goes with the first, and as many of line 2's places as fit */
+	   and line 2 one, before line 2's answer: asked again, the run goes with the new ones, and as many places as fit */
 	memset(longer, 'v', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
 	core_goto(&e, 3, 0);
 	CHECK(t_debug_break(&e, longer) == 0 && bp[0].cond);
@@ -503,13 +513,20 @@ int main(void)
 	CHECK(t_debug_break(&e, longer) == 0);
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_break(&e, longer) == 0 && command() == SESSION_ASK);
-	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0, 0x1100, 0x1140, 0x1180}, 40);   /* two of them fit */
-	const char *kept = (const char *)more() + 9 * (sizeof filling / 8 + 2) + sizeof(SessionBreak);   /* line 4's condition */
-	CHECK(command() == SESSION_RUN && got.c.count == sizeof filling / 8 + 2 && got_n == sizeof got.c + 9 * got.c.count + 2 * (sizeof(SessionBreak) + 2) + VIEW_TEXT - 1);
-	CHECK(strspn(kept, "v") == VIEW_TEXT - 1 && !kept[VIEW_TEXT - 1] && !kept[VIEW_TEXT] && !kept[VIEW_TEXT + 1 + sizeof(SessionBreak)]);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0, 0x1100, 0x1140, 0x1180}, 40);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, filling, sizeof filling);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == 1);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0, 0x1100, 0x1140, 0x1180}, 40);   /* none of them fit */
+	size_t conds = 2 * (sizeof(SessionBreak) + 2) + 2 * (VIEW_TEXT - 1), room = (sizeof run.m.at - conds) / 9;
+	const char *kept = (const char *)more() + 9 * room + sizeof(SessionBreak);   /* line 4's condition */
+	CHECK(t_debug_key(&e, KEY_CTRL_C));   /* the fullest run leaves room for a halt behind it (DebugPlace.tla, Bounded) */
+	CHECK(command() == SESSION_RUN && got.c.count == room && got_n == sizeof got.c + 9 * room + conds);
+	CHECK(kept[0] == 'w' && strspn(kept + 1, "v") == VIEW_TEXT - 2 && !kept[VIEW_TEXT - 1] && !kept[VIEW_TEXT]);
+	CHECK(command() == SESSION_HALT);
 	core_goto(&e, 1, 0);
-	CHECK(t_debug_break(&e, "if") == 0);
-	stop(TARGET_TRAP, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && command() == (uint32_t)-1);   /* while it runs: Ctrl-C's halt out serves it too */
+	stop(TARGET_TRAP, 0);   /* but it stopped by itself first: that stop is shown */
 	frame(path, 4);
 	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
@@ -556,6 +573,7 @@ int main(void)
 	redrawn();
 	core_goto(&e, 3, 0);
 	CHECK(t_debug_break(&e, "if x") == 0 && redrawn() && t_debug_break(&e, "if") == 0 && redrawn());
+	CHECK(command() == SESSION_HALT && command() == (uint32_t)-1);   /* to put them in force: one, however many changes */
 
 	/* 9: :Break log and :Break hits. A message while it runs is a line of Output (shown below), and it runs on: nothing
 	   asked, the keys still wait */
@@ -588,12 +606,14 @@ int main(void)
 	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
 	stop(TARGET_TRAP, 0);
 	frame(path, 3);
-	/* line 2's hit count changed while the answers come: the run goes with the one F5 found (review of PR 244, R13) */
+	/* line 2's hit count changed while the answers come: asked again, the run goes with the new one (review of PR 244, R13) */
 	CHECK(t_debug_key(&e, KEY_F5));
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_break(&e, "hits 9") == 0);
 	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
-	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	static const char nine[] = "\0\0\1\1" "\5\0\0\0\1\0\0\0\x09\0\0\0" "\0\0" "\0\0\0\0\0\0\0\0\0\0\0\0" "\0v is {v}\0";
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof nine - 1 && !memcmp((const char *)more() + 32, nine, sizeof nine - 1));
 	stop(TARGET_TRAP, 0);
 	frame(path, 3);
 	/* :Break alone: the breakpoints as the quickfix list, in the order set, with what :Break gave them and their hits */
@@ -1093,6 +1113,72 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && strstr(e.msg, "all breakpoints deleted") && redrawn() && !t_debug_sign(e.buf, 10) && !t_debug_sign(e.buf, 69));
 	CHECK(t_debug_key(&e, KEY_CS_F9) && strstr(e.msg, "no breakpoints"));
 	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_sign(e.buf, 10) == 1);   /* over the first place: what was left there would leak */
+
+	/* 13 (Davy, 2026-12-23): breakpoints follow their statement, as Visual Studio's: a line put above moves one down, one
+	   taken away moves it up, undo and redo move it back; a join brings it along; its own line deleted leaves it on the
+	   line in its place (Neovim's extmarks, nvim-dap's signs), and of two that meet there one is left */
+	typed(&e, "ggOx\x1b");
+	CHECK(t_debug_sign(e.buf, 11) == 1 && !t_debug_sign(e.buf, 10));
+	typed(&e, "ggdd");
+	CHECK(t_debug_sign(e.buf, 10) == 1 && !t_debug_sign(e.buf, 11));
+	typed(&e, "u");
+	CHECK(t_debug_sign(e.buf, 11) == 1 && !t_debug_sign(e.buf, 10));
+	typed(&e, "\x12");
+	CHECK(t_debug_sign(e.buf, 10) == 1);
+	core_goto(&e, 9, 0), typed(&e, "J");
+	CHECK(t_debug_sign(e.buf, 9) == 1 && !t_debug_sign(e.buf, 10));
+	typed(&e, "u");   /* the join undone: it stays on the first of the two lines (Neovim's extmark goes back down) */
+	CHECK(t_debug_sign(e.buf, 9) == 1 && core_line_len(&e, 10) == 2);
+	core_goto(&e, 10, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	core_goto(&e, 9, 0), typed(&e, "ddggOx\x1b");   /* both on line 9, then both move down */
+	CHECK(nbp == 2 && t_debug_sign(e.buf, 10) == 1 && !t_debug_sign(e.buf, 9) && !t_debug_sign(e.buf, 11));
+	core_goto(&e, 10, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && !nbp && !t_debug_sign(e.buf, 10));
+	/* while it runs (Davy, 2026-12-23): Ctrl-C halts it where it is, once a run; F9 puts a breakpoint in force at once: a
+	   halt, then on with the breakpoints as they are, the halt not shown; at a stop the arrow follows the text too */
+	char gpath[300];
+	snprintf(gpath, sizeof gpath, "%s/sub/g.c", dir);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) == 0 && t_debug_key(&e, KEY_F9));   /* no session: Ctrl-C is not the debugger's */
+	core_marks = NULL;   /* so that the stop's arrow hands them to the core (stood) */
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == (uint32_t)-1);   /* nothing runs yet: wanted, it waits for the run */
+	stop(TARGET_MODULE, 0);
+	places("sub/g.c", 5, 0x1000);
+	CHECK(state == STOPPED);   /* it stands still: no run, the stack asked (frame) */
+	frame(gpath, 5);
+	CHECK(strstr(e.msg, "halted") && t_debug_sign(e.buf, 4) == 2);
+	typed(&e, "ggOx\x1b");
+	CHECK(t_debug_sign(e.buf, 5) == 2 && !t_debug_sign(e.buf, 4));
+	typed(&e, "u");
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("sub/g.c", 5, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT && t_debug_key(&e, KEY_CTRL_C) && command() == (uint32_t)-1);
+	core_goto(&e, 6, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && command() == (uint32_t)-1);   /* the halt out serves it too; Ctrl-C's wins: shown */
+	stop(TARGET_HALT, 0);
+	frame(gpath, 5);
+	CHECK(state == STOPPED && strstr(e.msg, "halted"));
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("sub/g.c", 5, 0x1000), places("sub/g.c", 7, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	core_goto(&e, 7, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && command() == SESSION_HALT && t_debug_key(&e, KEY_F9) && t_debug_key(&e, KEY_F9) && command() == (uint32_t)-1);
+	stop(TARGET_HALT, 0);
+	places("sub/g.c", 5, 0x1000), places("sub/g.c", 7, 0x1080), places("sub/g.c", 8, 0x1100);
+	ran(ENGINE_RUN, 6, 0x1000);
+	CHECK(state == BUSY && !e.msg[0]);
+	stop(TARGET_TRAP, 0);   /* the halt for F9 met a stop of its own: that one is shown */
+	frame(gpath, 8);
+	CHECK(state == STOPPED && strstr(e.msg, "breakpoint") && t_debug_sign(e.buf, 7) == 2);
+	typed(&e, "ggOx\x1b");
+	CHECK(t_debug_sign(e.buf, 8) == 2 && t_debug_sign(e.buf, 5) == 1 && t_debug_sign(e.buf, 7) == 1);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) == 0);   /* stopped: Ctrl-C is not the debugger's */
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
 	CHECK(!system(cmd));
 
