@@ -197,7 +197,7 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = kind(&s->spec) ? 0 : params(s, b);~int p = params(s, b);
+sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
 sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f ? f : ""
 sql: a default the command line cannot hold typed cut (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~> (int)sizeof k - 4) snprintf~> 99999) snprintf
@@ -746,10 +746,18 @@ sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_expl
 sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
 sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN 'SELECT~CASE object_type WHEN 'NONE' THEN 'SELECT
 sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'
-sql: F5 sends a batch a NUL cuts~test TESTS=sql_editor~~src/sql/sql.c~while (i < n && u[i] &&~while (i < n &&
-sql: F5 sends bytes that are not UTF-8~test TESTS=sql_editor~~src/sql/sql.c~uni_len(u, n, i) > 1)) i~uni_len(u, n, i) > 0)) i
+sql: F5 sends a batch a NUL cuts~test TESTS=sql_editor~~src/sql/sql.c~for (size_t k; i < n && u[i]; i += k) {~for (size_t k; i < n; i += k) {
+sql: F5 sends bytes that are not UTF-8~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) < k) break;
+sql: F5 sends overlong UTF-8, a quote among it~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) > k) break;
+sql: F5 sends a surrogate~test TESTS=sql_editor~~src/sql/sql.c~(c >= 0xD800 && c < 0xE000) ||~
+sql: F5 sends a character past U+10FFFF~test TESTS=sql_editor~~src/sql/sql.c~if (c >= 0x110000 || (c >= 0xD800~if ((c >= 0xD800
 sql: F5 on a Ctrl-V block runs its whole lines~test TESTS=sql_editor~~src/sql/sql.c~e->ks.visual == 22 && qb~e->ks.visual == 23 && qb
 sql: a :Declare answer runs what a reload put there~test TESTS=sql_editor~~src/sql/sql.c~if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))~if (0)
-sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~if (z > text_len(b->text)) z = text_len(b->text);~
+sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z > text_len(b->text)) z = text_len(b->text);
+sql: the F5 before a :Declare reads past the text Esc cut~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z < text_len(b->text)) z = text_len(b->text);
 sql: the Cell value window draws nothing~test TESTS=sql_editor~~src/sql/sql.c~v.s[v.n++] = '\n';~v.s[v.n] = '\n';
 sql: a character past U+FFFF sent as its first half~test TESTS=sql_editor~~src/sql/tds.c~put_le(b, w[x], 2)~put_le(b, w[0], 2)
+sql: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
+sql: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
+sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;~text_line_of(b->text, i) + 1, u[i]), s->q.n = 0, -1;
+sql: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';

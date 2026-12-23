@@ -1223,20 +1223,26 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		return bad ? -1 : 0;
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
-	int p = kind(&s->spec) ? 0 : params(s, b);   /* only SQL Server has @variables */
+	int all = z == text_len(b->text), p = kind(&s->spec) ? 0 : params(s, b);   /* only SQL Server has @variables */
 	char t[4096];
 	int oom = p < 0;
-	if (z > text_len(b->text)) z = text_len(b->text);   /* the prompt's Esc took an indent away */
+	if (all) z = text_len(b->text);   /* the prompt's Esc took an indent away, or typed a count's text again */
 	s->text.n = 0, s->base = a;   /* the run's own copy (SqlSess.tla's Snapshot) */
 	for (size_t p = a, k; !oom && p < z; p += k)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
-	/* never another batch than the one shown: a NUL would end it early, and a
-	   byte that is not UTF-8 would reach SQL Server as U+FFFD */
+	/* never another batch than the one shown: a NUL would end it early, and
+	   what is not UTF-8 would reach SQL Server as another character (uni_len
+	   takes Neovim's: C0 A7 is a quote, surrogates and past U+10FFFF too) */
 	const unsigned char *u = (const unsigned char *)s->text.s;
+	unsigned char enc[4];
 	size_t i = 0, n = s->text.n;
-	while (i < n && u[i] && (u[i] < 128 || uni_len(u, n, i) > 1)) i += uni_len(u, n, i);
+	for (size_t k; i < n && u[i]; i += k) {
+		unsigned c = uni_cp(u, n, i);
+		k = uni_len(u, n, i);
+		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
+	}
 	if (i < n) return core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent", text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;
 	return go(s);
 }
@@ -1565,7 +1571,7 @@ static int f5(Editor *e, Sess *s, int plan)
 	if (!qb || !is_sql(qb)) return 0;
 	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
 	size_t a = 0, z = text_len(qb->text);
-	if (e->ks.visual == 22 && qb == e->buf) return core_msg(e, "sql: F5 runs a v or V selection, not a Ctrl-V block"), 1;
+	if (e->ks.visual == 22 && qb == e->buf) return core_msg(e, "sql: select with v or V, not a Ctrl-V block"), 1;
 	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
 	run(s, a, z, plan < 0 ? 2 * s->act : plan);
 	return 1;
