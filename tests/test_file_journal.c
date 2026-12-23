@@ -33,6 +33,8 @@ static int datasyncs, fsyncs;
 int fdatasync(int fd) { datasyncs++; return (int)syscall(SYS_fdatasync, fd); }
 static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
 ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
+static int nocut;   /* ftruncate fails */
+int ftruncate(int fd, off_t n) { return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n); }
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
@@ -448,6 +450,10 @@ static void durable(void)
 	struct stat full;
 	CHECK(journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
 	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
+	/* a torn piece that cannot be cut off hides what follows it: nothing does */
+	nocut = 1;
+	CHECK(!stat(jname, &sb) && journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
+	nocut = 0;
 	CHECK(!text_insert(t, 0, big, sizeof big));
 	CHECK(journal_edit(j, 0, 0, "h", 1, 7) == -1);   /* not before the new base */
 	CHECK(!journal_base(j, t, 0, &id) && !journal_edit(j, 0, 0, "h", 1, 7) && !text_insert(t, 0, "h", 1));

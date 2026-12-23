@@ -125,3 +125,4 @@ journal: a new base cuts the old one off first, so a full disk or a kill leaves 
 journal: only the first base is read back~test TESTS=file_journal~~src/file/journal.c~if (!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))) {~if (!*t) {
 journal: one read for the whole journal, which gives 2 GiB at most~test TESTS=file_journal~~src/file/journal.c~	while (buf && k && (k~	if (buf && k && (k
 core wiring: an edit rolled back out of memory stays in the journal~test TESTS=file_oom~~src/core/core.c~	if (r && del && b->journal && journal_edit~	if (0 && r && del && b->journal && journal_edit
+journal: a new base after a torn piece that could not be cut off~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, (off_t)len)) {}
