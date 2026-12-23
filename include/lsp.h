@@ -122,9 +122,9 @@ typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
 size_t lsp_byte(const Text *t, size_t l, size_t c);
 /* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
    does, for a rename, a code action and a server's workspace/applyEdit
-   request.  0 applied, -1 not.  n -1: v->text, a file's URI, changed since
-   the edits were made for it, whose edits were left out, after the other
-   files' went in (design/specs/LspEdits.tla). */
+   request, but in all their files or in none (Davy, 2026-12-23).  0
+   applied, -1 not.  n -1: v->text, a file's URI, changed since the edits
+   were made for it, so none were (design/specs/LspEdits.tla). */
 extern int (*lsp_apply)(const LspEdit *v, int n);
 
 /* One completion item as nvim-cmp's LSP source takes it: word is matched

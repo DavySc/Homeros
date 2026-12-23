@@ -246,6 +246,8 @@ int  core_undo(Editor *e, int redo);
 int  core_modified(const Buf *b);
 /* Writes buffer b (:w on e->buf, or each of :wa).  0 written, -1 not (msg set). */
 int  core_write(Editor *e, Buf *b, int force);
+/* :wa: every buffer with changes (Davy, 2026-12-23). */
+void core_write_all(Editor *e, int force);
 /* A buffer's watch fd is readable: an outside change is noted, and warned
    at the buffer's next edit (W11); the file manager reads its directories
    again (tools_watch). */
@@ -402,8 +404,9 @@ void core_tab_enter(Editor *e, Tab *t);
    'T'. */
 int  core_win_to_tab(Editor *e, int n);
 /* :q, :close, CTRL-W c and q: close the current window.  Closing the last
-   one quits (quit set), unless a buffer is modified and !force (E37 or
-   E162).  0 ok, -1 not (msg set). */
+   one quits (quit set), unless its buffer is modified and !force (E37), or
+   another is (E162): that one is shown, and force drops only the current
+   one's changes.  0 ok, -1 not (msg set). */
 int  core_close(Editor *e, int force);
 int  core_only(Editor *e);                    /* :only, CTRL-W o */
 /* CTRL-W h j k l (count windows away), w W (count: to window count),

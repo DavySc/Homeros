@@ -158,6 +158,18 @@ int main(void)
 	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
+	/* another buffer's changes keep it open: that one is shown (Neovim's
+	   check_changed_any()), and :q! drops only the current one's */
+	e.quit = 0;
+	Buf *zb = e.buf;
+	CHECK(!core_edit_file(&e, "", 1) && e.buf != zb && core_modified(zb));
+	CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb);
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	CHECK(core_close(&e, 0) == -1 && strstr(e.msg, "E37") && e.buf != zb);
+	CHECK(core_close(&e, 1) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb && core_modified(zb));
+	for (Buf *b = e.bufs; b; b = b->next) CHECK(b == zb || !core_modified(b));
+	CHECK(!core_close(&e, 1) && e.quit);
+
 	core_free(&e);
 
 	/* buffers: a split keeps the alternate (win_init()); :bd of the last

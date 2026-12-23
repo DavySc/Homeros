@@ -1775,7 +1775,16 @@ int core_write(Editor *e, Buf *b, int force)
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
 	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
 	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
-	keys_write_pre(e, b);
+	/* aucmd_prepbuf(): b current for the formatter, in its window if it has one */
+	Buf *ob = e->buf;
+	Win *ow = e->win, w = *ow, *bw = e->wins;
+	if (b != ob) {
+		while (bw && bw->buf != b) bw = bw->next;
+		w.buf = b, w.line = w.col = 0;
+		e->buf = b, e->win = bw ? bw : &w;
+	}
+	keys_write_pre(e);
+	e->buf = ob, e->win = ow;
 	/* an empty buffer (ML_EMPTY) writes no bytes, not one empty line */
 	size_t n = b->flags & CORE_EMPTY ? 0 : text_len(b->text) - (b->noeol ? 1 : 0);
 	int r = file_save(b->path, b->text, n, b->dos, &b->id, force, kept, sizeof kept);
@@ -1797,6 +1806,22 @@ int core_write(Editor *e, Buf *b, int force)
 	lsp_saved(b->lsp);
 	tools_written(e, b);
 	return 0;
+}
+
+/* do_wqall(): one that fails does not stop the others, and its error is the
+   message.  The file manager's go last: they ask first, all at once. */
+void core_write_all(Editor *e, int force)
+{
+	char err[sizeof e->msg] = "";
+	Buf *oil = NULL;
+	for (int k = 0; k < 2; k++)
+		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {
+			if (!core_modified(b)) continue;
+			if (b->path && !strncmp(b->path, "oil://", 6)) oil = b;
+			else if (core_write(e, b, force) && !*err) memcpy(err, e->msg, sizeof err);
+		}
+	if (oil) core_write(e, oil, force);
+	if (*err) core_msg(e, "%s", err);
 }
 
 /* 'autoread' (Davy, 2026-12-04): a buffer whose file changed and that has

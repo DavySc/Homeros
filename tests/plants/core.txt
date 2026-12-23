@@ -207,7 +207,7 @@ core: the message is drawn below a cut line (test_core_diag)~test TESTS=core_dia
 core: a nonumber buffer keeps its number column (test_core_contract)~test TESTS=core_contract~~src/core/move.c~(w->buf->nonumber ? 0 :~(0 ? 0 :
 core: a nonumber buffer draws its numbers over its text (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (nw > 0) {~	if (1) {
 core: core_goto leaves a cursor past the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	e->win->col = col;¶	core_clamp(e);¶	core_set_want(e);~	e->win->col = col;¶	core_set_want(e);
-core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e, b);¶~
+core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e);¶~
 core: a write sends no didSave (test_infoview)~test TESTS=infoview~~src/core/core.c~	lsp_saved(b->lsp);¶~
 core: a change in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!ndel && !nins && after == b->flags) return 0;¶	if (!core_modifiable(e)) return -1;~	if (!ndel && !nins && after == b->flags) return 0;
 core: undo in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!core_modifiable(e)) return -1;¶	unsigned long seq = undo_seq(b->undo);~	unsigned long seq = undo_seq(b->undo);
@@ -363,3 +363,11 @@ core: a moved buffer's watch stays on the old name~test TESTS=core_rename~~src/c
 core: a moved buffer stays with the old name's language server~test TESTS=core_rename~~src/core/core.c~	lsp_close(b->lsp);¶	b->lsp = lsp_open(path, b->text);¶~
 core: a moved buffer keeps the old grammar's folds~test TESTS=core_rename~~src/core/core.c~		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);¶~
 core: a moved buffer's branch is not looked up~test TESTS=core_rename~~src/core/core.c~	git_attach(b);¶	return 0;~	return 0;
+core: :q! drops another buffer's changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
+core: :q! keeps the changes it should drop (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~!core_buf_enter(e, b) && 0) core
+core: E162 does not show the buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~force && !core_buf_enter(e, b)) core
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~&& !*err) memcpy(err, e->msg, sizeof err);~&& !*err) return;
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (*err) core_msg(e, "%s", err);~
+core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
+core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
+core: :wa! does not overwrite (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~core_write_all(E, i == 13)~core_write_all(E, 0)

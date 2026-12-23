@@ -252,7 +252,7 @@ keys: a mark jump to the cursor's own position opens the fold (test_keys_ex)~tes
 keys: CTRL-O opens no fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (W->line != l) foldopen(cap); }~(void)l; }
 keys: zo with no fold there says nothing (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (core_fold(E, op[i], W->line, cap->count1) < 0 && i < 3) core_msg~if (core_fold(E, op[i], W->line, cap->count1) < 0 && i < 0) core_msg
 keys: Visual zo opens every level (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~			if (c == 'o') has_folding(l, NULL, &next);~			if (c == 'o') next = l;
-keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (b == e->buf && fmt_on(1)) buf_format~if (b == e->buf && fmt_on(1) && fmt_kind() != 3) buf_format
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (fmt_on(1)) buf_format~if (fmt_on(1) && fmt_kind() != 3) buf_format
 keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~			while (p < len && p < n && in[p] == res[p]) p++;¶~¶
 keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");¶~¶
 keys: gT goes forward (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	case 'T': if (!checkclearop(oap)) goto_tabpage(-cap->count1); break;~	case 'T': if (!checkclearop(oap)) goto_tabpage(cap->count1); break;
@@ -466,12 +466,12 @@ keys: signature help without its active parameter (test_lsp_locs)~test TESTS=lsp
 keys: an edit's cursor inside the replaced text goes to the new text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			else if (l > el || (l == el && c > ec)) l = el,~			else l = el,
 keys: a newline past a line's end adds a line (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~p->ec > z - core_line_start(E, p->el)) m--;~0) m--;
 keys: rename's empty answer says nothing (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");~	core_msg(E, "%s", err);
-keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Buffer  %s  newer than edits.", v->text);~
+keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Nothing changed: %s was edited meanwhile, ask again", strrchr(v->text, '/') + 1);~
 keys: an end past the last line taken as the text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;~			if (0) ;
 keys: the last line an edit past the end left empty kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (!r && eol && core_lines(E) > 1~		if (0 && eol && core_lines(E) > 1
 keys: code actions: "No code actions available" not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (!n) core_msg(E, "No code actions available");~	if (!n) core_msg(E, "%s", "");
 keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	col = find_ident(1, &z, &i);¶	snprintf(c, sizeof c, "Rename~	col = find_ident(0, &z, &i);¶	snprintf(c, sizeof c, "Rename
-keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~newer than edits.", v->text);~newer than edits.", v->text); if (0)
+keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ask again", strrchr(v->text, '/') + 1);~ask again", strrchr(v->text, '/') + 1); if (0)
 keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
 keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~cmp = k == 7 && !strncmp(p, "Compare", 7)~cmp = 0

@@ -591,6 +591,14 @@ def comps():
          'req': '"triggerCharacter": "\\""'},
     ]
 
+def whole():
+    """A rename is made in all its files or in none (Davy, 2026-12-23), where
+    Neovim leaves out one: both files open, then the other one typed in
+    (typed, 2: and the server told) or not modifiable (fixed) before the answer"""
+    e = {'range': {'start': {'line': 0, 'character': 0}, 'end': {'line': 0, 'character': 1}}, 'newText': 'nn'}
+    c = {'files': {'m.c': 'x;\n', 'o.c': 'x;\n'}, 'result': {'changes': {'ROOT/m.c': [e], 'ROOT/o.c': [e]}}}
+    return [dict(c, want='nn;'), dict(c, typed=1, want='x;'), dict(c, typed=2, want='x;'), dict(c, fixed=1, want='x;')]
+
 def run_nvim(cases):
     d = tempfile.mkdtemp()
     for c in cases:
@@ -769,6 +777,7 @@ def main():
             c.pop('nd', None)
             c.update(o)
             f.write(json.dumps(c, ensure_ascii=False) + '\n')
+        for i, c in enumerate(whole()): f.write(json.dumps(dict(c, k=len(cases) + i, kind='whole'), ensure_ascii=False) + '\n')
 
 if __name__ == '__main__':
     main()

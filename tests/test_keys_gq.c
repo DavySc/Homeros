@@ -433,6 +433,29 @@ int main(void)
 	CHECK(!strcmp(disk(txt), SRC));
 	core_free(&e);
 
+	/* :wa: every changed buffer, a hidden .sql one formatted too; one that
+	   changed on disk is left, says so last, and stops no other */
+	char old[176];
+	snprintf(old, sizeof old, "%s/0.txt", sub);
+	FILE *h = fopen(old, "w");
+	CHECK(h && fputs("old\n", h) >= 0 && !fclose(h));
+	load(&e, file);
+	CHECK(!core_edit_file(&e, old, 0));
+	keys(&e, "ix\033");
+	CHECK((h = fopen(old, "w")) && fputs("other\n", h) >= 0 && !fclose(h) && !core_edit_file(&e, txt, 1));
+	keys(&e, "ggdG");
+	CHECK(!core_edit_file(&e, file, 1));
+	keys(&e, "ix\033x");
+	CHECK(!core_edit_file(&e, txt, 1));
+	Buf *cur = e.buf;
+	keys(&e, ":wa\n");
+	CHECK(e.buf == cur && e.win->buf == cur && !core_modified(cur) && !strcmp(disk(txt), ""));
+	CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1)));
+	CHECK(!strcmp(disk(old), "other\n") && strstr(e.msg, "E13") && strstr(e.msg, "0.txt"));
+	keys(&e, ":wa!\n");
+	CHECK(!strcmp(disk(old), "xold\n"));
+	core_free(&e);
+
 	/* the cursor after sqlfmt's edit stays inside the buffer and on its
 	   text: below the edit it moves with it, inside it keeps its offset
 	   (reviews/pr-67.md finding A: G :Format left it past the last line,

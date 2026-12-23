@@ -354,6 +354,21 @@ static void keyed_case(Editor *e)
 	keyed = 1;
 }
 
+/* the texts of the files object tx names, as they are now: "" for one not open */
+static void texts(Editor *e, Str *was, const char *line, int tx)
+{
+	for (int i = 0, key = tx + 1; tx >= 0 && i < tk[tx].n; i++, key = tk[tk[key].end].end) {
+		char *name = str(line, key), path[2 * PATH_MAX];
+		CHECK(i < 4);
+		snprintf(path, sizeof path, "%s%s", sub, name);
+		Buf *b = core_buf_path(e, path);
+		was[i].n = 0;
+		if (b) text_of(&was[i], b);
+		str_add(&was[i], "", 0);
+		free(name);
+	}
+}
+
 int main(int argc, char **argv)
 {
 	static Editor e;
@@ -522,6 +537,12 @@ int main(int argc, char **argv)
 			}
 			free(log_read(&n0));
 			e.msg[0] = 0;
+			/* a file that changed since is left out in Neovim and the others
+			   edited; here none is (Davy, 2026-12-23): their texts stay as now */
+			char *ms = str(line, json_get(line, tk, 0, "msg"));
+			int none = strstr(ms, "newer than edits.") != NULL, tx = json_get(line, tk, 0, "texts");
+			Str was[4] = { 0 };
+			texts(&e, was, line, tx);
 			int nreq = tk[json_get(line, tk, 0, "req")].n;
 			if (nm >= 0) {   /* grn: ":Rename {cword}", the word then nn */
 				char *w = str(line, json_get(line, tk, 0, "cword"));
@@ -540,7 +561,7 @@ int main(int argc, char **argv)
 				if (ts >= 0 && tk[ts].n) {   /* the picker is up */
 					for (long i = json_int(line, tk, json_get(line, tk, 0, "pick")); i > 0; i--) keys_input(&e, 14, 0);
 					keys_input(&e, '\r', 0);
-					if (late == 2) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
+					if (late == 2) { texts(&e, was, line, tx); CHECK(!core_edit(&e, 0, 0, "late\n", 5)); }   /* the action's own edit is in */
 				}
 			}
 			/* what is said is drawn */
@@ -559,24 +580,24 @@ int main(int argc, char **argv)
 			}
 			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
 			log_since(&got, n0);
-			char *ms = str(line, json_get(line, tk, 0, "msg"));
-			str_addf(&want, "%s\n", ms);
-			free(ms);
+			str_addf(&want, "%s\n", none ? "Nothing changed: m.c was edited meanwhile, ask again" : ms);
 			said(&got, &e);
 			str_addz(&got, strcmp(e.msg, said0) && !core_changed ? " (not drawn)\n" : "\n");
-			int tx = json_get(line, tk, 0, "texts"), atw = json_get(line, tk, 0, "at");
+			int atw = json_get(line, tk, 0, "at");
 			for (int i = 1; tx >= 0 && i < 2 * tk[tx].n; i += 2) {
 				int key = tx + 1;
 				for (int j = 1; j < i; j++) key = tk[key].end;
 				char *name = str(line, key), *body = str(line, tk[key].end);
 				snprintf(file, sizeof file, "%s%s", sub, name);
 				Buf *b = core_buf_path(&e, file);
-				str_addf(&want, "%s: %s\n", name, body);
+				str_addf(&want, "%s: %s\n", name, none && !strstr(ms, name) ? was[i / 2].s : body);
 				str_addf(&got, "%s: ", name);
 				if (b) text_of(&got, b);
 				str_addz(&got, "\n");
 				free(name); free(body);
 			}
+			for (int i = 0; i < 4; i++) free(was[i].s);
+			free(ms);
 			if (!late) {
 				char *f = str(line, json_at(tk, atw, 0)), *un = str(line, json_get(line, tk, 0, "undone"));
 				str_addf(&want, "%s %ld %ld\n%s", f, json_int(line, tk, json_at(tk, atw, 1)), json_int(line, tk, json_at(tk, atw, 2)), un);
@@ -588,6 +609,24 @@ int main(int argc, char **argv)
 				free(f); free(un);
 			}
 			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (edit):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
+			nedit++;
+		} else if (!strcmp(kind, "whole")) {   /* a rename in all its files or none */
+			Buf *home = e.buf, *o = NULL;
+			char *w = str(line, json_get(line, tk, 0, "want"));
+			snprintf(file, sizeof file, "%so.c", sub);
+			CHECK(!core_edit_file(&e, file, 0) && (o = e.buf) != home && !core_buf_enter(&e, home));
+			o->nomodifiable = json_get(line, tk, 0, "fixed") >= 0;
+			int ty = json_get(line, tk, 0, "typed"), typed = ty < 0 ? 0 : (int)json_int(line, tk, ty);
+			type(&e, ":Rename nn\r", 0);
+			if (typed) CHECK(!core_buf_edit(&e, o, 2, 0, " ", 1));
+			if (typed == 2) lsp_flush(o->lsp);
+			*e.msg = 0;
+			for (int t = 0; t < 300 && !core_modified(home) && !*e.msg; t++) loop_once(10);
+			got.n = 0;
+			text_of(&got, home);
+			if (strcmp(got.s, w) || !text_has(o->text, 0, w, strlen(w)) || e.buf != home || (typed && !strstr(e.msg, "o.c was edited meanwhile")) || (o->nomodifiable && !strstr(e.msg, "E21")))
+				bad++, fprintf(stderr, "case %ld (whole): want %s, core %s, %s\n", k, w, got.s, e.msg);
+			free(w);
 			nedit++;
 		} else if (!strcmp(kind, "comp")) {
 			/* cmp's completion: the text after the keys, how many
