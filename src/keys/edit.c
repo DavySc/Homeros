@@ -670,7 +670,7 @@ void insert_check(int more)
 }
 
 extern void change_done(void);
-extern void insert_block_done(Pos insstart);
+extern void insert_block_done(Pos insstart), insert_block_drop(void);
 
 /* ins_esc(): 1 when Insert mode ends */
 static int ins_esc(int nomove)
@@ -806,6 +806,7 @@ void insert_key(int k, int pending)
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
+		if (c == KEY_CTRL_C && key_typed) count_s = 0, insert_block_drop();   /* got_int: neither is repeated */
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;

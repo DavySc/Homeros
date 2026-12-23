@@ -7,6 +7,7 @@
 #include <limits.h>
 #include "fold.h"
 #include "k.h"
+#include "loop.h"
 #include "lsp.h"
 #include "str.h"
 #include "tools.h"
@@ -1079,14 +1080,14 @@ static void nv_record(Cmdarg *cap)
 static void nv_at(Cmdarg *cap)
 {
 	if (checkclearop(cap->oap)) return;
-	while (cap->count1--)
+	while (cap->count1-- && !loop_breakcheck())
 		if (!do_execreg(cap->nchar)) { clearopbeep(cap->oap); break; }
 }
 
 static void nv_regreplay(Cmdarg *cap)
 {
 	if (checkclearop(cap->oap)) return;
-	while (cap->count1--)
+	while (cap->count1-- && !loop_breakcheck())
 		if (!do_execreg(reg_recorded)) { clearopbeep(cap->oap); break; }
 }
 
