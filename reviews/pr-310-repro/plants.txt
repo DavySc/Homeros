@@ -1,0 +1,15 @@
+R1 a halt wanted before a run with no breakpoints is not sent behind it~src/debug/debug.c~	if (want) wish(want);~
+R2 F9's halt during a step runs on as F5~src/debug/debug.c~		want = 0, start_run(e, how);~		want = 0, start_run(e, ENGINE_RUN);
+R3 two breakpoints on one line number in two files count as met~src/debug/debug.c~if (bp[j].m.line == bp[i].m.line && !strcmp(bp[j].path, bp[i].path)) { drop(i); break; }~if (bp[j].m.line == bp[i].m.line) { drop(i); break; }
+R4 another file's breakpoints move with this buffer's text~src/debug/debug.c~		if (same(k < (size_t)nbp ? bp[k].path : at.path, b)) return~		if (same(k < (size_t)nbp ? bp[k].path : at.path, b) || k < (size_t)nbp) return
+R5 a new session keeps the last one's wish~src/debug/debug.c~	state = BUSY, loader = 2, sent = want = halted = 0;~	state = BUSY, loader = 2;
+R6 Ctrl+Shift+F9 while it runs waits for a stop~src/debug/debug.c~		if (nbp) changed();~		if (nbp) core_changed = 1;
+R7 the 65th breakpoint, refused, halts the program~src/debug/debug.c~{ core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS); return; }~core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS);
+R8 two that met go to the engine as two~src/debug/debug.c~	tidy();¶	used = 0, ntook = nbp;~	used = 0, ntook = nbp;
+R9 a stop of its own runs on as F9's halt~src/debug/debug.c~	if (t->kind == TARGET_HALT && want == 1) {~	if (want == 1) {
+R10 the arrow's mark handed over, the arrow's file not compared~src/debug/debug.c~	if (at.path && at.m.line == l && same(at.path, b)) return 2;~	if (at.path && at.m.line == l) return 2;
+R11 Ctrl-C taken while the session ends~src/debug/debug.c~	if (key == KEY_CTRL_C && state == BUSY) return wish(2), 1;~	if (key == KEY_CTRL_C && state >= BUSY) return wish(2), 1;
+R12 a wish for F9 kept at its halt~src/debug/debug.c~		want = 0, start_run(e, how);~		start_run(e, how);
+R13 the mark's column not zero~src/debug/debug.c~bp[nbp].m = (Mark){e->win->line, 0, 1}~bp[nbp].m = (Mark){e->win->line, e->win->col, 1}
+R14 marks of a joined line not walked~src/core/core.c~	for (size_t i = 0; (m = list_mark(e, b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);~
+R15 marks in a charwise delete not walked~src/core/core.c~			for (size_t i = 0; (m = list_mark(e, b, &i));) nodel_join(m, L, d, col);~
