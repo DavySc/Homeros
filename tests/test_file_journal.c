@@ -495,6 +495,15 @@ static void durable(void)
 	struct stat full;
 	CHECK(journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
 	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
+	/* nor after a refused sync: a later one covers the old text only, and
+	   the next change tries a base again (Journal.tla) */
+	CHECK(!journal_sync(j) && !journal_base(j, t, 0, &id));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	CHECK(!setrlimit(RLIMIT_FSIZE, &low) && journal_base(j, t, 0, &id) == -1 && !journal_sync(j));
+	CHECK(!stat(jname, &full) && full.st_size == sb.st_size && journal_edit(j, 0, 0, "x", 1, 0) == -1);
+	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
 	/* a torn piece that cannot be cut off hides what follows it: nothing does */
 	nocut = 1;
 	CHECK(!stat(jname, &sb) && journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
