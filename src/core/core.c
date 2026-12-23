@@ -1764,7 +1764,17 @@ static void settle(void *e)
 {
 	busy = 0;
 	for (Buf *b = ((Editor *)e)->bufs; b; b = b->next)
-		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b, 1);
+		if (b->changed && b->text && b->path && !core_modified(b)) {
+			/* a deleted file: its text stays, perhaps the last copy (Neovim's
+			   buf_check_timestamp()), and a plain :w makes it again; one made
+			   in its place later is a change again, and read */
+			FileId id;
+			if (file_id(b->path, &id) || id.exists) { buf_reload(e, b, 1); continue; }
+			b->id = id;
+			b->changed = 0;
+			core_msg(e, "E211: File \"%s\" no longer available", b->path);
+			core_changed = 1;
+		}
 }
 
 void core_watch(Editor *e, int fd)
