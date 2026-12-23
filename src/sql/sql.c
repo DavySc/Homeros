@@ -2442,7 +2442,7 @@ static int xicon(size_t i, char folder)
 {
 	static const char k[] = "sPO2DYdctvpf";
 	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), PostgreSQL's elephant, Oracle's red O, Db2 for i's machine (green, as its 5250 screens), a folder, the system databases', a database, a schema, a table, view, procedure, function */
-		"\xee\x9c\x86 ", "\xee\x9d\xae ", "\xf3\xb0\xb0\x96 ", "\xf3\xb0\x92\x8b ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+		"\xee\x9c\x86 ", "\xee\x9d\xae ", "\xf3\xb0\xab\xbc ", "\xf3\xb0\x92\x8b ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
 		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
 	};
 	static const unsigned char f[] = { FACE_FUNCTION, FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };

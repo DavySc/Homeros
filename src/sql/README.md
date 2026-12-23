@@ -410,7 +410,7 @@ tests/test_sql_explore.c.
 Each node has an icon (Davy, 2026-12-21: "good informative icons in the
 object explorer"), a Nerd Font glyph as oil's column has, in a colour of
 its kind: the server's product (SQL Server a blue database cylinder, as
-Davy chose; PostgreSQL its elephant, Oracle a red O and
+Davy chose; PostgreSQL its elephant, Oracle a red letter O (his pick) and
 Db2 for i a green server, as Davy asked for one each on 2026-12-23: the
 font has no Db2 logo, and its Oracle one is a word too small to read), a
 folder shut or open, the system databases' folder, a database, a

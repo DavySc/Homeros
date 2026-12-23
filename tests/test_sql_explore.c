@@ -608,7 +608,7 @@ int main(void)
 	put("homeros/sql", f);
 	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date);\ncreate table \"h'x\".\"t 2\" (a number);\n"
 		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
-	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xb0\x96 ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
+	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
 	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (2)\n"));
 	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(2)\n          F1\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
