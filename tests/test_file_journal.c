@@ -30,7 +30,8 @@
 #include "str.h"
 
 static int datasyncs, fsyncs;
-int fdatasync(int fd) { datasyncs++; return (int)syscall(SYS_fdatasync, fd); }
+static int nosync;   /* the disk refuses */
+int fdatasync(int fd) { datasyncs++; if (nosync) { errno = EIO; return -1; } return (int)syscall(SYS_fdatasync, fd); }
 static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
 ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
 static int nocut;   /* ftruncate fails */
@@ -464,6 +465,24 @@ static void durable(void)
 	   writes a new base, as the core calls it (a change journalled
 	   after the hole would replay onto the wrong text: review of PR 16) */
 	CHECK(!text_insert(t, 0, "gfe", 3));
+	/* a sync the disk refuses is no sync: said, and what it may have lost is
+	   cut off for the next change's base, what an earlier one covered kept */
+	char m[8] = { 0 };
+	CHECK(!stat(jname, &sb) && !journal_edit(j, 0, 0, "i", 1, 0) && !text_insert(t, 0, "i", 1));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1 && journal_due(j) == -1 && journal_edit(j, 0, 0, "x", 1, 0) == -1);
+	nosync = 0;
+	int jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, t, 0, &id) && pread(jf, m, 7, sb.st_size) == 7 && !strcmp(m, "homeros") && !close(jf));
+	CHECK(!journal_sync(j));
+	/* after a save nothing of before it counts */
+	journal_saved(j);
+	CHECK(!journal_base(j, t, 0, &id));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, t, 0, &id) && pread(jf, m, 7, 0) == 7 && !strcmp(m, "homeros") && !close(jf));
 	struct rlimit rl, low;
 	CHECK(!getrlimit(RLIMIT_FSIZE, &rl) && !stat(jname, &sb));
 	low = (struct rlimit){ (rlim_t)sb.st_size + 40, rl.rlim_max };

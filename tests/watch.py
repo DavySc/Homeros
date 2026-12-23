@@ -8,7 +8,7 @@ warns W11.  The loss this catches (no fd
 watched, so nothing reads the change) passed every other check.  The file
 manager's buffer shows a file made in its directory.
 usage: watch.py HOMEROS_BINARY; exit 1 on failure"""
-import os, signal, sys, tempfile
+import os, signal, subprocess, sys, tempfile
 from ptyrun import spawn, drain
 binary = os.path.abspath(sys.argv[1])
 d = tempfile.mkdtemp()
@@ -50,4 +50,20 @@ os.waitpid(pid, 0)
 ok = b"zqnew.txt" in out
 print("watch: a file made in the file manager's directory while idle %s" % ("shows" if ok else "does NOT show"))
 bad += not ok
+# a disk that refuses the crash journal says so by itself, a second after
+# the change (E297; Davy, 2026-12-23: every change that is not safe says it)
+os.environ["XDG_STATE_HOME"] = os.environ["XDG_DATA_HOME"] = os.path.join(d, "eio.state")
+open("eio.c", "w").write("#include <errno.h>\nint fdatasync(int fd) { (void)fd; errno = EIO; return -1; }\n")
+subprocess.run(["gcc", "-shared", "-fPIC", "-o", os.path.join(d, "eio.so"), "eio.c"], check=True)
+os.environ["LD_PRELOAD"] = os.path.join(d, "eio.so")
+os.environ["ASAN_OPTIONS"] = os.environ.get("ASAN_OPTIONS", "") + ":verify_asan_link_order=0"
+pid, fd = spawn([binary, "-t", "eio.c"])
+for k in [b"x", b"/int\rx"]:   # a search's message in between: the second change says it again
+    os.write(fd, k)
+    drain(fd, 0.5)
+    ok = b"E297" in drain(fd, 1.5)
+    print("watch: a change the disk keeps out of the journal %s" % ("says E297" if ok else "says NOTHING"))
+    bad += not ok
+os.kill(pid, signal.SIGKILL)
+os.waitpid(pid, 0)
 sys.exit(1 if bad else 0)

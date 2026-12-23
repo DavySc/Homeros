@@ -31,6 +31,7 @@ struct Journal {
 	int fd;
 	int based;          /* the base is written (since open or journal_saved), and no record missing since */
 	size_t len;         /* of the whole records; what follows is a failed write's */
+	size_t durable;     /* of len, what the last sync that worked covers */
 	int dirty;          /* appended since the last sync, from first_ms on */
 	int dir_synced;     /* the journal's own directory entry is durable */
 	long long first_ms;
@@ -255,7 +256,7 @@ void journal_saved(Journal *j)
 	/* not synced: should a crash bring the old journal back, it recovers
 	   exactly the text just saved, which the core sees equals the file */
 	if (ftruncate(j->fd, 0)) {}
-	j->len = 0;
+	j->len = j->durable = 0;
 	j->based = 0;
 }
 
@@ -266,13 +267,18 @@ int journal_due(const Journal *j)
 	return d < 0 ? 0 : (int)d;
 }
 
-void journal_sync(Journal *j)
+int journal_sync(Journal *j)
 {
-	if (!j->dirty) return;
-	fdatasync(j->fd);
+	if (!j->dirty) return 0;
+	int r = fdatasync(j->fd);
 	/* the name, once, or a power loss can lose the whole file */
 	if (!j->dir_synced) j->dir_synced = !state_sync_dir(j->name);
 	j->dirty = 0;
+	/* the kernel may have dropped what it could not write and call the next
+	   sync good (fsync(2)): the next change cuts that off and writes a base */
+	if (r) j->len = j->durable, j->based = 0;
+	else j->durable = j->len;
+	return r;
 }
 
 void journal_close(Journal *j)
