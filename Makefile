@@ -182,7 +182,9 @@ tsan: $(OBJS) tsan-objs | build/tsan
 # calls: the engine's readers (all but the files that drive a target) call
 # no target_, engine_, eval_, view_ or ask_ function, and debug.c none of
 # those and no reader (rdi_, pdb_, ...): it has queue_* and session_start.
-# And no engine file, the targeters too, calls a function of the editor's
+# And no engine file, the targeters too, uses a function or a variable of
+# the editor's, nor the editor one of the engine's but queue_*, session_*
+# and ask_*
 DEBUG_TARGETERS = $(patsubst %,src/debug/engine/%.c,engine session eval view ask target)
 debug-dirs: $(OBJS) san-objs | build/debug-dirs
 	@bad=$$( (grep -HoE '# *include *"[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
@@ -192,8 +194,9 @@ debug-dirs: $(OBJS) san-objs | build/debug-dirs
 	    p='target|engine|eval|view|ask'; [ $$f = src/debug/debug.c ] && p="$$p|rdi|pdb|msf|conv|unwind|x64|load"; \
 	    $(CC) $(WARN) $(CPPFLAGS) -c -o build/debug-dirs/o.o $$f || echo "$$f: does not compile"; \
 	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done; \
-	  comm -12 <(nm -u $(filter build/san/o/src/debug/engine/%,$(call o,san,$(SRCS))) | sed -n 's/^ *U //p' | sort -u) \
-	    <(nm -g --defined-only $(filter-out build/san/o/src/debug/engine/%,$(call o,san,$(SRCS))) | sed -n 's/.* T //p' | sort -u)) 2>/dev/null); \
+	  u() { nm -u $$@ | sed -n 's/^ *U //p' | sort -u; }; d() { nm -g --defined-only $$@ | sed -n 's/.* [A-Z] //p' | sort -u; }; \
+	  eng="$(filter build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; ed="$(filter-out build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; \
+	  comm -12 <(u $$eng) <(d $$ed); comm -12 <(u $$ed) <(d $$eng) | grep -v -E '^(queue|session|ask)_') 2>/dev/null); \
 	[ -z "$$bad" ] || { echo "FAIL debug-dirs: across the engine thread's wall: $$bad"; exit 1; }
 
 # every TLA+ configuration; each .cfg's first line says pass or fail
@@ -256,8 +259,8 @@ dupes:
 
 # a function no path from main reaches, though its own tests pass: finished
 # work nobody wired in, or dead code.  The linker finds them (a function
-# whose address is taken counts as reached, since without -fdata-sections all
-# data is kept); tests/unused-known.txt lists them exactly
+# whose address is in a file's data counts as reached when anything of that
+# data is, since -fdata-sections is off); tests/unused-known.txt lists them exactly
 unused: $(OBJS)
 	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
 	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }

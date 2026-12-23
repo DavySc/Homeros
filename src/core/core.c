@@ -965,13 +965,15 @@ static WinInfo *wininfo_find(Buf *b, Win *w, int opts)
    lines (check_lnums()), b current for the edit as aucmd_prepbuf() makes
    it.  'undoreload' 10000: one undo step up to that many lines, past it
    none and the history gone (measured in nvim: undotree() empty).  The
-   file's size, -1 if it cannot be read, -2 out of memory, b as it was. */
+   file's size, -1 if it cannot be read, -2 out of memory, -3 no file
+   (follow only), b as it was. */
 static long long buf_reload(Editor *e, Buf *b, int follow)
 {
 	char *data;
 	size_t n, len = text_len(b->text), lines = buf_lines(b), at = 0;
 	FileId id;
 	if (file_load(b->path, &data, &n, &id)) return -1;
+	if (follow && !id.exists) return -3;
 	size_t bytes = n;
 	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
 	char *d = noeol ? realloc(data, n + 1) : data;
@@ -1768,9 +1770,8 @@ static void settle(void *e)
 			/* a deleted file: its text stays, perhaps the last copy (Neovim's
 			   buf_check_timestamp()), and a plain :w makes it again; one made
 			   in its place later is a change again, and read */
-			FileId id;
-			if (file_id(b->path, &id) || id.exists) { buf_reload(e, b, 1); continue; }
-			b->id = id;
+			if (buf_reload(e, b, 1) != -3) continue;
+			b->id = (FileId){ 0 };
 			b->changed = 0;
 			core_msg(e, "E211: File \"%s\" no longer available", b->path);
 			core_changed = 1;
