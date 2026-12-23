@@ -1191,6 +1191,23 @@ static int idle(Sess *s, const Buf *b)
 /* s's run of s->text in the batches s->q, into its results */
 static int go(Sess *s)
 {
+	/* never another batch than the one shown: a NUL would end it early, and
+	   what is not UTF-8 would reach SQL Server as another character (uni_len
+	   takes Neovim's: C0 A7 is a quote, surrogates and past U+10FFFF too) */
+	const unsigned char *u = (const unsigned char *)s->text.s;
+	unsigned char enc[4];
+	size_t i = 0, n = s->text.n;
+	for (size_t k; i < n && u[i]; i += k) {
+		unsigned c = uni_cp(u, n, i);
+		k = uni_len(u, n, i);
+		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
+	}
+	if (i < n) {
+		core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent",
+			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || *s->defn ? 0 : i)) + 1, u[i]);   /* K's and gd's text is a template */
+		*s->defn = 0, s->q.n = 0;
+		return -1;
+	}
 	if (*s->defn) s->raw.n = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
@@ -1232,18 +1249,6 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
-	/* never another batch than the one shown: a NUL would end it early, and
-	   what is not UTF-8 would reach SQL Server as another character (uni_len
-	   takes Neovim's: C0 A7 is a quote, surrogates and past U+10FFFF too) */
-	const unsigned char *u = (const unsigned char *)s->text.s;
-	unsigned char enc[4];
-	size_t i = 0, n = s->text.n;
-	for (size_t k; i < n && u[i]; i += k) {
-		unsigned c = uni_cp(u, n, i);
-		k = uni_len(u, n, i);
-		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
-	}
-	if (i < n) return core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent", text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;
 	return go(s);
 }
 
@@ -1546,10 +1551,10 @@ static void opendef(Sess *s)
 	}
 	Text *t = text_new(v, k);
 	TsqlRd r = { .t = t };
-	size_t e = 0, g = 0, p = 0, f = 0;
-	int k1 = 0, k2 = 0;
-	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
-	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+	size_t e = 0, p = 0;
+	int k1 = 0;
+	if (t) p = token(&r, 0, &e, &k1);
+	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6);   /* SQL Server keeps OR ALTER as blanks */
 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
 	   view's or BEGIN ATOMIC body names its tables as the query's session saw
 	   them); set_config takes any path back, SET none that is empty */

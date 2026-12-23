@@ -742,7 +742,12 @@ int main(void)
 	core_goto(&e, 1, 16);   /* while F5 runs: refused; after SPC l: no plan */
 	CHECK(sql_key(&e, KEY_F5) == 1 && sql_key(&e, 'K') == 1 && strstr(e.msg, "a query is running") && until("Completion time"));
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && !strstr(res, "Query 1:"));
-	CHECK(!sql_disconnect(&e));
+	/* its name is sent as shown too, or not at all: C0 A7 is no quote */
+	CHECK(!text_insert(e.buf->text, 0, "select 1\nselect 1 from [h\xc0\xa7; print 42 --]\n", 42));
+	core_goto(&e, 1, 16);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "line 2 has the byte C0"));
+	CHECK((*e.msg = 0, sql_def(&e)) == 1 && strstr(e.msg, "line 2 has the byte C0"));
+	CHECK(!text_delete(e.buf->text, 9, 33) && sql_key(&e, KEY_F5) == 1 && strstr(until("(No column name)"), "(No column name)") && until("Completion time") && !sql_disconnect(&e));   /* F5 is F5 again */
 	/* gd: a procedure's or view's definition from the server in a .sql
 	   buffer of its own beside the query, named for it, on the query's
 	   connection: CREATE OR ALTER (SSMS's Modify) */
