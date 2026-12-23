@@ -221,32 +221,29 @@ static int whole(size_t n)
    edit appended by a process that dies must come back too */
 static void recovers(int i)
 {
-	fflush(stdout);
-	pid_t p = fork();
-	if (!p) {
-		Journal *j;
-		Text *t;
-		unsigned st;
-		FileId id;
-		int r = journal_open(path, &j, &t, &st, &id);
-		CHECK(r == (i >= 0));
-		if (r) {
-			CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id));
-			CHECK(!journal_base(j, t, 9, &id) && !journal_edit(j, 0, 0, "Z", 1, 5));
-		}
-		_exit(0);
-	}
-	int w;
-	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
-	if (i < 0) return;
-	Model m = snap[i];
-	memmove(m.b + 1, m.b, m.n++);
-	m.b[0] = 'Z';
-	m.state = 5;
 	Journal *j;
 	Text *t;
 	unsigned st;
 	FileId id;
+	if (i < 0) {   /* no edit to append, so no child, whose _exit loses its coverage counts */
+		CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t);
+		journal_close(j);
+		return;
+	}
+	fflush(stdout);
+	pid_t p = fork();
+	if (!p) {
+		CHECK(journal_open(path, &j, &t, &st, &id) == 1);
+		CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id));
+		CHECK(!journal_base(j, t, 9, &id) && !journal_edit(j, 0, 0, "Z", 1, 5));
+		_exit(0);
+	}
+	int w;
+	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
+	Model m = snap[i];
+	memmove(m.b + 1, m.b, m.n++);
+	m.b[0] = 'Z';
+	m.state = 5;
 	CHECK(journal_open(path, &j, &t, &st, &id) == 1 && equal(t, &m) && st == 5 && same_id(&id, &m.id));
 	text_free(t);
 	journal_close(j);
