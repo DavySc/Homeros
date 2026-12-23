@@ -232,26 +232,30 @@ static int outsiders(int (*setup)(void), Text *t, void (*w)(void), int lost[])
 	return nl;
 }
 
-/* an outside writer before each step of file_load: either the buffer has
+/* an outside writer before each step of file_load and file_text: either the buffer has
    its version, or the next plain save refuses (the identity is taken before
    the first read, so a write during the read is never folded into ours) */
 static void loads(void)
 {
 	void (*writers[])(void) = { in_place, same_size };
 	int n = 0;
-	for (int i = 0; i < 2; i++)
+	for (int i = 0; i < 4; i++)
 		for (int k = 1;; k++) {
 			FileId id;
-			char *d, kept[512];
+			char *d = NULL, b[512], kept[512];
 			size_t len;
+			int dos;
+			Text *t = NULL;
 			plain();
-			steps = 0; inject_at = k; inject = writers[i]; outside[0] = 0;
-			CHECK(!file_load(path, &d, &len, &id));
+			steps = 0; inject_at = k; inject = writers[i % 2]; outside[0] = 0;
+			CHECK(i < 2 ? !file_load(path, &d, &len, &id) : (t = file_text(path, &dos, &len, &id)) != NULL);
 			inject_at = 0;
-			if (!outside[0]) { free(d); break; }   /* past the last step */
-			int has = len == strlen(outside) && !memcmp(d, outside, len);
+			if (t) CHECK(len < sizeof b && text_read(t, 0, b, len) == len);
+			int has = len == strlen(outside) && !memcmp(t ? b : d, outside, len);
 			free(d);
-			Text *t = text_new(NEW, strlen(NEW));
+			text_free(t);
+			if (!outside[0]) break;   /* past the last step */
+			t = text_new(NEW, strlen(NEW));
 			CHECK(has || save(t, &id, kept) == SAVE_CHANGED);
 			text_free(t);
 			n++;
