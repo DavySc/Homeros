@@ -28,3 +28,7 @@ clang++ -O0 -gdwarf-4 -o $T/cpp $R/c.cpp && $T/probe $T/cpp /c.cpp 13 d.count d.
 echo "== every numeric local against gdb, ten lines of t.c"
 for b in "gcc -O0 -g" "clang -O0 -g" "gcc -O1 -g" "clang -O1 -g"; do $b -o $T/tc $R/t.c 2>/dev/null && (cd $T && cp $OLDPWD/$R/t.c . && python3 $OLDPWD/$R/cmpgdb.py $T/probe ./tc t.c 21 22 30 40 46 47 48 50 | tail -1 | sed "s|./tc|$b|"); done
 echo "== the fuzzer's reach: see reviews/pr-302.md (clang -fprofile-instr-generate, seed.c built seven ways)"
+echo "== B8 (second pass) 24 unnamed members of the record's own type: memory runs out, rm_add aborts"
+gcc -std=c17 -D_DEFAULT_SOURCE -Iinclude -O1 -g -o $T/probe-plain $R/probe.c $E && gcc -o $T/fan $R/fan.s && (ulimit -v 3000000; $T/probe-plain $T/fan /fan.c 5 > /dev/null 2>&1; echo "probe ended with $? (134 is the abort)")
+[ -x build/gcc/homeros ] && (ulimit -v 4000000; python3 $R/editor.py build/gcc/homeros $T/fan $R/fan.c 5 | head -2)
+[ -x $T/flow ] && $T/flow build/san/homeros $R/flow_oneline.txt 2>&1 | grep -a "FAIL\|: ok\|^  x  "

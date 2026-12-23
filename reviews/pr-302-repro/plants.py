@@ -4,7 +4,7 @@ is `test TESTS=debug_...` (and whose name matches PATTERN), builds those tests a
 the check's flags, runs them, and puts the file back. A plant is caught when a test fails; one that does not compile
 is reported as such."""
 import glob, os, re, subprocess, sys
-E = [f for f in glob.glob("src/debug/engine/*.c") if os.path.basename(f) not in ("ask.c", "queue.c", "session.c")]
+E = [f for f in glob.glob("src/debug/engine/*.c") if os.path.basename(f) not in ("queue.c", "session.c")]
 flags = "-std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all".split()
 pattern = sys.argv[2] if len(sys.argv) > 2 else ""
 for line in open(sys.argv[1], encoding="utf-8"):
