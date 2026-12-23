@@ -94,12 +94,23 @@ void engine_close(Engine *e)
 	free(e->modules), free(e->threads), free(e->net), free(e->returns), free(e->traps), free(e->ranges), free(e->code);
 }
 
+uint64_t engine_past_prologue(const EngineModule *m, uint64_t addr)
+{
+	if (!m || !m->image.elf) return addr;
+	uint64_t voff = addr - m->image.base;
+	const RdiScope *s = rdi_at(&m->rdi, RDI_SCOPES, RdiScope, rdi_vmap(&m->rdi, RDI_SCOPE_VMAP, voff));
+	if (s->parent || s->voff_opl - s->voff_first < 2) return addr;
+	const uint64_t *range = rdi_at(&m->rdi, RDI_SCOPE_VOFFS, uint64_t, s->voff_first);
+	RdiRow row = rdi_row(&m->rdi, voff);
+	return range[0] == voff && row.opl > voff && row.opl < range[1] ? m->image.base + row.opl : addr;
+}
+
 uint64_t engine_function(const EngineModule *m, const char *name, uint64_t n)
 {
 	RdiSpan found = rdi_matches(&m->rdi, RDI_NAMES_PROCEDURES, name, n);
 	if (!found.n) return 0;
 	const RdiScope *scope = rdi_at(&m->rdi, RDI_SCOPES, RdiScope, rdi_at(&m->rdi, RDI_PROCEDURES, RdiSymbol, *(const uint32_t *)found.p)->root_scope);
-	return m->image.base + *rdi_at(&m->rdi, RDI_SCOPE_VOFFS, uint64_t, scope->voff_first);
+	return engine_past_prologue(m, m->image.base + *rdi_at(&m->rdi, RDI_SCOPE_VOFFS, uint64_t, scope->voff_first));
 }
 
 uint64_t engine_entry(const Engine *e)
@@ -386,7 +397,10 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		if (!(flags & END)) continue;
 		/* where a call leads is known when it has run: into code no step goes into, the thread runs on, the net as it is;
        so it does from the user's code into code that is not, until it comes to a function of the user's */
-		if (!(flags & LINES && !goes_into(e, ev.addr)) && !(user && theirs(e, ev.addr))) return (TargetEvent){.kind = TARGET_STEP, .thread = thread, .addr = ev.addr};
+		bool lands = !(flags & LINES && !goes_into(e, ev.addr)) && !(user && theirs(e, ev.addr));
+		uint64_t past = flags & LINES ? engine_past_prologue(engine_module(e, ev.addr), ev.addr) : ev.addr;
+		if (lands && past == ev.addr) return (TargetEvent){.kind = TARGET_STEP, .thread = thread, .addr = ev.addr};
+		if (lands) e->net_count = 0, planted = count, net_add(e, past, END | IGNORE_SP);   /* into an ELF function: on behind its prologue */
 		if (user) watch(e, thread);
 		if (!(flags & STEP_AFTER) && (ev = step_one(e, thread)).kind != TARGET_STEP) return ev;   /* off the trap it stands on */
 	}

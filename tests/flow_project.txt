@@ -40,11 +40,10 @@ $ git show HEAD:add.c > built.c && cc -g -o prog main.c built.c
 keys :Debug ./prog<CR>
 see → 5
 # F11 into add: the call stack, its frame over main's (.eh_frame's rules)
+# its arguments in Locals at once (DWARF's types and places): F11 stops behind add's prologue, as gdb
 keys <F11>
-see prog!add() Line
+see prog!add() Line 3
 see prog!main() Line 5
-# F10 past add's prologue: its arguments in Locals (DWARF's types and places)
-keys <F10>
 see a  1  int
 see b  2  int
 keys <F5>

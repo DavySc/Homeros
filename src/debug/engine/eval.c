@@ -189,10 +189,13 @@ static EvalValue load(Parse *P, EvalValue v)
 	if (!v.kind) return v;
 	if (s.form == EVAL_ROW && v.kind == EVAL_MEMORY) return (EvalValue){EVAL_VALUE, {s.to.module, s.to.idx, s.to.stars + 1}, v.at};
 	if (s.form != EVAL_INT && s.form != EVAL_REAL && s.form != EVAL_ADDRESS) return fail(P, "not a number");
-	if (!P->dead && !eval_read(P->e, P->frame, v, &bits, s.size)) return fail(P, "cannot be read");
+	uint32_t bytes = s.count ? (s.first + s.count + 7) / 8 : s.size;   /* a bit field: the bytes that hold it, as gdb reads it (a packed one crosses its type's unit) */
+	if (bytes > 8) return fail(P, "too wide to read");
+	if (!P->dead && !eval_read(P->e, P->frame, v, &bits, bytes)) return fail(P, "cannot be read");
 	if (!s.count) return (EvalValue){EVAL_VALUE, v.type, narrow(bits, s.size * 8, s.sign)};
-	/* a bit field of fewer bits than an int is an int (C's promotion); else it is its whole number's type */
-	return (EvalValue){EVAL_VALUE, s.count < 32 ? (EvalType){NULL, S32, 0} : s.to, narrow(bits >> (s.first & 63), s.count, s.sign)};
+	/* a bit field of fewer bits than an int is an int (C's promotion), a truth one (Zig's packed bool) a truth; else it is
+	   its whole number's type */
+	return (EvalValue){EVAL_VALUE, s.count < 32 && !s.truth ? (EvalType){NULL, S32, 0} : s.to, narrow(bits >> (s.first & 63), s.count, s.sign)};
 }
 
 /* The address held at v: what is there. */
@@ -369,7 +372,10 @@ static bool name(Parse *P, RdiSpan id, EvalValue *v)
 		RdiSpan is = rdi_str(&m->rdi, y->name);
 		/* only where the place is "in the frame" for the whole function, which is unoptimised MSVC: optimised code need not follow the
        convention (clang passes a static function's parameters as it likes), and says itself where things are at each instruction */
-		if (same(id, is.p, is.n)) return *v = settle(P, P->entry && y->flags & 1 && (y->location >> 56 == 3 || y->location >> 56 == 4) ? arrives(P, y->type, before) : place(P->e, m, y->type, y->location, P->voff, P->frame, P->called)), true;
+		/* on Linux a parameter at the first instruction is where System V passed it, which is not read: no place (a step
+		   into a function stops behind its prologue there: engine.c, engine_past_prologue) */
+		bool arriving = P->entry && y->flags & 1;
+		if (same(id, is.p, is.n)) return *v = settle(P, arriving && m->image.elf ? (EvalValue){0} : arriving && (y->location >> 56 == 3 || y->location >> 56 == 4) ? arrives(P, y->type, before) : place(P->e, m, y->type, y->location, P->voff, P->frame, P->called)), true;
 		before += y->flags & 1;   /* every compiler seen lists the parameters first: no check tells this from a plain count */
 	}
 	/* Visual Studio's names for what the functions returned that the last step ran to their end: $ReturnValue the last, $ReturnValue1 on

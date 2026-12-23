@@ -51,7 +51,7 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 			for (uint64_t f = 1; line && f < m->rdi.s[RDI_SOURCE_FILES].n; f += 1) {
 				uint64_t len = rdi_path(&m->rdi, rdi_at(&m->rdi, RDI_SOURCE_FILES, RdiSourceFile, f)->path_node, path, sizeof path);
 				RdiSpan voffs = len <= sizeof path && ends(path, len, more, (uint64_t)(colon - more)) ? rdi_voffs_from_line(&m->rdi, (uint32_t)f, (uint32_t)line) : (RdiSpan){0};
-				for (uint64_t k = 0; k < voffs.n && cap - used >= 8; k += 1, used += 8) memcpy((char *)out + used, &(uint64_t){m->image.base + ((const uint64_t *)voffs.p)[k]}, 8);
+				for (uint64_t k = 0; k < voffs.n && cap - used >= 8; k += 1, used += 8) memcpy((char *)out + used, &(uint64_t){engine_past_prologue(m, m->image.base + ((const uint64_t *)voffs.p)[k])}, 8);
 			}
 		}
 		return used;

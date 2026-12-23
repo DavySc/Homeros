@@ -16,22 +16,24 @@ static uint32_t put(char *text, uint32_t n, uint32_t at, const char *format, ...
 
 /* ---- a type as text ---- */
 
-static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at)
+/* depth: a type that names itself, or one deeper than anyone reads, ends in "..." (not in the engine thread's stack) */
+static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at, uint32_t depth)
 {
 	static const char *const basic[] = {[1] = "void", [4] = "char", [7] = "unsigned char", [0xb] = "unsigned short", [0xc] = "unsigned int", [0xd] = "unsigned long long",
 	                                    [0x11] = "signed char", "short", "int", "long long", [0x18] = "bool", [0x1b] = "float", [0x1e] = "double"};
 	const Rdi *r = t.module ? &t.module->rdi : NULL;
 	const RdiType *y = r ? rdi_at(r, RDI_TYPE_NODES, RdiType, t.idx) : NULL;
 	uint32_t kind = y ? y->kind : t.idx, element = t.idx;
+	if (depth > 64) return put(text, n, at, "...");
 	if (kind == 0x1004) {   /* an array: what its innermost elements are, then every count from the outermost in */
 		for (uint32_t hops = 0; rdi_at(r, RDI_TYPE_NODES, RdiType, element)->kind == 0x1004 && hops < 64; hops += 1) element = rdi_at(r, RDI_TYPE_NODES, RdiType, element)->a;
-		at = put(text, n, type_text((EvalType){t.module, element, 0}, text, n, at), " ");
+		at = put(text, n, type_text((EvalType){t.module, element, 0}, text, n, at, depth + 1), " ");
 		for (uint32_t hops = 0; y->kind == 0x1004 && hops < 64; hops += 1, y = rdi_at(r, RDI_TYPE_NODES, RdiType, y->a)) at = put(text, n, at, "[%u]", y->b);
 	} else if (kind >= 0x2000 && kind < 0xf000) {
 		RdiSpan name = rdi_str(r, y->a);
 		at = put(text, n, at, "%.*s", (int)name.n, name.p);
 	} else if (kind == 0x1000 || kind == 0x1001 || kind == 0xf000) {   /* const and the like are not shown */
-		at = type_text((EvalType){t.module, y->a, 0}, text, n, at);
+		at = type_text((EvalType){t.module, y->a, 0}, text, n, at, depth + 1);
 		t.stars += kind == 0x1001;
 		if (kind == 0xf000) at = put(text, n, at, " : %u", y->c);
 	} else at = put(text, n, at, "%s", kind < sizeof basic / sizeof *basic && basic[kind] ? basic[kind] : kind == 0x1005 ? "function" : "?");
@@ -39,7 +41,7 @@ static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at)
 	return at;
 }
 
-void view_type(EvalType type, char *text, uint32_t n) { type_text(type, text, n, 0); }
+void view_type(EvalType type, char *text, uint32_t n) { type_text(type, text, n, 0, 0); }
 
 /* ---- rows ---- */
 

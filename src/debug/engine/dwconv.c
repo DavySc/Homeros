@@ -1,6 +1,5 @@
 /* DWARF to RDI (conv.h): units, their line tables, procedures and their scopes, types, and the variables of each
-   scope. Addresses become image offsets (less the image's base, dwarf.h). Not yet: inline sites, globals, and a
-   variable whose place changes along its code (a location list). */
+   scope. Addresses become image offsets (less the image's base, dwarf.h). Not yet: inline sites and globals. */
 #include "conv.h"
 #include "dwarf.h"
 #include "rdimake.h"
@@ -50,29 +49,40 @@ static DwSpan name_of(const DwUnit *u, DwUnit *other, DwDie e, uint64_t attr)
 /* Types. An entry's node is made when the entry is met; what it names (another entry, by its offset in
    .debug_info: a later one, or itself) is written at the end, from `fix`: (section, the field's byte offset, entry).
    Members and enumerators wait in `parts` until each owner's are put together. `at`: (entry, node), in order. */
-typedef struct { uint32_t owner, order, name, kind, off, bits, first; uint64_t what; } Part;   /* what: the type's entry, or the value */
-typedef struct { Buf at, fix, parts; uint32_t void_type, basic[0x20]; } Types;
+/* what: the type's entry, or the value; bits WIDTH: as many as the type has (Zig's packed fields name none); anon: no name */
+typedef struct { uint32_t owner, order, name, kind, off, bits, first; bool anon; uint64_t what; } Part;
+enum { WIDTH = UINT32_MAX };
+/* widths: (entry, DW_AT_bit_size) of the types that have one (Zig's u3: one byte, three bits), in order */
+typedef struct { Buf at, fix, parts, widths; uint32_t void_type, basic[0x20]; } Types;
 /* per depth of entries: see the walk in rdi_from_dwarf */
 typedef struct { uint32_t scope, owner, dim; bool own; uint64_t elem, entry; DwSpan frame; } Open;
 
 static void need(Types *t, uint32_t section, uint64_t field, uint64_t entry) { rm_rec(&t->fix, section, field, entry, 0); }
 
-static uint32_t node_of(const Types *t, uint64_t entry)
+/* the second of the pair (entry, value) in b whose entry is `entry`, 0 when none: b's pairs are in order of entry */
+static uint64_t find(const Buf *b, uint64_t entry)
 {
-	const uint64_t *a = (const uint64_t *)t->at.p;
-	for (uint64_t lo = 0, hi = t->at.n / 16; lo < hi;) {
+	const uint64_t *a = (const uint64_t *)b->p;
+	for (uint64_t lo = 0, hi = b->n / 16; lo < hi;) {
 		uint64_t mid = lo + (hi - lo) / 2;
-		if (a[2 * mid] == entry) return (uint32_t)a[2 * mid + 1];
+		if (a[2 * mid] == entry) return a[2 * mid + 1];
 		if (a[2 * mid] < entry) lo = mid + 1; else hi = mid;
 	}
 	return 0;
 }
 
+static uint32_t node_of(const Types *t, uint64_t entry) { return (uint32_t)find(&t->at, entry); }
+
+static void pair(Buf *b, uint64_t entry, uint64_t value)
+{
+	uint64_t *a = rm_add(b, 16);
+	a[0] = entry, a[1] = value;
+}
+
 static uint32_t keep(Out *o, Types *t, uint64_t entry, RdiType y)
 {
 	uint32_t node = rm_type(o, y);
-	uint64_t *a = rm_add(&t->at, 16);
-	a[0] = entry, a[1] = node;
+	pair(&t->at, entry, node);
 	return node;
 }
 
@@ -152,8 +162,44 @@ static void place_case(void *ctx, uint64_t first, uint64_t opl, DwSpan x)
 	c->count += 1;
 }
 
+/* The first part of `owner` among the n sorted parts (n when it has none) */
+static uint32_t parts_of(const Part *p, uint32_t n, uint32_t owner)
+{
+	uint32_t lo = 0, hi = n;
+	while (lo < hi) {
+		uint32_t mid = lo + (hi - lo) / 2;
+		if (p[mid].owner < owner) lo = mid + 1; else hi = mid;
+	}
+	return lo < n && p[lo].owner == owner ? lo : n;
+}
+
+/* Writes the members of `owner`, `base` bytes on; an unnamed record or union among them by its own members, as MSVC's
+   PDB has them, so C's an.s1 names one (depth: a file whose records hold themselves). Returns how many it wrote. */
+static uint32_t members(Out *o, Types *t, const Part *p, uint32_t n, uint32_t owner, uint32_t base, int depth)
+{
+	uint32_t written = 0;
+	for (uint32_t k = parts_of(p, n, owner); k < n && p[k].owner == owner; k += 1) {
+		uint32_t type = node_of(t, p[k].what), size = size_of(o, type, 0), off = base + p[k].off, inner = type;
+		for (int hops = 0; hops < 32 && ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].kind == 0x1000; hops += 1) inner = ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].a;
+		uint16_t kind = ((RdiType *)o->s[RDI_TYPE_NODES].p)[inner].kind;
+		if (p[k].anon && kind >= 0x2000 && kind <= 0x2002 && depth < 8) {
+			written += members(o, t, p, n, inner, off, depth + 1);
+			continue;
+		}
+		uint32_t bits = p[k].bits == WIDTH ? (uint32_t)find(&t->widths, p[k].what) : p[k].bits;
+		if (p[k].bits == WIDTH && !bits) bits = 8 * size;
+		/* a bit field: its first bit counted in the byte at its offset, and as many bytes read as hold it (gdb); a whole
+		   number of bytes at a byte is a member of its own */
+		if (bits && size && (bits < 8 * size || p[k].first)) type = rm_type(o, (RdiType){.kind = 0xf000, .byte_size = size, .a = type, .b = p[k].first, .c = bits});
+		*(RdiMember *)rm_add(&o->s[RDI_MEMBERS], sizeof(RdiMember)) = (RdiMember){.kind = (uint16_t)p[k].kind, .name = p[k].name, .type = type, .off = off};
+		written += 1;
+	}
+	return written;
+}
+
 /* After the last unit: every entry named becomes its node; each record's and enum's members are put together in
-   the order met; sizes that DWARF leaves to the type named (an alias's, a modifier's, an array's) are worked out. */
+   the order met; sizes that DWARF leaves to the type named (an alias's, a modifier's, an array's) are worked out.
+   Nodes are named by index: rm_type may move them. */
 static void types_end(Out *o, Types *t)
 {
 	uint64_t n, *f = rm_sorted(&t->fix, &n);
@@ -167,25 +213,14 @@ static void types_end(Out *o, Types *t)
 	uint32_t count = COUNT(t->parts, Part);
 	if (count) qsort(p, count, sizeof *p, rm_cmp_part);
 	for (uint32_t i = 0, k; i < count; i = k) {
-		RdiType *owner = (RdiType *)o->s[RDI_TYPE_NODES].p + p[i].owner;
-		bool values = owner->kind == 0x2003;
-		Buf *to = &o->s[values ? RDI_ENUM_MEMBERS : RDI_MEMBERS];
-		uint32_t first = (uint32_t)(to->n / (values ? sizeof(RdiEnumMember) : sizeof(RdiMember)));
-		owner->c = COUNT(o->s[RDI_UDTS], RdiUdt);
-		for (k = i; k < count && p[k].owner == p[i].owner; k += 1) {
-			if (values) {
-				*(RdiEnumMember *)rm_add(to, sizeof(RdiEnumMember)) = (RdiEnumMember){.name = p[k].name, .val = p[k].what};
-				continue;
-			}
-			uint32_t type = node_of(t, p[k].what), size = size_of(o, type, 0), off = p[k].off;
-			if (p[k].bits && size) {   /* a bit field: its bits counted from the start of the unit of its type's size that holds them */
-				uint32_t bit = 8 * (off % size) + p[k].first;
-				off -= off % size;
-				type = rm_type(o, (RdiType){.kind = 0xf000, .byte_size = size, .a = type, .b = bit, .c = p[k].bits});
-			}
-			*(RdiMember *)rm_add(to, sizeof(RdiMember)) = (RdiMember){.kind = (uint16_t)p[k].kind, .name = p[k].name, .type = type, .off = off};
-		}
-		*(RdiUdt *)rm_add(&o->s[RDI_UDTS], sizeof(RdiUdt)) = (RdiUdt){.self_type = (uint32_t)(owner - (RdiType *)o->s[RDI_TYPE_NODES].p), .flags = values, .member_first = first, .member_count = k - i};
+		uint32_t owner = p[i].owner;
+		bool values = ((RdiType *)o->s[RDI_TYPE_NODES].p)[owner].kind == 0x2003;
+		uint32_t first = values ? COUNT(o->s[RDI_ENUM_MEMBERS], RdiEnumMember) : COUNT(o->s[RDI_MEMBERS], RdiMember), made = 0;
+		((RdiType *)o->s[RDI_TYPE_NODES].p)[owner].c = COUNT(o->s[RDI_UDTS], RdiUdt);
+		for (k = i; k < count && p[k].owner == owner; k += 1)
+			if (values) *(RdiEnumMember *)rm_add(&o->s[RDI_ENUM_MEMBERS], sizeof(RdiEnumMember)) = (RdiEnumMember){.name = p[k].name, .val = p[k].what}, made += 1;
+		if (!values) made = members(o, t, p, count, owner, 0, 0);
+		*(RdiUdt *)rm_add(&o->s[RDI_UDTS], sizeof(RdiUdt)) = (RdiUdt){.self_type = owner, .flags = values, .member_first = first, .member_count = made};
 	}
 }
 
@@ -280,6 +315,8 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 			uint64_t start = o.s[RDI_SCOPE_VOFFS].n, type = dw_attr(&u, &e, DW_AT_type).u, size = dw_attr(&u, &e, DW_AT_byte_size).u;
 			DwSpan n = name_of(&u, &other, e, DW_AT_name);
 			uint32_t name = rm_intern(&o.strings, n.p, (uint32_t)n.n), node;
+			DwValue width = dw_attr(&u, &e, DW_AT_bit_size);
+			if (width.cls == DW_CONSTANT && e.tag != DW_TAG_member) pair(&t.widths, e.offset, width.u);
 			if (e.tag == DW_TAG_subprogram && dw_ranges(&u, &e, range, &r) && o.s[RDI_SCOPE_VOFFS].n > start) {
 				DwSpan link = name_of(&u, &other, e, DW_AT_linkage_name);
 				RdiSymbol y = {.name = name, .link_name = rm_intern(&o.strings, link.p, (uint32_t)link.n), .container_flags = dw_attr(&u, &e, DW_AT_external).u ? 0x80 : 0};
@@ -314,13 +351,14 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 				mine.owner = keep(&o, &t, e.offset, (RdiType){.kind = declared ? kind + 5 : kind, .byte_size = (uint32_t)size, .a = name});
 				if (kind == 0x2003 && type) need(&t, RDI_TYPE_NODES, mine.owner * sizeof(RdiType) + offsetof(RdiType, b), type);
 				if (declared) mine.owner = 0;
-			} else if ((e.tag == DW_TAG_member || e.tag == DW_TAG_inheritance || e.tag == DW_TAG_enumerator) && in->owner) {
+			} else if ((e.tag == DW_TAG_member || e.tag == DW_TAG_inheritance || e.tag == DW_TAG_enumerator) && in->owner
+			           && !dw_attr(&u, &e, DW_AT_external).u && !dw_attr(&u, &e, DW_AT_declaration).u) {   /* not a C++ static member (DWARF 4 names it a member) */
 				DwValue off = dw_attr(&u, &e, DW_AT_data_member_location), bit = dw_attr(&u, &e, DW_AT_data_bit_offset), high = dw_attr(&u, &e, DW_AT_bit_offset);
-				uint64_t bits = dw_attr(&u, &e, DW_AT_bit_size).u;
+				uint64_t bits = width.cls ? width.u : bit.cls == DW_CONSTANT ? WIDTH : 0;   /* Zig's packed fields: a first bit, no width */
 				if (high.cls == DW_CONSTANT) bit.u = 8 * size - high.u - bits;   /* DWARF 2 to 4: counted from the high end of `size` bytes at the member's offset */
 				if (off.cls == DW_BLOCK && off.bytes.n >= 2 && off.bytes.p[0] == 0x23) off.u = dw_uleb(&(DwRead){{off.bytes.p + 1, off.bytes.n - 1}, 0, false});   /* DWARF 2: DW_OP_plus_uconst */
 				*(Part *)rm_add(&t.parts, sizeof(Part)) = (Part){.owner = in->owner, .order = COUNT(t.parts, Part), .name = name, .kind = e.tag == DW_TAG_inheritance ? 0x201 : 1,
-					.off = (uint32_t)(bit.cls == DW_CONSTANT ? bit.u / 8 : off.u + bit.u / 8), .bits = (uint32_t)bits, .first = (uint32_t)(bit.u % 8),
+					.off = (uint32_t)(bit.cls == DW_CONSTANT ? bit.u / 8 : off.u + bit.u / 8), .bits = (uint32_t)bits, .first = (uint32_t)(bit.u % 8), .anon = !n.n && e.tag == DW_TAG_member,
 					.what = e.tag == DW_TAG_enumerator ? dw_attr(&u, &e, DW_AT_const_value).u : type};
 			} else if (e.tag == DW_TAG_variant_part || e.tag == DW_TAG_variant) mine.owner = in->owner;   /* a variant's members are its record's (Zig's own backend) */
 			else if (e.tag == DW_TAG_array_type) mine.elem = type ? type : ~0ull, mine.entry = e.offset;
@@ -340,7 +378,7 @@ uint8_t *rdi_from_dwarf(const void *data, uint64_t size, uint64_t *out_size)
 	types_end(&o, &t);
 	rm_vmap(&o.s[RDI_UNIT_VMAP], &ranges);
 	uint8_t *file = rm_end(&o, &maps, out_size);
-	Buf *rest[] = {&lines, &ranges, &files, &open, &t.at, &t.fix, &t.parts};
+	Buf *rest[] = {&lines, &ranges, &files, &open, &t.at, &t.fix, &t.parts, &t.widths};
 	for (unsigned i = 0; i < sizeof rest / sizeof *rest; i += 1) free(rest[i]->p);
 	return file;
 }
