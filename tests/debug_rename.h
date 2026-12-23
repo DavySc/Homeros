@@ -27,6 +27,7 @@
 #define eval_load t_eval_load
 #define eval_locals t_eval_locals
 #define eval_members t_eval_members
+#define eval_has t_eval_has
 #define eval_registers t_eval_registers
 #define eval_shape t_eval_shape
 #define view_parts t_view_parts
