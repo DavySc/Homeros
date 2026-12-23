@@ -212,9 +212,9 @@ void win_check_cursor(Win *w)
 	   the last; a reload or an undo can leave the column anywhere */
 	LineIt it;
 	const unsigned char *c;
-	size_t p = 0, last = 0, k;
+	size_t p, last = 0, k;
 	lit_init(&it, w->buf, w->line);
-	if ((p = lit_plain(&it, w->col))) last = p - 1;
+	p = lit_plain(&it, w->col);
 	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p; p += k; }
 	w->col = k ? p : last;
 }

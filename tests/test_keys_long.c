@@ -1,5 +1,6 @@
 /* The shortcuts for much text at once give what the plain way gives:
    a long line's columns (lit_plain(), plain()) as counted by the cluster,
+   the same line drawn whether or not the shortcut takes it,
    gU, gu, g~ and r on a run of ASCII as one character at a time, and each
    of them one change a line; a put of many lines takes time in proportion
    to them (it was quadratic: 7 s for 40,000 lines). */
@@ -57,6 +58,49 @@ static void columns(size_t l)
 	CHECK(e.win->col == (at < n ? vat : last));
 }
 
+/* line 3, a long one, drawn with the cursor near its end, then in a window
+   of other heights (scroll_to_fraction()) */
+static void draw(size_t len, int first, int wrap, size_t back, Grid *g)
+{
+	size_t n = 0;
+	for (int i = 0; i < 2; i++) text[n++] = 'x', text[n++] = '\n';
+	/* ^A drawn as these two characters are, but it starts the line, so no
+	   shortcut is taken */
+	if (first) text[n++] = '\x01'; else text[n++] = '^', text[n++] = 'A';
+	for (size_t i = 0; i < len; i++) text[n++] = (char)(' ' + i * 7 % 95);
+	memcpy(text + n, "\xe6\xbc\xa2\tend\n", 8), n += 8;
+	for (int i = 0; i < 40; i++) text[n++] = 'y', text[n++] = '\n';
+	load(n);
+	core_set_wrap(&e, wrap);
+	for (int i = 0; i < 3; i++) {
+		static const int ROWS[] = { 24, 12, 30 };
+		CHECK(!grid_resize(&g[i], ROWS[i], 80));
+		layout_resize(&e, ROWS[i], 80);
+		if (!i) e.win->line = 2, e.win->col = core_line_len(&e, 2) - 1 - back, core_set_want(&e);
+		core_update(&e);
+		core_draw(&e, NULL, &g[i]);
+		g[i].rows = e.win->h;   /* the status line names the byte column */
+	}
+	core_free(&e);
+}
+
+static void drawn(void)
+{
+	for (int i = 0; i < 200; i++) {
+		Grid g[2][3] = { 0 };
+		size_t len = 400 + rnd(4000), back = rnd(2) ? 0 : rnd(300);
+		for (int s = 0; s < 2; s++) draw(len, s, i % 2, back, g[s]);
+		for (int k = 0; k < 3; k++) {
+			CHECK(g[0][k].rows == g[1][k].rows && g[0][k].crow == g[1][k].crow && g[0][k].ccol == g[1][k].ccol);
+			for (int c = 0; c < g[0][k].rows * 80; c++) {
+				const Cell *a = &g[0][k].c[c], *b = &g[1][k].c[c];
+				CHECK(a->len == b->len && !memcmp(grid_text(a), grid_text(b), a->len));
+			}
+			grid_free(&g[0][k]), grid_free(&g[1][k]);
+		}
+	}
+}
+
 /* seconds to put `n` lines */
 static double put(size_t n)
 {
@@ -86,6 +130,28 @@ int main(void)
 	}
 	load(n);
 	for (int i = 0; i < 10; i++) for (size_t l = 0; l < N; l++) columns(l);
+	core_free(&e);
+
+	/* a letter that ends a piece of the text, its mark in the next */
+	memset(text, 'a', 8000), text[7999] = '\n';
+	load(8000);
+	text_chunk(e.buf->text, 0, &n);
+	core_free(&e);
+	CHECK(n > 600 && n < 7000);
+	memcpy(text + n - 1, "e\xcc\x81", 3);
+	load(8000);
+	e.win->col = n + 1;   /* in the mark */
+	win_check_cursor(e.win);
+	CHECK(e.win->col == n - 1);
+	core_free(&e);
+
+	drawn();
+
+	/* a character past ASCII over ASCII */
+	memcpy(text, "abcdef\n", 7);
+	load(7);
+	keys("vllr"), keys_feed(&e, 0xe9, 0);
+	CHECK(text_len(e.buf->text) == 10 && text_has(e.buf->text, 0, "\xc3\xa9\xc3\xa9\xc3\xa9" "def\n", 10));
 	core_free(&e);
 
 	/* a line at a time and a character at a time: the same text */

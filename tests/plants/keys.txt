@@ -518,4 +518,5 @@ keys: a group's end passed by for the byte every match starts with (test_keys_re
 keys: a search tries every line (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	if (!nneed || l >= z) return l;~	return l;
 keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~		if (n > 1) {¶			char *b~		if (0) {¶			char *b
 keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
+keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
 keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);

@@ -1846,11 +1846,9 @@ size_t core_vcol(Editor *e, size_t l, size_t col)
 
 size_t core_col_at(Editor *e, size_t l, size_t want, int past_end)
 {
-	size_t n, v = 0, i = 0, last = 0;
+	size_t n, v, i, last = 0;
 	const unsigned char *s = core_line(e, l, &n);
-	/* the last character may be the one wanted: not past it */
 	i = v = plain(s, want < n ? want : n);
-	last = i ? i - 1 : 0;
 	while (i < n) {
 		size_t w = (size_t)core_cellw(e->win, s, n, i, v);
 		if (want != WANT_EOL && v + w > want) return i;
