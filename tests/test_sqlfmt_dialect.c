@@ -136,9 +136,13 @@ int main(void)
 		CHECK(!core_edit_file(&e, "m/a.sql", 0) && !sql_dialect(e.buf->text));
 		CHECK(!core_buf_delete(&e, e.buf->nr, 1));
 	}
+	/* one deleted before its re-check is due is not checked */
+	put("p/b.sql", Q);
+	CHECK(!core_edit_file(&e, "p/b.sql", 0) && (sql_status(&e, e.buf), 1) && !core_buf_delete(&e, e.buf->nr, 1));
+	loop_once(0);
 	core_free(&e);
 	for (int i = 0; i < 3; i++) unlink(file[i]);
-	unlink("m/a.sql"), unlink("o/a.sql"), unlink("homeros/sql");
+	unlink("m/a.sql"), unlink("o/a.sql"), unlink("p/b.sql"), unlink("homeros/sql");
 	rmdir("o"), rmdir("p"), rmdir("d"), rmdir("m"), rmdir("homeros");
 	CHECK(!chdir("/") && !rmdir(dir));
 	puts("test_sqlfmt_dialect: ok");
