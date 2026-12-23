@@ -439,13 +439,14 @@ static int start, lit;   /* the first node; the character every match starts wit
    each byte equal to it once or-ed with its mask (0x20: a letter, case
    ignored) */
 static unsigned char need[32], mask[32];
-static int nneed, odd;   /* odd: a character past ASCII may stand for one of need */
+static int nneed, odd;   /* odd: U+0130 or U+212A may stand for one of need */
 
-/* the nodes from n on that take no text, skipped */
-static int past_empty(int n)
+/* the nodes from n on that take no text, skipped; regstart stops at a
+   group's end and at \> (all: these too) */
+static int past_empty(int n, int all)
 {
-	while (prog[n].op == OPEN || prog[n].op == CLOSE || prog[n].op == ZS || prog[n].op == ZE || prog[n].op == NOTHING
-	       || prog[n].op == BOL || prog[n].op == BOW || prog[n].op == EOW || prog[n].op == BOF || (prog[n].op == LOOK && prog[n].b != '>'))
+	while (prog[n].op == OPEN || (all && (prog[n].op == CLOSE || prog[n].op == EOW)) || prog[n].op == ZS || prog[n].op == ZE || prog[n].op == NOTHING
+	       || prog[n].op == BOL || prog[n].op == BOW || prog[n].op == BOF || (prog[n].op == LOOK && prog[n].b != '>'))
 		n = prog[n].next;
 	return n;
 }
@@ -453,8 +454,8 @@ static int past_empty(int n)
 /* need: the ASCII characters the pattern starts with */
 static void needed(void)
 {
-	int n = 0, i = past_empty(start);
-	for (nneed = odd = 0;; i = past_empty(prog[i].next)) {
+	int n = 0, i = past_empty(start, 1);
+	for (nneed = odd = 0;; i = past_empty(prog[i].next, 1)) {
 		int c = prog[i].op == CHAR && prog[i].a < 0x80 ? map_case(prog[i].a, 0) : 0;
 		if (!c || n == sizeof need) return;
 		/* U+0130 is an i and U+212A a k once their case is ignored */
@@ -506,7 +507,7 @@ int re_compile(const char *pat, int icase, const char **msg)
 	Frag f = alts(0);
 	if (!err) {
 		prog[f.last].next = e, start = f.first;
-		int n = past_empty(start);
+		int n = past_empty(start, 0);
 		lit = prog[n].op == CHAR && prog[n].a < 0x80 ? prog[n].a : -1;
 		needed();
 	}
@@ -963,9 +964,16 @@ int re_exec(long l, long col, Pos *s, Pos *e, Pos *sub_s, Pos *sub_e)
 	return r;
 }
 
-/* s[0, n) holds need, or ends in what may be its start, or (odd) holds the
-   first byte of U+0130 or U+212A: where, or n.  The
-   first two bytes are compared in blocks of 32, which gcc and clang -O2
+/* c may begin a character that matches one of need with other bytes: an
+   ASCII one written too long, which utf_ptr2char() reads as itself (C1 81 is
+   A), or (odd) U+0130 or U+212A */
+static int other(unsigned char c)
+{
+	return (c == 0xc0) | (c == 0xc1) | (c == 0xe0) | (c == 0xf0) | (odd & ((c == 0xc4) | (c == 0xe2)));
+}
+
+/* s[0, n) holds need, or ends in what may be its start, or holds an other():
+   where, or n.  The first two bytes are compared in blocks of 32, which gcc and clang -O2
    turn into vector compares */
 static size_t find_need(const unsigned char *s, size_t n)
 {
@@ -974,13 +982,13 @@ static size_t find_need(const unsigned char *s, size_t n)
 	while (i < n) {
 		unsigned char any = 0;
 		if (n - i > 32) {
-			for (int j = 0; j < 32; j++) any |= (((s[i + j] | ma) == a) & ((s[i + j + d] | mb) == b)) | (odd & ((s[i + j] == 0xc4) | (s[i + j] == 0xe2)));
+			for (int j = 0; j < 32; j++) any |= (((s[i + j] | ma) == a) & ((s[i + j + d] | mb) == b)) | other(s[i + j]);
 			if (!any) { i += 32; continue; }
 		}
 		for (size_t z = n - i > 32 ? i + 32 : n; i < z; i++) {
 			size_t k = 0;
 			while (k < (size_t)nneed && i + k < n && (s[i + k] | mask[k]) == need[k]) k++;
-			if (k == (size_t)nneed || i + k == n || (odd && (s[i] == 0xc4 || s[i] == 0xe2))) return i;
+			if (k == (size_t)nneed || i + k == n || other(s[i])) return i;
 		}
 	}
 	return n;
@@ -992,11 +1000,15 @@ static size_t find_need(const unsigned char *s, size_t n)
 long re_line(long l, long z)
 {
 	if (!nneed || l >= z) return l;
-	size_t p = core_line_start(E, (size_t)l), e = core_line_start(E, (size_t)z), n;
+	size_t p = core_line_start(E, (size_t)l), p0 = p, e = z < nlines() ? core_line_start(E, (size_t)z) : text_len(B->text), n;
 	for (; p < e; p += n) {
 		const char *s = text_chunk(B->text, p, &n);
 		size_t i = find_need((const unsigned char *)s, n);
-		if (i < n) return (long)text_line_of(B->text, p + i) < z ? (long)text_line_of(B->text, p + i) : z;
+		if (i == n) continue;
+		/* in l itself, as when every line has it: no walk to count lines */
+		if (p == p0 && !memchr(s, '\n', i)) return l;
+		long r = (long)text_line_of(B->text, p + i);
+		return r < z ? r : z;
 	}
 	return z;
 }

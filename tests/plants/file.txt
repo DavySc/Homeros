@@ -127,3 +127,7 @@ journal: a new base after a torn piece that could not be cut off~test TESTS=file
 core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
 core wiring: a deleted file keeps its old identity, so :w is refused~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
 main: a start with no terminal removes the journal it recovered~test TESTS=exit_main~~src/main.c~window\n"); return 1; }~window\n"); core_free(&e); return 1; }
+load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~			lseek(fd, 0, SEEK_SET);~			
+load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
+load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
+load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
