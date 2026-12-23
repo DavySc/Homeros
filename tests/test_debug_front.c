@@ -1194,6 +1194,140 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
 	event((SessionEvent){.gone = true}, "", 0);
 	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0);
+	/* 14 (review of PR 310): what comes after Shift+F5 sends nothing; a step is not halted by F9; Ctrl-C before the
+	   loader's breakpoint leaves it to come; a wish lives one session; the breakpoints the engine takes are tidy */
+	{
+	char gp[300];
+	snprintf(gp, sizeof gp, "%s/sub/g.c", dir);
+	CHECK(!core_edit_file(&e, "sub/g.c", 0));
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);   /* two that meet on line 5: one goes to the engine */
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_F9));
+	core_goto(&e, 5, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	core_goto(&e, 4, 0), typed(&e, "dd");
+	CHECK(nbp == 2 && t_debug_sign(e.buf, 4) == 1 && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("sub/g.c", 5, 0x1000);
+	CHECK(nbp == 1 && asks == 0);
+	ran(ENGINE_RUN, 2, 0x1000);
+	CHECK(t_debug_key(&e, KEY_CS_F9) && command() == SESSION_HALT);   /* none left: in force at once too */
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT && state == ENDING);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* Shift+F5 while the places come, then long texts: the answers send no run (go() never counted them) */
+	static char lng[VIEW_TEXT + 3];
+	memset(lng, 'v', sizeof lng - 1), memcpy(lng, "if ", 3);
+	core_goto(&e, 4, 0); CHECK(t_debug_key(&e, KEY_F9));
+	core_goto(&e, 6, 0); CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	CHECK(command() == SESSION_ASK && command() == SESSION_ASK && asks == 2);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT && state == ENDING);
+	CHECK(t_debug_break(&e, lng) == 0);
+	core_goto(&e, 4, 0); CHECK(t_debug_break(&e, lng) == 0);
+	core_goto(&e, 5, 0); CHECK(t_debug_key(&e, KEY_F9) && nbp == 3);
+	event((SessionEvent){.asked = true, .tag = 0}, (uint64_t[]){0x1000}, 8);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1100}, 8);
+	CHECK(asks == 0 && command() == (uint32_t)-1);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+	/* F10, F9 while the step runs: no halt, the step goes on with the breakpoints it took; Ctrl-C does halt it */
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	ran(ENGINE_RUN, 0, 0);
+	stop(TARGET_TRAP, 0);
+	frame(gp, 5);
+	CHECK(state == STOPPED && t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	core_goto(&e, 40, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && command() == (uint32_t)-1);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	frame(gp, 6);
+	CHECK(state == STOPPED && t_debug_key(&e, KEY_CS_F9) && !nbp && command() == (uint32_t)-1);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* Ctrl-C before the loader's breakpoint: halted there, and at F5 the loader's breakpoint is still the loader's; the
+	   wish ends with the session, which ends halted: the next one's Ctrl-C halts */
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	ran(ENGINE_RUN, 0, 0);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	frame(gp, 5);
+	CHECK(state == STOPPED && t_debug_key(&e, KEY_F5));
+	ran(ENGINE_RUN, 0, 0);
+	stop(TARGET_BREAK, 0);   /* the loader's */
+	ran(ENGINE_RUN, 0, 0);
+	CHECK(state == BUSY && t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	ran(ENGINE_RUN, 0, 0);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* Ctrl-C before the first stop, none set: right behind the run; F9 on and off before it: the run took them, no halt */
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == (uint32_t)-1);
+	stop(TARGET_MODULE, 0);
+	CHECK(command() == SESSION_RUN && command() == SESSION_HALT && command() == (uint32_t)-1);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	CHECK(t_debug_key(&e, KEY_F9) && t_debug_key(&e, KEY_F9) && nbp == 0 && command() == (uint32_t)-1);
+	stop(TARGET_MODULE, 0);
+	ran(ENGINE_RUN, 0, 0);
+	/* the 65th refused while it runs: no halt (the 64 asked one by one) */
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	for (size_t l = 0; l < BREAKPOINTS; l += 1) { core_goto(&e, l, 0); CHECK(t_debug_key(&e, KEY_F9)); }
+	CHECK(nbp == BREAKPOINTS && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	for (uint32_t i = 0; i < BREAKPOINTS; i += 1) CHECK(command() == SESSION_ASK);
+	for (uint32_t i = 0; i < BREAKPOINTS; i += 1) event((SessionEvent){.asked = true, .tag = i}, (uint64_t[]){0x1000 + 0x40 * i}, 8);
+	CHECK(command() == SESSION_RUN && command() == (uint32_t)-1);
+	core_goto(&e, BREAKPOINTS, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == BREAKPOINTS && command() == (uint32_t)-1);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* the last line deleted with a breakpoint on it: on the new last line, as Neovim's extmark, there at the next run */
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+	typed(&e, "G");
+	size_t last = e.win->line;
+	CHECK(t_debug_key(&e, KEY_F9));
+	typed(&e, "dd");
+	CHECK(t_debug_sign(e.buf, last - 1) == 1 && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	char lp[32];
+	snprintf(lp, sizeof lp, "sub/g.c:%zu", last);
+	CHECK(command() == SESSION_ASK && !strcmp((const char *)((const Ask *)more() + 1), lp) && bp[0].m.line == last - 1);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	typed(&e, "u");
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+	/* one in another file stays where it is while this one's text moves (R4) */
+	CHECK(!core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && !core_edit_file(&e, "sub/g.c", 0));
+	typed(&e, "ggOx\x1bggdd");
+	typed(&e, "ggOx\x1b");
+	CHECK(nbp == 1 && bp[0].m.line == 1);
+	typed(&e, "u");
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+	}
+	/* the fullest run leaves room behind it for Ctrl-C's halt and Shift+F5's quit (DebugPlace.tla, Bounded) */
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && !core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "sub/g.c"));
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	static uint64_t full[QUEUE_BYTES / 8 - 64];   /* more than fit */
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 0}, full, sizeof full);
+	CHECK(t_debug_key(&e, KEY_CTRL_C) && t_debug_key(&e, KEY_S_F5));
+	CHECK(command() == SESSION_RUN && got.c.count == (sizeof run.m.at - (sizeof(SessionBreak) + 2)) / 9 && command() == SESSION_HALT && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
 	CHECK(!system(cmd));
 

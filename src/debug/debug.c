@@ -53,8 +53,8 @@ static uint32_t ids;
 static char said[64];   /* why it stopped, said once the frame is in */
 /* the run being made: its head, then the addresses the answers bring, then each one's breakpoint and the breakpoints
    (session.h); of: the breakpoint each address is of (the cursor's line's: none); used: the bytes all that takes.
-   It leaves room for two halts in the queue, a late one and its own (DebugPlace.tla, Bounded) */
-static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint64_t at[(QUEUE_BYTES - 4 - 2 * (4 + sizeof(SessionCommand)) - sizeof(SessionCommand)) / 8]; } m; } run;
+   It leaves room in the queue for two halts, a late one and its own, and the quit (DebugPlace.tla, Bounded) */
+static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint64_t at[(QUEUE_BYTES - 4 - 3 * (4 + sizeof(SessionCommand)) - sizeof(SessionCommand)) / 8]; } m; } run;
 enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings: 9 bytes each fit in a run, 8 in an ask */
 static uint8_t of[sizeof run.m.at / 9];
 static int out;   /* the Output buffer (Visual Studio's Output window): the breakpoints' messages */
@@ -153,7 +153,7 @@ static void wish(int w)
 static void changed(void)
 {
 	core_changed = 1;
-	if (state == BUSY) wish(1);
+	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);   /* a step goes on with the ones it took */
 }
 
 /* The run, once all its addresses are in: each one's breakpoint after them, then the breakpoints */
@@ -181,17 +181,21 @@ static void drop(int i) { free(bp[i].path), free(bp[i].cond), free(bp[i].say), b
 
 /* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while the places come,
    which go by number */
-static void tidy(void)
+static void tidy(const Editor *e)
 {
+	for (const Buf *b = e->bufs; b; b = b->next)   /* past the last line (its line deleted): on it, as Neovim's extmark */
+		for (int i = 0; i < nbp; i += 1)
+			if (same(bp[i].path, b) && bp[i].m.line >= text_lines(b->text)) bp[i].m.line = text_lines(b->text) - 1;
 	for (int i = asks ? 0 : nbp; i--;)
 		for (int j = 0; j < i; j += 1)
 			if (bp[j].m.line == bp[i].m.line && !strcmp(bp[j].path, bp[i].path)) { drop(i); break; }
 }
 
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
-static void go(void)
+static void go(Editor *e)
 {
-	tidy();
+	tidy(e);
+	if (want == 1) want = 0;   /* it takes the breakpoints as they are now */
 	used = 0, ntook = nbp;
 	for (int i = 0; i < nbp; i += 1) took[i] = bp[i].id, used += sizeof(SessionBreak) + strlen(z(bp[i].cond)) + strlen(z(bp[i].say)) + 2;
 	/* the breakpoints take at most half the run (BREAKPOINTS of 2 * VIEW_TEXT bytes and more), Run To Cursor's places what fits after */
@@ -203,7 +207,7 @@ static void go(void)
 	forget(&at.path);
 }
 
-static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(); }   /* what K showed goes (DebugLook.tla, TipNow) */
+static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(e); }   /* what K showed goes (DebugLook.tla, TipNow) */
 
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
@@ -436,7 +440,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 		want = 0, start_run(e, how);
 		return;
 	}
-	loader = want = 0, state = STOPPED;
+	loader = t->kind == TARGET_HALT ? loader : 0, want = 0, state = STOPPED;   /* halted before the loader's breakpoint: it is still to come */
 	/* the cursor's line reached, and no breakpoint there: no word, as a step (Visual Studio says none) */
 	int cursor = 0, other = 0;
 	for (uint32_t i = 0; t->kind == TARGET_TRAP && i < run.m.c.count; i += 1)
@@ -510,12 +514,12 @@ static void woke(void *ctx, int fd)
 			uint32_t k = ev->answer / 8 < room ? ev->answer / 8 : (uint32_t)room;
 			memcpy(run.m.at + run.m.c.count, ev + 1, 8 * (size_t)k), memset(of + run.m.c.count, (int)ev->tag, k);
 			run.m.c.count += k, used += 9 * (size_t)k;
-			if (--asks) continue;
+			if (--asks || state != BUSY) continue;   /* Shift+F5 meanwhile: no run */
 			/* wanted meanwhile, while the program stood still: F9's asks again with the breakpoints now, Ctrl-C's
 			   stops there with no run (DebugPlace.tla, Send) */
 			int w = want;
 			want = 0;
-			if (w == 1) go();
+			if (w == 1) go(e);
 			else if (w == 2) stopped(e, &(TargetEvent){.kind = TARGET_HALT});
 			else send_run();
 		}
@@ -585,7 +589,7 @@ static size_t under(Editor *e, char *x)
 static int find(const Editor *e)
 {
 	int i = 0;
-	tidy();
+	tidy(e);
 	while (i < nbp && (bp[i].m.line != e->win->line || !same(bp[i].path, e->buf))) i += 1;
 	return i;
 }
@@ -673,7 +677,7 @@ int debug_disassembly(Editor *e)
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.m.line == l && same(at.path, b)) return 2;
-	for (int i = 0; i < nbp; i += 1) if (bp[i].m.line == l && same(bp[i].path, b)) return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
+	for (int i = 0; i < nbp; i += 1) if ((bp[i].m.line == l || (bp[i].m.line > l && l + 1 == text_lines(b->text))) && same(bp[i].path, b)) return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
 	return 0;
 }
 
@@ -688,7 +692,7 @@ static void list(Editor *e)
 {
 	LspLoc v[BREAKPOINTS];
 	Str t = {0};
-	tidy();
+	tidy(e);
 	for (uint32_t k = 0, last = 0; k < (uint32_t)nbp; k += 1) {
 		int m = 0;
 		for (int i = 0; i < nbp; i += 1) if (bp[i].id > last && (bp[m].id <= last || bp[i].id < bp[m].id)) m = i;

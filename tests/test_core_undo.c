@@ -76,8 +76,10 @@ int main(void)
 	load(&e, "ab\ncd\nef\n");
 	e.buf->mark[0] = (Mark){ 1, 1, 1 };
 	e.buf->mark[1] = (Mark){ 2, 1, 1 };
+	e.buf->change[e.buf->nchange++] = (Mark){ 1, 1, 1 };   /* and those of the lists (mark_col_adjust()'s changelist) */
 	remove_nl(&e, 1, 1);
 	CHECK(e.buf->mark[0].set && e.buf->mark[0].line == 0 && e.buf->mark[0].col == 3);
+	CHECK(e.buf->change[e.buf->nchange - 1].line == 0 && e.buf->change[e.buf->nchange - 1].col == 3);
 	CHECK(e.buf->mark[1].set && e.buf->mark[1].line == 1 && e.buf->mark[1].col == 1);
 	core_free(&e);
 	/* a mark set after a group opened is back where it was on undo, and
