@@ -38,6 +38,7 @@ typedef struct {
 	SqlBatches q;           /* the run: its batches (offsets in the buffer at F5), the one running, its runs left */
 	size_t i;
 	long left;
+	long ended;             /* the run's statements ended (NET_END) */
 	int cancel;             /* Alt+Break sent a cancel the server has not answered yet */
 	Str text, sql;          /* the run's text as it was at F5, from offset base; the running batch's */
 	size_t base;
@@ -294,7 +295,7 @@ static void take(void *ctx, char *p, size_t n)
 		if (g) s->g = g;
 		if (!g || !(w = calloc((size_t)k, sizeof *w))) r = 1;
 		else g[s->ng++] = (struct Grid){ .n = k, .w = w }, s->in = 1, s->nheld = 0, s->t1 = loop_now(), loop_timer(tick, s, WAIT), r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1);
-	} else if (m == 0xFB) r = endset(s);
+	} else if (m == 0xFB) s->ended++, r = endset(s);
 	else r = s->in ? str_add(&s->msgs, p, n) || str_add(&s->msgs, "\n", 1) : say(s, p, n);
 	if (r) core_msg(E, "sql: out of memory (the results are cut)");
 }
@@ -964,8 +965,19 @@ static void hang(Sess *s)   /* the connection closed (drop's, without its run's 
 	s->i = s->cancel = 0;
 }
 
-static void drop(Sess *s)   /* the connection, gone or replaced */
+/* the connection, gone or replaced: a run ends with how far it got, since
+   no server says whether what it was running took effect (Davy, 2026-12-23) */
+static void drop(Sess *s)
 {
+	if (s->q.n) s->bad |= 1;
+	if (s->i < s->q.n && s->left < s->q.b[s->i].count && !s->k) {   /* one is out; K's query changes nothing */
+		char t[200];
+		long done = -1 - s->left, all = 0;   /* the one out is not done */
+		for (size_t i = 0; i < s->q.n; i++) all += s->q.b[i].count, done += i <= s->i ? s->q.b[i].count : 0;
+		if (s->spec.ora || s->spec.db2) snprintf(t, sizeof t, "%ld statement%s finished. The next one", s->ended, s->ended == 1 ? "" : "s");   /* cut from one batch by the client */
+		else snprintf(t, sizeof t, "%ld of %ld batch%s finished. Batch %ld", done, all, all == 1 ? "" : "es", done + 1);
+		putz(s, t), putz(s, " may or may not have been carried out. Anything not committed is undone.\n");
+	}
 	hang(s), end(s);
 }
 
@@ -1211,7 +1223,7 @@ static int go(Sess *s)
 	if (*s->defn) s->raw.n = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
-	s->i = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
+	s->i = 0, s->ended = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
 	if (s->fd >= 0) { next(s); return 0; }
 	if ((s->fd = dial(&s->db, &s->spec, wake, s)) < 0) { lost(s, 1); db_close(&s->db), end(s); return -1; }
 	return 0;

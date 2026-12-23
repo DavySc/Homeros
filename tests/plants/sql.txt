@@ -154,7 +154,7 @@ sql: an empty set shows no grid (review)~test TESTS=sql_editor~~src/sql/sql.c~if
 sql: Postgres's error without its mark (editor: status) (review)~test TESTS=sql_editor~~src/sql/pg.c~return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf~return str_addf
 sql: a message inside a set laid out in the grid~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs, p, n) || str_add(&s->msgs, "\n", 1) : say(s, p, n);~r = say(s, p, n);
 sql: messages held to the run's end~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs~r = s->q.n ? str_add(&s->msgs
-sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) r = endset(s);~else if (m == 0xFB) r = 0;
+sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) s->ended++, r = endset(s);~else if (m == 0xFB) r = 0;
 sql: the client's own error not marked~test TESTS=sql_editor~~src/sql/sql.c~{ putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }~{ putz(s, m), putz(s, "\n"); }
 sql: a waiting set's rows not shown~test TESTS=sql_editor~~src/sql/sql.c~loop_timer(tick, s, WAIT), ~loop_timer(tick, s, -1), 
 sql: SQL Server's statement end without its mark~test TESTS=sql~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
@@ -762,3 +762,8 @@ sql: the not-text message counts lines from the selection~test TESTS=sql_editor~
 sql: K and gd send a name that is not text, so the server reads another~test TESTS=sql_editor~~src/sql/sql.c~	if (i < n) {¶		core_msg(E, "sql: line~	if (i < n && !s->k && !*s->defn) {¶		core_msg(E, "sql: line
 sql: a gd refused for its bytes makes the next F5 a gd~test TESTS=sql_editor~~src/sql/sql.c~		*s->defn = 0, s->q.n = 0;~		s->q.n = 0;
 sql: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';
+sql: a connection lost in a run does not say how far it got~test TESTS=sql_editor~~src/sql/sql.c~	if (s->i < s->q.n && s->left < s->q.b[s->i].count && !s->k) {~	if (0) {
+sql: a connection lost in K's query speaks of batches~test TESTS=sql_editor~~src/sql/sql.c~s->q.b[s->i].count && !s->k) {~s->q.b[s->i].count) {
+sql: the batches finished leave out GO's times~test TESTS=sql_editor~~src/sql/sql.c~done += i <= s->i ? s->q.b[i].count : 0;~done += i <= s->i;
+sql: Oracle's statements finished counted from the run before~test TESTS=sql_editor~~src/sql/sql.c~	s->i = 0, s->ended = 0, ~	s->i = 0, 
+sql: :Disconnect or :Connect in a run says it succeeded~test TESTS=sql_editor~~src/sql/sql.c~	if (s->q.n) s->bad |= 1;¶~

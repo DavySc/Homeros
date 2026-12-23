@@ -10,11 +10,16 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
+#include <winsock2.h>
 #include <direct.h>
+#define SHUT_RDWR SD_SEND   /* the server closes it then; SD_BOTH reports no FD_CLOSE (Wine) */
+typedef int socklen_t;
 #define mkdir(p, m) _mkdir(p)
 #define setenv(k, v, o) _putenv_s(k, v)
 #define TMP getenv("TEMP")
 #else
+#include <arpa/inet.h>
+#include <sys/socket.h>
 #define TMP "/tmp"
 #endif
 #include "check.h"
@@ -194,6 +199,16 @@ static int catalog(char *o)
 	return n;
 }
 
+/* the connections to port cut, as by a network that goes */
+static void cut(int port)
+{
+	struct sockaddr_in a;
+	for (int fd = 3; fd < 1 << 16; fd++) {   /* a SOCKET on Windows */
+		socklen_t n = sizeof a;
+		if (!getpeername(fd, (struct sockaddr *)&a, &n) && a.sin_family == AF_INET && ntohs(a.sin_port) == port) shutdown(fd, SHUT_RDWR);
+	}
+}
+
 /* path holding sql, opened and run to its end */
 static const char *f5(const char *path, const char *sql)
 {
@@ -259,6 +274,14 @@ static void oracle(const char *conf, const char *pass)
 	f5("ora/t.sql", "rollback\n");
 	CHECK(!sql_txn(&e) && !sql_disconnect(&e));
 	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && f5("ora/t.sql", "select 1 as one from dual\n") && catalog(cat) == 3 && !strcmp(cat, "HED.HCAT.K HED.HCAT.v w HED.HCAT.B "));
+#ifndef _WIN32   /* Oracle closes a half-closed connection only once the sleep is over (cut) */
+	/* the connection cut in a run: the statements that finished */
+	f5("ora/cut.sql", "select 1 as one from dual;\nselect 2 as two from dual;\n");
+	CHECK(!text_insert(e.buf->text, text_len(e.buf->text), "begin dbms_session.sleep(20); end;\n/\n", 37) && sql_key(&e, KEY_F5) == 1 && !strstr(results(), "TWO") && strstr(until("TWO"), "TWO"));
+	for (int i = 0; i < 50; i++) loop_once(10);
+	cut(1521);
+	CHECK(strstr(until("undone"), "\n2 statements finished. The next one may or may not have been carried out. Anything not committed is undone.\n"));
+#endif
 	/* K: the table through its synonym, a procedure's arguments; no such name: empty sets */
 	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\n", 0600);
 	CHECK(!core_edit_file(&e, "ora/k.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1));
@@ -587,6 +610,28 @@ int main(void)
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 5 as five\n", 17));
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("1 row)"), one("five", "5")));
+	/* the connection cut in a run: the batches that finished, GO's times
+	   counted; in K's query, or between runs, none is said */
+	put("ms/cut.sql", "select 1 as a\ngo 2\nwaitfor delay '0:0:20'\ngo\nselect 3 as c\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/cut.sql", 0) && sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 100; i++) loop_once(10);
+	cut(1433);
+	CHECK(strstr(until("undone"), "\n2 of 4 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 from sys.objects\n", 26) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && until("Completion time") && sql_key(&e, 'K') == 1);
+	cut(1433);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	CHECK(strstr(results(), "closed the connection") && !strstr(res, "undone"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	cut(1433);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	CHECK(!strstr(results(), "undone"));
+	/* and when Davy closes it: :Disconnect or :Connect in a run is no success */
+	for (int i = 0; i < 2; i++) {
+		put("ms/cut2.sql", "waitfor delay '0:0:20'\n", 0600);
+		CHECK(!core_edit_file(&e, "ms/cut2.sql", 1) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1);
+		for (int k = 0; k < 100; k++) loop_once(10);
+		CHECK(!(i ? sql_connect(&e, "pg") : sql_disconnect(&e)) && strstr(results(), "\n0 of 1 batch finished. Batch 1 may ") && strstr(e.wins->next->buf->status, "completed with errors"));
+	}
 	/* GO 0 runs its batch no time (sqlcmd) */
 	put("ms/j.sql", "select 9 as nine\ngo 0\nselect 8 as eight\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/j.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "eight") && !strstr(res, "nine"));
@@ -1233,7 +1278,7 @@ int main(void)
 	   show: the set ends, its messages and the reason after it */
 	put("pg/die.sql", "select g, pg_sleep(0.3 * g), case when g = 2 then pg_terminate_backend(pg_backend_pid()) end, repeat('x', 9000) from generate_series(1, 2) g\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/die.sql", 0) && sql_key(&e, KEY_F5) == 1);
-	CHECK(strstr(until("57P01"), "\n(2 rows)\n\n" MSGS "FATAL 57P01: terminating connection"));
+	CHECK(strstr(until("57P01"), "\n(2 rows)\n\n" MSGS "FATAL 57P01: terminating connection") && strstr(until("undone"), "\n0 of 1 batch finished. Batch 1 may "));
 	/* a long set: the widths from its first 500 rows, a later wider value
 	   whole, its row's next cell pushed right (Enter finds it), the row
 	   numbers wide enough for 7 digits */
