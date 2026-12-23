@@ -378,8 +378,12 @@ int main(void)
 	}
 	CHECK(moved);
 	/* two renames onto names made meanwhile: the first error ends the run,
-	   so it is the one shown, and both files and their targets stay */
-	CHECK(!system("echo 1 >../r1; echo 2 >../r2"));
+	   so it is the one shown, and both files and their targets stay.  The
+	   actions run in the order the names were first listed, and readdir's
+	   differs per file system: r1 is listed before r2 exists */
+	CHECK(!system("echo 1 >../r1"));
+	type(":e\r");
+	CHECK(!system("echo 2 >../r2"));
 	type(":e\r");
 	at("r1");
 	type("Cs1\x1b");
