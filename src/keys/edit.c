@@ -704,7 +704,6 @@ static int ins_esc(int nomove)
 	insert_block_done(Insstart);
 	change_done();
 	virtual_op = -1;          /* op_change() and op_insert() return */
-	check_cursor();           /* normal_check(): off a line's end a block's Down left it past */
 	return 1;
 }
 

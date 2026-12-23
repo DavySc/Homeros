@@ -529,3 +529,8 @@ keys: the view is not looked at before the last repeat of a counted insert (reco
 keys: Del on a combining mark leaves its blank (recorded traces)~test TESTS=~~src/keys/edit.c~c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));~c = (long)W->col;
 keys: "9 names no register (recorded traces)~test TESTS=~~src/keys/ops.c~((r >= '0' && r <= '9') || (r >= 'a'~((r >= '0' && r < '9') || (r >= 'a'
 keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys)~test TESTS=tools_make~~src/keys/normal.c~	if (u_save_cursor()) return;~	u_save_cursor();
+keys: g- that runs out of its count ends a macro (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n && redo < 2) beep();~	if (n) beep();
+keys: g+ takes the marks of the step before its own (recorded traces)~test TESTS=~~src/core/core.c~	if (undo_seq(b->undo) > seq) seq~	if (redo == 1) seq
+keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && lt(~	if (lt(
+keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error) flush();~	if (core_error) tb.n = 0;
+keys: keys stuffed after a beep go in where the dropped ones ended~test TESTS=keys_clip~~src/keys/keys.c~rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0;~rb1.n = rb2.n = tb.n = 0;
