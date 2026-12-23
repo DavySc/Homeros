@@ -700,6 +700,9 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	else if (core_modified(b))
 		core_msg(e, "\"%s\" recovered from the crash journal%s", path,
 		         b->changed ? "; the file changed since (:w! overwrites it)" : "");
+	/* vim.lsp.start()'s error, after the file's (FileType comes after
+	   BufRead), on the one line we have; the journal's say more */
+	else if (lsp_failed) core_msg(e, "%s", lsp_failed);
 	/* readfile()'s message */
 	else if (!id.exists) core_msg(e, "\"%s\" [New]", path);
 	else core_msg(e, "\"%s\"%s%s %zuL, %zuB", path, noeol && n ? " [noeol]" : "", ff(b, noeol && n), n ? buf_lines(b) : 0, bytes);

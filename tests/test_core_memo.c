@@ -1,0 +1,159 @@
+/* The line memo (package 4, src/core/draw.c): in each case a line is
+   drawn, so the memo keeps it, then one input of the line changes while
+   the line's text does not, and the next frame must draw it anew.  Under
+   the sanitizers the memo's full-draw check (draw.c, MEMO_CHECK) stops the
+   editor at the first stale cell; without them the cell checks below
+   catch it.  Neovim's win_update() redraws these lines through its
+   redraw_later() calls (drawscreen.c). */
+#include <string.h>
+#include <unistd.h>
+#include "check.h"
+#include "core.h"
+#include "keys.h"
+#include "syntax.h"
+#include "../src/core/core_int.h"
+
+static Editor e;
+static Grid g;
+static char file[64];
+static size_t r1, r2;
+
+static void frame(void)
+{
+	if (e.buf->syn) while (syntax_update(e.buf->syn, e.buf->text, NULL, &r1, &r2)) {}
+	core_update(&e);
+	core_draw(&e, NULL, &g);
+}
+
+static void keys(const char *s)
+{
+	for (; *s; s++) {
+		keys_feed(&e, *s == '\n' ? KEY_ENTER : *s == 'E' ? KEY_ESC : *s == 'Q' ? 22 : (unsigned char)*s, s[1] != 0);
+		frame();
+	}
+}
+
+/* file with text, in a rows x cols window, drawn once */
+static void open_text(const char *ext, const char *text, int rows, int cols)
+{
+	snprintf(file, sizeof file, "/tmp/core_memoXXXXXX%s", ext);
+	int fd = mkstemps(file, (int)strlen(ext));
+	CHECK(fd >= 0 && write(fd, text, strlen(text)) == (ssize_t)strlen(text) && !close(fd));
+	CHECK(!core_open(&e, file) && !grid_resize(&g, rows, cols));
+	layout_resize(&e, rows, cols);
+	frame();
+}
+
+static void close_text(void)
+{
+	core_free(&e);
+	grid_free(&g);
+	unlink(file);
+}
+
+/* text row r's cell at text column c */
+static const Cell *at(int r, int c)
+{
+	return &g.c[(e.win->y + r) * g.cols + e.win->x + win_numw(e.win) + c];
+}
+
+int main(void)
+{
+	/* 'hlsearch': a search set from the last line lights line 3, which
+	   is not the cursor's line in either frame */
+	open_text(".txt", "ab\nxy\nab\nzz\n", 10, 30);
+	keys("G");
+	CHECK(at(2, 0)->bg != FACE_SEARCH);
+	keys("/ab\n");
+	CHECK(e.win->line == 0 && at(2, 0)->bg == FACE_SEARCH && at(2, 1)->bg == FACE_SEARCH);
+	/* and moved on the line: as many matches as before */
+	keys("/b\n");
+	CHECK(at(2, 0)->bg != FACE_SEARCH && at(2, 1)->bg == FACE_SEARCH);
+	close_text();
+
+	/* the kind of Visual mode: with $ a linewise and a block area give an
+	   empty middle line the same columns, but only the linewise one
+	   inverts its line-end cell (win_update()'s w_old_visual_mode) */
+	open_text(".txt", "abc\n\ndef\nxyz\n", 10, 30);
+	keys("Vjj$");
+	CHECK(at(1, 0)->bg == FACE_VISUAL);
+	keys("Q");
+	CHECK(e.ks.visual == 22 && at(1, 0)->bg != FACE_VISUAL);
+	keys("V");
+	CHECK(at(1, 0)->bg == FACE_VISUAL);
+	keys("E");
+	close_text();
+
+	/* an underline arriving (here the Lean abbreviation's, as a
+	   diagnostic's) on a line the cursor is not on, moving, and going */
+	open_text(".txt", "ab\ncd\nef\n", 10, 30);
+	e.under.b = e.buf, e.under.a = 3, e.under.z = 5;
+	frame();
+	CHECK(at(1, 0)->ul == FACE_MARKUP_UNDERLINE && at(1, 1)->ul == FACE_MARKUP_UNDERLINE);
+	e.under.a = 4;
+	frame();
+	CHECK(!at(1, 0)->ul && at(1, 1)->ul == FACE_MARKUP_UNDERLINE);
+	e.under.b = NULL;
+	frame();
+	CHECK(!at(1, 0)->ul);
+	close_text();
+
+	/* conceal: 'conceallevel' set while the line stays (SPC u p) */
+	open_text(".org", "* h\na \\alpha c\nzz\n", 10, 30);
+	keys("G");
+	CHECK(*grid_text(at(1, 2)) == 0xce);
+	e.win->conceal = 0;
+	frame();
+	CHECK(*grid_text(at(1, 2)) == '\\');
+	e.win->conceal = 2;
+	frame();
+	CHECK(*grid_text(at(1, 2)) == 0xce);
+	/* the cursor on a concealed line ('concealcursor' n): its place
+	   comes from the cursor's column, which no other input shows (no
+	   'hlsearch' match on the line: CurSearch would show it) */
+	e.buf->concealcursor = "n";
+	keys("k0");
+	int c0 = g.ccol;
+	keys("W");
+	keys("W");
+	CHECK(e.win->line == 1 && e.win->col == 9 && g.ccol == c0 + 4);
+	close_text();
+
+	/* render-markdown: drawn in Normal mode, raw in Insert mode, on a
+	   line the cursor is not on */
+	open_text(".md", "# head\n\ntext\n", 10, 30);
+	keys("G");
+	CHECK(*grid_text(at(0, 0)) != '#');
+	keys("i");
+	CHECK(*grid_text(at(0, 0)) == '#');
+	keys("E");
+	CHECK(*grid_text(at(0, 0)) != '#');
+	close_text();
+
+	/* the top line from skipcol: its "<<<", over the number column, in
+	   two frames alike, in the window above, whose cursor line it is
+	   while the cursor is in the one below */
+	open_text(".txt", "0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz\nb\n", 10, 20);
+	core_set_wrap(&e, 1);
+	keys("$\x17s\x17jj");
+	frame();
+	const Win *o = e.wins == e.win ? e.wins->next : e.wins;
+	CHECK(o != e.win && o->skipcol && e.win->line == 1);
+	CHECK(*grid_text(&g.c[o->y * g.cols + o->x + win_numw(o) - 1]) == '<');
+	close_text();
+
+	/* the extra cursors: one placed on a line the cursor then leaves,
+	   then cleared (CTRL-L) while the line stays */
+	open_text(".txt", "ab\nab\nab\n", 10, 30);
+	keys("j");
+	keys_feed(&e, 'Q', 0);
+	keys("j");
+	frame();
+	CHECK(e.win->line == 2 && at(1, 0)->bg == FACE_CUR_SEARCH);
+	keys("\x0c");
+	CHECK(!e.buf->mc.n && at(1, 0)->bg != FACE_CUR_SEARCH);
+	close_text();
+
+	printf("test_core_memo: 9 cases, each line drawn anew\n");
+	return 0;
+}

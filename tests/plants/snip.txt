@@ -159,3 +159,12 @@ snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbre
 snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));~	snip_before(E, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));
 snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(E, k), buf_changed(), key(~snip_before(E, k), key(
 snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow~dupes~~src/snip/snip.c~{ k->at = text_follow(k->at, k->right, pos, ndel, nins); }~{ k->at = k->at > pos + ndel ? k->at - ndel + nins : k->at < pos ? k->at : k->right ? pos + nins : pos; }
+# lean.nvim's local leader keys (keys.c's maps, snip_lookup)
+snip: \r restarts nothing~test TESTS=snip_abbrev~~src/keys/keys.c~			else if (m[1] == 'r') lsp_restart(e->buf->lsp);~			else if (m[1] == 'r') ;
+snip: the local leader keys in every file~test TESTS=snip_abbrev~~src/keys/keys.c~ && (*m != '\\' || is_ft(".lean"))~
+snip: \\ names only the first symbol there~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;~		if (j < i || k) continue;
+snip: \\ names a symbol again at each abbreviation~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;   /* said at its first abbreviation */¶~
+snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " : " "~j > i ? " or " : " or "
+snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
+snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
+snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
