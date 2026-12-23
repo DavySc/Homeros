@@ -1,0 +1,37 @@
+no bombus.toml                     fmt 0 [30,30) -> ""  units 2  findings 1: sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+upper, caps off                    fmt 0 [0,27) -> "SELECT MyCol FROM t;
+SELECT"  units 2  findings 3: sev 3 [0,6) case: a keyword not in capitals; fix: write it in capitals; sev 3 [13,17) case: a keyword not in capitals; fix: write it in capitals; sev 3 [21,27) case: a keyword not in capitals; fix: write it in capitals
+caps info, case error              fmt 0 [30,30) -> ""  units 2  findings 1: sev 3 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+bad value                          fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:16: config: keyword-case: not one of its values: lower, upper, keep
+unknown key                        fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:1: config: unknown key; did you mean keyword-case?
+extends a missing file             fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:11: config: extends: not a file that can be read
+extends itself                     fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:11: config: extends: the files extend each other in a circle
+unclosed string                    fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:16: config: the string has no end on its line
+number out of range                fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:2:19: config: lint.long-limit: not one of its values: a whole number from 40 to 10000
+larger than 64 KiB                 fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:1: config: cannot be read: it is larger than 64 KiB
+a link to nothing                  fmt 0 [0,0) -> ""  units 2  findings 1: sev 1 [0,0) a/bombus.toml:1:1: config: cannot be read: No such file or directory
+a directory of that name           fmt 0 [30,30) -> ""  units 2  findings 1: sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+.editorconfig asked for            fmt 0 [4,7) -> " = 1
+	"  units 1  findings 3: sev 3 [4,5) space: no space between these tokens: one goes around an operator and after a keyword; fix: one space; sev 3 [5,6) space: no space between these tokens: one goes around an operator and after a keyword; fix: one space; sev 3 [7,13) indent: indented 0, should be 4: the statement of an if: the if + 4
+an override for b/*.sql            fmt 0 [0,27) -> "SELECT MyCol FROM t;
+SELECT"  units 2  findings 4: sev 3 [0,6) case: a keyword not in capitals; fix: write it in capitals; sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too; sev 3 [13,17) case: a keyword not in capitals; fix: write it in capitals; sev 3 [21,27) case: a keyword not in capitals; fix: write it in capitals
+  the same, a/q.sql                fmt 0 [30,30) -> ""  units 2  findings 1: sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+path NULL, toml in the cwd         fmt 0 [30,30) -> ""  units 2  findings 1: sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+a file in a folder not there       fmt 0 [0,27) -> "SELECT MyCol FROM t;
+SELECT"  units 2  findings 4: sev 3 [0,6) case: a keyword not in capitals; fix: write it in capitals; sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too; sev 3 [13,17) case: a keyword not in capitals; fix: write it in capitals; sev 3 [21,27) case: a keyword not in capitals; fix: write it in capitals
+an absolute path elsewhere         fmt 0 [30,30) -> ""  units 2  findings 1: sev 2 [7,12) caps: capitals in a name; fix: write the name in lowercase, where it is defined too
+NULL 11.7 us a call
+2 deep 87.0 us a call
+32 deep 356.4 us a call
+NULL 7.4 us a call
+2 deep 64.5 us a call
+32 deep 471.2 us a call
+NULL 8.9 us a call
+2 deep 51.5 us a call
+32 deep 345.7 us a call
+NULL 10.5 us a call
+2 deep 62.8 us a call
+32 deep 383.2 us a call
+NULL 6.8 us a call
+2 deep 50.1 us a call
+32 deep 284.3 us a call

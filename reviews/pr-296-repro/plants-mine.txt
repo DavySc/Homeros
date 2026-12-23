@@ -1,0 +1,8 @@
+mine: the reader's messages go to stderr, not into the finding~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~		cfg_errors(c, said, sizeof said);   /* the run~		/* the run
+mine: the reader is never freed~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~		cfg_free(c);~		
+mine: only pg and db2 connections are told to the reader~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~int r = (d && cfg_flag(~int r = (d && d != 't' && cfg_flag(
+mine: after a mistake the statements are read as T-SQL, not in the connection's dialect~test TESTS="sqlfmt sqlfmt_dialect"~~src/sqlfmt/sqlfmt.c~none = bad = 1) {~none = bad = 1, d = 0) {
+mine: the mistake's finding keeps the message's line break~test TESTS="sqlfmt sqlfmt_lsp"~~src/sqlfmt/sqlfmt.c~, m[strcspn(m, "\n")] = 0;~;
+mine: the mistake is a warning, not an error~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~*d = (LspDiag){ 0, 0, 0, 1, 0, m,~*d = (LspDiag){ 0, 0, 0, 2, 0, m,
+mine: completion reads the statements without the file's bombus.toml~test TESTS="snip snip_sql sqlfmt"~~src/snip/snip.c~sqlfmt_units(e->buf->path, t, &u)~sqlfmt_units(NULL, t, &u)
+mine: a plan's statements are read without the file's bombus.toml~test TESTS="sql sql_plan sqlfmt"~~src/sql/sql.c~sqlfmt_units(b->path, b->text, &u)~sqlfmt_units(NULL, b->text, &u)
