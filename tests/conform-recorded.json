@@ -119316,5 +119316,161 @@
 "cd"
 ]
 }
+},
+{
+"text": "a\nb\nc\nd\n",
+"keys": [
+"x",
+"q",
+"q",
+"5",
+"g-",
+"j",
+"q",
+"2",
+"@",
+"q",
+"x"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"a",
+"b",
+"c",
+""
+]
+}
+},
+{
+"text": "a\nb\nc\nd\n",
+"keys": [
+"x",
+"u",
+"q",
+"q",
+"5",
+"g+",
+"j",
+"q",
+"2",
+"@",
+"q",
+"x"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"",
+"b",
+"c",
+""
+]
+}
+},
+{
+"text": "a\nb\nc\nd\n",
+"keys": [
+"j",
+"ma",
+"gg",
+"dd",
+"j",
+"ma",
+"g-",
+"g+",
+"'a",
+"x"
+],
+"nvim": {
+"lines": [
+"b",
+"",
+"d"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "a\nb\nc\nd\n",
+"keys": [
+"v",
+"j",
+"<Esc>",
+"dd",
+"G",
+"v",
+"<Esc>",
+"g-",
+"g+",
+"gv",
+"d"
+],
+"nvim": {
+"lines": [
+"a",
+"c",
+""
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "abcdef\nab\nab\n",
+"keys": [
+"j",
+"<C-v>",
+"j",
+"I",
+"<Up>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"xabcdef",
+"ab",
+"ab"
+]
+}
+},
+{
+"text": "ab\n\n",
+"keys": [
+"j",
+"$",
+"<C-v>",
+"A",
+"xyz",
+"<Up>",
+"<Up>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"ab",
+"xyz"
+],
+"cursor": [
+1,
+2
+]
+}
 }
 ]

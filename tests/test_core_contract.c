@@ -62,8 +62,12 @@ int main(void)
 	core_goto(&e, 1000, 1000);
 	CHECK(e.win->line == 99 && e.win->col == 2 && e.win->want == 2);
 	/* 'nomodifiable': changes, undo and redo refuse with E21; :e! still loads */
+	core_goto(&e, 0, 0);
+	for (const char *s = "Aj\x1bu"; *s; s++) keys_feed(&e, *s, 0);
 	CHECK(!core_edit(&e, 0, 1, "x", 1) && core_undo(&e, 0) > 0);
 	e.buf->nomodifiable = 1;
+	keys_feed(&e, '.', 0);   /* E21 at its A: the j after it is no motion (emsg() flushes the stuffed keys too) */
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
 	CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1);
 	/* :s too, before it counts the lines its \r would add; its n flag changes nothing */
 	for (const char *s = ":$s/$/\\r/\r"; *s; s++) keys_feed(&e, *s, 0);
