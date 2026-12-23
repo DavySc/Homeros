@@ -222,10 +222,10 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_CS_F9));
 	WANT(!debug_start(&e, ".\\loop.exe"));
 	for (int i = 0; i < 20; i++) loop_once(50);   /* in the loop by now */
-	e.msg[0] = 0;
+	core_goto(&e, 0, 0), e.msg[0] = 0;   /* off the loop: the halt brings the cursor there */
 	WANT(debug_key(&e, KEY_CTRL_C));
 	until("debug: halted");
-	WANT(strstr(e.msg, "halted") && e.win->line >= 3 && e.win->line <= 6);
+	WANT(strstr(e.msg, "halted") && !strstr(e.msg, "no source") && e.win->line >= 3 && e.win->line <= 6);
 	WANT(debug_key(&e, KEY_F5));
 	for (int i = 0; i < 10; i++) loop_once(50);
 	core_goto(&e, 5, 0), e.msg[0] = 0;
