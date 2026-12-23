@@ -370,6 +370,25 @@ int main(void)
 	type("Cmoved/\x1b:w\ry");
 	CHECK(exists("../moved/brand.txt"));
 	CHECK(strstr(mv->full, "/moved/brand.txt"));
+	int moved = 0;
+	for (Buf *x = e.bufs; x; x = x->next) {
+		const char *u = x->path ? x->path : "";
+		CHECK(!strstr(u, "/sub/"));
+		moved += !strncmp(u, "oil://", 6) && strstr(u, "/moved/");
+	}
+	CHECK(moved);
+	/* two renames onto names made meanwhile: the first error ends the run,
+	   so it is the one shown, and both files and their targets stay */
+	CHECK(!system("echo 1 >../r1; echo 2 >../r2"));
+	type(":e\r");
+	at("r1");
+	type("Cs1\x1b");
+	at("r2");
+	type("Cs2\x1b:w\r");
+	CHECK(!system("echo 3 >../s1; echo 4 >../s2"));
+	type("y");
+	CHECK(strstr(e.msg, "EEXIST") && strstr(e.msg, "/r1 -> "));
+	CHECK(!system("cat ../r1 ../r2 ../s1 ../s2 | tr -d '\\n' | grep -qx 1234"));
 	CHECK(!core_buf_enter(&e, mv));
 	type(":w\r");
 	CHECK(!core_modified(mv) && !strstr(e.msg, "E13"));

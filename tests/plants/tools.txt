@@ -283,3 +283,6 @@ oil: an open file keeps its old name after a rename, so :w makes it again and th
 oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0
 oil: a renamed file keeps its old grammar~test TESTS=tools_oilbuf~~src/core/core.c~	if (!was != !ft || (ft && strcmp(was, ft))) {~	if (ft && !was) {
 oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while (r < n && match_space((unsigned char)l[r])) r++;~	while (r < n && match_space((unsigned char)l[r])) r--;
+oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
+oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
+oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
