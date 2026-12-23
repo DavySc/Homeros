@@ -61,6 +61,7 @@ typedef struct {
 	   with the widths fix (one Grid per set) the runs share */
 	int cmp, nfix;
 	int k;                  /* the results are K's: their errors' places are in its own text */
+	int names;              /* a run may have changed names since completion read them (reread) */
 	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
 	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
@@ -360,6 +361,8 @@ static void lost(Sess *s, int login)
 
 static void finish(void);
 
+static void reread(const char *name);
+
 /* the run is over: what it left held goes out, its status line */
 static void end(Sess *s)
 {
@@ -369,6 +372,7 @@ static void end(Sess *s)
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
 	if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }   /* gd's: the results as they were */
+	if (s->names && (s->fd < 0 || !db_txn(&s->db))) s->names = 0, reread(s->spec.name);   /* in a transaction nobody else sees them yet: at the end of the run that ends it */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
 		s->bad > 1 ? "Query was canceled by user" : s->bad ? "\xe2\x9c\x97 Query completed with errors" : "\xe2\x9c\x93 Query executed successfully",
@@ -883,7 +887,7 @@ static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 	if (c->fd >= 0) loop_unwatch(c->fd);
 	if (c->st == 1 || c->st == 3) db_close(&c->db);
 	c->fd = -1, c->st = st;
-	if (st != 2) c->cols.n = c->tabs.n = 0;
+	if (st < 0) c->cols.n = c->tabs.n = 0;
 	if (mine) *pickfor = 0;
 	if (mine && (st > 0 || !pickuse) && !tools_term()) pickuse ? uselist(E, c->name) : tools_pick(E, PICK_SQL), core_changed = 1;
 	if (*m) core_msg(E, "%s", m);
@@ -923,6 +927,7 @@ static void catwake(void *ctx, int fd)
 		: "SELECT s, t, c FROM (SELECT TABLE_SCHEMA s, TABLE_NAME t, COLUMN_NAME c, ORDINAL_POSITION o FROM INFORMATION_SCHEMA.COLUMNS"
 		  " UNION ALL SELECT '', name COLLATE DATABASE_DEFAULT, '', 0 FROM sys.databases) x ORDER BY 1, 2, o");   /* hcs's collation is not the server's */
 	else if (!r && was != DB_READY && now == DB_READY) {   /* the rows: the lines after the header's, three fields each */
+		c->cols.n = c->tabs.n = 0;   /* the names before a reread served until now */
 		if (o->n) o->n = net_plain(o->s, o->n);   /* the layout's marks (net.h) */
 		if (o->n) for (char *p = o->s, *z = p + o->n, *n, *a, *b, *h = NULL; !r && (n = memchr(p, '\n', (size_t)(z - p))); p = n + 1)
 			if ((a = memchr(p, '\t', (size_t)(n - p))) && (b = memchr(a + 1, '\t', (size_t)(n - a - 1))) && (h || !(h = p)))
@@ -954,6 +959,24 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 		*o++ = '\'', *o = 0;
 	}
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
+}
+
+/* The names of name's server read again (Davy, 2026-12-23: after an F5
+   that creates, alters or drops something and after R in the explorer), on
+   each connection a session is on: now if it is logged in, else at its
+   next login.  A read still logging in finds them; one further is begun
+   again (SqlCat.tla). */
+static void reread(const char *name)
+{
+	size_t n = strcspn(name, "/");
+	for (size_t i = 0; i < nS; i++) {
+		const Sess *s = S[i];
+		Cat *c = strncmp(s->spec.name, name, n) || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);
+		if (!c || c->st == 1) continue;
+		int now = c->st == 3 || (s->fd >= 0 && db_state(&s->db) >= DB_READY);   /* 3: the picker may wait for it */
+		uncat(c, 0);
+		if (now) catread(&s->spec);
+	}
 }
 
 static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
@@ -1200,6 +1223,22 @@ static int idle(Sess *s, const Buf *b)
 	return !s->spec.name[0] && lookup("", b->full, &s->spec, NULL) ? -1 : 0;
 }
 
+/* t may change the names completion offers (INSERT INTO does not, SELECT
+   INTO does); a word in a string counts, since EXEC may run it, and a
+   false yes only reads them once more */
+static int renames(const Str *t)
+{
+	static const char *const w[] = { "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME" };
+	int sel = 0;
+	for (size_t i = 0; i < t->n; i++) {
+		if (i && (isalnum((unsigned char)t->s[i - 1]) || t->s[i - 1] == '_')) continue;
+		for (size_t j = 0; j < sizeof w / sizeof *w; j++) if (sql_word(t->s, t->n, i, w[j])) return 1;
+		if (sql_word(t->s, t->n, i, "INTO") && sel) return 1;
+		sel = (sel || sql_word(t->s, t->n, i, "SELECT")) && !sql_word(t->s, t->n, i, "INSERT");
+	}
+	return 0;
+}
+
 /* s's run of s->text in the batches s->q, into its results */
 static int go(Sess *s)
 {
@@ -1220,6 +1259,7 @@ static int go(Sess *s)
 		*s->defn = 0, s->q.n = 0;
 		return -1;
 	}
+	if (!s->k && !*s->defn) s->names |= renames(&s->text);
 	if (*s->defn) s->raw.n = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
@@ -1777,7 +1817,7 @@ int sql_connect(Editor *e, const char *name)
 	if (h) *(char *)h = c.trust ? 'T' : '-';
 	else if (c.bare && (str_add(&hosts, c.trust ? "T" : "-", 1) || str_add(&hosts, c.name, bl) || str_add(&hosts, "", 1))) { core_msg(e, "sql: out of memory"); return -1; }
 	Cat *k = cat(name, 0);
-	if (k) uncat(k, 0);   /* read again at its next login: the file may name another server now */
+	if (k) uncat(k, 0), k->cols.n = 0;   /* read again at its next login: the file may name another server now */
 	drop(s);
 	int was = kind(&s->spec);
 	s->spec = c;
@@ -1949,7 +1989,7 @@ static const char *line_of(const Str *l, const char *n, size_t len)
 static const Cat *dbs(const char *n, size_t sn)
 {
 	const Cat *k = C;
-	while (k && (k->st != 2 || strncmp(k->name, n, sn) || (k->name[sn] && k->name[sn] != '/'))) k = k->next;
+	while (k && (!k->cols.n || strncmp(k->name, n, sn) || (k->name[sn] && k->name[sn] != '/'))) k = k->next;
 	return k;
 }
 
@@ -2078,13 +2118,7 @@ int sql_catalog(Editor *e, const Buf *b, const char *table, void (*fn)(void *ctx
 	Sess *s = conn(b);
 	if (!s) return 0;
 	Cat *k = cat(s->spec.name, 0);
-	if (!k) return 0;
-	if (!fn) {   /* read again: now if this buffer is logged in, else at its login */
-		uncat(k, 0);
-		if (s->fd >= 0 && db_state(&s->db) >= DB_READY) catread(&s->spec);
-		return 0;
-	}
-	if (k->st != 2 || !k->cols.n) return 0;
+	if (!k || !k->cols.n) return 0;
 	int n = 0;
 	const size_t *o = (const void *)k->tabs.s, nt = k->tabs.n / sizeof *o;
 	for (size_t i = 0; i < nt; i++) {   /* the table count plus the columns asked for, not the whole catalog */
@@ -2600,7 +2634,9 @@ static int xkeyed(Editor *e, int key)
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
+	long sv = xup((size_t)i, 's');
 	if (key == 'R') xhere.n = 0;   /* an older R's place goes */
+	if (key == 'R' && sv >= 0) reread(xname((size_t)sv));
 	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {   /* the cursor on the line of that name, made anew */
 		char k = x->kind;
 		size_t o = x->name;   /* xs only grows */
