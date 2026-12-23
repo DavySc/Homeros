@@ -415,9 +415,13 @@ static void shift_set(Set *v, size_t pos, size_t ndel, size_t nins)
 
 /* --- the public calls ------------------------------------------------------- */
 
+const char *lsp_failed;
+static Str fail;
+
 LspDoc *lsp_open(const char *path, const Text *t)
 {
 	const char *ft = syntax_filetype(path, t);
+	lsp_failed = NULL;
 	const LspServer *def = lsp_servers;
 	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;
 	if (!def->ft) return NULL;
@@ -440,7 +444,16 @@ LspDoc *lsp_open(const char *path, const Text *t)
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
 		start(s);
-		if (s->proc < 0 && !builtin(s)) { free(root); free(s); free(d); free(u); return NULL; }
+		if (s->proc < 0 && !builtin(s)) {
+			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
+			   wraps its 148 bytes under a hit-enter prompt, our one message
+			   line would cut the reason off at 80 columns (review of PR 264);
+			   this one fits there with every server in the table */
+			fail.n = 0;
+			str_addf(&fail, "Spawning `%s` failed: not installed, not on PATH, or not executable", def->argv[0]);
+			lsp_failed = fail.s;
+			free(root); free(s); free(d); free(u); return NULL;
+		}
 		s->link = srvs; srvs = s;
 	} else free(root);
 	d->s = s; d->uri = u; d->t = t;

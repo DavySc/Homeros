@@ -17,6 +17,7 @@
 #include "core.h"
 #include "grid.h"
 #include "keyname.h"
+#include "keys.h"
 #include "loop.h"
 #include "lsp.h"
 #include "snip.h"
@@ -66,10 +67,22 @@ static const char *line_at(size_t i)
 
 static const char *line(void) { return line_at(0); }
 
+/* the float's text (core_float), without the line end its buffer adds */
+static const char *pop(void)
+{
+	static char b[1024];
+	CHECK(e.pop);
+	size_t n = text_read(e.pop->buf->text, 0, b, sizeof b);
+	CHECK(n && n < sizeof b && b[n - 1] == '\n');
+	b[n - 1] = 0;
+	return b;
+}
+
 /* a fake Lean server: completion offers "alphabet" */
 static const char fake[] =
 	"import sys, json\n"
 	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
+	"opens = 0\n"
 	"while True:\n"
 	"    n = 0\n"
 	"    while True:\n"
@@ -78,9 +91,10 @@ static const char fake[] =
 	"        if l.strip() == b'': break\n"
 	"        if l.lower().startswith(b'content-length:'): n = int(l.split(b':')[1])\n"
 	"    m = json.loads(r.read(n))\n"
+	"    opens += m.get('method') == 'textDocument/didOpen'\n"
 	"    if 'id' not in m or 'method' not in m: continue\n"
 	"    x = {'initialize': {'capabilities': {'completionProvider': {}}},\n"
-	"         'textDocument/completion': {'isIncomplete': False, 'items': [{'label': 'alphabet'}]}}.get(m['method'])\n"
+	"         'textDocument/completion': {'isIncomplete': False, 'items': [{'label': 'alphabet%d' % opens}]}}.get(m['method'])\n"
 	"    b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': x}).encode()\n"
 	"    w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n";
 
@@ -233,6 +247,26 @@ int main(int argc, char **argv)
 	CHECK(!core_edit_file(&e, b, 1));
 	type("<Esc>");
 	CHECK(!strcmp(line(), was));
+	/* lean.nvim's local leader keys, in a Lean file only: \\ says how to
+	   type each symbol at the cursor, as VS Code's hover (every symbol
+	   the text starts with, the table's order), in a float; elsewhere \
+	   does nothing (Vim's) and r replaces */
+	start("q→y");
+	type("<Esc>0l");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!strcmp(pop(), "Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow"));
+	start("⋂₀");   /* ⋂ too, first, as the table has it first */
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!strcmp(pop(), "Type ⋂ using \\I or \\Inter or \\bInter or \\bigcap\n\nType ⋂₀ using \\I0 or \\sInter"));
+	start("q");
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, '\\', 0);
+	CHECK(!e.pop);   /* VS Code shows no hover */
+	start_in("/tmp/homeros-abbrev.txt", "ab");
+	type("<Esc>0");
+	keys_input(&e, '\\', 0), keys_input(&e, 'r', 0), keys_input(&e, 'x', 0);
+	CHECK(!strcmp(line(), "xb"));
 	/* Tab closes a server's popup as it converts */
 	char root[80];
 	snprintf(root, sizeof root, "%s/lakefile.lean", dir);
@@ -248,6 +282,12 @@ int main(int argc, char **argv)
 	CHECK(e.pum);
 	type("<Tab>");
 	CHECK(!strcmp(line(), "α") && !e.pum);
+	/* \r (lean.nvim's restart file): the server is told of the file again */
+	type("<Esc>");
+	keys_input(&e, '\\', 0), keys_input(&e, 'r', 0);
+	type("a al");
+	for (int i = 0; i < 1000 && !(e.pum && !strcmp(e.pum[0].word, "alphabet2")); i++) loop_once(10), type("<BS>l");
+	CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2"));
 	printf("test_snip_abbrev: %d keys as VS Code's Lean extension, typed and as typeahead\n", keys);
 	core_free(&e);
 	return 0;

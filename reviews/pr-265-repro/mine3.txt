@@ -1,0 +1,2 @@
+mine: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	end(s);¶	reopen(d);¶}~	end(s);¶}
+mine: \r opens the file again without closing it (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	begin("textDocument/didClose");¶	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);¶	end(s);¶	reopen(d);~	reopen(d);
