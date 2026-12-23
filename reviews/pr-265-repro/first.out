@@ -1,0 +1,18 @@
+caught        snip: the local leader keys in every file   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:257: CHECK(!strcmp(line(), "xb")) failed
+caught        snip: \r restarts nothing   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:278: CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2")) failed
+caught        snip: \\ names a shorter symbol than the longest there   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:249: CHECK(!strcmp(e.msg, "Type ⋂₀ using \\I0 or \\sInter")) failed
+caught        snip: \\ in table order, not the shortest first   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:245: CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow")) failed
+caught        snip: \\ without " or "   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:245: CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow")) failed
+caught        snip: \\ says nothing of a symbol none types   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:253: CHECK(!strcmp(e.msg, "No abbreviation for the symbol under the cursor")) failed
+caught        flows: \i in a Lean file leaves the goals window   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:43: FAIL not expected type
+caught        mine: \\ looks at the line's start, not the cursor   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:245: CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow")) failed
+caught        mine: \i and \r swapped   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:278: CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2")) failed
+caught        mine: \\ lists the abbreviations of a longer symbol too   (make test TESTS=snip_abbrev): ==32378==ERROR: AddressSanitizer: global-buffer-overflow on address 0x5650248d9142 at pc 0x7fef24ac9eaa bp 0x7ffd82887f20 sp 0x7ffd828876c8
+caught        mine: \\ lists abbreviations of every length but 3   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:245: CHECK(!strcmp(e.msg, "Type → using \\r or \\-> or \\to or \\r- or \\imp or \\rightarrow")) failed
+caught        mine: \i in a Lean file is no map (flow)   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:43: FAIL not expected type
+NOT CAUGHT    mine: \\ misses a symbol that ends the text read   (make test TESTS=snip_abbrev passed)
+caught        mine: \\ in a Lean file does nothing (flow)   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:41: FAIL see Type ∧ using \an or \and or \wedge
+
+real	2m23.115s
+user	1m47.102s
+sys	0m47.103s

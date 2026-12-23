@@ -1232,7 +1232,7 @@ debug front: a stop without a frame leaves the count of rows past them (test_deb
 debug front: empty tables keep the count of rows past them (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;~	table[0].n = table[1].n = 0;
 debug front: a stop that comes after Shift+F5 counts (test_debug_front, DebugLook.tla "stopafterquit")~test TESTS=debug_front~~src/debug/debug.c~	if (state == ENDING) return;   /* sent before~	if (0) return;   /* sent before
 debug eval: every row with a value has one part (zoo_check, PR 204)~win WIN=debug STEP=eval~~src/debug/engine/ask.c~to[i].parts = v.kind ? view_parts(eval_shape(v.type)) : 0;~to[i].parts = v.kind != 0;
-debug editor: Run To Cursor runs without the cursor's line (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~ahead = k, start_run(ENGINE_RUN);~ahead = 0, start_run(ENGINE_RUN);
+debug editor: Run To Cursor runs without the cursor's line (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~ahead = k, start_run(e, ENGINE_RUN);~ahead = 0, start_run(e, ENGINE_RUN);
 debug editor: Run To Cursor's stop called a breakpoint (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (cursor && !other) said[0] = 0;~	if (0) said[0] = 0;
 debug editor: a breakpoint on the cursor's line not called one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~*(i < ahead ? &cursor : &other) = 1;~*(i < ahead + 64 ? &cursor : &other) = 1;
 debug editor: Set Next Statement runs instead (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~placing = key == KEY_C_F10 ? 1 : 2,~placing = 1,
@@ -1301,12 +1301,86 @@ debug front: an answer's places taken past the run's room (PR 243 review 2, R4) 
 debug front: :Break if on a breakpoint draws nothing new (PR 243 review 2, R8) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~*(w ? &bp[i].say : &bp[i].cond) = *x ? strdup(x) : NULL;¶	core_changed = 1;~*(w ? &bp[i].say : &bp[i].cond) = *x ? strdup(x) : NULL;
 debug front: a condition of 255 bytes sent cut (PR 243 review 2, R15) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~snprintf(took[i].cond, VIEW_TEXT, ~snprintf(took[i].cond, VIEW_TEXT - 1, 
 debug test: an address of no breakpoint takes breakpoint 0's settings (PR 244 review S4) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~i < s->run_count && of[i] != SESSION_NONE ? record(s, of[i]) : NULL;~i < s->run_count ? record(s, of[i] == SESSION_NONE ? 0 : of[i]) : NULL;
-debug test: no halt asked where a breakpoint was passed (reviews of PR 243 and 244, DebugLook starve) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/engine.c~		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
+debug test: no halt asked where a breakpoint was passed (reviews of PR 243 and 244, DebugLook starve) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/engine.c~		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 debug front: the hits' rule read at send, not copied at F5 (PR 244 review R13) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~t = put_text(put_text((char *)memcpy(t, &took[i].b, sizeof took[i].b)~t = put_text(put_text((char *)memcpy(t, &(SessionBreak){bp[i].hits, bp[i].rule, bp[i].every}, sizeof took[i].b)
 debug front: Run To Cursor's places not bounded by the room the breakpoints leave (PR 244 review 1) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);¶~
 debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~strtoull(x, &end, 10) : 0;~(unsigned long long)(uint32_t)strtoull(x, &end, 10) : 0;
-debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
+debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
+debug front: K's value shown while it runs (test_debug_front part 10, DebugLook tipnostate)~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r~if (ev->answer < 8 + sizeof r
+debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
+debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
+debug front: K's value shown in another buffer (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->buf->nr != tip.nr~
+debug front: K's value shown after a stop's frames came in (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || frames_in != tip.frames || cur~ || cur
+debug front: a run leaves K's float (test_debug_front part 10, DebugLook tipkept)~test TESTS=debug_front~~src/debug/debug.c~core_float(e, NULL, 0, 0, NULL), how = h~(void)e, how = h
+debug front: a stop's frames leave K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~frames_in += 1, core_float(e, NULL, 0, 0, NULL);~frames_in += 1;
+debug front: Shift+F5 leaves K's float (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, "debug: ended");¶		core_float(e, NULL, 0, 0, NULL);~		core_msg(e, "debug: ended");
+debug front: a K while one is out asks again (test_debug_front part 10, DebugLook OneTip)~test TESTS=debug_front~~src/debug/debug.c~else if (!tip.out) {~else if (1) {
+debug front: K asks at the innermost frame, not the one looked at (test_debug_front part 6)~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .roots = ASK_TEXTS, .most = 1~.frame = 0, .roots = ASK_TEXTS, .most = 1
+debug front: K without its file check (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~e->buf->path && (n = under(~(n = under(
+debug front: K taken while it runs (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (key == 'K' && state == STOPPED~if (key == 'K' && state != NONE
+debug front: K's name without what it is a member of by . (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (a && t[a - 1] == '.') q = a - 1;~if (0) q = a - 1;
+debug front: K's name without what it points at by -> (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~else if (a > 1 && t[a - 2] == '-' && t[a - 1] == '>') q = a - 2;~else if (0) q = a - 2;
+debug front: K's name without its [...]s (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~while (q && t[q - 1] == ']') {~while (0) {
+debug front: K's [...] taken to the name inside it (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~while (q && d);~while (q && d > 1);
+debug front: K's name taken past what is no name (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (!q || !NAMED(q - 1)) break;~if (!q) break;
+debug front: K off a name asks (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~if (c >= len || !NAMED(c)) return 0;~if (c >= len) return 0;
+debug front: K's name cut at the cursor (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~for (z = c; z < len && NAMED(z); z += 1) {}~z = c + 1;
+debug front: K without the Visual area (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~	if (e->ks.visual) {¶		core_visual(e, &a, &z);~	if (0) {¶		core_visual(e, &a, &z);
+debug front: K asks for every row (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~.roots = ASK_TEXTS, .most = 1, .tag = TIP~.roots = ASK_TEXTS, .most = ASK_MOST, .tag = TIP
+debug editor: K's value from the wrong part of the answer (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(&r, (const char *)(ev + 1) + 8, sizeof r);~memcpy(&r, (const char *)(ev + 1), sizeof r);
+specs: DebugLook showing K's value whatever the program does~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnostate"
+specs: DebugLook showing K's value wherever the cursor is~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipnoplace"
+specs: DebugLook keeping K's value through a run~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "tipkept"
+debug front: :Break alone is no list (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~if (!*args) return list(e), 0;~if (!*args && 0) return list(e), 0;
+debug front: the breakpoints listed as bp[] holds them, not as they were set (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].id > last && (bp[m].id <= last || bp[i].id < bp[m].id)) m = i;~if (bp[i].id > last && i == (int)k) m = i;
+debug front: a breakpoint listed without its hits (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].hits) str_addf(&t, ", hit %u times", bp[m].hits);¶~
+debug front: a breakpoint listed without its hit count's rule (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~rules[bp[m].rule], bp[m].every~rules[0], bp[m].every
+debug front: no breakpoints, an empty list (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~	if (nbp && t.s) tools_locs(e, v, nbp, 1);¶	else core_msg~	if (t.s) tools_locs(e, v, nbp, 1);¶	else if (0) core_msg
+debug front: a breakpoint listed without its condition (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].cond) str_addf(&t, ", if %s", bp[m].cond);¶~
+debug front: a breakpoint listed without its message (test_debug_front part 9)~test TESTS=debug_front~~src/debug/debug.c~		if (bp[m].say) str_addf(&t, ", log %s", bp[m].say);¶~
+debug front: Memory 1 never asked (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	if (memx) ask((Ask){.kind = ASK_MEMORY~	if (0) ask((Ask){.kind = ASK_MEMORY
+debug front: a look waits for no Memory 1 answer (test_debug_front part 11, DebugLook Fresh)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL) + dis;~looking = 2 + dis;
+debug front: Memory 1 asked at the innermost frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .most = MEMORY_BYTES, .tag = MEMORY}~.frame = 0, .most = MEMORY_BYTES, .tag = MEMORY}
+debug front: Memory 1's bytes that could not be read shown as read (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~i < mem.n ? " %02x" : " ??"~i < MEMORY_BYTES ? " %02x" : " ??"
+debug front: Memory 1's text shows DEL (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~mem.b[i] >= 32 && mem.b[i] < 127~mem.b[i] >= 32 && mem.b[i] <= 127
+debug front: Memory 1's text shows control bytes (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~mem.b[i] >= 32 && mem.b[i] < 127~mem.b[i] >= 31 && mem.b[i] < 127
+debug front: Memory 1's text unread bytes as . (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~str_add(&s, i >= mem.n ? "?" :~str_add(&s, i >= mem.n ? "." :
+debug front: Memory 1's rows from the wrong address (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(mem.at + r));~(unsigned long long)(mem.at + r / 16));
+debug front: Memory 1 with no value shows bytes (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~to->ok = ev->answer >= 8, to->n~to->ok = 1, to->n
+debug front: :Memory alone keeps Memory 1 (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~free(memx), memx = *expression ? strdup(expression) : NULL~free(memx), memx = strdup(expression)
+debug front: :Memory of any length (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(expression) >= VIEW_TEXT) return debug_watch(e, expression);~
+keys: :Memory is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (memo) debug_memory(E, a);¶~
+debug front: Memory 1 kept through a stop with no frame (test_debug_front part 11)~test TESTS=debug_front~~src/debug/debug.c~	mem.ok = 0;¶	fill(e);~	fill(e);
+debug editor: Memory 1's bytes read from the address's place (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(to->b, (const char *)(ev + 1) + 8, to->n);~memcpy(to->b, (const char *)(ev + 1), to->n);
+debug front: a condition of VIEW_TEXT bytes taken, its 0 past the end (PR 243's review, R10) (test_debug_front part 8)~test TESTS=debug_front~~src/debug/debug.c~	if (strlen(x) >= VIEW_TEXT) {~	if (strlen(x) > VIEW_TEXT) {
+debug session: a record read without its bounds (PR 244's review, S7) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~if ((size_t)(end - at) < sizeof(SessionBreak) || !(say~if (!(say
+debug session: a run with fewer than 9 bytes an address taken (PR 244's review, S8) (test_debug_session)~test TESTS=debug_session~~src/debug/engine/session.c~c.count <= (n - sizeof c) / 9) {~c.count <= (n - sizeof c) / 8) {
+debug front: Disassembly starts at bytes that run past the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~		if (a == CODE_BEFORE) from = s0;~		if (a >= CODE_BEFORE) from = s0;
+debug front: Disassembly shows 9 instructions before the frame's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	for (a = from; n > 8 &&~	for (a = from; n > 9 &&
+debug front: Disassembly shows 17 instructions from the frame's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	for (; shown < n + 16 &&~	for (; shown < n + 17 &&
+debug front: Disassembly shows an answer for another place (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	if (!code.ok || code.at + CODE_BEFORE != frames[cur].addr || code.n~	if (!code.ok || code.n
+debug front: Disassembly shows an answer without the bytes from the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~ || code.n <= CODE_BEFORE) {~ || code.n < CODE_BEFORE) {
+debug front: Disassembly's arrow on the first instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~a == CODE_BEFORE ? "\xe2\x86\x92" : " "~a == from ? "\xe2\x86\x92" : " "
+debug front: Disassembly in MASM's style, a branch as $+n (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL);~	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL_MASM);
+debug front: Disassembly's numbers as 0x (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_PREFIX, 0);¶~
+debug front: Disassembly's answer not counted in the look (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL) + dis;~looking = 2 + (memx != NULL);
+debug front: Disassembly asked by "rip" (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~		sprintf(m, "0x%llx", (unsigned long long)frames[cur].addr);~		sprintf(m, "rip");
+debug front: Disassembly asked from the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE}
+debug front: Disassembly's bytes taken as Memory 1's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~				Bytes *to = ev->tag == MEMORY ? &mem : &code;~				Bytes *to = &mem;
+debug front: :Disassembly never goes (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	dis = !dis;~	dis = 1;
+debug editor: Disassembly's bytes read after the frame's instruction (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE, .first = (uint64_t)CODE_BEFORE}
+debug front: K taken in Insert mode (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~state == STOPPED && e->mode == MODE_NORMAL && ~state == STOPPED && 
+debug front: K's Visual area of VIEW_TEXT bytes read past x (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (x[text_read~return 1 ? (x[text_read
+debug front: K's name of VIEW_TEXT bytes copied past x (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (memcpy~return 1 ? (memcpy
+debug front: K's VIEW_TEXT bytes asked, not too long (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (n >= VIEW_TEXT) core_msg~if (n > VIEW_TEXT) core_msg
+debug front: K's answer without its row shown (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~ev->answer < 8 + sizeof r || ~
+debug front: K's answer shown at another frame than asked (test_debug_front part 6; review of PR 264, B4)~test TESTS=debug_front~~src/debug/debug.c~ || cur != tip.cur) continue;~) continue;
+debug front: Memory 1's and Disassembly's answers taken while it runs (test_debug_front part 11; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (state == STOPPED && ev->tag >= MEMORY)~if (ev->tag >= MEMORY)
+debug front: Disassembly with no start running into the frame's skips its own (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	n = from < CODE_BEFORE ? n : 0;¶~
+debug front: Disassembly without sizes (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);¶~
+debug front: Disassembly shown with no frame (test_debug_front; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (dis && nframes) disassembly(&s);~if (dis) disassembly(&s);
+debug front: :Memory anew shows the last expression's bytes (test_debug_front; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~strdup(expression) : NULL, mem.ok = 0;~strdup(expression) : NULL;
 debug linux 1 (target): a thread caught on a trap of this run is not put back~test TESTS=debug_target~~src/debug/engine/target.c~th->eat = !back || (r.rip -= 1, ptrace(PTRACE_SETREGS, th->id, 0, &r) == 0);~th->eat = true;
 debug linux 2 (target): a halted step's SIGTRAP is not eaten~test TESTS=debug_target~~src/debug/engine/target.c~if ((back || th->id == t->step) && mask_of~if (back && mask_of
 debug linux 3 (target): a step ended during a halt is kept as a stop~test TESTS=debug_target~~src/debug/engine/target.c~e.kind != TARGET_TRAP && e.kind != TARGET_STEP && (stop~e.kind != TARGET_TRAP && (stop
@@ -1345,6 +1419,7 @@ debug linux 35 (target): the program inherits an ignored SIGPIPE~test TESTS=debu
 debug linux 36 (target): double quotes do not keep a word together~test TESTS=debug_target~~src/debug/engine/target.c~else if (*s == '"') quoted = !quoted;~else if (*s == '"') quoted = false;
 debug linux 37 (target): \" is no quote~test TESTS=debug_target~~src/debug/engine/target.c~if (*s == '\\' && s[1] == '"') *out++ = *++s;¶			else if~if (0) {}¶			else if
 debug linux 38 (target): a group stop runs on~test TESTS=debug_target~~src/debug/engine/target.c~th->group ? PTRACE_LISTEN : ~
+debug linux 39 (target): a swallowed signal still reaches the program~test TESTS=debug_target~~src/debug/engine/target.c~	Thread *th = thread_of(t, t->told);¶	if (th) th->sig = 0;~	(void)t;
 debug dwarf 1 (dwarf): a special opcode's line advance loses its base~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->line += (uint64_t)(l->line_base + adj % l->line_range);~l->line += (uint64_t)(adj % l->line_range);
 debug dwarf 2 (dwarf): advance_pc is off by one~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->addr += l->min_inst * dw_uleb(&l->r); continue;~l->addr += l->min_inst * dw_uleb(&l->r) + 1; continue;
 debug dwarf 3 (dwarf): negate_stmt sets instead of flipping~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~l->stmt = !l->stmt;~l->stmt = true;
@@ -1403,3 +1478,4 @@ debug unwind linux 19: a CIE's augmentation length added before it is bounded (r
 debug unwind linux 20: a caller's frame with no FDE pops a word, making up frames above the C library (review B3)~test TESTS=debug_engine~~src/debug/engine/unwind.c~	if (m && m->elf && caller) return false;~	(void)caller;
 debug engine linux 5: code no module holds (a shared library) unwound as Windows code, making up frames (review B3)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (!m && e->module_count && e->modules[0].image.elf) m = e->modules;~
 debug engine linux 6: .eh_frame found only through .eh_frame_hdr, so gcc -static has no call stack (review B4)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)~	if (0 && f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)
+debug dwarf null read: a read of no bytes from an empty section adds 0 to its null pointer~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=5~~src/debug/engine/dwarf.c~	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;~	memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;
