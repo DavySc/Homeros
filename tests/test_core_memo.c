@@ -166,6 +166,12 @@ int main(void)
 	jump_at = 3;
 	frame();
 	CHECK(!jump_at && at(2, 15)->bg != FACE_SEARCH);
+	/* keys_hl_late() says so once: a window's matches from its top,
+	   the clock jumping while they are searched for */
+	size_t ms, mz;
+	jump_at = 2;
+	keys_hl(&e, e.win, e.win->top, 0, &ms, &mz);
+	CHECK(!jump_at && keys_hl_late() == 1 && keys_hl_late() == 0);
 	/* a frame as slow but whose matches keep their time (the clock jumps
 	   before the frame's deadline is set) is compared, and lights all */
 	keys("gg");
