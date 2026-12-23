@@ -4,16 +4,6 @@ src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EIN
 src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never false alone: for (ssize_t r = 1; b && r > 0;) { /* read to EOF: the size may have changed */
-src/file/file.c file_load: condition 0 never false alone: if (fd < 0) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never true alone: else if (r < 0) { free(b); b = NULL; }
-src/file/file.c file_load: condition 0 never true alone: if (!b) { memset(id, 0, sizeof *id); return -1; }
-src/file/file.c file_load: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
-src/file/file.c file_load: condition 0 never true alone: if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
-src/file/file.c file_load: condition 0 never true alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
-src/file/file.c file_load: condition 1 never false alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 1 never true alone: if (r < 0 && errno == EINTR) r = 1;
 src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
@@ -119,29 +109,24 @@ src/file/journal.c append: condition 1 never true alone: if (w < 0 && errno == E
 src/file/journal.c file_same: condition 2 never false alone: return a->exists == b->exists && (!a->exists || (a->dev == b->dev && a->ino == b->ino
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (append(j, head, 7)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (ftruncate(j->fd, 0)) return -1;
-src/file/journal.c journal_base: not run: fail:
-src/file/journal.c journal_base: not run: if (ftruncate(j->fd, 0)) {}
-src/file/journal.c journal_base: not run: return -1;
 src/file/journal.c journal_due: condition 0 never false alone: return d < 0 ? 0 : (int)d;
 src/file/journal.c journal_open: condition 0 never false alone: if (l < 0) goto fail_fd;
-src/file/journal.c journal_open: condition 0 never false alone: if (r) { errno = r > 0 ? EEXIST : ENOMEM; goto fail_fd; }
-src/file/journal.c journal_open: condition 0 never false alone: ssize_t got = buf ? read(j->fd, buf, (size_t)size) : -1;
 src/file/journal.c journal_open: condition 0 never true alone: if (!j || state_abs(path, j->file)) goto fail;
-src/file/journal.c journal_open: condition 0 never true alone: if (got < 0) { free(buf); goto fail_fd; }
 src/file/journal.c journal_open: condition 0 never true alone: if (j->fd < 0) goto fail;
 src/file/journal.c journal_open: condition 1 never true alone: if (!j || state_abs(path, j->file)) goto fail;
 src/file/journal.c journal_open: not run: close(j->fd);
-src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
-src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
-src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
-src/file/journal.c replay: not run: *t = NULL;
-src/file/journal.c replay: not run: return -1;
-src/file/journal.c replay: not run: text_free(*t);
+src/file/file.c file_open: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+src/file/file.c file_open: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
+src/file/journal.c journal_open: condition 0 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c journal_open: condition 0 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 1 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 2 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return -1;
 src/lsp/json.c hex: condition 0 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
