@@ -1288,6 +1288,7 @@ static void commit_run(const Foc *f, int editor, const char *a1, const char *a2,
 	if (a2) cmd_add(c, a2);
 	if (a3) cmd_add(c, a3);
 	W.commit = editor;
+	W.slow = 1;
 	wsend(f->r, f, "Git finished");
 }
 /* magit-commit-create, -extend, -amend, -reword */
@@ -1303,6 +1304,7 @@ static void remote_run(Editor *e, const Foc *f, const char *a1, const char *a2)
 		return;
 	}
 	wgit(a1, a2, NULL);
+	W.slow = 1;
 	wsend(f->r, f, "Git finished");
 }
 /* magit-fetch-from-upstream, -all; magit-pull-from-upstream; magit-push-current-to-upstream */
@@ -1407,6 +1409,18 @@ static const char HELP[] =
 	"\n"
 	"A key with ... asks for a second key, listed at the bottom.\n"
 	"\xe2\x9c\x93 a staged line   \xe2\x97\x90 a file partly staged   \xe2\x97\x8b nothing staged";
+
+/* Git.tla: keys wait in order for our own command, movements too, then act
+   on the buffer as read again (magit runs the quick ones synchronously) */
+int git_hold(Editor *e, int k)
+{
+	Foc f;
+	if (P.kind || k == KEY_CTRL_C || !focus(e, &f)) return 0;
+	const Repo *r = f.r;
+	if (f.a && f.a->busy) return 1;
+	if (!r->own || !(r->busy || r->dirty || r->qn)) return 0;
+	return !r->w.slow || (r->editing != 1 && r->editing != 2 && k > 0 && k < 128 && strchr("sSuUxcbzfFp", k));
+}
 
 int git_key(Editor *e, int k)
 {

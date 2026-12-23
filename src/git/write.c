@@ -27,6 +27,8 @@ static void say(const char *fmt, const char *a)
 int git_queue(Repo *r, Write *w)
 {
 	if (r->qn == QMAX) { git_write_free(w); say("git: %s", "too many commands waiting"); return -1; }
+	if (r->editing == 1 || r->editing == 2) { git_write_free(w); say("git: %s", "finish or cancel the commit message first"); return -1; }
+	r->own = 1;
 	r->q[(r->qh + r->qn++) % QMAX] = *w;
 	*w = (Write){ 0 };
 	/* the command is chosen: its selection was read (patch() ran) */
@@ -74,6 +76,7 @@ void git_start_write(Repo *r)
 		/* Git.tla: dropped, the user saw another repository */
 		say("git: %s", "the repository changed since it was shown; nothing done");
 		git_write_free(&r->w);
+		r->own = 0;            /* the keys after it saw that repository too: they do not wait, and are dropped */
 		git_schedule(r);
 		return;
 	}

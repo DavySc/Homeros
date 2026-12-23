@@ -146,6 +146,9 @@ static void follow(int was)
 	}
 }
 
+/* a key to run now; one the git window holds stays first in the queue */
+static int ready(void) { return qn && !git_hold(&e, q[qh]); }
+
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
    KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a
    mouse key's cell is in its window's layout, so one from a tab page not
@@ -211,7 +214,7 @@ int main(int argc, char **argv)
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
-		for (int i = 0; i < BATCH && qn && !e.quit && !lost; i++, dirty = 1) {
+		for (int i = 0; i < BATCH && ready() && !e.quit && !lost; i++, dirty = 1) {
 			int k = q[qh], w = qw[qh];
 			qh = (qh + 1) % QMAX;
 			qn--;
@@ -271,7 +274,7 @@ int main(int argc, char **argv)
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
 		int due = journals(0);
-		if (loop_once(qn || syn || draw ? 0 : due)) { lost = 1; break; }
+		if (loop_once(ready() || syn || draw ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:

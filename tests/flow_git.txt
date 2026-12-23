@@ -36,13 +36,15 @@ see Discard 2 lines of f.txt? (y or n)
 keys y
 see Discarded 2 lines of f.txt
 $ grep -qx 8 f.txt && ! grep -q eight f.txt
-# (the work tree's own events of that write come after it: a key before
-# their refresh is refused, Git.tla ActsOnSeen)
-$ sleep 1
 # s on a file's heading
 keys /untracked<CR>s
 see Staged u.txt
 see ✓ new file   u.txt
+# keys in one burst: the second s waits for the first's end (Davy,
+# 2026-12-23: "Stage, move down, stage again always stages both")
+keys /modified<CR>s/new file<CR>uggG
+see ○ untracked  u.txt
+see ✓ modified   f.txt
 # Enter on a change opens its file at its line
 keys /+two<CR><CR>
 see two
