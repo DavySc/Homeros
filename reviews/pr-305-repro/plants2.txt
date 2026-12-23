@@ -1,0 +1,101 @@
+keys: undo in a CTRL-O command takes a Tab's last cell as the wanted column, so the insert restarts past the Tab (recorded traces)~test TESTS=~~src/keys/normal.c~	if (redo < 2) core_set_want(E);   /* undo_time() leaves curswant as it was */¶	E->mode = mode;¶	set_curswant = 0;~	E->mode = mode;¶	core_set_want(E);¶	set_curswant = 0;
+keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces)~test TESTS=~~src/keys/normal.c~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶	if (n && redo < 2) beep();¶~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶
+keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces)~test TESTS=~~src/keys/keys.c~	if (core_error) flush();~	if (0) flush();
+keys: Shift-Tab left out of a macro (recorded traces)~test TESTS=~~src/keys/ops.c~ { KEY_S_TAB, 'k', 'B' },~
+keys: g- and g+ take one step of a move through the undo tree only (recorded traces)~test TESTS=~~src/keys/normal.c~(n || redo > 1) && core_undo~n && core_undo
+keys: g- sets curswant as u does (recorded traces)~test TESTS=~~src/keys/normal.c~	if (redo < 2) core_set_want(E);~	core_set_want(E);
+core wiring: g- undoes, without undo_time()'s move~test TESTS=file_core~~src/core/core.c~	int r = (redo > 1 ? undo_step :~	int r = (redo > 2 ? undo_step :
+keys: keys stuffed by a key read from the stuff buffer go after the rest of it, not before (recorded traces)~test TESTS=~~src/keys/keys.c~	int *p = q->k + q->head + q->at;~	q->at = q->n; int *p = q->k + q->head + q->at;
+keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces)~test TESTS=~~src/keys/ops.c~ && lt(b_op_start_orig, oap->start)) oap->start = b_op_start_orig;~ && lt(b_op_start_orig, oap->start)) {}
+keys: :s in a buffer that cannot be changed moves the cursor past its end~test TESTS=core_contract~~src/keys/sub.c~	if (!fl.count && !core_modifiable(E)) return;~	if (0) return;
+keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces)~test TESTS=~~src/keys/ops.c~	long todel = length;~	long todel = length - 1;
+keys: CTRL-V o takes an 8 as an octal digit (recorded traces)~test TESTS=~~src/keys/edit.c~if (d < 0 || d > 7) brk = 1;~if (d < 0) brk = 1;
+keys: CTRL-V x takes three digits (recorded traces)~test TESTS=~~src/keys/edit.c~lit.hex ? lit.i < 2~lit.hex ? lit.i < 3
+keys: CTRL-D in Visual mode stops before the end of a shorter line (recorded traces)~test TESTS=~~src/core/move.c~e->mode == MODE_INSERT || e->ks.visual);~e->mode == MODE_INSERT);
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);   /*~	/*
+keys: c on a selection up to the line end scrolls the view (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l)~if (oap->op_type == OP_DELETE && !virtual_op && c > 0 && c + n >= ml_len(l)
+keys: the view is not looked at before the last repeat of a counted insert (recorded traces)~test TESTS=~~src/keys/edit.c~		else insert_check(1);   /* edit()~		/* edit()
+keys: Del on a combining mark leaves its blank (recorded traces)~test TESTS=~~src/keys/edit.c~c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));~c = (long)W->col;
+keys: "9 names no register (recorded traces)~test TESTS=~~src/keys/ops.c~((r >= '0' && r <= '9') || (r >= 'a'~((r >= '0' && r < '9') || (r >= 'a'
+keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys)~test TESTS=tools_make~~src/keys/normal.c~	if (u_save_cursor()) return;~	u_save_cursor();
+keys: g- that runs out of its count ends a macro (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n && redo < 2) beep();~	if (n) beep();
+keys: g+ takes the marks of the step before its own (recorded traces)~test TESTS=~~src/core/core.c~	if (undo_seq(b->undo) > seq) seq~	if (redo == 1) seq
+keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && lt(~	if (lt(
+keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error) flush();~	if (core_error) tb.n = 0;
+keys: keys stuffed after a beep go in where the dropped ones ended~test TESTS=keys_clip~~src/keys/keys.c~rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0;~rb1.n = rb2.n = tb.n = 0;
+snip: the popup opens while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || ~ || 
+core: :bd searches the jump list from its oldest entry (test_core_contract)~test TESTS=core_contract~~src/core/core.c~		if (w->jumpidx == w->njump) w->jumpidx = w->njump - 1;~		if (w->jumpidx == w->njump) w->jumpidx = 0;
+core: a split forgets the alternate buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->alt = o->alt;~	n->alt = NULL;
+core: CTRL-D and CTRL-F never report that they could not move (no beep) (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	return moved ? 0 : -1;~	return 0;
+core: gj and gk never fail at the first or last screen line (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	} else r = screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n) ? 0 : -1;~	} else r = (screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n), 0);
+core: closing the last window quits with unsaved changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~		if (quit_check(e, force)) return -1;~		if (0 && quit_check(e, force)) return -1;
+core: the command line is drawn one cell to the right (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~		int cc = grid_puts(g, r, 1, g->cols, e->cmd, e->cmdpos,~		int cc = grid_puts(g, r, 2, g->cols, e->cmd, e->cmdpos,
+core: the selected popup item is not highlighted (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~idx == e->pumsel ? FACE_PMENU_SEL : FACE_PMENU~FACE_PMENU
+core: a save leaves the outside-change flag set (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = 0;¶~	b->saved_seq = undo_seq(b->undo);¶
+core: core_vcol counts a byte inside a cluster to its end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~i < n && i + (k = uni_glen(s, n, i)) <= col; i += k)~i < col && i < n && (k = uni_glen(s, n, i)); i += k)
+core: H and L apply scrolloff under an operator (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	if (so) cursor_correct(e, w);~	if (so || 1) cursor_correct(e, w);
+core: CTRL-W > in a shrunk terminal grows past its row of windows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~full = a == ROWS ? e->cols : e->layout->size[ROWS];~full = a == ROWS ? e->cols : e->rows;
+core: an overlay's cell past a grid smaller than its window is written (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (z) { z->face = face; z->bg = bg; z->ul = ul; }~	{ z->face = face; z->bg = bg; z->ul = ul; }
+core: a heading's background drawn past a grid smaller than its window (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~>= b0 && z && !(k == 0~>= b0 && !(k == 0
+core: the view is looked at again only when drawn (test_core_contract)~test TESTS=core_contract~~src/core/move.c~MODE_CMDLINE) drawn(e, e->win);~MODE_CMDLINE) (void)0;
+core: no blank cell where the area starts at a line's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~drawn == 1 && (v > skip ? from == v : from <= skip)~drawn == 1 && (v > skip ? from == v + 1 : from <= skip)
+core: -- REPLACE -- shows as -- INSERT -- (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~? 3 + !!e->ks.replace :~? 3 :
+core: a window on the same buffer shows no Visual area (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~(y ? w != cw : w->buf != typing->buf)) return 0;~(y ? w != cw : w != cw)) return 0;
+core: another window follows the Visual tab rule (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	int first = w == e->win && e->ks.visual~	int first = e->ks.visual
+core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
+core: buffers found by the name as typed, so a relative and a full name are two (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (b->path && !strcmp(b->full, full)) return b;~if (b->path && !strcmp(b->path, path)) return b;
+core: the yank flash in every window on the buffer (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~(y ? w != cw : w->buf != typing->buf)~(y ? w->buf != typing->buf : w->buf != typing->buf)
+core: the yank flash takes a cell at an empty line's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (area == FACE_VISUAL && drawn == 1~	if (area && drawn == 1
+core: the c flag's match (ks.inc) not drawn (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~e->ks.inc.type ? &e->ks.inc : NULL;~NULL;
+core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	in->flash = in->area && e->ks.yank.type;~	in->flash = 0 && in->area && e->ks.yank.type;
+core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_watch(b->watch, on_watch, e);~	(void)on_watch;
+core: a split forgets 'conceallevel' (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->conceal = o->conceal;~	(void)0;
+core: a nonumber buffer keeps its number column (test_core_contract)~test TESTS=core_contract~~src/core/move.c~(w->buf->nonumber ? 0 :~(0 ? 0 :
+core: a nonumber buffer draws its numbers over its text (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (nw > 0) {~	if (1) {
+core: core_goto leaves a cursor past the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	e->win->col = col;¶	core_clamp(e);¶	core_set_want(e);~	e->win->col = col;¶	core_set_want(e);
+core: a change in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!ndel && !nins && after == b->flags) return 0;¶	if (!core_modifiable(e)) return -1;~	if (!ndel && !nins && after == b->flags) return 0;
+core: undo in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!core_modifiable(e)) return -1;¶	unsigned long seq = undo_seq(b->undo);~	unsigned long seq = undo_seq(b->undo);
+core: :e! refused in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!e->buf->nomodifiable || reloading) return 1;~	if (!e->buf->nomodifiable) return 1;
+core_buf_fill: the line is not clamped to the new text (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			w->line = l < last ? l : last;~			w->line = l < last ? l : l;
+core_buf_fill: SIZE_MAX moves every window to the last line (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			size_t l = line == SIZE_MAX ? w->line : line;~			size_t l = line;
+core_buf_fill: top left below the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			if (w->top > w->line) w->top = w->line;~			(void)0;
+core: :bd leaves the closed language server document on the buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->lsp = NULL;¶~
+core: buf_load watches the shared fd again for every file (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_unwatch(b->watch);¶~
+core: core_buf_append leaves a window on the last line behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (w->buf == b && w->line > last) w->line
+core: core_buf_shown counts windows from 0 (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	long k = 1;~	long k = 0;
+core: core_visual's v ends inside the last character (test_core_contract)~test TESTS=core_contract~~src/core/core.c~c2 + uni_glen(l, len, c2) :~c2 + 1 + 0 * uni_glen(l, len, c2) :
+core: core_visual's V reaches past the text's end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (*z > text_len(e->buf->text)) *z = text_len(e->buf->text);¶~¶
+core: a dropped buffer entry keeps its folds (test_core_contract)~test TESTS=core_contract~~src/core/win.c~			fold_free(x->fold);   /* free_wininfo() */¶~
+core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
+core: core_below goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (w && !go) return 0;¶~
+core: core_buf_edit leaves the last line's window behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (0 && w->buf == b && w->line >= last) w->line
+core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
+core: a new watch drains the shared fd before the other files look (review of PR 206, R6)~test TESTS=core_contract~~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
+core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
+core: core_buf_fill revalidates only the current window (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
+core: core_buf_elsewhere counts the current tab page's windows (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Win *w = t == e->tab ? NULL : t->wins;~for (const Win *w = t->wins;
+core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Tab *t = e->tabline ? NULL : e->tabs;~for (const Tab *t = e->tabs;
+file: file_unwatch says it closed inotify's fd~test TESTS=core_contract~~src/file/file.c~int file_unwatch(int fd) { (void)fd; return 0; }~int file_unwatch(int fd) { (void)fd; return 1; }
+core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~ : edit_in(e, b, at, len - at, data + at, nn - at, fl)) ? -2 : 0;~ : edit(e, at, len - at, data + at, nn - at, fl)) ? -2 : 0;
+keys: a delete does not reach the clipboard (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		(void)did_yank;
+keys: a put does not read the clipboard, so text another program copied is not pasted (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~	Reg *c = yank ? NULL : get_clipboard(r);~	Reg *c = yank || 1 ? NULL : get_clipboard(r);
+keys: the clipboard forgets the type it was set with, so a yanked block is put as lines (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~	if (b.n != m || memcmp(b.s, s, (size_t)m)) {~	if (1) {
+keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
+keys: the wheel acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */¶~
+keys: letting go of the button copies nothing (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();¶~
+keys: the copy on letting go ends Visual mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	VIsual_active = 1, VIsual = v, VIsual_mode = mode,~	VIsual = v, VIsual_mode = mode,
+keys: the copy on letting go leaves the cursor where the yank put it (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	setcur(c);¶	W->want = want;¶}~	(void)c;¶	W->want = want;¶}
+keys: the copy on letting go loses whether the wanted column follows the cursor (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	E->dragging = d, (void)sc;
+keys: the copy on letting go changes the wanted column (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	W->want = want;¶}~	(void)want;¶}
+keys: the copy on letting go keeps the yank's '< '> marks and gv area (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];~	(void)bv; (void)m;
+keys: the copy on letting go keeps the yank's '[ '] marks (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_op_start = ob[0], b_op_end = ob[1];~	(void)ob;
+keys: the copy on letting go ends the drag (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	E->dragging = d, set_curswant = sc;~	(void)d, set_curswant = sc;
+keys: the copy on letting go changes what 1v reselects (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;~	(void)rm; (void)rv; (void)rl;
+keys: a press copies too (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();~	if (!is_drag) visual_clip();
+keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
+keys: a register's lines go onto the command line apart by a line break, not CR (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~s[i] == '\n' ? "\r" : s + i~s + i
+keys: CTRL-R CTRL-R on the command line takes the second CTRL-R as the register (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		if (reg++ == 1 && (k == 18 || k == 15)) return;¶~¶
+keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~i < n && E->cmdlen + 4 < sizeof E->cmd~i < n && E->cmdlen < sizeof E->cmd
+keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
+keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
+keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
