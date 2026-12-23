@@ -1000,11 +1000,15 @@ static size_t find_need(const unsigned char *s, size_t n)
 long re_line(long l, long z)
 {
 	if (!nneed || l >= z) return l;
-	size_t p = core_line_start(E, (size_t)l), e = core_line_start(E, (size_t)z), n;
+	size_t p = core_line_start(E, (size_t)l), p0 = p, e = z < nlines() ? core_line_start(E, (size_t)z) : text_len(B->text), n;
 	for (; p < e; p += n) {
 		const char *s = text_chunk(B->text, p, &n);
 		size_t i = find_need((const unsigned char *)s, n);
-		if (i < n) return (long)text_line_of(B->text, p + i) < z ? (long)text_line_of(B->text, p + i) : z;
+		if (i == n) continue;
+		/* in l itself, as when every line has it: no walk to count lines */
+		if (p == p0 && !memchr(s, '\n', i)) return l;
+		long r = (long)text_line_of(B->text, p + i);
+		return r < z ? r : z;
 	}
 	return z;
 }
