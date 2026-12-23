@@ -180,6 +180,20 @@ int main(void)
 	CHECK(!fclose(t) && !core_open(&e, text) && !re_compile("fox", 0, &msg));
 	for (int i = 0; i < N; i++) CHECK(re_line(i, N) == i);
 	core_free(&e);
+	/* an ASCII character written too long matches as itself, but regstart
+	   passes it by, unless a group's end comes first (each line in Neovim
+	   0.12: apart from here, as substitute() rewrites what it matched) */
+	static const struct { const char *pat, *line; int r; } LONG[] = {
+		{ "xA", "yx\xc1\x81", 1 }, { "x ", "x\xc0\xa0", 1 }, { "x\\zsA", "x\xe0\x81\x81", 1 }, { "\\(x\\)A", "yx\xf0\x80\x81\x81", 1 },
+		{ "\\(\\)A", "\xc1\x81", 1 }, { "A", "\xc1\x81", 0 },
+	};
+	for (size_t i = 0; i < sizeof LONG / sizeof *LONG; i++) {
+		Pos s, z;
+		CHECK((t = fopen(text, "w")) && fputs(LONG[i].line, t) >= 0 && !fclose(t) && !core_open(&e, text));
+		CHECK(!re_compile(LONG[i].pat, 0, &msg) && re_exec(0, 0, &s, &z, NULL, NULL) == LONG[i].r);
+		CHECK(!LONG[i].r || re_line(0, 1) == 0);
+		core_free(&e);
+	}
 	if (bad) fprintf(stderr, "%d of %d differ; cases in %s\n", bad, N, dir);
 	else unlink(text), unlink(cases), unlink(out), unlink(one), unlink(oneout), rmdir(dir);
 	CHECK(!bad);
