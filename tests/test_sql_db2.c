@@ -14,7 +14,7 @@ static int reply(Db2 *d, unsigned rc, unsigned cp, const char *v, size_t n)
 	Str b = {0};
 	size_t k = cp ? 6 + n : 0;
 	int r = net_put(&b, 40 + k, 4) || str_add(&b, (char[30]){0}, 30) || net_put(&b, rc > 0, 2) || net_put(&b, rc, 4) || (cp && (net_put(&b, k, 4) || net_put(&b, cp, 2) || str_add(&b, v, n)))
-		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d);
+		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d, &d->m);
 	str_free(&b);
 	return r;
 }
@@ -62,7 +62,7 @@ int main(void)
 	size_t rn = fread(rec, 1, sizeof rec, g);
 	fclose(g);
 	d.out.n = 0;
-	CHECK(rn > 2 && !db2_query(&d, "SELECT 1") && !str_add(&d.m.in, rec + 2, rn - 2) && !db2_parse(&d));
+	CHECK(rn > 2 && !db2_query(&d, "SELECT 1") && !str_add(&d.m.in, rec + 2, rn - 2) && !db2_parse(&d, &d.m));
 	const char row[] = NET_ROW "-12.50\tab\t" NET_NULL "\t3.14159\t-98.7\t1\t1.5E0\t2026-12-21\t0102\t\xC3\xA4\n" NET_END;
 	CHECK(d.out.n > sizeof row && !memcmp(d.out.s + d.out.n - (sizeof row - 1), row, sizeof row - 1));
 	db2_close(&d);

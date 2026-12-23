@@ -651,7 +651,7 @@ static int reply(Db2 *d, Db2Link *l, const uint8_t *r, size_t n)
 }
 
 /* every whole reply in l->in */
-static int parse(Db2 *d, Db2Link *l)
+int db2_parse(Db2 *d, Db2Link *l)
 {
 	while (l->in.n - l->at >= 20) {
 		uint32_t len = (uint32_t)net_be((uint8_t *)l->in.s + l->at, 4);
@@ -665,8 +665,6 @@ static int parse(Db2 *d, Db2Link *l)
 	else if (l->at > 65536) memmove(l->in.s, l->in.s + l->at, l->in.n - l->at), l->in.n -= l->at, l->at = 0;
 	return 0;
 }
-
-int db2_parse(Db2 *d) { return parse(d, &d->m); }
 
 static int open_link(Db2 *d, Db2Link *l)
 {
@@ -727,7 +725,7 @@ static int io(Db2 *d, Db2Link *l)
 		if (l == &d->m) d->state = DB2_SEED;
 		return seed(l) ? dead(d, NULL) : 0;
 	}
-	return parse(d, l);
+	return db2_parse(d, l);
 }
 
 int db2_io(Db2 *d, int readable)

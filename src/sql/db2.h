@@ -55,6 +55,6 @@ int  db2_query(Db2 *d, const char *sql);
 int  db2_cancel(Db2 *d);   /* only while a query runs; 0 otherwise */
 int  db2_pending(const Db2 *d);
 int  db2_io(Db2 *d, int readable);   /* -1: the connection is gone (d->m.net.err) */
-int  db2_parse(Db2 *d);    /* every whole reply in d->m.in (db2_io's; the fuzzer's) */
+int  db2_parse(Db2 *d, Db2Link *l);   /* every whole reply in l->in (db2_io's; the fuzzer's) */
 void db2_close(Db2 *d);
 #endif
