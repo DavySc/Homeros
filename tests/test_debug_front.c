@@ -1092,6 +1092,7 @@ int main(void)
 	redrawn();
 	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && strstr(e.msg, "all breakpoints deleted") && redrawn() && !t_debug_sign(e.buf, 10) && !t_debug_sign(e.buf, 69));
 	CHECK(t_debug_key(&e, KEY_CS_F9) && strstr(e.msg, "no breakpoints"));
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_sign(e.buf, 10) == 1);   /* over the first place: what was left there would leak */
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
 	CHECK(!system(cmd));
 
