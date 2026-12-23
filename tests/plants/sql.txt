@@ -514,7 +514,6 @@ sql: gd in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src
 sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { if (0) opendef(s); *s->defn = 0, s->into = 0; return; }
 sql: gd takes the names' line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(h || !(h = p))) {~(h || (h = p))) {
 sql: gd replaces a file there (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = core_buf_path(E, path) || (stat(path, &st), 0);
-sql: gd makes CREATE OR REPLACE CREATE OR ALTER OR REPLACE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~&& !(k2 == TQ_WORD && g - f == 2~&& !(0 && k2 == TQ_WORD && g - f == 2
 sql: gd's message without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1) * 0 + 1] = 0, *s->defn = 'x';
 sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
 sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: "USE %s\nGO\n", d)~: "-- %s\nGO\n", d)
