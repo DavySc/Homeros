@@ -1443,6 +1443,11 @@ int git_key(Editor *e, int k)
 	}
 	Foc f;
 	if (!focus(e, &f) || e->mode != MODE_NORMAL) return 0;
+	if (k == KEY_CTRL_C) {   /* the keys after it do not wait (git_hold) */
+		f.r->own = 0;
+		if (f.a && f.a->busy) proc_kill(f.a->pid);
+		return pend = 0;
+	}
 	if (pend) { pend = 0; return g_key(e, &f, k); }
 	switch (k) {
 	case 'g': pend = 'g'; return 1;

@@ -16,8 +16,12 @@ struct Buf;
 int  git_key(struct Editor *e, int key);
 /* Nonzero while key must wait (main.c keeps it and those after it): in a
    git buffer whose own last command has not ended or is not shown yet, so
-   s j s stages both.  A commit, fetch, pull or push holds only the keys
-   that start another command.  Never Ctrl-C. */
+   s j s stages both: magit runs these commands with Emacs waiting
+   (magit-call-git), so keys typed meanwhile act after them.  A commit,
+   fetch, pull or push, which magit runs beside Emacs, holds only the keys
+   that start another command.  The queue is one line: keys behind a held
+   one wait too, whatever window they are for.  Ctrl-C is never held and
+   lets the rest go, the way out when git hangs. */
 int  git_hold(struct Editor *e, int key);
 /* SPC g <key> (g and s status, l log, L file log, d diff, b branches,
    B open on GitHub) and SPC h <key> (hunks: s stage, r reset, S stage

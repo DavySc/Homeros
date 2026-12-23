@@ -987,8 +987,16 @@ static void hold_check(void)
 	git_key(&e, 10); git_key(&e, 10);
 	git_key(&e, 's');
 	CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C));
+	git_key(&e, KEY_CTRL_C);                   /* git not heard of again: the way out */
+	CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's'));
 	settle();
 	CHECK(!git_hold(&e, 10));
+	git_key(&e, 'l'); git_key(&e, 'l');        /* the log, still being read: the same */
+	CHECK(git_hold(&e, 10));
+	git_key(&e, KEY_CTRL_C);
+	settle();
+	CHECK(!git_hold(&e, 10));
+	git_key(&e, 'q');
 	git_key(&e, 'u');
 	settle();
 	free(run("cd '%s' && echo more >> a.txt", repo));

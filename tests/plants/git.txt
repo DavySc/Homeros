@@ -109,4 +109,5 @@ git: the keys after a dropped command act on what was not seen (hold_check)~test
 git: a second command during a commit's message waits behind it (hold_check)~test TESTS=git~~src/git/write.c~	if (r->editing == 1 || r->editing == 2) {~	if (0) {
 git: s is held while a commit's message is written (hold_check)~test TESTS=git~~src/git/keys.c~(r->editing != 1 && r->editing != 2 && k > 0~(k > 0
 git: Ctrl-C waits like any key (hold_check)~test TESTS=git~~src/git/keys.c~P.kind || k == KEY_CTRL_C || ~P.kind || 
+git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)~test TESTS=git~~src/git/keys.c~		f.r->own = 0;¶~
 git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~	W.commit = editor;¶	W.slow = 1;~	W.commit = editor;
