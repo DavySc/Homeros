@@ -16,7 +16,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 
 | Requirement | State | Test | On main |
 |---|---|---|---|
-| [F1.1](#F1.1) Leader / local leader | partial | tests/test_keys_map.c | Space maps with which-key hints; no backslash (local leader) maps yet |
+| [F1.1](#F1.1) Leader / local leader | partial | tests/test_keys_map.c | Space maps with which-key hints, Lean's `\\` `\i` `\r` (lean.nvim) |
 | [F1.2](#F1.2) Line numbers | built | tests/test_core_screens.py |  |
 | [F1.3](#F1.3) Wrap | partial |  | off by default; no toggle key |
 | [F1.4](#F1.4) Indent | built | tools/conform.py |  |

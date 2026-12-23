@@ -1,0 +1,62 @@
+caught        snip: abbreviation: no eager replacement of a unique one   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a character no abbreviation goes on with is taken in   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: the last shortest one, not the first   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: an abbreviation shorter than the text compared past its end   (make test TESTS=snip_abbrev): ==968==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55fff0c7c942 at pc 0x7f9719ac9eaa bp 0x7fffedeeb9a0 sp 0x7fffedeeb148
+caught        snip: abbreviation: the cursor not put at $CURSOR   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a change before it does not move it   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a change that ends at its '\' ends it   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: kept when its '\' goes   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:151: CHECK(*line()) failed
+caught        snip: abbreviation: no change in the middle grows it   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: finished stays set after a change inside   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:218: CHECK(!strcmp(line(), "\\axlp ")) failed
+caught        snip: abbreviation: another buffer's change moves it   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:234: CHECK(!strcmp(line(), "∀")) failed
+caught        snip: abbreviation: text past KMAX read into w (track)   (make test TESTS=snip_abbrev): ==1498==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f567ae602e0 at pc 0x7f567e8fb303 bp 0x7ffd1779ac10 sp 0x7ffd1779a3b8
+caught        snip: abbreviation: text past KMAX read into w (after a change)   (make test TESTS=snip_abbrev): ==1590==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fd48d03c6e0 at pc 0x7fd490afb303 bp 0x7ffc58dffbc0 sp 0x7ffc58dff368
+caught        snip: abbreviation: text past KMAX read into w (replace)   (make test TESTS=snip_abbrev): ==1630==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f2c588429e0 at pc 0x7f2c5c2fb303 bp 0x7fffe237d180 sp 0x7fffe237c928
+caught        snip: abbreviation: a '\' typed inside one starts another   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a fifth tracked one overruns the table   (make test TESTS=snip_abbrev): src/snip/snip.c:1174:4: runtime error: index 4 out of bounds for type 'Abbr [4]'
+caught        snip: abbreviation: a replacement's '\' starts one   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: no abbreviation starts with the text: the first of the table   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a '\' in another file type starts one   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:154: CHECK(!strcmp(line(), "\\alpha ")) failed
+caught        snip: abbreviation: the text after the matched start dropped   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a cursor after it does not move with it   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: a cursor inside stays where it was   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: kept when the cursor goes before its '\'   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:146: CHECK(!strcmp(line(), "x α")) failed
+caught        snip: abbreviation: out of Insert mode (Ctrl-O) it stays   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:175: CHECK(!strcmp(line(), "∀")) failed
+caught        snip: abbreviation: another buffer's converted after a change   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:239: CHECK(!strncmp(line(), "abcdef", 6) && strcmp(line(), "abcdef")) failed
+caught        snip: abbreviation: Replace mode keeps them   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:203: CHECK(!strcmp(line_at(1), "\\") && !strcmp(line_at(2), "\\r")) failed
+caught        snip: abbreviation: its underline stays once none is left   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:139: CHECK(!strcmp(line(), "x α") && !*underlined()) failed
+caught        snip: abbreviation: the underline starts after the '\'   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:137: CHECK(!strcmp(underlined(), "\\alp")) failed
+caught        snip: abbreviation: the underline ends one byte early   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:137: CHECK(!strcmp(underlined(), "\\alp")) failed
+caught        snip: abbreviation: leaving Insert mode converts another buffer's   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:249: CHECK(!strcmp(line(), was)) failed
+caught        snip: abbreviation: Esc converts after the cursor steps back   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: Ctrl-C converts after the cursor steps back   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:172: CHECK(!strcmp(line(), "∀") && e.win->col == 0) failed
+caught        snip: abbreviation: Tab in a buffer with none tracked converts and is taken   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:239: CHECK(!strncmp(line(), "abcdef", 6) && strcmp(line(), "abcdef")) failed
+caught        snip: abbreviation: Tab is typed after converting   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: abbreviation: the popup stays open over a conversion   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:284: CHECK(!strcmp(line(), "α") && !e.pum) failed
+caught        snip: abbreviation: not drawn underlined   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:137: CHECK(!strcmp(underlined(), "\\alp")) failed
+caught        snip: abbreviation: a repeat or a macro types the raw text   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:161: CHECK(!strcmp(line_at(1), "cd f ⟨a⟩")) failed
+caught        snip: abbreviation: a repeat's Esc converts after the cursor steps back   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:179: CHECK(!strcmp(line_at(1), "cd ∀") && e.win->col == 3) failed
+caught        snip: abbreviation: the newest one underlined, not the oldest   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:187: CHECK(!strcmp(underlined(), "\\a")) failed
+caught        snip: abbreviation: keys not told of a conversion between its keys   (make test TESTS=snip_abbrev): ==3345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000442393 at pc 0x55a205c904de bp 0x7ffcf99d6930 sp 0x7ffcf99d6920
+caught        snip: a Lean abbreviation takes BQN's lmap rule (test_snip_abbrev)   (make test TESTS=snip_abbrev): FAIL test_snip_abbrev
+caught        snip: the local leader keys in every file   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:269: CHECK(!strcmp(line(), "xb")) failed
+caught        snip: \r restarts nothing   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:290: CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2")) failed
+caught        snip: \\ names only the first symbol there   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:261: CHECK(!strcmp(pop(), "Type ⋂ using \\I or \\Inter or \\bInter or \\bigcap\n\nType ⋂₀ using \\I0 or \\sInter")) failed
+caught        snip: \\ names a symbol again at each abbreviation   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:257: CHECK(!strcmp(pop(), "Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow")) failed
+caught        snip: \\ without " or "   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:257: CHECK(!strcmp(pop(), "Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow")) failed
+caught        snip: \\ runs its symbols together   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:261: CHECK(!strcmp(pop(), "Type ⋂ using \\I or \\Inter or \\bInter or \\bigcap\n\nType ⋂₀ using \\I0 or \\sInter")) failed
+caught        snip: \\ names symbols the text does not start with   (make test TESTS=snip_abbrev): ==3883==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f6c6dadac68 at pc 0x7f6c710ce693 bp 0x7ffe38522ed0 sp 0x7ffe38522660
+caught        snip: \\ shows an empty float where no symbol is   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:265: CHECK(!e.pop) failed
+caught        flows: main.c no longer asks Lean for the goals after a key   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:15: FAIL see 4:3-4:11: error:
+caught        flows: the core no longer tells the abbreviations of a change (no \and to ∧)   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:34: FAIL see example (p : Prop) (hp : p) : p ∧ p := ⟨hp, hp⟩
+caught        flows: \i in a Lean file leaves the goals window   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:43: FAIL not expected type
+NOT CAUGHT    mine: \r restarts nothing (restart flow)   (make flows FLOWS=tests/flow_lean_restart.txt passed)
+caught        mine: \\ looks at the line's start, not the cursor   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:74: CHECK(e.pop) failed
+caught        mine: \i and \r swapped   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:290: CHECK(e.pum && !strcmp(e.pum[0].word, "alphabet2")) failed
+caught        mine: \\ lists the abbreviations before a symbol's first too   (make test TESTS=snip_abbrev): tests/test_snip_abbrev.c:257: CHECK(!strcmp(pop(), "Type → using \\r or \\imp or \\-> or \\to or \\r- or \\rightarrow")) failed
+caught        mine: \\ in a Lean file does nothing (flow)   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:41: FAIL see Type ∧ using \and or \an or \wedge
+NOT CAUGHT    mine: \\ as a markdown float   (make test TESTS=snip_abbrev passed)
+
+real	9m0.964s
+user	5m56.720s
+sys	3m3.511s
