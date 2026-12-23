@@ -103,7 +103,7 @@ static int pump(int ms)
    waits, so a command that waits for the editor would wait for ever */
 static int sh(const char *c)
 {
-	int st;
+	int st = 1;   /* waitpid failing is no success */
 	pid_t p = fork();
 	CHECK(p >= 0);
 	if (!p) execl("/bin/sh", "sh", "-c", c, (char *)NULL), _exit(127);
