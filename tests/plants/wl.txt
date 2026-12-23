@@ -44,3 +44,4 @@ wl: the button's release is another press~test TESTS=wl~~src/wl/wl.c~mouse_key(d
 wl: a leave while the button is held keeps it down, so the next press here is lost (test_wl)~test TESTS=wl~~src/wl/wl.c~pwin = NULL; down = 0; }~pwin = NULL; }
 wl: Ctrl+F10 sends F10~test TESTS=wl~~src/wl/wl.c~return !held(XKB_MOD_NAME_CTRL) ? KEY_F10~return 1 ? KEY_F10
 wl: F8 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F8: return KEY_F8;¶~
+wl: Ctrl+Shift+F9 sends F9~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9 : KEY_F9~0 ? KEY_CS_F9 : KEY_F9

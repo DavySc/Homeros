@@ -14,7 +14,7 @@ struct Buf;
    cursor's buffer's breakpoints set.  0 ok, -1 msg set. */
 int debug_start(struct Editor *e, const char *cmdline);
 /* Visual Studio's keys: F9 a breakpoint on the cursor's line (on, or off
-   again); while a session is open F5 runs on, F10 steps over, F11 into,
+   again), Ctrl+Shift+F9 none anywhere; while a session is open F5 runs on, F10 steps over, F11 into,
    Shift+F11 out, Shift+F5 ends it; at a stop Ctrl+F10 runs on to the
    cursor's line, the breakpoints still in force (Run To Cursor), and
    Ctrl+Shift+F10 moves the stopped thread there, within the function it

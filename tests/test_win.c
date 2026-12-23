@@ -184,7 +184,8 @@ int main(void)
 	ks[VK_CONTROL] = 0x80;                        /* F10 with Control comes as a system key too */
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
-	CHECK(input(k, 4) == 1 && k[0] == KEY_CS_F10);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_CS_F10 && k[1] == KEY_CS_F9);
 	ks[VK_SHIFT] = 0;
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
