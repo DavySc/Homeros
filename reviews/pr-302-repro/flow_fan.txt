@@ -1,0 +1,12 @@
+$ cp $R302/fan.s fan.s && cp $R302/fan.c fan.c && cc -o prog fan.s
+start fan.c
+see struct fan
+keys 4j<F9>
+see ● 5
+keys :Debug ./prog<CR>
+see → 5
+see ▸ f  {{{{
+keys <F5>
+see debug: the program ended with code 0
+keys :q!<CR>:q!<CR>
+end
