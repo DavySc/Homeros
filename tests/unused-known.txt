@@ -1,5 +1,7 @@
 # extern functions main never reaches on Linux (tools/unused.py), exactly:
-# wiring one in, or deleting it, takes it off.  Reached only on Windows:
+# wiring one in, or deleting it, takes it off.  Outside the Windows section
+# the list only shrinks: a review flags an added line, as for dupes-known.txt.
+# Reached only on Windows:
 src/debug/engine/conv.c rdi_from_pdb
 src/debug/engine/msf.c msf_close
 src/debug/engine/msf.c msf_open

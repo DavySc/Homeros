@@ -70,7 +70,8 @@ static int journals(int now)
 	return r;
 }
 
-/* fr[i] takes its window's size; 0 ok, 1 out of memory */
+/* fr[i] takes its window's size; 0 ok, else out of memory,
+   now or before (lost) */
 static int size(int i)
 {
 	int rows, cols;

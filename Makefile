@@ -256,8 +256,8 @@ dupes:
 
 # a function no path from main reaches, though its own tests pass: finished
 # work nobody wired in, or dead code.  The linker finds them (a function
-# whose address is taken counts as reached); tests/unused-known.txt lists
-# them exactly
+# whose address is taken counts as reached, since without -fdata-sections all
+# data is kept); tests/unused-known.txt lists them exactly
 unused: $(OBJS)
 	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
 	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }
