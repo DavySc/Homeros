@@ -44,8 +44,12 @@ extern const LspServer *lsp_servers;
    (UTF-16 units) from 1; NULL without any */
 typedef struct { size_t a, z, fz; int sev, k; char *msg, *code, *rel, *raw; } LspDiag;
 
-/* NULL: no server for path's type, or it could not start. */
+/* NULL: no server for path's type, or it could not start; then
+   lsp_failed holds Neovim's message for it (vim/lsp/_transport.lua:
+   "Spawning language server with cmd: `clangd` failed. ..."),
+   for the caller to show; NULL after any other lsp_open. */
 LspDoc *lsp_open(const char *path, const Text *t);
+extern const char *lsp_failed;
 void    lsp_close(LspDoc *d);
 /* Before every change to the text (the core's edits and undo's UndoHook),
    while t is still the old text, as syntax_edit: at pos, ndel bytes
