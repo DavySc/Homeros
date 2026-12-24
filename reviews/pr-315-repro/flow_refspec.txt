@@ -12,7 +12,7 @@ keys <Space>gi
 see ○ Batch the ledger import
 keys /Batch the<CR><CR>
 see Batch the ledger import  #412
-see Files  0 of 1 read
+see It names a branch Git does not take
 $ ! git rev-parse -q --verify refs/heads/planted
 $ touch ~/forgehost.stop
 keys :q!<CR>
