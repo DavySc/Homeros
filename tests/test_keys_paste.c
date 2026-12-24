@@ -61,6 +61,15 @@ int main(void)
 		type("u0");
 	}
 
+	const char *arg[] = { "i\x16", "i\x12", "i\x16u" };   /* and in Insert mode CTRL-V's and CTRL-R's */
+	for (size_t i = 0; i < sizeof arg / sizeof *arg; i++) {
+		type(arg[i]);
+		paste(&e, "Z");
+		type("a\x1b");
+		CHECK(is("Za\tab\n"));
+		type("u0");
+	}
+
 	/* . and a macro paste the text again */
 	paste(&e, "+-");
 	type(".");
@@ -101,6 +110,10 @@ int main(void)
 	CHECK(is("\tab\n") && strstr(e.msg, "lost text"));
 	paste(&e, "ok");
 	CHECK(is("\tokab\n"));
+	/* one whose start was lost too is not the last one's end */
+	keys_input(&e, KEY_PASTE + 'Z', 1);
+	keys_input(&e, KEY_PASTE_END + 3, 0);
+	CHECK(is("\tokab\n") && strstr(e.msg, "lost text"));
 
 	core_free(&e);
 	unlink(path);

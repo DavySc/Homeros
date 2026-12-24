@@ -251,6 +251,8 @@ def gen_paste(r):
             count(r, keys)
             keys.append(r.choice(['.', '.', 'u', '<C-r>', 'p', 'gp']))
         else: command(r, keys, 1)
+        if r.random() < .15:   # the marks it left; not d, which waits for a motion if gv fails
+            keys += r.choice([['gv'], ['v', '`' + r.choice('<>[]')]]) + [r.choice(['x', 'r#', paste(r)])]
     return {'text': gen_text(r), 'keys': ['gg' if k == 'go' else k for k in keys]}
 
 def nvim_keys(keys):

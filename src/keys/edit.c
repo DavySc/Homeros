@@ -372,7 +372,7 @@ static void ins_paste(void)
 	if (replacing()) {
 		long n = pasted.n, left = ml_len((long)W->line) - (long)W->col;
 		for (long i = 0; i < pasted.n; i++) n -= pasted.s[i] == '\n';
-		if (!u_save_cursor()) replace_bytes((long)W->line, (long)W->col, n < left ? n : left, pasted.s, pasted.n);
+		if (!u_save_cursor()) replace_text((long)W->line, (long)W->col, n < left ? n : left, pasted.s, pasted.n);
 	} else put_pasted(BACKWARD, PUT_CURSEND);
 	paste_each(redo_append);
 }

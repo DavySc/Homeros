@@ -73,6 +73,7 @@ void validate_virtcol(void);
 void curs_columns(void);
 extern int set_curswant;
 int  replace_bytes(long l, long col, long ndel, const char *ins, long nins);
+void replace_text(long l, long col, long ndel, const char *s, long n);   /* s of any lines; line l's marks stay on it */
 int  append_lines(long after, const char *s, long n);   /* lines s (joined by '\n') below line after (-1: at the top) */
 int  del_lines(long l, long n);
 int  set_indent(long l, long cols);
@@ -80,7 +81,6 @@ int  u_save_cursor(void);             /* an undo step even if nothing changes; -
 int  u_save(size_t a, size_t z);      /* one that saves lines [a, z) as they are; -1 E21 */
 int  is_empty_buf(void);
 void beep(void);                      /* beep_flush(): drops stuffed keys */
-extern int beeped;
 
 /* motion.c */
 int  lisp(void);                     /* 'lisp': a Racket buffer */

@@ -7,7 +7,6 @@
 
 
 int set_curswant;
-int beeped;
 
 /* A few lines kept as NUL-terminated copies: Neovim's code holds two or
    three line pointers at once.  gen changes with every edit keys makes and
@@ -441,6 +440,24 @@ int replace_bytes(long l, long col, long ndel, const char *ins, long nins)
 {
 	size_t p = core_line_start(E, (size_t)l) + (size_t)col;
 	return edited(core_edit(E, p, (size_t)ndel, ins, (size_t)nins));
+}
+
+/* replace_bytes() by text of any lines, as do_put() and nvim_buf_set_text():
+   the lines after the first are appended before it goes in, so line l's
+   marks stay on it, where one edit at its start would take them along */
+void replace_text(long l, long col, long ndel, const char *s, long n)
+{
+	const char *nl = memchr(s, '\n', (size_t)n);
+	if (nl) {
+		long k = nl - s;
+		Sbuf b = { 0 };
+		bput(&b, nl + 1, n - k - 1);
+		bput(&b, ml_get(l) + col + ndel, ml_len(l) - col - ndel);
+		append_lines(l, b.s, b.n);
+		free(b.s);
+		ndel = ml_len(l) - col, n = k;
+	}
+	replace_bytes(l, col, ndel, s, n);
 }
 
 int append_lines(long after, const char *s, long n)

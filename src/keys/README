@@ -164,7 +164,9 @@ Neovim's own oddities, not copied:
   PR 90 against 'regexpengine' 1.
 - a paste (tools/conform.py's gen_paste()) while CTRL-W waits for its key:
   Neovim's typeahead gives the paste to CTRL-W; ours drops the CTRL-W, as it
-  drops any half-typed command, and puts the text in.
+  drops any half-typed command, and puts the text in.  So too after an operator
+  ("abc", l d paste XYZ): Neovim takes the paste as d's motion and deletes
+  what it put in ("aZc"), ours keeps it ("abXYZc").
 - a paste straight after an arrow key in Insert mode, then . ("ab", o x Left
   paste Esc 2 .): Neovim's nvim_put() starts no new insert for the redo
   buffer, so . types the text from before the arrow again and pastes in

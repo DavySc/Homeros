@@ -168,3 +168,4 @@ snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "
 snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
 snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
 snippets: a paste over a placeholder does not replace it~test TESTS=snip~~src/snip/snip.c~k == KEY_ENTER || k >= KEY_PASTE || (k >= ' '~k == KEY_ENTER || (k >= ' '
+snip: a paste of 96 bytes opens the popup~test TESTS=snip~~src/snip/snip.c~static int word(int c) { return c < 128 &&~static int word(int c) { return

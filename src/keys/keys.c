@@ -87,11 +87,7 @@ void typebuf_ins(const int *k, long n)
 
 int stuff_empty(void) { return !rb1.n && !rb2.n; }
 
-void beep(void)
-{
-	rb1.n = rb2.n = tb.n = 0;
-	beeped = 1;
-}
+void beep(void) { rb1.n = rb2.n = tb.n = 0; }
 
 static int next(int *k)
 {
@@ -115,9 +111,11 @@ Sbuf pasted;
    nothing, so each way in (typed, stuffed, a prompt) may */
 static int pasting(int k)
 {
+	static int ended;
 	char c = (char)(k - KEY_PASTE);
-	if (k == KEY_PASTE_START) free(pasted.s), pasted = (Sbuf){ 0 }, bput(&pasted, "", 0);
-	else if (k < KEY_PASTE_START) bput(&pasted, &c, 1);
+	if (k == KEY_PASTE_START || (ended && k < KEY_PASTE_START)) free(pasted.s), pasted = (Sbuf){ 0 }, bput(&pasted, "", 0);
+	if (k < KEY_PASTE_START) bput(&pasted, &c, 1);
+	ended = k >= KEY_PASTE_END;
 	return k >= KEY_PASTE_END && pasted.s && k - KEY_PASTE_END == pasted.n;
 }
 

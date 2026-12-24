@@ -381,7 +381,7 @@ static void shift_delete_registers(int y_append)
 
 /* ---- delete ---- */
 
-static long line_end_of(Oparg *oap) { return oap->end.col + (oap->inclusive && oap->end.col < ml_len(oap->end.lnum) ? clen(ml_get(oap->end.lnum), ml_len(oap->end.lnum), oap->end.col) : 0); }
+static long line_end_of(Oparg *oap) { return oap->end.col + (oap->inclusive && oap->end.col < ml_len(oap->end.lnum)); }
 
 int op_delete(Oparg *oap)
 {
@@ -389,7 +389,12 @@ int op_delete(Oparg *oap)
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
 	if (oap->empty) return !u_save_cursor();
 	if (!core_modifiable(E)) return 0;
-	/* mb_adjust_opend() */
+	/* mb_adjust_opend(): gv's end may be inside a character */
+	long len = ml_len(oap->end.lnum);
+	if (oap->inclusive && oap->end.col < len) {
+		oap->end.col = head(ml_get(oap->end.lnum), oap->end.col);
+		oap->end.col += clen(ml_get(oap->end.lnum), len, oap->end.col) - 1;
+	}
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
 		const char *p = ml_get(oap->end.lnum) + oap->end.col;
@@ -1286,7 +1291,7 @@ void do_put(int regname, int dir, long count, int flags)
 					/* split the line: the first register line ends it, the
 					   last one starts the rest */
 					lnum = new_cursor.lnum;
-					replace_bytes(lnum, col, 0, reg->s, reg->n);
+					replace_text(lnum, col, 0, reg->s, reg->n);
 					W->line = (size_t)lnum;
 					new_lnum += y_size - 1;
 					lnum += y_size - 1;

@@ -978,7 +978,6 @@ static void nv_paste(Cmdarg *cap)
 		}
 		put_pasted(dir, 0);
 		setcur(b_op_end);
-		set_curswant = 1;
 	}
 	redo_reset();
 	paste_each(redo_append);
@@ -1117,13 +1116,12 @@ static void nv_regreplay(Cmdarg *cap)
 
 static void nv_esc(Cmdarg *cap)
 {
-	int no_reason = cap->oap->op_type == OP_NOP && cap->opcount == 0 && cap->count0 == 0 && cap->oap->regname == 0;
 	if (cap->arg) restart_edit = 0;
 	if (VIsual_active) {
 		end_visual_mode();
 		check_cursor_col();
 		set_curswant = 1;
-	} else if (no_reason && !cap->arg) beeped = 1;   /* vim_beep(): a macro goes on */
+	}
 	clearop(cap->oap);
 }
 
@@ -1759,7 +1757,7 @@ static int cmd_flags(int c)
 	case 'a': case 'i': case 'q': return NCH;
 	case 'C': case 'D': case 'S': case 'X': case 'Y': case 's': case 'x': case '.': return KEEPREG;
 	}
-	return c >= KEY_PASTE ? KEEPREG : 0;
+	return 0;
 }
 
 static int known(int c)

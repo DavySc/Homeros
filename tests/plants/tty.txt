@@ -54,6 +54,6 @@ tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY
 tty: the terminal is not asked for bracketed paste~test TESTS=tty_render~~src/tty/tty.c~?1049h\x1b[?2004h~?1049h
 tty: bracketed paste left on after the editor~test TESTS=tty_render~~src/tty/tty.c~\x1b[?2004l\x1b[?1049l~\x1b[?1049l
 tty: a paste cut inside its end marker takes the marker as text after a pause~test TESTS=tty_input~~src/tty/tty.c~if (j == n) return 0;~if (j == n && !force) return 0;
-tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~s[0] == '\n' && cr ? -1~0 ? -1
+tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~s[0] == '\n' && cr ? -1~s[0] == '\n' && cr && 0 ? -1
 tty: a paste's CR stays a CR~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE + (s[0] == '\r' ? '\n' : s[0])~KEY_PASTE + s[0]
 tty: a paste ends without its length~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE_END + paste - 1~KEY_PASTE_END

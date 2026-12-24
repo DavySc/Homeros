@@ -96,6 +96,9 @@ static int top(void)
 	return n;
 }
 
+static char secret[8];
+static void got(Editor *ed, const char *s) { (void)ed; snprintf(secret, sizeof secret, "%s", s); }
+
 int main(void)
 {
 	setenv("SHELL", "/bin/sh", 1);
@@ -221,6 +224,11 @@ int main(void)
 	settle();
 	draw();
 	CHECK(find("1b 5b 32 30 30 7e 61 0d c3 a9 1b 5b 32 30 31 7e") && find("70 0d 71 20"));
+	/* a password asked over the terminal takes a paste whole, the program none */
+	keys_secret(&e, "pw:", got);
+	paste(&e, "s3\n");
+	keys_input(&e, KEY_ENTER, 0);
+	CHECK(!strcmp(secret, "s3"));
 	/* the shell's exit closes it */
 	type("exit\n");
 	settle();

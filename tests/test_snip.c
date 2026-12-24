@@ -322,6 +322,13 @@ static void complete(void)
 	paste(e, "p,\nq");
 	feed(e, 'x');
 	is(e, "p,\nqx = b\n");
+	/* a paste is no letter typed, whatever its length: no popup */
+	e = typed("p.sql", "s");
+	CHECK(e->pum);
+	char w[] = "                                                                                                s";
+	paste(e, w + 1);   /* 96 bytes: KEY_PASTE_END + 96 ends in 'a' */
+	CHECK(!e->pum);
+	feed(e, KEY_ESC), core_free(e);
 	/* none in a comment or a string */
 	e = typed("p.sql", "-- sel");
 	CHECK(!e->pum);
