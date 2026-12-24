@@ -3,7 +3,8 @@
 number is made up).  forgehost.py [denied] writes ~/.curlrc, which sends
 every address curl is given here, serves until ~/forgehost.stop exists, and
 logs each question to ~/forgehost.log.  It answers in the two sites' own
-formats, only to the login the flow's credential helper gives; "denied"
+formats, only to the login the flow's credential helper gives (one site's sent to the
+other is noted in ~/other-login.log); "denied"
 turns the first login down, as when a token has ended."""
 import http.server, json, os, ssl, subprocess, sys, threading, time
 
@@ -163,6 +164,9 @@ class Site(http.server.BaseHTTPRequestHandler):
             f.write(f"{self.command} {self.headers['Host']}{self.path}\n")
         hub = self.headers["Host"] == "api.github.com"
         known = self.headers.get("Authorization") == ("Bearer made-up" if hub else "Basic c2FtOm1hZGUtdXA=")
+        other = self.headers.get("Authorization", "").startswith("Basic" if hub else "Bearer")
+        if other:
+            open(home + "other-login.log", "a").write(self.headers["Host"] + "\n")
         code, body = 404, {"message": "Not here"}
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)

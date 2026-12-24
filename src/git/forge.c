@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "date.h"
 #include "grid.h"
 #include "uni.h"
@@ -116,9 +117,9 @@ void page_line(Page *p, View *v)
 void page_right(Page *p, const char *text, const char *face, size_t n, int w)
 {
 	Rich *o = &p->r;
+	if (grid_width(text, n) > w - w / 3 - 2) n = sec_fit(text, n, (size_t)(w - w / 3 - 2));
 	int rw = grid_width(text, n), room = w - rw - 2, c = o->t.n ? grid_width(o->t.s, o->t.n) : 0;
-	/* a line too long for both gives way, not what stands at its right */
-	if (room < w / 3) room = w / 3;
+	/* a line too long for both gives way first, down to a third of w */
 	if (c > room) {
 		o->t.n = o->f.n = sec_fit(o->t.s, o->t.n, (size_t)room - 1);
 		putz(o, FACE_COMMENT, "\xe2\x80\xa6");
@@ -189,7 +190,7 @@ int page_request(Str *o, const char *method, const char *type, const char *body,
 	int n = vsnprintf(u, sizeof u, fmt, ap);
 	if (n >= 0 && n < (int)sizeof u && !str_addz(o, "url = \"") && !page_quoted(o, u) && !str_addz(o, "\"\n")
 	    && (!method || !str_addf(o, "request = \"%s\"\n", method))
-	    && (!body || (!str_addf(o, "header = \"Content-Type: %s\"\ndata = \"", type ? type : "application/json")
+	    && (!body || (!str_addf(o, "header = \"Content-Type: %s\"\ndata-raw = \"", type ? type : "application/json")
 	                  && !page_quoted(o, body) && !str_addz(o, "\"\n")))) return 0;
 	o->n = n0;
 	return -1;
@@ -215,7 +216,7 @@ static void asked(Page *p, Ask *a, int kind, long long id, int text, int bad)
 void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...)
 {
 	Ask *a = body ? run_new(p) : &p->run[0];
-	if (!a || a->n == NASK) return;
+	if (!a || a->n == NASK) { p->more++; return; }
 	va_list ap;
 	va_start(ap, fmt);
 	int r = page_request(&a->cfg, NULL, NULL, body, fmt, ap);
@@ -226,7 +227,7 @@ void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt
 void page_text_ask(Page *p, int kind, long long id, const char *fmt, ...)
 {
 	Ask *a = &p->run[0];
-	if (a->n == NASK) return;
+	if (a->n == NASK) { p->more++; return; }
 	va_list ap;
 	va_start(ap, fmt);
 	int r = page_request(&a->cfg, NULL, NULL, NULL, fmt, ap);
@@ -237,7 +238,7 @@ void page_text_ask(Page *p, int kind, long long id, const char *fmt, ...)
 void page_git(Page *p, int kind, long long id, const char *script, ...)
 {
 	Ask *a = run_new(p);
-	if (!a) return;
+	if (!a) { p->more++; return; }
 	va_list ap;
 	va_start(ap, script);
 	int r = str_add(&a->cfg, script, strlen(script) + 1);
@@ -252,23 +253,24 @@ int page_no_login(int code) { return code == 401 || code == 302 || code == 203; 
 
 static void run_free(Ask *a) { str_free(&a->cfg); str_free(&a->out); str_free(&a->err); }
 
-/* "\x1e", three digits and a line's end at e */
-static int mark(const char *e, const char *z)
+/* "\x1e", p's own mark, three digits and a line's end at e */
+static int mark(const Page *p, const char *e, const char *z)
 {
-	return z - e >= 5 && e[4] == '\n' && strspn(e + 1, "0123456789") == 3;
+	size_t k = strlen(p->mark);
+	return z - e >= (long)k + 5 && !memcmp(e + 1, p->mark, k) && e[k + 4] == '\n' && strspn(e + k + 1, "0123456789") == 3;
 }
 
 int page_answers(Page *p, const Ask *a)
 {
 	const char *s = a->out.s ? a->out.s : "";
-	size_t n = a->out.n;
+	size_t n = a->out.n, k = strlen(p->mark);
 	Doc *d = realloc(p->doc, ((size_t)(p->ndoc + a->n) + 1) * sizeof *d);
 	if (!d) return -1;
 	p->doc = d;
 	for (int i = 0; i < a->n; i++) {
-		/* JSON holds no raw control character; a log can, but not our whole mark */
+		/* a log can hold any text, but not the mark made for this page */
 		const char *e = n ? memchr(s, 0x1e, n) : NULL;
-		while (e && !mark(e, s + n)) e = memchr(e + 1, 0x1e, (size_t)(s + n - e - 1));
+		while (e && !mark(p, e, s + n)) e = memchr(e + 1, 0x1e, (size_t)(s + n - e - 1));
 		size_t z = e ? (size_t)(e - s) : n;
 		int cap = 0;
 		d = &p->doc[p->ndoc++];
@@ -278,8 +280,8 @@ int page_answers(Page *p, const Ask *a)
 		if (d->nt < 0) d->nt = 0;
 		s += z; n -= z;
 		if (!e) continue;
-		d->code = (int)strtol(s + 1, NULL, 10);
-		s += 5; n -= 5;
+		d->code = (int)strtol(s + 1 + k, NULL, 10);
+		s += 5 + k; n -= 5 + k;
 		/* no answer: why, in curl's words */
 		if (!d->code && a->err.n && (d->s.n = 0, str_add(&d->s, a->err.s, a->err.n))) return -1;
 	}
@@ -345,19 +347,25 @@ static int block(const char *s, size_t n)
 const char *page_html(Page *p, const Doc *d, int i)
 {
 	static const struct { const char *name, *text; } ent[] = {
-		{ "&amp;", "&" }, { "&lt;", "<" }, { "&gt;", ">" }, { "&quot;", "\"" }, { "&nbsp;", " " }, { "&#39;", "'" } };
+		{ "&amp;", "&" }, { "&lt;", "<" }, { "&gt;", ">" }, { "&quot;", "\"" }, { "&nbsp;", " " } };
 	if (!*page_str(p, d, i)) return "";
 	char *s = p->tmp.s, *o = s, *e;
 	while (*s) {
 		if (*s == '<' && (s[1] == '/' || s[1] == '!' || ((s[1] | 32) >= 'a' && (s[1] | 32) <= 'z')) && (e = strchr(s, '>'))) {
 			/* no text starts with empty lines, or has two in it */
 			if (block(s + 1, (size_t)(e - s - 1)) && o > p->tmp.s && (o[-1] != '\n' || (o > p->tmp.s + 1 && o[-2] != '\n'))) *o++ = '\n';
+			if (!strncasecmp(s, "<style", 6) || !strncasecmp(s, "<script", 7)) e = strstr(e, "</") ? strstr(e, "</") - 1 : e + strlen(e) - 1;
 			s = e + 1;
 			continue;
 		}
 		size_t k = 0;
 		for (size_t j = 0; *s == '&' && j < sizeof ent / sizeof *ent; j++)
 			if (!strncmp(s, ent[j].name, strlen(ent[j].name))) { *o++ = *ent[j].text; k = strlen(ent[j].name); break; }
+		if (*s == '&' && s[1] == '#' && (e = strchr(s, ';')) && e - s < 12 && e[-1] != '#') {
+			unsigned long c = (s[2] | 32) == 'x' ? strtoul(s + 3, NULL, 16) : strtoul(s + 2, NULL, 10);
+			o += uni_put((unsigned char *)o, c < ' ' ? ' ' : c > 0x10FFFF || (c >= 0xD800 && c < 0xE000) ? 0xFFFD : (unsigned)c);
+			k = (size_t)(e + 1 - s);
+		}
 		if (k) s += k;
 		else *o++ = *s++;
 	}
@@ -430,6 +438,11 @@ void page_failed(Page *p, View *v, const char *(*what)(int kind))
 		put(&p->r, FACE_NONE, *m ? m : c, strcspn(*m ? m : c, "\n"));
 		page_line(p, v);
 	}
+	if (!p->more) return;
+	char c[64];
+	snprintf(c, sizeof c, "%d more not read: too many questions at once", p->more);
+	putz(&p->r, FACE_NONE, c);
+	page_line(p, v);
 }
 
 void page_free(Page *p)

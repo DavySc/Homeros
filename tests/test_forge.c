@@ -18,6 +18,11 @@
 #include "../src/git/gitint.h"
 #include "../src/git/forge.h"
 
+/* freed memory is used again at once, as in the editor Davy has: a page can
+   stand where a closed one stood */
+const char *__asan_default_options(void);
+const char *__asan_default_options(void) { return "quarantine_size_mb=0:thread_local_quarantine_size_kb=0"; }
+
 static char tmp[PATH_MAX];
 static Editor e;
 
@@ -62,6 +67,7 @@ static void sites(void)
 		{ "https://gitlab.com/acme/ledger.git", NULL, 0 }, { "https://github.com/acme", NULL, 0 },
 		{ "https://github.com.evil.example/acme/ledger", NULL, 0 }, { "https://github.com/acme/ledger/x", NULL, 0 },
 		{ "https://github.com/acme/led\"ger", NULL, 0 }, { "https://github.com/acme/led\nger", NULL, 0 },
+		{ "https://github.com/acme/led ger", NULL, 0 }, { "https://evil.example/x@github.com/acme/ledger", NULL, 0 },
 		{ "https://visualstudio.com.evil.example/web/_git/ledger", NULL, 0 }, { "git@evil.example:v3/acme/web/ledger", NULL, 0 },
 		{ "/srv/ledger", NULL, 0 }, { "", NULL, 0 } };
 	for (size_t i = 0; i < sizeof t / sizeof *t; i++) {
@@ -85,6 +91,8 @@ static Page *page(const Screen *s, long long id, int az)
 	return p;
 }
 
+static const char *what(int kind) { (void)kind; return "It"; }
+
 static void answers(void)
 {
 	Page *p = page(&inbox_screen, 0, 0);
@@ -92,11 +100,18 @@ static void answers(void)
 	page_ask(p, 1, 8, NULL, "https://x.example/2");
 	page_ask(p, 2, 0, "{\"a\":\"b\\n\"}", "https://x.example/3");
 	CHECK(!strcmp(p->run[0].cfg.s, "url = \"https://x.example/a\\\"b\\noutput = c\"\nurl = \"https://x.example/2\"\n"));
-	CHECK(!strcmp(p->run[1].cfg.s, "url = \"https://x.example/3\"\nheader = \"Content-Type: application/json\"\ndata = \"{\\\"a\\\":\\\"b\\\\n\\\"}\"\n"));
+	CHECK(!strcmp(p->run[1].cfg.s, "url = \"https://x.example/3\"\nheader = \"Content-Type: application/json\"\ndata-raw = \"{\\\"a\\\":\\\"b\\\\n\\\"}\"\n"));
 	Ask *a = &p->run[0];
 	CHECK(!str_addz(&a->out, "{\"t\":\"<div>one &amp; <b>two</b></div><div>three &lt;4</div>\",\"n\":23456789012,\"at\":\"2026-12-24T10:39:00Z\",\"l\":[{\"x\":1},{\"x\":null}]}\x1e" "200\n"));
 	CHECK(!str_addz(&a->out, "\x1e" "000\n") && !str_addz(&a->err, "curl: (6) Could not resolve host"));
 	CHECK(!page_answers(p, a) && p->ndoc == 2);
+	/* a log that writes marks of its own does not answer the next question */
+	strcpy(p->mark, "0123abcd");
+	Ask log = { .n = 2, .q = { { .kind = 5, .text = 1 }, { .kind = 6 } } };
+	CHECK(!str_addz(&log.out, "a\x1e" "200\n{\"ok\":1}\x1e" "0123abce200\n\x1e" "0123abcd200\n{\"ok\":2}\x1e" "0123abcd200\n") && !page_answers(p, &log));
+	CHECK(page_raw(p, 5, 0)->s.n == 27 && !strcmp(page_str(p, page_doc(p, 6, 0), doc_at(page_doc(p, 6, 0), 0, "ok")), "2"));
+	str_free(&log.out);
+	CHECK(page_no_login(401) && page_no_login(302) && page_no_login(203) && !page_no_login(200) && !page_no_login(403));
 	const Doc *d = page_doc(p, 1, 7);
 	CHECK(d && !page_doc(p, 1, 8) && !p->doc[1].code && strstr(p->doc[1].s.s, "resolve"));
 	CHECK(!strcmp(page_html(p, d, doc_at(d, 0, "t")), "one & two\nthree <4"));
@@ -117,7 +132,27 @@ static void answers(void)
 	page_text(p, &v, 0, "\x82\x82 a", 3);
 	sec_close(&v);
 	CHECK(!sec_render(&v) && !strcmp(v.text.s, "\x82\x82\na\n"));
+	/* a right end wider than the line leaves a third for what comes before it */
+	view_clear(&v);
+	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
+	putz(&p->r, 0, "a title");
+	page_right(p, "0123456789abcdefghij", "\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1\1", 20, 15);
+	page_line(p, &v);
+	/* more questions than a round has room for are named */
+	for (int i = p->run[0].n; i < NASK + 2; i++) page_ask(p, 1, i, NULL, "https://x.example/%d", i);
+	page_failed(p, &v, what);
+	sec_close(&v);
+	CHECK(!sec_render(&v));
+	if (strncmp(v.text.s, "a ti\xe2\x80\xa6  01234567\n", 17) || !strstr(v.text.s, "\n2 more not read: too many questions at once\n")) { fprintf(stderr, "shown as:\n%s", v.text.s); exit(1); }
 	view_free(&v);
+	page_free(p);
+	/* numbered entities are their characters, what a browser never shows is out */
+	p = page(1);
+	Ask html = { .n = 1, .q = { { .kind = 1 } } };
+	CHECK(!str_addz(&html.out, "{\"t\":\"<style>p{a:b}</style>it&#8217;s&#x27; &#xD800;&#7;&#;<script>x()\"}\x1e" "200\n") && !page_answers(p, &html));
+	const char *t = page_html(p, page_doc(p, 1, 0), 1 + 1);
+	if (strcmp(t, "it\xe2\x80\x99s' \xef\xbf\xbd &#;")) { fprintf(stderr, "html as: %s\n", t); exit(1); }
+	str_free(&html.out);
 	page_free(p);
 }
 
@@ -234,6 +269,7 @@ static void writing(void)
 	str_free(&d);
 	*wrote = 0;
 	CHECK(!page_write(&e, p, "comment-7", "Another", keep));   /* the one not sent is there again */
+	CHECK(strstr(e.msg, "not sent yet"));
 	type("ZZ");
 	CHECK(!strcmp(wrote, "Hello"));
 	page_draft_done(p, "comment-7");
@@ -252,21 +288,89 @@ static void writing(void)
 
 static int count(const char *in, const char *what) { int n = 0; while ((in = strstr(in, what))) n++, in++; return n; }
 
+/* a screen with one question of each kind */
+static char got[512];
+static const char *to;
+static void one_ask(Page *p, int round)
+{
+	if (round) return;
+	page_text_ask(p, 91, 0, "https://api.github.com/log");
+	page_git(p, 92, 0, "printf 'a\\036200\\n%s' \"$1\"", "$(b)", NULL);
+}
+static void one_view(Page *p, View *v, int w)
+{
+	(void)w;
+	putz(&p->r, 0, "one");
+	page_line(p, v);
+	snprintf(got, sizeof got, "%s|%s", page_raw(p, 91, 0)->s.s, page_raw(p, 92, 0)->s.s);
+}
+static void one_url(Page *p, const View *v, int i, Str *o) { (void)p; (void)v; (void)i; CHECK(!str_addz(o, to)); }
+static const char *one_hint(Page *p, const View *v, int i) { (void)p; (void)v; (void)i; return ""; }
+
+/* curl k takes the page's own mark, stays s seconds before its answer and z after */
+static void slow(int k, const char *s, const char *z) { sh("echo %s > b%d; echo %s > w%d", s, k, z, k); }
+
+static void kinds(int k)
+{
+	Screen one = inbox_screen;
+	one.ask = one_ask; one.view = one_view; one.url = one_url; one.hint = one_hint; one.preview = NULL;
+	answer(k, "log", 200);
+	scr()->page->s = &one;
+	page_again(&e, scr()->page);
+	idle();
+	CHECK(!strcmp(got, "log|a\x1e" "200\n$(b)"));
+	Str c;
+	char f[16];
+	snprintf(f, sizeof f, "c%d", k);
+	c = kept(f);
+	CHECK(strstr(c.s, "\nlocation\nproto-redir = \"=https\"\n"));
+	str_free(&c);
+	/* Enter opens a page of the web, nothing else */
+	to = "file:///etc/hosts";
+	page_browse(&e, scr(), 0);
+	CHECK(!strcmp(e.msg, "Cannot open file:///etc/hosts"));
+	scr()->page->s = &inbox_screen;
+}
+
+/* item 0's answer is in the pipe when item 7 is opened in its place */
+static void replaced(int k)
+{
+	sh("sed 's/Faster month close/OLD PAGE/' read > a%d && cp read a%d", k, k + 1);
+	slow(k, "0", "5"); slow(k + 1, "0.5", "0");
+	page_again(&e, scr()->page);
+	usleep(300000);
+	CHECK(!page_open(&e, git_repos, S_INBOX, 7, 0));
+	idle();
+	CHECK(scr()->page->id == 7 && strstr(scr()->v.text.s, "Faster month close") && !strstr(scr()->v.text.s, "OLD PAGE"));
+}
+
+/* origin moves to the other site: GitHub's login does not go there */
+static void moved(void)
+{
+	sh("rm d* && cd repo && git remote set-url origin https://dev.azure.com/acme/web/_git/ledger");
+	CHECK(!page_open(&e, git_repos, S_INBOX, 0, 0));
+	idle();
+	sh("! grep Bearer d* && grep -q '^user = \"sam:made-up-' d* && ! grep location d*");
+}
+
 static void on_loop(void)
 {
 	setenv("GIT_CONFIG_GLOBAL", "/dev/null", 1); setenv("GIT_CONFIG_NOSYSTEM", "1", 1);
+	unsetenv("GIT_TERMINAL_PROMPT");
 	snprintf(tmp, sizeof tmp, "%s/hgforgeXXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
 	CHECK(mkdtemp(tmp));
 	char path[PATH_MAX * 2], seed[PATH_MAX];
 	CHECK(getcwd(seed, sizeof seed));
-	/* our curl: run k keeps its config as c<k> and answers with a<k> */
+	/* our curl: run k keeps its config as c<k> and answers with a<k>;
+	   d<its process> is the same, as some run beside each other */
 	sh("mkdir bin repo && echo 0 > n && echo 0 > logins && printf '%%s\\n' '#!/bin/sh' 'cd \"%s\"' 'k=$(($(cat n) + 1)); echo $k > n'"
-	   " 'echo \"$@\" >> args; cat > c$k; cat a$k' > bin/curl && chmod +x bin/curl", tmp);
+	   " 'echo \"$@\" >> args; tee d$$ > c$k; m=$(sed -n \"s/^write-out = .\\x1e\\([0-9a-f]*\\)%%.*/\\1/p\" c$k)'"
+	   " '[ -f b$k ] && sleep $(cat b$k); sed \"s/\\x1e/&$m/\" a$k; [ -f w$k ] && exec sleep $(cat w$k)' > bin/curl && chmod +x bin/curl", tmp);
 	snprintf(path, sizeof path, "%s/bin:%s", tmp, getenv("PATH"));
 	setenv("PATH", path, 1);
 	sh("tail -c +3 '%s/tests/fuzz_forge/inbox-github' > read", seed);
-	sh("cd repo && git init -q -b main && git remote add origin https://github.com/acme/ledger.git && echo x > f.txt"
-	   " && git config credential.helper '!f() { cat > /dev/null; [ x$(git config credential.azreposUseLegacyClientId) = xtrue ] || exit 1; k=$(($(cat ../logins) + 1)); echo $k > ../logins; echo username=sam; echo password=made-up-$k; }; f'");
+	sh("cd repo && git init -q -b main && git remote add origin https://github.com/acme/ledger.git && git remote set-url --push origin https://dev.azure.com/acme/web/_git/ledger && echo x > f.txt"
+	   " && git config credential.helper '!f() { cat > /dev/null; [ x$(git config credential.azreposUseLegacyClientId) = xtrue ] && [ x$GIT_TERMINAL_PROMPT = x0 ] || exit 1; k=$(($(cat ../logins) + 1)); echo $k > ../logins; echo username=sam; echo password=made-up-$k; }; f'");
 	snprintf(path, sizeof path, "%s/repo/f.txt", tmp);
 	CHECK(core_open(&e, path) == 0);
 	e.rows = 40; e.cols = 100;
@@ -292,7 +396,7 @@ static void on_loop(void)
 	CHECK(nthen == 1 && code == 200 && !renewed && scr()->page != was);
 	c = kept("c2");
 	CHECK(strstr(c.s, "Bearer made-up-1") && strstr(c.s, "url = \"https://api.github.com/x/5\"\nrequest = \"PATCH\"\n"
-	      "header = \"Content-Type: application/json-patch+json\"\ndata = \"[\\\"a\\\"]\"\n"));
+	      "header = \"Content-Type: application/json-patch+json\"\ndata-raw = \"[\\\"a\\\"]\"\n"));
 	str_free(&c);
 
 	/* a login that ended: the change once more with a new one, then the
@@ -327,14 +431,18 @@ static void on_loop(void)
 	CHECK(git_leader(&e, 'g', 'i') == 0 && windows() == 2);
 	idle();
 
+	kinds(15);
+	replaced(16);
+
 	/* closed while it reads and sends: the ends come to no page (ASan) */
-	answer(15, "{}", 200);
+	answer(18, "{}", 200);
 	page_again(&e, scr()->page);
 	page_gone(scr());
 	for (int i = 0; i < 20; i++) CHECK(loop_once(5) == 0);
 	c = kept("n");
-	CHECK(atoi(c.s) <= 15);
+	CHECK(atoi(c.s) <= 18);
 	str_free(&c);
+	moved();
 	/* the login is nowhere but in what our curl kept */
 	sh("! grep -rq made-up- args repo/f.txt $(ls -d repo/.git/* | grep -v config)");
 	git_free();
