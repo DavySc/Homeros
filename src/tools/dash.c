@@ -97,7 +97,7 @@ static int face_of(char r, int y)
 	return shimmer(y);
 }
 
-size_t dash_asleep(int row, char *text, unsigned char *face)
+size_t tools_asleep(int row, char *text, unsigned char *face)
 {
 	if (row >= ART_ROWS) return 0;
 	const char *s = art[row].text;

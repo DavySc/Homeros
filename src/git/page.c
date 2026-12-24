@@ -2,7 +2,8 @@
    Git itself uses, one curl a round for the questions that can go together
    (its config, with the login, on its stdin: never on a command line or on
    disk), the buffers, and the second window that follows the cursor.
-   Nothing is asked but when a screen is opened or g r is pressed.  A page
+   Nothing is asked but when a screen is opened, g r is pressed or a screen
+   sends a change.  A page
    is read into a Page of its own; the one on screen stays until it is
    whole, so the list never empties and its items stay usable. */
 #include <stdio.h>
@@ -23,18 +24,37 @@ static void ask(Page *p);
 static Aux *aux_of(const void *run)
 {
 	for (Repo *r = git_repos; r; r = r->next)
-		for (Aux *a = r->aux; a; a = a->next)
+		for (Aux *a = r->aux; a; a = a->next) {
+			if (a->page && run == &a->page->send) return a;
 			for (int i = 0; a->reading && i < NRUN; i++) if (run == &a->reading->run[i]) return a;
+		}
 	return NULL;
 }
 
-void page_gone(Aux *a)
+static int npage;                  /* the pages there are: git_moved's first test */
+
+static Page *page_new(Repo *r, const Screen *s, const Site *site, long long id)
 {
-	for (int i = 0; a->reading && i < NRUN; i++) if (a->reading->run[i].pid >= 0) proc_kill(a->reading->run[i].pid);
-	if (a->reading) page_free(a->reading);
-	if (a->page) page_free(a->page);
-	a->page = a->reading = NULL;
+	Page *p = calloc(1, sizeof *p);
+	if (!p) return NULL;
+	*p = (Page){ .s = s, .site = *site, .id = id, .repo = r, .now = (long)time(NULL), .send.pid = -1 };
+	for (int i = 0; i < NRUN; i++) p->run[i].pid = -1;
+	npage++;
+	return p;
 }
+
+static void drop(Page **q)
+{
+	Page *p = *q;
+	if (!p) return;
+	*q = NULL;
+	for (int i = 0; i < NRUN; i++) if (p->run[i].pid >= 0) proc_kill(p->run[i].pid);
+	if (p->send.pid >= 0) proc_kill(p->send.pid);
+	page_free(p);
+	npage--;
+}
+
+void page_gone(Aux *a) { drop(&a->reading); drop(&a->page); }
 
 /* --- windows --------------------------------------------------------------- */
 
@@ -84,12 +104,13 @@ static void show_hint(Editor *e, const char *left, const char *right, int force)
 
 void git_moved(Editor *e)
 {
+	if (!npage && !*hint) return;
 	Aux *a = NULL;
 	for (Repo *r = git_repos; r && !a; r = r->next)
 		for (a = r->aux; a && !((a->page || a->reading) && (git_headless ? a == git_ha : git_on(a->bufnr))); ) a = a->next;
 	if (!a) { if (*hint) show_hint(e, "", "", 0); return; }
 	Page *p = a->page;
-	const char *left = a->reading ? "Reading" : "";
+	const char *left = a->reading ? "Reading" : p && p->send.pid >= 0 ? "Sending" : "";
 	if (!p) { show_hint(e, left, "q close", 0); return; }
 	int w = width(e, a);
 	if (w != p->w) { build(a, p, p->s->view, w); p->at = 0; }
@@ -98,7 +119,7 @@ void git_moved(Editor *e)
 	int i = sec_at(&a->v, a->v.vis[vis]), moved = p->at != vis + 1;
 	char upto[32];
 	time_t t = (time_t)p->now;
-	if (!a->reading) strftime(upto, sizeof upto, "Up to date, %H:%M", localtime(&t)), left = upto;
+	if (!*left) strftime(upto, sizeof upto, "Up to date, %H:%M", localtime(&t)), left = upto;
 	show_hint(e, left, p->s->hint(p, &a->v, i), moved);
 	Aux *x = moved && p->s->preview ? preview_of(a) : NULL;
 	if (x) {
@@ -128,7 +149,7 @@ static void show(Aux *a)
 	a->reading = NULL;
 	build(a, p, p->s->view, width(e, a));
 	if (!had) git_fill(a->bufnr, &a->v, a->cur = first(&a->v));
-	if (old) page_free(old);
+	drop(&old);
 	git_moved(e);
 }
 
@@ -155,22 +176,38 @@ static int login(Page *p, const Str *out)
 	return r;
 }
 
+/* the answer to a change, for the screen; the page read again if it asked */
+static void sent(Aux *a)
+{
+	Page *p = a->page;
+	Editor *e = git_ed();
+	int n = p->ndoc;
+	if (page_answers(p, &p->send)) core_msg(e, "git: out of memory");
+	/* the answer leaves the page's own: then may send again, or change them */
+	Doc d = p->ndoc > n ? p->doc[--p->ndoc] : (Doc){ 0 };
+	p->then(e, p, &d);
+	str_free(&d.s); free(d.t);
+	if (a->page == p && p->again && p->send.pid < 0) page_read(e, a);
+	core_changed = 1;
+	git_moved(e);
+}
+
 static void on_run(void *ctx, int stream, const char *b, size_t n)
 {
 	Aux *a = aux_of(ctx);
 	if (!a) return;
 	Ask *k = ctx;
-	Page *p = a->reading;
+	Page *p = k->p;
 	if (stream && n && str_add(stream == 1 ? &k->out : &k->err, b, n)) p->r.bad = 1;
 	if (stream) return;
 	k->pid = -1;
+	if (k == &a->page->send) { sent(a); return; }
 	if (--p->left) return;
 	if (p->round < 0) {
 		if (login(p, &p->run[0].out)) {
 			core_msg(git_ed(), "Git has no login for %s: run git fetch in a terminal once", p->site.web);
 			core_changed = 1;
-			a->reading = NULL;
-			page_free(p);
+			drop(&a->reading);
 			return;
 		}
 		p->round = 0;
@@ -178,54 +215,53 @@ static void on_run(void *ctx, int stream, const char *b, size_t n)
 	ask(p);
 }
 
-static int start(Page *p, int i, char *const argv[], const Str *in)
+static int start(Page *p, Ask *k, char *const argv[], const Str *in)
 {
-	Ask *k = &p->run[i];
 	k->p = p;
 	k->out.n = k->err.n = 0;
 	k->pid = proc_spawn(argv, p->repo->top, on_run, k);
 	if (k->pid < 0) return -1;
-	p->left++;
 	proc_write(k->pid, in->s, in->n);
 	proc_close(k->pid);
 	return 0;
 }
 
+/* .curlrc is read too: a proxy that Git does not know can stand there */
+static int curl(Page *p, Ask *k)
+{
+	static char *const argv[] = { "curl", "-K", "-", NULL };
+	const Str *l = &p->repo->login;
+	Str in = { 0 };
+	int r = str_addz(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%{http_code}\\n\"\n") || str_add(&in, l->s, l->n)
+		|| str_add(&in, k->cfg.s, k->cfg.n) || start(p, k, argv, &in);
+	str_free(&in);
+	if (r) core_msg(git_ed(), "Cannot run curl");
+	return r;
+}
+
 /* the round's questions, or the page when there are none left */
 static void ask(Page *p)
 {
-	static char *const curl[] = { "curl", "-K", "-", NULL };
 	Aux *a = aux_of(&p->run[0]);
 	for (int i = 0; i < NRUN; i++) { p->run[i].n = 0; p->run[i].cfg.n = 0; }
 	p->s->ask(p, p->round++);
-	for (int i = 0; i < NRUN; i++) {
-		Str in = { 0 };
-		if (!p->run[i].n) continue;
-		/* .curlrc is read too: a proxy that Git does not know can stand there */
-		if (str_addz(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%{http_code}\\n\"\n") || str_add(&in, p->repo->login.s, p->repo->login.n)
-		    || str_add(&in, p->run[i].cfg.s, p->run[i].cfg.n)) p->r.bad = 1;
-		else if (start(p, i, curl, &in)) core_msg(git_ed(), "Cannot run curl");
-		str_free(&in);
-	}
+	for (int i = 0; i < NRUN; i++) if (p->run[i].n && !curl(p, &p->run[i])) p->left++;
 	if (p->left) return;
 	/* a login kept from before can have ended (a Microsoft token lasts an
 	   hour or so): Git is asked for a new one, once */
 	if (!p->fresh && page_denied(p)) {
 		p->repo->login.n = 0;
-		a->reading = NULL;
-		page_free(p);
+		drop(&a->reading);
 		page_read(git_ed(), a);
 	} else show(a);
 }
 
 void page_read(Editor *e, Aux *a)
 {
-	const Page *was = a->page;
-	if (a->reading || !was) return;    /* the one running answers this too */
-	Page *p = calloc(1, sizeof *p);
+	if (a->reading || !a->page) return;   /* the one running answers this too */
+	if (a->page->send.pid >= 0) { a->page->again = 1; return; }
+	Page *p = page_new(a->r, a->page->s, &a->page->site, a->page->id);
 	if (!p) return;
-	*p = (Page){ .s = was->s, .site = was->site, .id = was->id, .repo = a->r, .now = (long)time(NULL) };
-	for (int i = 0; i < NRUN; i++) p->run[i].pid = -1;
 	snprintf(p->branch, sizeof p->branch, "%s", a->r->br.head ? a->r->br.head : "");
 	a->reading = p;
 	if (a->r->login.n) { ask(p); git_moved(e); return; }
@@ -240,13 +276,37 @@ void page_read(Editor *e, Aux *a)
 	s = c.args.s;
 	for (int i = 0; i < c.argc; i++, s += strlen(s) + 1) argv[i] = s;
 	argv[c.argc] = NULL;
-	if (str_addf(&in, "url=%s\n\n", p->site.web) || start(p, 0, argv, &in)) {
+	if (str_addf(&in, "url=%s\n\n", p->site.web) || start(p, &p->run[0], argv, &in)) {
 		core_msg(e, "git: cannot run git");
-		a->reading = NULL;
-		page_free(p);
-	}
+		drop(&a->reading);
+	} else p->left = 1;
 	cmd_free(&c); str_free(&in);
 	git_moved(e);
+}
+
+int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), const char *method, const char *type, const char *body,
+              const char *fmt, ...)
+{
+	Aux *a = aux_of(&p->send);
+	Ask *k = &p->send;
+	if (!a || a->reading || k->pid >= 0) { core_msg(e, a && a->reading ? "Still reading" : "Still sending"); return -1; }
+	va_list ap;
+	va_start(ap, fmt);
+	k->cfg.n = 0;
+	int r = page_request(&k->cfg, method, type, body, fmt, ap);
+	va_end(ap);
+	k->n = 1;
+	p->then = then;
+	if (r) core_msg(e, "git: out of memory");
+	else r = curl(p, k);
+	git_moved(e);
+	return r;
+}
+
+void page_again(Editor *e, Page *p)
+{
+	Aux *a = aux_of(&p->send);
+	if (a) page_read(e, a);
 }
 
 int page_open(Editor *e, Repo *r, int s, long long id)
@@ -258,10 +318,10 @@ int page_open(Editor *e, Repo *r, int s, long long id)
 	if (!a) return -1;
 	/* an empty page to start from, which says what to read */
 	if (!a->page || a->page->id != id || strcmp(a->page->site.web, site.web)) {
+		if (a->page && a->page->send.pid >= 0) { core_msg(e, "Still sending"); return -1; }
 		if (a->page && strcmp(a->page->site.web, site.web)) r->login.n = 0;
 		page_gone(a);
-		if (!(a->page = calloc(1, sizeof *a->page))) return -1;
-		*a->page = (Page){ .s = forge_screens[s], .site = site, .id = id, .repo = r };
+		if (!(a->page = page_new(r, forge_screens[s], &site, id))) return -1;
 	}
 	Aux *x = preview_of(a);
 	if (a->page->s->preview && !git_headless && !(x && git_aux_shown(x))) {

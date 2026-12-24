@@ -170,6 +170,19 @@ int page_quoted(Str *o, const char *s)
 	return r;
 }
 
+int page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap)
+{
+	char u[4096];
+	size_t n0 = o->n;
+	int n = vsnprintf(u, sizeof u, fmt, ap);
+	if (n >= 0 && n < (int)sizeof u && !str_addz(o, "url = \"") && !page_quoted(o, u) && !str_addz(o, "\"\n")
+	    && (!method || !str_addf(o, "request = \"%s\"\n", method))
+	    && (!body || (!str_addf(o, "header = \"Content-Type: %s\"\ndata = \"", type ? type : "application/json")
+	                  && !page_quoted(o, body) && !str_addz(o, "\"\n")))) return 0;
+	o->n = n0;
+	return -1;
+}
+
 void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...)
 {
 	/* run 0 has the GETs: one curl keeps its connection between them */
@@ -177,23 +190,10 @@ void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt
 	if (body) for (i = 1; i < NRUN && p->run[i].n; ) i++;
 	if (i == NRUN || p->run[i].n == NASK) return;
 	Ask *a = &p->run[i];
-	Str u = { 0 };
 	va_list ap;
 	va_start(ap, fmt);
-	int n = vsnprintf(NULL, 0, fmt, ap), r = -1;
+	int r = page_request(&a->cfg, NULL, NULL, body, fmt, ap);
 	va_end(ap);
-	char *s = n < 0 ? NULL : malloc((size_t)n + 1);
-	if (s) {
-		va_start(ap, fmt);
-		vsnprintf(s, (size_t)n + 1, fmt, ap);
-		va_end(ap);
-		r = str_addz(&u, "url = \"") || page_quoted(&u, s) || str_addz(&u, "\"\n")
-			|| (body && (str_addz(&u, "header = \"Content-Type: application/json\"\ndata = \"") || page_quoted(&u, body)
-			             || str_addz(&u, "\"\n")))
-			|| str_add(&a->cfg, u.s, u.n);
-	}
-	free(s);
-	str_free(&u);
 	if (r) { p->r.bad = 1; return; }
 	a->q[a->n].kind = kind;
 	a->q[a->n++].id = id;
@@ -207,6 +207,8 @@ int page_denied(const Page *p)
 	for (int i = 0; i < p->ndoc; i++) if (DENIED(p->doc[i].code)) return 1;
 	return 0;
 }
+
+static void run_free(Ask *a) { str_free(&a->cfg); str_free(&a->out); str_free(&a->err); }
 
 int page_answers(Page *p, const Ask *a)
 {
@@ -356,6 +358,7 @@ void page_free(Page *p)
 	p->s->free(p);
 	rich_free(&p->r);
 	str_free(&p->tmp);
-	for (int i = 0; i < NRUN; i++) { str_free(&p->run[i].cfg); str_free(&p->run[i].out); str_free(&p->run[i].err); }
+	for (int i = 0; i < NRUN; i++) run_free(&p->run[i]);
+	run_free(&p->send);
 	free(p);
 }

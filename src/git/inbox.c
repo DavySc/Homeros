@@ -602,7 +602,7 @@ static void view(Page *p, View *v, int w)
 	if (!n[G_NEEDS] && !n[G_WORK] && !n[G_WAITS] && p->ndoc) {
 		char t[256];
 		unsigned char f[256];
-		for (size_t row = 0, k; (k = dash_asleep((int)row, t, f)); row++) {
+		for (size_t row = 0, k; (k = tools_asleep((int)row, t, f)); row++) {
 			for (int i = 0; i < (w - 41) / 2; i++) putz(&p->r, FACE_NONE, " ");
 			for (size_t i = 0; i < k; i++) put(&p->r, f[i], t + i, 1);
 			page_line(p, v);

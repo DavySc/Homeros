@@ -6,6 +6,7 @@
    fuzzer drive every screen directly. */
 #ifndef GIT_FORGE_H
 #define GIT_FORGE_H
+#include <stdarg.h>
 #include "json.h"
 #include "sec.h"
 
@@ -39,8 +40,8 @@ typedef struct {
 	struct { int kind; long long id; } q[NASK];
 	int n, pid;
 } Ask;
-
 struct Editor;
+
 typedef struct Screen {
 	const char *name;          /* in the status line */
 	/* Asks what round (from 0) needs with page_ask; asking nothing ends the
@@ -73,7 +74,9 @@ typedef struct Page {
 	void *data;                /* the screen's own */
 	/* page.c's */
 	struct Repo *repo;
-	Ask run[NRUN];
+	Ask run[NRUN], send;
+	void (*then)(struct Editor *e, struct Page *p, const Doc *d);
+	int again;                 /* read again once the answer to send is in */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
 	int fresh;                 /* the login was asked for this reading */
@@ -83,6 +86,8 @@ typedef struct Page {
    JSON.  The answer comes as a Doc, whatever its status. */
 void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...) __attribute__((format(printf, 5, 6)));
 int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's config; 0 ok */
+/* one request as curl's config; method NULL: GET, or POST with a body */
+int  page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap);
 int  page_denied(const Page *p);           /* the site did not take the login for an answer */
 /* curl's output (each answer, then "\x1e" and its status and "\n") into docs */
 int  page_answers(Page *p, const Ask *a);
@@ -114,4 +119,13 @@ void put_mark(Rich *o, int mark);   /* the mark and a blank */
 /* page.c: the screen s of item id in the current window */
 struct Repo;
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
+/* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
+   "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
+   then gets the answer whatever its status; code 0: none came, and the
+   change may or may not have been made.  then may send the next one; pages
+   are read again only by page_again, once nothing is sent.  One at a time,
+   and none while the page is being read: -1, msg set. */
+int  page_send(struct Editor *e, Page *p, void (*then)(struct Editor *e, Page *p, const Doc *d), const char *method, const char *type,
+               const char *body, const char *fmt, ...) __attribute__((format(printf, 7, 8)));
+void page_again(struct Editor *e, Page *p);        /* g r: read the page again */
 #endif
