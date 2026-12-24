@@ -423,7 +423,7 @@ static int part(void)
 	for (int i = 0; i < PARTS; i++) if (!(pid[i] = fork())) return i; else CHECK(pid[i] > 0);
 	for (int i = 0; i < PARTS; i++) {
 		CHECK(wait(&st) > 0);
-		if (WIFEXITED(st) && WEXITSTATUS(st) & PASSED) { seen |= WEXITSTATUS(st); continue; }
+		if (WIFEXITED(st) && (WEXITSTATUS(st) & ~(KEYED | LIST | INDENTED)) == PASSED) { seen |= WEXITSTATUS(st); continue; }
 		for (int j = 0; j < PARTS; j++) kill(pid[j], SIGKILL);
 		exit(1);
 	}

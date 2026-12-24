@@ -26,12 +26,14 @@ files = [t for t in sorted(traces.glob('*.txt')) if not t.name.endswith('.eval.t
 def replay(t):
     name, script = t.name.split('.')[:2]
     with tempfile.TemporaryFile('w+') as out:   # no pipe: the first Wine programs start its services, which keep one open while other traces run
-        subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, stdout=out, stderr=subprocess.DEVNULL, timeout=120)
+        try: subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, stdout=out, stderr=subprocess.DEVNULL, timeout=120)
+        except subprocess.TimeoutExpired: return None
         out.seek(0)
         return out.read()
 pool = ThreadPoolExecutor(os.cpu_count() if wine else 1)   # Windows' runner is not known to step alike with its processors busy
 for t, text in zip(files, pool.map(replay, files)):
     if bad: break   # a trace that differs settles it
+    if text is None: bad += 1; print(f'{t.name}: no end in 120 s'); continue
     script = t.name.split('.')[1]
     want = [kind(l) for l in t.read_text().splitlines()]
     # RAD stops on the "never step into" rows of MSVC's "just my code" and goes into their call; cdb and we do neither
