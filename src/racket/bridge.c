@@ -52,7 +52,7 @@ const char racket_bridge[] =
 	";; if installed, the module and its main and test submodules, then the\n"
 	";; interactions in the module's namespace\n"
 	"(define (run p n)\n"
-	"  (when (and cust (not (regexp-match? #rx\"say\" p))) (custodian-shutdown-all cust))\n"
+	"  (when cust (custodian-shutdown-all cust))\n"
 	"  (rec \"r\" (number->string n))   ; the old program can print no more\n"
 	"  (set! pend \"\")\n"
 	"  (set! cust (make-custodian))\n"
