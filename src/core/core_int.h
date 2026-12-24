@@ -42,7 +42,9 @@ enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
 struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
-	int was[2];                   /* size at the press of a line dragged (core_drag()) */
+	int was[2];                   /* the size chosen: a drag and layout_resize() work from it */
+	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
+	int fitted;                   /* the top frame: size is was fitted to the screen, not chosen */
 	struct Frame *parent, *child, *next, *prev;
 	Win *win;
 	int vsep;                     /* leaf: w_vsep_width */

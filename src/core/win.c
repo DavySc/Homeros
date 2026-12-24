@@ -76,10 +76,17 @@ static int minsize(Frame *f, Win *next, int a)
 	return m;
 }
 
+/* what a drag or layout_resize() worked from no longer holds */
+static void sizes_changed(Editor *e)
+{
+	e->drag = NULL;
+	e->layout->fitted = 0;
+}
+
 /* frame_new_height(), frame_new_width() */
 static void new_size(Editor *e, Frame *f, int size, int first, int a)
 {
-	e->drag = NULL;   /* the sizes at the press no longer hold */
+	sizes_changed(e);
 	if (f->win) {
 		if (a == COLS) {
 			Frame *p = f;
@@ -310,18 +317,54 @@ void layout_init(Editor *e, Win *w, int ch)
 	w->y = f->top;
 }
 
+/* the sizes as chosen, which a drag and layout_resize() work from */
+static void keep(Frame *f)
+{
+	memcpy(f->was, f->size, sizeof f->was);
+	for (Frame *c = f->child; c; c = c->next) keep(c);
+}
+
+/* f gets size on axis a, its frames their share of it as kept (VS Code's
+   proportional layout), none below its minimum: the size f had then gives
+   every frame back what it had */
+static void fit(Editor *e, Frame *f, int size, int a)
+{
+	int need = minsize(f, NULL, a);
+	if (size < need) size = need;   /* the screen is too small for the windows */
+	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
+	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
+	else {
+		long sum = f->was[a], cum = 0;
+		int at = 0;
+		for (Frame *c = f->child; c; c = c->next) {
+			int m = minsize(c, NULL, a);
+			cum += c->was[a];
+			need -= m;
+			int end = (int)((2 * cum * size + sum) / (2 * sum));   /* its far edge, rounded */
+			if (end > size - need) end = size - need;
+			if (end < at + m) end = at + m;
+			fit(e, c, end - at, a);
+			at = end;
+		}
+	}
+	f->size[a] = size;
+}
+
 /* win_new_screensize(), and win_new_screen_rows() when the tabline comes
    or goes: the top frame takes the screen, the command line keeps its height */
 void layout_resize(Editor *e, int rows, int cols)
 {
-	int ch = cmdheight(e), top = tabline_height(e);
+	int ch = cmdheight(e) > 0 ? cmdheight(e) : 1, top = tabline_height(e);   /* 0: the windows did not fit */
 	if (rows == e->rows && cols == e->cols && top == e->layout->top) return;
 	e->rows = rows;
 	e->cols = cols;
 	e->layout->top = top;
 	if (rows - ch - top < 2) ch = rows - top > 2 ? rows - top - 2 : 1;
-	new_size(e, e->layout, rows - ch - top, 0, ROWS);
-	new_size(e, e->layout, cols, 0, COLS);
+	if (!e->layout->fitted) keep(e->layout);
+	e->layout->fitted = 1;
+	e->drag = NULL;
+	fit(e, e->layout, rows - ch - top, ROWS);
+	fit(e, e->layout, cols, COLS);
 	win_comp_pos(e);
 }
 
@@ -340,7 +383,9 @@ void win_enter(Editor *e, Win *w)
 	   again with the window's real botline (review of PR 20, 6) */
 	w->frame->s.topvalid = 0;
 	/* (Neovim's "else if (w_height == 0)" is dead: winheight is at least 1) */
+	int fitted = e->layout->fitted;   /* room made on entering is no size chosen */
 	for (int a = ROWS; a <= COLS; a++) if (*wsize(w, a) < p_wsz[a]) win_setsize(e, w, p_wsz[a], a);
+	e->layout->fitted = fitted;
 }
 
 /* ---- splitting ---- */
@@ -387,13 +432,14 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 {
 	Win *old = flags & WSP_TOP ? e->wins : flags & WSP_BOT ? NULL : e->win, *w = new_wp;
 	if (flags & WSP_BOT) { old = e->wins; while (old->next) old = old->next; }
-	e->drag = NULL;
+	sizes_changed(e);
 	int vertical = flags & WSP_VERT, toplevel = flags & (WSP_TOP | WSP_BOT);
 	/* the split is on axis a; the new window's separator or status line is 1 */
 	int a = vertical ? COLS : ROWS, do_equal = 0, nsz = size, old_size = *wsize(old, a);
 	Frame *of = old->frame;
 	int mins = minsize(toplevel ? e->layout : of, NULL, a), avail = e->layout->size[a];
-	if (!toplevel)
+	if (!toplevel && e->layout->set) avail = of->size[a];   /* 'noequalalways': the room of the window split */
+	else if (!toplevel)
 		for (Frame *pf = of, *p = of->parent; p; pf = p, p = p->parent)
 			if (p->layout == along(a))
 				for (Frame *c = p->child; c; c = c->next) if (c != pf) mins += minsize(c, NULL, a);
@@ -402,7 +448,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 	if (nsz > avail - mins - 1) nsz = avail - mins - 1;
 	if (nsz < WM) nsz = WM;
 	if (old_size - nsz - 1 < WM) do_equal = 1;
-	if (!do_equal && size == 0 && of->parent)
+	if (!do_equal && !e->layout->set && size == 0 && of->parent)
 		for (Frame *c = of->parent->child; c; c = c->next)
 			if (c->win && c->win != old && (*wsize(c->win, a) > nsz || *wsize(c->win, a) > old_size - nsz - 1)) {
 				do_equal = 1;
@@ -620,7 +666,8 @@ void win_close(Editor *e, Win *w)
 		win_check_cursor(to);
 	}
 	/* equalalways: only the closed window's frame if it holds the current window */
-	win_equal(e, e->win, e->win->frame->parent == parent, dir);
+	if (one_window(e)) e->layout->set = 0;   /* nothing left of what was set */
+	if (!e->layout->set) win_equal(e, e->win, e->win->frame->parent == parent, dir);
 	if (cur) {
 		Win *pw = e->prev;
 		e->win = NULL;
@@ -808,7 +855,7 @@ static int splitmove(Editor *e, int flags, int size)
 	}
 	if (!size && !(flags & WSP_VERT)) {
 		win_setsize(e, w, h, ROWS);
-		win_equal(e, e->win, e->win == w, 'v');
+		if (!e->layout->set) win_equal(e, e->win, e->win == w, 'v');
 	}
 	return 0;
 }
@@ -816,7 +863,7 @@ static int splitmove(Editor *e, int flags, int size)
 int core_win_move(Editor *e, int how, long count)
 {
 	if (one_window(e)) return 0;
-	e->drag = NULL;
+	sizes_changed(e);
 	switch (how) {
 	case 'x': exchange(e, count); return 0;
 	case 'r': case 'R': return rotate(e, how == 'R', count ? count : 1);
@@ -923,42 +970,17 @@ void core_resize(Editor *e, int vertical, long n, int set)
 	if (n > 100000) n = 100000;
 	if (n < -100000) n = -100000;
 	int a = vertical ? COLS : ROWS;
+	e->layout->set |= !one_window(e);
 	win_setsize(e, w, set ? (n ? (int)n : a == COLS ? e->cols : e->rows - 1) : *wsize(w, a) + (int)n, a);
 }
 
-void core_equal(Editor *e) { win_equal(e, NULL, 0, 'b'); }
+void core_equal(Editor *e)
+{
+	e->layout->set = 0;
+	win_equal(e, NULL, 0, 'b');
+}
 
 /* ---- dragging a line ---- */
-
-static void keep(Frame *f)
-{
-	memcpy(f->was, f->size, sizeof f->was);
-	for (Frame *c = f->child; c; c = c->next) keep(c);
-}
-
-/* f gets size on axis a, its frames their share of it as it was at the
-   press (VS Code's proportional layout), none below its minimum: the size
-   at the press gives every frame back what it had */
-static void fit(Editor *e, Frame *f, int size, int a)
-{
-	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
-	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
-	else {
-		long sum = f->was[a], cum = 0;
-		int at = 0, need = minsize(f, NULL, a);
-		for (Frame *c = f->child; c; c = c->next) {
-			int m = minsize(c, NULL, a);
-			cum += c->was[a];
-			need -= m;
-			int end = (int)((2 * cum * size + sum) / (2 * sum));   /* its far edge, rounded */
-			if (end > size - need) end = size - need;
-			if (end < at + m) end = at + m;
-			fit(e, c, end - at, a);
-			at = end;
-		}
-	}
-	f->size[a] = size;
-}
 
 /* core_int.h */
 Frame *line_frame(const Win *w, int vertical)
@@ -977,7 +999,7 @@ void core_drag_start(Editor *e, Win *w, int vertical, int even)
 		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
 		win_comp_pos(e);
 		e->drag = NULL;   /* even already, no size changed */
-	} else keep(e->layout);
+	} else if (!e->layout->fitted) keep(e->layout);
 }
 
 /* win_drag_status_line(), win_drag_vsep_line(): the frame on one side of
@@ -987,6 +1009,10 @@ void core_drag(Editor *e, int by)
 {
 	Frame *f = e->drag;
 	if (!f) return;
+	/* these sizes are chosen now; a click alone keeps those for the larger screen */
+	if (e->layout->fitted) keep(e->layout);
+	e->layout->fitted = 0;
+	e->layout->set |= by != 0;
 	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0, left = back ? -by : by;
 	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {
 		int g = c->was[a] - minsize(c, NULL, a);

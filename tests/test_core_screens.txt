@@ -1187,7 +1187,7 @@ T k:3l
 T 3M
 T wrap
 T k:x
-T size:26:86
+T nop
 T zt
 T k:oa<CR>b<CR>c<Esc>
 T k:60G
@@ -1301,157 +1301,91 @@ S f0 [+]               1,5            Top f0 [+]                7,5-6          1
 R
 M - - -
 P
-S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  4         , longerword (
-S   1                                    │  3   ^A ^A
-S   2         , longerword (             │  2     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S   3   ^A ^A                            │           aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaa│         ა
-S   5 é                                  │  1 é
-S   6 ( ^?  ab漢 ab漢          😀 😀 全角│7   ( ^?  ab漢 ab漢          😀 😀 全角全角全>
-S   7 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│    角全角全角全角全角全角全角全角全角全角全角
-S   8 😀 ( (                             │    全角全角全角全角全角全角全角  ^?
-S   9 全角全角全角全角全角全角全角全角全>│  1 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  10         , é                        │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  11         zzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  12 全角全角全角全角全角全角全角全角全>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  13                                    │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  14 λx x                               │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  15     é 全角全角全角全角全角全角全角>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  16 é -- ). aaaaaaaaaaaaaaaaaaaaaaaaaaa│    zzzzzzzzzzzz 全角全角全角全角全角全角全角>
-S  17  ა bar_1                           │    全角全角全角全角全角全角全角全角全角全角全
-S  18         -- 😀 é 漢 é -- aaaaaaaaaaa│    角全角全角 , foo é
-S  19         aaaaaaaaaaaaaaaaaaaaaaaaaaa│  2 😀 ( (
-S  20     , λx longerword bar_1 ( longerw│  3 全角全角全角全角全角全角全角全角全角全角全
-S  21         -- foo ab漢 漢 漢 , ab漢 fo│    角全角全角全角全角全角全角全角全角全角 ).
-S  22 ab漢 ა                             │  4         , é
-S  23                  ab漢 aaaaaaaaaaaaa│  5         zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz@@@
-S f0 [+]               1,5            Top f0 [+]                      7,5-6           6%
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  1 b
+S   1                                    │10  c
+S   2         , longerword (             │  1 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S   3   ^A ^A                            │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaa│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+R
+R
+S   7 a                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S   8 b                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S   9 c                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzz 全角全角全角全角>
+S  11 😀 ( (                             │    全角全角全角全角全角全角全角全角全角
+S  12 全角全角全角全角全角全角全角全角全>│    全角全角全角全角全角全角全角 , foo é
+S f0 [+]               1,5            Top f0 [+]                10,1           20%
 S 
 M - - -
 P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
+S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  3         漢 😀
+S   1                                    │  2         ^? --
+S   2         , longerword (             │  1     ,
+S   3   ^A ^A                            │43           λx 😀 全角全角全角全角全角>
+S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaa│    全角全角全角全角全角全角全角全角全角
+S   5 é                                  │    全角全角全角全角全角全角 longerword
+S   6 ( ^?  ab漢 ab漢          😀 😀 全角│    -- longerword aaaaaaaaaaaaaaaaaaaaaa
+S   7 a                                  │    aaaaaaaa , -- aaaaaaaaaaaaaaaaaaaaaa
+S   8 b                                  │    aaaaaaaa x
+S   9 c                                  │~
+S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│~
+S  11 😀 ( (                             │~
+S  12 全角全角全角全角全角全角全角全角全>│~
+S f0 [+]               1,5            Top f0 [+]                43,1           Bot
 R
 M - - -
 P
-S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  7         , longerword (
-S   1                                    │  6   ^A ^A
-S   2         , longerword (             │  5     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-R
-R
-S   5 é                                  │  4 é
-S   6 ( ^?  ab漢 ab漢          😀 😀 全角│  3 ( ^?  ab漢 ab漢          😀 😀 全角全角全>
-S   7 a                                  │    角全角全角全角全角全角全角全角全角全角全角
-S   8 b                                  │    全角全角全角全角全角全角全角  ^?
-S   9 c                                  │  2 a
-S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│  1 b
-S  11 😀 ( (                             │10  c
-S  12 全角全角全角全角全角全角全角全角全>│  1 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  13         , é                        │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  14         zzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  15 全角全角全角全角全角全角全角全角全>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  16                                    │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  17 λx x                               │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  18     é 全角全角全角全角全角全角全角>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  19 é -- ). aaaaaaaaaaaaaaaaaaaaaaaaaaa│    zzzzzzzzzzzz 全角全角全角全角全角全角全角>
-S  20  ა bar_1                           │    全角全角全角全角全角全角全角全角全角全角全
-S  21         -- 😀 é 漢 é -- aaaaaaaaaaa│    角全角全角 , foo é
-S  22         aaaaaaaaaaaaaaaaaaaaaaaaaaa│  2 😀 ( (
-S  23     , λx longerword bar_1 ( longerw│  3 全角全角全角全角全角全角全角全角全角全@@@@
-S f0 [+]               1,5            Top f0 [+]                      10,1            6%
+S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaa│  3         漢 😀
+S   1                                   │  2         ^? --
+S   2         , longerword (            │  1     ,
+S   3   ^A ^A                           │43           λx 😀 全角全角全角全角全角全
+S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaa│    角全角全角全角全角全角全角全角全角全>
+S   5 é                                 │    角全角全角全角全角全角 longerword --
+S   6 ( ^?  ab漢 ab漢          😀 😀 全>│    longerword aaaaaaaaaaaaaaaaaaaaaaaaaa
+S   7 a                                 │    aaaa , -- aaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   8 b                                 │    aaa x
+S   9 c                                 │~
+S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzz│~
+S  11 😀 ( (                            │~
+S  12 全角全角全角全角全角全角全角全角全│~
+S f0 [+]              1,5            Top f0 [+]                 43,1           Bot
 R
 M - - -
 P
-S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  7 longerword
-S   1                                    │  6
-S   2         , longerword (             │  5
-S   3   ^A ^A                            │  4 漢 ^? -- longerword foo é 全角全角全角全角
-S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaa│    全角全角全角全角全角全角全角全角全角全角全
-S   5 é                                  │    角全角全角全角全角全角 zzzzzzzzzzzzzzzzzzz
-S   6 ( ^?  ab漢 ab漢          😀 😀 全角│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   7 a                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   8 b                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   9 c                                  │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  11 😀 ( (                             │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  12 全角全角全角全角全角全角全角全角全>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzz foo é ^A
-S  13         , é                        │  3         漢 😀
-S  14         zzzzzzzzzzzzzzzzzzzzzzzzzzz│  2         ^? --
-S  15 全角全角全角全角全角全角全角全角全>│  1     ,
-S  16                                    │43           λx 😀 全角全角全角全角全角全角全>
-S  17 λx x                               │    角全角全角全角全角全角全角全角全角全角全角
-S  18     é 全角全角全角全角全角全角全角>│    全角全角全角 longerword -- longerword aaaa
-S  19 é -- ). aaaaaaaaaaaaaaaaaaaaaaaaaaa│    aaaaaaaaaaaaaaaaaaaaaaaaaa , -- aaaaaaaaaa
-S  20  ა bar_1                           │    aaaaaaaaaaaaaaaaaaaa x
-S  21         -- 😀 é 漢 é -- aaaaaaaaaaa│~
-S  22         aaaaaaaaaaaaaaaaaaaaaaaaaaa│~
-S  23     , λx longerword bar_1 ( longerw│~
-S f0 [+]               1,5            Top f0 [+]                      43,1           Bot
-R
-M - - -
-P
-S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaa│  7 longerword
-S   1                                   │  6
-S   2         , longerword (            │  5
-S   3   ^A ^A                           │  4 漢 ^? -- longerword foo é 全角全角全角全角>
-S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaa│    全角全角全角全角全角全角全角全角全角全角全>
-S   5 é                                 │    角全角全角全角全角全角 zzzzzzzzzzzzzzzzzzzz
-S   6 ( ^?  ab漢 ab漢          😀 😀 全>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   7 a                                 │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   8 b                                 │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   9 c                                 │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  11 😀 ( (                            │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  12 全角全角全角全角全角全角全角全角全│    zzzzzzzzzzzzzzzzzzzzzz foo é ^A
-S  13         , é                       │  3         漢 😀
-S  14         zzzzzzzzzzzzzzzzzzzzzzzzzz│  2         ^? --
-S  15 全角全角全角全角全角全角全角全角全│  1     ,
-S  16                                   │43           λx 😀 全角全角全角全角全角全角全角
-S  17 λx x                              │    全角全角全角全角全角全角全角全角全角全角全>
-S  18     é 全角全角全角全角全角全角全角│    角全角全角 longerword -- longerword aaaaaaa
-S  19 é -- ). aaaaaaaaaaaaaaaaaaaaaaaaaa│    aaaaaaaaaaaaaaaaaaaaaaa , -- aaaaaaaaaaaaaa
-S  20  ა bar_1                          │    aaaaaaaaaaaaaaaa x
-S  21         -- 😀 é 漢 é -- aaaaaaaaaa│~
-S  22         aaaaaaaaaaaaaaaaaaaaaaaaaa│~
-S  23     , λx longerword bar_1 ( longer│~
-S f0 [+]              1,5            Top f0 [+]                       43,1           Bot
-R
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 R
 R
 R
@@ -1484,17 +1418,6 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 M - - -
 P
 R
@@ -1510,32 +1433,10 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-S f0 [+]              1,5            Top f0 [+]                       43,121-87      Bot
+S f0 [+]              1,5            Top f0 [+]                 43,103-75      Bot
 R
 M - - -
 P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 R
 R
 R
@@ -1568,44 +1469,22 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 M - - -
 P
-S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│  7 longerword
-S   1                                       │  6
-S   2         , longerword (                │  5
-S   3   ^A ^A                               │  4 漢 ^? -- longerword foo é 全角全角全角>
-S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaa│    全角全角全角全角全角全角全角全角全角全>
-S   5 é                                     │    角全角全角全角全角全角全角全角 zzzzzzzz
-S   6 ( ^?  ab漢 ab漢          😀 😀 全角全>│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   7 a                                     │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   8 b                                     │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   9 c                                     │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  11 😀 ( (                                │    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  12 全角全角全角全角全角全角全角全角全角全│    zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  13         , é                           │    zzzzzzzzzzzzzzzzzzz foo é ^A
-S  14         zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz│  3         漢 😀
-S  15 全角全角全角全角全角全角全角全角全角全│  2         ^? --
-S  16                                       │  1     ,
-S  17 λx x                                  │43           λx 😀 全角全角全角全角全角全角
-S  18     é 全角全角全角全角全角全角全角全角│    全角全角全角全角全角全角全角全角全角全>
-S  19 é -- ). aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│    角全角全角全角全角 longerword -- longer
-S  20  ა bar_1                              │    word aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa , -
-S  21         -- 😀 é 漢 é -- aaaaaaaaaaaaaa│    - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x
-S  22         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│~
-S  23     , λx longerword bar_1 ( longerword│~
-S f0 [+]                  1,5            Top f0 [+]                   43,121-87      Bot
+S 1       ა é aaaaaaaaaaaaaaaaaaaaaaaaaaa│  3         漢 😀
+S   1                                    │  2         ^? --
+S   2         , longerword (             │  1     ,
+S   3   ^A ^A                            │43           λx 😀 全角全角全角全角全角>
+S   4     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaa│    全角全角全角全角全角全角全角全角全角
+S   5 é                                  │    全角全角全角全角全角全角 longerword
+S   6 ( ^?  ab漢 ab漢          😀 😀 全角│    -- longerword aaaaaaaaaaaaaaaaaaaaaa
+S   7 a                                  │    aaaaaaaa , -- aaaaaaaaaaaaaaaaaaaaaa
+S   8 b                                  │    aaaaaaaa x
+S   9 c                                  │~
+S  10 bar_1 zzzzzzzzzzzzzzzzzzzzzzzzzzzzz│~
+S  11 😀 ( (                             │~
+S  12 全角全角全角全角全角全角全角全角全>│~
+S f0 [+]               1,5            Top f0 [+]                43,103-75      Bot
 R
 M - - -
 E
@@ -23574,7 +23453,7 @@ F 0120e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e5
 T zt
 T w7:v
 T w:w
-T size:29:86
+T nop
 P
 S 1           aaaaaaaa
 S   1
@@ -23644,35 +23523,21 @@ S <,2-9          Top <
 R
 M - - -
 P
-S 1          aaaaaaa│1    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ( -- bar_1 foo ^A ( -- ა foo
-S   1               │  1           ). 漢 ). 全角全角全角全角全角全角全角全角全角全角全角
-S   2 <角全角全角全>│  2 <全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
-S   3    foo x ^A é │  3  x ^A é 😀 ა aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S   4               │  4
-S   5 - 漢          │  5
-S   6    bar_1 x    │  6 _1 x
-S   7        λx ,  ^│  7  λx ,  ^? 😀 ^? 全角全角全角全角全角全角全角全角全角全角全角全>
-S   8  x zzzzzzzzzzz│  8 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   9 < aaaaaaaaaaaa│  9 aaaaaaaaaaaaaaaaaaaaaaaaaa ).
-S  10 ? -- ^A 漢 -- │ 10 A 漢 --
-S  11 x             │ 11
-S  12        --     │ 12  --
-S  13    aaaaaaaaaaa│ 13 aaaaaaaaaaaaaaaaaaaaaaaaaaa 😀 😀
-S  14 ar_1    (     │ 14   (
-S  15               │ 15
-S  16               │ 16
-S  17    ab漢       │ 17 <
-S  18 ? -- --       │ 18 -
-S  19    é ^A       │ 19 A
-S  20               │ 20
-S  21        ( aaaaa│ 21  ( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bar_1 漢 foo 全角全角全角全角
-S  22        😀 x   │ 22  😀 x
-S  23        ). bar_│ 23  ). bar_1 ab漢 漢 ^? ). ). , 漢
-S  24    ( 漢 λx 漢 │ 24 < λx 漢 é 漢 ab漢 (
-S  25    , 全角全角>│ 25 <角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
-S  26 .             │ 26
-S <,2-9          Top f0                                               1,2-9          Top
-S 
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - -
 E
 C 15 20
@@ -25862,9 +25727,9 @@ M - - -
 P
 R
 R
-S ~
-S f0                    0,0-1          All
-S 1
+R
+R
+R
 S ~
 S ~
 R
@@ -25875,8 +25740,8 @@ P
 R
 R
 R
-R
 S 1                  │1
+S ~                  │~
 S ~                  │~
 S ~                  │~
 S ~                  │~
@@ -25934,13 +25799,13 @@ M - 0:0 0:0
 P
 S 1   x2
 R
-R
 S f0 [+]                1,1            All
 S 1   x2             │1
 S ~                  │~ é2
 S ~                  │~ longerword_compl>
 S ~                  │~ x2
-S <1,1            All < ა_b2
+S ~                  │~ ა_b2
+S <1,1            All < bar_12
 S -- INSERT --
 M - 0:0 0:0
 E
@@ -27965,7 +27830,7 @@ C 6 60
 F 09e183900a202020206261725f3120e6bca22001207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a20e6bca2207f20c3a920200a202020202c20e6bca220e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220c3a92078202c206c6f6e676572776f726420e1839020666f6f20207f20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a090a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220780a097f206261725f31206162e6bca2207820cebb780a61616161616161616161616161616161616161616161616161616161616120e18390206162e6bca2202820e1839020292e202c20e6bca22020f09f98800a092c2028206261725f310a6c6f6e676572776f7264202c202d2d20666f6f20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792206162e6bca2206c6f6e676572776f72640a0a20202020090a090120666f6f20e6bca220666f6f20cebb78207f20f09f9880207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a0a09e18390206161616161616161616161616161616161616161616161616161616161610a292e206c6f6e676572776f7264206162e6bca2202820e6bca220cebb780a28200120666f6f20f09f9880206c6f6e676572776f7264202d2d20e6bca2202d2d200120cebb7820e1839020e183900a090a20202020292e20e6bca20a292e207f202d2d0a097a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a207820f09f98800a
 T new
 T k:0
-T size:23:71
+T nop
 T e:f0
 T w:b
 T nowrap
@@ -27996,53 +27861,19 @@ R
 R
 M - - -
 P
-S 1           ა
-S f0                                                   1,2-9          Top
-S 1
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S [No Name]                                            0,0-1          All
-S 
+R
+R
+R
+R
+R
+R
 M - - -
 P
 R
 R
 S 1           ა
-S   1     bar_1 漢 ^A zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   2     , 漢 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
-S   3
-S   4 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S   5         ^? bar_1 ab漢 x λx
-S   6 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ა ab漢 ( ა ). , 漢  😀
-S   7         , ( bar_1
-S   8 longerword , -- foo 全角全角全角全角全角全角全角全角全角全角全角全>
-S   9
-S  10
-S  11         ^A foo 漢 foo λx ^? 😀 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S  12
-S  13         ა aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S  14 ). longerword ab漢 ( 漢 λx
-S  15 ( ^A foo 😀 longerword -- 漢 -- ^A λx ა ა
-S  16
-S  17     ). 漢
-S  18 ). ^? --
-S f0                                                   1,2-9          Top
+S   1     bar_1 漢 ^A zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S f0                                        1,2-9          Top
 S :e f0
 M - - -
 P
@@ -28052,42 +27883,8 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 M - - -
 P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 R
 R
 R
@@ -28100,44 +27897,10 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-S f0                                                   1,1-8          Top
+S f0                                        1,1-8          Top
 R
 M - - -
 P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 R
 R
 R
@@ -49257,7 +49020,7 @@ T gk
 T 3C-d
 T vs
 T w2:K
-T size:21:61
+T nop
 P
 S 1
 S   1 , 全角全角全角全
@@ -49512,7 +49275,7 @@ R
 R
 R
 R
-S Al...dow
+R
 M - - -
 P
 R
@@ -49643,27 +49406,36 @@ S < 0,0-1          All
 R
 M - - -
 P
-S 1
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S [No Name]                                  0,0-1          All
-S 1
-S ~
-S ~
-S ~
-S [No Name]                                  0,0-1          All
-S 
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - -
 E
 C 24 60
@@ -59384,7 +59156,7 @@ T w:s
 T wrap
 T k:$
 T sp
-T size:10:14
+T nop
 T new
 T w:K
 P
@@ -59518,39 +59290,81 @@ R
 S :sp
 M - - -
 P
-S 1           ა
-S   1     longer
-S ~
-S ~
-S <          All
-S 1           ა
-S <1         Top
-S 1<<<x
-S <1         Top
-S 
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - -
 P
 R
-S <          Top
-S 1           ა
-S     x
-S <1         Top
-S 1<<<x
 R
+R
+R
+R
+S f0                                        1,2-9          All
+S 1           ა x
+S   1     longerword longerword foo
+S ~
+S ~
+R
+S f0                                        1,6-11         All
+S 1           ა x
+S   1     longerword longerword foo
+S ~
+S ~
+S f0                                        1,6-11         All
 S 1
-S <          All
+R
+R
+R
+R
+S [No Name]                                 0,0-1          All
 S :new
 M - - -
 P
 S 1
-S <          All
+S ~
 R
-S <          Top
-S 1           ა
-S     x
 R
-S 1<<<x
-S <1         Top
+R
+S [No Name]                                 0,0-1          All
+R
+R
+R
+R
+R
+S f0                                        1,2-9          All
+R
+R
+R
+R
+S ~
+S f0                                        1,6-11         All
+S 1           ა x
+S   1     longerword longerword foo
+R
+R
+S f0                                        1,6-11         All
 R
 M - - -
 E
@@ -60937,7 +60751,7 @@ T bd
 T w7:v
 T k:7gg
 T b:1
-T size:33:97
+T nop
 T k:0
 P
 S 1           aaaaaaaa
@@ -61076,59 +60890,23 @@ S <        All <   Top
 S :b 1
 M - - 0:1
 P
-S 1           │1           aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │  1 ^? é
-S ~           │  2         λx
-S ~           │  3
-S ~           │  4         ^? zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │  5          x x
-S ~           │  6  ^A              ^?
-S ~           │  7 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │  8   ^[
-S ~           │  9 λx x     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │ 10         λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x ^[ foo zzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │ 11
-S ~           │ 12 (  foo wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wör
-S ~           │ 13  λx ^[
-S ~           │ 14         λx
-S ~           │ 15          ( ^? x wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd
-S ~           │ 16         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │ 17         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S ~           │ 18  x (
-S ~           │ 19 (
-S ~           │ 20 foo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ^A
-S ~           │ 21         ^[ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S ~           │ 22         aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S ~           │ 23 wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd wörd
-S ~           │ 24 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa é ^A
-S ~           │ 25 ( ^[ ^[
-S ~           │ 26 foo ^A   zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │ 27
-S ~           │ 28 é x aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa x zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S ~           │ 29 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S ~           │ 30
-S <        All f0                                                                1,1-8          Top
-S 
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - 0:1
 P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 R
 R
 R
@@ -64617,8 +64395,6 @@ T k:h
 T vs
 T tabm:4
 T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
-T tabonly
-T pum:9:5:25
 P
 S 1
 S ~
@@ -64810,30 +64586,6 @@ S   1 😀 x x                   │  1
 S   2     x ab漢               │  2
 S f1 [+]     1,1            All f1 [+]      1,52           All
 S 
-M - - 0:0
-P
-S 1   --yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
-S   1 😀 x x
-S   2     x ab漢
-S f1 [+]                                    1,1            All
-S 1   --yyyyyyyyyyyyyyyyyyyyyyy│1   yyyyyyyyyyyyyyyyyyyyyyyyy
-S   1 😀 x x                   │  1
-S   2     x ab漢               │  2
-S ~                            │~
-R
-S :tabonly
-M - - 0:0
-P
-S 1   --yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyfoo2
-R
-R
-R
-S 1   --yyyyyyyyyyyyyyyyyyyyyyy│1   foo2
-S   1 😀 x x                   │  1 z                      v>
-S   2     x ab漢               │  2 foo2                   v
-S ~                            │~   foobar2                f>
-S f1 [+]     1,1            All f1  é2
-S -- INSERT --
 M - - 0:0
 E
 C 24 40
@@ -71982,7 +71734,7 @@ F 0920666f6f206161616161616161616161616161616161616161616161616161616161610a2062
 T wrap
 T k:Onew line<Esc>
 T sp
-T size:39:41
+T nop
 T w:t
 T w:T
 T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
@@ -72094,172 +71846,116 @@ R
 S :sp
 M - - -
 P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  + f0  + f0        X
 S 1           new line
 S   1         x é
+R
+R
+R
+R
+R
+R
+R
 S ~
 S ~
 S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S f0 [+]                 1,16           All
-S 1           new line
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+S     yyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyy
+S     yyyyy
 S   1         x é
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S ~
-S f0 [+]                 1,16           All
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S < 1,101          All
 S 
 M - - -
 P
 R
+S   1         new line
 R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  + f0  + f0                             X
-S 1           new line
-S   1         x é
-R
-R
-R
-R
-R
-R
-R
-S ~
-S ~
-S ~
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-R
-S 1           new lineyyyyyyyyyyyyyyyyyyyyy
-S     yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
-S     yyyyyyyyyyyyyyyyyyyyyyyyyyy
-S   1         x é
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-S f0 [+]                 1,101          All
-R
-M - - -
-P
-R
-S   1         new lineyyyyyyyyyyyyyyyyyyyyy
 R
 R
 S 2           x é
@@ -72276,45 +71972,11 @@ R
 R
 R
 R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-S f0 [+]                 2,4-11         All
+S < 2,4-11         All
 R
 M - - -
 P
-S  + f0  + f0  + f0                       X
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
+S  + f0  + f0  + f0  X
 R
 R
 R
@@ -72340,44 +72002,29 @@ R
 S :tab split
 M - - -
 P
-S  + f0  + f0  f1                         X
+S  + f0  + f0  f1    X
 S 1       (
-S   1 -- ( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (
-S      é bar_1 漢  漢 longerword ^A 😀
-S   2      λx foo -- ^A zzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzz 漢 ა x
-S   3 bar_1 ). longerword
-S   4         ,
-S   5         longerword aaaaaaaaaaaaaaaaaa
-S     aaaaaaaaaaaa foo λx  全角全角全角全角
-S     全角全角全角全角全角全角全角全角全角>
-S     全角全角全角全角全角全角全角 ^A longe
-S     rword zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzz
-S   6     漢 漢 longerword é longerword ა >
-S     漢 (
-S   7         zzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-S     zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz@@@
-S f1                     1,5            Top
+S   1 -- ( aaaaaaaaaaa
+S     aaaaaaaaaaaaaaaa
+S     aaa ( é bar_1 漢
+S       漢 longerword
+S     ^A 😀
+S   2      λx foo -- ^
+S     A zzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzzzzz
+S     zzzzzzzzzzzzz@@@
+S < 1,5            Top
 S :e f1
 M - - -
 E

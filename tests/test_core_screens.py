@@ -177,8 +177,13 @@ function CAPTURE() captured = screen(false); cmarks = marks() end
 -- leaves it in column 0; a start puts it on line 1's first non-blank
 -- (beginline(BL_WHITE | BL_FIX)), as ^ does
 vim.cmd('normal! 1G^')
-local out, mk, nop = {screen()}, {marks()}, {}
+local out, mk, nop, set = {screen()}, {marks()}, {}, {}
 for i, ks in ipairs(c.keys) do
+  local function split()
+    local n = 1
+    for _, t in ipairs(vim.api.nvim_list_tabpages()) do n = math.max(n, #vim.api.nvim_tabpage_list_wins(t)) end
+    return n > 1
+  end
   -- closing the last window would quit: the C side skips it too
   local last = #vim.api.nvim_tabpage_list_wins(0) == 1 and #vim.api.nvim_list_tabpages() == 1
   local k1 = table.concat(ks)
@@ -189,12 +194,22 @@ for i, ks in ipairs(c.keys) do
   if (k1 == 'x' and vim.fn.getline('.') == '') or (k1 == 'dd' and vim.fn.line('$') == 1 and vim.fn.getline(1) == '') then
     ks = {}; nop[#nop + 1] = i
   end
+  -- the tiling design's rules (DESIGN.md): a size set by hand is
+  -- 'noequalalways' in that tab page until CTRL-W = or one window is left
+  local tab, tabs = vim.api.nvim_get_current_tabpage(), #vim.api.nvim_list_tabpages()
+  set[tab] = (set[tab] or k1:match('<C%-w>[-+<>_|]$')) and k1:sub(-6) ~= '<C-w>=' and #vim.api.nvim_tabpage_list_wins(0) > 1
+  vim.o.equalalways = not set[tab]
+  -- and every window keeps its share of a resized screen, where Neovim's
+  -- last one takes all of it: not compared, and the case ends where the
+  -- tabline takes or gives a row of split windows
+  if split() and k1:match('^:set lines') then ks = {}; nop[#nop + 1] = i end
   vim.v.errmsg = ''
   captured, cmarks = nil, nil
   pcall(vim.api.nvim_feedkeys, vim.api.nvim_replace_termcodes(table.concat(ks), true, false, true), 'xt', false)
   -- :set lines below what the windows need fails (E593) and changes
   -- nothing; a terminal resize (screen_resize()) cannot fail, so the C
   -- side, which resizes, skips it
+  if (tabs > 1) ~= (#vim.api.nvim_list_tabpages() > 1) and split() then break end
   if vim.v.errmsg:match('^E593') then nop[#nop + 1] = i end
   out[#out + 1] = captured or screen()
   mk[#mk + 1] = cmarks or marks()
@@ -250,6 +265,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for c, s in zip(cases, ex.map(run_nvim, cases)):
             c['screens'], c['marks'] = s['screens'], s['marks']
+            del c['tokens'][len(c['marks']) - 1:]
             for i in s['nop']: c['tokens'][i - 1] = 'nop'
     path = a[a.index('--record') + 1] if '--record' in a else tempfile.mktemp(suffix='.txt')
     write_cases(path, cases)
