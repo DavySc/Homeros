@@ -7,6 +7,7 @@
 #ifndef GIT_FORGE_H
 #define GIT_FORGE_H
 #include <stdarg.h>
+#include <stdint.h>
 #include "json.h"
 #include "sec.h"
 
@@ -40,7 +41,6 @@ typedef struct { int kind; long long id; int code; Str s; Jtok *t; int nt, text;
 enum { NRUN = 3, NASK = 64 };
 struct Page;
 typedef struct {
-	struct Page *p;
 	Str cfg, out, err;
 	struct { int kind; long long id; int text; } q[NASK];
 	int n, pid, git;
@@ -78,11 +78,14 @@ typedef struct Page {
 	char branch[256];          /* the local branch, "" when detached */
 	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */
 	Doc *doc; int ndoc;
+	int more;                  /* the questions left out: a round had too many */
 	Rich r;                    /* the line being made */
 	Str tmp;                   /* page_str's */
 	void *data;                /* the screen's own */
 	/* page.c's */
 	struct Repo *repo;
+	uintptr_t no;              /* its number: no other page has or had it */
+	char mark[17];             /* what no answer can know, in the mark curl writes after each */
 	Ask run[NRUN], send;
 	void (*then)(struct Editor *e, struct Page *p, const Doc *d);
 	int again;                 /* read again once the answer to send is in */
@@ -107,7 +110,7 @@ int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's conf
 /* one request as curl's config; method NULL: GET, or POST with a body */
 int  page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap);
 int  page_no_login(int code);              /* a status that says the site did not take the login */
-/* a run's output (each answer, then "\x1e", its status in three digits and "\n") into docs */
+/* a run's output (each answer, then "\x1e", p->mark, its status in three digits and "\n") into docs */
 int  page_answers(Page *p, const Ask *a);
 Doc *page_doc(const Page *p, int kind, long long id);   /* the answer if it came with status 2xx as JSON, else NULL */
 const Doc *page_raw(const Page *p, int kind, long long id);   /* the same for plain text: its s */

@@ -161,17 +161,17 @@ static void question(Page *p, const Doc *d, int who, int text, const Doc *od, in
 /* --- GitHub: one GraphQL question ------------------------------------------------- */
 
 #define CHECKS "fragment C on Commit{messageHeadline committedDate statusCheckRollup{state contexts(first:50){nodes{" \
-	"...on CheckRun{name status conclusion checkSuite{workflowRun{databaseId}}} ...on StatusContext{context state createdAt}}}}}"
-#define PRS "fragment P on PullRequest{number title url body isDraft createdAt headRefName baseRefName mergeable reviewDecision author{login}" \
+	"...on CheckRun{name status conclusion checkSuite{workflowRun{databaseId}}} ...on StatusContext{context state}}}}}"
+#define PRS "fragment P on PullRequest{number title body isDraft createdAt headRefName baseRefName mergeable reviewDecision author{login}" \
 	" files(first:30){totalCount nodes{path additions deletions}}" \
 	" comments(last:1){nodes{author{__typename login} body}}" \
 	" reviewThreads(first:50){nodes{isResolved path comments(last:1){nodes{author{__typename login} body}}}}" \
 	" commits(last:1){nodes{commit{...C}}}}"
 #define QUERY "query($o:String!,$r:String!,$b:String!,$asked:String!,$mine:String!,$todo:String!){viewer{login}" \
-	" repository(owner:$o,name:$r){url defaultBranchRef{name target{...C}} ref(qualifiedName:$b){name target{...C}}}" \
+	" repository(owner:$o,name:$r){defaultBranchRef{name target{...C}} ref(qualifiedName:$b){name target{...C}}}" \
 	" asked:search(type:ISSUE,first:30,query:$asked){nodes{...P}}" \
 	" mine:search(type:ISSUE,first:30,query:$mine){nodes{...P}}" \
-	" todo:search(type:ISSUE,first:50,query:$todo){nodes{...on Issue{number title url body createdAt author{login}}}}}"
+	" todo:search(type:ISSUE,first:50,query:$todo){nodes{...on Issue{number title body createdAt author{login}}}}}"
 
 static void gh_ask(Page *p)
 {
@@ -521,13 +521,13 @@ static void line(Page *p, View *v, const Item *x, int w, int deep)
 {
 	const In *in = p->data;
 	const char *t = in->r.t.s, *f = in->r.f.s, *k = t + x->key;
-	/* epic, feature, story, task and one more: View.open's room */
-	if (deep > 4 || sec_open(v, T_ITEM, k, strlen(k), 0) < 0) { p->r.bad = 1; return; }
+	if (sec_open(v, T_ITEM, k, strlen(k), 0) < 0) { p->r.bad = 1; return; }
 	for (int i = 0; i <= deep; i++) putz(&p->r, FACE_NONE, "  ");
 	/* the mark has a face of its own, the title the other one */
 	for (size_t i = x->left; t[i]; i++) put(&p->r, (unsigned char)f[i], t + i, 1);
 	page_right(p, t + x->right, f + x->right, strlen(t + x->right), w);
 	page_line(p, v);
+	/* epic, feature, story, task and one more: View.open's room */
 	for (int i = 0; deep < 4 && i < in->n; i++)
 		if (in->it[i].up > 0 && inside(&in->it[i], x)) line(p, v, &in->it[i], w, deep + 1);
 	sec_close(v);

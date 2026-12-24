@@ -1675,8 +1675,8 @@ int git_url(const Repo *r, char *out, size_t n)
 	*out = 0;
 	while (fp && fgets(line, sizeof line, fp)) {
 		if (line[0] == '[') in = !strncmp(line, "[remote \"origin\"]", 17);
-		char *u = strstr(line, "url = ");
-		if (in && u) snprintf(out, n, "%s", u + 6);
+		const char *u = line + strspn(line, " \t");   /* not pushurl */
+		if (in && !strncmp(u, "url = ", 6)) snprintf(out, n, "%s", u + 6);
 	}
 	if (fp) fclose(fp);
 	out[strcspn(out, "\r\n")] = 0;

@@ -129,3 +129,21 @@ forge: what blocks the merge is cut at the window's edge (test_forge)~test TESTS
 forge: Azure DevOps' login without the rights for work items and builds~test TESTS=forge~~src/git/page.c~git -c credential.azreposUseLegacyClientId=true credential fill~git credential fill
 forge: a file past 256 KB is coloured whole (test_forge)~test TESTS=forge~~src/git/pr.c~any && t.n < 1 << 18 &&~any &&
 forge: a change of many files is coloured whole (test_forge)~test TESTS=forge~~src/git/pr.c~ && r->coloured < 1 << 20~
+forge: a page closed while its curl runs gets into the one after it~test TESTS=forge~~src/git/page.c~.no = ++no,~.no = no + (uintptr_t)p / 16,
+forge: a text that starts with @ sends a file~test TESTS=forge~~src/git/forge.c~data-raw = ~data = 
+forge: a log writes the next question's answer~test TESTS=forge~~src/git/forge.c~!memcmp(e + 1, p->mark, k) && ~
+forge: a login goes to the site origin moved to~test TESTS=forge~~src/git/page.c~ && !strcmp(p->repo->login_web, p->site.web)~
+forge: Enter opens any address~test TESTS=forge~~src/git/page.c~|| strncmp(u.s, "https://", 8) ~
+forge: 203 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 203~
+forge: 302 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 302~
+forge: Azure DevOps' redirect to its login page is followed~test TESTS=forge~~src/git/page.c~ && !p->site.az && str_addz(&in, "location~ && str_addz(&in, "location
+forge: GitHub's redirect to a log is not followed~test TESTS=forge~~src/git/page.c~location\n~
+forge: Git asks for a login in Homeros' terminal~test TESTS=forge~~src/git/page.c~export GIT_TERMINAL_PROMPT=0; ~
+forge: a blank in a remote's address~test TESTS=forge~~src/git/forge.c~(unsigned char)remote[i] <= ' '~(unsigned char)remote[i] < ' '
+forge: a host after the first slash of a remote's address~test TESTS=forge~~src/git/forge.c~if (at && at < p + strcspn(p, "/"))~if (at)
+forge: a push address is taken for origin's~test TESTS=forge~~src/git/keys.c~const char *u = line + strspn(line, " \t");   /* not pushurl */~const char *u = strstr(line, "url"); if (!u) continue;
+forge: a question too many is left out unsaid~test TESTS=forge~~src/git/forge.c~	if (!p->more) return;~	if (1) return;
+forge: a numbered entity stays as written~test TESTS=forge~~src/git/forge.c~*s == '&' && s[1] == '#' && ~0 && 
+forge: a style sheet is shown as text~test TESTS=forge~~src/git/forge.c~!strncasecmp(s, "<style", 6) || ~
+forge: a right end wider than the window~test TESTS=forge~~src/git/forge.c~	if (grid_width(text, n) > w - w / 3 - 2) n =~	if (0) n =
+forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~id.exists ? "Your text from~0 ? "Your text from

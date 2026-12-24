@@ -62,7 +62,8 @@ see customer & month.
 keys gg/ledger<CR>
 see ✓ Piet approved
 see ○ Sam has yet to review
-# nothing from the site is left on disk
+# neither site got the other's login, and nothing from them is left on disk
+$ ! cat ~/other-login.log
 $ ! grep -rIl 'bookkeeper' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
 $ touch ~/forgehost.stop
 keys q:q!<CR>

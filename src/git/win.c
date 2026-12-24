@@ -3,6 +3,7 @@
    '/' as git for Windows writes them. */
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#define _CRT_RAND_S                 /* rand_s, of stdlib.h */
 #include <windows.h>
 #include <shellapi.h>
 #include <limits.h>
@@ -27,6 +28,8 @@ static int narrow(const wchar_t *w, int wn, char *s)
 
 /* realpath: the stored name of an existing file, as libuv's (Neovim's)
    uv_fs_realpath on Windows, drive letter upper case as git writes it */
+int git_random(unsigned v[2]) { return rand_s(v) || rand_s(v + 1) ? -1 : 0; }
+
 int git_real(const char *path, char *out)
 {
 	wchar_t w[PATH_MAX], full[PATH_MAX], *p = full;

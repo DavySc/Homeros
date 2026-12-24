@@ -89,6 +89,7 @@ typedef struct Repo {
 	int msgnr;                 /* the message buffer's number, 0 none */
 	Aux *aux;
 	Str login;                 /* page.c: git's login for the site, as a line of curl's config */
+	char login_web[800];       /* the site it is for */
 	struct Repo *next;
 } Repo;
 
@@ -104,6 +105,7 @@ Repo *git_repo(const char *dir);
 void  git_schedule(Repo *r);
 /* os.c (POSIX) and win.c: watching (Git.tla Outside), paths, the trash.
    Paths are absolute and '/'-separated on both. */
+int   git_random(unsigned v[2]);     /* what nobody can guess; 0 ok */
 void  git_watch(Repo *r);           /* after the first status: needs its ignored paths */
 void  git_unwatch(Repo *r);
 void  git_drain(Repo *r);           /* takes the changes seen: ver++ and dirty for one that counts */
