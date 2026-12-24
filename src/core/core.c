@@ -175,8 +175,15 @@ static const char *ff(const Buf *b, int noeol)
 	return b->dos == DOS_FIRST ? "" : b->dos ? (noeol ? "[dos]" : " [dos]") : (noeol ? "[unix]" : " [unix]");
 }
 
+/* The journal's base, written before an edit's new bytes stand in the text;
+   undo_seen without it says E297 */
+static void based(Buf *b)
+{
+	if (b->journal && journal_base(b->journal, b->text, jstate(b), &b->id)) b->jerr = 1;
+}
+
 /* every change reaches the syntax tree, the language server and the
-   journal before it is made (UndoHook).  An edit's record carries the state after
+   journal while the old text is still there (UndoHook).  An edit's record carries the state after
    it (jnext), so a kill between two writes cannot keep the change with a
    stale state (review of PR 16, 7); an undo step's state is known only once
    it is done, so jdone records it then */
@@ -189,8 +196,7 @@ static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const c
 	/* a snippet's stops move as Neovim's extmark_splice() moves extmarks,
 	   each with its gravity (package 4's, agreed by thread 0) */
 	snip_edit(b, t, pos, ndel, ins, nins);
-	if (b->journal && (journal_base(b->journal, t, jstate(b), &b->id)
-	                   || journal_edit(b->journal, pos, ndel, ins, nins, jnext != (unsigned)-1 ? jnext : jstate(b)))) b->jerr = 1;
+	if (b->journal && journal_edit(b->journal, pos, ndel, ins, nins, jnext != (unsigned)-1 ? jnext : jstate(b))) b->jerr = 1;
 }
 
 static int same_id(const FileId *a, const FileId *b)
@@ -1608,26 +1614,24 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	int r = -1;
 	size_t L = text_line_of(b->text, pos);
 	int at_start = pos == text_line_start(b->text, L);
-	jnext = js;
-	if (del && text_read(b->text, pos, del, ndel) == ndel) undo_seen(b, b->text, pos, ndel, ins, nins);
-	else { free(del); del = NULL; }
-	jnext = (unsigned)-1;
-	if (del && !text_delete(b->text, pos, ndel)) {
-		if (!text_insert(b->text, pos, ins, nins)) {
-			if (reloading == 2) r = 0;   /* buf_reload's growth: no undo step */
-			else if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {
-				r = 0;
+	based(b);
+	/* all that needs memory first, the new bytes after the old: a failure
+	   only takes them out again, and no follower has heard of the edit
+	   (NoMemory.tla) */
+	if (del && text_read(b->text, pos, del, ndel) == ndel && !text_insert(b->text, pos + ndel, ins, nins)) {
+		/* buf_reload's growth: no undo step */
+		if (reloading != 2 && undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) text_delete(b->text, pos + ndel, nins);
+		else {
+			r = 0;
+			jnext = js;
+			undo_seen(b, b->text, pos, ndel, ins, nins);
+			jnext = (unsigned)-1;
+			text_delete(b->text, pos, ndel);
+			if (reloading != 2) {
 				umarks_new(b, seq, snap);
 				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1);
 			}
-			else { text_delete(b->text, pos, nins); text_insert(b->text, pos, del, ndel); }
-		} else text_insert(b->text, pos, del, ndel);
-	}
-	/* out of memory after the syntax tree heard of the change: it is
-	   built again for the text as it was */
-	if (r && del && b->syn) {
-		syntax_free(b->syn);
-		b->syn = syntax_open(b->path, b->text);
+		}
 	}
 	e->win->vc.ok = 0;
 	if (!r) changed_lines(b, e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
@@ -1637,7 +1641,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	/* whole lines go as del_lines(), unless keys said it joins: a charwise
 	   delete from a line's start to one's end is op_delete()'s truncate,
 	   del_lines() between and do_join() all the same */
-	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;   /* del is NULL out of memory */
+	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
 	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
@@ -1699,6 +1703,7 @@ int core_undo(Editor *e, int redo)
 	unsigned js = jstate(b);
 	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
+	based(b);
 	int r = redo ? undo_redo(b->undo, b->text, &w) : undo_undo(b->undo, b->text, &w);
 	if (redo) seq = undo_seq(b->undo);                 /* the group redone */
 	if (r <= 0) {
@@ -1785,7 +1790,10 @@ static int save(Editor *e, Buf *b, int force)
 		w.buf = b, w.line = w.col = 0;
 		e->buf = b, e->win = bw ? bw : &w;
 	}
+	char said[sizeof e->msg], wrote[sizeof e->msg];
+	*e->msg = 0;
 	keys_write_pre(e);
+	strcpy(said, e->msg);
 	e->buf = ob, e->win = ow;
 	/* an empty buffer (ML_EMPTY) writes no bytes, not one empty line */
 	size_t n = b->flags & CORE_EMPTY ? 0 : text_len(b->text) - (b->noeol ? 1 : 0);
@@ -1803,6 +1811,9 @@ static int save(Editor *e, Buf *b, int force)
 	if (b->journal) journal_saved(b->journal);
 	if (r == SAVE_OK) core_msg(e, "\"%s\"%s %zuL, %zuB written", b->path, ff(b, 0), n ? buf_lines(b) : 0, (size_t)b->id.size);
 	else core_msg(e, "written, but another program replaced the file first; its version is in %s", kept);
+	/* what the formatter said (it failed, or left statements as written),
+	   which the message would hide (SaveText.tla) */
+	if (*said) core_msg(e, "%s; %s", said, strcpy(wrote, e->msg));
 	/* BufWritePost, after the message as in Neovim */
 	kitten_written(e, b);
 	lsp_saved(b->lsp);

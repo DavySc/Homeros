@@ -1,7 +1,7 @@
 # Plants for src/core (format in tools/planted.sh), one per check that
 # guards the package: the recorded Neovim traces (test_core_screens), the
 # undo test, the fuzzers.
-core: undo loses deleted text (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/core/core.c~if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {~if (!undo_record(b->undo, pos, del, ndel ? ndel - 1 : 0, ins, nins, c, after)) {
+core: undo loses deleted text (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/core/core.c~undo_record(b->undo, pos, del, ndel, ins, nins, c, after)~undo_record(b->undo, pos, del, ndel ? ndel - 1 : 0, ins, nins, c, after)
 core: a deleted line keeps its mark (recorded traces)~test TESTS=core_screens~~src/core/core.c~		else m->set = 0;~		else m->line = l1;
 core: undo does not bring back the group's marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~		if (saved[i].set) b->mark[i] = saved[i];~		(void)0;
 core: redo of a join forgets the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~n < before && !(u && u->join)) last~n < before) last
@@ -373,3 +373,5 @@ core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~
 core: :wa! does not overwrite (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~core_write_all(E, i == 13)~core_write_all(E, 0)
 core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
 core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
+core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
+core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(

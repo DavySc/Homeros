@@ -240,7 +240,7 @@ static void clang(void)
 		keys(&e, ":Format\n");
 		CHECK(strstr(e.msg, "clang-format failed"));
 		keys(&e, "ix\033x:w\n");
-		CHECK(!strcmp(disk(cf), C));
+		CHECK(!strcmp(disk(cf), C) && strstr(e.msg, "clang-format failed; ") && strstr(e.msg, " written"));
 		core_free(&e);
 	}
 	/* a file of blanks may come out empty */

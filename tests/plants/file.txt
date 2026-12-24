@@ -101,7 +101,7 @@ core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_cor
 core wiring: a file that keeps changing never read until it pauses~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);~loop_timer(settle, e, 100 + 0 * (int)ms);
 core wiring: W11 again at each outside change after the warning~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			b->changed = 1;
 core wiring: 'undoreload' drops the undo step at 10000 lines, not past them~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines >= 10000 && !at) undo_drop(b);
-core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~			if (reloading == 2) r = 0;~			if (0) r = 0;
+core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~if (reloading != 2 && undo_record(~if (undo_record(
 core wiring: any longer file taken as grown, its start not compared~test TESTS=file_core~~src/core/core.c~nn >= len && text_has(b->text, 0, data, len) ? len : 0;~nn >= len ? len : 0;
 core wiring: :e! over changes that left the start of the file, with no undo step~test TESTS=file_core~~src/core/core.c~long long bytes = buf_reload(e, b, 0);~long long bytes = buf_reload(e, b, 1);
 core wiring: a file that only grew past 10000 lines drops the history~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 10000) undo_drop(b);

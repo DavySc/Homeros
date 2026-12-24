@@ -902,11 +902,7 @@ src/sql/tds.c value: not run: case TEXT: case NTEXT: case IMAGE: {
 src/sql/tds.c value: not run: if (!p) return 0;
 src/sql/tds.c value: not run: take(c, p + 8); /* text pointer, timestamp */
 src/sql/tds.c value: not run: uint64_t p = num(c, 1);
-src/text/text.c del: condition 0 never true alone: if (x->k[i].p->n < (h > 1 ? K : B) / 2) join(x, i, h - 1);
-src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
-src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
 src/text/text.c text_free: condition 0 never false alone: if (t->r.p) drop(t->r.p, t->h);
-src/text/text.c text_insert: condition 0 never true alone: if (!x) { text_delete(t, pos, done); return -1; }
 src/text/text.c text_new: condition 0 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
 src/text/text.c text_new: condition 1 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
 src/text/text.c text_new: condition 2 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
@@ -967,16 +963,12 @@ src/undo/undo.c undo_record: condition 0 never true alone: if (!b) return -1;
 src/undo/undo.c undo_record: condition 0 never true alone: if (!e) return -1;
 src/undo/undo.c undo_record: condition 0 never true alone: if (!u->open && open_group(u, cur)) return -1;
 src/undo/undo.c undo_record: condition 1 never true alone: if (!u->open && open_group(u, cur)) return -1;
-src/undo/undo.c undo_redo: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
-src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
-src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 1, w)) return -1;
 src/undo/undo.c undo_step: condition 1 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
 src/undo/undo.c undo_step: condition 2 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
 src/undo/undo.c undo_time: condition 0 never false alone: for (int round = 1; round <= 2; round++) {
 src/undo/undo.c undo_time: condition 0 never true alone: if (!h) return 1;
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->alt_next && h->alt_next->walk != u->nomark && h->alt_next->walk != u->mark)
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->next && !h->alt_prev && h->next->walk != u->nomark && h->next->walk != u->mark) {
-src/undo/undo.c undo_undo: condition 0 never true alone: return undoredo(u, t, 1, w) ? -1 : 1;
 src/undo/undo.c undo_write: condition 0 never false alone: if (!r && put_branch(f, u->oldhead) != u->numhead) {
 src/undo/undo.c undo_write: condition 0 never false alone: if (!r && rename(tmp, path)) r = -1;
 src/undo/undo.c undo_write: condition 0 never true alone: if (!f) return -1;
@@ -996,6 +988,4 @@ src/undo/undo.c undo_write: not run: errno = e;
 src/undo/undo.c undo_write: not run: int e = errno;
 src/undo/undo.c undo_write: not run: r = -1;
 src/undo/undo.c undo_write: not run: remove(tmp);
-src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
-src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);
