@@ -1,16 +1,17 @@
 # tools/cost.py: a step of tests/cost.c and the most instructions a key of it
 # may cost, in millions.  Lower one when a change makes its step cheaper;
-# raise one only with the reason in the pull request.
-start 480
-c_type 14.2
-c_line 7.3
-c_page 10.6
-c_find 0.12
-c_undo 9.6
-sql_type 11
-sql_line 8.4
-sql_page 11.5
-sql_find 0.13
-sql_undo 7
-sql_save 26
-txt_open 50.5
+# raise one only with the reason in the pull request.  After the limit: what
+# was measured, the higher of 2 runs (gcc 13.3, valgrind 3.22, 2026-12-24).
+start 480  # 434.42
+c_type 14.2  # 12.87
+c_line 7.3  # 6.62
+c_page 10.6  # 9.61
+c_find 0.12  # 0.10
+c_undo 9.6  # 8.65
+sql_type 11  # 9.91
+sql_line 8.4  # 7.60
+sql_page 11.5  # 10.41
+sql_find 0.13  # 0.11
+sql_undo 7  # 6.24
+sql_save 26  # 23.55
+txt_open 50.5  # 45.89

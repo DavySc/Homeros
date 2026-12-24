@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as d:
         s = open(f).read()
         if m := re.search(r'^desc: Trigger: Client Request: (.*)$', s, re.M): total[m[1]] = int(re.search(r'^totals: (\d+)', s, re.M)[1])
 got = [(n, total[n] / int(keys) / 1e6, int(a)) for n, keys, a in map(str.split, p.stderr.splitlines())]
-limit = {n: float(v) for n, v in (l.rsplit(None, 1) for l in open('tests/cost-limits.txt') if l.strip() and l[0] != '#')}
+limit = {n: float(v) for n, v in (l.split()[:2] for l in open('tests/cost-limits.txt') if l.strip() and l[0] != '#')}
 bad = [f'{n} is in one of tests/cost.c and tests/cost-limits.txt only' for n in sorted(limit.keys() ^ {g[0] for g in got})]
 for n, v, a in got:
     m = limit.get(n, 0)

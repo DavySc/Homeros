@@ -1,8 +1,8 @@
 """Requirements traceability (DO-178C's, Davy 2026-12-01): every
 requirement in design/FEATURES.md carries an id (<a id="F2.3"></a>), and a
 test that checks one names it (F2.3) in tests/ or tools/conform.py.  A name
-counts only in a test that a plant (tests/plants/) shows can fail: a comment
-in a test that checks nothing is no evidence.  Fails
+counts only in a test file that some plant (tests/plants/) shows can fail; the
+plant need not be about that requirement, so this is no proof of each.  Fails
 on a cited id FEATURES.md lacks, on a requirement no test cites unless
 tests/trace-known.txt lists it (that list only shrinks), and on a listed id
 a test now cites.  A requirement marked **out** as a whole (a scope decision) needs no test.
