@@ -345,6 +345,17 @@ int main(void)
 	grid_free(&small);
 	grid_free(&g);
 
+	/* SPC o a m: the command line, to type the match (Org prompts for it) */
+	feed(&e, " oam");
+	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 12 && !memcmp(e.cmd, "OrgAgenda m ", 12));
+	feed(&e, "\033");
+	/* SPC o a and no agenda key: all four keys replayed (UBSan, PR 203's review) */
+	feed(&e, " oax");
+	CHECK(e.mode == MODE_INSERT);
+	feed(&e, "\033");
+	CHECK(at(&e, "acb\nax\n", 1));
+	feed(&e, "u");
+
 	/* after a count or a register the map runs and takes them, as a <Cmd>
 	   map does; an operator, Visual and Insert keep Space (Neovim, measured
 	   once as above: "2 ff" stays at column 0, with <Cmd>echo<CR> "2 ffx"
