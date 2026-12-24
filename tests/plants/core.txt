@@ -375,3 +375,4 @@ core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/co
 core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
 core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
 core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(
+core: an undo back to no changes reads a file its writer has only truncated~test TESTS=file_core~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);

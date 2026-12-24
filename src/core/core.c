@@ -217,8 +217,9 @@ static void jdone(Editor *e, Buf *b, unsigned before)
 		b->changed = 2;
 		core_msg(e, "W11: Warning: File \"%s\" has changed since editing started", b->path);
 	}
-	/* an undo back to no changes: the file it missed is read now */
-	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);
+	/* an undo back to no changes: the file it missed is read, once quiet as
+	   any other (its writer may be between truncating it and writing) */
+	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);
 }
 
 /* A crashed session's journal: its text replaces the file's, unless it
