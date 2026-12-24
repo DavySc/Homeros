@@ -1282,7 +1282,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	askof = 0;
 	if (idle(s, b)) return -1;
 	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;
-	int oom = 0, in = 0;   /* in: inside ".." */
+	int oom = 0, in = 0, dots = 0;   /* in: inside ".." */
 	Str v[3] = { 0 };
 	char c, was = 0;
 	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
@@ -1292,11 +1292,12 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 		text_read(b->text, i, &c, 1);
 		size_t n = 1 + (c == '\'');
 		oom = str_add(&v[0], (char[]){ c, c }, n);
-		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }; continue; }
+		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }, dots++; continue; }
 		if (c == '"' && (!(in = !in) || was != '"')) continue;   /* "" in ".." is a " */
 		char u = in ? c : (char)toupper((unsigned char)c);
 		oom = oom || str_add(&v[2], (char[]){ u, u }, n);
 	}
+	if (s->spec.ora && dots > 1) v[2].n = 0;   /* a schema's package's part: its resolver's (ORA_ID) */
 	for (const char *p = x; *p && !oom; p++) {
 		const Str *w = *p >= '\1' && *p <= '\3' ? &v[*p - '\1'] : NULL;
 		oom = *p == '\4' ? str_addz(&s->text, of) : !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, s->spec.ora ? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA")
@@ -1324,7 +1325,7 @@ static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
    object A before the schema A */
 #define ORA_ID "FUNCTION id RETURN NUMBER IS s VARCHAR2(128); a VARCHAR2(128); b VARCHAR2(128); l VARCHAR2(128); t NUMBER; o NUMBER; " \
 	"BEGIN s := \2; a := \3; SELECT MIN(object_id) KEEP (DENSE_RANK FIRST ORDER BY object_type) INTO o FROM all_objects WHERE owner = s AND object_name = a " \
-	"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE'); IF o IS NOT NULL THEN RETURN o; END IF; " \
+	"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o IS NOT NULL THEN RETURN o; END IF; " \
 	"FOR c IN 0 .. 9 LOOP BEGIN DBMS_UTILITY.NAME_RESOLVE('\1', c, s, a, b, l, t, o); RETURN o; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; RETURN NULL; END; "
 /* K leaves it as the session's ACTION, so that the text of its queries is
    the same for every object and the server parses them once: 0.2 s, not 1.7

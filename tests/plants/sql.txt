@@ -769,7 +769,7 @@ sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=s
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
 sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
-sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE'); IF o~"; IF o
+sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~"; IF o
 sql: explorer Oracle materialized view read as its table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE'~'VIEW', 'PROCEDURE'
 sql: explorer Oracle K shows no columns of a materialized view (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW'))~AND object_type IN ('TABLE', 'VIEW'))
 sql: explorer Oracle scripts name an invisible column (review 22fa58c5 r2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND hidden_column = 'NO' AND (p = 0~AND (p = 0
@@ -783,3 +783,6 @@ sql: Oracle: a day over October 1582 not skipped (test_sql)~test TESTS=sql~~src/
 sql: Oracle: the offset's day in the Gregorian calendar (test_sql)~test TESTS=sql~~src/sql/ora.c~y < 1583 ? y~y < 0 && 0 ? y
 sql: Oracle: a compile error's place after its last line (test_sql)~test TESTS=sql~~src/sql/ora.c~size_t l = e ? (size_t)(e - s) : n;~size_t l = e && at < 0 ? (size_t)(e - s) : n;
 sql: Oracle: a mark's byte in a message kept (test_sql)~test TESTS=sql~~src/sql/ora.c~j < n && s[j] < 0xF8; j++~j < n; j++
+sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~(void)dots;
+sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA"~? "USER" : "CURRENT SCHEMA"
+sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)~test TESTS=sql~~src/sql/ora.c~y - 2000 - (y & 3)~y - 2000

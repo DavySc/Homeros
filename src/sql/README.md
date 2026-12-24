@@ -214,8 +214,10 @@ ROWS ONLY`, gd and s's CREATE a table too, EXECUTE writes a block (a
 function: a SELECT from dual) that names its parameters, an OUT one left as
 a place to fill (a function with one is a block too), and INSERT and UPDATE
 leave out virtual and identity columns, so a table of only those has
-neither. A name is the schema's own object first, a materialized view
-before its table. PL/SQL itself reads `"A"."F"` in an object A of the
+neither. A name of one or two parts is the schema's own
+table, view, routine, package, sequence or type first, a materialized view
+before its table (its text takes the server up to 30 s the first time,
+**measured**, 0.6 s after). PL/SQL itself reads `"A"."F"` in an object A of the
 login's schema before the schema A, so EXECUTE's text needs that object
 gone (ORA-00904: **measured**). Dates show as
 `YYYY-MM-DD HH:MM:SS`, a NUMBER with all its digits (an exponent past 40),

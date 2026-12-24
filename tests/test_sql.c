@@ -534,8 +534,8 @@ static int oracle_db(const char *argv0)
 	CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at time zone '-05:00' b, timestamp '2026-07-01 12:00:00 Europe/Amsterdam' c from dual",
 		"A\tB\tC\n0001-01-01 00:00:00.000000000 +14:00\t-0001-12-31 23:00:00.000000000 -05:00\t2026-07-01 10:00:00.000000000 +00:00\n"));
 	/* an offset over a day's end, in Oracle's own calendar: 10 days left out in 1582, a leap day in 1500 and in -4 */
-	CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, timestamp '1500-02-29 23:00:00 -02:00' c, to_timestamp_tz('-0004-03-01 01 +02', 'SYYYY-MM-DD HH24 TZH') d from dual",
-		"A\tB\tC\tD\n1582-10-15 01:00:00.000000000 +02:00\t1582-10-04 23:00:00.000000000 -02:00\t1500-02-29 23:00:00.000000000 -02:00\t-0004-03-01 01:00:00.000000000 +02:00\n"));
+	CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, timestamp '1500-02-29 23:00:00 -02:00' c, to_timestamp_tz('-0004-03-01 01 +02', 'SYYYY-MM-DD HH24 TZH') d, timestamp '1501-03-01 01:00:00 +02:00' e from dual",
+		"A\tB\tC\tD\tE\n1582-10-15 01:00:00.000000000 +02:00\t1582-10-04 23:00:00.000000000 -02:00\t1500-02-29 23:00:00.000000000 -02:00\t-0004-03-01 01:00:00.000000000 +02:00\t1501-03-01 01:00:00.000000000 +02:00\n"));
 	/* a statement around the short form's 252 bytes, and past one packet;
 	   each cursor closed by the next call */
 	static char big[80000];

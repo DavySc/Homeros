@@ -193,7 +193,7 @@ static int changed(const Win *w)
 static int gather(const char *until, int all, char *t, size_t cap)
 {
 	int n = 0, done = 0;
-	for (int i = 0; i < 3000 && !done; i++) {
+	for (int i = 0; i < 12000 && !done; i++) {   /* 30 s for a materialized view's text the first time on a server (measured) */
 		loop_once(10), *t = 0, n = 0, done = all;
 		for (Win *w = e.wins; w; w = w->next) {
 			if (!changed(w)) continue;
