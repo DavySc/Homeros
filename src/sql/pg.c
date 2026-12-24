@@ -11,8 +11,8 @@
 #include <openssl/sha.h>
 #include "match.h"
 
-static int put32(Str *b, uint32_t v) { char s[4] = {(char)(v >> 24), (char)(v >> 16), (char)(v >> 8), (char)v}; return str_add(b, s, 4); }
-static uint32_t be(const char *s, int n) { uint32_t v = 0; while (n--) v = v << 8 | (unsigned char)*s++; return v; }
+static int put32(Str *b, uint32_t v) { return net_put(b, v, 4); }
+static uint32_t be(const char *s, int n) { return (uint32_t)net_be((const unsigned char *)s, n); }
 
 /* a message: type (0 for none), length, body, sealed as one TLS record,
    sent as far as the socket takes it (net_send) */
