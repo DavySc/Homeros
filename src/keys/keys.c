@@ -153,6 +153,9 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " u", "+toggle" }, { " uk", "Toggle kitten on save" }, { " up", "Toggle pretty entities" },
 	{ " x", "+diagnostics" }, { " xx", "Diagnostics (Trouble)" },
 	{ "-", "Open parent directory (oil)" },
+	/* lean.nvim's <LocalLeader> maps (\), buffer-local to .lean */
+	{ "\\\\", "Show abbreviations for symbol under cursor" }, { "\\i", "Toggle the infoview" },
+	{ "\\r", "Restart Lean in this file" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
@@ -172,7 +175,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -602,6 +605,12 @@ static int map(Editor *e, int k)
 		if (*maps[i].desc == '+') continue;
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
+		if (*m == '\\') {
+			if (m[1] == 'i') lsp_goals_toggle(e);
+			else if (m[1] == 'r') lsp_restart(e->buf->lsp);
+			else snip_lookup(e);
+			return 1;
+		}
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
@@ -866,17 +875,17 @@ static void ex(void)
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
-	   :Debug {command line}, :Watch [expression] and :Break if [expression]
+	   :Debug {command line}, :Watch [expression], :Memory [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
 	   (tools.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
-	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), brk = k == 5 && !strncmp(p, "Break", 5),
-	    cmk = k == 5 && !strncmp(p, "CMake", 5),
+	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), memo = k == 6 && !strncmp(p, "Memory", 6), brk = k == 5 && !strncmp(p, "Break", 5),
+	    cmk = k == 5 && !strncmp(p, "CMake", 5), dsm = k == 11 && !strncmp(p, "Disassembly", 11),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || brk || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '	'))) {
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -890,7 +899,10 @@ static void ex(void)
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);
+		else if (memo) debug_memory(E, a);
 		else if (brk) debug_break(E, a);
+		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);
+		else if (dsm) debug_disassembly(E);
 		else if (cmk) tools_cmake(E, 0, a);
 		else debug_start(E, a);
 		return;
