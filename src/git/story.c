@@ -503,7 +503,7 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 {
 	const char *s = of(v, i);
 	int scr = k == KEY_ENTER ? opens(p, s) : -1;
-	return scr >= 0 && !page_open(e, p->repo, scr, last_number(s));
+	return scr >= 0 && !page_open(e, p->repo, scr, last_number(s), 0);
 }
 
 static const char *hint(Page *p, const View *v, int i)
