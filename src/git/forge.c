@@ -178,11 +178,12 @@ void put_ago(Page *p, Rich *o, int face, long at)
 
 /* --- questions ---------------------------------------------------------------- */
 
-/* s inside the quotes of curl's config (curl(1), --config) */
+/* s inside the quotes of curl's config (curl(1), --config).  A line's end
+   from a site's answer would start an option of its choosing ("output") */
 int page_quoted(Str *o, const char *s)
 {
 	int r = 0;
-	for (; *s && !r; s++) r = ((*s == '"' || *s == '\\') && str_add(o, "\\", 1)) || str_add(o, s, 1);
+	for (; *s && !r; s++) r = (strchr("\"\\\n", *s) && str_add(o, "\\", 1)) || str_add(o, *s == '\n' ? "n" : s, 1);
 	return r;
 }
 

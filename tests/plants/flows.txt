@@ -44,3 +44,4 @@ flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_p
 flows: a pull request's commits are not fetched~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~|| git fetch -q~|| true git fetch -q
 flows: q on a pull request leaves the inbox's second window closed~flows FLOWS=tests/flow_pr.txt~~src/git/page.c~a->page) beside(e, a);¶	git_moved(e);~a->page) (void)beside;¶	git_moved(e);
 flows: Enter on a pull request's diff line stays where it is~flows FLOWS=tests/flow_pr.txt~~src/git/keys.c~	if (focus(e, &f)) visit(e, &f);¶}¶¶~	if (focus(e, &f) && 0) visit(e, &f);¶}¶¶
+flows: the second window no longer follows the cursor in the inbox~flows FLOWS=tests/flow_inbox.txt~~src/main.c~git_moved(&e);~(void)0;
