@@ -48,3 +48,5 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# the sites' login and their requests: one place holds a secret (Davy: nothing may leak)
+forge-login | git credential fill|write-out = | src/git/page.c

@@ -27,7 +27,7 @@ typedef struct {
 	size_t left, right;        /* its line */
 	size_t body, url;
 } Item;
-typedef struct { Rich r; Item *it; int n, cap; char me[128]; } In;
+typedef struct { Rich r; Item *it; int n, cap; } In;
 
 /* --- making items --------------------------------------------------------------- */
 
@@ -60,9 +60,6 @@ static void number(Rich *o, char sign, long long id)
 }
 
 static void heading(Rich *o, const char *s) { putz(o, FACE_NONE, "\n"); putz(o, FACE_MARKUP_HEADING, s); putz(o, FACE_NONE, "\n"); }
-
-/* the builds of a pull request or a branch, worst first */
-static int worse(int a, int b) { static const int rank[] = { 0, 1, 3, 2, 4 }; return rank[a] > rank[b] ? a : b; }
 
 static int build_face(int mark) { return mark == M_BAD ? FACE_DIFF_MINUS : mark == M_RUN ? FACE_MARKUP_HEADING_3 : FACE_COMMENT; }
 
@@ -195,18 +192,7 @@ static void gh_ask(Page *p)
 	str_free(&b); str_free(&branch);
 }
 
-/* a check's state; GitHub: status CheckStatusState and CheckConclusionState,
-   StatusState */
-static int gh_state(const char *s)
-{
-	static const struct { const char *s; int m; } t[] = { { "SUCCESS", M_OK }, { "NEUTRAL", M_OK }, { "SKIPPED", M_OK },
-		{ "FAILURE", M_BAD }, { "ERROR", M_BAD }, { "TIMED_OUT", M_BAD }, { "CANCELLED", M_BAD }, { "ACTION_REQUIRED", M_BAD },
-		{ "STARTUP_FAILURE", M_BAD } };
-	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(s, t[i].s)) return t[i].m;
-	return *s ? M_RUN : M_NONE;
-}
-
-static int gh_build(Page *p, const Doc *d, int commit) { return gh_state(page_str(p, d, doc_at(d, commit, "statusCheckRollup.state"))); }
+static int gh_build(Page *p, const Doc *d, int commit) { return gh_mark(page_str(p, d, doc_at(d, commit, "statusCheckRollup.state"))); }
 
 /* the checks that are not done or failed, else how many passed */
 static void gh_checks(Page *p, Rich *o, const Doc *d, int commit)
@@ -215,7 +201,7 @@ static void gh_checks(Page *p, Rich *o, const Doc *d, int commit)
 	for (int c; (c = json_at(d->t, a, k)) >= 0; k++) {
 		int status = doc_at(d, c, "status"), run = status >= 0;
 		int m = run && strcmp(page_str(p, d, status), "COMPLETED") ? M_RUN
-			: gh_state(page_str(p, d, doc_at(d, c, run ? "conclusion" : "state")));
+			: gh_mark(page_str(p, d, doc_at(d, c, run ? "conclusion" : "state")));
 		if (m == M_OK) ok++;
 		else condition(o, m, page_str(p, d, doc_at(d, c, run ? "name" : "context")));
 	}
@@ -235,7 +221,7 @@ static void gh_branch(Page *p, const Doc *d, int ref)
 	int m = c < 0 ? M_NONE : gh_build(p, d, c), k = 0, r;
 	long long run = -1;
 	for (; (r = json_at(d->t, doc_at(d, c, "statusCheckRollup.contexts.nodes"), k)) >= 0; k++) {
-		int bad = gh_state(page_str(p, d, doc_at(d, r, "conclusion"))) == M_BAD;
+		int bad = gh_mark(page_str(p, d, doc_at(d, r, "conclusion"))) == M_BAD;
 		if (run < 0 || bad) run = page_id(p, d, doc_at(d, r, "checkSuite.workflowRun.databaseId"));
 		if (bad) break;
 	}
@@ -251,9 +237,8 @@ static void gh_branch(Page *p, const Doc *d, int ref)
 /* the last comment of c's, if another person wrote it: its text's token */
 static int gh_other(Page *p, const Doc *d, int c)
 {
-	In *in = p->data;
 	int m = doc_at(d, c, "comments.nodes.0");
-	if (m < 0 || !strcmp(page_str(p, d, doc_at(d, m, "author.login")), in->me)
+	if (m < 0 || !strcmp(page_str(p, d, doc_at(d, m, "author.login")), p->me)
 	    || strcmp(page_str(p, d, doc_at(d, m, "author.__typename")), "User")) return -1;
 	return m;
 }
@@ -301,7 +286,7 @@ static void github(Page *p, const Doc *d)
 {
 	In *in = p->data;
 	int n, a = doc_at(d, 0, "data.asked.nodes"), b = doc_at(d, 0, "data.mine.nodes"), c = doc_at(d, 0, "data.todo.nodes");
-	snprintf(in->me, sizeof in->me, "%s", page_str(p, d, doc_at(d, 0, "data.viewer.login")));
+	snprintf(p->me, sizeof p->me, "%s", page_str(p, d, doc_at(d, 0, "data.viewer.login")));
 	for (int k = 0; (n = json_at(d->t, a, k)) >= 0; k++) gh_pr(p, d, n, 1);
 	for (int k = 0; (n = json_at(d->t, b, k)) >= 0; k++) gh_pr(p, d, n, 0);
 	for (int k = 0; (n = json_at(d->t, c, k)) >= 0; k++) {
@@ -331,41 +316,17 @@ static void github(Page *p, const Doc *d)
 
 #define API "https://dev.azure.com/%s/%s/_apis/"
 
-static int me_in(Page *p, const Doc *d, int who)
-{
-	In *in = p->data;
-	return *in->me && !strcmp(page_str(p, d, doc_at(d, who, "id")), in->me);
-}
-
 /* you as a reviewer who has yet to answer */
 static int az_asked(Page *p, const Doc *d, int pr)
 {
 	int a = doc_at(d, pr, "reviewers"), r;
 	for (int k = 0; (r = json_at(d->t, a, k)) >= 0; k++)
-		if (me_in(p, d, r)) return !json_int(d->s.s, d->t, doc_at(d, r, "vote")) && !json_true(d->s.s, d->t, doc_at(d, r, "hasDeclined"));
+		if (az_me(p, d, r)) return !json_int(d->s.s, d->t, doc_at(d, r, "vote")) && !json_true(d->s.s, d->t, doc_at(d, r, "hasDeclined"));
 	return 0;
 }
 
-static int field(const Doc *d, int item, const char *name) { return json_get(d->s.s, d->t, doc_at(d, item, "fields"), name); }
-
-/* G_WORK or G_NEXT, by what the project's own types say their states mean; -1 done */
-static int az_group(Page *p, const Doc *d, int item)
-{
-	const Doc *y = page_doc(p, Q_TYPES, 0);
-	char type[128], state[128];
-	int a = y ? doc_at(y, 0, "value") : -1, t, s;
-	snprintf(type, sizeof type, "%s", page_str(p, d, field(d, item, "System.WorkItemType")));
-	snprintf(state, sizeof state, "%s", page_str(p, d, field(d, item, "System.State")));
-	for (int k = 0; y && (t = json_at(y->t, a, k)) >= 0; k++) {
-		if (strcmp(page_str(p, y, doc_at(y, t, "name")), type)) continue;
-		for (int i = 0; (s = json_at(y->t, doc_at(y, t, "states"), i)) >= 0; i++) {
-			if (strcmp(page_str(p, y, doc_at(y, s, "name")), state)) continue;
-			const char *c = page_str(p, y, doc_at(y, s, "category"));
-			return !strcmp(c, "Proposed") ? G_NEXT : !strcmp(c, "Completed") || !strcmp(c, "Removed") ? -1 : G_WORK;
-		}
-	}
-	return G_WORK;
-}
+/* the group of a work item whose state means mark; -1 done */
+static int az_group(int mark) { return mark == M_WAIT ? G_NEXT : mark == M_RUN ? G_WORK : -1; }
 
 static void az_ask(Page *p, int round)
 {
@@ -380,14 +341,13 @@ static void az_ask(Page *p, int round)
 		page_ask(p, Q_MINE, 0, "{\"query\":\"SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.AssignedTo] = @Me"
 		         " ORDER BY [System.ChangedDate] DESC\"}", API "wit/wiql?$top=200&api-version=7.1", s->org, s->proj);
 	} else if (round == 1) {
-		In *in = p->data;
-		if ((d = page_doc(p, Q_ME, 0))) snprintf(in->me, sizeof in->me, "%s", page_str(p, d, doc_at(d, 0, "authenticatedUser.id")));
+		if ((d = page_doc(p, Q_ME, 0))) snprintf(p->me, sizeof p->me, "%s", page_str(p, d, doc_at(d, 0, "authenticatedUser.id")));
 		if ((d = page_doc(p, Q_REPO, 0)))
 			page_ask(p, Q_BUILDS, 0, NULL, API "build/builds?repositoryType=TfsGit&repositoryId=%s&queryOrder=queueTimeDescending&$top=100&api-version=7.1",
 			         s->org, s->proj, page_str(p, d, doc_at(d, 0, "id")));
 		d = page_doc(p, Q_PRS, 0);
 		for (k = 0; d && (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++)
-			if (me_in(p, d, doc_at(d, n, "createdBy"))) {
+			if (az_me(p, d, doc_at(d, n, "createdBy"))) {
 				long long id = page_id(p, d, doc_at(d, n, "pullRequestId"));
 				page_ask(p, Q_THREADS, id, NULL, API "git/repositories/%s/pullRequests/%lld/threads?api-version=7.1", s->org, s->proj, s->repo, id);
 			}
@@ -401,16 +361,10 @@ static void az_ask(Page *p, int round)
 		str_free(&b);
 	} else if (round == 2 && (d = page_doc(p, Q_ITEMS, 0)))
 		for (k = 0; (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++)
-			if (json_int(d->s.s, d->t, field(d, n, "System.CommentCount")) > 0 && az_group(p, d, n) >= 0) {
+			if (json_int(d->s.s, d->t, az_field(d, n, "System.CommentCount")) > 0 && az_group(az_state(p, page_doc(p, Q_TYPES, 0), d, n)) >= 0) {
 				long long id = page_id(p, d, doc_at(d, n, "id"));
 				page_ask(p, Q_TALK, id, NULL, API "wit/workItems/%lld/comments?$top=1&order=desc&api-version=7.1-preview.4", s->org, s->proj, id);
 			}
-}
-
-static int az_mark(Page *p, const Doc *d, int b)
-{
-	if (strcmp(page_str(p, d, doc_at(d, b, "status")), "completed")) return M_RUN;
-	return !strcmp(page_str(p, d, doc_at(d, b, "result")), "succeeded") ? M_OK : M_BAD;
 }
 
 /* the newest build of each pipeline on a branch (a full ref), into o when
@@ -424,7 +378,7 @@ static int az_builds(Page *p, Rich *o, const char *ref, long long *id, long *at)
 	for (int k = 0; d && ns < 16 && (b = json_at(d->t, a, k)) >= 0; k++) {
 		if (strcmp(page_str(p, d, doc_at(d, b, "sourceBranch")), ref)) continue;
 		long def = json_int(d->s.s, d->t, doc_at(d, b, "definition.id"));
-		int i = 0, x = az_mark(p, d, b);
+		int i = 0, x = az_build(p, d, b);
 		while (i < ns && seen[i] != def) i++;
 		if (i < ns) continue;
 		if (!ns) {
@@ -432,7 +386,7 @@ static int az_builds(Page *p, Rich *o, const char *ref, long long *id, long *at)
 			if (at) *at = page_time(p, d, doc_at(d, b, "queueTime"));
 		}
 		seen[ns++] = def;
-		m = worse(x, m);
+		m = page_worse(x, m);
 		if (o) condition(o, x, page_str(p, d, doc_at(d, b, "definition.name")));
 	}
 	return m;
@@ -462,7 +416,7 @@ static void az_pr(Page *p, const Doc *d, int n)
 	static const char *const f[] = { "title", "createdBy.displayName", "creationDate", "sourceRefName", "targetRefName", "description" };
 	In *in = p->data;
 	long long id = page_id(p, d, doc_at(d, n, "pullRequestId"));
-	int mine = me_in(p, d, doc_at(d, n, "createdBy")), open = 0, t, r;
+	int mine = az_me(p, d, doc_at(d, n, "createdBy")), open = 0, t, r;
 	if (id < 0 || (!mine && !az_asked(p, d, n))) return;
 	char ref[64], u[1100], key[32];
 	snprintf(ref, sizeof ref, "refs/pull/%lld/merge", id);
@@ -477,7 +431,7 @@ static void az_pr(Page *p, const Doc *d, int n)
 		if (last < 0) continue;
 		open++;
 		snprintf(key, sizeof key, "t%ld", json_int(h->s.s, h->t, doc_at(h, t, "id")));
-		if (!me_in(p, h, doc_at(h, last, "author")))
+		if (!az_me(p, h, doc_at(h, last, "author")))
 			question(p, h, doc_at(h, last, "author.displayName"), doc_at(h, last, "content"), h, doc_at(h, t, "threadContext.filePath"), id, S_PR, key, u);
 	}
 	if (pr(p, d, n, id, !mine, az_builds(p, NULL, ref, NULL, NULL), f, u)) return;
@@ -497,18 +451,18 @@ static void az_item(Page *p, const Doc *d, int n)
 {
 	In *in = p->data;
 	long long id = page_id(p, d, doc_at(d, n, "id"));
-	int g = az_group(p, d, n), title = field(d, n, "System.Title"), c;
+	int g = az_group(az_state(p, page_doc(p, Q_TYPES, 0), d, n)), title = az_field(d, n, "System.Title"), c;
 	if (id < 0 || g < 0) return;
 	char u[900], num[96], type[128];
 	snprintf(u, sizeof u, "https://dev.azure.com/%s/%s/_workitems/edit/%lld", p->site.org, p->site.proj, id);
-	snprintf(type, sizeof type, "%s", page_str(p, d, field(d, n, "System.WorkItemType")));
+	snprintf(type, sizeof type, "%s", page_str(p, d, az_field(d, n, "System.WorkItemType")));
 	const Doc *h = page_doc(p, Q_TALK, id);
-	if (h && (c = doc_at(h, 0, "comments.0")) >= 0 && !me_in(p, h, doc_at(h, c, "createdBy")))
+	if (h && (c = doc_at(h, 0, "comments.0")) >= 0 && !az_me(p, h, doc_at(h, c, "createdBy")))
 		question(p, h, doc_at(h, c, "createdBy.displayName"), doc_at(h, c, "text"), d, title, id, S_STORY, "c", u);
 	Item *x = item(p, g, S_STORY, id, "");
 	if (!x) return;
 	Rich *o = &in->r;
-	x->up = page_id(p, d, field(d, n, "System.Parent"));
+	x->up = page_id(p, d, az_field(d, n, "System.Parent"));
 	x->left = next(in);
 	put_mark(o, g == G_NEXT ? M_WAIT : M_RUN);
 	putz(o, FACE_NONE, page_str(p, d, title));
@@ -519,10 +473,10 @@ static void az_item(Page *p, const Doc *d, int n)
 	open_body(p, x, d, title);
 	snprintf(num, sizeof num, " #%lld, ", id);
 	putz(o, FACE_COMMENT, type); putz(o, FACE_COMMENT, num);
-	putz(o, FACE_COMMENT, page_str(p, d, field(d, n, "System.State"))); putz(o, FACE_NONE, "\n\n");
-	putz(o, FACE_NONE, page_html(p, d, field(d, n, "System.Description")));
+	putz(o, FACE_COMMENT, page_str(p, d, az_field(d, n, "System.State"))); putz(o, FACE_NONE, "\n\n");
+	putz(o, FACE_NONE, page_html(p, d, az_field(d, n, "System.Description")));
 	putz(o, FACE_NONE, "\n");
-	c = field(d, n, "Microsoft.VSTS.Common.AcceptanceCriteria");
+	c = az_field(d, n, "Microsoft.VSTS.Common.AcceptanceCriteria");
 	if (!*page_html(p, d, c)) return;
 	heading(o, "Acceptance criteria");
 	putz(o, FACE_NONE, page_html(p, d, c));
@@ -656,7 +610,7 @@ static void url(Page *p, const View *v, int i, Str *o)
 	if (str_addz(o, x ? in->r.t.s + x->url : p->site.web)) p->r.bad = 1;
 }
 
-static int key(Editor *e, Page *p, const View *v, int i, int k)
+static int key(Editor *e, Page *p, View *v, int i, int k)
 {
 	const Item *x = k == KEY_ENTER ? of(p, v, i) : NULL;
 	return x && forge_screens[x->scr] && !page_open(e, p->repo, x->scr, x->id, 0);

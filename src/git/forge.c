@@ -96,6 +96,17 @@ void put_mark(Rich *o, int mark)
 	putz(o, FACE_NONE, " ");
 }
 
+/* a check's state; GitHub: status CheckStatusState and CheckConclusionState,
+   StatusState */
+int gh_mark(const char *s)
+{
+	static const struct { const char *s; int m; } t[] = { { "SUCCESS", M_OK }, { "NEUTRAL", M_OK }, { "SKIPPED", M_OK },
+		{ "FAILURE", M_BAD }, { "ERROR", M_BAD }, { "TIMED_OUT", M_BAD }, { "CANCELLED", M_BAD }, { "ACTION_REQUIRED", M_BAD },
+		{ "STARTUP_FAILURE", M_BAD } };
+	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(s, t[i].s)) return t[i].m;
+	return *s ? M_RUN : M_NONE;
+}
+
 void page_line(Page *p, View *v)
 {
 	if (sec_linef(v, p->r.t.s ? p->r.t.s : "", p->r.f.s, p->r.t.n)) p->r.bad = 1;
@@ -162,11 +173,12 @@ void put_ago(Page *p, Rich *o, int face, long at)
 
 /* --- questions ---------------------------------------------------------------- */
 
-/* s inside the quotes of curl's config (curl(1), --config) */
+/* s inside the quotes of curl's config (curl(1), --config).  A line's end
+   from a site's answer would start an option of its choosing ("output") */
 int page_quoted(Str *o, const char *s)
 {
 	int r = 0;
-	for (; *s && !r; s++) r = ((*s == '"' || *s == '\\') && str_add(o, "\\", 1)) || str_add(o, s, 1);
+	for (; *s && !r; s++) r = (strchr("\"\\\n", *s) && str_add(o, "\\", 1)) || str_add(o, *s == '\n' ? "n" : s, 1);
 	return r;
 }
 
@@ -236,12 +248,7 @@ void page_git(Page *p, int kind, long long id, const char *script, ...)
 
 /* Azure DevOps sends someone not signed in to a page (302, or that page
    as 203), no error */
-#define DENIED(code) ((code) == 401 || (code) == 302 || (code) == 203)
-int page_denied(const Page *p)
-{
-	for (int i = 0; i < p->ndoc; i++) if (DENIED(p->doc[i].code)) return 1;
-	return 0;
-}
+int page_no_login(int code) { return code == 401 || code == 302 || code == 203; }
 
 static void run_free(Ask *a) { str_free(&a->cfg); str_free(&a->out); str_free(&a->err); }
 
@@ -372,6 +379,36 @@ long page_time(Page *p, const Doc *d, int i)
 	return ((date_days(y, m, day) * 24 + h) * 60 + mi) * 60 + s;
 }
 
+/* --- what the two sites call their states ------------------------------------------ */
+
+int page_worse(int a, int b) { static const int rank[] = { 0, 1, 3, 2, 4 }; return rank[a] > rank[b] ? a : b; }
+
+int az_build(Page *p, const Doc *d, int b)
+{
+	if (strcmp(page_str(p, d, doc_at(d, b, "status")), "completed")) return M_RUN;
+	return !strcmp(page_str(p, d, doc_at(d, b, "result")), "succeeded") ? M_OK : M_BAD;
+}
+
+int az_me(Page *p, const Doc *d, int who) { return *p->me && !strcmp(page_str(p, d, doc_at(d, who, "id")), p->me); }
+int az_field(const Doc *d, int item, const char *name) { return json_get(d->s.s, d->t, doc_at(d, item, "fields"), name); }
+
+int az_state(Page *p, const Doc *y, const Doc *d, int item)
+{
+	char type[128], state[128];
+	int t, s;
+	snprintf(type, sizeof type, "%s", page_str(p, d, az_field(d, item, "System.WorkItemType")));
+	snprintf(state, sizeof state, "%s", page_str(p, d, az_field(d, item, "System.State")));
+	for (int k = 0; y && (t = json_at(y->t, doc_at(y, 0, "value"), k)) >= 0; k++) {
+		if (strcmp(page_str(p, y, doc_at(y, t, "name")), type)) continue;
+		for (int i = 0; (s = json_at(y->t, doc_at(y, t, "states"), i)) >= 0; i++) {
+			if (strcmp(page_str(p, y, doc_at(y, s, "name")), state)) continue;
+			const char *c = page_str(p, y, doc_at(y, s, "category"));
+			return !strcmp(c, "Proposed") ? M_WAIT : !strcmp(c, "Completed") ? M_OK : !strcmp(c, "Removed") ? M_NONE : M_RUN;
+		}
+	}
+	return M_RUN;
+}
+
 /* An answer that is none, in the site's words where it gave some: GitHub's
    and Azure DevOps' "message", GraphQL's errors */
 void page_failed(Page *p, View *v, const char *(*what)(int kind))
@@ -382,7 +419,7 @@ void page_failed(Page *p, View *v, const char *(*what)(int kind))
 		if (good(d) && e < 0) continue;
 		if (e < 0 && d->nt) e = doc_at(d, 0, "message");
 		char c[96];
-		if (DENIED(d->code))
+		if (page_no_login(d->code))
 			snprintf(c, sizeof c, "%s does not accept Git's login for this (%d)", p->site.az ? "Azure DevOps" : "GitHub", d->code);
 		else if (d->code) snprintf(c, sizeof c, "%s answered %d", p->site.az ? "Azure DevOps" : "GitHub", d->code);
 		else snprintf(c, sizeof c, "%s", d->s.n ? d->s.s : "no answer");

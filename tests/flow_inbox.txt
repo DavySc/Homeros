@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F4.15
+# requirements (design/FEATURES.md): F4.19
 # GitHub and Azure DevOps without a browser (Davy, 2026-12-24): the inbox of
 # the repository's site, sorted by who has to act, the item under the cursor
 # in a second window, the login Git's own.  tests/forgehost.py stands in for

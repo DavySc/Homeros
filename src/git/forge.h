@@ -49,14 +49,15 @@ typedef struct Screen {
 	   page_git; asking nothing ends the reading and the page is shown.  The
 	   answers so far are in p->doc. */
 	void (*ask)(struct Page *p, int round);
-	/* the page's lines, w columns wide, in v's open root section */
+	/* the page's lines, w columns wide, in v's open root section; called
+	   again for another width and by page_redraw */
 	void (*view)(struct Page *p, View *v, int w);
 	/* the second window's lines for v's section i; NULL: no preview */
 	void (*preview)(struct Page *p, const View *v, int i, View *out, int w);
 	/* the page in the browser of section i, into o */
 	void (*url)(struct Page *p, const View *v, int i, Str *o);
 	/* a key page.c does not take itself (Enter included): 1 taken */
-	int  (*key)(struct Editor *e, struct Page *p, const View *v, int i, int k);
+	int  (*key)(struct Editor *e, struct Page *p, View *v, int i, int k);
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
 	void (*free)(struct Page *p);                                /* data */
 } Screen;
@@ -71,6 +72,7 @@ typedef struct Page {
 	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
+	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */
 	Doc *doc; int ndoc;
 	Rich r;                    /* the line being made */
 	Str tmp;                   /* page_str's */
@@ -80,6 +82,7 @@ typedef struct Page {
 	Ask run[NRUN], send;
 	void (*then)(struct Editor *e, struct Page *p, const Doc *d);
 	int again;                 /* read again once the answer to send is in */
+	int renew;                 /* of send: 1 Git is asked for a new login, 2 sent again with it */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
 	int fresh;                 /* the login was asked for this reading */
@@ -99,7 +102,7 @@ void page_git(Page *p, int kind, long long id, const char *script, ...) __attrib
 int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's config; 0 ok */
 /* one request as curl's config; method NULL: GET, or POST with a body */
 int  page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap);
-int  page_denied(const Page *p);           /* the site did not take the login for an answer */
+int  page_no_login(int code);              /* a status that says the site did not take the login */
 /* a run's output (each answer, then "\x1e", its status in three digits and "\n") into docs */
 int  page_answers(Page *p, const Ask *a);
 Doc *page_doc(const Page *p, int kind, long long id);   /* the answer if it came with status 2xx as JSON, else NULL */
@@ -127,9 +130,19 @@ void page_free(Page *p);
 /* the marks: a build or a condition passed, running, waiting, failed */
 enum { M_NONE, M_OK, M_RUN, M_WAIT, M_BAD };
 void put_mark(Rich *o, int mark);   /* the mark and a blank */
+int  gh_mark(const char *state);    /* of GitHub's check, conclusion or status; "" none */
+int  page_worse(int a, int b);      /* the mark of two builds together */
+int  az_build(Page *p, const Doc *d, int b);   /* the mark of Azure DevOps' build b */
+int  az_me(Page *p, const Doc *d, int who);   /* the person who is you */
+int  az_field(const Doc *d, int item, const char *name);   /* a field ("System.Title") of a work item */
+/* What a work item's state means to its project, by the answer types to
+   wit/workitemtypes (NULL: M_RUN): M_WAIT not started, M_RUN, M_OK done,
+   M_NONE removed */
+int  az_state(Page *p, const Doc *types, const Doc *d, int item);
 
 /* page.c: the screen s of item id (and its part sub, or 0) in the current window */
 struct Repo;
+struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page in the current window, NULL when it is another */
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
 /* git diff a b in the diff buffer (keys.c); names the site gave are never options */
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
@@ -141,5 +154,13 @@ void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
    and none while the page is being read: -1, msg set. */
 int  page_send(struct Editor *e, Page *p, void (*then)(struct Editor *e, Page *p, const Doc *d), const char *method, const char *type,
                const char *body, const char *fmt, ...) __attribute__((format(printf, 7, 8)));
+/* A text to write, in a window below: ZZ gives it to then, ZQ drops it, both
+   coming back to p's window.  It is a file of the repository's .git named
+   after name ("comment-405"), so a text that was not finished or not sent is
+   there again the next time; start is what a new one holds.  then's screen
+   takes it away with page_draft_done once the site has it.  0; -1: msg set. */
+int  page_write(struct Editor *e, Page *p, const char *name, const char *start, void (*then)(struct Editor *e, Page *p, const char *text));
+void page_draft_done(Page *p, const char *name);
+void page_redraw(struct Editor *e, Page *p);       /* view again, nothing asked: the screen's own data changed */
 void page_again(struct Editor *e, Page *p);        /* g r: read the page again */
 #endif
