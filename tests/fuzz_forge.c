@@ -43,12 +43,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	int w = 10 + data[1] % 120;
 	Page *p = calloc(1, sizeof *p);
 	CHECK(p);
-	*p = (Page){ .s = s, .id = 405, .now = 1800000000, .branch = "main" };
+	*p = (Page){ .s = s, .id = 405, .sub = 7, .now = 1800000000, .branch = "main" };
 	CHECK(!forge_site(data[0] & 128 ? "https://dev.azure.com/acme/web/_git/ledger" : "git@github.com:acme/ledger.git", &p->site));
 	in = data + 2; left = size - 2;
 	for (int round = 0, asked = 1; asked; round++) {
 		CHECK(round < 8);
-		for (int i = 0; i < NRUN; i++) p->run[i].n = 0, p->run[i].cfg.n = 0;
+		for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0;
 		s->ask(p, round);
 		asked = 0;
 		for (int i = 0; i < NRUN; i++) {
@@ -56,7 +56,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 			asked += a->n;
 			if (!a->n) continue;
 			/* each line of the config is one this side writes, whole */
-			for (char *l = a->cfg.s, *e; *l; l = e + 1) {
+			for (char *l = a->cfg.s, *e; *l && !a->git; l = e + 1) {
 				CHECK((e = strchr(l, '\n')) && e[-1] == '"');
 				CHECK(!strncmp(l, "url = \"https://", 15) || !strncmp(l, "header = \"", 10) || !strncmp(l, "data = \"", 8));
 			}

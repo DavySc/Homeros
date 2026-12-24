@@ -173,13 +173,59 @@ static void then(Editor *ed, Page *p, const Doc *d)
 /* answer n of our curl; its status */
 static void answer(int n, const char *text, int status) { sh("printf '%s\\036%d\\n' > a%d", text, status, n); }
 
+/* the inbox's buffer */
+static Aux *scr(void)
+{
+	Aux *a = git_repos ? git_repos->aux : NULL;
+	while (a && a->type != T_PAGE + S_INBOX) a = a->next;
+	return a;
+}
+
 static void idle(void)
 {
 	for (int i = 0; i < 1000; i++) {
 		CHECK(loop_once(10) == 0);
-		if (git_ha && git_ha->page && !git_ha->reading && git_ha->page->send.pid < 0 && !git_repos->busy) return;
+		const Aux *a = scr();
+		if (a && a->page && !a->reading && a->page->send.pid < 0 && !git_repos->busy) return;
 	}
 	CHECK(!"never read");
+}
+
+static char wrote[256];
+static void keep(Editor *ed, Page *p, const char *text) { CHECK(ed == &e && p == scr()->page); snprintf(wrote, sizeof wrote, "%s", text); }
+
+static void type(const char *keys) { while (*keys) CHECK(git_key(&e, *keys++)); }
+
+static int windows(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; return n; }
+
+/* a text below the page: ZZ gives it and keeps its file until the site has
+   it, ZQ drops it, a page gone meanwhile leaves it to be sent later */
+static void writing(void)
+{
+	Page *p = scr()->page;
+	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !page_write(&e, p, "comment-7", "Hello", keep));
+	CHECK(windows() == 3 && !page_here(&e, &inbox_screen) && page_writing() && page_write(&e, p, "x", "", keep) < 0);
+	type("ZZ");
+	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !strcmp(wrote, "Hello"));
+	Str d = kept("repo/.git/homeros-comment-7.md");
+	CHECK(!strcmp(d.s, "Hello\n") || !strcmp(d.s, "Hello"));
+	str_free(&d);
+	*wrote = 0;
+	CHECK(!page_write(&e, p, "comment-7", "Another", keep));   /* the one not sent is there again */
+	type("ZZ");
+	CHECK(!strcmp(wrote, "Hello"));
+	page_draft_done(p, "comment-7");
+	*wrote = 0;
+	CHECK(!page_write(&e, p, "comment-7", "Third", keep));
+	type("ZQ");
+	sh("! ls repo/.git/homeros-* 2> /dev/null");
+	CHECK(!*wrote && windows() == 2);
+	CHECK(!page_write(&e, p, "comment-7", "Fourth", keep));
+	p->id = 8;
+	type("ZZ");
+	p->id = 0;
+	CHECK(!*wrote && strstr(e.msg, "Not sent"));
+	page_draft_done(p, "comment-7");
 }
 
 static int count(const char *in, const char *what) { int n = 0; while ((in = strstr(in, what))) n++, in++; return n; }
@@ -202,25 +248,26 @@ static void on_loop(void)
 	snprintf(path, sizeof path, "%s/repo/f.txt", tmp);
 	CHECK(core_open(&e, path) == 0);
 	e.rows = 40; e.cols = 100;
-	git_headless = 1;
 	git_editor(&e);
 
 	sh("cp read a1");
 	CHECK(git_leader(&e, 'g', 'i') == 0);
 	idle();
-	CHECK(strstr(git_ha->v.text.s, "Faster month close"));
+	CHECK(strstr(scr()->v.text.s, "Faster month close"));
 	Str c = kept("c1"), a = kept("args");
 	CHECK(count(c.s, "header = \"Authorization: Bearer made-up-1\"\n") == 1 && !strcmp(a.s, "-K -\n"));
 	str_free(&c); str_free(&a);
 
+	writing();
+
 	/* a change goes with the kept login, and the page is read after it */
 	answer(2, "{\"ok\":\"yes\"}", 200);
 	sh("cp read a3");
-	Page *was = git_ha->page;
+	Page *was = scr()->page;
 	CHECK(!page_send(&e, was, then, "PATCH", "application/json-patch+json", "[\"a\"]", "https://api.github.com/x/%d", 5));
 	CHECK(page_send(&e, was, then, "PATCH", NULL, NULL, "https://api.github.com/x/6") < 0);   /* one at a time */
 	idle();
-	CHECK(nthen == 1 && code == 200 && !renewed && git_ha->page != was);
+	CHECK(nthen == 1 && code == 200 && !renewed && scr()->page != was);
 	c = kept("c2");
 	CHECK(strstr(c.s, "Bearer made-up-1") && strstr(c.s, "url = \"https://api.github.com/x/5\"\nrequest = \"PATCH\"\n"
 	      "header = \"Content-Type: application/json-patch+json\"\ndata = \"[\\\"a\\\"]\"\n"));
@@ -229,34 +276,42 @@ static void on_loop(void)
 	/* a login that ended: the change once more with a new one, then the
 	   site's word is final */
 	answer(4, "{}", 401); answer(5, "{}", 200); sh("cp read a6");
-	CHECK(!page_send(&e, git_ha->page, then, "POST", NULL, "{}", "https://api.github.com/x/7"));
+	CHECK(!page_send(&e, scr()->page, then, "POST", NULL, "{}", "https://api.github.com/x/7"));
 	idle();
 	CHECK(nthen == 2 && code == 200 && renewed == 2);
 	c = kept("c4"); a = kept("c5");
 	CHECK(strstr(c.s, "Bearer made-up-1") && strstr(a.s, "Bearer made-up-2") && strstr(a.s, "x/7") && strstr(a.s, "request = \"POST\""));
 	str_free(&c); str_free(&a);
 	answer(7, "{}", 401); answer(8, "{}", 401); sh("cp read a9");
-	CHECK(!page_send(&e, git_ha->page, then, "POST", NULL, "{}", "https://api.github.com/x/8"));
+	CHECK(!page_send(&e, scr()->page, then, "POST", NULL, "{}", "https://api.github.com/x/8"));
 	idle();
 	CHECK(nthen == 3 && code == 401);
 
 	/* the same on reading, once */
 	answer(10, "{}", 401); sh("cp read a11");
-	page_again(&e, git_ha->page);
+	page_again(&e, scr()->page);
 	idle();
-	CHECK(strstr(git_ha->v.text.s, "Faster month close"));
+	CHECK(strstr(scr()->v.text.s, "Faster month close"));
 	answer(12, "{\"message\":\"No\"}", 401); answer(13, "{\"message\":\"No\"}", 401);
-	page_again(&e, git_ha->page);
+	page_again(&e, scr()->page);
 	idle();
-	CHECK(strstr(git_ha->v.text.s, "The inbox was not read: No"));
+	CHECK(strstr(scr()->v.text.s, "The inbox was not read: No"));
+
+	/* q closes the second window and goes back to the file, whose screen
+	   opens again */
+	type("q");
+	CHECK(windows() == 1 && !strcmp(strrchr(e.buf->path, '/'), "/f.txt"));
+	sh("cp read a14");
+	CHECK(git_leader(&e, 'g', 'i') == 0 && windows() == 2);
+	idle();
 
 	/* closed while it reads and sends: the ends come to no page (ASan) */
-	answer(14, "{}", 200);
-	page_again(&e, git_ha->page);
-	page_gone(git_ha);
+	answer(15, "{}", 200);
+	page_again(&e, scr()->page);
+	page_gone(scr());
 	for (int i = 0; i < 20; i++) CHECK(loop_once(5) == 0);
 	c = kept("n");
-	CHECK(atoi(c.s) <= 14);
+	CHECK(atoi(c.s) <= 15);
 	str_free(&c);
 	/* the login is nowhere but in what our curl kept */
 	sh("! grep -rq made-up- args repo/f.txt $(ls -d repo/.git/* | grep -v config)");

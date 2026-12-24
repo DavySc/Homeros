@@ -1004,16 +1004,34 @@ static void log_open(Editor *e, Repo *r, const char *rev, const char *rev2, cons
 	aux_open(e, r, T_LOG, -1, &c);
 }
 
-/* git diff (magit-diff-unstaged, -staged, -working-tree), one file or all */
+/* c, git diff's subcommand and what it compares, in the diff buffer; one file or all */
+static void diff_run(Editor *e, Repo *r, int dt, const char *file, Cmd *c)
+{
+	cmd_add(c, "--stat"); cmd_add(c, "--no-prefix"); cmd_add(c, "--ita-visible-in-index");
+	cmd_add(c, "--no-ext-diff"); cmd_add(c, "--");
+	if (file) cmd_add(c, file);
+	aux_open(e, r, T_DIFF, dt, c);
+}
+
+/* git diff (magit-diff-unstaged, -staged, -working-tree) */
 static void diff_open(Editor *e, Repo *r, int dt, const char *file)
 {
 	Cmd c;
 	cmd_git(&c, 1);
 	git_diff(&c, dt);
-	cmd_add(&c, "--stat"); cmd_add(&c, "--no-prefix"); cmd_add(&c, "--ita-visible-in-index");
-	cmd_add(&c, "--no-ext-diff"); cmd_add(&c, "--");
-	if (file) cmd_add(&c, file);
-	aux_open(e, r, T_DIFF, dt, &c);
+	diff_run(e, r, dt, file, &c);
+}
+
+/* magit-diff-range.  T_DIFF: neither staged nor unstaged, so nothing of it can be staged */
+void page_diff(Editor *e, Repo *r, const char *a, const char *b)
+{
+	Cmd c;
+	Str s = { 0 };
+	if (*a == '-' || str_addf(&s, "%s..%s", a, b)) return;
+	cmd_git(&c, 1);
+	cmd_add(&c, "diff"); cmd_add(&c, "-p"); cmd_add(&c, s.s);
+	diff_run(e, r, T_DIFF, NULL, &c);
+	str_free(&s);
 }
 
 /* magit-show-commit (magit-revision-sections-hook) and magit-stash-show
@@ -1435,20 +1453,22 @@ int git_key(Editor *e, int k)
 {
 	git_editor(e);
 	if (P.kind) { prompt_key(e, k); return 1; }
+	Repo *w = NULL;                    /* whose message this buffer is */
 	for (Repo *r = git_repos; r; r = r->next) {
 		/* with-editor: a message buffer killed otherwise than by ZZ or ZQ cancels */
 		if (r->editing == 2 && r->msgnr && !git_buf(r->msgnr)) git_editor_done(r, 0);
-		if (git_on(r->msgnr) && r->editing == 2) {
-			/* with-editor-finish (ZZ) and -cancel (ZQ) */
-			if (pend == 'Z') {
-				pend = 0;
-				if (k == 'Z' || k == 'Q') git_editor_done(r, k == 'Z');
-				return 1;
-			}
-			if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
-			pend = 'Z';
+		if (git_on(r->msgnr) && r->editing == 2) w = r;
+	}
+	if (w || page_writing()) {
+		/* with-editor-finish (ZZ) and -cancel (ZQ) */
+		if (pend == 'Z') {
+			pend = 0;
+			if (k == 'Z' || k == 'Q') w ? git_editor_done(w, k == 'Z') : page_wrote(e, k == 'Z');
 			return 1;
 		}
+		if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
+		pend = 'Z';
+		return 1;
 	}
 	Foc f;
 	if (!focus(e, &f) || e->mode != MODE_NORMAL) return 0;
@@ -1702,7 +1722,7 @@ int git_leader(Editor *e, int prefix, int key)
 		return 0;
 	case 'd': diff_open(e, r, T_UNSTAGED, o && o->rel ? o->rel : NULL); return 0;
 	case 'b': branch_checkout(e, &f); return 0;
-	case 'i': return page_open(e, r, S_INBOX, 0);
+	case 'i': return page_open(e, r, S_INBOX, 0, 0);
 	}
 	core_msg(e, "No such git command");
 	return -1;
