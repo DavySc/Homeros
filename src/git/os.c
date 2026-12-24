@@ -99,6 +99,8 @@ void git_unwatch(Repo *r)
 	r->wt = NULL;
 }
 
+int git_random(unsigned v[2]) { return getentropy(v, 2 * sizeof *v); }
+
 int git_real(const char *path, char *out) { return realpath(path, out) ? 0 : -1; }
 
 /* rename-file across file systems: copy, then delete (mv does both, for a

@@ -28,7 +28,7 @@ story: a GitHub draft is shown as to be reviewed (test_forge)~test TESTS=forge~~
 story: the history has no end (test_forge)~test TESTS=forge~~src/git/story.c~n-- && k < 8; )~n--; )
 story: the browser gets the story for a task's line (test_forge)~test TESTS=forge~~src/git/story.c~	long long id = s ? last_number(s) : p->id;~	long long id = p->id;
 story: parts that are not all tasks are called Tasks (test_forge)~test TESTS=forge~~src/git/story.c~all ? "Tasks" : "Parts"~"Tasks"
-story: any key on a task's line opens it (test_forge)~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1;~	int scr = opens(p, s); (void)k;
+story: any key on a task's line opens it (test_forge)~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1, text~	int scr = opens(p, s), text
 story: the project's own iteration is shown as a sprint (test_forge)~test TESTS=forge~~src/git/story.c~return s ? s + 1 : ""; }~return s ? s + 1 : path; }
 story: a closed pull request is shown as merged (test_forge)~test TESTS=forge~~src/git/story.c~	if (!open) review(M_NONE, M_NONE, merged ? "merged" : "closed");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))~	if (!open) review(M_NONE, M_NONE, "merged");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))
 story: a pull request of another repository of the project opens nothing (test_forge)~test TESTS=forge~~src/git/story.c~	if (other) snprintf(u, sizeof u,~	if (0) snprintf(u, sizeof u,
@@ -39,4 +39,4 @@ flows: an issue that could not be read again is said to be somebody else's chang
 flows: a text can be opened again while it is being sent (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	if (p->send.pid >= 0) { core_msg(e, "Still sending"); return; }~
 flows: two pages share what they are sending (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	if (!p->data && !(p->data = calloc(1, sizeof(Sent))))~	static Sent one;¶	if (!(p->data = &one))
 flows: a text is sent with the page's version, not the one it was begun on (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~r = at_rev(b, W.rev)~r = at_rev(b, json_int(page_doc(p, Q_ITEM, p->id)->s.s, page_doc(p, Q_ITEM, p->id)->t, doc_at(page_doc(p, Q_ITEM, p->id), 0, "rev")))
-flows: a draft opens in place of the site's text with no word that it is one (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~core_msg(e, old ? ~core_msg(e, 0 ? 
+flows: a draft opens in place of the site's text with no word that it is one (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~to drop", old ?~to drop", 0 && old ?
