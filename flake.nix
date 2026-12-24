@@ -39,6 +39,11 @@
           clang-tools # clangd and clang-format, which C and C++ files start
           zig # whose release picks Zig's parser and zig fmt (F5.8)
           zls # Zig's language server, of the same release as zig
+          rust-analyzer # Rust's language server (F5.9), with cargo, rustc and
+          cargo # clippy, its check on save
+          rustc
+          clippy
+          rustfmt # on every :w of a .rs file
           odin # which SPC m m/r/t in a .odin file run (F5.10)
           ols # Odin's language server, and odinfmt
           pkg-config
@@ -51,6 +56,7 @@
           wayland-scanner
           libxkbcommon
         ];
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}"; # std's sources, for rust-analyzer
       };
     };
 }

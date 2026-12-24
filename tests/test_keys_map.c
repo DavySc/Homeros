@@ -325,6 +325,13 @@ int main(void)
 		CHECK(z ? zs && !cs : cs && !zs);
 		feed(&e, "\033");
 	}
+	/* none in a .rs yet: not C++'s (fmt_kind 7 past the table's end) */
+	char rs[] = "w.rs";
+	e.buf->path = rs;
+	feed(&e, " m");
+	wait_hint(&e, &g);
+	for (int r = 0; r < 23; r++) CHECK(!row_has(&g, r, "C++: ") && !row_has(&g, r, "Zig: "));
+	feed(&e, "\033\033");
 	e.buf->path = p0;
 	static Grid small;                         /* shorter than the list: cut, no write outside */
 	CHECK(!grid_resize(&small, 6, 30));

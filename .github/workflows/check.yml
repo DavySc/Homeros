@@ -156,7 +156,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix develop path:. -c sh -c 'homeros-make homeros && zls --version'
+      - run: nix develop path:. -c sh -c 'homeros-make homeros && zls --version && rust-analyzer --version && cargo clippy --version'
   # git's and the loop's Windows halves on Windows itself, for what Wine
   # cannot show (a path's names as stored, a pseudo-console's resize): pull
   # requests only, so it stays short (packages 17 and 10, thread 0's, agreed)

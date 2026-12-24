@@ -20,7 +20,10 @@
    that fails, hangs or is missing changes nothing.  Zig goes through zig fmt in-process
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
-   write's message is the one shown, so :Format says why). */
+   write's message is the one shown, so :Format says why).  Rust goes
+   through rustfmt as conform.nvim runs it (--emit=stdout, the crate's
+   --edition, in the nearest rustfmt.toml's folder) on every :w, gq and
+   :Format, the whole text, through `nix develop ROOT` under a flake.nix. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -357,6 +360,134 @@ static void zig(void)
 	unlink(zf);
 }
 
+static void put(const char *path, const char *s)
+{
+	FILE *f = fopen(path, "w");
+	CHECK(f && fputs(s, f) >= 0 && !fclose(f));
+}
+
+/* a fake rustfmt: "fn  " becomes "fn " and it records its arguments and
+   the folder it runs in; a fake nix records its own and runs the rest
+   (nix develop ROOT --command ...) */
+static void rust(void)
+{
+	static const char R[] = "fn  a() {}\nfn  b() {}\n", F[] = "fn a() {}\nfn b() {}\n";
+	char bin[160], ws[160], cr[176], src[200], rf[220], toml[220], top[200], nix[176], cfg[220], path[4096], want[900], cwd[400];
+	Editor e;
+	CHECK(getcwd(cwd, sizeof cwd));
+	snprintf(bin, sizeof bin, "%s/rbin", dir);
+	snprintf(fake, sizeof fake, "%s/rustfmt", bin);
+	snprintf(nix, sizeof nix, "%s/nix", bin);
+	snprintf(ws, sizeof ws, "%s/ws", dir);
+	snprintf(cr, sizeof cr, "%s/c", ws);
+	snprintf(src, sizeof src, "%s/src", cr);
+	snprintf(rf, sizeof rf, "%s/m.rs", src);
+	snprintf(toml, sizeof toml, "%s/Cargo.toml", cr);
+	snprintf(top, sizeof top, "%s/Cargo.toml", ws);
+	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH"));
+	CHECK(!mkdir(bin, 0700) && !mkdir(ws, 0700) && !mkdir(cr, 0700) && !mkdir(src, 0700) && !setenv("PATH", path, 1));
+	FILE *f = fopen(fake, "w");
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\npwd >> %s\nsed 's/^fn  /fn /'\n", args, args) > 0 && !fclose(f));
+	CHECK(!chmod(fake, 0700) && (f = fopen(nix, "w")) && fprintf(f, "#!/bin/sh\n[ \"$4\" = sh ] && echo \"$*\" > %s.nix\nshift 3\nexec \"$@\"\n", args) > 0 && !fclose(f));
+	CHECK(!chmod(nix, 0700) && !unsetenv("IN_NIX_SHELL"));
+	/* the crate's own edition; no rustfmt.toml: rustfmt runs where the
+	   editor does; every :w formats, with no marker file */
+	put(toml, "[package]\nname = \"c\"\nedition = \"2024\"\n");
+	put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(rf), F));
+	snprintf(want, sizeof want, "--emit=stdout --edition=2024\n%s\n", cwd);
+	CHECK(!strcmp(disk(args), want));
+	core_free(&e);
+	/* inherited from the workspace, both spellings; the nearest
+	   rustfmt.toml or .rustfmt.toml is where it runs */
+	const char *inherit[] = { "[package]\nedition.workspace = true\nedition = \"2015\"\n", "[package]\nedition = { workspace = true }\n" };
+	const char *rc[] = { "rustfmt.toml", ".rustfmt.toml" };
+	put(top, "[workspace]\nmembers = [\"c\"]\n\n[workspace.package]\nedition = \"2018\"\n");
+	for (int i = 0; i < 2; i++) {
+		snprintf(cfg, sizeof cfg, "%s/%s", ws, rc[i]);
+		put(toml, inherit[i]); put(cfg, ""); put(rf, R);
+		CHECK(!core_open(&e, rf));
+		keys(&e, ":Format\n");
+		CHECK(!strcmp(text(&e), F));
+		snprintf(want, sizeof want, "--emit=stdout --edition=2018\n%s\n", ws);
+		CHECK(!strcmp(disk(args), want));
+		core_free(&e);
+		unlink(cfg);
+	}
+	/* no Cargo.toml says: conform's default 2021; gq is the whole text */
+	put(toml, "[package]\nname = \"c\"\n"); put(top, "[workspace]\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, "gqq");
+	CHECK(!strcmp(text(&e), F));
+	snprintf(want, sizeof want, "--emit=stdout --edition=2021\n%s\n", cwd);
+	CHECK(!strcmp(disk(args), want));
+	core_free(&e);
+	/* a flake.nix at the workspace root: through nix develop, unless the
+	   editor runs inside a Nix shell already (the fake nix logs only
+	   rustfmt's runs, not rust-analyzer's) */
+	snprintf(cfg, sizeof cfg, "%s/flake.nix", ws);
+	put(cfg, "{}\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F));
+	char log[220];
+	snprintf(log, sizeof log, "%s.nix", args);
+	snprintf(want, sizeof want, "develop %s --command sh -c command -v rustfmt && exec rustfmt \"$@\" rustfmt --emit=stdout --edition=2021\n", ws);
+	CHECK(!strcmp(disk(log), want));
+	core_free(&e);
+	/* once a session: later runs start the rustfmt nix answered */
+	unlink(log); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && access(log, F_OK));
+	core_free(&e);
+	/* that rustfmt gone: the run fails, and the next asks nix again */
+	char away[200];
+	snprintf(away, sizeof away, "%s/away", dir);
+	CHECK(!rename(fake, away));
+	put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && strstr(e.msg, "Cannot run"));
+	CHECK(!rename(away, fake));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && !access(log, F_OK));
+	core_free(&e);
+	unlink(log);
+	CHECK(!setenv("IN_NIX_SHELL", "impure", 1));
+	put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), F) && access(log, F_OK));
+	core_free(&e);
+	CHECK(!unsetenv("IN_NIX_SHELL"));
+	unlink(cfg);
+	/* a rustfmt that hangs is killed after Davy's 2 s, and the message says so */
+	put(fake, "#!/bin/sh\nexec sleep 9\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && !strcmp(e.msg, "rustfmt: no answer in 2 s"));
+	core_free(&e);
+	/* a rustfmt that hangs is killed after Davy's 2 s, and the message says so */
+	put(fake, "#!/bin/sh\nexec sleep 9\n"); put(rf, R);
+	CHECK(!core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && !strcmp(e.msg, "rustfmt: no answer in 2 s"));
+	core_free(&e);
+	/* none on PATH: nothing changes, and the message names it */
+	unlink(fake);
+	put(rf, R);
+	CHECK(!setenv("PATH", bin, 1) && !core_open(&e, rf));
+	keys(&e, ":Format\n");
+	CHECK(!strcmp(text(&e), R) && strstr(e.msg, "rustfmt"));
+	core_free(&e);
+	CHECK(!setenv("PATH", strchr(path, ':') + 1, 1));
+	unlink(rf); unlink(toml); unlink(top); unlink(nix); unlink(args);
+	rmdir(src); rmdir(cr); rmdir(ws); rmdir(bin);
+}
+
 int main(void)
 {
 	CHECK(mkdtemp(dir));
@@ -466,6 +597,7 @@ int main(void)
 	clang();
 	csharp();
 	zig();
+	rust();
 	unlink(file); unlink(txt); rmdir(sub); rmdir(dir);
 	puts("test_keys_gq: ok");
 	return 0;

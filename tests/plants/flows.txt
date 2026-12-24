@@ -34,11 +34,11 @@ flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow
 flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
 flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~e->buf->path + pl - 5, ".odin")~e->buf->path + pl - 5, ".odix")
 flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶int tools_cmake~NULL);¶}¶¶int tools_cmake
-flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : 0~0
-flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
+flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : f && !strcmp(f, "rust")~f && !strcmp(f, "rust")
+flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~*cwd = k == 6 ? dir : NULL;~*cwd = NULL;
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
-flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7 || !k~if (k == 1 || k == 3 || k == 6 || k == 7 || !k
 flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {
 flows: what is below a db2 server is read as SQL Server's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[j].db2 = X[i].db2, ~
 flows: a Db2 for i function by its name, so its overloads are one (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~k < 2 ? t : "SPECIFIC"~t
@@ -73,3 +73,4 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: rust-analyzer checks with cargo check, so clippy's findings never show~flows FLOWS=tests/flow_rust.txt~~src/lsp/lsp.c~{\"check\":{\"command\":\"clippy\"}}~{\"check\":{\"command\":\"check\"}}

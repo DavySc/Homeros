@@ -45,7 +45,7 @@ odin | partial | Odin | | colours, folds, ols (gd, K, completion, diagnostics), 
 org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
-rust | built | Rust | | colours, folds, rust-analyzer
+rust | partial | Rust | | colours, folds; rust-analyzer at the workspace root with clippy on save, through nix develop under a flake; rustfmt with the crate's edition on every :w; no cargo keys, inlay hints, crates or debugger yet (F5.9)
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]
@@ -99,6 +99,7 @@ F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; 
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages
+F5.9 | partial | Rust | | see the Rust row of the languages
 F5.10 | partial | Odin | | see the Odin row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16

@@ -1,0 +1,21 @@
+# A: a file rustfmt refuses; B: rustfmt.toml above; C: member without an edition
+$ mkdir -p app/src && printf '[workspace]\nmembers = ["app"]\n\n[workspace.package]\nedition = "2024"\n' > Cargo.toml
+$ printf '[package]\nname = "app"\nversion = "0.1.0"\nedition.workspace = true\n' > app/Cargo.toml
+$ printf 'max_width = 40\n' > rustfmt.toml
+$ printf 'fn  main() {\n    let aaaaaaaaaa = 1; let bbbbbbbbbbbb = 2; println!("{} {}", aaaaaaaaaa, bbbbbbbbbbbb);\n}\n' > app/src/main.rs
+$ printf 'fn  broken( {\n' > app/src/bad.rs
+$ rustfmt --version
+start app/src/main.rs
+see NORMAL
+keys :w<CR>
+see fn main() {
+see     let bbbbbbbbbbbb = 2;
+keys :e app/src/bad.rs<CR>
+see broken
+keys :w<CR>
+see written
+see fn  broken( {
+keys :Format<CR>
+see rustfmt
+keys :q!<CR>
+end

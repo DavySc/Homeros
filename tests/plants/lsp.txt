@@ -191,6 +191,9 @@ lsp: SPC s s takes the answer to a query asked from another file before~test TES
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
 lsp: no workspace folder, so ZLS never builds on save (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
 lsp: the workspace folder named by its URI, not its path (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_addq(&o, s->root, strlen(s->root));~	if (u) str_add(&o, u, strlen(u));
+lsp: rust-analyzer at the nearest Cargo.toml, not its workspace (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	if (ok && def->roots == ra_roots) nix = file_cargo(abs, r, ed);¶	else if (ok)~	if (ok && def->roots == ra_roots) nix = file_cargo(abs, r, ed), file_root(abs, def->roots, r);¶	else if (ok)
+lsp: rust-analyzer checks with cargo check, not clippy (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~{\"check\":{\"command\":\"clippy\"}}~{\"check\":{\"command\":\"check\"}}
+lsp: rust-analyzer outside the flake's nix develop (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~(s->nix ? nix : s->def->argv)~(s->def->argv)
 lsp: SPC s s's earlier query not cancelled (test_lsp_locs, PR 222's review M27)~test TESTS=lsp_locs~~src/lsp/lsp.c~	cancel(d, &d->hovid);¶	if (asked("workspace/symbol"~	if (asked("workspace/symbol"
 lsp: a server that cannot start leaves its message for the next file (test_lsp missing)~test TESTS=lsp~~src/lsp/lsp.c~	const char *ft = syntax_filetype(path, t);¶	lsp_failed = NULL;~	const char *ft = syntax_filetype(path, t);
 lsp: a server that cannot start says nothing (test_lsp missing)~test TESTS=lsp~~src/lsp/lsp.c~			lsp_failed = fail.s;~			(void)fail;

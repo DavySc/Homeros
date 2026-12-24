@@ -1,11 +1,12 @@
 /* file.h and the core's save path: bytes survive a load and save unchanged
    (no final newline, CRLF, a BOM, invalid UTF-8, an empty file); an outside
    change since load is never overwritten unasked (Save.tla Check); :w!
-   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_root finds the project; file_remove removes; mode and symlinks kept; a new
+   overwrites; the temp file never stays behind; file_crlf strips mixed ends; file_root finds the project, file_cargo a Rust one; file_remove removes; mode and symlinks kept; a new
    file follows the umask; the empty buffer writes nothing. */
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -140,6 +141,38 @@ int main(void)
 	file_mkdirs(d);
 	CHECK(file_root(d, git, r) == 0 && !strncmp(r, dir, strlen(dir)) && !strcmp(r + strlen(dir), "/p"));
 	CHECK(file_root(d, none, r) == -1 && !strcmp(r + strlen(dir), "/p/a/b"));
+	/* file_cargo: the outermost [workspace] above, else the nearest
+	   Cargo.toml, else rust-project.json, else the file's folder; the
+	   edition read as conform.nvim's; 1 for a flake.nix at that root
+	   outside a Nix shell */
+	char ed[8], mf[300];
+	const char *rel[] = { "/p/Cargo.toml", "/p/a/Cargo.toml", "/p/a/b/Cargo.toml", "/p/a/rust-project.json", "/p/flake.nix" };
+	snprintf(d, sizeof d, "%s/p/a/b/f.rs", dir);
+	unsetenv("IN_NIX_SHELL");
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(r + strlen(dir), "/p/a/b") && !strcmp(ed, "2021"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[3]);
+	put(mf, "{}", strlen("{}"));
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(r + strlen(dir), "/p/a"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[2]);
+	put(mf, "[package]\nedition.workspace = true\n", strlen("[package]\nedition.workspace = true\n"));
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(r + strlen(dir), "/p/a/b") && !strcmp(ed, "2021"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[1]);
+	put(mf, "[workspace]\n[workspace.package]\nedition = \"2018\"\n", strlen("[workspace]\n[workspace.package]\nedition = \"2018\"\n"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[0]);
+	put(mf, "[package]\nedition = \"2024\"\n", strlen("[package]\nedition = \"2024\"\n"));
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(r + strlen(dir), "/p/a") && !strcmp(ed, "2018"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[2]);   /* no edition line: on up, as conform */
+	put(mf, "[package]\nname = \"b\"\n", strlen("[package]\nname = \"b\"\n"));
+	CHECK(file_cargo(d, r, ed) == 0 && !strcmp(ed, "2018"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[0]);
+	put(mf, "[workspace]\n", strlen("[workspace]\n"));
+	snprintf(mf, sizeof mf, "%s%s", dir, rel[4]);
+	put(mf, "{}", strlen("{}"));
+	CHECK(file_cargo(d, r, ed) == 1 && !strcmp(r + strlen(dir), "/p") && !strcmp(ed, "2018"));
+	setenv("IN_NIX_SHELL", "impure", 1);
+	CHECK(file_cargo(d, r, ed) == 0);
+	unsetenv("IN_NIX_SHELL");
+	for (int i = 0; i < 5; i++) snprintf(mf, sizeof mf, "%s%s", dir, rel[i]), unlink(mf);
 	snprintf(d, sizeof d, "%s/p/.git", dir);
 	rmdir(d);
 	snprintf(d, sizeof d, "%s/p/a/b", dir);

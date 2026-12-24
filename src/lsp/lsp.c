@@ -35,7 +35,12 @@ static const char *const clangd_argv[] = { "clangd", "--background-index", "--cl
 	"--all-scopes-completion", "--function-arg-placeholders", "--header-insertion=iwyu", "--header-insertion-decorators",
 	"--fallback-style=llvm", "--enable-config", "--pch-storage=memory", NULL };
 static const char *const clangd_roots[] = { "compile_commands.json", "compile_flags.txt", ".git", NULL };
+/* Davy's my-nvim rust_analyzer: its root and flake shell are file_cargo's,
+   clippy its check on save (settings check.command, sent as
+   initializationOptions, which rust-analyzer reads when the client offers
+   no workspace/configuration); ra_roots stands for that root */
 static const char *const ra_argv[] = { "rust-analyzer", NULL };
+static const char *const nix_ra_argv[] = { "nix", "develop", NULL, "--command", "rust-analyzer", NULL };
 static const char *const ra_roots[] = { "Cargo.toml", NULL };
 /* nvim-lspconfig's slang_server: .git and .slang have equal priority */
 static const char *const slang_argv[] = { "slang-server", NULL };
@@ -91,6 +96,7 @@ enum { LOG = 4096, EDITS = 8 };
 typedef struct Srv {
 	const LspServer *def;
 	char *root;
+	int nix;                /* runs through `nix develop root` (file_cargo) */
 	int proc;               /* -1: not running */
 	int ready;              /* initialize answered: messages may go */
 	int closing;            /* its last file closed: freed once it exits */
@@ -297,7 +303,9 @@ static void start(Srv *s)
 	s->in.n = s->held.n = 0;
 	s->next = 1;
 	s->work = -1;
-	s->proc = builtin(s) ? -1 : proc_spawn((char *const *)s->def->argv, s->root, out, s);
+	const char *nix[6];
+	memcpy(nix, nix_ra_argv, sizeof nix), nix[2] = s->root;
+	s->proc = builtin(s) ? -1 : proc_spawn((char *const *)(s->nix ? nix : s->def->argv), s->root, out, s);
 	if (s->proc < 0) return;
 	char *u = uri(s->root);
 	o.n = 0;
@@ -328,6 +336,7 @@ static void start(Srv *s)
 	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
 	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
+	if (s->def->roots == ra_roots) str_lit(&o, ",\"initializationOptions\":{\"check\":{\"command\":\"clippy\"}}");
 	str_lit(&o, "}}");
 	frame(s, 1);
 }
@@ -430,8 +439,10 @@ LspDoc *lsp_open(const char *path, const Text *t)
 #ifdef _WIN32
 	for (char *p = abs; ok && *p; p++) if (*p == '\\') *p = '/';   /* a URI has '/' */
 #endif
-	char r[PATH_MAX];
-	if (ok) file_root(abs, def->roots, r);
+	char r[PATH_MAX], ed[8];
+	int nix = 0;
+	if (ok && def->roots == ra_roots) nix = file_cargo(abs, r, ed);
+	else if (ok) file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
 	/* no $/lean/fileProgress yet; versions from 1, since a version 0 an
@@ -442,7 +453,7 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
 	if (!s) {
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
-		s->def = def; s->root = root;
+		s->def = def; s->root = root; s->nix = nix;
 		start(s);
 		if (s->proc < 0 && !builtin(s)) {
 			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
