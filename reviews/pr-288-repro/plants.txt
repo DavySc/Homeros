@@ -1,0 +1,12 @@
+rv288: the password substitute's sequence number 2~test TESTS=sql_db2~~src/sql/db2.c~net_put(&s, 1, 8);~net_put(&s, 2, 8);
+rv288: rows affected from SQLERRD(2)~test TESTS=sql_db2~~src/sql/db2.c~ca.p + 104, 4~ca.p + 100, 4
+rv288: 57014 hidden outside a cancel too~test TESTS=sql_db2~~src/sql/db2.c~if (d->quiet && (!strcmp(state, "57014")~if ((!strcmp(state, "57014")
+rv288: a cancel's connection never opened~test TESTS=sql_db2~~src/sql/db2.c~	if (open_link(d, &d->kill)) { net_close(&d->kill.net); return 0; }~
+rv288: the cursor never closed~test TESTS=sql_db2~~src/sql/db2.c~if (p8(&p, 0x3810, 0xF0) || request(l, 0x180A, RPB, 0, &p))~if (0)
+rv288: a negative NUMERIC without its sign~test TESTS=sql_db2~~src/sql/db2.c~(s[n - 1] >> 4) == 0xB || (s[n - 1] >> 4) == 0xD~(s[n - 1] >> 4) == 0xB
+rv288: DECFLOAT's exponent bias off by one~test TESTS=sql_db2~~src/sql/db2.c~bias = n == 8 ? 398 : 6176~bias = n == 8 ? 399 : 6177
+rv288: BOOLEAN swapped~test TESTS=sql_db2~~src/sql/db2.c~s[0] == 0xF0 ? "FALSE" : "TRUE", s[0] == 0xF0 ? 5 : 4~s[0] != 0xF0 ? "FALSE" : "TRUE", s[0] != 0xF0 ? 5 : 4
+rv288: BIGINT read as 4 bytes~test TESTS=sql_db2~~src/sql/db2.c~(long long)(int64_t)net_be(s, 8)~(long long)(int64_t)net_be(s, 4)
+rv288: a statement ends at a ; inside BEGIN ... END~test TESTS=sql_db2~~src/sql/db2.c~} else if (c == ';' && !depth) break;~} else if (c == ';') break;
+rv288: the catalog reads every library's columns~test TESTS=sql_editor~~src/sql/sql.c~WHERE TABLE_SCHEMA = %s ORDER BY~WHERE TABLE_SCHEMA <> %s ORDER BY
+rv288: a db2 line's port by default 1433~test TESTS="sql_editor sqlfmt_dialect"~~src/sql/sql.c~o->db2 ? 9471 : 1433~o->db2 ? 1433 : 1433

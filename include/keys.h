@@ -121,6 +121,12 @@ void keys_write_pre(struct Editor *e, struct Buf *b);
    line copies grow, to the longest line drawn, then stay
    (tests/test_keys_ex.c). */
 int  keys_hl(struct Editor *e, const struct Win *w, size_t line, size_t col, size_t *s, size_t *z);
+/* 1 if a keys_hl() since the last call gave up at 'redrawtime' (its
+   window's frame ran out of time, so later lines lose their matches, but
+   a short one, matched before the clock is read, keeps its own), then
+   0 until one gives up again: the line memo's check (draw.c) compares
+   no frame whose two draws ran out at different lines. */
+int  keys_hl_late(void);
 /* Visual mode set from outside keys (git's views, magit's region): mode 0
    ends it as Esc does (end_visual_mode), with no key recorded; 'v', 'V'
    or 22 keeps or starts that mode with its other end at line `line`,

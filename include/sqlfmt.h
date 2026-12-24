@@ -1,7 +1,8 @@
 /* SQL formatting and checking (package 18, src/sqlfmt/): Davy's Bombus
    (github.com/DavySc/Bombus, at the commit src/sqlfmt/bombus.nix pins),
    built in, in the dialect sql_dialect gives t's buffer (T-SQL,
-   PostgreSQL or Db2 for i): its code style (its spec/RULES.md), where only
+   PostgreSQL or Db2 for i; Oracle's text is left as it is, with no
+   findings): its code style (its spec/RULES.md), where only
    whitespace and the case of keywords, built-ins and types change, each
    result verified by Bombus itself.
    The whole text t is formatted; the result is the edit for the tokens

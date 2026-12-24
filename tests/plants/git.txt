@@ -138,3 +138,4 @@ forge: a numbered entity stays as written~test TESTS=forge~~src/git/forge.c~*s =
 forge: a style sheet is shown as text~test TESTS=forge~~src/git/forge.c~!strncasecmp(s, "<style", 6) || ~
 forge: a right end wider than the window~test TESTS=forge~~src/git/forge.c~	if (grid_width(text, n) > w - w / 3 - 2) n =~	if (0) n =
 forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~id.exists ? "Your text from~0 ? "Your text from
+git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
