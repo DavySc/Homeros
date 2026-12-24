@@ -1,0 +1,11 @@
+review: key without wrap~~~src/core/draw.c~h.wrap = w->wrap, h.lbr~h.wrap = 0, h.lbr
+review: key without linebreak~~~src/core/draw.c~h.lbr = w->lbr, h.conceal~h.lbr = 0, h.conceal
+review: key without render-markdown's mode~~~src/core/draw.c~	h.rm = rm, h.rows~	h.rm = rm * 0, h.rows
+review: key without render-markdown's marks~~~src/core/draw.c~ || (in->on && memo_put(m, &in->md, sizeof in->md))~
+review: key without the conceal spans~~~src/core/draw.c~	for (size_t i = 0; i < in->nc; i++) {¶		size_t n = strlen~	for (size_t i = 0; i < in->nc * 0; i++) {¶		size_t n = strlen
+review: key without the underlines~~~src/core/draw.c~	for (int i = 0; i < in->nu; i++)¶		if (memo_putz(m, in->us[i].a - ls)~	for (int i = 0; i < 0; i++)¶		if (memo_putz(m, in->us[i].a - ls)
+review: key without the search matches~~~src/core/draw.c~	for (int mh = keys_hl(e, w, l, 0, &ms, &mz); mh; mh~	for (int mh = 0 && keys_hl(e, w, l, 0, &ms, &mz); mh; mh
+review: the cursor line memoized~~~src/core/draw.c~int keep = m && l != w->line && l != vt~int keep = m && l != vt
+review: the virtual-text line memoized~~~src/core/draw.c~ && l != vt && !(w->wrap~ && (1 || l != vt) && !(w->wrap
+review: a top line cut by skipcol memoized~~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && r + rows~ && r + rows
+review: a numbered cluster's line memoized~~~src/core/draw.c~if (keep && !memo_numbered(g, w, r, rows)) m->l[1]~if (keep && (1 || !memo_numbered(g, w, r, rows))) m->l[1]

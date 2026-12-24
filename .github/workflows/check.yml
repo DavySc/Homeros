@@ -69,15 +69,19 @@ jobs:
       - run: |
           echo "SQL_SA_PASSWORD=Aa1-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
           echo "SQL_PG_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "SQL_ORA_PASSWORD=Aa1$(openssl rand -hex 12)" >> "$GITHUB_ENV"
       - run: >
           docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SQL_SA_PASSWORD"
           mcr.microsoft.com/mssql/server:2022-latest &&
           docker run -d -p 5432:5432 -e POSTGRES_PASSWORD="$SQL_PG_PASSWORD" postgres:17
           -c ssl=on -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
-          -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+          -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key &&
+          docker run -d --name ora -p 1521:1521 -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" gvenzl/oracle-free:23-slim-faststart
       - run: nix build -f tools.nix tools -o tools-env
       - run: echo "$PWD/tools-env/bin" >> "$GITHUB_PATH"
       - run: why3 config detect
+      # Oracle takes the longest to start: the tests wait until it takes logins
+      - run: timeout 600 sh -c 'until docker exec ora healthcheck.sh; do sleep 2; done'
       # libghostty-vt (the terminal, src/tools/ghostty.nix) is 5 minutes of
       # zig per target and changes only with its recipe.  The cache keeps the
       # files' times, older than the checkout's, so they are touched or make
@@ -176,6 +180,10 @@ jobs:
         shell: bash
       # the pseudo-console (ConPTY), which Wine cannot resize (the terminal's)
       - run: bash src/loop/check.sh
+        shell: bash
+      # the terminal mode's console: keys as VT sequences, which Wine does
+      # not make, and a resize
+      - run: bash src/tty/check.sh
         shell: bash
       # the LSP client against its fake servers (built by winexe)
       - run: . tools/winpass.sh && pass 600 build/win/test_lsp.exe

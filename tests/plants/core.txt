@@ -58,6 +58,12 @@ core: a '>' filler cell takes the background (test_core_markdown)~test TESTS=cor
 core: a '<' filler cell keeps its colours under a code block (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ && z->ch[0] == '>'))~))
 core: a background's column from the line's start, not the view's (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (skip + (size_t)k * (size_t)tw~if (skip * 0 + (size_t)k * (size_t)tw
 core: an overlay wraps to the next row (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (x / (size_t)tw != x0 / (size_t)tw || (!w->wrap~if (x / (size_t)tw > x0 / (size_t)tw + 1 || (!w->wrap
+core: a long line's columns count the letter before a combining mark twice (test_keys_long)~test TESTS=keys_long~~src/core/core.c~	return i ? i - 1 : 0;¶}~	return i ? i - (i == n) : 0;¶}
+core: a long line's columns take a Tab for one cell (test_keys_long)~test TESTS=keys_long~~src/core/core.c~> 0x5e;¶		if (bad) break;~> 0xe0;¶		if (bad) break;
+core: a long line scrolled far is drawn three characters on (test_keys_long)~test TESTS=keys_long~~src/core/draw.c~lit_plain(&it, skip);~lit_plain(&it, skip + 3);
+core: a resized window counts a long line's rows five columns on (test_keys_long)~test TESTS=keys_long~~src/core/move.c~	i = v = lit_plain(&it, col);~	i = v = lit_plain(&it, col + 5);
+core: a letter that ends a piece of the text counts apart from its mark (test_keys_long)~test TESTS=keys_long~~src/core/core.c~ && c[1] < 0x80) p++, k++;~) p++, k++;
+core: the walk of a line past the last never ends (test_keys_long)~test TESTS=keys_long~~src/core/core.c~it->end < p + sizeof it->b ||~it->end - p < sizeof it->b ||
 core: an overlay past a window's edge without wrap drawn on its row (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || (!w->wrap && x >= (size_t)tw)) return v;~) return v;
 core: bullets do not cycle with the nesting level (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~(md->list - 1) % 4 * 3~(md->list - 1) % 2 * 3
 core: an ordered item keeps its number 1 or 0 (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~x > 1 ? x : md->index~x
@@ -67,7 +73,7 @@ core: a box's right_pad not drawn (test_core_markdown)~test TESTS=core_markdown~
 core: a box on the cursor line without its background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~&md, a0, a1, b1, t0, cl);~&md, a0, a1, b1, t0, 0);
 core: a code block's background not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (md->code == 2) bar(~	if (md->code == 9) bar(
 core: the cursor line drops a code block's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md.code = md.code == 2 ? 2 : 0;~md.code = 0;
-core: the cursor line drawn rendered (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (rm == 1) md.head~	if (0) md.head
+core: the cursor line drawn rendered (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (in->rm == 1) md.head~	if (0) md.head
 core: a fence's language in the info string's colour (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md->nlang, 1, FACE_NONE, FACE_MD_CODE_BG);~md->nlang, 1, FACE_LABEL, FACE_MD_CODE_BG);
 core: a fence's indent not drawn as '█' (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~blk, 3, blanks(b, n, md->mark) - md->mark,~blk, 3, 0 * n,
 core: a fence's row not filled with '█' (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~blk, 3, (size_t)w->w,~blk, 3, 0 * (size_t)w->w,
@@ -94,7 +100,7 @@ core: a split marks the next edit a join (test_core_undo)~test TESTS=core_undo~~
 core: a heading drawn in insert mode (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ ? e->mode != MODE_INSERT && !e->ks.visual~ ? !e->ks.visual
 core: a heading drawn while the window is scrolled sideways (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ && !typing->left : !w->left;~ : !w->left;
 core: the cursor line's heading drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	size_t raw = cur ? typing->line : (size_t)-1;~	size_t raw = (size_t)-1;
-core: another buffer's window keeps its cursor line raw (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~size_t raw = cur ? typing->line : (size_t)-1;~size_t raw = cur ? typing->line : w->line;
+core: another buffer's window keeps its cursor line raw (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~raw = cur ? typing->line : (size_t)-1;~raw = cur ? typing->line : w->line;
 core: another buffer's window drawn while scrolled sideways (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ && !typing->left : !w->left;~ && !typing->left : 1;
 core: another buffer's window follows the current buffer's mode (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~int cur = w->buf == typing->buf, rm~int cur = 1, rm
 core: a heading drawn in visual mode (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~e->mode != MODE_INSERT && !e->ks.visual && ~e->mode != MODE_INSERT && 
@@ -141,7 +147,7 @@ core: the sections' backgrounds not drawn (test_core_status)~test TESTS=core_sta
 core: the cell under a separator always the separator (test_core_status)~test TESTS=core_status~~src/core/draw.c~int on = stl_connected(w);~int on = !stl_connected(w);
 core: the cursor line's number in LineNr (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char face = rel ? FACE_LINE_NR : FACE_CURSOR_LINE_NR;~unsigned char face = FACE_LINE_NR;
 core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
-core: the cursor line only in the current window (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char cl = l == w->line && ~unsigned char cl = w == e->win && l == w->line && 
+core: the cursor line only in the current window (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = l == w->line && ~in->cl = w == e->win && l == w->line && 
 core: the cursor line only under its text (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int k = 0; cl && k < line_rows(w, l)~for (int k = 0; cl && k < 0
 core: the end-of-buffer filler in NonText (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_END_OF_BUFFER);~FACE_NON_TEXT);
 core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
@@ -171,16 +177,16 @@ core: an empty match draws no character (test_core_search)~test TESTS=core_searc
 core: a match that takes the line break not drawn where the line ends before the view (test_core_search)~test TESTS=core_search~~src/core/draw.c~(mz > ms || (w->wrap~(0 || (w->wrap
 core: an empty match at the end drawn where 'leftcol' passes the line's bytes (test_core_search)~test TESTS=core_search~~src/core/draw.c~(w->wrap ? v >= skip : w->left <= i)~(w->wrap ? v >= skip : 1)
 core: the end-of-line cell past the window's edge dropped, not on its last cell (test_core_search)~test TESTS=core_search~~src/core/draw.c~	int full = w->wrap ? d && d % (size_t)tw == 0 : d >= (size_t)tw;~	int full = w->wrap ? d && d % (size_t)tw == 0 : 0;
-core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	int flash = area && e->ks.yank.type;~	int flash = 0 && area && e->ks.yank.type;
+core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	in->flash = in->area && e->ks.yank.type;~	in->flash = 0 && in->area && e->ks.yank.type;
 core: an empty line's end-of-line cell drawn CurSearch (test_core_search)~test TESTS=core_search~~src/core/draw.c~z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;~z->bg = mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH;
 core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_watch(b->watch, on_watch, e);~	(void)on_watch;
-core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && area~syn && w->conceal && (hide || 1) && area
+core: the cursor line is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~syn && w->conceal && hide && in->area~syn && w->conceal && (hide || 1) && in->area
 core: the cursor line is concealed in Insert mode (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~e->mode == MODE_INSERT ? 'i' : e->mode~e->mode == MODE_INSERT ? 'n' : e->mode
 core: a buffer's 'concealcursor' is empty (test_core_conceal)~test TESTS=core_conceal~~src/core/core.c~b->concealcursor = "n";~b->concealcursor = NULL;
 core: the cursor on a Tab after a span goes to its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~w->frame->s.wcol = c + (*s == '\t' ? (int)off : 0);~w->frame->s.wcol = c;
 core: a hidden cell does not reach the column after it (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (wcol && v + 1 >= vcur)~if (wcol && v >= vcur)
 core: the cursor on a Tab is its first cell (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v1 : v0;~vcur = win_vcols(w, l, w->col, &v0, &v1) ? v0 : v0;
-core: the Visual area is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~ && area != FACE_VISUAL ? syntax_conceal~ ? syntax_conceal
+core: the Visual area is concealed (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~ && in->area != FACE_VISUAL ? syntax_conceal~ ? syntax_conceal
 core: a span's character is not drawn (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (i == cc->a && !j && *cc->s) {~if (0 && i == cc->a && !j && *cc->s) {
 core: freed cells carry over to the next row (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != orow) orow = row, off = 0;~if (row != orow) orow = row;
 core: a Tab after a span keeps its width (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~for (; *s == '\t' && off; off--)~for (; 0 && *s == '\t' && off; off--)
@@ -191,14 +197,14 @@ core: no sign column for diagnostics (test_core_diag)~test TESTS=core_diag~~src/
 core: the number column does not make room for signs (test_core_diag)~test TESTS=core_diag~~src/core/move.c~	return win_signw(w) + (w->buf->nonumber~	return (w->buf->nonumber
 core: the sign of the line's first diagnostic (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~"EWIH"[sev(&v[hi - 1])]~"EWIH"[sev(&v[lo])]
 core: skipcol's "<<<" stays right of the sign column (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (sg) d = -sg;~	if (0) d = -sg;
-core: no underline (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~unsigned char ul = u < 0 ? 0 : us[u].f;~unsigned char ul = u < 0 || 1 ? 0 : us[u].f;
-core: of overlapping underlines the first wins (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~(u < 0 || us[j].a > us[u].a)~(u < 0 || us[j].a < us[u].a)
+core: no underline (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~unsigned char ul = u < 0 ? 0 : in->us[u].f;~unsigned char ul = u < 0 || 1 ? 0 : in->us[u].f;
+core: of overlapping underlines the first wins (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~(u < 0 || in->us[j].a > in->us[u].a)~(u < 0 || in->us[j].a < in->us[u].a)
 core: an underline at the line's end is not moved onto its last character (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~ca < n ? ca : n ? n - 1 : 0~ca < n ? ca : n
 core: an underline whose end comes first is not swapped (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (*z < *a) { size_t x = *a; *a = *z; *z = x; }~	if (*z < *a) {}
 core: an empty diagnostic underlines nothing (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	else if (*z == *a) (*z)++;~	else if (0) (*z)++;
 core: a diagnostic at the end of the text is not on the last line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~le = l + 1 < text_lines(t) ? text_line_start(t, l + 1) : (size_t)-1;~le = text_line_start(t, l + 1);
-core: no message on the cursor line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~if (drawn == 1 && hi > lo && l ==~if (0 && drawn == 1 && hi > lo && l ==
-core: the message on every line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~ && l == (w->buf == typing->buf ? typing->line : w->line)) {~) {
+core: no message on the cursor line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~if (drawn == 1 && hi > lo && in->vt~if (0 && drawn == 1 && hi > lo && in->vt
+core: the message on every line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~ && in->vt) {~) {
 core: the first diagnostic's message (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~v[hi - 1].msg~v[lo].msg
 core: a message's Tab counts from the window's edge (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~(size_t)(8 - (x - w->x - nw) % 8)~(size_t)(8 - (x - w->x) % 8)
 core: a message's line break is one blank (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~x = vt_puts(g, y, x, end, "  ", 2, f);~x = vt_puts(g, y, x, end, " ", 1, f);
@@ -325,10 +331,10 @@ core: core_buf_edit leaves the last line's window behind (test_core_contract)~te
 core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
 core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
 core: core_buf_fill keeps the undo history of the text it replaced~test TESTS=tools_oilbuf~~src/core/core.c~	Undo *u = undo_new();¶	if (u) {~	Undo *u = NULL;¶	if (u) {
-core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~hide = !cur || (cm && strchr~hide = !cur || (0 && strchr
-core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = 0;
+core: concealcursor ignored on the cursor's line~test TESTS=tools_oilbuf~~src/core/draw.c~hide = !in->cur || (cm && strchr~hide = !in->cur || (0 && strchr
+core: the cursor drawn where its concealed bytes would be~test TESTS=tools_oilbuf~~src/core/draw.c~	int wcol = in->cur && nc;~	int wcol = 0;
 core: concealcursor's modes ignored, any set one conceals~test TESTS=tools_oilbuf~~src/core/draw.c~|| (cm && strchr(cm, e->ks.visual ? 'v' : e->mode == MODE_INSERT ? 'i' : e->mode == MODE_CMDLINE ? 'c' : 'n'));~|| cm;
-core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && w == typing && l == w->line && i == w->col && v >= skip) {~	if (0) {
+core: the cursor past a concealed line's end drawn where move.c puts it~test TESTS=tools_oilbuf~~src/core/draw.c~	if (nc && in->cur && i == w->col && v >= skip) {~	if (0) {
 core: :e in the file manager reads oil:// as a file~test TESTS=tools_oilbuf~~src/core/core.c~		if (!strncmp(b->path, "oil://", 6)) return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);¶~¶
 core: :e! in the file manager keeps the edits~test TESTS=tools_oilbuf~~src/core/core.c~return b->saved_seq = undo_seq(b->undo), tools_oil(e, b->path + 6);~return tools_oil(e, b->path + 6);
 core: a new watch drains the shared fd before the other files look (review of PR 206, R6)~test TESTS=core_contract~~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
@@ -347,11 +353,24 @@ core: a Markdown float's newline keeps the face given to the byte there before (
 core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
 core: a .v's folds chosen without its content (Verilog's by vim.filetype.match()) (test_core_fold)~test TESTS=core_fold~~src/core/core.c~syntax_filetype(w->buf->path, w->buf->text)~syntax_filetype(w->buf->path, NULL)
 core: a window with folds draws as one without (concealed() 0) (test_core_conceal)~test TESTS=core_conceal~~src/core/move.c~static int concealed(const Win *w) { return w->fold != NULL; }~static int concealed(const Win *w) { (void)w; return 0; }
-core: a cursor line without spans takes the concealed line's cursor rule (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = cur && nc;~	int wcol = cur;
+core: a cursor line without spans takes the concealed line's cursor rule (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~	int wcol = in->cur && nc;~	int wcol = in->cur;
 core: span characters drawn over a wrapped line's "<<<" (test_core_conceal)~test TESTS=core_conceal~~src/core/draw.c~if (row != r || c >= cover) put_cell~put_cell
 core: core_buf_fill revalidates only the current window (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
 core: core_buf_elsewhere counts the current tab page's windows (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Win *w = t == e->tab ? NULL : t->wins;~for (const Win *w = t->wins;
 core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Tab *t = e->tabline ? NULL : e->tabs;~for (const Tab *t = e->tabs;
 core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;
+core: a server's start failure not shown when a file opens (test_lsp missing)~test TESTS=lsp~~src/core/core.c~	else if (lsp_failed) core_msg(e, "%s", lsp_failed);~	else if (0) core_msg(e, "%s", lsp_failed);
+core: a server's start failure hides the journal's E303 (test_lsp missing; review of PR 264, B1)~test TESTS=lsp~~src/core/core.c~	if (j < 0) core_msg(e,~	if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	else if (j < 0) core_msg(e,
+core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
 core: a write without a file name reports success~test TESTS=core_contract~~src/core/core.c~	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }¶	/* oil~	if (!b->path) { core_msg(e, "E32: No file name"); return 0; }¶	/* oil
+core: the line memo keys a line without its text (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);~	memset(m->k[1] + m->kn[1] - n, 0, n);
+core: the line memo keys a line without its colours (the memo's full-draw check, test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if ((!w->buf->syn && !w->buf->faces) || n == 1) return 0;~	return 0;
+core: the line memo keeps the number column it copied (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~				put_number(g, w, r, l, 0);¶~¶
+core: the line memo keys a line without its search matches (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	    || memo_put(m, hlm, in->nm * sizeof *hlm)) return -1;~) return -1;
+core: the line memo keys a line without line_in()'s fields (the Visual kind, conceal count, render-markdown's mode; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
+core: the line memo keys a line without where its underlines are (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~memo_putz(m, in->us[i].a - ls) || ~
+core: the line memo copies the virtual text's line (the cursor line: its cursor cell on a concealed line; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~int keep = m && got && !in.vt && ~int keep = m && got && 
+core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
+core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
+core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~

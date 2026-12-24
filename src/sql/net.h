@@ -55,6 +55,20 @@ int  net_sspi(Net *c, const char *spn, const char *in, size_t n, Str *out);
    escaped as \t \n \r \\ (net_cp: unless raw, a message's text). */
 int  net_cp(Str *b, unsigned u, int raw);
 int  net_esc(Str *b, const char *s, size_t n);
+/* n bytes of UTF-16 (big-endian if be: Db2's; else little-endian: TDS's)
+   as net_cp's text; a lone surrogate is U+FFFD */
+int  net_u16(Str *b, const unsigned char *s, size_t n, int be, int raw);
+/* n bytes as capital hex; a double (single: a float's value) as the
+   shortest text that reads back the same */
+int  net_hex(Str *b, const unsigned char *s, size_t n);
+int  net_dbl(Str *b, double v, int single);
+/* Big-endian integers on the wire (PostgreSQL's and Db2's): the n-byte
+   value at s, and v as n bytes at b's end */
+unsigned long long net_be(const unsigned char *s, int n);
+int  net_put(Str *b, unsigned long long v, int n);
+/* An error's place, byte i of the run's text s[0, n), as its 1-based
+   character: " (at character 12)", as Postgres's (Enter goes there) */
+int  net_at(Str *b, const char *s, size_t i, size_t n);
 /* The layout's marks in a client's text (sql.c lays the results out by
    them): bytes UTF-8 never holds, and the text is UTF-8 (net_cp, and
    net_esc of the server's UTF-8, which Postgres checks on input).  A

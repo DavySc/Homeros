@@ -142,10 +142,21 @@ int main(void)
 	e.msg[0] = 0;
 	feed(&e, ":Watch x\r");   /* its :Watch: Watch 1 shown below, the cursor staying, nothing said */
 	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
-	feed(&e, ":Break\r");   /* its :Break if {expression} */
+	feed(&e, ":Memory &x\r");   /* its :Memory: Memory 1 shown below, the cursor staying, nothing said */
+	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
+	feed(&e, ":Memoryx\r");   /* no command of the debugger's */
+	CHECK(e.msg[0] && !e.wins->next);
+	e.msg[0] = 0;
+	feed(&e, ":Disassembly\r");   /* its :Disassembly: the windows shown below, the cursor staying, nothing said */
+	CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->next);
+	feed(&e, ":Disassembly x\r");   /* it takes nothing */
+	CHECK(!strcmp(e.msg, "E488: Trailing characters: x") && !e.wins->next);
+	feed(&e, ":Break\r");   /* its :Break alone: the breakpoints listed, here none */
+	CHECK(strstr(e.msg, "no breakpoints"));
+	feed(&e, ":Break iff\r");   /* its :Break if {expression} */
 	CHECK(strstr(e.msg, ":Break if"));
 	feed(&e, ":Breakx\r");   /* no command of the debugger's */
-	CHECK(!strstr(e.msg, ":Break if"));
+	CHECK(!strstr(e.msg, ":Break if") && !strstr(e.msg, "no breakpoints"));
 	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 	feed(&e, ":Connect 127.0.0.1:1\r");
 	CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file"));   /* no file: a host */

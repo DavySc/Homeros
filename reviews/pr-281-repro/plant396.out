@@ -1,0 +1,5 @@
+# plant keys.txt:396 (the wheel's early return in do_mouse removed), make test TESTS=keys_clip
+head 9cc4f7f2: exit 0, test_keys_clip: ok  (NOT caught)
+main's normal.c: exit 2, tests/test_keys_clip.c:204 failed (caught)
+head + suggest.diff: exit 2, tests/test_keys_clip.c:204 failed (caught)
+head + suggest.diff, no plant: keys_clip exit 0; fuzz FUZZERS=keys_all FUZZ_SECONDS=60 exit 0 (123628 runs)
