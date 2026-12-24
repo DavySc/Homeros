@@ -72,7 +72,7 @@ Not built (FEATURES.md section 2), part two of package 5:
   LONG_MAX / 4 saturates, where Neovim's wraps; a ":" typed after "'<,'>"
   (blanks between) is left out, since Neovim takes it differently from one
   after "1,2" (measured, 3 runs, not understood yet).
-- Insert CTRL-K digraphs, gi.
+- Insert CTRL-K digraphs.
 - marks and the jump list: m ' ` g' g` with a-z ' ` " ^ [ ] < > { } ( ),
   as motions and in ex ranges (one getmark(), as mark_get_local()), CTRL-O
   and CTRL-I (Tab) through the jump list, and '' set where Neovim calls
@@ -80,8 +80,7 @@ Not built (FEATURES.md section 2), part two of package 5:
   first match of :s; not :N).  '[ and '] are the buffer's (opmarks()).
   tests/test_keys_ex.c checks them against nvim on random keys; measured
   2026-11-21, seeds 1-3, 3,000 each: 0 differ.  Waiting for the core
-  (package 4, asked): '[ '] after a file is read, '. and the change list
-  (g; g,), A-Z and 0-9 (set, they stay unset: E20), the jump of an undo,
+  (package 4, asked): '[ '] after a file is read, A-Z and 0-9 (set, they stay unset: E20), the jump of an undo,
   '' moved by J and the saved '' (w_prev_pcmark) moved by edits, and a
   jump list entry in another buffer (CTRL-O beeps there).
 - folds, spell, snippet jumps, CTRL-S: with their packages.

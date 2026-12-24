@@ -94,7 +94,7 @@ terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.f
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
 terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
-terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
+terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL || ~} else if (
 terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
 terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
@@ -279,3 +279,5 @@ zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_c
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
+terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 

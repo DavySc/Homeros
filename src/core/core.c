@@ -782,6 +782,7 @@ static Buf *join_next;
 static void umarks_new(Buf *b, unsigned long seq, const Mark *m)
 {
 	if (undo_seq(b->undo) == seq) return;
+	b->change_new = 1;
 	umarks_put(b, undo_seq(b->undo), m, 0);
 	if (undo_seq(b->undo) % UMARKS_TRIM == 0) umarks_trim(b);
 }
@@ -1083,7 +1084,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	return 0;
 }
 
-int core_changed;
+int core_changed, core_changing;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
    list (jumpoptions "clean", not "stack": nothing after the current entry
@@ -1145,8 +1146,6 @@ static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
 		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
 	}
 }
-
-void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1505,6 +1504,32 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
 		}
 }
 
+/* changed_common(): `. and the change list's newest entry are where text
+   changed last; a new entry only once an undo step began, away from
+   the last one's line or 79 columns ('textwidth' 0) off it */
+static void change_mark(Editor *e, Buf *b, Mark m)
+{
+	Mark *z = b->change + b->nchange - 1;
+	b->mark[MARK_DOT] = m;
+	if (!b->nchange || (b->change_new && (z->line != m.line || z->col + 79 < m.col || m.col + 79 < z->col))) {
+		b->change_new = 0;
+		int full = b->nchange == JUMPLIST_SIZE;
+		if (full) memmove(b->change, b->change + 1, (JUMPLIST_SIZE - 1) * sizeof m);
+		FOR_ALL_TAB_WINDOWS(e, w)   /* one at the end stays there */
+			if (w->buf == b) w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);
+		b->nchange += !full;
+	}
+	b->change[b->nchange - 1] = m;
+	e->win->changeidx = b->nchange;
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra)
+{
+	changed_lines(e->buf, e, L, col, xtra);
+	core_changing = 0;
+	change_mark(e, e->buf, (Mark){ L, col, 1 });
+}
+
 static size_t newlines(const char *s, size_t n)
 {
 	size_t k = 0;
@@ -1600,6 +1625,12 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
 	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
+	if (!r && !reloading && !core_changing) {
+		size_t c = pos - text_line_start(b->text, L);
+		int join = newlines(del, ndel) && !whole;   /* do_join(): where the line it keeps ended, then del_lines() of the next */
+		change_mark(e, b, (Mark){ L, c + (join && nins ? (size_t)((char *)memchr(del, '\n', ndel) - del) : 0), 1 });
+		if (join) change_mark(e, b, (Mark){ L + 1, 0, 1 });
+	}
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
 	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);
@@ -1718,6 +1749,7 @@ int core_undo(Editor *e, int redo)
 	core_clamp(e);
 	core_msg(e, "");
 	jdone(e, b, js);
+	change_mark(e, b, (Mark){ first, 0, 1 });
 	/* u_undoredo() deletes the old lines, check_cursor_lnum(), inserts the
 	   new ones, then changed_lines(): that invalidates the cached cursor
 	   column only if the clamped cursor is at or below the first changed

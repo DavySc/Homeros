@@ -116513,5 +116513,8751 @@
 "     ́ \"a b\" ა λx ẞß"
 ]
 }
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"w",
+"<End>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+6
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"w",
+"<Home>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"<Home>",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"aaa bbb",
+"   ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"3",
+"<End>",
+"x"
+],
+"nvim": {
+"cursor": [
+4,
+9
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"d",
+"<End>"
+],
+"nvim": {
+"lines": [
+"",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"w",
+"d",
+"<Home>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"i",
+"x",
+"<Home>",
+"y",
+"<End>",
+"z",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+13
+],
+"lines": [
+"aaa bbb",
+"y    xccc dddz",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"A",
+"<Home>",
+"a",
+"<Down>",
+"b",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaaa bbb",
+" b   ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+1
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"2",
+"i",
+"a",
+"<End>",
+"<Down>",
+"b",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaaa bbb",
+"    ccc bddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+8
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"i",
+"<C-v>",
+"<Home>",
+"<C-v>",
+"<End>",
+"<C-v>",
+"<PageUp>",
+"<C-v>",
+"<PageDown>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"<Home><End><PageUp><PageDown>aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+28
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"v",
+"<End>",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"q",
+"a",
+"<End>",
+"x",
+"<Home>",
+"<PageDown>",
+"q",
+"@",
+"a"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"aaa bb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  ii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"c",
+"g",
+"n",
+"x",
+"<Esc>",
+"."
+],
+"nvim": {
+"cursor": [
+4,
+8
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee x fff",
+"ggg hhh x",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"c",
+"g",
+"n",
+"x",
+"<Esc>",
+".",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"x bbb",
+"    ccc ddd",
+"eee x fff",
+"ggg hhh x",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"g",
+"g",
+"d",
+"g",
+"n"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee  fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"G",
+"c",
+"g",
+"N",
+"y",
+"<Esc>",
+"."
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee y fff",
+"ggg hhh y",
+"  iii"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"g",
+"n",
+"g",
+"n",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee ",
+"  iii"
+],
+"cursor": [
+3,
+3
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"G",
+"g",
+"N",
+"g",
+"N",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee ",
+"  iii"
+],
+"cursor": [
+3,
+3
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"v",
+"g",
+"n",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee  fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"G",
+"v",
+"g",
+"N",
+"x"
+],
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh "
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"z",
+"z",
+"z",
+"<CR>",
+"g",
+"n",
+"x"
+],
+"nvim": {
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"$",
+"<CR>",
+"c",
+"g",
+"n",
+"q",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaa bbbq    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+7
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"2",
+"g",
+"n",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh ",
+"  iii"
+],
+"cursor": [
+4,
+7
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"g",
+"U",
+"g",
+"n",
+"."
+],
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee AAA fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"$",
+"v",
+"b",
+"g",
+"n",
+"d"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa ffaa",
+"  iii"
+],
+"cursor": [
+3,
+10
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"v",
+"j",
+"g",
+"N",
+"d"
+],
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"i",
+"x",
+"<Esc>",
+"G",
+"g",
+"i",
+"y",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"xyaaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"i",
+"x",
+"<Esc>",
+"g",
+"g",
+"g",
+"i",
+"y",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+5
+],
+"lines": [
+"aaa bbb",
+"    xyccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"A",
+"x",
+"<Esc>",
+"d",
+"G",
+"g",
+"i",
+"y",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"y"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"g",
+"i",
+"y",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"yaaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"A",
+"x",
+"y",
+"<Esc>",
+"G",
+"d",
+"d",
+"g",
+"g",
+"2",
+"g",
+"i",
+"z",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc dddxyzz",
+"eee aaa fff",
+"ggg hhh aaa"
+],
+"cursor": [
+2,
+14
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"j",
+"x",
+"g",
+";",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"!ee aaa fff",
+"gg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"j",
+"x",
+"3",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"!aa bbb",
+"    ccc ddd",
+"ee aaa fff",
+"gg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"j",
+"x",
+"9",
+"g",
+";",
+"g",
+",",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"!ee aaa fff",
+"gg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"j",
+"x",
+"2",
+"g",
+";",
+"9",
+"g",
+",",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"ee aaa fff",
+"!gg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"g",
+";",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"g",
+",",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"a bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"w",
+"x",
+"w",
+"x",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"aa bb",
+"    !cc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"G",
+"g",
+";",
+"g",
+";",
+"d",
+"d",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"   ccc ddd",
+"ee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"j",
+"]",
+"p",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"    aa bbb",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"j",
+"[",
+"p",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+4
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"j",
+"]",
+"P",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"aaa bbb",
+"    aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"j",
+"[",
+"P",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"aaa bbb",
+"    aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"y",
+"j",
+"G",
+"]",
+"p",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii",
+"  cc ddd",
+"eee aaa fff"
+],
+"cursor": [
+6,
+2
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"y",
+"y",
+"G",
+"3",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii",
+"  ccc ddd",
+"  ccc ddd",
+"  ccc ddd"
+],
+"cursor": [
+6,
+2
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"j",
+"v",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"",
+"aaa bbb",
+"   ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"y",
+"w",
+"G",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iiiccc "
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"y",
+"y",
+"k",
+"V",
+"]",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+4
+],
+"lines": [
+"    ccc ddd",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"2",
+"u",
+"G",
+"g",
+";"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"u",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"3",
+"J",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"aaa bbb ccc ddd eee aaa fff",
+"gg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+">",
+">",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"   aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"V",
+"j",
+">",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"       ccc ddd",
+"    eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"y",
+"y",
+"3",
+"p",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"aaa bbb",
+"aa bbb",
+"aaa bbb",
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"d",
+"d",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"lines": [
+"   ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"o",
+"a",
+"<CR>",
+"b",
+"<Esc>",
+"g",
+"g",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"a",
+"",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"C",
+"n",
+"e",
+"w",
+"<Esc>",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"ew",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"V",
+"j",
+"r",
+"x",
+"G",
+"`",
+".",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"!xxxxxxxxxxx",
+"xxxxxxxxxxx",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"<C-v>",
+"j",
+"l",
+"y",
+"$",
+"p",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"aa bbbaa",
+"    ccc   ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"V",
+"j",
+"J",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd eee aaa fff",
+"gg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"g",
+"U",
+"j",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"AA BBB",
+"    CCC DDD",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"g",
+"~",
+"~",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"   CCC DDD",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"<C-v>",
+"j",
+"I",
+"x",
+"<Esc>",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"lines": [
+"xaaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"<C-a>",
+"G",
+"`",
+".",
+"x"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaa fff",
+"ggg hhh aaa",
+" iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"V",
+"j",
+"S",
+"n",
+"<Esc>",
+"G",
+"g",
+";",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"<PageDown>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+27,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"2",
+"<PageDown>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+47,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"<PageDown>",
+"<PageUp>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+16,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"G",
+"<PageUp>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+54,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"w",
+"<PageDown>",
+"x"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 7 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+27,
+5
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"A",
+"<PageDown>",
+"z",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+27,
+8
+],
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 zx",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"G",
+"A",
+"<PageUp>",
+"z",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 xz",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+54,
+9
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"v",
+"<PageDown>",
+"d"
+],
+"nvim": {
+"lines": [
+"ine 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"G",
+"i",
+"<PageDown>",
+"z",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"z\tend"
+],
+"cursor": [
+80,
+0
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"G",
+"w",
+"<C-v>",
+"k",
+"s",
+"<PageDown>",
+"z",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+80,
+1
+],
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"line 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 ",
+"\tznd"
+]
+}
+},
+{
+"text": "(define (f)\n(g\nh))\n",
+"keys": [
+"j",
+"V",
+"j",
+"=",
+"G",
+"g",
+";",
+"x"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"(define (f)",
+"(g",
+" h))"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "(define (f)\n  (g\n   h))\n",
+"keys": [
+"x",
+"P",
+"j",
+"V",
+"j",
+"=",
+"G",
+"g",
+";",
+"x"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"(define (f)",
+"  (g",
+"   h))"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"2",
+"j",
+"w",
+"3",
+"<Home>",
+"x"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"ee aaa fff",
+"ggg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"<C-w>s",
+"j",
+"x",
+"<C-w>w",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"ee aaa fff",
+"!gg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"x",
+"j",
+"j",
+"x",
+"<C-w>s",
+"g",
+";",
+"<C-w>w",
+"j",
+"x",
+"<C-w>w",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"!aa bbb",
+"    ccc ddd",
+"ee aaa fff",
+"gg hhh aaa",
+"  iii"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"<C-w>s",
+"x",
+"j",
+"j",
+"x",
+"<C-w>w",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aa bbb",
+"    ccc ddd",
+"!ee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "line 0 x\nline 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\nline 80 x\nline 81 x\nline 82 x\nline 83 x\nline 84 x\nline 85 x\nline 86 x\nline 87 x\nline 88 x\nline 89 x\nline 90 x\nline 91 x\nline 92 x\nline 93 x\nline 94 x\nline 95 x\nline 96 x\nline 97 x\nline 98 x\nline 99 x\nline 100 x\nline 101 x\nline 102 x\nline 103 x\nline 104 x\nline 105 x\nline 106 x\nline 107 x\nline 108 x\nline 109 x\n",
+"keys": [
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"2",
+"0",
+"0",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"ine 0 x",
+"ine 1 x",
+"ine 2 x",
+"ine 3 x",
+"ine 4 x",
+"ine 5 x",
+"!ine 6 x",
+"ine 7 x",
+"ine 8 x",
+"ine 9 x",
+"ine 10 x",
+"ine 11 x",
+"ine 12 x",
+"ine 13 x",
+"ine 14 x",
+"ine 15 x",
+"ine 16 x",
+"ine 17 x",
+"ine 18 x",
+"ine 19 x",
+"ine 20 x",
+"ine 21 x",
+"ine 22 x",
+"ine 23 x",
+"ine 24 x",
+"ine 25 x",
+"ine 26 x",
+"ine 27 x",
+"ine 28 x",
+"ine 29 x",
+"ine 30 x",
+"ine 31 x",
+"ine 32 x",
+"ine 33 x",
+"ine 34 x",
+"ine 35 x",
+"ine 36 x",
+"ine 37 x",
+"ine 38 x",
+"ine 39 x",
+"ine 40 x",
+"ine 41 x",
+"ine 42 x",
+"ine 43 x",
+"ine 44 x",
+"ine 45 x",
+"ine 46 x",
+"ine 47 x",
+"ine 48 x",
+"ine 49 x",
+"ine 50 x",
+"ine 51 x",
+"ine 52 x",
+"ine 53 x",
+"ine 54 x",
+"ine 55 x",
+"ine 56 x",
+"ine 57 x",
+"ine 58 x",
+"ine 59 x",
+"ine 60 x",
+"ine 61 x",
+"ine 62 x",
+"ine 63 x",
+"ine 64 x",
+"ine 65 x",
+"ine 66 x",
+"ine 67 x",
+"ine 68 x",
+"ine 69 x",
+"ine 70 x",
+"ine 71 x",
+"ine 72 x",
+"ine 73 x",
+"ine 74 x",
+"ine 75 x",
+"ine 76 x",
+"ine 77 x",
+"ine 78 x",
+"ine 79 x",
+"ine 80 x",
+"ine 81 x",
+"ine 82 x",
+"ine 83 x",
+"ine 84 x",
+"ine 85 x",
+"ine 86 x",
+"ine 87 x",
+"ine 88 x",
+"ine 89 x",
+"ine 90 x",
+"ine 91 x",
+"ine 92 x",
+"ine 93 x",
+"ine 94 x",
+"ine 95 x",
+"ine 96 x",
+"ine 97 x",
+"ine 98 x",
+"ine 99 x",
+"ine 100 x",
+"ine 101 x",
+"ine 102 x",
+"ine 103 x",
+"ine 104 x",
+"ine 105 x",
+"line 106 x",
+"line 107 x",
+"line 108 x",
+"line 109 x"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "line 0 x\nline 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\nline 80 x\nline 81 x\nline 82 x\nline 83 x\nline 84 x\nline 85 x\nline 86 x\nline 87 x\nline 88 x\nline 89 x\nline 90 x\nline 91 x\nline 92 x\nline 93 x\nline 94 x\nline 95 x\nline 96 x\nline 97 x\nline 98 x\nline 99 x\nline 100 x\nline 101 x\nline 102 x\nline 103 x\nline 104 x\nline 105 x\nline 106 x\nline 107 x\nline 108 x\nline 109 x\n",
+"keys": [
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"1",
+"0",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+97,
+0
+],
+"lines": [
+"ine 0 x",
+"ine 1 x",
+"ine 2 x",
+"ine 3 x",
+"ine 4 x",
+"ine 5 x",
+"ine 6 x",
+"ine 7 x",
+"ine 8 x",
+"ine 9 x",
+"ine 10 x",
+"ine 11 x",
+"ine 12 x",
+"ine 13 x",
+"ine 14 x",
+"ine 15 x",
+"ine 16 x",
+"ine 17 x",
+"ine 18 x",
+"ine 19 x",
+"ine 20 x",
+"ine 21 x",
+"ine 22 x",
+"ine 23 x",
+"ine 24 x",
+"ine 25 x",
+"ine 26 x",
+"ine 27 x",
+"ine 28 x",
+"ine 29 x",
+"ine 30 x",
+"ine 31 x",
+"ine 32 x",
+"ine 33 x",
+"ine 34 x",
+"ine 35 x",
+"ine 36 x",
+"ine 37 x",
+"ine 38 x",
+"ine 39 x",
+"ine 40 x",
+"ine 41 x",
+"ine 42 x",
+"ine 43 x",
+"ine 44 x",
+"ine 45 x",
+"ine 46 x",
+"ine 47 x",
+"ine 48 x",
+"ine 49 x",
+"ine 50 x",
+"ine 51 x",
+"ine 52 x",
+"ine 53 x",
+"ine 54 x",
+"ine 55 x",
+"ine 56 x",
+"ine 57 x",
+"ine 58 x",
+"ine 59 x",
+"ine 60 x",
+"ine 61 x",
+"ine 62 x",
+"ine 63 x",
+"ine 64 x",
+"ine 65 x",
+"ine 66 x",
+"ine 67 x",
+"ine 68 x",
+"ine 69 x",
+"ine 70 x",
+"ine 71 x",
+"ine 72 x",
+"ine 73 x",
+"ine 74 x",
+"ine 75 x",
+"ine 76 x",
+"ine 77 x",
+"ine 78 x",
+"ine 79 x",
+"ine 80 x",
+"ine 81 x",
+"ine 82 x",
+"ine 83 x",
+"ine 84 x",
+"ine 85 x",
+"ine 86 x",
+"ine 87 x",
+"ine 88 x",
+"ine 89 x",
+"ine 90 x",
+"ine 91 x",
+"ine 92 x",
+"ine 93 x",
+"ine 94 x",
+"ine 95 x",
+"!ine 96 x",
+"ine 97 x",
+"ine 98 x",
+"ine 99 x",
+"ine 100 x",
+"ine 101 x",
+"ine 102 x",
+"ine 103 x",
+"ine 104 x",
+"ine 105 x",
+"line 106 x",
+"line 107 x",
+"line 108 x",
+"line 109 x"
+]
+}
+},
+{
+"text": "line 0 x\nline 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\nline 80 x\nline 81 x\nline 82 x\nline 83 x\nline 84 x\nline 85 x\nline 86 x\nline 87 x\nline 88 x\nline 89 x\nline 90 x\nline 91 x\nline 92 x\nline 93 x\nline 94 x\nline 95 x\nline 96 x\nline 97 x\nline 98 x\nline 99 x\nline 100 x\nline 101 x\nline 102 x\nline 103 x\nline 104 x\nline 105 x\nline 106 x\nline 107 x\nline 108 x\nline 109 x\n",
+"keys": [
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"x",
+"j",
+"<C-w>s",
+"9",
+"0",
+"g",
+";",
+"<C-w>w",
+"j",
+"x",
+"<C-w>w",
+"5",
+"g",
+",",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+22,
+0
+],
+"lines": [
+"ine 0 x",
+"ine 1 x",
+"ine 2 x",
+"ine 3 x",
+"ine 4 x",
+"ine 5 x",
+"ine 6 x",
+"ine 7 x",
+"ine 8 x",
+"ine 9 x",
+"ine 10 x",
+"ine 11 x",
+"ine 12 x",
+"ine 13 x",
+"ine 14 x",
+"ine 15 x",
+"ine 16 x",
+"ine 17 x",
+"ine 18 x",
+"ine 19 x",
+"ine 20 x",
+"!ine 21 x",
+"ine 22 x",
+"ine 23 x",
+"ine 24 x",
+"ine 25 x",
+"ine 26 x",
+"ine 27 x",
+"ine 28 x",
+"ine 29 x",
+"ine 30 x",
+"ine 31 x",
+"ine 32 x",
+"ine 33 x",
+"ine 34 x",
+"ine 35 x",
+"ine 36 x",
+"ine 37 x",
+"ine 38 x",
+"ine 39 x",
+"ine 40 x",
+"ine 41 x",
+"ine 42 x",
+"ine 43 x",
+"ine 44 x",
+"ine 45 x",
+"ine 46 x",
+"ine 47 x",
+"ine 48 x",
+"ine 49 x",
+"ine 50 x",
+"ine 51 x",
+"ine 52 x",
+"ine 53 x",
+"ine 54 x",
+"ine 55 x",
+"ine 56 x",
+"ine 57 x",
+"ine 58 x",
+"ine 59 x",
+"ine 60 x",
+"ine 61 x",
+"ine 62 x",
+"ine 63 x",
+"ine 64 x",
+"ine 65 x",
+"ine 66 x",
+"ine 67 x",
+"ine 68 x",
+"ine 69 x",
+"ine 70 x",
+"ine 71 x",
+"ine 72 x",
+"ine 73 x",
+"ine 74 x",
+"ine 75 x",
+"ine 76 x",
+"ine 77 x",
+"ine 78 x",
+"ine 79 x",
+"ine 80 x",
+"ine 81 x",
+"ine 82 x",
+"ine 83 x",
+"ine 84 x",
+"ine 85 x",
+"ine 86 x",
+"ine 87 x",
+"ine 88 x",
+"ine 89 x",
+"ine 90 x",
+"ine 91 x",
+"ine 92 x",
+"ine 93 x",
+"ine 94 x",
+"ine 95 x",
+"ine 96 x",
+"ine 97 x",
+"ine 98 x",
+"ine 99 x",
+"ine 100 x",
+"ine 101 x",
+"ine 102 x",
+"ine 103 x",
+"ine 104 x",
+"ine 105 x",
+"line 106 x",
+"ine 107 x",
+"line 108 x",
+"line 109 x"
+]
+}
+},
+{
+"text": "#if A\n\tint x;\n#endif\n",
+"keys": [
+"y",
+"y",
+"j",
+"]",
+"p",
+"x"
+],
+"ext": ".c",
+"nvim": {
+"lines": [
+"#if A",
+"\tint x;",
+"if A",
+"#endif"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\tint x;\n#if A\n\t\ty;\n",
+"keys": [
+"y",
+"y",
+"j",
+"]",
+"p",
+"x"
+],
+"ext": ".c",
+"nvim": {
+"lines": [
+"\tint x;",
+"#if A",
+"nt x;",
+"\t\ty;"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "#if A\n\tint x;\n#endif\n",
+"keys": [
+"y",
+"j",
+"j",
+"]",
+"p",
+"x"
+],
+"ext": ".c",
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#if A",
+"\tint x;",
+"if A",
+"        int x;",
+"#endif"
+]
+}
+},
+{
+"text": "\tint x;\n#if A\n\t\ty;\n",
+"keys": [
+"y",
+"j",
+"j",
+"]",
+"p",
+"x"
+],
+"ext": ".c",
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"\tint x;",
+"#if A",
+"nt x;",
+"#if A",
+"\t\ty;"
+]
+}
+},
+{
+"text": "#if A\n\tint x;\n#endif\n",
+"keys": [
+"y",
+"j",
+"j",
+"2",
+"]",
+"p"
+],
+"ext": ".c",
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#if A",
+"\tint x;",
+"#if A",
+"        int x;",
+"#if A",
+"        int x;",
+"#endif"
+]
+}
+},
+{
+"text": "\tint x;\n#if A\n\t\ty;\n",
+"keys": [
+"y",
+"j",
+"j",
+"2",
+"]",
+"p"
+],
+"ext": ".c",
+"nvim": {
+"lines": [
+"\tint x;",
+"#if A",
+"int x;",
+"#if A",
+"int x;",
+"#if A",
+"\t\ty;"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\n\t∀ -- ა\n-3 foo x̀́ -3\n",
+"keys": [
+"\"",
+"_",
+"3",
+"c",
+"2",
+";",
+" ",
+"<Esc>",
+"r",
+"}",
+"<C-v>",
+"gj",
+"W",
+"C",
+"<C-o>",
+"p",
+"^",
+"<Home>",
+"<Esc>",
+"1",
+"g_",
+"2",
+"y$",
+"<",
+"i'",
+"i",
+"<Right>",
+"<C-r>",
+"a",
+"<Right>",
+"𐐀",
+"<Esc>",
+"g;",
+"q",
+"W",
+"[[",
+"w",
+"q",
+"<C-v>",
+"w",
+"c",
+"<Esc>",
+"r",
+" ",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"",
+"  ა 𐐀    ",
+"-3 foo x̀́ -3 "
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "--\n",
+"keys": [
+"/",
+"o",
+"<CR>",
+"d",
+"i\"",
+"S",
+"(",
+"0",
+"<C-o>",
+"x",
+"b",
+"é",
+"<Esc>",
+"2",
+"[]",
+"4",
+"c",
+"go",
+" ",
+"<C-t>",
+"<Right>",
+"<CR>",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"    ",
+""
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "  \n    )x\" ; c ( foo-bar\n#\\(\n  [ 日本 [ #\\[ \"a;b\"\n'c' (日本",
+"keys": [
+"<C-v>",
+"F",
+"é",
+"b",
+"1",
+"J",
+"1",
+"dd",
+"q",
+"W",
+"3",
+"[(",
+"q",
+"k",
+"V",
+"i{",
+"d",
+"{",
+"1",
+"J",
+"4",
+"+",
+"y",
+"V",
+"_",
+"f",
+"]",
+"R",
+"^",
+"<Esc>",
+"3",
+"R",
+"<CR>",
+"<PageDown>",
+"<Esc>",
+"r",
+")",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+2,
+19
+],
+"lines": [
+"  [ 日本 [ #\\[ \"a;b\"",
+"               ^'c')(日本"
+]
+}
+},
+{
+"text": ";;; d µ×÷ #'f \"a b\"\n  \u0001 (for/list\n\tR\"x(",
+"keys": [
+"3",
+"<",
+"E",
+"I",
+"  ",
+"<C-o>",
+"0",
+"<Esc>",
+"d",
+"j",
+">",
+"a'",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"\tR\"x("
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "0x1f -3\n  Foo. x̀́\n  x Foo. 𐐀x\néa , 👩‍💻 👩‍💻 [y]\n  } 👩‍💻 Foo.\n\t'c' µ×÷\n",
+"keys": [
+"])",
+"])",
+"1",
+"4",
+"]p",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"0x1f -3",
+"  Foo. x̀́",
+"  x Foo. 𐐀x",
+"éa , 👩‍💻 👩‍💻 [y]",
+"  } 👩‍💻 Foo.",
+"\t'c' µ×÷"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    } 𐐀x  ́ 7\n  Foo.\n\tµ×÷ [y] Foo.\n\n  µ×÷ foo x <z> {\n<z> é 🇳🇱\n",
+"keys": [
+"/",
+"^",
+"<CR>",
+"1",
+"@",
+"w",
+"1",
+"8",
+"[[",
+"R",
+"<C-r>",
+"a",
+"<C-w>",
+"<BS>",
+"<Esc>",
+"F",
+"∀",
+"j",
+"A",
+"<Down>",
+"<Home>",
+" ",
+"x",
+"<End>",
+"<Esc>",
+"i",
+"<C-d>",
+"b",
+"<Del>",
+"<CR>",
+"<Esc>",
+"gU",
+"<BS>",
+"1",
+"c",
+"1",
+"a`",
+"<Down>",
+"<Esc>",
+"C",
+"<Esc>",
+" ",
+"2",
+"|",
+"%",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+3,
+16
+],
+"lines": [
+"    } 𐐀x  ́ 7",
+"  Foo.",
+"x\tµ×÷ [y] FooB",
+"",
+"",
+"  µ×÷ foo x <z> {",
+"<z> é 🇳🇱"
+]
+}
+},
+{
+"text": "    λx ). bar_1 𐐀x\n\t( ( foo ). ა\n    0x1f\n  𐐀x Foo. bar_1 ). ́\n",
+"keys": [
+"<Del>",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"   λx ). bar_1 𐐀x",
+"\t( ( foo ). ა",
+"    0x1f",
+"  𐐀x Foo. bar_1 ). ́"
+]
+}
+},
+{
+"text": "[y] 'c'\n  foo ა 👩‍💻 0x1f x̀́\n",
+"keys": [
+"gq",
+"1",
+"[[",
+"i",
+"<Esc>",
+"4",
+"O",
+"<Esc>",
+"S",
+"<Left>",
+"<Esc>",
+"gN",
+"i",
+"^",
+"<CR>",
+"<Esc>",
+"T",
+"}",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"",
+"",
+"",
+"^",
+"",
+"[y] 'c'",
+"  foo ა 👩‍💻 0x1f x̀́"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "\t𐐀x \"a b\" µ×÷ 'c' 0x1f\n\t\n",
+"keys": [
+"<C-v>",
+"<CR>",
+"0",
+"[{",
+">",
+"1",
+"e",
+"1",
+"A",
+"a",
+"ა",
+"<Esc>",
+"gI",
+"<Home>",
+"<BS>",
+"  ",
+"<CR>",
+"<C-r>",
+".",
+"<Esc>",
+"e",
+"<",
+"v",
+"0",
+"g~",
+"[{",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"  ",
+"𐐀x \"a b\" µ×÷ 'c' 0x1faა",
+"            "
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"x",
+"<CR>",
+">>",
+"v",
+"1",
+"A",
+"y",
+"<C-o>",
+"l",
+"<Tab>",
+"<Esc>",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"y "
+]
+}
+},
+{
+"text": "  [(= \t \t (let\n",
+"keys": [
+"b",
+"|",
+"gv",
+"|",
+"gI",
+"<Esc>",
+"=",
+" ",
+"g;",
+"A",
+" ; c",
+" ; c",
+"(",
+" ",
+"<C-r>",
+"\"",
+"<Esc>",
+"<C-v>",
+"4",
+"i<",
+"is",
+"[]",
+"2",
+"u",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"[(= \t \t (let ; c ; c( "
+],
+"cursor": [
+1,
+12
+]
+}
+},
+{
+"text": "    é x\\( foo-bar #\\( (\n#\\;\n  ((x |# ] #\\[\n    '(1 ) (日本 #\\) (define\n",
+"keys": [
+"<",
+"]}",
+"O",
+"<End>",
+"<CR>",
+"<Esc>",
+"\"",
+"_",
+"c",
+"e",
+"<CR>",
+"<PageDown>",
+".",
+"<BS>",
+"\"",
+"<Esc>",
+"1",
+"C",
+"<Esc>",
+"t",
+"(",
+"<Esc>",
+"3",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"",
+"",
+"x\\( foo-bar #\\( (",
+"#\\;",
+"  ((x |# ] #\\[",
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  <z> \"a b\" x 7 x\n  éa λx ∀\n",
+"keys": [
+"f",
+"[",
+"gI",
+"ა",
+"<Esc>",
+"o",
+"ა",
+"<Del>",
+"<CR>",
+"é",
+"<Esc>",
+"1",
+"0",
+"S",
+"<Esc>",
+"gu",
+"1",
+"V",
+"gg",
+"{",
+"c",
+"iW",
+"<Home>",
+"(",
+"b",
+"<Esc>",
+"4",
+"S",
+"<Esc>",
+"])",
+"<C-v>",
+"4",
+"$",
+"<Esc>",
+"guu",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+}
+},
+{
+"text": "",
+"keys": [
+"gv",
+"gi",
+"y",
+"<Esc>",
+"3",
+"C",
+"<Esc>",
+"1",
+"E",
+"V",
+" ",
+"a`",
+" ",
+"o",
+"<Esc>",
+"\"",
+"0",
+"dd",
+"4",
+" ",
+"s",
+"é",
+"<Esc>",
+"1",
+"w",
+"<C-v>",
+"1",
+"])",
+"(",
+"\"",
+"b",
+"P",
+"[[",
+"gk",
+"V",
+"4",
+"$",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t-3 <z> ). ẞß x̀́\nx𝓝\n    ,\n( [y] } ẞß bar_1\n",
+"keys": [
+"/",
+"o",
+"<CR>",
+"F",
+"\"",
+"][",
+"c",
+"V",
+"W",
+"<Esc>",
+"<C-v>",
+"gJ",
+"v",
+"~",
+"V",
+"X",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"\t-3 <z> ). ẞß x̀́",
+"x𝓝",
+"    ,"
+]
+}
+},
+{
+"text": "  \n\t`(,x ) #'f #'f (日本\n",
+"keys": [
+"gi",
+"(",
+";; ",
+"a",
+"<Esc>",
+"@",
+"q",
+"<C-v>",
+"-",
+"F",
+"λ",
+"W",
+"3",
+"Y",
+"A",
+".",
+"b",
+"\"",
+"a",
+"<Up>",
+"<Esc>",
+"3",
+"r",
+",",
+"4",
+"g_",
+"B",
+"}",
+"gk",
+"v",
+"[[",
+"C",
+"<BS>",
+"<C-o>",
+"$",
+"0",
+"<Esc>",
+")",
+"2",
+"S",
+"<Del>",
+"<CR>",
+"b",
+"ა",
+"<C-u>",
+"<Esc>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"0",
+"\t`(,x ) #'f #'f (日"
+],
+"cursor": [
+2,
+17
+]
+}
+},
+{
+"text": "\tx𝓝 [y] x̀́\néa ).\n\tx̀́ Foo. x𝓝\n  \n🇳🇱 \n👩‍💻 ∀\n",
+"keys": [
+"3",
+"gu",
+"h",
+"(",
+"1",
+"_",
+"i",
+"<Esc>",
+"V",
+"4",
+"d",
+"V",
+";",
+"4",
+"aw",
+"f",
+"{",
+"\"",
+"a",
+"Y",
+"r",
+".",
+"2",
+"gU",
+"g_",
+"S",
+"(",
+"<Down>",
+"é",
+"<Esc>",
+"F",
+"[",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"(",
+"é\tX̀́ FOO. X𝓝",
+"  ",
+"🇳🇱 ",
+"👩‍💻 ∀"
+]
+}
+},
+{
+"text": "👩‍💻\n    ́ λx\n\tx̀́ 👩‍💻 x𝓝\ń 7 👩‍💻 }\n    x̀́\né é Foo. ა ",
+"keys": [
+"4",
+"r",
+" ",
+"g~",
+"2",
+"l",
+"\"",
+"0",
+"2",
+"gu",
+"gj",
+" ",
+"V",
+"[(",
+"gq",
+"1",
+"O",
+"<PageUp>",
+"<Esc>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"👩‍💻",
+"",
+"    ́ λx",
+"\tx̀́ 👩‍💻 x𝓝",
+"́ 7 👩‍💻 }",
+"    x̀́",
+"é é Foo. ა "
+]
+}
+},
+{
+"text": "λ |a (日本 #:key '(1\n\tx [\n    (f #|\n\n",
+"keys": [
+"/",
+"\\s\\+",
+"<CR>",
+"W",
+"2",
+"C",
+"<PageUp>",
+"(",
+"  ",
+"<Esc>",
+"c",
+"2",
+" ",
+"é",
+"<C-r>",
+"\"",
+" ",
+"<Esc>",
+"v",
+"^",
+"2",
+"i<",
+"O",
+"<Esc>",
+"\"",
+"1",
+"c",
+"T",
+"∀",
+"<Esc>",
+"s",
+"é",
+"<CR>",
+"<Tab>",
+"<BS>",
+"<Esc>",
+"1",
+")",
+"\"",
+"1",
+"C",
+"<End>",
+"<CR>",
+"<Esc>",
+"gn",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"λ ( é é",
+"      ",
+"    (f #|",
+"",
+""
+]
+}
+},
+{
+"text": "  7\n    x̀́ -3 👩‍💻\n7 ). foo \"a b\"\n\t). <z>\n  𐐀x ẞß 'c' 𐐀x\n  \n",
+"keys": [
+"gq",
+"v",
+"i[",
+"<C-x>",
+"<C-x>",
+"I",
+"<Esc>",
+"r",
+")",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+" )5",
+"    x̀́ -3 👩‍💻",
+"7 ). foo \"a b\"",
+"\t). <z>",
+"  𐐀x ẞß 'c' 𐐀x",
+"  "
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "\t7 --\n\t7\n\t--\n-- 7\n    👩‍💻 bar_1 --\n\n",
+"keys": [
+"3",
+"g~",
+"(",
+")",
+"I",
+"<C-r>",
+"\"",
+"<Down>",
+"<Tab>",
+"<C-o>",
+"u",
+"^",
+"<Esc>",
+"3",
+"i",
+"<C-o>",
+"0",
+"a",
+"(",
+"<Esc>",
+"e",
+"4",
+"R",
+"<Left>",
+"<C-w>",
+"a",
+"  ",
+"<Esc>",
+"gU",
+"0",
+"\"",
+"0",
+"1",
+"gU",
+"4",
+"T",
+"∀",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"\t7 --",
+"\t7",
+"\t--",
+"-- 7",
+"    👩‍💻 bar_1 --",
+"A  "
+],
+"cursor": [
+6,
+0
+]
+}
+},
+{
+"text": "µ×÷ <z>\n",
+"keys": [
+"gU",
+"2",
+"a'",
+"A",
+"(",
+" ",
+"𐐀",
+"<Right>",
+"<Esc>",
+"@",
+"@",
+"])",
+"3",
+"y",
+"_",
+"u",
+"4",
+"s",
+"<CR>",
+"y",
+"<Home>",
+"<PageDown>",
+"<Esc>",
+"1",
+"][",
+"S",
+"<C-u>",
+"b",
+".",
+"<Esc>",
+"gq",
+"iW",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"µ×÷ <zb."
+],
+"cursor": [
+1,
+9
+]
+}
+},
+{
+"text": "",
+"keys": [
+"t",
+".",
+"I",
+".",
+"y",
+"<Esc>",
+"]P",
+"i",
+" ",
+"<Up>",
+"^",
+"<BS>",
+"<Right>",
+"<Esc>",
+",",
+"4",
+"r",
+" ",
+"1",
+"X",
+"dd",
+"1",
+"I",
+"<Home>",
+"∀",
+"x",
+"y",
+"y",
+"<Esc>",
+">",
+"][",
+"V",
+"1",
+"2",
+"gN",
+"<CR>",
+"c",
+"<Down>",
+"<Esc>",
+"E",
+"c",
+"2",
+"gk",
+"<C-d>",
+"𐐀",
+"<C-w>",
+"<Esc>",
+"<PageDown>",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+}
+},
+{
+"text": "  ). x } λx x̀́\n[y] x𝓝 --\n0x1f bar_1 éa foo\n\t( \"a b\" ,\n",
+"keys": [
+"gP",
+"<C-x>",
+"gv",
+"d",
+"1",
+"i(",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"  ). x } λx x̀́",
+"[y] x𝓝 --",
+"0x1f bar_1 éa foo",
+"\t( \"a b\" ,"
+]
+}
+},
+{
+"text": "    foo λx }\n    'c'\n🇳🇱 foo \n    éa { { 👩‍💻 é\n\tbar_1\n    ( foo\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"<",
+"g_",
+"2",
+">",
+"w",
+"y",
+"^",
+"gU",
+"<BS>",
+"O",
+"<C-r>",
+"0",
+"y",
+"<Esc>",
+"2",
+"S",
+" ",
+".",
+"y",
+"<C-d>",
+"y",
+"<Esc>",
+"<C-v>",
+"3",
+"i<",
+"2",
+"U",
+"g_",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    .yY",
+"        'c'",
+"🇳🇱 foo ",
+"    éa { { 👩‍💻 é",
+"\tbar_1",
+"    ( foo"
+]
+}
+},
+{
+"text": "  -- 🇳🇱 [y] <z>\nა <z> <z>\n∀ x𝓝\n",
+"keys": [
+"V",
+"^",
+"3",
+"gE",
+"1",
+"0",
+"2",
+"s",
+"<C-o>",
+"u",
+"<Esc>",
+"q",
+"Q",
+"S",
+"<CR>",
+"<Del>",
+"<Esc>",
+"t",
+"é",
+"\"",
+"A",
+"s",
+",",
+"(",
+"<C-d>",
+"<C-r>",
+"\"",
+"<Esc>",
+"q",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"lines": [
+"",
+",( ა <z> <z>",
+"∀ x𝓝"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "∀ é 7 {\n    🇳🇱 -- x𝓝 }\n",
+"keys": [
+"<C-v>",
+"g_",
+"$",
+"\"",
+"0",
+"2",
+"<",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"∀ é 7 {",
+"    🇳🇱 -- x𝓝 }"
+]
+}
+},
+{
+"text": "     ẞß x𝓝\n<z> 'c'\n  ). ∀\n",
+"keys": [
+"y",
+")",
+"<C-v>",
+"P",
+"3",
+"gI",
+"<C-r>",
+".",
+"x",
+"<PageDown>",
+"<Esc>",
+"}",
+"c",
+"4",
+"go",
+"<PageUp>",
+".",
+"  ",
+"<Esc>",
+"<C-v>",
+"l",
+"}",
+"S",
+",",
+"𐐀",
+"<C-d>",
+"(",
+"<Tab>",
+"<Esc>",
+"]]",
+"\"",
+"A",
+"1",
+"9",
+">",
+"<Home>",
+"v",
+"[{",
+"1",
+"e",
+"4",
+"<",
+"gI",
+"<Down>",
+"  ",
+"<C-u>",
+"<Esc>",
+"C",
+"<C-r>",
+"a",
+"ა",
+"<Esc>",
+"C",
+"b",
+".",
+"b",
+"<CR>",
+"<BS>",
+"<Esc>",
+"1",
+"d",
+"V",
+"(",
+"3",
+"r",
+"'",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"x     ẞß x𝓝",
+"<z'''c'"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"q",
+"Q",
+"v",
+"1",
+"[[",
+"f",
+"x",
+"1",
+"J",
+"1",
+"0",
+"=",
+"1",
+"9",
+"E",
+"y",
+"V",
+"{",
+"q",
+"<C-a>",
+"2",
+"P",
+"4",
+"R",
+"<C-o>",
+"$",
+" ; c",
+"é",
+"<Left>",
+"<Esc>",
+"\"",
+"\"",
+">",
+"g_",
+"3",
+"g~",
+"is",
+"gP",
+"d",
+"3",
+"a`",
+"0",
+"v",
+")",
+"gk",
+"3",
+"gg",
+"d",
+"3",
+"gI",
+"<CR>",
+"<End>",
+"∀",
+"b",
+"<Esc>",
+"<Home>",
+"<C-v>",
+"<CR>",
+"4",
+"gj",
+"2",
+"[]",
+"I",
+"𐐀",
+"<C-r>",
+"-",
+"\"",
+"y",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"",
+"",
+"𐐀\"y∀b"
+]
+}
+},
+{
+"text": "\tfoo-bar foo-bar ((x\n'c'\né( ';'\n#\\) #:key λ\n  \n\t\n",
+"keys": [
+"/",
+"fo*",
+"<CR>",
+"=",
+"gg",
+"o",
+" ; c",
+"<Home>",
+"<Esc>",
+"3",
+">",
+"1",
+"[]",
+"d",
+"3",
+"go",
+"@",
+"@",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"foo-bar foo-bar ((x",
+"é( ';'",
+"#\\) #:key λ",
+"  ",
+"\t"
+]
+}
+},
+{
+"text": "\n  [y]\néa\n\n    , { <z>",
+"keys": [
+"/",
+"^",
+"<CR>",
+"2",
+"gU",
+"gN",
+"R",
+"<Right>",
+"<Esc>",
+"_",
+"<",
+"3",
+"f",
+"{",
+"v",
+"gk",
+"1",
+"b",
+"iW",
+"4",
+"P",
+"gu",
+"h",
+"1",
+"[[",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"  [y]",
+"éa",
+"",
+"    , { <z>"
+]
+}
+},
+{
+"text": "\tx𝓝 λx Foo. x\n    , ẞß x x𝓝\n\t{ 'c'",
+"keys": [
+"guu",
+"C",
+"<Left>",
+"a",
+"∀",
+"ა",
+".",
+"<Esc>",
+"gUU",
+"1",
+"r",
+"é",
+"<C-v>",
+"{",
+"2",
+"0",
+"4",
+"R",
+"<Esc>",
+"|",
+"s",
+",",
+"<Down>",
+"<Esc>",
+"[(",
+"q",
+"W",
+"V",
+"gk",
+"\"",
+"b",
+"C",
+"<C-r>",
+"0",
+"<Esc>",
+"a",
+"y",
+",",
+"<End>",
+"y",
+"<Esc>",
+",",
+"q",
+"y",
+"B",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"y,y",
+"\t{ 'c'"
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "    ;;; d \"a;b\" \"a;b\" #:key\n  {\n)) (if \"(x\" ( ; ]\n{ #; \"a b\"\n",
+"keys": [
+"\"",
+"a",
+"<",
+"^",
+"\"",
+"\"",
+"]P",
+"4",
+"C",
+"<PageDown>",
+"y",
+"𐐀",
+".",
+"𐐀",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+"y𐐀.𐐀"
+]
+}
+},
+{
+"text": "  ( 'c'\n  \n  x̀́\n\n  , Foo. (\n  ). \"a b\" [y]\n",
+"keys": [
+"<BS>",
+"2",
+"gI",
+"<C-r>",
+"\"",
+"<Esc>",
+")",
+"k",
+"|",
+"2",
+")",
+"2",
+"gu",
+"}",
+"C",
+"<C-t>",
+"<C-d>",
+"<Esc>",
+"C",
+"a",
+"<Right>",
+"<C-r>",
+"0",
+"<Esc>",
+"w",
+"2",
+"<Home>",
+"E",
+"O",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"  ( 'c'",
+"  ",
+"  x̀́",
+"",
+"a",
+"",
+"  ). \"a b\" [y]"
+]
+}
+},
+{
+"text": "x𝓝 Foo. 0x1f 'c' ẞß\néa\nx̀́\ń ẞß 🇳🇱 [y] ,\n",
+"keys": [
+"/",
+"$",
+"<CR>",
+"<",
+"}",
+"go",
+"1",
+"^",
+"V",
+"gE",
+"$",
+"<Esc>",
+"O",
+"<C-r>",
+"-",
+"<Right>",
+"<C-u>",
+"<End>",
+"<C-r>",
+"\"",
+"<Esc>",
+"4",
+")",
+"f",
+" ",
+"1",
+"$",
+"S",
+"<Tab>",
+"<CR>",
+"<Esc>",
+"v",
+"r",
+"-",
+"V",
+"]]",
+"i[",
+">",
+"3",
+"I",
+"y",
+"<PageDown>",
+"<Esc>",
+"<",
+"t",
+"λ",
+"y",
+"(",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"lines": [
+"    ",
+"",
+"x𝓝 Foo. 0x1f 'c' ẞß",
+"éa",
+"x̀́",
+"    ý ẞß 🇳🇱 [y] ,"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "  foo foo -3 x̀́ ა\n\t).\n, 𐐀x x\n\t∀ , }\n  -3\n",
+"keys": [
+"<C-v>",
+"<C-x>",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"  foo foo -3 x̀́ ა",
+"\t).",
+", 𐐀x x",
+"\t∀ , }",
+"  -3"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tbar_1 , <z> ∀ [y]\n\n",
+"keys": [
+"/",
+"^",
+"<CR>",
+"3",
+"y",
+"k",
+"}",
+"<End>",
+"yy",
+"v",
+"<Esc>",
+"~",
+"T",
+" ",
+">",
+"-",
+"2",
+")",
+"\"",
+"0",
+"cc",
+"<C-r>",
+"\"",
+"<CR>",
+"<Esc>",
+"\"",
+"2",
+"3",
+"c",
+"}",
+"x",
+"<Tab>",
+"<PageDown>",
+"<End>",
+"<CR>",
+"<Esc>",
+"V",
+"f",
+" ",
+"a[",
+"3",
+"}",
+"s",
+"y",
+"x",
+"<PageUp>",
+"<BS>",
+"<Down>",
+"<Esc>",
+"3",
+"y",
+"[(",
+"gq",
+"1",
+"F",
+"}",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"            bar_1 , <z> ∀ [y]",
+"",
+"",
+"y"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "    'c' [ |a\n\t((x\n    |# \" {\n",
+"keys": [
+"gU",
+"i(",
+"4",
+"@",
+"w",
+"]P",
+"S",
+"<End>",
+"(",
+")",
+")",
+"^",
+"<Esc>",
+"g;",
+"\"",
+"\"",
+">",
+"^",
+"k",
+"<Esc>",
+"3",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"  ())^",
+"\t((x",
+"    |# \" {"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  \n\t∀ ,\n",
+"keys": [
+"/",
+"$",
+"<CR>",
+"S",
+"<Del>",
+"^",
+"a",
+"0",
+"<Esc>",
+"3",
+"gqq",
+"4",
+"y",
+"3",
+"e",
+"4",
+"C",
+"<C-t>",
+"<Tab>",
+"<Esc>",
+"~",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"  ^a0\t∀ ,"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "    ). foo 🇳🇱 \"a b\" \"a b\"\n∀ ( -- x̀́\n[y] ა x̀́\nFoo. <z> 🇳🇱 }\n\t-- { bar_1\n",
+"keys": [
+"y",
+"-",
+"gU",
+"f",
+"\"",
+"\"",
+"A",
+"3",
+"gq",
+"[(",
+">",
+"gN",
+"<C-a>",
+"q",
+"W",
+"\"",
+"2",
+"2",
+"C",
+"<Tab>",
+"<Home>",
+"ა",
+"<Esc>",
+"])",
+"f",
+"λ",
+"q",
+"A",
+"(",
+"<BS>",
+"<Esc>",
+"<",
+")",
+"Q",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"აა       ",
+"Foo. <z> 🇳🇱 }",
+"\t-- { bar_1"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "é\n",
+"keys": [
+"/",
+"$",
+"<CR>",
+"O",
+"<PageUp>",
+"<Esc>",
+"\"",
+"0",
+"g~",
+"h",
+"T",
+"}",
+";",
+"+",
+"][",
+"O",
+"^",
+"<Right>",
+"é",
+"0",
+"<C-u>",
+"<Esc>",
+"2",
+"gv",
+"gu",
+"[(",
+"[(",
+"gi",
+"é",
+"<Esc>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"",
+"é",
+"é"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "    42 \"(x\"\n\t(λ |a (if }",
+"keys": [
+"1",
+"r",
+"[",
+"4",
+"l",
+"S",
+"<CR>",
+"]",
+"<CR>",
+")",
+",",
+"<Esc>",
+"T",
+"'",
+"S",
+"x",
+"(",
+"<Left>",
+"<Esc>",
+"<Esc>",
+"3",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"",
+"]",
+"x(",
+"\t(λ |a (if }"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t́ -3 ẞß 𐐀x\n  ). -- µ×÷\nfoo ). <z>\nx𝓝 <z> {\n",
+"keys": [
+"/",
+"o",
+"<CR>",
+"b",
+"V",
+"[{",
+"<Home>",
+"I",
+" ",
+"(",
+"<C-r>",
+"a",
+"<Right>",
+"<Esc>",
+"-",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"\t́ -3 ẞß 𐐀x",
+"  ). -- µ×÷",
+" (foo ). <z>",
+"x𝓝 <z> {"
+]
+}
+},
+{
+"text": "}\n    \n  }\n  { ∀\n0x1f -3 'c' -- Foo.\n  \n",
+"keys": [
+"t",
+".",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"}",
+"    ",
+"  }",
+"  { ∀",
+"0x1f -3 'c' -- Foo.",
+"  "
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"gI",
+"<C-w>",
+"<Del>",
+"<C-o>",
+"h",
+"<Esc>",
+"yy",
+"A",
+"<CR>",
+"<PageDown>",
+"<Del>",
+"<Esc>",
+"q",
+"W",
+"gq",
+"b",
+"q",
+"\"",
+"\"",
+"1",
+"gq",
+"%",
+"4",
+"p",
+"])",
+"1",
+"7",
+",",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"",
+"",
+"",
+"",
+"",
+""
+]
+}
+},
+{
+"text": "µ×÷ #;\n    \\\n(λ a\tb\n    { |a \u0001 \"a b\"\n    ; ;; ';' |#\n",
+"keys": [
+"2",
+"r",
+"[",
+"1",
+"guu",
+"gU",
+"T",
+"[",
+"4",
+"]]",
+"1",
+"S",
+";",
+",",
+"<Esc>",
+"g_",
+"T",
+"}",
+"y",
+"f",
+" ",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+";,",
+"    \\",
+"(λ a\tb",
+"    { |a \u0001 \"a b\"",
+"    ; ;; ';' |#"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t\n    bar_1 (\n",
+"keys": [
+"/",
+"^",
+"<CR>",
+"4",
+"go",
+"V",
+")",
+"|",
+"1",
+"3",
+"gv",
+"<Esc>",
+"gE",
+"V",
+"aB",
+"3",
+"<Home>",
+"<CR>",
+"g<C-a>",
+"1",
+"gU",
+"V",
+"<Home>",
+"]}",
+"dd",
+"1",
+"][",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"    bar_2 ("
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    \n",
+"keys": [
+"q",
+"W",
+"gq",
+"gj",
+"-",
+"q",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"    "
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    \n\t\n  \n}\n\téa ). (\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"1",
+"s",
+"<CR>",
+"c",
+"<BS>",
+"b",
+"<Esc>",
+"u",
+"gq",
+"3",
+"(",
+"2",
+"gk",
+"q",
+"W",
+"R",
+"<Del>",
+"a",
+".",
+"<PageUp>",
+"<C-o>",
+"l",
+"<Esc>",
+"q",
+"r",
+"é",
+"C",
+"<C-w>",
+"<Esc>",
+"|",
+"<",
+"V",
+"F",
+"-",
+"s",
+"<C-r>",
+"0",
+"ა",
+"<Esc>",
+"gk",
+"<C-v>",
+"+",
+"P",
+"q",
+"q",
+">",
+"1",
+"V",
+"a\"",
+"q",
+"r",
+"λ",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"éλ",
+"é        ",
+"  ",
+"}",
+"\téa ). ("
+]
+}
+},
+{
+"text": "( -- ∀ <z> \"a b\"\n  'c' éa\n  <z> Foo. 7 [y] \"a b\"\n  x ). foo 7\n  éa λx ).\n",
+"keys": [
+"4",
+"gk",
+"gi",
+"  ",
+"0",
+",",
+"<Esc>",
+"\"",
+"b",
+"x",
+"2",
+"G",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"  0( -- ∀ <z> \"a b\"",
+"  'c' éa",
+"  <z> Foo. 7 [y] \"a b\"",
+"  x ). foo 7",
+"  éa λx )."
+]
+}
+},
+{
+"text": "  [ #;\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"[p",
+",",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"  [ #;"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": " { 7 x\n  λx 🇳🇱 🇳🇱 𐐀x ).\n    } x̀́ -- {\n'c'\n    x̀́ , -- ა\n  x𝓝 -3 Foo. \n",
+"keys": [
+"gj",
+"3",
+"E",
+"a",
+"<C-w>",
+"é",
+"<C-t>",
+"<Esc>",
+"d",
+"^",
+"gI",
+"<Esc>",
+"1",
+"gU",
+"+",
+"0",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+" { 7 x",
+"    É 𐐀X ).",
+"    } X̀́ -- {",
+"'c'",
+"    x̀́ , -- ა",
+"  x𝓝 -3 Foo. "
+]
+}
+},
+{
+"text": "  ;;; d é x\\(\n';'\n  |a\n#\\( (f ;\n",
+"keys": [
+"\"",
+"0",
+"1",
+"c",
+"1",
+"2",
+"V",
+"w",
+"a",
+"\"",
+"<Esc>",
+"<",
+"v",
+"G",
+"C",
+"<Esc>",
+"a",
+"<Esc>",
+"gU",
+"w",
+"1",
+"o",
+"y",
+"a",
+"<Esc>",
+"2",
+"gi",
+"<PageDown>",
+"𐐀",
+".",
+"<Esc>",
+"V",
+"h",
+"c",
+")",
+"<Left>",
+"𐐀",
+"]",
+"<Home>",
+"<Esc>",
+"<C-v>",
+"])",
+"<C-x>",
+"<<",
+"V",
+"[(",
+"\"",
+"a",
+"P",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"A"
+]
+}
+},
+{
+"text": "    ́\n). { ́\n  \n\n  x̀́ 7 { [y]\n    \n",
+"keys": [
+"/",
+"\\s\\+",
+"<CR>",
+"])",
+"R",
+"ა",
+"<Esc>",
+"d",
+";",
+"A",
+"x",
+"∀",
+" ",
+"<Esc>",
+"o",
+"<C-r>",
+"a",
+"b",
+"<Home>",
+"x",
+"<Esc>",
+"ge",
+"gu",
+"4",
+"t",
+"(",
+"]}",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"    ́",
+").ა{ ́x∀ ",
+"xb",
+"  ",
+"",
+"  x̀́ 7 { [y]",
+"    "
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\n\tFoo. { Foo. x̀́ 🇳🇱\n  x̀́ , \"a b\"\n\t} bar_1 'c'\n\t{ Foo. 0x1f é x𝓝\n-- ,\n",
+"keys": [
+"/",
+"o",
+"<CR>",
+"\"",
+"0",
+"X",
+"gq",
+"a)",
+"0",
+"4",
+" ",
+"3",
+"r",
+"∀",
+"b",
+"i",
+"(",
+"<C-w>",
+"<Esc>",
+"2",
+"gU",
+"3",
+"f",
+"\"",
+"1",
+";",
+"<C-v>",
+"1",
+"7",
+"%",
+"3",
+"T",
+"(",
+"U",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"",
+"\toO.∀∀∀Foo. x̀́ 🇳🇱",
+"  x̀́ , \"a b\"",
+"\t} bar_1 'c'",
+"\t{ Foo. 0x1f é x𝓝",
+"-- ,"
+]
+}
+},
+{
+"text": "    é [ #'f \u0001 \"\\\"\n\n\t'c' #'f\nλ [\n\t(f (f\n    λ",
+"keys": [
+"/",
+"$",
+"<CR>",
+"2",
+"G",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"    é [ #'f \u0001 \"\\\"",
+"",
+"\t'c' #'f",
+"λ [",
+"\t(f (f",
+"    λ"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "foo\n\t 0x1f {\n",
+"keys": [
+"/",
+"fo*",
+"<CR>",
+"4",
+"h",
+"E",
+"4",
+"gI",
+"<C-r>",
+"0",
+"c",
+".",
+"<Esc>",
+"B",
+"y",
+"}",
+"1",
+"a",
+"<Tab>",
+"<C-o>",
+"0",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"foo",
+"c   .c.c.c.\t 0x1f {"
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"text": "  x ] foo-bar foo-bar ; ]\n#'f #| [\n    #|\n    [ [ \"a b\" '(1 [(=",
+"keys": [
+"D",
+"\"",
+"1",
+"=",
+"3",
+"(",
+"2",
+"G",
+"f",
+"'",
+"gI",
+"0",
+"[",
+".",
+"\"",
+" ; c",
+"<Esc>",
+"2",
+"@",
+"@",
+"q",
+"W",
+"g;",
+"q",
+"r",
+"(",
+"gU",
+"v",
+"[]",
+"\"",
+"a",
+"=",
+"%",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+2,
+1
+],
+"lines": [
+"",
+"0(.\" ; c#'f #| [",
+"    #|",
+"    [ [ \"a b\" '(1 [(="
+]
+}
+},
+{
+"text": "  [y] ).\n    \n  -- é x̀́ 'c' 0x1f\n\n",
+"keys": [
+"/",
+"fo*",
+"<CR>",
+"A",
+"<BS>",
+"<Esc>",
+"gp",
+"v",
+"1",
+",",
+"3",
+"|",
+"<C-x>",
+"2",
+"guu",
+"gi",
+"  ",
+"x",
+"a",
+"<End>",
+"<Right>",
+"<Esc>",
+"o",
+" ",
+"𐐀",
+"a",
+"<C-o>",
+"w",
+"<PageDown>",
+"<Esc>",
+"3",
+"p",
+"T",
+"𝓝",
+"|",
+"3",
+"i",
+"<Esc>",
+"W",
+"g_",
+"gi",
+"<Esc>",
+"<C-v>",
+"4",
+"O",
+"<Esc>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"  [y] ).",
+"    ",
+"  -- é x̀́ 'c' 0x0  xa",
+"   𐐀a",
+""
+]
+}
+},
+{
+"text": "\n\\\n{ #\\[ \"\\\" #\\( )\n\t\"\\\" foo-bar\n\u0001 R\"x( ;;;;; ;;;;; #'f\n\" '(1 R\"x(",
+"keys": [
+"\"",
+"2",
+"1",
+"6",
+"=",
+"(",
+"=",
+"_",
+"<C-v>",
+"i(",
+"T",
+")",
+"D",
+"gu",
+"2",
+"[(",
+"<Esc>",
+"3",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"",
+"\\",
+"{ #\\[ \"\\\" #\\( )",
+"\t\"\\\" foo-bar",
+"\u0001 R\"x( ;;;;; ;;;;; #'f",
+"\" '(1 R\"x("
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    --\n  éa x𝓝 é 👩‍💻 foo",
+"keys": [
+"u",
+"r",
+".",
+"(",
+"o",
+"<C-w>",
+",",
+"<C-r>",
+"a",
+"<BS>",
+"<Esc>",
+"t",
+"]",
+"yy",
+"2",
+"][",
+"\"",
+"2",
+"4",
+"<",
+"$",
+"g~",
+"V",
+"gg",
+"v",
+"W",
+"I",
+"^",
+"<BS>",
+"<CR>",
+"<Esc>",
+"V",
+"d",
+"S",
+"<Del>",
+"<C-o>",
+"p",
+"<Up>",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"",
+"",
+"éa x𝓝 é 👩‍💻 foo"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"/",
+"^",
+"<CR>",
+"gu",
+"k",
+"gI",
+"<Esc>",
+"gE",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  ( ა\n\tfoo  0x1f\n<z> Foo. <z>\n    x \"a b\" , ẞß \"a b\"\nა\n\t\"a b\" x\n",
+"keys": [
+"1",
+"<BS>",
+"gN",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"  ( ა",
+"\tfoo  0x1f",
+"<z> Foo. <z>",
+"    x \"a b\" , ẞß \"a b\"",
+"ა",
+"\t\"a b\" x"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  -- λx x̀́ (\n-- ). ( <z>\n  \néa bar_1 x̀́ 'c'\n\n\t\n",
+"keys": [
+"gq",
+"v",
+";",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"  -- λx x̀́ (",
+"-- ). ( <z>",
+"  ",
+"éa bar_1 x̀́ 'c'",
+"",
+"\t"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  ა ́ ( 👩‍💻 é\n  foo x̀́\n7 ( -3 ( ẞß\nλx\n𐐀x\n\téa \"a b\" bar_1 ∀ <z>\n",
+"keys": [
+"1",
+"J",
+"b",
+"[[",
+"I",
+"<CR>",
+"<PageUp>",
+"<Esc>",
+"F",
+",",
+"\"",
+"\"",
+"c",
+"<CR>",
+" ",
+"<End>",
+"<Up>",
+"é",
+"<Tab>",
+"<Esc>",
+"f",
+"∀",
+"\"",
+"2",
+"u",
+"@",
+"q",
+"E",
+"4",
+"[p",
+"W",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"  ",
+"   ",
+"ა ́ ( 👩‍💻 é foo x̀́",
+"7 ( -3 ( ẞß",
+"ა ́ ( 👩‍💻 é foo x̀́",
+"7 ( -3 ( ẞß",
+"ა ́ ( 👩‍💻 é foo x̀́",
+"7 ( -3 ( ẞß",
+"ა ́ ( 👩‍💻 é foo x̀́",
+"7 ( -3 ( ẞß",
+"λx",
+"𐐀x",
+"\téa \"a b\" bar_1 ∀ <z>"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\t, µ×÷ {\n\n  \n",
+"keys": [
+"a",
+"y",
+"<Home>",
+"  ",
+"<Esc>",
+"i",
+"<Esc>",
+"]}",
+"4",
+"c",
+"G",
+"(",
+"<Down>",
+"<CR>",
+"<Esc>",
+"3",
+"S",
+"<C-d>",
+"<CR>",
+"<CR>",
+"(",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"  \t(",
+""
+]
+}
+},
+{
+"text": "\t∀ <z> -3\n  ∀\néa 🇳🇱 [y] é Foo.\n\t∀ x𝓝 ,\n  --\n\t-3 -- ẞß\n",
+"keys": [
+"v",
+"1",
+"2",
+"[{",
+"{",
+"~",
+"gg",
+"gq",
+"3",
+"v",
+"$",
+"r",
+"<Tab>",
+"\"",
+"\"",
+"S",
+"<Esc>",
+"1",
+"@",
+"@",
+"\"",
+"-",
+"dd",
+"%",
+"gq",
+"2",
+"+",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"        ∀ x𝓝 , -- -3 -- ẞß"
+]
+}
+},
+{
+"text": "∀ ẞß <z> } ẞß",
+"keys": [
+"4",
+"g~~",
+"v",
+"[(",
+"gg",
+"-",
+"S",
+"<PageUp>",
+"<C-r>",
+"-",
+"<Esc>",
+"\"",
+"\"",
+"<",
+"}",
+"2",
+"c",
+"B",
+".",
+"b",
+"<Del>",
+"<Esc>",
+"C",
+" ",
+"<Down>",
+"<Home>",
+"𐐀",
+"<Left>",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"𐐀 "
+]
+}
+},
+{
+"text": "",
+"keys": [
+"@",
+"w",
+"o",
+"a",
+"<C-w>",
+"<Tab>",
+"<PageUp>",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"",
+"    "
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"text": ") (let \"\\\" ((x\n(日本 \u0001 λ [(= é(\n",
+"keys": [
+"3",
+"a",
+"ა",
+"<BS>",
+"<PageDown>",
+"<Esc>",
+"v",
+"1",
+"<CR>",
+"\"",
+"\"",
+"~",
+"3",
+"I",
+"<C-r>",
+"a",
+"<Esc>",
+"gI",
+".",
+"<C-w>",
+"<C-t>",
+"]",
+"<Esc>",
+"g_",
+"y$",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+2,
+2
+],
+"lines": [
+") (let \"\\\" ((x",
+"  ](日本 \u0001 λ [(= é("
+]
+}
+},
+{
+"text": "#\\( ; ]\n; c (\n    ( \\\n(if \t #; #\\;\n",
+"keys": [
+"\"",
+"1",
+"1",
+"=",
+"3",
+",",
+"V",
+"2",
+"<BS>",
+"G",
+"4",
+"]}",
+"x",
+"\"",
+"-",
+"y",
+"i<",
+"R",
+"<Tab>",
+"x",
+"<Left>",
+"c",
+"<Esc>",
+"4",
+"I",
+"<Esc>",
+"gi",
+"<Esc>",
+"{",
+"c",
+"E",
+"é",
+"<Esc>",
+"q",
+"w",
+"s",
+"<Esc>",
+"3",
+"gI",
+"<CR>",
+"<CR>",
+"<C-t>",
+"<CR>",
+"<C-o>",
+"x",
+"<Esc>",
+"3",
+"[{",
+"q",
+"=",
+"ge",
+"k",
+"=",
+"3",
+"j",
+"S",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"",
+"",
+"",
+""
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "\tλx\n, }\n    ( x ∀\n",
+"keys": [
+"/",
+"\\s\\+",
+"<CR>",
+"V",
+"_",
+"])",
+"\"",
+"0",
+"C",
+"<Home>",
+"<PageUp>",
+"<BS>",
+"<BS>",
+"<Esc>",
+" ",
+"q",
+"Q",
+"i",
+"ა",
+"∀",
+"<Tab>",
+"<C-r>",
+"0",
+"<PageDown>",
+"<Esc>",
+"q",
+"1",
+"O",
+"<Del>",
+"x",
+"<Esc>",
+"gq",
+"[{",
+"y",
+"(",
+"g,",
+"T",
+"λ",
+"1",
+"0",
+"A",
+"<Esc>",
+"gk",
+"A",
+"<C-d>",
+"<C-r>",
+"-",
+"x",
+"𐐀",
+"<C-r>",
+"-",
+"<Esc>",
+"c",
+"2",
+"a[",
+"<C-r>",
+"a",
+",",
+"c",
+"<Right>",
+"<C-r>",
+"\"",
+"<Esc>",
+"r",
+"(",
+"r",
+"é",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"\tλ",
+"ა∀  , }x𐐀,c λ",
+"ა∀  , }",
+"",
+"x( x ∀"
+]
+}
+},
+{
+"text": "  ; c ( #\\;",
+"keys": [
+"/",
+"fo*",
+"<CR>",
+"i",
+"<BS>",
+"<Right>",
+"<BS>",
+"<C-u>",
+"<C-u>",
+"<Esc>",
+"2",
+"gg",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+" ; c ( #\\;"
+]
+}
+},
+{
+"text": "#\\[\n\t';' ) 'c' x\\( \u0001\n  x\\( ;;;;; \"(x\" é\n{ (define\n",
+"keys": [
+"q",
+"W",
+"o",
+" ",
+"\"",
+"<Esc>",
+"2",
+"E",
+"q",
+"\"",
+"a",
+">",
+"-",
+"a",
+"∀",
+"<Esc>",
+"S",
+"\"",
+"<C-r>",
+"\"",
+"𐐀",
+"c",
+"é",
+"<Esc>",
+"[]",
+"I",
+"ა",
+";; ",
+"<C-u>",
+"<C-u>",
+"<Esc>",
+"o",
+"<C-u>",
+"<Home>",
+"ა",
+"^",
+"<Esc>",
+"S",
+",",
+"∀",
+"c",
+"<Esc>",
+"r",
+"λ",
+"3",
+"gi",
+"<Esc>",
+"|",
+"g;",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+",∀λ",
+"\"   \"∀",
+"𐐀cé",
+"          ';' ) 'c' x\\( \u0001",
+"  x\\( ;;;;; \"(x\" é",
+"{ (define"
+]
+}
+},
+{
+"text": "́\n    \n-3\n",
+"keys": [
+"v",
+"4",
+"~",
+"r",
+"o",
+"i",
+"<Down>",
+"y",
+"<Right>",
+"<CR>",
+"<Esc>",
+"j",
+"4",
+"y",
+"3",
+"V",
+"%",
+">",
+"[(",
+"\"",
+"a",
+"gu",
+"+",
+"2",
+"R",
+"<Esc>",
+"2",
+"J",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"o y ",
+"",
+"-3"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"2",
+"gI",
+"<PageDown>",
+"<Esc>",
+"go",
+"2",
+"A",
+"<Tab>",
+"<Esc>",
+"<Esc>",
+"`",
+"."
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"    "
+]
+}
+},
+{
+"text": ",\n\n",
+"keys": [
+"ge",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+",",
+""
+]
+}
+},
+{
+"text": "\n\t\n    ẞß <z> { ,\n\té µ×÷ }",
+"keys": [
+"/",
+"x",
+"<CR>",
+"r",
+"<Tab>",
+"a",
+"<BS>",
+"<Down>",
+".",
+"^",
+"<BS>",
+"<Esc>",
+"gI",
+"<Del>",
+"<Down>",
+"<PageUp>",
+"<C-u>",
+"<Esc>",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"",
+"\t    ẞß <z> { ,",
+"\té µ×÷ }"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "(\n x̀́\n\t( µ×÷ } bar_1 (\n\tµ×÷ \"a b\" ( \"a b\" é\n\n",
+"keys": [
+"$",
+"R",
+"<C-o>",
+"w",
+"<CR>",
+"<Esc>",
+"@",
+"@",
+"O",
+"<Home>",
+"<Home>",
+"<Esc>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"(",
+" ",
+" ",
+" x̀́",
+"\t( µ×÷ } bar_1 (",
+"\tµ×÷ \"a b\" ( \"a b\" é",
+""
+]
+}
+},
+{
+"text": "\n\t foo\n --\n    \n",
+"keys": [
+"/",
+"fo*",
+"<CR>",
+"g,",
+"<PageDown>",
+"O",
+",",
+"<C-t>",
+"x",
+"<C-o>",
+"h",
+"<Esc>",
+"<",
+"|",
+"\"",
+"_",
+"4",
+"g~",
+"go",
+"Q",
+"\"",
+"a",
+"g~",
+"1",
+"<Home>",
+"4",
+"])",
+"\"",
+"A",
+"gu",
+"a\"",
+"V",
+"\"",
+"\"",
+"$",
+"<Esc>",
+"q",
+"Q",
+"])",
+".",
+"q",
+"<C-v>",
+"[]",
+"1",
+"{",
+"e",
+"I",
+".",
+"<BS>",
+"<Esc>",
+"C",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"",
+"",
+" --",
+"    ,x",
+"    "
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "\té\nµ×÷ x𝓝 -- Foo. 0x1f\n\n). ა é Foo.\n\tfoo ẞß x𝓝 -3 <z>\n",
+"keys": [
+"[]",
+"gI",
+"a",
+"a",
+"<C-d>",
+"c",
+"<Esc>",
+"<BS>",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"aac\té",
+"µ×÷ x𝓝 -- Foo. 0x1f",
+"",
+"). ა é Foo.",
+"\tfoo ẞß x𝓝 -3 <z>"
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "7 x̀́ Foo. }\n    x̀́ 👩‍💻 ). ა\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"y",
+"gj",
+"q",
+"Q",
+">",
+"t",
+"𝓝",
+"q",
+"_",
+"1",
+"s",
+"<C-r>",
+".",
+"  ",
+"<Esc>",
+";",
+"V",
+"G",
+"t",
+"-",
+"ge",
+"R",
+"<PageUp>",
+"(",
+"b",
+"<C-o>",
+"l",
+"<C-r>",
+"\"",
+"<Esc>",
+"<",
+"v",
+"e",
+"]p",
+"O",
+"<Esc>",
+"<",
+"h",
+"<C-a>",
+"1",
+"[[",
+"D",
+"4",
+"r",
+"'",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"   ",
+"",
+"",
+"x̀́ Foo. }",
+"x̀́ 👩‍💻 ). ა"
+]
+}
+},
+{
+"text": "    7 -3 }\n👩‍💻\n\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"v",
+")",
+"gj",
+"1",
+"0",
+"<Home>",
+"gq",
+"2",
+"r",
+"<CR>",
+"o",
+"a",
+",",
+"<BS>",
+"<C-u>",
+"<C-r>",
+"-",
+"<Esc>",
+"1",
+"7",
+"C",
+"ა",
+"<C-t>",
+"<Left>",
+"a",
+"<Right>",
+"<Esc>",
+">>",
+"v",
+"4",
+"|",
+"Y",
+"\"",
+"1",
+"g~",
+"ge",
+"3",
+"A",
+".",
+"<Esc>",
+"1",
+"1",
+"gI",
+"<C-r>",
+"-",
+"<Esc>",
+"V",
+"4",
+"]]",
+"d",
+"A",
+"𐐀",
+"<BS>",
+" ",
+"<BS>",
+",",
+"<Esc>",
+"[(",
+"dd",
+"4",
+"go",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"    7 -3 } 👩‍💻"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\n\t́ λx 🇳🇱 ).\n\t\n\"a b\" x -3 [y]\n",
+"keys": [
+"A",
+"y",
+"^",
+"b",
+"<Esc>",
+",",
+"1",
+"7",
+"I",
+"<Down>",
+"<Home>",
+"a",
+"<Left>",
+"<Esc>",
+"1",
+"0",
+"o",
+"<Left>",
+"<Left>",
+"<C-r>",
+".",
+"<Esc>",
+"gU",
+"}",
+"W",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"y^b",
+"a\t́ λx 🇳🇱 ).",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"a",
+"A",
+"\t",
+"\"A B\" X -3 [Y]"
+],
+"cursor": [
+12,
+0
+]
+}
+},
+{
+"text": "foo éa\n",
+"keys": [
+"])",
+"(",
+"A",
+"<C-w>",
+"<Esc>",
+"~",
+"3",
+"R",
+"<BS>",
+"<C-o>",
+"dd",
+"<Esc>",
+"C",
+"<C-o>",
+"u",
+",",
+"<PageDown>",
+"<C-r>",
+".",
+"a",
+"<Esc>",
+"v",
+"{",
+"\"",
+"_",
+"1",
+"x",
+"V",
+"1",
+"6",
+"y",
+"\"",
+"1",
+"1",
+"]P",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"foo ",
+""
+]
+}
+},
+{
+"text": "\n\t(let |# ] ; ] (cond\n  |a ; c ( )x\" \u0001 日本\n\té \"\\\"",
+"keys": [
+"/",
+"o",
+"<CR>",
+"3",
+"u",
+"<",
+"aB",
+"1",
+"S",
+"<Esc>",
+";",
+"1",
+"$",
+"<C-v>",
+"aB",
+"(",
+"(",
+"Y",
+"y",
+"3",
+"|",
+"4",
+"<",
+"2",
+"V",
+"_",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"",
+"",
+"|a ; c ( )x\" \u0001 日本",
+"      é \"\\\""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t-- ẞß ( µ×÷ µ×÷\n7 µ×÷ ,\nbar_1 0x1f é ∀ Foo.\n\n\té <z> x λx\ń\n",
+"keys": [
+"a",
+"<Esc>",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"lines": [
+"\t-- ẞß ( µ×÷ µ×÷",
+"7 µ×÷ ,",
+"bar_1 0x1f é ∀ Foo.",
+"",
+"\té <z> x λx",
+"́"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"gU",
+"0",
+"gk",
+"2",
+"go",
+"W",
+"s",
+"é",
+"(",
+"<Right>",
+"<Right>",
+"<CR>",
+"<Esc>",
+"{",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"é(",
+""
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "(if ;;\n",
+"keys": [
+"/",
+"o",
+"<CR>",
+"<End>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"lines": [
+"(if ;;"
+],
+"cursor": [
+1,
+5
+]
+}
+},
+{
+"text": "    #:key\n)) (define '(1\n  ",
+"keys": [
+"g~~",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    #:KEY",
+")) (define '(1",
+"  "
+]
+}
+},
+{
+"text": "  ).\nx𝓝 x { ẞß \n",
+"keys": [
+"o",
+"<Right>",
+"x",
+"<Esc>",
+"3",
+"])",
+"<C-v>",
+"1",
+"%",
+"1",
+"f",
+"}",
+"e",
+"\"",
+"\"",
+"R",
+"<End>",
+".",
+"<C-w>",
+" ",
+"<Tab>",
+"<Esc>",
+"r",
+"<CR>",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"   ",
+"",
+"x𝓝 x { ẞß "
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "  Foo.\nx𝓝 ẞß\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"4",
+"<",
+"}",
+"4",
+"go",
+"\"",
+"A",
+"3",
+"gq",
+"<Home>",
+"@",
+"q",
+"y",
+"_",
+"p",
+"2",
+"E",
+"\"",
+"-",
+"1",
+"gu",
+"T",
+"λ",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"  Foo.",
+"x𝓝 ẞß",
+"x𝓝 ẞß"
+]
+}
+},
+{
+"text": "(for/list ;;;;; λ ;;;;;\n\n{ ;; `(,x ] é(\n",
+"keys": [
+"guu",
+"4",
+"A",
+"<PageDown>",
+"<Esc>",
+"<CR>",
+"gI",
+"<Esc>",
+"1",
+"gi",
+"𐐀",
+"[",
+"<Esc>",
+"<Esc>",
+"g;"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"(for/list ;;;;; λ ;;;;;",
+"",
+"𐐀[{ ;; `(,x ] é("
+]
+}
+},
+{
+"text": "\t<z>\n",
+"keys": [
+"go",
+"C",
+"a",
+"<CR>",
+"<Esc>",
+"gq",
+"]}",
+"<Esc>",
+"g;",
+"g;",
+"g,"
+],
+"nvim": {
+"lines": [
+"a",
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"2",
+"r",
+"[",
+"h",
+"gU",
+"G",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+}
+},
+{
+"text": "7 (\n\t{\n  x𝓝\n    {\n\tFoo. 𐐀x --\n𐐀x\n",
+"keys": [
+"4",
+"t",
+")",
+"P",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"lines": [
+"7 (",
+"\t{",
+"  x𝓝",
+"    {",
+"\tFoo. 𐐀x --",
+"𐐀x"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\"a b\" Foo. ẞß ). 0x1f\n\tFoo. λx <z> <z>\n",
+"keys": [
+"/",
+"x",
+"<CR>",
+"O",
+"y",
+"<Esc>",
+"k",
+"r",
+"∀",
+"o",
+"c",
+"<Home>",
+"<Del>",
+"<Esc>",
+"<Esc>",
+"3",
+"g;"
+],
+"nvim": {
+"lines": [
+"∀",
+"",
+"\"a b\" Foo. ẞß ). 0x1f",
+"\tFoo. λx <z> <z>"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  <z> (\n(\n",
+"keys": [
+"<BS>",
+"\"",
+"_",
+"[p",
+"O",
+"<CR>",
+"<C-o>",
+"0",
+"<Esc>",
+"s",
+"<PageUp>",
+"<Esc>",
+"gE",
+"2",
+"i",
+"x",
+"<Esc>",
+"1",
+"]]",
+"V",
+",",
+"<CR>",
+"4",
+"<",
+"<Esc>",
+"`",
+"."
+],
+"nvim": {
+"lines": [
+"xx",
+"",
+"  <z> (",
+"("
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"2",
+".",
+"q",
+"q",
+"S",
+"<Down>",
+"<Tab>",
+"<C-r>",
+"\"",
+"<Up>",
+"<Esc>",
+"G",
+"q",
+"-",
+">",
+"<CR>",
+"A",
+"<Home>",
+"<CR>",
+"a",
+"<C-w>",
+"<CR>",
+"<Esc>",
+"E",
+"ge",
+"4",
+"gi",
+"<Del>",
+"<Down>",
+"a",
+"<Home>",
+"<Esc>",
+"C",
+"y",
+"<Esc>",
+"2",
+"cc",
+"<C-r>",
+"\"",
+"<Esc>",
+"3",
+"<",
+"h",
+"<Esc>",
+"g;"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"",
+"",
+"y"
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"x",
+"V",
+"j",
+">",
+"G",
+"2",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"!        cc ddd",
+"    eee aaa fff",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"j",
+"w",
+"x",
+"V",
+"j",
+"~",
+"G",
+"2",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"!    CC DDD",
+"EEE AAA FFF",
+"ggg hhh aaa",
+"  iii"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"l",
+"l",
+"v",
+"h",
+"g",
+"n",
+"d"
+],
+"nvim": {
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaaa",
+"  iii"
+],
+"cursor": [
+3,
+6
+]
+}
+},
+{
+"text": "aaa bbb\n    ccc ddd\neee aaa fff\nggg hhh aaa\n  iii\n",
+"keys": [
+"/",
+"a",
+"a",
+"a",
+"<CR>",
+"l",
+"l",
+"v",
+"h",
+"g",
+"n",
+"x",
+"G",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"aaa bbb",
+"    ccc ddd",
+"eee aaaa",
+"!  iii"
+]
+}
+},
+{
+"text": "(define (f)\n  (g))\n",
+"keys": [
+"x",
+"P",
+"j",
+"V",
+"=",
+"G",
+"g",
+";",
+"i",
+"!",
+"<Esc>"
+],
+"ext": ".rkt",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"!(define (f)",
+"  (g))"
+]
+}
+},
+{
+"text": "line 1 x\nline 2 x\nline 3 x\nline 4 x\nline 5 x\nline 6 x\nline 7 x\nline 8 x\nline 9 x\nline 10 x\nline 11 x\nline 12 x\nline 13 x\nline 14 x\nline 15 x\nline 16 x\nline 17 x\nline 18 x\nline 19 x\nline 20 x\nline 21 x\nline 22 x\nline 23 x\nline 24 x\nline 25 x\nline 26 x\nline 27 x\nline 28 x\nline 29 x\nline 30 x\nline 31 x\nline 32 x\nline 33 x\nline 34 x\nline 35 x\nline 36 x\nline 37 x\nline 38 x\nline 39 x\nline 40 x\nline 41 x\nline 42 x\nline 43 x\nline 44 x\nline 45 x\nline 46 x\nline 47 x\nline 48 x\nline 49 x\nline 50 x\nline 51 x\nline 52 x\nline 53 x\nline 54 x\nline 55 x\nline 56 x\nline 57 x\nline 58 x\nline 59 x\nline 60 x\nline 61 x\nline 62 x\nline 63 x\nline 64 x\nline 65 x\nline 66 x\nline 67 x\nline 68 x\nline 69 x\nline 70 x\nline 71 x\nline 72 x\nline 73 x\nline 74 x\nline 75 x\nline 76 x\nline 77 x\nline 78 x\nline 79 x\n\tend",
+"keys": [
+"q",
+"a",
+"<PageDown>",
+"x",
+"q",
+"g",
+"g",
+"@",
+"a"
+],
+"nvim": {
+"lines": [
+"line 1 x",
+"line 2 x",
+"line 3 x",
+"line 4 x",
+"line 5 x",
+"line 6 x",
+"line 7 x",
+"line 8 x",
+"line 9 x",
+"line 10 x",
+"line 11 x",
+"line 12 x",
+"line 13 x",
+"line 14 x",
+"line 15 x",
+"line 16 x",
+"line 17 x",
+"line 18 x",
+"line 19 x",
+"line 20 x",
+"line 21 x",
+"line 22 x",
+"line 23 x",
+"line 24 x",
+"line 25 x",
+"line 26 x",
+"ne 27 x",
+"line 28 x",
+"line 29 x",
+"line 30 x",
+"line 31 x",
+"line 32 x",
+"line 33 x",
+"line 34 x",
+"line 35 x",
+"line 36 x",
+"line 37 x",
+"line 38 x",
+"line 39 x",
+"line 40 x",
+"line 41 x",
+"line 42 x",
+"line 43 x",
+"line 44 x",
+"line 45 x",
+"line 46 x",
+"line 47 x",
+"line 48 x",
+"line 49 x",
+"line 50 x",
+"line 51 x",
+"line 52 x",
+"line 53 x",
+"line 54 x",
+"line 55 x",
+"line 56 x",
+"line 57 x",
+"line 58 x",
+"line 59 x",
+"line 60 x",
+"line 61 x",
+"line 62 x",
+"line 63 x",
+"line 64 x",
+"line 65 x",
+"line 66 x",
+"line 67 x",
+"line 68 x",
+"line 69 x",
+"line 70 x",
+"line 71 x",
+"line 72 x",
+"line 73 x",
+"line 74 x",
+"line 75 x",
+"line 76 x",
+"line 77 x",
+"line 78 x",
+"line 79 x",
+"\tend"
+],
+"cursor": [
+27,
+0
+]
+}
+},
+{
+"text": "abcdef\n\t,",
+"keys": [
+"l",
+"l",
+"<C-v>",
+"l",
+"s",
+"<PageDown>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"abef",
+"  x      ,"
+],
+"cursor": [
+2,
+2
+]
+}
 }
 ]

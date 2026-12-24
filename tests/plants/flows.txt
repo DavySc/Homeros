@@ -73,3 +73,5 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: ZZ leaves without writing (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/normal.c~stuff_str(":x\n", 3)~stuff_str(":q!\n", 4)
+flows: a pattern typed at / is not gn's (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/search.c~search_regcomp(NULL, -1, RE_LAST, -1, &msg);~search_regcomp("line", 4, RE_LAST, -1, &msg);

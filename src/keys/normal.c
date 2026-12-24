@@ -666,6 +666,7 @@ static long next_diag(const LspDiag *v, int n, Pos p, int fwd, int wrap, int far
 	return best;
 }
 
+static void nv_put(Cmdarg *cap, int fix_indent);
 static void nv_brackets(Cmdarg *cap)
 {
 	Oparg *oap = cap->oap;
@@ -706,6 +707,7 @@ static void nv_brackets(Cmdarg *cap)
 		else if (oap->op_type == OP_NOP) beginline(BL_WHITE | BL_FIX), foldopen(cap);
 		return;
 	}
+	if (cap->nchar == 'p' || cap->nchar == 'P') { nv_put(cap, 1); return; }
 	if (cap->nchar == 'q') {
 		/* Neovim 0.12's default mappings "[q" and "]q": :cprevious, :cnext */
 		if (!checkclearopq(oap)) tools_qf(E, cap->arg == FORWARD ? cap->count1 : -cap->count1);
@@ -845,6 +847,7 @@ static void nv_replace(Cmdarg *cap)
 	replace_bytes((long)W->line, c, z - c, r, nb * cap->count1);
 	free(r);
 	W->col = (size_t)(c + nb * (cap->count1 - 1));
+	changed((long)W->line, (long)W->col);
 	b_op_start = (Pos){ (long)W->line, c, 0 }, b_op_end = cur();
 	set_curswant = 1;
 	set_last_insert(cap->nchar);
@@ -1344,6 +1347,17 @@ static void nv_g_cmd(Cmdarg *cap)
 		set_curswant = 1;
 		break;
 	}
+	case 'i': {   /* nv_gi_cmd(): insert where the last insert ended */
+		Mark m = B->mark[MARK_CARET];
+		if (m.set) {
+			W->line = m.line < (size_t)nlines() ? m.line : (size_t)nlines() - 1;
+			W->col = (long)m.col < ml_len((long)W->line) ? m.col : (size_t)ml_len((long)W->line);
+		}
+		cap->cmdchar = 'i';
+		nv_edit(cap);
+		break;
+	}
+	case 'n': case 'N': if (!search_select(cap->count1, cap->nchar == 'n')) clearopbeep(oap); break;
 	case 'e': case 'E':
 		oap->motion_type = MCHAR;
 		set_curswant = 1;
@@ -1384,7 +1398,7 @@ static void nv_halfpage(Cmdarg *cap)
 /* CTRL-F and CTRL-B (nv_page()) */
 static void nv_page(Cmdarg *cap)
 {
-	if (!checkclearop(cap->oap) && core_scroll_page(E, cap->cmdchar == 6 ? 1 : -1, cap->count1) < 0) beep();
+	if (!checkclearop(cap->oap) && core_scroll_page(E, cap->cmdchar == 6 || cap->cmdchar == KEY_PGDN ? 1 : -1, cap->count1) < 0) beep();
 }
 
 static void nv_scroll_line(Cmdarg *cap)
@@ -1699,21 +1713,30 @@ static void cleanup_jumplist(void)
 static void nv_pcmark1(Cmdarg *cap)
 {
 	if (checkclearopq(cap->oap)) return;
-	/* g; g,: the core keeps no change list yet (package 4), so it is empty */
-	if (cap->cmdchar == 'g') { core_msg(E, "E664: Changelist is empty"); return; }
 	long n = cap->count1;
 	Win *w = W;
-	cleanup_jumplist();
-	if (!w->njump || w->jumpidx + n < 0 || w->jumpidx + n >= w->njump) { clearopbeep(cap->oap); return; }
-	/* the first CTRL-O after a jump adds the cursor */
-	if (w->jumpidx == w->njump) {
-		setpcmark();
-		if (--w->jumpidx + n < 0) { clearopbeep(cap->oap); return; }
+	Mark m;
+	if (cap->cmdchar == 'g') {   /* get_changelist(): past an end is that end, unless there already */
+		long last = B->nchange - 1, to = w->changeidx + n;
+		to = to < 0 ? 0 : to > last ? last : to;
+		if (!B->nchange || to == w->changeidx) {
+			core_msg(E, !B->nchange ? "E664: Changelist is empty" : n < 0 ? "E662: At start of changelist" : "E663: At end of changelist");
+			return;
+		}
+		m = B->change[w->changeidx = (int)to];
+	} else {
+		cleanup_jumplist();
+		if (!w->njump || w->jumpidx + n < 0 || w->jumpidx + n >= w->njump) { clearopbeep(cap->oap); return; }
+		/* the first CTRL-O after a jump adds the cursor */
+		if (w->jumpidx == w->njump) {
+			setpcmark();
+			if (--w->jumpidx + n < 0) { clearopbeep(cap->oap); return; }
+		}
+		w->jumpidx += (int)n;
+		/* another buffer's entry: buflist_getfile() without a jump */
+		if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }
+		m = w->jump[w->jumpidx].m;
 	}
-	w->jumpidx += (int)n;
-	/* another buffer's entry: buflist_getfile() without a jump */
-	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }
-	Mark m = w->jump[w->jumpidx].m;
 	/* mark_check() on the way (nv_mark_move_to(), mark_move_to()) */
 	if (m.line >= (size_t)nlines()) { core_msg(E, "E19: Mark has invalid line number"); clearop(cap->oap); }
 	else setcur((Pos){ (long)m.line, (long)m.col, 0 }), check_cursor();
@@ -1727,7 +1750,7 @@ static int cmd_flags(int c)
 	switch (c) {
 	case '"': return NCH_NOP | KEEPREG;
 	case '\'': case '`': case 'F': case 'T': case '[': case ']': case 'f': case 'g': case 't': case 'z': return NCH_ALW;
-	case '@': case 'm': case 'r': return NCH_NOP;
+	case '@': case 'm': case 'r': case 'Z': return NCH_NOP;
 	case 'a': case 'i': case 'q': return NCH;
 	case 'C': case 'D': case 'S': case 'X': case 'Y': case 's': case 'x': case '.': return KEEPREG;
 	}
@@ -1736,11 +1759,11 @@ static int cmd_flags(int c)
 
 static int known(int c)
 {
-	return has(" \"#$%&'()*+,-./0:;<=>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~", c) || c == 1 || c == 3 || c == 9 || c == 15
+	return has(" \"#$%&'()*+,-./0:;<=>?@ABCDEFGHIJKLMNOPQRSTUWXYV[]^_`abcdefghijklmnopqrstuvwxyz{|}~Z", c) || c == 1 || c == 3 || c == 9 || c == 15
 	       || c == 8 || c == 10 || c == 13 || c == 14 || c == 16 || c == 22 || c == 24 || c == KEY_CTRL_R
 	       || c == 4 || c == 12 || c == 21 || c == 6 || c == 2 || c == 5 || c == 25 || c == 23 || c == 29
 	       || c == KEY_ESC || c == KEY_BS || c == KEY_UP || c == KEY_DOWN || c == KEY_LEFT || c == KEY_RIGHT || c == KEY_DEL
-	       || c >= KEY_MOUSE;
+	       || c == KEY_HOME || c == KEY_END || c == KEY_PGUP || c == KEY_PGDN || c >= KEY_MOUSE;
 }
 
 static void execute(Cmdarg *cap)
@@ -1759,7 +1782,7 @@ static void execute(Cmdarg *cap)
 	case KEY_CTRL_R: case 'u': nv_undo(cap); break;
 	case 22: case 'v': case 'V': nv_visual(cap); break;
 	case '"': nv_regname(cap); break;
-	case '$': nv_dollar(cap); break;
+	case '$': case KEY_END: nv_dollar(cap); break;
 	case '%': nv_percent(cap); break;
 	case '(': cap->arg = BACKWARD; nv_brace(cap); break;
 	case ')': cap->arg = FORWARD; nv_brace(cap); break;
@@ -1798,10 +1821,13 @@ static void execute(Cmdarg *cap)
 	case 'r': nv_replace(cap); break;
 	case '{': cap->arg = BACKWARD; nv_findpar(cap); break;
 	case '}': cap->arg = FORWARD; nv_findpar(cap); break;
+	case KEY_HOME: cap->count0 = 1, ins_at_eol = 0; /* fall through */   /* nv_home() */
 	case '|': nv_pipe(cap); break;
+	/* nv_Zet(): do_cmdline_cmd("x"), typed here */
+	case 'Z': if (cap->nchar != 'Z') clearopbeep(cap->oap); else if (!checkclearopq(cap->oap)) stuff_str(":x\n", 3); break;
 	case '~': nv_tilde(cap); break;
 	case 4: case 21: nv_halfpage(cap); break;
-	case 6: case 2: nv_page(cap); break;
+	case 6: case 2: case KEY_PGUP: case KEY_PGDN: nv_page(cap); break;
 	case 5: case 25: nv_scroll_line(cap); break;
 	case 'H': case 'L': case 'M': nv_scroll(cap); break;
 	case 'z': nv_zet(cap); break;
@@ -2135,7 +2161,9 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->motion_force == 0) {
 			int nchar = oap->op_type == OP_REPLACE ? cap->nchar : 0;
-			prep_redo(oap->regname, 0, 0, 'v', get_op_char(oap->op_type), get_extra_op_char(oap->op_type), nchar);
+			if (cap->cmdchar == 'g' && (cap->nchar == 'n' || cap->nchar == 'N'))   /* "." finds the next match */
+				prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);
+			else prep_redo(oap->regname, 0, 0, 'v', get_op_char(oap->op_type), get_extra_op_char(oap->op_type), nchar);
 			if (!redo_VIsual_busy) {
 				redo_VIsual.mode = resel_VIsual_mode;
 				redo_VIsual.vcol = resel_VIsual_vcol;

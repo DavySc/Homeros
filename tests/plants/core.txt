@@ -367,3 +367,9 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
+core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
+core: the full change list drops its newest entry (recorded traces)~test TESTS=~~src/core/core.c~if (full) memmove(~if (0) memmove(
+core: another window's place in the change list is not moved (recorded traces)~test TESTS=~~src/core/core.c~w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);~w->changeidx += 0;
+core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/core/core.c~!reloading && !core_changing~!reloading
+core: u leaves `. where the change was (recorded traces)~test TESTS=~~src/core/core.c~	change_mark(e, b, (Mark){ first, 0, 1 });¶~

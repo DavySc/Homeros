@@ -91,6 +91,7 @@ typedef struct Buf {
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
 	int nchange;
+	int change_new;            /* an undo step began since the newest entry (b_new_change) */
 	struct Buf *next;          /* by number */
 } Buf;
 
@@ -196,6 +197,9 @@ typedef struct Editor {
    list, a git refresh, a language server's reply): main.c redraws after the
    loop and clears it.  One flag for every package, defined in the core. */
 extern int core_changed;
+/* an operator of several edits runs: `. and the change list wait for its
+   core_changed_lines(), which clears this */
+extern int core_changing;
 
 /* The first buffer, on path, in the first window.  0 ok, -1 error (msg set). */
 int  core_open(Editor *e, const char *path);
@@ -355,7 +359,8 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
    it for its own bytes; an operator whose first changed byte may come
-   later (~, g?, gu, gU) calls it for where it starts. */
+   later (~, g?, gu, gU) calls it for where it starts.  `. and the change
+   list's newest entry go there. */
 void core_changed_lines(Editor *e, size_t line, size_t col, long xtra);
 
 /* Windows.  :sp and CTRL-W s (vertical 0), :vs and CTRL-W v (1); size 0

@@ -1,0 +1,27 @@
+# requirements (design/FEATURES.md): F2.1
+# Edit a long file with the keys Davy asked for on 2026-12-24: Page Down, End
+# and Home from the terminal, the next match changed and repeated (cgn .), back
+# to the last insert (gi) and the last change (g;), a line put at the indent
+# there (]p), and ZZ, which writes the file and leaves.
+$ seq -f 'line %g old' 100 > a.txt && printf '\tend\n' >> a.txt
+start a.txt
+see line 1 old
+keys <PageDown>
+see line 50 old
+not line 1 old
+keys <PageUp>gg<End>xx<Home>rL
+see Line 1 o
+keys /old<CR>cgnnew<Esc>.
+see line 2 new
+see line 3 new
+see line 4 old
+keys Ggi!<Esc>
+see line 3 new!
+keys ggg;D
+not line 3 new!
+keys ggyyG]p
+see 102
+keys ZZ
+end
+$ test "$(sed -n 1p a.txt)" = 'Line 1 o' && test "$(sed -n 2p a.txt)" = 'line 2 new'
+$ test "$(sed -n 4p a.txt)" = 'line 4 old' && test "$(sed -n 102p a.txt)" = '        Line 1 o'

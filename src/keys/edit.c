@@ -247,6 +247,7 @@ static void insertchar(int c, int pending, int ctrlv)
 	   further keys handled (inserted_space stays) */
 	int special = c < ' ' || c >= 0x7f || c == '0' || c == '^';
 	batch_len = !special && pending && !replacing() ? batch_len + 1 : 0;
+	if (batch_len > 1) changed((long)W->line, (long)W->col - batch_len);
 	if (batch_len >= 100) batch_len = 0;   /* INPUT_BUFLEN */
 }
 
@@ -330,6 +331,7 @@ static int open_line(int dir)
 				append_lines(l, nl, nl_len);
 			}
 			free(b);
+			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
 		}
 		l++;
 	}
@@ -721,10 +723,13 @@ static void ctrl_g_u(void)
    key as its name */
 static void insert_special(int c)
 {
-	static const char *const name[] = { "<Up>", "<Down>", "<Left>", "<Right>" };
+	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
+		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" } };
 	if (c >= KEY_UP) {
-		if (c > KEY_RIGHT && c != KEY_DEL) return;
-		const char *p = c == KEY_DEL ? "<Del>" : name[c - KEY_UP];
+		size_t k = 0;
+		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
+		if (k == sizeof name / sizeof *name) return;
+		const char *p = name[k].s;
 		long n = (long)strlen(p) - 1;
 		if (stop_arrow()) return;
 		ins_bytes(p, n);
@@ -854,6 +859,19 @@ void insert_key(int k, int pending)
 	case KEY_UP: case KEY_DOWN: {
 		Pos t = cur();
 		if (c == KEY_UP ? cursor_up(1) : cursor_down(1)) start_arrow(t);
+		break;
+	}
+	case KEY_HOME: case KEY_END: {   /* ins_home(), ins_end() */
+		Pos t = cur();
+		coladvance(c == KEY_HOME ? 0 : MAXCOL);
+		W->want = c == KEY_HOME ? 0 : WANT_EOL;
+		start_arrow(t);
+		break;
+	}
+	case KEY_PGUP: case KEY_PGDN: {
+		Pos t = cur();
+		if (core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1) < 0) beep();
+		else coladvance((long)W->want), start_arrow(t);   /* again: a block's c counts a Tab's columns */
 		break;
 	}
 	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */

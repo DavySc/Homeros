@@ -465,7 +465,7 @@ int del_lines(long l, long n)
 int is_empty_buf(void) { return (B->flags & CORE_EMPTY) != 0; }
 
 /* set_indent() with 'expandtab': the indent becomes spaces; no change when
-   it is already exactly that */
+   it is already exactly that; 1 when it changed */
 int set_indent(long l, long cols)
 {
 	const char *s = ml_get(l);
@@ -481,7 +481,7 @@ int set_indent(long l, long cols)
 	memset(b, ' ', (size_t)cols);
 	int r = replace_bytes(l, 0, i, b, cols);
 	free(b);
-	return r;
+	return r ? r : 1;
 }
 
 /* u_save(a - 1, z): an undo step starts at line a even if nothing
@@ -505,3 +505,5 @@ int u_save(size_t a, size_t z)
 
 /* u_save_cursor() */
 int u_save_cursor(void) { return u_save(W->line, W->line); }
+
+void changed(long l, long c) { core_changed_lines(E, (size_t)l, (size_t)c, 0); }

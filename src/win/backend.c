@@ -196,6 +196,10 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		case VK_UP: put(KEY_UP, x->id); return 0;
 		case VK_DOWN: put(KEY_DOWN, x->id); return 0;
 		case VK_DELETE: put(KEY_DEL, x->id); return 0;
+		case VK_HOME: put(KEY_HOME, x->id); return 0;
+		case VK_END: put(KEY_END, x->id); return 0;
+		case VK_PRIOR: put(KEY_PGUP, x->id); return 0;
+		case VK_NEXT: put(KEY_PGDN, x->id); return 0;
 		case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;
 		case VK_F8: put(KEY_F8, x->id); return 0;
 		case VK_F9: put(KEY_F9, x->id); return 0;

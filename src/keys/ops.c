@@ -431,6 +431,7 @@ int op_delete(Oparg *oap)
 	}
 	if (oap->motion_type == MBLOCK) {
 		u_save_cursor();
+		core_changing = 1;
 		for (long l = (long)W->line; l <= oap->end.lnum; l++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, l, 1);
@@ -442,6 +443,7 @@ int op_delete(Oparg *oap)
 			replace_bytes(l, bd.textcol, bd.textlen, sp, ns < 64 ? ns : 64);
 		}
 		check_cursor_col();
+		changed((long)W->line, (long)W->col);
 		oap->line_count = 0;
 	} else if (oap->motion_type == MLINE) {
 		if (oap->op_type == OP_CHANGE) {
@@ -459,6 +461,7 @@ int op_delete(Oparg *oap)
 			did_ai_flag = 1;
 			long l = (long)W->line, c = (long)W->col, n = ml_len(l);
 			if (n > c) replace_bytes(l, c, n - c, "", 0);
+			else changed(l, c);   /* truncate_line() */
 		} else {
 			del_lines((long)W->line, oap->line_count);
 			check_cursor_lnum();   /* del_lines() */
@@ -637,6 +640,7 @@ void op_shift(Oparg *oap, long amount)
 	long block_col = 0;
 	u_save_cursor();
 	if (oap->motion_type == MBLOCK) block_col = (long)W->col;
+	core_changing = 1;
 	for (long i = oap->line_count - 1; i >= 0; i--) {
 		long l = (long)W->line;
 		if (ml_len(l) == 0) W->col = 0;
@@ -657,6 +661,7 @@ void op_shift(Oparg *oap, long amount)
 		W->line = (size_t)oap->start.lnum;
 		beginline(BL_SOL | BL_FIX);
 	}
+	changed(oap->start.lnum, 0);
 	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */
 	b_op_start = oap->start;
 	b_op_end.lnum = oap->end.lnum;
@@ -668,14 +673,17 @@ void op_shift(Oparg *oap, long amount)
    first line keeps its indent unless it is the only one */
 void op_reindent(Oparg *oap)
 {
-	long start = (long)W->line;
+	long start = (long)W->line, first = -1;
+	core_changing = 1;
 	u_save((size_t)start, (size_t)(start + oap->line_count));
 	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
 		if (i != oap->line_count - 1 || oap->line_count == 1) {
 			long l = (long)W->line;
-			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+			if (set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l)) > 0 && first < 0) first = l;
 		}
 	W->line = (size_t)start;
+	core_changing = 0;
+	if (first >= 0) changed(first, 0);
 	beginline(BL_SOL | BL_FIX);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
@@ -739,6 +747,7 @@ void op_tilde(Oparg *oap)
 	u_save_cursor();
 	Pos pos = oap->start;
 	int did = 0;
+	core_changing = 1;
 	if (oap->motion_type == MBLOCK) {
 		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 			Block bd = { 0 };
@@ -760,7 +769,8 @@ void op_tilde(Oparg *oap)
 				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
 			}
 	}
-	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
+	core_changing = 0;
+	if (did) changed(oap->start.lnum, oap->motion_type == MBLOCK ? 0 : oap->start.col);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }
@@ -773,6 +783,7 @@ int op_replace(Oparg *oap, int c)
 	u_save_cursor();
 	char cb[4];
 	long cn = uni_put((unsigned char *)cb, (unsigned)c);
+	core_changing = 1;
 	if (oap->motion_type == MBLOCK) {
 		int is_MAX = W->want == WANT_EOL;
 		for (; (long)W->line <= oap->end.lnum; W->line++) {
@@ -831,6 +842,7 @@ int op_replace(Oparg *oap, int c)
 	}
 	setcur(oap->start);
 	check_cursor();
+	changed(oap->start.lnum, oap->start.col);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 	return 1;
@@ -1092,11 +1104,31 @@ int do_join(long count, int insert_space, int use_formatoptions)
 
 /* ---- put ---- */
 
+/* PUT_FIXINDENT: lines l to end - 1 just put get the indent orig, each after
+   the first moved as far as it was (diff, kept for the count's next lines);
+   a C file's # lines go to column 0 (preprocs_left()).  The bytes the last
+   line lost. */
+static long put_indent(long l, long end, long orig, long *diff)
+{
+	long lost = 0;
+	for (; l < end; l++) {
+		const char *s = ml_get(l);
+		long len = ml_len(l), n = 0;
+		if (len && (*s != '#' || fmt_kind() != 4)) {
+			if (*diff == MAXCOL) *diff = orig - get_indent(l);
+			n = get_indent(l) + *diff;
+		}
+		set_indent(l, n > 0 ? n : 0);
+		lost = len - ml_len(l);
+	}
+	return lost;
+}
+
 void do_put(int regname, int dir, long count, int flags)
 {
 	long lnum;
 	int y_type;
-	long y_width = 0;
+	long y_width = 0, orig = get_indent((long)W->line);
 	Reg tmp = { 0 }, *reg;
 	char *alloc = NULL;
 	b_op_start = cur();
@@ -1151,6 +1183,7 @@ void do_put(int regname, int dir, long count, int flags)
 			long l = (long)W->line, c = (long)W->col, n = ml_len(l);
 			if (dir == FORWARD && c < n) c += clen(ml_get(l), n, c);
 			replace_bytes(l, c, 0, "\n", 1);
+			orig = get_indent(l);
 			dir = FORWARD;
 		}
 		if (flags & PUT_LINE_FORWARD) {
@@ -1167,6 +1200,7 @@ void do_put(int regname, int dir, long count, int flags)
 		goto end;
 	}
 	if (y_type == MBLOCK) {
+		core_changing = 1;
 		long col;
 		int c = gchar_cursor();
 		if (dir == FORWARD && c != 0) {
@@ -1218,6 +1252,7 @@ void do_put(int regname, int dir, long count, int flags)
 			W->line++;
 			if (i == 0) W->col += (size_t)startspaces;
 		}
+		changed(lnum, 0);
 		b_op_start = cur();
 		b_op_start.lnum = lnum;
 		b_op_end.lnum = (long)W->line - 1;
@@ -1280,7 +1315,8 @@ void do_put(int regname, int dir, long count, int flags)
 			if (totlen && (restart_edit || (flags & PUT_CURSEND))) W->col++;
 			else W->col -= (size_t)fbo;
 		} else {
-			long new_lnum = new_cursor.lnum;
+			long new_lnum = new_cursor.lnum, diff = MAXCOL, lost = 0;
+			core_changing = 1;
 			for (long cnt = 1; cnt <= count; cnt++) {
 				long i = 0;
 				if (y_type == MCHAR) {
@@ -1313,27 +1349,30 @@ void do_put(int regname, int dir, long count, int flags)
 					free(b.s);
 					lnum += y_size;
 					new_lnum += y_size;
-					if (flags & PUT_FIXINDENT) { /* ]p: later, with the indent package */ }
 				}
+				/* ]p; a charwise put's first line only got its end */
+				if (flags & PUT_FIXINDENT) lost = put_indent(lnum + 1 - y_size + (y_type == MCHAR), lnum + 1, orig, &diff);
 				if (cnt == 1) new_lnum = lnum;
 			}
 			if (y_type == MLINE) {
 				b_op_start.col = 0;
 				if (dir == FORWARD) b_op_start.lnum++;
 			}
+			changed(b_op_start.lnum, b_op_start.col);
 			b_op_end.lnum = new_lnum;
 			long yll;
 			/* do_put(): '] is the start of the last character, col - 1 minus
 			   utf_head_off(); the register line has no NUL, so not head() */
 			const char *yle = reg_line(reg, y_size - 1, &yll);
-			b_op_end.col = yll > 1 ? (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)yll) : 0;
+			b_op_end.col = yll > 1 ? (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)yll) - lost : 0;
+			if (b_op_end.col < 0) b_op_end.col = 0;
 			if (flags & PUT_CURSEND) {
 				if (y_type == MLINE) {
 					W->line = (size_t)(lnum + 1 >= nlines() ? nlines() - 1 : lnum + 1);
 					W->col = 0;
 				} else {
 					W->line = (size_t)new_lnum;
-					W->col = (size_t)yll;
+					W->col = (size_t)(yll > lost ? yll - lost : 0);
 				}
 			} else if (y_type == MLINE) {
 				W->col = 0;
@@ -1511,11 +1550,13 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 	if (!VIsual_active) {
 		Pos pos = cur();
 		u_save_cursor();
-		do_addsub(oap->op_type, &pos, 0, amount, 0);
+		if (do_addsub(oap->op_type, &pos, 0, amount, 0)) changed(pos.lnum, 0);
 		return;
 	}
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
+	core_changing = 1;
 	for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 		long length;
 		if (oap->motion_type == MBLOCK) {
@@ -1540,7 +1581,10 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 		}
 		int one = do_addsub(oap->op_type, &pos, length, amount, 1);
 		if (g_cmd && one) amount += Prenum1;
+		did |= one;
 	}
+	core_changing = 0;
+	if (did) changed(oap->start.lnum, 0);
 }
 
 /* ---- recording and executing registers ---- */
@@ -1551,6 +1595,7 @@ static int execreg_lastc;
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
 static const struct { int key; char a, b; } special[] = {
 	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' },
+	{ KEY_HOME, 'k', 'h' }, { KEY_END, '@', '7' }, { KEY_PGUP, 'k', 'P' }, { KEY_PGDN, 'k', 'N' },
 };
 
 long key_to_bytes(int k, char *b)
