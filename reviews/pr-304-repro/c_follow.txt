@@ -1,0 +1,23 @@
+# an open file with unsaved text follows its rename; :w writes the new name
+$ mkdir d && echo one > d/a.txt
+cd d
+start a.txt
+see one
+keys ccunsaved<Esc>
+keys <Space>e
+see a.txt
+keys /a.txt<CR>Cb.txt<Esc>:w<CR>
+see b.txt
+keys y
+$ sleep 0.5; test ! -e a.txt && test "$(cat b.txt)" = one
+$ mkdir ../snap && cp -r ../.local ../snap/ 2>/dev/null; find .. -path '*journal*' | head
+keys :e b.txt<CR>
+see unsaved
+see b.txt
+keys :w<CR>
+see written
+$ test ! -e a.txt && test "$(cat b.txt)" = unsaved
+keys u
+see one
+keys :q!<CR>
+end
