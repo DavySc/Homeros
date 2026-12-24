@@ -101,7 +101,7 @@ static size_t locate(Page *p, const char *s, size_t n)
 	memcpy(f, s, n);
 	f[n] = 0;
 	for (char *q = f; (q = strchr(q, '\\')); ) *q = '/';
-	for (const char *q = f; q; q = strchr(q, '/'), q += q ? 1 : 0) {
+	for (const char *q = f; q; q = (q = strchr(q, '/')) ? q + 1 : NULL) {
 		if (!*q || *q == '/' || strstr(q, "..")) continue;
 		int k = snprintf(full, sizeof full, "%s/%s", p->repo ? p->repo->top : ".", q);
 		if (k < (int)sizeof full && !stat(full, &st) && S_ISREG(st.st_mode)) return keepz(p, q);
