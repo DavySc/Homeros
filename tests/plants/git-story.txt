@@ -1,0 +1,11 @@
+# The User Story and issue screen's plants (src/git/story.c; format in tools/planted.sh)
+story: a comment you answered still asks you (test_forge)~test TESTS=forge~~src/git/story.c~is(p, d, doc_at(d, n, "author.login"), p->me) ? -1 : read;~read;
+story: a program's comment counts as the last word (test_forge)~test TESTS=forge~~src/git/story.c~if (mine && is(p, d, doc_at(d, n, "author.__typename"), "User"))~if (mine)
+story: a pull request of another repository opens as this one's (test_forge)~test TESTS=forge~~src/git/story.c~	return strcasecmp(page_str(p, d, doc_at(d, n, "url")), u) ? -1 : id;~	return id;
+story: Markdown is read as HTML, so its <b> is lost (test_forge)~test TESTS=forge~~src/git/story.c~	text(p, v, name, md ? page_str(p, d, i) : page_html(p, d, i), w);~	(void)md; text(p, v, name, page_html(p, d, i), w);
+story: a linked commit counts as a pull request, so the site is asked for one that is not there (test_forge)~test TESTS=forge~~src/git/story.c~"vstfs:///Git/PullRequestId/", 27)~"vstfs:///Git/", 13)
+story: the feature it is part of counts as one of its tasks (test_forge)~test TESTS=forge~~src/git/story.c~		if (id == up) parent = az_field(kin, n, "System.Title");¶		else if (id >= 0) {~		if (id == up) parent = az_field(kin, n, "System.Title");¶		if (id >= 0) {
+story: the comments are shown newest first (test_forge)~test TESTS=forge~~src/git/story.c~	for (k = read; k-- > asks; ) az_comment~	for (k = asks; k < read; k++) az_comment
+story: a page's address from the site goes to the browser as it came (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/story.c~	if (other && (!o.az || strcasecmp(o.org, p->site.org) || strcasecmp(o.proj, p->site.proj))) id = -1;¶	if (other) snprintf(u, sizeof u, ORG "%s/_git/%s/pullrequest/%lld", p->site.org, p->site.proj, o.repo, id);~	if (other) snprintf(u, sizeof u, "%s", page_str(p, d, doc_at(d, 0, "repository.remoteUrl")));
+flows: Enter on a task opens the browser, not the task (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	return scr >= 0 && forge_screens[scr] ? scr : -1;~	return scr == S_PR && forge_screens[scr] ? scr : -1;
+flows: g r on a story takes the cursor to its top (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	if (!had && (now = first(&a->v)))~	if (had + 1 && (now = first(&a->v)))

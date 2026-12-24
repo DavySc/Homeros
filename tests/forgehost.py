@@ -43,6 +43,23 @@ def github():
         "todo": {"nodes": [{"number": 399, "title": "Import from the bank", "url": "https://github.com/acme/ledger/issues/399",
                             "body": "Every morning.", "createdAt": ago(9 * DAY), "author": {"login": "anna"}}]}}}
 
+def issue(number, title, state, *who, **more):
+    return dict({"number": number, "title": title, "state": state, "url": f"https://github.com/Acme/ledger/issues/{number}",
+                 "assignees": {"nodes": [{"login": w} for w in who]}}, **more)
+
+def github_issue():
+    """Issue 399 (story.c)"""
+    said = [{"author": {"__typename": t, "login": w}, "body": b, "createdAt": ago(a)} for t, w, b, a in (
+        ("User", "anna", "Can you start this week?", 3 * DAY), ("User", "sam", "Yes, with the *largest* bank.", DAY + 90), ("Bot", "stale", "No news", 60))]
+    pulls = [{"number": n, "title": t, "url": f"https://github.com/acme/{r}/pull/{n}", "state": s, "isDraft": False, "reviewDecision": d,
+              "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": c}}}]}} for n, t, r, s, d, c in (
+        (405, "Faster month close", "ledger", "OPEN", "CHANGES_REQUESTED", "PENDING"), (12, "Read the bank's file", "tools", "MERGED", None, "SUCCESS"))]
+    return {"data": {"viewer": {"login": "sam"}, "repository": {"issue": issue(399, "Import from the bank", "OPEN", "sam",
+        body="Every morning, before anyone starts.", createdAt=ago(9 * DAY), author={"login": "anna"}, milestone={"title": "January"},
+        issueType={"name": "Feature"}, parent=issue(390, "Less typing", "OPEN"), subIssuesSummary={"completed": 1},
+        subIssues={"totalCount": 2, "nodes": [issue(400, "Parse the file", "CLOSED", "anna"), issue(401, "Match the invoices", "OPEN")]},
+        closedByPullRequestsReferences={"nodes": pulls}, comments={"totalCount": 3, "nodes": said})}}}
+
 # --- Azure DevOps ----------------------------------------------------------
 
 ME, ANNA, PIET = ({"id": i, "displayName": n} for i, n in (("11", "Sam"), ("22", "Anna"), ("33", "Piet")))
@@ -88,12 +105,53 @@ def azure():
                                      build(88, "refs/pull/409/merge", "failed"), build(87, "refs/pull/405/merge", None)]}),
     ]
 
+def link(rel, url):
+    return {"rel": rel, "url": url, "attributes": {}}
+
+def azure_story(asked):
+    """User Story 1799 with what stands around it, and its task 1801
+    (story.c); asked: the question's body"""
+    child, parent, api = "System.LinkTypes.Hierarchy-Forward", "System.LinkTypes.Hierarchy-Reverse", "https://dev.azure.com/acme/_apis/wit/workItems/"
+    story = item(1799, "User Story", "Active", "Export per customer", 2, System_AssignedTo=ME, System_IterationPath="web\\2026\\Sprint 26",
+        System_Description="<div>As a bookkeeper I want <b>one file</b> per customer &amp; month.</div>")
+    story["fields"].update({"Microsoft.VSTS.Scheduling.StoryPoints": 5.0,
+        "Microsoft.VSTS.Common.AcceptanceCriteria": "- One file per customer\n- 10,000 rows in 5 seconds, `<b>` and all"})
+    pull = "vstfs:///Git/PullRequestId/p%2Fabc%2F"
+    story.update(rev=60, multilineFieldsFormat={"System.Description": "html", "Microsoft.VSTS.Common.AcceptanceCriteria": "markdown"}, relations=[
+        link(child, api + "1811"), link(child, api + "1801"), link(child, api + "1813"), link(parent, api + "1702"),
+        link("ArtifactLink", pull + "412"), link("ArtifactLink", pull + "77"), link("ArtifactLink", "vstfs:///Git/Commit/p%2Fabc%2F123")])
+    task = item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME, System_IterationPath="web")
+    task.update(rev=1, relations=[link(parent, api + "1799")])
+    kin = [item(1811, "Task", "Closed", "Add the export view", System_AssignedTo=ANNA), item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME),
+           item(1813, "Task", "New", "Test with 10,000 rows"), item(1702, "Feature", "Active", "Customer reporting"), item(1799, "User Story", "Active", "Export per customer")]
+    def pr(number, title, status, repo, *votes):
+        return dict(az_pr(number, title, ANNA, *votes), status=status, repository={"remoteUrl": f"https://acme@dev.azure.com/acme/web/_git/{repo}"})
+    def update(rev, who, at, **fields):
+        return {"id": rev, "rev": rev, "revisedBy": who, "revisedDate": "9999-01-01T00:00:00Z",
+                "fields": dict({"System.ChangedDate": {"newValue": ago(at)}}, **{"System." + k: {"newValue": v} for k, v in fields.items()})}
+    return [
+        ("workitems/1799?", story), ("workitems/1801?", task),
+        ("workItems/1799/comments", {"totalCount": 3, "comments": [
+            {"createdBy": ANNA, "createdDate": ago(DAY + 90), "format": "html", "text": "<p>Can we leave out closed customers?</p>"},
+            {"createdBy": ME, "createdDate": ago(3 * DAY), "format": "markdown", "text": "It is **a CSV file**."},
+            {"createdBy": ANNA, "createdDate": ago(4 * DAY), "format": "html", "text": "<div>Which format?</div>"}]}),
+        ("workItems/1801/comments", {"totalCount": 0, "comments": []}),
+        ("workItems/1799/updates?$skip=10&", {"value": [
+            update(58, PIET, 3 * DAY, IterationPath="web\\2026\\Sprint 26"), update(59, ANNA, 2 * DAY, State="Active", AssignedTo=ME), update(60, ANNA, DAY, CommentCount=2)]}),
+        ("workItems/1801/updates?$skip=0&", {"value": [update(1, ANNA, 5 * DAY, State="New")]}),
+        ("workitemsbatch", {"value": [i for i in kin if asked and i["id"] in json.loads(asked)["ids"]]}),
+        ("_apis/git/pullrequests/412?", pr(412, "Batch the ledger import", "active", "ledger", (ME, 0), (PIET, 10))),
+        ("_apis/git/pullrequests/77?", pr(77, "Customer numbers", "completed", "shared")),
+        ("builds?branchName=refs/pull/412/merge", {"value": [build(95, "refs/pull/412/merge", "succeeded")]}),
+        ("builds?branchName=refs/pull/77/merge", {"value": []}),
+    ]
+
 class Site(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def answer(self):
         global ended
-        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        asked = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         with open(home + "forgehost.log", "a") as f:
             f.write(f"{self.command} {self.headers['Host']}{self.path}\n")
         hub = self.headers["Host"] == "api.github.com"
@@ -102,9 +160,10 @@ class Site(http.server.BaseHTTPRequestHandler):
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
         elif hub:
-            code, body = 200, github()
+            code, body = 200, github_issue() if b"issue(number" in asked else github()
         else:
-            for part, a in azure():
+            # the story's batch asks for who has each task, the inbox's does not
+            for part, a in (azure_story(asked) if b"AssignedTo\"]" in asked or not asked else []) + azure():
                 if part in self.path:
                     code, body = 200, a
                     break

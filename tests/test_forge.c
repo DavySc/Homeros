@@ -76,18 +76,18 @@ static void sites(void)
 
 /* --- answers --- */
 
-static Page *page(int az)
+static Page *page(const Screen *s, long long id, int az)
 {
 	Page *p = calloc(1, sizeof *p);
 	CHECK(p);
-	*p = (Page){ .s = &inbox_screen, .now = 1800000000, .branch = "main" };
+	*p = (Page){ .s = s, .id = id, .now = 1800000000, .branch = "main" };
 	CHECK(!forge_site(az ? "https://dev.azure.com/acme/web/_git/ledger" : "https://github.com/acme/ledger", &p->site));
 	return p;
 }
 
 static void answers(void)
 {
-	Page *p = page(0);
+	Page *p = page(&inbox_screen, 0, 0);
 	page_ask(p, 1, 7, NULL, "https://x.example/%s", "a\"b");
 	page_ask(p, 1, 8, NULL, "https://x.example/2");
 	page_ask(p, 2, 0, "{\"a\":\"b\\n\"}", "https://x.example/3");
@@ -115,12 +115,12 @@ static void answers(void)
 	page_free(p);
 }
 
-/* --- the inbox from the two sites' answers --- */
+/* --- the screens from the two sites' answers --- */
 
-/* the lines of answers of file seed at now, their trailing ages out */
-static void inbox(const char *seed, int az, const char *const *want)
+/* screen s of item id shows want, in this order, from the answers in file seed */
+static void shows(const Screen *screen, const char *seed, long long id, int az, const char *const *want)
 {
-	Page *p = page(az);
+	Page *p = page(screen, id, az);
 	Str s = slurp(seed);
 	CHECK(s.n > 2);
 	const char *at = s.s + 2;
@@ -269,13 +269,24 @@ int main(void)
 {
 	sites();
 	answers();
-	inbox("tests/fuzz_forge/inbox-github", 0, (const char *const[]){ "Needs you  2\n",
+	shows(&inbox_screen, "tests/fuzz_forge/inbox-github", 0, 0, (const char *const[]){ "Needs you  2\n",
 		"  \xe2\x97\x8b Batch the ledger import", "#412\n", "  \xe2\x97\x8b Why twice?", "piet asks  #405\n", "You are working on  1\n", "  \xe2\x97\x90 Faster month close", "build running  #405\n",
 		"Waits for others  1\n", "  \xe2\x97\x8b Retry on deadlock", "piet, build failed  #409\n", "Next up  1\n", "  \xe2\x97\x8b Import from the bank", "Builds\n",
 		"  \xe2\x9c\x97 main", NULL });
-	inbox("tests/fuzz_forge/inbox-azure", 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
+	shows(&inbox_screen, "tests/fuzz_forge/inbox-azure", 0, 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
 		"You are working on  3\n", "Faster month close", "!405\n", "Export per customer", "User Story  #1799\n", "    \xe2\x97\x90 Write the export view", "Task  #1801\n",
 		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL });
+	shows(&story_screen, "tests/fuzz_forge/story-github", 399, 0, (const char *const[]){ "Import from the bank  #399", "\xe2\x97\x90 Open\n", "Feature, you, January", "Less typing  ",
+		"#390\n\nEvery morning, before anyone starts.\n\nSub-issues  1 of 2 done\n",
+		"  \xe2\x9c\x93 Parse the file", "anna  #400\n", "  \xe2\x97\x8b Match the invoices", "nobody yet  #401\n\nCode\n",
+		"  \xe2\x97\x90 Faster month close", "\xe2\x97\x90 build   \xe2\x9c\x97 changes asked  #405\n", "  \xe2\x9c\x93 Read the bank's file", "merged  another repository\n",
+		"\nComments  3\nanna  3 days ago\nCan you start this week?\n\nsam  1 day ago\nYes, with the *largest* bank.\n\nstale  1 hour ago\nNo news\n", NULL });
+	shows(&story_screen, "tests/fuzz_forge/story-azure", 1799, 1, (const char *const[]){ "Export per customer  #1799", "\xe2\x97\x90 Active\n", "User Story, you, 5 points, Sprint 26", "Customer reporting  #1702\n",
+		"\nAnna  asks you, 1 day ago\nCan we leave out closed customers?\n\nAs a bookkeeper I want one file per customer & month.\n\nAcceptance criteria\n"
+		"- One file per customer\n- 10,000 rows in 5 seconds, `<b>` and all\n\nTasks  1 of 3 done\n",
+		"  \xe2\x9c\x93 Add the export view", "Anna  #1811\n", "  \xe2\x97\x90 Write the export view", "you  #1801\n", "  \xe2\x97\x8b Test with 10,000 rows", "nobody yet  #1813\n\nCode\n",
+		"  \xe2\x97\x90 Batch the ledger import", "\xe2\x9c\x93 build   \xe2\x9c\x93 1 approved  !412\n", "  \xe2\x9c\x93 Customer numbers", "merged  !77\n",
+		"\nHistory\n  Anna moved it to Active, gave it to Sam", "2 days ago\n  Piet planned it in Sprint 26", "3 days ago\n\nComments  2\nAnna  4 days ago\nWhich format?\n\nSam  3 days ago\nIt is **a CSV file**.\n", NULL });
 	on_loop();
 	puts("test_forge: ok");
 	return 0;

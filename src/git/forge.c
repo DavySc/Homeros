@@ -10,7 +10,7 @@
 #include "uni.h"
 #include "forge.h"
 
-const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, NULL };
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, &story_screen, NULL };
 
 /* --- the site --------------------------------------------------------------- */
 
@@ -391,7 +391,7 @@ void page_free(Page *p)
 {
 	for (int i = 0; i < p->ndoc; i++) { str_free(&p->doc[i].s); free(p->doc[i].t); }
 	free(p->doc);
-	p->s->free(p);
+	if (p->s->free) p->s->free(p);
 	rich_free(&p->r);
 	str_free(&p->tmp);
 	for (int i = 0; i < NRUN; i++) run_free(&p->run[i]);

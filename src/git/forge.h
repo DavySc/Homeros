@@ -57,11 +57,11 @@ typedef struct Screen {
 	/* a key page.c does not take itself (Enter included): 1 taken */
 	int  (*key)(struct Editor *e, struct Page *p, View *v, int i, int k);
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
-	void (*free)(struct Page *p);                                /* data */
+	void (*free)(struct Page *p);                                /* data; NULL: it has none */
 } Screen;
 enum { S_INBOX, S_PR, S_STORY, S_BUILD, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen;
+extern const Screen inbox_screen, story_screen;
 
 typedef struct Page {
 	const Screen *s;
