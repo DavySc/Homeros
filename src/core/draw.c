@@ -1527,8 +1527,10 @@ static void draw_all(Editor *e, Grid *g, int cur);
 static void draw(Editor *e, Grid *g, int cur)
 {
 	memo_frame++;
-	/* once a frame: the full draw of the check below sees the same view
-	   (drawn() counts frames: the "@@@" filler) */
+	/* update_screen() validates the view once a frame: the check below
+	   draws that one view twice; in draw_all() its second draw ran them
+	   again, and drawn() counts frames ("@@@" filler; measured: virt
+	   cases 168 and 178) */
 	layout_resize(e, g->rows, g->cols);
 	core_update(e);
 	win_drawn(e);

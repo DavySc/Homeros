@@ -425,3 +425,4 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: the memo check's full draw validates the view again (virt trace)~test TESTS=core_screens~~src/core/draw.c~static void draw_all(Editor *e, Grid *g, int cur)¶{¶	grid_clear(g);~static void draw_all(Editor *e, Grid *g, int cur)¶{¶	layout_resize(e, g->rows, g->cols);¶	core_update(e);¶	win_drawn(e);¶	grid_clear(g);
