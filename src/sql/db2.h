@@ -8,7 +8,8 @@
    come out as text in d->out in the order the server sent them, with
    net.h's marks.  The host server takes one statement a request:
    db2_query splits the text on ; outside strings, delimited names,
-   comments and BEGIN ... END bodies, and runs the statements in turn. */
+   comments, BEGIN ... END bodies and IF, CASE and the loops, and runs the
+   statements in turn, those after an error too. */
 #ifndef SQL_DB2_H
 #define SQL_DB2_H
 #include <stdint.h>
@@ -30,7 +31,7 @@ typedef struct {
 	Db2Link m, kill;      /* the connection; a second one only to cancel */
 	int state;            /* DB2_* below */
 	Str out, sql;         /* text for the caller; the statements being run */
-	size_t next;          /* sql's next statement starts at next */
+	size_t from, next;    /* the statement running starts at from in sql, the next at next */
 	char host[256], user[11], schema[129];   /* where a cancel goes; the login; the default schema ("" none) */
 	char pass[257];       /* kept for a cancel's own login (the host server has no cancel key) */
 	int port, trust;
@@ -55,6 +56,6 @@ int  db2_query(Db2 *d, const char *sql);
 int  db2_cancel(Db2 *d);   /* only while a query runs; 0 otherwise */
 int  db2_pending(const Db2 *d);
 int  db2_io(Db2 *d, int readable);   /* -1: the connection is gone (d->m.net.err) */
-int  db2_parse(Db2 *d);    /* every whole reply in d->m.in (db2_io's; the fuzzer's) */
+int  db2_parse(Db2 *d, Db2Link *l);   /* every whole reply in l->in (db2_io's; the fuzzer's) */
 void db2_close(Db2 *d);
 #endif

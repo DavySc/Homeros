@@ -9,7 +9,8 @@
    a script; its lines:
      # ...         a comment (a requirement id here counts for tools/trace.py)
      $ COMMAND     sh -c COMMAND in the flow's folder, the editor running on; it
-                   must exit 0
+                   must exit 0; a see right after it counts the frames shown
+                   while it ran too
                    ($FLOW_DIR that folder, $FLOW_SRC tests/)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal

@@ -29,8 +29,13 @@ long sql_split(const Text *t, size_t a, size_t z, SqlBatches *out);
    the prompt's default.  0 ok, -1 out of memory. */
 int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls);
 /* Reading a statement's text s[0, n), the Db2 and Oracle clients' (each
-   splits a run its own way): is the word at i w (capitals; any case in s);
-   the place at or after i past blanks and comments. */
+   splits a run its own way): is the word at i w, or one of w's up to its
+   NULL (capitals; any case in s); the place at or after i past blanks and
+   comments, one in another nesting when nest (Db2's do, Oracle's do not). */
 int sql_word(const char *s, size_t n, size_t i, const char *w);
-size_t sql_skip(const char *s, size_t n, size_t i);
+int sql_any(const char *s, size_t n, size_t i, const char *const *w);
+size_t sql_skip(const char *s, size_t n, size_t i, int nest);
+/* a word's byte, any of a letter beyond ASCII's; what comes after the word at i */
+int sql_part(char c);
+size_t sql_past(const char *s, size_t n, size_t i, int nest);
 #endif
