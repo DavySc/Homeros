@@ -11,10 +11,12 @@
 #
 # The tree without a plant is compiled once, and each plant starts from a copy
 # of that: make rebuilds what includes the planted file (-MMD), where every
-# plant once compiled all of it from nothing.  An object left stale would hide
-# its plant, which reads NOT CAUGHT.  Only objects whose rules name all they
-# are made of go in; a plant in a rule itself (Makefile, build.mk, *.nix)
-# starts from nothing, as nothing depends on those.
+# plant once compiled all of it from nothing.  The copy keeps the old times
+# and the plant goes in after it: that is what makes its file the newer one.
+# An object left stale would hide its plant, which reads NOT CAUGHT.  Only
+# objects whose rules name all they are made of go in; a plant in a rule
+# itself (Makefile, build.mk, *.nix) starts from nothing, as nothing depends
+# on those.
 cd "$(dirname "$0")/.."
 shard=${SHARD:-0/1}
 # a shard that selects no plant would pass having checked nothing

@@ -412,19 +412,22 @@ static void keyed_case(Editor *e)
 /* Nearly all of a case is waiting (its server's start, the loop's quiet
    turns), so PARTS processes take the cases in turn, each with its own
    server and directory; the first that fails stops the others.  Returns
-   the number of the part to run; the process that waits never does. */
-enum { PARTS = 4 };
+   the number of the part to run; the process that waits never does.  A part
+   that passes exits with PASSED and the kinds of case it saw, which all
+   parts together must have seen, however the recorded file is ordered. */
+enum { PARTS = 4, KEYED = 1, LIST = 2, INDENTED = 4, PASSED = 64 };
 static int part(void)
 {
 	pid_t pid[PARTS];
-	int st;
+	int st, seen = 0;
 	for (int i = 0; i < PARTS; i++) if (!(pid[i] = fork())) return i; else CHECK(pid[i] > 0);
 	for (int i = 0; i < PARTS; i++) {
 		CHECK(wait(&st) > 0);
-		if (!st) continue;
+		if (WIFEXITED(st) && WEXITSTATUS(st) & PASSED) { seen |= WEXITSTATUS(st); continue; }
 		for (int j = 0; j < PARTS; j++) kill(pid[j], SIGKILL);
 		exit(1);
 	}
+	CHECK(seen == (PASSED | KEYED | LIST | INDENTED));
 	exit(0);
 }
 
@@ -758,10 +761,9 @@ int main(int argc, char **argv)
 	fclose(f);
 	str_free(&want);
 	str_free(&got);
-	CHECK(nedit || (keyed && nlist && indented));
 	str_free(&titles);
 	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls + nwsym); return 1; }
 	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists, %d call hierarchies and %d workspace symbol lists as Neovim's, %d completions as cmp's\n",
 	       nloc, ndiag, nhover, nsig, nedit, ndlist, ncalls, nwsym, ncomp);
-	return 0;
+	return PASSED | (keyed ? KEYED : 0) | (nlist ? LIST : 0) | (indented ? INDENTED : 0);
 }

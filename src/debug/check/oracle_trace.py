@@ -8,7 +8,7 @@ Visual Studio is followed (knowledge base 03, "A second reference"): each of its
 (<traces dir>-vs, steps into and over, by address) must be ours to the end of the shorter, or part from it at the
 step the list names.
 """
-import os, re, subprocess, sys
+import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))   # -I leaves it out
@@ -25,7 +25,10 @@ steps = bad = 0
 files = [t for t in sorted(traces.glob('*.txt')) if not t.name.endswith('.eval.txt')]   # those are RAD's values, not steps (check/zoo_check.c)
 def replay(t):
     name, script = t.name.split('.')[:2]
-    return subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, capture_output=True, text=True, timeout=120).stdout
+    with tempfile.TemporaryFile('w+') as out:   # no pipe: the first Wine programs start its services, which keep one open while other traces run
+        subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, stdout=out, stderr=subprocess.DEVNULL, timeout=120)
+        out.seek(0)
+        return out.read()
 pool = ThreadPoolExecutor(os.cpu_count() if wine else 1)   # Windows' runner is not known to step alike with its processors busy
 for t, text in zip(files, pool.map(replay, files)):
     if bad: break   # a trace that differs settles it
