@@ -51,3 +51,9 @@ mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
 # a place that follows an edit with a gravity, as an extmark (text_follow:
 # the core's cursors, snippet stops)
 mark-follow | \?\s*\w*pos\s*\+\s*\w*nins\s*:\s*\w*pos\b | include/text.h
+# removing a file (file_remove): unlink, and DeleteFileW for a UTF-8 name
+# on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
+# link to a directory removed as a directory); undo.c: its temp file is
+# made and renamed through the ANSI calls (fopen, MoveFileExA), so a
+# UTF-8 remove of it would miss a non-ASCII name
+remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c src/undo/undo.c

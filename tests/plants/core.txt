@@ -373,3 +373,4 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo keys a line without its extra cursors (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (memo_putz(m, in->nmc)) return -1;¶	for (size_t i = 0; i < in->nmc; i++)¶		if (memo_putz(m, in->mv[i] - ls)) return -1;¶~
+core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~

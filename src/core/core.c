@@ -325,6 +325,7 @@ static void undo_drop(Buf *b)
 
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
+	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);   /* the tree hears of a fill as of any change, or it colours the new text with the old one's tokens */
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
 	/* the buffer is as written (the file manager's, which edits it) */

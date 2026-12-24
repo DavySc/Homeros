@@ -1,0 +1,25 @@
+own: parentheses shield nothing in a header~test TESTS=sql_db2~~src/sql/db2.c~in = was || (head == HEAD && !par &&~in = was || (head == HEAD &&
+own: a ) counts below zero~test TESTS=sql_db2~~src/sql/db2.c~else if (c == ')') par -= par > 0;~else if (c == ')') par--;
+own: a ; keeps the parentheses' count~test TESTS=sql_db2~~src/sql/db2.c~cases = par = 0, head = NONE, start = 1;~cases = 0, head = NONE, start = 1;
+own: a DO in parentheses opens~test TESTS=sql_db2~~src/sql/db2.c~(head == LOOP && !par && sql_word~(head == LOOP && sql_word
+own: THEN in parentheses starts a statement~test TESTS=sql_db2~~src/sql/db2.c~depth && !cases && !par && ANY~depth && !cases && ANY
+own: a DO after a header a name ended starts nothing~test TESTS=sql_db2~~src/sql/db2.c~"THEN", "ELSE", "ATOMIC", "DO")) start = 1;~"THEN", "ELSE", "ATOMIC")) start = 1;
+own: ATOMIC starts no statement~test TESTS=sql_db2~~src/sql/db2.c~"THEN", "ELSE", "ATOMIC", "DO")) start = 1;~"THEN", "ELSE", "DO")) start = 1;
+own: SET OPTION ends the header~test TESTS=sql_db2~~src/sql/db2.c~ && !sql_word(s, n, k, "OPTION")~
+own: RETURN ends no header~test TESTS=sql_db2~~src/sql/db2.c~"OPEN", "RETURN", "SELECT"~"OPEN", "SELECT"
+own: the net lets UNTIL by~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"END", "ELSE", "ELSEIF", "WHEN"
+own: the net lets WHEN by~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"END", "ELSE", "ELSEIF", "UNTIL"
+own: the net lets ELSE by~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"END", "ELSEIF", "UNTIL", "WHEN"
+own: after the net the run starts at the script's end~test TESTS=sql_db2~~src/sql/db2.c~	d->next = 0;¶	d->state = DB2_BUSY;~	d->state = DB2_BUSY;
+own: END CASE's CASE counts~test TESTS=sql_db2~~src/sql/db2.c~if (ANY(k, "IF", "CASE", "FOR"~if (ANY(k, "IF", "FOR"
+own: END IF's IF opens~test TESTS=sql_db2~~src/sql/db2.c~if (ANY(k, "IF", "CASE", "FOR"~if (ANY(k, "CASE", "FOR"
+own: a statement starts after IF~test TESTS=sql_db2~~src/sql/db2.c~start = !ANY(i, "IF", "CASE"), head = NONE;~start = 1, head = NONE;
+own: a TRIGGER is no routine~test TESTS=sql_db2~~src/sql/db2.c~"PROCEDURE", "FUNCTION", "TRIGGER")) head~"PROCEDURE", "FUNCTION")) head
+own: OR REPLACE hides the routine~test TESTS=sql_db2~~src/sql/db2.c~ANY(j, "OR", "REPLACE"); )~ANY(j, "OR"); )
+own: a letter beyond ASCII is no word's~test TESTS=sql_db2~~src/sql/run.c~|| (c & 0x80) || ~|| 
+own: WHILE starts no loop's header~test TESTS=sql_db2~~src/sql/db2.c~(sql_word(s, n, i, "WHILE") || ~(
+own: a doubled quote ends a string~test TESTS=sql_db2~~src/sql/db2.c~j += s[j] == c ? 2 : 1;~j++;
+own: a quoted label is none~test TESTS=sql_db2~~src/sql/db2.c~j++, label = was;~j++;
+own: a session that hangs up keeps its timer~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	loop_timer(none, s, -1);¶~
+own: the refusal's text is not shown~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	put(s, db_out(&s->db)->s, db_out(&s->db)->n), db_out(&s->db)->n = 0;¶	next(s);~	db_out(&s->db)->n = 0;¶	next(s);
+own: the refusal's place is the script's start~test TESTS=sql_db2~~src/sql/db2.c~net_at(&d->out, s, a, n)~net_at(&d->out, s, 0, n)

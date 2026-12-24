@@ -248,6 +248,7 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
    from where the line before left off, not again from the top. */
 typedef struct { const Win *w; Buf *b; size_t top, line; unsigned long seq; long long end; Pos p; } Frame;
 static Frame fr;
+static int late;   /* keys_hl_late() */
 
 /* next_search_hl() from the window's top line on, as prepare_search_hl()
    goes (a match that starts above the window is not drawn) */
@@ -267,7 +268,10 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 	re_deadline = fr.end;
 	for (int r;;) {
 		fr.p = p;
-		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) return re_deadline = 0;
+		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) {
+			late |= r < 0 && loop_now() > fr.end;
+			return re_deadline = 0;
+		}
 		if (!r) p.lnum++, p.col = 0;
 		/* one that \zs starts on a later line belongs to that line, which
 		   draws it unless it is empty: then it searches on from its end */
@@ -284,6 +288,13 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 		else if (me.col < ml_len(me.lnum)) p.col = me.col + clen_at(me);
 		else p.lnum = me.lnum + 1, p.col = 0;
 	}
+}
+
+int keys_hl_late(void)
+{
+	int r = late;
+	late = 0;
+	return r;
 }
 
 /* keys_hl(): the keys read the current window and buffer, so w is made

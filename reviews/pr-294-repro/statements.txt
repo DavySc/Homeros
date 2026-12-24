@@ -1,0 +1,67 @@
+# review of PR 294: every statement the editor sends for Enter, K, gd and each script on a Db2 for i table, view, procedure and function, into $REPRO/sql.log
+# run: REPRO=$PWD/reviews/pr-294-repro ./build/san/flow build/san/homeros reviews/pr-294-repro/statements.txt; then tolinux.py
+$ python3 "$FLOW_SRC/db2host.py" "$REPRO/statements-ans.txt" "$FLOW_DIR" 'pw' > host.log 2>&1 &
+$ for i in $(seq 100); do test -f port && break; sleep 0.1; done; test -f port
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pw\ndir %s i\n' "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 1 from t\n" > d.sql
+start d.sql
+see d.sql  i 
+keys <F8>
+see Db2 for i
+keys ljl
+see APP
+keys /IT.S<CR>l
+see Tables (2)
+keys /Tables<CR>l
+see lines
+keys /ORDERS<CR><CR>
+see no answer
+keys <F8>K
+see no answer
+keys <F8>gd
+$ sleep 1
+keys <F8>sSELECT<CR>
+$ sleep 1
+keys <F8>sINSERT<CR>
+$ sleep 1
+keys <F8>sUPDATE<CR>
+$ sleep 1
+keys <F8>sDELETE<CR>
+$ sleep 1
+keys <F8>sDROP<CR>
+$ sleep 1
+keys <F8>sCREATE<CR>
+$ sleep 1
+keys <F8>/Views<CR>l
+see BIGVIEW
+keys /BIGVIEW<CR><CR>
+$ sleep 1
+keys <F8>K
+$ sleep 1
+keys <F8>gd
+$ sleep 1
+keys <F8>sDROP<CR>
+$ sleep 1
+keys <F8>/Procedures<CR>l
+see PAY
+keys /PAY<CR>K
+$ sleep 1
+keys <F8>gd
+$ sleep 1
+keys <F8>sEXECUTE<CR>
+$ sleep 1
+keys <F8>sDROP<CR>
+$ sleep 1
+keys <F8>/Functions<CR>l
+see NET
+keys /NET<CR>nK
+$ sleep 1
+keys <F8>gd
+$ sleep 1
+keys <F8>sEXECUTE<CR>
+$ sleep 1
+keys <F8>sDROP<CR>
+$ sleep 1
+$ cp sql "$REPRO/sql.log"
+keys <F8><F8>:q!<CR>:q!<CR>
+end
