@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(github.head_ref == 'claude/project-thread-clivv8'
+        target: ${{ fromJSON(contains('claude/project-thread-clivv8 claude/project-thread-nhhtzn', github.head_ref || 'none')
                   && '["check", "planted SHARD=0/17", "planted SHARD=1/17", "planted SHARD=2/17",
                        "planted SHARD=3/17", "planted SHARD=4/17", "planted SHARD=5/17", "planted SHARD=6/17",
                        "planted SHARD=7/17", "planted SHARD=8/17", "planted SHARD=9/17", "planted SHARD=10/17",
