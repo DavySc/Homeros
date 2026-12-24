@@ -887,7 +887,6 @@ static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 	if (c->fd >= 0) loop_unwatch(c->fd);
 	if (c->st == 1 || c->st == 3) db_close(&c->db);
 	c->fd = -1, c->st = st;
-	if (st < 0) c->cols.n = c->tabs.n = 0;
 	if (mine) *pickfor = 0;
 	if (mine && (st > 0 || !pickuse) && !tools_term()) pickuse ? uselist(E, c->name) : tools_pick(E, PICK_SQL), core_changed = 1;
 	if (*m) core_msg(E, "%s", m);
@@ -902,6 +901,14 @@ static int bgio(Db *d, int *was, int *now)
 	*now = db_state(d);
 	if (*was < DB_READY) db_out(d)->n = 0;
 	return r;
+}
+
+/* the first error in a background answer o, cut out of it; NULL none */
+static char *failure(Str *o)
+{
+	char *e = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z = e ? memchr(e + 1, NET_ERR[0], o->n - (size_t)(e + 1 - o->s)) : NULL;
+	if (z) *z = 0;
+	return e ? e + 1 : NULL;
 }
 
 static void catwake(void *ctx, int fd)
@@ -927,6 +934,8 @@ static void catwake(void *ctx, int fd)
 		: "SELECT s, t, c FROM (SELECT TABLE_SCHEMA s, TABLE_NAME t, COLUMN_NAME c, ORDINAL_POSITION o FROM INFORMATION_SCHEMA.COLUMNS"
 		  " UNION ALL SELECT '', name COLLATE DATABASE_DEFAULT, '', 0 FROM sys.databases) x ORDER BY 1, 2, o");   /* hcs's collation is not the server's */
 	else if (!r && was != DB_READY && now == DB_READY) {   /* the rows: the lines after the header's, three fields each */
+		const char *v = failure(o);   /* a timeout: no names, so those before stay */
+		if (v) { snprintf(db_net(&c->db)->err, sizeof db_net(&c->db)->err, "%s", v), uncat(c, -1); return; }
 		c->cols.n = c->tabs.n = 0;   /* the names before a reread served until now */
 		if (o->n) o->n = net_plain(o->s, o->n);   /* the layout's marks (net.h) */
 		if (o->n) for (char *p = o->s, *z = p + o->n, *n, *a, *b, *h = NULL; !r && (n = memchr(p, '\n', (size_t)(z - p))); p = n + 1)
@@ -937,6 +946,7 @@ static void catwake(void *ctx, int fd)
 				size_t at = (size_t)(p - c->cols.s);
 				r = str_add(&c->tabs, (const char *)&at, sizeof at);
 			}
+		if (r) c->cols.n = 0;   /* out of memory: half of them */
 		uncat(c, r ? -1 : 2);
 		return;
 	}
@@ -965,7 +975,8 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
    that creates, alters or drops something and after R in the explorer), on
    each connection a session is on: now if it is logged in, else at its
    next login.  A read still logging in finds them; one further is begun
-   again (SqlCat.tla). */
+   again; the names before are served until then, also when it fails
+   (SqlCat.tla). */
 static void reread(const char *name)
 {
 	size_t n = strcspn(name, "/");
@@ -1241,12 +1252,11 @@ static int idle(Sess *s, const Buf *b)
    false yes only reads them once more */
 static int renames(const Str *t)
 {
-	static const char *const w[] = { "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME" };
+	static const char *const w[] = { "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };
 	int sel = 0;
 	for (size_t i = 0; i < t->n; i++) {
-		if (i && (isalnum((unsigned char)t->s[i - 1]) || t->s[i - 1] == '_')) continue;
-		for (size_t j = 0; j < sizeof w / sizeof *w; j++) if (sql_word(t->s, t->n, i, w[j])) return 1;
-		if (sql_word(t->s, t->n, i, "INTO") && sel) return 1;
+		if (i && sql_part(t->s[i - 1])) continue;
+		if (sql_any(t->s, t->n, i, w) || (sel && sql_word(t->s, t->n, i, "INTO"))) return 1;
 		sel = (sel || sql_word(t->s, t->n, i, "SELECT")) && !sql_word(t->s, t->n, i, "INSERT");
 	}
 	return 0;
@@ -1589,8 +1599,8 @@ static void nodef(Sess *s)
 static void opendef(Sess *s)
 {
 	Str *o = &s->raw, w = { 0 };
-	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL, *x = NULL;
-	if (v) { z = (z = strstr(v, " (at character ")) ? z : memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
+	char *v = failure(o), *z, *h = NULL, *d = NULL, *x = NULL;
+	if (v) { if ((z = strstr(v, " (at character "))) *z = 0; core_msg(E, "sql: %s", v); nodef(s); return; }
 	o->n = net_plain(o->s, o->n);
 	for (char *p = o->s, *n; (!v || s->spec.db2) && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)   /* Db2 for i's a row a line: joined */
 		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) {
@@ -2426,8 +2436,8 @@ static void xread(int id, Str *o)
 {
 	long i = xat(id);
 	if (i < 0) return;   /* gone meanwhile (an R above it) */
-	char *e = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *f[4];
-	if (e) { z = memchr(e + 1, NET_ERR[0], o->n - (size_t)(e + 1 - o->s)); if (z) *z = 0; xfail((size_t)i, e + 1); return; }
+	char *e = failure(o), *f[4];
+	if (e) { xfail((size_t)i, e); return; }
 	char kind = X[i].kind, child = kind == 'D' ? 'd' : kind == 'd' && X[i].pg ? 'c' : 'o';
 	int d = X[i].depth, n = 0, r = 0, k, four = kind == 'c' || (kind == 'd' && !X[i].pg);   /* four: the folders' counts */
 	size_t at = (size_t)i + 1, y = 0;   /* y: the System databases folder (SSMS's), first */
@@ -2647,9 +2657,9 @@ static int xkeyed(Editor *e, int key)
 	if (i < 0) return 1;
 	Node *x = &X[i];
 	xcur = x->id;
-	long sv = xup((size_t)i, 's');
+	long sv;
 	if (key == 'R') xhere.n = 0;   /* an older R's place goes */
-	if (key == 'R' && sv >= 0) reread(xname((size_t)sv));
+	if (key == 'R' && (sv = xup((size_t)i, 's')) >= 0) reread(xname((size_t)sv));
 	if (key == 'R' && (x->kind == 'g' || x->kind == 's')) {   /* the cursor on the line of that name, made anew */
 		char k = x->kind;
 		size_t o = x->name;   /* xs only grows */

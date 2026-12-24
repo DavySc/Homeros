@@ -108,7 +108,7 @@ int  sql_compare(struct Editor *e, const char *names);
    if that failed: until then, or with no connection, 0 and no message.
    Read again after a run that creates, alters or drops something and
    after R in the explorer (Davy, 2026-12-23), the names before it served
-   until then.  Returns how many fn got. */
+   until then, also when that read fails.  Returns how many fn got. */
 int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void (*fn)(void *ctx, const char *schema, const char *table, const char *column), void *ctx);
 /* :Declare @name type = value: the current SQL buffer's value for @name,
    put as "DECLARE @name type = value;" before every run that uses @name

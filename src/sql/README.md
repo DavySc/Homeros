@@ -141,7 +141,7 @@ They are read again at a later login if that failed, after `:Connect`,
 after a run whose text has CREATE, ALTER, DROP, RENAME, `sp_rename` or
 SELECT INTO (in a transaction: at the end of the run that ends it) and
 after R in the explorer (Davy, 2026-12-23); completion offers the names
-before until the new ones are in. `design/specs/SqlCat.tla` models it.
+before until the new ones are in, also when that read fails. `design/specs/SqlCat.tla` models it.
 
 A buffer's connection comes from `$XDG_CONFIG_HOME/homeros/sql`
 (`~/.config/homeros/sql`). The longest `dir` line whose folder holds the file

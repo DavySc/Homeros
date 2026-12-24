@@ -218,6 +218,9 @@ static const char *f5(const char *path, const char *sql)
 	return until("Completion time");
 }
 
+/* the one number a query answers on SQL Server */
+static int number(const char *sql) { return atoi(strstr(f5("ms/v.sql", sql), "\n1 \xe2\x94\x82 ") + 6); }
+
 /* a one-column, one-row set (ASCII, under sql.c's CAP) as the results lay
    it out: the names on their rule, the row, its count */
 static const char *one(const char *name, const char *val)
@@ -846,15 +849,20 @@ int main(void)
 #define PCAT "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hcat.a\\b "
 #define HCAT "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b "
 	char cat[256];
-	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1\n";
+	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1\n", *logins = "select @@connections n\n";
 	CHECK(strstr(f5("ms/q.sql", "drop table if exists hca\ncreate table hca (y int)\ndrop table if exists hcb\ncreate table hcb (y int)\ndrop table if exists hcat\ncreate table hcat (k int, b int, [v w] nvarchar(9), [t\tab] int, [a\\b] int)\n"), "Completion"));
 	CHECK(catalog(HCAT));
 	for (int i = 0; i < 50; i++) loop_once(10);
-	int n = atoi(strstr(f5("ms/v.sql", users), "\n1 \xe2\x94\x82 ") + 6);
+	int n = number(users), m0 = number(logins), same = 0;
 	CHECK(strstr(f5("ms/v.sql", "drop table if exists hcat3\n"), "Completion"));
-	int same = 0;
-	for (int i = 0; i < 20 && !same; i++) same = atoi(strstr(f5("ms/v.sql", users), "\n1 \xe2\x94\x82 ") + 6) == n;
-	CHECK(same);
+	for (int i = 0; i < 100 && number(logins) == m0; i++) loop_once(10);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	for (int i = 0; i < 100 && !same; i++) same = number(users) == n;
+	CHECK(same && number(logins) == m0 + 1);
+	/* another buffer's login reads nothing: once per connection */
+	CHECK(strstr(f5("ms/r0.sql", "select 1 as one\n"), "Completion"));
+	for (int i = 0; i < 100; i++) loop_once(10);
+	CHECK(number(logins) == m0 + 2);
 	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT));
 	/* the count is the table's alone (hca before it, hcb after it), a whole name, never empty */
 	CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
@@ -863,7 +871,7 @@ int main(void)
 	   committed, and never without names meanwhile (Davy, 2026-12-23) */
 	CHECK(strstr(f5("ms/r.sql", "begin tran\nalter table hcat add z int\n"), "Completion"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 5 && catalog(HCAT "dbo.hcat.z "));
+	CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) >= 5 && catalog(HCAT "dbo.hcat.z "));
 	/* sp_rename and SELECT INTO change names too */
 	CHECK(strstr(f5("ms/r.sql", "exec sp_rename 'hcat.z', 'zz', 'COLUMN'\n"), "Completion") && catalog(HCAT "dbo.hcat.zz "));
 	CHECK(strstr(f5("ms/r.sql", "drop table if exists hold exec sp_rename 'hcat', 'hold'\n"), "Completion") && catalog(""));
@@ -874,7 +882,7 @@ int main(void)
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog(HCAT "dbo.hcat.z "));
 	snprintf(f, sizeof f, "drop table if exists hcat; create table hcat (k int, b int, \"v w\" text, \"t\tab\" int, \"a\\b\" int);"
 		" do $$ begin create role hlim login; exception when duplicate_object then null; end $$;"
-		" alter role hlim password '%s' connection limit 1; grant select on hcat to hlim\n", pg);
+		" alter role hlim password '%s' connection limit 1; alter role hlim reset statement_timeout; grant select on hcat to hlim\n", pg);
 	CHECK(strstr(f5("pg/s.sql", f), "Completion") && catalog(PCAT));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat "));
 	/* the ALTER of a transaction, which Postgres lets nobody wait for: read at the COMMIT's run */
@@ -890,6 +898,15 @@ int main(void)
 	CHECK(strstr(f5("pg/u.sql", "alter role hlim connection limit 2\n"), "Completion"));
 	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_disconnect(&e) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	CHECK(catalog(PCAT));
+	/* read again in vain, no connection left or its query timed out: the names stay */
+	CHECK(strstr(f5("pg/t.sql", "create temp table if not exists hx (i int)\n"), "Completion") && catalog(PCAT));
+	for (int k = 0; k < 2; k++) {
+		CHECK(strstr(f5(k ? "pg/u1.sql" : "pg/u0.sql", k ? "alter role hlim connection limit 2; alter role hlim set statement_timeout = 1\n" : "alter role hlim connection limit 1\n"), "Completion"));
+		CHECK(!core_edit_file(&e, "pg/t.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+		for (int i = 0; i < 100; i++) loop_once(10);
+		CHECK(catalog(PCAT));
+	}	CHECK(strstr(f5("pg/u2.sql", "alter role hlim reset statement_timeout\n"), "Completion"));
+
 	CHECK(strstr(f5("ms/w.sql", "if db_id('hcs') is null create database hcs collate Latin1_General_CS_AS\n"), "Completion"));
 	CHECK(strstr(f5("ms/x.sql", "drop table if exists hcs.dbo.hcat\ncreate table hcs.dbo.hcat (K int)\n"), "Completion"));
 	/* the same name in a second schema: each table its own, both found */

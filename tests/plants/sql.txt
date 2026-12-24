@@ -182,7 +182,7 @@ sql: a table's columns asked for in its own case only (test_sql_editor)~test TES
 sql: the catalog's tables indexed by schema only (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strcmp(t, q + strlen(q) + 1)~
 sql: the table list gives a table once per column (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!table) fn(ctx, p, t, NULL), n++;~if (!table) for (const char *q; p < z; p = q, n++) q = row(p, &t, &col), fn(ctx, p, t, NULL);
 sql: the catalog read again at every login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!c || c->st > 0) return;~	if (!c || c->st == 1 || c->st == 3) return;
-sql: R in the explorer does not read completion's names again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (key == 'R' && sv >= 0) reread(~	if (key == 'R' && sv < 0) reread(
+sql: R in the explorer does not read completion's names again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (key == 'R' && (sv = xup((size_t)i, 's')) >= 0) reread(~	if (key == 'R' && (sv = xup((size_t)i, 's')) < -1) reread(
 sql: pass= found inside a word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !match_space(pw[-1]));~ && 0);
 sql: only a space before pass=, not a tab (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!match_space(pw[-1])~pw[-1] != ' '
 sql: trust on for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = tr1, o->color = co;~o->trust = tr1 || 1, o->color = co;
@@ -501,7 +501,7 @@ sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c
 sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || *s->defn) return;~if (!b) return;
 sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;~if (*s->defn) s->raw.n += 0;
 sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;¶	else if (show(s, 1))~if (*s->defn) s->raw.n = 0;¶	if (show(s, 1))
-sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL,~char *v = NULL,
+sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = failure(o), *z,~char *v = NULL, *z,
 sql: gd opens a NULL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!v || !strcmp(v, "NULL"))~if (!v)
 sql: gd keeps the server's CRLF (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n~if (1 || i + 1 == n
 sql: gd's text without its last line break (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!k || v[k - 1] != '\n') v[k++] = '\n';¶~
@@ -770,11 +770,11 @@ sql: a connection lost in K's query speaks of batches~test TESTS=sql_editor~~src
 sql: the batches finished leave out GO's times~test TESTS=sql_editor~~src/sql/sql.c~done += i <= s->i ? s->q.b[i].count : 0;~done += i <= s->i;
 sql: Oracle's statements finished counted from the run before~test TESTS=sql_editor~~src/sql/sql.c~	s->i = 0, s->ended = 0, ~	s->i = 0, 
 sql: :Disconnect or :Connect in a run says it succeeded~test TESTS=sql_editor~~src/sql/sql.c~	if (s->q.n) s->bad |= 1;¶~
-sql: no names while they are read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (st < 0) c->cols.n = c->tabs.n = 0;~	if (st != 2) c->cols.n = c->tabs.n = 0;
+sql: no names while they are read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (!st) c->cols.n = c->tabs.n = 0;
 sql: the names read again inside a transaction, unseen by others, not at its end (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->names && (s->fd < 0 || !db_txn(&s->db)))~if (s->names)
 sql: INSERT INTO reads the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !sql_word(t->s, t->n, i, "INSERT");~;
-sql: SELECT INTO does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"INTO") && sel) return 1;~"INTO") && sel) return 0;
-sql: a word's end counts as CREATE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (i && (isalnum((unsigned char)t->s[i - 1]) || t->s[i - 1] == '_')) continue;¶~
+sql: SELECT INTO does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~sql_word(t->s, t->n, i, "INTO"))) return 1;~0)) return 1;
+sql: a word's end counts as CREATE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (i && sql_part(t->s[i - 1])) continue;¶~
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
@@ -796,3 +796,6 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) c->cols.n = c->tabs.n = 0;
+sql: an error for an answer counts as names read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *v = failure(o);   /* a timeout~const char *v = NULL;   /* a timeout
+specs: SqlCat keeping a read whose query is out when a run changes names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "skipreading"
