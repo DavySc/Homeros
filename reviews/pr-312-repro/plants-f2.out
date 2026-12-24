@@ -1,0 +1,4 @@
+caught        f4: reach: the fuzzer opens any result set at all | ==481== ERROR: libFuzzer: deadly signal
+caught        f1s: with the seed: a second result set's open | ==1045== ERROR: libFuzzer: deadly signal
+caught        f3s: with the seed: a result set closed with F2 | ==1112== ERROR: libFuzzer: deadly signal
+NOT CAUGHT    f0s: with the seed, nothing planted | fuzz_sql_db2: Done 785892 runs in 61 second(s)

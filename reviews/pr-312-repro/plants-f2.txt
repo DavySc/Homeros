@@ -1,0 +1,4 @@
+f4: reach: the fuzzer opens any result set at all~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~	d->m.step = S_PREP;¶	if (p8(&p, 0x3809, 0x80) || p16(&p, 0x380D, 0))~	__builtin_trap();¶	if (p8(&p, 0x3809, 0x80) || p16(&p, 0x380D, 0))
+f1s: with the seed: a second result set's open~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=20~cp /home/claude/repro/call-sets tests/fuzz_sql_db2/~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~if (d->left > 0) __builtin_trap(); return next(d);
+f3s: with the seed: a result set closed with F2~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=20~cp /home/claude/repro/call-sets tests/fuzz_sql_db2/~src/sql/db2.c~if (p8(&p, 0x3810, d->left ? 0xF2 : 0xF0)~if (d->left) __builtin_trap(); if (p8(&p, 0x3810, d->left ? 0xF2 : 0xF0)
+f0s: with the seed, nothing planted~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~cp /home/claude/repro/call-sets tests/fuzz_sql_db2/~src/sql/db2.c~/* a CALL's next result set, opened~/* a CALL's next result set, opened

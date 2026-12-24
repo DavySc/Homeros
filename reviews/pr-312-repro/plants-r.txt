@@ -1,0 +1,13 @@
+r1: SQLERRD(1) read as the count of result sets~test TESTS=sql_db2~~src/sql/db2.c~net_be(ca.p + 100, 4);   /* SQLERRD(2) */~net_be(ca.p + 96, 4);   /* SQLERRD(2) */
+r2: a CALL's SQLCA shorter than SQLERRD(2) read all the same~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p && ca.n >= 104)~if (d->call && ca.p)
+r3: a result set opened for update (open attributes 0)~test TESTS=sql_db2~~src/sql/db2.c~if (p8(&p, 0x3809, 0x80) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }~if (p8(&p, 0x3809, 0) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }
+r4: a result set opened without asking for its format~test TESTS=sql_db2~~src/sql/db2.c~return request(&d->m, 0x1804, RPB, O_DATA | O_SQLCA | O_MSG | O_FORMAT, &p)~return request(&d->m, 0x1804, RPB, O_DATA | O_SQLCA | O_MSG, &p)
+r5: the count of result sets left over from a CALL the connection died under~test TESTS=sql_db2~~src/sql/db2.c~d->call = ANY(0, "CALL"), d->left = 0;~d->call = ANY(0, "CALL");
+r6: an ordinary SELECT's end counts a result set down below none~test TESTS=sql_db2~~src/sql/db2.c~d->left - (d->left > 0)~d->left - 1
+r7: a CALL with no result sets hides its warning 466~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!(rc == 466) && 
+r8: a negative count of result sets kept~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶		d->left = 0;¶~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶
+r9: a result set opened with the wrong request (flow)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~return request(&d->m, 0x1804, RPB~return request(&d->m, 0x180E, RPB
+r10: a result set opened for update (flow)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~if (p8(&p, 0x3809, 0x80) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }~if (p8(&p, 0x3809, 0) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }
+r11: a cancel still opens a CALL's result sets (flow)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
+r12: the last result set closed with F2 (flow)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF2
+r13: a CALL in lower case not seen (unit)~test TESTS=sql_db2~~src/sql/db2.c~d->call = ANY(0, "CALL")~d->call = !strncmp(s, "CALL", 4)

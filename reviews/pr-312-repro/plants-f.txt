@@ -1,0 +1,4 @@
+f0: control: nothing planted (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~/* a CALL's next result set, opened~/* a CALL's next result set, opened
+f1: reach: the fuzzer gets to a second result set's open~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~if (d->left > 0) __builtin_trap(); return next(d);
+f2: a CALL's SQLCA shorter than SQLERRD(2) read all the same (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~if (d->call && ca.p && ca.n >= 104)~if (d->call && ca.p)
+f3: reach: the fuzzer gets to a result set closed with F2~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~if (p8(&p, 0x3810, d->left ? 0xF2 : 0xF0)~if (d->left) __builtin_trap(); if (p8(&p, 0x3810, d->left ? 0xF2 : 0xF0)

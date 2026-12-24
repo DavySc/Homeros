@@ -1,0 +1,11 @@
+caught        flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught        flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught        flows: Db2 for i: a result set opened a second time (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught        sql: Db2 for i: a CALL's result sets never opened (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: only a CALL's first result set shown (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: every warning of a CALL dropped (test_sql_db2) | FAIL test_sql_db2
+caught        sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2) | FAIL test_sql_db2

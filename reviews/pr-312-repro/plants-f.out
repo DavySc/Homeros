@@ -1,0 +1,4 @@
+NOT CAUGHT    f0: control: nothing planted (fuzz) | fuzz_sql_db2: Done 1101737 runs in 61 second(s)
+NOT CAUGHT    f1: reach: the fuzzer gets to a second result set's open | fuzz_sql_db2: Done 1185434 runs in 61 second(s)
+NOT CAUGHT    f2: a CALL's SQLCA shorter than SQLERRD(2) read all the same (fuzz) | fuzz_sql_db2: Done 1168099 runs in 61 second(s)
+NOT CAUGHT    f3: reach: the fuzzer gets to a result set closed with F2 | fuzz_sql_db2: Done 1032033 runs in 61 second(s)
