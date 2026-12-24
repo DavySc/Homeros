@@ -41,6 +41,8 @@
           zls # Zig's language server, of the same release as zig
           odin # which SPC m m/r/t in a .odin file run (F5.10)
           ols # Odin's language server, and odinfmt
+          lua-language-server # which a .lua file starts (F5.11)
+          stylua # which formats it on :w
           pkg-config
           openssl
           freetype

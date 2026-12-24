@@ -1,0 +1,38 @@
+# requirements (design/FEATURES.md): F5.11
+# Lua as Davy writes it, a Neovim plugin (2026-12-24: "Add support for
+# lua"): LuaLS from the editor's loop (lsp.h) with my-nvim's settings, so
+# Neovim's own functions and vim.pack's plugins are known; StyLua on gq
+# and on every :w (keys.h).
+$ mkdir -p "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat" && printf -- '-- The cat.\nlocal M = {}\n---Strokes the cat.\nfunction M.stroke() end\nreturn M\n' > "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat/init.lua"
+$ mkdir -p p/lua && printf 'column_width = 60\n' > p/stylua.toml && printf 'local cat = require("cat")\ncat.stroke()\nvim.api.nvim_buf_get_lines(0, 0, -1, false)\nSnacks.picker()\nlocal  a  =  1\nlocal  b  =  2\nprint(a, b)\n' > p/lua/a.lua
+start p/lua/a.lua
+see NORMAL
+# an error as you type; vim and Snacks are not among them
+keys /print<CR>izz<Esc>
+see Undefined global `zzprint`
+not global `vim`
+not global `Snacks`
+keys 0xx
+not Undefined global
+# K on a function of Neovim's: the runtime of the nvim on PATH
+keys gg/get_lines<CR>K
+see Gets a line-range from the buffer
+# gd into a plugin vim.pack installed
+keys <Esc>gg/stroke<CR>gd
+see Strokes the cat.
+keys <C-o>
+see Snacks.picker()
+# stylua on gq: the operator's lines alone
+keys gg/local  a<CR>gqq
+see local a = 1
+see local  b  =  2
+# and all of it on every :w, as the stylua.toml above says
+keys Gocat.stroke("one", "two", "three", "four", "five", "six")<Esc>:w<CR>
+see local b = 2
+see cat.stroke(
+$ grep -q 'local b = 2' p/lua/a.lua
+# a text stylua cannot read is written as it is
+keys Goif<Esc>:w<CR>
+$ sleep 1 && grep -q '^if' p/lua/a.lua
+keys :q!<CR>
+end

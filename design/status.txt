@@ -46,7 +46,8 @@ org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
 rust | built | Rust | | colours, folds, rust-analyzer
-other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
+lua | built | Lua | | colours, folds, lua-language-server with my-nvim's settings (gd, K, completion, diagnostics; Neovim's runtime and vim.pack's plugins known), stylua on every :w, gq and :Format (F5.11)
+other | partial | Nix, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]
 F1.1 | partial | Leader / local leader | | Space maps with which-key hints, Lean's `\\` `\i` `\r` (lean.nvim)
@@ -100,6 +101,7 @@ F5.4 | partial | Markdown | | rendered view; no list continuation, sections or c
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages
 F5.10 | partial | Odin | | see the Odin row of the languages
+F5.11 | built | Lua | tests/flow_lua.txt | see the Lua row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode
