@@ -1,0 +1,20 @@
+diff --git a/tests/test_racket.c b/tests/test_racket.c
+index 806ea8e9..0ef73f92 100644
+--- a/tests/test_racket.c
++++ b/tests/test_racket.c
+@@ -47,13 +47,14 @@ static const char *shown(void)
+ static void until(const char *s)
+ {
+ 	static char last[4096];
+-	long long quiet = loop_now();
++	long long quiet = loop_now(), start = quiet;
+ 	for (;;) {
+ 		const char *t = shown();
+ 		size_t n = strlen(t), k = strlen(s);
+ 		if (n >= k && !strcmp(t + n - k, s)) return;
+ 		if (strcmp(t, last)) strcpy(last, t), quiet = loop_now();
+ 		else if (loop_now() - quiet > 30000000000LL) break;
++		if (loop_now() - start > 120000000000LL) break;
+ 		loop_once(100);
+ 	}
+ 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
