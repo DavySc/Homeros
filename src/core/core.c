@@ -53,7 +53,7 @@ size_t core_line_len(const Editor *e, size_t l)
 
 const unsigned char *core_line(Editor *e, size_t l, size_t *len)
 {
-	size_t n = core_line_len(e, l);
+	size_t at = core_line_start(e, l), n = core_line_start(e, l + 1) - at - 1;
 	if (n + 1 > e->lbcap) {
 		/* doubling: a line growing a byte at a time reallocates log n times */
 		size_t cap = 2 * e->lbcap > n + 1 ? 2 * e->lbcap : n + 1;
@@ -61,7 +61,7 @@ const unsigned char *core_line(Editor *e, size_t l, size_t *len)
 		if (!b) { *len = 0; return (const unsigned char *)""; }
 		e->lb = b; e->lbcap = cap;
 	}
-	*len = text_read(e->buf->text, core_line_start(e, l), (char *)e->lb, n);
+	*len = text_read(e->buf->text, at, (char *)e->lb, n);
 	return e->lb;
 }
 
@@ -90,6 +90,43 @@ size_t lit_next(LineIt *it, const unsigned char **s)
 	*s = it->b + it->i;
 	it->i += k;
 	return k;
+}
+
+/* the printable ASCII that s[0, n) starts with, in blocks of 32, which gcc and
+   clang -O2 turn into vector compares; not the last before another
+   character, which may join it */
+static size_t plain(const unsigned char *s, size_t n)
+{
+	size_t i = 0;
+	for (unsigned char bad = 0; n - i >= 32; i += 32) {
+		for (int j = 0; j < 32; j++) bad |= (unsigned char)(s[i + j] - 0x20) > 0x5e;
+		if (bad) break;
+	}
+	while (i < n && s[i] >= 0x20 && s[i] < 0x7f) i++;
+	return i ? i - 1 : 0;
+}
+
+size_t lit_plain(LineIt *it, size_t max)
+{
+	size_t n = it->n - it->i, k = plain(it->b + it->i, n < max ? n : max), p = it->pos - n, p0 = p, z;
+	it->i += k;
+	/* a line past the last starts after its end (lit_init()) */
+	if (k + 1 < n || it->end < p + sizeof it->b || max < sizeof it->b) return k;
+	z = max < it->end - p ? p + max : it->end;
+	do {
+		const char *s = text_chunk(it->t, p, &n);
+		if (n > z - p) n = z - p;
+		p += k = plain((const unsigned char *)s, n);
+		/* the chunk's last byte is read again with what follows it */
+		if (k + 1 == n && p + 1 < z) {
+			unsigned char c[2];
+			text_read(it->t, p, (char *)c, 2);
+			if (c[0] >= 0x20 && c[0] < 0x7f && c[1] < 0x80) p++, k++;
+		}
+	} while (k == n);
+	it->pos = p;
+	it->i = it->n = 0;
+	return p - p0;
 }
 
 int core_cellw(const Win *w, const unsigned char *s, size_t n, size_t i, size_t v)
@@ -153,7 +190,10 @@ size_t win_vcol_end(const Win *w, size_t l)
 	size_t v = 0, k;
 	Lbr b = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
-	while ((k = lit_next(&it, &s))) v += (size_t)lbr_cellw(w, &b, &it, s, k, v, &(int){ 0 });
+	do {
+		if (!w->lbr) v += lit_plain(&it, (size_t)-1);
+		if ((k = lit_next(&it, &s))) v += (size_t)lbr_cellw(w, &b, &it, s, k, v, &(int){ 0 });
+	} while (k);
 	return v;
 }
 
@@ -219,14 +259,17 @@ static void jdone(Editor *e, Buf *b, unsigned before)
    a power loss that brings back the journal from before it: review of PR
    16, 3).  Its FileId is kept, so a file changed since is refused at a
    plain :w. */
-static void recover(Buf *b, Text *t, unsigned st, const FileId *id, const char *data, size_t n)
+static void recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
 {
 	size_t tn = st & CORE_EMPTY ? 0 : text_len(t) - (st & J_NOEOL ? 1 : 0);
-	char *s = malloc(tn ? tn : 1);
-	/* data is the file's after file_eol, which is undone exactly when the
+	/* b's text is the file's after file_eol, which is undone exactly when the
 	   format is the same */
-	int same = s && tn == n && !(st & J_DOS) == !b->dos && text_read(t, 0, s, tn) == tn && !memcmp(s, data, n);
-	free(s);
+	int same = tn == n && !(st & J_DOS) == !b->dos;
+	for (size_t p = 0, k; same && p < n; p += k) {
+		const char *s = text_chunk(t, p, &k);
+		if (k > n - p) k = n - p;
+		same = text_has(b->text, p, s, k);
+	}
 	if (same) { text_free(t); journal_saved(b->journal); return; }
 	text_free(b->text);
 	b->text = t;
@@ -609,11 +652,12 @@ int core_buf_watch(Editor *e, Buf *b, const char *path)
 
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
-	char *data = NULL, *name = NULL, full[PATH_MAX];
-	size_t n = 0, bytes, pl = path ? strlen(path) + 1 : 0;
+	char *name = NULL, full[PATH_MAX], last;
+	size_t n, bytes = 0, pl = path ? strlen(path) + 1 : 0;
 	FileId id = { 0 };
 	Text *t;
 	Undo *u;
+	int dos = DOS_FIRST;
 	if (path) {
 		/* the name as typed and Neovim's full name (b_sfname, b_ffname) in
 		   one block, freed with b->path */
@@ -621,18 +665,16 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		if (!(name = malloc(pl + strlen(full) + 1))) goto oom;
 		memcpy(name, path, pl);
 		strcpy(name + pl, full);
-		if (file_load(path, &data, &n, &id)) {
+		if (!(t = file_text(path, &dos, &bytes, &id))) {
 			core_msg(e, "\"%s\": cannot read", path);
 			free(name);
 			return -1;
 		}
-	}
-	bytes = n;
-	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
-	t = text_new(data, n);
+	} else t = text_new("", 0);
+	n = t ? text_len(t) : 0;
+	int noeol = !n || !text_read(t, n - 1, &last, 1) || last != '\n';
 	u = undo_new();
 	if (!t || !u || (noeol && text_insert(t, n, "\n", 1))) {
-		free(data);
 		text_free(t);
 		undo_free(u);
 		free(name);
@@ -657,11 +699,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		FileId rid;
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
-		if (j == 1) recover(b, rt, rs, &rid, data, n);
+		if (j == 1) recover(b, rt, rs, &rid, n);
 		/* a change between the load and the watch has no event: look once */
 		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
 	}
-	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
 	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
 	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
@@ -1815,14 +1856,15 @@ size_t core_vcol(Editor *e, size_t l, size_t col)
 	const unsigned char *s = core_line(e, l, &n);
 	/* a byte inside a cluster counts from the cluster's start (getvcol(),
 	   measured by package 5) */
-	for (size_t i = 0, k; i < n && i + (k = uni_glen(s, n, i)) <= col; i += k) v += (size_t)core_cellw(e->win, s, n, i, v);
+	for (size_t i = v = plain(s, n < col ? n : col), k; i < n && i + (k = uni_glen(s, n, i)) <= col; i += k) v += (size_t)core_cellw(e->win, s, n, i, v);
 	return v;
 }
 
 size_t core_col_at(Editor *e, size_t l, size_t want, int past_end)
 {
-	size_t n, v = 0, i = 0, last = 0;
+	size_t n, v, i, last = 0;
 	const unsigned char *s = core_line(e, l, &n);
+	i = v = plain(s, want < n ? want : n);
 	while (i < n) {
 		size_t w = (size_t)core_cellw(e->win, s, n, i, v);
 		if (want != WANT_EOL && v + w > want) return i;
@@ -1853,7 +1895,7 @@ void core_clamp(Editor *e)
 	else {
 		/* a column restored by undo may fall inside a character: back to
 		   its first byte, as check_cursor_col() does with mb_adjust_cursor() */
-		size_t p = 0;
+		size_t p = plain(s, w->col);
 		for (size_t k; p + (k = uni_glen(s, len, p)) <= w->col; p += k) {}
 		w->col = p;
 	}
@@ -1909,7 +1951,11 @@ int win_vcols(const Win *w, size_t l, size_t col, size_t *start, size_t *end)
 	const unsigned char *s;
 	size_t v = 0, i = 0, k, cw = 1;
 	lit_init(&it, w->buf, l);
-	while ((k = lit_next(&it, &s))) {
+	for (;;) {
+		k = lit_plain(&it, col - i);
+		i += k;
+		v += k;
+		if (!(k = lit_next(&it, &s))) break;
 		cw = (size_t)core_cellw(w, s, k, 0, v);
 		if (i + k > col) break;   /* the character col is in: another window's cursor can sit inside one (getvcol()) */
 		v += cw;
