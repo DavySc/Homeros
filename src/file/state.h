@@ -35,6 +35,12 @@ int file_write_all(int fd, const char *b, size_t n);   /* 0 ok, -1 error */
 /* The next bytes of t from *pos (below n) into b, at most cap, each LF as
    CR LF if dos; *pos moves past what was read.  Returns the bytes in b. */
 size_t file_text_read(const Text *t, size_t *pos, size_t n, int dos, char *b, size_t cap);
+/* file_list's entries: dir_read (file.c, win.c) fills them through
+   ents_add (root.c), which copies the name.  0 ok, -1 error. */
+typedef struct { char *name; size_t len; int kind; } FileEnt;
+typedef struct { FileEnt *v; size_t n, cap; } FileEnts;
+int ents_add(FileEnts *e, const char *name, int kind);
+int dir_read(const char *dir, FileEnts *e);
 /* The same file, unchanged since: both missing, or equal ids. */
 int file_same(const FileId *a, const FileId *b);
 #endif

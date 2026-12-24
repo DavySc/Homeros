@@ -1,0 +1,79 @@
+1 caught by unit warning days of a month 30, not 30.4
+2 caught by conform default deadline warning 6 days
+3 caught by unit hour repeater: closest date without the missed days
+4 SURVIVES month repeater on its own day counts as passed
+5 SURVIVES year repeater on its own day counts as passed
+6 caught by unit prefer past never takes the later date
+7 caught by conform deadline shown one day before its warning period
+8 caught by conform a scheduled delay ignored
+9 caught by unit habits shown on other days too
+10 caught by unit habit urgency without the deadline-day bonus
+11 caught by unit habit with deadline repeat equal to the repeat accepted
+12 BROKEN 0 numeric priorities above 64 taken
+13 caught by unit entries without a time sort first
+14 caught by conform a clock note that starts with a dash taken
+15 caught by conform clocked keeps the last value after a closed stamp
+16 caught by conform timestamps in src blocks shown
+17 caught by conform comment lines not skipped
+18 BROKEN 0 timestamps in comment elements shown
+19 caught by conform a one-day range shows (1/1)
+20 BROKEN 0 a two-character tag group taken
+21 caught by unit time before a bracket taken out of the text
+22 caught by conform 24:00 shown as +0:00
+23 caught by conform 12am is 12, 12pm is 24
+24 caught by unit ISO week from Wednesday
+25 NOBUILD category keeps the file's extension
+26 BROKEN 0 inherited tag kept twice
+27 caught by unit default priority C in a match
+28 caught by unit a month is 30 days in a match's time
+29 caught by conform <= as < in a match
+30 SURVIVES an empty TODO part matches
+31 caught by conform a slash inside quotes splits the match
+32 BROKEN 0 TODOX taken as a TODO entry
+33 BROKEN 0 priority [#65] taken in a heading
+34 caught by unit habit graph one day short
+35 caught by unit a link's hidden parts take columns in the habit graph
+36 caught by unit the time grid without 08:00
+37 BROKEN 0 a week across two ISO weeks shows one
+38 caught by unit the top drawer's CATEGORY ignored
+39 BROKEN 0 an ARCHIVE file tag ignored
+40 BROKEN 0 more than 16 file tags written past the array
+41 caught by conform closed entries without their urgency
+42 caught by conform scheduled urgency without the days late
+43 caught by unit deadline urgency without the days late
+44 caught by conform a property's value not the last one
+45 caught by unit string comparison in a match ignores length
+46 NOBUILD a starred comparison true without the property
+47 caught by view . keeps the day view as a week
+48 caught by view vw from a day outside this week goes to today's
+49 NOBUILD vd in a week that holds today shows Monday
+50 caught by view v and another key keeps waiting
+51 caught by view dos line ends kept
+52 caught by view linked directories followed
+53 caught by view .ORG files not read
+54 NOBUILD TAB opens in the same window
+55 caught by view RET on a date line goes to the first file
+56 BROKEN 0 a match of blanks accepted
+57 caught by view the agenda buffer modifiable
+58 caught by view f and b in the TODO list move a week
+59 caught by view r goes to today's line
+60 caught by view an unreadable file ends the list
+61 caught by view q closes nothing
+62 SURVIVES an empty piece of a tag string kept as a tag
+63 caught by unit a tag found by its prefix
+64 SURVIVES a second FILETAGS line forgets ARCHIVE
+65 caught by unit file tags shown as the headline's own
+66 caught by conform a tag kept where it comes first too
+67 caught by unit the parent search lands one after
+68 caught by unit priority one step off in the urgency
+69 SURVIVES a lower-case cookie counts in the urgency
+70 SURVIVES PRIORITY in a match does not fold case
+71 SURVIVES a lower-case cookie taken out of the heading
+72 caught by unit the blanks before the tags kept
+73 caught by unit the habit graph one column later
+74 caught by unit own tags of the parent not inherited
+75 SURVIVES a match of exactly the buffer's size cut
+76 caught by view a failed refresh keeps the old text
+77 SURVIVES v and another key passes the key on
+78 caught by view a failed open keeps the old match
+79 SURVIVES out of memory reported as unreadable

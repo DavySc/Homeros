@@ -1,0 +1,18 @@
+1 warning days of a month 30, not 30.4 | author gen 4000: 1 differ | mine 4000: 0 differ
+3 hour repeater: closest date without the missed days | author gen 4000: 1 differ | mine 4000: 0 differ
+4 month repeater on its own day counts as passed | author gen 4000: 1 differ | mine 4000: 0 differ
+5 year repeater on its own day counts as passed | author gen 4000: 1 differ | mine 4000: 0 differ
+6 prefer past never takes the later date | author gen 4000: 8 differ | mine 4000: 7 differ
+10 habit urgency without the deadline-day bonus | author gen 4000: 1 differ | mine 4000: 0 differ
+11 habit with deadline repeat equal to the repeat accepted | author gen 4000: 3 differ | mine 4000: 2 differ
+12 numeric priorities above 64 taken | author gen 4000: 1 differ | mine 4000: 0 differ
+18 timestamps in comment elements shown | author gen 4000: 1 differ | mine 4000: 0 differ
+20 a two-character tag group taken | author gen 4000: 1 differ | mine 4000: 0 differ
+21 time before a bracket taken out of the text | author gen 4000: 1 differ | mine 4000: 0 differ
+24 ISO week from Wednesday | author gen 4000: 1 differ | mine 4000: 96 differ
+27 default priority C in a match | author gen 4000: 2 differ | mine 4000: 0 differ
+28 a month is 30 days in a match's time | author gen 4000: 1 differ | mine 4000: 0 differ
+33 priority [#65] taken in a heading | author gen 4000: 1 differ | mine 4000: 0 differ
+35 a link's hidden parts take columns in the habit graph | author gen 4000: 4 differ | mine 4000: 1 differ
+37 a week across two ISO weeks shows one | author gen 4000: 1 differ | mine 4000: 0 differ
+40 more than 16 file tags written past the array | author gen 4000: 1 differ | mine 4000: 0 differ

@@ -16,9 +16,9 @@ void file_stdpath(char *f, size_t n, int which, const char *name)
 {
 	static const char *const var[] = { "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME" };
 	static const char *const dir[] = { ".local/share", ".local/state", ".config" };
-	const char *d = getenv(var[which]), *h = getenv("HOME");
+	const char *d = getenv(var[which]);
 	if (d && *d) snprintf(f, n, "%s/homeros%s", d, name);
-	else snprintf(f, n, "%s/%s/homeros%s", h ? h : "", dir[which], name);
+	else snprintf(f, n, "%s/%s/homeros%s", file_home(), dir[which], name);
 }
 
 void file_mkdirs(char *f)

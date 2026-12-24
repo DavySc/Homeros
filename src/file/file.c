@@ -3,6 +3,7 @@
    step names the model action it implements.  win.c is the Windows twin. */
 #ifndef _WIN32
 #define _GNU_SOURCE
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <libgen.h>
@@ -285,5 +286,21 @@ int file_watch_read(int fd, const char *path, const FileId *id)
 		break;
 	}
 	return file_id(path, &now) ? -1 : !file_same(id, &now);
+}
+int dir_read(const char *dir, FileEnts *e)
+{
+	DIR *d = opendir(dir);
+	if (!d) return -1;
+	int r = 0;
+	for (struct dirent *de; !r && (de = readdir(d)); ) {
+		if (!strcmp(de->d_name, ".") || !strcmp(de->d_name, "..")) continue;
+		char p[PATH_MAX];
+		struct stat l, s;
+		snprintf(p, sizeof p, "%s/%s", dir, de->d_name);
+		int kind = lstat(p, &l) ? 0 : S_ISDIR(l.st_mode) ? 1 : S_ISLNK(l.st_mode) && !stat(p, &s) && S_ISDIR(s.st_mode) ? 2 : 0;
+		r = ents_add(e, de->d_name, kind);
+	}
+	closedir(d);
+	return r;
 }
 #endif

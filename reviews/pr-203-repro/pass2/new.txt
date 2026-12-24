@@ -1,0 +1,18 @@
+a|an empty piece of a tag string kept as a tag|		if (q == p) continue;\n|
+a|a tag found by its prefix|for (; i < t->n; i++) if (t->v[i].z - t->v[i].a == n && |for (; i < t->n; i++) if (t->v[i].z - t->v[i].a >= n && 
+a|a second FILETAGS line forgets ARCHIVE|ARCHIVED \|= tag_in(&FT, n0, "ARCHIVE", 7);|ARCHIVED = tag_in(&FT, n0, "ARCHIVE", 7);
+a|file tags shown as the headline's own|tags_add(&TG, FT.v[i].a, FT.v[i].z, 1);|tags_add(&TG, FT.v[i].a, FT.v[i].z, 0);
+a|a tag kept where it comes first too|	TG.n = n;\n}|}
+a|the parent search lands one after|if (HD[m].node < u) lo = m + 1; else hi = m; }\n				h->up|if (HD[m].node <= u) lo = m + 1; else hi = m; }\n				h->up
+a|priority one step off in the urgency|if (v >= 0) return 1000L * (67 - v);|if (v >= 0) return 1000L * (66 - v);
+a|a lower-case cookie counts in the urgency|int v = org_prio(P.s, it->z, p, it->z, 0, &e);|int v = org_prio(P.s, it->z, p, it->z, 1, &e);
+a|PRIORITY in a match does not fold case|if (org_prio((const char *)S, N, p, e, 1, &q) >= 0) return|if (org_prio((const char *)S, N, p, e, 0, &q) >= 0) return
+a|a lower-case cookie taken out of the heading|org_prio((const char *)S, N, sp, e, 0, &b) < 0) continue;|org_prio((const char *)S, N, sp, e, 1, &b) < 0) continue;
+a|the blanks before the tags kept|for (*g = a; a > 0 && isblank((unsigned char)s[a - 1]); a--) {}|for (*g = a; 0 && a > 0 && isblank((unsigned char)s[a - 1]); a--) {}
+a|the habit graph one column later|while (q < O.n && col < 50) {|while (q < O.n && col <= 50) {
+a|own tags of the parent not inherited|	head_tags(HD[k].up, 1);\n|
+v|a match of exactly the buffer's size cut|if (match && strlen(match) >= sizeof A.match)|if (match && strlen(match) > sizeof A.match)
+v|a failed refresh keeps the old text|		if (b) core_buf_fill(e, b, "", 0, 0);\n|
+v|v and another key passes the key on|if (key != 'd' && key != 'w') return 1;|if (key != 'd' && key != 'w') return 0;
+v|a failed open keeps the old match|	if (match && strlen(match) >= sizeof A.match) { core_msg(e, "Org: the match is too long"); return -1; }\n	long today|	long today
+v|out of memory reported as unreadable|const char *why = r && !w.oom ? |const char *why = r ? 

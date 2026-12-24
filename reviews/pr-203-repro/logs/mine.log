@@ -1,0 +1,63 @@
+1 SURVIVES warning days of a month 30, not 30.4
+2 caught by conform default deadline warning 6 days
+3 SURVIVES hour repeater: closest date without the missed days
+4 SURVIVES month repeater on its own day counts as passed
+5 SURVIVES year repeater on its own day counts as passed
+6 SURVIVES prefer past never takes the later date
+7 caught by conform deadline shown one day before its warning period
+8 NOBUILD a scheduled delay ignored
+8 caught by conform a scheduled delay ignored
+9 caught by unit habits shown on other days too
+10 SURVIVES habit urgency without the deadline-day bonus
+11 SURVIVES habit with deadline repeat equal to the repeat accepted
+12 SURVIVES numeric priorities above 64 taken
+13 caught by unit entries without a time sort first
+14 caught by conform a clock note that starts with a dash taken
+15 BROKEN 0 clocked keeps the last value after a closed stamp
+15 caught by conform clocked keeps the last value after a closed stamp
+16 caught by conform timestamps in src blocks shown
+17 caught by conform comment lines not skipped
+18 SURVIVES timestamps in comment elements shown
+19 caught by conform a one-day range shows (1/1)
+20 SURVIVES a two-character tag group taken
+21 SURVIVES time before a bracket taken out of the text
+22 caught by conform 24:00 shown as +0:00
+23 caught by conform 12am is 12, 12pm is 24
+24 SURVIVES ISO week from Wednesday
+25 NOBUILD category keeps the file's extension
+26 BROKEN 0 inherited tag kept twice
+27 SURVIVES default priority C in a match
+28 SURVIVES a month is 30 days in a match's time
+29 caught by conform <= as < in a match
+30 caught by conform an empty TODO part matches
+31 caught by conform a slash inside quotes splits the match
+32 BROKEN 0 TODOX taken as a TODO entry
+33 SURVIVES priority [#65] taken in a heading
+34 caught by unit habit graph one day short
+35 SURVIVES a link's hidden parts take columns in the habit graph
+36 caught by unit the time grid without 08:00
+37 SURVIVES a week across two ISO weeks shows one
+38 caught by unit the top drawer's CATEGORY ignored
+39 caught by conform an ARCHIVE file tag ignored
+40 SURVIVES more than 16 file tags written past the array
+41 caught by conform closed entries without their urgency
+42 caught by conform scheduled urgency without the days late
+43 caught by unit deadline urgency without the days late
+44 caught by conform a property's value not the last one
+45 caught by unit string comparison in a match ignores length
+46 NOBUILD a starred comparison true without the property
+47 caught by view . keeps the day view as a week
+48 SURVIVES vw from a day outside this week goes to today's
+49 NOBUILD vd in a week that holds today shows Monday
+50 caught by view v and another key keeps waiting
+51 SURVIVES dos line ends kept
+52 SURVIVES linked directories followed
+53 SURVIVES .ORG files not read
+54 NOBUILD TAB opens in the same window
+55 SURVIVES RET on a date line goes to the first file
+56 BROKEN 0 a match of blanks accepted
+57 caught by view the agenda buffer modifiable
+58 SURVIVES f and b in the TODO list move a week
+59 SURVIVES r goes to today's line
+60 SURVIVES an unreadable file ends the list
+61 caught by view q closes nothing

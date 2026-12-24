@@ -1,0 +1,5 @@
+* TODO report [[https://example.org/a-long-bare-link-past-the-graph]] :home:
+SCHEDULED: <2025-11-10 Mon ++1w>
+:PROPERTIES:
+:STYLE: habit
+:END:

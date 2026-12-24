@@ -1,0 +1,61 @@
+a|warning days of a month 30, not 30.4|s[q] == 'm' ? 30.4 : s[q] == 'y'|s[q] == 'm' ? 30 : s[q] == 'y'
+a|default deadline warning 6 days|return delay ? 0 : 5;|return delay ? 0 : 6;
+a|hour repeater: closest date without the missed days|n1 = miss == 0 ? cur : cur - (1 + miss / 24);|n1 = cur;
+a|month repeater on its own day counts as passed|(td > d ? 0 : -1)) / v * v;|(td >= d ? 0 : -1)) / v * v;
+a|year repeater on its own day counts as passed|tm == m && td > d) ? 0 : 1)|tm == m && td >= d) ? 0 : 1)
+a|prefer past never takes the later date|prefer == 'p' ? (cur == n2 ? n2 : n1)|prefer == 'p' ? (n1)
+a|deadline shown one day before its warning period|{ if (diff > w) continue; }|{ if (diff > w + 1) continue; }
+a|a scheduled delay ignored|if ((delay > 0 && diff < delay) \|\| diff > 10000|if ((delay > 0 && diff < 0) \|\| diff > 10000
+a|habits shown on other days too|		if (hab && !istoday) continue;\n|
+a|habit urgency without the deadline-day bonus|today == h->dl) pri += 50;|today == h->dl) pri += 0;
+a|habit with deadline repeat equal to the repeat accepted|if (dr <= hb->srep) return 0;|if (dr < hb->srep) return 0;
+a|numeric priorities above 64 taken|if (v >= 10 && v <= 64) return|if (v >= 10 && v <= 99) return
+a|entries without a time sort first|a->tod < 0 ? 9901 : a->tod, tb = b->tod < 0 ? 9901 : b->tod|a->tod < 0 ? -1 : a->tod, tb = b->tod < 0 ? -1 : b->tod
+a|a clock note that starts with a dash taken|if (x < le && S[x] != '-') { na = x|if (x < le) { na = x
+a|clocked keeps the last value after a closed stamp|strcpy(clocked, "-");|;
+a|timestamps in src blocks shown|	return !(org_bol((const char *)S, p) <= E[j].aff \|\| eol(p) >= e);|	return 0 && !(org_bol((const char *)S, p) <= E[j].aff \|\| eol(p) >= e);
+a|comment lines not skipped|if (q < N && S[q] == '#' && (q + 1 >= N \|\| S[q + 1] == ' ' \|\| S[q + 1] == '\\n')) return 1;|
+a|timestamps in comment elements shown|		if (j != ORG_NONE && E[j].type == ORG_COMMENT) { p = pt - 1; continue; }\n|
+a|a one-day range shows (1/1)|if (sd != ed) snprintf(ex|if (1) snprintf(ex
+a|a two-character tag group taken|if (a == 0 \|\| z - a < 3 \|\||if (a == 0 \|\| z - a < 2 \|\|
+a|time before a bracket taken out of the text|				if (r < T.n && T.s[r] == ']') break;\n|
+a|24:00 shown as +0:00|if (overtime && (h > 24 \|\| (h == 24 && m > 0)))|if (overtime && h >= 24)
+a|12am is 12, 12pm is 24|h = h == 12 ? (ampm == 'a' ? 0 : 12) : h + (ampm == 'a' ? 0 : 12);|h = h + (ampm == 'a' ? 0 : 12);
+a|ISO week from Wednesday|long th = d - dow + 3; |long th = d - dow + 2; 
+a|category keeps the file's extension|*c = b, *n = d ? (size_t)(d - b) : strlen(b);|*c = b, *n = strlen(b);
+a|inherited tag kept twice|			if (!later) TG[n++] = TG[i];|			TG[n++] = TG[i];
+a|default priority C in a match|return !str_add(&U, "B", 1);|return !str_add(&U, "C", 1);
+a|a month is 30 days in a match's time|['m'] = 2678400|['m'] = 2592000
+a|<= as < in a match|if (o[0] == '<') return ol == 2 ? c <= 0 : c < 0;|if (o[0] == '<') return c < 0;
+a|an empty TODO part matches|if (all && (tags \|\| cnt)) return 1;|if (all) return 1;
+a|a slash inside quotes splits the match|if (s < n && m[s] == '/' && !strchr(m + s, '"')) {|if (s < n && m[s] == '/') {
+a|TODOX taken as a TODO entry|			if (sp + k < e && S[sp + k] != ' ' && r < e) continue;\n|
+a|priority [#65] taken in a heading|(c < '6' \|\| S[x + 1] <= '4')) x++;|1) x++;
+a|habit graph one day short|for (long d = TODAY - 21; d < TODAY + 7; d++) {|for (long d = TODAY - 21; d < TODAY + 6; d++) {
+a|a link's hidden parts take columns in the habit graph|if ((lz = blink(O.s, O.n, q, &va, &vz))) {|if (0 && (lz = blink(O.s, O.n, q, &va, &vz))) {
+a|the time grid without 08:00|for (int g = 2000; g >= 800; g -= 200) {|for (int g = 2000; g > 800; g -= 200) {
+a|a week across two ISO weeks shows one|	if (w1 == w2) snprintf(b, sizeof b, "%s-agenda (W%02d):"|	if (1) snprintf(b, sizeof b, "%s-agenda (W%02d):"
+a|the top drawer's CATEGORY ignored|	if (top != ORG_NONE && prop(top, "CATEGORY", &a, &z)) FCA = a, FCZ = z;\n|
+a|an ARCHIVE file tag ignored|!memcmp(S + p, "ARCHIVE", 7)) ARCHIVED = 1;|!memcmp(S + p, "ARCHIVE", 7)) ARCHIVED = 0;
+a|more than 16 file tags written past the array|if (q > p && FTN < 16) FTA[FTN]|if (q > p) FTA[FTN]
+a|closed entries without their urgency|		it->urgency = 100000;\n|
+a|scheduled urgency without the days late|} else it->urgency = 99 + diff + priority(it);|} else it->urgency = 99 + priority(it);
+a|deadline urgency without the days late|it->urgency = (istoday ? -diff : 0) + priority(it);|it->urgency = priority(it);
+a|a property's value not the last one|*a = trim_a(q + 1, e), *z = trim_z(*a, e), found = 1;|if (!found) *a = trim_a(q + 1, e), *z = trim_z(*a, e), found = 1;
+a|string comparison in a match ignores length|res = op_ok(ops[o], ol, c ? c : (U.n > pn - 2) - (U.n < pn - 2));|res = op_ok(ops[o], ol, c);
+a|a starred comparison true without the property|		res &= have \|\| !star;\n|
+v|. keeps the day view as a week|case '.': return org_agenda_open(e, A.span == 1 ? 'd' : 'a', NULL), 1;|case '.': return org_agenda_open(e, 'a', NULL), 1;
+v|vw from a day outside this week goes to today's|d = A.day <= today && today < A.day + A.span ? today : A.day;|d = today;
+v|vd in a week that holds today shows Monday|d = A.day <= today && today < A.day + A.span ? today : A.day;|d = A.day;
+v|v and another key keeps waiting|		A.vpend = 0;\n		if (key != 'd'|		if (key != 'd'
+v|dos line ends kept|	file_eol(s, n);\n|
+v|linked directories followed|if (kind == 2 \|\| (kind == 1) == w->files|if ((kind == 1 \|\| kind == 2) == w->files
+v|.ORG files not read|strchr("oO", name[k - 3]) && strchr("rR", name[k - 2]) && strchr("gG", name[k - 1])|name[k - 3] == 'o' && name[k - 2] == 'r' && name[k - 1] == 'g'
+v|TAB opens in the same window|if ((other && core_split(e, 0, 0)) \|\||if (
+v|RET on a date line goes to the first file|if (l >= A.lines \|\| A.at[l].file < 0) {|if (l >= A.lines) {
+v|a match of blanks accepted|if ((key == 'm' \|\| key == 'M') && !(match && match[strspn(match, " \\t")]))|if (0)
+v|the agenda buffer modifiable|e->buf->nomodifiable = e->buf->nonumber = 1;|e->buf->nonumber = 1;
+v|f and b in the TODO list move a week|switch (A.key == 'a' ? key : key == 'r'|switch (1 ? key : key == 'r'
+v|r goes to today's line|	case 'r': return fill(e, -1), 1;|	case 'r': return fill(e, date_fdiv(date_now(), 1440)), 1;
+v|an unreadable file ends the list|		else free(A.path[i]);|		else { free(A.path[i]); break; }
+v|q closes nothing|	case 'q': return core_buf_alt(e), 1;|	case 'q': return 1;

@@ -17,6 +17,7 @@
 #include "k.h"
 #include "kitten.h"
 #include "loop.h"
+#include "org.h"
 #include "snip.h"
 #include "racket.h"
 #include "sql.h"
@@ -147,6 +148,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
 	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
+	{ " o", "+org" }, { " oa", "+agenda" }, { " oaa", "Agenda" }, { " oam", "Match tags" }, { " oaM", "Match TODO tags" },
+	{ " oat", "TODO list" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -163,7 +166,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
-static int lead[3], nlead;   /* the keys typed of a map not yet complete */
+static int lead[4], nlead;   /* the keys typed of a map not yet complete (SPC o a a is the longest) */
 static int frame;            /* SPC 5 m or n typed: the next key is a frame's letter */
 static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
@@ -628,6 +631,11 @@ static int map(Editor *e, int k)
 		          else e->win->conceal = e->win->conceal ? 0 : 2;   /* Davy's org-toggle-pretty-entities */
 		          break;
 		case 'i': org_cycle(m[2] == 't' ? 1 : -1); break;
+		/* Org's agenda dispatcher keys; a match is typed, as Org prompts */
+		case 'o':
+			if (m[3] == 'm' || m[3] == 'M') cmdline(':', m[3] == 'm' ? "OrgAgenda m " : "OrgAgenda M ");
+			else org_agenda_open(e, m[3], "");
+			break;
 		case 'D': dashboard(e); break;
 		/* C-x 5 2 make-frame, 5 f find-file-other-frame (the picker in a
 		   new frame), 5 o other-frame, 5 0 delete-frame, 5 1
@@ -665,7 +673,7 @@ static int map(Editor *e, int k)
 		if (lead[0] == ' ' && !hint) loop_timer(hint_show, NULL, 200);
 		return e->ks.pending = 1;   /* keys_input() sends the next keys here first */
 	}
-	int n = nlead, l[3];
+	int n = nlead, l[sizeof lead / sizeof *lead];   /* the replay may start a new lead */
 	memcpy(l, lead, sizeof l);
 	nlead = 0;
 	if (n == 1) return 0;
@@ -726,7 +734,7 @@ void keys_input(Editor *e, int k, int pending)
 		else e->ks.pending = 0;
 		return;
 	}
-	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
+	if (!(e->ks.pending ? map(e, k) : tools_key(e, k) || git_key(e, k) || sql_key(e, k) || org_agenda_key(e, k) || racket_key(e, k) || debug_key(e, k) || snip_key(e, k, pending) || map(e, k))) keys_feed(e, k, pending);
 }
 
 /* what the core draws of Visual mode */
@@ -876,16 +884,17 @@ static void ex(void)
 	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression], :Memory [expression] and :Break if [expression]
-	   (debug.h), :CMake [sub]
-	   (tools.h) with the rest of the line their argument */
+	   (debug.h), :CMake [sub] (tools.h), :OrgAgenda {a|d|t|m|M} [match]
+	   (org.h) with the rest of the line their argument */
 	int nohl = k >= 3 && k <= 10 && !strncmp(p, "nohlsearch", k) && !p[k];
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), memo = k == 6 && !strncmp(p, "Memory", 6), brk = k == 5 && !strncmp(p, "Break", 5),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5), dsm = k == 11 && !strncmp(p, "Disassembly", 11),
+	    agenda = k == 9 && !strncmp(p, "OrgAgenda", 9),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || agenda || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
@@ -904,6 +913,7 @@ static void ex(void)
 		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);
 		else if (dsm) debug_disassembly(E);
 		else if (cmk) tools_cmake(E, 0, a);
+		else if (agenda) org_agenda_open(E, *a ? *a : 'a', *a ? a + 1 + strspn(a + 1, " \t") : "");
 		else debug_start(E, a);
 		return;
 	}
