@@ -1,0 +1,46 @@
+=== pin in y, cursor in x, settled ===
+▼ y.txt:1:0 (pinned)
+No goals.
+
+▼ x.txt:4:5
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ adonea a
+
+▼ expected type (4:1-4:2)
+⊢ T5
+=== y closed from x; 1 s later ===
+▼ y.txt:1:0 (pinned)
+Processing file...
+
+▼ x.txt:4:5
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ adonea a
+
+▼ expected type (4:1-4:2)
+⊢ T5
+=== cursor moved in x; 1 s later ===
+▼ 2 goals
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ !?abdoane !λ
+
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ !?abdoane !λ
+
+▼ 1:1-2:1: warning:
+bang
+
+▼ 1:13-1:13: error:
+far
+test_lsp: 12 scenarios, SEED=1798134812
