@@ -1,7 +1,10 @@
 /-!
 The stored layout (DESIGN.md "Sessions") reads back as it was written, for
 every layout: `back`; and the reader takes nothing but what the writer
-writes, so damage never passes for another layout's words: `only`.
+writes: `only`.  Damage is the journal's sums' to find.  `splice_middle`: the
+changed middle, which is all that is appended, put into the old layout gives
+the new one.  Left to the C reader: a window whose buffer is not in the list,
+a row with no windows.
 A word stands for the eight bytes src/undo writes a number in; a name is its
 length, then its bytes.  The reader's depth is bounded by a fuel, as the C's
 recursion must be.  Only Lean's standard axioms.
@@ -204,5 +207,22 @@ theorem session_apart (fuel : Nat) (x y) (h : (session fuel).put x = (session fu
   rw [h, session_back] at this
   simpa using this.symm
 
+/-- What is appended is only the changed middle: how many words are kept in
+front and behind, and those between. -/
+def splice (old : List α) (e : Nat × Nat × List α) : List α :=
+  old.take e.1 ++ e.2.2 ++ old.drop (old.length - e.2.1)
+
+/-- Old and new alike in their first `k` words, and what is left of them in
+the last `j`: the middle put into the old gives the new. -/
+theorem splice_middle (old new : List α) (k j : Nat)
+    (hk : old.take k = new.take k) (hn : k + j ≤ new.length)
+    (hj : old.drop (old.length - j) = new.drop (new.length - j)) :
+    splice old (k, j, (new.drop k).take (new.length - j - k)) = new := by
+  simp only [splice, hk, hj]
+  have h : new.length - j = k + (new.length - j - k) := by omega
+  conv => lhs; rw [h, ← List.drop_drop, ← h]
+  rw [List.append_assoc, List.take_append_drop, List.take_append_drop]
+
 #print axioms session_back
 #print axioms session_apart
+#print axioms splice_middle
