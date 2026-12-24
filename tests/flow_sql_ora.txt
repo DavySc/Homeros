@@ -1,0 +1,40 @@
+# requirements (design/FEATURES.md): F5.3
+# An Oracle script in the editor (Davy, 2026-12-21), against the Oracle
+# test server (src/sql/README.md): written without Bombus, which has no
+# Oracle dialect, F5 with a block's output, Enter on an error, a
+# transaction, K, and the explorer's schemas.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "begin dbms_output.put_line('said so'); end;\n/\nselect  1 one  from dual;\nselect  level*2 twice  from dual connect by level<3\n" > o.sql
+start o.sql
+see o.sql  ora 
+keys GA order by 1;<Esc>:w<CR>
+see written
+$ grep -qx 'select  1 one  from dual;' o.sql
+$ grep -qx 'select  level\*2 twice  from dual connect by level<3 order by 1;' o.sql
+keys <F5>
+see · 3 rows
+see said so
+see 2 │ 4
+see 1 │ 1
+see (2 rows)
+see ora / FREEPDB1
+# the server's error at its character, Enter there
+keys ggdGi-- é<CR>select nope from dual<Esc>gg<F5>
+see "NOPE": invalid identifier (at character 13)
+keys <C-w>j/NOPE<CR><CR>x
+see select ope from dual
+# K, a transaction kept, its end
+keys ggdGiselect * from dual<Esc>K
+see COLUMN_NAME
+see VARCHAR2(1)
+see ✓ Query executed successfully
+keys ggdGiselect * from dual for update<Esc><F5>
+see TRAN
+keys ggdGirollback<Esc><F5>
+not TRAN
+keys <F8>
+see ora  127.0.0.1 Oracle
+keys ljl
+see System schemas
+keys <F8>:q!<CR>:q!<CR>
+end

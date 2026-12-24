@@ -1,0 +1,6 @@
+r1: Db2 for i's INSERT and UPDATE scripts name generated columns~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ D2T " AND HAS_DEFAULT IN ('N', 'Y')"~ D2T
+r2: Db2 for i's definition's lines joined by a space~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (v) *x++ = '\n';~if (v) *x++ = ' ';
+r4: gd on a Db2 for i table refused~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"056", "012346", "016", "056", "056" };~"056", "12346", "016", "056", "056" };
+r5: a Db2 for i routine's specific name not preferred to another's name~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"ORDER BY CASE SPECIFIC_NAME WHEN \3 THEN 0 ELSE 1 END FETCH~"FETCH
+r8: a Db2 for i schema's routine counts are every schema's~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~j < 2 ? "TABLE" : "ROUTINE", (int)l.n, l.n ? l.s : "");~j < 2 ? "TABLE" : "ROUTINE", 0, "");
+r10: Db2 for i's DROP of a routine by its name, not its specific name~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~THEN 'SPECIFIC ' ELSE '' END~THEN '' ELSE '' END
