@@ -659,7 +659,7 @@ static void url(Page *p, const View *v, int i, Str *o)
 static int key(Editor *e, Page *p, const View *v, int i, int k)
 {
 	const Item *x = k == KEY_ENTER ? of(p, v, i) : NULL;
-	return x && forge_screens[x->scr] && !page_open(e, p->repo, x->scr, x->id);
+	return x && forge_screens[x->scr] && !page_open(e, p->repo, x->scr, x->id, 0);
 }
 
 static const char *hint(Page *p, const View *v, int i)

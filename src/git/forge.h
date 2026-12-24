@@ -27,25 +27,27 @@ void putz(Rich *o, int face, const char *s);
 void rich_free(Rich *o);
 
 /* An answer: which question it was (the screen's own kind and id), the
-   status, and its JSON (nt 0: it was not JSON) */
-typedef struct { int kind; long long id; int code; Str s; Jtok *t; int nt; } Doc;
+   status, and its JSON (nt 0: it was not JSON).  text: plain text was asked for */
+typedef struct { int kind; long long id; int code; Str s; Jtok *t; int nt, text; } Doc;
 
 /* The questions of one curl run: the config's url lines and what each
-   answer is.  A question with a body has a run of its own. */
+   answer is.  A question with a body has a run of its own, and so has one
+   to the local git: its cfg is the script and git arguments, each NUL-ended. */
 enum { NRUN = 3, NASK = 64 };
 struct Page;
 typedef struct {
 	struct Page *p;
 	Str cfg, out, err;
-	struct { int kind; long long id; } q[NASK];
-	int n, pid;
+	struct { int kind; long long id; int text; } q[NASK];
+	int n, pid, git;
 } Ask;
 struct Editor;
 
 typedef struct Screen {
 	const char *name;          /* in the status line */
-	/* Asks what round (from 0) needs with page_ask; asking nothing ends the
-	   reading and the page is shown.  The answers so far are in p->doc. */
+	/* Asks what round (from 0) needs with page_ask, page_text_ask and
+	   page_git; asking nothing ends the reading and the page is shown.  The
+	   answers so far are in p->doc. */
 	void (*ask)(struct Page *p, int round);
 	/* the page's lines, w columns wide, in v's open root section */
 	void (*view)(struct Page *p, View *v, int w);
@@ -65,7 +67,8 @@ extern const Screen inbox_screen;
 typedef struct Page {
 	const Screen *s;
 	Site site;
-	long long id;              /* the pull request, story or build; the inbox 0 */
+	long long id, sub;         /* the pull request, story or build; the inbox 0.  sub: a part of it, a build's log */
+	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
 	Doc *doc; int ndoc;
@@ -85,13 +88,22 @@ typedef struct Page {
 /* A question of kind and id: a GET of the url, or with body a POST of that
    JSON.  The answer comes as a Doc, whatever its status. */
 void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...) __attribute__((format(printf, 5, 6)));
+/* The same GET, whose answer is plain text (a log): page_raw's */
+void page_text_ask(Page *p, int kind, long long id, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
+/* A question to the local git: git's own shell runs script with the
+   arguments up to NULL, one at least, as $1, $2, ... (what a site names is
+   never part of the script).  Never the login, nor a question on the
+   terminal.  The answer is page_raw's: what it wrote, or with a failure
+   what page_failed shows, git's own words. */
+void page_git(Page *p, int kind, long long id, const char *script, ...) __attribute__((sentinel));
 int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's config; 0 ok */
 /* one request as curl's config; method NULL: GET, or POST with a body */
 int  page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap);
 int  page_denied(const Page *p);           /* the site did not take the login for an answer */
-/* curl's output (each answer, then "\x1e" and its status and "\n") into docs */
+/* a run's output (each answer, then "\x1e", its status in three digits and "\n") into docs */
 int  page_answers(Page *p, const Ask *a);
 Doc *page_doc(const Page *p, int kind, long long id);   /* the answer if it came with status 2xx as JSON, else NULL */
+const Doc *page_raw(const Page *p, int kind, long long id);   /* the same for plain text: its s */
 /* the value at a path in value o: "a.b.0.c" (a number: an array's element); -1 none */
 int  doc_at(const Doc *d, int o, const char *path);
 /* value i as text: "" when none; control characters but '\n' are blanks.  Valid until the next call */
@@ -116,9 +128,11 @@ void page_free(Page *p);
 enum { M_NONE, M_OK, M_RUN, M_WAIT, M_BAD };
 void put_mark(Rich *o, int mark);   /* the mark and a blank */
 
-/* page.c: the screen s of item id in the current window */
+/* page.c: the screen s of item id (and its part sub, or 0) in the current window */
 struct Repo;
-int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
+int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
+/* git diff a b in the diff buffer (keys.c); names the site gave are never options */
+void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
    then gets the answer whatever its status; code 0: none came, and the

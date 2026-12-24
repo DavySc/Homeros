@@ -183,20 +183,55 @@ int page_request(Str *o, const char *method, const char *type, const char *body,
 	return -1;
 }
 
+/* run 0 has the GETs: one curl keeps its connection between them; a free
+   one for a question that goes alone */
+static Ask *run_new(Page *p)
+{
+	int i = 1;
+	while (i < NRUN && p->run[i].n) i++;
+	return i < NRUN ? &p->run[i] : NULL;
+}
+
+static void asked(Page *p, Ask *a, int kind, long long id, int text, int bad)
+{
+	if (bad) { p->r.bad = 1; return; }
+	a->q[a->n].kind = kind;
+	a->q[a->n].text = text;
+	a->q[a->n++].id = id;
+}
+
 void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...)
 {
-	/* run 0 has the GETs: one curl keeps its connection between them */
-	int i = 0;
-	if (body) for (i = 1; i < NRUN && p->run[i].n; ) i++;
-	if (i == NRUN || p->run[i].n == NASK) return;
-	Ask *a = &p->run[i];
+	Ask *a = body ? run_new(p) : &p->run[0];
+	if (!a || a->n == NASK) return;
 	va_list ap;
 	va_start(ap, fmt);
 	int r = page_request(&a->cfg, NULL, NULL, body, fmt, ap);
 	va_end(ap);
-	if (r) { p->r.bad = 1; return; }
-	a->q[a->n].kind = kind;
-	a->q[a->n++].id = id;
+	asked(p, a, kind, id, 0, r);
+}
+
+void page_text_ask(Page *p, int kind, long long id, const char *fmt, ...)
+{
+	Ask *a = &p->run[0];
+	if (a->n == NASK) return;
+	va_list ap;
+	va_start(ap, fmt);
+	int r = page_request(&a->cfg, NULL, NULL, NULL, fmt, ap);
+	va_end(ap);
+	asked(p, a, kind, id, 1, r);
+}
+
+void page_git(Page *p, int kind, long long id, const char *script, ...)
+{
+	Ask *a = run_new(p);
+	if (!a) return;
+	va_list ap;
+	va_start(ap, script);
+	int r = str_add(&a->cfg, script, strlen(script) + 1);
+	for (const char *s; (s = va_arg(ap, const char *)) && !r; a->git++) r = str_add(&a->cfg, s, strlen(s) + 1);
+	va_end(ap);
+	asked(p, a, kind, id, 1, r);
 }
 
 /* Azure DevOps sends someone not signed in to a page (302, or that page
@@ -210,6 +245,12 @@ int page_denied(const Page *p)
 
 static void run_free(Ask *a) { str_free(&a->cfg); str_free(&a->out); str_free(&a->err); }
 
+/* "\x1e", three digits and a line's end at e */
+static int mark(const char *e, const char *z)
+{
+	return z - e >= 5 && e[4] == '\n' && strspn(e + 1, "0123456789") == 3;
+}
+
 int page_answers(Page *p, const Ask *a)
 {
 	const char *s = a->out.s ? a->out.s : "";
@@ -218,20 +259,20 @@ int page_answers(Page *p, const Ask *a)
 	if (!d) return -1;
 	p->doc = d;
 	for (int i = 0; i < a->n; i++) {
-		/* JSON holds no raw control character, so the first one is ours */
+		/* JSON holds no raw control character; a log can, but not our whole mark */
 		const char *e = n ? memchr(s, 0x1e, n) : NULL;
+		while (e && !mark(e, s + n)) e = memchr(e + 1, 0x1e, (size_t)(s + n - e - 1));
 		size_t z = e ? (size_t)(e - s) : n;
 		int cap = 0;
 		d = &p->doc[p->ndoc++];
-		*d = (Doc){ .kind = a->q[i].kind, .id = a->q[i].id };
+		*d = (Doc){ .kind = a->q[i].kind, .id = a->q[i].id, .text = a->q[i].text };
 		if (str_add(&d->s, s, z)) return -1;
-		d->nt = json_parse(d->s.s, d->s.n, &d->t, &cap);
+		d->nt = d->text ? 0 : json_parse(d->s.s, d->s.n, &d->t, &cap);
 		if (d->nt < 0) d->nt = 0;
 		s += z; n -= z;
 		if (!e) continue;
 		d->code = (int)strtol(s + 1, NULL, 10);
-		while (n && *s != '\n') s++, n--;
-		if (n) s++, n--;
+		s += 5; n -= 5;
 		/* no answer: why, in curl's words */
 		if (!d->code && a->err.n && (d->s.n = 0, str_add(&d->s, a->err.s, a->err.n))) return -1;
 	}
@@ -240,14 +281,17 @@ int page_answers(Page *p, const Ask *a)
 
 /* --- answers ------------------------------------------------------------------ */
 
-static int good(const Doc *d) { return d->nt && d->code >= 200 && d->code < 300; }
+static int good(const Doc *d) { return (d->nt || d->text) && d->code >= 200 && d->code < 300; }
 
-Doc *page_doc(const Page *p, int kind, long long id)
+static Doc *doc_of(const Page *p, int kind, long long id, int text)
 {
 	for (int i = 0; i < p->ndoc; i++)
-		if (p->doc[i].kind == kind && p->doc[i].id == id && good(&p->doc[i])) return &p->doc[i];
+		if (p->doc[i].kind == kind && p->doc[i].id == id && p->doc[i].text == text && good(&p->doc[i])) return &p->doc[i];
 	return NULL;
 }
+
+Doc *page_doc(const Page *p, int kind, long long id) { return doc_of(p, kind, id, 0); }
+const Doc *page_raw(const Page *p, int kind, long long id) { return doc_of(p, kind, id, 1); }
 
 int doc_at(const Doc *d, int o, const char *path)
 {
