@@ -79,6 +79,7 @@ static int minsize(Frame *f, Win *next, int a)
 /* frame_new_height(), frame_new_width() */
 static void new_size(Editor *e, Frame *f, int size, int first, int a)
 {
+	e->drag = NULL;   /* the sizes at the press no longer hold */
 	if (f->win) {
 		if (a == COLS) {
 			Frame *p = f;
@@ -386,6 +387,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 {
 	Win *old = flags & WSP_TOP ? e->wins : flags & WSP_BOT ? NULL : e->win, *w = new_wp;
 	if (flags & WSP_BOT) { old = e->wins; while (old->next) old = old->next; }
+	e->drag = NULL;
 	int vertical = flags & WSP_VERT, toplevel = flags & (WSP_TOP | WSP_BOT);
 	/* the split is on axis a; the new window's separator or status line is 1 */
 	int a = vertical ? COLS : ROWS, do_equal = 0, nsz = size, old_size = *wsize(old, a);
@@ -925,6 +927,76 @@ void core_resize(Editor *e, int vertical, long n, int set)
 
 void core_equal(Editor *e) { win_equal(e, NULL, 0, 'b'); }
 
+/* ---- dragging a line ---- */
+
+static void keep(Frame *f)
+{
+	memcpy(f->was, f->size, sizeof f->was);
+	for (Frame *c = f->child; c; c = c->next) keep(c);
+}
+
+/* f gets size on axis a, its frames their share of it as it was at the
+   press (VS Code's proportional layout), none below its minimum: the size
+   at the press gives every frame back what it had */
+static void fit(Editor *e, Frame *f, int size, int a)
+{
+	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
+	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
+	else {
+		long sum = f->was[a], cum = 0;
+		int at = 0, need = minsize(f, NULL, a);
+		for (Frame *c = f->child; c; c = c->next) {
+			int m = minsize(c, NULL, a);
+			cum += c->was[a];
+			need -= m;
+			int end = (int)((2 * cum * size + sum) / (2 * sum));   /* its far edge, rounded */
+			if (end > size - need) end = size - need;
+			if (end < at + m) end = at + m;
+			fit(e, c, end - at, a);
+			at = end;
+		}
+	}
+	f->size[a] = size;
+}
+
+/* core_int.h */
+Frame *win_line(const Win *w, int vertical)
+{
+	Frame *f = w->frame;
+	while (f && !(f->next && f->parent->layout == along(vertical ? COLS : ROWS))) f = f->parent;
+	return f;
+}
+
+void core_drag_start(Editor *e, Win *w, int vertical, int even)
+{
+	Frame *f = e->drag = win_line(w, vertical);
+	if (!f) return;
+	if (even) {
+		Win *t = frame2win(f->parent);
+		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
+		win_comp_pos(e);
+	} else keep(e->layout);
+}
+
+/* win_drag_status_line(), win_drag_vsep_line(): the frame on one side of
+   the line grows, those on the other shrink to their minimum, the nearest
+   first; but from the sizes at the press, not the last drag's */
+void core_drag(Editor *e, int by)
+{
+	Frame *f = e->drag;
+	if (!f) return;
+	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0, left = back ? -by : by;
+	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {
+		int g = c->was[a] - minsize(c, NULL, a);
+		if (g > left) g = left;
+		fit(e, c, c->was[a] - g, a);
+		left -= g;
+	}
+	left = (back ? -by : by) - left;
+	for (Frame *c = back ? f->next : f; c; c = back ? c->next : c->prev, left = 0) fit(e, c, c->was[a] + left, a);
+	win_comp_pos(e);
+}
+
 /* ---- tab pages (window.c), each in its own OS window (Emacs's frames) ---- */
 
 static int tab_ids;               /* Tab.id: never reused, so the backend's handle stays unique */
@@ -935,6 +1007,7 @@ Win *tab_firstwin(const Editor *e, const Tab *t) { return t == e->tab ? e->wins 
    drawing another tab page and closing its windows look at it this way */
 void tab_use(Editor *e, Tab *t)
 {
+	e->drag = NULL;
 	Tab *o = e->tab;
 	o->win = e->win; o->prev = e->prev; o->wins = e->wins; o->layout = e->layout;
 	o->rows = e->rows; o->cols = e->cols;

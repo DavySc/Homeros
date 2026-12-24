@@ -259,11 +259,17 @@ Choices:
   copied); after the wheel sideways over another window, a click into it
   lands where Neovim has worked out its first line again (hypothesis: the
   changed_cline_bef_curs() left pending).  Not built: Shift or Ctrl with
-  the wheel (a page), dragging a
-  status line or separator to resize a window, the middle and right
+  the wheel (a page), the middle and right
   buttons and modifier keys with a click, Vim's #if blocks on a double
   click, and Neovim's screen columns after concealed text (vcols[]): a
   click in an Org line with a hidden link counts the hidden characters.
+  A status line or a separator is dragged (core_drag(), src/core/win.c).
+  One drag gives Neovim's sizes: conform.py's gen_line, measured
+  2026-12-24, seeds 1, 2, 3 and 9, 1,500 cases, 0 differ.  On purpose
+  unlike it: a second drag of the same press starts from the sizes at the
+  press, Esc goes back to them, the last status line stays (Neovim raises
+  'cmdheight'), and a double click on a separator makes the windows along
+  it equal.
 - % is Neovim's built-in one for now; Davy wants matchit's word pairs too
   (2026-11-17), a follow-up PR.
 - Insert mode CTRL-X (Neovim's completion submode, e.g. CTRL-X CTRL-O)

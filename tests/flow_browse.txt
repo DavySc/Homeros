@@ -24,5 +24,14 @@ see W4 W5
 not W0 W1
 keys i<ScrollWheelLeft:3,60><ScrollWheelLeft:3,60>
 see W0 W1
-keys <Esc>:q!<CR>:q!<CR>
+# drag the line between them: the right window takes the room, a word more
+# in view; Esc gives it back
+not W16
+keys <Esc><LeftMouse:5,49><LeftDrag:5,40><LeftDrag:5,20>
+see W14 W15 W16
+keys <Esc>
+not W16
+keys <LeftRelease:5,20>
+not VISUAL
+keys :q!<CR>:q!<CR>
 end

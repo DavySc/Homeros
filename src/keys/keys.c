@@ -717,6 +717,12 @@ static int secret(Editor *e, int k)
 void keys_input(Editor *e, int k, int pending)
 {
 	if (secret(e, k)) return;
+	/* a key while the mouse holds a line lets go of it, Esc putting the line back first */
+	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
+		if (k == KEY_ESC) core_drag(e, 0);
+		e->drag = NULL;
+		if (k == KEY_ESC) return;
+	}
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
 		int m = nlead || frame;

@@ -250,7 +250,8 @@ static void kb_repeat(void *d, struct wl_keyboard *k, int32_t r, int32_t dl)
 
 static const struct wl_keyboard_listener kb_l = { kb_keymap, kb_enter, kb_leave, kb_key, kb_mods, kb_repeat };
 
-/* ---- pointer: the text cursor; the left button and the wheel are keys
+/* ---- pointer: the text cursor, or the resize
+   arrows over a line between windows; the left button and the wheel are keys
    at the pointer's cell (Neovim's <LeftMouse>, <LeftDrag>, <LeftRelease>,
    <ScrollWheelUp/Down/Left/Right>).  While the button is held the compositor's
    implicit grab keeps the motion coming outside the window too ---- */
@@ -258,6 +259,18 @@ static const struct wl_keyboard_listener kb_l = { kb_keymap, kb_enter, kb_leave,
 static int mx, my, mrow, mcol;      /* pointer in buffer pixels; the cell of the last mouse key */
 static int down;                    /* the left button is down */
 static int finger, wheel[2];        /* this frame's scroll has no notches (touchpad); 256ths of a pixel or 120ths of a notch scrolled, down and right */
+static uint32_t in, shown_as;       /* the last enter's serial; the shape set since, 0: none */
+
+/* The pointer over the cell on screen; a held button keeps its shape, as
+   the line it drags may lag behind it or have stopped */
+static void pointer(void)
+{
+	const Grid *g = pwin && pwin->on ? &pwin->on->g : NULL;
+	int r = my / cell_h, c = mx / cell_w, a = g && r >= 0 && r < g->rows && c >= 0 && c < g->cols ? g->c[r * g->cols + c].attr : ATTR_NONE;
+	uint32_t s = a == ATTR_COL_LINE ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_COL_RESIZE
+	           : a == ATTR_ROW_LINE ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ROW_RESIZE : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT;
+	if (shape && s != shown_as && !(down && shown_as)) wp_cursor_shape_device_v1_set_shape(shape, in, shown_as = s);
+}
 
 static void mouse_key(int k)
 {
@@ -274,12 +287,15 @@ static void pt_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, w
 	mx = wl_fixed_to_int(x) * pwin->scale / 120;
 	my = wl_fixed_to_int(y) * pwin->scale / 120;
 	/* a drag only when the cell changes, as Neovim's check_multiclick() skips the rest */
-	if (down && !use(pwin) && (my / cell_h != r || mx / cell_w != c)) mouse_key(KEY_MOUSE_DRAG);
+	if (use(pwin)) return;
+	if (down && (my / cell_h != r || mx / cell_w != c)) mouse_key(KEY_MOUSE_DRAG);
+	pointer();
 }
 static void pt_enter(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *f, wl_fixed_t x, wl_fixed_t y)
 {
 	pwin = win_at(f);
-	if (shape) wp_cursor_shape_device_v1_set_shape(shape, s, WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT);
+	in = s;
+	shown_as = 0;
 	pt_motion(d, p, 0, x, y);
 }
 /* a leave while the button is held (the grab broken: the window unmapped
@@ -292,6 +308,7 @@ static void pt_button(void *d, struct wl_pointer *p, uint32_t s, uint32_t t, uin
 	if (b != BTN_LEFT || down == (st == WL_POINTER_BUTTON_STATE_PRESSED)) return;
 	down = !down;
 	mouse_key(down ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE);
+	if (!use(pwin)) pointer();
 }
 /* A wheel key per notch (120); a touchpad's pixels give one per 3 rows or
    6 columns, what a wheel key scrolls in Neovim, so the text follows the

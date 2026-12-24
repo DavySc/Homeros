@@ -519,9 +519,9 @@ static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	}
 	/* 'cursorline' (Davy's pick of the UI proposals): CursorLine under the
 	   text area of the cursor line's rows, below syntax and render-markdown
-	   (low priority: it has no fg), not in the current window in Visual
-	   mode (win_line()); not under skipcol's "<<<" */
-	in->cl = l == w->line && w != e->pop && !(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;
+	   (low priority: it has no fg), in the current window only, not in
+	   Visual mode (win_line()); not under skipcol's "<<<" */
+	in->cl = in->cur && w != e->pop && !e->ks.visual ? FACE_CURSOR_LINE : 0;
 	/* the matches, at each character's first byte and the line's end,
 	   as draw_line meets them */
 	size_t ms = 0, mz = 0, i = 0, k;
@@ -1094,12 +1094,15 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	if (w->col > len) w->col = len;
 	int m = !cur ? 0 : e->mode == MODE_CMDLINE ? 6 : e->mode == MODE_INSERT ? 4 + !!e->ks.replace
 	      : e->ks.visual == 'v' ? 1 : e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;
-	unsigned char c = cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
+	const struct Frame *line = win_line(w, 0);
+	int held = line && line == e->drag;
+	unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
+	unsigned char u0 = held ? c : 0;   /* under the pills' round ends */
 	t.n = 0;
 	if (cur) {
-		stl_add(&t, L, mb[m], 0);
+		stl_add(&t, L, mb[m], u0);
 		stl_add(&t, mode[m], ma[m], 0);
-		stl_add(&t, R, mb[m], 0);
+		stl_add(&t, R, mb[m], u0);
 		cut = t.n;
 	}
 	/* branch: git's, with the mockup's icon (U+2387) */
@@ -1127,9 +1130,9 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	int dot, pill = conn ? sql_face(e, b, &dot) : FACE_NONE;   /* on its color='s pill */
 	if (conn) {
 		stl_add(&t, " ", c, 0);
-		if (pill) stl_add(&t, L, (unsigned char)dot, 0);
+		if (pill) stl_add(&t, L, (unsigned char)dot, u0);
 		stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);
-		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, 0);
+		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, u0);
 	}
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not
@@ -1144,7 +1147,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	}
 	/* the component separator goes between two that are drawn */
 	if (cur && b->id.exists) stl_add(&t, ft ? "\xc2\xb7 utf-8 " : " utf-8 ", c, 0);
-	if (cur) stl_add(&t, L, FACE_STATUS_INFO, FACE_STATUS_LINE);
+	if (cur) stl_add(&t, L, FACE_STATUS_INFO, c);
 	/* location: line('.') and charcol('.'), '%3d:%-2d' */
 	size_t l = w->line + 1, ch = 1, lines = buf_lines(b);
 	LineIt it;
@@ -1163,7 +1166,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 			snprintf(s, sizeof s, " %2d%% ", (int)((double)l / (double)lines * 100));
 			stl_add(&t, s, ma[m], 0);
 		}
-		stl_add(&t, R, mb[m], 0);
+		stl_add(&t, R, mb[m], u0);
 	}
 	size_t n = t.n;
 	char *out = t.o;
@@ -1224,6 +1227,9 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		}
 		x += cw;
 	}
+	/* the row, with the cell under the separator when it runs on */
+	if (line && r < g->rows)
+		for (int i = w->x; i < w->x + maxw + stl_connected(w) && i < g->cols; i++) g->c[r * g->cols + i].attr = ATTR_ROW_LINE;
 }
 
 /* core_float's window while the cursor is where it was when it opened,
@@ -1478,9 +1484,11 @@ void core_draw(Editor *e, Tab *t, Grid *g)
 	Tab *cur = e->tab;
 	typing = e->win;
 	if (!t || t == cur) { draw(e, g, 1); return; }
+	struct Frame *drag = e->drag;   /* the current tab page's: still held */
 	tab_use(e, t);
 	draw(e, g, 0);
 	tab_use(e, cur);
+	e->drag = drag;
 }
 
 /* Under the sanitizers (every test run) each frame is drawn a second
@@ -1529,8 +1537,8 @@ static void draw_all(Editor *e, Grid *g, int cur)
 		draw_win(e, g, w);
 		if (w->frame->vsep)
 			for (int r = 0; r < w->h; r++)
-				if (grid_put(g, w->y + r, w->x + w->w, (const unsigned char *)"│", 3, 1, ATTR_NONE))
-					paint(g, w->y + r, w->x + w->w, 1, FACE_WIN_SEPARATOR);
+				if (grid_put(g, w->y + r, w->x + w->w, (const unsigned char *)"│", 3, 1, ATTR_COL_LINE))
+					paint(g, w->y + r, w->x + w->w, 1, win_line(w, 1) == e->drag ? FACE_WIN_SEPARATOR_HELD : FACE_WIN_SEPARATOR);
 		draw_status(e, g, w);
 	}
 	if (cur && tabline_height(e)) draw_tabline(e, g);

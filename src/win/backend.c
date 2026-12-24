@@ -47,6 +47,7 @@ static struct win {
 	int dw, dh, stale;      /* the DIB's size; stale: redraw it whole */
 	int resized;
 	int sizing;             /* 1 while the user drags an edge, 2 once the size changed */
+	Grid on;                /* what it shows, for the pointer over it */
 	LONGLONG period, next;  /* QueryPerformanceCounter ticks */
 	struct win *link;
 } *wins;
@@ -205,6 +206,15 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		case VK_OEM_PERIOD: if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; } break;
 		}
 		break;
+	/* the resize arrows over a line between windows; no message comes while
+	   the button captures the mouse, so a drag keeps its pointer */
+	case WM_SETCURSOR: {
+		POINT pt;
+		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
+		int r = pt.y / x->ch, c = pt.x / x->cw, a = r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
+		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
+		return TRUE;
+	}
 	/* the button held captures the mouse, so the drag goes on outside the
 	   window; a move within a cell is no drag */
 	case WM_LBUTTONDOWN: SetCapture(h); mouse(x, KEY_MOUSE_LEFT, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
@@ -282,6 +292,7 @@ static void win_free(struct win *w)
 	if (w->wdib) DeleteObject(w->wdib);
 	if (w->dib) DeleteObject(w->dib);
 	if (w->h) { SetWindowLongPtrW(w->h, GWLP_USERDATA, 0); DestroyWindow(w->h); }
+	grid_free(&w->on);
 	free(w);
 }
 
@@ -433,11 +444,12 @@ static void win_present(int id, const Grid *g, Grid *shown)
 	struct win *w = win_of(id);
 	if (!w || make_font(w)) return;
 	int all = w->stale || shown->rows != g->rows || shown->cols != g->cols;
-	if (all && (grid_resize(shown, g->rows, g->cols) || make_dib(w))) return;
+	if (all && (grid_resize(shown, g->rows, g->cols) || grid_resize(&w->on, g->rows, g->cols) || make_dib(w))) return;
 	w->stale = 0;
 	unsigned char dirty[g->rows];
 	GdiFlush();   /* CreateDIBSection's rule: GDI done with the bits (the last BitBlt) before they change */
 	paint(w->bits, w->dw, w->wbits, w->dw, g, shown, all, dirty);
+	for (int r = 0; r < g->rows; r++) if (all || dirty[r]) memcpy(&w->on.c[r * g->cols], &g->c[r * g->cols], sizeof *g->c * (size_t)g->cols);
 	HDC dc = GetDC(w->h);
 	if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);
 	else for (int r = 0; r < g->rows; r++) if (dirty[r]) BitBlt(dc, 0, r * w->ch, g->cols * w->cw, w->ch, w->mem, 0, r * w->ch, SRCCOPY);

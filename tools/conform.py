@@ -238,6 +238,24 @@ def gen_mouse(r):
     # go is Davy's gg (FEATURES.md), which Neovim gets as gg
     return {'text': '\n'.join(lines) + '\n', 'keys': ['gg' if k == 'go' else k for k in keys]}
 
+# One line between windows dragged, once a press: a second drag of the same
+# press differs on purpose (core_drag() starts from the sizes at the press,
+# Neovim from the last drag's, so what was squeezed stays so), and the last
+# status line stays where Neovim would raise 'cmdheight'.  80 x 24, up to
+# four windows along one axis, whose lines gen_line knows where to find.
+def gen_line(r):
+    how, n = r.choice('sv'), r.randint(1, 3)
+    keys = ['<C-w>' + how] * n
+    lines = {('s', 1): [10], ('s', 2): [6, 14], ('s', 3): [4, 10, 16],
+             ('v', 1): [39], ('v', 2): [26, 53], ('v', 3): [19, 39, 59]}[how, n]
+    p = r.choice(lines)
+    q = r.choice([x for x in range(24 if how == 's' else 80) if x != p])   # no backend sends a drag within a cell
+    o = r.randint(0, 20)
+    at = (lambda x: (x, o)) if how == 's' else (lambda x: (o, x))
+    keys += [MOUSE[0] % at(p), MOUSE[1] % at(q), MOUSE[2] % at(q)]
+    if r.random() < .5: keys += ['<C-w>' + r.choice('wx=+-<>'), 'x']
+    return {'text': ''.join('%d x\n' % i for i in range(60)), 'keys': keys}
+
 def gen_case(r):
     global RKT
     RKT = r.random() < .25
@@ -289,6 +307,11 @@ for i, c in ipairs(cases) do
   if ns then vim.on_key(nil, ns) end
   local cur = vim.api.nvim_win_get_cursor(0)
   out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = cur}
+  -- the windows' sizes where a line between them may have been dragged
+  local ws = vim.api.nvim_tabpage_list_wins(0)
+  if mouse and #ws > 1 then
+    out[#out].size = vim.tbl_map(function(w) return {vim.api.nvim_win_get_height(w), vim.api.nvim_win_get_width(w)} end, ws)
+  end
   -- a wheel case: each window's first line, leftcol and cursor, as drawn
   if mouse and c.feed:find('ScrollWheel') then
     vim.api.nvim__redraw({flush = true})
@@ -297,7 +320,7 @@ for i, c in ipairs(cases) do
       -- would move another window's cursor (win_execute_before())
       local i, c = vim.fn.getwininfo(w)[1], vim.api.nvim_win_get_cursor(w)
       return {i.topline, i.leftcol, c[1], c[2]}
-    end, vim.api.nvim_tabpage_list_wins(0))
+    end, ws)
   end
 end
 io.open(OUT, 'w'):write(vim.json.encode(out))
@@ -315,8 +338,9 @@ MOUSE_NAMES = ['LeftMouse', 'LeftDrag', 'LeftRelease', 'ScrollWheelUp', 'ScrollW
 def mouse_feed(keys):
     if not any(MOUSE_KEY.match(k) for k in keys): return None
     out, at, last, n = [], 0, None, 0
-    if keys[0].startswith('<C-w>'):   # a window's offset on the screen is set when it is drawn (win_grid_alloc())
-        out, at, keys = [keys[0], '<Cmd>redraw<CR>'], 2, keys[1:]
+    while keys[0].startswith('<C-w>'):   # a window's offset on the screen is set when it is drawn (win_grid_alloc())
+        out, keys = out + [keys[0], '<Cmd>redraw<CR>'], keys[1:]
+        at = len(out)
     for k in keys:
         m = MOUSE_KEY.match(k)
         if not m:
@@ -384,7 +408,8 @@ def known_rule(known, c):
     return None
 
 def same(g, w):
-    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor'] and g.get('view') == w.get('view')
+    # (cases recorded before lines could be dragged have no size)
+    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor'] and g.get('view') == w.get('view') and w.get('size') in (None, g.get('size'))
 
 def main():
     a = sys.argv[1:]
@@ -403,6 +428,8 @@ def main():
         cases = [gen_case(r) for _ in range(n)]
         rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
         cases += [gen_mouse(rm) for _ in range(n // 5)]
+        rl = random.Random(seed * 7919 + 2)
+        cases += [gen_line(rl) for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]

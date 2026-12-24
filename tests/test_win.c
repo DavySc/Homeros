@@ -240,6 +240,18 @@ int main(void)
 	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(6 * cw, 4 * ch));
 	CHECK(input(k, 8) == 4 && k[0] == key_mouse(KEY_MOUSE_LEFT, 2, 3) && k[1] == key_mouse(KEY_MOUSE_DRAG, 4, 5)
 	      && k[2] == key_mouse(KEY_MOUSE_DRAG, 4, 0) && k[3] == key_mouse(KEY_MOUSE_RELEASE, 4, 0));
+	/* the pointer over a line between windows: the resize arrows */
+	static const struct { int attr; LPCWSTR id; } sh[] = {
+		{ ATTR_COL_LINE, (LPCWSTR)IDC_SIZEWE }, { ATTR_ROW_LINE, (LPCWSTR)IDC_SIZENS }, { ATTR_NONE, (LPCWSTR)IDC_IBEAM } };
+	for (int i = 0; i < 3; i++) {
+		put(&g, 3, 6, " ", 1, sh[i].attr);
+		present(&g, &shown);
+		POINT at = { 6 * cw + 1, 3 * ch + 1 };
+		ClientToScreen(win, &at);
+		SetCursorPos(at.x, at.y);
+		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+		CHECK(GetCursor() == LoadCursorW(NULL, sh[i].id));
+	}
 	POINT pt = { 4 * cw + 1, 1 * ch + 1 };
 	ClientToScreen(win, &pt);
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));

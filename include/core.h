@@ -159,6 +159,7 @@ typedef struct Editor {
 	Buf *bufs;                 /* every buffer, by number */
 	Win *wins;                 /* every window, in window order */
 	struct Frame *layout;
+	struct Frame *drag;        /* the mouse holds the line after this frame (core_drag_start()), or NULL */
 	Tab *tab;                  /* the current tab page (curtab) */
 	Tab *tabs;                 /* every tab page, in order (first_tabpage) */
 	/* the terminal: one screen for every tab page, which shows Neovim's
@@ -352,6 +353,14 @@ Win *core_mouse_win(Editor *e, int *row, int *col);
    the screen column *vcol there (mouse_comp_pos()).  1 when below the
    last line. */
 int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
+/* The mouse holds the line after window w: its separator (vertical) or its
+   status line.  core_drag() moves that line by cells from where it was at
+   the press; the windows' sizes come from those at the press, so by 0 puts
+   every one back.  Any other change of the layout lets go (drag NULL), and
+   the screen's last line, with no window after it, is never held.  even
+   (a double click) instead makes the windows along the line equal. */
+void core_drag_start(Editor *e, Win *w, int vertical, int even);
+void core_drag(Editor *e, int by);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls

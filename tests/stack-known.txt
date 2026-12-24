@@ -26,6 +26,8 @@ src/core/win.c:setsize 512 core: frame depth, as layout_free
 src/core/win.c:has_win 512 core: frame depth, as layout_free
 src/core/win.c:equal_rec 512 core: frame depth, as layout_free
 src/core/win.c:set_vsep 512 core: frame depth, as layout_free
+src/core/win.c:keep 512 core: frame depth, as layout_free
+src/core/win.c:fit 512 core: frame depth, as layout_free
 src/git/os.c:watch_dir 66 git: stops past 64 directories deep
 src/git/write.c:finish 3 git: each git_start_write takes one of QMAX (2) queued writes
 keys_feed 2 keys: :Declare feeds a command line, which never runs a query again
