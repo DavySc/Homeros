@@ -1,9 +1,10 @@
 """Compare the reader with RAD's dump of the same file (radbin --dump at the pinned commit).
-usage: oracle_rdi.py <rdiq binary> <file.rdi> <file.rdi.dump.txt.gz>
+usage: oracle_rdi.py <rdiq binary> <file.rdi>   (its dump beside it: <file.rdi>.dump.txt.gz)
 Every vmap entry, unit line table entry, source line, name, string, procedure and scope in the
 dump becomes a lookup; the reader must answer each as the dump says."""
 import bisect, gzip, re, subprocess, sys
-rdiq, rdi, dump = sys.argv[1:]
+rdiq, rdi = sys.argv[1:]
+dump = rdi + '.dump.txt.gz'
 VMAPS = {'unit_vmap': 17, 'scope_vmap': 25, 'global_variables_vmap': 28}
 q, want = [], []
 def ask(query, answer): q.append(query); want.append(answer)

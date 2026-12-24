@@ -8,15 +8,27 @@
 # shell command run first in the copy ~ file ~ text ~ replacement (¶ for a
 # newline).  SHARD=k/n runs only every n-th plant from the k-th (k from 0),
 # so CI can spread them over n runners.
+#
+# The tree without a plant is compiled once, and each plant starts from a copy
+# of that: make rebuilds what includes the planted file (-MMD), where every
+# plant once compiled all of it from nothing.  An object left stale would hide
+# its plant, which reads NOT CAUGHT.  Only objects whose rules name all they
+# are made of go in; a plant in a rule itself (Makefile, build.mk, *.nix)
+# starts from nothing, as nothing depends on those.
 cd "$(dirname "$0")/.."
 shard=${SHARD:-0/1}
 # a shard that selects no plant would pass having checked nothing
 [[ $shard =~ ^([0-9]+)/([1-9][0-9]*)$ ]] && (( BASH_REMATCH[1] < BASH_REMATCH[2] )) || { echo "SHARD=$shard is not k/n with k < n"; exit 1; }
+tree() { mkdir -p "$1" && cp -r Makefile README.md nixpkgs.nix assets include ref src tests tools design "$1"/; }
+base=$(mktemp -d)
+trap 'rm -rf "$base" "$base.log"' EXIT
+tree "$base"
+(cd "$base" && make -s san-objs fuzz-objs) </dev/null >"$base.log" 2>&1 || { tail -20 "$base.log"; echo "the tree without a plant does not build"; exit 1; }
 rc=0
 while IFS='~' read -r name target prep file old new; do
 	[ -z "$name" ] && continue
 	tmp=$(mktemp -d)
-	cp -r Makefile README.md nixpkgs.nix assets include ref src tests tools design "$tmp"/
+	case $file in Makefile|*.mk|*.nix) tree "$tmp";; *) cp -a "$base"/. "$tmp"/;; esac   # -a: make compares times
 	if ! python3 - "$tmp/$file" "$old" "$new" <<'PY'
 import sys
 p, old, new = sys.argv[1], sys.argv[2].replace('¶', '\n'), sys.argv[3].replace('¶', '\n')
@@ -26,8 +38,11 @@ open(p, 'w').write(s.replace(old, new))
 PY
 	then echo "BROKEN PLANT  $name"; rc=1; rm -rf "$tmp"; continue; fi
 	# make -s: an echoed recipe line that names FAIL or error is not a catch
-	if (cd "$tmp" && eval "$prep" && eval make -s $target) </dev/null >"$tmp.log" 2>&1
-	then echo "NOT CAUGHT    $name   (make $target passed)"; rc=1
+	(cd "$tmp" && eval "$prep" && eval timeout 1800 make -s $target) </dev/null >"$tmp.log" 2>&1
+	st=$?
+	if [ $st = 0 ]; then echo "NOT CAUGHT    $name   (make $target passed)"; rc=1
+	# one plant that made a test loop took its shard's 4 hours twice (train 76)
+	elif [ $st = 124 ]; then echo "HANGS         $name   (make $target ran 30 minutes)"; rc=1
 	else
 		# a check that fails for another reason (a missing tool, a make error)
 		# has not caught the plant: require the failure the check reports

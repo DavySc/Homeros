@@ -6,8 +6,10 @@
    and diagnostics (tests/test_lsp_locs.py recorded them; it is also the
    fake server here, logging what it is asked).  usage: test_lsp_locs [FILE] */
 #include <limits.h>
+#include <signal.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
@@ -407,8 +409,28 @@ static void keyed_case(Editor *e)
 	keyed = 1;
 }
 
+/* Nearly all of a case is waiting (its server's start, the loop's quiet
+   turns), so PARTS processes take the cases in turn, each with its own
+   server and directory; the first that fails stops the others.  Returns
+   the number of the part to run; the process that waits never does. */
+enum { PARTS = 4 };
+static int part(void)
+{
+	pid_t pid[PARTS];
+	int st;
+	for (int i = 0; i < PARTS; i++) if (!(pid[i] = fork())) return i; else CHECK(pid[i] > 0);
+	for (int i = 0; i < PARTS; i++) {
+		CHECK(wait(&st) > 0);
+		if (!st) continue;
+		for (int j = 0; j < PARTS; j++) kill(pid[j], SIGKILL);
+		exit(1);
+	}
+	exit(0);
+}
+
 int main(int argc, char **argv)
 {
+	int mine = part(), ncase = 0;
 	static Editor e;
 	const char *path = argc > 1 ? argv[1] : "tests/test_lsp_locs.txt";
 	static char py[PATH_MAX], txt[PATH_MAX], file[PATH_MAX + 64];
@@ -428,6 +450,9 @@ int main(int argc, char **argv)
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
 		CHECK(json_parse(line, n, &tk, &ntk) > 0);
+		/* the edits stay in one process: a command no server knows is said once */
+		char *kind = str(line, json_get(line, tk, 0, "kind"));
+		if ((strcmp(kind, "edit") ? 1 + ncase++ / 8 % (PARTS - 1) : 0) != mine) { free(kind); continue; }
 		long k = json_int(line, tk, json_get(line, tk, 0, "k"));
 		int fs = json_get(line, tk, 0, "files");
 		snprintf(sub, sizeof sub, "%s/%ld/", dir, k);
@@ -446,7 +471,6 @@ int main(int argc, char **argv)
 		CHECK(!core_open(&e, file) && e.buf->lsp);
 		snprintf(file, sizeof file, "%sm.c", sub);
 		CHECK(before < 0 || !core_edit_file(&e, file, 0));
-		char *kind = str(line, json_get(line, tk, 0, "kind"));
 		if (!strcmp(kind, "loc")) {
 			want.n = 0;
 			str_add(&want, "", 0);
@@ -734,7 +758,7 @@ int main(int argc, char **argv)
 	fclose(f);
 	str_free(&want);
 	str_free(&got);
-	CHECK(keyed && nlist && indented);
+	CHECK(nedit || (keyed && nlist && indented));
 	str_free(&titles);
 	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls + nwsym); return 1; }
 	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists, %d call hierarchies and %d workspace symbol lists as Neovim's, %d completions as cmp's\n",
