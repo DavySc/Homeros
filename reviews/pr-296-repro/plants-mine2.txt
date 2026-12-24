@@ -1,0 +1,5 @@
+mine2: an oracle line without a password reads as no connection~test TESTS=sqlfmt_dialect~~src/sql/sql.c~return kind(c) ? kind(c) : c->name[0] ? 't' : 0; }~return !c->name[0] ? 0 : kind(c) ? kind(c) : 't'; }
+mine2: F5 before the status line does not check a SQL Server file again~test TESTS="sqlfmt_dialect sql_editor"~~src/sql/sql.c~	if (dialect(&s->spec)) lsp_restart(b->lsp);   /* asked before~	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before
+mine2: gd's buffer on SQL Server is not checked again~test TESTS="sqlfmt_dialect sql_editor"~~src/sql/sql.c~	if (ns && dialect(&s->spec)) lsp_restart~	if (ns && kind(&s->spec)) lsp_restart
+mine2: :Connect from none to SQL Server leaves the old findings~test TESTS="sqlfmt_dialect sql_editor"~~src/sql/sql.c~int was = dialect(&s->spec);¶	s->spec = c;¶	if (dialect(&c) != was)~int was = kind(&s->spec);¶	s->spec = c;¶	if (kind(&c) != was)
+mine2: a folder's SQL Server connection leaves the open's findings~test TESTS="sqlfmt_dialect sql_editor"~~src/sql/sql.c~if (dialect(&s->spec)) loop_timer(recheck~if (kind(&s->spec)) loop_timer(recheck
