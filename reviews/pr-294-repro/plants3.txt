@@ -1,0 +1,3 @@
+q1: core_buf_fill tells the colours nothing was deleted~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~syntax_edit(b->syn, b->text, 0, 0, s, n);
+q2: the dialect's re-check takes the current buffer, not the one that asked~test TESTS=sqlfmt_dialect~~src/sql/sql.c~Buf *b = core_buf_find(E, (int)(intptr_t)nr);~Buf *b = E->buf; (void)nr;
+q3: the dialect's re-check of a buffer that went~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
