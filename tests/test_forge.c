@@ -147,7 +147,7 @@ static void answers(void)
 	view_free(&v);
 	page_free(p);
 	/* numbered entities are their characters, what a browser never shows is out */
-	p = page(1);
+	p = page(&inbox_screen, 0, 1);
 	Ask html = { .n = 1, .q = { { .kind = 1 } } };
 	CHECK(!str_addz(&html.out, "{\"t\":\"<style>p{a:b}</style>it&#8217;s&#x27; &#xD800;&#7;&#;<script>x()\"}\x1e" "200\n") && !page_answers(p, &html));
 	const char *t = page_html(p, page_doc(p, 1, 0), 1 + 1);
