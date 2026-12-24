@@ -140,8 +140,8 @@ void page_text(Page *p, View *v, int face, const char *s, int w)
 {
 	if (w < 1) w = 1;
 	for (const char *e; *s; s = e + (*e == '\n' || *e == ' ')) {
-		size_t n = strcspn(s, "\n"), c = (size_t)w, k = sec_fit(s, n, c);
-		while (c > 1 && grid_width(s, k) > w) k = sec_fit(s, n, --c);
+		size_t n = strcspn(s, "\n"), k = sec_fit(s, n, (size_t)w);
+		for (size_t c = (size_t)w; k > 1 && grid_width(s, k) > w; ) k = sec_fit(s, n, --c);
 		if (k < n && s[k] != ' ') {
 			size_t b = k;              /* between words, if the line has any */
 			while (b && s[b - 1] != ' ') b--;

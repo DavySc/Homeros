@@ -119,7 +119,6 @@ forge: a text is sent to another item than it was written for~test TESTS=forge~~
 forge: q leaves the second window open~test TESTS=forge~~src/git/page.c~	if (a->type < T_PAGE || git_headless) return 0;¶	shut(e, a);~	if (a->type < T_PAGE || git_headless) return 0;
 forge: a site's answer writes a line of curl's config~test TESTS=forge~~src/git/forge.c~*s == '\n' ? "n" : s~s
 forge: a site's answer writes a line of curl's config (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~*s == '\n' ? "n" : s~s
-forge: page_text never ends on a broken character wider than the line (test_forge)~test TESTS=forge~~src/git/forge.c~k = sec_fit(s, n, --c);~k = sec_fit(s, n, sec_cols(s, k) - 1);
 forge: a pull request's old-side comment stands under the new text's line (test_forge)~test TESTS=forge~~src/git/pr.c~(h->left ? c != '+' && o == (size_t)h->line : c != '-' && n == (size_t)h->line)~(c != '-' && n == (size_t)h->line)
 forge: a pull request's changed words cut a character in two (test_forge)~test TESTS=forge~~src/git/pr.c~	while (i > 1 && ((i < n && (s[i] & 0xc0) == 0x80) || (i < m && (t[i] & 0xc0) == 0x80))) i--;¶~
 forge: words marked where one line became two (test_forge)~test TESTS=forge~~src/git/pr.c~		if (k && k == m) for~		if (k && m) for

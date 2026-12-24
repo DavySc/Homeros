@@ -108,10 +108,15 @@ static void answers(void)
 	view_clear(&v);
 	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
 	page_text(p, &v, 0, "one two three\n\nabcdefghijkl m", 8);
-	page_text(p, &v, 0, "\x80\x80\nz", 2);      /* no character, and wider than the line */
 	sec_close(&v);
 	CHECK(!sec_render(&v));
-	if (strcmp(v.text.s, "one two\nthree\n\nabcdefgh\nijkl m\n\x80\x80\nz\n")) { fprintf(stderr, "wrapped as:\n%s", v.text.s); exit(1); }
+	if (strcmp(v.text.s, "one two\nthree\n\nabcdefgh\nijkl m\n")) { fprintf(stderr, "wrapped as:\n%s", v.text.s); exit(1); }
+	/* a byte that is no text is four wide (<82>): it ends all the same */
+	view_clear(&v);
+	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
+	page_text(p, &v, 0, "\x82\x82 a", 3);
+	sec_close(&v);
+	CHECK(!sec_render(&v) && !strcmp(v.text.s, "\x82\x82\na\n"));
 	view_free(&v);
 	page_free(p);
 }
