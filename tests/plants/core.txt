@@ -370,3 +370,4 @@ core: Buf.bgs lies over a search match (test_core_contract)~test TESTS=core_cont
 core: the cursor line lies over Buf.bgs (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~faced && bc[i - f0] ? bc[i - f0] : cl;~cl ? cl : faced ? bc[i - f0] : 0;
 core: a line break's background stops at the text's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~		if (*bc) bar(g, w, l, r, skip, cover, v, *bc);~		(void)skip;
 core: the line memo keys a line without its backgrounds (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (w->buf->bgs) {¶		if (memo_put~	if (0) {¶		if (memo_put
+core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~

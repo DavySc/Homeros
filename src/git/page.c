@@ -515,8 +515,9 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (git_buf(T.nr)) { core_below(e, &T.nr, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
 	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
 	draft(p, name, T.path);
-	FileId id = { 0 };
-	Text *t = !file_id(T.path, &id) && !id.exists && *start ? text_new(start, strlen(start)) : NULL;
+	FileId id;
+	int old = file_id(T.path, &id) || id.exists;
+	Text *t = !old && *start ? text_new(start, strlen(start)) : NULL;
 	char kept[PATH_MAX];
 	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
 	text_free(t);
@@ -525,7 +526,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
 	T.nr = e->buf->nr;
 	/* a newer text of the site can stand behind it */
-	core_msg(e, "%s: Z Z to send, Z Q to drop", id.exists ? "Your text from before, not sent yet" : "Your text");
+	core_msg(e, "%s: Z Z to send, Z Q to drop", old ? "Your text from before, not sent yet" : "Your text");
 	return 0;
 }
 
