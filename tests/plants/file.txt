@@ -1,6 +1,6 @@
 # Plants for src/file/ (format in tools/planted.sh), one per check of package 11.
 file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && id->exists && !file_same(id, &now)) return SAVE_CHANGED;~
-file: rename without fsync (Save2_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
+file: rename without fsync (Save_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
 file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
 file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~sed -i 's/^\tident(&st, id);$//' src/file/file.c~src/file/file.c~	close(fd);¶	if (!b) { memset~	fstat(fd, &st); ident(&st, id);¶	close(fd);¶	if (!b) { memset
 file: in place without a durable backup~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b)) {~if (copy_fd(fd, b)) {

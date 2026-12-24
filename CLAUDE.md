@@ -24,7 +24,7 @@ Prefer copying the behaviour of a reference editor (Neovim 0.12 first; Helix, Em
 
 - Tag every claim you write down: **proved** (formal proof or exhaustive model check), **measured** (runs recorded, with the count), or **hypothesis**.
 - Run things; do not conclude from reading code. Record what you ran and how many times.
-- Timing questions (event loop, frame callbacks, LSP, saving, processes) get a TLA+ model checked by TLC, with the property stated before the mechanism and at least one broken variant that must fail. Each `.cfg` starts with `\* expect: pass` or `\* expect: fail`; `design/specs/check.sh` runs them all.
+- Timing questions (event loop, frame callbacks, LSP, saving, processes) get a TLA+ model checked by TLC, with the property stated before the mechanism and at least one broken variant that must fail. Each `.cfg` starts with `\* expect: pass N` (N distinct states) or `\* expect: fail NAME` (the property violated, `liveness` for a temporal one); `design/specs/check.sh` runs them all.
 - Measurements: at least 5 alternating runs per side; report median and range; a gap inside the run-to-run spread is "no measurable difference".
 - A check you have never seen fail proves nothing: plant a bug and watch it fail. Every check has a plant in `tests/plants/` (run by `tools/planted.sh`); a new check adds one.
 

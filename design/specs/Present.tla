@@ -57,5 +57,7 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Draw) /\ WF_vars(Repaint)
 
 NoWaste == wasted = 0
 Prompt  == ~late
-Fresh   == <>[](typed = Keys => shown = Keys)
+\* a hidden window still gets one frame, and shows it when it comes back
+First   == <>[](typed > 0 => drawn > 0)
+Fresh   == <>[](shown = typed)   \* (not "typed = Keys => ..": a loop that stops reading would pass)
 =============================================================================

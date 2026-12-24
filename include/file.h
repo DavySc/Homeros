@@ -1,5 +1,5 @@
 /* Files: load into memory (never mmap, DESIGN.md) and save safely.
-   Linux save follows Save2.tla "exchange": identity check, temp file in the
+   Linux save follows Save.tla "ok": identity check, temp file in the
    same directory, fsync, swap atomically with renameat2(RENAME_EXCHANGE),
    then check what came out, fsync the directory.  Package 11 (src/file/)
    adds the in-place fallback for hard links and read-only directories and
