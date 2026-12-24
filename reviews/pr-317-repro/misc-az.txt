@@ -1,18 +1,18 @@
 # az
 # 1. a login that ended between reading and changing: asked again, sent once more, made once
 keys c
-see Type Z Z
+see Z Z to send
 $ touch ~/forgehost.deny
 keys iBack\slash "q" é€ 😀 ]}<Esc>ZZ
 see Comments  4
 $ cp ~/forgehost.log /tmp/misc-az-1.log; ! ls .git/homeros-*
 # 2. Z Z while the page is being read: kept, said, and c opens it again
 keys c
-see Type Z Z
+see Z Z to send
 keys iSecond<Esc>
 $ echo 3 > ~/forgehost.slowget
 keys <C-w>kgr<C-w>jZZ
-see Not sent, as the page is being read: c opens your text again
+see Not sent, as the page is busy: c opens your text again
 $ rm ~/forgehost.slowget; ls .git/homeros-comment-1799.md
 $ sleep 4
 keys c
@@ -21,7 +21,7 @@ keys ZZ
 see Comments  5
 # 3. the page shows another item when Z Z is typed: not sent
 keys /Write the<CR>c
-see Type Z Z
+see Z Z to send
 keys iFor the task<Esc><C-w>k<CR>
 see Task, you
 keys <C-w>jZZ
@@ -31,7 +31,7 @@ $ cp ~/forgehost.log /tmp/misc-az-3.log
 keys /Export per<CR><CR>
 see Tasks  1 of 3 done
 keys ggi
-see Type Z Z
+see Z Z to send
 keys oline two<Esc>ZZ
 $ sleep 3
 see #1799

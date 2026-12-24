@@ -2,16 +2,17 @@
 # GitHub: the title is read again before it is changed.  While that reading is under
 # way (made 3 s long here) another text is begun with i: the test is then made on
 # the other text, and the title somebody else changed meanwhile is overwritten.
+# Second pass: the other text does not open ("Still sending") and theirs stays.
 keys ggi
-see Type Z Z
+see Z Z to send
 $ echo 3 > ~/forgehost.slowget; touch ~/forgehost.other
 keys A again<Esc>ZZ
 keys /Every morning<CR>i
-see Type Z Z
+see Still sending
 $ sleep 4; rm ~/forgehost.slowget
-keys ZQ
-see Import from the bank again  #399
-$ cp ~/forgehost.log /tmp/race.log; ls .git/homeros-* > /tmp/race-drafts.txt; true
+see Not changed: somebody else did meanwhile
+see Import from two banks  #399
+$ cp ~/forgehost.log /tmp/race.log; ls .git/homeros-title-399.md
 $ touch ~/forgehost.stop
 keys q
 see Needs you

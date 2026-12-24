@@ -3,7 +3,7 @@
 # else changes the item; i then opens the old draft with no word that it is one, and
 # Z Z puts it over the site's text with the new revision.
 keys ggi
-see Type Z Z
+see Z Z to send
 $ touch ~/forgehost.fail
 keys A, mine<Esc>ZZ
 see Not changed, your text is kept: Server is busy
@@ -13,7 +13,7 @@ see Export per region  #1799
 keys jjgg
 not your text is kept
 keys i
-see Type Z Z
+see Your text from before, not sent yet
 see Export per customer, mine
 keys ZZ
 see Export per customer, mine  #1799
