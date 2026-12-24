@@ -871,6 +871,7 @@ static void n_swapchar(Cmdarg *cap)
 	check_cursor();
 	set_curswant = 1;
 	if (did) {   /* n_swapchar(): '] one before the cursor */
+		changed(start.lnum, start.col);
 		b_op_start = start, b_op_end = cur();
 		if (b_op_end.col > 0) b_op_end.col--;
 	}
@@ -1350,8 +1351,8 @@ static void nv_g_cmd(Cmdarg *cap)
 	case 'i': {   /* nv_gi_cmd(): insert where the last insert ended */
 		Mark m = B->mark[MARK_CARET];
 		if (m.set) {
-			W->line = m.line < (size_t)nlines() ? m.line : (size_t)nlines() - 1;
-			W->col = (long)m.col < ml_len((long)W->line) ? m.col : (size_t)ml_len((long)W->line);
+			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l);
+			setcur((Pos){ l, (long)m.col < n ? (long)m.col : n, 0 });
 		}
 		cap->cmdchar = 'i';
 		nv_edit(cap);
@@ -1389,16 +1390,25 @@ enum { NCH = 1, NCH_NOP = 2 | NCH, NCH_ALW = 4 | NCH, KEEPREG = 8 };
 
 /* ---- scrolling and windows: the core moves the view (core.h) ---- */
 
-/* pagescroll() beeps when it cannot move, which ends a macro */
+/* pagescroll()'s end, moved by a core_scroll_ call: it beeps when it cannot
+   move, which ends a macro; the cursor's column again, which Insert and
+   Visual mode have past the last character and a block counts in cells */
+int page_done(int r)
+{
+	if (r < 0) beep();
+	else coladvance(curswant());
+	return r;
+}
+
 static void nv_halfpage(Cmdarg *cap)
 {
-	if (!checkclearop(cap->oap) && core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0) < 0) beep();
+	if (!checkclearop(cap->oap)) page_done(core_scroll_half(E, cap->cmdchar == 4 ? 1 : -1, cap->count0));
 }
 
 /* CTRL-F and CTRL-B (nv_page()) */
 static void nv_page(Cmdarg *cap)
 {
-	if (!checkclearop(cap->oap) && core_scroll_page(E, cap->cmdchar == 6 || cap->cmdchar == KEY_PGDN ? 1 : -1, cap->count1) < 0) beep();
+	if (!checkclearop(cap->oap)) page_done(core_scroll_page(E, cap->cmdchar == 6 || cap->cmdchar == KEY_PGDN ? 1 : -1, cap->count1));
 }
 
 static void nv_scroll_line(Cmdarg *cap)
@@ -1823,8 +1833,7 @@ static void execute(Cmdarg *cap)
 	case '}': cap->arg = FORWARD; nv_findpar(cap); break;
 	case KEY_HOME: cap->count0 = 1, ins_at_eol = 0; /* fall through */   /* nv_home() */
 	case '|': nv_pipe(cap); break;
-	/* nv_Zet(): do_cmdline_cmd("x"), typed here */
-	case 'Z': if (cap->nchar != 'Z') clearopbeep(cap->oap); else if (!checkclearopq(cap->oap)) stuff_str(":x\n", 3); break;
+	case 'Z': if (cap->nchar != 'Z') clearopbeep(cap->oap); else if (!checkclearopq(cap->oap)) write_close(); break;   /* nv_Zet() */
 	case '~': nv_tilde(cap); break;
 	case 4: case 21: nv_halfpage(cap); break;
 	case 6: case 2: case KEY_PGUP: case KEY_PGDN: nv_page(cap); break;

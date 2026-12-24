@@ -950,6 +950,7 @@ void core_wininfo_set(Buf *b, Win *w, int close)
 	i->win = w;
 	if (!close || w->line) { i->line = w->line; i->col = w->col; }
 	i->wrap = w->wrap;
+	i->changeidx = w->changeidx;
 	fold_free(i->fold);
 	i->fold = w->fold ? fold_dup(w->fold, w) : NULL;   /* cloneFoldGrowArray(); out of memory: the folds start over */
 	i->next = b->wi;
@@ -1054,6 +1055,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	else if (i && i->wrap >= 0) w->wrap = i->wrap, f = i->fold;
 	else w->wrap = w->frame->s.allwrap;
 	win_folds(w, f);
+	if (i) w->changeidx = i->changeidx;
 	i = wininfo_find(b, w, 0);
 	w->line = w->col = 0;
 	/* didset_window_options(): one of leftcol and skipcol goes, as for :set wrap */

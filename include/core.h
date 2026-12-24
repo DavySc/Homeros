@@ -36,7 +36,7 @@ struct Frame;                      /* the layout tree, the core's own */
 typedef struct WinInfo {
 	struct Win *win;
 	size_t line, col;
-	int wrap;
+	int wrap, changeidx;       /* wi_changelistidx */
 	struct Fold *fold;         /* the window's folds as it left (wi_folds), or NULL */
 	struct WinInfo *next;      /* most recent first */
 } WinInfo;

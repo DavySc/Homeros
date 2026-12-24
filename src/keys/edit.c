@@ -309,7 +309,7 @@ static int open_line(int dir)
 		   (appended_lines_mark(): "x" V d o Esc gv stays on line 1) */
 		char *b = malloc((size_t)nl_len + 2);
 		if (b) {
-			if (rest == len) {
+			if (rest == len && !(insert && len)) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
 				core_edit(E, core_line_start(E, (size_t)l + 1), 0, b, (size_t)nl_len + 1);
@@ -870,8 +870,7 @@ void insert_key(int k, int pending)
 	}
 	case KEY_PGUP: case KEY_PGDN: {
 		Pos t = cur();
-		if (core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1) < 0) beep();
-		else coladvance((long)W->want), start_arrow(t);   /* again: a block's c counts a Tab's columns */
+		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t);
 		break;
 	}
 	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */

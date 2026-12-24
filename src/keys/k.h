@@ -137,6 +137,8 @@ void op_shift(Oparg *oap, long amount);
 void op_reindent(Oparg *oap);
 void op_tilde(Oparg *oap);
 void op_format(Oparg *oap);
+int  page_done(int r);
+void write_close(void);        /* keys.c: :x and ZZ */
 int  is_ft(const char *ext);   /* the buffer's name ends in ext (".sql"): its file type */
 void lsp_go(const char *method, const char *tag);   /* keys.c: what a language server says about the cursor (tools_locs); tag: C-]'s keyword */
 long find_ident(int str, long *z, int *ip);   /* normal.c: find_ident_at_pos(), the keyword's start (-1 none), its end *z (grn's default too) */

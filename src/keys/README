@@ -155,9 +155,15 @@ Neovim's own oddities, not copied:
   PR 90 against 'regexpengine' 1.
 - r, then R and CTRL-U or BS back over the replaced character ("  0", r 3 l R
   C-u): Neovim's replace stack still holds what r replaced and puts it back.
-- block I, then Left past the block's start and text ("abcd\nefgh", l C-v j
+- block I, then Left (or Home) past the block's start and text ("abcd\nefgh", l C-v j
   I Left x): Neovim puts "a" in the other lines, ours "x" (its
   Insstart_orig stays at the block's start; not traced further).
+- Redo of a step of several changes (:%s, a block I, a counted macro), then
+  `. or g;: Neovim marks the last change it makes again, ours the first
+  changed line.
+- A counted insert, then Page Up or Page Down before Esc ("<PageDown> 2 O
+  <PageUp>"): Neovim leaves the view as it was while the count is above 1
+  (insert_check()), ours follows the cursor, so the page starts elsewhere.
 - block > over blanks that end in a combining mark ("    \u0301", C-v >):
   Neovim drops the mark.
 - an operator with v over a sentence that ends the buffer in a multibyte

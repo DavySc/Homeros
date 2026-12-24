@@ -487,6 +487,7 @@ int op_delete(Oparg *oap)
 			long sl = oap->start.lnum;
 			size_t a = core_line_start(E, (size_t)sl) + (size_t)oap->start.col;
 			size_t z = core_line_start(E, (size_t)oap->end.lnum) + (size_t)line_end_of(oap);
+			changed(sl, oap->start.col);   /* truncate_line(), before the joined line's change list entries move here */
 			/* op_delete() ends with do_join(2): the last line's marks go to
 			   the start line, after its first start.col bytes */
 			core_mark_join(E, (size_t)oap->end.lnum, 0, sl - oap->end.lnum, oap->start.col, 0);
@@ -571,6 +572,7 @@ void change_done(void)
 	}
 	free(ins);
 	check_cursor();
+	if (oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);
 	/* text that went in before the cursor (a line break typed in the
 	   block's first line puts the cursor on a copied line) can leave it
 	   inside a character: Neovim's cursor ends on its first byte (measured,
@@ -952,6 +954,7 @@ static void block_insert(Oparg *oap, const char *s, long slen, int b_insert, Blo
 		free(b.s);
 		if (l == oap->end.lnum) { b_op_end.lnum = oap->end.lnum; b_op_end.col = offset; }
 	}
+	if (oap->start.lnum < oap->end.lnum && oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);
 }
 
 /* the rest of op_insert() once Insert mode ends */
@@ -1093,6 +1096,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	core_edit(E, a, z - a, b.s, (size_t)b.n);
 	replace_bytes(l0, 0, 0, "", 0);
 	free(b.s);
+	if (count == 1) changed(l0, len);   /* 3J on the last line joins nothing, yet g; goes there */
 	b_op_end.lnum = l0;
 	b_op_end.col = len;
 	W->line = (size_t)l0;
@@ -1106,15 +1110,17 @@ int do_join(long count, int insert_space, int use_formatoptions)
 
 /* PUT_FIXINDENT: lines l to end - 1 just put get the indent orig, each after
    the first moved as far as it was (diff, kept for the count's next lines);
-   a C file's # lines go to column 0 (preprocs_left()).  The bytes the last
-   line lost. */
+   # lines go to column 0 where the file type sets 'cindent'
+   (preprocs_left()).  The bytes the last line lost. */
 static long put_indent(long l, long end, long orig, long *diff)
 {
 	long lost = 0;
+	const char *f = syntax_filetype(B->path, NULL);
+	int cindent = f && (!strcmp(f, "c") || !strcmp(f, "cpp") || !strcmp(f, "glsl"));
 	for (; l < end; l++) {
 		const char *s = ml_get(l);
 		long len = ml_len(l), n = 0;
-		if (len && (*s != '#' || fmt_kind() != 4)) {
+		if (len && (*s != '#' || !cindent)) {
 			if (*diff == MAXCOL) *diff = orig - get_indent(l);
 			n = get_indent(l) + *diff;
 		}
@@ -1128,7 +1134,7 @@ void do_put(int regname, int dir, long count, int flags)
 {
 	long lnum;
 	int y_type;
-	long y_width = 0, orig = get_indent((long)W->line);
+	long y_width = 0;
 	Reg tmp = { 0 }, *reg;
 	char *alloc = NULL;
 	b_op_start = cur();
@@ -1183,7 +1189,6 @@ void do_put(int regname, int dir, long count, int flags)
 			long l = (long)W->line, c = (long)W->col, n = ml_len(l);
 			if (dir == FORWARD && c < n) c += clen(ml_get(l), n, c);
 			replace_bytes(l, c, 0, "\n", 1);
-			orig = get_indent(l);
 			dir = FORWARD;
 		}
 		if (flags & PUT_LINE_FORWARD) {
@@ -1315,7 +1320,7 @@ void do_put(int regname, int dir, long count, int flags)
 			if (totlen && (restart_edit || (flags & PUT_CURSEND))) W->col++;
 			else W->col -= (size_t)fbo;
 		} else {
-			long new_lnum = new_cursor.lnum, diff = MAXCOL, lost = 0;
+			long new_lnum = new_cursor.lnum, orig = get_indent((long)W->line), diff = MAXCOL, lost = 0;
 			core_changing = 1;
 			for (long cnt = 1; cnt <= count; cnt++) {
 				long i = 0;
@@ -1364,15 +1369,15 @@ void do_put(int regname, int dir, long count, int flags)
 			/* do_put(): '] is the start of the last character, col - 1 minus
 			   utf_head_off(); the register line has no NUL, so not head() */
 			const char *yle = reg_line(reg, y_size - 1, &yll);
-			b_op_end.col = yll > 1 ? (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)yll) - lost : 0;
-			if (b_op_end.col < 0) b_op_end.col = 0;
+			long end = yll - lost;
+			b_op_end.col = end < 2 ? 0 : end > yll ? end - 1 : (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)end);
 			if (flags & PUT_CURSEND) {
 				if (y_type == MLINE) {
 					W->line = (size_t)(lnum + 1 >= nlines() ? nlines() - 1 : lnum + 1);
 					W->col = 0;
 				} else {
 					W->line = (size_t)new_lnum;
-					W->col = (size_t)(yll > lost ? yll - lost : 0);
+					W->col = (size_t)(end > 0 ? end : 0);
 				}
 			} else if (y_type == MLINE) {
 				W->col = 0;

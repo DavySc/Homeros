@@ -125398,5 +125398,2286 @@
 1
 ]
 }
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"l",
+"<C-v>",
+"j",
+"I",
+"x",
+"<Esc>",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"axbc",
+"Xxef",
+"ghi"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-v>",
+"j",
+"$",
+"A",
+"x",
+"<Esc>",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"abcx",
+"Xefx",
+"ghi"
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"l",
+"<C-v>",
+"j",
+"c",
+"x",
+"<Esc>",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"axc",
+"Xxf",
+"ghi"
+]
+}
+},
+{
+"text": "a\nb o\nc\nd o o\ne\nf o\ng\n",
+"keys": [
+":",
+"%",
+"s",
+"/",
+"o",
+"/",
+"0",
+"/",
+"<CR>",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"a",
+"X 0",
+"c",
+"d 0 o",
+"e",
+"f 0",
+"g"
+]
+}
+},
+{
+"text": "a\nb o\nc\nd o o\ne\nf o\ng\n",
+"keys": [
+":",
+"3",
+",",
+"6",
+"s",
+"/",
+"o",
+"/",
+"0",
+"/",
+"<CR>",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"a",
+"b o",
+"c",
+"X 0 o",
+"e",
+"f 0",
+"g"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "abcdef ghij\nxyz\n",
+"keys": [
+"3",
+"~",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"XBCdef ghij",
+"xyz"
+]
+}
+},
+{
+"text": "abcdef ghij\nxyz\n",
+"keys": [
+"l",
+"3",
+"~",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"aXCDef ghij",
+"xyz"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"j",
+"Z",
+"Z",
+"\"",
+":",
+"p"
+],
+"nvim": {
+"lines": [
+"abc",
+"def",
+"ghi"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"<C-w>",
+"s",
+"j",
+"Z",
+"Z",
+"j",
+"j",
+"@",
+":",
+"x"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"abc",
+"def",
+"hi"
+]
+}
+},
+{
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"y",
+"G",
+"g",
+"g",
+"2",
+"j",
+"]",
+"p"
+],
+"ext": ".glsl",
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"j",
+"v",
+"$",
+"y",
+"g",
+"g",
+"j",
+"w",
+"[",
+"p",
+"`",
+"]",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"top",
+"        four",
+"   Xfour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"y",
+"y",
+"g",
+"g",
+"G",
+"k",
+"<C-v>",
+"j",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"top"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"text": "one two\ntwo three four\n\tthree x\n    four 日本語\nfive\n\nseven é\n",
+"keys": [
+"j",
+"w",
+"R",
+"x",
+"y",
+"<Esc>",
+"<C-v>",
+"j",
+"g",
+"i",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+5
+],
+"lines": [
+"one two",
+"two xee four",
+"\tthree x",
+"    four 日本語",
+"five",
+"",
+"seven é"
+]
+}
+},
+{
+"text": "    -3 éa é 'c' x̀́\n  \n",
+"keys": [
+"g",
+"j",
+"g",
+"I",
+"-",
+"b",
+"<Esc>",
+"v",
+"p",
+"v",
+"g",
+"k",
+"t",
+"\"",
+"P",
+"4",
+"g",
+";"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+" b "
+]
+}
+},
+{
+"text": "    ẞß <z> [y] --\n  -3\n  \n{\n",
+"keys": [
+"1",
+"0",
+"~",
+"d",
+"a",
+"'",
+"g",
+";"
+],
+"nvim": {
+"lines": [
+"    ßẞ <Z> [y] --",
+"  -3",
+"  ",
+"{"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  µ×÷ 𐐀x 'c' bar_1 'c'\n\t\n  \nbar_1 𐐀x 0x1f\n  ",
+"keys": [
+"/",
+"x",
+"<CR>",
+"g",
+"n",
+"<PageDown>"
+],
+"nvim": {
+"lines": [
+"  µ×÷ 𐐀x 'c' bar_1 'c'",
+"\t",
+"  ",
+"bar_1 𐐀x 0x1f",
+"  "
+],
+"cursor": [
+5,
+2
+]
+}
+},
+{
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n",
+"keys": [
+"y",
+"G",
+"g",
+"g",
+"2",
+"j",
+"]",
+"p"
+],
+"ext": ".c",
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}"
+]
+}
+},
+{
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n",
+"keys": [
+"y",
+"G",
+"g",
+"g",
+"2",
+"j",
+"]",
+"p"
+],
+"ext": ".cs",
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ny y\n",
+"keys": [
+"9",
+"0",
+"l",
+"x",
+"0",
+"x",
+"g",
+";",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+90
+],
+"lines": [
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"y y"
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ny y\n",
+"keys": [
+"7",
+"9",
+"l",
+"x",
+"0",
+"x",
+"g",
+";",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"y y"
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ny y\n",
+"keys": [
+"7",
+"8",
+"l",
+"x",
+"0",
+"x",
+"g",
+";",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"y y"
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\ny y\n",
+"keys": [
+"0",
+"x",
+"9",
+"0",
+"l",
+"x",
+"g",
+";",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"y y"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"x",
+"g",
+";",
+"j",
+"g",
+",",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"b",
+"Xd",
+"ef"
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"x",
+"j",
+"x",
+"j",
+"g",
+";",
+"j",
+"g",
+",",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"b",
+"d",
+"Xf"
+]
+}
+},
+{
+"text": "line 1 word \nline 2 word word \nline 3 word word word \nline 4 word word word word \nline 5 word word word word word \nline 6 word word word word word word \nline 7 word word word word word word word \nline 8 word word word word word word word word \nline 9 word word word word word word word word word \nline 10 word word word word word word word word word word \nline 11 word word word word word word word word word word word \nline 12 word word word word word word word word word word word word \nline 13 word word word word word word word word word word word word word \nline 14 word word word word word word word word word word word word word word \nline 15 word word word word word word word word word word word word word word word \nline 16 word word word word word word word word word word word word word word word word \nline 17 word word word word word word word word word word word word word word word word word \nline 18 word word word word word word word word word word word word word word word word word word \nline 19 word word word word word word word word word word word word word word word word word word word \nline 20 word word word word word word word word word word word word word word word word word word word word \nline 21 word word word word word word word word word word word word word word word word word word word word word \nline 22 word word word word word word word word word word word word word word word word word word word word word word \nline 23 \nline 24 word \nline 25 word word \nline 26 word word word \nline 27 word word word word \nline 28 word word word word word \nline 29 word word word word word word \nline 30 word word word word word word word \nline 31 word word word word word word word word \nline 32 word word word word word word word word word \nline 33 word word word word word word word word word word \nline 34 word word word word word word word word word word word \nline 35 word word word word word word word word word word word word \nline 36 word word word word word word word word word word word word word \nline 37 word word word word word word word word word word word word word word \nline 38 word word word word word word word word word word word word word word word \nline 39 word word word word word word word word word word word word word word word word \nline 40 word word word word word word word word word word word word word word word word word \nline 41 word word word word word word word word word word word word word word word word word word \nline 42 word word word word word word word word word word word word word word word word word word word \nline 43 word word word word word word word word word word word word word word word word word word word word \nline 44 word word word word word word word word word word word word word word word word word word word word word \nline 45 word word word word word word word word word word word word word word word word word word word word word word \nline 46 \nline 47 word \nline 48 word word \nline 49 word word word \nline 50 word word word word \nline 51 word word word word word \nline 52 word word word word word word \nline 53 word word word word word word word \nline 54 word word word word word word word word \nline 55 word word word word word word word word word \nline 56 word word word word word word word word word word \nline 57 word word word word word word word word word word word \nline 58 word word word word word word word word word word word word \nline 59 word word word word word word word word word word word word word \nline 60 word word word word word word word word word word word word word word \nline 61 word word word word word word word word word word word word word word word \nline 62 word word word word word word word word word word word word word word word word \nline 63 word word word word word word word word word word word word word word word word word \nline 64 word word word word word word word word word word word word word word word word word word \nline 65 word word word word word word word word word word word word word word word word word word word \nline 66 word word word word word word word word word word word word word word word word word word word word \nline 67 word word word word word word word word word word word word word word word word word word word word word \nline 68 word word word word word word word word word word word word word word word word word word word word word word \nline 69 \nline 70 word \nline 71 word word \nline 72 word word word \nline 73 word word word word \nline 74 word word word word word \nline 75 word word word word word word \nline 76 word word word word word word word \nline 77 word word word word word word word word \nline 78 word word word word word word word word word \nline 79 word word word word word word word word word word \nline 80 word word word word word word word word word word word \nline 81 word word word word word word word word word word word word \nline 82 word word word word word word word word word word word word word \nline 83 word word word word word word word word word word word word word word \nline 84 word word word word word word word word word word word word word word word \nline 85 word word word word word word word word word word word word word word word word \nline 86 word word word word word word word word word word word word word word word word word \nline 87 word word word word word word word word word word word word word word word word word word \nline 88 word word word word word word word word word word word word word word word word word word word \nline 89 word word word word word word word word word word word word word word word word word word word word \nline 90 word word word word word word word word word word word word word word word word word word word word word \nline 91 word word word word word word word word word word word word word word word word word word word word word word \nline 92 \nline 93 word \nline 94 word word \nline 95 word word word \nline 96 word word word word \nline 97 word word word word word \nline 98 word word word word word word \nline 99 word word word word word word word \nline 100 word word word word word word word word \nline 101 word word word word word word word word word \nline 102 word word word word word word word word word word \nline 103 word word word word word word word word word word word \nline 104 word word word word word word word word word word word word \nline 105 word word word word word word word word word word word word word \nline 106 word word word word word word word word word word word word word word \nline 107 word word word word word word word word word word word word word word word \nline 108 word word word word word word word word word word word word word word word word \nline 109 word word word word word word word word word word word word word word word word word \nline 110 word word word word word word word word word word word word word word word word word word \nline 111 word word word word word word word word word word word word word word word word word word word \nline 112 word word word word word word word word word word word word word word word word word word word word \nline 113 word word word word word word word word word word word word word word word word word word word word word \nline 114 word word word word word word word word word word word word word word word word word word word word word word \nline 115 \nline 116 word \nline 117 word word \nline 118 word word word \nline 119 word word word word \nline 120 word word word word word \n",
+"keys": [
+"A",
+"<C-o>",
+"<Home>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"xline 1 word ",
+"line 2 word word ",
+"line 3 word word word ",
+"line 4 word word word word ",
+"line 5 word word word word word ",
+"line 6 word word word word word word ",
+"line 7 word word word word word word word ",
+"line 8 word word word word word word word word ",
+"line 9 word word word word word word word word word ",
+"line 10 word word word word word word word word word word ",
+"line 11 word word word word word word word word word word word ",
+"line 12 word word word word word word word word word word word word ",
+"line 13 word word word word word word word word word word word word word ",
+"line 14 word word word word word word word word word word word word word word ",
+"line 15 word word word word word word word word word word word word word word word ",
+"line 16 word word word word word word word word word word word word word word word word ",
+"line 17 word word word word word word word word word word word word word word word word word ",
+"line 18 word word word word word word word word word word word word word word word word word word ",
+"line 19 word word word word word word word word word word word word word word word word word word word ",
+"line 20 word word word word word word word word word word word word word word word word word word word word ",
+"line 21 word word word word word word word word word word word word word word word word word word word word word ",
+"line 22 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 23 ",
+"line 24 word ",
+"line 25 word word ",
+"line 26 word word word ",
+"line 27 word word word word ",
+"line 28 word word word word word ",
+"line 29 word word word word word word ",
+"line 30 word word word word word word word ",
+"line 31 word word word word word word word word ",
+"line 32 word word word word word word word word word ",
+"line 33 word word word word word word word word word word ",
+"line 34 word word word word word word word word word word word ",
+"line 35 word word word word word word word word word word word word ",
+"line 36 word word word word word word word word word word word word word ",
+"line 37 word word word word word word word word word word word word word word ",
+"line 38 word word word word word word word word word word word word word word word ",
+"line 39 word word word word word word word word word word word word word word word word ",
+"line 40 word word word word word word word word word word word word word word word word word ",
+"line 41 word word word word word word word word word word word word word word word word word word ",
+"line 42 word word word word word word word word word word word word word word word word word word word ",
+"line 43 word word word word word word word word word word word word word word word word word word word word ",
+"line 44 word word word word word word word word word word word word word word word word word word word word word ",
+"line 45 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 46 ",
+"line 47 word ",
+"line 48 word word ",
+"line 49 word word word ",
+"line 50 word word word word ",
+"line 51 word word word word word ",
+"line 52 word word word word word word ",
+"line 53 word word word word word word word ",
+"line 54 word word word word word word word word ",
+"line 55 word word word word word word word word word ",
+"line 56 word word word word word word word word word word ",
+"line 57 word word word word word word word word word word word ",
+"line 58 word word word word word word word word word word word word ",
+"line 59 word word word word word word word word word word word word word ",
+"line 60 word word word word word word word word word word word word word word ",
+"line 61 word word word word word word word word word word word word word word word ",
+"line 62 word word word word word word word word word word word word word word word word ",
+"line 63 word word word word word word word word word word word word word word word word word ",
+"line 64 word word word word word word word word word word word word word word word word word word ",
+"line 65 word word word word word word word word word word word word word word word word word word word ",
+"line 66 word word word word word word word word word word word word word word word word word word word word ",
+"line 67 word word word word word word word word word word word word word word word word word word word word word ",
+"line 68 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 69 ",
+"line 70 word ",
+"line 71 word word ",
+"line 72 word word word ",
+"line 73 word word word word ",
+"line 74 word word word word word ",
+"line 75 word word word word word word ",
+"line 76 word word word word word word word ",
+"line 77 word word word word word word word word ",
+"line 78 word word word word word word word word word ",
+"line 79 word word word word word word word word word word ",
+"line 80 word word word word word word word word word word word ",
+"line 81 word word word word word word word word word word word word ",
+"line 82 word word word word word word word word word word word word word ",
+"line 83 word word word word word word word word word word word word word word ",
+"line 84 word word word word word word word word word word word word word word word ",
+"line 85 word word word word word word word word word word word word word word word word ",
+"line 86 word word word word word word word word word word word word word word word word word ",
+"line 87 word word word word word word word word word word word word word word word word word word ",
+"line 88 word word word word word word word word word word word word word word word word word word word ",
+"line 89 word word word word word word word word word word word word word word word word word word word word ",
+"line 90 word word word word word word word word word word word word word word word word word word word word word ",
+"line 91 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 92 ",
+"line 93 word ",
+"line 94 word word ",
+"line 95 word word word ",
+"line 96 word word word word ",
+"line 97 word word word word word ",
+"line 98 word word word word word word ",
+"line 99 word word word word word word word ",
+"line 100 word word word word word word word word ",
+"line 101 word word word word word word word word word ",
+"line 102 word word word word word word word word word word ",
+"line 103 word word word word word word word word word word word ",
+"line 104 word word word word word word word word word word word word ",
+"line 105 word word word word word word word word word word word word word ",
+"line 106 word word word word word word word word word word word word word word ",
+"line 107 word word word word word word word word word word word word word word word ",
+"line 108 word word word word word word word word word word word word word word word word ",
+"line 109 word word word word word word word word word word word word word word word word word ",
+"line 110 word word word word word word word word word word word word word word word word word word ",
+"line 111 word word word word word word word word word word word word word word word word word word word ",
+"line 112 word word word word word word word word word word word word word word word word word word word word ",
+"line 113 word word word word word word word word word word word word word word word word word word word word word ",
+"line 114 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 115 ",
+"line 116 word ",
+"line 117 word word ",
+"line 118 word word word ",
+"line 119 word word word word ",
+"line 120 word word word word word "
+]
+}
+},
+{
+"text": "line 1 word \nline 2 word word \nline 3 word word word \nline 4 word word word word \nline 5 word word word word word \nline 6 word word word word word word \nline 7 word word word word word word word \nline 8 word word word word word word word word \nline 9 word word word word word word word word word \nline 10 word word word word word word word word word word \nline 11 word word word word word word word word word word word \nline 12 word word word word word word word word word word word word \nline 13 word word word word word word word word word word word word word \nline 14 word word word word word word word word word word word word word word \nline 15 word word word word word word word word word word word word word word word \nline 16 word word word word word word word word word word word word word word word word \nline 17 word word word word word word word word word word word word word word word word word \nline 18 word word word word word word word word word word word word word word word word word word \nline 19 word word word word word word word word word word word word word word word word word word word \nline 20 word word word word word word word word word word word word word word word word word word word word \nline 21 word word word word word word word word word word word word word word word word word word word word word \nline 22 word word word word word word word word word word word word word word word word word word word word word word \nline 23 \nline 24 word \nline 25 word word \nline 26 word word word \nline 27 word word word word \nline 28 word word word word word \nline 29 word word word word word word \nline 30 word word word word word word word \nline 31 word word word word word word word word \nline 32 word word word word word word word word word \nline 33 word word word word word word word word word word \nline 34 word word word word word word word word word word word \nline 35 word word word word word word word word word word word word \nline 36 word word word word word word word word word word word word word \nline 37 word word word word word word word word word word word word word word \nline 38 word word word word word word word word word word word word word word word \nline 39 word word word word word word word word word word word word word word word word \nline 40 word word word word word word word word word word word word word word word word word \nline 41 word word word word word word word word word word word word word word word word word word \nline 42 word word word word word word word word word word word word word word word word word word word \nline 43 word word word word word word word word word word word word word word word word word word word word \nline 44 word word word word word word word word word word word word word word word word word word word word word \nline 45 word word word word word word word word word word word word word word word word word word word word word word \nline 46 \nline 47 word \nline 48 word word \nline 49 word word word \nline 50 word word word word \nline 51 word word word word word \nline 52 word word word word word word \nline 53 word word word word word word word \nline 54 word word word word word word word word \nline 55 word word word word word word word word word \nline 56 word word word word word word word word word word \nline 57 word word word word word word word word word word word \nline 58 word word word word word word word word word word word word \nline 59 word word word word word word word word word word word word word \nline 60 word word word word word word word word word word word word word word \nline 61 word word word word word word word word word word word word word word word \nline 62 word word word word word word word word word word word word word word word word \nline 63 word word word word word word word word word word word word word word word word word \nline 64 word word word word word word word word word word word word word word word word word word \nline 65 word word word word word word word word word word word word word word word word word word word \nline 66 word word word word word word word word word word word word word word word word word word word word \nline 67 word word word word word word word word word word word word word word word word word word word word word \nline 68 word word word word word word word word word word word word word word word word word word word word word word \nline 69 \nline 70 word \nline 71 word word \nline 72 word word word \nline 73 word word word word \nline 74 word word word word word \nline 75 word word word word word word \nline 76 word word word word word word word \nline 77 word word word word word word word word \nline 78 word word word word word word word word word \nline 79 word word word word word word word word word word \nline 80 word word word word word word word word word word word \nline 81 word word word word word word word word word word word word \nline 82 word word word word word word word word word word word word word \nline 83 word word word word word word word word word word word word word word \nline 84 word word word word word word word word word word word word word word word \nline 85 word word word word word word word word word word word word word word word word \nline 86 word word word word word word word word word word word word word word word word word \nline 87 word word word word word word word word word word word word word word word word word word \nline 88 word word word word word word word word word word word word word word word word word word word \nline 89 word word word word word word word word word word word word word word word word word word word word \nline 90 word word word word word word word word word word word word word word word word word word word word word \nline 91 word word word word word word word word word word word word word word word word word word word word word word \nline 92 \nline 93 word \nline 94 word word \nline 95 word word word \nline 96 word word word word \nline 97 word word word word word \nline 98 word word word word word word \nline 99 word word word word word word word \nline 100 word word word word word word word word \nline 101 word word word word word word word word word \nline 102 word word word word word word word word word word \nline 103 word word word word word word word word word word word \nline 104 word word word word word word word word word word word word \nline 105 word word word word word word word word word word word word word \nline 106 word word word word word word word word word word word word word word \nline 107 word word word word word word word word word word word word word word word \nline 108 word word word word word word word word word word word word word word word word \nline 109 word word word word word word word word word word word word word word word word word \nline 110 word word word word word word word word word word word word word word word word word word \nline 111 word word word word word word word word word word word word word word word word word word word \nline 112 word word word word word word word word word word word word word word word word word word word word \nline 113 word word word word word word word word word word word word word word word word word word word word word \nline 114 word word word word word word word word word word word word word word word word word word word word word word \nline 115 \nline 116 word \nline 117 word word \nline 118 word word word \nline 119 word word word word \nline 120 word word word word word \n",
+"keys": [
+"v",
+"<PageDown>",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"ine 27 word word word word ",
+"line 28 word word word word word ",
+"line 29 word word word word word word ",
+"line 30 word word word word word word word ",
+"line 31 word word word word word word word word ",
+"line 32 word word word word word word word word word ",
+"line 33 word word word word word word word word word word ",
+"line 34 word word word word word word word word word word word ",
+"line 35 word word word word word word word word word word word word ",
+"line 36 word word word word word word word word word word word word word ",
+"line 37 word word word word word word word word word word word word word word ",
+"line 38 word word word word word word word word word word word word word word word ",
+"line 39 word word word word word word word word word word word word word word word word ",
+"line 40 word word word word word word word word word word word word word word word word word ",
+"line 41 word word word word word word word word word word word word word word word word word word ",
+"line 42 word word word word word word word word word word word word word word word word word word word ",
+"line 43 word word word word word word word word word word word word word word word word word word word word ",
+"line 44 word word word word word word word word word word word word word word word word word word word word word ",
+"line 45 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 46 ",
+"line 47 word ",
+"line 48 word word ",
+"line 49 word word word ",
+"line 50 word word word word ",
+"line 51 word word word word word ",
+"line 52 word word word word word word ",
+"line 53 word word word word word word word ",
+"line 54 word word word word word word word word ",
+"line 55 word word word word word word word word word ",
+"line 56 word word word word word word word word word word ",
+"line 57 word word word word word word word word word word word ",
+"line 58 word word word word word word word word word word word word ",
+"line 59 word word word word word word word word word word word word word ",
+"line 60 word word word word word word word word word word word word word word ",
+"line 61 word word word word word word word word word word word word word word word ",
+"line 62 word word word word word word word word word word word word word word word word ",
+"line 63 word word word word word word word word word word word word word word word word word ",
+"line 64 word word word word word word word word word word word word word word word word word word ",
+"line 65 word word word word word word word word word word word word word word word word word word word ",
+"line 66 word word word word word word word word word word word word word word word word word word word word ",
+"line 67 word word word word word word word word word word word word word word word word word word word word word ",
+"line 68 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 69 ",
+"line 70 word ",
+"line 71 word word ",
+"line 72 word word word ",
+"line 73 word word word word ",
+"line 74 word word word word word ",
+"line 75 word word word word word word ",
+"line 76 word word word word word word word ",
+"line 77 word word word word word word word word ",
+"line 78 word word word word word word word word word ",
+"line 79 word word word word word word word word word word ",
+"line 80 word word word word word word word word word word word ",
+"line 81 word word word word word word word word word word word word ",
+"line 82 word word word word word word word word word word word word word ",
+"line 83 word word word word word word word word word word word word word word ",
+"line 84 word word word word word word word word word word word word word word word ",
+"line 85 word word word word word word word word word word word word word word word word ",
+"line 86 word word word word word word word word word word word word word word word word word ",
+"line 87 word word word word word word word word word word word word word word word word word word ",
+"line 88 word word word word word word word word word word word word word word word word word word word ",
+"line 89 word word word word word word word word word word word word word word word word word word word word ",
+"line 90 word word word word word word word word word word word word word word word word word word word word word ",
+"line 91 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 92 ",
+"line 93 word ",
+"line 94 word word ",
+"line 95 word word word ",
+"line 96 word word word word ",
+"line 97 word word word word word ",
+"line 98 word word word word word word ",
+"line 99 word word word word word word word ",
+"line 100 word word word word word word word word ",
+"line 101 word word word word word word word word word ",
+"line 102 word word word word word word word word word word ",
+"line 103 word word word word word word word word word word word ",
+"line 104 word word word word word word word word word word word word ",
+"line 105 word word word word word word word word word word word word word ",
+"line 106 word word word word word word word word word word word word word word ",
+"line 107 word word word word word word word word word word word word word word word ",
+"line 108 word word word word word word word word word word word word word word word word ",
+"line 109 word word word word word word word word word word word word word word word word word ",
+"line 110 word word word word word word word word word word word word word word word word word word ",
+"line 111 word word word word word word word word word word word word word word word word word word word ",
+"line 112 word word word word word word word word word word word word word word word word word word word word ",
+"line 113 word word word word word word word word word word word word word word word word word word word word word ",
+"line 114 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 115 ",
+"line 116 word ",
+"line 117 word word ",
+"line 118 word word word ",
+"line 119 word word word word ",
+"line 120 word word word word word "
+]
+}
+},
+{
+"text": "line 1 word \nline 2 word word \nline 3 word word word \nline 4 word word word word \nline 5 word word word word word \nline 6 word word word word word word \nline 7 word word word word word word word \nline 8 word word word word word word word word \nline 9 word word word word word word word word word \nline 10 word word word word word word word word word word \nline 11 word word word word word word word word word word word \nline 12 word word word word word word word word word word word word \nline 13 word word word word word word word word word word word word word \nline 14 word word word word word word word word word word word word word word \nline 15 word word word word word word word word word word word word word word word \nline 16 word word word word word word word word word word word word word word word word \nline 17 word word word word word word word word word word word word word word word word word \nline 18 word word word word word word word word word word word word word word word word word word \nline 19 word word word word word word word word word word word word word word word word word word word \nline 20 word word word word word word word word word word word word word word word word word word word word \nline 21 word word word word word word word word word word word word word word word word word word word word word \nline 22 word word word word word word word word word word word word word word word word word word word word word word \nline 23 \nline 24 word \nline 25 word word \nline 26 word word word \nline 27 word word word word \nline 28 word word word word word \nline 29 word word word word word word \nline 30 word word word word word word word \nline 31 word word word word word word word word \nline 32 word word word word word word word word word \nline 33 word word word word word word word word word word \nline 34 word word word word word word word word word word word \nline 35 word word word word word word word word word word word word \nline 36 word word word word word word word word word word word word word \nline 37 word word word word word word word word word word word word word word \nline 38 word word word word word word word word word word word word word word word \nline 39 word word word word word word word word word word word word word word word word \nline 40 word word word word word word word word word word word word word word word word word \nline 41 word word word word word word word word word word word word word word word word word word \nline 42 word word word word word word word word word word word word word word word word word word word \nline 43 word word word word word word word word word word word word word word word word word word word word \nline 44 word word word word word word word word word word word word word word word word word word word word word \nline 45 word word word word word word word word word word word word word word word word word word word word word word \nline 46 \nline 47 word \nline 48 word word \nline 49 word word word \nline 50 word word word word \nline 51 word word word word word \nline 52 word word word word word word \nline 53 word word word word word word word \nline 54 word word word word word word word word \nline 55 word word word word word word word word word \nline 56 word word word word word word word word word word \nline 57 word word word word word word word word word word word \nline 58 word word word word word word word word word word word word \nline 59 word word word word word word word word word word word word word \nline 60 word word word word word word word word word word word word word word \nline 61 word word word word word word word word word word word word word word word \nline 62 word word word word word word word word word word word word word word word word \nline 63 word word word word word word word word word word word word word word word word word \nline 64 word word word word word word word word word word word word word word word word word word \nline 65 word word word word word word word word word word word word word word word word word word word \nline 66 word word word word word word word word word word word word word word word word word word word word \nline 67 word word word word word word word word word word word word word word word word word word word word word \nline 68 word word word word word word word word word word word word word word word word word word word word word word \nline 69 \nline 70 word \nline 71 word word \nline 72 word word word \nline 73 word word word word \nline 74 word word word word word \nline 75 word word word word word word \nline 76 word word word word word word word \nline 77 word word word word word word word word \nline 78 word word word word word word word word word \nline 79 word word word word word word word word word word \nline 80 word word word word word word word word word word word \nline 81 word word word word word word word word word word word word \nline 82 word word word word word word word word word word word word word \nline 83 word word word word word word word word word word word word word word \nline 84 word word word word word word word word word word word word word word word \nline 85 word word word word word word word word word word word word word word word word \nline 86 word word word word word word word word word word word word word word word word word \nline 87 word word word word word word word word word word word word word word word word word word \nline 88 word word word word word word word word word word word word word word word word word word word \nline 89 word word word word word word word word word word word word word word word word word word word word \nline 90 word word word word word word word word word word word word word word word word word word word word word \nline 91 word word word word word word word word word word word word word word word word word word word word word word \nline 92 \nline 93 word \nline 94 word word \nline 95 word word word \nline 96 word word word word \nline 97 word word word word word \nline 98 word word word word word word \nline 99 word word word word word word word \nline 100 word word word word word word word word \nline 101 word word word word word word word word word \nline 102 word word word word word word word word word word \nline 103 word word word word word word word word word word word \nline 104 word word word word word word word word word word word word \nline 105 word word word word word word word word word word word word word \nline 106 word word word word word word word word word word word word word word \nline 107 word word word word word word word word word word word word word word word \nline 108 word word word word word word word word word word word word word word word word \nline 109 word word word word word word word word word word word word word word word word word \nline 110 word word word word word word word word word word word word word word word word word word \nline 111 word word word word word word word word word word word word word word word word word word word \nline 112 word word word word word word word word word word word word word word word word word word word word \nline 113 word word word word word word word word word word word word word word word word word word word word word \nline 114 word word word word word word word word word word word word word word word word word word word word word word \nline 115 \nline 116 word \nline 117 word word \nline 118 word word word \nline 119 word word word word \nline 120 word word word word word \n",
+"keys": [
+"$",
+"v",
+"<C-d>",
+"d"
+],
+"nvim": {
+"lines": [
+"line 1 wordline 19 word word word word word word word word word word word word word word word word word word word ",
+"line 20 word word word word word word word word word word word word word word word word word word word word ",
+"line 21 word word word word word word word word word word word word word word word word word word word word word ",
+"line 22 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 23 ",
+"line 24 word ",
+"line 25 word word ",
+"line 26 word word word ",
+"line 27 word word word word ",
+"line 28 word word word word word ",
+"line 29 word word word word word word ",
+"line 30 word word word word word word word ",
+"line 31 word word word word word word word word ",
+"line 32 word word word word word word word word word ",
+"line 33 word word word word word word word word word word ",
+"line 34 word word word word word word word word word word word ",
+"line 35 word word word word word word word word word word word word ",
+"line 36 word word word word word word word word word word word word word ",
+"line 37 word word word word word word word word word word word word word word ",
+"line 38 word word word word word word word word word word word word word word word ",
+"line 39 word word word word word word word word word word word word word word word word ",
+"line 40 word word word word word word word word word word word word word word word word word ",
+"line 41 word word word word word word word word word word word word word word word word word word ",
+"line 42 word word word word word word word word word word word word word word word word word word word ",
+"line 43 word word word word word word word word word word word word word word word word word word word word ",
+"line 44 word word word word word word word word word word word word word word word word word word word word word ",
+"line 45 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 46 ",
+"line 47 word ",
+"line 48 word word ",
+"line 49 word word word ",
+"line 50 word word word word ",
+"line 51 word word word word word ",
+"line 52 word word word word word word ",
+"line 53 word word word word word word word ",
+"line 54 word word word word word word word word ",
+"line 55 word word word word word word word word word ",
+"line 56 word word word word word word word word word word ",
+"line 57 word word word word word word word word word word word ",
+"line 58 word word word word word word word word word word word word ",
+"line 59 word word word word word word word word word word word word word ",
+"line 60 word word word word word word word word word word word word word word ",
+"line 61 word word word word word word word word word word word word word word word ",
+"line 62 word word word word word word word word word word word word word word word word ",
+"line 63 word word word word word word word word word word word word word word word word word ",
+"line 64 word word word word word word word word word word word word word word word word word word ",
+"line 65 word word word word word word word word word word word word word word word word word word word ",
+"line 66 word word word word word word word word word word word word word word word word word word word word ",
+"line 67 word word word word word word word word word word word word word word word word word word word word word ",
+"line 68 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 69 ",
+"line 70 word ",
+"line 71 word word ",
+"line 72 word word word ",
+"line 73 word word word word ",
+"line 74 word word word word word ",
+"line 75 word word word word word word ",
+"line 76 word word word word word word word ",
+"line 77 word word word word word word word word ",
+"line 78 word word word word word word word word word ",
+"line 79 word word word word word word word word word word ",
+"line 80 word word word word word word word word word word word ",
+"line 81 word word word word word word word word word word word word ",
+"line 82 word word word word word word word word word word word word word ",
+"line 83 word word word word word word word word word word word word word word ",
+"line 84 word word word word word word word word word word word word word word word ",
+"line 85 word word word word word word word word word word word word word word word word ",
+"line 86 word word word word word word word word word word word word word word word word word ",
+"line 87 word word word word word word word word word word word word word word word word word word ",
+"line 88 word word word word word word word word word word word word word word word word word word word ",
+"line 89 word word word word word word word word word word word word word word word word word word word word ",
+"line 90 word word word word word word word word word word word word word word word word word word word word word ",
+"line 91 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 92 ",
+"line 93 word ",
+"line 94 word word ",
+"line 95 word word word ",
+"line 96 word word word word ",
+"line 97 word word word word word ",
+"line 98 word word word word word word ",
+"line 99 word word word word word word word ",
+"line 100 word word word word word word word word ",
+"line 101 word word word word word word word word word ",
+"line 102 word word word word word word word word word word ",
+"line 103 word word word word word word word word word word word ",
+"line 104 word word word word word word word word word word word word ",
+"line 105 word word word word word word word word word word word word word ",
+"line 106 word word word word word word word word word word word word word word ",
+"line 107 word word word word word word word word word word word word word word word ",
+"line 108 word word word word word word word word word word word word word word word word ",
+"line 109 word word word word word word word word word word word word word word word word word ",
+"line 110 word word word word word word word word word word word word word word word word word word ",
+"line 111 word word word word word word word word word word word word word word word word word word word ",
+"line 112 word word word word word word word word word word word word word word word word word word word word ",
+"line 113 word word word word word word word word word word word word word word word word word word word word word ",
+"line 114 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 115 ",
+"line 116 word ",
+"line 117 word word ",
+"line 118 word word word ",
+"line 119 word word word word ",
+"line 120 word word word word word "
+],
+"cursor": [
+1,
+11
+]
+}
+},
+{
+"text": "line 1 word \nline 2 word word \nline 3 word word word \nline 4 word word word word \nline 5 word word word word word \nline 6 word word word word word word \nline 7 word word word word word word word \nline 8 word word word word word word word word \nline 9 word word word word word word word word word \nline 10 word word word word word word word word word word \nline 11 word word word word word word word word word word word \nline 12 word word word word word word word word word word word word \nline 13 word word word word word word word word word word word word word \nline 14 word word word word word word word word word word word word word word \nline 15 word word word word word word word word word word word word word word word \nline 16 word word word word word word word word word word word word word word word word \nline 17 word word word word word word word word word word word word word word word word word \nline 18 word word word word word word word word word word word word word word word word word word \nline 19 word word word word word word word word word word word word word word word word word word word \nline 20 word word word word word word word word word word word word word word word word word word word word \nline 21 word word word word word word word word word word word word word word word word word word word word word \nline 22 word word word word word word word word word word word word word word word word word word word word word word \nline 23 \nline 24 word \nline 25 word word \nline 26 word word word \nline 27 word word word word \nline 28 word word word word word \nline 29 word word word word word word \nline 30 word word word word word word word \nline 31 word word word word word word word word \nline 32 word word word word word word word word word \nline 33 word word word word word word word word word word \nline 34 word word word word word word word word word word word \nline 35 word word word word word word word word word word word word \nline 36 word word word word word word word word word word word word word \nline 37 word word word word word word word word word word word word word word \nline 38 word word word word word word word word word word word word word word word \nline 39 word word word word word word word word word word word word word word word word \nline 40 word word word word word word word word word word word word word word word word word \nline 41 word word word word word word word word word word word word word word word word word word \nline 42 word word word word word word word word word word word word word word word word word word word \nline 43 word word word word word word word word word word word word word word word word word word word word \nline 44 word word word word word word word word word word word word word word word word word word word word word \nline 45 word word word word word word word word word word word word word word word word word word word word word word \nline 46 \nline 47 word \nline 48 word word \nline 49 word word word \nline 50 word word word word \nline 51 word word word word word \nline 52 word word word word word word \nline 53 word word word word word word word \nline 54 word word word word word word word word \nline 55 word word word word word word word word word \nline 56 word word word word word word word word word word \nline 57 word word word word word word word word word word word \nline 58 word word word word word word word word word word word word \nline 59 word word word word word word word word word word word word word \nline 60 word word word word word word word word word word word word word word \nline 61 word word word word word word word word word word word word word word word \nline 62 word word word word word word word word word word word word word word word word \nline 63 word word word word word word word word word word word word word word word word word \nline 64 word word word word word word word word word word word word word word word word word word \nline 65 word word word word word word word word word word word word word word word word word word word \nline 66 word word word word word word word word word word word word word word word word word word word word \nline 67 word word word word word word word word word word word word word word word word word word word word word \nline 68 word word word word word word word word word word word word word word word word word word word word word word \nline 69 \nline 70 word \nline 71 word word \nline 72 word word word \nline 73 word word word word \nline 74 word word word word word \nline 75 word word word word word word \nline 76 word word word word word word word \nline 77 word word word word word word word word \nline 78 word word word word word word word word word \nline 79 word word word word word word word word word word \nline 80 word word word word word word word word word word word \nline 81 word word word word word word word word word word word word \nline 82 word word word word word word word word word word word word word \nline 83 word word word word word word word word word word word word word word \nline 84 word word word word word word word word word word word word word word word \nline 85 word word word word word word word word word word word word word word word word \nline 86 word word word word word word word word word word word word word word word word word \nline 87 word word word word word word word word word word word word word word word word word word \nline 88 word word word word word word word word word word word word word word word word word word word \nline 89 word word word word word word word word word word word word word word word word word word word word \nline 90 word word word word word word word word word word word word word word word word word word word word word \nline 91 word word word word word word word word word word word word word word word word word word word word word word \nline 92 \nline 93 word \nline 94 word word \nline 95 word word word \nline 96 word word word word \nline 97 word word word word word \nline 98 word word word word word word \nline 99 word word word word word word word \nline 100 word word word word word word word word \nline 101 word word word word word word word word word \nline 102 word word word word word word word word word word \nline 103 word word word word word word word word word word word \nline 104 word word word word word word word word word word word word \nline 105 word word word word word word word word word word word word word \nline 106 word word word word word word word word word word word word word word \nline 107 word word word word word word word word word word word word word word word \nline 108 word word word word word word word word word word word word word word word word \nline 109 word word word word word word word word word word word word word word word word word \nline 110 word word word word word word word word word word word word word word word word word word \nline 111 word word word word word word word word word word word word word word word word word word word \nline 112 word word word word word word word word word word word word word word word word word word word word \nline 113 word word word word word word word word word word word word word word word word word word word word word \nline 114 word word word word word word word word word word word word word word word word word word word word word word \nline 115 \nline 116 word \nline 117 word word \nline 118 word word word \nline 119 word word word word \nline 120 word word word word word \n",
+"keys": [
+"4",
+"G",
+"$",
+"v",
+"<PageUp>",
+"d"
+],
+"nvim": {
+"lines": [
+"line 1 word ",
+"line 2 word word ",
+"line 3 word word word ",
+"line 4 word word word word",
+"line 5 word word word word word ",
+"line 6 word word word word word word ",
+"line 7 word word word word word word word ",
+"line 8 word word word word word word word word ",
+"line 9 word word word word word word word word word ",
+"line 10 word word word word word word word word word word ",
+"line 11 word word word word word word word word word word word ",
+"line 12 word word word word word word word word word word word word ",
+"line 13 word word word word word word word word word word word word word ",
+"line 14 word word word word word word word word word word word word word word ",
+"line 15 word word word word word word word word word word word word word word word ",
+"line 16 word word word word word word word word word word word word word word word word ",
+"line 17 word word word word word word word word word word word word word word word word word ",
+"line 18 word word word word word word word word word word word word word word word word word word ",
+"line 19 word word word word word word word word word word word word word word word word word word word ",
+"line 20 word word word word word word word word word word word word word word word word word word word word ",
+"line 21 word word word word word word word word word word word word word word word word word word word word word ",
+"line 22 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 23 ",
+"line 24 word ",
+"line 25 word word ",
+"line 26 word word word ",
+"line 27 word word word word ",
+"line 28 word word word word word ",
+"line 29 word word word word word word ",
+"line 30 word word word word word word word ",
+"line 31 word word word word word word word word ",
+"line 32 word word word word word word word word word ",
+"line 33 word word word word word word word word word word ",
+"line 34 word word word word word word word word word word word ",
+"line 35 word word word word word word word word word word word word ",
+"line 36 word word word word word word word word word word word word word ",
+"line 37 word word word word word word word word word word word word word word ",
+"line 38 word word word word word word word word word word word word word word word ",
+"line 39 word word word word word word word word word word word word word word word word ",
+"line 40 word word word word word word word word word word word word word word word word word ",
+"line 41 word word word word word word word word word word word word word word word word word word ",
+"line 42 word word word word word word word word word word word word word word word word word word word ",
+"line 43 word word word word word word word word word word word word word word word word word word word word ",
+"line 44 word word word word word word word word word word word word word word word word word word word word word ",
+"line 45 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 46 ",
+"line 47 word ",
+"line 48 word word ",
+"line 49 word word word ",
+"line 50 word word word word ",
+"line 51 word word word word word ",
+"line 52 word word word word word word ",
+"line 53 word word word word word word word ",
+"line 54 word word word word word word word word ",
+"line 55 word word word word word word word word word ",
+"line 56 word word word word word word word word word word ",
+"line 57 word word word word word word word word word word word ",
+"line 58 word word word word word word word word word word word word ",
+"line 59 word word word word word word word word word word word word word ",
+"line 60 word word word word word word word word word word word word word word ",
+"line 61 word word word word word word word word word word word word word word word ",
+"line 62 word word word word word word word word word word word word word word word word ",
+"line 63 word word word word word word word word word word word word word word word word word ",
+"line 64 word word word word word word word word word word word word word word word word word word ",
+"line 65 word word word word word word word word word word word word word word word word word word word ",
+"line 66 word word word word word word word word word word word word word word word word word word word word ",
+"line 67 word word word word word word word word word word word word word word word word word word word word word ",
+"line 68 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 69 ",
+"line 70 word ",
+"line 71 word word ",
+"line 72 word word word ",
+"line 73 word word word word ",
+"line 74 word word word word word ",
+"line 75 word word word word word word ",
+"line 76 word word word word word word word ",
+"line 77 word word word word word word word word ",
+"line 78 word word word word word word word word word ",
+"line 79 word word word word word word word word word word ",
+"line 80 word word word word word word word word word word word ",
+"line 81 word word word word word word word word word word word word ",
+"line 82 word word word word word word word word word word word word word ",
+"line 83 word word word word word word word word word word word word word word ",
+"line 84 word word word word word word word word word word word word word word word ",
+"line 85 word word word word word word word word word word word word word word word word ",
+"line 86 word word word word word word word word word word word word word word word word word ",
+"line 87 word word word word word word word word word word word word word word word word word word ",
+"line 88 word word word word word word word word word word word word word word word word word word word ",
+"line 89 word word word word word word word word word word word word word word word word word word word word ",
+"line 90 word word word word word word word word word word word word word word word word word word word word word ",
+"line 91 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 92 ",
+"line 93 word ",
+"line 94 word word ",
+"line 95 word word word ",
+"line 96 word word word word ",
+"line 97 word word word word word ",
+"line 98 word word word word word word ",
+"line 99 word word word word word word word ",
+"line 100 word word word word word word word word ",
+"line 101 word word word word word word word word word ",
+"line 102 word word word word word word word word word word ",
+"line 103 word word word word word word word word word word word ",
+"line 104 word word word word word word word word word word word word ",
+"line 105 word word word word word word word word word word word word word ",
+"line 106 word word word word word word word word word word word word word word ",
+"line 107 word word word word word word word word word word word word word word word ",
+"line 108 word word word word word word word word word word word word word word word word ",
+"line 109 word word word word word word word word word word word word word word word word word ",
+"line 110 word word word word word word word word word word word word word word word word word word ",
+"line 111 word word word word word word word word word word word word word word word word word word word ",
+"line 112 word word word word word word word word word word word word word word word word word word word word ",
+"line 113 word word word word word word word word word word word word word word word word word word word word word ",
+"line 114 word word word word word word word word word word word word word word word word word word word word word word ",
+"line 115 ",
+"line 116 word ",
+"line 117 word word ",
+"line 118 word word word ",
+"line 119 word word word word ",
+"line 120 word word word word word "
+],
+"cursor": [
+4,
+25
+]
+}
+},
+{
+"text": "\tab 日本\n\nx\ny\n",
+"keys": [
+"A",
+"<C-o>",
+"<Home>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"x\tab 日本",
+"",
+"x",
+"y"
+]
+}
+},
+{
+"text": "\tab 日本\n\nx\ny\n",
+"keys": [
+"<C-v>",
+"j",
+"c",
+"<End>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"       ab 日本x",
+"       a",
+"x",
+"y"
+],
+"cursor": [
+1,
+16
+]
+}
+},
+{
+"text": "\tab 日本\n\nx\ny\n",
+"keys": [
+"i",
+"<Home>",
+"<End>",
+"<Down>",
+"<Esc>",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\tab 日本",
+"",
+"x",
+"y"
+]
+}
+},
+{
+"text": "\tab 日本\n\nx\ny\n",
+"keys": [
+"i",
+"<Home>",
+"<Down>",
+"<End>",
+"<Up>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\tab 日本x",
+"",
+"x",
+"y"
+],
+"cursor": [
+1,
+10
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"j",
+"v",
+"Z",
+"Z",
+"d"
+],
+"nvim": {
+"lines": [
+"abc",
+"ef",
+"ghi"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"j",
+"d",
+"Z",
+"Z",
+"x"
+],
+"nvim": {
+"lines": [
+"abc",
+"def",
+"ghi"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"j",
+"Z",
+"x",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"abc",
+"ef",
+"ghi"
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"<C-w>",
+"s",
+"j",
+"Z",
+"Z",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"bc",
+"def",
+"ghi"
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+":",
+"s",
+"/",
+"a",
+"/",
+"b",
+"/",
+"<CR>",
+"x",
+"<C-w>",
+"s",
+"j",
+"Z",
+"Z",
+"g",
+"g",
+"@",
+":",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"c",
+"def",
+"ghi"
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"/",
+"\\",
+"(",
+"f",
+"o",
+"o",
+"\\",
+")",
+"\\",
+"+",
+"<CR>",
+"g",
+"g",
+"n",
+"c",
+"2",
+"g",
+"n",
+"X",
+"<Esc>",
+"."
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"\tfoo(bar) baz",
+"",
+"    x X 日本語 foo",
+"X  foo",
+"  éé foo.",
+"last foo"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"/",
+"\\",
+"c",
+"F",
+"O",
+"O",
+"<CR>",
+"6",
+"G",
+"v",
+"g",
+"g",
+"g",
+"n",
+"d"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"foo bar foo",
+"\t",
+"last foo"
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"/",
+"f",
+"o",
+"o",
+"\\",
+"n",
+"<CR>",
+"5",
+"G",
+"3",
+"l",
+"v",
+"G",
+"g",
+"N",
+"d"
+],
+"nvim": {
+"cursor": [
+5,
+7
+],
+"lines": [
+"foo bar foo",
+"\tfoo(bar) baz",
+"",
+"    x foo 日本語 foo",
+"foofoo  ",
+"  éé foo.",
+"last foo"
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"/",
+"\\",
+"<",
+"<CR>",
+"g",
+"g",
+"N",
+"g",
+"n",
+"g",
+"n",
+"g",
+"n",
+"d"
+],
+"nvim": {
+"lines": [
+"bar foo",
+"\tfoo(bar) baz",
+"",
+"    x foo 日本語 foo",
+"foofoo  foo",
+"  éé foo.",
+"last foo"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"j",
+"A",
+"h",
+"e",
+"l",
+"l",
+"o",
+"<Esc>",
+"2",
+"G",
+"0",
+"d",
+"w",
+"g",
+"i",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"foo(bar) bazhellox",
+"",
+"    x foo 日本語 foo",
+"foofoo  foo",
+"  éé foo.",
+"last foo"
+],
+"cursor": [
+2,
+17
+]
+}
+},
+{
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo 日本語 foo\nfoofoo  foo\n  éé foo.\nlast foo",
+"keys": [
+"A",
+"h",
+"e",
+"l",
+"l",
+"o",
+"<Esc>",
+"0",
+"d",
+"3",
+"w",
+"g",
+"i",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"x",
+"\tfoo(bar) baz",
+"",
+"    x foo 日本語 foo",
+"foofoo  foo",
+"  éé foo.",
+"last foo"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2",
+"j",
+"w",
+"v",
+"j",
+"y",
+"g",
+"g",
+"g",
+"g",
+"3",
+"[",
+"p",
+"`",
+"[",
+"v",
+"`",
+"]",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"toXXXXX",
+"XXXXXX",
+"XXXXXX",
+"Xp",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4",
+"j",
+"y",
+"y",
+"g",
+"g",
+"G",
+"k",
+"[",
+"P"
+],
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"",
+"            twelve",
+"end"
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"j",
+"v",
+"j",
+"y",
+"g",
+"g",
+"3",
+"j",
+"]",
+"p",
+"u",
+"<C-r>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\t    four",
+"        Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2",
+"j",
+"y",
+"y",
+"g",
+"g",
+"G",
+"k",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"            eight",
+"end"
+],
+"cursor": [
+10,
+12
+]
+}
+},
+{
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"j",
+"v",
+"j",
+"$",
+"y",
+"g",
+"g",
+"G",
+"k",
+"]",
+"p",
+"`",
+"]",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"     four",
+"            eight",
+"   X           twelve",
+"end"
+],
+"cursor": [
+11,
+3
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"j",
+"w",
+"<C-a>",
+"g",
+"g",
+"3",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"ab 1 cd",
+"Xf 23 gh",
+"ij 3 kl"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"j",
+"<C-v>",
+"j",
+"l",
+"d",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"ab 1 cd",
+"X22 gh",
+" 3 kl"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"j",
+"w",
+"v",
+"j",
+"r",
+"X",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+3
+],
+"lines": [
+"ab 1 cd",
+"ef XXXXX",
+"XXXX kl"
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"l",
+"<C-v>",
+"j",
+"c",
+"q",
+"<Esc>",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"aq 1 cd",
+"Xq 22 gh",
+"ij 3 kl"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+":",
+"2",
+",",
+"3",
+"s",
+"/",
+" ",
+"/",
+"_",
+"/",
+"<CR>",
+"g",
+"g",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"ab 1 cd",
+"Xf_22 gh",
+"ij_3 kl"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"G",
+"x",
+":",
+"%",
+"s",
+"/",
+" ",
+"/",
+"_",
+"/",
+"c",
+"<CR>",
+"y",
+"n",
+"n",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"Xb_1 cd",
+"ef 22 gh",
+"j 3 kl"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+":",
+"%",
+"s",
+"/",
+" ",
+"[",
+"0",
+"-",
+"9",
+"]",
+"*",
+"/",
+"_",
+"\\",
+"r",
+"/",
+"<CR>",
+"g",
+"g",
+"`",
+".",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Xb_",
+" cd",
+"ef_",
+" gh",
+"ij_",
+" kl"
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"j",
+"l",
+"l",
+"x",
+"k",
+"v",
+"j",
+"d",
+"2",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"lines": [
+"ab2 Xh",
+"ij 3 kl"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "ab 1 cd\nef 22 gh\nij 3 kl\n",
+"keys": [
+"j",
+"l",
+"l",
+"x",
+"k",
+"v",
+"j",
+"P",
+"2",
+"g",
+";",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+4
+],
+"lines": [
+"ab 2Xgh",
+"ij 3 kl"
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"q",
+"a",
+"<End>",
+"q",
+"\"",
+"a",
+"p",
+"0",
+"x"
+],
+"nvim": {
+"lines": [
+"@7"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"q",
+"a",
+"<Home>",
+"q",
+"\"",
+"a",
+"p",
+"0",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"kh"
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"q",
+"a",
+"<PageUp>",
+"q",
+"\"",
+"a",
+"p",
+"0",
+"x"
+],
+"nvim": {
+"lines": [
+"kP"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"q",
+"a",
+"<PageDown>",
+"q",
+"\"",
+"a",
+"p",
+"0",
+"x"
+],
+"nvim": {
+"lines": [
+"kN"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "a\nb\n",
+"keys": [
+"A",
+"<C-o>",
+"<Home>",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"xa",
+"b"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "q\nab",
+"keys": [
+"x",
+"i",
+"a",
+"b",
+"c",
+"<CR>",
+"x",
+"<Esc>",
+"2",
+"g",
+";"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"abc",
+"x",
+"ab"
+]
+}
+},
+{
+"text": "abc\nhello world\n  another line",
+"keys": [
+"j",
+"x",
+"G",
+"w",
+"4",
+"J",
+"g",
+";"
+],
+"nvim": {
+"cursor": [
+3,
+13
+],
+"lines": [
+"abc",
+"ello world",
+"  another line"
+]
+}
 }
 ]
