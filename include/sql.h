@@ -19,7 +19,10 @@ struct Buf;
    to the query line it names (SSMS's double-click on the error).  K in
    Normal mode describes the object the cursor is on, or the selection, in
    the results (SSMS's Alt+F1: sp_help; on PostgreSQL its sets from the
-   catalog).  Only in a .sql buffer or its results: 1 taken, 0 not. */
+   catalog).  F8 anywhere opens the object explorer docked left, goes to
+   it, or in it closes it; there l, h, Enter and R open, close and read
+   its nodes again (SSMS's Object Explorer).  Otherwise only in a .sql
+   buffer or its results: 1 taken, 0 not. */
 int  sql_key(struct Editor *e, int key);
 /* gd (and CTRL-]) in a .sql buffer: the procedure, function or view the
    cursor is on, its definition from the server opened in a .sql buffer of
@@ -118,10 +121,10 @@ int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void 
 int  sql_declare(struct Editor *e, const char *arg);
 /* The SQL dialect of the .sql buffer holding t, by its connection's kind
    (:Connect's for that buffer, else its folder's dir line): 'p' for a pg
-   line, 'd' for a db2 line, else 0, T-SQL, which a text no SQL buffer
-   holds or one with no connection gets too.  The formatter and linter
-   (sqlfmt.h) read it.  A db2 line gives only the dialect: Db2 for i runs
-   no queries yet.  No allocation. */
+   line, 'd' for a db2 line, 'o' for an oracle line, else 0, T-SQL, which
+   a text no SQL buffer holds or one with no connection gets too.  The
+   formatter and linter (sqlfmt.h) read it.  A db2 line gives only the
+   dialect: Db2 for i runs no queries yet.  No allocation. */
 struct Text;
 int  sql_dialect(const struct Text *t);
 #endif

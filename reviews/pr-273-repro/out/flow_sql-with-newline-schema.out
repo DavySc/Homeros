@@ -1,0 +1,33 @@
+tests/flow_sql.txt:71: FAIL see ▸ Views (
+screen:
+▾ pg  127.0.0.1          PostgreSQL 17.1│1   select one from hkfv                                   
+  ▾ Databases (2)                       │~                                                          
+    ▸ a/b                               │~                                                          
+    ▾ postgres                          │~                                                          
+      ▸ S x                             │~                                                          
+      ▸ h'x                             │~                                                          
+      ▸ n                               │~                                                          
+l                                       │~                                                          
+      ▸ public                          │~                                                          
+      ▾ zlast                           │~                                                          
+        ▸ Tables (1)                    │~                                                          
+          Views (0)                     │~                                                          
+          Procedures (0)                │~                                                          
+          Functions (0)                 │ q.sql ●  pg/postgres ✓                               1:20 
+~                                       │── Messages ────────                           
+~                                       │(CREATE VIEW)                                              
+~                                       │                                                           
+~                                       │Completion time: 2 ms                                      
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+~                                       │~                                                          
+ NORMAL  Objects         9:1   64%  <cessfully · 0 rows · 00:00:00.001 · pg / postgres    4:
+/public                                                                                             
+the flow's folder, kept: /var/tmp/flowqxRG5e

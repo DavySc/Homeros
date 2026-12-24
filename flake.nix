@@ -37,7 +37,6 @@
         packages = with pkgs; [
           homeros-make
           clang-tools # clangd and clang-format, which C and C++ files start
-          cbqn # BQN, which F5 in a .bqn file runs (FEATURES.md F5.7)
           zig # whose release picks Zig's parser and zig fmt (F5.8)
           zls # Zig's language server, of the same release as zig
           rust-analyzer # Rust's language server (F5.9), with cargo, rustc and
@@ -45,6 +44,8 @@
           rustc
           clippy
           rustfmt # on every :w of a .rs file
+          odin # which SPC m m/r/t in a .odin file run (F5.10)
+          ols # Odin's language server, and odinfmt
           pkg-config
           openssl
           freetype

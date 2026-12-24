@@ -36,7 +36,8 @@ const EngineModule *engine_module(const Engine *e, uint64_t addr)
 
 static void module_free(EngineModule *m) { free(m->image.table), free(m->path), free(m->rdi_bytes); }
 
-/* Keeps the lists of modules and threads as the target tells of them. A module's debug info is the PDB beside it, under its name. */
+/* Keeps the lists of modules and threads as the target tells of them. A module's debug info is the PDB beside it, under its
+   name, or (Linux) the DWARF in the file itself. */
 static void note(Engine *e, const TargetEvent *ev)
 {
 	if (ev->kind == TARGET_THREAD) ROOM(e, threads, thread_cap, e->thread_count + 1), e->threads[e->thread_count++] = (EngineThread){ev->thread, 0};
@@ -53,17 +54,23 @@ static void note(Engine *e, const TargetEvent *ev)
 	if (!unwind_module(target_read, e->target, ev->addr, &m->image)) return;   /* mapped and gone again while the target ran on */
 	e->module_count += 1;
 	size_t n = strlen(ev->text);
+	if (!(m->path = malloc(n + 1))) abort();
+	memcpy(m->path, ev->text, n + 1);
+	uint64_t size = 0, rdi_size = 0;
+#ifdef _WIN32   /* the PDB beside the module */
 	char *pdb_path = malloc(n + 5);
-	if (!pdb_path || !(m->path = malloc(n + 1))) abort();
-	memcpy(m->path, ev->text, n + 1), memcpy(pdb_path, ev->text, n + 1);
+	if (!pdb_path) abort();
+	memcpy(pdb_path, ev->text, n + 1);
 	char *dot = strrchr(pdb_path, '.');
 	strcpy(dot ? dot : pdb_path + n, ".pdb");
-	uint64_t size = 0, rdi_size = 0;
-	void *pdb = load(pdb_path, &size);
+	void *f = load(pdb_path, &size);
 	free(pdb_path);
-	if (!pdb) return;
-	m->rdi_bytes = rdi_from_pdb(pdb, size, &rdi_size);
-	free(pdb);
+	m->rdi_bytes = f ? rdi_from_pdb(f, size, &rdi_size) : NULL;
+#else           /* the module's own DWARF */
+	void *f = load(m->path, &size);
+	m->rdi_bytes = f ? rdi_from_dwarf(f, size, &rdi_size) : NULL;
+#endif
+	free(f);
 	if (m->rdi_bytes && !rdi_open(&m->rdi, m->rdi_bytes, rdi_size)) free(m->rdi_bytes), m->rdi_bytes = 0, m->rdi = (Rdi){0};
 }
 
@@ -265,7 +272,14 @@ static void line_net(Engine *e, uint64_t rip, bool into)
 /* Step out (d_trap_net_from_thread__step_out_scope): out of the innermost scope the thread is in, which is a block
    or an inlined call before it is the function: a trap where a jump leaves the scope, behind each of its ranges, and
    where the function returns to. */
-static void out_net(Engine *e, TargetRegs regs)
+bool engine_unwind(const Engine *e, TargetRegs *regs)
+{
+	const EngineModule *m = engine_module(e, regs->rip);
+	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs);
+}
+
+/* false when there is no frame above to return to: the step does not run */
+static bool out_net(Engine *e, TargetRegs regs)
 {
 	const EngineModule *m = engine_module(e, regs.rip);
 	uint64_t base = m ? m->image.base : 0;
@@ -288,7 +302,9 @@ static void out_net(Engine *e, TargetRegs regs)
 		if (!in_ranges(e, count, hi)) net_add(e, base + hi, END | IGNORE_SP);
 	}
 	uint64_t in = regs.rip;
-	if (unwind_step(target_read, e->target, m ? &m->image : 0, &regs)) net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
+	if (!engine_unwind(e, &regs) || !engine_module(e, regs.rip)) return false;   /* a trap only in code */
+	net_add(e, regs.rip, END | IGNORE_SP | RETURNS), e->called = in;
+	return true;
 }
 
 static void returned(Engine *e, uint64_t from, const TargetRegs *regs)
@@ -308,7 +324,7 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		if (!target_regs(e->target, thread, &regs)) return ev;   /* no such thread: nothing runs */
 		if (how == ENGINE_STEP_OVER_INST) inst_net(e, regs.rip);
 		else if (how == ENGINE_STEP_INTO_LINE || how == ENGINE_STEP_OVER_LINE) line_net(e, regs.rip, how == ENGINE_STEP_INTO_LINE);
-		else if (how == ENGINE_STEP_OUT) out_net(e, regs);
+		else if (how == ENGINE_STEP_OUT && !out_net(e, regs)) return (TargetEvent){.kind = TARGET_STEP, .thread = thread, .addr = regs.rip};
 		if (!e->net_count) return step_one(e, thread);
 		for (uint32_t i = 0; i < e->net_count; i += 1) if (e->net[i].addr == regs.rip) start = regs.rip;
 	}
@@ -348,9 +364,10 @@ static TargetEvent run(Engine *e, int how, uint32_t thread, const uint64_t *brea
 		/* over a breakpoint passed, too, unless the step ends on it; and off the trap behind a call */
 		bool over = !reached || flags & STEP_AFTER || ((passed || flags & RETURNS) && !(flags & END));
 		if (over && (ev = step_one(e, ev.thread)).kind != TARGET_STEP) return ev;
-		/* a breakpoint passed in a loop can keep the target from ever waiting long enough to ask (run_on): asked here too,
-		   with the thread off it, so a halt or a quit is taken (DebugLook.tla, "starve") */
-		if (passed && over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};
+		/* a breakpoint passed, or another thread in a step's net, in a loop can keep the target from ever waiting long enough
+		   to ask (run_on): asked here too, with the thread off the trap, so a halt or a quit is taken (DebugLook.tla, "starve";
+		   PR 243's second review) */
+		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};
 		if (!reached) continue;
 		if (flags & CALL) e->called = ev.addr;
 		if (flags & LEAVES && target_regs(e->target, thread, &regs)) returned(e, on, &regs);

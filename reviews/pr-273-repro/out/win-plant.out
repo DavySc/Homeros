@@ -1,0 +1,1 @@
+caught        win: F8 sends nothing: tests/test_win.c:178: CHECK(input(k, 5) == 4 && k[0] == KEY_F8 && k[1] == KEY_F9 && k[2] == KEY_F10 && k[3] == KEY_F11) failed

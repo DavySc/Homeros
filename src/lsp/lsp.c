@@ -66,6 +66,10 @@ static const char *const no_roots[] = { NULL };
 /* nvim-lspconfig's zls */
 static const char *const zls_argv[] = { "zls", NULL };
 static const char *const zls_roots[] = { "zls.json", "build.zig", ".git", NULL };
+/* nvim-lspconfig's ols: its last marker, *.odin, is the file's own
+   folder, which file_root gives when neither is found */
+static const char *const ols_argv[] = { "ols", NULL };
+static const char *const ols_roots[] = { "ols.json", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -76,6 +80,7 @@ static const LspServer table[] = {
 	{ "verilog", "verilog", slang_argv, slang_roots, 0 },
 	{ "sql", "sql", bombus_argv, no_roots, 0 },
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
+	{ "odin", "odin", ols_argv, ols_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -122,6 +127,8 @@ struct LspDoc {
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
 	long floor;             /* the oldest version the log can map from */
+	long seen;              /* a Lean file: when last in a window (lsp_goals' count) */
+	int parked;             /* a Lean file closed to its server, not shown (lsp_goals) */
 	LspDoc *link;
 };
 
@@ -254,7 +261,7 @@ static void clear(Set *v);
    23.6 s, 22.0-24.8, against 23.7 s, 22.4-24.9). */
 static void tokens(LspDoc *d)
 {
-	if (!d->s->ntypes || !d->s->ready) return;
+	if (!d->s->ntypes || !d->s->ready || d->parked) return;
 	cancel(d, &d->tokid);
 	d->tokid = d->s->next++;
 	d->tokver = d->ver;
@@ -369,6 +376,13 @@ static void forget(LspDoc *d)
 	gpoke(d);
 }
 
+static void close_doc(LspDoc *d)
+{
+	begin("textDocument/didClose");
+	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
+	end(d->s);
+}
+
 /* Opens d again as a new version, showing nothing, so what the server
    said about the old one, still on its way, is ignored. */
 static void reopen(LspDoc *d)
@@ -377,6 +391,7 @@ static void reopen(LspDoc *d)
 	d->ver++;
 	d->floor = d->ver;
 	d->nlog = 0;
+	d->chg.n = 0;   /* its didOpen sends the whole text */
 	open_doc(d);
 }
 
@@ -409,9 +424,13 @@ static void shift_set(Set *v, size_t pos, size_t ndel, size_t nins)
 
 /* --- the public calls ------------------------------------------------------- */
 
+const char *lsp_failed;
+static Str fail;
+
 LspDoc *lsp_open(const char *path, const Text *t)
 {
 	const char *ft = syntax_filetype(path, t);
+	lsp_failed = NULL;
 	const LspServer *def = lsp_servers;
 	while (def->ft && (!ft || strcmp(def->ft, ft))) def++;
 	if (!def->ft) return NULL;
@@ -436,7 +455,16 @@ LspDoc *lsp_open(const char *path, const Text *t)
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root; s->nix = nix;
 		start(s);
-		if (s->proc < 0 && !builtin(s)) { free(root); free(s); free(d); free(u); return NULL; }
+		if (s->proc < 0 && !builtin(s)) {
+			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
+			   wraps its 148 bytes under a hit-enter prompt, our one message
+			   line would cut the reason off at 80 columns (review of PR 264);
+			   this one fits there with every server in the table */
+			fail.n = 0;
+			str_addf(&fail, "Spawning `%s` failed: not installed, not on PATH, or not executable", def->argv[0]);
+			lsp_failed = fail.s;
+			free(root); free(s); free(d); free(u); return NULL;
+		}
 		s->link = srvs; srvs = s;
 	} else free(root);
 	d->s = s; d->uri = u; d->t = t;
@@ -459,9 +487,7 @@ void lsp_close(LspDoc *d)
 	if (!d) return;
 	Srv *s = d->s;
 	if (builtin(s)) loop_timer(lint, d, -1);
-	begin("textDocument/didClose");
-	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
-	end(s);
+	if (!d->parked) close_doc(d);
 	LspDoc **p = &s->docs;
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
@@ -531,7 +557,7 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 
 void lsp_flush(LspDoc *d)
 {
-	if (!d || !d->chg.n) return;
+	if (!d || !d->chg.n || d->parked) return;   /* reopen() sends it all */
 	d->ver++;
 	/* Bombus's extension checks 400 ms after the last change (a check
 	   of a 585 KB script takes 34 ms: too long for every key) */
@@ -553,6 +579,7 @@ void lsp_saved(LspDoc *d)
 {
 	if (!d) return;
 	lsp_flush(d);
+	if (d->parked) return;
 	if (builtin(d->s)) { loop_timer(lint, d, -1); lint(d); return; }   /* the extension's onDidSave */
 	begin("textDocument/didSave");
 	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
@@ -566,12 +593,11 @@ void lsp_restart(LspDoc *d)
 	lsp_flush(d);
 	if (s->proc < 0) {
 		start(s);
-		for (LspDoc *e = s->docs; e; e = e->link) reopen(e);
+		for (LspDoc *e = s->docs; e; e = e->link) if (!e->parked) reopen(e);
 		return;
 	}
-	begin("textDocument/didClose");
-	str_addf(&o, "{\"textDocument\":{\"uri\":\"%s\"}}", d->uri);
-	end(s);
+	if (d->parked) return;   /* opened again when shown */
+	close_doc(d);
 	reopen(d);
 }
 
@@ -1916,8 +1942,42 @@ static void on_term(void *ctx, const char *m, size_t n)
 	commit();
 }
 
+/* Davy, 2026-12-19 (a card): a Lean file's worker holds its imports
+   whether the file is shown or not (1.47 GB for `import Lean`, measured),
+   so only the WORKERS Lean files shown last keep one; another is closed to
+   its server, which ends its worker, and opened again once a window shows
+   it (measured: `import Lean` is checked again in 0.54 s, a 7,219-line
+   proof file in 17.4 s; DESIGN.md's "New approaches").  VS Code keeps a
+   worker for every open tab (hypothesis). */
+enum { WORKERS = 5 };   /* Davy, 2026-12-19: "Up the cap to 5" */
+static void seen(LspDoc *d, long now)
+{
+	if (!d) return;
+	d->seen = now;
+	if (d->parked) d->parked = 0, reopen(d);
+}
+
+static void park(Editor *e)
+{
+	static long now;
+	now++;
+	for (Tab *t = e->tabs; t; t = t->next)
+		for (Win *w = t == e->tab ? e->wins : t->wins; w; w = w->next) seen(w->buf->lsp, now);
+	for (;;) {
+		int n = 0;
+		LspDoc *old = NULL;
+		for (Srv *s = srvs; s; s = s->link)
+			for (LspDoc *d = s->docs; d; d = d->link)
+				if (s->def->lean && !d->parked && (n++, !old || d->seen < old->seen)) old = d;
+		if (n <= WORKERS || old->seen == now) return;   /* every one left is shown */
+		close_doc(old);
+		old->parked = 1;
+	}
+}
+
 void lsp_goals(Editor *e)
 {
+	park(e);
 	G.e = e;
 	LspDoc *d = e->buf->lsp;
 	if (!d || !d->s->def->lean) return;

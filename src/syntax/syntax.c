@@ -19,7 +19,6 @@
 #include "lmatch.h"
 #include "org.h"
 #include "tsql.h"
-#include "bqn.h"
 #include "lean.h"
 
 /* Neovim's standard capture names (:h treesitter-highlight-groups), in
@@ -140,6 +139,7 @@ const TSLanguage *tree_sitter_systemverilog(void);
 const TSLanguage *tree_sitter_cpp(void);
 const TSLanguage *tree_sitter_c_sharp(void);
 const TSLanguage *tree_sitter_racket(void);
+const TSLanguage *tree_sitter_odin(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -156,6 +156,7 @@ static const struct Lang {
 	{ "cpp", tree_sitter_cpp },
 	{ "c_sharp", tree_sitter_c_sharp },
 	{ "racket", tree_sitter_racket },
+	{ "odin", tree_sitter_odin },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
@@ -169,7 +170,7 @@ enum { NLANGS = sizeof langs / sizeof *langs };
    colours it: a langs[] index, T-SQL's, JSON's, Soufflé's or Lean's lexer
    (tsql.c, in tsql_new's order), Org's (package 16, org.h), or nothing yet
    (Davy's other languages, FEATURES.md) */
-enum { BY_NONE = -1, BY_SQL = -2, BY_JSON = -3, BY_DL = -4, BY_LEAN = -5, BY_ORG = -6, BY_V = -7, BY_ZIG = -8, BY_BQN = -9 };
+enum { BY_NONE = -1, BY_SQL = -2, BY_JSON = -3, BY_DL = -4, BY_LEAN = -5, BY_ORG = -6, BY_V = -7, BY_ZIG = -8 };
 static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".c", "c", 0 }, { ".h", "cpp", 9 }, { ".cpp", "cpp", 9 }, { ".hpp", "cpp", 9 },
 	{ ".cc", "cpp", 9 }, { ".hh", "cpp", 9 }, { ".cxx", "cpp", 9 }, { ".hxx", "cpp", 9 },
@@ -184,7 +185,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG }, { ".rkt", "racket", 11 }, { ".rktl", "racket", 11 }, { ".rktd", "racket", 11 },
-	{ ".bqn", "bqn", BY_BQN },
+	{ ".odin", "odin", 12 },
 };
 
 /* fts[]'s entry for path's base name (after its last / or \, as Neovim),
@@ -577,7 +578,7 @@ Syntax *syntax_open(const char *path, const Text *t)
 		Syntax *s = calloc(1, sizeof *s);
 		if (s && (li == BY_ORG ? !(s->org = orgfx_new(t)) : !(s->sql = tsql_new(t, BY_SQL - li))))
 			free(s), s = NULL;
-		else if (li == BY_LEAN || li == BY_BQN) tsql_lines(s->sql, li == BY_LEAN ? lean_line : bqn_line);
+		else if (li == BY_LEAN) tsql_lines(s->sql, lean_line);
 		return s;
 	}
 	Syntax *s = calloc(1, sizeof *s);

@@ -1,0 +1,4 @@
+rv1 a file of the name on disk not skipped~test TESTS=sql_explore~~src/sql/sql.c~core_buf_path(e, path) || !stat(path, &st); k++) ;~core_buf_path(e, path) || (0 && !stat(path, &st)); k++) ;
+rv2 alone: split above, not beside~test TESTS=sql_explore~~src/sql/sql.c~'p', 1) && core_new(e, 1))~'p', 1) && core_new(e, 0))
+rv3 the database of the first node up, not the nearest~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 ? xup((size_t)i, 'd') : -1;~d = s >= 0 && X[i].kind == 'd' ? (long)i : -1;
+rv4 the server's name only, as a prefix~test TESTS=sql_explore~~src/sql/sql.c~snprintf(nm, sizeof nm, "%s%s%s", xname((size_t)s)~snprintf(nm, sizeof nm, "%s%s%s", xname((size_t)i)

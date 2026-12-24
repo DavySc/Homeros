@@ -16,6 +16,8 @@
 #include "tools.h"
 #include "engine/ask.h"
 #include "engine/session.h"
+#include <Zydis/Zydis.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,7 +29,7 @@
 #include <sys/eventfd.h>
 #endif
 
-enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, STACK, LOCALS, WATCH };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, the stack of a stop, a table's rows */
+enum { BREAKPOINTS = 64, CURSOR = BREAKPOINTS, GOTO, TIP, STACK, LOCALS, WATCH, MEMORY, CODE };   /* an ask's tag: a breakpoint's number, the cursor's line, the move there, K's value, the stack of a stop, a table's rows */
 enum { NONE, BUSY, STOPPED, ENDING };   /* no session; a command is out and its event not in; the program stands still; Shift+F5 sent */
 enum { WATCHES = 32 };
 
@@ -36,6 +38,9 @@ static int state, wakefd = -1, loader, asks;
 static uint32_t thread, how, ahead;   /* the thread that stopped (a halt names none: it stays); the run the asks are for; how many of
                                         its addresses are the cursor's line's, first (Run To Cursor's, for this run only) */
 static int placing;   /* the cursor's line asked for, its answer not in: 1 to run to it, 2 to move there (DebugLook.tla, Cursor) */
+/* K's ask out (DebugLook.tla, Tip); where it was typed, and at which of the stops' frames: its answer shows only there */
+static struct Tip { int out, nr; size_t line, col; uint32_t frames, cur; } tip;
+static uint32_t frames_in;
 /* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
    not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line) */
 static struct { char *path, *cond, *say; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
@@ -62,17 +67,20 @@ static AskFrame frames[ASK_MOST];
 static uint32_t nframes, cur;
 static struct { View open; AskRow rows[ASK_MOST]; uint32_t n; uint64_t all; size_t line; } table[2];
 static char *watches[WATCHES];
-static int nwatch, pane, looking, again;   /* looking: the tables' answers still out; again: a look asked meanwhile */
+/* Memory 1 (Visual Studio's Memory window): the expression whose bytes it shows (NULL: none), and the bytes last answered
+   from address at (ok 0: none, as for an expression with no value), as many as could be read.  Disassembly (Visual
+   Studio's window, dis set): the bytes around the frame's instruction, CODE_BEFORE of them before it */
+enum { MEMORY_BYTES = 256, MEMORY_ROW = 16, CODE_BEFORE = 128 };
+static char *memx;
+typedef struct { uint64_t at; uint8_t b[MEMORY_BYTES]; uint32_t n; int ok; } Bytes;
+static Bytes mem, code;
+static int nwatch, pane, looking, again, dis;   /* looking: the tables' answers still out; again: a look asked meanwhile */
 
 /* Visual Studio's word for each stop (its Output window's), and what is said for an end */
 static const char *const why[] = {[TARGET_RUNNING] = "the thread is gone", [TARGET_TRAP] = "breakpoint", [TARGET_BREAK] = "the program's own breakpoint",
                                   [TARGET_STEP] = "", [TARGET_HALT] = "halted", [TARGET_EXCEPTION] = "exception"};
 
-#ifdef _WIN32
 #define NO_START "debug: the program does not start"
-#else
-#define NO_START "debug: debugging is Windows only for now"   /* target.c has no target elsewhere yet */
-#endif
 
 /* Wakes the editor's loop: called on the engine thread after each event (queue.h); the one call that crosses back */
 static void wake(void *arg)
@@ -154,7 +162,7 @@ static void go(void)
 	forget(&at.path);
 }
 
-static void start_run(uint32_t h) { how = h, state = BUSY, go(); }
+static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(); }   /* what K showed goes (DebugLook.tla, TipNow) */
 
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
@@ -185,12 +193,52 @@ static void look(void)
 {
 	static char m[sizeof(View) + WATCHES * VIEW_TEXT];
 	if (looking) { again = 1; return; }
-	again = 0, looking = 2;
+	again = 0, looking = 2 + (memx != NULL) + dis;
 	for (uint32_t t = 0; t < 2; t += 1) {
 		size_t n = sizeof(View);
 		memcpy(m, &table[t].open, n);
 		for (int i = 0; t && i < nwatch; i += 1) n += (size_t)sprintf(m + n, "%s", watches[i]) + 1;
 		ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = t ? ASK_TEXTS : ASK_LOCALS, .most = ASK_MOST, .tag = LOCALS + t}, m, n);
+	}
+	if (memx) ask((Ask){.kind = ASK_MEMORY, .thread = thread, .frame = cur, .most = MEMORY_BYTES, .tag = MEMORY}, memx, strlen(memx) + 1);
+	if (dis) {   /* the frame's own address, not "rip", which a variable of that name would hide */
+		sprintf(m, "0x%llx", (unsigned long long)frames[cur].addr);
+		ask((Ask){.kind = ASK_MEMORY, .thread = thread, .frame = cur, .most = MEMORY_BYTES, .tag = CODE, .first = -(uint64_t)CODE_BEFORE}, m, strlen(m) + 1);
+	}
+}
+
+/* Disassembly as Visual Studio's: up to 8 instructions before the frame's and 16 from it, each as its address and its
+   text in MASM's syntax (Zydis's), the frame's with the arrow the sign column has for a stop.  Code before an
+   instruction cannot be read backwards for sure: the first of the bytes before it whose instructions run into it
+   exactly starts them; of the last 8 of those, 0.9999 or more were the real ones (measured: 20000 places each in the
+   .text of python3.12, gdb and libc.so.6, against objdump's, for 6 to 12 instructions back); in the Wine editor step's
+   tour.exe all 24 shown were llvm-objdump's (measured, 1 run) */
+static void disassembly(Str *s)
+{
+	ZydisDecoder d;
+	ZydisFormatter f;
+	ZydisDecodedInstruction in;
+	ZydisDecodedOperand op[ZYDIS_MAX_OPERAND_COUNT];
+	char text[256];
+	uint32_t from = CODE_BEFORE, shown = 0, a, n = 0;
+	str_addz(s, "Disassembly\n");
+	if (!code.ok || code.at + CODE_BEFORE != frames[cur].addr || code.n <= CODE_BEFORE) { str_addz(s, "  no code\n"); return; }
+	ZydisDecoderInit(&d, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64);
+	/* Visual Studio's: MASM's numbers (1Ch) and sizes (dword ptr), but a branch by its address (MASM's formatter
+	   writes $+5 whatever its settings say) */
+	ZydisFormatterInit(&f, ZYDIS_FORMATTER_STYLE_INTEL);
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_PREFIX, 0);
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_SUFFIX, (ZyanUPointer)"h");
+	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);
+	for (uint32_t s0 = 0; s0 < CODE_BEFORE && from == CODE_BEFORE; s0 += 1) {
+		for (a = s0, n = 0; a < CODE_BEFORE && ZYAN_SUCCESS(ZydisDecoderDecodeInstruction(&d, NULL, code.b + a, code.n - a, &in)); a += in.length) n += 1;
+		if (a == CODE_BEFORE) from = s0;
+	}
+	n = from < CODE_BEFORE ? n : 0;
+	for (a = from; n > 8 && ZYAN_SUCCESS(ZydisDecoderDecodeInstruction(&d, NULL, code.b + a, code.n - a, &in)); a += in.length) n -= 1;
+	for (; shown < n + 16 && ZYAN_SUCCESS(ZydisDecoderDecodeFull(&d, code.b + a, code.n - a, &in, op)); a += in.length, shown += 1) {
+		ZydisFormatterFormatInstruction(&f, &in, op, in.operand_count_visible, text, sizeof text, code.at + a, NULL);
+		str_addf(s, "%s %016llX  %s\n", a == CODE_BEFORE ? "\xe2\x86\x92" : " ", (unsigned long long)(code.at + a), text);
 	}
 }
 
@@ -246,6 +294,17 @@ static void fill(Editor *e)
 		line += table[t].n;
 		if (table[t].all > table[t].n) str_addf(&s, "  ... %llu more\n", (unsigned long long)(table[t].all - table[t].n)), line += 1;
 	}
+	/* Memory 1 as Visual Studio's: an address, 16 bytes in hex, the same as text; a byte that cannot be read ?? */
+	if (memx) str_addf(&s, "Memory 1  %s\n", memx);
+	if (memx && !mem.ok) str_addz(&s, "  no value\n");
+	for (uint32_t r = 0; memx && mem.ok && r < MEMORY_BYTES; r += MEMORY_ROW) {
+		str_addf(&s, "0x%016llx ", (unsigned long long)(mem.at + r));
+		for (uint32_t i = r; i < r + MEMORY_ROW; i += 1) str_addf(&s, i < mem.n ? " %02x" : " ??", mem.b[i]);
+		str_addz(&s, "  ");
+		for (uint32_t i = r; i < r + MEMORY_ROW; i += 1) str_add(&s, i >= mem.n ? "?" : mem.b[i] >= 32 && mem.b[i] < 127 ? (const char *)&mem.b[i] : ".", 1);
+		str_addz(&s, "\n");
+	}
+	if (dis && nframes) disassembly(&s);
 	if (s.s) core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
 	str_free(&s);
 	core_changed = 1;
@@ -255,6 +314,7 @@ static void fill(Editor *e)
 static void empty(Editor *e)
 {
 	table[0].n = table[1].n = 0, table[0].all = table[1].all = 0;
+	mem.ok = 0;
 	fill(e);
 }
 
@@ -262,6 +322,7 @@ static void empty(Editor *e)
 static void framed(Editor *e, const void *answer, uint32_t n)
 {
 	nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;
+	frames_in += 1, core_float(e, NULL, 0, 0, NULL);
 	memcpy(frames, answer, nframes * sizeof *frames);
 	stood(e, nframes ? frames : NULL);
 	show(e, &pane);
@@ -326,7 +387,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 	/* the loader's breakpoint is the program's own, first (knowledge base 02): Visual Studio runs on past it, and from the start */
 	if (t->kind == TARGET_MODULE || (t->kind == TARGET_BREAK && loader == 1)) {
 		loader -= 1;
-		start_run(ENGINE_RUN);
+		start_run(e, ENGINE_RUN);
 		return;
 	}
 	loader = 0, state = STOPPED;
@@ -336,6 +397,7 @@ static void stopped(Editor *e, const TargetEvent *t)
 		if (run.m.at[i] == t->addr) *(i < ahead ? &cursor : &other) = 1;
 	ahead = 0;
 	if (cursor && !other) said[0] = 0;
+	else if (how == ENGINE_STEP_OUT && t->kind == TARGET_STEP && nframes && t->addr == frames[0].addr) snprintf(said, sizeof said, "no frame above this one to step out to");
 	else snprintf(said, sizeof said, t->kind == TARGET_EXCEPTION ? "%s 0x%llx%s" : "%s", why[t->kind] ? why[t->kind] : "stopped", (unsigned long long)t->code, t->unhandled ? ", which no handler took" : "");
 	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}, "", 0);
 }
@@ -372,15 +434,27 @@ static void woke(void *ctx, int fd)
 		else if (ev->tag == STACK) { if (state == STOPPED) framed(e, ev + 1, ev->answer); }   /* a key may have run it on meanwhile */
 		else if (ev->tag >= LOCALS) {   /* a table's rows, unless it runs (what they show has gone; the engine answers stale only then) */
 			looking -= looking > 0;
-			if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
+			if (state == STOPPED && ev->tag >= MEMORY) {   /* Memory 1's or Disassembly's: the address, then the bytes that could be read */
+				Bytes *to = ev->tag == MEMORY ? &mem : &code;
+				to->ok = ev->answer >= 8, to->n = to->ok ? ev->answer - 8 : 0;
+				memcpy(&to->at, ev + 1, to->ok ? 8 : 0), memcpy(to->b, (const char *)(ev + 1) + 8, to->n);
+				fill(e);
+			} else if (state == STOPPED) tabled(e, (int)(ev->tag - LOCALS), (const char *)(ev + 1), ev->answer);
 			if (!looking && again && state == STOPPED) look();
 		} else if (ev->tag == CURSOR) {   /* the cursor's line's addresses: run to them, or move to the one in the thread's function; only while it still stands still */
 			uint32_t k = ev->answer / 8 < PLACES ? ev->answer / 8 : PLACES, p = (uint32_t)placing;
 			placing = 0;
 			if (state != STOPPED) continue;
 			if (!k) core_msg(e, "debug: no code at this line");
-			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(ENGINE_RUN);
+			else if (p == 1) memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run(e, ENGINE_RUN);
 			else ask((Ask){.kind = ASK_GOTO, .thread = thread, .tag = GOTO}, ev + 1, 8 * k);
+		} else if (ev->tag == TIP) {   /* K's value: shown, unless it runs, or the cursor or the frames moved meanwhile (DebugLook.tla, TipNow) */
+			AskRow r;
+			char t[sizeof r.row.text + sizeof r.value + 4];
+			tip.out = 0;
+			if (state != STOPPED || ev->answer < 8 + sizeof r || e->buf->nr != tip.nr || e->win->line != tip.line || e->win->col != tip.col || frames_in != tip.frames || cur != tip.cur) continue;
+			memcpy(&r, (const char *)(ev + 1) + 8, sizeof r);
+			core_float(e, t, (size_t)snprintf(t, sizeof t, "%s = %s", r.row.text, r.value), 0, NULL);
 		} else if (ev->tag == GOTO) {   /* moved: the frames again, as at a step's stop */
 			if (state != STOPPED) continue;
 			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");
@@ -424,6 +498,36 @@ int debug_start(Editor *e, const char *cmdline)
 }
 
 /* F9: a breakpoint on the cursor's line, or none again (Visual Studio's Toggle Breakpoint); it goes with the next run */
+/* What K shows at a stop, into x: the Visual area, or the C name under the cursor with what it is a member of (at c in
+   a->b[i].c: a->b[i].c; at b: a->b), as Visual Studio's DataTip takes it; its length (0: none; VIEW_TEXT or more: too
+   long, x not written) */
+static size_t under(Editor *e, char *x)
+{
+	size_t len, a, z, c = e->win->col;
+	if (e->ks.visual) {
+		core_visual(e, &a, &z);
+		return z - a < VIEW_TEXT ? (x[text_read(e->buf->text, a, x, z - a)] = 0, z - a) : z - a;
+	}
+	const unsigned char *t = core_line(e, e->win->line, &len);
+#define NAMED(k) (isalnum(t[k]) || t[k] == '_')
+	if (c >= len || !NAMED(c)) return 0;
+	for (z = c; z < len && NAMED(z); z += 1) {}
+	for (a = c; a && NAMED(a - 1); a -= 1) {}
+	for (size_t q;; a = q) {   /* . or -> with the name before it, and that name's [...]s */
+		if (a && t[a - 1] == '.') q = a - 1;
+		else if (a > 1 && t[a - 2] == '-' && t[a - 1] == '>') q = a - 2;
+		else break;
+		while (q && t[q - 1] == ']') {   /* back to its [ (none: q comes to 0) */
+			int d = 0;
+			do d += (t[q - 1] == ']') - (t[q - 1] == '['), q -= 1; while (q && d);
+		}
+		if (!q || !NAMED(q - 1)) break;
+		while (q && NAMED(q - 1)) q -= 1;
+	}
+#undef NAMED
+	return z - a < VIEW_TEXT ? (memcpy(x, t + a, z - a), x[z - a] = 0, z - a) : z - a;
+}
+
 static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
 
 /* The cursor's line's breakpoint; nbp: none */
@@ -449,6 +553,18 @@ int debug_key(Editor *e, int key)
 {
 	static const struct { int key; uint32_t how; } runs[] = {{KEY_F5, ENGINE_RUN}, {KEY_F10, ENGINE_STEP_OVER_LINE}, {KEY_F11, ENGINE_STEP_INTO_LINE}, {KEY_S_F11, ENGINE_STEP_OUT}};
 	if (key == KEY_F9) return toggle(e), 1;
+	/* K at a stop, in a file: the value of what is under the cursor, in a float there (Visual Studio's DataTip), at the frame
+	   looked at; one ask out (a K meanwhile does nothing).  Elsewhere K is the language server's (hover) */
+	static char x[sizeof(View) + VIEW_TEXT];
+	size_t n;
+	if (key == 'K' && state == STOPPED && e->mode == MODE_NORMAL && e->buf->path && (n = under(e, x + sizeof(View)))) {
+		if (n >= VIEW_TEXT) core_msg(e, "debug: the expression is too long");   /* as :Watch says */
+		else if (!tip.out) {
+			tip = (struct Tip){1, e->buf->nr, e->win->line, e->win->col, frames_in, cur};
+			ask((Ask){.kind = ASK_ROWS, .thread = thread, .frame = cur, .roots = ASK_TEXTS, .most = 1, .tag = TIP}, x, sizeof(View) + strlen(x + sizeof(View)) + 1);
+		}
+		return 1;
+	}
 	/* Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement: the cursor's line's code asked for first */
 	if ((key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE) {
 		if (state == STOPPED && e->buf->path && !placing) placing = key == KEY_C_F10 ? 1 : 2, ask_line(e->buf->path, e->win->line, CURSOR);
@@ -459,11 +575,12 @@ int debug_key(Editor *e, int key)
 		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));
 		state = ENDING;
 		core_msg(e, "debug: ended");
+		core_float(e, NULL, 0, 0, NULL);
 		return 1;
 	}
 	for (size_t i = 0; i < sizeof runs / sizeof *runs; i += 1)
 		if (key == runs[i].key && state != NONE) {
-			if (state == STOPPED) start_run(runs[i].how), core_changed = 1;   /* while it runs, the keys wait for a stop (Visual Studio greys them) */
+			if (state == STOPPED) start_run(e, runs[i].how), core_changed = 1;   /* while it runs, the keys wait for a stop (Visual Studio greys them) */
 			return 1;
 		}
 	return 0;
@@ -481,6 +598,19 @@ int debug_watch(Editor *e, const char *expression)
 	return 0;
 }
 
+int debug_memory(Editor *e, const char *expression)
+{
+	if (strlen(expression) >= VIEW_TEXT) return debug_watch(e, expression);   /* which says it is too long, and adds none */
+	free(memx), memx = *expression ? strdup(expression) : NULL, mem.ok = 0;
+	return debug_watch(e, "");   /* the windows shown, looked at again */
+}
+
+int debug_disassembly(Editor *e)
+{
+	dis = !dis;
+	return debug_watch(e, "");
+}
+
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.line == l && same(at.path, b)) return 2;
@@ -491,10 +621,37 @@ int debug_sign(const Buf *b, size_t l)
 /* :Break if {expression}, hits [>= | %] {count}, log {message}: Visual Studio's Breakpoint Settings, Conditions (Conditional
    Expression, Hit Count) and Actions (a message, Continue code execution): the engine looks at them where the thread comes
    to the breakpoint (session.c, pass); with none after the word, that one is gone again */
+static const char *const rules[] = {"", "=", ">=", "%"};   /* :Break hits's, by SessionBreak's rule */
+
+/* :Break alone: the breakpoints as the quickfix list, in the order they were set, each with what :Break gave it and its
+   hits so far (Visual Studio's Breakpoints window) */
+static void list(Editor *e)
+{
+	LspLoc v[BREAKPOINTS];
+	Str t = {0};
+	for (uint32_t k = 0, last = 0; k < (uint32_t)nbp; k += 1) {
+		int m = 0;
+		for (int i = 0; i < nbp; i += 1) if (bp[i].id > last && (bp[m].id <= last || bp[i].id < bp[m].id)) m = i;
+		size_t a = t.n;
+		last = bp[m].id;
+		if (bp[m].cond) str_addf(&t, ", if %s", bp[m].cond);
+		if (bp[m].rule) str_addf(&t, ", hits %s %u", rules[bp[m].rule], bp[m].every);
+		if (bp[m].say) str_addf(&t, ", log %s", bp[m].say);
+		if (bp[m].hits) str_addf(&t, ", hit %u times", bp[m].hits);
+		str_addz(&t, t.n == a ? ", breakpoint" : ""), str_add(&t, "", 1);
+		v[k] = (LspLoc){.path = bp[m].path, .line = bp[m].line, .a = a + 2};
+	}
+	for (int k = 0; k < nbp; k += 1) v[k].text = t.s + v[k].a;
+	if (nbp && t.s) tools_locs(e, v, nbp, 1);
+	else core_msg(e, "debug: no breakpoints");
+	str_free(&t);
+}
+
 int debug_break(Editor *e, const char *args)
 {
-	static const char *const word[] = {"if", "hits", "log"}, *const rules[] = {"", "=", ">=", "%"};
+	static const char *const word[] = {"if", "hits", "log"};
 	size_t w = 0, n = 0;
+	if (!*args) return list(e), 0;
 	while (w < 3 && (n = strlen(word[w]), strncmp(args, word[w], n) || (args[n] && args[n] != ' ' && args[n] != '\t'))) w += 1;
 	const char *x = w < 3 ? args + n + strspn(args + n, " \t") : NULL;
 	uint32_t rule = 0;

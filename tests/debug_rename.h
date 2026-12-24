@@ -13,6 +13,7 @@
 #define target_close t_target_close
 #define engine_open t_engine_open
 #define engine_module t_engine_module
+#define engine_unwind t_engine_unwind
 #define engine_function t_engine_function
 #define engine_entry t_engine_entry
 #define engine_run t_engine_run
