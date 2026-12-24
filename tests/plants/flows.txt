@@ -36,7 +36,7 @@ flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
 flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
 flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~!strcmp(ft, "odin")) return odin(e, key);~!strcmp(ft, "odix")) return odin(e, key);
-flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶int tools_cmake~NULL);¶}¶¶int tools_cmake
+flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶/* Davy's SPC m c~NULL);¶}¶¶/* Davy's SPC m c
 flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : 0~0
 flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
@@ -81,3 +81,4 @@ flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
+flows: SPC m m and m r do nothing in a Lean file~flows FLOWS=tests/flow_lean_lake.txt~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'

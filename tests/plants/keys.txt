@@ -354,7 +354,7 @@ keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~tes
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : k == 6~k == 4 ? "." : k == 6
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
-keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])~d[*d == '+'] != 'Z')
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O"[fmt_kind()]))~d[*d == '+'] != 'Z')
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
