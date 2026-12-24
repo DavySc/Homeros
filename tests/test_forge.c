@@ -250,7 +250,7 @@ static void on_loop(void)
 	setenv("PATH", path, 1);
 	sh("tail -c +3 '%s/tests/fuzz_forge/inbox-github' > read", seed);
 	sh("cd repo && git init -q -b main && git remote add origin https://github.com/acme/ledger.git && echo x > f.txt"
-	   " && git config credential.helper '!f() { cat > /dev/null; k=$(($(cat ../logins) + 1)); echo $k > ../logins; echo username=sam; echo password=made-up-$k; }; f'");
+	   " && git config credential.helper '!f() { cat > /dev/null; [ x$(git config credential.azreposUseLegacyClientId) = xtrue ] || exit 1; k=$(($(cat ../logins) + 1)); echo $k > ../logins; echo username=sam; echo password=made-up-$k; }; f'");
 	snprintf(path, sizeof path, "%s/repo/f.txt", tmp);
 	CHECK(core_open(&e, path) == 0);
 	e.rows = 40; e.cols = 100;
