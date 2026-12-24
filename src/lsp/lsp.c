@@ -2076,7 +2076,7 @@ void lsp_pin(Editor *e, int c)
 		for (View *v = G.v + 1; v < G.v + G.nv; v++) ofree(&v->goals), ofree(&v->term), ofree(&v->body);
 		G.nv = 1;
 		G.ask = G.ask ? -1 : 0;         /* an answer on its way for a pin is no one's */
-	} else if (G.v->d && (p = realloc(G.v, (size_t)(G.nv + 1) * sizeof *p))) {
+	} else if (c == 'x' && G.v->d && (p = realloc(G.v, (size_t)(G.nv + 1) * sizeof *p))) {
 		G.v = p;
 		p[G.nv++] = p[0];               /* its strings go with it */
 		p[0] = (View){ 0 };

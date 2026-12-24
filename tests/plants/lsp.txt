@@ -221,3 +221,4 @@ lsp: goals: a pin not asked again after an edit~test TESTS=lsp~~src/lsp/lsp.c~v 
 lsp: goals: \c leaves the pins~test TESTS=lsp~~src/lsp/lsp.c~		G.nv = 1;¶~		(void)0;¶
 lsp: goals: a new pin leaves the cursor's part paused~test TESTS=lsp~~src/lsp/lsp.c~		G.paused = 0;¶~
 lsp: goals: the answer on its way when \x pins goes to the new part~test TESTS=lsp~~src/lsp/lsp.c~		if (G.ask == 0) G.ask = G.nv - 1;~
+lsp: goals: a key lsp_pin does not know pins~test TESTS=lsp~~src/lsp/lsp.c~	} else if (c == 'x' && G.v->d~	} else if (G.v->d

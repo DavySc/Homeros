@@ -1514,6 +1514,7 @@ static void goals(const char *log)
 	lsp_pin(&e, 'p');
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 11, 4, "" } }, 3);
 	lsp_pin(&e, 'c');
+	lsp_pin(&e, 'q');                         /* not one of its keys: nothing */
 	gcheck(&e, &w, got);
 	lsp_pin(&e, 'p');
 	e.win->line = 12;
