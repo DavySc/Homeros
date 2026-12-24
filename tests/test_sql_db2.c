@@ -2,6 +2,7 @@
    main and the cancel's connections are socket pairs still in the clear;
    the replies are templates with no parameters. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -14,9 +15,22 @@ static int reply(Db2 *d, unsigned rc, unsigned cp, const char *v, size_t n)
 	Str b = {0};
 	size_t k = cp ? 6 + n : 0;
 	int r = net_put(&b, 40 + k, 4) || str_add(&b, (char[30]){0}, 30) || net_put(&b, rc > 0, 2) || net_put(&b, rc, 4) || (cp && (net_put(&b, k, 4) || net_put(&b, cp, 2) || str_add(&b, v, n)))
-		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d);
+		|| str_add(&d->m.in, b.s, b.n) || db2_parse(d, &d->m);
 	str_free(&b);
 	return r;
+}
+
+/* sql run, each statement answered at once: sql's end of each, as an @ in at */
+static const char *cuts(Db2 *d, const char *sql)
+{
+	static char at[16384];
+	CHECK(strlen(sql) < sizeof at && !db2_query(d, strcpy(at, sql)));
+	while (d->state == DB2_BUSY) {
+		size_t k = d->next;
+		if (at[k - 1] == ';') at[k - 1] = '@';
+		CHECK(!reply(d, 0, 0, NULL, 0));
+	}
+	return at;
 }
 
 int main(void)
@@ -37,6 +51,39 @@ int main(void)
 	/* an empty statement does not end the batch: two statements, two replies */
 	CHECK(!db2_query(&d, "DELETE FROM T;;\n-- a note\n;\nDELETE FROM U;") && !reply(&d, 0, 0, NULL, 0));
 	CHECK(d.state == DB2_BUSY && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
+	/* a script cut where a real Db2's parser has its statements end (db2split.sql) */
+	char all[16384], *p;
+	FILE *f0 = fopen("tests/db2split.sql", "r");
+	CHECK(f0);
+	size_t an = fread(all, 1, sizeof all - 1, f0);
+	fclose(f0);
+	all[an] = 0;
+	CHECK(an < sizeof all - 1 && (p = strstr(all, "CREATE")));
+	char *was = strdup(p);
+	CHECK(was);
+	for (char *q = p; (q = strstr(q, "\n@\n")); ) q[1] = ';';
+	CHECK(!strcmp(cuts(&d, p), was));
+	free(was);
+	/* what no Db2 takes as a statement goes out whole all the same, or its
+	   second DELETE would run whatever the IF says; a label Db2 for i takes
+	   and Db2 for Linux does not; no last ; and no END */
+	static const char *const one[] = {
+		"IF 1 = 0 THEN DELETE FROM A; DELETE FROM B; END IF@ SELECT 1 FROM T@", "WHILE A > 0 DO DELETE FROM A; DELETE FROM B; END WHILE@DELETE FROM C",
+		"FOR V AS SELECT A FROM T DO DELETE FROM A; DELETE FROM B; END FOR@", "CASE A WHEN 1 THEN DELETE FROM A; ELSE DELETE FROM B; END CASE@DELETE FROM C@",
+		"L1: LOOP DELETE FROM A; LEAVE L1; END LOOP L1@DELETE FROM C@", "\"L 1\" : /* a */ BEGIN NOT ATOMIC END@DELETE FROM C@",
+		"BEGIN WHILE X <> ARR[I] DO SET I = 1; END WHILE; DELETE FROM A; END@", "BEGIN WHILE X < 1. DO SET I = 1; END WHILE; DELETE FROM A; END@",
+		"BEGIN IF O. CASE = 1 THEN BEGIN DELETE FROM A; END; END IF; DELETE FROM B; END@", "BEGIN SET X = CASE WHEN A = 1 THEN BEGIN ELSE IF END; END@ DELETE FROM B@", "SELECT BEGIN FROM T@ DELETE FROM U@", "VALUES 1@ -- the end; of it\n", "BEGIN IF A = 1 THEN DELETE FROM A; END; DELETE FROM B; ",
+	};
+	for (size_t i = 0; i < sizeof one / sizeof *one; i++) {
+		char t[160];
+		for (p = strcpy(t, one[i]); (p = strchr(p, '@')); ) *p = ';';
+		CHECK(!strcmp(cuts(&d, t), one[i]));
+	}
+	/* no statement starts with an END: a cut that leaves one, or a stray one, runs nothing at all */
+	d.out.n = 0;
+	CHECK(!db2_query(&d, "DELETE FROM A;\nBEGIN END; END IF; DELETE FROM B") && d.state == DB2_READY && !strcmp(d.out.s, NET_ERR "Nothing was run: no BEGIN, IF, CASE or loop is open here for this END (at character 27)" NET_ERR "\n"));
+	/* a SELECT in parentheses is prepared for its rows, not executed */
+	CHECK(!db2_query(&d, "(SELECT 1 FROM T) UNION (SELECT 2 FROM T)") && d.m.step == 4 && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
 	/* a CHAR(5) in CCSID 1208 that is no UTF-8: no byte of it is a mark (net.h) */
 	const char f[64] = {[7] = 1, [16 + 2] = 452 >> 8, 452 & 255, [16 + 7] = 5, [16 + 12] = 1208 >> 8, (char)(1208 & 255)};
 	const char v[25] = {[7] = 1, [9] = 1, [19] = 5, 'a', '\xFF', 'b', '\xFC', 'c'};
@@ -62,7 +109,7 @@ int main(void)
 	size_t rn = fread(rec, 1, sizeof rec, g);
 	fclose(g);
 	d.out.n = 0;
-	CHECK(rn > 2 && !db2_query(&d, "SELECT 1") && !str_add(&d.m.in, rec + 2, rn - 2) && !db2_parse(&d));
+	CHECK(rn > 2 && !db2_query(&d, "SELECT 1") && !str_add(&d.m.in, rec + 2, rn - 2) && !db2_parse(&d, &d.m));
 	const char row[] = NET_ROW "-12.50\tab\t" NET_NULL "\t3.14159\t-98.7\t1\t1.5E0\t2026-12-21\t0102\t\xC3\xA4\n" NET_END;
 	CHECK(d.out.n > sizeof row && !memcmp(d.out.s + d.out.n - (sizeof row - 1), row, sizeof row - 1));
 	db2_close(&d);

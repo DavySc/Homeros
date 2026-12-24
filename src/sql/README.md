@@ -33,7 +33,7 @@ they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
 one tab page at a time, so there they split here. Enter on an error's
 `Msg .., Line n` line, or the line under it, goes to that line of the
 query, counted from the first line of the batch the error came in, as
-SSMS's double-click; on PostgreSQL's `(at character n)` to that character
+SSMS's double-click; on PostgreSQL's, Oracle's and Db2's `(at character n)` to that character
 of the query. A line in a procedure (`Procedure p, Line n`, SSMS's form) is
 the procedure's, so Enter only says so. Lines count in the query as it is
 now. If the query is shown nowhere in this frame, the previous window shows
@@ -161,8 +161,19 @@ dir ~/notes/db local
 A `db2` line is a Db2 for i (port 9471 unless given): its user and a
 `pass=` always, its database the default schema (`-`: the user's own), so
 unqualified names go nowhere else; a server that does not take the schema
-ends the connection. Its batch is cut on `;` outside strings, comments and
-BEGIN … END, a statement each request. Completion reads the columns of
+ends the connection. Its batch is cut on `;` outside strings, comments
+(nested ones too) and BEGIN … END, IF, CASE and the loops, a statement each
+request (Davy, 2026-12-23: "dbeaver and vscode showed quirky behaviour in
+multistatement files and we don't want that"). An IF outside BEGIN … END goes
+out whole, for the server to refuse: cut at its first `;`, its second
+statement would run whatever the test says. **Measured**: the 25 statements
+of `tests/db2split.sql`, which Db2 for Linux 11.5 takes one by one, and
+480,000 random ones of the review of PR 309's generator (blocks in blocks,
+columns and aliases named BEGIN, IF, DO). A net under it: no statement
+starts with END, ELSE, ELSEIF, UNTIL or WHEN, so when a piece does (a block
+cut in two, or a stray END) nothing of the script runs. The statements after an error run too (Davy, 2026-12-23); an error
+ends in its statement's `(at character n)`, where Enter goes. The result
+sets of a CALL are not shown yet. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). K shows the object, its columns, indexes, constraints and
 parameters from QSYS2, by its long or its system name, a name without a
@@ -415,7 +426,9 @@ tests/test_sql_explore.c.
 Each node has an icon (Davy, 2026-12-21: "good informative icons in the
 object explorer"), a Nerd Font glyph as oil's column has, in a colour of
 its kind: the server's product (SQL Server a blue database cylinder, as
-Davy chose; PostgreSQL its elephant), a
+Davy chose; PostgreSQL its elephant, Oracle a red letter O (his pick) and
+Db2 for i a green server, as Davy asked for one each on 2026-12-23: the
+font has no Db2 logo, and its Oracle one is a word too small to read), a
 folder shut or open, the system databases' folder, a database, a
 schema, and a table, view, procedure or function. Drawing them costs
 about 1.4 ms more on 10,000 tables (5.3 to 5.4 ms against 3.9 to 4.1 ms
