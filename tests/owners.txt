@@ -48,3 +48,5 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# a thread: only the debugger's (DESIGN.md, "The one exception", rule 1)
+thread | \b(pthread_create|thrd_create|CreateThread|_beginthread(ex)?)\s*\( | src/debug/engine/*

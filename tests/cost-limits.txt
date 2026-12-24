@@ -1,0 +1,16 @@
+# tools/cost.py: a step of tests/cost.c and the most instructions a key of it
+# may cost, in millions.  Lower one when a change makes its step cheaper;
+# raise one only with the reason in the pull request.
+start 480
+c_type 14.2
+c_line 7.3
+c_page 10.6
+c_find 0.12
+c_undo 9.6
+sql_type 11
+sql_line 8.4
+sql_page 11.5
+sql_find 0.13
+sql_undo 7
+sql_save 26
+txt_open 50.5

@@ -1,0 +1,904 @@
+# Neovim's commands Homeros has not (tools/commands.py), as "tag command", from
+# the index of Neovim's help.  lacks: the result differs from Neovim's, because
+# the command is not built, or because Homeros does it another way on purpose
+# (gd asks the language server).  unseen: it changes nothing in Neovim where the
+# check tries it, so nothing is known of ours.  A pull request that builds one
+# takes it off: python3 tools/commands.py build/san/conform_drv --write
+lacks i_<S-Left> <S-Left>  # cursor one word left
+lacks i_<C-Left> <C-Left>  # cursor one word left
+lacks i_<S-Right> <S-Right>  # cursor one word right
+lacks i_<C-Right> <C-Right>  # cursor one word right
+lacks i_<S-Up> <S-Up>  # same as <PageUp>
+lacks i_<S-Down> <S-Down>  # same as <PageDown>
+lacks i_<Home> <Home>  # cursor to start of line
+lacks i_<C-Home> <C-Home>  # cursor to start of file
+lacks i_<End> <End>  # cursor past end of line
+lacks i_<C-End> <C-End>  # cursor past end of file
+lacks i_<PageUp> <PageUp>  # one screenful backward
+lacks i_<PageDown> <PageDown>  # one screenful forward
+lacks i_<F1> <F1>  # same as <Help>
+lacks i_<Help> <Help>  # stop insert mode and display help window
+lacks i_<Insert> <Insert>  # toggle Insert/Replace mode
+lacks i_<LeftMouse> <LeftMouse>  # cursor at mouse click
+lacks i_<ScrollWheelDown> <ScrollWheelDown>  # move window three lines down
+lacks i_<S-ScrollWheelDown> <S-ScrollWheelDown>  # move window one page down
+lacks i_<ScrollWheelUp> <ScrollWheelUp>  # move window three lines up
+lacks i_<S-ScrollWheelUp> <S-ScrollWheelUp>  # move window one page up
+lacks i_<ScrollWheelLeft> <ScrollWheelLeft>  # move window six columns left
+lacks i_<S-ScrollWheelLeft> <S-ScrollWheelLeft>  # move window one page left
+lacks i_<ScrollWheelRight> <ScrollWheelRight>  # move window six columns right
+lacks i_<S-ScrollWheelRight> <S-ScrollWheelRight>  # move window one page right
+lacks <S-NL> <S-NL>  # same as CTRL-F
+lacks <S-CR> <S-CR>  # same as CTRL-F
+lacks CTRL-<Tab> CTRL-<Tab>  # same as `g<Tab>` : go to last accessed tab page
+lacks <S-Minus> <S-->  # same as CTRL-B
+lacks <C-End> <C-End>  # same as "G"
+lacks <C-Home> <C-Home>  # same as "gg"
+lacks <C-Left> <C-Left>  # same as "b"
+lacks <C-LeftMouse> <C-LeftMouse>  # ":ta" to the keyword at the mouse click
+lacks <C-Right> <C-Right>  # same as "w"
+lacks <C-RightMouse> <C-RightMouse>  # same as "CTRL-T"
+lacks <C-Tab> <C-Tab>  # same as "g<Tab>"
+lacks <End> <End>  # same as "$"
+lacks <F1> <F1>  # same as <Help>
+lacks <Help> <Help>  # open a help window
+lacks <Home> <Home>  # same as "0"
+lacks <Insert> <Insert>  # same as "i"
+lacks <LeftMouse> <LeftMouse>  # move cursor to the mouse click position
+lacks <MiddleMouse> <MiddleMouse>  # same as "gP" at the mouse click position
+lacks <PageDown> <PageDown>  # same as CTRL-F
+lacks <PageUp> <PageUp>  # same as CTRL-B
+lacks <RightMouse> <RightMouse>  # start Visual mode, move cursor to the mouse click position
+lacks <S-Down> <S-Down>  # same as CTRL-F
+lacks <S-Left> <S-Left>  # same as "b"
+lacks <S-LeftMouse> <S-LeftMouse>  # same as "*" at the mouse click position
+lacks <S-Right> <S-Right>  # same as "w"
+lacks <S-RightMouse> <S-RightMouse>  # same as "#" at the mouse click position
+lacks <S-Up> <S-Up>  # same as CTRL-B
+lacks <Undo> <Undo>  # same as "u"
+lacks [<MiddleMouse> [<MiddleMouse>  # same as "[p"
+lacks ]<MiddleMouse> ]<MiddleMouse>  # same as "]p"
+lacks g<End> g<End>  # same as "g$" but go to the rightmost non-blank character instead
+lacks g<Home> g<Home>  # same as "g0"
+lacks g<LeftMouse> g<LeftMouse>  # same as <C-LeftMouse>
+lacks g<RightMouse> g<RightMouse>  # same as <C-RightMouse>
+lacks c_<S-Tab> <S-Tab>  # same as CTRL-P
+lacks c_<S-Left> <S-Left>  # cursor one word left
+lacks c_<C-Left> <C-Left>  # cursor one word left
+lacks c_<S-Right> <S-Right>  # cursor one word right
+lacks c_<C-Right> <C-Right>  # cursor one word right
+lacks c_<S-Up> <S-Up>  # recall previous command-line from history
+lacks c_<S-Down> <S-Down>  # recall next command-line from history
+lacks c_<Home> <Home>  # cursor to start of command-line
+lacks c_<End> <End>  # cursor to end of command-line
+lacks c_<PageDown> <PageDown>  # same as <S-Down>
+lacks c_<PageUp> <PageUp>  # same as <S-Up>
+lacks c_<Insert> <Insert>  # toggle insert/overstrike mode
+lacks c_<LeftMouse> <LeftMouse>  # cursor at mouse click
+unseen i_CTRL-@ CTRL-@  # insert previously inserted text and stop insert
+unseen i_CTRL-D CTRL-D  # delete one shiftwidth of indent in the current line
+lacks i_CTRL-E CTRL-E  # insert the character which is below the cursor
+lacks i_CTRL-G_j CTRL-G CTRL-J  # line down, to column where inserting started
+lacks i_CTRL-G_j CTRL-G j  # line down, to column where inserting started
+lacks i_CTRL-G_j CTRL-G <Down>  # line down, to column where inserting started
+lacks i_CTRL-G_k CTRL-G CTRL-K  # line up, to column where inserting started
+lacks i_CTRL-G_k CTRL-G k  # line up, to column where inserting started
+lacks i_CTRL-G_k CTRL-G <Up>  # line up, to column where inserting started
+unseen i_CTRL-G_u CTRL-G u  # start new undoable edit
+unseen i_CTRL-G_U CTRL-G U  # don't break undo with next cursor movement
+unseen i_CTRL-N CTRL-N  # find next match for keyword in front of the cursor
+unseen i_CTRL-P CTRL-P  # find previous match for keyword in front of the cursor
+unseen i_CTRL-Q CTRL-Q  # same as CTRL-V, unless used for terminal control flow
+unseen i_CTRL-Y CTRL-Y  # insert the character which is above the cursor
+lacks i_CTRL-\_CTRL-N CTRL-\ CTRL-N  # go to Normal mode
+lacks i_CTRL-\_CTRL-G CTRL-\ CTRL-G  # go to Normal mode
+unseen i_CTRL-] CTRL-]  # trigger abbreviation
+unseen i_CTRL-^ CTRL-^  # toggle use of |:lmap| mappings
+unseen i_0_CTRL-D 0 CTRL-D  # delete all indent in the current line
+unseen i_^_CTRL-D ^ CTRL-D  # delete all indent in the current line, restore it in the next line
+unseen i_CTRL-X_CTRL-D CTRL-X CTRL-D  # complete defined identifiers
+lacks i_CTRL-X_CTRL-E CTRL-X CTRL-E  # scroll up
+lacks i_CTRL-X_CTRL-F CTRL-X CTRL-F  # complete file names
+lacks i_CTRL-X_CTRL-I CTRL-X CTRL-I  # complete identifiers
+unseen i_CTRL-X_CTRL-K CTRL-X CTRL-K  # complete identifiers from dictionary
+lacks i_CTRL-X_CTRL-L CTRL-X CTRL-L  # complete whole lines
+unseen i_CTRL-X_CTRL-N CTRL-X CTRL-N  # next completion
+lacks i_CTRL-X_CTRL-O CTRL-X CTRL-O  # omni completion
+unseen i_CTRL-X_CTRL-P CTRL-X CTRL-P  # previous completion
+lacks i_CTRL-X_CTRL-R CTRL-X CTRL-R  # complete contents from registers
+unseen i_CTRL-X_CTRL-S CTRL-X CTRL-S  # spelling suggestions
+lacks i_CTRL-X_CTRL-T CTRL-X CTRL-T  # complete identifiers from thesaurus
+lacks i_CTRL-X_CTRL-Y CTRL-X CTRL-Y  # scroll down
+lacks i_CTRL-X_CTRL-U CTRL-X CTRL-U  # complete with 'completefunc'
+unseen i_CTRL-X_CTRL-V CTRL-X CTRL-V  # complete like in : command line
+lacks i_CTRL-X_CTRL-Z CTRL-X CTRL-Z  # stop completion, text is unchanged
+unseen i_CTRL-X_CTRL-] CTRL-X CTRL-]  # complete tags
+lacks i_CTRL-X_s CTRL-X s  # spelling suggestions
+lacks complete_CTRL-E CTRL-E  # stop completion and go back to original text
+unseen complete_CTRL-Y CTRL-Y  # accept selected match and stop completion
+unseen CTRL-C CTRL-C  # interrupt current (search) command
+unseen CTRL-G CTRL-G  # display current file name and position
+unseen <Tab> <Tab>  # go to N newer entry in jump list
+unseen CTRL-I CTRL-I  # same as <Tab>
+unseen CTRL-L CTRL-L  # redraw screen
+unseen CTRL-T CTRL-T  # jump to N older Tag in tag list
+unseen CTRL-W CTRL-W {char}  # window commands, see |CTRL-W|
+unseen CTRL-Z CTRL-Z  # suspend program (or start new shell)
+lacks CTRL-\_CTRL-N CTRL-\ CTRL-N  # go to Normal mode (no-op)
+unseen CTRL-\_CTRL-G CTRL-\ CTRL-G  # go to Normal mode (no-op)
+unseen CTRL-] CTRL-]  # :ta to ident under cursor
+unseen CTRL-^ CTRL-^  # edit Nth alternate file (equivalent to ":e #N")
+lacks !! !!{filter}  # filter N lines through the {filter} command
+unseen quote "{register}  # use {register} for next delete, yank or put ({.%#:} only work with put)
+unseen count 1  # prepend to command to give a count
+unseen < <{motion}  # shift Nmove lines one 'shiftwidth' leftwards
+unseen << <<  # shift N lines one 'shiftwidth' leftwards
+lacks = ={motion}  # filter Nmove lines through "indent"
+lacks == ==  # filter N lines through "indent"
+unseen @@ @@  # repeat the previous @{a-z} N times
+unseen K K  # lookup Keyword under the cursor with 'keywordprg'
+unseen T T{char}  # cursor till after Nth occurrence of {char} to the left
+unseen U U  # undo all latest changes on one line
+lacks ZZ ZZ  # write if buffer changed and close window
+lacks ZQ ZQ  # close window without writing
+unseen [ [{char}  # square bracket command (see |[| below)
+unseen ] ]{char}  # square bracket command (see |]| below)
+unseen do do  # same as ":diffget"
+unseen dp dp  # same as ":diffput"
+unseen g g{char}  # extended commands, see |g| below
+unseen m m{A-Za-z}  # set mark {A-Za-z} at cursor position
+unseen q q{0-9a-zA-Z"}  # record typed characters into named register {0-9a-zA-Z"} (uppercase to append)
+lacks q: q:  # edit : command-line in command-line window
+lacks q/ q/  # edit / command-line in command-line window
+lacks q? q?  # edit ? command-line in command-line window
+unseen y ["x]y{motion}  # yank Nmove text [into register x]
+unseen z z{char}  # commands starting with 'z', see |z| below
+unseen N<Del> {count}<Del>  # remove the last digit from {count}
+unseen v_aquote a"  # extend highlighted area with a double quoted string
+unseen v_a' a'  # extend highlighted area with a single quoted string
+unseen v_a` a`  # extend highlighted area with a backtick quoted string
+unseen v_at at  # extend highlighted area with a tag block
+unseen v_iquote i"  # extend highlighted area with a double quoted string (without quotes)
+unseen v_i' i'  # extend highlighted area with a single quoted string (without quotes)
+unseen v_i[ i[  # extend highlighted area with inner [] block
+unseen v_i] i]  # same as i[
+unseen v_i` i`  # extend highlighted area with a backtick quoted string (without the backticks)
+unseen v_it it  # extend highlighted area with inner tag block
+unseen CTRL-W_CTRL-D CTRL-W CTRL-D  # same as "CTRL-W d"
+unseen CTRL-W_CTRL-F CTRL-W CTRL-F  # same as "CTRL-W f"
+lacks CTRL-W_CTRL-I CTRL-W CTRL-I  # same as "CTRL-W i"
+lacks CTRL-W_CTRL-N CTRL-W CTRL-N  # same as "CTRL-W n"
+unseen CTRL-W_CTRL-Z CTRL-W CTRL-Z  # same as "CTRL-W z"
+unseen CTRL-W_CTRL-] CTRL-W CTRL-]  # same as "CTRL-W ]"
+lacks CTRL-W_CTRL-^ CTRL-W CTRL-^  # same as "CTRL-W ^"
+unseen CTRL-W_< CTRL-W <  # decrease current window width N columns
+unseen CTRL-W_> CTRL-W >  # increase current window width N columns
+lacks CTRL-W_H CTRL-W H  # move current window to the far left
+lacks CTRL-W_L CTRL-W L  # move current window to the far right
+unseen CTRL-W_P CTRL-W P  # go to preview window
+lacks CTRL-W_T CTRL-W T  # move current window to a new tabpage
+unseen CTRL-W_] CTRL-W ]  # split window and jump to tag under cursor
+lacks CTRL-W_^ CTRL-W ^  # split current window and edit alternate file N
+unseen CTRL-W_d CTRL-W d  # split window and jump to definition under the cursor
+unseen CTRL-W_f CTRL-W f  # split window and edit file name under the cursor
+unseen CTRL-W_F CTRL-W F  # split window and edit file name under the cursor and jump to the line number following the file name.
+unseen CTRL-W_g_CTRL-] CTRL-W g CTRL-]  # split window and do |:tjump| to tag under cursor
+unseen CTRL-W_g] CTRL-W g ]  # split window and do |:tselect| for tag under cursor
+unseen CTRL-W_g} CTRL-W g }  # do a |:ptjump| to the tag under the cursor
+unseen CTRL-W_gf CTRL-W g f  # edit file name under the cursor in a new tabpage
+unseen CTRL-W_gF CTRL-W g F  # edit file name under the cursor in a new tabpage and jump to the line number following the file name.
+unseen CTRL-W_gt CTRL-W g t  # same as `gt`: go to next tabpage
+unseen CTRL-W_gT CTRL-W g T  # same as `gT`: go to previous tabpage
+unseen CTRL-W_g<Tab> CTRL-W g <Tab>  # same as |g<Tab>|: go to last accessed tab page
+lacks CTRL-W_i CTRL-W i  # split window and jump to declaration of identifier under the cursor
+lacks CTRL-W_n CTRL-W n  # open new window, N lines high
+unseen CTRL-W_z CTRL-W z  # close preview window
+unseen CTRL-W_bar CTRL-W |  # set window width to N columns
+unseen CTRL-W_} CTRL-W }  # show tag under cursor in preview window
+unseen [_CTRL-D [ CTRL-D  # jump to first #define found in current and included files matching the word under the cursor, start searching at beginning of current file
+lacks [_CTRL-I [ CTRL-I  # jump to first line in current and included files that contains the word under the cursor, start searching at beginning of current file
+unseen [# [#  # cursor to N previous unmatched #if, #else or #ifdef
+lacks [' ['  # cursor to previous lowercase mark, on first non-blank
+unseen [star [*  # same as "[/"
+lacks [` [`  # cursor to previous lowercase mark
+unseen [/ [/  # cursor to N previous start of a C comment
+unseen [D [D  # list all defines found in current and included files matching the word under the cursor, start searching at beginning of current file
+unseen [I [I  # list all lines found in current and included files that contain the word under the cursor, start searching at beginning of current file
+lacks [P [P  # same as "[p"
+unseen [c [c  # cursor N times backwards to start of change
+unseen [d [d  # show first #define found in current and included files matching the word under the cursor, start searching at beginning of current file
+unseen [f [f  # same as "gf"
+unseen [i [i  # show first line found in current and included files that contains the word under the cursor, start searching at beginning of current file
+lacks [m [m  # cursor N times back to start of member function
+lacks [p [p  # like "P", but adjust indent to current line
+unseen [s [s  # move to the previous misspelled word
+unseen [z [z  # move to start of open fold
+unseen [{ [{  # cursor N times back to unmatched '{'
+unseen ]_CTRL-D ] CTRL-D  # jump to first #define found in current and included files matching the word under the cursor, start searching at cursor position
+lacks ]_CTRL-I ] CTRL-I  # jump to first line in current and included files that contains the word under the cursor, start searching at cursor position
+unseen ]# ]#  # cursor to N next unmatched #endif or #else
+lacks ]' ]'  # cursor to next lowercase mark, on first non-blank
+unseen ]star ]*  # same as "]/"
+unseen ]` ]`  # cursor to next lowercase mark
+unseen ]/ ]/  # cursor to N next end of a C comment
+unseen ]D ]D  # list all #defines found in current and included files matching the word under the cursor, start searching at cursor position
+unseen ]I ]I  # list all lines found in current and included files that contain the word under the cursor, start searching at cursor position
+lacks ]P ]P  # same as "[p"
+unseen ]c ]c  # cursor N times forward to start of change
+unseen ]d ]d  # show first #define found in current and included files matching the word under the cursor, start searching at cursor position
+unseen ]f ]f  # same as "gf"
+unseen ]i ]i  # show first line found in current and included files that contains the word under the cursor, start searching at cursor position
+lacks ]m ]m  # cursor N times forward to end of member function
+lacks ]p ]p  # like "p", but adjust indent to current line
+unseen ]s ]s  # move to next misspelled word
+unseen ]z ]z  # move to end of open fold
+unseen ]} ]}  # cursor N times forward to unmatched '}'
+unseen g_CTRL-G g CTRL-G  # show information about current cursor position
+lacks g_CTRL-H g CTRL-H  # start Select block mode
+unseen g_CTRL-] g CTRL-]  # |:tjump| to the tag under the cursor
+lacks g$ g$  # when 'wrap' off go to rightmost character of the current line that is on the screen; when 'wrap' on go to the rightmost character of the current screen line
+lacks g+ g+  # go to newer text state N times
+lacks g, g,  # go to N newer position in change list
+lacks g- g-  # go to older text state N times
+lacks g0 g0  # when 'wrap' off go to leftmost character of the current line that is on the screen; when 'wrap' on go to the leftmost character of the current screen line
+unseen g8 g8  # print hex value of bytes used in UTF-8 character under the cursor
+lacks g; g;  # go to N older position in change list
+unseen g< g<  # display previous command output
+lacks g? g?  # Rot13 encoding operator
+lacks g?g? g??  # Rot13 encode current line
+lacks g?g? g?g?  # Rot13 encode current line
+lacks gD gD  # go to definition of word under the cursor in current file
+lacks gH gH  # start Select line mode
+lacks gN gN  # find the previous match with the last used search pattern and Visually select it
+lacks gQ gQ  # switch to "Ex" mode with Vim editing
+lacks gR gR  # enter Virtual Replace mode
+unseen gT gT  # go to the previous tabpage
+unseen gV gV  # don't reselect the previous Visual area when executing a mapping or menu in Select mode
+unseen g] g]  # :tselect on the tag under the cursor
+lacks g^ g^  # when 'wrap' off go to leftmost non-white character of the current line that is on the screen; when 'wrap' on go to the leftmost non-white character of the current screen line
+unseen ga ga  # print ascii value of character under the cursor
+lacks gd gd  # go to definition of word under the cursor in current function
+unseen gf gf  # start editing the file whose name is under the cursor
+unseen gF gF  # start editing the file whose name is under the cursor and jump to the line number following the filename.
+lacks gh gh  # start Select mode
+lacks gi gi  # like "i", but first move to the |'^| mark
+lacks gm gm  # go to character at middle of the screenline
+lacks gM gM  # go to character at middle of the text line
+lacks gn gn  # find the next match with the last used search pattern and Visually select it
+lacks go go  # cursor to byte N in the buffer
+unseen gr gr{char}  # virtual replace N chars with {char}
+unseen gs gs  # go to sleep for N seconds (default 1)
+unseen gt gt  # go to the next tabpage
+unseen gu gu{motion}  # make Nmove text lowercase
+lacks gw gw{motion}  # format Nmove text and keep cursor
+unseen gx gx  # execute application for filepath at cursor
+lacks g@ g@{motion}  # call 'operatorfunc'
+unseen g<Tab> g<Tab>  # go to last accessed tabpage
+lacks z<CR> z<CR>  # redraw, cursor line to top of window, cursor on first non-blank
+lacks zN<CR> z{height}<CR>  # redraw, make window {height} lines high
+lacks z+ z+  # cursor on line N (default line below window), otherwise like "z<CR>"
+lacks z- z-  # redraw, cursor line at bottom of window, cursor on first non-blank
+lacks z. z.  # redraw, cursor line to center of window, cursor on first non-blank
+lacks z= z=  # give spelling suggestions
+unseen zA zA  # open a closed fold or close an open fold recursively
+unseen zC zC  # close folds recursively
+unseen zD zD  # delete folds recursively
+unseen zE zE  # eliminate all folds
+lacks zF zF  # create a fold for N lines
+unseen zG zG  # temporarily mark word as correctly spelled
+unseen zH zH  # when 'wrap' off scroll half a screenwidth to the right
+lacks zL zL  # when 'wrap' off scroll half a screenwidth to the left
+unseen zM zM  # set 'foldlevel' to zero
+unseen zN zN  # set 'foldenable'
+unseen zO zO  # open folds recursively
+unseen zR zR  # set 'foldlevel' to the deepest fold
+unseen zW zW  # temporarily mark word as incorrectly spelled
+unseen zX zX  # re-apply 'foldlevel'
+lacks z^ z^  # cursor on line N (default line above window), otherwise like "z-"
+unseen za za  # open a closed fold, close an open fold
+unseen zc zc  # close a fold
+unseen zd zd  # delete a fold
+unseen ze ze  # when 'wrap' off scroll horizontally to position the cursor at the end (right side) of the screen
+lacks zf zf{motion}  # create a fold for Nmove text
+unseen zg zg  # permanently mark word as correctly spelled
+unseen zh zh  # when 'wrap' off scroll screen N characters to the right
+unseen zi zi  # toggle 'foldenable'
+unseen zj zj  # move to the start of the next fold
+unseen zk zk  # move to the end of the previous fold
+lacks zl zl  # when 'wrap' off scroll screen N characters to the left
+unseen zm zm  # subtract one from 'foldlevel'
+unseen zn zn  # reset 'foldenable'
+unseen zo zo  # open fold
+lacks zp zp  # paste in block-mode without trailing spaces
+lacks zP zP  # paste in block-mode without trailing spaces
+unseen zr zr  # add one to 'foldlevel'
+lacks zs zs  # when 'wrap' off scroll horizontally to position the cursor at the start (left side) of the screen
+lacks zuw zuw  # undo |zw|
+lacks zug zug  # undo |zg|
+lacks zuW zuW  # undo |zW|
+lacks zuG zuG  # undo |zG|
+unseen zv zv  # open enough folds to view the cursor line
+unseen zw zw  # permanently mark word as incorrectly spelled
+unseen zx zx  # re-apply 'foldlevel' and do "zv"
+lacks zy zy  # yank without trailing spaces
+unseen z<Left> z<Left>  # same as "zh"
+lacks z<Right> z<Right>  # same as "zl"
+unseen o_V V  # force operator to work linewise
+lacks v_CTRL-\_CTRL-N CTRL-\ CTRL-N  # stop Visual mode
+lacks v_CTRL-\_CTRL-G CTRL-\ CTRL-G  # go to Normal mode
+lacks v_CTRL-G CTRL-G  # toggle between Visual mode and Select mode
+unseen v_CTRL-O CTRL-O  # switch from Select to Visual mode for one command
+unseen v_CTRL-] CTRL-]  # jump to highlighted tag
+lacks v_! !{filter}  # filter the highlighted lines through the external command {filter}
+lacks v_= =  # filter the highlighted lines through the external program given with the 'equalprg' option
+unseen v_K K  # run 'keywordprg' on the highlighted area
+lacks c_CTRL-A CTRL-A  # do completion on the pattern in front of the cursor and insert all matches
+lacks c_CTRL-B CTRL-B  # cursor to begin of command-line
+lacks c_CTRL-D CTRL-D  # list completions that match the pattern in front of the cursor
+unseen c_CTRL-E CTRL-E  # cursor to end of command-line
+lacks c_CTRL-G CTRL-G  # next match when 'incsearch' is active
+lacks c_<Tab> <Tab>  # if 'wildchar' is <Tab>: Do completion on the pattern in front of the cursor
+lacks c_CTRL-I CTRL-I  # same as <Tab>
+unseen c_CTRL-L CTRL-L  # do completion on the pattern in front of the cursor and insert the longest common part
+unseen c_CTRL-N CTRL-N  # after using 'wildchar' with multiple matches: go to next match, otherwise: recall older command-line from history.
+lacks c_CTRL-P CTRL-P  # after using 'wildchar' with multiple matches: go to previous match, otherwise: recall older command-line from history.
+unseen c_CTRL-Q CTRL-Q  # same as CTRL-V, unless it's used for terminal control flow
+unseen c_CTRL-T CTRL-T  # previous match when 'incsearch' is active
+lacks c_CTRL-U CTRL-U  # remove all characters between the cursor and beginning of command-line
+unseen c_CTRL-V CTRL-V  # insert next non-digit literally, insert three digit decimal number as a single byte.
+lacks c_CTRL-W CTRL-W  # delete the word in front of the cursor
+lacks c_CTRL-\_CTRL-N CTRL-\ CTRL-N  # go to Normal mode, abandon command-line
+lacks c_CTRL-\_CTRL-G CTRL-\ CTRL-G  # go to Normal mode, abandon command-line
+unseen c_CTRL-] CTRL-]  # trigger abbreviation
+unseen c_CTRL-^ CTRL-^  # toggle use of |:lmap| mappings
+lacks c_<Del> <Del>  # delete the character under the cursor
+lacks c_<Left> <Left>  # cursor left
+unseen c_<Right> <Right>  # cursor right
+unseen c_<Up> <Up>  # recall previous command-line from history that matches pattern in front of the cursor
+unseen c_<Down> <Down>  # recall next command-line from history that matches pattern in front of the cursor
+lacks :! :!  # filter lines or execute an external command
+lacks :!! :!!  # repeat last ":!" command
+lacks :# :#  # same as ":number"
+lacks :star :*  # use the last Visual area, like ":'<,'>"
+lacks :< :<  # shift lines one 'shiftwidth' left
+lacks := :=  # print the last line number
+lacks :> :>  # shift lines one 'shiftwidth' right
+lacks :@ :@  # execute contents of a register
+lacks :@@ :@@  # repeat the previous ":@"
+lacks :2match :2mat[ch]  # define a second match to highlight
+lacks :3match :3mat[ch]  # define a third match to highlight
+lacks :Next :N[ext]  # go to previous file in the argument list
+lacks :append :a[ppend]  # append text
+lacks :abbreviate :ab[breviate]  # enter abbreviation
+lacks :abclear :abc[lear]  # remove all abbreviations
+lacks :aboveleft :abo[veleft]  # make split window appear left or above
+lacks :all :al[l]  # open a window for each file in the argument list
+lacks :amenu :am[enu]  # enter new menu item for all modes
+lacks :anoremenu :an[oremenu]  # enter a new menu for all modes that will not be remapped
+lacks :args :ar[gs]  # print the argument list
+lacks :argadd :arga[dd]  # add items to the argument list
+lacks :argdedupe :argded[upe]  # remove duplicates from the argument list
+lacks :argdelete :argd[elete]  # delete items from the argument list
+lacks :argedit :arge[dit]  # add item to the argument list and edit it
+lacks :argdo :argdo  # do a command on all items in the argument list
+lacks :argglobal :argg[lobal]  # define the global argument list
+lacks :arglocal :argl[ocal]  # define a local argument list
+lacks :argument :argu[ment]  # go to specific file in the argument list
+lacks :ascii :as[cii]  # print ascii value of character under the cursor
+lacks :autocmd :au[tocmd]  # enter or show autocommands
+lacks :augroup :aug[roup]  # select the autocommand group to use
+lacks :aunmenu :aun[menu]  # remove menu for all modes
+lacks :buffer :b[uffer]  # go to specific buffer in the buffer list
+lacks :bNext :bN[ext]  # go to previous buffer in the buffer list
+lacks :ball :ba[ll]  # open a window for each buffer in the buffer list
+lacks :badd :bad[d]  # add buffer to the buffer list
+lacks :balt :balt  # like ":badd" but also set the alternate file
+lacks :bdelete :bd[elete]  # remove a buffer from the buffer list
+lacks :belowright :bel[owright]  # make split window appear right or below
+lacks :bfirst :bf[irst]  # go to first buffer in the buffer list
+lacks :blast :bl[ast]  # go to last buffer in the buffer list
+lacks :bmodified :bm[odified]  # go to next buffer in the buffer list that has been modified
+lacks :bnext :bn[ext]  # go to next buffer in the buffer list
+lacks :botright :bo[tright]  # make split window appear at bottom or far right
+lacks :bprevious :bp[revious]  # go to previous buffer in the buffer list
+lacks :brewind :br[ewind]  # go to first buffer in the buffer list
+lacks :break :brea[k]  # break out of while loop
+lacks :breakadd :breaka[dd]  # add a debugger breakpoint
+lacks :breakdel :breakd[el]  # delete a debugger breakpoint
+lacks :breaklist :breakl[ist]  # list debugger breakpoints
+lacks :browse :bro[wse]  # use file selection dialog
+lacks :bufdo :bufd[o]  # execute command in each listed buffer
+lacks :buffers :buffers  # list all files in the buffer list
+lacks :bunload :bun[load]  # unload a specific buffer
+lacks :bwipeout :bw[ipeout]  # really delete a buffer
+lacks :change :c[hange]  # replace a line or series of lines
+lacks :cNext :cN[ext]  # go to previous error
+lacks :cNfile :cNf[ile]  # go to last error in previous file
+lacks :cabbrev :ca[bbrev]  # like ":abbreviate" but for Command-line mode
+lacks :cabclear :cabc[lear]  # clear all abbreviations for Command-line mode
+lacks :cabove :cabo[ve]  # go to error above current line
+lacks :caddbuffer :cad[dbuffer]  # add errors from buffer
+lacks :caddexpr :cadde[xpr]  # add errors from expr
+lacks :caddfile :caddf[ile]  # add error message to current quickfix list
+lacks :cafter :caf[ter]  # go to error after current cursor
+lacks :call :cal[l]  # call a function
+lacks :catch :cat[ch]  # part of a :try command
+lacks :cbefore :cbe[fore]  # go to error before current cursor
+lacks :cbelow :cbel[ow]  # go to error below current line
+lacks :cbottom :cbo[ttom]  # scroll to the bottom of the quickfix window
+lacks :cbuffer :cb[uffer]  # parse error messages and jump to first error
+lacks :cc :cc  # go to specific error
+lacks :cclose :ccl[ose]  # close quickfix window
+lacks :cd :cd  # change directory
+lacks :cdo :cdo  # execute command in each valid error list entry
+lacks :cfdo :cfd[o]  # execute command in each file in error list
+lacks :center :ce[nter]  # format lines at the center
+lacks :cexpr :cex[pr]  # read errors from expr and jump to first
+lacks :cfile :cf[ile]  # read file with error messages and jump to first
+lacks :cfirst :cfir[st]  # go to the specified error, default first one
+lacks :cgetbuffer :cgetb[uffer]  # get errors from buffer
+lacks :cgetexpr :cgete[xpr]  # get errors from expr
+lacks :cgetfile :cg[etfile]  # read file with error messages
+lacks :changes :changes  # print the change list
+lacks :chdir :chd[ir]  # change directory
+lacks :checkhealth :che[ckhealth]  # run healthchecks
+lacks :checkpath :checkp[ath]  # list included files
+lacks :checktime :checkt[ime]  # check timestamp of loaded buffers
+lacks :chistory :chi[story]  # list the error lists
+lacks :clast :cla[st]  # go to the specified error, default last one
+lacks :clearjumps :cle[arjumps]  # clear the jump list
+lacks :clist :cl[ist]  # list all errors
+lacks :close :clo[se]  # close current window
+lacks :cmap :cm[ap]  # like ":map" but for Command-line mode
+lacks :cmapclear :cmapc[lear]  # clear all mappings for Command-line mode
+lacks :cmenu :cme[nu]  # add menu for Command-line mode
+lacks :cnext :cn[ext]  # go to next error
+lacks :cnewer :cnew[er]  # go to newer error list
+lacks :cnfile :cnf[ile]  # go to first error in next file
+lacks :cnoremap :cno[remap]  # like ":noremap" but for Command-line mode
+lacks :cnoreabbrev :cnorea[bbrev]  # like ":noreabbrev" but for Command-line mode
+lacks :cnoremenu :cnoreme[nu]  # like ":noremenu" but for Command-line mode
+lacks :copy :co[py]  # copy lines
+lacks :colder :col[der]  # go to older error list
+lacks :colorscheme :colo[rscheme]  # load a specific color scheme
+lacks :command :com[mand]  # create user-defined command
+lacks :comclear :comc[lear]  # clear all user-defined commands
+lacks :compiler :comp[iler]  # do settings for a specific compiler
+lacks :continue :con[tinue]  # go back to :while
+lacks :confirm :conf[irm]  # prompt user when confirmation required
+lacks :const :cons[t]  # create a variable as a constant
+lacks :copen :cope[n]  # open quickfix window
+lacks :cprevious :cp[revious]  # go to previous error
+lacks :cpfile :cpf[ile]  # go to last error in previous file
+lacks :cquit :cq[uit]  # quit Vim with an error code
+lacks :crewind :cr[ewind]  # go to the specified error, default first one
+lacks :cunmap :cu[nmap]  # like ":unmap" but for Command-line mode
+lacks :cunabbrev :cuna[bbrev]  # like ":unabbrev" but for Command-line mode
+lacks :cunmenu :cunme[nu]  # remove menu for Command-line mode
+lacks :cwindow :cw[indow]  # open or close quickfix window
+lacks :delete :d[elete]  # delete lines
+lacks :debug :deb[ug]  # run a command in debugging mode
+lacks :debuggreedy :debugg[reedy]  # read debug mode commands from normal input
+lacks :defer :defe[r]  # call function when current function is done
+lacks :delcommand :delc[ommand]  # delete user-defined command
+lacks :delfunction :delf[unction]  # delete a user function
+lacks :delmarks :delm[arks]  # delete marks
+lacks :detach :detach  # detach the current UI
+lacks :diffupdate :dif[fupdate]  # update 'diff' buffers
+lacks :diffget :diffg[et]  # remove differences in current buffer
+lacks :diffoff :diffo[ff]  # switch off diff mode
+lacks :diffpatch :diffp[atch]  # apply a patch and show differences
+lacks :diffput :diffpu[t]  # remove differences in other buffer
+lacks :diffsplit :diffs[plit]  # show differences with another file
+lacks :diffthis :difft[his]  # make current window a diff window
+lacks :digraphs :dig[raphs]  # show or enter digraphs
+lacks :display :di[splay]  # display registers
+lacks :djump :dj[ump]  # jump to #define
+lacks :dl :dl  # short for |:delete| with the 'l' flag
+lacks :dlist :dli[st]  # list #defines
+lacks :doautocmd :do[autocmd]  # apply autocommands to current buffer
+lacks :doautoall :doautoa[ll]  # apply autocommands for all loaded buffers
+lacks :dp :d[elete]p  # short for |:delete| with the 'p' flag
+lacks :drop :dr[op]  # jump to window editing file or edit file in current window
+lacks :dsearch :ds[earch]  # list one #define
+lacks :dsplit :dsp[lit]  # split window and jump to #define
+lacks :earlier :ea[rlier]  # go to older change, undo
+lacks :echo :ec[ho]  # echoes the result of expressions
+lacks :echoerr :echoe[rr]  # like :echo, show like an error and use history
+lacks :echohl :echoh[l]  # set highlighting for echo commands
+lacks :echomsg :echom[sg]  # same as :echo, put message in history
+lacks :echon :echon  # same as :echo, but without <EOL>
+lacks :else :el[se]  # part of an :if command
+lacks :elseif :elsei[f]  # part of an :if command
+lacks :emenu :em[enu]  # execute a menu by name
+lacks :endif :en[dif]  # end previous :if
+lacks :endfor :endfo[r]  # end previous :for
+lacks :endfunction :endf[unction]  # end of a user function started with :function
+lacks :endtry :endt[ry]  # end previous :try
+lacks :endwhile :endw[hile]  # end previous :while
+lacks :enew :ene[w]  # edit a new, unnamed buffer
+lacks :eval :ev[al]  # evaluate an expression and discard the result
+lacks :ex :ex  # same as ":edit"
+lacks :execute :exe[cute]  # execute result of expressions
+lacks :exit :exi[t]  # same as ":xit"
+lacks :exusage :exu[sage]  # overview of Ex commands
+lacks :fclose :fc[lose]  # close floating window
+lacks :file :f[ile]  # show or set the current file name
+lacks :files :files  # list all files in the buffer list
+lacks :filetype :filet[ype]  # switch file type detection on/off
+lacks :filter :filt[er]  # filter output of following command
+lacks :find :fin[d]  # find file in 'path' and edit it
+lacks :finally :fina[lly]  # part of a :try command
+lacks :finish :fini[sh]  # quit sourcing a Vim script
+lacks :first :fir[st]  # go to the first file in the argument list
+lacks :fold :fo[ld]  # create a fold
+lacks :foldclose :foldc[lose]  # close folds
+lacks :folddoopen :foldd[oopen]  # execute command on lines not in a closed fold
+lacks :folddoclosed :folddoc[losed]  # execute command on lines in a closed fold
+lacks :foldopen :foldo[pen]  # open folds
+lacks :for :for  # for loop
+lacks :function :fu[nction]  # define a user function
+lacks :global :g[lobal]  # execute commands for matching lines
+lacks :goto :go[to]  # go to byte in the buffer
+lacks :grep :gr[ep]  # run 'grepprg' and jump to first match
+lacks :grepadd :grepa[dd]  # like :grep, but append to current list
+lacks :gui :gu[i]  # start the GUI
+lacks :gvim :gv[im]  # start the GUI
+lacks :help :h[elp]  # open a help window
+lacks :helpclose :helpc[lose]  # close one help window
+lacks :helpgrep :helpg[rep]  # like ":grep" but searches help files
+lacks :helptags :helpt[ags]  # generate help tags for a directory
+lacks :highlight :hi[ghlight]  # specify highlighting methods
+lacks :hide :hid[e]  # hide current buffer for a command
+lacks :history :his[tory]  # print a history list
+lacks :horizontal :hor[izontal]  # following window command work horizontally
+lacks :insert :i[nsert]  # insert text
+lacks :iabbrev :ia[bbrev]  # like ":abbrev" but for Insert mode
+lacks :iabclear :iabc[lear]  # like ":abclear" but for Insert mode
+lacks :if :if  # execute commands when condition met
+lacks :ijump :ij[ump]  # jump to definition of identifier
+lacks :ilist :il[ist]  # list lines where identifier matches
+lacks :imap :im[ap]  # like ":map" but for Insert mode
+lacks :imapclear :imapc[lear]  # like ":mapclear" but for Insert mode
+lacks :imenu :ime[nu]  # add menu for Insert mode
+lacks :inoremap :ino[remap]  # like ":noremap" but for Insert mode
+lacks :inoreabbrev :inorea[bbrev]  # like ":noreabbrev" but for Insert mode
+lacks :inoremenu :inoreme[nu]  # like ":noremenu" but for Insert mode
+lacks :intro :int[ro]  # print the introductory message
+lacks :iput :ip[ut]  # like |:put|, but adjust the indent to the current line
+lacks :isearch :is[earch]  # list one line where identifier matches
+lacks :isplit :isp[lit]  # split window and jump to definition of identifier
+lacks :iunmap :iu[nmap]  # like ":unmap" but for Insert mode
+lacks :iunabbrev :iuna[bbrev]  # like ":unabbrev" but for Insert mode
+lacks :iunmenu :iunme[nu]  # remove menu for Insert mode
+lacks :join :j[oin]  # join lines
+lacks :jumps :ju[mps]  # print the jump list
+lacks :k :k  # set a mark
+lacks :keepalt :keepa[lt]  # following command keeps the alternate file
+lacks :keepmarks :kee[pmarks]  # following command keeps marks where they are
+lacks :keepjumps :keepj[umps]  # following command keeps jumplist and marks
+lacks :keeppatterns :keepp[atterns]  # following command keeps search pattern history
+lacks :lNext :lN[ext]  # go to previous entry in location list
+lacks :lNfile :lNf[ile]  # go to last entry in previous file
+lacks :list :l[ist]  # print lines
+lacks :labove :lab[ove]  # go to location above current line
+lacks :laddexpr :lad[dexpr]  # add locations from expr
+lacks :laddbuffer :laddb[uffer]  # add locations from buffer
+lacks :laddfile :laddf[ile]  # add locations to current location list
+lacks :lafter :laf[ter]  # go to location after current cursor
+lacks :last :la[st]  # go to the last file in the argument list
+lacks :language :lan[guage]  # set the language (locale)
+lacks :later :lat[er]  # go to newer change, redo
+lacks :lbefore :lbe[fore]  # go to location before current cursor
+lacks :lbelow :lbel[ow]  # go to location below current line
+lacks :lbottom :lbo[ttom]  # scroll to the bottom of the location window
+lacks :lbuffer :lb[uffer]  # parse locations and jump to first location
+lacks :lcd :lc[d]  # change directory locally
+lacks :lchdir :lch[dir]  # change directory locally
+lacks :lclose :lcl[ose]  # close location window
+lacks :ldo :ld[o]  # execute command in valid location list entries
+lacks :lfdo :lfd[o]  # execute command in each file in location list
+lacks :left :le[ft]  # left align lines
+lacks :leftabove :lefta[bove]  # make split window appear left or above
+lacks :let :let  # assign a value to a variable or option
+lacks :lexpr :lex[pr]  # read locations from expr and jump to first
+lacks :lfile :lf[ile]  # read file with locations and jump to first
+lacks :lfirst :lfir[st]  # go to the specified location, default first one
+lacks :lgetbuffer :lgetb[uffer]  # get locations from buffer
+lacks :lgetexpr :lgete[xpr]  # get locations from expr
+lacks :lgetfile :lg[etfile]  # read file with locations
+lacks :lgrep :lgr[ep]  # run 'grepprg' and jump to first match
+lacks :lgrepadd :lgrepa[dd]  # like :grep, but append to current list
+lacks :lhelpgrep :lh[elpgrep]  # like ":helpgrep" but uses location list
+lacks :lhistory :lhi[story]  # list the location lists
+lacks :ll :ll  # go to specific location
+lacks :llast :lla[st]  # go to the specified location, default last one
+lacks :llist :lli[st]  # list all locations
+lacks :lmake :lmak[e]  # execute external command 'makeprg' and parse error messages
+lacks :lmap :lm[ap]  # like ":map!" but includes Lang-Arg mode
+lacks :lmapclear :lmapc[lear]  # like ":mapclear!" but includes Lang-Arg mode
+lacks :lnext :lne[xt]  # go to next location
+lacks :lnewer :lnew[er]  # go to newer location list
+lacks :lnfile :lnf[ile]  # go to first location in next file
+lacks :lnoremap :ln[oremap]  # like ":noremap!" but includes Lang-Arg mode
+lacks :loadkeymap :loadk[eymap]  # load the following keymaps until EOF
+lacks :loadview :lo[adview]  # load view for current window from a file
+lacks :lockmarks :loc[kmarks]  # following command keeps marks where they are
+lacks :lockvar :lockv[ar]  # lock variables
+lacks :lolder :lol[der]  # go to older location list
+lacks :lopen :lop[en]  # open location window
+lacks :lprevious :lp[revious]  # go to previous location
+lacks :lpfile :lpf[ile]  # go to last location in previous file
+lacks :lrewind :lr[ewind]  # go to the specified location, default first one
+lacks :ls :ls  # list all buffers
+lacks :lsp :lsp  # language server protocol
+lacks :ltag :lt[ag]  # jump to tag and add matching tags to the location list
+lacks :lunmap :lu[nmap]  # like ":unmap!" but includes Lang-Arg mode
+lacks :lua :lua  # execute |Lua| command
+lacks :luado :luad[o]  # execute Lua command for each line
+lacks :luafile :luaf[ile]  # execute |Lua| script file
+lacks :lvimgrep :lv[imgrep]  # search for pattern in files
+lacks :lvimgrepadd :lvimgrepa[dd]  # like :vimgrep, but append to current list
+lacks :lwindow :lw[indow]  # open or close location window
+lacks :move :m[ove]  # move lines
+lacks :mark :ma[rk]  # set a mark
+lacks :map :map  # show or enter a mapping
+lacks :mapclear :mapc[lear]  # clear all mappings for Normal and Visual mode
+lacks :marks :marks  # list all marks
+lacks :match :mat[ch]  # define a match to highlight
+lacks :menu :me[nu]  # enter a new menu item
+lacks :messages :mes[sages]  # view previously displayed messages
+lacks :mkexrc :mk[exrc]  # write current mappings and settings to a file
+lacks :mksession :mks[ession]  # write session info to a file
+lacks :mkspell :mksp[ell]  # produce .spl spell file
+lacks :mkvimrc :mkv[imrc]  # write current mappings and settings to a file
+lacks :mkview :mkvie[w]  # write view of current window to a file
+lacks :mode :mod[e]  # show or change the screen mode
+lacks :next :n[ext]  # go to next file in the argument list
+lacks :new :new  # create a new empty window
+lacks :nmap :nm[ap]  # like ":map" but for Normal mode
+lacks :nmapclear :nmapc[lear]  # clear all mappings for Normal mode
+lacks :nmenu :nme[nu]  # add menu for Normal mode
+lacks :nnoremap :nn[oremap]  # like ":noremap" but for Normal mode
+lacks :nnoremenu :nnoreme[nu]  # like ":noremenu" but for Normal mode
+lacks :noautocmd :noa[utocmd]  # following commands don't trigger autocommands
+lacks :noremap :no[remap]  # enter a mapping that will not be remapped
+lacks :noreabbrev :norea[bbrev]  # enter an abbreviation that will not be remapped
+lacks :noremenu :noreme[nu]  # enter a menu that will not be remapped
+lacks :normal :norm[al]  # execute Normal mode commands
+lacks :noswapfile :nos[wapfile]  # following commands don't create a swap file
+lacks :number :nu[mber]  # print lines with line number
+lacks :nunmap :nun[map]  # like ":unmap" but for Normal mode
+lacks :nunmenu :nunme[nu]  # remove menu for Normal mode
+lacks :oldfiles :ol[dfiles]  # list files that have marks in the |shada| file
+lacks :omap :om[ap]  # like ":map" but for Operator-pending mode
+lacks :omapclear :omapc[lear]  # remove all mappings for Operator-pending mode
+lacks :omenu :ome[nu]  # add menu for Operator-pending mode
+lacks :only :on[ly]  # close all windows except the current one
+lacks :onoremap :ono[remap]  # like ":noremap" but for Operator-pending mode
+lacks :onoremenu :onoreme[nu]  # like ":noremenu" but for Operator-pending mode
+lacks :options :opt[ions]  # open the options-window
+lacks :ounmap :ou[nmap]  # like ":unmap" but for Operator-pending mode
+lacks :ounmenu :ounme[nu]  # remove menu for Operator-pending mode
+lacks :packadd :pa[ckadd]  # add a plugin from 'packpath'
+lacks :packloadall :packl[oadall]  # load all packages under 'packpath'
+lacks :pbuffer :pb[uffer]  # edit buffer in the preview window
+lacks :pclose :pc[lose]  # close preview window
+lacks :pedit :ped[it]  # edit file in the preview window
+lacks :perl :pe[rl]  # execute perl command
+lacks :perldo :perld[o]  # execute perl command for each line
+lacks :perlfile :perlf[ile]  # execute perl script file
+lacks :print :p[rint]  # print lines
+lacks :profdel :profd[el]  # stop profiling a function or script
+lacks :profile :prof[ile]  # profiling functions and scripts
+lacks :pop :po[p]  # jump to older entry in tag stack
+lacks :popup :popu[p]  # popup a menu by name
+lacks :ppop :pp[op]  # ":pop" in preview window
+lacks :preserve :pre[serve]  # write all text to swap file
+lacks :previous :prev[ious]  # go to previous file in argument list
+lacks :psearch :ps[earch]  # like ":ijump" but shows match in preview window
+lacks :ptag :pt[ag]  # show tag in preview window
+lacks :ptNext :ptN[ext]  # |:tNext| in preview window
+lacks :ptfirst :ptf[irst]  # |:trewind| in preview window
+lacks :ptjump :ptj[ump]  # |:tjump| and show tag in preview window
+lacks :ptlast :ptl[ast]  # |:tlast| in preview window
+lacks :ptnext :ptn[ext]  # |:tnext| in preview window
+lacks :ptprevious :ptp[revious]  # |:tprevious| in preview window
+lacks :ptrewind :ptr[ewind]  # |:trewind| in preview window
+lacks :ptselect :pts[elect]  # |:tselect| and show tag in preview window
+lacks :put :pu[t]  # insert contents of register in the text
+lacks :pwd :pw[d]  # print current directory
+lacks :py3 :py3  # execute Python 3 command
+lacks :python3 :python3  # same as :py3
+lacks :py3do :py3d[o]  # execute Python 3 command for each line
+lacks :py3file :py3f[ile]  # execute Python 3 script file
+lacks :python :py[thon]  # execute Python command
+lacks :pydo :pyd[o]  # execute Python command for each line
+lacks :pyfile :pyf[ile]  # execute Python script file
+lacks :pyx :pyx  # execute |python_x| command
+lacks :pythonx :pythonx  # same as :pyx
+lacks :pyxdo :pyxd[o]  # execute |python_x| command for each line
+lacks :pyxfile :pyxf[ile]  # execute |python_x| script file
+lacks :quit :q[uit]  # quit current window (when one window quit Vim)
+lacks :quitall :quita[ll]  # quit Vim
+lacks :qall :qa[ll]  # quit Vim
+lacks :read :r[ead]  # read file into the text
+lacks :recover :rec[over]  # recover a file from a swap file
+lacks :redo :red[o]  # redo one undone change
+lacks :redir :redi[r]  # redirect messages to a file or register
+lacks :redraw :redr[aw]  # force a redraw of the display
+lacks :redrawstatus :redraws[tatus]  # force a redraw of the status line(s) and window bar(s)
+lacks :redrawtabline :redrawt[abline]  # force a redraw of the tabline
+lacks :registers :reg[isters]  # display the contents of registers
+lacks :resize :res[ize]  # change current window height
+lacks :restart :restart  # restart the Nvim server
+lacks :retab :ret[ab]  # change tab size
+lacks :return :retu[rn]  # return from a user function
+lacks :rewind :rew[ind]  # go to the first file in the argument list
+lacks :right :ri[ght]  # right align text
+lacks :rightbelow :rightb[elow]  # make split window appear right or below
+lacks :rshada :rsh[ada]  # read from |shada| file
+lacks :ruby :rub[y]  # execute Ruby command
+lacks :rubydo :rubyd[o]  # execute Ruby command for each line
+lacks :rubyfile :rubyf[ile]  # execute Ruby script file
+lacks :rundo :rund[o]  # read undo information from a file
+lacks :runtime :ru[ntime]  # source vim scripts in 'runtimepath'
+lacks :sNext :sN[ext]  # split window and go to previous file in argument list
+lacks :sandbox :san[dbox]  # execute a command in the sandbox
+lacks :sargument :sa[rgument]  # split window and go to specific file in argument list
+lacks :sall :sal[l]  # open a window for each file in argument list
+lacks :saveas :sav[eas]  # save file under another name.
+lacks :sbuffer :sb[uffer]  # split window and go to specific file in the buffer list
+lacks :sbNext :sbN[ext]  # split window and go to previous file in the buffer list
+lacks :sball :sba[ll]  # open a window for each file in the buffer list
+lacks :sbfirst :sbf[irst]  # split window and go to first file in the buffer list
+lacks :sblast :sbl[ast]  # split window and go to last file in buffer list
+lacks :sbmodified :sbm[odified]  # split window and go to modified file in the buffer list
+lacks :sbnext :sbn[ext]  # split window and go to next file in the buffer list
+lacks :sbprevious :sbp[revious]  # split window and go to previous file in the buffer list
+lacks :sbrewind :sbr[ewind]  # split window and go to first file in the buffer list
+lacks :scriptnames :scr[iptnames]  # list names of all sourced Vim scripts
+lacks :scriptencoding :scripte[ncoding]  # encoding used in sourced Vim script
+lacks :set :se[t]  # show or set options
+lacks :setfiletype :setf[iletype]  # set 'filetype', unless it was set already
+lacks :setglobal :setg[lobal]  # show global values of options
+lacks :setlocal :setl[ocal]  # show or set options locally
+lacks :sfind :sf[ind]  # split current window and edit file in 'path'
+lacks :sfirst :sfir[st]  # split window and go to first file in the argument list
+lacks :sign :sig[n]  # manipulate signs
+lacks :silent :sil[ent]  # run a command silently
+lacks :sleep :sl[eep]  # do nothing for a few seconds
+lacks :sleep! :sl[eep]!  # do nothing for a few seconds, without the cursor visible
+lacks :slast :sla[st]  # split window and go to last file in the argument list
+lacks :smagic :sm[agic]  # :substitute with 'magic'
+lacks :smap :smap  # like ":map" but for Select mode
+lacks :smapclear :smapc[lear]  # remove all mappings for Select mode
+lacks :smenu :sme[nu]  # add menu for Select mode
+lacks :snext :sn[ext]  # split window and go to next file in the argument list
+lacks :snomagic :sno[magic]  # :substitute with 'nomagic'
+lacks :snoremap :snor[emap]  # like ":noremap" but for Select mode
+lacks :snoremenu :snoreme[nu]  # like ":noremenu" but for Select mode
+lacks :sort :sor[t]  # sort lines
+lacks :source :so[urce]  # read Vim or Ex commands from a file
+lacks :spelldump :spelld[ump]  # split window and fill with all correct words
+lacks :spellgood :spe[llgood]  # add good word for spelling
+lacks :spellinfo :spelli[nfo]  # show info about loaded spell files
+lacks :spellrare :spellra[re]  # add rare word for spelling
+lacks :spellrepall :spellr[epall]  # replace all bad words like last |z=|
+lacks :spellundo :spellu[ndo]  # remove good or bad word
+lacks :spellwrong :spellw[rong]  # add spelling mistake
+lacks :split :sp[lit]  # split current window
+lacks :sprevious :spr[evious]  # split window and go to previous file in the argument list
+lacks :srewind :sre[wind]  # split window and go to first file in the argument list
+lacks :stop :st[op]  # suspend the editor or escape to a shell
+lacks :stag :sta[g]  # split window and jump to a tag
+lacks :startinsert :star[tinsert]  # start Insert mode
+lacks :startreplace :startr[eplace]  # start Replace mode
+lacks :stopinsert :stopi[nsert]  # stop Insert mode
+lacks :stjump :stj[ump]  # do ":tjump" and split window
+lacks :stselect :sts[elect]  # do ":tselect" and split window
+lacks :sunhide :sun[hide]  # same as ":unhide"
+lacks :sunmap :sunm[ap]  # like ":unmap" but for Select mode
+lacks :sunmenu :sunme[nu]  # remove menu for Select mode
+lacks :suspend :sus[pend]  # same as ":stop"
+lacks :sview :sv[iew]  # split window and edit file read-only
+lacks :swapname :sw[apname]  # show the name of the current swap file
+lacks :syntax :sy[ntax]  # syntax highlighting
+lacks :syntime :synti[me]  # measure syntax highlighting speed
+lacks :syncbind :sync[bind]  # sync scroll binding
+lacks :t :t  # same as ":copy"
+lacks :tNext :tN[ext]  # jump to previous matching tag
+lacks :tabNext :tabN[ext]  # go to previous tabpage
+lacks :tabclose :tabc[lose]  # close current tabpage
+lacks :tabdo :tabd[o]  # execute command in each tabpage
+lacks :tabedit :tabe[dit]  # edit a file in a new tabpage
+lacks :tabfind :tabf[ind]  # find file in 'path', edit it in a new tabpage
+lacks :tabfirst :tabfir[st]  # go to first tabpage
+lacks :tablast :tabl[ast]  # go to last tabpage
+lacks :tabmove :tabm[ove]  # move tabpage to other position
+lacks :tabnew :tabnew  # edit a file in a new tabpage
+lacks :tabnext :tabn[ext]  # go to next tabpage
+lacks :tabonly :tabo[nly]  # close all tabpages except the current one
+lacks :tabprevious :tabp[revious]  # go to previous tabpage
+lacks :tabrewind :tabr[ewind]  # go to first tabpage
+lacks :tabs :tabs  # list the tabpages and what they contain
+lacks :tab :tab  # create new tab when opening new window
+lacks :tag :ta[g]  # jump to tag
+lacks :tags :tags  # show the contents of the tag stack
+lacks :tcd :tc[d]  # change directory for tabpage
+lacks :tchdir :tch[dir]  # change directory for tabpage
+lacks :terminal :te[rminal]  # open a terminal buffer
+lacks :tfirst :tf[irst]  # jump to first matching tag
+lacks :throw :th[row]  # throw an exception
+lacks :tjump :tj[ump]  # like ":tselect", but jump directly when there is only one match
+lacks :tlast :tl[ast]  # jump to last matching tag
+lacks :tlmenu :tlm[enu]  # add menu for |Terminal-mode|
+lacks :tlnoremenu :tln[oremenu]  # like ":noremenu" but for |Terminal-mode|
+lacks :tlunmenu :tlu[nmenu]  # remove menu for |Terminal-mode|
+lacks :tmapclear :tmapc[lear]  # remove all mappings for |Terminal-mode|
+lacks :tmap :tma[p]  # like ":map" but for |Terminal-mode|
+lacks :tmenu :tm[enu]  # define menu tooltip
+lacks :tnext :tn[ext]  # jump to next matching tag
+lacks :tnoremap :tno[remap]  # like ":noremap" but for |Terminal-mode|
+lacks :topleft :to[pleft]  # make split window appear at top or far left
+lacks :tprevious :tp[revious]  # jump to previous matching tag
+lacks :trewind :tr[ewind]  # jump to first matching tag
+lacks :trust :trust  # add or remove file from trust database
+lacks :try :try  # execute commands, abort on error or exception
+lacks :tselect :ts[elect]  # list matching tags and select one
+lacks :tunmap :tunma[p]  # like ":unmap" but for |Terminal-mode|
+lacks :tunmenu :tu[nmenu]  # remove menu tooltip
+lacks :undo :u[ndo]  # undo last change(s)
+lacks :undojoin :undoj[oin]  # join next change with previous undo block
+lacks :undolist :undol[ist]  # list leafs of the undo tree
+lacks :unabbreviate :una[bbreviate]  # remove abbreviation
+lacks :unhide :unh[ide]  # open a window for each loaded file in the buffer list
+lacks :uniq :uni[q]  # uniq lines
+lacks :unlet :unl[et]  # delete variable
+lacks :unlockvar :unlo[ckvar]  # unlock variables
+lacks :unmap :unm[ap]  # remove mapping
+lacks :unmenu :unme[nu]  # remove menu
+lacks :unsilent :uns[ilent]  # run a command not silently
+lacks :update :up[date]  # write buffer if modified
+lacks :vglobal :v[global]  # execute commands for not matching lines
+lacks :version :ve[rsion]  # print version number and other info
+lacks :verbose :verb[ose]  # execute command with 'verbose' set
+lacks :vertical :vert[ical]  # make following command split vertically
+lacks :vimgrep :vim[grep]  # search for pattern in files
+lacks :vimgrepadd :vimgrepa[dd]  # like :vimgrep, but append to current list
+lacks :visual :vi[sual]  # same as ":edit", but turns off "Ex" mode
+lacks :viusage :viu[sage]  # overview of Normal mode commands
+lacks :view :vie[w]  # edit a file read-only
+lacks :vmap :vm[ap]  # like ":map" but for Visual+Select mode
+lacks :vmapclear :vmapc[lear]  # remove all mappings for Visual+Select mode
+lacks :vmenu :vme[nu]  # add menu for Visual+Select mode
+lacks :vnew :vne[w]  # create a new empty window, vertically split
+lacks :vnoremap :vn[oremap]  # like ":noremap" but for Visual+Select mode
+lacks :vnoremenu :vnoreme[nu]  # like ":noremenu" but for Visual+Select mode
+lacks :vsplit :vs[plit]  # split current window vertically
+lacks :vunmap :vu[nmap]  # like ":unmap" but for Visual+Select mode
+lacks :vunmenu :vunme[nu]  # remove menu for Visual+Select mode
+lacks :windo :wind[o]  # execute command in each window
+lacks :write :w[rite]  # write to a file
+lacks :wNext :wN[ext]  # write to a file and go to previous file in argument list
+lacks :wall :wa[ll]  # write all (changed) buffers
+lacks :while :wh[ile]  # execute loop for as long as condition met
+lacks :winsize :wi[nsize]  # get or set window size (obsolete)
+lacks :wincmd :winc[md]  # execute a Window (CTRL-W) command
+lacks :winpos :winp[os]  # get or set window position
+lacks :wnext :wn[ext]  # write to a file and go to next file in argument list
+lacks :wprevious :wp[revious]  # write to a file and go to previous file in argument list
+lacks :wqall :wqa[ll]  # write all changed buffers and quit Vim
+lacks :wshada :wsh[ada]  # write to ShaDa file
+lacks :wundo :wu[ndo]  # write undo information to a file
+lacks :xit :x[it]  # write if buffer changed and close window
+lacks :xall :xa[ll]  # same as ":wqall"
+lacks :xmapclear :xmapc[lear]  # remove all mappings for Visual mode
+lacks :xmap :xm[ap]  # like ":map" but for Visual mode
+lacks :xmenu :xme[nu]  # add menu for Visual mode
+lacks :xnoremap :xn[oremap]  # like ":noremap" but for Visual mode
+lacks :xnoremenu :xnoreme[nu]  # like ":noremenu" but for Visual mode
+lacks :xunmap :xu[nmap]  # like ":unmap" but for Visual mode
+lacks :xunmenu :xunme[nu]  # remove menu for Visual mode
+lacks :yank :y[ank]  # yank lines into a register
+lacks :z :z  # print some lines

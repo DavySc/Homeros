@@ -267,6 +267,10 @@ for i, c in ipairs(cases) do
   if ns then vim.on_key(nil, ns) end
   local cur = vim.api.nvim_win_get_cursor(0)
   out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = cur}
+  if c.view then   -- tools/commands.py's
+    vim.cmd('redraw')
+    out[#out].view = {vim.fn.line('w0'), vim.fn.winsaveview().leftcol, vim.fn.winnr('$'), vim.fn.winnr(), vim.fn.tabpagenr('$')}
+  end
 end
 io.open(OUT, 'w'):write(vim.json.encode(out))
 vim.cmd('qa!')
@@ -274,6 +278,7 @@ vim.cmd('qa!')
 SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent smarttab '
          'nostartofline backspace=indent,eol,start tabstop=8 virtualedit=block nowrap shortmess+=I'
          ' splitbelow splitright'
+         ' ignorecase smartcase'   # for tools/commands.py; no random case searches
          ' scrolloff=6')   # FEATURES.md's scrolloff, which the core keeps
 
 MOUSE_KEY = re.compile(r'<Left(Mouse|Drag|Release):(\d+),(\d+)>$')
@@ -395,4 +400,4 @@ def main():
         json.dump(keep, open(path, 'w'), ensure_ascii=False, indent=0)
     sys.exit(1 if bad else 0)
 
-main()
+if __name__ == '__main__': main()
