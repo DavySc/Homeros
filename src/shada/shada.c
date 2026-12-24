@@ -77,7 +77,7 @@ int shada_save(const char *name, const ShadaLine *v, size_t nv, FileId *id)
 	file_mkdirs(f);
 	int r = file_save(name, t, len, 0, id, 1, kept, sizeof kept);
 	text_free(t);
-	if (r == SAVE_KEPT) remove(kept);   /* another editor's, written since we read */
+	if (r == SAVE_KEPT) file_remove(kept);   /* another editor's, written since we read */
 	return r == SAVE_OK || r == SAVE_KEPT ? 0 : -1;
 }
 
