@@ -52,32 +52,35 @@ static const Guid IUNKNOWN = {0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}},
 	STRING = {0xcc7bcafd, 0x8a68, 0x11d2, {0x98, 0x3c, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x2d}},
 	ARRAY = {0x0405b0df, 0xa660, 0x11d2, {0xbd, 0x02, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
 	OBJECT = {0x18ad3d6e, 0xb7d2, 0x11d2, {0xbd, 0x04, 0x00, 0x00, 0xf8, 0x08, 0x49, 0xbd}},
+	STEPPER2 = {0xc5b6e9c3, 0xe7d1, 0x4a8e, {0x87, 0x3b, 0x7f, 0x04, 0x7f, 0x07, 0x06, 0xf7}},
+	MODULE2 = {0x7fcc5fb5, 0x49c0, 0x41de, {0x99, 0x38, 0x3b, 0x88, 0xb5, 0xb9, 0xad, 0xd7}},
 	VALUE2 = {0x5e0b54e7, 0xd88a, 0x4626, {0x94, 0x20, 0xa6, 0x91, 0xe0, 0xa7, 0x8b, 0x49}};
 enum { BREAKPOINT = 0, STEP_COMPLETE = 1, EXCEPTION = 3, EXIT_PROCESS = 7, LOAD_MODULE = 10, CALLBACK_2 = 100 };
+enum { STEP_RETURN = 1, STEP_CALL = 2 };   /* CorDebugStepReason */
 
 /* The callbacks' events, noted (ClrStop.tla, Callback): the main thread takes them in turn */
 enum { NOTED = 256 };
-typedef struct { int kind; Obj *a, *b; } Noted;
+typedef struct { int kind; Obj *a, *b; int why; } Noted;
 static Noted noted[NOTED];
 static unsigned head, tail;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static int bell[2];   /* a byte written: an event is noted, or the runtime started */
 
-static void note(int kind, Obj *a, Obj *b)
+static void note(int kind, Obj *a, Obj *b, int why)
 {
 	/* the objects the main thread looks at stay alive until it has: a thread, a module */
 	if (kind == BREAKPOINT || kind == STEP_COMPLETE || kind == EXCEPTION || kind == LOAD_MODULE) CALL0(a, 1);
 	pthread_mutex_lock(&lock);
 	if (tail - head == NOTED) abort();   /* one callback at a time until a Continue: never more than a few */
-	noted[tail++ % NOTED] = (Noted){kind, a, b};
+	noted[tail++ % NOTED] = (Noted){kind, a, b, why};
 	pthread_mutex_unlock(&lock);
 	if (write(bell[1], "", 1) < 0) abort();
 }
 
 /* ICorDebugManagedCallback's methods take the app domain (or the process) first; the ones looked at have the thread or the
-   module next and the breakpoint, the stepper or the exception's unhandledness after it */
-#define CB(n) static HR cb##n(Obj *s, Obj *d, Obj *a, Obj *b) { (void)s, (void)d; note(n, n == EXIT_PROCESS ? d : a, b); return 0; }
-#define CB2(n) static HR cbb##n(Obj *s, Obj *d, Obj *a) { (void)s, (void)d, (void)a; note(CALLBACK_2 + n, NULL, NULL); return 0; }
+   module next and the breakpoint, the stepper or the exception's unhandledness after it, and a step's reason last */
+#define CB(n) static HR cb##n(Obj *s, Obj *d, Obj *a, Obj *b, int r) { (void)s, (void)d; note(n, n == EXIT_PROCESS ? d : a, b, n == STEP_COMPLETE ? r : 0); return 0; }
+#define CB2(n) static HR cbb##n(Obj *s, Obj *d, Obj *a) { (void)s, (void)d, (void)a; note(CALLBACK_2 + n, NULL, NULL, 0); return 0; }
 CB(0) CB(1) CB(2) CB(3) CB(4) CB(5) CB(6) CB(7) CB(8) CB(9) CB(10) CB(11) CB(12) CB(13) CB(14) CB(15) CB(16) CB(17) CB(18) CB(19) CB(20) CB(21) CB(22) CB(23) CB(24) CB(25)
 CB2(0) CB2(1) CB2(2) CB2(3) CB2(4) CB2(5) CB2(6) CB2(7)
 static Obj handler, handler2;
@@ -207,10 +210,11 @@ static uint64_t where(Obj *t, Obj **module)
 /* the stepper of the step under way, its thread and kind (engine.h) */
 static Obj *stepper;
 static uint32_t step_thread;
-static int step_how;
+static int step_how, over;   /* over: stepping out of code stepped into that Visual Studio steps over */
 
 /* A step of thread t from where it stands: over or into the line's IL range, or out of its frame (ICorDebugStepper's StepRange and StepOut,
-   with its ranges in IL; no stop in code without a mapping, nor in the runtime's interceptors) */
+   with its ranges in IL; no stop in code without a mapping, nor in the runtime's interceptors); a Just My Code stepper, as Visual Studio's
+   and netcoredbg's: it stops only in the program's module, the one marked so (a step into the framework's code goes on past it) */
 static int step(Obj *t, int how)
 {
 	PpdbPoint v[1024], *p;
@@ -224,8 +228,10 @@ static int step(Obj *t, int how)
 	}
 	RELEASE(m);
 	RELEASE(stepper), stepper = NULL;
+	Obj *jmc = NULL;
 	if (CALL(t, 12, HR (*)(Obj *, Obj **), &stepper)) return -1;   /* CreateStepper */
 	CALL(stepper, 5, HR (*)(Obj *, int), 0), CALL(stepper, 6, HR (*)(Obj *, int), 0), CALL(stepper, 10, HR (*)(Obj *, int), 1);   /* intercept none, stop unmapped none, ranges in IL */
+	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 1), RELEASE(jmc);   /* SetJMC: after the mask, which it refuses beside a stop in unmapped code */
 	return how == ENGINE_STEP_OUT || !range.z ? (HR)CALL0(stepper, 9) : CALL(stepper, 8, HR (*)(Obj *, int, const void *, uint32_t), how == ENGINE_STEP_INTO_LINE, &range, 1);
 }
 
@@ -327,6 +333,25 @@ static int method(Obj *m, uint32_t row, Obj **md, char *name, size_t cap, uint32
 		return 0;
 	utf8(w, len, name, cap);
 	return 1;
+}
+
+/* Visual Studio steps over properties and operators: a method of the program's that the compiler marks special and names get_, set_
+   or op_ (netcoredbg's step filtering looks the same up, the properties' accessors and the operators' names) */
+static int skipped(uint32_t row)
+{
+	Obj *md = NULL;
+	char name[8];
+	uint32_t cls, attr = 0;
+	int k = method(app, row, &md, name, sizeof name, &cls, &attr) && attr & 0x800 && (!strncmp(name, "get_", 4) || !strncmp(name, "set_", 4) || !strncmp(name, "op_", 3));   /* mdSpecialName */
+	RELEASE(md);
+	return k;
+}
+
+/* The program's module is the user's code, as Just My Code steps it (ICorDebugModule2's SetJMCStatus, as netcoredbg sets it) */
+static void jmc(Obj *m)
+{
+	Obj *m2 = NULL;
+	if (!QI(m, &MODULE2, &m2)) CALL(m2, 3, HR (*)(Obj *, int, uint32_t, void *), 1, 0, NULL), RELEASE(m2);
 }
 
 static void framed(Obj *fr, Obj *il, uint32_t n, void *ctx)
@@ -722,16 +747,20 @@ int main(void)
 			uint32_t n = 0;
 			char name[4096];
 			if (e.kind == LOAD_MODULE && !app && !CALL(e.a, 6, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 1024, &n, w) && ends(utf8(w, n, name, sizeof name), strrchr(dll, '/') ? strrchr(dll, '/') : dll))   /* the runtime names it by its full path */
-				CALL0(e.a, 1), app = e.a, arm();
+				CALL0(e.a, 1), app = e.a, arm(), jmc(app);
 			if (e.kind == BREAKPOINT || e.kind == STEP_COMPLETE || e.kind == EXCEPTION) {
 				CALL(e.a, 4, HR (*)(Obj *, uint32_t *), &stop.thread);   /* GetID */
 				stop.addr = where(e.a, &m);
 				int mine = 0;
 				for (uint32_t i = 0; e.kind == BREAKPOINT && i < run_count && !mine; i += 1) mine = run_at[i] == stop.addr;
 				PpdbPoint v[1024], *p = m == app ? point_at((uint32_t)(stop.addr >> 32), (uint32_t)stop.addr, v, 1024) : NULL;
+				int out = e.kind == STEP_COMPLETE && m == app && e.why == STEP_CALL && step_how == ENGINE_STEP_INTO_LINE && skipped((uint32_t)(stop.addr >> 32)),
+				    back = e.kind == STEP_COMPLETE && e.why == STEP_RETURN && over;
+				over = e.kind == STEP_COMPLETE ? out : over;
 				if (e.kind == BREAKPOINT && mine) stop.kind = TARGET_TRAP;
+				else if (out || back) step(e.a, out ? ENGINE_STEP_OUT : step_how);   /* stepped into a property or an operator: out of it, then on with the line, as netcoredbg */
 				else if (e.kind == STEP_COMPLETE && m == app && p && p->line != PPDB_HIDDEN) stop.kind = TARGET_STEP;
-				else if (e.kind == STEP_COMPLETE) step(e.a, m == app ? step_how : ENGINE_STEP_OUT);   /* compiler code (a hidden line) or none of the program's: on, as Visual Studio's Just My Code */
+				else if (e.kind == STEP_COMPLETE) step(e.a, step_how);   /* compiler code (a hidden line), or none of the program's: on */
 				else if (e.kind == EXCEPTION && e.b) stop.kind = TARGET_EXCEPTION, stop.unhandled = 1, stop.code = quit ? 0 : unhandled(e.a);   /* the first chance passes, the unhandled stops */
 			}
 			int st;
@@ -761,7 +790,7 @@ int main(void)
 			memcpy(run_at, &cmd.c + 1, 8 * (size_t)run_count);
 			arm();
 			Obj *t = NULL;
-			if (cmd.c.how != ENGINE_RUN && (CALL(process, 15, HR (*)(Obj *, uint32_t, Obj **), cmd.c.thread, &t) || step(t, step_how = (int)cmd.c.how))) {
+			if (cmd.c.how != ENGINE_RUN && (CALL(process, 15, HR (*)(Obj *, uint32_t, Obj **), cmd.c.thread, &t) || (over = 0, step(t, step_how = (int)cmd.c.how)))) {
 				RELEASE(t);
 				tell((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = cmd.c.thread}});   /* no step from here: it stays */
 				continue;

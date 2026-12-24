@@ -1499,3 +1499,7 @@ debug dwarf null read: a read of no bytes from an empty section adds 0 to its nu
 clr: an unhandled exception's line in Output is not said~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	tell((SessionEvent){.said = true, .answer = (uint32_t)n});¶	RELEASE(g)~	(void)n;¶	RELEASE(g)
 clr: an unhandled exception's stop has no HRESULT~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	return hr;¶}~	return 0;¶}
 clr: an unhandled exception's message is cut by one character~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~k > 1 ? (int)k - 2 : 0~k > 2 ? (int)k - 3 : 0
+clr: F11 is not Just My Code, so the program's code that the framework's calls is stepped past~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 1), RELEASE(jmc);~	(void)jmc;
+clr: the program's module is not marked as the user's code~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL0(e.a, 1), app = e.a, arm(), jmc(app);~CALL0(e.a, 1), app = e.a, arm();
+clr: F11 steps into a property~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~attr & 0x800 && (!strncmp(name, "get_", 4)~attr & 0x800 && (0
+clr: out of a property stepped into, the step stops instead of going on with the line~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~e.why == STEP_RETURN && over;~e.why == STEP_RETURN && !over;

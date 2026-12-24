@@ -66,7 +66,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F5.4](#F5.4) Markdown | partial | tests/test_core_markdown.c | rendered view; no list continuation, sections or code-block editing |
 | [F5.6](#F5.6) Racket | paused | tests/test_racket.c | P24 |
 | [F5.8](#F5.8) Zig | partial | tests/test_tools_cmake.c | see the Zig row of the languages |
-| [F5.9](#F5.9) C# and .NET | partial | tests/test_tools_cmake.c | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor, gd into framework code (decompiled); no debugger |
+| [F5.9](#F5.9) C# and .NET | partial | tests/test_tools_cmake.c | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor, gd into framework code (decompiled); on Linux the debugger (homeros-clr): F5, F9, F10, F11 (Just My Code, properties stepped over), Call Stack, Locals, Watch 1, K at a stop, unhandled exceptions, Shift+F5 |
 | [F5.10](#F5.10) Odin | partial | tests/flow_odin.txt | see the Odin row of the languages |
 | [F5.5](#F5.5) Other languages | partial | tests/test_syntax.c | see the languages |
 | [F6.1](#F6.1) Org | paused | tests/test_org.c | P16 |
