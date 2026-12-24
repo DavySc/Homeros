@@ -66,6 +66,9 @@ enum {
 	   only ever a cell's bg */
 	FACE_HEADING_1_BG, FACE_HEADING_2_BG, FACE_HEADING_3_BG, FACE_HEADING_4_BG,
 	FACE_HEADING_5_BG, FACE_HEADING_6_BG,
+	/* a diff's added and removed lines, and the words that changed in them:
+	   only ever a cell's bg (thread 0's, agreed 2026-12-24) */
+	FACE_DIFF_ADD_BG, FACE_DIFF_DELETE_BG, FACE_DIFF_ADD_WORD, FACE_DIFF_DELETE_WORD,
 	/* render-markdown's code background (RenderMarkdownCode, only ever a
 	   cell's bg), its fence fill (bg_as_fg of it) and its bullets
 	   (RenderMarkdownBullet) */

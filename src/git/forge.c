@@ -10,7 +10,7 @@
 #include "uni.h"
 #include "forge.h"
 
-const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, NULL };
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, &pr_screen, NULL, NULL };
 
 /* --- the site --------------------------------------------------------------- */
 
@@ -113,6 +113,14 @@ void page_line(Page *p, View *v)
 	p->r.t.n = p->r.f.n = 0;
 }
 
+void put_mixed(Rich *o, const char *s, const char *face, size_t n)
+{
+	for (size_t i = 0, z; i < n; i = z) {
+		for (z = i; z < n && face[z] == face[i]; z++) {}
+		put(o, (unsigned char)face[i], s + i, z - i);
+	}
+}
+
 void page_right(Page *p, const char *text, const char *face, size_t n, int w)
 {
 	Rich *o = &p->r;
@@ -125,18 +133,15 @@ void page_right(Page *p, const char *text, const char *face, size_t n, int w)
 		c = grid_width(o->t.s, o->t.n);
 	}
 	do putz(o, FACE_NONE, " "); while (++c < w - rw);
-	for (size_t i = 0, z; i < n; i = z) {
-		for (z = i; z < n && face[z] == face[i]; z++) {}
-		put(o, (unsigned char)face[i], text + i, z - i);
-	}
+	put_mixed(o, text, face, n);
 }
 
 void page_text(Page *p, View *v, int face, const char *s, int w)
 {
 	if (w < 1) w = 1;
 	for (const char *e; *s; s = e + (*e == '\n' || *e == ' ')) {
-		size_t n = strcspn(s, "\n"), k = sec_fit(s, n, (size_t)w);
-		while (k && k > 1 && grid_width(s, k) > w) k = sec_fit(s, n, sec_cols(s, k) - 1);
+		size_t n = strcspn(s, "\n"), c = (size_t)w, k = sec_fit(s, n, c);
+		while (c > 1 && grid_width(s, k) > w) k = sec_fit(s, n, --c);
 		if (k < n && s[k] != ' ') {
 			size_t b = k;              /* between words, if the line has any */
 			while (b && s[b - 1] != ' ') b--;

@@ -1135,6 +1135,12 @@ static void visit(Editor *e, const Foc *f)
 	if (!core_edit_file(e, path, 0)) core_goto(e, line, 0);
 }
 
+void git_visit(Editor *e)
+{
+	Foc f;
+	if (focus(e, &f)) visit(e, &f);
+}
+
 /* --- branches ------------------------------------------------------------------- */
 
 /* magit-get-previous-branch: the last branch HEAD left that is not the current one */

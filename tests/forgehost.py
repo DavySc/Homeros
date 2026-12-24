@@ -35,13 +35,68 @@ def said(who, text):
     return {"isResolved": False, "path": "src/close.c", "comments": {"nodes": [
         {"author": {"__typename": "User", "login": who}, "body": text}]}}
 
-def github():
+def github(asked):
+    if "pullRequest(number" in asked:
+        return pull_github()
     return {"data": {"viewer": {"login": "sam"},
         "repository": {"url": "https://github.com/acme/ledger", "defaultBranchRef": {"name": "main", "target": commit("FAILURE", ("tests", "FAILURE"))}, "ref": None},
         "asked": {"nodes": [pr(412, "Batch the ledger import", "anna", "SUCCESS"), pr(409, "Retry on deadlock", "piet", "FAILURE")]},
         "mine": {"nodes": [pr(405, "Faster month close", "sam", "PENDING", [said("piet", "Why twice?"), said("sam", "Done")])]},
         "todo": {"nodes": [{"number": 399, "title": "Import from the bank", "url": "https://github.com/acme/ledger/issues/399",
                             "body": "Every morning.", "createdAt": ago(9 * DAY), "author": {"login": "anna"}}]}}}
+
+# --- one pull request (flow_pr.txt) ----------------------------------------
+# its diff is Git's: the flow's repository has the commits, as refs/pull/412
+
+def commit_of(ref):
+    return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/hub.git", "rev-parse", ref], capture_output=True, text=True).stdout.strip()
+
+def comment(number, who, text, minutes=120):
+    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": ago(minutes)}
+
+def on(path, line, comments, side="RIGHT", resolved=False, outdated=False):
+    return {"isResolved": resolved, "isOutdated": outdated, "path": path, "line": line, "diffSide": side, "comments": {"nodes": comments}}
+
+def pull_github():
+    return {"data": {"repository": {"pullRequest": {"title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
+        "body": "Imports now go in batches of 500 rows.", "createdAt": ago(2 * DAY), "author": {"login": "anna"},
+        "headRefName": "import-batches", "baseRefName": "main", "mergeable": "MERGEABLE", "reviewDecision": "REVIEW_REQUIRED",
+        "headRefOid": commit_of("refs/pull/412/head"), "baseRefOid": commit_of("main"),
+        "baseRef": {"refUpdateRule": {"requiredApprovingReviewCount": 2}}, "latestOpinionatedReviews": {"nodes": []},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]},
+        "comments": {"nodes": [comment(1, "piet", "Good idea.")]}, "reviews": {"nodes": [comment(2, "piet", "")]},
+        "reviewThreads": {"nodes": [
+            on("import.sql", 2, [comment(3, "piet", "What happens when @total is NULL?")]),
+            on("import.sql", 2, [comment(4, "anna", "It never ended.")], side="LEFT"),
+            on("import.sql", None, [comment(5, "piet", "Name this better."), comment(6, "anna", "Renamed.")], resolved=True, outdated=True),
+            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])]}}}}}
+
+def pull_azure():
+    def said(who, text, kind="text"):
+        return {"author": who, "commentType": kind, "content": text, "publishedDate": ago(120)}
+    def thread(number, status, where, *comments):
+        return {"id": number, "status": status, "threadContext": where, "comments": list(comments)}
+    def rule(kind, status, **settings):
+        return {"status": status, "configuration": {"isEnabled": True, "isBlocking": True, "settings": settings,
+                "type": {"id": kind, "displayName": "Work item linking"}}}
+    return [
+        ("policy/evaluations?artifactId=vstfs:///CodeReview/CodeReviewId/0a1b/412&", {"value": [
+            rule("fa4e907d-c16b-4a4c-9dfa-4906e5d171dd", "queued", minimumApproverCount=2),
+            rule("0609b952-1397-4640-95ec-e00a01b2c241", "running", buildDefinitionId=7),
+            rule("40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e", "rejected")]}),
+        ("pullRequests/412/threads?$iteration=2&", {"value": [
+            thread(1, "active", {"filePath": "/import.sql", "rightFileStart": {"line": 2, "offset": 1}, "rightFileEnd": {"line": 2, "offset": 9}},
+                   said(PIET, "What happens when @total is NULL?")),
+            thread(2, "active", {"filePath": "/import.sql", "leftFileStart": {"line": 2, "offset": 1}, "leftFileEnd": {"line": 2, "offset": 9}},
+                   said(ANNA, "It never ended.")),
+            thread(3, "fixed", None, said(PIET, "Good idea.")),
+            thread(4, "active", None, said(ANNA, "Piet voted 10", "system"))]}),
+        ("pullRequests/412/iterations", {"value": [
+            {"id": 1, "sourceRefCommit": {"commitId": "0" * 40}, "commonRefCommit": {"commitId": "0" * 40}},
+            {"id": 2, "sourceRefCommit": {"commitId": commit_of("import-batches")}, "commonRefCommit": {"commitId": commit_of("main")}}]}),
+        ("pullRequests/412?", dict(az_pr(412, "Batch the ledger import", ANNA, (ME, 0), (PIET, 10)), status="active",
+                                   repository={"project": {"id": "0a1b"}})),
+    ]
 
 # --- Azure DevOps ----------------------------------------------------------
 
@@ -66,7 +121,7 @@ def states(*pairs):
 AGILE = states(("New", "Proposed"), ("Active", "InProgress"), ("Closed", "Completed"))
 
 def azure():
-    return [
+    return pull_azure() + [
         ("connectionData", {"authenticatedUser": ME}),
         ("pullRequests/405/threads", {"value": [
             {"id": 1, "status": "active", "threadContext": {"filePath": "/src/close.c"}, "comments": [
@@ -93,7 +148,7 @@ class Site(http.server.BaseHTTPRequestHandler):
 
     def answer(self):
         global ended
-        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        asked = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
         with open(home + "forgehost.log", "a") as f:
             f.write(f"{self.command} {self.headers['Host']}{self.path}\n")
         hub = self.headers["Host"] == "api.github.com"
@@ -102,7 +157,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
         elif hub:
-            code, body = 200, github()
+            code, body = 200, github(asked)
         else:
             for part, a in azure():
                 if part in self.path:

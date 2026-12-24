@@ -40,3 +40,7 @@ flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~s
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
+flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~p->id, n, b ? b + 2 : "", sec_value(v, file));~p->id, n, h ? h + 7 : "", sec_value(v, file));
+flows: a pull request's commits are not fetched~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~|| git fetch -q~|| true git fetch -q
+flows: q on a pull request leaves the inbox's second window closed~flows FLOWS=tests/flow_pr.txt~~src/git/page.c~a->page) beside(e, a);¶	git_moved(e);~a->page) (void)beside;¶	git_moved(e);
+flows: Enter on a pull request's diff line stays where it is~flows FLOWS=tests/flow_pr.txt~~src/git/keys.c~	if (focus(e, &f)) visit(e, &f);¶}¶¶~	if (focus(e, &f) && 0) visit(e, &f);¶}¶¶

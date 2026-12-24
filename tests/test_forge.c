@@ -76,18 +76,18 @@ static void sites(void)
 
 /* --- answers --- */
 
-static Page *page(int az)
+static Page *page(int scr, int az)
 {
 	Page *p = calloc(1, sizeof *p);
 	CHECK(p);
-	*p = (Page){ .s = &inbox_screen, .now = 1800000000, .branch = "main" };
+	*p = (Page){ .s = forge_screens[scr], .id = scr == S_INBOX ? 0 : 412, .now = 1800000000, .branch = "main" };
 	CHECK(!forge_site(az ? "https://dev.azure.com/acme/web/_git/ledger" : "https://github.com/acme/ledger", &p->site));
 	return p;
 }
 
 static void answers(void)
 {
-	Page *p = page(0);
+	Page *p = page(S_INBOX, 0);
 	page_ask(p, 1, 7, NULL, "https://x.example/%s", "a\"b");
 	page_ask(p, 1, 8, NULL, "https://x.example/2");
 	page_ask(p, 2, 0, "{\"a\":\"b\\n\"}", "https://x.example/3");
@@ -108,24 +108,27 @@ static void answers(void)
 	view_clear(&v);
 	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
 	page_text(p, &v, 0, "one two three\n\nabcdefghijkl m", 8);
+	page_text(p, &v, 0, "\x80\x80\nz", 2);      /* no character, and wider than the line */
 	sec_close(&v);
 	CHECK(!sec_render(&v));
-	if (strcmp(v.text.s, "one two\nthree\n\nabcdefgh\nijkl m\n")) { fprintf(stderr, "wrapped as:\n%s", v.text.s); exit(1); }
+	if (strcmp(v.text.s, "one two\nthree\n\nabcdefgh\nijkl m\n\x80\x80\nz\n")) { fprintf(stderr, "wrapped as:\n%s", v.text.s); exit(1); }
 	view_free(&v);
 	page_free(p);
 }
 
-/* --- the inbox from the two sites' answers --- */
+/* --- the screens from the two sites' answers --- */
 
-/* the lines of answers of file seed at now, their trailing ages out */
-static void inbox(const char *seed, int az, const char *const *want)
+/* the screen of file seed's answers, w columns wide, has the texts want in
+   that order; its first byte says which screen and site, as the fuzzer's.
+   The caller frees the page and v */
+static Page *shows(const char *seed, int w, const char *const *want, View *v)
 {
-	Page *p = page(az);
 	Str s = slurp(seed);
 	CHECK(s.n > 2);
+	Page *p = page((unsigned char)s.s[0] % NSCREEN, s.s[0] & 128);
 	const char *at = s.s + 2;
 	for (int round = 0, asked = 1; asked; round++) {
-		for (int i = 0; i < NRUN; i++) p->run[i].n = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
+		for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
 		p->s->ask(p, round);
 		asked = 0;
 		for (int i = 0; i < NRUN; i++) {
@@ -140,21 +143,66 @@ static void inbox(const char *seed, int az, const char *const *want)
 		}
 	}
 	CHECK(!*at);                       /* as many questions as the seed has answers */
-	View v = { 0 };
-	view_clear(&v);
-	CHECK(sec_open(&v, T_STATUS, NULL, 0, 0) == 0);
-	p->s->view(p, &v, 80);
-	sec_close(&v);
-	CHECK(!sec_render(&v));
-	const char *l = v.text.s;
+	view_clear(v);
+	CHECK(sec_open(v, T_STATUS, NULL, 0, 0) == 0);
+	p->s->view(p, v, w);
+	sec_close(v);
+	CHECK(!sec_render(v));
+	const char *l = v->text.s;
 	for (; *want; want++) {
 		const char *f = strstr(l, *want);
-		if (!f) { fprintf(stderr, "%s: no \"%s\" after what came before in\n%s", seed, *want, v.text.s); exit(1); }
+		if (!f) { fprintf(stderr, "%s: no \"%s\" after what came before in\n%s", seed, *want, v->text.s); exit(1); }
 		l = f;
 	}
-	view_free(&v);
 	str_free(&s);
-	page_free(p);
+	return p;
+}
+
+static void inbox(const char *seed, const char *const *want)
+{
+	View v = { 0 };
+	page_free(shows(seed, 80, want, &v));
+	view_free(&v);
+}
+
+/* what stands behind the bytes of text, all the same */
+static int behind(const View *v, const char *text)
+{
+	const char *l = strstr(v->text.s, text);
+	CHECK(l && v->bg.n == v->text.n);
+	const char *b = v->bg.s + (l - v->text.s);
+	for (size_t i = 1; i < strlen(text); i++) CHECK(b[i] == *b);
+	return (unsigned char)*b;
+}
+
+static void pulls(void)
+{
+	View v = { 0 };
+	page_free(shows("tests/fuzz_forge/pr-github", 100, (const char *const[]){ "Batch the ledger import  #412", "anna, 2 days ago\n",
+		"○ draft    ✗ conflicts with its target    ✓ build passed    ✗ piet wants changes\n",
+		"○ 1 approval to go    ○ 4 comments open", "import-batches → main\n", "Description\n", "\nOf 500 rows.\n",
+		"Comments  3\n", "Good idea.", "Looks right.", "on line 7 of gone.sql", "resolved", "Files  0 of 2 read\n",
+		/* no line of the new text any more, or none the diff shows: under the file's name */
+		"○ import.sql", "+4 -3\n", "outdated", "Name this better.", "on line 12", "And here?", "CREATE PROC dbo.import\n",
+		" 9998    DECLARE", " 9999  - WHILE 1 = 1\n", "It never ended.", "10000  - ", " 9999  + WHILE @n", "What happens when", "Nothing.",
+		"10000  + ", "10001    BEGIN\n", "10002  - ", "10002  + ", "○ old name.txt -> notes.txt  renamed", "+1 -1\n", "    1  - one\n",
+		"No newline at end of file\n", "    1  + two\n", NULL }, &v));
+	/* the words that changed, whole characters; not where a line became two */
+	CHECK(behind(&v, " 9999  + WHILE ") == FACE_DIFF_ADD_BG && behind(&v, "@n < @total") == FACE_DIFF_ADD_WORD);
+	CHECK(behind(&v, " 9999  - WHILE ") == FACE_DIFF_DELETE_BG && behind(&v, "1 = 1") == FACE_DIFF_DELETE_WORD);
+	CHECK(behind(&v, "é") == FACE_DIFF_DELETE_WORD && behind(&v, "è") == FACE_DIFF_ADD_WORD && behind(&v, "SELECT 'caf") == FACE_DIFF_DELETE_BG);
+	CHECK(behind(&v, "DELETE TOP (500)\n") == FACE_DIFF_ADD_BG);
+	CHECK(behind(&v, "10001    BEGIN\n") == FACE_NONE && behind(&v, "Nothing.   ") == FACE_NORMAL_FLOAT);
+	/* the language's own colours on both sides */
+	CHECK(v.face.s[strstr(v.text.s, "WHILE 1") - v.text.s] == v.face.s[strstr(v.text.s, "WHILE @n") - v.text.s]
+	      && v.face.s[strstr(v.text.s, "WHILE 1") - v.text.s] != FACE_NONE);
+	/* no iteration to ask the comments for: they come as they were made */
+	page_free(shows("tests/fuzz_forge/pr-azure", 100, (const char *const[]){ "Batch the ledger import  !412", "Anna, 2 days ago\n",
+		"✗ Eva waits for changes    ✗ Work item linking    ◐ build running    ○ 1 approval to go\n", "○ 2 comments open",
+		"import-batches → main\n", "Batches of 500 rows.\n", "Files  0 of 2 read\n", " 9999  - WHILE 1 = 1\n", "It never ended.", " 9999  + WHILE @n",
+		"What happens when", "○ old name.txt -> notes.txt", "resolved", NULL }, &v));
+	CHECK(!strstr(v.text.s, "Gone") && !strstr(v.text.s, "voted") && !strstr(v.text.s, "Comments  "));
+	view_free(&v);
 }
 
 /* --- on the loop --- */
@@ -322,15 +370,17 @@ static void on_loop(void)
 
 int main(void)
 {
+	alarm(60);   /* a planted loop that never ends fails instead of holding its shard */
 	sites();
 	answers();
-	inbox("tests/fuzz_forge/inbox-github", 0, (const char *const[]){ "Needs you  2\n",
+	inbox("tests/fuzz_forge/inbox-github", (const char *const[]){ "Needs you  2\n",
 		"  \xe2\x97\x8b Batch the ledger import", "#412\n", "  \xe2\x97\x8b Why twice?", "piet asks  #405\n", "You are working on  1\n", "  \xe2\x97\x90 Faster month close", "build running  #405\n",
 		"Waits for others  1\n", "  \xe2\x97\x8b Retry on deadlock", "piet, build failed  #409\n", "Next up  1\n", "  \xe2\x97\x8b Import from the bank", "Builds\n",
 		"  \xe2\x9c\x97 main", NULL });
-	inbox("tests/fuzz_forge/inbox-azure", 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
+	inbox("tests/fuzz_forge/inbox-azure", (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
 		"You are working on  3\n", "Faster month close", "!405\n", "Export per customer", "User Story  #1799\n", "    \xe2\x97\x90 Write the export view", "Task  #1801\n",
 		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL });
+	pulls();
 	on_loop();
 	puts("test_forge: ok");
 	return 0;

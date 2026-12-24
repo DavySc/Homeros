@@ -24,6 +24,7 @@ int  forge_site(const char *remote, Site *s);   /* 0; -1: neither site's */
 typedef struct { Str t, f; int bad; } Rich;
 void put(Rich *o, int face, const char *s, size_t n);
 void putz(Rich *o, int face, const char *s);
+void put_mixed(Rich *o, const char *s, const char *face, size_t n);   /* a face for each byte */
 void rich_free(Rich *o);
 
 /* An answer: which question it was (the screen's own kind and id), the
@@ -63,7 +64,7 @@ typedef struct Screen {
 } Screen;
 enum { S_INBOX, S_PR, S_STORY, S_BUILD, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen;
+extern const Screen inbox_screen, pr_screen;
 
 typedef struct Page {
 	const Screen *s;
@@ -146,6 +147,8 @@ struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page 
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
 /* git diff a b in the diff buffer (keys.c); names the site gave are never options */
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
+/* Enter on a diff line or file: its place in your own file (keys.c) */
+void git_visit(struct Editor *e);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
    then gets the answer whatever its status; code 0: none came, and the

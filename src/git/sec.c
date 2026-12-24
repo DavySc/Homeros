@@ -25,7 +25,7 @@ void view_clear(View *v)
 void view_free(View *v)
 {
 	str_free(&v->pool);
-	str_free(&v->text); str_free(&v->face);
+	str_free(&v->text); str_free(&v->face); str_free(&v->bg);
 	free(v->ln); free(v->sec); free(v->vis);
 	*v = (View){ .cache = v->cache };
 }
@@ -112,7 +112,7 @@ int sec_line(View *v, const char *s, size_t n)
 	/* a newline in a file's name would end the line: shown as NUL (^@),
 	   as Vim swaps the two in memory */
 	for (char *p = v->pool.s + off; (p = memchr(p, '\n', (size_t)(v->pool.s + off + n - p))); ) *p = 0;
-	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0, 0 };
+	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0, 0, 0 };
 	return 0;
 }
 
@@ -121,6 +121,13 @@ int sec_linef(View *v, const char *s, const char *face, size_t n)
 	if (sec_line(v, s, n)) return -1;
 	v->ln[v->nln - 1].face = v->pool.n;
 	return str_add(&v->pool, face, n);
+}
+
+int sec_bg(View *v, const char *bg)
+{
+	Line *l = &v->ln[v->nln - 1];
+	l->bg = v->pool.n;
+	return str_add(&v->pool, bg, l->len + 1);
 }
 
 static int sec_linez(View *v, const char *s) { return sec_line(v, s, strlen(s)); }
@@ -192,6 +199,12 @@ static int paint(View *v, size_t l, const char *s, size_t n)
 		: v->sec[i].start == l || (c == '@' && v->ln[l].src && k + 1 < n && s[k + 1] == '@') ? FACE_DIFF_DELTA
 		: c == '+' ? FACE_DIFF_PLUS : c == '-' ? FACE_DIFF_MINUS : FACE_NONE;
 	for (; k < n; k++) if (str_add(&v->face, (const char *)&f, 1)) return -1;
+	/* a view without backgrounds keeps none; the mark of a folded section
+	   and the line break take the last byte's */
+	const Line *q = &v->ln[l];
+	if (!q->bg && !v->bg.n) return 0;
+	while (v->bg.n < v->face.n - n) if (str_add(&v->bg, "", 1)) return -1;
+	for (k = 0; k < n; k++) if (str_add(&v->bg, q->bg ? v->pool.s + q->bg + (k < q->len ? k : q->len) : "", 1)) return -1;
 	return 0;
 }
 
@@ -199,7 +212,7 @@ static int paint(View *v, size_t l, const char *s, size_t n)
    (magit-section-hide makes the content invisible, not the heading). */
 int sec_render(View *v)
 {
-	v->text.n = v->face.n = 0;
+	v->text.n = v->face.n = v->bg.n = 0;
 	v->nvis = 0;
 	for (size_t l = 0; l < v->nln; l++) {
 		int shown = 1;

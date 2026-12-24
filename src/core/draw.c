@@ -569,7 +569,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 	LineIt it;
 	const unsigned char *s;
 	size_t k, v = 0, i = 0, ls = in->ls, f0 = (size_t)-1;
-	unsigned char fc[256];          /* faces of bytes [f0, f0 + 256) of the line */
+	unsigned char fc[256], bc[256] = { 0 };   /* faces and backgrounds of bytes [f0, f0 + 256) of the line */
 	struct Syntax *syn = w->buf->syn;
 	int faced = syn || w->buf->faces;     /* Buf.faces draws in syntax_faces' place */
 	/* drawn: 1 to the line's end, 0 cut at the window's bottom, 2 cut at its
@@ -613,6 +613,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 			size_t fz = ls + f0 + sizeof fc < z ? ls + f0 + sizeof fc : z;
 			if (w->buf->faces) w->buf->faces(w->buf, ls + f0, fz, fc);
 			else syntax_faces(syn, ls + f0, fz, fc);
+			if (w->buf->bgs) w->buf->bgs(w->buf, ls + f0, fz, bc);
 		}
 		if (i == md.mark) a0 = v;
 		if (i >= md.mark && a1 == (size_t)-1 && *s != ' ' && *s != '\t') a1 = v;
@@ -626,7 +627,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		    cn = *s != '\t' && *s >= 0x20 && *s < 0x7f ? 1 : cw - lead;
 		mh = match_at(in, i, &mk, &ms, &mz);
 		int im = mh && i >= ms;
-		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
+		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : faced && bc[i - f0] ? bc[i - f0] : cl;
 		while (ci < nc && i >= cs[ci].z) ci++;
 		const Conceal *cc = ci < nc && i >= cs[ci].a ? &cs[ci] : NULL;
 		int u = -1;
@@ -691,6 +692,10 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 			} else put_cell(g, w, row, c, s, k, j - lead, cn, face, vis ? vis : sb, ul);
 		}
 		i += k;
+	}
+	if (w->buf->bgs && drawn == 1 && in->le > ls) {
+		w->buf->bgs(w->buf, in->le - 1, in->le, bc);
+		if (*bc) bar(g, w, l, r, skip, cover, v, *bc);
 	}
 	/* and past the line's end (Insert mode's A): after its last cell */
 	if (nc && in->cur && i == w->col && v >= skip) {

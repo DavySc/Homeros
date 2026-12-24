@@ -20,7 +20,7 @@ see piet, build failed  #409
 see ○ Import from the bank
 see ✗ main
 see Up to date
-see Enter open in the browser
+see Enter open   SPC g B browser
 # the second window follows the cursor
 keys gg/ledger<CR>
 see anna, 2 days ago   import-batches → main
