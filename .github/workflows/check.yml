@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(contains('claude/project-thread-clivv8 claude/project-thread-nhhtzn', github.head_ref || 'none')
+        target: ${{ fromJSON(github.head_ref == 'claude/project-thread-clivv8'
                   && '["check", "planted SHARD=0/17", "planted SHARD=1/17", "planted SHARD=2/17",
                        "planted SHARD=3/17", "planted SHARD=4/17", "planted SHARD=5/17", "planted SHARD=6/17",
                        "planted SHARD=7/17", "planted SHARD=8/17", "planted SHARD=9/17", "planted SHARD=10/17",
@@ -34,7 +34,8 @@ jobs:
     # train is one wave.  Until 2026-12-24 every plant compiled the whole tree:
     # train 76's 5,300 took about 135 hours of runners, 32 shards were two
     # waves, and 21 of them were cut at 240 minutes.  planted.sh now compiles
-    # the tree once a shard.  GitHub's limit for a job is 360
+    # the tree once a shard: 5,231 plants took 33 hours, 95 to 145 minutes a
+    # shard (run 51585689528).  GitHub's limit for a job is 360
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
