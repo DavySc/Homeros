@@ -1480,7 +1480,8 @@ int git_key(Editor *e, int k)
 	case 11: sec_backward(e, &f); return 1;
 	case 'q': bury(e, &f); return 1;
 	}
-	if (f.a && f.a->type >= T_PREVIEW) return page_key(e, f.a, cur_get(e, &f), k) || !vim_key(k);
+	/* a text to read: Vim's words, finds and scrolls too, with the key they wait for */
+	if (f.a && f.a->type >= T_PREVIEW) return page_key(e, f.a, cur_get(e, &f), k) || !(vim_key(k) || strchr("wbefFtTz", k));
 	switch (k) {
 	case KEY_ENTER: visit(e, &f); return 1;
 	case 's': stage(e, &f, 0); return 1;
