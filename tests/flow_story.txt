@@ -37,7 +37,7 @@ see Comments  2
 see Which format?
 see It is **a CSV file**.
 keys gg
-see Enter open in the browser
+see s state   a assign   c comment   t task   i edit
 # a task, and the story again
 keys /Write the<CR>
 see Enter open
@@ -54,6 +54,57 @@ see Reading
 see Up to date
 keys <CR>
 see Task, you
+keys gg/Export per<CR><CR>
+see Tasks  1 of 3 done
+# a task closed and given away, the story still in front of you
+keys /Write the<CR>s
+see State of #1801
+see Active  (now)
+keys Closed<CR>
+see Tasks  2 of 3 done
+keys /Test with<CR>a
+see Assignee of #1813
+see nobody  (now)
+not Readers
+keys Piet<CR>
+see Piet  #1813
+# the state on the second line is the story's, not its feature's
+keys ggjs
+see State of #1799
+keys <Esc><Esc>
+# a comment answers the question
+keys c
+see Type Z Z to send
+keys iYes, "closed" ones too<Esc>ZZ
+see Comments  4
+not asks you
+# a task: its first line its title, the rest its text
+keys tiMail the "file"<CR><CR>To the *bookkeeper*<Esc>ZZ
+see Tasks  2 of 4 done
+see ○ Mail the "file"
+see nobody yet  #1820
+# a Markdown text can be edited, one in HTML not
+keys gg/one file<CR>i
+see This text is HTML
+keys /rows in 5<CR>i
+see Type Z Z
+keys GA, each<Esc>ZZ
+not homeros-
+see `<b>` and all, each
+$ grep -q "$(printf '\t')and all, each" ~/forgehost.said
+# somebody else changes the title first: theirs is shown, yours kept
+keys ggi
+see Type Z Z
+$ touch ~/forgehost.other
+keys A and month<Esc>ZZ
+see Not changed: VS403208
+see Export per region  #1799
+keys i
+see Export per customer and month
+keys ZZ
+not homeros-
+see Export per customer and month  #1799
+$ ! ls .git/homeros-*
 keys q
 see You are working on
 # an issue of GitHub
@@ -78,6 +129,37 @@ see merged  another repository
 keys G
 see Comments  3
 see No news
+# the same changes there
+keys gg/Match the<CR>s
+see State of #401
+keys not planned<CR>
+see Sub-issues  1 of 2 done
+see ✓ Match the invoices
+keys /Match the<CR>a
+see Assignee of #401
+keys piet<CR>
+see piet  #401
+keys gga
+see sam  (take off)
+keys sam<CR>
+see Feature, nobody yet
+keys ciDone, "all"<Esc>ZZ
+see Comments  4
+keys tiRead the rates<Esc>ZZ
+see Read the rates
+see nobody yet  #402
+keys gg/Every morning<CR>i
+see Type Z Z
+keys A Really.<Esc>ZZ
+not homeros-
+see before anyone starts. Really.
+keys ggi
+see Type Z Z
+$ touch ~/forgehost.other
+keys A again<Esc>ZZ
+see somebody else did meanwhile
+see Import from two banks  #399
+$ ls .git/homeros-title-399.md && rm .git/homeros-*
 # nothing from the site is left on disk
 $ ! grep -rIl 'bookkeeper' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
 $ touch ~/forgehost.stop
