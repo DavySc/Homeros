@@ -1,0 +1,18 @@
+# PR 319 review: r on an Azure DevOps build whose timeline names no failed
+# stage says the failed jobs run again, and nothing was sent.
+$ mkdir -p p/src && cd p && git init -q -b main && git config user.email t@t && git config user.name anna && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && git remote add origin https://sam@dev.azure.com/acme/web/_git/ledger
+$ cd p && printf 'int n;\nint total;\n\tint close(void) {\n\t\treturn total;\n\t}\n' > src/close.c && git add . && git commit -qm 'Close the books' && sed -i "s/int n/int m/" src/close.c && git commit -qam 'Rename n' && sed -i 4s/total/totl/ src/close.c && git commit -qam 'Close the month faster'
+$ R319=@HOW@ FORGEHOST="$FLOW_SRC/forgehost.py" python3 @HOST@
+cd p
+start src/close.c
+see int total;
+keys <Space>gi
+see ✗ main
+keys /✗ main<CR><CR>
+see failed on main
+keys ry
+see The failed jobs run again
+$ ! grep -q PATCH ~/forgehost.log
+$ touch ~/forgehost.stop
+keys qq:q!<CR>
+end
