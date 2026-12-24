@@ -1848,9 +1848,10 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	/* odinfmt -stdin reads the odinfmt.json it finds from the folder it
 	   runs in upward: the file's (conform.nvim's runs in Neovim's) */
 	if (k == 6) argv[0] = "odinfmt", argv[1] = "-stdin", argv[2] = NULL;
-	/* conform.nvim's stylua, in the file's folder to find its
-	   .styluaignore; the whole text as a range gives what no range does
-	   (measured, 225 files of Neovim's runtime and my-nvim) */
+	/* conform.nvim's stylua: it finds the stylua.toml and .styluaignore
+	   above the file it is told of, from any folder (measured, 4 runs from
+	   /).  The whole text as a range gives what no range does (measured,
+	   225 files of Neovim's runtime and my-nvim) */
 	if (k == 7) {
 		snprintf(lines, sizeof lines, "%zu", a);
 		snprintf(end, sizeof end, "%zu", z);
@@ -1869,7 +1870,7 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
-	int bad = 0, id = proc_spawn(argv, k >= 6 ? dir : NULL, on_fmt, &bad);
+	int bad = 0, id = proc_spawn(argv, k == 6 ? dir : NULL, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
 		if (k != 5) bad |= proc_write(id, in, len);

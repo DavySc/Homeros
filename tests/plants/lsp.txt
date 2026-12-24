@@ -189,7 +189,7 @@ lsp: an answer to an earlier workspace symbol query not dropped~test TESTS=lsp_l
 lsp: workspace/symbol asked without the query~test TESTS=lsp_locs~~src/lsp/lsp.c~str_addq(&q, query, strlen(query));~str_addq(&q, query, 0);
 lsp: SPC s s takes the answer to a query asked from another file before~test TESTS=lsp_locs~~src/lsp/lsp.c~ || w != sym) { ask_free~) { ask_free
 lsp: a diagnostic without a severity is a warning (SPC x x)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (g.sev < 1 || g.sev > 4) g.sev = 1;~		if (g.sev < 1 || g.sev > 4) g.sev = 2;
-lsp: no workspace folder, so ZLS never builds on save (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
+lsp: no workspace folder, so ZLS never builds on save (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
 lsp: the workspace folder named by its URI, not its path (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~	str_addq(&o, s->root, strlen(s->root));~	if (u) str_add(&o, u, strlen(u));
 lsp: SPC s s's earlier query not cancelled (test_lsp_locs, PR 222's review M27)~test TESTS=lsp_locs~~src/lsp/lsp.c~	cancel(d, &d->hovid);¶	if (asked("workspace/symbol"~	if (asked("workspace/symbol"
 lsp: a server that cannot start leaves its message for the next file (test_lsp missing)~test TESTS=lsp~~src/lsp/lsp.c~	const char *ft = syntax_filetype(path, t);¶	lsp_failed = NULL;~	const char *ft = syntax_filetype(path, t);
