@@ -88,10 +88,10 @@ static Page *page(int az)
 static void answers(void)
 {
 	Page *p = page(0);
-	page_ask(p, 1, 7, NULL, "https://x.example/%s", "a\"b");
+	page_ask(p, 1, 7, NULL, "https://x.example/%s", "a\"b\noutput = c");
 	page_ask(p, 1, 8, NULL, "https://x.example/2");
 	page_ask(p, 2, 0, "{\"a\":\"b\\n\"}", "https://x.example/3");
-	CHECK(!strcmp(p->run[0].cfg.s, "url = \"https://x.example/a\\\"b\"\nurl = \"https://x.example/2\"\n"));
+	CHECK(!strcmp(p->run[0].cfg.s, "url = \"https://x.example/a\\\"b\\noutput = c\"\nurl = \"https://x.example/2\"\n"));
 	CHECK(!strcmp(p->run[1].cfg.s, "url = \"https://x.example/3\"\nheader = \"Content-Type: application/json\"\ndata = \"{\\\"a\\\":\\\"b\\\\n\\\"}\"\n"));
 	Ask *a = &p->run[0];
 	CHECK(!str_addz(&a->out, "{\"t\":\"<div>one &amp; <b>two</b></div><div>three &lt;4</div>\",\"n\":23456789012,\"at\":\"2026-12-24T10:39:00Z\",\"l\":[{\"x\":1},{\"x\":null}]}\x1e" "200\n"));
