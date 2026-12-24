@@ -64,6 +64,18 @@ static const char *tree(void)   /* the explorer's text */
 	return bare(t, text_read(xb->text, 0, t, sizeof t - 1));
 }
 
+/* the tree holds g, an icon and the name after it, the icon in face */
+static int icon(const char *g, int face)
+{
+	static char raw[1 << 14];
+	unsigned char f = 0;
+	raw[text_read(xb->text, 0, raw, sizeof raw - 1)] = 0;
+	const char *m = strstr(raw, g);
+	if (m) xb->faces(xb, (size_t)(m - raw), (size_t)(m - raw) + 1, &f);
+	if (!m || f != face) fprintf(stderr, "icon %s: %s, face %d, want %d\n", g, m ? "there" : "not there", f, face);
+	return m && f == face;
+}
+
 /* runs the loop until the tree holds s (and no "loading"), as the editor
    runs between keys */
 static int seen(const char *s)
@@ -394,17 +406,12 @@ int main(void)
 		&& strstr(raw, "\xf3\xb1\x82\x94 dbo.v1\n") && strstr(raw, "\xf3\xb0\xaf\x82 p1\n") && strstr(raw, "\xf3\xb0\xa1\xb1 f1\n"));
 	/* each in the colour of its kind */
 	static const struct { const char *g; int face; } ic[] = {
-		{ "\xee\x9c\x86 red", FACE_FUNCTION }, { "\xee\x9d\xae pg", FACE_FUNCTION }, { "\xf3\xb0\x9d\xb0 Databases", FACE_TYPE }, { "\xf3\xb0\x89\x8b Procedures", FACE_TYPE },
+		{ "\xee\x9c\x86 red", FACE_FUNCTION }, { "\xee\x9d\xae pg", FACE_FUNCTION }, { "\xf3\xb0\x92\x8b i ", FACE_STRING }, { "\xf3\xb0\x9d\xb0 Databases", FACE_TYPE }, { "\xf3\xb0\x89\x8b Procedures", FACE_TYPE },
 		{ "\xf3\xb1\x81\xbf System", FACE_TYPE }, { "\xf3\xb0\x86\xbc zexp", FACE_CONSTANT }, { "\xf3\xb0\x99\x85 h'x", FACE_MODULE }, { "\xf3\xb0\x93\xab t1", FACE_STRING },
 		{ "\xf3\xb1\x82\x94 dbo.v1", FACE_CONSTANT_BUILTIN }, { "\xf3\xb0\xaf\x82 p1", FACE_KEYWORD }, { "\xf3\xb0\xa1\xb1 f1", FACE_FUNCTION },
 	};
-	for (size_t k = 0; k < sizeof ic / sizeof *ic; k++) {
-		unsigned char fc[1];
-		size_t o = (size_t)(strstr(raw, ic[k].g) - raw);
-		xb->faces(xb, o, o + 1, fc);
-		if (fc[0] != ic[k].face) fprintf(stderr, "icon %zu: face %d, want %d\n", k, fc[0], ic[k].face);
-		CHECK(fc[0] == ic[k].face);
-	}
+	for (size_t k = 0; k < sizeof ic / sizeof *ic; k++) CHECK(icon(ic[k].g, ic[k].face));
+
 
 	/* an object's keys (the SQL plan's PR 3), each in a query buffer of
 	   its own on its database (SQLQuery1 to 19: a name stays taken once
@@ -601,7 +608,7 @@ int main(void)
 	put("homeros/sql", f);
 	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date);\ncreate table \"h'x\".\"t 2\" (a number);\n"
 		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
-	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
+	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
 	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (2)\n"));
 	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(2)\n          F1\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));

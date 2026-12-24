@@ -603,7 +603,7 @@ static long after(const char *t, size_t n, const char *w)
 }
 
 /* Enter on an error's "Msg .., Line n" or the line under it, or on
-   Postgres's or Oracle's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
+   Postgres's, Oracle's or Db2's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
    names, counted from the batch the message came in (SSMS's double-click
    on an error); the query's window, else the previous one (else this one)
    shows it.  1 taken, 0 not such a line. */
@@ -614,7 +614,7 @@ static int at(Sess *s)
 	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
 	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
 	if (!t) return 0;
-	int pg = s->spec.pg || s->spec.ora;
+	int pg = s->spec.pg || s->spec.ora || s->spec.db2;
 	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	size_t commas = 0;
@@ -955,11 +955,20 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
+static void next(Sess *s);
+static void none(void *ctx)
+{
+	Sess *s = ctx;
+	put(s, db_out(&s->db)->s, db_out(&s->db)->n), db_out(&s->db)->n = 0;
+	next(s);
+}
+
 static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
 {
 	if (s->fd >= 0) loop_unwatch(s->fd);
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
+	loop_timer(none, s, -1);
 	s->fd = s->kill = -1;
 	s->i = s->cancel = 0;
 }
@@ -973,6 +982,7 @@ static void send(Sess *s, const char *q)
 {
 	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); drop(s); return; }
 	loop_write(s->fd, db_pending(&s->db));
+	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);   /* nothing sent (only comments; Db2's refusal), so no answer will wake us */
 }
 
 /* SSMS's plans: SET SHOWPLAN_XML (nothing runs) or STATISTICS XML ON in a
@@ -1185,7 +1195,10 @@ static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : c->ora ? 'o
 static int idle(Sess *s, const Buf *b)
 {
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
-	return !s->spec.name[0] && lookup("", b->full, &s->spec, NULL) ? -1 : 0;
+	if (s->spec.name[0]) return 0;
+	if (lookup("", b->full, &s->spec, NULL)) return -1;
+	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before the status line did: checked in its dialect */
+	return 0;
 }
 
 /* s's run of s->text in the batches s->q, into its results */
@@ -1520,7 +1533,7 @@ static void opendef(Sess *s)
 {
 	Str *o = &s->raw, w = { 0 };
 	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL, *x = NULL;
-	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
+	if (v) { z = (z = strstr(v, " (at character ")) ? z : memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
 	o->n = net_plain(o->s, o->n);
 	for (char *p = o->s, *n; (!v || s->spec.db2) && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)   /* Db2 for i's a row a line: joined */
 		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) {
@@ -1546,10 +1559,10 @@ static void opendef(Sess *s)
 	}
 	Text *t = text_new(v, k);
 	TsqlRd r = { .t = t };
-	size_t e = 0, g = 0, p = 0, f = 0;
-	int k1 = 0, k2 = 0;
-	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
-	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+	size_t e = 0, p = 0;
+	int k1 = 0;
+	if (t) p = token(&r, 0, &e, &k1);
+	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6);   /* SQL Server keeps OR ALTER as blanks */
 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
 	   view's or BEGIN ATOMIC body names its tables as the query's session saw
 	   them); set_config takes any path back, SET none that is empty */
@@ -2454,15 +2467,15 @@ static int xline(int id, int ind, const char *s, int face)
    product, folders shut or open (SSMS's yellow), and an object's kind */
 static int xicon(size_t i, char folder)
 {
-	static const char k[] = "sDYdctvpf";
-	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), a folder, the system databases', a database, a schema, a table, view, procedure, function */
-		"\xee\x9c\x86 ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
+	static const char k[] = "sPO2DYdctvpf";
+	static const char *const g[] = {   /* SQL Server (a blue cylinder, as Davy drew it 2026-12-21), PostgreSQL's elephant, Oracle's red O, Db2 for i's machine (green, as its 5250 screens), a folder, the system databases', a database, a schema, a table, view, procedure, function */
+		"\xee\x9c\x86 ", "\xee\x9d\xae ", "\xf3\xb0\xab\xbc ", "\xf3\xb0\x92\x8b ", "\xf3\xb0\x89\x8b ", "\xf3\xb1\x81\xbf ", "\xf3\xb0\x86\xbc ", "\xf3\xb0\x99\x85 ",
 		"\xf3\xb0\x93\xab ", "\xf3\xb1\x82\x94 ", "\xf3\xb0\xaf\x82 ", "\xf3\xb0\xa1\xb1 ",
 	};
-	static const unsigned char f[] = { FACE_FUNCTION, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
-	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind;
+	static const unsigned char f[] = { FACE_FUNCTION, FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING, FACE_TYPE, FACE_TYPE, FACE_CONSTANT, FACE_MODULE, FACE_STRING, FACE_CONSTANT_BUILTIN, FACE_KEYWORD, FACE_FUNCTION };
+	char kind = X[i].kind == 'o' ? (char)tolower((unsigned char)folder) : strchr("TVPF", X[i].kind) ? 'D' : X[i].kind != 's' ? X[i].kind : X[i].pg ? 'P' : X[i].ora ? 'O' : X[i].db2 ? '2' : 's';
 	size_t j = (size_t)(strchr(k, kind) - k);   /* every kind but a group's, which xshow draws itself */
-	const char *c = j == 0 && X[i].pg ? "\xee\x9d\xae " : j == 1 && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* PostgreSQL's elephant; a folder open */
+	const char *c = kind == 'D' && X[i].open ? "\xf3\xb0\x9d\xb0 " : g[j];   /* a folder open */
 	return xput(c, strlen(c), f[j]);
 }
 

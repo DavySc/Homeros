@@ -350,7 +350,8 @@ static Cp find(const uint8_t *r, size_t n, unsigned cp, int nth)
 }
 
 /* the reply's SQLSTATE and SQLCODE (its last SQLCA) and message, as
-   "SQLSTATE SQLCODE: text"; an error between NET_ERR marks */
+   "SQLSTATE SQLCODE: text"; an error between NET_ERR marks, with its
+   statement's place */
 static int message(Db2 *d, const uint8_t *r, size_t n, int err)
 {
 	char state[16] = "";
@@ -374,7 +375,7 @@ static int message(Db2 *d, const uint8_t *r, size_t n, int err)
 		if (k > t.n - 4) k = t.n - 4;
 		if (text(o, (unsigned)net_be(t.p, 2), t.p + 4, k, 1)) return -1;
 	} else if (str_addf(o, "class %u, return code %ld", (unsigned)net_be(r + 34, 2), (long)(int32_t)net_be(r + 36, 4))) return -1;
-	return (err && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+	return (err && (net_at(o, d->sql.s, d->from, d->sql.n) || str_add(o, NET_ERR, 1))) || str_add(o, "\n", 1);   /* its statement's start: the server names no place of its own that we know */
 }
 
 /* the server attributes (0x3804): the job's CCSID, the job, the level */
@@ -472,38 +473,59 @@ static int rows(Db2 *d, const uint8_t *r, size_t n)
 
 /* ---- statements */
 
+#define ANY(i, ...) sql_any(s, n, i, (const char *const[]){ __VA_ARGS__, NULL })
+
 /* the next statement of d->sql: [*a, *e), and d->next after it; 0 when
    none is left.  A ; ends one outside strings, delimited names, comments
-   and BEGIN ... END (CASE ... END and END IF and the like count apart) */
+   and what BEGIN, IF, CASE, LOOP, REPEAT and a loop's DO open, up to its
+   END: an IF outside BEGIN ... END goes out whole, for the server to
+   refuse, or the statements after its first would run whatever its test.
+   Those words are names too (SELECT BEGIN FROM T), so they open where a
+   statement starts only: first, after ; THEN ELSE and what opens, and in a
+   routine's header or a handler's declaration (HEAD), whose one statement
+   starts anywhere outside parentheses, up to a word that starts a plain
+   one.  A loop's header (LOOP) ends at its DO. */
 static int split(Db2 *d, size_t *a, size_t *e)
 {
+	enum { NONE, HEAD, LOOP };
 	const char *s = d->sql.s;
-	size_t n = d->sql.n, i = sql_skip(s, n, d->next);
-	int depth = 0, cases = 0;
-	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1);   /* an empty statement ends nothing */
-	*a = i;
-	while (i < n) {
+	size_t n = d->sql.n, i = sql_skip(s, n, d->next, 1), j, k, prev;
+	int depth = 0, cases = 0, par = 0, start = 1, head = NONE, label = 0;
+	while (i < n && s[i] == ';') i = sql_skip(s, n, i + 1, 1);   /* an empty statement ends nothing */
+	*a = prev = i;
+	if (ANY(i, "CREATE", "ALTER")) {
+		for (j = sql_past(s, n, i, 1); ANY(j, "OR", "REPLACE"); ) j = sql_past(s, n, j, 1);
+		if (ANY(j, "PROCEDURE", "FUNCTION", "TRIGGER")) head = HEAD, prev = i, i = j;
+	}
+	for (; i < n; prev = i, i = k) {
 		char c = s[i];
+		int was = start, named = label, in = was || (head == HEAD && !par && (sql_part(s[prev]) || strchr(")'\":", s[prev])) && !ANY(prev, "OF", "ON", "AS"));
+		j = i + 1, start = label = 0;
 		if (c == '\'' || c == '"') {
-			for (i++; i < n && !(s[i] == c && !(i + 1 < n && s[i + 1] == c)); i += s[i] == c ? 2 : 1) {}
-			i++;
-		} else if ((c == '-' && i + 1 < n && s[i + 1] == '-') || (c == '/' && i + 1 < n && s[i + 1] == '*')) i = sql_skip(s, n, i);
-		else if (isalpha((unsigned char)c) || c == '_') {
-			size_t j = i;
-			while (j < n && (isalnum((unsigned char)s[j]) || strchr("_$#@", s[j]))) j++;
-			if (i && (isalnum((unsigned char)s[i - 1]) || strchr("_$#@.", s[i - 1]))) { i = j; continue; }
-			if (sql_word(s, n, i, "BEGIN")) depth++;
+			while (j < n && !(s[j] == c && !(j + 1 < n && s[j + 1] == c))) j += s[j] == c ? 2 : 1;
+			j++, label = was;
+		} else while (sql_part(c) && j < n && (sql_part(s[j]) || (isdigit((unsigned char)c) && s[j] == '.'))) j++;
+		k = sql_skip(s, n, j, 1);
+		if (c == ':') start = named;
+		else if (c == '(') par++;
+		else if (c == ')') par -= par > 0;
+		else if (c == ';') {
+			if (!depth) break;
+			cases = par = 0, head = NONE, start = 1;
+		} else if (sql_part(c) && s[prev] != '.') {
+			label = was;
+			if ((in && ANY(i, "BEGIN", "IF", "CASE", "LOOP", "REPEAT")) || (head == LOOP && !par && sql_word(s, n, i, "DO")))
+				depth++, start = !ANY(i, "IF", "CASE"), head = NONE;
 			else if (sql_word(s, n, i, "CASE")) cases++;
 			else if (sql_word(s, n, i, "END")) {
-				size_t k = sql_skip(s, n, j);
-				if (sql_word(s, n, k, "CASE")) { if (cases) cases--; }
-				else if (sql_word(s, n, k, "IF") || sql_word(s, n, k, "LOOP") || sql_word(s, n, k, "WHILE") || sql_word(s, n, k, "FOR") || sql_word(s, n, k, "REPEAT")) {}
-				else if (cases) cases--;
-				else if (depth) depth--;
-			}
-			i = j;
-		} else if (c == ';' && !depth) break;
-		else i++;
+				if (cases) cases--;
+				else if (depth && (was || sql_word(s, n, k, "REPEAT"))) depth--;   /* UNTIL's test comes before its END */
+				if (ANY(k, "IF", "CASE", "FOR", "WHILE", "LOOP", "REPEAT")) k = sql_past(s, n, k, 1);
+			} else if (depth && !cases && !par && ANY(i, "THEN", "ELSE", "ATOMIC", "DO")) start = 1;   /* DO: a column's name ended the header */
+			else if (in && (sql_word(s, n, i, "WHILE") || (sql_word(s, n, i, "FOR") && (was || (sql_word(s, n, sql_past(s, n, k, 1), "AS")))))) head = LOOP;
+			else if (depth && sql_word(s, n, i, "HANDLER")) head = HEAD;
+			else if (in && head == HEAD && !ANY(prev, "AFTER", "BEFORE", "OR") && !sql_word(s, n, k, "OPTION") && ANY(i, "ALTER", "CALL", "CREATE", "DELETE", "DROP", "EXECUTE", "FETCH", "INSERT", "MERGE", "OPEN", "RETURN", "SELECT", "SET", "SIGNAL", "TRUNCATE", "UPDATE", "VALUES")) head = NONE;
+		}
 	}
 	*e = i < n ? i : n;
 	d->next = i < n ? i + 1 : n;
@@ -526,9 +548,9 @@ static int next(Db2 *d)
 {
 	size_t a, e;
 	if (d->state == DB2_CANCEL || !split(d, &a, &e)) return done(d);
-	const char *s = d->sql.s + a;
+	const char *s = d->sql.s + (d->from = a);
 	size_t n = e - a;
-	int sel = sql_word(s, n, 0, "SELECT") || sql_word(s, n, 0, "VALUES") || sql_word(s, n, 0, "WITH");
+	int sel = *s == '(' || ANY(0, "SELECT", "VALUES", "WITH");   /* (SELECT ..) UNION .. */
 	d->m.step = sel ? S_PREP : S_EXEC;
 	Str t = {0};
 	Par p = {0};
@@ -536,7 +558,7 @@ static int next(Db2 *d)
 	str_free(&t);
 	if (r) { str_free(&p.b); return -1; }
 	/* INSERT, UPDATE, DELETE and MERGE say how many rows */
-	d->dml = sql_word(s, n, 0, "INSERT") || sql_word(s, n, 0, "UPDATE") || sql_word(s, n, 0, "DELETE") || sql_word(s, n, 0, "MERGE");
+	d->dml = ANY(0, "INSERT", "UPDATE", "DELETE", "MERGE");
 	return request(&d->m, sel ? 0x1803 : 0x1806, RPB, O_DATA | O_SQLCA | O_MSG | (sel ? O_FORMAT : 0), &p) || net_flush(&d->m.net);
 }
 
@@ -561,6 +583,13 @@ int db2_query(Db2 *d, const char *sql)
 	d->sql.n = d->next = 0;
 	if (str_add(&d->sql, sql, strlen(sql) + 1)) return -1;
 	d->sql.n--;
+	/* a net under split: no statement starts so, so one that does shows a
+	   block cut in two, whose rest would run on its own; or a stray END */
+	const char *s = d->sql.s;
+	for (size_t a, e, n = d->sql.n; split(d, &a, &e); )
+		if (ANY(a, "END", "ELSE", "ELSEIF", "UNTIL", "WHEN"))
+			return str_addf(&d->out, NET_ERR "Nothing was run: no BEGIN, IF, CASE or loop is open here for this %.*s", (int)strcspn(s + a, " \t\r\n;"), s + a) || net_at(&d->out, s, a, n) || str_addz(&d->out, NET_ERR "\n");
+	d->next = 0;
 	d->state = DB2_BUSY;
 	return next(d);
 }
@@ -651,7 +680,7 @@ static int reply(Db2 *d, Db2Link *l, const uint8_t *r, size_t n)
 }
 
 /* every whole reply in l->in */
-static int parse(Db2 *d, Db2Link *l)
+int db2_parse(Db2 *d, Db2Link *l)
 {
 	while (l->in.n - l->at >= 20) {
 		uint32_t len = (uint32_t)net_be((uint8_t *)l->in.s + l->at, 4);
@@ -665,8 +694,6 @@ static int parse(Db2 *d, Db2Link *l)
 	else if (l->at > 65536) memmove(l->in.s, l->in.s + l->at, l->in.n - l->at), l->in.n -= l->at, l->at = 0;
 	return 0;
 }
-
-int db2_parse(Db2 *d) { return parse(d, &d->m); }
 
 static int open_link(Db2 *d, Db2Link *l)
 {
@@ -727,7 +754,7 @@ static int io(Db2 *d, Db2Link *l)
 		if (l == &d->m) d->state = DB2_SEED;
 		return seed(l) ? dead(d, NULL) : 0;
 	}
-	return parse(d, l);
+	return db2_parse(d, l);
 }
 
 int db2_io(Db2 *d, int readable)

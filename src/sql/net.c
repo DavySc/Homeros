@@ -129,6 +129,13 @@ int net_cp(Str *b, unsigned u, int raw)
 	return s[1] ? str_add(b, (char *)s, 2) : str_add(b, (char *)s, (size_t)uni_put(s, u));
 }
 
+int net_at(Str *b, const char *s, size_t i, size_t n)
+{
+	long c = 1;
+	for (size_t p = 0; p < i && p < n; p += uni_len((const unsigned char *)s, n, p)) c++;
+	return str_addf(b, " (at character %ld)", c);
+}
+
 int net_esc(Str *b, const char *s, size_t n)
 {
 	size_t a = 0;
