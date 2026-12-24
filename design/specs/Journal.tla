@@ -11,17 +11,22 @@
 (*  Warned after every change that did not reach the journal, the user is  *)
 (*         told, each time (Davy, 2026-12-23: editing goes on with E297,   *)
 (*         and a crash then loses what was typed since)                    *)
+(*  SyncTold after a failed sync the user is told too, though every change  *)
+(*         is in the journal: a power loss may take more than a second     *)
 (* Any write may fail (a full disk), also after the truncation before it. *)
 (* Variants:                                                               *)
 (*  "append" (passes) a new base goes after what is there, and counts once *)
 (*          whole; a failed write is cut off again; after a failed sync    *)
 (*          the next change cuts back to the last good one, new base there *)
+(*          (until then no sync is tried again: Linux may call the second  *)
+(*          one good though the pages are lost)                            *)
 (*  "code"  a new base truncates the journal, then writes into it (what    *)
 (*          journal.c does until "append" is built)                        *)
 (*  "nocut"  as "append", but a base is written even when that cut failed: *)
 (*          it lands behind the torn piece, where replay never comes       *)
 (*  "deaf"   as "append", but a failed fdatasync counts as done            *)
 (*          (journal_sync does until then)                                 *)
+(*  "quietsync" as "append", but a failed fdatasync is not told            *)
 (*  "behind" as "append", but after a failed fdatasync the new base goes  *)
 (*          after the lost pages, where a power loss makes it unreadable   *)
 (*  "once"   as "append", but E297 comes only the first time              *)
@@ -86,7 +91,8 @@ Sync == /\ pc = "idle"
            \/ /\ UNCHANGED dsk                                    \* fdatasync fails
               /\ bad' = TRUE
               /\ IF Variant = "deaf" THEN synced' = written /\ UNCHANGED <<told, based, safe>>
-                 ELSE UNCHANGED <<synced, safe>> /\ based' = FALSE /\ told' = text   \* E297
+                 ELSE UNCHANGED <<synced, safe>> /\ based' = FALSE
+                      /\ told' = IF Variant = "quietsync" THEN told ELSE text   \* E297
         /\ UNCHANGED <<text, file, mem, pc, written, out, torn, cut>>
 \* :w (durable, Save2.tla), then the journal is emptied
 Save == /\ pc = "idle" /\ file' = text /\ mem' = 0 /\ based' = FALSE
@@ -101,5 +107,6 @@ Spec == Init /\ [][Next]_vars
 Kill  == out = "kill"  => Hi(file, mem) >= IF cut THEN synced ELSE written
 KillStrict == out = "kill" => Hi(file, mem) >= written   \* holds for "swap" only
 Warned == pc = "idle" /\ written # text => told = text
+SyncTold == pc = "idle" /\ bad => told = text
 Power == out = "power" => Hi(file, dsk) >= synced
 =============================================================================

@@ -12,6 +12,7 @@
 (* for a while adds its own length to the bound.                           *)
 (* Broken variants, each must fail:                                        *)
 (*  "current"  only the buffer on screen is looked at (main.c until then)  *)
+(*  "poll"     the loop always sleeps with a timeout (fails Quiet)         *)
 (*  "restart"  each new change starts the wait again                       *)
 (***************************************************************************)
 EXTENDS Integers
@@ -29,7 +30,7 @@ Turn == /\ pc = "turn" /\ pc' = "sleep"
                left == {b \in Seen \ due : wait[b] # None}
            IN /\ age'  = [b \in Bufs |-> IF b \in due THEN None ELSE age[b]]
               /\ wait' = [b \in Bufs |-> IF b \in due THEN None ELSE wait[b]]
-              /\ sleep' = IF left = {} THEN None
+              /\ sleep' = IF left = {} THEN IF Variant = "poll" THEN Limit ELSE None
                           ELSE CHOOSE d \in 1..Limit : /\ \E b \in left : d = Limit - wait[b]
                                                        /\ \A b \in left : d <= Limit - wait[b]
         /\ UNCHANGED cur
