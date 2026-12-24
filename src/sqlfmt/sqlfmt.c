@@ -61,8 +61,12 @@ static const char *load(const Text *t, size_t *n)
 	return src;
 }
 
+/* Bombus has no Oracle dialect yet: that text is left as it is */
+static int foreign(const Text *t) { return sql_dialect(t) == 'o'; }
+
 int sqlfmt(const char *path, const Text *t, size_t *a, size_t *z, const char **res, size_t *n)
 {
+	if (foreign(t)) return *a = *z = *n = 0, *res = "", 0;
 	size_t len, on, nf, oa, oz, at = SIZE_MAX;
 	BmFinding *f;
 	const char *s = load(t, &len);
@@ -102,6 +106,7 @@ static int word(unsigned char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' &&
 
 int sqlfmt_check(const char *path, const Text *t, LspDiag **v)
 {
+	if (foreign(t)) return *v = NULL, 0;
 	size_t len, nf;
 	BmFinding *f;
 	const char *s = load(t, &len);

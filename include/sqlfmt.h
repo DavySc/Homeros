@@ -1,11 +1,12 @@
 /* SQL formatting and checking (package 18, src/sqlfmt/): Davy's Bombus
    (github.com/DavySc/Bombus, at the commit src/sqlfmt/bombus.nix pins),
    built in, in the dialect sql_dialect gives t's buffer (T-SQL,
-   PostgreSQL or Db2 for i): its code style (its spec/RULES.md), or the
-   style of the bombus.toml nearest to path, the file t is (NULL: none),
-   where only whitespace and the case of keywords, built-ins and types
-   change, each result verified by Bombus itself.  A bombus.toml with a
-   mistake formats nothing (an empty edit) until it is fixed.
+   PostgreSQL or Db2 for i; Oracle's text is left as it is, with no
+   findings): its code style (its spec/RULES.md), or the style of the
+   bombus.toml nearest to path, the file t is (NULL: none), where only
+   whitespace and the case of keywords, built-ins and types change, each
+   result verified by Bombus itself.  A bombus.toml with a mistake formats
+   nothing (an empty edit) until it is fixed.
    The whole text t is formatted; the result is the edit for the tokens
    that start in bytes [*a, *z) (pass 0 and text_len(t) for all of it): on
    return, replace bytes [*a, *z) of t by the *n bytes at *res, which stay
