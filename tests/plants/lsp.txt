@@ -91,7 +91,7 @@ lsp: goals: every message called an error~test TESTS=lsp~~src/lsp/lsp.c~putz(o, 
 lsp: goals: a refused question leaves goals for another line shown~test TESTS=lsp~~src/lsp/lsp.c~	if (v && e >= 0) none(v, term);~	if (v && !m) none(v, term);
 lsp: goals: a refused connect leaves goals for another line shown~test TESTS=lsp~~src/lsp/lsp.c~	else if (v && m) none(v, 0);~	(void)0;
 lsp: goals: a change of colours only not drawn~test TESTS=lsp~~src/lsp/lsp.c~ && !memcmp(o->f.s, G.all.f.s, o->f.n)) return;~) return;
-lsp: goals: another file's late session taken~test TESTS=lsp~~src/lsp/lsp.c~G.v[G.ask].d == ctx ?~G.v[G.ask].d ?
+lsp: goals: another file's late session taken~test TESTS=lsp~~src/lsp/lsp.c~	View *v = asking(ctx);¶	int x~	View *v = asking(G.ask >= 0 && G.ask < G.nv ? G.v[G.ask].d : ctx);¶	int x
 lsp: goals: an outdated session renewed only once per file~test TESTS=lsp~~src/lsp/lsp.c~ v->want = 1; G.again = 0; }~ v->want = 1; }
 lsp: goals: goals that are not a list read as one~test TESTS=lsp~~src/lsp/lsp.c~gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;~gs >= 0 ? tk[gs].n : -1;
 lsp: goals: a retry's window emptied while it waits~test TESTS=lsp~~src/lsp/lsp.c~	if (v->want) return;¶	v->term.t.n~	if (0) return;¶	v->term.t.n

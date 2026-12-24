@@ -1501,7 +1501,7 @@ static void goals(const char *log)
 	lsp_pin(&e, 'x');
 	e.win->line = 0, e.win->col = 0;
 	gparts(&e, &w, got, (Part[]){ { 10, 2, " (pinned)" }, { 0, 0, "" } }, 2);
-	CHECK(!core_edit(&e, 0, 0, "\n", 1));
+	CHECK(!core_edit(&e, 0, 0, "ab\n", 3));     /* more bytes than the pin's column */
 	lsp_flush(e.buf->lsp);
 	e.win->line = 12;
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, "" } }, 2);
@@ -1611,7 +1611,13 @@ static void goals(const char *log)
 	CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL));
 	CHECK(!core_buf_goto(&e, nr2));
 	gcheck(&e, &w, got);
+	/* drawn again before its answer (\\p twice): nothing of y.txt's
+	   under x.txt's name */
 	CHECK(!core_buf_goto(&e, nr1));
+	lsp_goals(&e);
+	lsp_pin(&e, 'p');
+	lsp_pin(&e, 'p');
+	CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == 19 && !memcmp(got, "Processing file...\n", 19));
 	gcheck(&e, &w, got);
 	CHECK(!core_buf_goto(&e, nr2));
 	gcheck(&e, &w, got);
