@@ -28,6 +28,16 @@ int str_add(Str *s, const char *p, size_t n)
 }
 
 int str_addz(Str *s, const char *p) { return str_add(s, p, strlen(p)); }
+
+int str_addurl(Str *s, const char *p)
+{
+	int r = 0;
+	for (; *p && !r; p++)
+		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-._~:", *p)) r = str_add(s, p, 1);
+		else r = str_addf(s, "%%%02X", (unsigned char)*p);
+	return r;
+}
+
 void str_free(Str *s) { free(s->s); *s = (Str){ 0 }; }
 
 /* Formatted into the room there is, then grown and formatted again only

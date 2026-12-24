@@ -30,7 +30,7 @@ static struct {
 	Str part, a;               /* the output line not ended; the arena */
 	Err *q; size_t nq, cap;    /* the quickfix list */
 	long cur;                  /* the entry ]q and [q left, -1 none yet */
-	int list;                  /* the buffer shows tools_locs' list, not the command's output */
+	int list;                  /* tools_locs' list, not the command's output: 1 the buffer shows it, 2 it does not */
 	void (*done)(Editor *e);   /* called once the command ends with 0 (make_run's), NULL on a rerun */
 } M = { .proc = -1, .cur = -1 };
 
@@ -58,40 +58,47 @@ static int entry(Err *r, const char *file, long line, long col, const char *msg,
 	return !str_add(&M.a, msg, n) && !str_add(&M.a, "", 1);
 }
 
-/* The error a line reports, as the compilers write them: the first
-   path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n) or
-   path(line[,col]) (MSVC, dotnet) or path(line:col) (odin) whose file exists, a drive letter
-   (C:\x) part of the path, a relative one in M.dir.  The rest of the line
-   is its message. */
-static int scan(const char *s, size_t n, Err *r)
+int tools_place(const char *s, size_t n, size_t *at, Place *p)
 {
-	for (size_t i = 0; i < n; ) {
-		size_t f = i;
+	for (size_t i = *at; i < n; ) {
+		p->a = i;
 		if (i + 2 < n && s[i + 1] == ':' && (s[i + 2] == '\\' || s[i + 2] == '/')) i += 2;
 		while (i < n && s[i] != ':' && s[i] != '(' && s[i] != ' ' && s[i] != '\t' && s[i] != '\r') i++;
-		size_t fz = i;
-		const char *p = s + i + 1, *e = s + n;
-		long l = -1, c = 1;
-		if (fz > f && i < n && s[i] == ':') {
-			l = match_num(&p, e);
-			if (l >= 0 && p + 1 < e && *p == ':' && p[1] >= '0' && p[1] <= '9') { p++; c = match_num(&p, e); }
-		} else if (fz > f && i < n && s[i] == '(') {
-			l = match_num(&p, e);
-			if (l >= 0 && p < e && (*p == ',' || *p == ':')) { p++; c = match_num(&p, e); }
-			if (c < 0 || p == e || *p++ != ')') l = -1;
-		}
-		if (l > 0) {
-			char path[4096];
-			struct stat st;
-			int rel = M.dir && !path_abs(s + f);
-			snprintf(path, sizeof path, "%s%s%.*s", rel ? M.dir : "", rel ? "/" : "", (int)(fz - f), s + f);
-			if (!stat(path, &st) && S_ISREG(st.st_mode)) {
-				while (p < e && (*p == ':' || *p == ' ')) p++;
-				return entry(r, path, l, c > 0 ? c : 1, p, (size_t)(e - p));
-			}
+		p->z = i;
+		const char *q = s + i + 1, *e = s + n;
+		p->line = -1; p->col = 1;
+		if (i > p->a && i < n && s[i] == ':') {
+			if (e - q > 5 && !memcmp(q, "line ", 5)) q += 5;
+			p->line = match_num(&q, e);
+			if (p->line >= 0 && q + 1 < e && *q == ':' && q[1] >= '0' && q[1] <= '9') { q++; p->col = match_num(&q, e); }
+		} else if (i > p->a && i < n && s[i] == '(') {
+			p->line = match_num(&q, e);
+			if (p->line >= 0 && q < e && (*q == ',' || *q == ':')) { q++; p->col = match_num(&q, e); }
+			if (p->col < 0 || q == e || *q++ != ')') p->line = -1;
 		}
 		while (i < n && s[i] != ' ' && s[i] != '\t') i++;
 		while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
+		*at = i;
+		if (p->line <= 0) continue;
+		if (p->col <= 0) p->col = 1;
+		while (q < e && (*q == ':' || *q == ' ')) q++;
+		p->msg = (size_t)(q - s);
+		return 1;
+	}
+	return 0;
+}
+
+/* The error a line reports: the first place in it whose file exists, a
+   relative one in M.dir.  The rest of the line is its message. */
+static int scan(const char *s, size_t n, Err *r)
+{
+	Place p;
+	for (size_t i = 0; tools_place(s, n, &i, &p); ) {
+		char path[4096];
+		struct stat st;
+		int rel = M.dir && !path_abs(s + p.a);
+		snprintf(path, sizeof path, "%s%s%.*s", rel ? M.dir : "", rel ? "/" : "", (int)(p.z - p.a), s + p.a);
+		if (!stat(path, &st) && S_ISREG(st.st_mode)) return entry(r, path, p.line, p.col, s + p.msg, n - p.msg);
 	}
 	return 0;
 }
@@ -105,7 +112,7 @@ static void keep(Err r)
 		if (!q) return;
 		M.q = q; M.cap = c;
 	}
-	r.at = text_lines(buf()->text);
+	r.at = M.list == 2 ? (size_t)-1 : text_lines(buf()->text);
 	M.q[M.nq++] = r;
 }
 
@@ -132,9 +139,19 @@ static void out(void *ctx, int stream, const char *b, size_t n)
 	if (!n && M.done) M.done(M.e);
 }
 
+/* An empty list; a command still running is stopped */
+static void clear(void)
+{
+	if (M.proc >= 0) proc_kill(M.proc);
+	M.proc = -1;
+	M.gen++;
+	M.part.n = M.a.n = 0;
+	M.nq = 0;
+	M.cur = -1;
+}
+
 /* The buffer in a window below the current one, the cursor staying
-   (Emacs's display-buffer) unless go, emptied, and an empty list; a command still
-   running is stopped */
+   (Emacs's display-buffer) unless go, emptied, and an empty list */
 static int show(Editor *e, int go)
 {
 	M.e = e;
@@ -142,12 +159,7 @@ static int show(Editor *e, int go)
 	if (core_below(e, &M.nr, go)) return -1;
 	Buf *b = buf();
 	b->nonumber = b->nomodifiable = 1;
-	if (M.proc >= 0) proc_kill(M.proc);
-	M.proc = -1;
-	M.gen++;
-	M.part.n = M.a.n = 0;
-	M.nq = 0;
-	M.cur = -1;
+	clear();
 	M.list = 0;
 	text_delete(b->text, 0, text_len(b->text));
 	b->flags &= ~(unsigned)CORE_EMPTY;
@@ -190,7 +202,7 @@ const char *tools_make_last(void) { return M.cmd; }
 
 void tools_written(Editor *e, Buf *b)
 {
-	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && !M.list && !show(e, 0)) M.done = NULL, run();
+	if (M.cmd && M.e == e && b->nr != M.nr && buf() && core_buf_shown(M.e, M.nr) && M.list != 1 && !show(e, 0)) M.done = NULL, run();
 }
 
 void tools_locs(Editor *e, const LspLoc *v, int n, int list)
@@ -213,8 +225,9 @@ void tools_locs(Editor *e, const LspLoc *v, int n, int list)
 	}
 	/* setqflist() and botright copen: the list's window current, names
 	   relative to the current directory (the quickfix window's ":.") */
-	if (show(e, 1)) return;
-	M.list = 1;
+	if (list == 2) clear(), M.e = e;
+	else if (show(e, 1)) return;
+	M.list = list < 2 ? 1 : 2;
 	char cwd[PATH_MAX];
 	if (!getcwd(cwd, sizeof cwd)) strcpy(cwd, "/");
 	Str l = { 0 };
@@ -225,11 +238,10 @@ void tools_locs(Editor *e, const LspLoc *v, int n, int list)
 		while (*t == ' ' || *t == '\t') t++;      /* qf_list_entry(): skipwhite() */
 		Err r;
 		if (entry(&r, v[i].path, (long)v[i].line + 1, (long)v[i].col + 1, t, strlen(t))) keep(r);
-		str_addf(&l, "%s:%zu:%zu: %s\n", f, v[i].line + 1, v[i].col + 1, t);
+		if (list < 2) str_addf(&l, "%s:%zu:%zu: %s\n", f, v[i].line + 1, v[i].col + 1, t);
 	}
-	put(l.s, l.n);
+	if (list < 2) put(l.s, l.n), e->win->line = 0;   /* copen: on the first entry */
 	str_free(&l);
-	e->win->line = 0;   /* copen: on the first entry */
 }
 
 /* Opens error i, in the previous window when the make buffer is current,
