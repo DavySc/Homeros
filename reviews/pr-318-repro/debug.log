@@ -1,0 +1,23 @@
+== old head 9974d7f0, engine step, nothing planted
+STEP=engine rc=0 182 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 143 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 147 s: traces: 14044 steps in 161 traces, 0 traces differ;
+patched
+== new head 94c2f722
+STEP=engine rc=0 131 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 130 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 131 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 131 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine rc=0 125 s: traces: 14044 steps in 161 traces, 0 traces differ;
+STEP=engine PLANT_TRACE=zoo_o2.over.txt rc=1 90 s: planted on zoo_o2.over.txt;traces: 14044 steps in 161 traces, 1 traces differ;FAIL debug: stepping differs from the recordings;
+STEP=engine PLANT_TRACE=blocks.back.txt rc=1 5 s: planted on blocks.back.txt;traces: 10 steps in 161 traces, 1 traces differ;FAIL debug: stepping differs from the recordings;
+STEP=engine PLANT_TRACE=long.mix2.txt rc=1 24 s: planted on long.mix2.txt;traces: 8416 steps in 161 traces, 1 traces differ;FAIL debug: stepping differs from the recordings;
+STEP=oracle rc=0 525 s: oracle_msf: 244 streams of 1 files agree with llvm-pdbutil;oracle_msf: 260 streams of 1 files agree with llvm-pdbutil;oracle_msf: 261 streams of 1 files agree with llvm-pdbutil;oracle_msf: 259 streams of 1 files agree with llvm-pdbutil;
+STEP=oracle PLANT_RDI=sql_o2.rdi rc=1 488 s: /root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/sql.rdi: 319620 lookups (159027 line lookups), 319620 answers, 0 differ; tables RAD wrote out of order, skipped: {'global_variab;/root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/sql_jmc.rdi: 325384 lookups (164364 line lookups), 325384 answers, 0 differ; tables RAD wrote out of order, skipped: {'global_va;/root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/sql_o2.rdi: 328088 lookups (150447 line lookups), 328088 answers, 0 differ; tables RAD wrote out of order, skipped: {'global_var;FAIL debug: the reader differs from RAD's dump;
+STEP=oracle PLANT_RDI=blocks_o2.rdi rc=1 418 s: /root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/deep.rdi: 121450 lookups (50316 line lookups), 121450 answers, 0 differ; tables RAD wrote out of order, skipped: {'global_variab;/root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/recur_o2.rdi: 121442 lookups (50312 line lookups), 121442 answers, 0 differ; tables RAD wrote out of order, skipped: {'global_va;/root/.cache/homeros/debug-dc0948f97e4a92e446455b9850962063284af55f/rdi/recur_clang.rdi: 121449 lookups (50324 line lookups), 121449 answers, 0 differ; tables RAD wrote out of order, skipped: {'global;FAIL debug: the reader differs from RAD's dump;
+STEP=oracle PLANT_MSF=mine_jmc.pdb rc=1 526 s: oracle_msf: 244 streams of 1 files agree with llvm-pdbutil;oracle_msf: 244 streams of 1 files agree with llvm-pdbutil;oracle_msf: 245 streams of 1 files agree with llvm-pdbutil;FAIL debug: the container reader differs from llvm-pdbutil;
+STEP=oracle PLANT_CONV=sql_o2.pdb rc=1 431 s: oracle_conv: 3380493 answers from 1 converted files agree with llvm-pdbutil and, where recorded, with RAD's conversion;oracle_conv: 3453677 answers from 1 converted files agree with llvm-pdbutil and, where recorded, with RAD's conversion;oracle_conv: 3253985 answers from 1 converted files agree with llvm-pdbutil and, where recorded, with RAD's conversion;FAIL debug: the converter differs from llvm-pdbutil;
+STEP=x64 rc=0 84 s: x64: 399287 instructions, 0 differ;x64: 406150 instructions, 0 differ;x64: 393774 instructions, 0 differ;x64: 6418866 instructions, 0 differ (1 pieces left out);
+STEP=x64 PLANT_X64=sql_jmc.exe rc=1 31 s: x64: 406150 instructions, 0 differ;x64: 393774 instructions, 0 differ;x64: 399287 instructions, 0 differ;FAIL debug: the instruction decoder differs from llvm-objdump;
+STEP=x64 PLANT_X64=threads_o2.exe rc=1 84 s: 
+done

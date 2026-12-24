@@ -1,0 +1,11 @@
+patched
+switches 3
+== head 36c059ea
+STEP=x64 rc=0 92 s: x64: 393774 instructions, 0 differ;x64: 399287 instructions, 0 differ;x64: 6418866 instructions, 0 differ (1 pieces left out); left: 0
+STEP=x64 PLANT_X64=sql_jmc.exe rc=1 98 s: x64: 399287 instructions, 0 differ;x64: 6418866 instructions, 0 differ (1 pieces left out);FAIL debug: the instruction decoder differs from llvm-objdump; left: 0
+STEP=engine rc=0 134 s: traces: 14044 steps in 161 traces, 0 traces differ; left: 0
+STEP=engine rc=0 129 s: traces: 14044 steps in 161 traces, 0 traces differ; left: 0
+STEP=engine PLANT_TRACE=zoo_o2.over.txt rc=1 89 s: planted on zoo_o2.over.txt;traces: 14044 steps in 161 traces, 1 traces differ;FAIL debug: stepping differs from the recordings; left: 0
+STEP=engine PLANT_TIMEOUT=0.3 rc=1 4 s: blocks.back.txt: no end in 120 s;traces: 0 steps in 161 traces, 1 traces differ;FAIL debug: stepping differs from the recordings; left: 0
+STEP=oracle rc=0 466 s:  left: 0
+done
