@@ -40,8 +40,21 @@ flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~s
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
-flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~p->id, n, b ? b + 2 : "", sec_value(v, file));~p->id, n, h ? h + 7 : "", sec_value(v, file));
-flows: a pull request's commits are not fetched~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~|| git fetch -q~|| true git fetch -q
+flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~p->id, n, b ? b + 2 : "")~p->id, n, h ? h + 7 : "")
+flows: a pull request's commits are not fetched~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~; git fetch -q~; true git fetch -q
 flows: q on a pull request leaves the inbox's second window closed~flows FLOWS=tests/flow_pr.txt~~src/git/page.c~a->page) beside(e, a);¶	git_moved(e);~a->page) (void)beside;¶	git_moved(e);
 flows: Enter on a pull request's diff line stays where it is~flows FLOWS=tests/flow_pr.txt~~src/git/keys.c~	if (focus(e, &f)) visit(e, &f);¶}¶¶~	if (focus(e, &f) && 0) visit(e, &f);¶}¶¶
 flows: the second window no longer follows the cursor in the inbox~flows FLOWS=tests/flow_inbox.txt~~src/main.c~git_moved(&e);~(void)0;
+flows: a site's branch name is a refspec that writes a branch here~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~git check-ref-format \"$3\" && git check-ref-format \"$4\" ||~true ||
+flows: a site's commit name is an option of git diff~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~n >= 40 && n <= 64 && !s[n] ? s : ""~n < 9999 ? s : ""
+flows: reading a pull request moves origin's branches~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~ --refmap= ~ 
+flows: a pull request's diff goes through your diff.external~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~git diff --no-ext-diff --no-color~git diff --no-color
+flows: a file's name marks another file read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~str_addq(o, name, strlen(name)) < 0~str_add(o, name, strlen(name))
+flows: a second s leaves the file read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		if (!its) bad |= str_add(&o, s~		bad |= str_add(&o, s
+flows: a merged pull request keeps its read marks~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~	if (r->closed) marks_put(NULL, p, 0, 0);~	(void)0;
+flows: one approval counts as enough while GitHub wants a review~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~	else if (unmet) fact(p, M_WAIT, "a review is still required");¶~
+flows: Azure DevOps' met rule counts as short of approvals~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~unmet |= m != M_OK;~unmet = 1;
+flows: a list of comments the site cut looks whole~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~	if (less) fact(p~	if (less < 0) fact(p
+flows: an outdated comment does not say where it was~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~h->line = 0, h->born =~h->line = 0, less |= 0 *
+flows: Azure DevOps' pending comment counts as settled~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strcmp(s, "active") || !strcmp(s, "pending")~!strcmp(s, "active")
+flows: a deleted Azure DevOps comment is shown~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~if (json_true(d->s.s, d->t, doc_at(d, c, "isDeleted")) || !strcmp~if (!strcmp

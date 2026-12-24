@@ -57,8 +57,30 @@ static const Cell *at(int r, int c)
 	return &g.c[(e.win->y + r) * g.cols + e.win->x + win_numw(e.win) + c];
 }
 
+/* a background (Buf.bgs) on line marked, its line break too */
+static int marked;
+static void plain(const Buf *b, size_t a, size_t z, unsigned char *face) { (void)b; memset(face, FACE_NONE, z - a); }
+static void bgs(const Buf *b, size_t a, size_t z, unsigned char *bg)
+{
+	size_t s = text_line_start(b->text, (size_t)marked), t = text_line_start(b->text, (size_t)marked + 1);
+	for (size_t i = a; i < z; i++) bg[i - a] = i >= s && i < t ? FACE_DIFF_ADD_BG : FACE_NONE;
+}
+
 int main(void)
 {
+	/* a diff's backgrounds, moved from one line to its equal, and from an
+	   empty one: their text and colours are the same */
+	open_text(".txt", "ab\nab\n\n\nzz\n", 10, 30);
+	keys("G");
+	e.buf->faces = plain;
+	e.buf->bgs = bgs;
+	for (int i = 0; i < 4; i++) {
+		marked = i;
+		frame();
+		for (int l = 0; l < 4; l++) CHECK((at(l, 0)->bg == FACE_DIFF_ADD_BG) == (l == i));
+	}
+	close_text();
+
 	/* 'hlsearch': a search set from the last line lights line 3, which
 	   is not the cursor's line in either frame */
 	open_text(".txt", "ab\nxy\nab\nzz\n", 10, 30);
@@ -142,6 +164,6 @@ int main(void)
 	CHECK(*grid_text(&g.c[o->y * g.cols + o->x + win_numw(o) - 1]) == '<');
 	close_text();
 
-	printf("test_core_memo: 8 cases, each line drawn anew\n");
+	printf("test_core_memo: 9 cases, each line drawn anew\n");
 	return 0;
 }

@@ -27,7 +27,7 @@ typedef struct {
 	size_t left, right;        /* its line */
 	size_t body, url;
 } Item;
-typedef struct { Rich r; Item *it; int n, cap; } In;
+typedef struct { Rich r; Item *it; int n; size_t cap; } In;
 
 /* --- making items --------------------------------------------------------------- */
 
@@ -37,12 +37,7 @@ static size_t next(In *in) { put(&in->r, 0, "", 1); return in->r.t.n; }
 static Item *item(Page *p, int group, int scr, long long id, const char *key)
 {
 	In *in = p->data;
-	if (in->n == in->cap) {
-		int c = in->cap ? in->cap * 2 : 64;
-		Item *q = realloc(in->it, (size_t)c * sizeof *q);
-		if (!q) { p->r.bad = 1; return NULL; }
-		in->it = q; in->cap = c;
-	}
+	if (sec_grow((void **)&in->it, &in->cap, (size_t)in->n + 1, sizeof *in->it)) { p->r.bad = 1; return NULL; }
 	Item *x = &in->it[in->n++];
 	*x = (Item){ .group = group, .scr = scr, .id = id, .key = next(in) };
 	char k[32];
@@ -109,8 +104,7 @@ static int pr(Page *p, const Doc *d, int n, long long id, int asked, int build, 
 	by(p, d, who, at);
 	putz(o, FACE_NONE, "   ");
 	for (int k = 3; k < 5; k++) {
-		const char *s = page_str(p, d, doc_at(d, n, f[k]));
-		putz(o, FACE_DASHBOARD_FROG, strncmp(s, "refs/heads/", 11) ? s : s + 11);
+		putz(o, FACE_DASHBOARD_FROG, forge_branch(page_str(p, d, doc_at(d, n, f[k]))));
 		putz(o, FACE_COMMENT, k == 3 ? " \xe2\x86\x92 " : "\n\n");
 	}
 	putz(o, FACE_NONE, page_str(p, d, doc_at(d, n, f[5])));
@@ -188,7 +182,7 @@ static void gh_ask(Page *p)
 	    || str_addf(&b, "\"asked\":\"repo:%s/%s is:pr is:open review-requested:@me\",", s->org, s->repo)
 	    || str_addf(&b, "\"mine\":\"repo:%s/%s is:pr is:open author:@me\",", s->org, s->repo)
 	    || str_addf(&b, "\"todo\":\"repo:%s/%s is:issue is:open assignee:@me\"}}", s->org, s->repo)) p->r.bad = 1;
-	else page_ask(p, Q_GITHUB, 0, b.s, "https://api.github.com/graphql");
+	else page_ask(p, Q_GITHUB, 0, b.s, GH_API);
 	str_free(&b); str_free(&branch);
 }
 
@@ -314,7 +308,6 @@ static void github(Page *p, const Doc *d)
 
 /* --- Azure DevOps: who you are, then your items, then what was said on them ------------ */
 
-#define API "https://dev.azure.com/%s/%s/_apis/"
 
 /* you as a reviewer who has yet to answer */
 static int az_asked(Page *p, const Doc *d, int pr)
@@ -335,21 +328,21 @@ static void az_ask(Page *p, int round)
 	int k, n;
 	if (round == 0) {
 		page_ask(p, Q_ME, 0, NULL, "https://dev.azure.com/%s/_apis/connectionData", s->org);
-		page_ask(p, Q_REPO, 0, NULL, API "git/repositories/%s?api-version=7.1", s->org, s->proj, s->repo);
-		page_ask(p, Q_PRS, 0, NULL, API "git/repositories/%s/pullrequests?searchCriteria.status=active&$top=100&api-version=7.1", s->org, s->proj, s->repo);
-		page_ask(p, Q_TYPES, 0, NULL, API "wit/workitemtypes?api-version=7.1", s->org, s->proj);
+		page_ask(p, Q_REPO, 0, NULL, AZ_API "git/repositories/%s?api-version=7.1", s->org, s->proj, s->repo);
+		page_ask(p, Q_PRS, 0, NULL, AZ_API "git/repositories/%s/pullrequests?searchCriteria.status=active&$top=100&api-version=7.1", s->org, s->proj, s->repo);
+		page_ask(p, Q_TYPES, 0, NULL, AZ_API "wit/workitemtypes?api-version=7.1", s->org, s->proj);
 		page_ask(p, Q_MINE, 0, "{\"query\":\"SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.AssignedTo] = @Me"
-		         " ORDER BY [System.ChangedDate] DESC\"}", API "wit/wiql?$top=200&api-version=7.1", s->org, s->proj);
+		         " ORDER BY [System.ChangedDate] DESC\"}", AZ_API "wit/wiql?$top=200&api-version=7.1", s->org, s->proj);
 	} else if (round == 1) {
 		if ((d = page_doc(p, Q_ME, 0))) snprintf(p->me, sizeof p->me, "%s", page_str(p, d, doc_at(d, 0, "authenticatedUser.id")));
 		if ((d = page_doc(p, Q_REPO, 0)))
-			page_ask(p, Q_BUILDS, 0, NULL, API "build/builds?repositoryType=TfsGit&repositoryId=%s&queryOrder=queueTimeDescending&$top=100&api-version=7.1",
+			page_ask(p, Q_BUILDS, 0, NULL, AZ_API "build/builds?repositoryType=TfsGit&repositoryId=%s&queryOrder=queueTimeDescending&$top=100&api-version=7.1",
 			         s->org, s->proj, page_str(p, d, doc_at(d, 0, "id")));
 		d = page_doc(p, Q_PRS, 0);
 		for (k = 0; d && (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++)
 			if (az_me(p, d, doc_at(d, n, "createdBy"))) {
 				long long id = page_id(p, d, doc_at(d, n, "pullRequestId"));
-				page_ask(p, Q_THREADS, id, NULL, API "git/repositories/%s/pullRequests/%lld/threads?api-version=7.1", s->org, s->proj, s->repo, id);
+				page_ask(p, Q_THREADS, id, NULL, AZ_API "git/repositories/%s/pullRequests/%lld/threads?api-version=7.1", s->org, s->proj, s->repo, id);
 			}
 		Str b = { 0 };
 		d = page_doc(p, Q_MINE, 0);
@@ -357,13 +350,13 @@ static void az_ask(Page *p, int round)
 			if (str_addf(&b, "%s%lld", b.n ? "," : "{\"errorPolicy\":\"omit\",\"ids\":[", page_id(p, d, doc_at(d, n, "id")))) p->r.bad = 1;
 		if (b.n && str_addz(&b, "],\"fields\":[\"System.Id\",\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.Parent\","
 		                    "\"System.CommentCount\",\"System.CreatedDate\",\"System.Description\",\"Microsoft.VSTS.Common.AcceptanceCriteria\"]}")) p->r.bad = 1;
-		if (b.n) page_ask(p, Q_ITEMS, 0, b.s, API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
+		if (b.n) page_ask(p, Q_ITEMS, 0, b.s, AZ_API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
 		str_free(&b);
 	} else if (round == 2 && (d = page_doc(p, Q_ITEMS, 0)))
 		for (k = 0; (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++)
 			if (json_int(d->s.s, d->t, az_field(d, n, "System.CommentCount")) > 0 && az_group(az_state(p, page_doc(p, Q_TYPES, 0), d, n)) >= 0) {
 				long long id = page_id(p, d, doc_at(d, n, "id"));
-				page_ask(p, Q_TALK, id, NULL, API "wit/workItems/%lld/comments?$top=1&order=desc&api-version=7.1-preview.4", s->org, s->proj, id);
+				page_ask(p, Q_TALK, id, NULL, AZ_API "wit/workItems/%lld/comments?$top=1&order=desc&api-version=7.1-preview.4", s->org, s->proj, id);
 			}
 }
 
@@ -399,7 +392,7 @@ static void az_branch(Page *p, const char *ref)
 	long long id = 0;
 	long at = 0;
 	int m = az_builds(p, NULL, ref, &id, &at);
-	const char *name = strncmp(ref, "refs/heads/", 11) ? ref : ref + 11;
+	const char *name = forge_branch(ref);
 	Item *x = branch(p, m, id, name, at);
 	if (!x) return;
 	char u[900];
@@ -509,7 +502,7 @@ static void ask(Page *p, int round)
 static const Item *of(const Page *p, const View *v, int i)
 {
 	const In *in = p->data;
-	for (; i >= 0 && v->sec[i].type != T_ITEM; i = v->sec[i].parent) {}
+	i = sec_up(v, i, T_ITEM);
 	for (int k = 0; in && i >= 0 && k < in->n; k++) if (!strcmp(in->r.t.s + in->it[k].key, sec_value(v, i))) return &in->it[k];
 	return NULL;
 }

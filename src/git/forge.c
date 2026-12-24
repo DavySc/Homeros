@@ -24,6 +24,8 @@ static const char *part(const char *s, char *out, size_t n)
 	return s + k + (s[k] == '/');
 }
 
+const char *forge_branch(const char *ref) { return strncmp(ref, "refs/heads/", 11) ? ref : ref + 11; }
+
 /* The remotes Git's clones have: https://github.com/OWNER/REPO.git and
    git@github.com:OWNER/REPO.git; https://dev.azure.com/ORG/PROJECT/_git/REPO,
    git@ssh.dev.azure.com:v3/ORG/PROJECT/REPO and the older

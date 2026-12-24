@@ -207,6 +207,27 @@ static void pulls(void)
 		"import-batches → main\n", "Batches of 500 rows.\n", "Files  0 of 2 read\n", " 9999  - WHILE 1 = 1\n", "It never ended.", " 9999  + WHILE @n",
 		"What happens when", "○ old name.txt -> notes.txt", "resolved", NULL }, &v));
 	CHECK(!strstr(v.text.s, "Gone") && !strstr(v.text.s, "voted") && !strstr(v.text.s, "Comments  "));
+	/* no colours for a file of over 256 KB, nor for any once 1 MB has them:
+	   0.sql is large, the last of the six others is past the megabyte */
+	Str s = slurp("tests/fuzz_forge/pr-github");
+	s.n -= strlen("\x1e" "200\n");
+	for (int f = 0; f < 7; f++) {
+		int n = f ? 14000 : 20000;
+		CHECK(!str_addf(&s, "diff --git %d.sql %d.sql\nindex 1111111..2222222 100644\n--- %d.sql\n+++ %d.sql\n@@ -0,0 +1,%d @@\n", f, f, f, f, n));
+		for (int i = 0; i < n; i++) CHECK(!str_addf(&s, "+SELECT 123456%d\n", f));
+	}
+	CHECK(!str_addz(&s, "\x1e" "200\n"));
+	char big[] = "/tmp/hgforgeXXXXXX";
+	int fd = mkstemp(big);
+	CHECK(fd >= 0 && write(fd, s.s, s.n) == (ssize_t)s.n && !close(fd));
+	str_free(&s);
+	page_free(shows(big, 100, (const char *const[]){ "SELECT 1234560", "SELECT 1234561", "SELECT 1234566", NULL }, &v));
+	for (int f = 0; f < 7; f++) {
+		char t[] = { "SELECT 123456?" };
+		t[13] = (char)('0' + f);
+		CHECK((v.face.s[strstr(v.text.s, t) - v.text.s] == FACE_NONE) == (f == 0 || f == 6));
+	}
+	unlink(big);
 	view_free(&v);
 }
 

@@ -55,10 +55,12 @@ def comment(number, who, text, minutes=120):
     return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": ago(minutes)}
 
 def on(path, line, comments, side="RIGHT", resolved=False, outdated=False):
-    return {"isResolved": resolved, "isOutdated": outdated, "path": path, "line": line, "diffSide": side, "comments": {"nodes": comments}}
+    return {"isResolved": resolved, "isOutdated": outdated, "path": path, "line": line, "originalLine": 4, "diffSide": side, "comments": {"nodes": comments}}
 
 def pull_github():
-    return {"data": {"repository": {"pullRequest": {"title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
+    """~/forgehost.pr, when it is there, has fields to answer in place of these"""
+    new = json.load(open(home + "forgehost.pr")) if os.path.exists(home + "forgehost.pr") else {}
+    return {"data": {"repository": {"pullRequest": dict({"title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
         "body": "Imports now go in batches of 500 rows.", "createdAt": ago(2 * DAY), "author": {"login": "anna"},
         "headRefName": "import-batches", "baseRefName": "main", "mergeable": "MERGEABLE", "reviewDecision": "REVIEW_REQUIRED",
         "headRefOid": commit_of("refs/pull/412/head"), "baseRefOid": commit_of("main"),
@@ -69,7 +71,7 @@ def pull_github():
             on("import.sql", 2, [comment(3, "piet", "What happens when @total is NULL?")]),
             on("import.sql", 2, [comment(4, "anna", "It never ended.")], side="LEFT"),
             on("import.sql", None, [comment(5, "piet", "Name this better."), comment(6, "anna", "Renamed.")], resolved=True, outdated=True),
-            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])]}}}}}
+            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])]}}, **new)}}}
 
 def pull_azure():
     def said(who, text, kind="text"):
@@ -81,12 +83,12 @@ def pull_azure():
                 "type": {"id": kind, "displayName": "Work item linking"}}}
     return [
         ("policy/evaluations?artifactId=vstfs:///CodeReview/CodeReviewId/0a1b/412&", {"value": [
-            rule("fa4e907d-c16b-4a4c-9dfa-4906e5d171dd", "queued", minimumApproverCount=2),
+            rule("fa4e907d-c16b-4a4c-9dfa-4906e5d171dd", "approved", minimumApproverCount=2),
             rule("0609b952-1397-4640-95ec-e00a01b2c241", "running", buildDefinitionId=7),
             rule("40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e", "rejected")]}),
         ("pullRequests/412/threads?$iteration=2&", {"value": [
-            thread(1, "active", {"filePath": "/import.sql", "rightFileStart": {"line": 2, "offset": 1}, "rightFileEnd": {"line": 2, "offset": 9}},
-                   said(PIET, "What happens when @total is NULL?")),
+            thread(1, "pending", {"filePath": "/import.sql", "rightFileStart": {"line": 2, "offset": 1}, "rightFileEnd": {"line": 2, "offset": 9}},
+                   said(PIET, "What happens when @total is NULL?"), dict(said(PIET, "Sent too soon"), isDeleted=True)),
             thread(2, "active", {"filePath": "/import.sql", "leftFileStart": {"line": 2, "offset": 1}, "leftFileEnd": {"line": 2, "offset": 9}},
                    said(ANNA, "It never ended.")),
             thread(3, "fixed", None, said(PIET, "Good idea.")),

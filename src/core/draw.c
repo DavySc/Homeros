@@ -900,8 +900,8 @@ static int memo_put(struct Memo *m, const void *p, size_t n)
 static int memo_putz(struct Memo *m, size_t v) { return memo_put(m, &v, sizeof v); }
 
 /* a line's key, appended to this frame's keys: 0, or -1 out of memory.
-   It holds what draw_line() reads: w's fields, in, the text and its
-   colours */
+   It holds what draw_line() reads: w's fields, in, the text, its
+   backgrounds and its colours */
 static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 {
 	struct { size_t left; int ww, nw, wrap, lbr, rows; } h;
@@ -919,6 +919,10 @@ static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 		if (memo_putz(m, in->us[i].a - ls) || memo_putz(m, in->us[i].z - ls) || memo_putz(m, in->us[i].f)) return -1;
 	if (memo_put(m, NULL, n)) return -1;
 	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);
+	if (w->buf->bgs) {
+		if (memo_put(m, NULL, n)) return -1;
+		w->buf->bgs(w->buf, ls, in->le, m->k[1] + m->kn[1] - n);
+	}
 	/* and its colours, asked as draw_line asks for them (a line of up to
 	   its 256 bytes at once, the same call): a reparse, an injection
 	   found or a server's tokens change them without a key.  A longer

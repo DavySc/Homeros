@@ -30,7 +30,7 @@ void view_free(View *v)
 	*v = (View){ .cache = v->cache };
 }
 
-static int grow(void **p, size_t *cap, size_t need, size_t size)
+int sec_grow(void **p, size_t *cap, size_t need, size_t size)
 {
 	if (need <= *cap) return 0;
 	size_t c = *cap ? *cap * 2 : 64;
@@ -42,6 +42,12 @@ static int grow(void **p, size_t *cap, size_t need, size_t size)
 }
 
 const char *sec_value(const View *v, int i) { return v->sec[i].value ? v->pool.s + v->sec[i].value : ""; }
+
+int sec_up(const View *v, int i, int type)
+{
+	while (i >= 0 && v->sec[i].type != type) i = v->sec[i].parent;
+	return i;
+}
 
 /* Types as text in idents, so a cache survives a rebuild */
 int sec_ident(const View *v, int i, Str *out)
@@ -82,7 +88,7 @@ int sec_cache_set(View *v, int i)
 int sec_open(View *v, int type, const char *value, size_t vlen, int hide)
 {
 	if (v->nopen == (int)(sizeof v->open / sizeof *v->open)) return -1;
-	if (grow((void **)&v->sec, &v->csec, (size_t)v->nsec + 1, sizeof *v->sec)) return -1;
+	if (sec_grow((void **)&v->sec, &v->csec, (size_t)v->nsec + 1, sizeof *v->sec)) return -1;
 	size_t off = 0;
 	if (value) {
 		if (!v->pool.n && str_add(&v->pool, "", 1)) return -1;   /* offset 0 is "none" */
@@ -106,7 +112,7 @@ int sec_open(View *v, int type, const char *value, size_t vlen, int hide)
 
 int sec_line(View *v, const char *s, size_t n)
 {
-	if (grow((void **)&v->ln, &v->cln, v->nln + 1, sizeof *v->ln)) return -1;
+	if (sec_grow((void **)&v->ln, &v->cln, v->nln + 1, sizeof *v->ln)) return -1;
 	size_t off = v->pool.n;
 	if (str_add(&v->pool, s, n)) return -1;
 	/* a newline in a file's name would end the line: shown as NUL (^@),
@@ -219,7 +225,7 @@ int sec_render(View *v)
 		for (int i = v->ln[l].sec; i >= 0 && shown; i = v->sec[i].parent)
 			if (v->sec[i].hidden && l > v->sec[i].start) shown = 0;
 		if (!shown) continue;
-		if (grow((void **)&v->vis, &v->cvis, v->nvis + 1, sizeof *v->vis)) return -1;
+		if (sec_grow((void **)&v->vis, &v->cvis, v->nvis + 1, sizeof *v->vis)) return -1;
 		v->vis[v->nvis++] = l;
 		size_t t0 = v->text.n;
 		if (str_add(&v->text, v->pool.s + v->ln[l].off, v->ln[l].len)) return -1;
@@ -551,7 +557,7 @@ static int place(const View *src, int h, int staged, Ent **e, size_t *n, size_t 
 	for (size_t l = src->sec[h].start + 1; l < src->sec[h].end; l++) {
 		char s = sign(src, l);
 		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }
-		if (grow((void **)e, cap, *n + 1, sizeof **e)) return -1;
+		if (sec_grow((void **)e, cap, *n + 1, sizeof **e)) return -1;
 		(*e)[*n] = (Ent){ k, l, 0, *n, s == out, staged };
 		++*n;
 		if (s == ' ' || s == in) k++;
@@ -612,7 +618,7 @@ static int compose(View *v, const View *src, int fs, int fu, int *ns, int *nu)
 	for (int s = 0; s < 2; s++)
 		for (int h = f[s] + 1; f[s] >= 0 && h < src->sec[f[s]].after; h = src->sec[h].after) {
 			if (!strncmp(at(src, src->sec[h].start), "@@ -", 4)) {
-				if (grow((void **)&run, &cr, nr + 1, sizeof *run) || place(src, h, !s, &e, &n, &ce, &run[nr])) goto out;
+				if (sec_grow((void **)&run, &cr, nr + 1, sizeof *run) || place(src, h, !s, &e, &n, &ce, &run[nr])) goto out;
 				nr++;
 				continue;
 			}

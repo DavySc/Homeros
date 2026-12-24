@@ -29,7 +29,7 @@ typedef struct {
 	size_t key, path;          /* path "" : on the pull request itself */
 	int open, old, left, talk; /* old: its line has changed since; left: on the old side;
 	                              talk: nobody settles it (GitHub's on the whole pull request) */
-	long line;                 /* 0: on the file */
+	long line, born;           /* 0: on the file; born: where it was made, once that line is gone */
 	int a, z;                  /* its comments, [a, z) of Pr.said */
 	size_t at;                 /* the line of Pr.diff it stands under; a file's heading; 0 not in the diff */
 } Thread;
@@ -39,12 +39,14 @@ typedef struct {
 	size_t title, who, from, to, body;
 	long at;
 	Rich facts;                /* what blocks the merge, each ending in '\n' */
-	Thread *th; int nth, cth;
-	Said *said; int nsaid, csaid;
+	Thread *th; int nth; size_t cth;
+	Said *said; int nsaid; size_t csaid;
 	View diff;                 /* parse_diff's sections */
 	Str face, bg;              /* a face and a background for each byte of its pool */
+	size_t coloured;           /* bytes that got their language's colours */
 	int files, digits;         /* how many; the widest line number */
-	Str marks;                 /* the files read: "ID BLOB PATH\n" each, of every pull request */
+	Str marks;                 /* the files read: "ID BLOB PATH\n" each, of every pull request; PATH as in JSON:
+	                              a name may hold a line break */
 } Pr;
 
 /* --- the parts ------------------------------------------------------------------ */
@@ -60,14 +62,9 @@ static size_t keep(Page *p, const char *s)
 static size_t keep_at(Page *p, const Doc *d, int o, const char *path) { return keep(p, page_str(p, d, doc_at(d, o, path))); }
 
 /* room for one more of *v; NULL out of memory */
-static void *more(Page *p, void **v, int *n, int *cap, size_t size)
+static void *more(Page *p, void **v, int *n, size_t *cap, size_t size)
 {
-	if (*n == *cap) {
-		int c = *cap ? *cap * 2 : 16;
-		void *q = realloc(*v, (size_t)c * size);
-		if (!q) { p->r.bad = 1; return NULL; }
-		*v = q; *cap = c;
-	}
+	if (sec_grow(v, cap, (size_t)*n + 1, size)) { p->r.bad = 1; return NULL; }
 	return memset((char *)*v + (size_t)(*n)++ * size, 0, size);
 }
 
@@ -105,11 +102,13 @@ static void count_fact(Page *p, int mark, int n, const char *one, const char *ma
 	fact(p, mark, c);
 }
 
-static void approvals(Page *p, int need, int got)
+/* unmet: the site still asks for a review, whatever the counts say (code
+   owners, a rule whose count it does not tell) */
+static void approvals(Page *p, int unmet, int need, int got)
 {
-	if (need > got) count_fact(p, M_WAIT, need - got, "approval to go", "approvals to go");
+	if (unmet && need > got) count_fact(p, M_WAIT, need - got, "approval to go", "approvals to go");
+	else if (unmet) fact(p, M_WAIT, "a review is still required");
 	else if (got) count_fact(p, M_OK, got, "approval", "approvals");
-	else if (need < 0) fact(p, M_WAIT, "not approved yet");
 }
 
 static void build_fact(Page *p, int mark)
@@ -126,8 +125,6 @@ static void open_fact(Page *p)
 	if (n) count_fact(p, M_WAIT, n, "comment open", "comments open");
 }
 
-static const char *branch(const char *ref) { return strncmp(ref, "refs/heads/", 11) ? ref : ref + 11; }
-
 /* --- GitHub: one GraphQL question ------------------------------------------------- */
 
 #define SAID "author{login} body createdAt"
@@ -136,19 +133,26 @@ static const char *branch(const char *ref) { return strncmp(ref, "refs/heads/", 
 	" baseRef{refUpdateRule{requiredApprovingReviewCount}}" \
 	" latestOpinionatedReviews(first:50){nodes{author{login} state}}" \
 	" commits(last:1){nodes{commit{statusCheckRollup{state}}}}" \
-	" comments(last:100){nodes{databaseId " SAID "}}" \
-	" reviews(last:50){nodes{databaseId " SAID "}}" \
-	" reviewThreads(first:100){nodes{isResolved isOutdated path line diffSide comments(first:50){nodes{databaseId " SAID "}}}}}}}"
+	" comments(last:100){totalCount nodes{databaseId " SAID "}}" \
+	" reviews(last:50){totalCount nodes{databaseId " SAID "}}" \
+	" reviewThreads(last:100){totalCount nodes{isResolved isOutdated path line originalLine diffSide comments(first:100){totalCount nodes{databaseId " SAID "}}}}}}}"
 
 static void gh_ask(Page *p)
 {
 	Str b = { 0 };
 	if (str_addf(&b, "{\"query\":\"" QUERY "\",\"variables\":{\"o\":\"%s\",\"r\":\"%s\",\"n\":%lld}}", p->site.org, p->site.repo, p->id)) p->r.bad = 1;
-	else page_ask(p, Q_GITHUB, 0, b.s, "https://api.github.com/graphql");
+	else page_ask(p, Q_GITHUB, 0, b.s, GH_API);
 	str_free(&b);
 }
 
 static int gh_pr(const Doc *d) { return d ? doc_at(d, 0, "data.repository.pullRequest") : -1; }
+
+/* a list the site cut: it has more than it sent */
+static int cut(const Doc *d, int o, const char *list)
+{
+	int l = doc_at(d, o, list), a = doc_at(d, l, "nodes");
+	return a >= 0 && json_int(d->s.s, d->t, doc_at(d, l, "totalCount")) > d->t[a].n;
+}
 
 /* comments on the whole pull request: its talk, and what reviews say */
 static void gh_talk(Page *p, const Doc *d, int a, const char *key)
@@ -185,12 +189,12 @@ static void github(Page *p, const Doc *d, int n)
 		fact(p, M_BAD, t);
 	}
 	/* no rule needs a review: reviewDecision is null */
-	int need = (int)json_int(d->s.s, d->t, doc_at(d, n, "baseRef.refUpdateRule.requiredApprovingReviewCount"));
-	c = *page_str(p, d, doc_at(d, n, "reviewDecision"));
-	approvals(p, c == 'R' && need <= got ? -1 : c == 'R' ? need : 0, got);
+	approvals(p, *page_str(p, d, doc_at(d, n, "reviewDecision")) == 'R',
+	          (int)json_int(d->s.s, d->t, doc_at(d, n, "baseRef.refUpdateRule.requiredApprovingReviewCount")), got);
 	gh_talk(p, d, doc_at(d, n, "comments.nodes"), "issuecomment-");
 	gh_talk(p, d, doc_at(d, n, "reviews.nodes"), "pullrequestreview-");
 	a = doc_at(d, n, "reviewThreads.nodes");
+	int less = cut(d, n, "comments") | cut(d, n, "reviews") | cut(d, n, "reviewThreads");
 	for (int k = 0, t; (t = json_at(d->t, a, k)) >= 0; k++) {
 		char id[48];
 		snprintf(id, sizeof id, "discussion_r%lld", page_id(p, d, doc_at(d, t, "comments.nodes.0.databaseId")));
@@ -200,16 +204,17 @@ static void github(Page *p, const Doc *d, int n)
 		h->old = json_true(d->s.s, d->t, doc_at(d, t, "isOutdated"));
 		h->left = *page_str(p, d, doc_at(d, t, "diffSide")) == 'L';
 		h->line = json_int(d->s.s, d->t, doc_at(d, t, "line"));
-		if (h->line < 0) h->line = 0;
+		if (h->line < 0) h->line = 0, h->born = json_int(d->s.s, d->t, doc_at(d, t, "originalLine"));
+		less |= cut(d, t, "comments");
 		for (int i = 0, m; (m = json_at(d->t, doc_at(d, t, "comments.nodes"), i)) >= 0; i++) say(p, h, d, m, "author.login", "body", "createdAt");
 	}
+	if (less) fact(p, M_WAIT, "more comments on the site");
 	open_fact(p);
 }
 
 /* --- Azure DevOps ------------------------------------------------------------------- */
 
-#define API "https://dev.azure.com/%s/%s/_apis/"
-#define PULL API "git/repositories/%s/pullRequests/%lld"
+#define PULL AZ_API "git/repositories/%s/pullRequests/%lld"
 
 /* the newest push: its commits, which its comments' lines are asked for */
 static int az_push(const Doc *d)
@@ -228,7 +233,7 @@ static void az_ask(Page *p, int round)
 		page_ask(p, Q_ROUNDS, 0, NULL, PULL "/iterations?api-version=7.1", s->org, s->proj, s->repo, p->id);
 	} else if (round == 1 && (d = page_doc(p, Q_PR, 0))) {
 		const char *proj = page_str(p, d, doc_at(d, 0, "repository.project.id"));
-		page_ask(p, Q_RULES, 0, NULL, API "policy/evaluations?artifactId=vstfs:///CodeReview/CodeReviewId/%.*s/%lld&api-version=7.1-preview.1",
+		page_ask(p, Q_RULES, 0, NULL, AZ_API "policy/evaluations?artifactId=vstfs:///CodeReview/CodeReviewId/%.*s/%lld&api-version=7.1-preview.1",
 		         s->org, s->proj, (int)strspn(proj, "0123456789abcdefABCDEF-"), proj, p->id);
 		if ((push = az_push(d = page_doc(p, Q_ROUNDS, 0))) >= 0)
 			page_ask(p, Q_THREADS, 0, NULL, PULL "/threads?$iteration=%lld&api-version=7.1", s->org, s->proj, s->repo, p->id,
@@ -241,7 +246,7 @@ static void az_ask(Page *p, int round)
 /* the branch's rules (its policies; their types' ids are the same everywhere) */
 static void az_rules(Page *p, const Doc *d, int got)
 {
-	int need = -1, build = M_NONE, e, a = d ? doc_at(d, 0, "value") : -1;
+	int unmet = 0, need = 0, build = M_NONE, e, a = d ? doc_at(d, 0, "value") : -1;
 	for (int k = 0; d && (e = json_at(d->t, a, k)) >= 0; k++) {
 		int c = doc_at(d, e, "configuration");
 		if (!json_true(d->s.s, d->t, doc_at(d, c, "isEnabled")) || !json_true(d->s.s, d->t, doc_at(d, c, "isBlocking"))) continue;
@@ -252,20 +257,21 @@ static void az_rules(Page *p, const Doc *d, int got)
 		if (s == 'n') continue;                    /* notApplicable */
 		if (!strcmp(type, "fa4e907d-c16b-4a4c-9dfa-4906e5d171dd")) {
 			int n = (int)json_int(d->s.s, d->t, doc_at(d, c, "settings.minimumApproverCount"));
+			unmet |= m != M_OK;
 			if (n > need) need = n;
 		} else if (!strcmp(type, "0609b952-1397-4640-95ec-e00a01b2c241")) build = page_worse(build, m);
 		else if (m != M_OK && strcmp(type, "c6a1889d-b943-4856-b76f-9e46bb6b0df2")) fact(p, m, page_str(p, d, doc_at(d, c, "type.displayName")));
 	}
 	build_fact(p, build);
-	approvals(p, need, got);
+	approvals(p, unmet, need, got);
 }
 
 static void azure(Page *p, const Doc *d)
 {
 	Pr *r = p->data;
 	r->title = keep_at(p, d, 0, "title"); r->who = keep_at(p, d, 0, "createdBy.displayName"); r->body = keep_at(p, d, 0, "description");
-	r->from = keep(p, branch(page_str(p, d, doc_at(d, 0, "sourceRefName"))));
-	r->to = keep(p, branch(page_str(p, d, doc_at(d, 0, "targetRefName"))));
+	r->from = keep(p, forge_branch(page_str(p, d, doc_at(d, 0, "sourceRefName"))));
+	r->to = keep(p, forge_branch(page_str(p, d, doc_at(d, 0, "targetRefName"))));
 	r->at = page_time(p, d, doc_at(d, 0, "creationDate"));
 	const char *s = page_str(p, d, doc_at(d, 0, "status"));
 	r->closed = strcmp(s, "active") != 0;
@@ -326,14 +332,16 @@ static const char *commit(Page *p, const Doc *d, int o, const char *path, char o
 }
 
 /* Git's diff from where the two branches part to the newest commit.  The
-   two are fetched when they are not here yet, into no branch */
+   two are fetched when they are not here yet, into no branch of yours nor of
+   origin's (--refmap=); a name Git would not take is refused: "a:b" writes b */
 static void ask_diff(Page *p, const Doc *d, int o, const char *base, const char *head, const char *ref, const char *target)
 {
 	char a[65], b[65];
 	if (!*commit(p, d, o, base, a) || !*commit(p, d, o, head, b)) return;
 	page_git(p, Q_DIFF, 0,
 	         "git cat-file -e \"$1^{commit}\" 2>/dev/null && git cat-file -e \"$2^{commit}\" 2>/dev/null"
-	         " || git fetch -q --no-tags --no-write-fetch-head origin \"$3\" ${4:+\"$4\"} >&2 || exit"
+	         " || { git check-ref-format \"$3\" && git check-ref-format \"$4\" || { echo 'It names a branch Git does not take' >&2; exit 1; }"
+	         "; git fetch -q --no-tags --no-write-fetch-head --refmap= origin \"$3\" \"$4\" >&2; } || exit"
 	         "; git diff --no-ext-diff --no-color --no-prefix --full-index -M \"$1...$2\"", a, b, ref, target, NULL);
 }
 
@@ -356,7 +364,7 @@ static void ask(Page *p, int round)
 		snprintf(ref, sizeof ref, "refs/pull/%lld/merge", p->id);
 		const char *s = h ? page_str(p, h, doc_at(h, 0, "sourceRefName")) : "";
 		snprintf(target, sizeof target, "%s", h && doc_at(h, 0, "forkSource") < 0 && !strncmp(s, "refs/heads/", 11) ? s : ref);
-		ask_diff(p, d, n, "commonRefCommit.commitId", "sourceRefCommit.commitId", target, "");
+		ask_diff(p, d, n, "commonRefCommit.commitId", "sourceRefCommit.commitId", target, target);
 	}
 }
 
@@ -390,11 +398,13 @@ static void colour(Page *p, int file, char side)
 		any |= sign(r, l) == side;
 		if (str_add(&t, v->pool.s + v->ln[l].off + 1, v->ln[l].len - 1) || str_add(&t, "\n", 1)) { p->r.bad = 1; break; }
 	}
-	/* a sample: past 256 KB a side no colours, so that a generated file holds nothing up */
-	Text *x = any && t.n < 1 << 18 ? text_new(t.s, t.n) : NULL;
+	/* past 256 KB a side no colours, and none once 1 MB has them (0.4 s of
+	   parsing), so that neither a generated file nor a huge change holds the page up */
+	Text *x = any && t.n < 1 << 18 && r->coloured < 1 << 20 ? text_new(t.s, t.n) : NULL;
 	Syntax *y = x ? syntax_open(sec_value(v, file), x) : NULL;
 	char f[8192];
 	if (y) {
+		r->coloured += t.n;
 		syntax_update(y, x, NULL, &(size_t){ 0 }, &(size_t){ 0 });
 		size_t at = 0;
 		for (size_t l = s->start; (l = line_of(r, s, l + 1, side)) < s->end; ) {
@@ -463,15 +473,13 @@ static void wash(Page *p, const Doc *d)
 			if (!c || (h->line && (h->left ? c != '+' && o == (size_t)h->line : c != '-' && n == (size_t)h->line))) h->at = l + 1;
 		}
 		o += c == ' ' || c == '-'; n += c == ' ' || c == '+';
-		/* as many lines added as taken out: each is the other's new text */
-		size_t k = 0, m = 0;
-		if (c == '-' && sign(r, l - 1) != '-') {
-			while (sign(r, l + k) == '-') k++;
-			while (sign(r, l + k + m) == '+') m++;
-		}
-		if (k && k == m) for (size_t i = 0; i < k; i++) v->ln[l + i].bg = l + k + i;
 	}
-	for (size_t l = 0; l < v->nln; l++) if (v->ln[l].bg) words(r, l, v->ln[l].bg);
+	/* as many lines added as taken out: each is the other's new text */
+	for (size_t l = 0, k, m; l < v->nln; l += k + m + !k) {
+		for (k = m = 0; sign(r, l + k) == '-'; k++) {}
+		while (k && sign(r, l + k + m) == '+') m++;
+		for (size_t i = 0; k == m && i < k; i++) words(r, l + i, l + k + i);
+	}
 	for (r->digits = 4; big > 9999; big /= 10) r->digits++;
 }
 
@@ -502,7 +510,8 @@ static int mark_of(Page *p, int file, Str *o)
 	const View *v = &((Pr *)p->data)->diff;
 	const char *h = strstr(v->pool.s + v->sec[file].aux, "\nindex "), *b = h ? strstr(h, "..") : NULL;
 	int n = b ? (int)strspn(b + 2, "0123456789abcdef") : 0;
-	return str_addf(o, "%lld %.*s %s\n", p->id, n, b ? b + 2 : "", sec_value(v, file));
+	const char *name = sec_value(v, file);
+	return str_addf(o, "%lld %.*s ", p->id, n, b ? b + 2 : "") || str_addq(o, name, strlen(name)) < 0 || str_add(o, "\n", 1) ? -1 : 0;
 }
 
 static const char *marked(Page *p, int file)
@@ -521,20 +530,20 @@ static void marks_put(Editor *e, Page *p, int file, int add)
 {
 	Pr *r = p->data;
 	char path[PATH_MAX], id[32], kept[PATH_MAX];
-	Str o = { 0 };
+	Str o = { 0 }, m = { 0 };
 	marks_load(p);
-	int n = snprintf(id, sizeof id, "%lld ", p->id), bad = 0, had = 0;
+	int n = snprintf(id, sizeof id, "%lld ", p->id), bad = file ? mark_of(p, file, &m) : 0, had = 0;
+	const char *name = file && !bad ? strchr(m.s + n, ' ') : "";   /* " PATH\n" */
 	for (const char *s = r->marks.n ? r->marks.s : "", *z; *s; s = z) {
 		z = s + strcspn(s, "\n");
 		z += *z == '\n';
 		const char *f = strncmp(s, id, (size_t)n) ? NULL : strchr(s + n, ' ');
-		const char *name = file ? sec_value(&r->diff, file) : "";
-		size_t k = strlen(name);
-		int its = f && (!file || (!strncmp(f + 1, name, k) && f[1 + k] == '\n'));
+		int its = f && !strncmp(f, name, strlen(name));
 		had |= its;
 		if (!its) bad |= str_add(&o, s, (size_t)(z - s));
 	}
-	if (add) bad |= mark_of(p, file, &o);
+	if (add && !bad) bad = str_add(&o, m.s, m.n);
+	str_free(&m);
 	Text *t = !bad && (had || add) && !marks_path(p, path) ? text_new(o.s ? o.s : "", o.n) : NULL;
 	if (t) {
 		FileId now = { 0 };
@@ -602,9 +611,10 @@ static void card(Page *p, View *v, const Thread *h, int x, int w)
 		indent(o, x + 1);
 		putz(o, FACE_DASHBOARD_FROG, s + c->who); putz(o, FACE_COMMENT, "  ");
 		put_ago(p, o, FACE_COMMENT, c->at); putz(o, FACE_COMMENT, " ago");
-		if (i == h->a && *path && (!h->at || (h->line && !sign(r, h->at - 1)))) {
+		long n = h->line ? h->line : h->born;
+		if (i == h->a && *path && (!h->at || (n > 0 && !sign(r, h->at - 1)))) {
 			char at[64];
-			snprintf(at, sizeof at, h->line ? ", on %sline %ld" : ", on the file", h->left ? "old " : "", h->line);
+			snprintf(at, sizeof at, n > 0 ? ", %son %sline %ld" : ", on the file", h->line ? "" : "was ", h->left ? "old " : "", n);
 			putz(o, FACE_COMMENT, at);
 			if (!h->at) { putz(o, FACE_COMMENT, " of "); putz(o, FACE_COMMENT, path); }
 		}
@@ -756,16 +766,9 @@ static void view(Page *p, View *v, int w)
 	page_failed(p, v, what);
 }
 
-/* the section of type that holds section i; -1 none */
-static int up(const View *v, int i, int type)
-{
-	while (i >= 0 && v->sec[i].type != type) i = v->sec[i].parent;
-	return i;
-}
-
 static void url(Page *p, const View *v, int i, Str *o)
 {
-	int t = up(v, i, T_THREAD);
+	int t = sec_up(v, i, T_THREAD);
 	const char *key = t < 0 ? "" : sec_value(v, t);
 	if (str_addf(o, p->site.az ? "%s/pullrequest/%lld" : "%s/pull/%lld", p->site.web, p->id)
 	    || (*key && str_addf(o, p->site.az ? "?discussionId=%s" : "#%s", key))) p->r.bad = 1;
@@ -774,7 +777,7 @@ static void url(Page *p, const View *v, int i, Str *o)
 static int key(Editor *e, Page *p, View *v, int i, int k)
 {
 	Pr *r = p->data;
-	int f = up(v, i, T_FILE);
+	int f = sec_up(v, i, T_FILE);
 	if (f < 0 || !r) return 0;
 	if (k == 's') {
 		int d = sec_file(&r->diff, 0, sec_value(v, f));
@@ -786,7 +789,7 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 		page_redraw(e, p);
 		return 1;
 	}
-	if (k != KEY_ENTER || up(v, i, T_THREAD) >= 0) return 0;
+	if (k != KEY_ENTER || sec_up(v, i, T_THREAD) >= 0) return 0;
 	git_visit(e);
 	return 1;
 }
@@ -794,8 +797,8 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 static const char *hint(Page *p, const View *v, int i)
 {
 	(void)p;
-	if (up(v, i, T_THREAD) >= 0) return "Tab fold   Enter open in the browser";
-	return up(v, i, T_FILE) < 0 ? "Tab fold   g r refresh   q close" : "s mark read   Enter your file   Tab fold";
+	if (sec_up(v, i, T_THREAD) >= 0) return "Tab fold   Enter open in the browser";
+	return sec_up(v, i, T_FILE) < 0 ? "Tab fold   g r refresh   q close" : "s mark read   Enter your file   Tab fold";
 }
 
 static void data_free(Page *p)

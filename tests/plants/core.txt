@@ -369,3 +369,4 @@ core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz
 core: Buf.bgs lies over a search match (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : faced && bc[i - f0] ? bc[i - f0] : cl;~faced && bc[i - f0] ? bc[i - f0] : im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
 core: the cursor line lies over Buf.bgs (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~faced && bc[i - f0] ? bc[i - f0] : cl;~cl ? cl : faced ? bc[i - f0] : 0;
 core: a line break's background stops at the text's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~		if (*bc) bar(g, w, l, r, skip, cover, v, *bc);~		(void)skip;
+core: the line memo keys a line without its backgrounds (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (w->buf->bgs) {¶		if (memo_put~	if (0) {¶		if (memo_put

@@ -19,6 +19,9 @@ typedef struct {
 	char web[800];             /* the repository's page, also the address of its login */
 } Site;
 int  forge_site(const char *remote, Site *s);   /* 0; -1: neither site's */
+#define GH_API "https://api.github.com/graphql"
+#define AZ_API "https://dev.azure.com/%s/%s/_apis/"   /* of org and proj */
+const char *forge_branch(const char *ref);      /* its name without "refs/heads/" */
 
 /* Text with a face per byte.  bad: out of memory, the text is not whole. */
 typedef struct { Str t, f; int bad; } Rich;

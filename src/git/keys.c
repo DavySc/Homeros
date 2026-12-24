@@ -731,8 +731,7 @@ static int one_pick(Editor *e, const Foc *f, size_t *b, size_t *z, Str *p)
 	}
 	if (!files) return 0;
 	for (size_t l = *b; l <= *z; l++) {
-		int k = sec_at(v, l);
-		while (k >= 0 && v->sec[k].type != T_FILE) k = v->sec[k].parent;
+		int k = sec_up(v, sec_at(v, l), T_FILE);
 		if (k >= 0 && (!p->n || strcmp(p->s + p->n - strlen(sec_value(v, k)) - 1, sec_value(v, k))))
 			str_add(p, sec_value(v, k), strlen(sec_value(v, k)) + 1);
 	}

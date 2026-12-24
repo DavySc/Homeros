@@ -63,6 +63,8 @@ const char *sec_value(const View *v, int i);
 /* a hunk heading "@@ -a,b +c,d @@" (b, d 1 when left out) */
 void sec_counts(const char *s, long *a, long *b, long *c, long *d);
 /* magit-section-ident as a string: "type value" pairs up to the root */
+int  sec_up(const View *v, int i, int type);   /* the section of type that holds i, or i itself; -1 none */
+int  sec_grow(void **p, size_t *cap, size_t need, size_t size);   /* room for need of size bytes; -1 out of memory */
 int  sec_ident(const View *v, int i, Str *out);
 int  sec_cache_set(View *v, int i);
 /* Shown lines: text holds them joined by '\n' (each ends in '\n'), a hidden

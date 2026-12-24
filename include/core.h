@@ -78,8 +78,9 @@ typedef struct Buf {
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
 	/* a background a byte of [a, z): a FACE_*, or 0 for none.  The line
 	   break's goes on to the window's edge.  Visual, then a search match,
-	   lie over it, and it over the cursor line.  NULL: none (thread 0's,
-	   agreed 2026-12-24) */
+	   lie over it, and it over the cursor line.  Asked only of a buffer
+	   with faces or a grammar.  NULL: none (thread 0's, agreed
+	   2026-12-24) */
 	void (*bgs)(const struct Buf *b, size_t a, size_t z, unsigned char *bg);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
 	const char *concealcursor; /* 'concealcursor': the modes (n v i c) whose cursor
