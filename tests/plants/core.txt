@@ -368,3 +368,4 @@ core: other packages' marks not walked (test_debug_front part 13)~test TESTS=deb
 core: other packages' marks walked twice past one skipped (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~		*i += j - k - 1;¶~¶
 core: other packages' marks unset by a deleted line (test_debug_front part 13)~test TESTS=debug_front~~src/core/core.c~	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 1, l1, l2, amount, after);~	for (size_t i = 0; (m = list_mark(e, b, &i));) mark_adjust1(m, 0, l1, l2, amount, after);
 core: the lists' marks not moved by a join (test_core_undo, review of PR 310 R14)~test TESTS=core_undo~~src/core/core.c~	Mark *m;¶	for (size_t i = 0; (m = list_mark(e, b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);~
+core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
