@@ -248,10 +248,16 @@ static int shell(Page *p, Ask *k, const char *script, const char *arg, int n, co
 	return r;
 }
 
+/* Git Credential Manager signs in to Azure DevOps as an app of its own, whose
+   token reads pull requests but gets 401 for work items and builds; with this
+   setting it signs in as Visual Studio, as it did before, and all of them
+   answer (measured by Davy with 3.1.0, 2026-12-24).  Its documents call the
+   setting temporary: without it an access token kept by Git serves (login).
+   Other helpers and GitHub do not read it. */
 static int ask_login(Page *p, Ask *k)
 {
 	Str in = { 0 };
-	int r = str_addf(&in, "url=%s\n\n", p->site.web) || shell(p, k, "git credential fill", "", 1, &in);
+	int r = str_addf(&in, "url=%s\n\n", p->site.web) || shell(p, k, "git -c credential.azreposUseLegacyClientId=true credential fill", "", 1, &in);
 	str_free(&in);
 	return r;
 }
