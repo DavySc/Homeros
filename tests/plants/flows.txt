@@ -41,3 +41,5 @@ flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=test
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
 flows: the second window no longer follows the cursor in the inbox~flows FLOWS=tests/flow_inbox.txt~~src/main.c~git_moved(&e);~(void)0;
+flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~NULL, NULL, &build_screen, &log_screen~NULL, NULL, NULL, &log_screen
+flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");

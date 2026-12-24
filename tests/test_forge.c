@@ -115,18 +115,22 @@ static void answers(void)
 	page_free(p);
 }
 
-/* --- the inbox from the two sites' answers --- */
+/* --- the screens from the two sites' answers --- */
 
-/* the lines of answers of file seed at now, their trailing ages out */
-static void inbox(const char *seed, int az, const char *const *want)
+/* the screen that file seed names shows want in this order, each after the
+   one before; not a line with one of no */
+static void screen(const char *seed, int az, const char *const *want, const char *no)
 {
 	Page *p = page(az);
 	Str s = slurp(seed);
 	CHECK(s.n > 2);
+	p->s = forge_screens[(*s.s & 127) % NSCREEN];
+	p->id = 405; p->sub = 7;
 	const char *at = s.s + 2;
 	for (int round = 0, asked = 1; asked; round++) {
-		for (int i = 0; i < NRUN; i++) p->run[i].n = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
+		for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
 		p->s->ask(p, round);
+		CHECK(!p->run[0].cfg.n || !strstr(p->run[0].cfg.s, "a&b"));   /* a branch in a query */
 		asked = 0;
 		for (int i = 0; i < NRUN; i++) {
 			for (int k = 0; k < p->run[i].n; k++) {
@@ -152,6 +156,7 @@ static void inbox(const char *seed, int az, const char *const *want)
 		if (!f) { fprintf(stderr, "%s: no \"%s\" after what came before in\n%s", seed, *want, v.text.s); exit(1); }
 		l = f;
 	}
+	if (no && strstr(v.text.s, no)) { fprintf(stderr, "%s: \"%s\" in\n%s", seed, no, v.text.s); exit(1); }
 	view_free(&v);
 	str_free(&s);
 	page_free(p);
@@ -173,11 +178,12 @@ static void then(Editor *ed, Page *p, const Doc *d)
 /* answer n of our curl; its status */
 static void answer(int n, const char *text, int status) { sh("printf '%s\\036%d\\n' > a%d", text, status, n); }
 
-/* the inbox's buffer */
+/* the screen's buffer */
+static int on = S_INBOX;
 static Aux *scr(void)
 {
 	Aux *a = git_repos ? git_repos->aux : NULL;
-	while (a && a->type != T_PAGE + S_INBOX) a = a->next;
+	while (a && a->type != T_PAGE + on) a = a->next;
 	return a;
 }
 
@@ -230,6 +236,37 @@ static void writing(void)
 
 static int count(const char *in, const char *what) { int n = 0; while ((in = strstr(in, what))) n++, in++; return n; }
 
+static int curls(void) { Str s = kept("n"); int n = atoi(s.s); str_free(&s); return n; }
+static void run(int ms) { for (long long z = loop_now() + ms * 1000000ll; loop_now() < z; ) CHECK(loop_once(10) == 0); }
+
+/* a running build is read again by itself (Every.tla): while a window shows
+   it, the cursor there or not, and not beside a change being sent */
+static void every(const char *seed)
+{
+	sh("tail -c +3 '%s/tests/fuzz_forge/build-running' > again", seed);
+	page_second = 10;
+	CHECK(!page_open(&e, git_repos, S_BUILD, 405, 0));
+	on = S_BUILD;
+	/* the first reading ends with the cursor in another window */
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, "repo/f.txt", 0));
+	int n = curls();
+	run(1500);
+	CHECK(strstr(scr()->v.text.s, "Running on fix/a&b") && curls() > n + 2);
+	CHECK(!core_close(&e, 0));
+	while (scr()->reading) run(10);
+	sh("touch slow");
+	CHECK(!page_send(&e, scr()->page, then, "POST", NULL, "{}", "https://api.github.com/x/9"));
+	run(500);
+	CHECK(!scr()->reading && scr()->page->send.pid >= 0);
+	sh("rm slow");
+	idle();
+	type("q");
+	run(300);
+	n = curls();
+	run(500);
+	CHECK(curls() == n);
+}
+
 static void on_loop(void)
 {
 	setenv("GIT_CONFIG_GLOBAL", "/dev/null", 1); setenv("GIT_CONFIG_NOSYSTEM", "1", 1);
@@ -239,7 +276,7 @@ static void on_loop(void)
 	CHECK(getcwd(seed, sizeof seed));
 	/* our curl: run k keeps its config as c<k> and answers with a<k> */
 	sh("mkdir bin repo && echo 0 > n && echo 0 > logins && printf '%%s\\n' '#!/bin/sh' 'cd \"%s\"' 'k=$(($(cat n) + 1)); echo $k > n'"
-	   " 'echo \"$@\" >> args; cat > c$k; cat a$k' > bin/curl && chmod +x bin/curl", tmp);
+	   " 'echo \"$@\" >> args; cat > c$k; while [ -f slow ]; do sleep 0.01; done; cat a$k 2> /dev/null || cat again' > bin/curl && chmod +x bin/curl", tmp);
 	snprintf(path, sizeof path, "%s/bin:%s", tmp, getenv("PATH"));
 	setenv("PATH", path, 1);
 	sh("tail -c +3 '%s/tests/fuzz_forge/inbox-github' > read", seed);
@@ -313,6 +350,7 @@ static void on_loop(void)
 	c = kept("n");
 	CHECK(atoi(c.s) <= 15);
 	str_free(&c);
+	every(seed);
 	/* the login is nowhere but in what our curl kept */
 	sh("! grep -rq made-up- args repo/f.txt $(ls -d repo/.git/* | grep -v config)");
 	git_free();
@@ -324,13 +362,26 @@ int main(void)
 {
 	sites();
 	answers();
-	inbox("tests/fuzz_forge/inbox-github", 0, (const char *const[]){ "Needs you  2\n",
+	screen("tests/fuzz_forge/inbox-github", 0, (const char *const[]){ "Needs you  2\n",
 		"  \xe2\x97\x8b Batch the ledger import", "#412\n", "  \xe2\x97\x8b Why twice?", "piet asks  #405\n", "You are working on  1\n", "  \xe2\x97\x90 Faster month close", "build running  #405\n",
 		"Waits for others  1\n", "  \xe2\x97\x8b Retry on deadlock", "piet, build failed  #409\n", "Next up  1\n", "  \xe2\x97\x8b Import from the bank", "Builds\n",
-		"  \xe2\x9c\x97 main", NULL });
-	inbox("tests/fuzz_forge/inbox-azure", 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
+		"  \xe2\x9c\x97 main", NULL }, NULL);
+	screen("tests/fuzz_forge/inbox-azure", 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
 		"You are working on  3\n", "Faster month close", "!405\n", "Export per customer", "User Story  #1799\n", "    \xe2\x97\x90 Write the export view", "Task  #1801\n",
-		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL });
+		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL }, NULL);
+	/* a build: the commits, each error once with its code, the steps when they ran */
+	screen("tests/fuzz_forge/build-github", 0, (const char *const[]){ "\xe2\x9c\x97 3 errors on fix/a&b ", "took 10 minutes",
+		"Broke with  2 ", "last passed 4 weeks ago", "  0123456 Close the month faster ", "Anna, ", "  89abcde  ", "Piet, ", "Errors  3\n",
+		"  \xe2\x9c\x97 error: 'totl' undeclared ", " src/git/forge.h:4\n", "        3  three;\n        4  four;\n", "  \xe2\x9c\x97 CHECK(total == 3) failed ", " src/git/build.c:12\n", " Makefile:1\n",
+		"Steps\n", "  \xe2\x9c\x93 docs ", "5:30", "  \xe2\x9c\x97 tests ", "    \xe2\x9c\x93 Check out ", " \xe2\x94\x81 ", "0:05\n",
+		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL }, "Build the manual");
+	screen("tests/fuzz_forge/build-github-plain", 0, (const char *const[]){ "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
+		"  \xe2\x9c\x97 Process completed with exit code 2.\n    two\n    three\n    four\n", "Steps\n  \xe2\x9c\x97 Run make test", NULL }, "    one");
+	screen("tests/fuzz_forge/build-azure", 1, (const char *const[]){ "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
+		"  \xe2\x9c\x97 Totals round up ", " src/git/forge.h:4\n", "        4  four;  ", "Expected 3, got 2\n", "  \xe2\x9c\x97 No place\n    Timed out\n",
+		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL }, "totl");
+	screen("tests/fuzz_forge/build-running", 0, (const char *const[]){ "\xe2\x97\x90 Running on fix/a&b ", "Steps\n", "  \xe2\x97\x90 Run make test ", "  \xe2\x97\x8b Upload\n", NULL }, "took");
+	screen("tests/fuzz_forge/log-github", 0, (const char *const[]){ "Run make test\nmake    test\n/home/runner/", "\nProcess completed with exit code 2.\n", NULL }, "2026-12-24T");
 	on_loop();
 	puts("test_forge: ok");
 	return 0;

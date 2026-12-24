@@ -38,7 +38,7 @@ static void shape(View *v)
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
 	if (size < 2) return 0;
-	const Screen *s = forge_screens[data[0] % NSCREEN];
+	const Screen *s = forge_screens[data[0] % 128 % NSCREEN];
 	if (!s) return 0;
 	int w = 10 + data[1] % 120;
 	Page *p = calloc(1, sizeof *p);

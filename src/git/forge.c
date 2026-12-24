@@ -10,7 +10,7 @@
 #include "uni.h"
 #include "forge.h"
 
-const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, NULL };
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, &build_screen, &log_screen };
 
 /* --- the site --------------------------------------------------------------- */
 

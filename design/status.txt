@@ -93,7 +93,7 @@ F4.15 | partial | Debugger | | P23
 F4.16 | planned | Claude integration | |
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
-F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i); a pull request, a story and a build open in the browser until their screens are built
+F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i); a build and its logs; a pull request and a story open in the browser until their screens are built
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
 F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects

@@ -205,6 +205,7 @@ static void ask(Editor *e, Repo *r, int kind, Answer *fn, const char *fmt, ...)
 
 /* magit-confirm: "...? (y or n) " */
 #define confirm(e, r, fn, ...) ask(e, r, P_YN, fn, __VA_ARGS__)
+void page_confirm(Editor *e, Repo *r, Answer *yes, const char *q) { confirm(e, r, yes, "%s (y or n) ", q); }
 
 /* The answer acts on what the question was put about (Git.tla ActsOnSeen):
    if the view was read again since, the sections under the cursor may be

@@ -24,7 +24,8 @@ static void on_run(void *ctx, int stream, const char *b, size_t n);
 
 static int ticking;                /* the timer of pages with every runs */
 static void tick(void *ctx);
-static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * 1000); }
+int page_second = 1000;            /* the tests shorten it */
+static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * page_second); }
 
 /* by address among the live ones, as git_live: a killed curl's end comes
    after its page is gone */
@@ -158,14 +159,14 @@ static void show(Aux *a)
 	build(a, p, p->s->view, width(e, a));
 	if (!had && (now = first(&a->v))) git_fill(a->bufnr, &a->v, a->cur = now - 1);
 	drop(&old);
+	tick_start(p);                     /* also when the cursor is elsewhere */
 	git_moved(e);
 }
 
 /* --- a page that changes by itself -------------------------------------------- */
 
-/* The pages in a window with every, read again (design/specs/Every.tla):
-   never beside a reading or a change being sent, which wait for the next
-   time.  With none in a window the timer ends; git_moved starts it again
+/* The pages in a window with every, read again (design/specs/Every.tla;
+   page_read keeps it from going beside a reading or a change).  With none in a window the timer ends; git_moved starts it again
    when the cursor is back on one. */
 static void tick(void *ctx)
 {
@@ -175,7 +176,7 @@ static void tick(void *ctx)
 		for (Aux *a = r->aux; a; a = a->next) {
 			if (!a->page || !a->page->every || !git_aux_shown(a)) continue;
 			tick_start(a->page);
-			if (!a->reading && a->page->send.pid < 0) page_read(git_ed(), a);
+			page_read(git_ed(), a);
 		}
 }
 
