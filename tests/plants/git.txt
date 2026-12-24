@@ -159,4 +159,9 @@ page: a reading without an answer is the last (Every.tla lost)~test TESTS=forge~
 page: Git is asked for a login again and again by itself~test TESTS=forge~~src/git/page.c~	if (denied(p)) p->every = 0;~
 build: no stage to run again, said to run~test TESTS=forge~~src/git/build.c~	} else if (!d) core_msg(e, "No stage~	} else if (0) core_msg(e, "No stage
 build: a directory in the built commit moves the later errors' code~test TESTS=forge~~src/git/build.c~		if (!is) continue; ~		if (!is || strcmp(type, "blob")) continue; 
+build: a site's text is an option of git~test TESTS=forge~~src/git/build.c~if (strlen(s) < 65 && s[strspn(s, "0123456789abcdef")] == 0) strcpy(o, s);~if (strlen(s) < 65) strcpy(o, s);
+build: errors past the 40th not counted~test TESTS=forge~~src/git/build.c~b->more++; return NULL;~return NULL;
+build: a build that passed is run again~test TESTS=forge~~src/git/build.c~k == 'r' && failed(b)~k == 'r'
+build: a build that ended is read every 10 seconds~test TESTS=forge~~src/git/build.c~b->mark == M_RUN || b->mark == M_WAIT ? 10 : 0~10
+build: every stage is run again, not the failed ones~flows FLOWS=tests/flow_build.txt~~src/git/build.c~ || b->st[b->stage].mark != M_BAD)~)
 build: 40 failed tests and more shown as 40~test TESTS=forge~~src/git/build.c~		b->cut |= k + 1 == MAXERR;~

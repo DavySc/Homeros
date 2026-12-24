@@ -7,4 +7,4 @@ str: a long text formatted again at the room's length~test TESTS=str~~src/str/st
 str: a failed str_addf leaves its cut text after the NUL's place~test TESTS=str~~src/str/str.c~		if (s->cap) s->s[s->n] = 0;   /* the cut text the first pass left */~		(void)0;
 str_hash: another start value, so journals written before are refused (test_str)~test TESTS=str~~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
 str_hash: another prime (test_str)~test TESTS=str~~include/str.h~(uint32_t)(v)) * 16777619u)~(uint32_t)(v)) * 16777621u)
-str_addurl: ? goes into a URL as it is~test TESTS=str~~src/str/str.c~strchr("/-._~:", *p)~strchr("/-._~:?", *p)
+str_addurl: ? goes into a URL as it is~test TESTS=str~~src/str/str.c~(*p >= '0' && *p <= '9') || strchr(~(*p >= '0' && *p <= '9') || *p == '?' || strchr(

@@ -1,6 +1,6 @@
 Z{"name": "ledger-ci", "head_branch": "fix/a&b", "head_sha": "0123456789abcdef0123456789abcdef01234567", "status": "completed", "conclusion": "failure", "workflow_id": 7, "created_at": "2026-12-24T10:20:00Z", "run_started_at": "2026-12-24T10:20:00Z", "updated_at": "2026-12-24T10:30:00Z"}200
 {"jobs": [{"id": 72, "name": "tests", "status": "completed", "conclusion": "failure", "started_at": "2026-12-24T10:21:00Z", "completed_at": "2026-12-24T10:26:30Z", "steps": [{"name": "Run make test", "status": "completed", "conclusion": "failure", "started_at": "2026-12-24T10:21:05Z", "completed_at": "2026-12-24T10:26:20Z"}]}]}200
-{"workflow_runs": []}200
+{"workflow_runs": [{"head_sha": "--output=x", "updated_at": "2026-12-24T09:00:00Z"}]}200
 ﻿2026-12-24T10:39:00.1234567Z one
 2026-12-24T10:39:01.1234567Z two
 2026-12-24T10:39:02.1234567Z 

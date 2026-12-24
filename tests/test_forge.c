@@ -398,15 +398,24 @@ static void every(const char *seed)
 	run(500);
 	CHECK(curls() == n);
 
-	/* Azure DevOps runs the stages that failed again; none known, nothing is said to run */
+	/* Azure DevOps runs the stages that failed again; none known, nothing is
+	   said to run.  A build that ended is not read again by itself */
 	sh("git -C repo remote set-url origin https://dev.azure.com/acme/web/_git/ledger");
 	answer(n + 1, "{\"status\":\"completed\",\"result\":\"failed\"}\\0362" "00\\n{\"records\":[]}", 200);
 	answer(n + 2, "{\"value\":[]}\\0362" "00\\n{\"value\":[]}", 200);
 	CHECK(!page_open(&e, git_repos, S_BUILD, 90, 0));
 	idle();
+	run(300);
 	CHECK(strstr(scr()->v.text.s, "Failed on") && curls() == n + 2);
 	type("ry");
 	CHECK(strstr(e.msg, "No stage of this build") && scr()->page->send.pid < 0 && !scr()->reading);
+	/* one that passed has nothing to run again */
+	answer(n + 3, "{\"status\":\"completed\",\"result\":\"succeeded\"}\\0362" "00\\n{\"records\":[]}", 200);
+	page_again(&e, scr()->page);
+	idle();
+	*e.msg = 0;
+	type("r");
+	CHECK(strstr(scr()->v.text.s, "Passed on") && !*e.msg);
 }
 
 static void on_loop(void)
@@ -527,6 +536,7 @@ int main(void)
 		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL }, "Build the manual");
 	screen("tests/fuzz_forge/build-github-plain", 0, (const char *const[]){ "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
 		"  \xe2\x9c\x97 Process completed with exit code 2.\n    two\n    three\n    four\n", "Steps\n  \xe2\x9c\x97 Run make test", NULL }, "    one");
+	screen("tests/fuzz_forge/build-github-many", 0, (const char *const[]){ "\xe2\x9c\x97 42 errors on ", "no 40", "The others are in the browser", NULL }, "no 41");
 	screen("tests/fuzz_forge/build-azure", 1, (const char *const[]){ "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
 		"  \xe2\x9c\x97 Totals round up ", " src/git/forge.h:4\n", "        4  four;  ", "Expected 3, got 2\n", "  \xe2\x9c\x97 No place\n    Timed out\n",
 		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL }, "totl");

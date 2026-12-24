@@ -151,6 +151,7 @@ def az_builds(method, path):
                          "startTime": ago(start), "finishTime": ago(12), "log": {"id": 12}}, **more)
         return {"records": [record("t2", "j1", "Task", "Test the ledger", "failed", 15), record("j1", "p1", "Job", "Linux", "failed", 18),
                             record("s1", None, "Stage", "All tests", "failed", 18, identifier="Test"), record("p1", "s1", "Phase", "x", "failed", 18),
+                            record("s2", None, "Stage", "Lint", "succeeded", 19, identifier="Lint"),
                             record("t1", "j1", "Task", "Compile", "succeeded", 17), record("c1", "s1", "Checkpoint", "x", "succeeded", 18)]}
     if "definitions=7&branchName=refs/heads/main&resultFilter=succeeded" in path:
         return {"value": [{"sourceVersion": sha("HEAD~2"), "finishTime": ago(3 * DAY)}]}
