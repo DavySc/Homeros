@@ -27,7 +27,7 @@ see 2  - WHILE 1 = 1
 see It never ended.
 see 4  +         DELETE TOP (500)
 keys /never<CR>
-see Enter open in the browser
+see c answer   x resolve
 # a settled one is folded; Tab opens it
 not Renamed.
 keys gg/resolved<CR><Tab>

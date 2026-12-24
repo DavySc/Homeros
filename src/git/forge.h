@@ -155,6 +155,8 @@ int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long 
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
 /* Enter on a diff line or file: its place in your own file (keys.c) */
 void git_visit(struct Editor *e);
+/* origin's ref as the local branch name, checked out (keys.c) */
+void git_check_out(struct Repo *r, const char *ref, const char *name);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
    then gets the answer whatever its status; code 0: none came, and the
