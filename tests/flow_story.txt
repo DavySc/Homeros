@@ -68,6 +68,19 @@ see nobody  (now)
 not Readers
 keys Piet<CR>
 see Piet  #1813
+# without your account's name you are not offered: it would be nobody
+$ touch ~/forgehost.noaccount
+keys gr
+see Reading
+see Up to date
+keys a
+see Assignee of #1813
+keys you<CR>
+$ rm ~/forgehost.noaccount
+keys gr
+see Reading
+see Up to date
+see Piet  #1813
 # the state on the second line is the story's, not its feature's
 keys ggjs
 see State of #1799
@@ -80,7 +93,7 @@ see Comments  4
 keys gg
 not asks you
 # a comment on a task, while the site takes its time: no text begins meanwhile
-$ touch ~/forgehost.slow
+$ echo POST > ~/forgehost.slow
 keys gg/Write the<CR>ciIn "review" now<Esc>ZZ
 keys c
 see Still sending
@@ -90,6 +103,17 @@ see Task, you
 see In "review" now
 keys gg/Export per<CR><CR>
 see Tasks  2 of 3 done
+# Z Z while the page is read: nothing is sent, and that stays on screen
+keys ggc
+see Your text: Z Z
+$ echo GET > ~/forgehost.slow
+keys iSecond<Esc><C-w>kgr<C-w>jZZ
+see Not sent, as the page is busy: c opens your text again
+$ while [ -e ~/forgehost.slow ]; do sleep 0.1; done; sleep 3
+see Not sent, as the page is busy: c opens your text again
+keys c
+see Your text from before
+keys ZQ
 # a task: its first line its title, the rest its text
 keys tiMail the "file"<CR><CR>To the *bookkeeper*<Esc>ZZ
 see Tasks  2 of 4 done
@@ -123,6 +147,20 @@ see Export per country  #1799
 see Not changed, your text is kept: VS403208
 keys jk
 see Up to date
+# refused, and the page cannot be read again as the login ended: a choice made
+# on it then does not take the text's draft away
+keys i
+see Your text from before
+$ echo Export per town > ~/forgehost.other; echo GET > ~/forgehost.ended; git config credential.helper false
+keys ZZ
+see Git has no login for
+$ rm ~/forgehost.ended; git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+keys /Test with<CR>a
+see Assignee of #1813
+keys Anna<CR>
+see Anna  #1813
+see Export per town  #1799
+keys gg
 keys i
 see Your text from before
 see Export per customer and month
@@ -131,7 +169,7 @@ not homeros-
 see Export per customer and month  #1799
 $ ! ls .git/homeros-*
 # a comment is under way when a task of another repository's page is changed
-$ cp -r ../p ../p2 && touch ~/forgehost.slow
+$ cp -r ../p ../p2 && echo POST > ~/forgehost.slow
 keys gg/Test with<CR>ciOnce<Esc>ZZ
 keys :e ../p2/f.txt<CR><Space>gi
 see ◐ Export per customer

@@ -374,7 +374,7 @@ int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), c
 {
 	Aux *a = aux_of(p->no);
 	Ask *k = &p->send;
-	if (!a || a->reading || k->pid >= 0) { core_msg(e, a && a->reading ? "Still reading" : "Still sending"); return -1; }
+	if (!a || a->reading || k->pid >= 0) { core_msg(e, a && a->reading ? "Not sent, as the page is being read" : "Not sent, as another change is on its way"); p->told = 1; return -1; }
 	va_list ap;
 	va_start(ap, fmt);
 	k->cfg.n = 0;

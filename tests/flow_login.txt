@@ -1,0 +1,20 @@
+# requirements (design/FEATURES.md): F4.19
+# The remote changes to the other site while the inbox is on screen: a page
+# opened from there gets its own site's login, never the other one's.
+# tests/forgehost.py stands in for both sites; every name and number is made up.
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://sam@dev.azure.com/acme/web/_git/ledger
+$ python3 "$FLOW_SRC/forgehost.py"
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+see ◐ Export per customer
+$ git remote set-url origin https://github.com/acme/ledger.git
+keys /Export per<CR><CR>
+see Sub-issues  1 of 2 done
+$ ! cat ~/other-login.log
+$ touch ~/forgehost.stop
+keys q
+see Export per customer
+keys q:q!<CR>
+end
