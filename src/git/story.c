@@ -525,7 +525,7 @@ static struct { int k; long long id; long rev; int text; Str was, body; char dra
 static void done(Editor *e, Page *p, const Doc *d)
 {
 	const char *why = page_why(p, d);
-	if (why) core_msg(e, d->code ? "Not changed: %s" : "No answer, so look whether it was changed: %s", why);
+	if (why) core_msg(e, "%s%s: %s", d->code ? "Not changed" : "No answer, so look whether it was changed", *sent ? ", your text is kept" : "", why);
 	else if (*sent) page_draft_done(p, sent);
 	page_again(e, p);
 }
