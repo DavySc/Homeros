@@ -2,8 +2,9 @@
    Git itself uses, one curl a round for the questions that can go together
    (its config, with the login, on its stdin: never on a command line or on
    disk), the buffers, and the second window that follows the cursor.
-   Nothing is asked but when a screen is opened, g r is pressed or a screen
-   sends a change.  A page is read into a Page of its own; the one on screen stays until it is
+   Nothing is asked but when a screen is opened, g r is pressed, a screen
+   sends a change or a page that changes by itself (every) is in a window.
+   A page is read into a Page of its own; the one on screen stays until it is
    whole, so the list never empties and its items stay usable. */
 #include <limits.h>
 #include <stdio.h>
@@ -21,6 +22,10 @@ static char hint[256];             /* what page.c last wrote on the message line
 static void ask(Page *p);
 static void on_run(void *ctx, int stream, const char *b, size_t n);
 
+static int ticking;                /* the timer of pages with every runs */
+static void tick(void *ctx);
+static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * 1000); }
+
 /* by address among the live ones, as git_live: a killed curl's end comes
    after its page is gone */
 static Aux *aux_of(const void *run)
@@ -35,11 +40,11 @@ static Aux *aux_of(const void *run)
 
 static int npage;                  /* the pages there are: git_moved's first test */
 
-static Page *page_new(Repo *r, const Screen *s, const Site *site, long long id)
+static Page *page_new(Repo *r, const Screen *s, const Site *site, long long id, long long sub)
 {
 	Page *p = calloc(1, sizeof *p);
 	if (!p) return NULL;
-	*p = (Page){ .s = s, .site = *site, .id = id, .repo = r, .now = (long)time(NULL), .send.pid = -1 };
+	*p = (Page){ .s = s, .site = *site, .id = id, .sub = sub, .repo = r, .now = (long)time(NULL), .send.pid = -1 };
 	for (int i = 0; i < NRUN; i++) p->run[i].pid = -1;
 	npage++;
 	return p;
@@ -116,6 +121,7 @@ void git_moved(Editor *e)
 	if (!p) { show_hint(e, left, "q close", 0); return; }
 	int w = width(e, a);
 	if (w != p->w) { build(a, p, p->s->view, w); p->at = 0; }
+	tick_start(p);
 	size_t vis = git_headless ? a->cur : e->win->line;
 	if (vis >= a->v.nvis) return;
 	int i = sec_at(&a->v, a->v.vis[vis]), moved = p->at != vis + 1;
@@ -153,6 +159,24 @@ static void show(Aux *a)
 	if (!had) git_fill(a->bufnr, &a->v, a->cur = first(&a->v));
 	drop(&old);
 	git_moved(e);
+}
+
+/* --- a page that changes by itself -------------------------------------------- */
+
+/* The pages in a window with every, read again (design/specs/Every.tla):
+   never beside a reading or a change being sent, which wait for the next
+   time.  With none in a window the timer ends; git_moved starts it again
+   when the cursor is back on one. */
+static void tick(void *ctx)
+{
+	(void)ctx;
+	ticking = 0;
+	for (Repo *r = git_repos; r; r = r->next)
+		for (Aux *a = r->aux; a; a = a->next) {
+			if (!a->page || !a->page->every || !git_aux_shown(a)) continue;
+			tick_start(a->page);
+			if (!a->reading && a->page->send.pid < 0) page_read(git_ed(), a);
+		}
 }
 
 /* "username=" and "password=" lines (git-credential) as curl's config.  A
@@ -196,26 +220,38 @@ static int curl(Page *p, Ask *k)
 	const Str *l = &p->repo->login;
 	Str in = { 0 };
 	int r = str_addz(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%{http_code}\\n\"\n") || str_add(&in, l->s, l->n)
+		/* GitHub keeps a job's log elsewhere; curl takes the login to no other host */
+		|| (k == &p->run[0] && !p->site.az && str_addz(&in, "location\n"))
 		|| str_add(&in, k->cfg.s, k->cfg.n) || start(p, k, argv, &in);
 	str_free(&in);
 	if (r) core_msg(git_ed(), "Cannot run curl");
 	return r;
 }
 
-static int ask_login(Page *p, Ask *k)
+/* script run by git's own shell with n arguments, each NUL-ended.  Never a
+   question on the terminal Homeros draws in (set there, as Windows has no
+   env): Git's own window may still open. */
+static int shell(Page *p, Ask *k, const char *script, const char *arg, int n, const Str *in)
 {
 	Cmd c = { 0 };
-	Str in = { 0 };
-	char *argv[8], *s;
-	/* never a question on the terminal Homeros draws in (git's shell sets
-	   it, as Windows' has no env): Git's own window may still open */
-	cmd_sh(&c, "GIT_TERMINAL_PROMPT=0 git credential fill", "");
-	s = c.args.s;
-	for (int i = 0; i < c.argc; i++, s += strlen(s) + 1) argv[i] = s;
+	Str s = { 0 };
+	char *argv[CMD_MAX], *q;
+	int r = str_addf(&s, "export GIT_TERMINAL_PROMPT=0; %s", script);
+	if (!r) cmd_sh(&c, s.s, arg);
+	for (int i = 1; i < n; i++) cmd_add(&c, arg += strlen(arg) + 1);
+	q = c.args.s;
+	for (int i = 0; i < c.argc; i++, q += strlen(q) + 1) argv[i] = q;
 	argv[c.argc] = NULL;
-	int r = str_addf(&in, "url=%s\n\n", p->site.web) || start(p, k, argv, &in);
-	if (r) core_msg(git_ed(), "git: cannot run git");
-	cmd_free(&c); str_free(&in);
+	if (r || start(p, k, argv, in)) { core_msg(git_ed(), "git: cannot run git"); r = -1; }
+	cmd_free(&c); str_free(&s);
+	return r;
+}
+
+static int ask_login(Page *p, Ask *k)
+{
+	Str in = { 0 };
+	int r = str_addf(&in, "url=%s\n\n", p->site.web) || shell(p, k, "git credential fill", "", 1, &in);
+	str_free(&in);
 	return r;
 }
 
@@ -257,6 +293,7 @@ static void on_run(void *ctx, int stream, const char *b, size_t n)
 	if (stream && n && str_add(stream == 1 ? &k->out : &k->err, b, n)) p->r.bad = 1;
 	if (stream) return;
 	k->pid = -1;
+	if (k->git && str_addz(&k->out, n ? "\x1e" "000\n" : "\x1e" "200\n")) p->r.bad = 1;
 	if (k == &a->page->send) { sent(a); return; }
 	if (--p->left) return;
 	if (p->round < 0) {
@@ -281,9 +318,14 @@ static int denied(const Page *p)
 static void ask(Page *p)
 {
 	Aux *a = aux_of(&p->run[0]);
-	for (int i = 0; i < NRUN; i++) { p->run[i].n = 0; p->run[i].cfg.n = 0; }
+	for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0;
 	p->s->ask(p, p->round++);
-	for (int i = 0; i < NRUN; i++) if (p->run[i].n && !curl(p, &p->run[i])) p->left++;
+	for (int i = 0; i < NRUN; i++) {
+		static const Str none;
+		Ask *k = &p->run[i];
+		const char *s = k->cfg.s;
+		if (k->n && !(k->git ? shell(p, k, s, s + strlen(s) + 1, k->git, &none) : curl(p, k))) p->left++;
+	}
 	if (p->left) return;
 	/* a login kept from before can have ended (a Microsoft token lasts an
 	   hour or so): Git is asked for a new one, once */
@@ -298,7 +340,7 @@ void page_read(Editor *e, Aux *a)
 {
 	if (a->reading || !a->page) return;   /* the one running answers this too */
 	if (a->page->send.pid >= 0) { a->page->again = 1; return; }
-	Page *p = page_new(a->r, a->page->s, &a->page->site, a->page->id);
+	Page *p = page_new(a->r, a->page->s, &a->page->site, a->page->id, a->page->sub);
 	if (!p) return;
 	snprintf(p->branch, sizeof p->branch, "%s", a->r->br.head ? a->r->br.head : "");
 	a->reading = p;
@@ -375,7 +417,7 @@ static void shut(Editor *e, const Aux *a)
 	if (n) core_win_goto(e, 'w', n);
 }
 
-int page_open(Editor *e, Repo *r, int s, long long id)
+int page_open(Editor *e, Repo *r, int s, long long id, long long sub)
 {
 	char url[2048];
 	Site site;
@@ -388,11 +430,11 @@ int page_open(Editor *e, Repo *r, int s, long long id)
 	if (!b) a->from = from;            /* else q would go round */
 	if (!forge_screens[s]->preview) shut(e, a);
 	/* an empty page to start from, which says what to read */
-	if (!a->page || a->page->id != id || strcmp(a->page->site.web, site.web)) {
+	if (!a->page || a->page->id != id || a->page->sub != sub || strcmp(a->page->site.web, site.web)) {
 		if (a->page && a->page->send.pid >= 0) { core_msg(e, "Still sending"); return -1; }
 		if (a->page && strcmp(a->page->site.web, site.web)) r->login.n = 0;
 		page_gone(a);
-		if (!(a->page = page_new(r, forge_screens[s], &site, id))) return -1;
+		if (!(a->page = page_new(r, forge_screens[s], &site, id, sub))) return -1;
 	}
 	beside(e, a);
 	page_read(e, a);
