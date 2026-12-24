@@ -13,6 +13,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include "file.h"
 #include "loop.h"
 #include "gitint.h"
 
@@ -142,7 +143,7 @@ int git_trash(const char *src)
 		if (!bad) fprintf(f, "[Trash Info]\nPath=%s\nDeletionDate=%s\n", p.s, when);
 		str_free(&p);
 		fclose(f);
-		if (bad || (rename(src, dst) && (errno != EXDEV || move(src, dst)))) { remove(info); return -1; }
+		if (bad || (rename(src, dst) && (errno != EXDEV || move(src, dst)))) { file_remove(info); return -1; }
 		return 0;
 	}
 	return -1;

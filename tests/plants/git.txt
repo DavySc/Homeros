@@ -137,7 +137,10 @@ forge: a question too many is left out unsaid~test TESTS=forge~~src/git/forge.c~
 forge: a numbered entity stays as written~test TESTS=forge~~src/git/forge.c~*s == '&' && s[1] == '#' && ~0 && 
 forge: a style sheet is shown as text~test TESTS=forge~~src/git/forge.c~!strncasecmp(s, "<style", 6) || ~
 forge: a right end wider than the window~test TESTS=forge~~src/git/forge.c~	if (grid_width(text, n) > w - w / 3 - 2) n =~	if (0) n =
-forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~id.exists ? "Your text from~0 ? "Your text from
+forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~old ? "Your text from~0 ? "Your text from
+git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
+forge: a key Vim waits after is taken by the page~test TESTS=forge~~src/git/keys.c~ || strchr("wbefFtTz", k))~)
+forge: a new text is called an old one~test TESTS=forge~~src/git/page.c~old ? "Your text from~1 ? "Your text from
 # a build and a log (src/git/build.c)
 build: an error a log says twice is two~test TESTS=forge~~src/git/build.c~		Err *x = i < b->ne ? NULL : err_new(p);~		Err *x = err_new(p);
 build: a warning is an error~test TESTS=forge~~src/git/build.c~		if (!strncasecmp(m, "warning", 7) || ~		if (

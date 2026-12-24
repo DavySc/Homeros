@@ -250,7 +250,9 @@ static int windows(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++;
 static void writing(void)
 {
 	Page *p = scr()->page;
+	CHECK(!git_key(&e, 'z') && !git_key(&e, 'f') && git_key(&e, 's'));   /* Vim's, or no key here */
 	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !page_write(&e, p, "comment-7", "Hello", keep));
+	CHECK(!strcmp(e.msg, "Your text: Z Z to send, Z Q to drop"));
 	CHECK(windows() == 3 && !page_here(&e, &inbox_screen) && page_writing() && page_write(&e, p, "x", "", keep) < 0);
 	type("ZZ");
 	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !strcmp(wrote, "Hello"));

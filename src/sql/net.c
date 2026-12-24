@@ -129,6 +129,13 @@ int net_cp(Str *b, unsigned u, int raw)
 	return s[1] ? str_add(b, (char *)s, 2) : str_add(b, (char *)s, (size_t)uni_put(s, u));
 }
 
+int net_at(Str *b, const char *s, size_t i, size_t n)
+{
+	long c = 1;
+	for (size_t p = 0; p < i && p < n; p += uni_len((const unsigned char *)s, n, p)) c++;
+	return str_addf(b, " (at character %ld)", c);
+}
+
 int net_esc(Str *b, const char *s, size_t n)
 {
 	size_t a = 0;
@@ -138,6 +145,54 @@ int net_esc(Str *b, const char *s, size_t n)
 			a = i + 1;
 		}
 	return str_add(b, s + a, n - a);
+}
+
+int net_hex(Str *b, const unsigned char *s, size_t n)
+{
+	char h[512];   /* 256 bytes at a time: one str_addf a byte was 4 times text's cost (PR 133's review) */
+	int r = 0;
+	for (size_t i = 0; i < n && !r; i += 256) {
+		size_t k = n - i < 256 ? n - i : 256;
+		for (size_t j = 0; j < k; j++) h[2 * j] = "0123456789ABCDEF"[s[i + j] / 16], h[2 * j + 1] = "0123456789ABCDEF"[s[i + j] % 16];
+		r = str_add(b, h, 2 * k);
+	}
+	return r;
+}
+
+int net_dbl(Str *b, double v, int single)
+{
+	char s[40];
+	for (int p = single ? 6 : 15; p <= 17; p++) {
+		snprintf(s, sizeof s, "%.*g", p, v);
+		if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
+	}
+	return str_addz(b, s);
+}
+
+unsigned long long net_be(const unsigned char *s, int n)
+{
+	unsigned long long v = 0;
+	while (n-- > 0) v = v << 8 | *s++;
+	return v;
+}
+
+int net_put(Str *b, unsigned long long v, int n)
+{
+	char s[8];
+	for (int i = 0; i < n; i++) s[i] = (char)(v >> 8 * (n - 1 - i));
+	return str_add(b, s, (size_t)n);
+}
+
+int net_u16(Str *b, const unsigned char *s, size_t n, int be, int raw)
+{
+	for (size_t i = 0; i + 1 < n; i += 2) {
+		unsigned u = be ? s[i] << 8 | s[i + 1] : s[i + 1] << 8 | s[i];
+		unsigned v = i + 3 < n ? (be ? s[i + 2] << 8 | s[i + 3] : s[i + 3] << 8 | s[i + 2]) : 0;
+		if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+		else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+		if (net_cp(b, u, raw)) return -1;
+	}
+	return 0;
 }
 
 size_t net_plain(char *s, size_t n)
