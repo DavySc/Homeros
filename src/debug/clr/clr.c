@@ -586,6 +586,26 @@ static Obj *watched(const Ask *a, const char *s)
 	return w.found;
 }
 
+/* An exception no handler took: its line in Output as Visual Studio's dialog says it (Exception Unhandled: its type: 'its
+   message'), and its HRESULT, the stop's code as an SEH exception's is the C engine's */
+static uint64_t unhandled(Obj *thread)
+{
+	Obj *x = NULL, *v, *g = NULL;
+	AskRow t = {0}, m = {.value = "\"\""};
+	uint32_t hr = 0;
+	if (CALL(thread, 10, HR (*)(Obj *, Obj **), &x) || !x) return 0;   /* GetCurrentException */
+	shown(x, &t);
+	if (CALL0(x, 1), (v = member(x, "_message"))) shown(v, &m), RELEASE(v);   /* AddRef: member releases what it is given */
+	if (CALL0(x, 1), (v = member(x, "_HResult")) && !QI(v, &GENERIC, &g)) CALL(g, 7, HR (*)(Obj *, void *), &hr);   /* GetValue */
+	size_t k = strlen(m.value);
+	char line[sizeof t.type + sizeof m.value + 32];
+	int n = snprintf(line, sizeof line, "Exception Unhandled: %s: '%.*s'", t.type, k > 1 ? (int)k - 2 : 0, m.value + 1);
+	memcpy(&out.ev + 1, line, (size_t)n);
+	tell((SessionEvent){.said = true, .answer = (uint32_t)n});
+	RELEASE(g), RELEASE(v), RELEASE(x);
+	return hr;
+}
+
 static void answer(uint32_t n, int stopped)
 {
 	const Ask *a = (const Ask *)(&cmd.c + 1);
@@ -712,7 +732,7 @@ int main(void)
 				if (e.kind == BREAKPOINT && mine) stop.kind = TARGET_TRAP;
 				else if (e.kind == STEP_COMPLETE && m == app && p && p->line != PPDB_HIDDEN) stop.kind = TARGET_STEP;
 				else if (e.kind == STEP_COMPLETE) step(e.a, m == app ? step_how : ENGINE_STEP_OUT);   /* compiler code (a hidden line) or none of the program's: on, as Visual Studio's Just My Code */
-				else if (e.kind == EXCEPTION && e.b) stop.kind = TARGET_EXCEPTION, stop.unhandled = 1;   /* the first chance passes, the unhandled stops */
+				else if (e.kind == EXCEPTION && e.b) stop.kind = TARGET_EXCEPTION, stop.unhandled = 1, stop.code = quit ? 0 : unhandled(e.a);   /* the first chance passes, the unhandled stops */
 			}
 			int st;
 			if (e.kind == EXIT_PROCESS) {   /* dbgshim's launch made it this program's child, which the runtime's debugging code reaps itself */

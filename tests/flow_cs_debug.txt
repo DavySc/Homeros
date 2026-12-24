@@ -5,7 +5,7 @@
 # goes to Output, Locals shows the variables in scope with their values and
 # types, F5 runs on to the program's end and its exit code.
 $ mkdir app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
-$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nSystem.IO.File.WriteAllText("ran", "y"); return new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * k + m;\n    }\n}\nclass B { protected int b0 = 9; }\n' > app/Program.cs
+$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nSystem.IO.File.WriteAllText("ran", "y"); if (args.Length > 0) throw new System.InvalidOperationException("boom"); return new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * k + m;\n    }\n}\nclass B { protected int b0 = 9; }\n' > app/Program.cs
 start app/Program.cs
 see int n = 1 + 2;
 keys 2j<F9>
@@ -24,6 +24,9 @@ see this  {C}  C
 see x     3    int
 see y     4    int
 see z     7    int
+# K at a stop: the value under the cursor (Visual Studio's DataTip)
+keys fkK
+see k = 1
 # Enter on a row opens it: an object into its fields and auto-properties, its base's too, by name
 # (Roslyn's ordinal order; no static), an array into its elements
 keys <C-w>j/this<CR><CR>
@@ -53,5 +56,14 @@ keys <S-F5>
 see debug: ended
 $ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
 $ ! test -e ran
+# an exception no handler takes stops where it is thrown, said in Output as Visual Studio's dialog says it
+keys :CMake debug x<CR>
+see App.dll!Program.<Main>$() Line 3
+keys <F5>
+see Exception Unhandled: System.InvalidOperationException: 'boom'
+see debug: exception 0x80131509, which no handler took
+see App.dll!Program.<Main>$() Line 4
+keys <S-F5>
+see debug: ended
 keys <C-w>o:q!<CR>
 end
