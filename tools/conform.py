@@ -428,7 +428,7 @@ def main():
         cases = [gen_case(r) for _ in range(n)]
         rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
         cases += [gen_mouse(rm) for _ in range(n // 5)]
-        rl = random.Random(seed * 7919 + 2)
+        rl = random.Random(seed * 7919 + 4)   # +2 and +3: gen_macro and gen_code
         cases += [gen_line(rl) for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
