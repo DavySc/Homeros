@@ -156,6 +156,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	/* lean.nvim's <LocalLeader> maps (\), buffer-local to .lean */
 	{ "\\\\", "Show abbreviations for symbol under cursor" }, { "\\i", "Toggle the infoview" },
 	{ "\\r", "Restart Lean in this file" },
+	{ "\\t", "SV: run the testbench" }, { "\\A", "SV: accept the test results" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
@@ -175,7 +176,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || (strncmp(d, "SV:", 3) ? is_ft(".lean") : fmt_kind() == 2)) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -606,7 +607,8 @@ static int map(Editor *e, int k)
 		lead_end(e);
 		undo_close(e->buf->undo);   /* a map is a command of its own: keys_feed() closes before each */
 		if (*m == '\\') {
-			if (m[1] == 'i') lsp_goals_toggle(e);
+			if (*maps[i].desc == 'S') tools_cmake(e, m[1] == 't' ? 'T' : 'A', NULL);
+			else if (m[1] == 'i') lsp_goals_toggle(e);
 			else if (m[1] == 'r') lsp_restart(e->buf->lsp);
 			else snip_lookup(e);
 			return 1;

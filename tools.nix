@@ -1,4 +1,4 @@
-# The check's tools: design/env.nix's, plus Wine, ZLS, Odin and ols.
+# The check's tools: design/env.nix's, plus Wine, ZLS, Odin, ols and Icarus.
 # C libraries and fonts are not here: nix's libraries need a newer glibc
 # than the system compiler links (packages 7 and 12, measured), so CI
 # installs them, and the fonts the font tests pin, from apt.
@@ -9,7 +9,8 @@ in {
     paths = [ (import ./design/env.nix).tools
       pkgs.wineWow64Packages.stable   # package 9's tests; the minimal Wine has no X11 driver
       pkgs.zls                        # Zig's language server (flow_zig), the release of env.nix's zig
-      pkgs.odin pkgs.ols ];           # Odin, its language server and odinfmt (flow_odin)
+      pkgs.odin pkgs.ols              # Odin, its language server and odinfmt (flow_odin)
+      pkgs.iverilog ];                # Icarus, SystemVerilog's \t (flow_sv)
     ignoreCollisions = true;
   };
 }

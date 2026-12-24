@@ -5,8 +5,10 @@
    project's in its root, so SPC c C runs one again and the errors are the
    quickfix list; my-nvim reads the output once the job ends.  In a Zig
    buffer SPC m m, r, t and n drive zig (zig(), F5.8), in an Odin one SPC
-   m m, r and t odin (odin(), F5.10). */
+   m m, r and t odin (odin(), F5.10), in a SystemVerilog one \t and \A
+   its testbench (sv(), F5.11). */
 #include <dirent.h>
+#include <errno.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +24,7 @@
 #include "str.h"
 #include "term.h"
 #include "text.h"
+#include "vcd.h"
 
 #ifdef _WIN32
 #define EXE ".exe"
@@ -404,10 +407,92 @@ static int odin(Editor *e, int key)
 	return run(e, &c, singledir, key == 'r' ? ran : NULL);
 }
 
+static char tb[PATH_MAX], tbout[PATH_MAX + 8];   /* the testbench \t ran last, its $display output */
+static int tbres, tbd;                           /* its results' buffer, the length of its folder's name */
+
+/* tb's golden file: tb_x.cmp beside tb_x.sv (nand2tetris's .cmp) */
+static void golden(char *f, size_t n)
+{
+	size_t k = strlen(tb);
+	while (k && tb[k - 1] != '.') k--;
+	snprintf(f, n, "%.*scmp", (int)k, tb);
+}
+
+/* \t's run ended with 0: its $display output, then the trace $dumpfile
+   names (Icarus's dump.vcd if none) as vcd.h draws it, in a buffer below,
+   the cursor on the first line that differs from the golden file */
+static void tested(Editor *e)
+{
+	char *t = NULL, *o = NULL, *v = NULL, *g = NULL, nm[PATH_MAX] = "dump.vcd", f[2 * PATH_MAX + 8];
+	size_t tn = 0, on = 0, vn = 0, gn = 0, d = 0, line = 0;
+	FileId id;
+	Str r = { 0 };
+	file_load(tb, &t, &tn, &id);
+	const char *p = t, *q;
+	while (p && p + 9 <= t + tn && memcmp(p, "$dumpfile", 9)) p++;
+	if (p && p + 9 <= t + tn && (p = memchr(p, '"', tn - (size_t)(p - t))) && (q = memchr(p + 1, '"', tn - (size_t)(p + 1 - t))) && q - p < PATH_MAX)
+		snprintf(nm, sizeof nm, "%.*s", (int)(q - p - 1), p + 1);
+	snprintf(f, sizeof f, "%.*s%s", path_abs(nm) ? 0 : tbd, tb, nm);
+	file_load(tbout, &o, &on, &id);
+	file_load(f, &v, &vn, &id);
+	if (str_add(&r, o ? o : "", on) || (vn && (str_addz(&r, "\n") || vcd_text(v, vn, &r)))) core_msg(e, "sv: out of memory");
+	else if (!core_below(e, &tbres, 0)) {
+		golden(f, sizeof f);
+		file_load(f, &g, &gn, &id);
+		while (d < r.n && d < gn && r.s[d] == g[d]) line += r.s[d++] == '\n';
+		Buf *b = core_buf_find(e, tbres);
+		b->nonumber = b->nomodifiable = 1;
+		b->status = "[Test]";
+		core_buf_fill(e, b, r.s ? r.s : "", r.n, line);
+		if (!id.exists) core_msg(e, "sv: no %s yet: \\A accepts these results", f + tbd);
+		else if (d == r.n && d == gn) core_msg(e, "sv: as %s", f + tbd);
+		else core_msg(e, "sv: line %zu differs from %s", line + 1, f + tbd);
+	}
+	free(t), free(o), free(v), free(g), str_free(&r);
+}
+
+/* SystemVerilog's \t and \A (FEATURES.md F5.11), Hardcaml's expect test
+   loop with nand2tetris's golden file: \t writes the buffer, then Icarus
+   builds and runs the testbench tb_<file> beside it (the buffer itself if
+   it is one), the modules it names found by file name in its folder (-y);
+   its errors go to the quickfix list, its results below (tested()).  \A
+   takes the results shown as the golden file, as dune promote does */
+static int sv(Editor *e, int key)
+{
+	if (key == 'A') {
+		char f[PATH_MAX + 8], kept[PATH_MAX];
+		Buf *b = *tb ? core_buf_find(e, tbres) : NULL;
+		FileId id = { 0 };
+		if (!b) { core_msg(e, "sv: no results to accept (\\t runs the testbench)"); return -1; }
+		golden(f, sizeof f);
+		if (file_save(f, b->text, text_len(b->text), 0, &id, 1, kept, sizeof kept) >= SAVE_ERR) { core_msg(e, "sv: %s: %s", f, strerror(errno)); return -1; }
+		core_msg(e, "sv: %s written", f + tbd);
+		return 0;
+	}
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	const char *f = e->buf->full, *n = f + strlen(f);
+	struct stat st;
+	while (n > f && n[-1] != '/' && n[-1] != '\\') n--;
+	tbd = (int)(n - f);
+	snprintf(tb, sizeof tb, "%.*s%s%s", tbd, f, strncmp(n, "tb_", 3) ? "tb_" : "", n);
+	if (stat(tb, &st)) { core_msg(e, "sv: no %s", tb); *tb = 0; return -1; }
+	snprintf(tbout, sizeof tbout, "%s.txt", scratch(tb, "sv"));
+	Str c = { 0 };
+	str_addz(&c, "iverilog -g2012 -y . -Y .sv -Y .v -I . -o");
+	quote(&c, single);
+	quote(&c, tb + tbd);   /* as $finish and $error name it, so the golden file holds no folder */
+	str_addz(&c, " && vvp -n");
+	quote(&c, single);
+	str_addz(&c, " >");
+	quote(&c, tbout);
+	return run(e, &c, singledir, tested);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
 	const char *rest = "";
+	if (key == 'T' || key == 'A') return sv(e, key);
 	if (!key) {   /* :CMake's first word; the rest the program's arguments */
 		cmd += strspn(cmd, " \t");
 		size_t n = strcspn(cmd, " \t");

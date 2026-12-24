@@ -1,0 +1,33 @@
+$date
+	Thu Dec 24 15:57:05 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1s
+$end
+$scope module tb_alu $end
+$var reg 8 ! a [7:0] $end
+$var reg 12 " w [11:0] $end
+$var reg 1 # z $end
+$var real 1 $ r $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+r1.5 $
+z#
+bx "
+b0 !
+$end
+#2
+b1x0 "
+b11111111 !
+#5
+r2.25 $
+1#
+#6

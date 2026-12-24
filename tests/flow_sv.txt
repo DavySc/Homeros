@@ -1,0 +1,32 @@
+# requirements (design/FEATURES.md): F5.11
+# SystemVerilog's test loop (Davy, 2026-11-20: as ergonomic as Hardcaml
+# and Clash or better): \t in a module writes it and runs its testbench
+# tb_<module>.sv with Icarus (cmake.c through make.c's :make), the
+# $display table and the trace drawn as text (vcd.c) below, compared with
+# the golden file; \A accepts them (cmake.c, the keys' local leader maps).
+$ printf 'module counter (\n    input  logic       clk,\n    input  logic       rst,\n    output logic [3:0] count\n);\n    always_ff @(posedge clk) count <= rst ? 4'"'"'d0 : count + 4'"'"'d1;\nendmodule\n' > counter.sv
+$ printf 'module tb_counter;\n    logic clk = 0, rst = 1;\n    logic [3:0] count;\n    counter dut (.*);\n    always #5 clk = ~clk;\n    initial begin\n        $dumpfile("tb_counter.vcd");\n        $dumpvars(0, tb_counter);\n        #12 rst = 0;\n        repeat (4) @(posedge clk) #1 $display("%%t %%b %%h", $time, rst, count);\n        $finish;\n    end\nendmodule\n' > tb_counter.sv
+start counter.sv
+see NORMAL
+# \t: the table, then the trace, and no golden file yet
+keys \t
+see no tb_counter.cmp yet
+see                   46 0 4
+see count x 0     1   2   3   4
+see clk   __‾‾____‾‾__‾‾__‾‾__‾‾‾‾
+# \A from the results' window: the golden file; \t again: as it
+keys \A
+see tb_counter.cmp written
+keys <C-w>k\t
+see as tb_counter.cmp
+# a change the testbench sees: the first line that differs, the cursor on it
+keys /d1;<CR>lr2:w<CR>\t
+see line 3 differs from
+see                   26 0 4
+# an error: Icarus's file:line in the quickfix list, ]q to it
+keys /d2;<CR>x:w<CR>\t
+see Compilation exited abnormally
+keys ]q
+see counter.sv:6
+keys :qa!<CR>
+end
