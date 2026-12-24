@@ -1435,20 +1435,22 @@ int git_key(Editor *e, int k)
 {
 	git_editor(e);
 	if (P.kind) { prompt_key(e, k); return 1; }
+	Repo *w = NULL;                    /* whose message this buffer is */
 	for (Repo *r = git_repos; r; r = r->next) {
 		/* with-editor: a message buffer killed otherwise than by ZZ or ZQ cancels */
 		if (r->editing == 2 && r->msgnr && !git_buf(r->msgnr)) git_editor_done(r, 0);
-		if (git_on(r->msgnr) && r->editing == 2) {
-			/* with-editor-finish (ZZ) and -cancel (ZQ) */
-			if (pend == 'Z') {
-				pend = 0;
-				if (k == 'Z' || k == 'Q') git_editor_done(r, k == 'Z');
-				return 1;
-			}
-			if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
-			pend = 'Z';
+		if (git_on(r->msgnr) && r->editing == 2) w = r;
+	}
+	if (w || page_writing()) {
+		/* with-editor-finish (ZZ) and -cancel (ZQ) */
+		if (pend == 'Z') {
+			pend = 0;
+			if (k == 'Z' || k == 'Q') w ? git_editor_done(w, k == 'Z') : page_wrote(e, k == 'Z');
 			return 1;
 		}
+		if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
+		pend = 'Z';
+		return 1;
 	}
 	Foc f;
 	if (!focus(e, &f) || e->mode != MODE_NORMAL) return 0;

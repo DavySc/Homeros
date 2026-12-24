@@ -121,6 +121,7 @@ int  gh_mark(const char *state);    /* of GitHub's check, conclusion or status; 
 
 /* page.c: the screen s of item id in the current window */
 struct Repo;
+struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page in the current window, NULL when it is another */
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
@@ -130,6 +131,13 @@ int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
    and none while the page is being read: -1, msg set. */
 int  page_send(struct Editor *e, Page *p, void (*then)(struct Editor *e, Page *p, const Doc *d), const char *method, const char *type,
                const char *body, const char *fmt, ...) __attribute__((format(printf, 7, 8)));
+/* A text to write, in a window below: ZZ gives it to then, ZQ drops it, both
+   coming back to p's window.  It is a file of the repository's .git named
+   after name ("comment-405"), so a text that was not finished or not sent is
+   there again the next time; start is what a new one holds.  then's screen
+   takes it away with page_draft_done once the site has it.  0; -1: msg set. */
+int  page_write(struct Editor *e, Page *p, const char *name, const char *start, void (*then)(struct Editor *e, Page *p, const char *text));
+void page_draft_done(Page *p, const char *name);
 void page_redraw(struct Editor *e, Page *p);       /* view again, nothing asked: the screen's own data changed */
 void page_again(struct Editor *e, Page *p);        /* g r: read the page again */
 #endif

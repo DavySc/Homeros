@@ -5,11 +5,13 @@
    Nothing is asked but when a screen is opened, g r is pressed or a screen
    sends a change.  A page is read into a Page of its own; the one on screen stays until it is
    whole, so the list never empties and its items stay usable. */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "core.h"
+#include "file.h"
 #include "git.h"
 #include "loop.h"
 #include "gitint.h"
@@ -429,4 +431,68 @@ int page_close(Editor *e, Aux *a)
 	if ((a = shown(a->r, a->from)) && a->page) beside(e, a);
 	git_moved(e);
 	return 1;
+}
+
+/* --- writing a text --------------------------------------------------------------- */
+
+static struct { int nr, from; long long id; const Screen *s; char path[PATH_MAX]; void (*then)(Editor *, Page *, const char *); } T;
+
+Page *page_here(Editor *e, const Screen *s)
+{
+	for (Repo *r = git_repos; r; r = r->next) {
+		const Aux *a = shown(r, e->buf->nr);
+		if (a && a->page && a->page->s == s) return a->page;
+	}
+	return NULL;
+}
+
+int page_writing(void) { return T.nr && git_on(T.nr); }
+
+static void draft(const Page *p, const char *name, char *path) { snprintf(path, PATH_MAX, "%s/homeros-%s.md", p->repo->gitdir, name); }
+
+void page_draft_done(Page *p, const char *name)
+{
+	char path[PATH_MAX];
+	draft(p, name, path);
+	file_remove(path);
+}
+
+int page_write(Editor *e, Page *p, const char *name, const char *start, void (*then)(Editor *, Page *, const char *))
+{
+	if (git_buf(T.nr)) { core_below(e, &T.nr, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
+	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
+	draft(p, name, T.path);
+	FileId id;
+	Text *t = !file_id(T.path, &id) && !id.exists && *start ? text_new(start, strlen(start)) : NULL;
+	char kept[PATH_MAX];
+	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
+	text_free(t);
+	if (r) { core_msg(e, "Cannot write %s", T.path); return -1; }
+	if (core_below(e, &T.nr, 1)) return -1;
+	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
+	T.nr = e->buf->nr;
+	core_msg(e, "Type Z Z to send, Z Q to drop");
+	return 0;
+}
+
+void page_wrote(Editor *e, int ok)
+{
+	Buf *b = e->buf;
+	size_t n = text_len(b->text);
+	char *s = malloc(n + 1);
+	if (!s || (ok && core_modified(b) && core_write(e, b, 1))) { free(s); return; }
+	text_read(b->text, 0, s, n);
+	while (n && strchr("\n ", s[n - 1])) n--;
+	s[n] = 0;
+	core_buf_delete(e, T.nr, 1);
+	T.nr = 0;
+	long w = core_buf_shown(e, T.from);
+	if (w) core_win_goto(e, 'w', w);
+	else core_buf_goto(e, T.from);
+	Page *p = page_here(e, T.s);
+	if (!ok || !n) file_remove(T.path);
+	else if (p && p->id == T.id) T.then(e, p, s);
+	else core_msg(e, "Not sent: its page is closed. The text is kept in %s", T.path);
+	free(s);
+	core_changed = 1;
 }

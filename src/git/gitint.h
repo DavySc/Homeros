@@ -137,6 +137,8 @@ void  cmd_sh(Cmd *c, const char *script, const char *a);
 /* page.c: a's screen read again, its keys, its page in the browser, and the end of it */
 void  page_read(Editor *e, Aux *a);
 int   page_key(Editor *e, Aux *a, size_t vis, int k);
+int   page_writing(void);         /* the current buffer is page_write's */
+void  page_wrote(Editor *e, int ok);   /* its ZZ and ZQ */
 void  page_browse(Editor *e, Aux *a, size_t vis);
 int   page_close(Editor *e, Aux *a);
 void  page_gone(Aux *a);
