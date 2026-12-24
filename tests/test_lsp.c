@@ -1320,6 +1320,38 @@ static void gcheck(Editor *e, Str *w, char *got)
 	if (h && t) CHECK(f[t - got] == FACE_OPERATOR);
 }
 
+/* Waits until the window shows parts p[0, n), each under VS Code's
+   InfoStatusBar line (its column in UTF-16 units from 0) as gwant has it
+   for its place, then checks it still does 300 ms later. */
+typedef struct { size_t l, c; const char *tag; } Part;
+static void gparts(Editor *e, Str *w, char *got, const Part *p, int n)
+{
+	Str x = { 0 };
+	size_t ng = 0, l0 = e->win->line, c0 = e->win->col;
+	int ok = 0, nwin;
+	for (long long t0 = ms(); !ok && ms() - t0 < 3000; loop_once(10)) {
+		lsp_goals(e);
+		x.n = 0;
+		for (int k = 0; k < n; k++) {
+			size_t ln;
+			const unsigned char *b = core_line(e, p[k].l, &ln);
+			e->win->line = p[k].l, e->win->col = p[k].c;
+			gwant(e, w);
+			str_addf(&x, "%s\xE2\x96\xBC x.txt:%zu:%zu%s\n%.*s", k ? "\n\n" : "", p[k].l + 1, lsp_u16(b, p[k].c), p[k].tag, (int)w->n - 1, w->s);
+		}
+		str_lit(&x, "\n");
+		e->win->line = l0, e->win->col = c0;
+		ng = text_read(gwin_buf(e, &nwin)->text, 0, got, 1 << 15);
+		ok = ng == x.n && !memcmp(got, x.s, x.n);
+	}
+	for (long long t0 = ms(); ok && ms() - t0 < 300; ) { loop_once(10); lsp_goals(e); }
+	ng = text_read(gwin_buf(e, &nwin)->text, 0, got, 1 << 15);
+	ok = ng == x.n && !memcmp(got, x.s, x.n);
+	if (!ok) fprintf(stderr, "goals window:\n%.*s\n--- wanted:\n%.*s\n", (int)ng, got, (int)x.n, x.s);
+	CHECK(ok);
+	free(x.s);
+}
+
 /* The goals test's directories (1) or their end (0): 0 ok. */
 static int gtree(int make)
 {
@@ -1458,6 +1490,53 @@ static void goals(const char *log)
 	CHECK(!lsp_send(u, "$/test/note", "{}", 2, NULL, NULL));   /* the parked answer comes */
 	gcheck(&e, &w, got);
 	CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL));
+	/* lean.nvim's pins (\\x, \\c, \\p), all in the one window as VS Code
+	   shows them: a pin keeps what it showed; it follows an edit above it
+	   and is asked again; paused, the cursor's part stays where it was;
+	   cleared, the window is as before */
+	e.win->line = 0, e.win->col = 0;         /* (no messages since $/test/plain) */
+	gcheck(&e, &w, got);
+	e.win->line = 10, e.win->col = 2;
+	lsp_goals(&e);                            /* asked, not answered yet: the answer is the pin's */
+	lsp_pin(&e, 'x');
+	e.win->line = 0, e.win->col = 0;
+	gparts(&e, &w, got, (Part[]){ { 10, 2, " (pinned)" }, { 0, 0, "" } }, 2);
+	CHECK(!core_edit(&e, 0, 0, "\n", 1));
+	lsp_flush(e.buf->lsp);
+	e.win->line = 12;
+	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, "" } }, 2);
+	lsp_pin(&e, 'x');
+	e.win->line = 0;
+	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 0, 0, "" } }, 3);
+	lsp_pin(&e, 'p');
+	e.win->line = 11, e.win->col = 4;
+	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 0, 0, " (paused)" } }, 3);
+	lsp_pin(&e, 'p');
+	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 11, 4, "" } }, 3);
+	lsp_pin(&e, 'c');
+	gcheck(&e, &w, got);
+	lsp_pin(&e, 'p');
+	e.win->line = 12;
+	gparts(&e, &w, got, (Part[]){ { 11, 4, " (paused)" } }, 1);
+	/* a message there since: the paused part stays as it was (VS Code's
+	   usePausableState), shown once it goes on */
+	static char was[1 << 15];
+	size_t nwas = text_read(gwin_buf(&e, &nwin)->text, 0, was, sizeof was);
+	size_t n11;
+	core_line(&e, 11, &n11);
+	CHECK(!core_edit(&e, core_line_start(&e, 11) + n11, 0, "!", 1));
+	lsp_flush(e.buf->lsp);
+	for (long long t0 = ms(); ms() - t0 < 300; ) { loop_once(10); lsp_goals(&e); }
+	CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == nwas && !memcmp(got, was, nwas));
+	lsp_pin(&e, 'p');
+	e.win->line = 11, e.win->col = 4;
+	gcheck(&e, &w, got);                      /* its warning too */
+	lsp_pin(&e, 'p');
+	e.win->line = 12;
+	lsp_pin(&e, 'x');                         /* the new part follows the cursor again */
+	gparts(&e, &w, got, (Part[]){ { 11, 4, " (pinned)" }, { 12, 4, "" } }, 2);
+	lsp_pin(&e, 'c');
+	int paused = 0;
 	static const char *const ins[] = { "a", "\xCE\xBB", "!", "\n", "done ", "\xF0\x9D\x93\x9D", "?", "" };
 	for (int step = 0; step < 300; step++) {
 		Win *gw = e.wins;
@@ -1485,6 +1564,10 @@ static void goals(const char *log)
 			CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1 && e.win == lean);
 			lsp_goals_toggle(&e);
 			CHECK(gwin_buf(&e, &nwin) && nwin == 2 && e.win == lean);
+		} else if (a < 70) {                       /* pins come and go with answers on their way */
+			int c = "xcp"[rnd(3)];
+			paused = c == 'p' ? !paused : c == 'x' ? 0 : paused;
+			lsp_pin(&e, c);
 		} else loop_once((int)rnd(20));
 		if (e.win->line >= core_lines(&e) - 1 && e.win->line) e.win->line--, e.win->col = 0;
 		size_t n;
@@ -1495,6 +1578,8 @@ static void goals(const char *log)
 		lsp_goals(&e);
 		CHECK(e.win == lean);
 		if (step % 50 == 49) {
+			lsp_pin(&e, 'c');
+			if (paused) lsp_pin(&e, 'p'), paused = 0;
 			gcheck(&e, &w, got);
 		}
 	}

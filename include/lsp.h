@@ -186,6 +186,10 @@ const char *lsp_action(int i);
 struct Editor;
 void lsp_goals(struct Editor *e);
 void lsp_goals_toggle(struct Editor *e);   /* \i: close it, or open it again */
+/* lean.nvim's \x, \c, \p (c 'x', 'c', 'p'): pins what the window shows
+   at the cursor, clears the pins, pauses the cursor's part or goes on;
+   the window shows the pins above it, as VS Code's infoview does */
+void lsp_pin(struct Editor *e, int c);
 
 /* The infoview bridge (package 14) relays Lean's JSON as it passes,
    unparsed.  lsp_tap, when set, is given each message a Lean server
