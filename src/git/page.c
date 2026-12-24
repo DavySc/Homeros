@@ -520,7 +520,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (git_buf(T.nr)) { core_below(e, &T.nr, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
 	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
 	draft(p, name, T.path);
-	FileId id = { 0 };
+	FileId id;
 	int old = file_id(T.path, &id) || id.exists;
 	Text *t = !old && *start ? text_new(start, strlen(start)) : NULL;
 	char kept[PATH_MAX];

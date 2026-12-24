@@ -55,10 +55,12 @@ changed, talk, tasks, hub_talk, hub_tasks = {}, [], [], [], []      # by item: i
 revs = {1799: 60}
 
 def someone(hub):
-    """The flow has somebody else change story 1799 and issue 399"""
+    """The flow has somebody else give story 1799 or issue 399 the title in ~/forgehost.other"""
     if os.path.exists(home + "forgehost.other"):
+        with open(home + "forgehost.other") as f:
+            title = f.read().strip()
         os.remove(home + "forgehost.other")
-        set_(*((399, "title", "Import from two banks") if hub else (1799, "System.Title", "Export per region")))
+        set_(*((399, "title") if hub else (1799, "System.Title")), title)
 
 def set_(number, field, value):
     changed.setdefault(number, {})[field] = value

@@ -1,0 +1,20 @@
+review 289: the 11g verifier's key not padded (test_sql)~test TESTS=sql~~src/sql/ora.c~		memset(h + 20, 0, 4);¶~
+review 289: 253 to 255 bytes in the short form (test_sql)~test TESTS=sql~~src/sql/ora.c~if (n <= 252) return~if (n <= 255) return
+review 289: a year before 1 without its sign (test_sql)~test TESTS=sql~~src/sql/ora.c~y < 0 ? "-" : ""~""
+review 289: a package body's errors asked as the package's (test_sql)~test TESTS=sql~~src/sql/ora.c~body ? " BODY" : ""~""
+review 289: rows affected after a failed statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(o->dml && !failed && str_addf~(o->dml && str_addf
+review 289: the reply between the markers not dropped (test_sql)~test TESTS=sql~~src/sql/ora.c~		if (o->reset == 1) return 0;¶~
+review 289: a request's second packet not sent (test_sql)~test TESTS=sql~~src/sql/ora.c~} while (!bad && at < b->n);~} while (0);
+review 289: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
+review 289: a UROWID's last digit (test_sql)~test TESTS=sql~~src/sql/ora.c~else v <<= 6 - bits, bits = 6;~else v <<= 5 - bits, bits = 6;
+review 289: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = past~if (0) i = past
+review 289: trust on 2484 is plain (test_sql)~test TESTS=sql~~src/sql/ora.c~.plain = trust && port != 2484~.plain = trust
+review 289: a login without the server's proof (test_sql)~test TESTS=sql~~src/sql/ora.c~		if (!o->proved) return dead(o, "the server gave no proof of its key");¶~
+review 289: any proof taken (test_sql)~test TESTS=sql~~src/sql/ora.c~ || memcmp(d + 16, "SERVER_TO_CLIENT", 16)) return dead~) return dead
+review 289: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
+review 289: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && place~(at > 0 && place
+review 289: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad~if (0 && o->cursor && !def) bad
+review 289: no output after CALL (test_sql)~test TESTS=sql~~src/sql/ora.c~"BEGIN", "DECLARE", "CALL", NULL~"BEGIN", "DECLARE", NULL
+review 289: a compiled trigger's lines from its CREATE (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, o->src, "TRIGGER")) {~if (0) {
+review 289: a time zone's sign (test_sql)~test TESTS=sql~~src/sql/ora.c~off < 0 ? '-' : '+'~'+'
+review 289: a message's bytes of a mark kept (test_sql)~test TESTS=sql~~src/sql/ora.c~for (j = i; j < n && s[j] < 0xF8; j++) {}~for (j = i; j < n; j++) {}
