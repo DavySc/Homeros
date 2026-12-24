@@ -1,0 +1,19 @@
+# reviewer's plants for PR 273 (tools/planted.sh's format), run with fast.sh
+rv1: explorer takes the answer of a read asked again since (SqlExplore's stale)~test TESTS=sql_explore~~src/sql/sql.c~if (i == nX || X[i].st != 3) return;~if (i == nX) return;
+rv2: explorer sends a second read while one runs~test TESTS=sql_explore~~src/sql/sql.c~for (size_t i = 0; c->ready && !c->id && i < nX; i++) {~for (size_t i = 0; c->ready && i < nX; i++) {
+rv3: explorer never names a failed login's fix~test TESTS=sql_explore~~src/sql/sql.c~const char *f = c->ready ? "" : fix(c->key, m);~const char *f = "";
+rv5: explorer window not 40 columns~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_win_move(e, 'H', 0);
+rv6: explorer not moved to the far left~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_resize(e, 1, 40, 1);
+rv8: explorer R on a closed node reads it~test TESTS=sql_explore~~src/sql/sql.c~if (x->open) xask((size_t)i);~xask((size_t)i);
+rv10: explorer takes l in Insert mode~test TESTS=sql_explore~~src/sql/sql.c~if (xbuf && e->buf->nr == xbuf && e->mode == MODE_NORMAL && !e->ks.pending && (key == 'l'~if (xbuf && e->buf->nr == xbuf && !e->ks.pending && (key == 'l'
+rv17: explorer h on a closed folder stays~test TESTS=sql_explore~~src/sql/sql.c~} else if (key == 'h' && (!x->open || leaf)) {~} else if (key == 'h' && leaf) {
+rv18: explorer Databases count leaves out the system ones~test TESTS=sql_explore~~src/sql/sql.c~X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);~X[i].st = 2, X[i].n = n;
+rv19: a background login's messages kept in its output~test TESTS=sql_explore~~src/sql/sql.c~	if (*was < DB_READY) db_out(d)->n = 0;¶~
+rv20: explorer shows loading under a closed node~test TESTS=sql_explore~~src/sql/sql.c~else if (!r && x->open && (x->st == 1 || x->st == 3))~else if (!r && (x->st == 1 || x->st == 3))
+rv21: explorer reads the file again at each F8~test TESTS=sql_explore~~src/sql/sql.c~if (!nX && xroots())~if (xroots())
+rv23: explorer keeps the last answer's rows for the next~test TESTS=sql_explore~~src/sql/sql.c~o->n = 0, c->id = 0, c->ready = 1;~c->id = 0, c->ready = 1;
+rv32: explorer Postgres procedures and functions swapped~test TESTS=sql_explore~~src/sql/sql.c~"prokind = 'p'", "prokind = 'f'"~"prokind = 'f'", "prokind = 'p'"
+rv33: explorer buffer can be changed~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nofile = 1;
+rv34: explorer buffer asks to be saved~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nomodifiable = 1;
+rv35: explorer error not in the error face~test TESTS=sql_explore~~src/sql/sql.c~xput(xs.s + x->err, strlen(xs.s + x->err), FACE_DIAG_ERROR)~xput(xs.s + x->err, strlen(xs.s + x->err), FACE_NONE)
+rv36: explorer keeps a dead connection in its list's place (no retry dial)~test TESTS=sql_explore~~src/sql/sql.c~if (!x->st || x->st < 0) xask((size_t)i);~if (!x->st) xask((size_t)i);

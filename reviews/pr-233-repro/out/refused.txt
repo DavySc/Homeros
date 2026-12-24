@@ -1,0 +1,9 @@
+==== T:set search_path to public;\nselect a from hpl;\nselect 2;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+ERROR 42601: syntax error at or near "set" (at character 23)
+ERROR 25P02: current transaction is aborted, commands ignored until end of transaction block
+ERROR 25P02: current transaction is aborted, commands ignored until end of transaction block
+Completion time: 28 ms

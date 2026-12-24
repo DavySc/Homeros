@@ -1,0 +1,21 @@
+NOT CAUGHT    mine: baseline, no change
+NOT CAUGHT    mine: Edit adds an empty edit, moves the cursor and says :w keeps the line
+caught        mine: the picker leaves lookup's message behind: tests/test_sql_editor.c:693: CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf)) failed
+NOT CAUGHT    mine: the config folder is not made for a first file
+NOT CAUGHT    mine: Use offered for a file in the root folder
+NOT CAUGHT    mine: the made file lacks the dir line's format
+caught        mine: an existing file is made again (truncated): tests/test_sql_editor.c:723: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        mine: Save's line without the host's name first: tests/test_sql_editor.c:723: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        mine: Use offered with no :Connect (the folder's own connection, none): src/sql/sql.c:1014:29: error: unused variable 'other' [-Werror=unused-variable]
+caught        sql: no Save item for a host no line names (test_sql_editor): tests/test_sql_editor.c:713: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: Save offered for a host a line names (test_sql_editor): tests/test_sql_editor.c:708: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(pic
+caught        sql: Use offered though the folder's connection is the buffer's (test_sql_editor): tests/test_sql_editor.c:732: CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use ")) failed
+caught        sql: no Use item (test_sql_editor): tests/test_sql_editor.c:713: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: no Edit item (test_sql_editor): tests/test_sql_editor.c:713: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: Save's line loses the host's trust (test_sql_editor): tests/test_sql_editor.c:723: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: an added line glued to the last line (test_sql_editor): tests/test_sql_editor.c:723: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: the cursor not on the added line (test_sql_editor): tests/test_sql_editor.c:723: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: Use's dir line names the folder wrong (test_sql_editor): tests/test_sql_editor.c:731: CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 &
+caught        sql: a made connections file others can read (test_sql_editor): tests/test_sql_editor.c:740: CHECK(!(fs.st_mode & 077)) failed
+caught        sql: no connections file made for Edit (test_sql_editor): tests/test_sql_editor.c:735: CHECK(!rename(conf, f) && !sql_connect(&e, "Edit connections") && e.buf != cn) failed
+PLANTS_DONE

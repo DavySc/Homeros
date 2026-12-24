@@ -1,0 +1,11 @@
+review2: the copy on letting go keeps the yank's '< '> marks and gv area (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_visual = bv, B->mark[MARK_LT] = m[0], B->mark[MARK_GT] = m[1];~	(void)bv; (void)m;
+review2: the copy on letting go keeps the yank's '[ '] marks (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	b_op_start = ob[0], b_op_end = ob[1];~	(void)ob;
+review2: the copy on letting go in a selection begun from Insert mode forgets to go back to Insert mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	restart_edit = re, E->dragging = d;~	(void)re; E->dragging = d;
+review2: the copy on letting go ends the drag (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	restart_edit = re, E->dragging = d;~	restart_edit = re; (void)d;
+review2: the copy on letting go changes what 1v reselects (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	resel_VIsual_mode = rm, resel_VIsual_vcol = rv, resel_VIsual_line_count = rl;~	(void)rm; (void)rv; (void)rl;
+review2: the copy on letting go changes the wanted column (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	W->want = want;¶}~	(void)want;¶}
+review2: the copy on letting go also runs with no clipboard (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	if (!E->clip_set || !VIsual_active) return;~	if (!VIsual_active) return;
+review2: a press copies too (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();~	if (!is_drag) visual_clip();
+review2: a drag copies too (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();~	if (!is_click) visual_clip();
+review2: the Visual start is clamped only past the last line (recorded traces)~test TESTS=keys_clip~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;~	
+review2: the Visual start is not moved off a deleted last line (recorded traces)~test TESTS=keys_clip~~src/keys/buf.c~	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };¶	else if~	if

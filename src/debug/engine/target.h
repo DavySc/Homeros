@@ -28,7 +28,9 @@ typedef struct { uint64_t gp[16], rip, rflags; } TargetRegs;
 typedef struct Target Target;
 
 /* Starts command_line under the debugger, or attaches to process `pid` when command_line is
-   null. The target is stopped before its first instruction (attached: wherever it was).
+   null. The target is stopped before its first instruction (attached: wherever it was). Its words
+   are split as a Windows program's C runtime splits its line: at blanks, double quotes keeping a
+   word together, \" a quote; nothing is expanded.
    first: the program itself, as a TARGET_MODULE event. */
 Target *target_open(const char *command_line, uint32_t pid, TargetEvent *first);
 /* Plants the traps and lets the target run; or, with step_thread, lets that thread alone run one
@@ -46,6 +48,8 @@ typedef bool TargetRead(Target *t, uint64_t addr, void *bytes, uint32_t n);   /*
 TargetRead target_read;
 bool target_write(Target *t, uint64_t addr, const void *bytes, uint32_t n);
 bool target_regs(Target *t, uint32_t thread, TargetRegs *regs);
+/* While stopped: the thread's instruction pointer set to rip. True when it was elsewhere. */
+bool target_goto(Target *t, uint32_t thread, uint64_t rip);
 /* While stopped: the threads' ids, as many as there is room for; how many were written. */
 uint32_t target_threads(const Target *t, uint32_t *ids, uint32_t room);
 /* Ends the target process, or lets one that was attached to run on without the debugger (as Visual Studio's "stop debugging"), and frees t. */

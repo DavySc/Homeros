@@ -1,0 +1,14 @@
+diff --git a/src/snip/snip.c b/src/snip/snip.c
+index cff482d..1507f8d 100644
+--- a/src/snip/snip.c
++++ b/src/snip/snip.c
+@@ -1245,7 +1245,8 @@ static void convert(Editor *e)
+    tracked only in Insert mode: snip_after) */
+ void snip_before(Editor *e, int k)
+ {
+-	if (nt && (k == KEY_ESC || k == KEY_CTRL_C)) convert(e);
++	const Kind *q = nt ? kind(e->buf) : NULL;
++	if (nt && (k == KEY_ESC || k == KEY_CTRL_C || (q && q->lmap && (k < ' ' || k > '~')))) convert(e);
+ }
+ 
+ int snip_key(Editor *e, int k, int pending)

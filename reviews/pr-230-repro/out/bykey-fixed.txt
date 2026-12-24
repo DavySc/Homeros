@@ -1,0 +1,2 @@
+9<10: 1  10<1a: 1  1a<9: 0
+0 of 200000 random key sets end with a key not beside its pair

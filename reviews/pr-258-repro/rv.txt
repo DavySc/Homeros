@@ -1,0 +1,24 @@
+rv1: gd's new buffer's looked not set~test TESTS=sql_editor~~src/sql/sql.c~if (ns) ns->spec = c, ns->looked = 1;~if (ns) ns->spec = c;
+rv2: gd's buffer not checked again in its dialect~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && kind(&c)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
+rv3: gd's PostgreSQL view as CREATE VIEW~test TESTS=sql_editor~~src/sql/sql.c~(select 'CREATE OR REPLACE VIEW ' ||~(select 'CREATE VIEW ' ||
+rv4: gd takes a materialized view or a table for a view~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d";~)) as d";
+rv5: gd's view without its line break after AS~test TESTS=sql_editor~~src/sql/sql.c~|| E' AS\\n' ||~|| ' AS ' ||
+rv6: gd replaces an unwritten buffer of that name~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = !stat(path, &st);
+rv7: gd's buffer in the working directory, not beside the query~test TESTS=sql_editor~~src/sql/sql.c~d ? (int)(d - q->full) : 1, d ? q->full : ".");~d ? 1 : 1, d ? "." : ".");
+rv8: gd's OR ALTER before CREATE~test TESTS=sql_editor~~src/sql/sql.c~if (!str_add(&w, v, e) && !str_add(&w, " OR ALTER", 9) && !str_add(&w, v + e, k - e))~if (!str_add(&w, v, p) && !str_add(&w, " OR ALTER", 9) && !str_add(&w, v + p, k - p))
+rv9: gd leaves an upper-case CREATE as it is~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + p, "create", 6)~!strncmp(v + p, "create", 6)
+rv10: gd reads only a lower-case or~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + f, "or", 2)~!strncmp(v + f, "or", 2)
+rv11: gd keeps the last run's error count~test TESTS=sql_editor~~src/sql/sql.c~if (s->k == 2) s->raw.n = s->bad = 0;~if (s->k == 2) s->raw.n = 0;
+rv12: gd's text with the client's escapes~test TESTS=sql_editor~~src/sql/sql.c~size_t n = net_unesc(v, strlen(v)), k = 0;~size_t n = strlen(v), k = 0;
+rv13: gd's answer with the layout's marks~test TESTS=sql_editor~~src/sql/sql.c~	o->n = net_plain(o->s, o->n);¶	for (char *p = o->s, *n; !v~	for (char *p = o->s, *n; !v
+rv14: gd fills a file that is there~test TESTS=sql_editor~~src/sql/sql.c~	if (there) { core_msg(E, "sql: %s is there already: opened, not replaced", path); return; }¶~	if (there) core_msg(E, "sql: %s is there already: opened, not replaced", path);¶
+rv15: gd on SQL Server asks PostgreSQL's catalog~test TESTS=sql_editor~~src/sql/sql.c~ask(s, b, a, z, s->spec.pg ? pg : ms, 2);~ask(s, b, a, z, s->spec.pg ? ms : pg, 2);
+rv16: gd's run is K's: its answer into the results~test TESTS=sql_editor~~src/sql/sql.c~ask(s, b, a, z, s->spec.pg ? pg : ms, 2);~ask(s, b, a, z, s->spec.pg ? pg : ms, 1);
+rv18: gd's name cut at its first dot~test TESTS=sql_editor~~src/sql/sql.c~size_t n = z - a < NAME - 1 ? z - a : NAME - 1;~size_t n = z - a < 3 ? z - a : 3;
+rv19: gd's function looked up as a relation only~test TESTS=sql_editor~~src/sql/sql.c~coalesce(pg_get_functiondef(to_regproc('\1')), ~coalesce(null, 
+rv20: gd's SQL Server name not a Unicode string~test TESTS=sql_editor~~src/sql/sql.c~object_definition(object_id(N'\1')) as d~object_definition(object_id('\1')) as d
+rv21: gd's error cut to nothing~test TESTS=sql_editor~~src/sql/sql.c~z ? (int)(z - v - 1) : 0, v + 1); return; }~0, v + 1); return; }
+rv22: gd's no-definition message names the buffer's folder, not the connection~test TESTS=sql_editor~~src/sql/sql.c~"sql: no definition of %s on %s", s->defn, s->spec.name~"sql: no definition of %s on %s", s->defn, s->spec.db
+rv23: gd's CR kept when it ends the text~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n || v[i + 1] != '\n') v[k++] = v[i];~if (v[i] != '\r' || i + 1 == n) v[k++] = v[i];
+rv25: gd's file name keeps a colon~test TESTS=sql_editor~~src/sql/sql.c~strchr("/\\:*?<>|", *p) ? '_' : *p;~strchr("/\\", *p) ? '_' : *p;
+rv26: gd's quote char kept in the file's name~test TESTS=sql_editor~~src/sql/sql.c~if (!strchr("[]\"", *p)) path[m++]~if (!strchr("[]", *p)) path[m++]

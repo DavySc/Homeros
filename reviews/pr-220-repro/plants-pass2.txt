@@ -1,0 +1,20 @@
+mine: baseline, no change~test TESTS=sql_editor~~src/sql/sql.c~static const char EDIT[] = "Edit connections",~static const char EDIT[] = "Edit connections",
+sql: no Save item for a host no line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&items, "Save %s%s", a, SAVE)~str_addf(&items, "Saved %s%s", a, SAVE)
+sql: Save offered for a host a line names (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		for (const char *a = names.s + nf, *z~		for (const char *a = names.s + 0 * nf, *z
+sql: Use offered though the folder's connection is the buffer's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((folder(full, &c) || strcmp(c.name, s->spec.name)) && (~if ((folder(full, &c) || 1) && (
+sql: no Use item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s && s->spec.name[0] && !strchr~		if (0 && s->spec.name[0] && !strchr
+sql: no Edit item (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (str_add(&items, EDIT, sizeof EDIT)) return NULL;~
+sql: Save's line loses the host's trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~h && *h == 'T' ? " trust" : "");~h && *h == 't' ? " trust" : "");
+sql: an added line glued to the last line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (core_edit(E, z, 0, l, strlen(l)))~	if (core_edit(E, z ? z - 1 : 0, 0, l, strlen(l)))
+sql: the cursor not on the added line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	core_goto(E, text_line_of(E->buf->text, z), 0);~
+sql: Use's dir line names the folder wrong (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"dir %s %.*s\n", fo + sizeof FOR - 1~"dir %s %.*s\n", fo + sizeof FOR
+sql: no connections file made for Edit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "wx"))~		file_mkdirs(f);¶		int w = !(fp = fopen(f, "r"))
+sql: Edit adds an empty edit and says :w keeps it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!*l) return 0;~	if (0) return 0;
+sql: the connections file's folder not made (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w~		int w
+sql: the made file lacks the dir line's format (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~\n# dir folder name\n", fp)~\n", fp)
+sql: Use offered for a name a dir line cannot hold (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~dn > 1
+sql: the connections file, made or found, left readable by others (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	chmod(f, 0600);   /* it may come to hold a password, typed~	if (0) chmod(f, 0600);   /* it may come to hold a password, typed
+mine2: Use offered for a file in the root folder~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1) {~!strchr(s->spec.name, ' ') && dn > 0) {
+mine2: the file made with w again (truncates)~test TESTS=sql_editor~~src/sql/sql.c~fopen(f, "wx")~fopen(f, "w")
+mine2: chmod only for a made file~test TESTS=sql_editor~~src/sql/sql.c~	}¶#ifndef _WIN32¶	chmod(f, 0600);   /* it may come to hold a password, typed in this buffer */¶#endif~#ifndef _WIN32¶	chmod(f, 0600);   /* it may come to hold a password, typed in this buffer */¶#endif¶	}
+mine2: Use hidden for every name with a slash~test TESTS=sql_editor~~src/sql/sql.c~!strchr(s->spec.name, ' ') && dn > 1~!strchr(s->spec.name, '/') && dn > 1

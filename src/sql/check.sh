@@ -11,21 +11,18 @@ cd "$(dirname "$0")/../.."
 for t in zig wine; do
 	command -v $t >/dev/null || { echo "src/sql/check.sh: $t is not on PATH"; exit 2; }
 done
-. src/sql/openssl-win.sh
 mkdir -p build/win
 [ -n "${XDG_RUNTIME_DIR:-}" ] || { export XDG_RUNTIME_DIR=$PWD/build/win/run; mkdir -p -m 700 "$XDG_RUNTIME_DIR"; }
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/win/prefix-sql
-# test_X.exe from tests/test_X.c and the clients; the windows job runs test_sql_wake.exe on Windows itself
+# test_X.exe from tests/test_X.c; the windows job runs test_sql_wake.exe on Windows itself
 for t in sql_wake sql; do
-	zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g \
-	  -fsanitize=undefined -fsanitize-trap=undefined -o build/win/test_$t.exe tests/test_$t.c src/sql/net.c src/sql/tds.c src/sql/pg.c src/sql/db.c src/str/*.c src/uni/*.c src/date/*.c \
-	  src/tools/match.c $SQL_WIN
+	winlink build/win/test_$t.exe tests/test_$t.c
 	pass 120 build/win/test_$t.exe wine || { echo "FAIL test_$t (Windows)"; exit 1; }
 done
 exe=build/win/test_sql.exe
 printf '#!/bin/sh\nexec wine %s "$@"\n' "$PWD/$exe" > build/win/test_sql.sh
 chmod +x build/win/test_sql.sh
-for o in tds pg; do
+for o in tds pg ora; do
 	python3 tests/test_sql_$o.py build/win/test_sql.sh "${SEED:-1}" || { echo "FAIL test_sql_$o oracle (Windows)"; exit 1; }
 done
 # F5 in the editor (tests/test_sql_editor.c), linked with every module as
@@ -33,3 +30,7 @@ done
 exe=build/win/test_sql_editor.exe
 winlink "$exe" tests/test_sql_editor.c
 pass 300 "$exe" wine || { echo "FAIL test_sql_editor (Windows)"; exit 1; }
+# the object explorer (tests/test_sql_explore.c): its connections on Windows's loop
+exe=build/win/test_sql_explore.exe
+winlink "$exe" tests/test_sql_explore.c
+pass 300 "$exe" wine || { echo "FAIL test_sql_explore (Windows)"; exit 1; }

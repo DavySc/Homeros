@@ -333,6 +333,15 @@ static void unflash(void *e)
 	core_changed = 1;
 }
 
+/* k.h: the Visual area's text to the clipboard alone */
+void op_clip(Oparg *oap)
+{
+	Reg t = { 0 };
+	yank_into(oap, &t, 0);
+	set_clipboard('+', &t);
+	free(t.s);
+}
+
 int op_yank(Oparg *oap)
 {
 	if (oap->regname == '_') return 1;
@@ -729,12 +738,13 @@ void op_tilde(Oparg *oap)
 {
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
 	if (oap->motion_type == MBLOCK) {
 		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
-			swapchars(oap->op_type, &pos, bd.textlen);
+			did |= swapchars(oap->op_type, &pos, bd.textlen);
 		}
 	} else {
 		if (oap->motion_type == MLINE) {
@@ -743,13 +753,14 @@ void op_tilde(Oparg *oap)
 			oap->end.col = ml_len(oap->end.lnum);
 			if (oap->end.col) oap->end.col--;
 		} else if (!oap->inclusive) dec(&oap->end);
-		if (pos.lnum == oap->end.lnum) swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
+		if (pos.lnum == oap->end.lnum) did = swapchars(oap->op_type, &pos, oap->end.col - pos.col + 1);
 		else
 			for (;;) {
-				swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
+				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
 				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
 			}
 	}
+	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }
@@ -1687,6 +1698,20 @@ int do_execreg(int regname)
 	return 1;
 }
 
+/* get_spec_reg() for ":" and "%", else the register's text, its lines
+   apart by "\n"; -1: none.  "." and "/" are not kept as text here. */
+long reg_text(int regname, const char **s)
+{
+	if (!valid_yank_reg(regname, 0) || regname == '.' || regname == '/') return -1;
+	if (regname == ':' || regname == '%') {
+		*s = regname == ':' ? last_cmdline : B->path;
+		return *s ? (long)strlen(*s) : -1;
+	}
+	Reg *reg = regname == '_' ? NULL : get_reg(regname, 0);
+	*s = reg ? reg->s : "";
+	return !*s ? -1 : reg ? reg->n : 0;
+}
+
 /* CTRL-R in Insert mode: the register's text, typed */
 /* ins_reg() and insert_reg(): CTRL-R {register} in Insert mode, after
    CTRL-R, CTRL-O or CTRL-P when "literally" is one of them; 0 to beep */
@@ -1708,9 +1733,10 @@ int insert_reg(int regname, int literally)
 	if (regname == '_') return 1;
 	if (regname == '.') return stuff_inserted(0, 1, 1);
 	if (regname == ':' || regname == '%') {
-		const char *s = regname == ':' ? last_cmdline : B->path;
-		if (!s) return 0;
-		stuff_bytes(s, (long)strlen(s), 0, literally);
+		const char *s;
+		long n = reg_text(regname, &s);
+		if (n < 0) return 0;
+		stuff_bytes(s, n, 0, literally);
 		return 1;
 	}
 	Reg *reg = get_reg(regname, 0);
@@ -1774,12 +1800,12 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
    and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
    format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
-   0 none */
+   6 odin (conform.nvim's odinfmt), 0 none */
 int fmt_kind(void)
 {
 	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
-	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : 0;
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : 0;
 }
 
 static Str vout;   /* the formatter's stdout */
@@ -1819,18 +1845,21 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   CR before each LF in its answer goes whatever the buffer's ends (a
 	   Windows one may write CR LF on changed lines, hypothesis).  It leaves
 	   generated files (*.Designer.cs) as they are (measured in review). */
+	/* odinfmt -stdin reads the odinfmt.json it finds from the folder it
+	   runs in upward: the file's (conform.nvim's runs in Neovim's) */
+	if (k == 6) argv[0] = "odinfmt", argv[1] = "-stdin", argv[2] = NULL;
 	FileId fid = { 0 };
+	const char *f = B->full, *b = f + strlen(f);
+	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
+	snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 	if (k == 5) {
-		const char *f = B->full, *b = f + strlen(f);
-		while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
-		snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 		snprintf(name, sizeof name, "%s.homeros.%s", dir, b);
 		char kept[8];
 		if (file_save(name, B->text, len, 0, &fid, 1, kept, sizeof kept) != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
-	int bad = 0, id = proc_spawn(argv, NULL, on_fmt, &bad);
+	int bad = 0, id = proc_spawn(argv, k == 6 ? dir : NULL, on_fmt, &bad);
 	if (id >= 0) {
 		vout.n = 0;
 		if (k != 5) bad |= proc_write(id, in, len);

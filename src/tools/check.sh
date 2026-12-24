@@ -13,6 +13,7 @@ mkdir -p build/win
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/win/prefix-tools
 mkdir -p build/win/gitbin
 zig cc -target x86_64-windows-gnu -o build/win/gitbin/git.exe tests/git_win.c   # the picker's git (test_tools_win)
+zig cc -target x86_64-windows-gnu -o build/win/gitbin/g++.exe tests/gxx_win.c   # SPC m m and SPC m r's compiler
 export GITBIN="Z:$(echo "$PWD/build/win/gitbin" | tr / '\\')"
 exe=build/win/test_tools_win.exe
 winlink "$exe" tests/test_tools_win.c

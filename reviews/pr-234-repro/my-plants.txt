@@ -1,0 +1,19 @@
+R1 the cursor's line kept for the runs after its stop~win WIN=debug STEP=editor~~src/debug/debug.c~	ahead = 0;¶	if (cursor && !other) said[0] = 0;~	if (cursor && !other) said[0] = 0;
+R2 Run To Cursor with no breakpoint set sends no address~win WIN=debug STEP=editor~~src/debug/debug.c~push(&run.m, sizeof run.m.c + 8 * (size_t)ahead);~push(&run.m, sizeof run.m.c), run.m.c.count = 0;
+R3 Set Next Statement keeps the last stop's word~win WIN=debug STEP=editor~~src/debug/debug.c~			state = STOPPED, said[0] = 0;~			state = STOPPED;
+R4 the new keys taken with no session~win WIN=debug STEP=editor~~src/debug/debug.c~if ((key == KEY_C_F10 || key == KEY_CS_F10) && state != NONE) {~if ((key == KEY_C_F10 || key == KEY_CS_F10)) {
+R5 the new keys in a buffer without a file~win WIN=debug STEP=editor~~src/debug/debug.c~if (state == STOPPED && e->buf->path) going~if (state == STOPPED) going
+R6 Set Next Statement on the line it stands on refused~win WIN=debug STEP=editor~~src/debug/engine/ask.c~(to != regs.rip && !target_goto(e->target, ask.thread, to))~!target_goto(e->target, ask.thread, to)
+R7 Set Next Statement goes to the last of the line's places~win WIN=debug STEP=editor~~src/debug/debug.c~.tag = GOTO}, ev + 1, 8);~.tag = GOTO}, (const char *)(ev + 1) + 8 * (k - 1), 8);
+R8 no code leaves the keys dead~win WIN=debug STEP=editor~~src/debug/debug.c~			state = STOPPED;¶			if (!k)~			if (!k)
+R9 a second key while the cursor's line is asked for~win WIN=debug STEP=editor~~src/debug/debug.c~going = key == KEY_C_F10, state = BUSY, ask_line~going = key == KEY_C_F10, ask_line
+R10 a refused move asks the frames again~win WIN=debug STEP=editor~~src/debug/debug.c~			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");¶			else ask(~			if (!ev->answer) core_msg(e, "debug: the next statement can only be set within the current function");¶			ask(
+R11 Run To Cursor's line counted only in the first place~win WIN=debug STEP=editor~~src/debug/debug.c~memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = k, start_run~memcpy(run.m.at, ev + 1, 8 * (size_t)k), ahead = 1, start_run
+R12 a step's stop on the cursor's old line is silent whatever its kind~win WIN=debug STEP=editor~~src/debug/debug.c~for (uint32_t i = 0; t->kind == TARGET_TRAP && i < run.m.c.count; i += 1)~for (uint32_t i = 0; i < run.m.c.count; i += 1)
+R13 Set Next Statement into a function the engine does not know~win WIN=debug STEP=editor~~src/debug/engine/ask.c~if (!function(e, to) || function(e, to)~if (function(e, to)
+R14 the moved thread told only if it moved~win WIN=debug STEP=editor~~src/debug/engine/ask.c~if (e->threads[i].id == ask.thread) e->threads[i].told = to;~if (e->threads[i].id == ask.thread && to != regs.rip) e->threads[i].told = to;
+R15 wl: Ctrl+Shift+F10 sends Ctrl+F10~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F10 : KEY_C_F10~held(XKB_MOD_NAME_SHIFT) ? KEY_C_F10 : KEY_C_F10
+R16 win: Ctrl+F10 sends F10~win WIN=win~~src/win/backend.c~put(GetKeyState(VK_CONTROL) >= 0 ? KEY_F10 :~put(1 ? KEY_F10 :
+R18 tty: the last key of the table never looked at~test TESTS=tty_input~~src/tty/tty.c~for (int i = 0; i < 8; i++)~for (int i = 0; i < 7; i++)
+R19 spec: a moved thread keeps what it owed~specs~~design/specs/DebugHit.tla~           /\ owed' = [owed EXCEPT ![t] = FALSE] /\ UNCHANGED <<pending, mode, missed>>~           /\ UNCHANGED <<owed, pending, mode, missed>>
+R20 spec: a moved thread is not seen where it stands~specs~~design/specs/DebugHit.tla~ /\ seen' = [seen EXCEPT ![t] = TRUE]¶           /\ owed'~ /\ UNCHANGED seen¶           /\ owed'

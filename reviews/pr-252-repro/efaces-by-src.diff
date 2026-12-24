@@ -1,0 +1,16 @@
+--- pr252/src/repl/repl.c	2026-12-13 12:34:56.438798693 +0000
++++ probe/repl_src.c	2026-12-13 13:06:23.582581455 +0000
+@@ -32,10 +32,11 @@
+ /* the Run's error in its file, over the colours, as DrRacket's pink */
+ static void efaces(const Buf *b, size_t a, size_t z, unsigned char *f)
+ {
+-	Repl *s = of(b);
++	Repl *s = all[0];
+ 	if (b->syn) syntax_faces(b->syn, a, z, f);
+ 	else memset(f, FACE_NONE, z - a);
+-	if (!s || !s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;
++	for (int i = 1; i < N && s->src != b->nr; i++) s = all[i];
++	if (!s->hl || b->nr != s->src || undo_seq(b->undo) != s->seq) return;
+ 	size_t ea = (size_t)s->loc[0].pos, ez = ea + (size_t)s->loc[0].span;
+ 	for (size_t i = ea > a ? ea : a; i < z && i < ez; i++) f[i - a] = FACE_DIAG_UNDER_ERROR;
+ }

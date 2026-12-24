@@ -1,0 +1,16 @@
+rv1: SPC l on PostgreSQL runs the query~test TESTS=sql_editor~~src/sql/sql.c~if (plan == 1 && s->spec.pg) return~if (plan == 9 && s->spec.pg) return
+rv2: the estimated plan after a :Declare prompt runs the query~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
+rv3: a dropped connection still counts its SET as sent (the next estimated plan runs)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
+rv4: the plans stay on after a run that was not cancelled~test TESTS=sql_editor~~src/sql/sql.c~		if (set(s, 0)) return;¶~
+rv5: SET ON sent for a run with no batch left~test TESTS=sql_editor~~src/sql/sql.c~s->on == on || (on && s->i >= s->q.n)) return 0;~s->on == on) return 0;
+rv6: :Compare with another name keeps the old connection~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+rv7: :Compare runs the whole buffer, not the selection~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual) core_visual(e, &a, &z);   /* the selection, as F5 */~
+rv8: a key marked as lacking by runs without that set~test TESTS=sql_editor~~src/sql/sql.c~hk += nk[j] > k;~hk += 1;
+rv9: the row count after a plan dropped whatever it says~test TESTS=sql_editor~~src/sql/sql.c~n == 16 && !memcmp(p, "(1 row affected)", 16))) return;~n >= 16)) return;
+rv10: F5 brings the actual plan without SPC L~test TESTS=sql_editor~~src/sql/sql.c~plan < 0 ? 2 * s->act : plan);~plan < 0 ? 2 : plan);
+rv11: a second :Compare while one runs~test TESTS=sql_editor~~src/sql/sql.c~if (G.s[i]->q.n) { core_msg(e, "sql: a comparison is running~if (0 && G.s[i]->q.n) { core_msg(e, "sql: a comparison is running
+rv12: an operator's table is its last Object's~test TESTS=sql_plan~~src/sql/plan.c~is(name, "Object") && cur >= 0 && !nd[cur].tab.p)~is(name, "Object") && cur >= 0)
+rv13: a negative own cost shown~test TESTS=sql_plan~~src/sql/plan.c~st->cost > 0 && own > 0 ? 100 * own / st->cost : 0~st->cost > 0 ? 100 * own / st->cost : 0
+rv14: row counts under 100 always whole~test TESTS=sql_plan~~src/sql/plan.c~v < 100 && v != (double)(long long)v ? "%8.1f" : "%8.0f"~v < 0 && v != (double)(long long)v ? "%8.1f" : "%8.0f"
+rv15: SPC L on PostgreSQL sends SQL Server's SET~test TESTS=sql_editor~~src/sql/sql.c~s->plan = s->spec.pg ? 0 : plan;~s->plan = plan;
+rv16: more than 8 names taken~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 2 || n > 9)

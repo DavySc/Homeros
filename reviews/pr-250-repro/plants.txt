@@ -1,0 +1,26 @@
+R1 lean: past the end is NUL, not the newline VS Code adds~test TESTS=syntax_lean~~src/syntax/tsql.c~	if (!k) return *n = 0, '\n';~	if (!k) return *n = 0, 0;
+R1 bqn: past the end is NUL~test TESTS=syntax_bqn~~src/syntax/tsql.c~	if (!k) return *n = 0, '\n';~	if (!k) return *n = 0, 0;
+R2 lean: a stray byte is not U+FFFD~test TESTS=syntax_lean~~src/syntax/tsql.c~	return *n == 1 && b[0] >= 0x80 ? 0xfffd : uni_cp(b, k, 0);~	return uni_cp(b, k, 0);
+R2 tsql(lean fifth): a stray byte is not U+FFFD~test TESTS=tsql~~src/syntax/tsql.c~	return *n == 1 && b[0] >= 0x80 ? 0xfffd : uni_cp(b, k, 0);~	return uni_cp(b, k, 0);
+R3 tsql: paint runs past the window's end~test TESTS=tsql~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e; i++) f[i - a] = (unsigned char)c;
+R3 lean: paint runs past the window's end~test TESTS=syntax_lean~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e; i++) f[i - a] = (unsigned char)c;
+R3 json: paint runs past the window's end~test TESTS=json~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e; i++) f[i - a] = (unsigned char)c;
+R3 bqn: paint runs past the window's end~test TESTS=syntax_bqn~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e; i++) f[i - a] = (unsigned char)c;
+R4 tsql: paint starts before the window~test TESTS=tsql~~src/syntax/tsql.c~for (size_t i = p < a ? a : p; i < e && i < z~for (size_t i = p; i < e && i < z
+R4 lean: paint starts before the window~test TESTS=syntax_lean~~src/syntax/tsql.c~for (size_t i = p < a ? a : p; i < e && i < z~for (size_t i = p; i < e && i < z
+R5 tsql: paint without faces (the index's fill) writes~test TESTS=tsql~~src/syntax/tsql.c~	if (f)¶		for (size_t i = p < a~	if (1)¶		for (size_t i = p < a
+R5 lean: paint without faces writes~test TESTS=syntax_lean~~src/syntax/tsql.c~	if (f)¶		for (size_t i = p < a~	if (1)¶		for (size_t i = p < a
+R6 lean: adv past the end does not move~test TESTS=tsql~~src/syntax/tsql.c~	return p + (n ? n : 1);~	return p + (n ? n : 2);
+R6b lean: adv steps a byte, not a code point~test TESTS=syntax_lean~~src/syntax/tsql.c~	return p + (n ? n : 1);~	return p + 1;
+R7 colours.h (lean): newlines are not skipped~test TESTS=syntax_lean~~tests/colours.h~				while (i < n && text[i] == '\n') i++;~
+R8 colours.h (lean): italic is not compared~test TESTS=syntax_lean~~tests/colours.h~(st & FACE_ITALIC ? 1 : 0)~0
+R9 colours.h (lean): only the first case's text is read~test TESTS=syntax_lean~~tests/colours.h~		if (line[0] == 'T') {¶			n = 0;~		if (line[0] == 'T' && !n) {¶			n = 0;
+R10 syntax_open: a .lean file is read by lines as BQN~test TESTS=syntax_lean~~src/syntax/syntax.c~li == BY_LEAN ? lean_line : bqn_line~li != BY_LEAN ? lean_line : bqn_line
+R11 syntax_open: a .lean file gets no line lexer~test TESTS=syntax_lean~~src/syntax/syntax.c~else if (li == BY_LEAN || li == BY_BQN)~else if (li == BY_BQN)
+R12 keys: every buffer's shiftwidth is 2~test TESTS=~~src/keys/motion.c~return lisp() || is_ft(".bqn") ? 2 : 4;~return lisp() || !is_ft(".bqn") ? 2 : 4;
+R13 keys: a .txt is BQN to sw()~test TESTS=bqn~~src/keys/motion.c~is_ft(".bqn")~is_ft(".txt")
+R3 tsql: paint runs past the window's end~test TESTS=tsql~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e && (z || 1); i++) f[i - a] = (unsigned char)c;
+R3 lean: paint runs past the window's end~test TESTS=syntax_lean~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e && (z || 1); i++) f[i - a] = (unsigned char)c;
+R3 json: paint runs past the window's end~test TESTS=json~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e && (z || 1); i++) f[i - a] = (unsigned char)c;
+R3 bqn: paint runs past the window's end~test TESTS=syntax_bqn~~src/syntax/tsql.c~i < e && i < z; i++) f[i - a] = (unsigned char)c;~i < e && (z || 1); i++) f[i - a] = (unsigned char)c;
+bqn fixed plant: •_𝕣 is a modifier name~test TESTS=syntax_bqn~~src/syntax/bqn.c~	if (c == 0x1d563 && !dot) {~	if (c == 0x1d563 && (dot || 1)) {

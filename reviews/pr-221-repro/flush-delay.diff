@@ -1,0 +1,9 @@
+--- a/src/tty/tty.c
++++ b/src/tty/tty.c
+@@
++#include <stdlib.h>
+@@ static void flush(void)
+ {
++	static int pd = -1; if (pd < 0) pd = getenv("PLANT") ? atoi(getenv("PLANT")) : 0;
++	if (pd) usleep(pd);
+ 	for (size_t i = 0; i < on;) {

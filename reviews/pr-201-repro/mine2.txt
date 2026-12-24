@@ -1,0 +1,5 @@
+# PR 201 review, second pass at 48ce11d2: my own plants
+reviewer: trust never kept (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust }~.port = port }
+reviewer: trust always kept (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust }~.port = port, .trust = 1 }
+reviewer: E taken as N with trust (test_sql)~test TESTS=sql~~src/sql/pg.c~p->in.s[0] == 'N' && p->trust)~p->in.s[0] != 'S' && p->trust)
+reviewer: a TLS link read as plain (test_sql)~test TESTS=sql~~src/sql/pg.c~p->net.tls = !plain,~p->net.tls = 0,

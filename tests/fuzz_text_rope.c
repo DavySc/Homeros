@@ -11,6 +11,7 @@
 #define text_insert r_insert
 #define text_delete r_delete
 #define text_read r_read
+#define text_has r_has
 #define text_lines r_lines
 #define text_line_start r_line_start
 #define text_line_of r_line_of

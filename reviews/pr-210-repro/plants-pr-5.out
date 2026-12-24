@@ -1,0 +1,23 @@
+NOT CAUGHT    mine: no change (must pass)
+caught        sql: the picker empty with no word why (test_sql_editor): tests/test_sql_editor.c:153: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC)) failed
+caught        sql: no host without a connections file (test_keys_map): tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught        sql: the Browser's port ignored (test_sql): tests/test_sql.c:255: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: a cut-short Browser reply read (test_sql): tests/test_sql.c:263: CHECK(browse(ok, -1, 5, err) < 0 && strstr(err, "did not answer") && browse(ok, 0, 6, err) < 0 && strstr(err, "did not answer")) failed
+caught        sql: a named-pipes-only instance read as TCP (test_sql): tests/test_sql.c:259: CHECK(browse("ServerName;4242;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;np;\\\\DB1\\p;;", 0, 5, err) < 0 && strstr(err, "takes no TCP connections")) failed
+caught        sql: the Browser not waited for (test_sql): tests/test_sql.c:255: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: the wrong instance asked for (test_sql): tests/test_sql.c:255: CHECK(browse(ok, 0, 5, err) == 49731) failed
+caught        sql: the instance never reaches the connect (test_sql_editor): tests/test_sql_editor.c:656: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE")) failed
+caught        sql: a given port still asks the Browser (test_sql_editor): tests/test_sql_editor.c:659: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login")) failed
+caught        sql: the instance left in the host (test_sql_editor): tests/test_sql_editor.c:654: CHECK(!sql_connect(&e, "127.0.0.1\\NOPE")) failed
+caught        sql: an empty instance taken (test_sql_editor): tests/test_sql_editor.c:660: CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\")) failed
+caught        sql: a PostgreSQL instance taken (test_sql_editor): tests/test_sql_editor.c:664: CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances")) failed
+caught        sql: a host typed again with trust keeps its old word (test_sql_editor): tests/test_sql_editor.c:645: CHECK(!sql_connect(&e, "127.0.0.1,1433 trust") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1, trust)")) failed
+caught        sql: :Connect line trust gives the line the word (test_sql_editor): tests/test_sql_editor.c:646: CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.0.0.1)")) failed
+caught        sql: no connections file said over a host list (test_sql_editor): tests/test_sql_editor.c:650: CHECK(!rename(conf, f) && sql_pick(&e, 0) && !strstr(e.msg, "no connections file") && !rename(f, conf)) failed
+caught        sql: any first byte taken as SVR_RESP (test_sql): tests/test_sql.c:263: CHECK(browse(ok, -1, 5, err) < 0 && strstr(err, "did not answer") && browse(ok, 0, 6, err) < 0 && strstr(err, "did not answer")) failed
+caught        sql: the Browser reply's length high byte dropped (test_sql): tests/test_sql.c:265: CHECK(browse(big, 0, 5, err) == 49731) failed
+caught        sql: a Browser port above 65535 taken (test_sql): tests/test_sql.c:260: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcpx;1433;;", 0, 5, err) < 0) failed
+caught        sql: a Browser port with letters after it taken (test_sql): tests/test_sql.c:260: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcpx;1433;;", 0, 5, err) < 0) failed
+caught        sql: a Browser key that only starts with tcp (test_sql): tests/test_sql.c:260: CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcpx;1433;;", 0, 5, err) < 0) failed
+caught        sql: the Browser reply not ended at its length (test_sql): tests/test_sql.c:261: CHECK(browse("ServerName;DB1;tcp;1433;;", 10, 5, err) < 0 && strstr(err, "takes no TCP connections")) failed
+DONE

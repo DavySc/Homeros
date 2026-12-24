@@ -140,6 +140,31 @@ int main(void)
 	static char lng[256];
 	memcpy(lng, "select ", 7), memset(lng + 7, 'a', 194), lng[201] = '\n';
 	finding(lng, 202, 0, 6, 2, "long: a line over 150 characters (201); fix: ");
+	/* a set .. on without its ; ends there: the next statement is formatted
+	   and its names keep their case (Bombus 0.5.0 and 0.5.1 read it as
+	   the on's condition; PR 235's review) */
+	const char *on = "set nocount on\n\nselect Abc,B from Tbl\n";
+	got = fmt(on, strlen(on), 0, strlen(on), &n);
+	CHECK(kept == 0 && eq(got, n, "set nocount on\n\nselect Abc, B from Tbl\n"));
+	const char *proc = "create procedure p as\nset nocount on\nset identity_insert dbo.T on\n-- c\nupdate Tbl set Abc=1 where Kx=2\n";
+	got = fmt(proc, strlen(proc), 0, strlen(proc), &n);
+	CHECK(kept == 0 && eq(got, n, "create procedure p as\nset nocount on\nset identity_insert dbo.T on\n-- c\nupdate Tbl set Abc = 1 where Kx = 2\n"));
+	/* a text whose result would grow past Bombus's limit is kept whole,
+	   as one statement */
+	static char grow[3019];
+	size_t gn = 0;
+	gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "select 1\n");
+	for (int i = 0; i < 300; i++) gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "begin\n");
+	gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "select 1\n");
+	for (int i = 0; i < 300; i++) gn += (size_t)snprintf(grow + gn, sizeof grow - gn, "end\n");
+	got = fmt(grow, gn, 0, gn, &n);
+	CHECK(gn == 3018 && kept == 1 && eq(got, n, grow));
+	/* nested past Bombus's limit: an error, and the statement kept */
+	static char deep[609];
+	memcpy(deep, "select ", 7), memset(deep + 7, '(', 300), deep[307] = '1', memset(deep + 308, ')', 300);
+	finding(deep, 608, 206, 207, 1, "depth: ");
+	got = fmt(deep, 608, 0, 608, &n);
+	CHECK(kept == 1 && eq(got, n, deep));
 
 	/* one statement kept, though Bombus reports its parse problem twice */
 	const char *open = "SELECT 1\nBEGIN\nSELECT 2\nSELECT 'x";

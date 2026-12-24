@@ -1,0 +1,13 @@
+flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~else if (cmp) sql_compare(E, a);~else if (cmp) (void)a;
+flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
+sql: :Compare's keys as text, 10 before 9 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (a->kn != b->kn && (!c || na))~if (a->kn != b->kn && !c)
+sql: :Compare's shared widths not applied (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];~if (s->fix[k].w[i] > g->w[i]) g->w[i] = g->w[i];
+sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
+sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : S[i], drop(S[i]);~d = d ? d : S[i];
+sql: SPC l on PostgreSQL runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == 1 && s->spec.pg) return~if (plan == 9 && s->spec.pg) return
+sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->i = 0, s->cancel = s->on = 0;~s->i = 0, s->cancel = 0;
+sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
+sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
+sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);

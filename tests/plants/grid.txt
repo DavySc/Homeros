@@ -35,3 +35,4 @@ grid: the blank loses the underline layer of the half it replaces~test TESTS=gri
 grid: grid_face ignores the underline layer~test TESTS=grid_diff~~src/grid/grid.c~	*ul = x->ul ? &faces[x->ul] : f;~	*ul = f;
 grid: grid_clear leaves an underline layer~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, 0 }~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, FACE_DIAG_UNDER_ERROR }
 grid: a flat undercurl~test TESTS=grid_diff~~src/grid/grid.c~	return p < a ? p : 2 * a - p;~	return 0 * (p < a);
+grid: owners.txt: an FNV-1a loop of its own outside src/str~dupes~~src/grid/grid.c~	uint32_t h = str_hash(STR_HASH0, s, n);~	uint32_t h = 2166136261u;¶	for (size_t i = 0; i < n; i++) h = (h ^ s[i]) * 16777619u;

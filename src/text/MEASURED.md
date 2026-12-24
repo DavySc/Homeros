@@ -9,7 +9,7 @@
 | `tests/test_text.c` (thread 0) | 200,000 random small edits against an array, all line lookups | pass | measured, 1 run per `make test` |
 | `tests/test_text_rope.c` | 20,000 edits on 1 to 6 MB texts (1% of them up to 256 KB), tree height up to 3; after each edit the bytes around it, every 200 edits the whole tree's shape (fill, counts), all bytes and 40 line lookups; malloc failing at each of the 311 allocations of a 300 KB insert, and at each allocation of `text_new` | pass, text unchanged after every failed allocation; 9 s under ASan+UBSan | measured |
 | `tests/fuzz_text_rope.c` | libFuzzer, edits up to 8 KB; after each, the shape, all bytes, a short read from the edit, the line count and line lookups (one past the last line too) | 32,414 runs in 60 s, nothing found; llvm-cov over 30 s (42,820 runs): 176 of 179 lines and 91 of 100 branches, all missed ones out-of-range or out-of-memory returns and `text_free(NULL)`, which the unit tests cover (corrected after review: the first version never read short of the end, never asked past the last line and never called `text_lines`) | measured, 1 run of each |
-| `tests/plants/text.txt` | 7 planted bugs (13 plants in all since PR 189, see Proof): join at a quarter, uneven split, no rollback on failed allocation, line start off by one, newline count missing a byte, shared node's count wrong, leaf insert dropping a byte | 7 of 7 caught | measured, `tools/planted.sh` |
+| `tests/plants/text.txt` | 7 planted bugs (17 plants in all since PR 228, see Proof): join at a quarter, uneven split, no rollback on failed allocation, line start off by one, newline count missing a byte, shared node's count wrong, leaf insert dropping a byte | 7 of 7 caught | measured, `tools/planted.sh` |
 | `make conform` and the recorded traces | the thin editor's Vim keys against Neovim, now on the rope | 0 differ | measured |
 
 The test and the fuzzer compile `text.c` a second time under other names (`#define text_new r_new` and so on) so that they can see the nodes; `text.h` stays the only interface the editor uses.
@@ -38,6 +38,8 @@ Wall time on 100 MB, 50,000 edits and 1,000,000 lookups each way, 5 alternating 
 | read 100 MB out | 0.075 (0.068 to 0.098) | 0.104 (0.083 to 0.112) | ranges overlap: no measurable difference |
 | 2,000,000 lookups | 1.340 (1.257 to 1.393) | 1.614 (1.498 to 1.658) | C faster |
 | peak RSS (with the 100 MB file and the 100 MB read-back buffer both hold) | 316 MB, all 5 runs | 325 MB, all 5 runs | C smaller |
+
+Since PR 228, bytes appended past a full leaf make the new right leaf alone (a B-tree's rightmost split) instead of going through `tmp` and `spread`, so `text_new` copies each byte once, not five times. `text_new` on 100 MB, 10 alternating runs, median (range): 70.5 ms (57.6 to 84.2) before, 57.8 ms (52.0 to 65.1) after, faster in 9 of 10 pairs; the review measured 69.7 ms (65.7 to 90.3) against 64.4 ms (61.7 to 69.1), faster in 10 of 10. The whole 100 MB open in `tools/bench.py` shows no measurable difference (ranges overlap, 10 runs each side, both measurements). measured
 
 Open is at 0.08 s against DESIGN.md's 0.3 s target for a 100 MB file (measured, rope build only; reading the file is not counted).
 

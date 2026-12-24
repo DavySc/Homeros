@@ -1,0 +1,42 @@
+==== T:set max_parallel_workers_per_gather = 0; set enable_hashjoin = off; set enable_mergejoin = off;
+==== f5
+F5 = 1
+msg ""pg/x.sql" 1L, 9B"
+── Messages ────────
+(SET)
+(SET)
+(SET)
+Completion time: 37 ms
+==== T:select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000;
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+Query 1: Total cost 30827.92
+select count(*) from hbig x join hbig y on y.a = x.b where x.a < 500000;
+Cost  Est rows  Act rows  Operator
+  0%         1            select
+  1%         1         1    Aggregate
+  0%    509270    495000      Nested Loop (Inner)
+  7%    509270    499999        Index Scan  hbig.hbig_a
+  2%    509270    499999        Memoize
+ 98%    509270       100          ! Index Only Scan  hbig.hbig_a   estimate off by 5093x
+── Messages ────────
+Completion time: 423 ms
+SET
+SET
+SET
+Aggregate  (cost=30827.91..30827.92 rows=1 width=8) (actual time=281.954..281.957 rows=1 loops=1)
+  ->  Nested Loop  (cost=0.86..29554.73 rows=509270 width=0) (actual time=0.063..257.401 rows=495000 loops=1)
+        ->  Index Scan using hbig_a on hbig x  (cost=0.43..16773.65 rows=509270 width=4) (actual time=0.031..64.059 rows=499999 loops=1)
+              Index Cond: (a < 500000)
+        ->  Memoize  (cost=0.44..0.50 rows=1 width=4) (actual time=0.000..0.000 rows=1 loops=499999)
+              Cache Key: x.b
+              Cache Mode: logical
+              Hits: 499899  Misses: 100  Evictions: 0  Overflows: 0  Memory Usage: 11kB
+              ->  Index Only Scan using hbig_a on hbig y  (cost=0.43..0.49 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=100)
+                    Index Cond: (a = x.b)
+                    Heap Fetches: 0
+Planning Time: 0.729 ms
+Execution Time: 282.034 ms

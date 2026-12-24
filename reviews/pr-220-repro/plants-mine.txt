@@ -1,0 +1,9 @@
+mine: baseline, no change~test TESTS=sql_editor~~src/sql/sql.c~static const char EDIT[] = "Edit connections",~static const char EDIT[] = "Edit connections",
+mine: Edit adds an empty edit, moves the cursor and says :w keeps the line~test TESTS=sql_editor~~src/sql/sql.c~	if (!*l) return 0;~	if (0) return 0;
+mine: the picker leaves lookup's message behind~test TESTS=sql_editor~~src/sql/sql.c~			memcpy(E->msg, m, sizeof m);¶			if (other~			if (other
+mine: the config folder is not made for a first file~test TESTS=sql_editor~~src/sql/sql.c~		file_mkdirs(f);¶		int w~		int w
+mine: Use offered for a file in the root folder~test TESTS=sql_editor~~src/sql/sql.c~s->spec.name[0] && dn > 1) {~s->spec.name[0] && dn > 0) {
+mine: the made file lacks the dir line's format~test TESTS=sql_editor~~src/sql/sql.c~\n# dir folder name\n", fp)~\n", fp)
+mine: an existing file is made again (truncated)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp) {¶		file_mkdirs(f);~	if (fp) fclose(fp);¶	if (1) {¶		file_mkdirs(f);
+mine: Save's line without the host's name first~test TESTS=sql_editor~~src/sql/sql.c~"%.*s mssql %.*s - -%s\n", (int)(n - 5 - sn), name + 5,~"x%.*s mssql %.*s - -%s\n", (int)(n - 5 - sn), name + 5,
+mine: Use offered with no :Connect (the folder's own connection, none)~test TESTS=sql_editor~~src/sql/sql.c~			if (other && (str_addf(&items, "Use~			if ((str_addf(&items, "Use

@@ -1,0 +1,5 @@
+NOT CAUGHT    reviewer: trust never kept (test_sql) | pg oracle seed 1: 903 values, 0 differ
+NOT CAUGHT    reviewer: trust always kept (test_sql) | pg oracle seed 1: 903 values, 0 differ
+caught        reviewer: E taken as N with trust (test_sql) | tests/test_sql.c:385: CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1)) failed
+caught        reviewer: a TLS link read as plain (test_sql) | test_sql: no PostgreSQL on 127.0.0.1:5432 (the server closed the connection): start it as src/sql/README.md says
+2 of 4 caught

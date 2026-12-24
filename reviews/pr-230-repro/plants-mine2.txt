@@ -1,0 +1,6 @@
+rv8b: a key marked as lacking by runs without that set~test TESTS=sql_editor~~src/sql/sql.c~hk += nk[j] > k;~hk += nk[j] > -1;
+rv17: the estimated plan with a :Declare value still to ask runs nothing (control: SET sent twice)~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->plan || s->on == on || (on && s->i >= s->q.n)) return 0;~	if (!s->plan || (on && s->i >= s->q.n)) return 0;
+rv7: :Compare runs the whole buffer, not the selection~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual) core_visual(e, &a, &z);   /* the selection, as F5 */~
+rv16: more than 8 names taken~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 2 || n > 9)
+sql: :Compare's shared widths not applied (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];~if (s->fix[k].w[i] > g->w[i]) g->w[i] = g->w[i];
+sql: :Compare's row numbers each run's own width (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k < s->nfix && s->fix[k].rn > g->rn) g->rn = s->fix[k].rn;¶~

@@ -387,18 +387,24 @@ static int skip(size_t *p)
 
 /* ---- the tags shown: org-get-tags and org-agenda-fix-displayed-tags ---- */
 
-static void head_tags(int k, int inh)
+/* headline k's own tags and its parents', outermost first; a loop, not a
+   recursion, so an outline of any depth keeps the stack bounded (make stack) */
+static void head_tags(int k)
 {
-	if (k < 0) return;
-	head_tags(HD[k].up, 1);
-	tags_add(&TG, HD[k].h.ga, HD[k].h.gz, inh);
+	int d = 0;
+	for (int j = k; j >= 0; j = HD[j].up) d++;
+	while (d-- > 0) {
+		int j = k;
+		for (int i = d; i > 0; i--) j = HD[j].up;
+		tags_add(&TG, HD[j].h.ga, HD[j].h.gz, d > 0);
+	}
 }
 /* headline k's tags, file tags first, a tag kept where it comes last */
 static void get_tags(int k)
 {
 	TG.n = 0;
 	for (size_t i = 0; i < FT.n; i++) tag_push(&TG, FT.v[i]);
-	head_tags(k, 0);
+	head_tags(k);
 	size_t n = 0;
 	for (size_t i = 0; i < TG.n; i++)
 		if (!tag_in(&TG, i + 1, (const char *)S + TG.v[i].a, TG.v[i].z - TG.v[i].a)) TG.v[n++] = TG.v[i];

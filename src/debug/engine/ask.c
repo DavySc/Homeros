@@ -22,6 +22,14 @@ static bool ends(const char *path, uint64_t len, const char *end, uint64_t n)
 	return true;
 }
 
+/* The function addr is in, as one number (its module's and its procedure's); 0: none known */
+static uint64_t function(const Engine *e, uint64_t addr)
+{
+	const EngineModule *m = engine_module(e, addr);
+	uint32_t p = m ? rdi_at(&m->rdi, RDI_SCOPES, RdiScope, rdi_vmap(&m->rdi, RDI_SCOPE_VMAP, addr - m->image.base))->proc : 0;
+	return p ? (uint64_t)(m - e->modules + 1) << 32 | p : 0;
+}
+
 uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, uint32_t cap)
 {
 	Ask ask;
@@ -49,7 +57,18 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 		return used;
 	}
 	if (ask.kind == ASK_THREADS) return 4 * target_threads(e->target, out, cap / 4);
-	if (ask.kind > ASK_MEMORY || !target_regs(e->target, ask.thread, &regs)) return 0;
+	if ((ask.kind > ASK_MEMORY && ask.kind != ASK_GOTO) || !target_regs(e->target, ask.thread, &regs)) return 0;
+
+	if (ask.kind == ASK_GOTO) {   /* within its function only, as Visual Studio: another's frame is not on the stack */
+		uint64_t to = 0, here = function(e, regs.rip);
+		for (uint32_t i = 0; here && !to && i + 8 <= n - sizeof ask; i += 8) {   /* a template's line has code in each instance */
+			memcpy(&to, more + i, 8);
+			to = function(e, to) == here ? to : 0;
+		}
+		if (!to || !cap || (to != regs.rip && !target_goto(e->target, ask.thread, to))) return 0;
+		for (uint32_t i = 0; i < e->thread_count; i += 1) if (e->threads[i].id == ask.thread) e->threads[i].told = to;
+		return *(char *)out = 1, 1;
+	}
 
 	if (ask.kind == ASK_STACK) {
 		AskFrame *to = out;
@@ -117,12 +136,33 @@ uint32_t ask_answer(const Engine *e, const void *bytes, uint32_t n, void *out, u
 	return 8 + shown * (uint32_t)sizeof *to;
 }
 
-bool ask_zero(const Engine *e, uint32_t thread, const char *text)
+/* The thread's innermost frame */
+static bool innermost(const Engine *e, uint32_t thread, ViewFrame *frame)
 {
 	TargetRegs regs;
+	return target_regs(e->target, thread, &regs) && view_stack(e, regs, 0, frame, 1) == 1;
+}
+
+bool ask_zero(const Engine *e, uint32_t thread, const char *text)
+{
 	ViewFrame frame;
 	char not[1024];
 	const char *error;
-	if (!target_regs(e->target, thread, &regs) || view_stack(e, regs, 0, &frame, 1) != 1 || (size_t)snprintf(not, sizeof not, "!(%s)", text) >= sizeof not) return false;
+	if (!innermost(e, thread, &frame) || (size_t)snprintf(not, sizeof not, "!(%s)", text) >= sizeof not) return false;
 	return eval(e, &frame.at, not, &error).at == 1;   /* with no value, at is 0 */
+}
+
+uint32_t ask_say(const Engine *e, uint32_t thread, const char *text, void *out, uint32_t cap)
+{
+	ViewFrame frame;
+	char *to = out, x[VIEW_TEXT];
+	uint32_t n = 0;
+	bool here = innermost(e, thread, &frame);
+	for (const char *c = text, *close; *c && n < cap;)
+		if (*c == '{' && (close = strchr(c, '}')) && (size_t)(close - c) <= sizeof x) {
+			memcpy(x, c + 1, (size_t)(close - c - 1)), x[close - c - 1] = 0, c = close + 1;
+			if (here && cap - n > 1) view_value(e, &frame.at, x, to + n, cap - n), n += (uint32_t)strlen(to + n);
+		} else
+			to[n++] = *c++;
+	return n;
 }

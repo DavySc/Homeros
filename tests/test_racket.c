@@ -203,7 +203,7 @@ int main(void)
 	CHECK(f && fputs("(module+ test (sleep 1) (displayln \"late\"))\n", f) >= 0 && !fclose(f));
 	CHECK(!core_edit_file(&e, NULL, 1));
 	keys_input(&e, KEY_F5, 0);
-	until("main\ntest\n");
+	until("main\ntest\n\n");   /* the empty line where input goes */
 	CHECK(!core_edit_file(&e, "d/bad.rkt", 1));
 	CHECK(racket_key(&e, KEY_F5));
 	until("(car x)\n> \n");
@@ -216,13 +216,26 @@ int main(void)
 	for (int r = 0; r < 3; r++) {
 		CHECK(!core_edit_file(&e, "d/spam.rkt", 1));
 		keys_input(&e, KEY_F5, 0);
-		until("spam\n");
+		until("spam\n\n");
 		CHECK(!core_edit_file(&e, "d/say.rkt", 1));
 		keys_input(&e, KEY_F5, 0);
 		until("new run\n> \n");
 		for (int i = 0; i < 20; i++) loop_once(10);
 		CHECK(!strcmp(shown(), "new run\n> \n"));
 	}
+
+	/* typed after output that ends in a line break: on the empty line
+	   after it, all of it the input (a key typed on the output's last line
+	   came before the input's start and was lost) */
+	CHECK((f = fopen("d/in.rkt", "w")) && fputs("#lang racket/base\n(void (write-bytes #\"hello\\n\"))\n(flush-output)\n(displayln (read-line))\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, "d/in.rkt", 1));
+	keys_input(&e, KEY_F5, 0);
+	until("hello\n\n");
+	CHECK(!core_win_goto(&e, 'j', 1));
+	type("GAxyz\n");
+	until("hello\nxyz\nxyz\n> \n");
+	keys_input(&e, KEY_ESC, 0);
+	CHECK(!core_win_goto(&e, 'k', 1));
 
 	/* output while the user types goes before the input, which stays
 	   whole (DrRacket's), and the cursor stays in it */

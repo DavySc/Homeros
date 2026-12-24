@@ -3,9 +3,14 @@
    snacks.terminal opens it (C-/ there; Ctrl+. here, Davy's choice,
    2026-11-20).  Ctrl+. hides it and the shell lives on (snacks' toggle);
    the shell's exit closes it, as Neovim's :terminal closes with its job.
+   SPC m r's program (cmake.c) runs on a pseudo-terminal of its own, below
+   the windows as my-nvim's snacks.terminal.open(cmd) puts it, never typed
+   into the shell; it closes when the program ends with 0, and after
+   another end stays until a key, as Neovim's :terminal after its job.
    The cells are read from libghostty's render state at each frame; their
    colours become faces in the slots grid.h leaves free past FACE_COUNT. */
 #include <ghostty/vt.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "keys.h"
@@ -15,21 +20,27 @@
 
 enum { SLOT0 = FACE_COUNT, SLOTS = FACES };
 
-static struct {
+/* The shell's terminal (0) and the program's (1) */
+typedef struct {
 	GhosttyTerminal t;
+	int id;                   /* its process; -1 none */
+	int rows, cols;           /* its size */
+} Pane;
+
+static struct {
+	Pane p[2];
 	GhosttyRenderState rs;
 	GhosttyRenderStateRowIterator it;
 	GhosttyRenderStateRowCells cells;
-	int id;                   /* the shell's process; -1 none */
-	int open;
-	int rows, cols;           /* the terminal's size */
+	int open;                 /* the pane shown, -1 none */
+	int gen;                  /* term_run's count: an older program's output is dropped */
 	unsigned frame;           /* term_draw's count */
 	unsigned used[SLOTS];     /* the frame a slot was last drawn in */
 	int nslots;               /* slots from SLOT0 taken so far */
 	unsigned short memo[4096];   /* a Face's hash to its slot, as Neovim's get_attr_entry hashes */
-} T = { .id = -1 };
+} T = { .p = { { .id = -1 }, { .id = -1 } }, .open = -1 };
 
-int tools_term(void) { return T.open; }
+int tools_term(void) { return T.open >= 0; }
 
 /* Catppuccin Mocha's terminal colours (catppuccin/ghostty), so a shell
    looks as in Davy's Ghostty; colours 16 to 255 stay xterm's */
@@ -41,82 +52,108 @@ static const GhosttyColorRgb ansi[16] = {
 };
 
 /* snacks' float: 90% of the screen above the status line, centred */
-static Box box(const Editor *e)
+/* the program's: the bottom 35% above the status line, the whole width */
+static Box box(const Editor *e, int pane)
 {
 	int h = e->rows * 9 / 10, w = e->cols * 9 / 10;
+	if (pane) return (Box){ e->rows - 1 - e->rows * 35 / 100, 0, e->rows * 35 / 100, e->cols };
 	return (Box){ (e->rows - 1 - h) / 2, (e->cols - w) / 2, h, w };
+}
+
+static void drop(Pane *p)
+{
+	ghostty_terminal_free(p->t);
+	p->t = NULL;
+	p->id = -1;
+	if (T.open == p - T.p) T.open = -1;
 }
 
 static void on_write_pty(GhosttyTerminal t, void *ud, const uint8_t *b, size_t n)
 {
-	(void)t; (void)ud;
-	proc_write(T.id, b, n);
+	(void)ud;
+	proc_write(T.p[t == T.p[1].t].id, b, n);
 }
 
+/* ctx: the pane, and for the program its term_run.  The shell's end closes it; the program's too when it
+   ended with 0, else the pane stays (its process gone) until a key */
 static void on_output(void *ctx, int stream, const char *b, size_t n)
 {
-	(void)ctx;
-	if (stream == 1 && n) ghostty_terminal_vt_write(T.t, (const uint8_t *)b, n);
+	Pane *p = &T.p[(intptr_t)ctx & 1];
+	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;
+	if (stream == 1 && n) ghostty_terminal_vt_write(p->t, (const uint8_t *)b, n);
 	if (stream == 0) {
-		ghostty_terminal_free(T.t);
-		T.t = NULL;
-		T.id = -1;
-		T.open = 0;
+		if (p == T.p || !n || T.open != 1) drop(p);
+		else p->id = -1;
 	}
-	if (T.open || !stream) core_changed = 1;
+	if (T.open >= 0 || !stream) core_changed = 1;
 }
 
-/* Starts the user's shell.  0 ok. */
-static int start(Box b)
+/* Starts argv in dir on pane k's terminal, sized for box b.  0 ok. */
+static int start(int k, char *const argv[], const char *dir, Box b)
 {
-	char *argv[] = { (char *)proc_shell_path(), NULL };
+	Pane *p = &T.p[k];
 	GhosttyColorRgb pal[256];
-	T.rows = b.h - 2; T.cols = b.w - 2;
-	if (T.rows < 1 || T.cols < 1) return -1;
+	p->rows = b.h - 2; p->cols = b.w - 2;
+	if (p->rows < 1 || p->cols < 1) return -1;
 	if ((!T.rs && (ghostty_render_state_new(NULL, &T.rs) || ghostty_render_state_row_iterator_new(NULL, &T.it)
 	               || ghostty_render_state_row_cells_new(NULL, &T.cells)))
-	    || ghostty_terminal_new(NULL, &T.t, (uint16_t)T.cols, (uint16_t)T.rows)) return -1;
-	ghostty_terminal_get(T.t, GHOSTTY_TERMINAL_DATA_COLOR_PALETTE_DEFAULT, pal);
+	    || ghostty_terminal_new(NULL, &p->t, (uint16_t)p->cols, (uint16_t)p->rows)) return -1;
+	ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_COLOR_PALETTE_DEFAULT, pal);
 	memcpy(pal, ansi, sizeof ansi);
-	ghostty_terminal_set(T.t, GHOSTTY_TERMINAL_OPT_COLOR_PALETTE, pal);
-	ghostty_terminal_set(T.t, GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND, &(GhosttyColorRgb){ 205, 214, 244 });
-	ghostty_terminal_set(T.t, GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND, &(GhosttyColorRgb){ 30, 30, 46 });
-	ghostty_terminal_set(T.t, GHOSTTY_TERMINAL_OPT_WRITE_PTY, (const void *)on_write_pty);
-	if ((T.id = proc_pty(argv, NULL, T.rows, T.cols, on_output, NULL)) >= 0) return 0;
-	ghostty_terminal_free(T.t);
-	T.t = NULL;
+	ghostty_terminal_set(p->t, GHOSTTY_TERMINAL_OPT_COLOR_PALETTE, pal);
+	ghostty_terminal_set(p->t, GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND, &(GhosttyColorRgb){ 205, 214, 244 });
+	ghostty_terminal_set(p->t, GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND, &(GhosttyColorRgb){ 30, 30, 46 });
+	ghostty_terminal_set(p->t, GHOSTTY_TERMINAL_OPT_WRITE_PTY, (const void *)on_write_pty);
+	if ((p->id = proc_pty(argv, dir, p->rows, p->cols, on_output, (void *)(intptr_t)(k | T.gen << 1))) >= 0) return 0;
+	drop(p);
 	return -1;
 }
 
 /* What a key sends: xterm's, cursor keys as DECCKM says (Neovim's
    terminal_send_key through libvterm). */
-static void send(int k)
+static void send(Pane *p, int k)
 {
 	char u[8];
 	int n;
 	if (k >= KEY_UP && k <= KEY_RIGHT) {
 		GhosttyTerminalModeConfig m = { .mode = GHOSTTY_MODE_CURSOR_KEYS };
-		ghostty_terminal_get(T.t, GHOSTTY_TERMINAL_DATA_MODE, &m);
+		ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_MODE, &m);
 		u[0] = 27; u[1] = m.value ? 'O' : '['; u[2] = k == KEY_UP ? 'A' : k == KEY_DOWN ? 'B' : k == KEY_RIGHT ? 'C' : 'D';
 		n = 3;
 	} else if (k == KEY_DEL) { memcpy(u, "\x1b[3~", 4); n = 4; }
 	else if (k < 0x110000) n = uni_put((unsigned char *)u, (unsigned)k);
 	else return;
-	proc_write(T.id, u, (size_t)n);
-	ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });
+	proc_write(p->id, u, (size_t)n);
+	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });
+}
+
+int term_run(Editor *e, char *const argv[], const char *dir)
+{
+	if (T.p[1].id >= 0) proc_kill(T.p[1].id);
+	if (T.p[1].t) drop(&T.p[1]);
+	T.gen++;
+	if (start(1, argv, dir, box(e, 1))) return -1;
+	T.open = 1;
+	core_changed = 1;
+	return 0;
 }
 
 int term_key(Editor *e, int k)
 {
-	if (k == KEY_CTRL_DOT) {
-		T.open = !T.open && (T.t || !start(box(e)));
+	char *sh[] = { (char *)proc_shell_path(), NULL };
+	if (k == KEY_CTRL_DOT) {   /* hidden, the program's pane while it has one, the shell's, hidden */
+		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;
+		T.open = to || T.p[0].t || !start(0, sh, NULL, box(e, 0)) ? to : -1;
 		return 1;
 	}
-	if (!T.open || k == KEY_RESIZE) return 0;
-	if (k == KEY_WHEEL_UP || k == KEY_WHEEL_DOWN)
-		ghostty_terminal_scroll_viewport(T.t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA,
-		                                                                      .value = { .delta = k == KEY_WHEEL_UP ? -3 : 3 } });
-	else if (k != KEY_MOUSE_LEFT && k != KEY_CLOSE) send(k);
+	if (T.open < 0 || k == KEY_RESIZE) return 0;
+	Pane *p = &T.p[T.open];
+	if (p->id < 0) { drop(p); return 1; }   /* the program ended: a key closes it */
+	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;
+	if (m == KEY_WHEEL_UP || m == KEY_WHEEL_DOWN)
+		ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA,
+		                                                                       .value = { .delta = m == KEY_WHEEL_UP ? -3 : 3 } });
+	else if (k != KEY_CLOSE) send(p, k);   /* send() drops a mouse key */
 	return k != KEY_CLOSE;
 }
 
@@ -187,19 +224,20 @@ static int cell(Grid *g, int r, int c, const GhosttyRenderStateColors *col)
 
 void term_draw(Editor *e, Grid *g)
 {
-	if (!T.open) return;
-	Box b = box(e);
+	if (T.open < 0) return;
+	Pane *p = &T.p[T.open];
+	Box b = box(e, T.open);
 	if (b.h - 2 < 1 || b.w - 2 < 1) return;
-	if (b.h - 2 != T.rows || b.w - 2 != T.cols) {
-		T.rows = b.h - 2; T.cols = b.w - 2;
-		ghostty_terminal_resize(T.t, (uint16_t)T.cols, (uint16_t)T.rows, 1, 1);
-		proc_resize(T.id, T.rows, T.cols);
+	if (b.h - 2 != p->rows || b.w - 2 != p->cols) {
+		p->rows = b.h - 2; p->cols = b.w - 2;
+		ghostty_terminal_resize(p->t, (uint16_t)p->cols, (uint16_t)p->rows, 1, 1);
+		if (p->id >= 0) proc_resize(p->id, p->rows, p->cols);
 	}
 	T.frame++;
 	grid_blank(g, b.y, b.x, b.h, b.w);
 	GhosttyString title = { 0 };
 	char tl[64] = " Terminal ";
-	if (!ghostty_terminal_get(T.t, GHOSTTY_TERMINAL_DATA_TITLE, &title) && title.len && title.len < sizeof tl - 2) {
+	if (!ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_TITLE, &title) && title.len && title.len < sizeof tl - 2) {
 		tl[0] = ' ';
 		memcpy(tl + 1, title.ptr, title.len);
 		memcpy(tl + 1 + title.len, " ", 2);
@@ -207,13 +245,13 @@ void term_draw(Editor *e, Grid *g)
 	box_border(g, b, tl);
 	GhosttyRenderStateColors col = GHOSTTY_INIT_SIZED(GhosttyRenderStateColors);
 	GhosttyRenderStateCursor cur = GHOSTTY_INIT_SIZED(GhosttyRenderStateCursor);
-	ghostty_render_state_update(T.rs, T.t);
+	ghostty_render_state_update(T.rs, p->t);
 	ghostty_render_state_get(T.rs, GHOSTTY_RENDER_STATE_DATA_COLORS, &col);
 	ghostty_render_state_get(T.rs, GHOSTTY_RENDER_STATE_DATA_CURSOR, &cur);
 	ghostty_render_state_get(T.rs, GHOSTTY_RENDER_STATE_DATA_ROW_ITERATOR, &T.it);
-	for (int r = 0; r < T.rows && ghostty_render_state_row_iterator_next(T.it); r++) {
+	for (int r = 0; r < p->rows && ghostty_render_state_row_iterator_next(T.it); r++) {
 		ghostty_render_state_row_get(T.it, GHOSTTY_RENDER_STATE_ROW_DATA_CELLS, &T.cells);
-		for (int c = 0; c < T.cols && ghostty_render_state_row_cells_next(T.cells);)
+		for (int c = 0; c < p->cols && ghostty_render_state_row_cells_next(T.cells);)
 			c += cell(g, b.y + 1 + r, b.x + 1 + c, &col);
 	}
 	ghostty_render_state_clean(T.rs);

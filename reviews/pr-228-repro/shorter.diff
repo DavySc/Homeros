@@ -1,0 +1,37 @@
+--- a/src/text/text.c	2026-12-06 21:49:27.925599596 +0000
++++ b/src/text/text.c	2026-12-06 22:24:33.563037044 +0000
+@@ -140,25 +140,22 @@
+ 		x->n += m;
+ 		return 0;
+ 	}
++	r->p = t->spare[--t->ns];
+ 	if (at == x->n && x->n >= c / 2 && m >= c / 2) {
+ 		/* appended past the end with both halves half full: the new items
+ 		   alone are the right half, as a B-tree's rightmost split, so a
+ 		   file read in (text_new) is copied once, not five times; only a
+ 		   leaf comes here (an inner node gets 1 item, under K / 2) */
+-		r->p = t->spare[--t->ns];
+ 		memcpy(r->p->b, s, n);
+-		r->p->n = n;
+-		r->len = n; r->nl = nl;
+-		k->len -= n; k->nl -= nl;
+-		return 1;
++		r->p->n = r->len = n; r->nl = nl;
++	} else {
++		char tmp[2 * B];
++		memcpy(tmp, x->b, at * z);
++		memcpy(tmp + at * z, it, m * z);
++		memcpy(tmp + (at + m) * z, x->b + at * z, (x->n - at) * z);
++		spread(x, r->p, tmp, x->n + m, z);
++		sum(r, h);
+ 	}
+-	char tmp[2 * B];
+-	memcpy(tmp, x->b, at * z);
+-	memcpy(tmp + at * z, it, m * z);
+-	memcpy(tmp + (at + m) * z, x->b + at * z, (x->n - at) * z);
+-	r->p = t->spare[--t->ns];
+-	spread(x, r->p, tmp, x->n + m, z);
+-	sum(r, h);
+ 	k->len -= r->len; k->nl -= r->nl;
+ 	return 1;
+ }

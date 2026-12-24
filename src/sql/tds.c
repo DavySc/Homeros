@@ -48,17 +48,6 @@ static int send_msg(Tds *t, uint8_t type, const char *s, size_t n)
 	return net_flush(&t->net);
 }
 
-/* n bytes of UTF-16LE as text (net_cp's raw); a lone surrogate is U+FFFD */
-static int put_u16(Str *b, const uint8_t *s, size_t n, int raw)
-{
-	for (size_t i = 0; i + 1 < n; i += 2) {
-		unsigned u = (unsigned)le(s + i, 2), v = i + 3 < n ? (unsigned)le(s + i + 2, 2) : 0;
-		if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-		else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
-		if (net_cp(b, u, raw)) return -1;
-	}
-	return 0;
-}
 /* single-byte text, read as code page 1252, the code page of Davy's
    servers' collations.  The server does not convert: a varchar in another
    code page (Greek_CI_AS) shows wrong (PR 133's review, measured); UTF-8
@@ -75,17 +64,6 @@ static int put_char(Str *b, const uint8_t *s, size_t n)
 			a = i + 1;
 		}
 	return net_esc(b, (const char *)s + a, n - a);
-}
-static int put_hex(Str *b, const uint8_t *s, size_t n)
-{
-	char h[512];   /* 256 bytes at a time: one str_addf a byte was 4 times text's cost (PR 133's review) */
-	int r = str_add(b, "0x", 2);
-	for (size_t i = 0; i < n && !r; i += 256) {
-		size_t k = n - i < 256 ? n - i : 256;
-		for (size_t j = 0; j < k; j++) h[2 * j] = "0123456789ABCDEF"[s[i + j] / 16], h[2 * j + 1] = "0123456789ABCDEF"[s[i + j] % 16];
-		r = str_add(b, h, 2 * k);
-	}
-	return r;
 }
 /* an exact decimal: magnitude m (n <= 16 bytes, little-endian), scale digits after the point */
 static int put_dec(Str *b, int neg, const uint8_t *m, size_t n, unsigned scale)
@@ -107,15 +85,6 @@ static int put_dec(Str *b, int neg, const uint8_t *m, size_t n, unsigned scale)
 	for (unsigned i = nd; i-- > 0;)
 		if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 	return 0;
-}
-static int put_dbl(Str *b, double v, int single)   /* the shortest text that reads back the same */
-{
-	char s[40];
-	for (int p = single ? 6 : 15; p <= 17; p++) {
-		snprintf(s, sizeof s, "%.*g", p, v);
-		if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
-	}
-	return str_addz(b, s);
 }
 static int put_date(Str *b, long days)   /* days since 0001-01-01 */
 {
@@ -169,8 +138,8 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 	}
 	case BIT: case BITN: return ch(b, s[0] ? '1' : '0');
 	case FLT4: case FLT8: case FLTN: {
-		if (n == 4) { float x; memcpy(&x, s, 4); return put_dbl(b, x, 1); }
-		double x; memcpy(&x, s, 8); return put_dbl(b, x, 0);
+		if (n == 4) { float x; memcpy(&x, s, 4); return net_dbl(b, x, 1); }
+		double x; memcpy(&x, s, 8); return net_dbl(b, x, 0);
 	}
 	case MONEY: case MONEY4: case MONEYN: {   /* 8 bytes: the high half first */
 		uint64_t v = n == 4 ? (uint64_t)(int64_t)(int32_t)(uint32_t)le(s, 4) : le(s, 4) << 32 | le(s + 4, 4);
@@ -197,8 +166,8 @@ static int put_val(Str *b, unsigned scale, uint8_t ty, const uint8_t *s, size_t 
 		return str_addf(b, "%08X-%04X-%04X-", (unsigned)le(s, 4), (unsigned)le(s + 4, 2), (unsigned)le(s + 6, 2))
 			|| str_addf(b, "%02X%02X-%02X%02X%02X%02X%02X%02X", s[8], s[9], s[10], s[11], s[12], s[13], s[14], s[15]);
 	case BIGVARCHR: case BIGCHAR: case TEXT: return put_char(b, s, n);
-	case NVARCHAR: case NCHAR: case NTEXT: case XML: return put_u16(b, s, n, 0);
-	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return put_hex(b, s, n);
+	case NVARCHAR: case NCHAR: case NTEXT: case XML: return net_u16(b, s, n, 0, 0);
+	case BIGVARBIN: case BIGBINARY: case IMAGE: case UDT: return str_add(b, "0x", 2) | net_hex(b, s, n);
 	case SSVARIANT: {   /* base type, property bytes, properties, value */
 		uint8_t pb = s[1];
 		unsigned sc = (s[0] == DECIMALN || s[0] == NUMERICN) && pb >= 2 ? s[3]
@@ -213,7 +182,7 @@ static void name(Cur *c, int wide, Str *out)   /* B_VARCHAR (wide 0) or US_VARCH
 {
 	size_t n = (size_t)num(c, wide ? 2 : 1) * 2;
 	const uint8_t *s = take(c, n);
-	if (s && out) put_u16(out, s, n, 0);
+	if (s && out) net_u16(out, s, n, 0, 0);
 }
 
 static int typeinfo(Cur *c, TdsCol *k)
@@ -342,13 +311,20 @@ static int token(Tds *t, Cur *c)
 		unsigned no = (unsigned)num(&m, 4), state = (unsigned)num(&m, 1), cls = (unsigned)num(&m, 1);
 		size_t tn = (size_t)num(&m, 2) * 2;
 		const uint8_t *tx = take(&m, tn);
-		name(&m, 0, NULL), name(&m, 0, NULL);   /* server, procedure */
+		name(&m, 0, NULL);   /* server */
+		Cur pr = m;          /* the procedure, named as SSMS does: its Line is the procedure's, not the batch's */
+		name(&m, 0, NULL);
 		unsigned line = (unsigned)num(&m, 4);
 		if (m.bad) { snprintf(t->net.err, sizeof t->net.err, "a message token shorter than its fields"); return -1; }
 		if (t->quiet && no == 3980) return 0;   /* our own cancel aborting a procedure (as Postgres's 57014) */
 		size_t mark = t->out.n;
-		if ((k == 0xAA && str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, Line %u\n", no, cls, state, line))
-			|| put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+		int r = 0;   /* out of memory: one condition below, not one a call (make mcdc) */
+		if (k == 0xAA) {
+			r = str_addf(&t->out, NET_ERR "Msg %u, Level %u, State %u, ", no, cls, state);
+			if (*pr.p) r |= str_add(&t->out, "Procedure ", 10), name(&pr, 0, &t->out), r |= str_add(&t->out, ", ", 2);
+			r |= str_addf(&t->out, "Line %u\n", line);
+		}
+		if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 		if (t->state == TDS_LOGIN && k == 0xAA)
 			snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
 		return 0;
@@ -379,7 +355,13 @@ static int token(Tds *t, Cur *c)
 		str_free(&o);
 		return r ? -1 : 0;
 	}
-	case 0xAD: case 0xA9: case 0xA4: case 0xA5:   /* LOGINACK, ORDER, TABNAME, COLINFO */
+	case 0xAD: {   /* LOGINACK: interface, TDS version, the program's name (UTF-16), its version */
+		size_t len = (size_t)num(c, 2);
+		const uint8_t *p = take(c, len);
+		if (p && len >= 10 && len == 10 + 2u * p[5]) snprintf(t->ver, sizeof t->ver, "%u.%u", p[len - 4], p[len - 3]);
+		return 0;
+	}
+	case 0xA9: case 0xA4: case 0xA5:   /* ORDER, TABNAME, COLINFO */
 		take(c, (size_t)num(c, 2));
 		return 0;
 	case 0x79: take(c, 4); return 0;                    /* RETURNSTATUS */

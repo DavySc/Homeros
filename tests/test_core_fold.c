@@ -7,7 +7,10 @@
    The .txt is seed 1's 500 cases, then cases 155, 774, 1373 and 2172 of
    "test_core_fold.py 3000 9100", which plants need that no seed-1 case
    catches (a scrolldown cursor in a fold, a comment start on a fold's
-   last line but one, update_topline's count to the last line).
+   last line but one, update_topline's count to the last line), then
+   "test_core_fold.py 100 7 --mouse": presses, drags and releases over
+   closed folds, in one window or after a :split, typed into Neovim's main
+   loop.
    usage: test_core_fold [FILE] (default the .txt), -v prints every
    difference */
 #include <stdlib.h>
@@ -19,6 +22,7 @@
 #include "keys.h"
 #include "syntax.h"
 #include "../src/core/core_int.h"
+#include "../src/keys/k.h"
 
 /* A known difference, cursor column only: Neovim updates curswant
    lazily (w_set_curswant, VALID_VIRTCOL; validate_virtcol() is not fold
@@ -54,11 +58,17 @@ static void run(Editor *e, const char *t)
 {
 	Win *w = e->win;
 	size_t l;
+	int m, row, col;
 	if (sscanf(t, "c %zu", &l) == 1) core_fold(e, FOLD_CLOSE, l, 1);
 	else if (sscanf(t, "o %zu", &l) == 1) core_fold(e, FOLD_OPEN, l, 1);
 	else if (!strcmp(t, "zM")) core_fold(e, FOLD_CLOSE_ALL, w->line, 1);
 	else if (!strcmp(t, "zR")) core_fold(e, FOLD_OPEN_ALL, w->line, 1);
 	else if (sscanf(t, "g %zu", &l) == 1) { core_goto(e, l, 0); return; }
+	else if (!strcmp(t, "sp")) {
+		CHECK(!core_split(e, 0, 0));
+		for (Win *x = e->wins; x; x = x->next) if (x->y) e->win = x;   /* 'splitbelow' */
+		return;
+	} else if (sscanf(t, "m %d %d %d", &m, &row, &col) == 3) { keys_feed(e, key_mouse((int[]){ KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE }[m], row, col), 0); return; }
 	else {
 		const char *p = t;
 		long n = strtol(t, (char **)&p, 10);
@@ -322,6 +332,77 @@ static void edits(const char *dir)
 	unlink(h);
 }
 
+/* jump_to_mouse()'s scroll for a drag past a window steps over a closed
+   fold as one line (hasFolding()), measured in nvim 0.12 (lines=30,
+   scrolloff=6, nowrap, splitbelow; 100 lines, 21-30 folded, 1-based): the
+   top 21, cursor 37, a press at row 7 and a drag onto the status line (row
+   28) make the top 31, a second drag 32; in the new window of a :split
+   (rows 14 to 27) with top 31, a press at row 20 and a drag to row 13 above
+   it make the top 21, a second drag 20 */
+static void mouse_drags(const char *file)
+{
+	static Editor e;
+	static Grid g;
+	FILE *o = fopen(file, "w");
+	CHECK(o);
+	for (int i = 1; i <= 100; i++) fprintf(o, "l%d\n", i);
+	CHECK(!fclose(o) && !core_open(&e, file));
+	nlv = 100;
+	for (int i = 0; i < nlv; i++) lv[i] = i >= 20 && i < 30, st[i] = i == 20;
+	layout_resize(&e, 30, 40);
+	CHECK(!grid_resize(&g, 30, 40) && (e.win->fold = fold_new(0, fe, win_tall, e.win)));
+	fold_update(e.win->fold, 0, 100, 100);
+	const int down[][3] = { { 7, 6, 20 }, { 28, 6, 30 }, { 28, 7, 31 } }, up[][3] = { { 20, 6, 30 }, { 13, 6, 20 }, { 13, 7, 19 } };
+	for (int k = 0; k < 2; k++) {
+		const int (*s)[3] = k ? up : down;
+		core_goto(&e, 36, 0);
+		e.win->top = (size_t)s[0][2];
+		for (int i = 0; i < 3; i++) {
+			core_draw(&e, NULL, &g);
+			keys_feed(&e, key_mouse(i ? KEY_MOUSE_DRAG : KEY_MOUSE_LEFT, s[i][0], s[i][1]), 0);
+			if (e.win->top != (size_t)s[i][2]) fprintf(stderr, "mouse_drags %d step %d: top %zu, nvim %d\n", k, i, e.win->top, s[i][2]);
+			CHECK(e.win->top == (size_t)s[i][2]);
+		}
+		keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, s[2][0], s[2][1]), 0);
+		keys_feed(&e, KEY_ESC, 0);
+		if (k) break;
+		CHECK(!core_split(&e, 0, 0));
+		for (Win *w = e.wins; w; w = w->next) if (w->y) e.win = w;
+		CHECK(e.win->y == 14 && e.win->h == 14);
+	}
+	/* three rows above: the scroll steps over the fold within one drag */
+	core_goto(&e, 36, 0);
+	e.win->top = 30;
+	core_draw(&e, NULL, &g);
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 20, 6), 0);
+	core_draw(&e, NULL, &g);
+	keys_feed(&e, key_mouse(KEY_MOUSE_DRAG, 11, 6), 0);
+	CHECK(e.win->top == 18);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 11, 6), 0);
+	keys_feed(&e, KEY_ESC, 0);
+	core_free(&e);
+	/* a fold from the first line: the drag down leaves the top on its end,
+	   the drag up steps to before it (Neovim's w_topline 0) */
+	o = fopen(file, "w");
+	CHECK(o && fputs("1\n2\n3\n4\n5\n6\n7\n8\n", o) >= 0 && !fclose(o) && !core_open(&e, file));
+	nlv = 8;
+	for (int i = 0; i < nlv; i++) lv[i] = 1, st[i] = !i;
+	layout_resize(&e, 10, 20);
+	CHECK(!grid_resize(&g, 10, 20) && (e.win->fold = fold_new(0, fe, win_tall, e.win)));
+	fold_update(e.win->fold, 0, 8, 8);
+	CHECK(!core_split(&e, 0, 0));
+	for (Win *w = e.wins; w; w = w->next) if (w->y) e.win = w;
+	const int seq[][3] = { { KEY_MOUSE_LEFT, 7, 1 }, { KEY_MOUSE_DRAG, 9, 10 }, { KEY_MOUSE_DRAG, 2, 7 }, { KEY_MOUSE_RELEASE, 2, 7 } };
+	for (int i = 0; i < 4; i++) {
+		core_draw(&e, NULL, &g);
+		keys_feed(&e, key_mouse(seq[i][0], seq[i][1], seq[i][2]), 0);
+	}
+	CHECK(e.win->top == 0);
+	keys_feed(&e, KEY_ESC, 0);
+	grid_free(&g);
+	core_free(&e);
+}
+
 int main(int argc, char **argv)
 {
 	static Editor e;
@@ -333,6 +414,7 @@ int main(int argc, char **argv)
 	snprintf(file, sizeof file, "%s/f", dir);
 	wiring(file);
 	fraction(file);
+	mouse_drags(file);
 	filetypes(dir);
 	edits(dir);
 	FILE *f = fopen(path, "r");
@@ -361,6 +443,7 @@ int main(int argc, char **argv)
 			CHECK(o);
 			hex(line + 2, o, NULL);
 			CHECK(!fclose(o));
+			mouse_reset();   /* the last case's click is no first click of a double */
 			CHECK(!core_open(&e, file) && !grid_resize(&g, rows, cols));
 			layout_resize(&e, rows, cols);
 			core_set_wrap(&e, wrap);
@@ -388,6 +471,12 @@ int main(int argc, char **argv)
 					fprintf(stderr, "case %d after %s: top %zu cursor %zu,%zu, nvim top %zu cursor %zu,%zu\n",
 					        ncase, tok, w->top, w->line, w->col, top, cl, cc);
 			}
+		} else if (line[0] == 'V') {
+			char m, hm = !VIsual_active ? 'n' : VIsual_mode == 'V' ? 'V' : 'v';
+			long vl, vc;
+			CHECK(sscanf(line, "V %c %ld %ld", &m, &vl, &vc) == 3);
+			if ((hm != m || (m != 'n' && (VIsual.lnum != vl || (m == 'v' && VIsual.col != vc)))) && (!differ++ || verbose))
+				fprintf(stderr, "case %d after %s: Visual %c %ld,%ld, nvim %c %ld,%ld\n", ncase, tok, hm, (long)VIsual.lnum, (long)VIsual.col, m, vl, vc);
 		} else if (line[0] == 'R') {
 			hex(line + 2, NULL, want);
 			const Win *w = e.win;
@@ -418,7 +507,10 @@ int main(int argc, char **argv)
 				a[c - 1] = (int)strlen(line + 2) >= c ? line[2 + c - 1] : '.';
 			while (c && a[c - 1] == '.') c--;
 			a[c] = 0;
-			if (strcmp(a, line + 2) && (!differ++ || verbose))
+			/* known difference (package 4's): a closed fold's row in the
+			   Visual area is Folded here, where Neovim's fold_line()
+			   combines Visual with it */
+			if (strcmp(a, line + 2) && !VIsual_active && (!differ++ || verbose))
 				fprintf(stderr, "case %d after %s row %d Folded:\n  nvim %s\n  core %s\n", ncase, tok, r, line + 2, a);
 			r++;
 		} else if (line[0] == 'E') {

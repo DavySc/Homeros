@@ -1,0 +1,1 @@
+60 plans from 60 queries, 553 operators, 0 plans differ

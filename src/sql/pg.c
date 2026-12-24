@@ -11,8 +11,8 @@
 #include <openssl/sha.h>
 #include "match.h"
 
-static int put32(Str *b, uint32_t v) { char s[4] = {(char)(v >> 24), (char)(v >> 16), (char)(v >> 8), (char)v}; return str_add(b, s, 4); }
-static uint32_t be(const char *s, int n) { uint32_t v = 0; while (n--) v = v << 8 | (unsigned char)*s++; return v; }
+static int put32(Str *b, uint32_t v) { return net_put(b, v, 4); }
+static uint32_t be(const char *s, int n) { return (uint32_t)net_be((const unsigned char *)s, n); }
 
 /* a message: type (0 for none), length, body, sealed as one TLS record,
    sent as far as the socket takes it (net_send) */
@@ -85,7 +85,9 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 	}
 	if (step == 11) {   /* r=nonce,s=salt,i=iterations */
 		char sf[256], *r, *sa, *it;
-		if (n >= sizeof sf) return dead(p, "SCRAM: long server message");
+		/* one PBKDF2 a login: a second server-first message costs nothing
+		   (libpq's state has moved on; PR 229's review) */
+		if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
 		memcpy(sf, s, n), sf[n] = 0;
 		if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
 		const char *ip = it + 3;
@@ -93,10 +95,13 @@ static int sasl(Pg *p, uint32_t step, const char *s, size_t n)
 		int sn = (int)strcspn(sa + 3, ",");
 		uint8_t salt[128], ck[32], sk[32], sig[32];
 		int sl = sn < 4 * 42 ? EVP_DecodeBlock(salt, (const unsigned char *)sa + 3, sn) : -1;   /* 128 bytes hold its decoding */
-		if (sl < 0 || iter < 1 || iter > 0x7FFFFFFF) return dead(p, "SCRAM: bad salt or iterations");
+		/* at most 100000 rounds, as pgjdbc (CVE-2026-42198) and libpq's proposed
+		   scram_max_iterations: a server asking more holds the one thread for
+		   minutes (Postgres's default is 4096) */
+		if (sl < 0 || iter < 1 || iter > 100000) return dead(p, "SCRAM: bad salt or iterations");
 		sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '=');   /* EVP_DecodeBlock counts the padding */
 		if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
-		memset(p->pass, 0, sizeof p->pass);
+		memset(p->pass, 0, sizeof p->pass), p->asked = 1;
 		char fin[160], auth[640], pr[48];
 		snprintf(fin, sizeof fin, "c=biws,r=%.*s", (int)strcspn(r + 2, ","), r + 2);
 		int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
@@ -167,10 +172,13 @@ static int message(Pg *p, char k, const char *s, size_t n)
 		if (p->quiet && f['C'] && !strcmp(f['C'], "57014")) return 0;   /* our own cancel */
 		const char *msg = f['M'] ? f['M'] : "";
 		return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf(o, "%s %s: ", f['V'] ? f['V'] : "ERROR", f['C'] ? f['C'] : "") || net_esc(o, msg, strlen(msg))
-			|| (f['P'] && str_addf(o, " (at character %s)", f['P'])) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
+			|| (f['P'] && str_addf(o, " (at character %ld)", match_num(&(const char *){ f['P'] }, f['P'] + strlen(f['P'])) - p->skip)) || (k == 'E' && str_add(o, NET_ERR, 1)) || str_add(o, "\n", 1);
 	}
+	case 'S':   /* ParameterStatus */
+		if (n > 15 && !strcmp(s, "server_version")) snprintf(p->ver, sizeof p->ver, "%.*s", (int)strcspn(s + 15, " "), s + 15);
+		return 0;
 	}
-	return 0;   /* the rest (ParameterStatus, EmptyQueryResponse, notifications...) is not shown */
+	return 0;   /* the rest (EmptyQueryResponse, notifications...) is not shown */
 }
 
 int pg_parse(Pg *p)

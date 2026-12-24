@@ -283,6 +283,9 @@ int main(int argc, char **argv)
 		static const char md[] = "\na\n\n---\n\nb";
 		unsigned char fa[sizeof md - 1] = { FACE_DIAG_FLOAT_INFO, FACE_BOLD_TEXT, FACE_DIAG_FLOAT_WARN }, got[512], syn[512];
 		fa[sizeof md - 2] = FACE_DIAG_FLOAT_HINT;
+		/* 'hlsearch' shows in the float too, which has no undo (a search
+		   once asked it for undo_seq() and crashed) */
+		for (const char *k = "/b\r"; *k; k++) keys_feed(&e, (unsigned char)*k, 0);
 		core_float(&e, md, sizeof md - 1, 1, fa);
 		CHECK(e.pop);
 		Buf *pb = e.pop->buf;
@@ -291,6 +294,14 @@ int main(int argc, char **argv)
 		pb->faces(pb, 0, pn, got);
 		syntax_faces(pb->syn, 0, pn, syn);
 		CHECK(got[0] == FACE_BOLD_TEXT && got[pn - 2] == FACE_DIAG_FLOAT_HINT && !memcmp(got + 1, syn + 1, pn - 3));
+		core_draw(&e, NULL, &g);
+		int hit = 0;
+		for (int r = 0; r < e.pop->h; r++)
+			for (int c = 0; c < e.pop->w; c++) {
+				const Cell *x = &g.c[(e.pop->y + r) * g.cols + e.pop->x + c];
+				hit += x->len == 1 && *grid_text(x) == 'b' && x->bg == FACE_SEARCH;
+			}
+		CHECK(hit == 1);
 		core_float(&e, NULL, 0, 0, NULL);
 		close_diag(&e, &g, file);
 	}

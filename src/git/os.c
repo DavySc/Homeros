@@ -142,7 +142,7 @@ int git_trash(const char *src)
 			else fprintf(f, "%%%02X", *s);
 		fprintf(f, "\nDeletionDate=%s\n", when);
 		fclose(f);
-		if (rename(src, dst) && (errno != EXDEV || move(src, dst))) { remove(info); return -1; }
+		if (rename(src, dst) && (errno != EXDEV || move(src, dst))) { file_remove(info); return -1; }
 		return 0;
 	}
 	return -1;

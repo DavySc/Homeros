@@ -1,0 +1,5 @@
+rvd1: busy never cleared~test TESTS=snip_abbrev~~src/snip/snip.c~	busy = 0;¶~
+rvd2: Tab converts but does not settle~test TESTS=snip_abbrev~~src/snip/snip.c~		convert(e);¶		snip_after(e);¶~		convert(e);¶
+rvd3: a tracker kept out of Insert mode when its text is empty~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!k) return;¶~	if (!k) { if (e->mode != MODE_INSERT) T[nt++] = (Abbr){ e->buf, o, n, 0 }; return; }¶
+rvd4: Replace mode drops them only in another buffer~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != e->buf || e->ks.replace) {~if (T[i].b != e->buf && e->ks.replace) {
+rvd5: Ctrl-C and Esc convert only when two are tracked~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt && (k == KEY_ESC~if (nt > 1 && (k == KEY_ESC

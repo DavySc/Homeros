@@ -1,0 +1,167 @@
+setup: ok
+--- show
+msg: sql: dbo.hkp258 from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/dbo.hkp258.sql (full /tmp/probe258AAOEyh/ms/dbo.hkp258.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER procedure dbo.hkp258 @a int = 1 as select @a as a
+<<<
+--- show
+msg: sql: dbo.hkf258 from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/dbo.hkf258.sql (full /tmp/probe258AAOEyh/ms/dbo.hkf258.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER function dbo.hkf258(@x int) returns int as begin return @x + 1 end
+<<<
+--- show
+msg: sql: dbo.hkv258 from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/dbo.hkv258.sql (full /tmp/probe258AAOEyh/ms/dbo.hkv258.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER view dbo.hkv258 as select 1 as one
+<<<
+--- show
+msg: sql: dbo.[My proc] from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/dbo.My proc.sql (full /tmp/probe258AAOEyh/ms/dbo.My proc.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER procedure dbo.[My proc] as select 'it''s' as q
+<<<
+--- show
+msg: sql: no definition of hkt258 on ms
+wins: 2  mode: 0
+buffer: ms/x.sql (full /tmp/probe258AAOEyh/ms/x.sql) modified 0 line 4 col 16
+status: ms ✓
+text:
+exec dbo.hkp258
+select dbo.hkf258(1)
+select * from dbo.hkv258
+exec dbo.[My proc]
+select * from hkt258
+exec hkenc
+exec hk258db.dbo.other
+exec lowerp
+exec cmtp
+exec oralter
+exec [we]]ird]
+exec alterp
+select * from dbo.hktvf(1)
+exec nothere
+<<<
+--- show
+msg: sql: no definition of hkenc on ms
+wins: 2  mode: 0
+buffer: ms/x.sql (full /tmp/probe258AAOEyh/ms/x.sql) modified 0 line 5 col 6
+status: ms ✓
+text:
+exec dbo.hkp258
+select dbo.hkf258(1)
+select * from dbo.hkv258
+exec dbo.[My proc]
+select * from hkt258
+exec hkenc
+exec hk258db.dbo.other
+exec lowerp
+exec cmtp
+exec oralter
+exec [we]]ird]
+exec alterp
+select * from dbo.hktvf(1)
+exec nothere
+<<<
+--- show
+msg: sql: no definition of hk258db.dbo.other on ms
+wins: 2  mode: 0
+buffer: ms/x.sql (full /tmp/probe258AAOEyh/ms/x.sql) modified 0 line 6 col 20
+status: ms ✓
+text:
+exec dbo.hkp258
+select dbo.hkf258(1)
+select * from dbo.hkv258
+exec dbo.[My proc]
+select * from hkt258
+exec hkenc
+exec hk258db.dbo.other
+exec lowerp
+exec cmtp
+exec oralter
+exec [we]]ird]
+exec alterp
+select * from dbo.hktvf(1)
+exec nothere
+<<<
+--- show
+msg: sql: lowerp from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/lowerp.sql (full /tmp/probe258AAOEyh/ms/lowerp.sql) modified 0 line 0 col 0
+status: ms
+text:
+    create OR ALTER   proc lowerp as select 'create procedure' as s
+<<<
+--- show
+msg: sql: cmtp from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/cmtp.sql (full /tmp/probe258AAOEyh/ms/cmtp.sql) modified 0 line 0 col 0
+status: ms
+text:
+/* create procedure fake */
+-- another
+	CREATE OR ALTER /* in between */ PROCEDURE cmtp as select 3
+<<<
+--- show
+msg: sql: oralter from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/oralter.sql (full /tmp/probe258AAOEyh/ms/oralter.sql) modified 0 line 0 col 0
+status: ms
+text:
+Create OR ALTER   Procedure oralter as select 4
+<<<
+--- show
+msg: sql: [we]]ird] from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/weird.sql (full /tmp/probe258AAOEyh/ms/weird.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER procedure [we]]ird] as select 5
+<<<
+--- show
+msg: sql: alterp from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/alterp.sql (full /tmp/probe258AAOEyh/ms/alterp.sql) modified 0 line 0 col 0
+status: ms
+text:
+CREATE OR ALTER procedure alterp as select 7
+<<<
+--- show
+msg: sql: dbo.hktvf from ms (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258AAOEyh/ms/dbo.hktvf.sql (full /tmp/probe258AAOEyh/ms/dbo.hktvf.sql) modified 0 line 0 col 0
+status: ms
+text:
+create OR ALTER function dbo.hktvf(@x int) returns table as return select @x as x
+<<<
+--- end
+msg: sql: no definition of nothere on ms
+wins: 2  mode: 0
+buffer: ms/x.sql (full /tmp/probe258AAOEyh/ms/x.sql) modified 0 line 13 col 6
+status: ms ✓
+text:
+exec dbo.hkp258
+select dbo.hkf258(1)
+select * from dbo.hkv258
+exec dbo.[My proc]
+select * from hkt258
+exec hkenc
+exec hk258db.dbo.other
+exec lowerp
+exec cmtp
+exec oralter
+exec [we]]ird]
+exec alterp
+select * from dbo.hktvf(1)
+exec nothere
+<<<

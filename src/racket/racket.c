@@ -60,8 +60,10 @@ static void efaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 }
 
 /* Output at the end, as one undo step.  The core's buffers end in a line
-   break, so output that does not (the prompt, a program's "Enter a
-   number: ") ends in one of ours, which the next output goes before; the
+   break, and output ends in one of ours, which the next output goes
+   before: after a prompt or a program's "Enter a number: " it ends that
+   line, after a line break it is an empty line where typing goes (a key
+   typed on the output's last line would come before the input); the
    blanks of the line Enter left (2) go too.  Once something is typed after
    the input's start, or a prompt waits, output goes before that line
    instead, as DrRacket's does, until Enter: the input stays whole. */
@@ -86,14 +88,14 @@ static void put(Buf *b, const char *s, size_t n)
 		return;
 	}
 	if (R.open == 2 && l == R.in) a = l;   /* only blanks after Enter */
-	if (str_add(&R.out, s, n - (nl && a < z)) || (!nl && a == z && str_add(&R.out, "\n", 1))) return;
+	if (str_add(&R.out, s, n) || (a == z && str_add(&R.out, "\n", 1))) return;
 	if (core_buf_edit(R.e, b, a, a < z ? z - 1 - a : 0, R.out.s, R.out.n)) return;
-	R.open = !nl;
+	R.open = 1;
 	/* input is typed after it, from before the prompt's trailing blank,
 	   which Esc takes away as an unused autoindent's (stop_insert()) */
 	size_t sp = 0;
 	while (!nl && sp < n && s[n - 1 - sp] == ' ') sp++;
-	R.in = text_len(b->text) - !!R.open - sp;
+	R.in = text_len(b->text) - 1 - sp;
 	/* the cursor after the prompt as soon as it is there, so a key typed
 	   next lands after it */
 	if (R.e->buf == b && R.e->win->line + 1 >= core_lines(R.e)) core_goto(R.e, core_lines(R.e) - 1, SIZE_MAX);
@@ -114,7 +116,7 @@ static void record(char *s, size_t n)
 	}
 	char *t = memchr(s, '\t', n);
 	if (*s != 'e' || !t || !b || R.skip) return;
-	Loc l = { .at = text_lines(b->text), .file = R.a.n };
+	Loc l = { .at = text_lines(b->text) - !!R.open, .file = R.a.n };   /* the line output goes to next */
 	p = t + 1;
 	long *v[] = { &l.line, &l.col, &l.pos, &l.span };
 	for (int i = 0; i < 4; i++) {

@@ -35,7 +35,8 @@ static int t_pipe[2], t_osw;   /* a byte per event; the window the system focuse
 static int t_rows[NW], t_open[NW], t_ready[NW] = { 1, 1, 1, 1, 1, 1, 1, 1 }, t_drawn[NW], t_raise[NR], t_nraise;
 /* k: keys s; f: focus a; r: done; c: close a; h, v: hide, show a; s: a's
    new size; o: file s handed over, read with key a (0: none); l: file s
-   handed over as the window system is lost; t: check */
+   handed over as the window system is lost; m: a click on the screen's
+   second row from window a; t: check */
 typedef struct { char op; int a; const char *s; } Ev;
 static char t_b[64], t_c[64], t_l[64];   /* the files handed over */
 static const Ev *t_ev;
@@ -53,7 +54,6 @@ static void t_present(int id, const Grid *cur, Grid *shown) { (void)cur; (void)s
 static void t_suspend(void) {}
 static int t_clip_set(const char *s, size_t n) { (void)s; (void)n; return -1; }
 static long t_clip_get(char *buf, size_t max) { (void)buf; (void)max; return -1; }
-static void t_mouse(int *row, int *col) { *row = *col = 0; }
 static void t_cell(int id, int *w, int *h) { (void)id; *w = *h = 0; }
 static char t_titles[NW][16];
 static int t_ntitle;
@@ -76,6 +76,7 @@ static int t_input(int *out, int *win, int n)
 	case 'f': t_pos++; *out = KEY_FOCUS; *win = t_osw = v->a; return 1;
 	case 'r': t_pos++; *out = KEY_RAISED; *win = -1; return 1;
 	case 'c': t_pos++; *out = KEY_CLOSE; *win = v->a; return 1;
+	case 'm': t_pos++; *out = key_mouse(KEY_MOUSE_LEFT, 1, 10); *win = v->a; return 1;
 	case 's': t_pos++; t_rows[v->a] = 20; *out = KEY_RESIZE; *win = v->a; return 1;
 	case 'h': case 'v': t_pos++; t_ready[v->a] = v->op == 'v'; return 0;
 	case 'o': t_pos++; t_handed = v->s; *out = v->a; return v->a != 0;
@@ -86,7 +87,7 @@ static int t_input(int *out, int *win, int n)
 }
 
 static const Backend t_backend = { t_open_, t_close, t_win_open, t_win_close, t_raise_, t_fds, t_input, t_size,
-	t_ready_, t_present, t_suspend, t_clip_set, t_clip_get, t_mouse, t_cell, t_title };
+	t_ready_, t_present, t_suspend, t_clip_set, t_clip_get, t_cell, t_title };
 
 static int t_d0, t_d1;
 /* the checks, by number */
@@ -105,7 +106,11 @@ static void t_check(int n)
 	/* the click on frame 1 after its raise was done: the user's too, though
 	   frame 1 was the last raised */
 	case 11: CHECK(e.tab->id == 1 && e.mode == MODE_NORMAL); break;
-	case 5: CHECK(e.tab->id == 0 && e.mode == MODE_NORMAL); t_d0 = t_drawn[0]; t_d1 = t_drawn[1]; break;
+	case 5: CHECK(e.tab->id == 0 && e.mode == MODE_NORMAL && e.win->line == 0); break;
+	/* a click from frame 1's window, whose focus has not come: its cell is
+	   in frame 1's layout, so it is dropped; then one from frame 0 */
+	case 18: CHECK(e.win->line == 0); break;
+	case 17: CHECK(e.tab->id == 0 && e.win->line == 1); t_d0 = t_drawn[0]; t_d1 = t_drawn[1]; break;
 	/* frame 1 hidden: frame 0 draws on its own callback (Own), frame 1 not
 	   at all (NoWaste) */
 	case 6: CHECK(t_drawn[0] > t_d0 && t_drawn[1] == t_d1); t_d0 = t_drawn[0]; break;
@@ -156,7 +161,7 @@ int main(void)
 		{ 'k', 0, "gt" }, { 'k', 0, "gt" }, { 'f', 0, 0 }, { 't', 2, 0 },
 		{ 'r', 0, 0 }, { 'f', 1, 0 }, { 'r', 0, 0 }, { 'k', 0, "i" }, { 't', 3, 0 },
 		{ 'k', 0, "\x1bgtgti" }, { 'r', 0, 0 }, { 'r', 0, 0 }, { 't', 4, 0 },
-		{ 'f', 0, 0 }, { 'k', 0, "i" }, { 'f', 1, 0 }, { 't', 11, 0 }, { 'f', 0, 0 }, { 't', 5, 0 },
+		{ 'f', 0, 0 }, { 'k', 0, "i" }, { 'f', 1, 0 }, { 't', 11, 0 }, { 'f', 0, 0 }, { 't', 5, 0 }, { 'm', 1, 0 }, { 't', 18, 0 }, { 'm', 0, 0 }, { 't', 17, 0 },
 		{ 'h', 1, 0 }, { 'k', 0, "ix\x1b" }, { 't', 6, 0 },
 		{ 'v', 0, 0 }, { 't', 7, 0 },
 		{ 'v', 1, 0 }, { 't', 8, 0 },
@@ -188,7 +193,7 @@ int main(void)
 	   every key before by then (it reads between commands, one key a call) */
 	CHECK(homeros_main(2, argv) == 1);
 	CHECK(t_pos == t_nev && t_stopped && t_closed && !e.tabs->next && !(e.buf->path && strstr(e.buf->path, "l.txt")));
-	puts("test_frames_main: a window per tab page, raised on gt; a raise's own focus dropped, the user's click taken; "
+	puts("test_frames_main: a window per tab page, raised on gt; a raise's own focus dropped, the user's click taken; a mouse key from another frame's window dropped; "
 	     "a hidden frame neither drawn nor holding the others; nothing drawn when idle; a resize only its window's; the close button closes its tab page; "
 	     "a file handed over opens in a raised frame, also after a :q!, parsed with no key; none once the window system is lost");
 	return 0;

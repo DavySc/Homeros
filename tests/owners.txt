@@ -44,3 +44,13 @@ font-find | \b(FcFontSort|FcCharSetHasChar|MapCharacters|HasCharacter|CreateFont
 # a code point written as UTF-16 surrogates (uni_put16: DirectWrite's and
 # SQL Server's text); the Windows halves read UTF-16 through MultiByteToWideChar
 utf16-encode | 0xD800 *\+ | src/uni/*
+# FNV-1a: one hash (str_hash), the journal's sums, the grid's store, paint's rows (C/C++ thread, 2026-12-06)
+fnv-hash | 16777619 | src/str/*
+# a mouse key's cell packed into the key (key_mouse() and its parts)
+mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# removing a file (file_remove): unlink, and DeleteFileW for a UTF-8 name
+# on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
+# link to a directory removed as a directory); undo.c: its temp file is
+# made and renamed through the ANSI calls (fopen, MoveFileExA), so a
+# UTF-8 remove of it would miss a non-ASCII name
+remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c src/undo/undo.c

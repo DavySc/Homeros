@@ -1,0 +1,12 @@
+# reviewer's: BQN's keymap in the editor binary itself
+$ printf 'x\n' > a.bqn
+start a.bqn
+see x
+keys A<Space>\[<Space>\a\w\\<Esc>
+see x ← ⍉𝕨\
+keys o\<Tab>z<Esc>
+see \ z
+keys :w<CR>
+keys :q<CR>
+end
+$ printf 'x ← ⍉𝕨\\\n\\ z\n' | cmp - a.bqn

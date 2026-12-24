@@ -1,0 +1,11 @@
+\a|<Esc> 0 y $ A <C-r> "
+\a|<Esc> 0 y $ A <C-r> <C-r> "
+a|<Esc> 0 y l A \ <C-r> "
+\a|<Esc> 0 y $ $ p
+\a|<Esc> 0 y l $ p
+x|\ <Left> a
+x|\ <Left> <Right> a
+x|\ <Esc> a a
+x|\ \ \ a
+x|\ \ a
+ab|<Left> \ <Right> a

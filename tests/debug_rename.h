@@ -13,6 +13,7 @@
 #define target_close t_target_close
 #define engine_open t_engine_open
 #define engine_module t_engine_module
+#define engine_unwind t_engine_unwind
 #define engine_function t_engine_function
 #define engine_entry t_engine_entry
 #define engine_run t_engine_run
@@ -20,6 +21,7 @@
 #define session_start t_session_start
 #define ask_answer t_ask_answer
 #define ask_zero t_ask_zero
+#define ask_say t_ask_say
 #define eval t_eval
 #define eval_as t_eval_as
 #define eval_load t_eval_load

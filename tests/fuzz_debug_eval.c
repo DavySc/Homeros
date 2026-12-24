@@ -18,6 +18,7 @@ bool target_read(Target *t, uint64_t addr, void *bytes, uint32_t n)
 	return true;
 }
 const EngineModule *engine_module(const Engine *e, uint64_t addr) { return e->module_count && addr >= BASE ? e->modules : NULL; }
+bool engine_unwind(const Engine *e, TargetRegs *regs) { const EngineModule *m = engine_module(e, regs->rip); return unwind_step(target_read, e->target, m ? &m->image : NULL, regs); }   /* the made-up module is PE */
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {

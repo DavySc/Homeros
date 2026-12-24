@@ -1,0 +1,75 @@
+# The end-to-end flows' plants (tests/flow.c, format in tools/planted.sh): each breaks the glue between modules that only a flow crosses
+flows: main.c no longer asks Lean for the goals after a key~flows FLOWS=tests/flow_lean.txt~~src/main.c~				bridge_update(&e);¶				lsp_goals(&e);~				bridge_update(&e);
+flows: the keys no longer give F5 to the SQL buffer~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~git_key(e, k) || sql_key(e, k) ||~git_key(e, k) ||
+flows: the keys no longer reach the Git status buffer (s stages nothing)~flows FLOWS=tests/flow_project.txt~~src/keys/keys.c~tools_key(e, k) || git_key(e, k) ||~tools_key(e, k) ||
+flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
+flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		} else if (!ev->asked) {   /* a run's end~		} else if (!ev->asked && 0) {   /* a run's end
+flows: the engine reads no DWARF, so no breakpoint stops~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~f ? rdi_from_dwarf(f, size, &rdi_size) : NULL;~NULL;
+flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;
+flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~else if (cmp) sql_compare(E, a);~else if (cmp) (void)a;
+flows: SPC L turns the estimated plan on~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~sql_plan(e, m[1] == 'L'); break;~sql_plan(e, 0); break;
+flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flow_sql_compare.txt~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
+flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
+flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = vis ? e->ks.vline : c;~a = c;
+flows: Git's s, u and x keep the selection, so the mode's name hides their question~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (vis) keys_visual(e, 0, 0);¶~¶
+flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
+flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
+flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
+flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
+flows: the core no longer tells the abbreviations of a change (no \and to ∧)~flows FLOWS=tests/flow_lean.txt~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~	(void)ins;
+flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (key == 'K') return e->mode~if (key == 'K' && 0) return e->mode
+flows: gd not SQL's (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
+flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
+flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
+flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
+flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
+flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC\0O"[fmt_kind()]~"\0\0\0CC\0O"[fmt_kind()]
+flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ exec(e, zroot, "zig"); }~{ (void)e; }
+flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
+flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
+flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
+flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
+flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
+flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
+flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~e->buf->path + pl - 5, ".odin")~e->buf->path + pl - 5, ".odix")
+flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶int tools_cmake~NULL);¶}¶¶int tools_cmake
+flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : 0~0
+flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
+flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
+flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
+flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {
+flows: what is below a db2 server is read as SQL Server's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[j].db2 = X[i].db2, ~
+flows: a Db2 for i function by its name, so its overloads are one (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~k < 2 ? t : "SPECIFIC"~t
+flows: a Db2 for i schema taken for a database to connect to (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!X[i].ora && !X[i].db2 ? xup~!X[i].ora ? xup
+flows: a Db2 for i function's scripts are SQL Server's, no EXECUTE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(X[f].ora + 2 * X[f].db2)~X[f].ora
+flows: Enter on a Db2 for i table asks TOP (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[i].ora || X[i].db2 ? "SELECT * FROM %s FETCH~X[i].ora ? "SELECT * FROM %s FETCH
+flows: a Db2 for i name's plain part not in capitals (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~char u = in ? c : (char)toupper((unsigned char)c);~char u = c;
+flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!w->n ? str_addz(&s->text, "CURRENT SCHEMA")~!w->n ? 0
+flows: a . in a Db2 for i delimited name splits it (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~c == '.' && !in)~c == '.')
+flows: Db2 for i's definition is its first line (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(!v || s->spec.db2) &&~!v &&
+flows: Db2 for i's definition gets OR ALTER (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int alter = !kind(&s->spec) &&~int alter = !s->spec.ora &&
+flows: a db2 line with - opens a list of databases (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~a[1][0] != 'd' && ~
+flows: Db2 for i's catalog of every library read (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);~SYSCOLUMNS ORDER BY 1, 2, ORDINAL_POSITION");
+flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~str_add(&s, (char *)sseed, 8) || str_add(&s, (char *)l->cseed, 8)~str_add(&s, (char *)l->cseed, 8) || str_add(&s, (char *)sseed, 8)
+flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->job, 26, 0)~d->user, 26, 0)
+flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~			if (!depth) break;~			break;
+flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)
+flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
+flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
+flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
+flows: a Db2 for i table offers no CREATE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"012346", "016", "056", "056" }~"12346", "016", "056", "056" }
+flows: a Db2 for i routine is the first of its name, not its specific name's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ORDER BY CASE SPECIFIC_NAME WHEN \3 THEN 0 ELSE 1 END FETCH~FETCH
+flows: Db2 for i's folders count every schema's objects (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s')"~"%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA <> '%.*s')"
+flows: Db2 for i's DROP of a routine by its specific name without SPECIFIC (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~THEN 'SPECIFIC ' ELSE~THEN '' ELSE
+flows: a Db2 for i table and routine of one name, the routine first (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~THEN 1 ELSE 0 END FETCH FIRST~THEN 0 ELSE 1 END FETCH FIRST
+flows: a " in a Db2 for i name not doubled (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~REPLACE(" x ", '\"', '\"\"')~(" x ")
+flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
+flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
+flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
+flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);
+flows: a see after a $ misses the frames read while the command ran (flow_zig's 42)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~, want = next + 4;~;
+flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
+flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
+flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);

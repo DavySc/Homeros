@@ -15,6 +15,7 @@
 
 enum { GONE = 0xdead };
 struct Target { pthread_t owner; bool running; uint64_t trap, rip; uint32_t step, waits; };
+static bool hot;   /* the program in a loop through its trap: it comes to it at the first wait, which never times out */
 
 static void own(Target *t, bool running)
 {
@@ -42,7 +43,7 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *e)
 	usleep(ms * 20);
 	*e = (TargetEvent){.kind = TARGET_RUNNING, .thread = 1};
 	if (t->step) e->kind = TARGET_STEP, e->addr = t->rip += 1;
-	else if (t->trap && (t->waits += 1) == 3) e->kind = t->trap == GONE ? TARGET_EXIT : TARGET_TRAP, e->addr = t->rip = t->trap;
+	else if (t->trap && ((t->waits += 1) == 3 || hot)) e->kind = t->trap == GONE ? TARGET_EXIT : TARGET_TRAP, e->addr = t->rip = t->trap;
 	return !(t->running = e->kind == TARGET_RUNNING);
 }
 void target_halt(Target *t) { own(t, true), t->running = false; }
@@ -65,16 +66,33 @@ uint32_t ask_answer(const Engine *e, const void *ask, uint32_t n, void *out, uin
 /* A made-up condition: "two" says no twice, then yes; any other text says yes. */
 static uint32_t conditions;
 bool ask_zero(const Engine *e, uint32_t thread, const char *text) { return own(e->target, false), thread == 1 && !strcmp(text, "two") && (conditions += 1) % 3 != 0; }
+/* A made-up message: the text itself, cut to cap */
+uint32_t ask_say(const Engine *e, uint32_t thread, const char *text, void *out, uint32_t cap)
+{
+	uint32_t n = (uint32_t)strlen(text) < cap ? (uint32_t)strlen(text) : cap;
+	return own(e->target, false), (void)thread, memcpy(out, text, n), n;
+}
 
 static Session s;
 static int fd;
 static void wake(void *arg) { uint64_t one = 1; (void)arg; if (write(fd, &one, sizeof one) < 0) abort(); }
 
+/* A command with a text of 8 bytes, or one breakpoint of no breakpoint's (it always stops) */
 static void send(uint32_t kind, uint64_t breakpoint, const char *text)
 {
-	struct { SessionCommand c; char more[8]; } m = {{.kind = kind, .how = ENGINE_RUN, .thread = 1, .count = breakpoint != 0}, {0}};
-	memcpy(m.more, text ? (const void *)text : (const void *)&breakpoint, 8);
-	if (!queue_push(&s.commands, &m, sizeof m.c + (text || breakpoint ? 8 : 0), false)) abort();
+	struct { SessionCommand c; char more[9]; } m = {{.kind = kind, .how = ENGINE_RUN, .thread = 1, .count = breakpoint != 0}, {0}};
+	memcpy(m.more, text ? (const void *)text : (const void *)&breakpoint, 8), m.more[8] = (char)SESSION_NONE;
+	if (!queue_push(&s.commands, &m, sizeof m.c + (text ? 8 : breakpoint ? 9 : 0), false)) abort();
+}
+/* A run with two breakpoints: the first address (no condition) of breakpoint 0, the second of breakpoint 1, which has hits
+   so far, a rule, a condition and a message */
+static void send_two(uint64_t first, uint64_t second, SessionBreak b, const char *cond, const char *say)
+{
+	struct { SessionCommand c; uint64_t at[2]; char more[2 + 2 * sizeof(SessionBreak) + 64]; } m = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {first, second}, {0, 1}};
+	char *t = m.more + 2 + sizeof b + 2;   /* breakpoint 0: nothing */
+	memcpy(t, &b, sizeof b), t += sizeof b;
+	t += sprintf(t, "%s", cond) + 1, t += sprintf(t, "%s", say) + 1;
+	if (!queue_push(&s.commands, &m, (uint32_t)(t - (char *)&m), false)) abort();
 }
 /* An ask with this tag and text (up to 15 characters); with no text, one cut short of its head. */
 static void ask(uint32_t tag, const char *text)
@@ -140,10 +158,11 @@ int main(void)
 			if (ev.asked) { SessionEvent swap = ev; ev = other, other = swap; }
 			if (ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x401000 + what || !other.asked || other.tag != round) FAIL("no stop on the breakpoint after an ask during the run (event %d at %llx)", ev.stop.kind, (unsigned long long)ev.stop.addr);
 			asks += 1;
-			/* two breakpoints, the first with no condition: the thread passes the second twice, where its condition says no */
-			struct { SessionCommand c; uint64_t at[2]; char text[8]; } m = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x401000 + what}, "\0two"};
-			if (!queue_push(&s.commands, &m, sizeof m.c + 16 + 5, false)) abort();
-			if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x401000 + what || conditions != 3 * (trapped + 1)) FAIL("a breakpoint with a condition stopped after %u looks at it, of %u", conditions, 3 * (trapped + 1));
+			/* two breakpoints, the first with no condition: the thread passes the second where its condition says no (twice of
+			   three times), and where it says yes on an odd hit (it stops at a multiple of 2): the hits come back, counted on */
+			send_two(0x403000, 0x401000 + what, (SessionBreak){10 + 2 * round, SESSION_MULTIPLE, 2}, "two", "");
+			if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x401000 + what || conditions != 6 * (trapped + 1)) FAIL("a breakpoint with a condition stopped after %u looks at it, of %u", conditions, 6 * (trapped + 1));
+			if (ev.answer != 8 || memcmp(answered, (uint32_t[]){0, 12 + 2 * round}, 8)) FAIL("the hits came back as %u bytes", ev.answer);
 			trapped += 1;
 		} else if (what < 11) {   /* a halt races the breakpoint: one stop, whichever */
 			/* and an ask races both: answered as stale before the stop, or with an answer after it */
@@ -168,6 +187,52 @@ int main(void)
 		if (now() - at > 250) FAIL("a halt took %.0f ms", now() - at);
 		worst = now() - at > worst ? now() - at : worst, halted += 1;
 	}
+	/* hit count = 3: it stops at the third hit, and on from there at none (the first hit is 1, as Visual Studio counts) */
+	send_two(0x403000, 0x404000, (SessionBreak){0, SESSION_EQUAL, 3}, "", "");
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.answer != 8 || memcmp(answered, (uint32_t[]){0, 3}, 8)) FAIL("hit count = 3 stopped at hit %u", ev.answer == 8 ? ((uint32_t *)answered)[1] : 0);
+	send_two(0x403000, 0x404000, (SessionBreak){3, SESSION_EQUAL, 3}, "", "");
+	if (take(&ev, 100)) FAIL("hit count = 3 stopped again (event %d)", ev.stop.kind);
+	send(SESSION_HALT, 0, 0);
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_HALT || ev.answer != 8 || ((uint32_t *)answered)[1] <= 3) FAIL("the hits after hit count = 3 were not counted on");
+	/* an address of no breakpoint (Run To Cursor's) stops, whatever breakpoint 0 says */
+	struct { SessionCommand c; uint64_t at[2]; char more[2 + sizeof(SessionBreak) + 6]; } cursor = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x405000}, {0, (char)SESSION_NONE}};
+	memcpy(cursor.more + 2 + sizeof(SessionBreak), "two\0", 5);
+	uint32_t looked = conditions;
+	if (!queue_push(&s.commands, &cursor, sizeof cursor.c + sizeof cursor.at + 2 + sizeof(SessionBreak) + 5, false)) abort();
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x405000 || conditions != looked || ev.answer != 4) FAIL("Run To Cursor's address went with breakpoint 0's condition (%u looks)", conditions - looked);
+	/* the run's bounds (PR 244's review, S7, S8): one with 8 bytes an address is refused (the ask after it is answered,
+	   nothing runs), and a record cut short is none, though the run before left one in its place in the engine's copy:
+	   the breakpoint stops at its first hit, its condition not asked */
+	struct { SessionCommand c; uint64_t at[2]; } eight = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x405000}};
+	if (!queue_push(&s.commands, &eight, sizeof eight, false)) abort();
+	ask(80, "after");
+	if (!take(&ev, 5000) || !is_answer(&ev, 80, "after", false)) FAIL("a run with 8 bytes an address was taken");
+	struct { SessionCommand c; uint64_t at[2]; uint8_t of[2]; } cut = {{SESSION_RUN, ENGINE_RUN, 1, 2}, {0x403000, 0x405000}, {SESSION_NONE, 0}};
+	if (!queue_push(&s.commands, &cut, sizeof cut.c + sizeof cut.at + sizeof cut.of, false)) abort();
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.stop.addr != 0x405000 || conditions != looked) FAIL("a record cut short was read (%u looks)", conditions - looked);
+	/* a breakpoint that lets its thread pass in a loop that never waits long: an ask is answered (stale) and a halt is
+	   taken all the same (reviews of PR 243 and 244: run_on() looks at the commands only when a wait times out, and this
+	   target's waits never do; a quit is asked for in the same loop below) */
+	hot = true;
+	send_two(0x403000, 0x404000, (SessionBreak){0, SESSION_ALWAYS, 0}, "", "hot");
+	uint32_t hotly = 0;
+	while (hotly < 50 && take(&ev, 5000) && ev.said) hotly += 1;
+	ask(79, "hot");
+	while (take(&ev, 5000) && ev.said) hotly += 1;
+	if (!is_answer(&ev, 79, "hot", true)) FAIL("an ask in a loop through a breakpoint passed is not answered, after %u messages", hotly);
+	send(SESSION_HALT, 0, 0);
+	while (take(&ev, 5000) && ev.said) hotly += 1;
+	if (ev.said || ev.stop.kind != TARGET_HALT) FAIL("a halt was not taken in a loop through a breakpoint passed, after %u messages", hotly);
+	hot = false, asks += 1;
+	/* a breakpoint with a message does not stop: from its second hit on (hit count >= 2) it sends the message each time,
+	   until a halt; then its hits come back, the first one's too */
+	uint32_t said = 1;
+	send_two(0x403000, 0x404000, (SessionBreak){0, SESSION_AT_LEAST, 2}, "", "seen {n}");
+	while (said < 4 && take(&ev, 5000) && ev.said && ev.answer == 8 && !memcmp(answered, "seen {n}", 8)) said += 1;
+	if (said < 4) FAIL("%u messages, then event %d", said - 1, ev.stop.kind);
+	send(SESSION_HALT, 0, 0);
+	while (take(&ev, 5000) && ev.said) said += 1;
+	if (ev.said || ev.asked || ev.stop.kind != TARGET_HALT || ev.answer != 8 || memcmp(answered, (uint32_t[]){0, said}, 8)) FAIL("after %u messages, no halt with their count and the first hit's", said - 1);
 	/* the program ends: nothing runs until it is opened again */
 	send(SESSION_RUN, GONE, 0);
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_EXIT) FAIL("no event for the program's end");
@@ -175,11 +240,13 @@ int main(void)
 	if (!take(&ev, 5000) || !is_answer(&ev, 78, "ended", true)) FAIL("an ask after the program's end is not answered as stale");
 	send(SESSION_RUN, 0x401000, 0), send(SESSION_OPEN, 0, "program");
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_MODULE) FAIL("the ended program ran, or did not open again");
-	send(SESSION_RUN, 0, 0), send(SESSION_QUIT, 0, 0);
-	if (!take(&ev, 5000) || ev.stop.kind != TARGET_HALT || ev.gone || !take(&ev, 5000) || !ev.gone || take(&ev, 30)) FAIL("a quit did not stop the run and end the thread");
+	hot = true;   /* and a quit, in that loop too */
+	send_two(0x403000, 0x404000, (SessionBreak){0, SESSION_ALWAYS, 0}, "", "hot"), send(SESSION_QUIT, 0, 0);
+	while (take(&ev, 5000) && ev.said) hotly += 1;
+	if (ev.said || ev.stop.kind != TARGET_HALT || ev.gone || !take(&ev, 5000) || !ev.gone || take(&ev, 30)) FAIL("a quit did not stop the run and end the thread");
 	pthread_join(s.thread, 0);
 	if (!raced || raced == races) FAIL("halts that won their race with a breakpoint: %u of %u", raced, races);
 	if (!late || late == races) FAIL("asks that came after the stop they raced: %u of %u", late, races);
-	printf("test_session: %u stops on a breakpoint, %u halts (and %u of %u that raced a breakpoint), longest halt %.1f ms; %u asks answered (%u of %u that raced a stop after it)\n", trapped, halted, raced, races, worst, asks, late, races);
+	printf("test_session: %u stops on a breakpoint, %u halts (and %u of %u that raced a breakpoint), longest halt %.1f ms; %u asks answered (%u of %u that raced a stop after it); hit counts =, >= and multiple of, %u messages that did not stop, a halt in a loop through a breakpoint after %u\n", trapped, halted, raced, races, worst, asks, late, races, said - 1, hotly);
 	return 0;
 }

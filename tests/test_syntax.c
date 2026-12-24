@@ -3,7 +3,8 @@
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'
    writers), CMake (its modules), SystemVerilog (Verilator's tests), C++
-   (fmt's tests), C# (Pinta's effects) and Racket (its racket collection) files, then random
+   (fmt's tests), C# (Pinta's effects), Racket (its racket collection) and Odin (its core
+   library) files, then random
    edits applied incrementally with parses in between.  Neovim replays the same edits and parses, and its highlighter's captures, with
    its predicates, injections and #set! priority, must give the same face
    for every byte (per byte the highest priority wins, the later capture on
@@ -31,8 +32,8 @@
 #include "../src/syntax/lmatch.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-enum { NL = 11, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
-static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs", "rkt" };
+enum { NL = 12, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
+static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs", "rkt", "odin" };
 static int CASES = 40;   /* per language; CASES and SEED in the environment */
 
 static char dir[] = "/tmp/test_syntax_XXXXXX";
@@ -96,6 +97,7 @@ static const char *const snip[NL][16] = {
 	{ "\n", "//", "/*", "*/", "\"", "<", ">", "{", "}", "x", "\xc3\xa9", "template <typename T> ", "std::vector<int> v;", "R\"(", ")\"", "#define A 1\n" },
 	{ "\n", "//", "/*", "*/", "\"", "{", "}", "x", "\xc3\xa9", "$\"{x}\"", "@\"", "\"\"\"", "#region A\n", "#endregion\n", "record R(int X);", "x switch { _ => 1 }" },
 	{ "\n", ";", "#|", "|#", "\"", "(", ")", "[", "]", "x", "\xc3\xa9", "#lang racket\n", "(define (f x) ", "#;", "'(1 #:a 2)", "(\xce\xbb (x) #\\a)" },
+	{ "\n", "//", "/*", "*/", "\"", "`", "{", "}", "x", "\xc3\xa9", "package main\n", "f :: proc(x: int) -> int ", "#partial switch ", "defer ", "@(private)", "when ODIN_OS == .Linux " },
 };
 
 static int stops_left;
@@ -709,7 +711,7 @@ static void filetypes(void)
 		"a.glsl", "a.vert", "a.frag", "a.comp", "a.geom", "a.tesc", "a.tese", "a.sv", "a.svh", "a.cmake", "a.lean", "a.cs", "a.org", "a.SQL",
 		"a.cpp", "a.hpp", "a.cc", "a.hh", "a.cxx", "a.hxx",
 		"a.c++", "a.ipp", "a.tcc", "a.inl", "a.moc", "a.C", "a.H", "a.ccm", "a.cppm", "a.cxxm", "a.c++m", "a.mpp", "a.ixx", "a.tlh",
-		"a.rkt", "a.rktl", "a.rktd",
+		"a.rkt", "a.rktl", "a.rktd", "a.odin",
 	};
 	char cmd[2048] = "nvim --headless --clean -l /dev/stdin <<'E'\nfor _, n in ipairs({", want[64];
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "[[%s]],", names[i]);
@@ -730,6 +732,11 @@ static void filetypes(void)
 	unsigned char frkt[sizeof rkt];
 	colour("a.rkt", rkt, frkt);
 	CHECK(frkt[1] != 0);
+	/* and a .odin by Odin's */
+	static const char odin[] = "package main\n";
+	unsigned char fodin[sizeof odin];
+	colour("a.odin", odin, fodin);
+	CHECK(fodin[0] != 0);
 	FILE *p = popen(cmd, "r");
 	CHECK(p);
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
@@ -754,6 +761,8 @@ static void filetypes(void)
 		   rooted at the repository */
 		CHECK(strcmp(want, "cs") || (v && !strcmp(v->argv[0], "csharp-ls") && !strcmp(v->lang, "csharp")
 		                             && !strcmp(v->roots[0], ".git") && !v->roots[1] && !v->lean));
+		/* and ols Neovim's odin */
+		CHECK(strcmp(want, "odin") || (v && !strcmp(v->argv[0], "ols") && !strcmp(v->lang, "odin")));
 	}
 	/* every ending lsp.c's table had when it was keyed by endings, and its
 	   server now: the same, but .vh, which Neovim gives no file type (and a
@@ -822,6 +831,20 @@ static void v_files(const char *dir)
 	printf("test_syntax: %d .v files, %d of them Verilog, as Neovim's\n", nv + 1, n);
 }
 
+/* the corpus window from line start a: up to 80 lines, whole lines cut so
+   it fits the buffers here with its final '\n' (an 80-line window of
+   DESIGN.md passed MAXT and overflowed them: train 68h) */
+static size_t window(const char *src, size_t sn, size_t a)
+{
+	size_t z = a;
+	for (int l = 0; l < 80 && z < sn; z++) l += src[z] == '\n';
+	while (z - a > MAXT - 2) {
+		do z--;
+		while (z > a && src[z - 1] != '\n');
+	}
+	return z;
+}
+
 int main(void)
 {
 	if (getenv("SEED")) rng = 2 * strtoull(getenv("SEED"), NULL, 10) + 1;   /* distinct seeds stay distinct */
@@ -837,6 +860,9 @@ int main(void)
 	self_injection(dir);
 	folds_follow_edits(dir);
 	filetypes();
+	static char wide[3 * MAXT / 2];   /* lines of MAXT / 2: two are past the bound */
+	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % (MAXT / 2) == MAXT / 2 - 1 ? '\n' : 'x';
+	CHECK(window(wide, sizeof wide, 0) == MAXT / 2);
 	char path[2048], vrt[1024] = "";
 	FILE *p = popen("nvim --headless --clean -l /dev/stdin <<'E'\nio.write(vim.env.VIMRUNTIME)\nE", "r");
 	CHECK(p && fgets(vrt, sizeof vrt, p));
@@ -855,6 +881,10 @@ int main(void)
 	add_dir(8, "build/syntax/src/corpus/cpp", ".cc");
 	add_dir(9, "build/syntax/src/corpus/c_sharp", ".cs");
 	add_dir(10, "build/syntax/src/corpus/racket", ".rkt");   /* the first 64 by name */
+	add_dir(11, "build/syntax/src/corpus/odin/strings", ".odin");
+	add_dir(11, "build/syntax/src/corpus/odin/fmt", ".odin");
+	add_dir(11, "build/syntax/src/corpus/odin/mem", ".odin");
+	add_dir(11, "build/syntax/src/corpus/odin/math", ".odin");
 	for (int l = 0; l < NL; l++) CHECK(ncorpus[l]);
 	v_files(dir);
 
@@ -866,8 +896,15 @@ int main(void)
 	int len = snprintf(cmd, sizeof cmd, "nvim --headless --clean -l tests/test_syntax.lua %s/out %s", dir, dir);
 	size_t bytes = 0;
 	int n = CASES * NL;
+	unsigned long long seed = rng;
 	for (int c = 0; c < n; c++) {
 		int lang = c % NL;
+		/* each window from its own seed: the C corpus is the repo's own
+		   sources, and its texts change how much of the stream a window
+		   takes, so one shared stream gave every later window, Neovim's
+		   GLSL ones too, new text with each change to ref/ or tests/
+		   (PR 197's review: a GLSL window Neovim never finished) */
+		rng = (seed ^ (unsigned long long)(c + 1)) * 0x9E3779B97F4A7C15ULL | 1;
 		/* fixed and unedited, so the final check sees them: case 2, inline
 		   captures across block quote markers, which the highlighter colours
 		   only inside the inline tree's ranges, so the second "> " stays
@@ -906,8 +943,7 @@ int main(void)
 		const char *src = fx ? fx : corpus[lang][rnd((unsigned)ncorpus[lang])];
 		size_t sn = strlen(src), a = fx ? 0 : rnd((unsigned)sn), z;
 		while (a && src[a - 1] != '\n') a--;
-		z = a;
-		for (int l = 0; l < 80 && z < sn; z++) l += src[z] == '\n';
+		z = window(src, sn, a);
 		Text *t = text_new(src + a, z - a);
 		CHECK(t);
 		if (!text_len(t) || (text_read(t, text_len(t) - 1, buf, 1), buf[0] != '\n'))

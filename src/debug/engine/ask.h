@@ -14,8 +14,11 @@ enum { ASK_STACK,    /* the frames of `thread` from number `first` on, at most `
        ASK_MEMORY,   /* the program's bytes where an expression at frame `frame` of `thread` points (its text follows, with its 0): `most`
                         of them from byte `first` on. Answer: the address of the first (8 bytes), then the bytes up to the first that cannot be read. */
        ASK_THREADS,  /* the program's threads. Answer: their ids, 4 bytes each (as many as a message holds). */
-       ASK_PLACES }; /* where code is: the text follows, with its 0: `file:line` (the file by the end of its path) or a function's
+       ASK_PLACES,   /* where code is: the text follows, with its 0: `file:line` (the file by the end of its path) or a function's
                         name. Answer: its addresses, 8 bytes each (a line's code can be in several places). */
+       ASK_GOTO };   /* Set Next Statement: `thread` goes on from the first of the addresses that follow (8 bytes each) that is
+                        in the function it stands in, when it runs, and does not stop at a breakpoint there first (as at a stop
+                        reported there, DebugHit.tla). Answer: one byte when it stands there. */
 enum { ASK_TEXTS, ASK_LOCALS, ASK_REGISTERS };   /* a table's roots: what the ask brings, the variables in scope, the registers */
 typedef struct { uint32_t kind, thread, frame, roots, most, tag; uint64_t first; } Ask;   /* tag: comes back with the answer (SessionEvent) */
 
@@ -30,4 +33,7 @@ uint32_t ask_answer(const Engine *e, const void *ask, uint32_t n, void *out, uin
 /* Whether the expression is 0 at the thread's innermost frame: a breakpoint's condition that says no. One that has no value
    there is not 0 (the breakpoint stops, as gdb and Visual Studio do). */
 bool ask_zero(const Engine *e, uint32_t thread, const char *text);
+/* A breakpoint's message as Visual Studio's tracepoints write it: the text, each {expression} in it with its value at the
+   thread's innermost frame (view_value), written to out (no 0); its length, at most cap. */
+uint32_t ask_say(const Engine *e, uint32_t thread, const char *text, void *out, uint32_t cap);
 #endif

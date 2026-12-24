@@ -1,0 +1,11 @@
+==== T:select '&amp;&lt;' as x;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+Query 1: Total cost 0.01
+select '&amp;&lt;' as x;
+Cost  Est rows  Operator
+  0%         1  select
+100%         1    Result
+── Messages ────────
+Completion time: 29 ms

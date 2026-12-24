@@ -206,6 +206,7 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";38;2;137;220;235",                  /* diag float info */
 	";38;2;148;226;213",                  /* diag float hint */
 	";1",                                 /* bold text */
+	";1;48;2;49;50;68",                   /* LspSignatureActiveParameter: surface0, bold */
 	";38;2;243;139;168",                  /* DapBreakpoint: red (integrations/dap.lua) */
 	";38;2;235;160;172",                  /* DapStopped: maroon */
 	";38;2;49;50;68",                     /* indent */

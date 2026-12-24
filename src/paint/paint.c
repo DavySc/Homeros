@@ -8,6 +8,7 @@
 #include "paint.h"
 #include "font.h"
 #include "image.h"
+#include "str.h"
 
 enum { ROW = 4096 };                /* the most bytes and glyphs one row shapes (4 bytes a cell) */
 static int cw, ch, cb;              /* the font's cell and baseline, in pixels */
@@ -176,18 +177,18 @@ int paint_span(const Grid *g, int r, const Grid *b, int q, int *lo, int *hi)
 	return h - l;
 }
 
-/* A hash of row r's text (FNV-1a over what grid_cell_eq compares), without
+/* A hash of row r's text (FNV-1a's step over each field grid_cell_eq
+   compares, whole, not byte by byte: a multiply a field, and its values
+   are compared only with each other, never stored or sent), without
    the number column (ATTR_DIM), which relative numbers change on a scroll,
    and the background layer, which the cursor line keeps on its row */
 static unsigned long row_hash(const Grid *g, int r)
 {
-	unsigned long h = 2166136261u;
+	uint32_t h = STR_HASH0;
 	for (const Cell *x = &g->c[r * g->cols], *e = x + g->cols; x < e; x++) {
 		if (x->attr == ATTR_DIM) continue;
-		h = (h ^ x->len) * 16777619u;
-		h = (h ^ x->attr) * 16777619u;
-		h = (h ^ x->face) * 16777619u;
-		for (int i = 0; i < x->len && i < 4; i++) h = (h ^ x->ch[i]) * 16777619u;   /* a long cluster: its number, as grid_cell_eq */
+		h = STR_HASH_STEP(STR_HASH_STEP(STR_HASH_STEP(h, x->len), x->attr), x->face);
+		for (int i = 0; i < x->len && i < 4; i++) h = STR_HASH_STEP(h, x->ch[i]);   /* a long cluster: its number, as grid_cell_eq */
 	}
 	return h;
 }

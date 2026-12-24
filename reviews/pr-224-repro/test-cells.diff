@@ -1,0 +1,22 @@
+diff --git a/tests/test_wl.c b/tests/test_wl.c
+index 402fe8d0..0ae1e971 100644
+--- a/tests/test_wl.c
++++ b/tests/test_wl.c
+@@ -343,6 +343,17 @@ static void test_sway(void)
+ 	grid_free(&shown);
+ 	show();
+ 	cmd("grim -t ppm %s/5.ppm && cmp -s %s/4.ppm %s/5.ppm", dir);
++	/* and its cells: a cell blanked in the next frame is painted out */
++	grid_blank(&g, 0, 0, 8, 20);
++	show();
++	run(SWAYMSG "workspace 2");
++	pump(50);
++	run(SWAYMSG "workspace 1");
++	pump(50);
++	cmd("grim -t ppm %s/6.ppm # %s", dir);
++	grid_free(&shown);
++	show();
++	cmd("grim -t ppm %s/7.ppm && cmp -s %s/6.ppm %s/7.ppm && ! cmp -s %s/5.ppm %s/6.ppm", dir);
+ 
+ 	/* a row back as it was two frames ago is drawn already in the buffer
+ 	   drawn into, but the screen shows the other buffer's row: it still
