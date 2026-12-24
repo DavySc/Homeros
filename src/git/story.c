@@ -20,7 +20,7 @@ static const char *what(int kind)
 	return w[kind];
 }
 
-/* p->data, while view runs: a Rich, the right end of the line being made */
+static Rich right;   /* the right end of the line being made; empty but while view runs */
 
 static int is(Page *p, const Doc *d, int i, const char *s) { return !strcmp(page_str(p, d, i), s); }
 
@@ -28,7 +28,7 @@ static int is(Page *p, const Doc *d, int i, const char *s) { return !strcmp(page
 
 static void end_line(Page *p, View *v, int w)
 {
-	Rich *o = p->data;
+	Rich *o = &right;
 	if (o->bad) p->r.bad = 1;
 	else if (o->t.n) page_right(p, o->t.s, o->f.s, o->t.n, w);
 	page_line(p, v);
@@ -41,7 +41,7 @@ static void section(Page *p, View *v, int type, const char *value) { if (sec_ope
    its number.  id -1: an item of another repository, which opens nowhere */
 static void row(Page *p, View *v, int kind, long long id, const char *url, int mark, const char *title, int w)
 {
-	Rich *y = p->data;
+	Rich *y = &right;
 	char k[32];
 	snprintf(k, sizeof k, "%c%lld", kind, id);
 	section(p, v, T_ITEM, id < 0 ? "" : url ? url : k);
@@ -67,18 +67,15 @@ static void text(Page *p, View *v, const char *name, const char *s, int w)
 	group_end(p, v);
 }
 
-/* the page's own item: its title and state */
-static void head(Page *p, View *v, const Doc *d, int title, const char *state, int mark, int w)
+/* the page's own item: its title; its state stands ready at the right end */
+static void head(Page *p, View *v, const Doc *d, int title, int w)
 {
-	Rich *y = p->data;
 	char k[32];
 	snprintf(k, sizeof k, "w%lld", p->id);
 	section(p, v, T_ITEM, k);
 	putz(&p->r, FACE_FUNCTION, page_str(p, d, title));
 	snprintf(k, sizeof k, "  #%lld", p->id);
 	putz(&p->r, FACE_NONE, k);
-	put_mark(y, mark);
-	putz(y, FACE_NONE, state);
 	end_line(p, v, w);
 	sec_close(v);
 }
@@ -86,10 +83,10 @@ static void head(Page *p, View *v, const Doc *d, int title, const char *state, i
 /* the line below, made so far, with the item this one is part of at its right end (up -1: none) */
 static void part_of(Page *p, View *v, const Doc *d, int title, long long up, int w)
 {
-	Rich *y = p->data;
+	Rich *y = &right;
 	char k[32];
-	snprintf(k, sizeof k, "w%lld", up);
-	section(p, v, T_ITEM, up < 0 ? "" : k);
+	snprintf(k, sizeof k, "w%lld", up < 0 ? p->id : up);
+	section(p, v, T_ITEM, k);
 	putz(y, FACE_COMMENT, page_str(p, d, title));
 	snprintf(k, sizeof k, "  #%lld", up);
 	if (up >= 0) putz(y, FACE_NONE, k);
@@ -120,16 +117,16 @@ static void tasks(Page *p, View *v, const char *name, int done, int n)
 /* who has a task, at its line's right end */
 static void owner(Page *p, const Doc *d, int name, int you)
 {
-	Rich *o = p->data;
+	Rich *o = &right;
 	if (you) putz(o, FACE_COMMENT, "you");
 	else if (*page_str(p, d, name)) putz(o, FACE_COMMENT, page_str(p, d, name));
 	else putz(o, FACE_MARKUP_HEADING_3, "nobody yet");
 }
 
 /* a pull request's state at its line's right end: its builds together, its review */
-static void review(Page *p, int build, int mark, const char *s)
+static void review(int build, int mark, const char *s)
 {
-	Rich *o = p->data;
+	Rich *o = &right;
 	if (build) { put_mark(o, build); putz(o, FACE_COMMENT, "build   "); }
 	if (mark) put_mark(o, mark);
 	putz(o, FACE_COMMENT, s);
@@ -162,7 +159,7 @@ static void comment(Page *p, View *v, const Doc *d, int who, int when, int body,
 
 #define ISSUE "data.repository.issue"
 #define QUERY "query($o:String!,$r:String!,$n:Int!){viewer{login} repository(owner:$o,name:$r){id assignableUsers(first:100){nodes{login}} issue(number:$n){" \
-	"id number title body state createdAt author{login} assignees(first:10){nodes{login}} milestone{title} issueType{name} parent{number title url}" \
+	"id number title body state assignees(first:10){nodes{login}} milestone{title} issueType{name} parent{number title url}" \
 	" subIssues(first:100){totalCount nodes{number title url state assignees(first:10){nodes{login}}}} subIssuesSummary{completed}" \
 	" closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number title url state isDraft reviewDecision" \
 	" commits(last:1){nodes{commit{statusCheckRollup{state}}}}}}" \
@@ -198,10 +195,10 @@ static void gh_pr(Page *p, View *v, const Doc *d, int n, int w)
 	int open = is(p, d, doc_at(d, n, "state"), "OPEN"), merged = is(p, d, doc_at(d, n, "state"), "MERGED");
 	int build = gh_mark(page_str(p, d, doc_at(d, n, "commits.nodes.0.commit.statusCheckRollup.state")));
 	char r = *page_str(p, d, doc_at(d, n, "reviewDecision"));
-	if (!open) review(p, M_NONE, M_NONE, merged ? "merged" : "closed");
-	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(p, build, M_NONE, "draft");
-	else if (r) review(p, build, r == 'A' ? M_OK : r == 'C' ? M_BAD : M_WAIT, r == 'A' ? "approved" : r == 'C' ? "changes asked" : "to be reviewed");
-	else review(p, build, M_NONE, "");
+	if (!open) review(M_NONE, M_NONE, merged ? "merged" : "closed");
+	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(build, M_NONE, "draft");
+	else if (r) review(build, r == 'A' ? M_OK : r == 'C' ? M_BAD : M_WAIT, r == 'A' ? "approved" : r == 'C' ? "changes asked" : "to be reviewed");
+	else review(build, M_NONE, "");
 	row(p, v, 'p', id, NULL, merged ? M_OK : open ? M_RUN : M_NONE, page_str(p, d, doc_at(d, n, "title")), w);
 }
 
@@ -215,7 +212,9 @@ static void github(Page *p, View *v, const Doc *d, int w)
 	int i = doc_at(d, 0, ISSUE), a, n, k, mine = 0, asks = -1, m = gh_issue(p, d, i);
 	if (page_id(p, d, doc_at(d, i, "number")) < 0) return;   /* page_failed says why */
 	snprintf(p->me, sizeof p->me, "%s", page_str(p, d, doc_at(d, 0, "data.viewer.login")));
-	head(p, v, d, doc_at(d, i, "title"), m == M_OK ? "Closed" : "Open", m, w);
+	put_mark(&right, m);
+	putz(&right, FACE_NONE, m == M_OK ? "Closed" : "Open");
+	head(p, v, d, doc_at(d, i, "title"), w);
 	const char *type = page_str(p, d, doc_at(d, i, "issueType.name"));
 	putz(&p->r, FACE_COMMENT, *type ? type : "Issue");
 	a = doc_at(d, i, "assignees.nodes");
@@ -305,17 +304,17 @@ static void az_ask(Page *p, int round)
 		Str b = { 0 };
 		long long id;
 		long rev = json_int(d->s.s, d->t, doc_at(d, 0, "rev"));
+		/* oldest first, so the last ones are asked for by their place */
+		page_ask(p, Q_LOG, p->id, NULL, API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
 		for (int k = 0, l; (l = link_at(p, d, k, &id)) >= 0; k++) {
 			if ((l == L_CHILD || l == L_PARENT) && str_addf(&b, "%s%lld", b.n ? "," : "{\"errorPolicy\":\"omit\",\"ids\":[", id)) p->r.bad = 1;
 			if (l != L_PR) continue;
 			page_ask(p, Q_PR, id, NULL, ORG "_apis/git/pullrequests/%lld?api-version=7.1", s->org, id);
 			page_ask(p, Q_BUILD, id, NULL, API "build/builds?branchName=refs/pull/%lld/merge&maxBuildsPerDefinition=1&api-version=7.1", s->org, s->proj, id);
 		}
-		if (b.n && str_addz(&b, "],\"fields\":[\"System.Id\",\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.AssignedTo\"]}")) p->r.bad = 1;
+		if (b.n && str_addz(&b, "],\"fields\":[\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.AssignedTo\"]}")) p->r.bad = 1;
 		if (b.n) page_ask(p, Q_KIN, 0, b.s, API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
 		str_free(&b);
-		/* oldest first, so the last ones are asked for by their place */
-		page_ask(p, Q_LOG, p->id, NULL, API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
 	}
 }
 
@@ -353,9 +352,9 @@ static void az_pr(Page *p, View *v, long long id, int w)
 	int merged = is(p, d, doc_at(d, 0, "status"), "completed"), open = is(p, d, doc_at(d, 0, "status"), "active");
 	char s[48];
 	snprintf(s, sizeof s, "%d approved", yes);
-	if (!open) review(p, M_NONE, M_NONE, merged ? "merged" : "closed");
-	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft"))) review(p, build, M_NONE, "draft");
-	else review(p, build, no ? M_BAD : yes ? M_OK : M_WAIT, no ? "changes asked" : yes ? s : "to be reviewed");
+	if (!open) review(M_NONE, M_NONE, merged ? "merged" : "closed");
+	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft"))) review(build, M_NONE, "draft");
+	else review(build, no ? M_BAD : yes ? M_OK : M_WAIT, no ? "changes asked" : yes ? s : "to be reviewed");
 	/* one in another repository of the project opens in the browser */
 	Site o;
 	char u[900];
@@ -372,7 +371,7 @@ static int az_did(Page *p, View *v, const Doc *d, int n, int w)
 		{ "System.State", "moved it to " }, { "System.AssignedTo", "gave it to " }, { "System.IterationPath", "planned it in " },
 		{ "System.Title", "renamed it" }, { "System.Description", "changed the text" }, { "Microsoft.VSTS.TCM.ReproSteps", "changed the text" },
 		{ "Microsoft.VSTS.Common.AcceptanceCriteria", "changed the acceptance criteria" } };
-	Rich *y = p->data;
+	Rich *y = &right;
 	int f = doc_at(d, n, "fields"), made = json_int(d->s.s, d->t, doc_at(d, n, "rev")) == 1, some = made;
 	putz(&p->r, FACE_COMMENT, "  ");
 	putz(&p->r, FACE_COMMENT, page_str(p, d, doc_at(d, n, "revisedBy.displayName")));
@@ -404,13 +403,13 @@ static void azure(Page *p, View *v, const Doc *d, int w)
 {
 	const Doc *types = page_doc(p, Q_TYPES, 0), *kin = page_doc(p, Q_KIN, 0), *talk = page_doc(p, Q_TALK, p->id), *log = page_doc(p, Q_LOG, p->id);
 	const Doc *me = page_doc(p, Q_ME, 0);
-	char state[128];
 	long long id, up = -1;
 	int n, k, l, who = az_field(d, 0, "System.AssignedTo"), total = 0, done = 0, all = 1;
 	if (me) snprintf(p->me, sizeof p->me, "%s", page_str(p, me, doc_at(me, 0, "authenticatedUser.id")));
 	int mine = az_me(p, d, who);
-	snprintf(state, sizeof state, "%s", page_str(p, d, az_field(d, 0, "System.State")));
-	head(p, v, d, az_field(d, 0, "System.Title"), state, az_state(p, types, d, 0), w);
+	put_mark(&right, az_state(p, types, d, 0));
+	putz(&right, FACE_NONE, page_str(p, d, az_field(d, 0, "System.State")));
+	head(p, v, d, az_field(d, 0, "System.Title"), w);
 	putz(&p->r, FACE_COMMENT, page_str(p, d, az_field(d, 0, "System.WorkItemType")));
 	also(p, mine ? "you" : who < 0 ? "nobody yet" : page_str(p, d, doc_at(d, who, "displayName")));
 	/* Agile's name, and Scrum's */
@@ -482,34 +481,32 @@ static void ask(Page *p, int round)
 static void view(Page *p, View *v, int w)
 {
 	const Doc *d = page_doc(p, p->site.az ? Q_ITEM : Q_ISSUE, p->id);
-	Rich right = { 0 };
-	p->data = &right;
 	if (d) (p->site.az ? azure : github)(p, v, d, w);
-	p->data = NULL;
 	rich_free(&right);
 	page_failed(p, v, what);
 }
 
-/* what the item of section i is named by, "" none */
+/* what the item of section i is named by, "" one of another repository; NULL: i is in none */
 static const char *of(const View *v, int i)
 {
 	while (i >= 0 && v->sec[i].type != T_ITEM) i = v->sec[i].parent;
-	return i < 0 ? "" : sec_value(v, i);
+	return i < 0 ? NULL : sec_value(v, i);
 }
 
 static void url(Page *p, const View *v, int i, Str *o)
 {
 	const char *s = of(v, i);
 	const Site *t = &p->site;
-	long long id = *s == 'w' ? last_number(s) : p->id;
-	if (*s == 'h' ? str_addz(o, s) : *s == 'p' ? str_addf(o, "%s/%s/%lld", t->web, t->az ? "pullrequest" : "pull", last_number(s))
+	long long id = s ? last_number(s) : p->id;
+	if (s && !*s) return;
+	if (s && *s == 'h' ? str_addz(o, s) : s && *s == 'p' ? str_addf(o, "%s/%s/%lld", t->web, t->az ? "pullrequest" : "pull", id)
 	    : t->az ? str_addf(o, ORG "%s/_workitems/edit/%lld", t->org, t->proj, id) : str_addf(o, "%s/issues/%lld", t->web, id)) p->r.bad = 1;
 }
 
 /* the screen that opens what s names; -1: the browser does */
 static int opens(const Page *p, const char *s)
 {
-	int scr = *s == 'p' ? S_PR : *s == 'w' && last_number(s) != p->id ? S_STORY : -1;
+	int scr = !s ? -1 : *s == 'p' ? S_PR : *s == 'w' && last_number(s) != p->id ? S_STORY : -1;
 	return scr >= 0 && forge_screens[scr] ? scr : -1;
 }
 
@@ -517,23 +514,32 @@ static int opens(const Page *p, const char *s)
 
 #define HUB "https://api.github.com/"
 
-static char sent[64];              /* the draft that is being sent, "" none */
+/* A text and its request's body.  text: which of TEXT; was: how it stood when it was begun */
+typedef struct { int text; Str was, body; char draft[64]; } Sent;
 
-/* the text written below.  k: the key it began with; text: which of TEXT; was: how it stood */
-static struct { int k; long long id; long rev; int text; Str was, body; char draft[64]; } W;
+/* the text written below.  k: the key it began with */
+static struct { int k; long long id; long rev; Sent s; } W;
+/* p->data, a Sent: the text on its way to the site, its draft "" when a
+   choice is.  Of the page, as the next text and another page's begin before
+   the answer (Edit.tla) */
 
 static void done(Editor *e, Page *p, const Doc *d)
 {
-	const char *why = page_why(p, d);
-	if (why) core_msg(e, "%s%s: %s", d->code ? "Not changed" : "No answer, so look whether it was changed", *sent ? ", your text is kept" : "", why);
-	else if (*sent) page_draft_done(p, sent);
+	const char *why = page_why(p, d), *draft = ((Sent *)p->data)->draft;
+	if (why) core_msg(e, "%s%s: %s", d->code ? "Not changed" : "No answer, so look whether it was changed", *draft ? ", your text is kept" : "", why);
+	else if (*draft) page_draft_done(p, draft);
 	page_again(e, p);
 }
 
-static void change(Editor *e, Page *p, const char *draft, const char *method, const char *body, const char *url)
+/* sends s (NULL: a choice) with body to url, by GET when method is NULL */
+static void change(Editor *e, Page *p, Sent *s, void (*then)(Editor *, Page *, const Doc *), const char *method, const char *body, const char *url)
 {
-	if (!page_send(e, p, done, method, *body == '[' ? "application/json-patch+json" : NULL, body, "%s", url)) snprintf(sent, sizeof sent, "%s", draft);
-	else if (*draft) core_msg(e, "Not sent, as the page is being read: %c opens your text again", W.k);
+	if (!p->data && !(p->data = calloc(1, sizeof(Sent)))) { core_msg(e, "git: out of memory"); return; }
+	Sent *out = p->data, was = *out;
+	if (page_send(e, p, then, method, body && *body == '[' ? "application/json-patch+json" : NULL, body, "%s", url)) {
+		if (s) core_msg(e, "Not sent, as the page is busy: %c opens your text again", W.k);
+	} else if (!s) *out->draft = 0;
+	else { *out = *s; *s = was; }
 }
 
 /* the address of item id, or of what sub names under it */
@@ -547,11 +553,12 @@ static void place(const Page *p, long long id, const char *sub, char *u, size_t 
 /* the start of an Azure DevOps change: refused when the item is no longer at rev */
 static int at_rev(Str *b, long rev) { return str_addf(b, "[{\"op\":\"test\",\"path\":\"/rev\",\"value\":%ld}", rev); }
 
-/* value at path/name */
+/* value at path/name; a title is its first line */
 static int op(Str *b, const char *path, const char *name, const char *value)
 {
+	size_t n = strcmp(name, "System.Title") ? strlen(value) : strcspn(value, "\n");
 	return str_addf(b, "%s{\"op\":\"add\",\"path\":\"/%s/%s\",\"value\":\"", b->s[b->n - 1] == '[' ? "" : ",", path, name)
-		|| str_addq(b, value, strlen(value)) < 0 || str_addz(b, "\"}");
+		|| str_addq(b, value, n) < 0 || str_addz(b, "\"}");
 }
 
 /* item id's answer, and the value *n in it, among those read with the page; NULL none */
@@ -571,15 +578,15 @@ static const Doc *item_of(Page *p, long long id, int *n)
 /* The choices: what each says, and the change it is, whole when the list
    opens, so the item can only change as the page showed it: 'P' PATCH, '+'
    POST or '-' DELETE and the body.  Each ends in a NUL. */
-static struct { long long page; char url[1024]; Str label, body; int n; } C;
+static struct { char url[1024]; Str label, body; int n; } C;
 
 static void chosen(Editor *e, int i)
 {
 	Page *p = page_here(e, &story_screen);
 	const char *s = C.body.s;
-	if (!p || p->id != C.page) { core_msg(e, "Not changed: its page is closed"); return; }
+	if (!p) return;
 	while (i--) s += strlen(s) + 1;
-	change(e, p, "", *s == 'P' ? "PATCH" : *s == '+' ? "POST" : "DELETE", s + 1, C.url);
+	change(e, p, NULL, done, *s == 'P' ? "PATCH" : *s == '+' ? "POST" : "DELETE", s + 1, C.url);
 }
 
 static int choice(const char *label, const char *more)
@@ -629,7 +636,8 @@ static int people(Page *p, const Doc *d, int n)
 	if (p->site.az) {
 		has = az_field(d, n, "System.AssignedTo");
 		i = az_me(p, d, has);
-		if (me) r |= az_choice("you", i, rev, "System.AssignedTo", page_str(p, me, doc_at(me, 0, "authenticatedUser.properties.Account.$value")));
+		if (me) snprintf(who, sizeof who, "%s", page_str(p, me, doc_at(me, 0, "authenticatedUser.properties.Account.$value")));
+		if (me && *who) r |= az_choice("you", i, rev, "System.AssignedTo", who);   /* an empty name would be nobody */
 		r |= az_choice("nobody", has < 0, rev, "System.AssignedTo", "");
 	}
 	for (int k = 0; l && (i = json_at(l->t, a, k)) >= 0; k++) {
@@ -658,7 +666,6 @@ static void pick(Editor *e, Page *p, long long id, int k)
 	char title[64];
 	int n;
 	const Doc *d = item_of(p, id, &n);
-	C.page = p->id;
 	C.n = 0; C.label.n = C.body.n = 0;
 	place(p, id, k == 'a' && !p->site.az ? "/assignees" : "", C.url, sizeof C.url);
 	if (d && (k == 's' ? states : people)(p, d, n)) { core_msg(e, "git: out of memory"); return; }
@@ -688,15 +695,16 @@ static int raw(const Doc *d, int i, Str *o)
 /* GitHub has no version to name: the text is read again, and changed if it is still the one that was edited */
 static void unchanged(Editor *e, Page *p, const Doc *d)
 {
+	Sent *s = p->data;
 	Str now = { 0 };
 	char u[1024];
-	if (page_why(p, d)) { *sent = 0; done(e, p, d); }
-	else if (raw(d, doc_at(d, 0, W.text ? "body" : "title"), &now) || strcmp(now.s, W.was.s)) {
+	if (page_why(p, d)) done(e, p, d);
+	else if (raw(d, doc_at(d, 0, s->text ? "body" : "title"), &now) || strcmp(now.s, s->was.s)) {
 		core_msg(e, "Not changed: somebody else did meanwhile. Yours is kept, i opens it again");
 		page_again(e, p);
 	} else {
 		place(p, p->id, "", u, sizeof u);
-		change(e, p, W.draft, "PATCH", W.body.s, u);
+		page_send(e, p, done, "PATCH", NULL, s->body.s, "%s", u);
 	}
 	str_free(&now);
 }
@@ -712,39 +720,36 @@ static int pair(Str *b, const char *a, const char *s, size_t n)
 static int task(Page *p, const char *s, char *u, size_t z)
 {
 	const Site *t = &p->site;
-	Str *b = &W.body;
-	int n;
+	Str *b = &W.s.body;
+	int n, r = -1;
 	const Doc *d = item_of(p, p->id, &n);
-	Str line = { 0 };
-	const char *rest = s + strcspn(s, "\n");
-	rest += strspn(rest, "\n");
-	int r = !d || str_add(&line, s, strcspn(s, "\n"));
-	if (!r && t->az) {
+	size_t line = strcspn(s, "\n");
+	const char *rest = s + line + strspn(s + line, "\n");
+	if (d && t->az) {
 		snprintf(u, z, API "wit/workitems/$Task?api-version=7.1", t->org, t->proj);
-		r = str_addz(b, "[") || op(b, "fields", "System.Title", line.s)
+		r = str_addz(b, "[") || op(b, "fields", "System.Title", s)
 			|| op(b, "fields", "System.AreaPath", page_str(p, d, az_field(d, n, "System.AreaPath")))
 			|| op(b, "fields", "System.IterationPath", page_str(p, d, az_field(d, n, "System.IterationPath")))
 			|| (*rest && (op(b, "fields", TEXT[1].field, rest) || op(b, "multilineFieldsFormat", TEXT[1].field, "Markdown")))
 			|| str_addf(b, ",{\"op\":\"add\",\"path\":\"/relations/-\",\"value\":{\"rel\":\"System.LinkTypes.Hierarchy-Reverse\",\"url\":\"" ORG
 			            "_apis/wit/workItems/%lld\"}}]", t->org, p->id);
-	} else if (!r) {
+	} else if (d) {
 		snprintf(u, z, "%s", HUB "graphql");
 		char repo[128], up[128];
 		snprintf(repo, sizeof repo, "%s", page_str(p, d, doc_at(d, 0, "data.repository.id")));
 		snprintf(up, sizeof up, "%s", page_str(p, d, doc_at(d, n, "id")));
 		r = str_addz(b, "{\"query\":\"mutation($i:CreateIssueInput!){createIssue(input:$i){issue{number}}}\",\"variables\":{\"i\":{")
-			|| pair(b, "repositoryId", repo, strlen(repo)) || pair(b, "parentIssueId", up, strlen(up)) || pair(b, "title", line.s, line.n)
+			|| pair(b, "repositoryId", repo, strlen(repo)) || pair(b, "parentIssueId", up, strlen(up)) || pair(b, "title", s, line)
 			|| pair(b, "body", rest, strlen(rest)) || str_addz(b, "}}}");
 	}
-	str_free(&line);
 	return r;
 }
 
 static void written(Editor *e, Page *p, const char *s)
 {
 	char u[1024];
-	Str *b = &W.body;
-	int az = p->site.az, r;
+	Str *b = &W.s.body;
+	int az = p->site.az, text = W.s.text, r, again = W.k == 'i' && !az;
 	size_t n = strlen(s);
 	b->n = 0;
 	if (W.k == 'c') {
@@ -752,15 +757,14 @@ static void written(Editor *e, Page *p, const char *s)
 		r = pair(b, az ? "text" : "body", s, n) || str_addz(b, "}");
 	} else if (W.k == 't') r = task(p, s, u, sizeof u);
 	else {
-		if (!W.text) n = strcspn(s, "\n");
+		if (!text) n = strcspn(s, "\n");
 		place(p, p->id, "", u, sizeof u);
-		if (!az) r = pair(b, W.text ? "body" : "title", s, n) || str_addz(b, "}");
-		else r = at_rev(b, W.rev) || op(b, "fields", TEXT[W.text].field, s) || (W.text && op(b, "multilineFieldsFormat", TEXT[W.text].field, "Markdown"))
+		if (!az) r = pair(b, text ? "body" : "title", s, n) || str_addz(b, "}");
+		else r = at_rev(b, W.rev) || op(b, "fields", TEXT[text].field, s) || (text && op(b, "multilineFieldsFormat", TEXT[text].field, "Markdown"))
 			|| str_addz(b, "]");
 	}
 	if (r) core_msg(e, "Not sent, the text is kept: git: out of memory");
-	else if (W.k == 'i' && !az) page_send(e, p, unchanged, NULL, NULL, NULL, "%s", u);
-	else change(e, p, W.draft, W.k == 'i' ? "PATCH" : "POST", b->s, u);
+	else change(e, p, &W.s, again ? unchanged : done, again ? NULL : W.k == 'i' ? "PATCH" : "POST", again ? NULL : b->s, u);
 }
 
 static void compose(Editor *e, Page *p, int k, long long id, int text)
@@ -769,17 +773,18 @@ static void compose(Editor *e, Page *p, int k, long long id, int text)
 	int n;
 	const Doc *d = item_of(p, id, &n);
 	if (!d) { core_msg(e, "The item was not read"); return; }
-	if (k == 'i' && raw(d, p->site.az ? az_field(d, 0, TEXT[text].field) : doc_at(d, n, text ? "body" : "title"), &W.was)) return;
-	if (k == 'i' && p->site.az && text && *W.was.s && !az_md(p, d, text)) {
+	if (p->send.pid >= 0) { core_msg(e, "Still sending"); return; }   /* perhaps this text */
+	if (k == 'i' && raw(d, p->site.az ? az_field(d, 0, TEXT[text].field) : doc_at(d, n, text ? "body" : "title"), &W.s.was)) return;
+	if (k == 'i' && p->site.az && text && *W.s.was.s && !az_md(p, d, text)) {
 		core_msg(e, "This text is HTML, which an edit here could damage: SPC g B opens it in the browser");
 		return;
 	}
 	char draft[64];
 	snprintf(draft, sizeof draft, "%s-%lld", k == 'c' ? "comment" : k == 't' ? "task" : name[text], id);
-	if (page_write(e, p, draft, k == 'i' ? W.was.s : "", written)) return;
-	W.k = k; W.id = id; W.text = text;
+	if (page_write(e, p, draft, k == 'i' ? W.s.was.s : "", written)) return;
+	W.k = k; W.id = id; W.s.text = text;
 	W.rev = json_int(d->s.s, d->t, doc_at(d, n, "rev"));
-	snprintf(W.draft, sizeof W.draft, "%s", draft);
+	snprintf(W.s.draft, sizeof W.s.draft, "%s", draft);
 }
 
 /* the item that a change on section i is for: the page's own, or the task
@@ -794,11 +799,11 @@ static long long target(const Page *p, const View *v, int i)
 
 /* the text section i is of, an index of TEXT; the page's second line stands
    for the description, which has no line of its own while it is empty; -1 none */
-static int text_at(const Page *p, const View *v, int i)
+static int text_at(const View *v, int i)
 {
 	while (i > 0 && v->sec[i].parent > 0) i = v->sec[i].parent;
 	const char *s = i > 0 ? sec_value(v, i) : "";
-	if (i > 0 && v->sec[i].type == T_ITEM) return *s != 'w' || last_number(s) != p->id;
+	if (i > 0 && v->sec[i].type == T_ITEM) return i > 1;
 	for (int k = 1; k < NTEXT; k++) if (!strcmp(s, TEXT[k].name)) return k;
 	return -1;
 }
@@ -806,7 +811,7 @@ static int text_at(const Page *p, const View *v, int i)
 static int key(Editor *e, Page *p, View *v, int i, int k)
 {
 	const char *s = of(v, i);
-	int scr = k == KEY_ENTER ? opens(p, s) : -1, text = text_at(p, v, i);
+	int scr = k == KEY_ENTER ? opens(p, s) : -1, text = text_at(v, i);
 	long long id = target(p, v, i);
 	if (scr >= 0) return !page_open(e, p->repo, scr, last_number(s), 0);
 	if ((k == 's' || k == 'a') && id >= 0) pick(e, p, id, k);
@@ -817,11 +822,20 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 	return 1;
 }
 
+static void unsent(Page *p)
+{
+	Sent *s = p->data;
+	if (s) str_free(&s->was), str_free(&s->body);
+	free(s);
+}
+
 static const char *hint(Page *p, const View *v, int i)
 {
-	int open = opens(p, of(v, i)) >= 0;
+	const char *s = of(v, i);
+	int open = opens(p, s) >= 0;
+	if (s && !*s) return "Of another repository, which opens nowhere";
 	if (target(p, v, i) < 0) return open ? "Enter open   SPC g B browser" : "Enter open in the browser";
 	return open ? "Enter open   s state   a assign   c comment" : "s state   a assign   c comment   t task   i edit   q close";
 }
 
-const Screen story_screen = { "story", ask, view, NULL, url, key, hint, NULL };
+const Screen story_screen = { "story", ask, view, NULL, url, key, hint, unsent };

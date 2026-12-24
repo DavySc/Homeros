@@ -516,7 +516,8 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
 	draft(p, name, T.path);
 	FileId id;
-	Text *t = !file_id(T.path, &id) && !id.exists && *start ? text_new(start, strlen(start)) : NULL;
+	int old = file_id(T.path, &id) || id.exists;
+	Text *t = !old && *start ? text_new(start, strlen(start)) : NULL;
 	char kept[PATH_MAX];
 	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
 	text_free(t);
@@ -524,7 +525,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (core_below(e, &T.nr, 1)) return -1;
 	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
 	T.nr = e->buf->nr;
-	core_msg(e, "Type Z Z to send, Z Q to drop");
+	core_msg(e, old ? "Your text of before, not the site's: Z Z sends it, Z Q drops it" : "Type Z Z to send, Z Q to drop");
 	return 0;
 }
 

@@ -72,7 +72,7 @@ def now(i):
 def az_change(path, ops):
     """What Azure DevOps answers to a change of a work item or a comment"""
     if "/comments?format=0&" in path:
-        talk.append(ops["text"])
+        talk.append((int(path.split("workitems/")[1].split("/")[0]), ops["text"]))
         return 200, {"text": ops["text"]}
     number, fields = 1820 + len(tasks) if "/$Task?" in path else int(path.split("workitems/")[1].split("?")[0]), {}
     for o in ops:
@@ -104,7 +104,7 @@ def hub_change(method, path, asked):
     number = int(path.split("/issues/")[1].split("/")[0])
     was = changed.setdefault(number, {})
     if path.endswith("/comments"):
-        hub_talk.append(asked["body"])
+        hub_talk.append((number, asked["body"]))
     elif path.endswith("/assignees"):
         has = was.setdefault("who", ["sam"] if number == 399 else [])
         was["who"] = has + asked["assignees"] if method == "POST" else [w for w in has if w not in asked["assignees"]]
@@ -115,10 +115,10 @@ def hub_change(method, path, asked):
 def github_issue():
     """Issue 399 (story.c)"""
     said = [{"author": {"__typename": t, "login": w}, "body": b, "createdAt": ago(a)} for t, w, b, a in (
-        ("User", "anna", "Can you start this week?", 3 * DAY), ("User", "sam", "Yes, with the *largest* bank.", DAY + 90), ("Bot", "stale", "No news", 60), *(("User", "sam", t, 1) for t in hub_talk))]
-    pulls = [{"number": n, "title": t, "url": f"https://github.com/acme/{r}/pull/{n}", "state": s, "isDraft": False, "reviewDecision": d,
+        ("User", "anna", "Can you start this week?", 3 * DAY), ("User", "sam", "Yes, with the *largest* bank.", DAY + 90), ("Bot", "stale", "No news", 60), *(("User", "sam", t, 1) for n, t in hub_talk if n == 399))]
+    pulls = [{"number": n, "title": t, "url": f"https://github.com/acme/{r}/pull/{n}", "state": s, "isDraft": n == 406, "reviewDecision": d,
               "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": c}}}]}} for n, t, r, s, d, c in (
-        (405, "Faster month close", "ledger", "OPEN", "CHANGES_REQUESTED", "PENDING"), (12, "Read the bank's file", "tools", "MERGED", None, "SUCCESS"))]
+        (405, "Faster month close", "ledger", "OPEN", "CHANGES_REQUESTED", "PENDING"), (406, "Try the bank's test server", "ledger", "OPEN", "REVIEW_REQUIRED", "SUCCESS"), (12, "Read the bank's file", "tools", "MERGED", None, "SUCCESS"))]
     return {"data": {"viewer": {"login": "sam"}, "repository": {"id": "R_1", "assignableUsers": {"nodes": [{"login": w} for w in ("anna", "piet", "sam")]},
         "issue": issue(399, "Import from the bank", "OPEN", "sam", id="I_399",
         body="Every morning, before anyone starts.", createdAt=ago(9 * DAY), author={"login": "anna"}, milestone={"title": "January"},
@@ -185,9 +185,11 @@ def azure_story(asked):
     pull = "vstfs:///Git/PullRequestId/p%2Fabc%2F"
     story.update(multilineFieldsFormat={"System.Description": "html", "Microsoft.VSTS.Common.AcceptanceCriteria": "markdown"}, relations=[
         link(child, api + "1811"), link(child, api + "1801"), link(child, api + "1813"), link(parent, api + "1702"), *(link(child, f"{api}{t}") for t in tasks),
-        link("ArtifactLink", pull + "412"), link("ArtifactLink", pull + "77"), link("ArtifactLink", "vstfs:///Git/Commit/p%2Fabc%2F123")])
+        link("ArtifactLink", pull + "412"), link("ArtifactLink", pull + "413"), link("ArtifactLink", pull + "77"), link("ArtifactLink", pull + "78"), link("ArtifactLink", "vstfs:///Git/Commit/p%2Fabc%2F123")])
     task = item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME, System_IterationPath="web")
     task.update(relations=[link(parent, api + "1799")])
+    feature = item(1702, "Feature", "Active", "Customer reporting", System_IterationPath="web")
+    feature.update(relations=[link(child, api + "1799")])
     kin = [item(1811, "Task", "Closed", "Add the export view", System_AssignedTo=ANNA), item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME),
            item(1813, "Task", "New", "Test with 10,000 rows"), item(1702, "Feature", "Active", "Customer reporting"), item(1799, "User Story", "Active", "Export per customer"),
            *(item(t, "Task", "New", "") for t in tasks)]
@@ -196,24 +198,29 @@ def azure_story(asked):
     def update(rev, who, at, **fields):
         return {"id": rev, "rev": rev, "revisedBy": who, "revisedDate": "9999-01-01T00:00:00Z",
                 "fields": dict({"System.ChangedDate": {"newValue": ago(at)}}, **{"System." + k: {"newValue": v} for k, v in fields.items()})}
+    def comments(number, *old):
+        both = [(ME, 1, "markdown", t) for n, t in reversed(talk) if n == number] + list(old)
+        return {"totalCount": len(both), "comments": [{"createdBy": w, "createdDate": ago(a), "format": f, "text": t} for w, a, f, t in both]}
     return [
-        ("workitems/1799?", now(story)), ("workitems/1801?", now(task)),
+        ("workitems/1799?", now(story)), ("workitems/1801?", now(task)), ("workitems/1702?", now(feature)),
         ("projects/web?", {"id": "p", "name": "web", "defaultTeam": {"id": "t1", "name": "web Team"}}),
         ("projects/web/teams/t1/members?", {"value": [{"identity": w} for w in (ANNA, ME, PIET, {"id": "44", "displayName": "[web]\\Readers", "uniqueName": "x", "isContainer": True})]}),
-        ("workItems/1799/comments", {"totalCount": 3 + len(talk), "comments": [
-            *({"createdBy": ME, "createdDate": ago(1), "format": "markdown", "text": t} for t in reversed(talk)),
-            {"createdBy": ANNA, "createdDate": ago(DAY + 90), "format": "html", "text": "<p>Can we leave out closed customers?</p>"},
-            {"createdBy": ME, "createdDate": ago(3 * DAY), "format": "markdown", "text": "It is **a CSV file**."},
-            {"createdBy": ANNA, "createdDate": ago(4 * DAY), "format": "html", "text": "<div>Which format?</div>"}]}),
-        ("workItems/1801/comments", {"totalCount": 0, "comments": []}),
-        ("workItems/1799/updates?$skip=", {"value": [
+        ("workItems/1799/comments", comments(1799, (ANNA, DAY + 90, "html", "<p>Can we leave out closed customers?</p>"),
+            (ME, 3 * DAY, "markdown", "It is **a CSV file**."), (ANNA, 4 * DAY, "html", "<div>Which format?</div>"))),
+        ("workItems/1801/comments", comments(1801, (ME, DAY + 90, "markdown", "The view is there."))),
+        ("workItems/1702/comments", comments(1702, (ANNA, DAY + 90, "markdown", "Who takes this?"))),
+        (f"workItems/1799/updates?$skip={revs[1799] - 50}&", {"value": [
+            update(51, PIET, 9 * DAY, State="New"), *(update(i, PIET, 8 * DAY, Title="Export") for i in range(52, 58)),
             update(58, PIET, 3 * DAY, IterationPath="web\\2026\\Sprint 26"), update(59, ANNA, 2 * DAY, State="Active", AssignedTo=ME), update(60, ANNA, DAY, CommentCount=2)]}),
+        ("workItems/1702/updates?$skip=0&", {"value": []}),
         ("workItems/1801/updates?$skip=0&", {"value": [update(1, ANNA, 5 * DAY, State="New")]}),
         ("workitemsbatch", {"value": [now(i) for i in kin if asked and i["id"] in json.loads(asked)["ids"]]}),
         ("_apis/git/pullrequests/412?", pr(412, "Batch the ledger import", "active", "ledger", (ME, 0), (PIET, 10))),
+        ("_apis/git/pullrequests/413?", pr(413, "Export in one query", "active", "ledger", (PIET, 10), (ANNA, -10))),
         ("_apis/git/pullrequests/77?", pr(77, "Customer numbers", "completed", "shared")),
+        ("_apis/git/pullrequests/78?", pr(78, "Export by hand", "abandoned", "ledger")),
         ("builds?branchName=refs/pull/412/merge", {"value": [build(95, "refs/pull/412/merge", "succeeded")]}),
-        ("builds?branchName=refs/pull/77/merge", {"value": []}),
+        *((f"builds?branchName=refs/pull/{n}/merge", {"value": []}) for n in (77, 78, 413)),
     ]
 
 class Site(http.server.BaseHTTPRequestHandler):
@@ -227,9 +234,15 @@ class Site(http.server.BaseHTTPRequestHandler):
         hub = self.headers["Host"] == "api.github.com"
         known = self.headers.get("Authorization") == ("Bearer made-up" if hub else "Basic c2FtOm1hZGUtdXA=")
         someone(hub)
+        if self.command == "POST" and os.path.exists(home + "forgehost.slow"):
+            os.remove(home + "forgehost.slow")
+            time.sleep(2)
         code, body = 404, {"message": "Not here"}
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
+        elif hub and self.command == "GET" and os.path.exists(home + "forgehost.fail"):
+            os.remove(home + "forgehost.fail")
+            code, body = 500, {"message": "Server is busy"}
         elif hub and (self.path != "/graphql" or b"mutation" in asked):
             code, body = 200, hub_change(self.command, self.path, json.loads(asked or "{}"))
         elif not hub and (self.command == "PATCH" or "/$Task?" in self.path or "/comments?format" in self.path):

@@ -73,11 +73,23 @@ keys ggjs
 see State of #1799
 keys <Esc><Esc>
 # a comment answers the question
-keys c
+keys /Comments<CR>c
 see Type Z Z to send
 keys iYes, "closed" ones too<Esc>ZZ
 see Comments  4
+keys gg
 not asks you
+# a comment on a task, while the site takes its time: no text begins meanwhile
+$ touch ~/forgehost.slow
+keys gg/Write the<CR>ciIn "review" now<Esc>ZZ
+keys c
+see Still sending
+see Up to date
+keys <CR>
+see Task, you
+see In "review" now
+keys gg/Export per<CR><CR>
+see Tasks  2 of 3 done
 # a task: its first line its title, the rest its text
 keys tiMail the "file"<CR><CR>To the *bookkeeper*<Esc>ZZ
 see Tasks  2 of 4 done
@@ -92,21 +104,41 @@ keys GA, each<Esc>ZZ
 not homeros-
 see `<b>` and all, each
 $ grep -q "$(printf '\t')and all, each" ~/forgehost.said
-# somebody else changes the title first: theirs is shown, yours kept
+# somebody else changes the title while you write, and the page is read again:
+# theirs is shown, yours kept
 keys ggi
 see Type Z Z
 $ touch ~/forgehost.other
-keys A and month<Esc>ZZ
+keys A and month<Esc><C-w>kgr
+see Export per region  #1799
+keys <C-w>jZZ
 see Not changed, your text is kept: VS403208
 see Export per region  #1799
 see Not changed, your text is kept: VS403208
+keys jk
+see Up to date
 keys i
+see Your text of before, not the site's
 see Export per customer and month
 keys ZZ
 not homeros-
 see Export per customer and month  #1799
 $ ! ls .git/homeros-*
+# a comment is under way when a task of another repository's page is changed
+$ cp -r ../p ../p2 && touch ~/forgehost.slow
+keys gg/Test with<CR>ciOnce<Esc>ZZ
+keys :e ../p2/f.txt<CR><Space>gi
+see ◐ Export per customer
+keys /Export per<CR><CR>
+see Tasks  2 of 4 done
+keys /Test with<CR>s
+see State of #1813
+keys Closed<CR>
+see Tasks  3 of 4 done
+$ sleep 1; ! ls ../p/.git/homeros-*
 keys q
+see You are working on
+keys q:e ../p/f.txt<CR><Space>gi
 see You are working on
 # an issue of GitHub
 $ git remote set-url origin https://github.com/acme/ledger.git
@@ -151,7 +183,14 @@ see Read the rates
 see nobody yet  #402
 keys gg/Every morning<CR>i
 see Type Z Z
+$ touch ~/forgehost.fail
 keys A Really.<Esc>ZZ
+see Not changed, your text is kept: Server is busy
+keys gg/Every morning<CR>
+see Up to date
+keys i
+see Your text of before
+keys ZZ
 not homeros-
 see before anyone starts. Really.
 keys ggi
@@ -162,7 +201,7 @@ see somebody else did meanwhile
 see Import from two banks  #399
 $ ls .git/homeros-title-399.md && rm .git/homeros-*
 # nothing from the site is left on disk
-$ ! grep -rIl 'bookkeeper' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
+$ ! grep -rail -e bookkeeper -e 'one file per customer' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
 $ touch ~/forgehost.stop
 keys q
 see Needs you  2
