@@ -2031,7 +2031,8 @@ void lsp_goals(Editor *e)
 	park(e);
 	G.e = e;
 	LspDoc *d = e->buf->lsp;
-	if (!d || !d->s->def->lean || (!G.nv && !(G.v = calloc(G.nv = 1, sizeof *G.v)))) return;
+	if (!G.nv && (G.v = calloc(1, sizeof *G.v))) G.nv = 1;
+	if (!d || !d->s->def->lean || !G.nv) return;
 	int fresh = !G.off && !gbuf();
 	if (fresh) {
 		int v = 2 * e->cols > 5 * e->rows;      /* lean.nvim: wider than 2.5 times as tall */
