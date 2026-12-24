@@ -170,13 +170,13 @@ The raw client is longer, and the backend still needs font fallback, HarfBuzz sh
 
 ## Sessions
 
-What is open comes back after a crash, a power loss or a restart (Davy asked for it 2026-12-24). Designed and specified, not built. The choices still open are Davy's: what a start does after a normal quit, and whether quitting may keep unsaved text (as built, E37 and E162).
+What is open comes back after a crash, a power loss or a restart (Davy asked for it 2026-12-24). Designed and specified, not built. Davy chose on 2026-12-24: after a normal quit the start screen comes as now, with `s` for the last session; quitting with unsaved text keeps refusing (E37, E162).
 
 The rule: **unsaved text is kept by its own journal; the layout is a hint.** A wrong, old or missing layout costs places and splits, never text.
 
 | Part | Design | Copied from | Backed by |
 | --- | --- | --- | --- |
-| Text without a name | a journal like any other from its first undoable edit, under the first number that is unlocked and holds no text; buffers without undo (results, git, explorer) get none | VS Code's hot exit | Session (reuse fails NoLoss); today such text is lost (**measured**, main fb8bb699, 1 run) |
+| Text without a name | a journal like any other from its first undoable edit, under the first number that is unlocked and holds no text (replay finds no whole base: a torn one leaves bytes), its path in the base a key no file can have; buffers without undo (results, git, explorer) get none | VS Code's hot exit | Session (reuse fails NoLoss); today such text is lost (**measured**, main fb8bb699, 1 run) |
 | The layout | working directory, buffers (names, numbers of nameless ones, a connection's name), frames, splits, cursors; one text in a slot, itself in a journal: 1 s after a command it is built, compared, and only its changed middle appended; no fsync of its own | Neovim's :mksession for what it holds; Firefox for writing while it runs | proof: Layout.lean, reads back as written, two sessions never written alike; cost **measured** 2.3 to 3.6 µs a change (prototype, 5 runs) |
 | Never quit | a layout is marked while its editor runs; a clean quit takes the mark off | Firefox's sessionstore | Session |
 | Start without a file | claims the unlocked marked layouts, takes the marks off, then opens them and every journal nobody holds; with none marked, the start screen offers the same on `s`. The first change writes the new layout, marked, and only then the claimed ones go | Firefox: a second crash in a row asks | Session (early fails Kept, retry NoLoop, all Back, hint Found) |
@@ -187,7 +187,7 @@ The rule: **unsaved text is kept by its own journal; the layout is a hint.** A w
 | Never stored | passwords, results, terminal output, debugger state; the connections file and /tmp get no undo file | | |
 | Never by itself | connect, log in, run a query, save | SSMS connects at F5 | |
 
-The locks, sums, torn ends, 0600 and the Windows half are the journal's (`src/file/journal.c`, with the "append" fix), so the build needs of it: list the journals nobody holds, open one without its file, and a journal by number.
+The locks, sums, torn ends, 0600 and the Windows half are the journal's (`src/file/journal.c`, with the "append" fix), so the build needs of it: list the journals nobody holds, open one without its file (by the path its base holds), and a journal by number.
 
 ## Org
 
