@@ -125259,5 +125259,144 @@
 2
 ]
 }
+},
+{
+"text": "aaaa bbbb cccc dddd eeee\nffff gggg hhhh iiii\n",
+"keys": [
+"2",
+"J",
+"v",
+"j",
+"7",
+"l",
+"J",
+".",
+">",
+">"
+],
+"nvim": {
+"cursor": [
+1,
+24
+],
+"lines": [
+"    aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii"
+]
+}
+},
+{
+"text": "ab 漢\n",
+"keys": [
+"<C-v>",
+"}",
+"O"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"ab 漢"
+]
+}
+},
+{
+"text": "ab 漢 x\nab cdefg\n",
+"keys": [
+"<C-v>",
+"l",
+"l",
+"l",
+"O"
+],
+"nvim": {
+"lines": [
+"ab 漢 x",
+"ab cdefg"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n\nl16\n\n",
+"keys": [
+"i",
+"<LeftMouse:20,28>",
+"<LeftMouse:20,28>",
+"<LeftRelease:20,28>",
+"<LeftMouse:20,28>",
+"I",
+"a",
+"."
+],
+"nvim": {
+"lines": [
+"l1",
+"l2",
+"l3",
+"l4",
+"l5",
+"l6",
+"l7",
+"l8",
+"l9",
+"l10",
+"l11",
+"l12",
+"l13",
+"l14",
+"",
+"l16",
+"a."
+],
+"cursor": [
+17,
+1
+]
+}
+},
+{
+"text": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\nl13\nl14\n\nl16\n\n",
+"keys": [
+"<C-w>s",
+"i",
+"<LeftMouse:21,28>",
+"<LeftMouse:21,28>",
+"<LeftRelease:21,28>",
+"<LeftMouse:21,28>",
+"I",
+"a",
+"<Esc>",
+"x"
+],
+"nvim": {
+"lines": [
+"l1",
+"l2",
+"l3",
+"l4",
+"l5",
+"l6",
+"l7",
+"l8",
+"l9",
+"l10",
+"l11",
+"l12",
+"l13",
+"l14",
+"",
+"l16",
+"ax"
+],
+"cursor": [
+17,
+1
+]
+}
 }
 ]

@@ -2130,6 +2130,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		oap->end = cur();
 		setcur(oap->start);
+		W->vc.mode = -1;   /* w_virtcol was coladvance()'s for the end */
 	} else {
 		if (!VIsual_active && oap->motion_type == MLINE) {
 			Pos c = cur();

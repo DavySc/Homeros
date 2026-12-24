@@ -109,9 +109,6 @@ Not traced to a fix yet (owner package 5):
 - a counted insert, Left, then Tab ("\tFoo", 2 a Left Tab Esc): Neovim
   inserts one space, ours four; like s Tab below, Neovim's softtabstop
   counts from a stale cached w_virtcol.
-- after A x Esc, v 3B y, then a linewise yank (y 2j or y ][), Neovim's
-  wanted column is 5 cells and ours 0 ("\tab\n    cd", A b x Esc v 3 B y
-  y 2 j j: Neovim's column 5, ours 0).
 - block $ I with CTRL-W and CTRL-R over a ZWJ emoji that r and s split
   earlier: Neovim and ours write different split characters (the case is
   the example in tests/conform-known.json; no shorter one found).

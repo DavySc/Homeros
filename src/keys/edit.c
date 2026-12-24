@@ -703,6 +703,7 @@ static int ins_esc(int nomove)
 	E->ks.replace = 0;
 	if (restore_restart && !restart_edit) restart_edit = restart_save;
 	restore_restart = 0;
+	if (ins_at_eol) o_lnum = (long)W->line;   /* edit() at its end: any insert, not only CTRL-O's */
 	insert_block_done(Insstart);
 	change_done();
 	virtual_op = -1;          /* op_change() and op_insert() return */
@@ -822,7 +823,6 @@ void insert_key(int k, int pending)
 		ins_at_eol = !virtual_active() && gchar_cursor() == 0;   /* ins_ctrl_o(): with virtualedit the column stays */
 		count_s = 0;
 		ins_esc(0);
-		if (ins_at_eol) o_lnum = (long)W->line;
 		return;
 	case 0: case 1:           /* CTRL-@ and CTRL-A: the last insert again */
 		if (!stuff_inserted(0, 1, c == 1) && c != 1) { ins_esc(0); return; }

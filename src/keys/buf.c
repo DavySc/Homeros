@@ -192,14 +192,17 @@ void coladvance(long want)
 	W->col = (size_t)col_of_vcol(l, want, one_more());
 	coladd = 0;
 	long v = vcol_of(l, (long)W->col);
-	if (virtual_active() && want < MAXCOL && want > v) coladd = want - v, v = want;
+	if (virtual_active() && want < MAXCOL && want > v) {
+		coladd = want - v == 1 && cells(l, (long)W->col) > 1 ? 0 : want - v;   /* mark_mb_adjustpos(): not a wide character's right half */
+		v = want;
+	}
 	/* set_valid_virtcol() when coladvance2() reached want (OK), unseen as a
 	   move until the cursor leaves where it was last validated; not after
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
 	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
 	   as it was (coladvance()) */
 	if (want >= MAXCOL || v != want) W->vc.ok = 0;
-	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;
+	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
@@ -343,9 +346,6 @@ int oneleft(void)
 		long v = getviscol();
 		if (v == 0) return 0;
 		coladvance(v - 1);
-		if (coladd == 1 && (long)W->col < ml_len((long)W->line)
-		    && (unsigned char)ml_get((long)W->line)[W->col] != '\t' && cells((long)W->line, (long)W->col) > 1)
-			coladd = 0;
 		set_curswant = 1;
 		return 1;
 	}
