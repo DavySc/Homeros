@@ -496,12 +496,15 @@ static int oracle_db(const char *argv0)
 	   block to its line of only /, none run again; WITH FUNCTION */
 	CHECK(is(&d, "select ';' a from dual; -- ; \n/* ; */ select q'[it's;]' b, nq'!;'!' c, 1 \";\" from dual;\n/\nselect 4/2 d from dual", "A\n;\nB\tC\t;\nit's;\t;'\t1\nD\n2\n"));
 	CHECK(is(&d, "begin null; end;\n/\nwith function f return number is begin return 7; end; select f from dual\n  /  \nselect 1 a from dual", "F\n7\nA\n1\n"));
+	CHECK(is(&d, "begin raise_application_error(-20001, 'a' || utl_raw.cast_to_varchar2('F9FAFBFC') || 'b'); end;",
+		"ORA-20001: a\xef\xbf\xbd\xef\xbf\xbd\xef\xbf\xbd" "b\nORA-06512: at line 1\n"));   /* the marks' own bytes in a message */
 	/* DBMS_OUTPUT after the block that printed, a message's text as it is */
 	CHECK(raw(&d, "begin dbms_output.put_line('a' || chr(9) || 'é'); dbms_output.put_line(''); end;", NET_END "a\té\n\n"));
 	/* a CREATE's errors at their places in the run, a trigger's lines
 	   counted from its body; a block's own at its first line */
 	CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop procedure hora_p",
 		"A\né\n" WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+	CHECK(!batch(&d, "create or replace procedure hora_p is begin if 1 then end;\n/\ndrop procedure hora_p", 0) && strstr(db_out(&d)->s, "one of the following: (at character 55)\n\n"));   /* of several lines: on its first */
 	CHECK(is(&d, "create table hora_t (a number, l long);\ncreate or replace trigger \"hora t\" before insert on hora_t\nfor each row begin\n  hnope; end;\n/\n",
 		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 121)\nPL/SQL: Statement ignored (at character 121)\n"));
 	CHECK(is(&d, "drop trigger \"hora t\"; begin\n  hnope; end;", "ORA-06550: line 2, column 3: (at character 32)\nPLS-00201: identifier 'HNOPE' must be declared\nORA-06550: line 2, column 3:\nPL/SQL: Statement ignored\n"));
@@ -530,6 +533,9 @@ static int oracle_db(const char *argv0)
 	/* a zone's offset over the years -1 and 1, and a region, shown in UTC */
 	CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at time zone '-05:00' b, timestamp '2026-07-01 12:00:00 Europe/Amsterdam' c from dual",
 		"A\tB\tC\n0001-01-01 00:00:00.000000000 +14:00\t-0001-12-31 23:00:00.000000000 -05:00\t2026-07-01 10:00:00.000000000 +00:00\n"));
+	/* an offset over a day's end, in Oracle's own calendar: 10 days left out in 1582, a leap day in 1500 and in -4 */
+	CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, timestamp '1500-02-29 23:00:00 -02:00' c, to_timestamp_tz('-0004-03-01 01 +02', 'SYYYY-MM-DD HH24 TZH') d from dual",
+		"A\tB\tC\tD\n1582-10-15 01:00:00.000000000 +02:00\t1582-10-04 23:00:00.000000000 -02:00\t1500-02-29 23:00:00.000000000 -02:00\t-0004-03-01 01:00:00.000000000 +02:00\n"));
 	/* a statement around the short form's 252 bytes, and past one packet;
 	   each cursor closed by the next call */
 	static char big[80000];
