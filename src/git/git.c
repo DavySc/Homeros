@@ -422,6 +422,7 @@ static void repo_free(Repo *r)
 	view_free(&r->old);
 	view_free(&r->src);
 	str_free(&r->cache.s);
+	str_free(&r->login);
 	branch_free(&r->br);
 	for (Aux *a = r->aux, *n; a; a = n) { n = a->next; git_aux_free(a); }
 	free(r->editmsg);

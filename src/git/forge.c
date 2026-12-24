@@ -1,0 +1,361 @@
+/* What every GitHub and Azure DevOps screen shares (forge.h): the site a
+   remote names, the questions as curl's config, the answers as JSON, and
+   text with faces for the lines. */
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "date.h"
+#include "grid.h"
+#include "uni.h"
+#include "forge.h"
+
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, NULL };
+
+/* --- the site --------------------------------------------------------------- */
+
+/* s up to '/' into out (n bytes); past it, or NULL when empty or too long */
+static const char *part(const char *s, char *out, size_t n)
+{
+	size_t k = strcspn(s, "/");
+	if (!k || k >= n) return NULL;
+	memcpy(out, s, k);
+	out[k] = 0;
+	return s + k + (s[k] == '/');
+}
+
+/* The remotes Git's clones have: https://github.com/OWNER/REPO.git and
+   git@github.com:OWNER/REPO.git; https://dev.azure.com/ORG/PROJECT/_git/REPO,
+   git@ssh.dev.azure.com:v3/ORG/PROJECT/REPO and the older
+   https://ORG.visualstudio.com/PROJECT/_git/REPO, whose project is left
+   out when the repository has its name */
+int forge_site(const char *remote, Site *s)
+{
+	char url[768], host[256];
+	size_t n = strlen(remote);
+	*s = (Site){ 0 };
+	while (n && remote[n - 1] == '/') n--;
+	if (n > 4 && !memcmp(remote + n - 4, ".git", 4)) n -= 4;
+	if (!n || n >= sizeof url) return -1;
+	for (size_t i = 0; i < n; i++) if ((unsigned char)remote[i] <= ' ' || strchr("\"\\\x7f", remote[i])) return -1;
+	memcpy(url, remote, n);
+	url[n] = 0;
+	const char *p = strstr(url, "://"), *at;
+	p = p ? p + 3 : url;
+	at = strchr(p, '@');
+	if (at && at < p + strcspn(p, "/")) p = at + 1;
+	n = strcspn(p, ":/");
+	if (n >= sizeof host || !p[n]) return -1;
+	memcpy(host, p, n);
+	host[n] = 0;
+	p += n + 1;
+	char *dot = strstr(host, ".visualstudio.com");
+	if (!strcmp(host, "github.com")) {
+		if (!(p = part(p, s->org, sizeof s->org)) || !(p = part(p, s->repo, sizeof s->repo)) || *p) return -1;
+		snprintf(s->web, sizeof s->web, "https://github.com/%s/%s", s->org, s->repo);
+		return 0;
+	}
+	s->az = 1;
+	if (!strncmp(p, "v3/", 3)) {
+		if (strcmp(host, "ssh.dev.azure.com") && strcmp(host, "vs-ssh.visualstudio.com")) return -1;
+		if (!(p = part(p + 3, s->org, sizeof s->org)) || !(p = part(p, s->proj, sizeof s->proj))) return -1;
+	} else {
+		if (dot && dot != host && !dot[17]) {
+			*dot = 0;
+			snprintf(s->org, sizeof s->org, "%s", host);
+			if (!strncmp(p, "DefaultCollection/", 18)) p += 18;
+		} else if (strcmp(host, "dev.azure.com") || !(p = part(p, s->org, sizeof s->org))) return -1;
+		if (strncmp(p, "_git/", 5) && !(p = part(p, s->proj, sizeof s->proj))) return -1;
+		if (strncmp(p, "_git/", 5)) return -1;
+		p += 5;
+	}
+	if (!(p = part(p, s->repo, sizeof s->repo)) || *p) return -1;
+	if (!s->proj[0]) memcpy(s->proj, s->repo, sizeof s->proj);
+	snprintf(s->web, sizeof s->web, "https://dev.azure.com/%s/%s/_git/%s", s->org, s->proj, s->repo);
+	return 0;
+}
+
+/* --- text ------------------------------------------------------------------- */
+
+void put(Rich *o, int face, const char *s, size_t n)
+{
+	size_t n0 = o->f.n;
+	if (str_add(&o->t, s, n) || str_add(&o->f, s, n)) { o->bad = 1; o->t.n = o->f.n = n0; return; }
+	if (n) memset(o->f.s + n0, face, n);
+}
+
+void putz(Rich *o, int face, const char *s) { put(o, face, s, strlen(s)); }
+void rich_free(Rich *o) { str_free(&o->t); str_free(&o->f); o->bad = 0; }
+
+void put_mark(Rich *o, int mark)
+{
+	static const struct { const char *s; int face; } m[] = {
+		{ " ", FACE_NONE }, { "\xe2\x9c\x93", FACE_DIFF_PLUS }, { "\xe2\x97\x90", FACE_MARKUP_HEADING_3 },
+		{ "\xe2\x97\x8b", FACE_MARKUP_HEADING_3 }, { "\xe2\x9c\x97", FACE_DIFF_MINUS } };
+	putz(o, m[mark].face, m[mark].s);
+	putz(o, FACE_NONE, " ");
+}
+
+void page_line(Page *p, View *v)
+{
+	if (sec_linef(v, p->r.t.s ? p->r.t.s : "", p->r.f.s, p->r.t.n)) p->r.bad = 1;
+	p->r.t.n = p->r.f.n = 0;
+}
+
+void page_right(Page *p, const char *text, const char *face, size_t n, int w)
+{
+	Rich *o = &p->r;
+	int rw = grid_width(text, n), room = w - rw - 2, c = o->t.n ? grid_width(o->t.s, o->t.n) : 0;
+	/* a line too long for both gives way, not what stands at its right */
+	if (room < w / 3) room = w / 3;
+	if (c > room) {
+		o->t.n = o->f.n = sec_fit(o->t.s, o->t.n, (size_t)room - 1);
+		putz(o, FACE_COMMENT, "\xe2\x80\xa6");
+		c = grid_width(o->t.s, o->t.n);
+	}
+	do putz(o, FACE_NONE, " "); while (++c < w - rw);
+	for (size_t i = 0, z; i < n; i = z) {
+		for (z = i; z < n && face[z] == face[i]; z++) {}
+		put(o, (unsigned char)face[i], text + i, z - i);
+	}
+}
+
+void page_text(Page *p, View *v, int face, const char *s, int w)
+{
+	if (w < 1) w = 1;
+	for (const char *e; *s; s = e + (*e == '\n' || *e == ' ')) {
+		size_t n = strcspn(s, "\n"), k = sec_fit(s, n, (size_t)w);
+		while (k && k > 1 && grid_width(s, k) > w) k = sec_fit(s, n, sec_cols(s, k) - 1);
+		if (k < n && s[k] != ' ') {
+			size_t b = k;              /* between words, if the line has any */
+			while (b && s[b - 1] != ' ') b--;
+			if (b > 1) k = b - 1;
+		}
+		if (!k && n) k = sec_fit(s, n, 1);
+		e = s + k;
+		put(&p->r, face, s, k);
+		page_line(p, v);
+	}
+}
+
+void page_heading(Page *p, View *v, const char *name, int n)
+{
+	char c[16];
+	snprintf(c, sizeof c, "  %d", n);
+	putz(&p->r, FACE_MARKUP_HEADING, name);
+	if (n >= 0) putz(&p->r, FACE_COMMENT, c);
+	page_line(p, v);
+}
+
+void put_ago(Page *p, Rich *o, int face, long at)
+{
+	Str t = { 0 };
+	if (sec_age(p->now, at, &t)) o->bad = 1;
+	else {
+		/* sec_age pads for magit's margin */
+		while (t.n && t.s[t.n - 1] == ' ') t.n--;
+		size_t a = strspn(t.s, " ");
+		put(o, face, t.s + a, t.n - a);
+	}
+	str_free(&t);
+}
+
+/* --- questions ---------------------------------------------------------------- */
+
+/* s inside the quotes of curl's config (curl(1), --config) */
+int page_quoted(Str *o, const char *s)
+{
+	int r = 0;
+	for (; *s && !r; s++) r = ((*s == '"' || *s == '\\') && str_add(o, "\\", 1)) || str_add(o, s, 1);
+	return r;
+}
+
+void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...)
+{
+	/* run 0 has the GETs: one curl keeps its connection between them */
+	int i = 0;
+	if (body) for (i = 1; i < NRUN && p->run[i].n; ) i++;
+	if (i == NRUN || p->run[i].n == NASK) return;
+	Ask *a = &p->run[i];
+	Str u = { 0 };
+	va_list ap;
+	va_start(ap, fmt);
+	int n = vsnprintf(NULL, 0, fmt, ap), r = -1;
+	va_end(ap);
+	char *s = n < 0 ? NULL : malloc((size_t)n + 1);
+	if (s) {
+		va_start(ap, fmt);
+		vsnprintf(s, (size_t)n + 1, fmt, ap);
+		va_end(ap);
+		r = str_addz(&u, "url = \"") || page_quoted(&u, s) || str_addz(&u, "\"\n")
+			|| (body && (str_addz(&u, "header = \"Content-Type: application/json\"\ndata = \"") || page_quoted(&u, body)
+			             || str_addz(&u, "\"\n")))
+			|| str_add(&a->cfg, u.s, u.n);
+	}
+	free(s);
+	str_free(&u);
+	if (r) { p->r.bad = 1; return; }
+	a->q[a->n].kind = kind;
+	a->q[a->n++].id = id;
+}
+
+/* Azure DevOps sends someone not signed in to a page (302, or that page
+   as 203), no error */
+#define DENIED(code) ((code) == 401 || (code) == 302 || (code) == 203)
+int page_denied(const Page *p)
+{
+	for (int i = 0; i < p->ndoc; i++) if (DENIED(p->doc[i].code)) return 1;
+	return 0;
+}
+
+int page_answers(Page *p, const Ask *a)
+{
+	const char *s = a->out.s ? a->out.s : "";
+	size_t n = a->out.n;
+	Doc *d = realloc(p->doc, ((size_t)(p->ndoc + a->n) + 1) * sizeof *d);
+	if (!d) return -1;
+	p->doc = d;
+	for (int i = 0; i < a->n; i++) {
+		/* JSON holds no raw control character, so the first one is ours */
+		const char *e = n ? memchr(s, 0x1e, n) : NULL;
+		size_t z = e ? (size_t)(e - s) : n;
+		int cap = 0;
+		d = &p->doc[p->ndoc++];
+		*d = (Doc){ .kind = a->q[i].kind, .id = a->q[i].id };
+		if (str_add(&d->s, s, z)) return -1;
+		d->nt = json_parse(d->s.s, d->s.n, &d->t, &cap);
+		if (d->nt < 0) d->nt = 0;
+		s += z; n -= z;
+		if (!e) continue;
+		d->code = (int)strtol(s + 1, NULL, 10);
+		while (n && *s != '\n') s++, n--;
+		if (n) s++, n--;
+		/* no answer: why, in curl's words */
+		if (!d->code && a->err.n && (d->s.n = 0, str_add(&d->s, a->err.s, a->err.n))) return -1;
+	}
+	return 0;
+}
+
+/* --- answers ------------------------------------------------------------------ */
+
+static int good(const Doc *d) { return d->nt && d->code >= 200 && d->code < 300; }
+
+Doc *page_doc(const Page *p, int kind, long long id)
+{
+	for (int i = 0; i < p->ndoc; i++)
+		if (p->doc[i].kind == kind && p->doc[i].id == id && good(&p->doc[i])) return &p->doc[i];
+	return NULL;
+}
+
+int doc_at(const Doc *d, int o, const char *path)
+{
+	while (o >= 0 && *path) {
+		char k[64];
+		size_t n = strcspn(path, ".");
+		snprintf(k, sizeof k, "%.*s", (int)n, path);
+		o = d->t[o].type == 'a' ? json_at(d->t, o, atoi(k)) : json_get(d->s.s, d->t, o, k);
+		path += n + (path[n] == '.');
+	}
+	return o;
+}
+
+const char *page_str(Page *p, const Doc *d, int i)
+{
+	if (i < 0 || (d->t[i].type != 's' && d->t[i].type != 'p')) return "";
+	const char *s = d->s.s + d->t[i].a;
+	size_t n = d->t[i].z - d->t[i].a;
+	if (d->t[i].type == 'p' && *s == 'n') return "";   /* null */
+	p->tmp.n = 0;
+	if (str_add(&p->tmp, s, n)) { p->r.bad = 1; return ""; }
+	char *o = p->tmp.s;
+	if (d->t[i].type == 's') p->tmp.n = json_str(d->s.s, d->t, i, o);
+	size_t k = 0;
+	for (size_t j = 0; j < p->tmp.n; j++) {
+		if (o[j] == '\r' && j + 1 < p->tmp.n && o[j + 1] == '\n') continue;
+		o[k++] = (unsigned char)o[j] < ' ' && o[j] != '\n' ? ' ' : o[j];
+	}
+	o[p->tmp.n = k] = 0;
+	return o;
+}
+
+/* the tags whose end or start is a new line on screen */
+static int block(const char *s, size_t n)
+{
+	static const char *const tags[] = { "br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4", "pre" };
+	int end = n && *s == '/';
+	size_t k = strcspn(s + end, " >/");
+	for (size_t i = 0; i < sizeof tags / sizeof *tags; i++)
+		if (k == strlen(tags[i]) && !strncmp(s + end, tags[i], k)) return i == 0 || i == 3 ? !end : end;
+	return 0;
+}
+
+const char *page_html(Page *p, const Doc *d, int i)
+{
+	static const struct { const char *name, *text; } ent[] = {
+		{ "&amp;", "&" }, { "&lt;", "<" }, { "&gt;", ">" }, { "&quot;", "\"" }, { "&nbsp;", " " }, { "&#39;", "'" } };
+	if (!*page_str(p, d, i)) return "";
+	char *s = p->tmp.s, *o = s, *e;
+	while (*s) {
+		if (*s == '<' && (s[1] == '/' || s[1] == '!' || ((s[1] | 32) >= 'a' && (s[1] | 32) <= 'z')) && (e = strchr(s, '>'))) {
+			/* no text starts with empty lines, or has two in it */
+			if (block(s + 1, (size_t)(e - s - 1)) && o > p->tmp.s && (o[-1] != '\n' || (o > p->tmp.s + 1 && o[-2] != '\n'))) *o++ = '\n';
+			s = e + 1;
+			continue;
+		}
+		size_t k = 0;
+		for (size_t j = 0; *s == '&' && j < sizeof ent / sizeof *ent; j++)
+			if (!strncmp(s, ent[j].name, strlen(ent[j].name))) { *o++ = *ent[j].text; k = strlen(ent[j].name); break; }
+		if (k) s += k;
+		else *o++ = *s++;
+	}
+	while (o > p->tmp.s && (o[-1] == '\n' || o[-1] == ' ')) o--;
+	*o = 0;
+	return p->tmp.s;
+}
+
+long long page_id(Page *p, const Doc *d, int i)
+{
+	const char *s = page_str(p, d, i);
+	return *s >= '0' && *s <= '9' ? strtoll(s, NULL, 10) : -1;
+}
+
+long page_time(Page *p, const Doc *d, int i)
+{
+	int y, m, day, h, mi, s;
+	if (sscanf(page_str(p, d, i), "%4d-%2d-%2dT%2d:%2d:%2d", &y, &m, &day, &h, &mi, &s) != 6 || m < 1 || m > 12) return 0;
+	return ((date_days(y, m, day) * 24 + h) * 60 + mi) * 60 + s;
+}
+
+/* An answer that is none, in the site's words where it gave some: GitHub's
+   and Azure DevOps' "message", GraphQL's errors */
+void page_failed(Page *p, View *v, const char *(*what)(int kind))
+{
+	for (int i = 0; i < p->ndoc; i++) {
+		const Doc *d = &p->doc[i];
+		int e = d->nt ? doc_at(d, 0, "errors.0.message") : -1;
+		if (good(d) && e < 0) continue;
+		if (e < 0 && d->nt) e = doc_at(d, 0, "message");
+		char c[96];
+		if (DENIED(d->code))
+			snprintf(c, sizeof c, "%s does not accept Git's login for this (%d)", p->site.az ? "Azure DevOps" : "GitHub", d->code);
+		else if (d->code) snprintf(c, sizeof c, "%s answered %d", p->site.az ? "Azure DevOps" : "GitHub", d->code);
+		else snprintf(c, sizeof c, "%s", d->s.n ? d->s.s : "no answer");
+		put_mark(&p->r, M_BAD);
+		putz(&p->r, FACE_NONE, what(d->kind));
+		putz(&p->r, FACE_COMMENT, " not read: ");
+		const char *m = page_str(p, d, e);
+		put(&p->r, FACE_NONE, *m ? m : c, strcspn(*m ? m : c, "\n"));
+		page_line(p, v);
+	}
+}
+
+void page_free(Page *p)
+{
+	for (int i = 0; i < p->ndoc; i++) { str_free(&p->doc[i].s); free(p->doc[i].t); }
+	free(p->doc);
+	p->s->free(p);
+	rich_free(&p->r);
+	str_free(&p->tmp);
+	for (int i = 0; i < NRUN; i++) { str_free(&p->run[i].cfg); str_free(&p->run[i].out); str_free(&p->run[i].err); }
+	free(p);
+}

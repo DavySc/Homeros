@@ -49,6 +49,9 @@ int  tools_write(struct Editor *e, struct Buf *b);
    "loaded in" line; 0 (:Dashboard, SPC D) keeps the time measured at
    startup (thread 0's, agreed). */
 void tools_dash(struct Editor *e, long long start_ns);
+/* row of its cat and frog asleep, for Git's empty inbox: 0 past the last,
+   else the bytes put in text with their faces (at most 256) */
+size_t dash_asleep(int row, char *text, unsigned char *face);
 /* :make cmd (Neovim's :make and quickfix list; Emacs's compile buffer):
    the shell ('shell' -c, cmd.exe /s /c on Windows) runs cmd in the current
    directory, its output shown as it comes in a buffer of its own in a

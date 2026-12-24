@@ -1,0 +1,69 @@
+# requirements (design/FEATURES.md): F4.15
+# GitHub and Azure DevOps without a browser (Davy, 2026-12-24): the inbox of
+# the repository's site, sorted by who has to act, the item under the cursor
+# in a second window, the login Git's own.  tests/forgehost.py stands in for
+# both sites; every name and number is made up.
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://github.com/acme/ledger.git
+$ python3 "$FLOW_SRC/forgehost.py" denied
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+# a login that has ended: the site's own words, and g r asks Git again
+see The inbox was not read: Bad credentials
+keys gr
+see Needs you  2
+see ○ Why twice?
+see ◐ Faster month close
+see ○ Retry on deadlock
+see piet, build failed  #409
+see ○ Import from the bank
+see ✗ main
+see Up to date
+see Enter open in the browser
+# the second window follows the cursor
+keys gg/ledger<CR>
+see anna, 2 days ago   import-batches → main
+see Before it can merge
+see Someone must approve
+see ✓ 2 checks passed
+see +18
+keys /deadlock<CR>
+see ✗ tests
+# a heading folds; the list is read again with the cursor on its item
+keys /You are<CR><Tab>
+see You are working on  1…
+not Faster month close
+keys <Tab>/Import from<CR>gr
+see Every morning.
+see Up to date
+# q closes both windows
+keys q
+see f.txt
+not Before it can merge
+$ ! grep -v '^POST api.github.com/graphql$' ~/forgehost.log
+# the same keys on Azure DevOps: stories, their tasks, pull requests, builds
+$ git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger && rm ~/forgehost.log
+keys <Space>gi
+see Needs you  3
+see ○ Can we leave out
+see Anna asks  #1799
+see ○ Batch the ledger import
+see Anna waits 2 days  !412
+see ◐ Export per customer
+see Task  #1801
+see Piet, build failed  !409
+see ○ Import from the bank
+see ✗ main
+not Long done
+not Not yours
+keys /Export per<CR>
+see customer & month.
+keys gg/ledger<CR>
+see ✓ Piet approved
+see ○ Sam has yet to review
+# nothing from the site is left on disk
+$ ! grep -rIl 'bookkeeper' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
+$ touch ~/forgehost.stop
+keys q:q!<CR>
+end

@@ -217,6 +217,7 @@ int main(int argc, char **argv)
 				running = 0;
 				lsp_flush(e.buf->lsp);   /* one didChange per command (Helix) */
 				tools_moved(&e);
+				git_moved(&e);
 				shada_track(&e);
 				bridge_update(&e);
 				lsp_goals(&e);

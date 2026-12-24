@@ -1,0 +1,307 @@
+/* The screens of forge.h on the loop: git credential fill for the login
+   Git itself uses, one curl a round for the questions that can go together
+   (its config, with the login, on its stdin: never on a command line or on
+   disk), the buffers, and the second window that follows the cursor.
+   Nothing is asked but when a screen is opened or g r is pressed.  A page
+   is read into a Page of its own; the one on screen stays until it is
+   whole, so the list never empties and its items stay usable. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include "core.h"
+#include "git.h"
+#include "loop.h"
+#include "gitint.h"
+#include "forge.h"
+
+static char hint[256];             /* what page.c last wrote on the message line */
+static void ask(Page *p);
+
+/* by address among the live ones, as git_live: a killed curl's end comes
+   after its page is gone */
+static Aux *aux_of(const void *run)
+{
+	for (Repo *r = git_repos; r; r = r->next)
+		for (Aux *a = r->aux; a; a = a->next)
+			for (int i = 0; a->reading && i < NRUN; i++) if (run == &a->reading->run[i]) return a;
+	return NULL;
+}
+
+void page_gone(Aux *a)
+{
+	for (int i = 0; a->reading && i < NRUN; i++) if (a->reading->run[i].pid >= 0) proc_kill(a->reading->run[i].pid);
+	if (a->reading) page_free(a->reading);
+	if (a->page) page_free(a->page);
+	a->page = a->reading = NULL;
+}
+
+/* --- windows --------------------------------------------------------------- */
+
+static Aux *preview_of(const Aux *a)
+{
+	Aux *x = a->r->aux;
+	while (x && x->type != T_PREVIEW) x = x->next;
+	return x;
+}
+
+static void build(Aux *a, Page *p, void (*lines)(Page *p, View *v, int w), int w)
+{
+	View old = a->v, *v = &a->v;
+	*v = (View){ .cache = old.cache };
+	view_clear(v);
+	p->w = w;
+	int rc = sec_open(v, T_STATUS, NULL, 0, 0) < 0;
+	if (!rc) {
+		lines(p, v, w);
+		rc = sec_line(v, "", 0) || p->r.bad;
+		while (v->nopen) sec_close(v);
+	}
+	if (rc) { view_clear(v); core_msg(git_ed(), "git: out of memory"); }
+	git_aux_put(a, &old);
+}
+
+static const View *pv; static int pi;   /* what the preview is of */
+static void preview(Page *p, View *v, int w) { p->s->preview(p, pv, pi, v, w); }
+
+static int width(Editor *e, const Aux *a)
+{
+	for (Win *w = e->wins; w && !git_headless; w = w->next) if (w->buf->nr == a->bufnr) return w->w;
+	return e->cols;
+}
+
+/* the message line of a screen: how old it is, and the keys for the line
+   under the cursor at its right end.  Another message stays until the
+   cursor goes to another line. */
+static void show_hint(Editor *e, const char *left, const char *right, int force)
+{
+	int was = !strcmp(e->msg, hint), n = e->cols - 1 - (int)strlen(right);
+	if (!force && !was && *e->msg) return;
+	if (*right) snprintf(hint, sizeof hint, "%-*s%s", n > (int)strlen(left) ? n : 0, n > (int)strlen(left) ? left : "", right);
+	else *hint = 0;
+	if (*right || was) { core_msg(e, "%s", hint); core_changed = 1; }
+}
+
+void git_moved(Editor *e)
+{
+	Aux *a = NULL;
+	for (Repo *r = git_repos; r && !a; r = r->next)
+		for (a = r->aux; a && !((a->page || a->reading) && (git_headless ? a == git_ha : git_on(a->bufnr))); ) a = a->next;
+	if (!a) { if (*hint) show_hint(e, "", "", 0); return; }
+	Page *p = a->page;
+	const char *left = a->reading ? "Reading" : "";
+	if (!p) { show_hint(e, left, "q close", 0); return; }
+	int w = width(e, a);
+	if (w != p->w) { build(a, p, p->s->view, w); p->at = 0; }
+	size_t vis = git_headless ? a->cur : e->win->line;
+	if (vis >= a->v.nvis) return;
+	int i = sec_at(&a->v, a->v.vis[vis]), moved = p->at != vis + 1;
+	char upto[32];
+	time_t t = (time_t)p->now;
+	if (!a->reading) strftime(upto, sizeof upto, "Up to date, %H:%M", localtime(&t)), left = upto;
+	show_hint(e, left, p->s->hint(p, &a->v, i), moved);
+	Aux *x = moved && p->s->preview ? preview_of(a) : NULL;
+	if (x) {
+		int own = p->w;                /* build sets it to the preview's */
+		pv = &a->v; pi = i;
+		view_free(&x->v);              /* another item's lines: the cursor to the first */
+		build(x, p, preview, width(e, x) - 1);
+		p->w = own;
+	}
+	p->at = vis + 1;
+}
+
+/* --- reading ----------------------------------------------------------------- */
+
+/* the first line that is an item; 0 none */
+static size_t first(const View *v)
+{
+	for (int i = 0; i < v->nsec; i++) if (v->sec[i].type == T_ITEM) return sec_vis_of(v, v->sec[i].start);
+	return 0;
+}
+
+static void show(Aux *a)
+{
+	Editor *e = git_ed();
+	Page *old = a->page, *p = a->page = a->reading;
+	int had = first(&a->v) != 0;
+	a->reading = NULL;
+	build(a, p, p->s->view, width(e, a));
+	if (!had) git_fill(a->bufnr, &a->v, a->cur = first(&a->v));
+	if (old) page_free(old);
+	git_moved(e);
+}
+
+/* "username=" and "password=" lines (git-credential) as curl's config.  A
+   Microsoft sign-in token (three parts, base64url) goes as Bearer, as Git
+   Credential Manager has Git send it; a personal access token with its
+   user name; GitHub takes any of its tokens as Bearer. */
+static int login(Page *p, const Str *out)
+{
+	char user[256] = "", pass[8192] = "";
+	for (const char *s = out->n ? out->s : ""; *s; s += strcspn(s, "\n"), s += *s == '\n') {
+		int n = (int)strcspn(s, "\r\n");
+		if (!strncmp(s, "username=", 9)) snprintf(user, sizeof user, "%.*s", n - 9, s + 9);
+		if (!strncmp(s, "password=", 9)) snprintf(pass, sizeof pass, "%.*s", n - 9, s + 9);
+	}
+	const char *dot = strchr(pass, '.');
+	int bearer = !p->site.az || (dot && strchr(dot + 1, '.'));
+	Str *l = &p->repo->login;
+	l->n = 0;
+	int r = !*pass || str_addz(l, bearer ? "header = \"Authorization: Bearer " : "user = \"") || (!bearer && page_quoted(l, user))
+		|| (!bearer && str_addz(l, ":")) || page_quoted(l, pass) || str_addz(l, "\"\n");
+	memset(pass, 0, sizeof pass);
+	if (r) l->n = 0;
+	return r;
+}
+
+static void on_run(void *ctx, int stream, const char *b, size_t n)
+{
+	Aux *a = aux_of(ctx);
+	if (!a) return;
+	Ask *k = ctx;
+	Page *p = a->reading;
+	if (stream && n && str_add(stream == 1 ? &k->out : &k->err, b, n)) p->r.bad = 1;
+	if (stream) return;
+	k->pid = -1;
+	if (--p->left) return;
+	if (p->round < 0) {
+		if (login(p, &p->run[0].out)) {
+			core_msg(git_ed(), "Git has no login for %s: run git fetch in a terminal once", p->site.web);
+			core_changed = 1;
+			a->reading = NULL;
+			page_free(p);
+			return;
+		}
+		p->round = 0;
+	} else for (int i = 0; i < NRUN; i++) if (p->run[i].n && page_answers(p, &p->run[i])) p->r.bad = 1;
+	ask(p);
+}
+
+static int start(Page *p, int i, char *const argv[], const Str *in)
+{
+	Ask *k = &p->run[i];
+	k->p = p;
+	k->out.n = k->err.n = 0;
+	k->pid = proc_spawn(argv, p->repo->top, on_run, k);
+	if (k->pid < 0) return -1;
+	p->left++;
+	proc_write(k->pid, in->s, in->n);
+	proc_close(k->pid);
+	return 0;
+}
+
+/* the round's questions, or the page when there are none left */
+static void ask(Page *p)
+{
+	static char *const curl[] = { "curl", "-K", "-", NULL };
+	Aux *a = aux_of(&p->run[0]);
+	for (int i = 0; i < NRUN; i++) { p->run[i].n = 0; p->run[i].cfg.n = 0; }
+	p->s->ask(p, p->round++);
+	for (int i = 0; i < NRUN; i++) {
+		Str in = { 0 };
+		if (!p->run[i].n) continue;
+		/* .curlrc is read too: a proxy that Git does not know can stand there */
+		if (str_addz(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%{http_code}\\n\"\n") || str_add(&in, p->repo->login.s, p->repo->login.n)
+		    || str_add(&in, p->run[i].cfg.s, p->run[i].cfg.n)) p->r.bad = 1;
+		else if (start(p, i, curl, &in)) core_msg(git_ed(), "Cannot run curl");
+		str_free(&in);
+	}
+	if (p->left) return;
+	/* a login kept from before can have ended (a Microsoft token lasts an
+	   hour or so): Git is asked for a new one, once */
+	if (!p->fresh && page_denied(p)) {
+		p->repo->login.n = 0;
+		a->reading = NULL;
+		page_free(p);
+		page_read(git_ed(), a);
+	} else show(a);
+}
+
+void page_read(Editor *e, Aux *a)
+{
+	const Page *was = a->page;
+	if (a->reading || !was) return;    /* the one running answers this too */
+	Page *p = calloc(1, sizeof *p);
+	if (!p) return;
+	*p = (Page){ .s = was->s, .site = was->site, .id = was->id, .repo = a->r, .now = (long)time(NULL) };
+	for (int i = 0; i < NRUN; i++) p->run[i].pid = -1;
+	snprintf(p->branch, sizeof p->branch, "%s", a->r->br.head ? a->r->br.head : "");
+	a->reading = p;
+	if (a->r->login.n) { ask(p); git_moved(e); return; }
+	p->round = -1;
+	p->fresh = 1;
+	Cmd c = { 0 };
+	Str in = { 0 };
+	char *argv[8], *s;
+	/* never a question on the terminal Homeros draws in (git's shell sets
+	   it, as Windows' has no env): Git's own window may still open */
+	cmd_sh(&c, "GIT_TERMINAL_PROMPT=0 git credential fill", "");
+	s = c.args.s;
+	for (int i = 0; i < c.argc; i++, s += strlen(s) + 1) argv[i] = s;
+	argv[c.argc] = NULL;
+	if (str_addf(&in, "url=%s\n\n", p->site.web) || start(p, 0, argv, &in)) {
+		core_msg(e, "git: cannot run git");
+		a->reading = NULL;
+		page_free(p);
+	}
+	cmd_free(&c); str_free(&in);
+	git_moved(e);
+}
+
+int page_open(Editor *e, Repo *r, int s, long long id)
+{
+	char url[2048];
+	Site site;
+	if (git_url(r, url, sizeof url) || forge_site(url, &site)) { core_msg(e, "origin is not on GitHub or Azure DevOps"); return -1; }
+	Aux *a = git_aux_open(e, r, T_PAGE + s, 0, forge_screens[s]->name);
+	if (!a) return -1;
+	/* an empty page to start from, which says what to read */
+	if (!a->page || a->page->id != id || strcmp(a->page->site.web, site.web)) {
+		if (a->page && strcmp(a->page->site.web, site.web)) r->login.n = 0;
+		page_gone(a);
+		if (!(a->page = calloc(1, sizeof *a->page))) return -1;
+		*a->page = (Page){ .s = forge_screens[s], .site = site, .id = id, .repo = r };
+	}
+	Aux *x = preview_of(a);
+	if (a->page->s->preview && !git_headless && !(x && git_aux_shown(x))) {
+		if (git_aux_open(e, r, T_PREVIEW, e->win->w >= 100 ? 'l' : 'l' + 1, "preview")) core_win_goto(e, 'p', 1);
+	}
+	page_read(e, a);
+	return 0;
+}
+
+/* --- keys ------------------------------------------------------------------------ */
+
+void page_browse(Editor *e, Aux *a, size_t vis)
+{
+	Str u = { 0 };
+	if (vis < a->v.nvis) a->page->s->url(a->page, &a->v, sec_at(&a->v, a->v.vis[vis]), &u);
+	/* only a page of the web: the address came from the site */
+	if (!u.n || strncmp(u.s, "https://", 8) || proc_open(u.s)) core_msg(e, "Cannot open %s", u.n ? u.s : "it");
+	str_free(&u);
+}
+
+int page_key(Editor *e, Aux *a, size_t vis, int k)
+{
+	Page *p = a->page;
+	if (!p || vis >= a->v.nvis) return 0;
+	int i = sec_at(&a->v, a->v.vis[vis]);
+	if (p->s->key(e, p, &a->v, i, k)) return 1;
+	if (k != KEY_ENTER) return 0;
+	page_browse(e, a, vis);
+	return 1;
+}
+
+/* q: the preview's window closes with the screen it follows */
+void page_close(Editor *e, Aux *a)
+{
+	Aux *x = a->page && a->page->s->preview ? preview_of(a) : NULL;
+	long n = x && x->split ? core_buf_shown(e, x->bufnr) : 0;
+	if (!n || git_headless) return;
+	x->split = 0;
+	if (core_win_goto(e, 'w', n)) return;
+	core_close(e, 0);
+	n = core_buf_shown(e, a->bufnr);
+	if (n) core_win_goto(e, 'w', n);
+}

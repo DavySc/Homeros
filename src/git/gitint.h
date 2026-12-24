@@ -39,7 +39,7 @@ typedef struct Aux {
 	View v;
 	int bufnr;                 /* its buffer's number (numbers never repeat), 0 none */
 	size_t cur;                /* the cursor while no window shows it */
-	int type;                  /* T_LOG or T_DIFF */
+	int type;                  /* T_LOG, T_DIFF; forge.h's T_PREVIEW, T_PAGE + S_* */
 	int dtype;                 /* a diff's type: T_UNSTAGED, T_STAGED, else committed */
 	int split;                 /* opened in a new window (q closes it) */
 	Cmd cmd;                   /* how to fill it again (g r) */
@@ -49,6 +49,9 @@ typedef struct Aux {
 	unsigned long ver;          /* Repo.ver when it was read: a write from it acts on that */
 	struct Repo *r;
 	Run run;
+	/* a GitHub or Azure DevOps screen (page.c): the page v shows, and the
+	   one being read, which replaces it once it is whole */
+	struct Page *page, *reading;
 	struct Aux *next;
 } Aux;
 
@@ -84,6 +87,7 @@ typedef struct Repo {
 	char *editmsg;
 	int msgnr;                 /* the message buffer's number, 0 none */
 	Aux *aux;
+	Str login;                 /* page.c: git's login for the site, as a line of curl's config */
 	struct Repo *next;
 } Repo;
 
@@ -123,6 +127,18 @@ int   git_status(Editor *e, const char *dir);
 void  git_aux_free(Aux *a);
 void  git_aux_fill(Aux *a);
 int   git_aux_shown(const Aux *a);  /* in a window (headless: the focused view) */
+/* r's buffer of type, made in the current window or, for a split, a new one
+   above ('k') or at the right ('l') and current then; NULL, msg set */
+Aux  *git_aux_open(Editor *e, Repo *r, int type, int split, const char *name);
+void  git_aux_put(Aux *a, View *old);   /* v, built again, into its buffer: the cursor stays on its section (old, freed) */
+int   git_url(const Repo *r, char *out, size_t n);   /* origin's URL; 0, -1 none */
+void  cmd_sh(Cmd *c, const char *script, const char *a);
+/* page.c: a's screen read again, its keys, its page in the browser, and the end of it */
+void  page_read(Editor *e, Aux *a);
+int   page_key(Editor *e, Aux *a, size_t vis, int k);
+void  page_browse(Editor *e, Aux *a, size_t vis);
+void  page_close(Editor *e, Aux *a);
+void  page_gone(Aux *a);
 void  git_keys_free(void);
 int   git_visit_target(const View *v, size_t vis, char *rel, size_t nrel, size_t *line);
 /* status.c */

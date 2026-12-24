@@ -1,0 +1,117 @@
+/* GitHub and Azure DevOps as buffers (package 17; design document "GitHub
+   and Azure DevOps in Homeros").  A screen (the inbox, a pull request, a
+   story, a build) is a Screen: what to ask, how to show the answers, its
+   keys.  page.c runs it: Git's login, curl, the buffers, the preview.
+   Here and in forge.c no process and no editor, so the tests and the
+   fuzzer drive every screen directly. */
+#ifndef GIT_FORGE_H
+#define GIT_FORGE_H
+#include "json.h"
+#include "sec.h"
+
+/* The site a remote names.  Its names stay as the URL writes them
+   (percent-encoded); none holds a blank, a quote or a backslash, so they go
+   into a URL and curl's config as they are. */
+typedef struct {
+	int az;                    /* Azure DevOps, else GitHub */
+	char org[256], proj[256], repo[256];   /* GitHub: org the owner, proj empty */
+	char web[800];             /* the repository's page, also the address of its login */
+} Site;
+int  forge_site(const char *remote, Site *s);   /* 0; -1: neither site's */
+
+/* Text with a face per byte.  bad: out of memory, the text is not whole. */
+typedef struct { Str t, f; int bad; } Rich;
+void put(Rich *o, int face, const char *s, size_t n);
+void putz(Rich *o, int face, const char *s);
+void rich_free(Rich *o);
+
+/* An answer: which question it was (the screen's own kind and id), the
+   status, and its JSON (nt 0: it was not JSON) */
+typedef struct { int kind; long long id; int code; Str s; Jtok *t; int nt; } Doc;
+
+/* The questions of one curl run: the config's url lines and what each
+   answer is.  A question with a body has a run of its own. */
+enum { NRUN = 3, NASK = 64 };
+struct Page;
+typedef struct {
+	struct Page *p;
+	Str cfg, out, err;
+	struct { int kind; long long id; } q[NASK];
+	int n, pid;
+} Ask;
+
+struct Editor;
+typedef struct Screen {
+	const char *name;          /* in the status line */
+	/* Asks what round (from 0) needs with page_ask; asking nothing ends the
+	   reading and the page is shown.  The answers so far are in p->doc. */
+	void (*ask)(struct Page *p, int round);
+	/* the page's lines, w columns wide, in v's open root section */
+	void (*view)(struct Page *p, View *v, int w);
+	/* the second window's lines for v's section i; NULL: no preview */
+	void (*preview)(struct Page *p, const View *v, int i, View *out, int w);
+	/* the page in the browser of section i, into o */
+	void (*url)(struct Page *p, const View *v, int i, Str *o);
+	/* a key page.c does not take itself (Enter included): 1 taken */
+	int  (*key)(struct Editor *e, struct Page *p, const View *v, int i, int k);
+	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
+	void (*free)(struct Page *p);                                /* data */
+} Screen;
+enum { S_INBOX, S_PR, S_STORY, S_BUILD, NSCREEN };
+extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
+extern const Screen inbox_screen;
+
+typedef struct Page {
+	const Screen *s;
+	Site site;
+	long long id;              /* the pull request, story or build; the inbox 0 */
+	long now;                  /* the time ages count from */
+	char branch[256];          /* the local branch, "" when detached */
+	Doc *doc; int ndoc;
+	Rich r;                    /* the line being made */
+	Str tmp;                   /* page_str's */
+	void *data;                /* the screen's own */
+	/* page.c's */
+	struct Repo *repo;
+	Ask run[NRUN];
+	int round, left, w;        /* round -1: git is asked for the login */
+	size_t at;                 /* the line the preview and the hints are for, + 1 */
+	int fresh;                 /* the login was asked for this reading */
+} Page;
+
+/* A question of kind and id: a GET of the url, or with body a POST of that
+   JSON.  The answer comes as a Doc, whatever its status. */
+void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt, ...) __attribute__((format(printf, 5, 6)));
+int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's config; 0 ok */
+int  page_denied(const Page *p);           /* the site did not take the login for an answer */
+/* curl's output (each answer, then "\x1e" and its status and "\n") into docs */
+int  page_answers(Page *p, const Ask *a);
+Doc *page_doc(const Page *p, int kind, long long id);   /* the answer if it came with status 2xx as JSON, else NULL */
+/* the value at a path in value o: "a.b.0.c" (a number: an array's element); -1 none */
+int  doc_at(const Doc *d, int o, const char *path);
+/* value i as text: "" when none; control characters but '\n' are blanks.  Valid until the next call */
+const char *page_str(Page *p, const Doc *d, int i);
+/* the same, HTML's tags and entities taken out (Azure DevOps' long texts) */
+const char *page_html(Page *p, const Doc *d, int i);
+long long page_id(Page *p, const Doc *d, int i);  /* a number too large for json_int, as GitHub's runs have; -1 none */
+long page_time(Page *p, const Doc *d, int i);      /* "2026-12-24T10:39:00Z" as seconds since 1970; 0 none */
+void put_ago(Page *p, Rich *o, int face, long at); /* "2 days" */
+/* p->r as v's next line, and empty again */
+void page_line(Page *p, View *v);
+void page_right(Page *p, const char *text, const char *face, size_t n, int w);   /* n bytes at the right end of a w wide line */
+/* text wrapped at w columns, a line for each '\n' of it */
+void page_text(Page *p, View *v, int face, const char *s, int w);
+/* a section's heading, with its count after it when n >= 0 */
+void page_heading(Page *p, View *v, const char *name, int n);
+/* what could not be read and why, a line each: the last lines of a page */
+void page_failed(Page *p, View *v, const char *(*what)(int kind));
+void page_free(Page *p);
+
+/* the marks: a build or a condition passed, running, waiting, failed */
+enum { M_NONE, M_OK, M_RUN, M_WAIT, M_BAD };
+void put_mark(Rich *o, int mark);   /* the mark and a blank */
+
+/* page.c: the screen s of item id in the current window */
+struct Repo;
+int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
+#endif
