@@ -4,7 +4,7 @@
 # Neovim's own functions and vim.pack's plugins are known; StyLua on gq
 # and on every :w (keys.h).
 $ mkdir -p "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat" && printf -- '-- The cat.\nlocal M = {}\n---Strokes the cat.\nfunction M.stroke() end\nreturn M\n' > "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat/init.lua"
-$ mkdir -p p/lua && printf 'column_width = 60\n' > p/stylua.toml && printf 'local cat = require("cat")\ncat.stroke()\nvim.api.nvim_buf_get_lines(0, 0, -1, false)\nSnacks.picker()\nlocal  a  =  1\nlocal  b  =  2\nprint(a, b)\n' > p/lua/a.lua
+$ mkdir -p p/lua && printf 'column_width = 60\n' > p/stylua.toml && printf 'local cat = require("cat")\ncat.stroke()\nvim.api.nvim_buf_get_lines(0, 0, -1, false)\nSnacks.picker()\nlocal  a  =  1\nlocal  b  =  2\nprint(a,  b)\n' > p/lua/a.lua
 start p/lua/a.lua
 see NORMAL
 # an error as you type; vim and Snacks are not among them
@@ -23,14 +23,15 @@ see Strokes the cat.
 keys <C-o>
 see Snacks.picker()
 # stylua on gq: the operator's lines alone
-keys gg/local  a<CR>gqq
-see local a = 1
-see local  b  =  2
+keys gg/local  b<CR>gqq
+see local b = 2
+see local  a  =  1
+see print(a,  b)
 # and all of it on every :w, as the stylua.toml above says
 keys Gocat.stroke("one", "two", "three", "four", "five", "six")<Esc>:w<CR>
-see local b = 2
+see local a = 1
 see cat.stroke(
-$ grep -q 'local b = 2' p/lua/a.lua
+$ grep -q 'local a = 1' p/lua/a.lua
 # a text stylua cannot read is written as it is
 keys Goif<Esc>:w<CR>
 $ sleep 1 && grep -q '^if' p/lua/a.lua

@@ -78,6 +78,7 @@ flows: LuaLS gets no libraries, so K on Neovim's functions has no documentation~
 flows: LuaLS does not know Snacks~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~[\"vim\",\"Snacks\"]~[\"vim\"]
 flows: LuaLS does not know vim.pack's plugins~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~/site/pack/core/opt' }~/site/pack/core/start' }
 flows: a .lua file has no formatter~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~is_ft(".lua") ? 7 : 0~0
-flows: gq in a .lua file formats all of it~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"%zu", a);¶		snprintf(end~"%zu", (size_t)0);¶		snprintf(end
+flows: gq in a .lua file formats from the top~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"%zu", a);¶		snprintf(end~"%zu", (size_t)0);¶		snprintf(end
+flows: gq in a .lua file formats to the end~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~sizeof end, "%zu", z)~sizeof end, "%zu", len)
 flows: stylua looks for no stylua.toml above the file~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"stylua", "--search-parent-directories",~"stylua", "--respect-ignores",
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || !k~!k
