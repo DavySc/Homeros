@@ -277,6 +277,7 @@ zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~sr
 zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
+tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
 oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
 oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);

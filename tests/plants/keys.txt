@@ -504,6 +504,8 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
+keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
 keys: a register's lines go onto the command line apart by a line break, not CR (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~s[i] == '\n' ? "\r" : s + i~s + i
 keys: CTRL-R CTRL-R on the command line takes the second CTRL-R as the register (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		if (reg++ == 1 && (k == 18 || k == 15)) return;¶~¶
@@ -515,3 +517,16 @@ keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~
 keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
 keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
 keys: a file of blanks that a formatter empties is refused~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim(&was, len) &&~	bad |= match_trim(&was, len) + 1 &&
+keys: a search passes by a line whose only k is a Kelvin sign (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~		odd |= ic && (c == 'i' || c == 'k');~		odd = 0;
+keys: a search passes by a match that lies across two pieces of the text (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~k == (size_t)nneed || i + k == n ||~k == (size_t)nneed ||
+keys: a search passes by an ASCII character written too long (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	return (c == 0xc0) | (c == 0xc1) | (c == 0xe0) | (c == 0xf0) | (odd~	return (odd
+keys: a group's end passed by for the byte every match starts with (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~past_empty(start, 0);~past_empty(start, 1);
+keys: a search tries every line (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	if (!nneed || l >= z) return l;~	return l;
+keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~		if (n > 1) {¶			char *b~		if (0) {¶			char *b
+keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
+keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
+keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);
+keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);~mouse_what(c) == KEY_WHEEL_DOWN) {}
+keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
+keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
+keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;

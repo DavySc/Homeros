@@ -40,8 +40,7 @@ uint64_t dw_u(DwRead *r, unsigned bytes)
 {
 	uint64_t v = 0;
 	if (r->bad || bytes > 8 || bytes > r->s.n || r->at > r->s.n - bytes) return r->bad = true, 0;
-	memcpy(&v, r->s.p + r->at, bytes);
-	r->at += bytes;
+	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;   /* none from an empty section, whose p is null */
 	return v;
 }
 
