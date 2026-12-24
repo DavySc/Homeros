@@ -46,5 +46,5 @@ sqlfmt: a bombus.toml with a mistake formats in the Bombus style (test_sqlfmt)~t
 sqlfmt: the bombus.toml's dialect wins over the buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~(d && cfg_flag(c,~(0 && cfg_flag(c,
 sqlfmt: a text without a path reads the current directory's bombus.toml (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~		if (none) cfg_use_file(c, NULL);~		if (none && bad) cfg_use_file(c, NULL);
 sqlfmt: a bombus.toml's mistake loses the statements (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (!s || bm_statements(s, len, o ? o : &opt, &units, &n)) return 0;~if (!s || !o || bm_statements(s, len, o, &units, &n)) return 0;
-sql: an SQL Server connection's T-SQL loses to a bombus.toml's dialect (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~kind(c) ? kind(c) : 't'; }~kind(c) ? kind(c) : 0; }
+sql: an SQL Server connection's T-SQL loses to a bombus.toml's dialect (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~c->name[0] ? 't' : 0; }~c->name[0] ? 0 : 0; }
 sql: a Db2 for i line refused closes descriptor 0 (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~*d = (Db){ .t.net.fd = -1 }, snprintf~d->pg = 0, snprintf

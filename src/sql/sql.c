@@ -1190,9 +1190,10 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 }
 
 /* the dialect of connection c, 0 SQL Server's; dialect(): sql_dialect's,
-   't' SQL Server's, 0 none found yet */
+   't' SQL Server's, 0 none found yet (an oracle line without a password
+   gives its dialect alone) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : c->ora ? 'o' : 0; }
-static int dialect(const Spec *c) { return !c->name[0] ? 0 : kind(c) ? kind(c) : 't'; }
+static int dialect(const Spec *c) { return kind(c) ? kind(c) : c->name[0] ? 't' : 0; }
 
 /* s may start a run: none running, its connection known.  0 yes, -1 msg set */
 static int idle(Sess *s, const Buf *b)
