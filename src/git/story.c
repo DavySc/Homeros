@@ -66,18 +66,15 @@ static void text(Page *p, View *v, const char *name, const char *s, int w)
 	group_end(p, v);
 }
 
-/* the page's own item: its title and state */
-static void head(Page *p, View *v, const Doc *d, int title, const char *state, int mark, int w)
+/* the page's own item: its title; its state stands ready at the right end */
+static void head(Page *p, View *v, const Doc *d, int title, int w)
 {
-	Rich *y = p->data;
 	char k[32];
 	snprintf(k, sizeof k, "w%lld", p->id);
 	section(p, v, T_ITEM, k);
 	putz(&p->r, FACE_FUNCTION, page_str(p, d, title));
 	snprintf(k, sizeof k, "  #%lld", p->id);
 	putz(&p->r, FACE_NONE, k);
-	put_mark(y, mark);
-	putz(y, FACE_NONE, state);
 	end_line(p, v, w);
 	sec_close(v);
 }
@@ -87,8 +84,8 @@ static void part_of(Page *p, View *v, const Doc *d, int title, long long up, int
 {
 	Rich *y = p->data;
 	char k[32];
-	snprintf(k, sizeof k, "w%lld", up);
-	section(p, v, T_ITEM, up < 0 ? "" : k);
+	snprintf(k, sizeof k, "w%lld", up < 0 ? p->id : up);
+	section(p, v, T_ITEM, k);
 	putz(y, FACE_COMMENT, page_str(p, d, title));
 	snprintf(k, sizeof k, "  #%lld", up);
 	if (up >= 0) putz(y, FACE_NONE, k);
@@ -160,7 +157,7 @@ static void comment(Page *p, View *v, const Doc *d, int who, int when, int body,
 /* --- GitHub ------------------------------------------------------------------------------ */
 
 #define QUERY "query($o:String!,$r:String!,$n:Int!){viewer{login} repository(owner:$o,name:$r){issue(number:$n){" \
-	"number title body state createdAt author{login} assignees(first:10){nodes{login}} milestone{title} issueType{name} parent{number title url}" \
+	"number title body state assignees(first:10){nodes{login}} milestone{title} issueType{name} parent{number title url}" \
 	" subIssues(first:100){totalCount nodes{number title url state assignees(first:1){nodes{login}}}} subIssuesSummary{completed}" \
 	" closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number title url state isDraft reviewDecision" \
 	" commits(last:1){nodes{commit{statusCheckRollup{state}}}}}}" \
@@ -213,7 +210,9 @@ static void github(Page *p, View *v, const Doc *d, int w)
 	int i = doc_at(d, 0, "data.repository.issue"), a, n, k, mine = 0, asks = -1, m = gh_issue(p, d, i);
 	if (page_id(p, d, doc_at(d, i, "number")) < 0) return;   /* page_failed says why */
 	snprintf(p->me, sizeof p->me, "%s", page_str(p, d, doc_at(d, 0, "data.viewer.login")));
-	head(p, v, d, doc_at(d, i, "title"), m == M_OK ? "Closed" : "Open", m, w);
+	put_mark(p->data, m);
+	putz(p->data, FACE_NONE, m == M_OK ? "Closed" : "Open");
+	head(p, v, d, doc_at(d, i, "title"), w);
 	const char *type = page_str(p, d, doc_at(d, i, "issueType.name"));
 	putz(&p->r, FACE_COMMENT, *type ? type : "Issue");
 	a = doc_at(d, i, "assignees.nodes");
@@ -299,17 +298,17 @@ static void az_ask(Page *p, int round)
 		Str b = { 0 };
 		long long id;
 		long rev = json_int(d->s.s, d->t, doc_at(d, 0, "rev"));
+		/* oldest first, so the last ones are asked for by their place */
+		page_ask(p, Q_LOG, p->id, NULL, API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
 		for (int k = 0, l; (l = link_at(p, d, k, &id)) >= 0; k++) {
 			if ((l == L_CHILD || l == L_PARENT) && str_addf(&b, "%s%lld", b.n ? "," : "{\"errorPolicy\":\"omit\",\"ids\":[", id)) p->r.bad = 1;
 			if (l != L_PR) continue;
 			page_ask(p, Q_PR, id, NULL, ORG "_apis/git/pullrequests/%lld?api-version=7.1", s->org, id);
 			page_ask(p, Q_BUILD, id, NULL, API "build/builds?branchName=refs/pull/%lld/merge&maxBuildsPerDefinition=1&api-version=7.1", s->org, s->proj, id);
 		}
-		if (b.n && str_addz(&b, "],\"fields\":[\"System.Id\",\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.AssignedTo\"]}")) p->r.bad = 1;
+		if (b.n && str_addz(&b, "],\"fields\":[\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.AssignedTo\"]}")) p->r.bad = 1;
 		if (b.n) page_ask(p, Q_KIN, 0, b.s, API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
 		str_free(&b);
-		/* oldest first, so the last ones are asked for by their place */
-		page_ask(p, Q_LOG, p->id, NULL, API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
 	}
 }
 
@@ -388,13 +387,13 @@ static void azure(Page *p, View *v, const Doc *d, int w)
 {
 	const Doc *types = page_doc(p, Q_TYPES, 0), *kin = page_doc(p, Q_KIN, 0), *talk = page_doc(p, Q_TALK, p->id), *log = page_doc(p, Q_LOG, p->id);
 	const Doc *me = page_doc(p, Q_ME, 0);
-	char state[128];
 	long long id, up = -1;
 	int n, k, l, who = az_field(d, 0, "System.AssignedTo"), total = 0, done = 0, all = 1;
 	if (me) snprintf(p->me, sizeof p->me, "%s", page_str(p, me, doc_at(me, 0, "authenticatedUser.id")));
 	int mine = az_me(p, d, who);
-	snprintf(state, sizeof state, "%s", page_str(p, d, az_field(d, 0, "System.State")));
-	head(p, v, d, az_field(d, 0, "System.Title"), state, az_state(p, types, d, 0), w);
+	put_mark(p->data, az_state(p, types, d, 0));
+	putz(p->data, FACE_NONE, page_str(p, d, az_field(d, 0, "System.State")));
+	head(p, v, d, az_field(d, 0, "System.Title"), w);
 	putz(&p->r, FACE_COMMENT, page_str(p, d, az_field(d, 0, "System.WorkItemType")));
 	also(p, mine ? "you" : who < 0 ? "nobody yet" : page_str(p, d, doc_at(d, who, "displayName")));
 	/* Agile's name, and Scrum's */
@@ -476,26 +475,27 @@ static void view(Page *p, View *v, int w)
 	page_failed(p, v, what);
 }
 
-/* what the item of section i is named by, "" none */
+/* what the item of section i is named by, "" one of another repository; NULL: i is in none */
 static const char *of(const View *v, int i)
 {
 	while (i >= 0 && v->sec[i].type != T_ITEM) i = v->sec[i].parent;
-	return i < 0 ? "" : sec_value(v, i);
+	return i < 0 ? NULL : sec_value(v, i);
 }
 
 static void url(Page *p, const View *v, int i, Str *o)
 {
 	const char *s = of(v, i);
 	const Site *t = &p->site;
-	long long id = *s == 'w' ? last_number(s) : p->id;
-	if (*s == 'h' ? str_addz(o, s) : *s == 'p' ? str_addf(o, "%s/%s/%lld", t->web, t->az ? "pullrequest" : "pull", last_number(s))
+	long long id = s ? last_number(s) : p->id;
+	if (s && !*s) return;
+	if (s && *s == 'h' ? str_addz(o, s) : s && *s == 'p' ? str_addf(o, "%s/%s/%lld", t->web, t->az ? "pullrequest" : "pull", id)
 	    : t->az ? str_addf(o, ORG "%s/_workitems/edit/%lld", t->org, t->proj, id) : str_addf(o, "%s/issues/%lld", t->web, id)) p->r.bad = 1;
 }
 
 /* the screen that opens what s names; -1: the browser does */
 static int opens(const Page *p, const char *s)
 {
-	int scr = *s == 'p' ? S_PR : *s == 'w' && last_number(s) != p->id ? S_STORY : -1;
+	int scr = !s ? -1 : *s == 'p' ? S_PR : *s == 'w' && last_number(s) != p->id ? S_STORY : -1;
 	return scr >= 0 && forge_screens[scr] ? scr : -1;
 }
 
@@ -508,7 +508,9 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 
 static const char *hint(Page *p, const View *v, int i)
 {
-	return opens(p, of(v, i)) >= 0 ? "Enter open   SPC g B browser" : "Enter open in the browser   Tab fold   g r refresh   q close";
+	const char *s = of(v, i);
+	if (s && !*s) return "Of another repository, which opens nowhere";
+	return opens(p, s) >= 0 ? "Enter open   SPC g B browser" : "Enter open in the browser   Tab fold   g r refresh   q close";
 }
 
 const Screen story_screen = { "story", ask, view, NULL, url, key, hint, NULL };

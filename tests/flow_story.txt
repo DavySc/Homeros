@@ -79,7 +79,7 @@ keys G
 see Comments  3
 see No news
 # nothing from the site is left on disk
-$ ! grep -rIl 'bookkeeper' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
+$ ! grep -rail -e bookkeeper -e 'one file per customer' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
 $ touch ~/forgehost.stop
 keys q
 see Needs you  2
