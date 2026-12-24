@@ -5,7 +5,7 @@
 # A _pause is what the timers do once typing stops.  After the limit: what
 # was measured, the higher of 2 runs (gcc 13.3, valgrind 3.22, 2026-12-24).
 start 480  # 434.42
-c_type 14.2  # 12.80
+c_type 14  # 12.80
 c_pause 3  # 2.73
 c_line 7.3  # 6.62
 c_page 10.6  # 9.61
