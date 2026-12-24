@@ -304,8 +304,9 @@ static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
 /* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
    runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
    lists that folder's own; LuaLS finds a module at any depth).  Asked of
-   nvim once, while the first LuaLS starts: median 12 ms (10 to 28, 7 runs), but over a
-   second from a cold disk (measured in PR 329's review and after), so
+   nvim once, while the first LuaLS starts: median 12 ms (10 to 28, 7
+   runs), but over a second from a cold disk (measured in PR 329's review
+   and after), so
    LuaLS's initialize waits for the answer and the editor does not.  None
    without nvim, or from one that says other things, which would leave
    LuaLS an answer it cannot read. */
