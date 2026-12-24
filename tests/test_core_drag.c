@@ -110,6 +110,34 @@ int main(void)
 	CHECK(!e.ks.visual);   /* the line has left the pointer */
 	CHECK(WIDTHS(60, 59, 59));
 
+	/* a window split between two quick presses puts its line under the
+	   second, a double click that finds the windows even: a drag from
+	   there selects text and moves no line (the review of PR 328) */
+	fresh(24, 81);
+	press(5, 40);
+	release(5, 40);
+	CHECK(!core_split(&e, 1, 0));
+	draw();
+	press(5, 40);
+	drag(5, 46);
+	CHECK(WIDTHS(40, 40) && !e.drag);
+	release(5, 46);
+	CHECK(WIDTHS(40, 40));
+
+	/* the window losing the focus is no key: the line stays held.  The
+	   windows inside the one squeezed keep their shares, edges rounded */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 0, 0) && !core_split(&e, 1, 0));
+	draw();
+	CHECK(WIDTHS(59, 120, 59, 60));
+	press(5, 59);
+	drag(5, 104);
+	keys_input(&e, KEY_FOCUS, 0);
+	CHECK(e.drag && WIDTHS(104, 75, 37, 37));
+	drag(5, 100);
+	release(5, 100);
+	CHECK(WIDTHS(100, 79, 39, 39));
+
 	/* status lines, among them one across two windows; the last one stays */
 	fresh(50, 180);
 	CHECK(!core_split(&e, 0, 0) && !core_win_goto(&e, 'k', 1) && !core_split(&e, 1, 0));
@@ -131,7 +159,7 @@ int main(void)
 
 	/* the layout changes while the button is held: the line is let go of
 	   and the window it was may be gone (ASan) */
-	for (int how = 0; how < 5; how++) {
+	for (int how = 0; how < 6; how++) {
 		static int v[64], w[64];
 		fresh(50, 180);
 		CHECK(!core_split(&e, 1, 0) && !core_split(&e, 0, 0) && !core_win_goto(&e, 't', 1));
@@ -141,6 +169,7 @@ int main(void)
 		if (how == 0) CHECK(!core_close(&e, 0));
 		else if (how == 1) CHECK(!core_split(&e, 1, 0));
 		else if (how == 2) core_equal(&e);
+		else if (how == 5) CHECK(!core_win_move(&e, 'x', 0));
 		else if (how == 3) { CHECK(!grid_resize(&g, 40, 120)); draw(); }
 		else {
 			/* another frame drawn meanwhile changes nothing */
@@ -191,7 +220,7 @@ int main(void)
 		snap(now);
 		CHECK(same(was, now));
 		core_drag_start(&e, w, vert, 1);
-		CHECK(!e.drag || same(was, now));
+		CHECK(!e.drag);
 		CHECK(snap(now) == full);
 	}
 	CHECK(n > 1000);

@@ -816,6 +816,7 @@ static int splitmove(Editor *e, int flags, int size)
 int core_win_move(Editor *e, int how, long count)
 {
 	if (one_window(e)) return 0;
+	e->drag = NULL;
 	switch (how) {
 	case 'x': exchange(e, count); return 0;
 	case 'r': case 'R': return rotate(e, how == 'R', count ? count : 1);
@@ -960,7 +961,7 @@ static void fit(Editor *e, Frame *f, int size, int a)
 }
 
 /* core_int.h */
-Frame *win_line(const Win *w, int vertical)
+Frame *line_frame(const Win *w, int vertical)
 {
 	Frame *f = w->frame;
 	while (f && !(f->next && f->parent->layout == along(vertical ? COLS : ROWS))) f = f->parent;
@@ -969,12 +970,13 @@ Frame *win_line(const Win *w, int vertical)
 
 void core_drag_start(Editor *e, Win *w, int vertical, int even)
 {
-	Frame *f = e->drag = win_line(w, vertical);
+	Frame *f = e->drag = line_frame(w, vertical);
 	if (!f) return;
 	if (even) {
 		Win *t = frame2win(f->parent);
 		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
 		win_comp_pos(e);
+		e->drag = NULL;   /* even already, no size changed */
 	} else keep(e->layout);
 }
 

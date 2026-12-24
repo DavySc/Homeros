@@ -64,7 +64,6 @@ core: an ordered item keeps its number 1 or 0 (test_core_markdown)~test TESTS=co
 core: a [-] box gets the checked icon (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md->task == 'x' ? 1 : 2~md->task == 'x' ? 1 : 1
 core: a checkbox item gets a bullet, not a box (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (md->task) {~	if (0) {
 core: a box's right_pad not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ " ", 1, 1, FACE_NONE, cl);~ " ", 0, 1, FACE_NONE, cl);
-core: a box on the cursor line without its background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~&md, a0, a1, b1, t0, cl);~&md, a0, a1, b1, t0, 0);
 core: a code block's background not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (md->code == 2) bar(~	if (md->code == 9) bar(
 core: the cursor line drops a code block's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md.code = md.code == 2 ? 2 : 0;~md.code = 0;
 core: the cursor line drawn rendered (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (in->rm == 1) md.head~	if (0) md.head
@@ -146,11 +145,11 @@ core: the cursor line only under its text (test_core_status)~test TESTS=core_sta
 core: the end-of-buffer filler in NonText (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_END_OF_BUFFER);~FACE_NON_TEXT);
 core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
 core: "<<<" in the number's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, r, sg + d, "<<<", FACE_NON_TEXT);~wputs(g, w, r, sg + d, "<<<", face);
-core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~paint(g, w->y + r, w->x + w->w, 1, win_line(w, 1) == e->drag ? FACE_WIN_SEPARATOR_HELD : FACE_WIN_SEPARATOR);~paint(g, w->y + r, w->x + w->w, 1, FACE_NONE);
+core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~					paint(g, w->y + r, w->x + w->w, 1, f);~					(void)f;
 core: the popup's scrollbar all thumb (test_core_status)~test TESTS=core_status~~src/core/draw.c~? FACE_PMENU_THUMB : FACE_PMENU_SBAR~? FACE_PMENU_THUMB : FACE_PMENU_THUMB
 core: the '>' filler on the cursor line's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~wputs(g, w, row, c, ">", FACE_NON_TEXT);   /* not in the area (measured) */~{ wputs(g, w, row, c, ">", FACE_NON_TEXT); Cell *z = wcell(g, w, row, c); if (z) z->bg = cl; }
 core: the '<' filler off the cursor line's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (z) z->bg = from < v && vis ? vis : sb;~if (z) z->bg = from < v && vis ? vis : 0;
-core: the cursor line's background under skipcol's "<<<" (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
+core: the cursor line's background under skipcol's "<<<" (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
 core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
 core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶~
 core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	top_file_num++;~	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	b->nr = ++top_file_num;
@@ -384,7 +383,10 @@ core: another frame drawn lets go of the line (test_core_drag)~test TESTS=core_d
 core: a drag starts from the last drag's sizes, as Neovim's (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0,~	keep(e->layout);¶	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0,
 core: windows inside a dragged one share it by their size now, not at the press (test_core_drag)~test TESTS=core_drag~~src/core/win.c~			cum += c->was[a];~			cum += c->size[a];
 core: a drag shrinks only the nearest window (conform)~conform CONFORM_N=300 SEED=1~~src/core/win.c~	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {~	for (Frame *c = back ? f : f->next; c; c = NULL) {
-core: the line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~win_line(w, 1) == e->drag ? ~0 ? 
+core: the line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~line_frame(w, 1) == e->drag ? ~0 ? 
+core: a double click that evens nothing keeps hold of the line (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		e->drag = NULL;   /* even already, no size changed */¶~
+core: a line stays held when its windows change places (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;¶	switch (how) {¶	case 'x'~	switch (how) {¶	case 'x'
+core: a share's edge is cut, not rounded (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(2 * cum * size + sum) / (2 * sum)~(2 * cum * size) / (2 * sum)
 core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	int held = line && line == e->drag;~	int held = 0;
 core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
 core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
