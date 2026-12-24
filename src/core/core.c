@@ -110,7 +110,8 @@ size_t lit_plain(LineIt *it, size_t max)
 {
 	size_t n = it->n - it->i, k = plain(it->b + it->i, n < max ? n : max), p = it->pos - n, p0 = p, z;
 	it->i += k;
-	if (k + 1 < n || it->end - p < sizeof it->b || max < sizeof it->b) return k;
+	/* a line past the last starts after its end (lit_init()) */
+	if (k + 1 < n || it->end < p + sizeof it->b || max < sizeof it->b) return k;
 	z = max < it->end - p ? p + max : it->end;
 	do {
 		const char *s = text_chunk(it->t, p, &n);

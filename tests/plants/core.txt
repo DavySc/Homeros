@@ -63,6 +63,7 @@ core: a long line's columns take a Tab for one cell (test_keys_long)~test TESTS=
 core: a long line scrolled far is drawn three characters on (test_keys_long)~test TESTS=keys_long~~src/core/draw.c~lit_plain(&it, skip);~lit_plain(&it, skip + 3);
 core: a resized window counts a long line's rows five columns on (test_keys_long)~test TESTS=keys_long~~src/core/move.c~	i = v = lit_plain(&it, col);~	i = v = lit_plain(&it, col + 5);
 core: a letter that ends a piece of the text counts apart from its mark (test_keys_long)~test TESTS=keys_long~~src/core/core.c~ && c[1] < 0x80) p++, k++;~) p++, k++;
+core: the walk of a line past the last never ends (test_keys_long)~test TESTS=keys_long~~src/core/core.c~it->end < p + sizeof it->b ||~it->end - p < sizeof it->b ||
 core: an overlay past a window's edge without wrap drawn on its row (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ || (!w->wrap && x >= (size_t)tw)) return v;~) return v;
 core: bullets do not cycle with the nesting level (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~(md->list - 1) % 4 * 3~(md->list - 1) % 2 * 3
 core: an ordered item keeps its number 1 or 0 (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~x > 1 ? x : md->index~x
