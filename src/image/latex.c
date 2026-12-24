@@ -142,8 +142,8 @@ static void step(void *ctx, int stream, const char *out, size_t n)
 		if (n || rename(name(f, p, i + 1, "svg"), svgname(g, p->dir, p->h[i])))
 			mark(p->h[i], p->n == 1 || e == -2 ? -1 : e <= 0 || k[i] ? ++groups : rest);
 	static const char *const ext[] = { "tex", "aux", "log", "dvi" };
-	for (int i = 0; i < 4; i++) remove(name(f, p, 0, ext[i]));
-	for (int i = 0; i <= p->n; i++) remove(name(f, p, i + 1, "svg"));
+	for (int i = 0; i < 4; i++) file_remove(name(f, p, 0, ext[i]));
+	for (int i = 0; i <= p->n; i++) file_remove(name(f, p, i + 1, "svg"));
 	p->n = p->svg = 0;
 	core_changed = 1;
 	image_latex_ends++;

@@ -1,0 +1,11 @@
+:Connect sql.homeros.test             rc=0   96.5 ms  at once: sql: sql.homeros.test (sql.homeros.test): its databases come in the picker
+                                         after: sql: sql.homeros.test: TLS: certificate verify failed (certificate: self-signed certificate) | status: sql.homeros.test
+picker: [sql.homeros.test] 
+:Connect sql.homeros.test/master      rc=0    0.1 ms  at once: sql: sql.homeros.test/master (sql.homeros.test)
+                                         after: sql: sql.homeros.test/master (sql.homeros.test) | status: sql.homeros.test/master
+after F5: msg sql: sql.homeros.test/master (sql.homeros.test) | status sql.homeros.test/master
+results:
+── Messages ────────
+TLS: certificate verify failed (certificate: self-signed certificate)
+
+picker: [sql.homeros.test] 

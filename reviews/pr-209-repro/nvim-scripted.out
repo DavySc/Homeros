@@ -1,0 +1,29 @@
+== line 1
+Diagnostics:
+1. second by position, sent first [w1]
+2. first by position, sent second [7]
+== line 2
+Diagnostics:
+1. code is a float [1.5]
+== line 3
+Diagnostics:
+1. has related [rel]
+   other.c:5:3: declared here
+== line 4
+Diagnostics:
+1.  []
+== line 5
+Diagnostics:
+1. tab	here and trailing newline
+   
+== line 6
+Diagnostics:
+1. no severity [true]
+== raw order
+0:8 second by position, sent first
+0:0 first by position, sent second
+1:0 code is a float
+2:0 has related
+3:0 
+4:0 tab	here and trailing newline\n
+5:0 no severity

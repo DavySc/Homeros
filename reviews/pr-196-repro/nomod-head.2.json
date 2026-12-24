@@ -1,0 +1,2170 @@
+[
+{
+"kind": "cursor",
+"text": "  7 éa x̀́ \n   'c' Foo.",
+"keys": "y{[[gu]}V1<\"\"ca'b<Esc>t[a<Esc>qq\"02>>qgI<C-r>\"b<C-r>.<C-u><Esc>i<C-t>b<Esc>r<Tab>3guu",
+"nvim": {
+"lines": [
+"  7 éa x̀́ ",
+"   'c' Foo."
+],
+"cursor": [
+1,
+0
+],
+"e21": 1,
+"ins": 1,
+"mod": 0
+},
+"ours": {
+"lines": [
+"  7 éa x̀́ ",
+"   'c' Foo."
+],
+"cursor": [
+1,
+3
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  bar_1 -3 ა ∀\n",
+"keys": "rλ%Aაა  ^<Esc>yv])1][<C-a>da(a<C-r>-<Del><Esc>cc<Up>a<Esc>@@gI<C-d><C-u><Esc>4Ra∀é<C-r>-,<Esc>",
+"nvim": {
+"mod": 0,
+"lines": [
+"  bar_1 -3 ა ∀"
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1
+},
+"ours": {
+"lines": [
+"  bar_1 -3 ა ∀"
+],
+"cursor": [
+1,
+27
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\n  \n\t). foo foo \n} 'c' ẞß \"a b\" -3\n  ́ ẞß { <z> 'c'\n",
+"keys": "1I<Esc>1GC𐐀<C-r>\"<Up>𐐀b<Esc>\"\"2yipca\"é<Esc>\"\"d3_3@q@wgu$qwceéx,<Esc>gI(<Esc>1d3VgEqi<Esc>4C<C-t>a<Down>,<Esc>vG2_A<Down><C-r>a<C-d>∀<C-r>.<Esc>Ac<C-w><C-t> ,<Esc>",
+"nvim": {
+"e21": 0,
+"cursor": [
+5,
+1
+],
+"mod": 0,
+"lines": [
+"",
+"  ",
+"\t). foo foo ",
+"} 'c' ẞß \"a b\" -3",
+"  ́ ẞß { <z> 'c'"
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"",
+"  ",
+"\t). foo foo ",
+"} 'c' ẞß \"a b\" -3",
+"  ́ ẞß { <z> 'c'"
+],
+"cursor": [
+5,
+21
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    ẞß éa , ,\n  [y] x\n  { 🇳🇱 , (\n  λx foo\nbar_1 éa\n[y]\n",
+"keys": "xs<CR>𐐀<C-o>p<Del><Esc>2s<Esc>\"a>])\"\"3g~2txgIb𐐀<C-o>$.<Esc>o<Down>∀<Esc><C-x><C-v><Esc>",
+"nvim": {
+"mod": 0,
+"lines": [
+"    ẞß éa , ,",
+"  [y] x",
+"  { 🇳🇱 , (",
+"  λx foo",
+"bar_1 éa",
+"[y]"
+],
+"ins": 1,
+"cursor": [
+2,
+6
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"    ẞß éa , ,",
+"  [y] x",
+"  { 🇳🇱 , (",
+"  λx foo",
+"bar_1 éa",
+"[y]"
+],
+"cursor": [
+3,
+12
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\tx𝓝 ẞß\nfoo foo\n}  é é\n 𐐀x ́ ́\n    \n[y] Foo.\n",
+"keys": "V[]19[{g<C-a>2a<C-t><BS><Esc>R(<Left><BS><BS><Esc>])viwyJVh14f,p<C-a>2gI0,b𐐀^<Esc>I<Left><CR><Left>..<Esc>< ",
+"nvim": {
+"lines": [
+"\tx𝓝 ẞß",
+"foo foo",
+"}  é é",
+" 𐐀x ́ ́",
+"    ",
+"[y] Foo."
+],
+"e21": 1,
+"mod": 0,
+"ins": 1,
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"\tx𝓝 ẞß",
+"foo foo",
+"}  é é",
+" 𐐀x ́ ́",
+"    ",
+"[y] Foo."
+],
+"cursor": [
+2,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t\n",
+"keys": "G2dk,\"a<-R<C-o>w<Right><Esc>4s<Esc><<\"1yaBgI   𐐀<Esc>kT.gI<CR>ა  <C-d><Esc>1I<Right><C-r>.<C-u><Esc>qwr(s<Down><Esc>c1j<Esc>q",
+"nvim": {
+"ins": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"e21": 1,
+"lines": [
+"\t"
+]
+},
+"ours": {
+"lines": [
+"\t"
+],
+"cursor": [
+3,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "éa \"a b\" 𐐀x\n   ∀\n",
+"keys": "2gq]}sა<Esc>gIა0<Esc>3o<Esc>3yygv<C-a>S<C-t>,<CR><Esc>\"bgu;",
+"nvim": {
+"e21": 0,
+"cursor": [
+2,
+3
+],
+"mod": 0,
+"lines": [
+"éa \"a b\" 𐐀x",
+"   ∀"
+],
+"ins": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "  \nx̀́ é foo ẞß <z>\n  \n  , [y] { 'c'\n",
+"keys": "r-df.g~2l[[]]<C-x>i<Esc>R <BS><Esc>qq<a`o<BS><Down><Right>é<Esc>q)<C-v>ge <C-x>gI<C-u><Esc>3dv^",
+"nvim": {
+"e21": 1,
+"ins": 1,
+"mod": 0,
+"cursor": [
+4,
+0
+],
+"lines": [
+"  ",
+"x̀́ é foo ẞß <z>",
+"  ",
+"  , [y] { 'c'"
+]
+},
+"ours": {
+"lines": [
+"  ",
+"x̀́ é foo ẞß <z>",
+"  ",
+"  , [y] { 'c'"
+],
+"cursor": [
+3,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "́ -3 'c'\n",
+"keys": "gIc∀<Esc>s<Left>  <Esc><])@@>^])2A.<Del><Left>é<Esc>i<BS><Esc>])",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"lines": [
+"́ -3 'c'"
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"́ -3 'c'"
+],
+"cursor": [
+1,
+6
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "  \n  x foo [y]\n  é bar_1\n👩‍💻 ,\n",
+"keys": "V][<C-a>g_r\"S<Esc>{O.   é<Esc>\"03gqlA<Esc>_15A<C-t> <C-r>-<Esc>VgEt{d2R𐐀ab<Esc>C<C-r>0(𐐀<C-o>0<Tab><Esc>1d|",
+"nvim": {
+"ins": 0,
+"lines": [
+"  ",
+"  x foo [y]",
+"  é bar_1",
+"👩‍💻 ,"
+],
+"mod": 0,
+"e21": 1,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "\"1yasqQ\"_>3$S^b<Esc>qR<Esc>gqa`3g~~guuo<C-u>(<BS><Esc>R<C-u>ა<CR><C-o>0<Esc>^Vk\"ar]4g~3gE",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"ins": 0,
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==14456==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==14456==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "    ",
+"keys": "S<Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+"    "
+],
+"ins": 0,
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "   ). éa\n",
+"keys": "2@@3gggpgqqr'",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"lines": [
+"   ). éa"
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"   ). éa"
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\n    \nა é Foo. ∀\n",
+"keys": "3<[{(|1i<Esc>ia0ა<CR><Esc>v\"12<C-x>O<Up><Del>x<C-w><Esc>O∀<C-u><C-u>^<Esc>s^<C-u><Del><Down><Del><Esc>cgo<Up><BS><CR>é<Up><Esc>guu",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"lines": [
+"",
+"    ",
+"ა é Foo. ∀"
+]
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==14464==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==14464==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "    [y] -3 foo\n\t\nλx -3 x𝓝\n",
+"keys": "<<O<Up>  <C-d><Right><C-w><Esc>4[]qQ4y$qd3j \"_3<F(3r]3gJWP",
+"nvim": {
+"cursor": [
+3,
+7
+],
+"e21": 1,
+"mod": 0,
+"ins": 0,
+"lines": [
+"    [y] -3 foo",
+"\t",
+"λx -3 x𝓝"
+]
+},
+"ours": {
+"lines": [
+"    [y] -3 foo",
+"\t",
+"λx -3 x𝓝"
+],
+"cursor": [
+3,
+4
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    \nẞß ).\nẞß x̀́ -3 Foo. \"a b\"\n",
+"keys": "qW<C-v>4fxl4gqgu])Fxq3gq4ab\"-3<go<C-v>gk1u",
+"nvim": {
+"ins": 0,
+"mod": 0,
+"lines": [
+"    ",
+"ẞß ).",
+"ẞß x̀́ -3 Foo. \"a b\""
+],
+"e21": 1,
+"cursor": [
+1,
+1
+]
+},
+"ours": {
+"lines": [
+"    ",
+"ẞß ).",
+"ẞß x̀́ -3 Foo. \"a b\""
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "    \n∀ ). ∀\n} Foo.\n  -- x\n{",
+"keys": "v,4Jd3t]",
+"nvim": {
+"lines": [
+"    ",
+"∀ ). ∀",
+"} Foo.",
+"  -- x",
+"{"
+],
+"ins": 0,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"    ",
+"∀ ). ∀",
+"} Foo.",
+"  -- x",
+"{"
+],
+"cursor": [
+1,
+3
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "  \n  \n} bar_1\n    -3 ). 🇳🇱 \"a b\"\nẞß\n",
+"keys": "t∀<$g~3[[g~aWO<C-u><BS><Esc>3s<C-u>ა<C-t>  <CR><Esc>\"0<3<CR>R0<Esc>v[(-1R0<Down>ა<Tab>0<Esc><C-v>gjgq",
+"nvim": {
+"e21": 1,
+"lines": [
+"  ",
+"  ",
+"} bar_1",
+"    -3 ). 🇳🇱 \"a b\"",
+"ẞß"
+],
+"mod": 0,
+"cursor": [
+4,
+0
+],
+"ins": 0
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==14505==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "    'c' ა\n-3\n    \n  \n  -3 x𝓝 } x𝓝\n",
+"keys": "gpA<Del><Esc>guGi<CR><CR><Esc>guwqQ4.q<C-v>gv<Esc>r]4gEXvgk3I<C-o>u  <Esc>A<C-t><CR><C-w><C-r>\"b<Esc>3;",
+"nvim": {
+"lines": [
+"    'c' ა",
+"-3",
+"    ",
+"  ",
+"  -3 x𝓝 } x𝓝"
+],
+"mod": 0,
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 0
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==14508==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==14508==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "  \n\n  👩‍💻 ).\n\t-- 7\n    { } <z> é\n",
+"keys": "_3gP3d1[{l1Aა<C-t><Esc>VFx15ls<Esc>gua'\"\".3.v\"A4O<Esc>iéc<C-o>u<Tab><Esc>",
+"nvim": {
+"lines": [
+"  ",
+"",
+"  👩‍💻 ).",
+"\t-- 7",
+"    { } <z> é"
+],
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "\t\n  \n",
+"keys": "1< V)3e][<C-a>gI<CR>(<C-u><Esc>gI^<Up><Esc>2<BS><C-v>])1ibc<CR>0^<Right><Esc>cc <Esc>",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"lines": [
+"\t",
+"  "
+],
+"cursor": [
+2,
+1
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"\t",
+"  "
+],
+"cursor": [
+2,
+2
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t[y] ́ , 🇳🇱 x𝓝\n\t\n    ́ -- ́ ,\n    0x1f x𝓝 x <z> \n\t<z> 7\n",
+"keys": "17y$R,0,y𐐀<Esc>r\"Pdi{V4])3]]I<CR><Del>,y<Del><Esc>>4v[]<<",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"lines": [
+"\t[y] ́ , 🇳🇱 x𝓝",
+"\t",
+"    ́ -- ́ ,",
+"    0x1f x𝓝 x <z> ",
+"\t<z> 7"
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"\t[y] ́ , 🇳🇱 x𝓝",
+"\t",
+"    ́ -- ́ ,",
+"    0x1f x𝓝 x <z> ",
+"\t<z> 7"
+],
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\téa\n  \n",
+"keys": "3o<Esc>g~i`3R<C-o>h<Down><Esc>vf{o<Esc>rλv4kbTλc<Esc>r]g~~i<C-r>\"<Down><Up><C-d><Esc>gpqwEg_yf(q",
+"nvim": {
+"cursor": [
+2,
+0
+],
+"e21": 1,
+"mod": 0,
+"ins": 0,
+"lines": [
+"\téa",
+"  "
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15016==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "  [y] é\n",
+"keys": "g~~~",
+"nvim": {
+"lines": [
+"  [y] é"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"  [y] é"
+],
+"cursor": [
+1,
+1
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "ა 0x1f x\n\té ა ́ foo\nẞß ẞß ( {\n👩‍💻 -- <z> { {\n",
+"keys": ",gUi'go@q4Pv0is][S<C-r>0<C-d><Esc>1g~1ip3Sé<Esc>3cc (<Esc>1r]>>1W<C-v> []Iy(<C-w><Left><C-r>a<Esc>4gIc<C-w><C-t><Del>𐐀<Esc>",
+"nvim": {
+"e21": 1,
+"lines": [
+"ა 0x1f x",
+"\té ა ́ foo",
+"ẞß ẞß ( {",
+"👩‍💻 -- <z> { {"
+],
+"ins": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"ა 0x1f x",
+"\té ა ́ foo",
+"ẞß ẞß ( {",
+"👩‍💻 -- <z> { {"
+],
+"cursor": [
+1,
+7
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "  \"a b\"  } 👩‍💻 ẞß\n",
+"keys": "A𐐀<BS>b<Esc>y}3geA  <Esc>d<CR>.O 𐐀<C-w> <Esc><3gE4r[d4]}",
+"nvim": {
+"lines": [
+"  \"a b\"  } 👩‍💻 ẞß"
+],
+"mod": 0,
+"e21": 1,
+"ins": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15027==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "C<Left>.<CR>ა<Esc><C-v>go[{^s<C-o>xa<C-w><BS>b<Esc>4y4a{g~4t-",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"lines": [
+""
+],
+"mod": 0
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15030==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "é ́\n    ́ bar_1 -3 ).\nx𝓝 , [y]  bar_1\n",
+"keys": "<CR>Vgq<C-a>",
+"nvim": {
+"mod": 0,
+"cursor": [
+2,
+3
+],
+"lines": [
+"é ́",
+"    ́ bar_1 -3 ).",
+"x𝓝 , [y]  bar_1"
+],
+"ins": 0,
+"e21": 1
+},
+"ours": {
+"lines": [
+"é ́",
+"    ́ bar_1 -3 ).",
+"x𝓝 , [y]  bar_1"
+],
+"cursor": [
+2,
+11
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\t🇳🇱 ẞß bar_1 🇳🇱\n  ",
+"keys": "C<Esc>\"adT.<CR>w>><C-v>4gg4S<C-o>0𐐀ca<Esc>1C<Esc>",
+"nvim": {
+"mod": 0,
+"lines": [
+"\t🇳🇱 ẞß bar_1 🇳🇱",
+"  "
+],
+"ins": 0,
+"cursor": [
+1,
+0
+],
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "-3 0x1f ( ́",
+"keys": "2R<CR><BS><Esc>|<C-v>[(,;O<Esc>18gI<C-w><Down>a𐐀<Esc>V<Esc>1gp1y2;\"2cg_ა<CR><Esc>\"\"<3[{y[{1])",
+"nvim": {
+"lines": [
+"-3 0x1f ( ́"
+],
+"mod": 0,
+"ins": 1,
+"e21": 1,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "<C-v>2gea'$g<C-a>r.gu-VgEegjgv<Esc>gI  <C-t><CR><C-u><Esc>10gu1a`A<C-t><Esc>r{vPgUk",
+"nvim": {
+"mod": 1,
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"e21": 1,
+"ins": 1
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==15051==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==15051==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "bar_1 -- 🇳🇱 Foo. 7\n{ <z>\n0x1f --\n\téa }\n",
+"keys": "vw2[]\"2$<Esc>Ej4s<CR><Esc>o<C-r>0<CR><Right><BS><C-r>-<Esc>yE1i(<Down><Esc>]]2s<Esc>4Rა<C-u><Esc>t,3i<C-r>0<C-r>-<Down><Left>b<Esc>\"1d2)",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"lines": [
+"bar_1 -- 🇳🇱 Foo. 7",
+"{ <z>",
+"0x1f --",
+"\téa }"
+],
+"cursor": [
+1,
+23
+],
+"ins": 0
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "\t( foo } é\n\t\nx𝓝 ( é \"a b\" 'c'\n<z> bar_1  (\n",
+"keys": "dv-Va[abGO<Esc>V3gkR   <C-d>0<Esc>gJ<C-x>I<Esc>2O<Esc>v2])t]4I<Right><C-r>\".b<Esc>c[]<BS>a^<Esc><vf{i<BS><C-w> <Esc>GV,)-<C-x>I<Esc>",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"lines": [
+"\t( foo } é",
+"\t",
+"x𝓝 ( é \"a b\" 'c'",
+"<z> bar_1  ("
+],
+"ins": 1,
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15057==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\t'c' x -3 -3\n",
+"keys": "\"bgq19awV1F.goaW\"-2o<Esc>\"2cc<BS><Esc>qWs<Esc>q.@@",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\t'c' x -3 -3"
+],
+"mod": 0,
+"ins": 0,
+"e21": 0
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "e21",
+"text": "<z>\n    [y] -- 🇳🇱\n",
+"keys": "guV;1uV[(gj3O<Esc>d4]]4@@",
+"nvim": {
+"ins": 0,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"lines": [
+"<z>",
+"    [y] -- 🇳🇱"
+],
+"e21": 0
+},
+"ours": {
+"lines": [
+"<z>",
+"    [y] -- 🇳🇱"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\nFoo. é ა é\n    ა x𝓝 ).\n",
+"keys": "Sა<Esc>[(1g~~va<gkA<Del><Right><Del>éx<Esc>",
+"nvim": {
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+"",
+"Foo. é ა é",
+"    ა x𝓝 )."
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"",
+"Foo. é ა é",
+"    ა x𝓝 )."
+],
+"cursor": [
+1,
+2
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "A<CR><Esc>vip4f{3a(2~<<gg\"b>i[<C-v>2ge1Cc<CR>.<Right><Esc>>>",
+"nvim": {
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+""
+],
+"ins": 0
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15613==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\n",
+"keys": "\"\"<T∀Ql\"Agu[(qqs<C-t>y<Tab>  c<Esc>vjib1[[I<CR><Tab><C-w><C-u>c<Esc>q1i^(<Esc>qW4gks<C-d><Tab>,<BS>c<Esc>ya\"q1gUUT-R<Up>^<BS>  <BS><Esc>C<Esc>\"-gqjc-<Right><Del>,𐐀<Tab><Esc>",
+"nvim": {
+"mod": 0,
+"ins": 1,
+"e21": 1,
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15619==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "\tbar_1 👩‍💻 ∀ é\n\"a b\" \"a b\" ́ Foo. <z>\n𐐀x 'c' 👩‍💻\n\n\t👩‍💻 éa foo , \"a b\"\n",
+"keys": "V[{4w1B3<\"02<<pEdd3y[]3O<C-t><Esc>17I<C-r>a<C-r>.<Esc>1gI∀<Esc>gp",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"lines": [
+"\tbar_1 👩‍💻 ∀ é",
+"\"a b\" \"a b\" ́ Foo. <z>",
+"𐐀x 'c' 👩‍💻",
+"",
+"\t👩‍💻 éa foo , \"a b\""
+]
+},
+"ours": {
+"lines": [
+"\tbar_1 👩‍💻 ∀ é",
+"\"a b\" \"a b\" ́ Foo. <z>",
+"𐐀x 'c' 👩‍💻",
+"",
+"\t👩‍💻 éa foo , \"a b\""
+],
+"cursor": [
+3,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "    , <z> 👩‍💻 \"a b\"\n𐐀x <z>",
+"keys": "<C-x>2I𐐀^<CR><CR><Esc>ge)1Q4g~1bx4+v\"bg<C-a>v}Tλ2rλgI  <Up>0<C-w><C-w><Esc>VG\"AI<C-t><Del><Down> <Esc>2$",
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"    , <z> 👩‍💻 \"a b\"",
+"𐐀x <z>"
+],
+"ins": 1,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==15632==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==15632==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "  -- [y] x̀́ {\n    λx bar_1 ́ -3\nx𝓝 éa bar_1\n",
+"keys": "<C-v>f[s<Esc>i<C-u> <C-o>$∀<BS><Esc>\"13cc<BS><Esc>}3r,g_4)",
+"nvim": {
+"mod": 0,
+"ins": 0,
+"lines": [
+"  -- [y] x̀́ {",
+"    λx bar_1 ́ -3",
+"x𝓝 éa bar_1"
+],
+"e21": 1,
+"cursor": [
+3,
+15
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15634==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "F'r<CR>;@@h<C-v>2[(4a'19^A<BS><Right><Esc>gI  <Esc>Iy<CR><Esc>Oc<Esc>>3$\"-d4^3y2 ",
+"nvim": {
+"e21": 1,
+"ins": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15642==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "\t} 🇳🇱\n( é\n    , é\n    ́ ( λx\n  \"a b\" \"a b\" ∀\n\t́ x𝓝\n",
+"keys": "V\"-17XgI<C-o>x<CR><Esc>3g~2j",
+"nvim": {
+"e21": 1,
+"lines": [
+"\t} 🇳🇱",
+"( é",
+"    , é",
+"    ́ ( λx",
+"  \"a b\" \"a b\" ∀",
+"\t́ x𝓝"
+],
+"mod": 0,
+"ins": 1,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"\t} 🇳🇱",
+"( é",
+"    , é",
+"    ́ ( λx",
+"  \"a b\" \"a b\" ∀",
+"\t́ x𝓝"
+],
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "\t( Foo. ). 𐐀x\n\tλx 'c'\n    ́ x 👩‍💻 0x1f\n\"a b\" , 0x1f\n",
+"keys": "a<C-t>é<C-u><Tab><Esc>xVki\"1%\"b1R(.0<Right>,<Esc>13g~_gI^<C-o>x<C-r>0<Esc>fxgqvW",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+15
+],
+"ins": 1,
+"lines": [
+"\t( Foo. ). 𐐀x",
+"\tλx 'c'",
+"    ́ x 👩‍💻 0x1f",
+"\"a b\" , 0x1f"
+],
+"e21": 1
+},
+"ours": {
+"lines": [
+"\t( Foo. ). 𐐀x",
+"\tλx 'c'",
+"    ́ x 👩‍💻 0x1f",
+"\"a b\" , 0x1f"
+],
+"cursor": [
+1,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\tა\n\tა } } 0x1f λx\n",
+"keys": "][<C-v>2^y]]DqqV4[{f\"2<C-a>q2ccbb  <Esc>aé<CR><Esc>VT,Fλ3s<Esc>y4a)3gq1E,<C-v>_17w<Esc>gg",
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\tა",
+"\tა } } 0x1f λx"
+],
+"ins": 0,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "  ́ , 𐐀x\nx̀́ 'c' ( 🇳🇱 (\n<z>\n    [y] 0x1f foo",
+"keys": "o(y<C-t><CR><Esc>\"bguusy<Esc>gI<CR><Esc>2gUv}2ay(ა<Down>y<Esc>1g_<C-v>g_A  c<BS><Esc>",
+"nvim": {
+"cursor": [
+2,
+21
+],
+"e21": 1,
+"mod": 0,
+"ins": 1,
+"lines": [
+"  ́ , 𐐀x",
+"x̀́ 'c' ( 🇳🇱 (",
+"<z>",
+"    [y] 0x1f foo"
+]
+},
+"ours": {
+"lines": [
+"  ́ , 𐐀x",
+"x̀́ 'c' ( 🇳🇱 (",
+"<z>",
+"    [y] 0x1f foo"
+],
+"cursor": [
+4,
+15
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "b\"\"4<]}v4<BS>[(][\"bI  b<C-t><CR>  <Esc>\"_2guGqQr'VgJI(^<Esc>qbRა<Right><Down><C-t><Esc>r<Tab><C-r>r)vTo2f $<Esc>@qguV])",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1,
+"lines": [
+""
+]
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==15693==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==15693==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "1a 0<C-r>\"<Esc>qwgut∀C(<CR><C-r>.<Esc>qgUUgI<Esc>jI^<Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+""
+],
+"ins": 1,
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15701==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "gu1aW<g_Sa<Left>^0<Esc>yk2kqQS<CR>b<Esc>1gIé<Esc>qo<C-r>.<Right><Esc>3gu4])A<C-u>y<C-d>∀<Esc>4.yy",
+"nvim": {
+"mod": 0,
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "\t'c' -- 👩‍💻\n\t( { foo , 0x1f\n  \n",
+"keys": "2gIy<C-u><C-r>.<Left><Esc>o<C-w><C-t><CR><Esc>4S<Right><Up> c<Esc>[]\"b<C-a>3g~gE>a)4g~)gkgqe",
+"nvim": {
+"ins": 1,
+"e21": 1,
+"lines": [
+"\t'c' -- 👩‍💻",
+"\t( { foo , 0x1f",
+"  "
+],
+"mod": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"\t'c' -- 👩‍💻",
+"\t( { foo , 0x1f",
+"  "
+],
+"cursor": [
+1,
+1
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\t\n  <z> x 𐐀x 𐐀x }\n  { 'c' ,\n",
+"keys": "V|<C-x>\"1gqT-gvgUgE1R<C-d><C-w>∀<CR><Tab><Esc>",
+"nvim": {
+"ins": 0,
+"lines": [
+"\t",
+"  <z> x 𐐀x 𐐀x }",
+"  { 'c' ,"
+],
+"e21": 1,
+"mod": 0,
+"cursor": [
+3,
+7
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15726==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "xS<BS><C-u>0<CR><Esc>qWO<Left><C-r>ax<Esc>qgqi\"r}c0<C-r>a<Right><BS>é <Esc>_",
+"nvim": {
+"lines": [
+""
+],
+"mod": 0,
+"e21": 1,
+"ins": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15728==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "ib<CR><Right>,<Esc>3T)e4.egugE2rλI<Down><Left>c<BS><Esc>f'",
+"nvim": {
+"e21": 1,
+"ins": 0,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"lines": [
+""
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==15734==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "aა<C-w><Esc>g_1])4<<Aa.<Tab><Esc>0R<Del><C-r>a<Esc>i<Esc>Cა<C-d><CR><Up>ა<Esc>",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"ins": 0
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==15738==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==15738==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\n\tbar_1 ,\n  \n <z>\n",
+"keys": "Sა𐐀<C-u><CR><Esc>qWg~3vE2Sc<Esc>q3$gg17Saé<Esc>10Ié<C-t>𐐀<Esc><C-v>g<C-a>4.",
+"nvim": {
+"lines": [
+"",
+"\tbar_1 ,",
+"  ",
+" <z>"
+],
+"e21": 1,
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 0
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "x̀́ ́ -3 ა\n",
+"keys": "<C-v>T[gk$x[]1S<C-t><C-r>\"c<Esc>\"24guu12EgUibr<CR>1ré4i<Right>y .<Esc>",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"mod": 0,
+"lines": [
+"x̀́ ́ -3 ა"
+],
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "    } ). Foo. ́\n\t\n",
+"keys": "%2g_2<1$3gos  c<CR><Esc>11A(<C-d>é.∀<Esc>",
+"nvim": {
+"lines": [
+"    } ). Foo. ́",
+"\t"
+],
+"cursor": [
+2,
+0
+],
+"ins": 0,
+"mod": 0,
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16370==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\n",
+"keys": "Va'tλcc<CR><C-o>ddა∀<Esc>13<lgUg_^\"a3guVgEB\"-<Del>c[{∀ <C-u><Esc>gglqWVt(C<C-r>0<Esc>q19gp{",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+],
+"mod": 0,
+"ins": 0,
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16379==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "    🇳🇱 bar_1 -- é bar_1\n\t( x ẞß } x𝓝\n  ( 🇳🇱 foo -3\n",
+"keys": "d])\"AgUU3gI<Esc>r.;C<C-o>lა<Right>0<Esc><[[2>-3y$.\"2p4A<C-t><C-t>x<Esc>2<+",
+"nvim": {
+"mod": 0,
+"lines": [
+"    🇳🇱 bar_1 -- é bar_1",
+"\t( x ẞß } x𝓝",
+"  ( 🇳🇱 foo -3"
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1
+},
+"ours": {
+"lines": [
+"    🇳🇱 bar_1 -- é bar_1",
+"\t( x ẞß } x𝓝",
+"  ( 🇳🇱 foo -3"
+],
+"cursor": [
+1,
+29
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "--\n\t0x1f\n👩‍💻 👩‍💻 x\n    [y]\n",
+"keys": "gv4[(gpB\"b<C-r>\"_gvGqWjv<gI <Esc>qc3$<Down><Tab>bb<C-r>a<Esc>ro\"-18<1|gp4r[",
+"nvim": {
+"e21": 1,
+"cursor": [
+3,
+12
+],
+"mod": 0,
+"ins": 1,
+"lines": [
+"--",
+"\t0x1f",
+"👩‍💻 👩‍💻 x",
+"    [y]"
+]
+},
+"ours": {
+"lines": [
+"--",
+"\t0x1f",
+"👩‍💻 👩‍💻 x",
+"    [y]"
+],
+"cursor": [
+3,
+24
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "  x𝓝 \"a b\" -- 🇳🇱\n    --\n  é foo éa ∀\n    éa 'c' ა\n",
+"keys": "c;y∀<C-d>.<Del><Esc><hr]>1F]A<BS>∀<CR><Esc>P3gEAa <Right><CR>0<Esc>gq4gkC𐐀<CR>cy0<Esc>",
+"nvim": {
+"mod": 0,
+"lines": [
+"  x𝓝 \"a b\" -- 🇳🇱",
+"    --",
+"  é foo éa ∀",
+"    éa 'c' ა"
+],
+"ins": 0,
+"cursor": [
+4,
+0
+],
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16402==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "-3 𐐀x\n    ( ́ <z> { {\n",
+"keys": "1c0<Esc>gIb∀𐐀∀<CR><Esc>gU-",
+"nvim": {
+"e21": 1,
+"lines": [
+"-3 𐐀x",
+"    ( ́ <z> { {"
+],
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 1
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==16403==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==16403==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "} λx\n",
+"keys": "B4Fov|o<Esc>vw<Esc>p\"agqV ",
+"nvim": {
+"lines": [
+"} λx"
+],
+"e21": 1,
+"cursor": [
+1,
+2
+],
+"ins": 0,
+"mod": 0
+},
+"ours": {
+"lines": [
+"} λx"
+],
+"cursor": [
+1,
+0
+],
+"ins": 0,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "\t🇳🇱 bar_1 ა",
+"keys": "gk\"0gvgUU3go[]\"b3gq_V+gq3i<CR><C-u>(ა<Down><Esc>[(",
+"nvim": {
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 0,
+"lines": [
+"\t🇳🇱 bar_1 ა"
+]
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==16411==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==16411==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "\t-- 7 ẞß , ,\n    <z> ). ( ,\n{ x ა [y]\n  7\n    bar_1 ́ [y] Foo. ,\n-3 ა } ( --\n",
+"keys": "17s.^<Esc>ebVGgEge3Yv\"A3I<Esc>3o0^<CR><Esc>",
+"nvim": {
+"e21": 1,
+"lines": [
+"\t-- 7 ẞß , ,",
+"    <z> ). ( ,",
+"{ x ა [y]",
+"  7",
+"    bar_1 ́ [y] Foo. ,",
+"-3 ა } ( --"
+],
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1
+},
+"ours": {
+"lines": [
+"\t-- 7 ẞß , ,",
+"    <z> ). ( ,",
+"{ x ა [y]",
+"  7",
+"    bar_1 ́ [y] Foo. ,",
+"-3 ა } ( --"
+],
+"cursor": [
+2,
+4
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "qQ\"-c17Ve<CR><Left><Right>b<Esc>\"bgUF\"q]}\"ayfxF\"",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 0,
+"lines": [
+""
+],
+"e21": 1
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "crash",
+"text": "<z>\n{ ). x𝓝 𐐀x ",
+"keys": "1A<BS><Esc>gqqI<C-w> <Esc>>t\"1gq,a  x<CR><CR>(<Esc>4<BS>y Q11r-1dvg_])3[]",
+"nvim": {
+"e21": 1,
+"mod": 0,
+"cursor": [
+2,
+2
+],
+"ins": 0,
+"lines": [
+"<z>",
+"{ ). x𝓝 𐐀x "
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16442==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "",
+"keys": "A<Left>აxé<CR><Esc>gu4BgI<Right><Down><Esc>[{c;<C-w>x<Esc>vab2yjdd",
+"nvim": {
+"lines": [
+""
+],
+"ins": 1,
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==16443==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==16443==ABORTING\n"
+}
+},
+{
+"kind": "cursor",
+"text": "x𝓝\n\tλx \n\t-- ẞß x𝓝 𐐀x \"a b\"",
+"keys": "\"_<<\"A.>apv<CR>1gqVI<Left><BS><Esc>dV}qq4][qS<Right>(<Esc>gUgg->EJ1Cc0<CR><Del><Esc>",
+"nvim": {
+"lines": [
+"x𝓝",
+"\tλx ",
+"\t-- ẞß x𝓝 𐐀x \"a b\""
+],
+"e21": 1,
+"ins": 1,
+"mod": 0,
+"cursor": [
+2,
+1
+]
+},
+"ours": {
+"lines": [
+"x𝓝",
+"\tλx ",
+"\t-- ẞß x𝓝 𐐀x \"a b\""
+],
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  \n  bar_1\nx̀́ 0x1f \n[y]\n , 👩‍💻 ∀ éa\n",
+"keys": "<CR>gIა<C-t><Esc>",
+"nvim": {
+"lines": [
+"  ",
+"  bar_1",
+"x̀́ 0x1f ",
+"[y]",
+" , 👩‍💻 ∀ éa"
+],
+"cursor": [
+2,
+0
+],
+"e21": 1,
+"ins": 1,
+"mod": 0
+},
+"ours": {
+"lines": [
+"  ",
+"  bar_1",
+"x̀́ 0x1f ",
+"[y]",
+" , 👩‍💻 ∀ éa"
+],
+"cursor": [
+2,
+2
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "ა  ). 🇳🇱\n",
+"keys": "y3][v3$3S<Tab><Esc>3.2i^𐐀<Esc>C<Left><Left>ax<Esc>2I<Right><C-u>xა<Esc>A0xc<BS><Up><Esc>1r,O<CR><BS><Right><C-r>0<Esc>c1$é<Del><Left><BS><Del><Esc>[]><BS>1@w",
+"nvim": {
+"e21": 1,
+"lines": [
+"ა  ). 🇳🇱"
+],
+"mod": 0,
+"ins": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16460==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\tFoo. 𐐀x ა 𐐀x\n\t́ 7 ).\n",
+"keys": "4gI<Down>,(<C-w><Esc>Tock<C-t><C-d>.<C-r>.0<Esc>3gI∀<C-d><C-r>\"<C-r>\"∀<Esc>s<C-r>\"<Esc>2$3@w\"2c2;<Esc>3yT[gu{Vt𝓝wf{\"_DC<Esc>\"_gP",
+"nvim": {
+"e21": 1,
+"cursor": [
+1,
+1
+],
+"mod": 0,
+"lines": [
+"\tFoo. 𐐀x ა 𐐀x",
+"\t́ 7 )."
+],
+"ins": 1
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16468==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "\"a b\"\n   [y] ,\n\t🇳🇱  🇳🇱 ა\n\t7 , ). foo x̀́\n\n    \n",
+"keys": "~g~3,dj<C-v>1}a<\"0y17_gq3E4gI(<Down><CR><Esc>%GAა  <C-r>0<Down><C-r>-<Esc>2I0.<BS><Esc>][gua{17]]",
+"nvim": {
+"lines": [
+"\"a b\"",
+"   [y] ,",
+"\t🇳🇱  🇳🇱 ა",
+"\t7 , ). foo x̀́",
+"",
+"    "
+],
+"ins": 1,
+"mod": 0,
+"cursor": [
+6,
+3
+],
+"e21": 1
+},
+"ours": {
+"error": 1,
+"stderr": "od_drv+0x3a6ad4) (BuildId: 19afbbb68c91c25c79fc9b278615b321997901eb)\n\n==16472==HINT: if you don't care about these errors you may set allocator_may_return_null=1\nSUMMARY: AddressSanitizer: allocation-size-too-big ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69 in malloc\n==16472==ABORTING\n"
+}
+},
+{
+"kind": "e21",
+"text": "",
+"keys": "d$\"\"1g~~2gI^0(b<C-t><Esc>2cj<C-t><Esc>]}\"b2>$rx",
+"nvim": {
+"mod": 0,
+"lines": [
+""
+],
+"ins": 1,
+"e21": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  { ∀\néa\n    x̀́ é 𐐀x\nx̀́ x Foo. 𐐀x {\n  <z> [y] <z> 0x1f\n    \n",
+"keys": "1@w\"-gq4-xg_a<Esc>~<CR>qq\"a2s<Esc>qV1gg_A<BS>  a∀<Esc>vO<Esc>s<C-r>a<Esc>4|S<C-w><C-w>,<Esc>]}",
+"nvim": {
+"lines": [
+"  { ∀",
+"éa",
+"    x̀́ é 𐐀x",
+"x̀́ x Foo. 𐐀x {",
+"  <z> [y] <z> 0x1f",
+"    "
+],
+"ins": 1,
+"e21": 1,
+"cursor": [
+2,
+0
+],
+"mod": 0
+},
+"ours": {
+"lines": [
+"  { ∀",
+"éa",
+"    x̀́ é 𐐀x",
+"x̀́ x Foo. 𐐀x {",
+"  <z> [y] <z> 0x1f",
+"    "
+],
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "crash",
+"text": "{",
+"keys": "I<Left>  <CR>𐐀<Esc>2+gUg_~[{\"a2>k1S^<Esc> Q\"_J3a<C-r>-<BS><BS>xx<Esc>qw4-I.<Esc>ggq",
+"nvim": {
+"e21": 1,
+"ins": 0,
+"lines": [
+"{"
+],
+"mod": 0,
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"error": 1,
+"stderr": "scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==16491==ABORTING\n"
+}
+},
+{
+"kind": "crash",
+"text": "👩‍💻 é 7 'c'\n  'c' foo",
+"keys": "v<CR>S<C-t><Esc>1gU<BS>2<t.4.t)4y,13O∀∀<Esc>gIxა<Esc>V1F{\"_<4gqlR<Up><Down><C-w><CR><Left><Esc>s^0b<Esc><C-v>4C  <Esc>",
+"nvim": {
+"ins": 1,
+"mod": 0,
+"cursor": [
+2,
+1
+],
+"e21": 1,
+"lines": [
+"👩‍💻 é 7 'c'",
+"  'c' foo"
+]
+},
+"ours": {
+"error": "timeout",
+"stderr": ""
+}
+},
+{
+"kind": "cursor",
+"text": "",
+"keys": "(T𝓝\"_c]}a<Esc>qqO<Esc><BS>qGc)<Down>აx<C-w><C-u><Esc>gIc<Down>∀  <Esc>1C<Tab><Down>éb<Right><Esc>gUUvuVi(<0R<Down><CR>.<Esc>\"0J",
+"nvim": {
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1,
+"lines": [
+""
+]
+},
+"ours": {
+"lines": [
+""
+],
+"cursor": [
+2,
+0
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "́",
+"keys": "qq4gIa<Esc>qdlo^<Up><Esc>o<C-t>.<C-t><Left><Esc>@qQA^<Esc>",
+"nvim": {
+"lines": [
+"́"
+],
+"mod": 0,
+"cursor": [
+1,
+0
+],
+"ins": 1,
+"e21": 1
+},
+"ours": {
+"lines": [
+"́"
+],
+"cursor": [
+1,
+2
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+},
+{
+"kind": "cursor",
+"text": "  }\n  -3\nλx ẞß -3 👩‍💻\n    ́ éa ).\n",
+"keys": "4s<BS><Up><C-t><C-w><Esc> \"1gUgeg~)qQddi,.b<Esc>g~{qR∀<Up><Esc>yVgeV3f)F}A<C-d><Down><Up><Up><Esc>1O<Right><BS>∀<BS><Esc>1a.𐐀<C-u><Tab><Esc>",
+"nvim": {
+"e21": 1,
+"cursor": [
+1,
+0
+],
+"mod": 0,
+"ins": 1,
+"lines": [
+"  }",
+"  -3",
+"λx ẞß -3 👩‍💻",
+"    ́ éa )."
+]
+},
+"ours": {
+"lines": [
+"  }",
+"  -3",
+"λx ẞß -3 👩‍💻",
+"    ́ éa )."
+],
+"cursor": [
+1,
+3
+],
+"ins": 1,
+"e21": 1,
+"mod": 0
+}
+}
+]

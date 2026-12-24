@@ -1,0 +1,4 @@
+      2 == port 5432 trust 0: REFUSED: TLS: certificate verify failed (certificate: self-signed certificate) 
+      2 == port 5432 trust 1: tls=1 þcurrent_user|ssl ÿpostgres|t û (SELECT 1) 
+      2 == port 5433 trust 0: REFUSED: the server cannot encrypt (trust on its line goes on in plain text) 
+      2 == port 5433 trust 1: tls=0 þcurrent_user|ssl ÿpostgres|f û (SELECT 1) 

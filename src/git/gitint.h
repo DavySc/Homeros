@@ -57,9 +57,12 @@ typedef struct Repo {
 	char *common;              /* refs, packed-refs, the stash's log, config: a linked work tree's $GIT_COMMON_DIR */
 	unsigned long gen;         /* builds of st, for git_sign's cache */
 	View st, old;              /* the status buffer's sections; old: the previous ones, for the cursor */
+	View src;                  /* the unstaged and staged diffs as parse_diff washes them: st's one
+	                              list shows them (build_changes), s u x and the signs act on them */
 	Cache cache;
 	Branch br;
 	int bufnr;                 /* the status buffer's number, 0 none */
+	char name[80];             /* its name in the status line: "git: " and the work tree's */
 	size_t cur;                /* its cursor (visible line) when no window shows it */
 	/* Git.tla: busy is running > 0; ver is repo, shown is shown */
 	int busy, phase, left, nproc, logmode;
@@ -121,7 +124,7 @@ void  git_aux_free(Aux *a);
 void  git_aux_fill(Aux *a);
 int   git_aux_shown(const Aux *a);  /* in a window (headless: the focused view) */
 void  git_keys_free(void);
-int   git_visit_target(const View *v, size_t vis, int dtype, char *rel, size_t nrel, size_t *line);
+int   git_visit_target(const View *v, size_t vis, char *rel, size_t nrel, size_t *line);
 /* status.c */
 int   git_build_status(Repo *r);
 void  git_show(Repo *r, View *v);

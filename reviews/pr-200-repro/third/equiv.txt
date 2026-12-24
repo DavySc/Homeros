@@ -1,0 +1,4 @@
+lstruct: the deleted last-item test back~			if (!eadd(i, p)) return 0;   /* Org keeps~			if (i <= col(LI[LN - 1].pos) && !eadd(i, p)) return 0;   /* Org keeps
+col: bol back~static size_t col(size_t p) { return ccol(blanks(p)); }~static size_t col(size_t p) { return ccol(blanks(bol(p))); }
+box_count: c = end - 1 back~		ck[n++] = (struct Cookie){ c, end, on, all, pct };~		ck[n++] = (struct Cookie){ c, end, on, all, pct };¶		c = end - 1;
+toggle_heading: comment test back~	if (x < N && !sp(x))   /* the first~	if (x < N && !sp(x) && !(S[x] == '#' && (blank(x + 1) || ateol(x + 1))))   /* the first

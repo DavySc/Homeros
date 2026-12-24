@@ -1,0 +1,5 @@
+mine: completion asks the server on every key~test TESTS=lsp_locs~~src/snip/snip.c~	if (new || trig || !k || linc) lsp_complete~	if (1) lsp_complete
+lsp: completion: a trigger character JSON escapes sent raw (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		str_addq(&q, &c, 1);~		str_add(&q, &c, 1);
+lsp: completion: a cancelled request's answer taken (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
+snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
+mine: a cancelled completion's answer taken~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }

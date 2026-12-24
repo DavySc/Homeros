@@ -1,0 +1,14 @@
+1000.6;tcp;49731;np;\\DB1\pipe\MSSQL$INS -> 49731 
+1000.6;np;\\DB1\pipe\MSSQL$INST1\sql\que -> 49731 
+1000.6;tcp;0;;                           -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;tcp;65536;;                       -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;tcp;1433x;;                       -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;tcp;99999999999999999999999;;     -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;tcp;;;                            -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;tcp;1433                          -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+000.6;tcp;1433;;                         -> 1433 
+00.6;np;x;;                              -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+1000.6;TCP;1433;;                        -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+                                         -> -1 127.0.0.1\INST1 takes no TCP connections (SQL Server Configuration Manager turns them on)
+reply of 1026 bytes -> 49731 
+reply of 1502 bytes -> -1 the SQL Browser on 127.0.0.1 did not answer for INST1

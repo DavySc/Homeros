@@ -1,0 +1,4 @@
+caught        sql: the Postgres password kept after the login: tests/test_sql.c:506: CHECK(!d.g.pass[0]) failed
+caught        sql: SCRAM: any iteration count run (test_sql): tests/test_sql.c:167: CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, proof) && !p.pass[0]) failed
+caught        sql: SCRAM: a second server-first message runs PBKDF2 again (test_sql): tests/test_sql.c:526: CHECK(!scram(sf, sf, pf)) failed
+caught        sql: SCRAM: fewer rounds than 100000 taken (test_sql): tests/test_sql.c:528: CHECK(scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100000", "v=/MpoEGUB6Bx

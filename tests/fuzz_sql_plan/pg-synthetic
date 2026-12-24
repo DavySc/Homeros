@@ -1,0 +1,6 @@
+[{"Plan": {"Node Type": "ModifyTable", "Operation": "Insert", "Relation Name": "o\"k", "Total Cost": 10.5, "Plan Rows": 0, "Actual Rows": 0, "Actual Loops": 1,
+ "Plans": [{"Node Type": "Hash Join", "Join Type": "Left", "Total Cost": 8.25, "Plan Rows": 2.5, "Actual Rows": 300, "Actual Loops": 1,
+  "Plans": [{"Node Type": "Seq Scan", "Relation Name": "t", "Total Cost": 2, "Plan Rows": 10, "Actual Rows": 10, "Actual Loops": 1},
+   {"Node Type": "Hash", "Total Cost": 3, "Plan Rows": 4, "Actual Rows": 0, "Actual Loops": 0,
+    "Plans": [{"Node Type": "Index Scan", "Relation Name": "u", "Index Name": "u_pkey", "Total Cost": 3, "Plan Rows": 4, "Actual Rows": 0, "Actual Loops": 0}]}]}]},
+ "Planning Time": 0.1, "Execution Time": 0.2}]

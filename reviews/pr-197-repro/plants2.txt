@@ -1,0 +1,5 @@
+review: a later click on the same cell is a double click however long after (test_zz_copy)~test TESTS=zz_copy~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
+review: a later click on the same cell is a double click however long after (recorded traces)~test TESTS=~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
+review: an operator's click into another window keeps the operator (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (W != old_curwin && oap && oap->op_type != OP_NOP) clearop(oap);~	(void)old_curwin;
+review: a release in a status line pressed there moves the cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~		if (dragwin && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);~		(void)did_drag;
+review: did_drag is dead: set it and nothing changes (recorded traces)~test TESTS=~~src/keys/mouse.c~		if (dragwin && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);~		if (dragwin) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);

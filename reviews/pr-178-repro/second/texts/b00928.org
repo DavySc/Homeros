@@ -1,0 +1,18 @@
+** [fn:n] :t}ag:x:
+CLOSÉD: [2026-11-27 Fri 10:00]
+:PROPERTIES:
+:CUSTOM_ID: other
+:END:
+[[Lattice]] _
+<<tgt>>
+* COMMENT Hidden
+[[(nope)]]http://x.org/a_(b) [[#nope]>]
+CLOCK: [2026-11-27 Fri 10:00]--[2026-11-27 Fri 11:00] =>  1:00
+:END:
+* x
+* NEXTLattice
+<2026-11-27 Fri>
+=[[tgt]]= [[Head one]]
+[fn::a *b* [[tgt]]] [[radi]] [fn:n]
+#+begin_verse
+ 

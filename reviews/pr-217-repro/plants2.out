@@ -1,0 +1,3 @@
+caught        review 217: a line's trust dropped on the way to pg (test_sql)   (make test TESTS=sql): FAIL test_sql
+caught        review 217: every pg connection opened with trust (test_sql)   (make test TESTS=sql): tests/test_sql.c:149: CHECK(login(&d, pg, 0) && strstr(db_net(&d)->err, "certificate verify failed")) failed
+planted 0

@@ -1,0 +1,23 @@
+mine: :make {cmd} after a CMake run keeps the project's directory~test TESTS=tools_cmake~~src/tools/make.c~		free(M.dir);¶		M.cmd = c;¶		M.dir = d;~		M.cmd = c;¶		if (d) free(M.dir), M.dir = d;
+mine: SPC m r on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~0) return -1;
+mine: SPC m t keeps the old target without asking~test TESTS=tools_cmake~~src/tools/cmake.c~{ P[cur].target[0] = 0; running = 0; with_target(e); return 0; }~{ running = 0; with_target(e); return 0; }
+mine: a plain :make calls the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
+mine: a reply string longer than its buffer copied anyway~test TESTS=tools_cmake~~src/tools/cmake.c~ && j->t[i].z - j->t[i].a < n) json_str~ && n) json_str
+mine: a target named twice offered twice~test TESTS=tools_cmake~~src/tools/cmake.c~			if (x < nx) continue;~			
+mine: an unnamed buffer has no project (no current-directory fallback)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;~	if (!e->buf->path || file_root(e->buf->full, marks, r)) return -1;
+mine: clean builds~test TESTS=tools_cmake~~src/tools/cmake.c~*sub == 'c' ? " --target clean" : ""~""
+mine: clean without a cache configures first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (fresh())
+mine: on_path reads only the first directory of $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~		p += n;¶	}¶	return 0;~		break;¶	}¶	return 0;
+mine: on_path takes a directory of that name~test TESTS=tools_cmake~~src/tools/cmake.c~ && S_ISREG(st.st_mode)) return 1;~) return 1;
+mine: the binary's path not quoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&s, " -o");¶		quote(&s, out);~		str_addf(&s, " -o %s", out);
+mine 2: the build's end runs the project looked at last~test TESTS=tools_cmake~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; running = 1; with_target(e); }~static void built(Editor *e) { running = 1; with_target(e); }
+mine 2: an absolute artifact path joined to build/~test TESTS=tools_cmake~~src/tools/cmake.c~			if (path_abs(v)) snprintf~			if (0) snprintf
+mine 2: an older program's output drawn in the new one's pane~test TESTS=tools_cmake~~src/tools/term.c~	if (p != T.p && (intptr_t)ctx >> 1 != T.gen) return;~	(void)T.gen;
+mine 2: the pane stays after exit 0~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (p == T.p || T.open != 1) drop(p);
+mine 2: every single file gets one binary name (hash constant)~test TESTS=tools_cmake~~src/tools/cmake.c~h = (h ^ (unsigned char)*p) * 16777619u;~h = 7;
+mine 2: the same command again runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strcmp(cmd, M.cmd)) dir = M.dir;~
+mine 2: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if ((key == 'm' || key == 'r') && e->buf->path) {~		if ((!*sub || !strcmp(sub, "build") || r) && e->buf->path) {
+mine 2: the program's arguments dropped~test TESTS=tools_cmake~~src/tools/cmake.c~	strcpy(a, args);~	a[0] = 0;
+mine 2: a second run does not stop the first program~test TESTS=tools_cmake~~src/tools/term.c~	if (T.p[1].id >= 0) proc_kill(T.p[1].id);~
+mine 2: a key after the program ended is sent, the pane stays~test TESTS=tools_cmake~~src/tools/term.c~	if (p->id < 0) { drop(p); return 1; }   /* the program ended: a key closes it */~	if (p->id < 0) return 1;
+mine 2: the pane closes after a failed program~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);¶		else p->id = -1;~		drop(p);

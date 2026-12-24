@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.2 */
 /* The pickers end to end: a scratch tree, the real loop and rg, keys typed
    into the picker, the list read back from the drawn grid.  The orders are
    snacks.picker's own on the same tree (src/tools/conform/pick.lua). */
@@ -49,8 +50,13 @@ static void type(const char *s)
 	settle();
 }
 
-/* The list as drawn: one name per row, the selected row first if sel. */
-static void rows(char *out, size_t cap)
+static int by_str(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
+
+/* The list as drawn: one name per row, the selected row first if sel.  If
+   set, sorted, a grep row "path:line:col:text" cut to "path:line" (rg
+   lists files in parallel, and so in no fixed order; git untracked files
+   after its index). */
+static void rows(char *out, size_t cap, int set)
 {
 	core_draw(&e, NULL, &g);
 	tools_draw(&e, &g);
@@ -74,48 +80,47 @@ static void rows(char *out, size_t cap)
 		if (!*s || strstr(s, "> ") == s) continue;
 		if (n + strlen(s) + 2 < cap) { n += (size_t)snprintf(out + n, cap - n, "%s|", s); }
 	}
-}
-
-static void expect_src(int what, const char *prompt, const char *want)
-{
-	char got[4096];
-	CHECK(!tools_pick(&e, what));
-	type(prompt);
-	rows(got, sizeof got);
-	if (getenv("SHOW")) for (int r = 0; r < g.rows; r++) { for (int c = 0; c < g.cols; c++) { Cell *x = &g.c[r * g.cols + c]; fwrite(x->ch, 1, x->len, stderr); } fputc('\n', stderr); }
-	if (strcmp(got, want)) { fprintf(stderr, "prompt \"%s\"\n  snacks %s\n  ours   %s\n", prompt, want, got); exit(1); }
-	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
-}
-
-static void expect(const char *prompt, const char *want) { expect_src(PICK_SMART, prompt, want); }
-
-static int by_str(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
-
-/* Rows sorted, a grep row "path:line:col:text" cut to "path:line" (rg
-   lists files in parallel, and so in no fixed order; git untracked files
-   after its index). */
-static void expect_set(int what, const char *prompt, const char *want)
-{
-	char got[4096], out[4096], *row[64];
-	int n = 0;
-	CHECK(!tools_pick(&e, what));
-	type(prompt);
-	rows(got, sizeof got);
+	if (!set) return;
+	char got[4096], *row[64];
+	int k = 0;
+	snprintf(got, sizeof got, "%s", out);
 	for (char *s = got, *z; (z = strchr(s, '|')); s = z + 1) {
 		*z = 0;
 		char *c = strchr(s, ':');
 		if (c && (c = strchr(c + 1, ':'))) *c = 0;
-		CHECK(n < 64);
-		row[n++] = s;
+		CHECK(k < 64);
+		row[k++] = s;
 	}
-	qsort(row, (size_t)n, sizeof *row, by_str);
-	size_t k = 0;
+	qsort(row, (size_t)k, sizeof *row, by_str);
+	n = 0;
 	out[0] = 0;
-	for (int i = 0; i < n; i++) k += (size_t)snprintf(out + k, sizeof out - k, "%s|", row[i]);
-	if (strcmp(out, want) && getenv("SHOW")) for (int r = 0; r < g.rows; r++) { for (int c = 0; c < g.cols; c++) { Cell *x = &g.c[r * g.cols + c]; fwrite(x->ch, 1, x->len, stderr); } fputc(10, stderr); }
-	if (strcmp(out, want)) { fprintf(stderr, "picker %d \"%s\"\n  want %s\n  ours %s\n", what, prompt, want, out); exit(1); }
+	for (int i = 0; i < k; i++) n += (size_t)snprintf(out + n, cap - n, "%s|", row[i]);
+}
+
+/* The list once it is want, or as it is after 10 s: 300 ms with nothing
+   new is not the finder's end on a loaded machine (an rg that paused
+   longer, PR 289's CI) */
+static void until_rows(char *got, size_t cap, const char *want, int set)
+{
+	for (long long t0 = ms(); rows(got, cap, set), strcmp(got, want) && ms() - t0 < 10000; ) loop_once(100);
+}
+
+/* set: sorted, a grep row cut to "path:line" (rows) */
+static void expect_in(int what, const char *prompt, const char *want, int set)
+{
+	char got[4096];
+	CHECK(!tools_pick(&e, what));
+	type(prompt);
+	until_rows(got, sizeof got, want, set);
+	if (strcmp(got, want) && getenv("SHOW")) for (int r = 0; r < g.rows; r++) { for (int c = 0; c < g.cols; c++) { Cell *x = &g.c[r * g.cols + c]; fwrite(x->ch, 1, x->len, stderr); } fputc('\n', stderr); }
+	if (strcmp(got, want)) { fprintf(stderr, "picker %d \"%s\"\n  want %s\n  ours %s\n", what, prompt, want, got); exit(1); }
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 }
+
+static void expect_src(int what, const char *prompt, const char *want) { expect_in(what, prompt, want, 0); }
+static void expect(const char *prompt, const char *want) { expect_src(PICK_SMART, prompt, want); }
+
+static void expect_set(int what, const char *prompt, const char *want) { expect_in(what, prompt, want, 1); }
 
 static void expect_grep(const char *prompt, const char *want) { expect_set(PICK_GREP, prompt, want); }
 
@@ -214,8 +219,37 @@ static void projects(void)
 	sleep(1);
 	type("599");
 	char got[4096];
-	rows(got, sizeof got);
+	until_rows(got, sizeof got, "long-name-599.c|", 0);
 	CHECK(!strcmp(got, "long-name-599.c|"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* no git, fd or rg, outside a project (the Windows zip): our own walk
+	   by fd's rules, files and links, not hidden ones, not into links;
+	   40,000 files take more than one of its steps.  A file made after one look
+	   shows in the next (Davy, 2026-12-02) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p plain/sub plain/.hid plain/m && cd plain && touch a.c sub/b.c .dot .hid/x.c && ln -sf sub ln"
+	                               " && cd m && seq -f f%g 0 39999 | xargs touch"));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("plain"));
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn("40003/40003"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* closed before the walk's next step: the step finds no walk */
+	CHECK(!tools_pick(&e, PICK_FILES));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	settle();
+	expect_set(PICK_FILES, "sub/", "sub/b.c|");
+	FILE *nf = fopen("sub/new.c", "w");
+	CHECK(nf && !fclose(nf));
+	expect_set(PICK_FILES, "sub/", "sub/b.c|sub/new.c|");
+	expect_set(PICK_FILES, "ln", "ln|");   /* listed, not followed */
+	/* past the walk's bounds (64 folders deep, PATH_MAX long): left out,
+	   not overrun (review of PR 206) */
+	CHECK(!chdir("..") && !setenv("PATH", path, 1) && !system("mkdir -p deep/s && touch deep/s/z && cd deep && mkdir -p"
+	      " $(printf 'd/%.0s' $(seq 70)) && touch $(printf 'd/%.0s' $(seq 70))z"));
+	CHECK(!system("cd deep && python3 -c \"import os\nfor i in range(24): os.mkdir('L' * 200); os.chdir('L' * 200)\nopen('z', 'w')\""));
+	CHECK(!setenv("PATH", "/tmp/hp/none", 1) && !chdir("deep") && !tools_pick(&e, PICK_FILES));
+	type("");
+	CHECK(drawn(" 1/1 "));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);

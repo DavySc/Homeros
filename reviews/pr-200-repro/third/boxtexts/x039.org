@@ -1,0 +1,5 @@
+  - two words [1/2] [50%] word
+   more [X] text
+  1. ::  [-] [X]
++ [ ]
+   more [X] text

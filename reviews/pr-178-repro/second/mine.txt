@@ -1,0 +1,26 @@
+rr: bpara: no shortcut on a blank line before§test TESTS=org§§src/org/org.c§	if (S[pos - 1] == '\n' && (pos < 2 || S[pos - 2] == '\n') && !separate(pos, N)) return pos - 1;¶§
+rr: bpara: no margin line§test TESTS=org§§src/org/org.c§	return y < 2 || S[y - 2] == '\n' ? y - 1 : y;§	return y;
+rr: bpara: start reached is not checked for a separator§test TESTS=org§§src/org/org.c§	if (!x || !separate(y, N)) return 0;§	if (!x) return 0;
+rr: bpara: separators before point not skipped§test TESTS=org§§src/org/org.c§	for (x = bol(pos - 1); x > 0 && separate(x, N); x = prevl(x)) ;§	x = bol(pos - 1);
+rr: lines: a last partial line not counted§test TESTS=org§§src/org/org.c§	size_t k = a < z && S[z - 1] != '\n';§	size_t k = 0;
+rr: global: forward half dropped§test TESTS=org§§src/org/org.c§z = k > z ? k : z; z-- > 0§z = z + 0 * k; z-- > 0
+rr: global: min of the halves§test TESTS=org§§src/org/org.c§z = k > z ? k : z; z-- > 0§z = k < z ? k : z; z-- > 0
+rr: global: forward lines from the line's start§test TESTS=org§§src/org/org.c§	k = lines(pos, x), z§	k = lines(bol(pos), x), z
+rr: global: backward lines to the line's start§test TESTS=org§§src/org/org.c§z = lines(bpara(pos), pos);§z = lines(bpara(pos), bol(pos));
+rr: cookies: colours fold start:§test TESTS=org§§src/org/org.c§(fold ? lit(x + 2, "start:") :§(1 ? lit(x + 2, "start:") :
+rr: cookies: parser folds no start:§test TESTS=org§§src/org/org.c§(fold ? lit(x + 2, "start:") :§(0 ? lit(x + 2, "start:") :
+rr: cookies: colours take [x]§test TESTS=org§§src/org/org.c§(fold && S[x + 1] == 'x')§(S[x + 1] == 'x')
+rr: cookies: parser takes no [x]§test TESTS=org§§src/org/org.c§(fold && S[x + 1] == 'x')§(0 && S[x + 1] == 'x')
+rr: cookies: checkbox glued to text§test TESTS=org§§src/org/org.c§	    (ateol(x + 3) || blank(x + 3)))¶		*cb = x§	    1)¶		*cb = x
+rr: cookies: counter's blanks not skipped§test TESTS=org§§src/org/org.c§		x = blanks(c);¶	*cb = ORG_NONE;§		x = c;¶	*cb = ORG_NONE;
+rr: tagend: :: glued to text after§test TESTS=org§§src/org/org.c§blank(r - 1) && (blank(r + 2) || ateol(r + 2))) return r - 1;§blank(r - 1)) return r - 1;
+rr: tagend: first :: not the last§test TESTS=org§§src/org/org.c§	for (size_t r = eol(x); r > x + 1; r--)¶		if (r + 1 < N && S[r] == ':' && S[r + 1] == ':' && blank(r - 1) && (blank(r + 2) || ateol(r + 2))) return r - 1;§	for (size_t r = x + 2; r < eol(x); r++)¶		if (r + 1 < N && S[r] == ':' && S[r + 1] == ':' && blank(r - 1) && (blank(r + 2) || ateol(r + 2))) return r - 1;
+rr: item: an ordered item's tag is a tag§test TESTS=org§§src/org/org.c§c = fwd(z == ORG_NONE || ordered ? u : blanks(z + 3), end);§c = fwd(z == ORG_NONE ? u : blanks(z + 3), end);
+rr: title: text glued to the keyword is a title§test TESTS=org§§src/org/org.c§		if (k > r && !is(r, " ")) continue;¶§
+rr: title: blanks before the tags kept§test TESTS=org§§src/org/org.c§k > r && blank(k - 1); k--) ;§k > r && 0; k--) ;
+rr: title: tags end not given§test TESTS=org§§src/org/org.c§		*gz = *ga == ORG_NONE ? ORG_NONE : k;§		*gz = *ga == ORG_NONE ? ORG_NONE : eol(r);
+rr: none: blanks before pos only§test TESTS=org§§src/org/org.c§int none = fwd(0, x) == x ||§int none = fwd(0, pos) == pos ||
+rr: none: any last element§test TESTS=org§§src/org/org.c§PE[EL].type == ORG_PARAGRAPH && fwd(PE[EL].begin, NN) == NN);§fwd(PE[EL].begin, NN) == NN);
+rr: none: paragraph begin not asked§test TESTS=org§§src/org/org.c§fwd(PE[EL].begin, NN) == NN);§fwd(pos, NN) == NN);
+rr: itag: checkbox part of the tag§test TESTS=org§§src/org/org.c§	x = cookies(blanks(x + 1), 1, &y);§	x = cookies(blanks(x + 1), 1, &y); if (y != ORG_NONE) x = y;
+rr: global: loop runs to pos only below N§test TESTS=org§§src/org/org.c§x <= pos && x < N; x =§x < pos && x < N; x =

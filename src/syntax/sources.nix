@@ -3,7 +3,7 @@
 # check its Neovim, so tests/test_syntax.c compares like with like.  Only
 # sources come from nix: its libraries need a newer glibc than our compiler.
 let
-  pkgs = import (builtins.fetchTarball "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz") {};
+  pkgs = import ../../nixpkgs.nix;
   nv = pkgs.neovim-unwrapped;
   p = nv.treesitter-parsers;
   ts = pkgs.vimPlugins.nvim-treesitter;
@@ -19,6 +19,7 @@ let
   cpp = keep ts.builtGrammars.cpp;
   c_sharp = keep ts.builtGrammars.c_sharp;
   racket = keep ts.builtGrammars.racket;
+  odin = keep ts.builtGrammars.odin;
 in
 pkgs.runCommandLocal "homeros-syntax-src" { } ''
   mkdir -p $out/c $out/lua $out/markdown
@@ -28,7 +29,7 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   tar xzf ${p.markdown.src} -C $out/markdown --strip-components=1
   mkdir -p $out/queries
   for l in c lua markdown markdown_inline; do ln -s ${nv}/share/nvim/runtime/queries/$l $out/queries/$l; done
-  for l in rust glsl nix cmake systemverilog cpp c_sharp racket; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
+  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
   # Neovim bundles no JSON grammar: tests/test_json.c checks JSON's colours
   # against tree-sitter-json and nvim-treesitter's colours for it
   ln -s ${pkgs.tree-sitter-grammars.tree-sitter-json}/parser $out/json.so
@@ -41,6 +42,7 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${cpp}/src $out/cpp
   ln -s ${c_sharp}/src $out/c_sharp
   ln -s ${racket}/src $out/racket
+  ln -s ${odin}/src $out/odin
   mkdir -p $out/nvim/parser $out/nvim/queries $out/corpus
   ln -s ${rust}/parser $out/nvim/parser/rust.so
   ln -s ${glsl}/parser $out/nvim/parser/glsl.so
@@ -50,7 +52,8 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${cpp}/parser $out/nvim/parser/cpp.so
   ln -s ${c_sharp}/parser $out/nvim/parser/c_sharp.so
   ln -s ${racket}/parser $out/nvim/parser/racket.so
-  for l in rust glsl nix cmake systemverilog cpp c_sharp racket; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
+  ln -s ${odin}/parser $out/nvim/parser/odin.so
+  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
   # Zig is coloured by Zig's own parser (zig.zig); Neovim's side of
   # tests/test_syntax_zig.c is nvim-treesitter's Zig grammar and queries,
   # and the corpus the std of the Zig release nixpkgs builds
@@ -73,4 +76,6 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${pkgs.pinta.src}/Pinta.Effects/Effects $out/corpus/c_sharp
   # Racket's own library: the racket collection as Racket 9.3 installs it
   ln -s ${pkgs.racket-minimal}/share/racket/collects/racket $out/corpus/racket
+  # Odin's own core library, as the Odin release nixpkgs builds ships it
+  ln -s ${pkgs.odin}/share/core $out/corpus/odin
 ''

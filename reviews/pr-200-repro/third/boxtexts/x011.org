@@ -1,0 +1,6 @@
+a. [X]
+a. ::  [50%] [-]
+  - [50%]
+   more [X] text
+a.  [X]
+   more [X] text

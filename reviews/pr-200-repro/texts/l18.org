@@ -1,0 +1,5 @@
+#+begin_quote
+- [ ] q [/]
+- [X] r
+#+end_quote
+- [ ] out

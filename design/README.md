@@ -17,14 +17,14 @@ This folder is everything a new project needs to build Davy's native editor. It 
 | Folder | What |
 |---|---|
 | `specs/` | 8 TLA+ models, 35 configurations; each .cfg's first line says whether TLC must pass or fail it |
-| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump, Lean 4.35 |
+| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump, Lean 4.37 |
 | `proto/` | the C and Rust piece tables, benchmark, CBMC and Kani harnesses, UTF-8 kernel with ACSL contract |
 | `gui/` | SDL3 and raw Wayland prototypes, their measurements and how to run them |
 | `org/` | the org parser comparison: scripts, outputs, measurements, corpus recipe |
 | `ref/` | reference-editor driver and recordings: fake LSP server, tmux driver, Neovim/Helix/Emacs results, Neovim undo-tree recording and differential test, my-nvim keymap dump |
 | `git/` | integrated magit: magit's git calls per refresh, the 5-process replacement, hunk staging times, the Emacs script that counted them |
 | `reviews/` | the two reviews and their repro files |
-| `env.nix` | the verification tool set (nixpkgs-unstable): TLC, Lean, Frama-C with Z3 and CVC5, CBMC, valgrind, Neovim, Helix, Emacs, tmux and more |
+| `env.nix` | the verification tool set (nixpkgs pinned in ../nixpkgs.nix): TLC, Lean, Frama-C with Z3 and CVC5, CBMC, valgrind, Neovim, Helix, Emacs, tmux and more |
 
 ## Outside sources
 
@@ -33,12 +33,12 @@ This folder is everything a new project needs to build Davy's native editor. It 
 
 ## Reproduce
 
-Tools: `nix build -f env.nix tools -o tools` (nixpkgs-unstable), then put `tools/bin` on PATH. Rust from rustup; Kani via `cargo install --locked kani-verifier && cargo kani setup`.
+Tools: `nix build -f env.nix tools -o tools` (nixpkgs pinned in ../nixpkgs.nix), then put `tools/bin` on PATH. Rust from rustup; Kani via `cargo install --locked kani-verifier && cargo kani setup`.
 
 | What | Command |
 | --- | --- |
 | All TLA+ models (35 configs, including the review's Present.tla; each .cfg's first line says pass or fail) | `bash specs/check.sh` from a local disk (6 min 38 s on 4 cores; last result in `specs/check-result-2026-11-17.txt`) |
-| Undo inversion law and undo-tree `jump` | `lean proofs/Undo.lean` (Lean 4.35) |
+| Undo inversion law and undo-tree `jump` | `lean proofs/Undo.lean` (Lean 4.37) |
 | Neovim's undo tree, recorded | `nvim --clean --headless -c 'luafile ref/undo/tree.lua'` (output: `ref/undo/nvim-undo-tree.txt`); differential test against Neovim: `python3 ref/undo/undo_diff.py 5000 30 2` (`MUT=firstchild|newest|nogotolast` shows it can fail); `undolevels.lua` shows Neovim's cap |
 | Org parsers vs Org's own | `emacs -Q --batch -l org/el-sum.el corpus/*.org > el.json`; tree-sitter-org via `python3 org/ts-sum.py $PWD/org.so corpus/*.org`; orgize via `org/orgize09.rs` and `org/orgize010.rs` as `src/main.rs` of a cargo project. Corpus (rebuild with `org/corpus.sh`): Org's manual, guide and testing/examples, nvim-orgmode fixtures, `org/synthetic-agenda.org`. Results: `org/measured-2026-11-17.md` |
 | GUI prototypes | `nix-build gui/env.nix -o guitools`; `gui/run.sh` builds and runs both prototypes (results in `gui/measured-2026-11-17.md`) |

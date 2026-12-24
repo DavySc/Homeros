@@ -63,7 +63,7 @@ static void vt_init(Vt *t, int rows, int cols, int (*width)(const unsigned char 
 
 /* A new size: a real terminal keeps or reflows its cells, so they are
    marked unknown; the SGR and modes stay. */
-static void vt_resize(Vt *t, int rows, int cols)
+static inline void vt_resize(Vt *t, int rows, int cols)
 {
 	t->rows = rows; t->cols = cols;
 	t->r = t->col = t->pending = 0;

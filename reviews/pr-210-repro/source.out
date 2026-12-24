@@ -1,0 +1,3 @@
+source: port -1 after 1002 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+source: port -1 after 1001 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'
+source: port -1 after 1002 ms err 'the SQL Browser on 127.0.0.1 did not answer for INST1'

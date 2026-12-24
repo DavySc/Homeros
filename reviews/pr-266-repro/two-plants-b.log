@@ -1,0 +1,6 @@
+caught        syntax: Lean keeps a fence's line as a byte position, which an edit before it moves, so the kept states after the edit go stale (test_tsql, an insertion before a comment's fence)   (make test TESTS=tsql): tests/test_tsql.c:262: CHECK(!memcmp(f, g, n)) failed
+caught        tsql: CONCAT_WS is not in the word list, so plain (test_tsql, lines)   (make test TESTS=tsql): tests/test_tsql.c:309: CHECK(!strcmp(got, lines[i][1])) failed
+
+real	2m1.607s
+user	2m22.551s
+sys	0m20.753s

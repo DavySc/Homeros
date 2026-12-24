@@ -1,0 +1,4 @@
+own2: the output's last break is ours only after a prompt (test_racket)~test TESTS=racket~~src/repl/repl.c~	s->open = 1;~	s->open = !nl;
+own2: no empty line after output that ends in a line break (test_racket)~test TESTS=racket~~src/repl/repl.c~(a == z && str_add(&s->txt, "\n", 1))) return;~(!nl && a == z && str_add(&s->txt, "\n", 1))) return;
+own2: the output's last break is ours only after a prompt (test_bqn)~test TESTS=bqn~~src/repl/repl.c~	s->open = 1;~	s->open = !nl;
+own2: no empty line after output that ends in a line break (test_bqn)~test TESTS=bqn~~src/repl/repl.c~(a == z && str_add(&s->txt, "\n", 1))) return;~(!nl && a == z && str_add(&s->txt, "\n", 1))) return;

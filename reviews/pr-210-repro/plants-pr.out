@@ -1,0 +1,11 @@
+caught        sql: the Browser's port ignored (test_sql): tests/test_sql.c:234: CHECK(browse(ok, sizeof ok - 1, err) == 49731) failed
+caught        sql: a cut-short Browser reply read (test_sql): tests/test_sql.c:236: CHECK(browse(ok, sizeof ok - 2, err) < 0 && strstr(err, "did not answer")) failed
+caught        sql: a named-pipes-only instance read as TCP (test_sql): tests/test_sql.c:235: CHECK(browse(np, sizeof np - 1, err) < 0 && strstr(err, "takes no TCP connections")) failed
+caught        sql: the Browser not waited for (test_sql): tests/test_sql.c:241: CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 >= 900) failed
+caught        sql: the wrong instance asked for (test_sql): tests/test_sql.c:234: CHECK(browse(ok, sizeof ok - 1, err) == 49731) failed
+caught        sql: the instance never reaches the connect (test_sql_editor): tests/test_sql_editor.c:647: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE")) failed
+caught        sql: a given port still asks the Browser (test_sql_editor): tests/test_sql_editor.c:650: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login")) failed
+caught        sql: the instance left in the host (test_sql_editor): tests/test_sql_editor.c:645: CHECK(!sql_connect(&e, "127.0.0.1\\NOPE")) failed
+caught        sql: an empty instance taken (test_sql_editor): tests/test_sql_editor.c:651: CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\")) failed
+caught        sql: a PostgreSQL instance taken (test_sql_editor): tests/test_sql_editor.c:655: CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: PostgreSQL has no named instances")) failed
+DONE

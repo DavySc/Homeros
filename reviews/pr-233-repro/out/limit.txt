@@ -1,0 +1,12 @@
+==== T:select * from hbig limit 10;
+==== l
+sql_plan(0) = 0
+msg ""pg/x.sql" 1L, 9B"
+Query 1: Total cost 0.14
+select * from hbig limit 10;
+Cost  Est rows  Operator
+  0%        10  select
+  0%        10    Limit
+20640000%   2000000      Seq Scan  hbig
+── Messages ────────
+Completion time: 35 ms

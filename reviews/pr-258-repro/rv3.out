@@ -1,0 +1,8 @@
+caught        m1: the path is the database's name again: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_pa
+caught        m2: the SET line without its semicolon: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_pa
+caught        m3: SET LOCAL (gone when the statement's transaction ends): tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_pa
+caught        m4: the two first lines swapped: tests/test_sql_editor.c:369: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SET search_pa
+NOT CAUGHT    m12: only a view gets the path, a function none
+caught        m13: the server's default path, not the session's: tests/test_sql_editor.c:378: CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "SET search_pa
+NOT CAUGHT    m14: the path without its unescape (pass 2's n1, PostgreSQL's side now)
+SHARD_DONE

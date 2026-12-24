@@ -1,0 +1,15 @@
+big: bullet limit one byte up~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 23 || (y
+big: bullet limit one byte down~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 21 || (y
+big: counter limit one byte up~(y && y - a > 22)) big~(y && y - a > 23)) big
+big: counter limit one byte down~(y && y - a > 22)) big~(y && y - a > 21)) big
+big: never reset between calls~e->err = big = NULL, CUR~e->err = NULL, CUR
+new_bul: cut at 22 again~	if (k > 23) k = 23;~	if (k > 22) k = 22;
+new_bul: no cut~	if (k > 23) k = 23;~
+lcontext: y - 1 wraps again~y ? y - 1 : 0) >= b)~y - 1) >= b)
+modify_item: the dropped box keeps its blanks~for (k = c; k > p && blank(k - 1); k--) {} wrep(k, c + 3, "", 0);~wrep(c, c + 3, "", 0);
+modify_item: box dropped only at the line's end~	else if (c != ORG_NONE && !LI[i].box) {~	else if (c != ORG_NONE && !LI[i].box && ateol(c + 3)) {
+insert_item: old box not kept~, memcpy(LI[x].bul, ob, sizeof ob), LI[x].box = obox;~, memcpy(LI[x].bul, ob, sizeof ob);
+insert_item: cursor not moved when text is kept~wrep(iend - 1, eol(pos), "", 0);¶			pos = iend - 1;~wrep(iend - 1, eol(pos), "", 0), pos = iend - 1;
+insert_item: kept-text test from the item's end~			if (fwd(iend - 1, eol(pos)) == eol(pos))~			if (fwd(iend, eol(pos)) >= eol(pos))
+lstruct: a deeper line ends nothing~			if (!eadd(i, p)) return 0;   /* Org keeps~			if (i > col(LI[LN - 1].pos) + 100 && !eadd(i, p)) return 0;   /* Org keeps
+fix_bul: counter cut at 22~LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~LI[i].cz - LI[i].ca < 22 ? LI[i].cz - LI[i].ca : 22

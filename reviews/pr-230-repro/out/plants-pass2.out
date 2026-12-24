@@ -1,0 +1,13 @@
+caught        flows: :Compare no longer reaches the SQL client: tests/flow_sql_compare.txt:13: FAIL see ms / master
+caught        flows: SPC L turns the estimated plan on: tests/flow_sql_compare.txt:24: FAIL see F5 brings the actual plan
+caught        sql: :Compare with another name keeps the old connection (test_sql_editor): tests/test_sql_editor.c:368: CHECK(f5_once_idle() && strstr(until("Completion time"), one("seven", "7"))) failed
+caught        sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor): tests/test_sql_editor.c:523: CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82")) failed
+caught        sql: :Compare's keys as text, 10 before 9 (test_sql_editor): tests/test_sql_editor.c:496: CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x
+caught        sql: :Compare's shared widths not applied (test_sql_editor): tests/test_sql_editor.c:498: CHECK(x && strstr(t2, "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(t2, "Completion time") && strstr(
+caught        sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor): tests/test_sql_editor.c:526: CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected")
+caught        sql: :Disconnect keeps the session (test_sql_editor): tests/test_sql_editor.c:425: CHECK(!sql_disconnect(&e) && strstr(e.msg, "disconnected from ms") && sql_disconnect(&e) && strstr(e.msg, "not 
+caught        sql: SPC l on PostgreSQL runs the query (test_sql_editor): tests/test_sql_editor.c:317: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(e.msg, "PostgreSQL's plans")) failed
+caught        sql: a dropped connection still counts its SET as sent (test_sql_editor): tests/test_sql_editor.c:313: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 7\n"))
+caught        sql: a plan's warning named by its child's child: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: a plan's warning named by its last child: tests/test_sql_plan.c:92: CHECK(f && !fclose(f) && n < sizeof x && !plan_ms(x, n, &o) && o.n == strlen(T[i].want) && !memcmp(o.s, T[i].want,
+caught        sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor): tests/test_sql_editor.c:307: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\x82 5\n") && !sql_disconnect(&

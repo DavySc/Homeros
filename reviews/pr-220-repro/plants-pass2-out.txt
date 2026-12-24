@@ -1,0 +1,25 @@
+caught        mine: baseline, no change: tests/test_sql_editor.c:658: CHECK(strstr(g, "\n3 \xe2\x94\x82 3\n(3 rows)\n\n" MSGS "NOTICE 00000: row 1\nNOTICE 00000: row 2\nNOTICE 00000: row 3\n(
+caught        sql: no Save item for a host no line names (test_sql_editor): tests/test_sql_editor.c:736: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: Save offered for a host a line names (test_sql_editor): tests/test_sql_editor.c:731: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(pic
+caught        sql: Use offered though the folder's connection is the buffer's (test_sql_editor): tests/test_sql_editor.c:756: CHECK(!core_write(&e, e.buf, 0) && !core_edit_file(&e, "ms/cn.sql", 0) && !strstr(picked(), " Use ")) failed
+caught        sql: no Use item (test_sql_editor): tests/test_sql_editor.c:736: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: no Edit item (test_sql_editor): tests/test_sql_editor.c:736: CHECK(strstr(picked(), " Save 127.0.0.1,1433 as a connection ") && strstr(picked(), " Save 127.0.0.1\\NOPE as a connectio
+caught        sql: Save's line loses the host's trust (test_sql_editor): tests/test_sql_editor.c:747: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: an added line glued to the last line (test_sql_editor): tests/test_sql_editor.c:747: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: the cursor not on the added line (test_sql_editor): tests/test_sql_editor.c:747: CHECK(!sql_connect(&e, "Save 127.0.0.1,1433 as a connection") && e.buf != cn && e.win->line == 3 && strstr(e.msg, ":w") &
+caught        sql: Use's dir line names the folder wrong (test_sql_editor): tests/test_sql_editor.c:755: CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use) - 4 &
+caught        sql: no connections file made for Edit (test_sql_editor): tests/test_sql_editor.c:763: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn
+caught        sql: Edit adds an empty edit and says :w keeps it (test_sql_editor): tests/test_sql_editor.c:658: CHECK(strstr(g, "\n3 \xe2\x94\x82 3\n(3 rows)\n\n" MSGS "NOTICE 00000: row 1\nNOTICE 00000: row 2\nNOTICE 00000: row 3\n(
+caught        sql: the connections file's folder not made (test_sql_editor): tests/test_sql_editor.c:763: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn
+caught        sql: the made file lacks the dir line's format (test_sql_editor): tests/test_sql_editor.c:766: CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  server  ho
+caught        sql: Use offered for a name a dir line cannot hold (test_sql_editor): tests/test_sql_editor.c:741: CHECK(!sql_connect(&e, "ms/My Db") && !strstr(picked(), " Use ") && !sql_connect(&e, "127.0.0.1\\NOPE,1433")) failed
+caught        sql: the connections file, made or found, left readable by others (test_sql_editor): tests/test_sql_editor.c:760: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "Edit connections") && !core_modified(e.buf) && !strstr(e.msg, ":w") && !sta
+NOT CAUGHT    mine2: Use offered for a file in the root folder
+NOT CAUGHT    mine2: the file made with w again (truncates)
+caught        mine2: chmod only for a made file: tests/test_sql_editor.c:658: CHECK(strstr(g, "\n3 \xe2\x94\x82 3\n(3 rows)\n\n" MSGS "NOTICE 00000: row 1\nNOTICE 00000: row 2\nNOTICE 00000: row 3\n(
+NOT CAUGHT    mine2: Use hidden for every name with a slash
+PLANTS_DONE
+--- re-run without the check running beside it (the three that stopped at test_sql_editor.c:658):
+NOT CAUGHT    mine: baseline, no change
+caught        sql: Edit adds an empty edit and says :w keeps it (test_sql_editor): tests/test_sql_editor.c:760
+caught        mine2: chmod only for a made file: tests/test_sql_editor.c:760

@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.6 */
 /* Racket's Run and interactions (racket.h) against a real racket: F5 runs
    the file with its main and test submodules in the file's folder, Enter
    evaluates in the module's namespace (or waits for the rest of an
@@ -27,24 +28,36 @@ static Buf *ibuf(void)
 	return NULL;
 }
 
-/* the interactions' text */
+/* the interactions' text, its last 4095 bytes (a flood can be longer, and
+   until() looks at the end) */
 static const char *shown(void)
 {
 	static char t[4096];
 	Buf *b = ibuf();
-	size_t n = b ? text_len(b->text) : 0;
-	t[text_read(b ? b->text : NULL, 0, t, n < sizeof t - 1 ? n : sizeof t - 1)] = 0;
+	size_t n = b ? text_len(b->text) : 0, k = n < sizeof t - 1 ? n : sizeof t - 1;
+	t[text_read(b ? b->text : NULL, n - k, t, k)] = 0;
 	return t;
 }
 
-/* runs the loop until the interactions end in s */
+/* runs the loop until the interactions end in s.  It fails once they have
+   not changed for 30 s (a racket that died, hangs or printed something
+   else) or after 120 s in all (a flood that never ends).  The longest quiet
+   stretch in passing runs: 0.6 s idle, 1.1 s with a busy process per core,
+   3.7 s with four (16 runs); PR 211's review measured 18.5 s and a whole
+   test of at most 47 s with 64 busy loops.  (The old limit was 3,000 turns,
+   which a flood used up in under 5 s.) */
 static void until(const char *s)
 {
-	for (int i = 0; i < 3000; i++) {
+	static char last[4096];
+	long long start = loop_now(), quiet = start;
+	for (;;) {
 		const char *t = shown();
 		size_t n = strlen(t), k = strlen(s);
+		long long now = loop_now();
 		if (n >= k && !strcmp(t + n - k, s)) return;
-		loop_once(10);
+		if (strcmp(t, last)) strcpy(last, t), quiet = now;
+		if (now - quiet > 30000000000LL || now - start > 120000000000LL) break;
+		loop_once(100);
 	}
 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
 	CHECK(!"the interactions never ended as expected");
@@ -190,7 +203,7 @@ int main(void)
 	CHECK(f && fputs("(module+ test (sleep 1) (displayln \"late\"))\n", f) >= 0 && !fclose(f));
 	CHECK(!core_edit_file(&e, NULL, 1));
 	keys_input(&e, KEY_F5, 0);
-	until("main\ntest\n");
+	until("main\ntest\n\n");   /* the empty line where input goes */
 	CHECK(!core_edit_file(&e, "d/bad.rkt", 1));
 	CHECK(racket_key(&e, KEY_F5));
 	until("(car x)\n> \n");
@@ -203,13 +216,26 @@ int main(void)
 	for (int r = 0; r < 3; r++) {
 		CHECK(!core_edit_file(&e, "d/spam.rkt", 1));
 		keys_input(&e, KEY_F5, 0);
-		until("spam\n");
+		until("spam\n\n");
 		CHECK(!core_edit_file(&e, "d/say.rkt", 1));
 		keys_input(&e, KEY_F5, 0);
 		until("new run\n> \n");
 		for (int i = 0; i < 20; i++) loop_once(10);
 		CHECK(!strcmp(shown(), "new run\n> \n"));
 	}
+
+	/* typed after output that ends in a line break: on the empty line
+	   after it, all of it the input (a key typed on the output's last line
+	   came before the input's start and was lost) */
+	CHECK((f = fopen("d/in.rkt", "w")) && fputs("#lang racket/base\n(void (write-bytes #\"hello\\n\"))\n(flush-output)\n(displayln (read-line))\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, "d/in.rkt", 1));
+	keys_input(&e, KEY_F5, 0);
+	until("hello\n\n");
+	CHECK(!core_win_goto(&e, 'j', 1));
+	type("GAxyz\n");
+	until("hello\nxyz\nxyz\n> \n");
+	keys_input(&e, KEY_ESC, 0);
+	CHECK(!core_win_goto(&e, 'k', 1));
 
 	/* output while the user types goes before the input, which stays
 	   whole (DrRacket's), and the cursor stays in it */
@@ -223,7 +249,8 @@ int main(void)
 		keys_input(&e, *c, 0);
 		for (int i = 0; i < 10; i++) loop_once(10);
 	}
-	CHECK(strstr(shown(), "tick 9\n> (+ 40 2)\n") && e.win->line + 1 == core_lines(&e) && e.win->col == 10);
+	until("tick 9\n> (+ 40 2)\n");
+	CHECK(e.win->line + 1 == core_lines(&e) && e.win->col == 10);
 	type("\n");
 	until("tick 9\n> (+ 40 2)\n42\n> \n");
 	keys_input(&e, KEY_ESC, 0);

@@ -1,0 +1,5 @@
++ [X]  [X]
+- tag ::
+a. [1/2]
+  1. ::  tag ::  [X]
+   more [X] text

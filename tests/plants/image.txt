@@ -41,8 +41,8 @@ latex: the #+LATEX_HEADER lines not counted~test TESTS=image~~src/image/latex.c~
 latex: a queued fragment queued again~test TESTS=image~~src/image/latex.c~if (q->h[i] == h) return NULL;   /* rendering */~if (q->h[i] == h) break;
 latex: an extra page goes unnoticed~test TESTS=image~~src/image/latex.c~p->n + 1, "svg"), &id) || id.exists;~p->n + 1, "svg"), &id);
 latex: page numbers padded past 9 pages~test TESTS=image~~src/image/latex.c~%%1p.svg~%%p.svg
-latex: the pages of a failed batch stay~test TESTS=image~~src/image/latex.c~for (int i = 0; i <= p->n; i++) remove~for (int i = 0; i < 0; i++) remove
-latex: what latex leaves stays~test TESTS=image~~src/image/latex.c~for (int i = 0; i < 4; i++) remove~for (int i = 0; i < 1; i++) remove
+latex: the pages of a failed batch stay~test TESTS=image~~src/image/latex.c~for (int i = 0; i <= p->n; i++) file_remove~for (int i = 0; i < 0; i++) file_remove
+latex: what latex leaves stays~test TESTS=image~~src/image/latex.c~for (int i = 0; i < 4; i++) file_remove~for (int i = 0; i < 1; i++) file_remove
 latex: a batch past its size~test TESTS=image~~src/image/latex.c~ && q->n < BATCH : !p~ : !p
 latex: one run at a time~test TESTS=image~~src/image/latex.c~ : !p) p = q;~ : !p && !b->n) p = q;
 latex: a fragment TeX never finishes runs for ever~test TESTS=image~~src/image/latex.c~	loop_timer(stop, &p->id, TIMEOUT);~

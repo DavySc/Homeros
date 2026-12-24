@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F1.12 */
 /* font.h on the pinned font set (test_font_env.h): every non-ASCII
    character of Mathlib's notation draws; combining marks and ZWJ emoji are
    shaped; -> is a ligature; positions are per cluster; a second pass over

@@ -1,0 +1,14 @@
+R0 control: a comment changed (every test must pass): not caught
+R1 walk: one level past the stack of open directories: not caught
+R2 walk: a path longer than the buffer copied: not caught
+R3 watch: a listing of the same length taken for the same: not caught
+R4 picker: the walk not closed with the picker: caught by test_tools_pick: ==12136==ERROR: LeakSanitizer: detected memory leaks
+R5 picker: a timer after the picker closed walks NULL: not caught
+R6 core: the other files not looked at when a watch is added: not caught
+R7 watch: an unloaded buffer read: not caught
+R8 walk: an entry of unknown type never looked at: not caught
+R9 undo: swap replaces without looking: not caught
+R10 walk: a link to a directory walked into: not caught
+R11 watch: the cursor's entry taken in a buffer that is not the current one: not caught
+R12 text_has: a range that ends past the end holds: caught by test_text: tests/test_text.c:27: CHECK(text_has(t, p, b, n) && !text_has(t, p, model + p, mn - p + 1) && !text_has(t, mn + 1, b, 0)) failed
+?? homeros-infoview

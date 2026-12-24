@@ -1,0 +1,76 @@
+--- head Gyyp|w
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[]
+--- head Gyyp|$
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=6 mode=0 mod=0 msg=[]
+--- head Gyyp|di[
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+[
+--- head Gyyp|k
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- head Gyyp|x
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- head Gyyp|J
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[]
+--- head GyyP
+line=1 of 2 col=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- head Gyyp|yyp|yyp
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- head Gyyjp
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- head Gyygp|w
+line=1 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=0 msg=[]
+--- head Gyy]p
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- head Gyy:pu\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: pu]
+--- head GVyp
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- head Gyyp|vd
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyyp|w
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[]
+--- main Gyyp|$
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=6 mode=0 mod=1 msg=[]
+--- main Gyyp|di[
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+[
+--- main Gyyp|k
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=0 mode=0 mod=1 msg=[]
+--- main Gyyp|x
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyyp|J
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[]
+--- main GyyP
+line=1 of 2 col=2 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyyp|yyp|yyp
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyyjp
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyygp|w
+line=1 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=1 of 2 col=2 mode=0 mod=1 msg=[]
+--- main Gyy]p
+line=1 of 2 col=0 mode=0 mod=0 msg=[]
+--- main Gyy:pu\r
+line=1 of 2 col=0 mode=0 mod=0 msg=[E492: Not an editor command: pu]
+--- main GVyp
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+--- main Gyyp|vd
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]
+line=2 of 2 col=0 mode=0 mod=1 msg=[E21: Cannot make changes, 'modifiable' is off]

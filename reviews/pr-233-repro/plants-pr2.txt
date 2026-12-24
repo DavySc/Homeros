@@ -1,0 +1,34 @@
+flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
+sql: EXPLAIN's prefix not told to the Postgres client (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->db.g.skip = (long)strlen(x);~s->db.g.skip = 0;
+sql: F5's own EXPLAIN on Postgres read as a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(s->spec.pg && n == 11
+sql: Postgres's costs per loop~test TESTS=sql_plan~~src/sql/plan.c~.sub = jnum(j, t, i, "Total Cost") * lp[nn]~.sub = jnum(j, t, i, "Total Cost")
+sql: Postgres's costs times the Gather's divisor~test TESTS=sql_plan~~src/sql/plan.c~.sub = jnum(j, t, i, "Total Cost") * lp[nn],~.sub = jnum(j, t, i, "Total Cost") * lp[nn] * pd,
+sql: Postgres's error place counts EXPLAIN's prefix (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~ - p->skip))~))
+sql: Postgres's estimated inner side run once~test TESTS=sql_plan~~src/sql/plan.c~{ lp[nn] = nd[k].est / pd; break; }~break;
+sql: Postgres's estimates times ANALYZE's loops~test TESTS=sql_plan~~src/sql/plan.c~.est = jnum(j, t, i, "Plan Rows") * lp[nn] * pd,~.est = jnum(j, t, i, "Plan Rows") * (act ? jnum(j, t, i, "Actual Loops") : lp[nn] * pd),
+sql: Postgres's modify operation dropped~test TESTS=sql_plan~~src/sql/plan.c~"Join Type" : "Operation"~"Join Type" : "Join Type"
+sql: Postgres's names not decoded~test TESTS=sql_plan~~src/sql/plan.c~(Sv){ j + t[k].a, json_str(j, t, k, j + t[k].a) }~(Sv){ j + t[k].a, t[k].z - t[k].a }
+sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~src/sql/plan.c~lp[nn] = cur < 0 ? 1 : lp[cur];~lp[nn] = 1;
+sql: Postgres's nested loop's outer side an InitPlan before it~test TESTS=sql_plan~~src/sql/plan.c~for (int k = nn - 1; k > cur; k--)~for (int k = cur + 1; k < nn; k++)
+sql: Postgres's operators' parents not closed~test TESTS=sql_plan~~src/sql/plan.c~while (cur >= 0 && i >= t[ti[cur]].end) cur = nd[cur].parent;~
+sql: Postgres's plan cut short taken as out of memory~test TESTS=sql_plan~~src/sql/plan.c~if (nt > 0 && (!nd~if ((!nd
+sql: Postgres's plan of statements outside the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (u[i][1] > a && u[i][0] < z)~if (u[i][0] < z)
+sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!plan) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
+sql: Postgres's plan shown as a grid of JSON (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10)~s->spec.pg && n == 12 && !memcmp(p + 1, "QUERY PLAN", 10)
+sql: Postgres's plan tag shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (n == 9 && !memcmp(p, "(EXPLAIN)", 9))~
+sql: Postgres's rows per loop~test TESTS=sql_plan~~src/sql/plan.c~.rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops")~.rows = jnum(j, t, i, "Actual Rows")
+sql: Postgres's rows under a Gather one worker's~test TESTS=sql_plan~~src/sql/plan.c~pd *= w + (l > 0 ? l : 0);~pd *= 1;
+sql: Postgres's rows under a Gather without the leader's part~test TESTS=sql_plan~~src/sql/plan.c~pd *= w + (l > 0 ? l : 0);~pd *= w;
+sql: Postgres's shares over the statement's cost, a LIMIT's child over 100%~test TESTS=sql_plan~~src/sql/plan.c~	for (int i = 0; i < nn; i++) if (nd[i].sub > top) top = nd[i].sub;¶~
+sql: Postgres's statement line read as XML~test TESTS=sql_plan~~src/sql/plan.c~nn && nd[0].act, 1 };~nn && nd[0].act, 0 };
+sql: SPC L before any run: SQL Server's message on Postgres (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->spec.name[0]) lookup("", core_buf_find(e, s->nr)->full, &s->spec, NULL);   /* the dialect: what F5 brings */¶~
+sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~RELEASE homeros" : "ROLLBACK");~RELEASE homeros" : "COMMIT");
+sql: SPC L's message on Postgres SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!s->act ? "sql: F5 brings no plan" : s->spec.pg ?~!s->act ? "sql: F5 brings no plan" : 0 ?
+sql: SPC l on PostgreSQL runs the statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == 1 ? "EXPLAIN (FORMAT JSON) "~s->plan == 1 ? ""
+sql: SPC l with no statement says nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (plan && !bad) core_msg(E, "sql: no statement here to explain");   /* Bombus passes over some (CREATE VIEW) */¶~
+sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (s->spec.pg && s->db.g.txn == 'E')~
+sql: a plan inside an open Postgres transaction ends it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;~int sp = on ? 0 : s->on == 2;
+sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */¶~¶
+sql: a selection's statement explained whole, not cut to it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z~.a = u[i][0], .z = u[i][1]
+sql: an error in a plan's run leaves our BEGIN open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))~((on && s->i >= s->q.n) || (s->spec.pg && s->db.g.txn == 'E'))
+sql: the plan's savepoint never released (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ROLLBACK TO homeros; RELEASE homeros"~"ROLLBACK TO homeros"

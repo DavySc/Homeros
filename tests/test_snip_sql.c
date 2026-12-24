@@ -47,16 +47,19 @@ int main(void)
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];
 	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\ndir %s pg\n", pg, pg, dir);
+	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n", pg, pg, pg, dir);
 	put("homeros/sql", f);
-	put("make.sql", "drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int)\n");
+	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); commit; begin\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
 	CHECK(!core_open(&e, "q.sql"));
 	CHECK(!strcmp(after("q.sql", "."), ""));   /* no login yet: the file has no columns of scat */
-	CHECK(!core_edit_file(&e, "make.sql", 0) && sql_key(&e, KEY_F5) == 1);
+	/* the tables first, on a connection of their own (its last BEGIN shows they are committed): a login reads the catalog once, beside its first query */
+	CHECK(!core_edit_file(&e, "make.sql", 0) && !sql_connect(&e, "mk") && sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 3000 && !sql_txn(&e); i++) loop_once(10);
+	CHECK(sql_txn(&e) && !core_edit_file(&e, "r.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	int n = 0;
-	for (int i = 0; i < 300 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;
+	for (int i = 0; i < 3000 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;   /* the login and the catalog: 3 s was too short under CI's load (PR 270's run) */
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
 	/* an edit and a pause make the index again; the catalog stays in it */
 	CHECK(!core_edit_file(&e, "q.sql", 0));

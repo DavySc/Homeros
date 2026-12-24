@@ -1,0 +1,8 @@
+NOT CAUGHT    rw3: the inner side under a Gather times the divisor twice
+NOT CAUGHT    rw5: a plain F5 after a plan keeps EXPLAIN's prefix off its error's place (test_sql_editor)
+NOT CAUGHT    rw6: only the nearest Gather's divisor
+NOT CAUGHT    rw7: a Gather Merge is no Gather
+NOT CAUGHT    rw8: an operator's names read as XML
+caught        rw9: rows under a Gather one worker's (the PR's plant in a form that compiles): tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        rw10: rows under a Gather without the leader's part (the PR's plant in a form that compiles): tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+NOT CAUGHT    rw11: the leader's part never under 0

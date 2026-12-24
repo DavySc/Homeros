@@ -11,6 +11,7 @@
      Reported   a stop the debugger reports for a trap names a thread that stands at X with the
                 program's instruction still to run
      Once       no thread is put back onto an instruction it has already run
+     Frozen     while the target is stopped no thread executes anything
 
    Given up: Settled, "while the target is stopped no thread stands behind a trap byte: every thread's
    registers are the program's". Windows hands over one debug event of a process at a time, and a
@@ -32,7 +33,11 @@
    trap of this run the target stops and the event is held, not continued, which keeps every
    thread still; when it is not (and the program's own byte there is no breakpoint) the event is
    from an earlier run and the target runs on. A thread whose event has not been answered executes
-   nothing.
+   nothing. SuspendThread only asks: a thread can run on for a moment after it returns, and
+   GetThreadContext returns once the thread has stopped ("The SuspendThread function suspends a
+   thread, but it does so asynchronously", The Old New Thing), so a halt suspends every thread,
+   then waits for each before the stop (Run_nowait: the stop at once; CI's debug-windows job once
+   saw the target move while stopped, in round 6,851 of 10,000).
 
    Variant picks the mechanism: "ok", or one of the broken ones that must fail. *)
 EXTENDS Naturals, Sequences
@@ -44,34 +49,35 @@ VARIABLES pc,        \* per thread: "away", "atX" (X is next), "behind" (at X+1,
           ev,        \* per thread, its breakpoint event: "none", "flight" (raised, not queued yet), "queued"
           mem,       \* the byte at X: "own" or "trap"
           queue,     \* the events the system has for the debugger, oldest first
-          run,       \* "running", "stopped", or "restoring" (only the broken halt passes through it)
+          run,       \* "running", "halting" (suspended, not yet waited for), "stopped", or "restoring" (only the broken halt passes through it)
           held,      \* the thread whose event the debugger holds, or "none"
           suspended, \* the debugger has suspended every thread (a halt)
           wanted,    \* X is a trap of this run
-          told       \* the thread the last stop was reported for, or "none"
-vars == <<pc, fault, ev, mem, queue, run, held, suspended, wanted, told>>
+          told,      \* the thread the last stop was reported for, or "none"
+          going      \* the threads a halt has suspended whose suspension has not taken hold yet
+vars == <<pc, fault, ev, mem, queue, run, held, suspended, wanted, told, going>>
 
 Init == pc = [t \in Threads |-> "away"] /\ fault = [t \in Threads |-> FALSE] /\ ev = [t \in Threads |-> "none"] /\ mem = "own" /\ queue = <<>>
-        /\ run = "stopped" /\ held = "none" /\ suspended = FALSE /\ wanted = FALSE /\ told = "none"
+        /\ run = "stopped" /\ held = "none" /\ suspended = FALSE /\ wanted = FALSE /\ told = "none" /\ going = {}
 
 \* a thread executes the program's code only while nothing holds it
-Free(t) == run = "running" /\ ~suspended /\ held = "none" /\ ev[t] = "none"
-Still == UNCHANGED <<fault, ev, mem, queue, run, held, suspended, wanted, told>>
+Free(t) == ((run = "running" /\ ~suspended) \/ t \in going) /\ held = "none" /\ ev[t] = "none"
+Still == UNCHANGED <<fault, ev, mem, queue, run, held, suspended, wanted, told, going>>
 
 Arrive(t) == Free(t) /\ pc[t] = "away" /\ pc' = [pc EXCEPT ![t] = "atX"] /\ Still
 Execute(t) == Free(t) /\ pc[t] = "atX"
               /\ (IF mem = "trap" THEN pc' = [pc EXCEPT ![t] = "behind"] /\ ev' = [ev EXCEPT ![t] = "flight"]
                                   ELSE pc' = [pc EXCEPT ![t] = "after"] /\ ev' = ev)
-              /\ UNCHANGED <<fault, mem, queue, run, held, suspended, wanted, told>>
+              /\ UNCHANGED <<fault, mem, queue, run, held, suspended, wanted, told, going>>
 \* the instruction after X: it runs, or it first faults and the system mends that without the debugger
 Leave(t) == Free(t) /\ pc[t] = "after" /\ ~fault[t] /\ pc' = [pc EXCEPT ![t] = "away"] /\ Still
 Fault(t) == Free(t) /\ pc[t] = "after" /\ fault' = [fault EXCEPT ![t] = ~fault[t]]
-            /\ UNCHANGED <<pc, ev, mem, queue, run, held, suspended, wanted, told>>
+            /\ UNCHANGED <<pc, ev, mem, queue, run, held, suspended, wanted, told, going>>
 \* a thread that stands behind a trap byte with no event to wait for goes on: torn
 Tear(t) == Free(t) /\ pc[t] = "behind" /\ pc' = [pc EXCEPT ![t] = "torn"] /\ Still
 \* the system queues the event of a thread that ran a trap byte: at any time, whoever is stopped
 Queue(t) == ev[t] = "flight" /\ ev' = [ev EXCEPT ![t] = "queued"] /\ queue' = Append(queue, t)
-            /\ UNCHANGED <<pc, fault, mem, run, held, suspended, wanted, told>>
+            /\ UNCHANGED <<pc, fault, mem, run, held, suspended, wanted, told, going>>
 
 \* what a stop of the first mechanism did to the threads: those inside an exception one byte behind X go back onto it.
 \* The system's answer is the same for a thread that ran the trap byte and for one whose next instruction faulted.
@@ -79,7 +85,7 @@ Settle(p) == IF ~Flag THEN p ELSE [t \in Threads |-> IF p[t] = "behind" /\ ev[t]
                                                      ELSE IF p[t] = "after" /\ fault[t] THEN "twice" ELSE p[t]]
 
 Resume == run = "stopped" /\ \E w \in BOOLEAN : wanted' = w /\ mem' = (IF w THEN "trap" ELSE "own")
-          /\ run' = "running" /\ held' = "none" /\ suspended' = FALSE /\ told' = "none"
+          /\ run' = "running" /\ held' = "none" /\ suspended' = FALSE /\ told' = "none" /\ going' = {}
           /\ UNCHANGED <<pc, fault, ev, queue>>
 \* the debugger takes the oldest event (the system gives none while one is held)
 Event == run = "running" /\ held = "none" /\ queue # <<>> /\
@@ -90,20 +96,26 @@ Event == run = "running" /\ held = "none" /\ queue # <<>> /\
                     /\ mem' = "own" /\ run' = "stopped" /\ held' = t /\ told' = t
                ELSE /\ pc' = [pc EXCEPT ![t] = IF Variant = "latenorollback" THEN pc[t] ELSE "atX"]
                     /\ UNCHANGED <<mem, run, held, told>>)
-           /\ UNCHANGED <<fault, suspended, wanted>>
-Halt == run = "running" /\ held = "none" /\ suspended' = TRUE /\ pc' = Settle(pc)
-        /\ (IF Variant = "reportfirst" THEN run' = "restoring" /\ mem' = mem ELSE run' = "stopped" /\ mem' = "own")
-        /\ UNCHANGED <<fault, ev, queue, held, wanted, told>>
+           /\ UNCHANGED <<fault, suspended, wanted, going>>
+\* SuspendThread for every thread; each takes hold on its own (Take), and the stop waits for all
+\* (GetThreadContext), but for the broken one
+Halt == run = "running" /\ held = "none" /\ suspended' = TRUE /\ going' = Threads /\ run' = "halting"
+        /\ UNCHANGED <<pc, fault, ev, mem, queue, held, wanted, told>>
+Take(t) == t \in going /\ going' = going \ {t} /\ UNCHANGED <<pc, fault, ev, mem, queue, run, held, suspended, wanted, told>>
+Halted == run = "halting" /\ (going = {} \/ Variant = "nowait") /\ pc' = Settle(pc)
+          /\ (IF Variant = "reportfirst" THEN run' = "restoring" /\ mem' = mem ELSE run' = "stopped" /\ mem' = "own")
+          /\ UNCHANGED <<fault, ev, queue, held, suspended, wanted, told, going>>
 \* the broken halt tells the editor first; a read of memory can come before this step
 Restore == run = "restoring" /\ mem' = "own" /\ run' = "stopped"
-           /\ UNCHANGED <<pc, fault, ev, queue, held, suspended, wanted, told>>
+           /\ UNCHANGED <<pc, fault, ev, queue, held, suspended, wanted, told, going>>
 
-Next == Resume \/ Event \/ Halt \/ Restore \/ \E t \in Threads : Arrive(t) \/ Execute(t) \/ Leave(t) \/ Fault(t) \/ Tear(t) \/ Queue(t)
+Next == Resume \/ Event \/ Halt \/ Halted \/ Restore \/ \E t \in Threads : Arrive(t) \/ Execute(t) \/ Leave(t) \/ Fault(t) \/ Tear(t) \/ Queue(t) \/ Take(t)
 Spec == Init /\ [][Next]_vars
 
-Clean == run # "running" => mem = "own"
+Clean == run \in {"stopped", "restoring"} => mem = "own"   \* told stopped (halting: not yet)
 Whole == \A t \in Threads : pc[t] # "torn"
 Reported == told # "none" => pc[told] = "atX"
 Once == \A t \in Threads : pc[t] # "twice"
+Frozen == [][run = "stopped" /\ run' = "stopped" => pc' = pc /\ fault' = fault]_vars
 Settled == run = "stopped" => \A t \in Threads : pc[t] # "behind"
 ==========================================================================

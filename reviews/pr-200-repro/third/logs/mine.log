@@ -1,0 +1,15 @@
+SURVIVED big: bullet limit one byte up | test_org: 38 texts and 118 TODO and structure steps agree with Org
+SURVIVED big: bullet limit one byte down | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught big: counter limit one byte up | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: counter limit one byte down | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught big: never reset between calls | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught new_bul: cut at 22 again | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED new_bul: no cut | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught(hang) lcontext: y - 1 wraps again
+caught modify_item: the dropped box keeps its blanks | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED modify_item: box dropped only at the line's end | test_org: 38 texts and 118 TODO and structure steps agree with Org
+NOBUILD insert_item: old box not kept /home/claude/logs/mut/org.c: In function ‘insert_item’: /home/claude/logs/mut/org.c:4369:13: error: unused variable ‘obox’ [-Werror=unused-variable]  4369 |         int obox = LI[item].box;       |             ^~~~ cc1: all warnings being treated as errors 
+NOAPPLY 0 insert_item: cursor not moved when text is kept
+SURVIVED insert_item: kept-text test from the item's end | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught lstruct: a deeper line ends nothing | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED fix_bul: counter cut at 22 | test_org: 38 texts and 118 TODO and structure steps agree with Org

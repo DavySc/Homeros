@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F1.6 */
 /* The undo file and the size cap (src/undo).  A tree written and read back
    behaves as the original under any further moves; a file for another text,
    a truncated file or a damaged one is refused or, if a damaged byte leaves

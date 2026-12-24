@@ -1,0 +1,282 @@
+LOSTOURS g0048.org 45 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 45 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 46 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 46 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 47 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 47 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 48 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 48 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 49 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 49 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 50 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 50 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 51 M Homeros lost {'[': 1, ']': 1, '2': 2, ')': 2, 'a': 1}
+LOSTOURS g0048.org 51 T Homeros lost {'2': 2, ')': 2, 'a': 1}
+STALEDIFF g0048.org 56 T
+STALEDIFF g0048.org 57 T
+STALEDIFF g0048.org 58 T
+STALEDIFF g0048.org 59 T
+STALEDIFF g0048.org 60 T
+STALEDIFF g0048.org 61 T
+STALEDIFF g0048.org 62 T
+STALEDIFF g0048.org 63 T
+STALEDIFF g0048.org 64 T
+STALEDIFF g0048.org 65 T
+LOSTOURS g0061.org 54 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 54 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 55 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 55 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 56 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 56 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 57 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 57 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 58 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 58 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 59 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 59 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 60 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 60 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 61 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 61 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 62 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 62 T Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 63 M Homeros lost {'2': 1, ')': 1}
+LOSTOURS g0061.org 63 T Homeros lost {'2': 1, ')': 1}
+STALEDIFF g0068.org 78 T
+STALEDIFF g0068.org 79 T
+STALEDIFF g0068.org 80 T
+STALEDIFF g0068.org 81 T
+STALEDIFF g0068.org 82 T
+LOSTOURS g0068.org 183 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 183 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 184 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 184 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 185 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 185 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 186 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 186 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 187 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 187 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 188 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 188 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 189 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 189 T Homeros lost {'+': 1}
+LOSTOURS g0068.org 190 M Homeros lost {'+': 1}
+LOSTOURS g0068.org 190 T Homeros lost {'+': 1}
+LOSTOURS g0111.org 32 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 32 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 33 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 33 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 34 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 34 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 35 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 35 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 36 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 36 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 37 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 37 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 38 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 38 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 39 M Homeros lost {'-': 3, '[': 2, ']': 2, 'h': 1, '~': 2, '/': 1}
+LOSTOURS g0111.org 39 T Homeros lost {'-': 3, '[': 1, ']': 1, 'h': 1, '~': 2, '/': 1}
+STALEDIFF g0324.org 9 T
+STALEDIFF g0324.org 10 T
+STALEDIFF g0324.org 11 T
+STALEDIFF g0324.org 12 T
+STALEDIFF g0324.org 13 T
+STALEDIFF g0324.org 14 T
+STALEDIFF g0324.org 15 T
+STALEDIFF g0324.org 16 T
+STALEDIFF g0324.org 17 T
+LOSTOURS g0324.org 80 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 80 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 81 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 81 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 82 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 82 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 83 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 83 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 84 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 84 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 85 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0324.org 85 T Homeros lost {'0': 1, 'e': 1, 'm': 1, 'o': 1, 'r': 1}
+STALEDIFF g0329.org 98 T
+STALEDIFF g0329.org 99 T
+STALEDIFF g0329.org 100 T
+STALEDIFF g0329.org 101 T
+STALEDIFF g0329.org 102 T
+NOANSWER corpus/g0329.org 128 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 129 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 130 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER corpus/g0329.org 131 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0329.org 147 T
+STALEDIFF g0329.org 148 T
+STALEDIFF g0329.org 149 T
+STALEDIFF g0329.org 150 T
+STALEDIFF g0329.org 151 T
+STALEDIFF g0329.org 152 T
+STALEDIFF g0329.org 153 T
+STALEDIFF g0329.org 154 T
+STALEDIFF g0329.org 155 T
+STALEDIFF g0329.org 156 T
+STALEDIFF g0329.org 157 T
+STALEDIFF g0329.org 158 T
+STALEDIFF g0329.org 159 T
+STALEDIFF g0329.org 160 T
+STALEDIFF g0329.org 161 T
+STALEDIFF g0329.org 162 T
+LOSTOURS g0329.org 274 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 274 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 275 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 275 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 276 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 276 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 277 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 277 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 278 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 278 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 279 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 279 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 280 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 280 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 281 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 281 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 282 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 282 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 283 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 283 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 284 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 284 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 285 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 285 T Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 286 M Homeros lost {'-': 1, ')': 1}
+LOSTOURS g0329.org 286 T Homeros lost {'-': 1, ')': 1}
+STALEDIFF g0376.org 77 T
+STALEDIFF g0376.org 78 T
+STALEDIFF g0376.org 79 T
+STALEDIFF g0376.org 80 T
+STALEDIFF g0376.org 81 T
+STALEDIFF g0376.org 122 T
+STALEDIFF g0376.org 123 T
+STALEDIFF g0376.org 124 T
+STALEDIFF g0376.org 125 T
+STALEDIFF g0376.org 126 T
+STALEDIFF g0376.org 127 T
+STALEDIFF g0376.org 128 T
+STALEDIFF g0376.org 129 T
+STALEDIFF g0376.org 130 T
+LOSTOURS g0376.org 143 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 143 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 144 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 144 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 145 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 145 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 146 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 146 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 147 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 147 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 148 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 148 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 149 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 149 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 150 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 150 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 151 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 151 T Homeros lost {'+': 1}
+LOSTOURS g0376.org 152 M Homeros lost {'+': 1, '1': 1}
+LOSTOURS g0376.org 152 T Homeros lost {'+': 1}
+NOANSWER corpus/g0376.org 217 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0376.org 218 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0376.org 219 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER corpus/g0416.org 177 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 178 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 179 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 180 T !error (args-out-of-range 0 1)
+NOANSWER corpus/g0416.org 181 T !error (args-out-of-range 0 1)
+STALEDIFF g0416.org 215 T
+STALEDIFF g0416.org 216 T
+STALEDIFF g0416.org 217 T
+STALEDIFF g0416.org 218 T
+STALEDIFF g0416.org 219 T
+STALEDIFF g0416.org 220 T
+STALEDIFF g0416.org 221 T
+STALEDIFF g0416.org 222 T
+STALEDIFF g0416.org 223 T
+LOSTOURS g0416.org 252 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 252 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 253 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 253 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 254 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 254 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 255 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 255 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 256 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 256 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 257 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 257 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 258 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 258 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 259 M Homeros lost {'2': 2, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0416.org 259 T Homeros lost {'2': 1, 'o': 1, '.': 1, 'e': 1, 'm': 1, 'r': 1}
+LOSTOURS g0561.org 64 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 64 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 65 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 65 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 66 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 66 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 67 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 67 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 68 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 68 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 69 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 69 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 81 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 81 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 82 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 82 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 83 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 83 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 84 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 84 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 85 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 85 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 86 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 86 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 87 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 87 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 88 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 88 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 89 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 89 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 90 M Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+LOSTOURS g0561.org 90 T Homeros lost {'x': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1, '+': 2}
+STALEDIFF g0564.org 8 T
+STALEDIFF g0564.org 9 T
+STALEDIFF g0564.org 10 T
+STALEDIFF g0564.org 11 T
+STALEDIFF g0564.org 12 T
+STALEDIFF g0564.org 13 T
+STALEDIFF g0564.org 14 T
+STALEDIFF g0564.org 15 T
+STALEDIFF g0564.org 16 T
+STALEDIFF g0564.org 17 T
+STALEDIFF g0564.org 18 T
+STALEDIFF g0564.org 19 T
+STALEDIFF g0564.org 20 T
+LOSTOURS g0564.org 105 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 105 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 106 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 106 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 107 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 107 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 108 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 108 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 109 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 109 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 110 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 110 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 111 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 111 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 112 M Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0564.org 112 T Homeros lost {'-': 1, 'm': 1, 'o': 1, 'r': 1, 'e': 1}
+0 of 7266 differ, no answer 12, stale and differ 81, stale and equal 237, lost 188 (Org lost nothing 0, Homeros lost ink 188), Homeros error where Org none 0

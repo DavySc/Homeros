@@ -1,0 +1,2306 @@
+DIFF mid.org 11 M 
+  org : '- a\n- [X] c\n-\n- [ ] [X] d\n- [-]\n-- 13' 
+  ours: '- a\n- [X] c\n- [X]\n- [ ] [X] d\n- [-]\n-- 17'
+DIFF mid.org 12 M 
+  org : '- a\n- [X] c\n-\n- [ ] [X] d\n- [-]\n-- 13' 
+  ours: '- a\n- [X] c\n- [X]\n- [ ] [X] d\n- [-]\n-- 17'
+OURERROR b22x.org 0 M
+DIFF b22x.org 0 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 0 T
+DIFF b22x.org 0 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 0 x
+DIFF b22x.org 0 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 0' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 1 M
+DIFF b22x.org 1 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 1 T
+DIFF b22x.org 1 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 1 x
+DIFF b22x.org 1 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 1' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 2 M
+DIFF b22x.org 2 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 2 T
+DIFF b22x.org 2 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 2 x
+DIFF b22x.org 2 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 2' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 3 M
+DIFF b22x.org 3 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 3 T
+DIFF b22x.org 3 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 3 x
+DIFF b22x.org 3 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 4 M
+DIFF b22x.org 4 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 4 T
+DIFF b22x.org 4 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 4 x
+DIFF b22x.org 4 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 4' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 5 M
+DIFF b22x.org 5 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 5 T
+DIFF b22x.org 5 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 5 x
+DIFF b22x.org 5 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 5' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 6 M
+DIFF b22x.org 6 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 6 T
+DIFF b22x.org 6 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 6 x
+DIFF b22x.org 6 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 6' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 7 M
+DIFF b22x.org 7 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 7 T
+DIFF b22x.org 7 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 7 x
+DIFF b22x.org 7 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 8 M
+DIFF b22x.org 8 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 8 T
+DIFF b22x.org 8 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 8 x
+DIFF b22x.org 8 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 8' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 9 M
+DIFF b22x.org 9 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 9 T
+DIFF b22x.org 9 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 9 x
+DIFF b22x.org 9 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 9' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 10 M
+DIFF b22x.org 10 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 10 T
+DIFF b22x.org 10 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 10 x
+DIFF b22x.org 10 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 10' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 11 M
+DIFF b22x.org 11 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 11 T
+DIFF b22x.org 11 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 11 x
+DIFF b22x.org 11 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 11' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 12 M
+DIFF b22x.org 12 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 12 T
+DIFF b22x.org 12 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 12 x
+DIFF b22x.org 12 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 13 M
+DIFF b22x.org 13 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 13 T
+DIFF b22x.org 13 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 13 x
+DIFF b22x.org 13 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 13' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 14 M
+DIFF b22x.org 14 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 14 T
+DIFF b22x.org 14 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 14 x
+DIFF b22x.org 14 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 14' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 15 M
+DIFF b22x.org 15 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 15 T
+DIFF b22x.org 15 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 15 x
+DIFF b22x.org 15 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 15' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 16 M
+DIFF b22x.org 16 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 16 T
+DIFF b22x.org 16 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 16 x
+DIFF b22x.org 16 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 17 M
+DIFF b22x.org 17 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 17 T
+DIFF b22x.org 17 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 17 x
+DIFF b22x.org 17 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 17' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 18 M
+DIFF b22x.org 18 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 18 T
+DIFF b22x.org 18 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 18 x
+DIFF b22x.org 18 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 18' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 19 M
+DIFF b22x.org 19 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 19 T
+DIFF b22x.org 19 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 19 x
+DIFF b22x.org 19 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 19' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 20 M
+DIFF b22x.org 20 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 20 T
+DIFF b22x.org 20 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 20 x
+DIFF b22x.org 20 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 20' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 21 M
+DIFF b22x.org 21 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 21 T
+DIFF b22x.org 21 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 21 x
+DIFF b22x.org 21 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 21' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 22 M
+DIFF b22x.org 22 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 22 T
+DIFF b22x.org 22 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 22 x
+DIFF b22x.org 22 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 22' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 23 M
+DIFF b22x.org 23 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 23 T
+DIFF b22x.org 23 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 23 x
+DIFF b22x.org 23 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 23' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 24 M
+DIFF b22x.org 24 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 24 T
+DIFF b22x.org 24 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 24 x
+DIFF b22x.org 24 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 24' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 25 M
+DIFF b22x.org 25 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 25 T
+DIFF b22x.org 25 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 25 x
+DIFF b22x.org 25 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 24' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 26 M
+DIFF b22x.org 26 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 26 T
+DIFF b22x.org 26 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 26 x
+DIFF b22x.org 26 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 24' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 27 M
+DIFF b22x.org 27 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 27 T
+DIFF b22x.org 27 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 27 x
+DIFF b22x.org 27 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 27' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 28 M
+DIFF b22x.org 28 M 
+  org : '1. \n2. [ ] a\n3. [X] b\n-- 3' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 28 T
+DIFF b22x.org 28 T 
+  org : '1. [ ] \n2. [ ] a\n3. [X] b\n-- 7' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 28 x
+DIFF b22x.org 28 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 28' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 29 M
+DIFF b22x.org 29 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 29 T
+DIFF b22x.org 29 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 29 x
+DIFF b22x.org 29 x 
+  org : '1234567890123456789012. [X] a\n1234567890123456789012. [X] b\n-- 29' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 30 M
+DIFF b22x.org 30 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 30 T
+DIFF b22x.org 30 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 30 x
+DIFF b22x.org 30 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 30' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 31 M
+DIFF b22x.org 31 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 31 T
+DIFF b22x.org 31 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 31 x
+DIFF b22x.org 31 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 31' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 32 M
+DIFF b22x.org 32 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 32 T
+DIFF b22x.org 32 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 32 x
+DIFF b22x.org 32 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 32' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 33 M
+DIFF b22x.org 33 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 33 T
+DIFF b22x.org 33 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 33 x
+DIFF b22x.org 33 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 33' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 34 M
+DIFF b22x.org 34 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 34 T
+DIFF b22x.org 34 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 34 x
+DIFF b22x.org 34 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 34' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 35 M
+DIFF b22x.org 35 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 35 T
+DIFF b22x.org 35 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 35 x
+DIFF b22x.org 35 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 35' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 36 M
+DIFF b22x.org 36 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 36 T
+DIFF b22x.org 36 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 36 x
+DIFF b22x.org 36 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 36' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 37 M
+DIFF b22x.org 37 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 37 T
+DIFF b22x.org 37 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 37 x
+DIFF b22x.org 37 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 37' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 38 M
+DIFF b22x.org 38 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 38 T
+DIFF b22x.org 38 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 38 x
+DIFF b22x.org 38 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 38' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 39 M
+DIFF b22x.org 39 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 39 T
+DIFF b22x.org 39 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 39 x
+DIFF b22x.org 39 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 39' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 40 M
+DIFF b22x.org 40 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 40 T
+DIFF b22x.org 40 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 40 x
+DIFF b22x.org 40 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 40' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 41 M
+DIFF b22x.org 41 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 41 T
+DIFF b22x.org 41 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 41 x
+DIFF b22x.org 41 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 41' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 42 M
+DIFF b22x.org 42 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 42 T
+DIFF b22x.org 42 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 42 x
+DIFF b22x.org 42 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 42' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 43 M
+DIFF b22x.org 43 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 43 T
+DIFF b22x.org 43 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 43 x
+DIFF b22x.org 43 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 43' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 44 M
+DIFF b22x.org 44 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 44 T
+DIFF b22x.org 44 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 44 x
+DIFF b22x.org 44 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 44' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 45 M
+DIFF b22x.org 45 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 45 T
+DIFF b22x.org 45 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 45 x
+DIFF b22x.org 45 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 45' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 46 M
+DIFF b22x.org 46 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 46 T
+DIFF b22x.org 46 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 46 x
+DIFF b22x.org 46 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 46' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 47 M
+DIFF b22x.org 47 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 47 T
+DIFF b22x.org 47 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 47 x
+DIFF b22x.org 47 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 47' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 48 M
+DIFF b22x.org 48 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 48 T
+DIFF b22x.org 48 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 48 x
+DIFF b22x.org 48 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 48' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 49 M
+DIFF b22x.org 49 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 49 T
+DIFF b22x.org 49 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 49 x
+DIFF b22x.org 49 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 49' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 50 M
+DIFF b22x.org 50 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 50 T
+DIFF b22x.org 50 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 50 x
+DIFF b22x.org 50 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 50' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 51 M
+DIFF b22x.org 51 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 51 T
+DIFF b22x.org 51 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 51 x
+DIFF b22x.org 51 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 51' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 52 M
+DIFF b22x.org 52 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 52 T
+DIFF b22x.org 52 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 52 x
+DIFF b22x.org 52 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 52' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 53 M
+DIFF b22x.org 53 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 53 T
+DIFF b22x.org 53 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 53 x
+DIFF b22x.org 53 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 53' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 54 M
+DIFF b22x.org 54 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 54 T
+DIFF b22x.org 54 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 54 x
+DIFF b22x.org 54 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 54' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 55 M
+DIFF b22x.org 55 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 55 T
+DIFF b22x.org 55 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 55 x
+DIFF b22x.org 55 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 54' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 56 M
+DIFF b22x.org 56 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 56 T
+DIFF b22x.org 56 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 56 x
+DIFF b22x.org 56 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 54' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 57 M
+DIFF b22x.org 57 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 57 T
+DIFF b22x.org 57 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 57 x
+DIFF b22x.org 57 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 57' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 58 M
+DIFF b22x.org 58 M 
+  org : '1. [ ] a\n2. \n3. [X] b\n-- 12' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 58 T
+DIFF b22x.org 58 T 
+  org : '1. [ ] a\n2. [ ] \n3. [X] b\n-- 16' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 58 x
+DIFF b22x.org 58 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 58' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 59 M
+DIFF b22x.org 59 M 
+  org : '1. [ ] a\n2. [X] b\n3. \n-- 21' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 59 T
+DIFF b22x.org 59 T 
+  org : '1. [ ] a\n2. [X] b\n3. [ ] \n-- 25' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 59 x
+DIFF b22x.org 59 x 
+  org : '1234567890123456789012. [ ] a\n1234567890123456789012. [ ] b\n-- 59' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 60 M
+DIFF b22x.org 60 M 
+  org : '1. [ ] a\n2. [X] b\n3. \n-- 21' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b22x.org 60 T
+DIFF b22x.org 60 T 
+  org : '1. [ ] a\n2. [X] b\n3. [ ] \n-- 25' 
+  ours: '1234567890123456789012. [ ] a\n1234567890123456789012. [X] b\n-- error'
+OURERROR b23.org 0 M
+DIFF b23.org 0 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 0 T
+DIFF b23.org 0 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 0 x
+DIFF b23.org 0 x 
+  org : '99999999999999999999999. a\n-- 0' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 1 M
+DIFF b23.org 1 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 1 T
+DIFF b23.org 1 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 1 x
+DIFF b23.org 1 x 
+  org : '99999999999999999999999. a\n-- 1' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 2 M
+DIFF b23.org 2 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 2 T
+DIFF b23.org 2 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 2 x
+DIFF b23.org 2 x 
+  org : '99999999999999999999999. a\n-- 2' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 3 M
+DIFF b23.org 3 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 3 T
+DIFF b23.org 3 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 3 x
+DIFF b23.org 3 x 
+  org : '99999999999999999999999. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 4 M
+DIFF b23.org 4 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 4 T
+DIFF b23.org 4 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 4 x
+DIFF b23.org 4 x 
+  org : '99999999999999999999999. a\n-- 4' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 5 M
+DIFF b23.org 5 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 5 T
+DIFF b23.org 5 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 5 x
+DIFF b23.org 5 x 
+  org : '99999999999999999999999. a\n-- 5' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 6 M
+DIFF b23.org 6 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 6 T
+DIFF b23.org 6 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 6 x
+DIFF b23.org 6 x 
+  org : '99999999999999999999999. a\n-- 6' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 7 M
+DIFF b23.org 7 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 7 T
+DIFF b23.org 7 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 7 x
+DIFF b23.org 7 x 
+  org : '99999999999999999999999. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 8 M
+DIFF b23.org 8 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 8 T
+DIFF b23.org 8 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 8 x
+DIFF b23.org 8 x 
+  org : '99999999999999999999999. a\n-- 8' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 9 M
+DIFF b23.org 9 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 9 T
+DIFF b23.org 9 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 9 x
+DIFF b23.org 9 x 
+  org : '99999999999999999999999. a\n-- 9' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 10 M
+DIFF b23.org 10 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 10 T
+DIFF b23.org 10 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 10 x
+DIFF b23.org 10 x 
+  org : '99999999999999999999999. a\n-- 10' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 11 M
+DIFF b23.org 11 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 11 T
+DIFF b23.org 11 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 11 x
+DIFF b23.org 11 x 
+  org : '99999999999999999999999. a\n-- 11' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 12 M
+DIFF b23.org 12 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 12 T
+DIFF b23.org 12 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 12 x
+DIFF b23.org 12 x 
+  org : '99999999999999999999999. a\n-- 12' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 13 M
+DIFF b23.org 13 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 13 T
+DIFF b23.org 13 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 13 x
+DIFF b23.org 13 x 
+  org : '99999999999999999999999. a\n-- 13' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 14 M
+DIFF b23.org 14 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 14 T
+DIFF b23.org 14 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 14 x
+DIFF b23.org 14 x 
+  org : '99999999999999999999999. a\n-- 14' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 15 M
+DIFF b23.org 15 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 15 T
+DIFF b23.org 15 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 15 x
+DIFF b23.org 15 x 
+  org : '99999999999999999999999. a\n-- 15' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 16 M
+DIFF b23.org 16 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 16 T
+DIFF b23.org 16 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 16 x
+DIFF b23.org 16 x 
+  org : '99999999999999999999999. a\n-- 16' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 17 M
+DIFF b23.org 17 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 17 T
+DIFF b23.org 17 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 17 x
+DIFF b23.org 17 x 
+  org : '99999999999999999999999. a\n-- 17' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 18 M
+DIFF b23.org 18 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 18 T
+DIFF b23.org 18 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 18 x
+DIFF b23.org 18 x 
+  org : '99999999999999999999999. a\n-- 18' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 19 M
+DIFF b23.org 19 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 19 T
+DIFF b23.org 19 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 19 x
+DIFF b23.org 19 x 
+  org : '99999999999999999999999. a\n-- 19' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 20 M
+DIFF b23.org 20 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 20 T
+DIFF b23.org 20 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 20 x
+DIFF b23.org 20 x 
+  org : '99999999999999999999999. a\n-- 20' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 21 M
+DIFF b23.org 21 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 21 T
+DIFF b23.org 21 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 21 x
+DIFF b23.org 21 x 
+  org : '99999999999999999999999. a\n-- 21' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 22 M
+DIFF b23.org 22 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 22 T
+DIFF b23.org 22 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 22 x
+DIFF b23.org 22 x 
+  org : '99999999999999999999999. a\n-- 22' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 23 M
+DIFF b23.org 23 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 23 T
+DIFF b23.org 23 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 23 x
+DIFF b23.org 23 x 
+  org : '99999999999999999999999. a\n-- 23' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 24 M
+DIFF b23.org 24 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 24 T
+DIFF b23.org 24 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 24 x
+DIFF b23.org 24 x 
+  org : '99999999999999999999999. a\n-- 24' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 25 M
+DIFF b23.org 25 M 
+  org : '1. \n2. a\n-- 3' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 25 T
+DIFF b23.org 25 T 
+  org : '1. [ ] \n2. a\n-- 7' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 25 x
+DIFF b23.org 25 x 
+  org : '99999999999999999999999. a\n-- 25' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 26 M
+DIFF b23.org 26 M 
+  org : '1. a\n2. \n-- 8' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 26 T
+DIFF b23.org 26 T 
+  org : '1. a\n2. [ ] \n-- 12' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 26 x
+DIFF b23.org 26 x 
+  org : '99999999999999999999999. a\n-- 26' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 27 M
+DIFF b23.org 27 M 
+  org : '1. a\n2. \n-- 8' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b23.org 27 T
+DIFF b23.org 27 T 
+  org : '1. a\n2. [ ] \n-- 12' 
+  ours: '99999999999999999999999. a\n-- error'
+OURERROR b40.org 0 M
+DIFF b40.org 0 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 0 T
+DIFF b40.org 0 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 0 x
+DIFF b40.org 0 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 0' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 1 M
+DIFF b40.org 1 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 1 T
+DIFF b40.org 1 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 1 x
+DIFF b40.org 1 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 1' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 2 M
+DIFF b40.org 2 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 2 T
+DIFF b40.org 2 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 2 x
+DIFF b40.org 2 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 2' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 3 M
+DIFF b40.org 3 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 3 T
+DIFF b40.org 3 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 3 x
+DIFF b40.org 3 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 4 M
+DIFF b40.org 4 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 4 T
+DIFF b40.org 4 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 4 x
+DIFF b40.org 4 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 4' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 5 M
+DIFF b40.org 5 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 5 T
+DIFF b40.org 5 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 5 x
+DIFF b40.org 5 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 5' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 6 M
+DIFF b40.org 6 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 6 T
+DIFF b40.org 6 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 6 x
+DIFF b40.org 6 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 6' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 7 M
+DIFF b40.org 7 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 7 T
+DIFF b40.org 7 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 7 x
+DIFF b40.org 7 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 8 M
+DIFF b40.org 8 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 8 T
+DIFF b40.org 8 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 8 x
+DIFF b40.org 8 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 8' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 9 M
+DIFF b40.org 9 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 9 T
+DIFF b40.org 9 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 9 x
+DIFF b40.org 9 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 9' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 10 M
+DIFF b40.org 10 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 10 T
+DIFF b40.org 10 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 10 x
+DIFF b40.org 10 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 10' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 11 M
+DIFF b40.org 11 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 11 T
+DIFF b40.org 11 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 11 x
+DIFF b40.org 11 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 11' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 12 M
+DIFF b40.org 12 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 12 T
+DIFF b40.org 12 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 12 x
+DIFF b40.org 12 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 12' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 13 M
+DIFF b40.org 13 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 13 T
+DIFF b40.org 13 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 13 x
+DIFF b40.org 13 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 13' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 14 M
+DIFF b40.org 14 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 14 T
+DIFF b40.org 14 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 14 x
+DIFF b40.org 14 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 14' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 15 M
+DIFF b40.org 15 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 15 T
+DIFF b40.org 15 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 15 x
+DIFF b40.org 15 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 15' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 16 M
+DIFF b40.org 16 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 16 T
+DIFF b40.org 16 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 16 x
+DIFF b40.org 16 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 16' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 17 M
+DIFF b40.org 17 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 17 T
+DIFF b40.org 17 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 17 x
+DIFF b40.org 17 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 17' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 18 M
+DIFF b40.org 18 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 18 T
+DIFF b40.org 18 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 18 x
+DIFF b40.org 18 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 18' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 19 M
+DIFF b40.org 19 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 19 T
+DIFF b40.org 19 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 19 x
+DIFF b40.org 19 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 19' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 20 M
+DIFF b40.org 20 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 20 T
+DIFF b40.org 20 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 20 x
+DIFF b40.org 20 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 20' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 21 M
+DIFF b40.org 21 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 21 T
+DIFF b40.org 21 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 21 x
+DIFF b40.org 21 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 21' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 22 M
+DIFF b40.org 22 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 22 T
+DIFF b40.org 22 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 22 x
+DIFF b40.org 22 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 22' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 23 M
+DIFF b40.org 23 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 23 T
+DIFF b40.org 23 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 23 x
+DIFF b40.org 23 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 23' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 24 M
+DIFF b40.org 24 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 24 T
+DIFF b40.org 24 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 24 x
+DIFF b40.org 24 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 24' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 25 M
+DIFF b40.org 25 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 25 T
+DIFF b40.org 25 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 25 x
+DIFF b40.org 25 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 25' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 26 M
+DIFF b40.org 26 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 26 T
+DIFF b40.org 26 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 26 x
+DIFF b40.org 26 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 26' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 27 M
+DIFF b40.org 27 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 27 T
+DIFF b40.org 27 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 27 x
+DIFF b40.org 27 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 27' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 28 M
+DIFF b40.org 28 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 28 T
+DIFF b40.org 28 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 28 x
+DIFF b40.org 28 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 28' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 29 M
+DIFF b40.org 29 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 29 T
+DIFF b40.org 29 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 29 x
+DIFF b40.org 29 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 29' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 30 M
+DIFF b40.org 30 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 30 T
+DIFF b40.org 30 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 30 x
+DIFF b40.org 30 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 30' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 31 M
+DIFF b40.org 31 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 31 T
+DIFF b40.org 31 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 31 x
+DIFF b40.org 31 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 31' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 32 M
+DIFF b40.org 32 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 32 T
+DIFF b40.org 32 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 32 x
+DIFF b40.org 32 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 32' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 33 M
+DIFF b40.org 33 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 33 T
+DIFF b40.org 33 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 33 x
+DIFF b40.org 33 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 33' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 34 M
+DIFF b40.org 34 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 34 T
+DIFF b40.org 34 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 34 x
+DIFF b40.org 34 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 34' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 35 M
+DIFF b40.org 35 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 35 T
+DIFF b40.org 35 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 35 x
+DIFF b40.org 35 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 35' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 36 M
+DIFF b40.org 36 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 36 T
+DIFF b40.org 36 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 36 x
+DIFF b40.org 36 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 36' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 37 M
+DIFF b40.org 37 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 37 T
+DIFF b40.org 37 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 37 x
+DIFF b40.org 37 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 37' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 38 M
+DIFF b40.org 38 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 38 T
+DIFF b40.org 38 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 38 x
+DIFF b40.org 38 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 38' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 39 M
+DIFF b40.org 39 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 39 T
+DIFF b40.org 39 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 39 x
+DIFF b40.org 39 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 39' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 40 M
+DIFF b40.org 40 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 40 T
+DIFF b40.org 40 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 40 x
+DIFF b40.org 40 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 40' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 41 M
+DIFF b40.org 41 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 41 T
+DIFF b40.org 41 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 41 x
+DIFF b40.org 41 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 41' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 42 M
+DIFF b40.org 42 M 
+  org : '1. \n2. a\n3. b\n-- 3' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+DIFF b40.org 42 T 
+  org : '1. [ ] \n2. a\n3. b\n-- 7\n' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error\n'
+OURERROR b40.org 42 x
+DIFF b40.org 42 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 42' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 43 M
+DIFF b40.org 43 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 43 T
+DIFF b40.org 43 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 43 x
+DIFF b40.org 43 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 43' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 44 M
+DIFF b40.org 44 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 44 T
+DIFF b40.org 44 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 44 x
+DIFF b40.org 44 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 44' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 45 M
+DIFF b40.org 45 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 45 T
+DIFF b40.org 45 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 45 x
+DIFF b40.org 45 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 45' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 46 M
+DIFF b40.org 46 M 
+  org : '1. a\n2. \n3. b\n-- 8' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 46 T
+DIFF b40.org 46 T 
+  org : '1. a\n2. [ ] \n3. b\n-- 12' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 46 x
+DIFF b40.org 46 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 46' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 47 M
+DIFF b40.org 47 M 
+  org : '1. a\n2. b\n3. \n-- 13' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 47 T
+DIFF b40.org 47 T 
+  org : '1. a\n2. b\n3. [ ] \n-- 17' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 47 x
+DIFF b40.org 47 x 
+  org : '1234567890123456789012345678901234567890. a\n- b\n-- 47' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 48 M
+DIFF b40.org 48 M 
+  org : '1. a\n2. b\n3. \n-- 13' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR b40.org 48 T
+DIFF b40.org 48 T 
+  org : '1. a\n2. b\n3. [ ] \n-- 17' 
+  ours: '1234567890123456789012345678901234567890. a\n- b\n-- error'
+OURERROR c40.org 0 M
+DIFF c40.org 0 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 0 T
+DIFF c40.org 0 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 0 x
+DIFF c40.org 0 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 0' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 1 M
+DIFF c40.org 1 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 1 T
+DIFF c40.org 1 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 1 x
+DIFF c40.org 1 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 1' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 2 M
+DIFF c40.org 2 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 2 T
+DIFF c40.org 2 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 2 x
+DIFF c40.org 2 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 2' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 3 M
+DIFF c40.org 3 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 3 T
+DIFF c40.org 3 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 3 x
+DIFF c40.org 3 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 4 M
+DIFF c40.org 4 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 4 T
+DIFF c40.org 4 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 4 x
+DIFF c40.org 4 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 4' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 5 M
+DIFF c40.org 5 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 5 T
+DIFF c40.org 5 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 5 x
+DIFF c40.org 5 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 5' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 6 M
+DIFF c40.org 6 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 6 T
+DIFF c40.org 6 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 6 x
+DIFF c40.org 6 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 6' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 7 M
+DIFF c40.org 7 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 7 T
+DIFF c40.org 7 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 7 x
+DIFF c40.org 7 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 8 M
+DIFF c40.org 8 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 8 T
+DIFF c40.org 8 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 8 x
+DIFF c40.org 8 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 8' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 9 M
+DIFF c40.org 9 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 9 T
+DIFF c40.org 9 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 9 x
+DIFF c40.org 9 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 9' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 10 M
+DIFF c40.org 10 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 10 T
+DIFF c40.org 10 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 10 x
+DIFF c40.org 10 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 10' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 11 M
+DIFF c40.org 11 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 11 T
+DIFF c40.org 11 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 11 x
+DIFF c40.org 11 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 11' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 12 M
+DIFF c40.org 12 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 12 T
+DIFF c40.org 12 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 12 x
+DIFF c40.org 12 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 12' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 13 M
+DIFF c40.org 13 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 13 T
+DIFF c40.org 13 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 13 x
+DIFF c40.org 13 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 13' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 14 M
+DIFF c40.org 14 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 14 T
+DIFF c40.org 14 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 14 x
+DIFF c40.org 14 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 14' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 15 M
+DIFF c40.org 15 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 15 T
+DIFF c40.org 15 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 15 x
+DIFF c40.org 15 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 15' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 16 M
+DIFF c40.org 16 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 16 T
+DIFF c40.org 16 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 16 x
+DIFF c40.org 16 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 16' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 17 M
+DIFF c40.org 17 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 17 T
+DIFF c40.org 17 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 17 x
+DIFF c40.org 17 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 17' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 18 M
+DIFF c40.org 18 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 18 T
+DIFF c40.org 18 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 18 x
+DIFF c40.org 18 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 18' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 19 M
+DIFF c40.org 19 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 19 T
+DIFF c40.org 19 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 19 x
+DIFF c40.org 19 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 19' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 20 M
+DIFF c40.org 20 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 20 T
+DIFF c40.org 20 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 20 x
+DIFF c40.org 20 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 20' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 21 M
+DIFF c40.org 21 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 21 T
+DIFF c40.org 21 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 21 x
+DIFF c40.org 21 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 21' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 22 M
+DIFF c40.org 22 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 22 T
+DIFF c40.org 22 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 22 x
+DIFF c40.org 22 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 22' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 23 M
+DIFF c40.org 23 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 23 T
+DIFF c40.org 23 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 23 x
+DIFF c40.org 23 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 23' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 24 M
+DIFF c40.org 24 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 24 T
+DIFF c40.org 24 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 24 x
+DIFF c40.org 24 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 24' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 25 M
+DIFF c40.org 25 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 25 T
+DIFF c40.org 25 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 25 x
+DIFF c40.org 25 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 25' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 26 M
+DIFF c40.org 26 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 26 T
+DIFF c40.org 26 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 26 x
+DIFF c40.org 26 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 26' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 27 M
+DIFF c40.org 27 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 27 T
+DIFF c40.org 27 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 27 x
+DIFF c40.org 27 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 27' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 28 M
+DIFF c40.org 28 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 28 T
+DIFF c40.org 28 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 28 x
+DIFF c40.org 28 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 28' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 29 M
+DIFF c40.org 29 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 29 T
+DIFF c40.org 29 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 29 x
+DIFF c40.org 29 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 29' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 30 M
+DIFF c40.org 30 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 30 T
+DIFF c40.org 30 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 30 x
+DIFF c40.org 30 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 30' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 31 M
+DIFF c40.org 31 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 31 T
+DIFF c40.org 31 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 31 x
+DIFF c40.org 31 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 31' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 32 M
+DIFF c40.org 32 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 32 T
+DIFF c40.org 32 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 32 x
+DIFF c40.org 32 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 32' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 33 M
+DIFF c40.org 33 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 33 T
+DIFF c40.org 33 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 33 x
+DIFF c40.org 33 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 33' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 34 M
+DIFF c40.org 34 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 34 T
+DIFF c40.org 34 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 34 x
+DIFF c40.org 34 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 34' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 35 M
+DIFF c40.org 35 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 35 T
+DIFF c40.org 35 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 35 x
+DIFF c40.org 35 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 35' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 36 M
+DIFF c40.org 36 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 36 T
+DIFF c40.org 36 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 36 x
+DIFF c40.org 36 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 36' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 37 M
+DIFF c40.org 37 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 37 T
+DIFF c40.org 37 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 37 x
+DIFF c40.org 37 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 37' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 38 M
+DIFF c40.org 38 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 38 T
+DIFF c40.org 38 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 38 x
+DIFF c40.org 38 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 38' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 39 M
+DIFF c40.org 39 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 39 T
+DIFF c40.org 39 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 39 x
+DIFF c40.org 39 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 39' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 40 M
+DIFF c40.org 40 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 40 T
+DIFF c40.org 40 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 40 x
+DIFF c40.org 40 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 40' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 41 M
+DIFF c40.org 41 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 41 T
+DIFF c40.org 41 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 41 x
+DIFF c40.org 41 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 41' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 42 M
+DIFF c40.org 42 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 42 T
+DIFF c40.org 42 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 42 x
+DIFF c40.org 42 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 42' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 43 M
+DIFF c40.org 43 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 43 T
+DIFF c40.org 43 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 43 x
+DIFF c40.org 43 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 43' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 44 M
+DIFF c40.org 44 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 44 T
+DIFF c40.org 44 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 44 x
+DIFF c40.org 44 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 44' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 45 M
+DIFF c40.org 45 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 45 T
+DIFF c40.org 45 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 45 x
+DIFF c40.org 45 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 45' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 46 M
+DIFF c40.org 46 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 46 T
+DIFF c40.org 46 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 46 x
+DIFF c40.org 46 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 46' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 47 M
+DIFF c40.org 47 M 
+  org : '1. \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 3' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 47 T
+DIFF c40.org 47 T 
+  org : '1. [ ] \n9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n-- 7' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 47 x
+DIFF c40.org 47 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 47' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 48 M
+DIFF c40.org 48 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. \n10000000000000000000000000000000000000001. b\n-- 131' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 48 T
+DIFF c40.org 48 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. [ ] \n10000000000000000000000000000000000000001. b\n-- 135' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 48 x
+DIFF c40.org 48 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 48' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 49 M
+DIFF c40.org 49 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. \n10000000000000000000000000000000000000001. b\n-- 131' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 49 T
+DIFF c40.org 49 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. [ ] \n10000000000000000000000000000000000000001. b\n-- 135' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 49 x
+DIFF c40.org 49 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 49' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 50 M
+DIFF c40.org 50 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. \n10000000000000000000000000000000000000001. b\n-- 131' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 50 T
+DIFF c40.org 50 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. [ ] \n10000000000000000000000000000000000000001. b\n-- 135' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 50 x
+DIFF c40.org 50 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 50' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 51 M
+DIFF c40.org 51 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. \n10000000000000000000000000000000000000001. b\n-- 131' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 51 T
+DIFF c40.org 51 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. [ ] \n10000000000000000000000000000000000000001. b\n-- 135' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 51 x
+DIFF c40.org 51 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 51' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 52 M
+DIFF c40.org 52 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. \n10000000000000000000000000000000000000001. b\n-- 131' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 52 T
+DIFF c40.org 52 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. [ ] \n10000000000000000000000000000000000000001. b\n-- 135' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 52 x
+DIFF c40.org 52 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 52' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 53 M
+DIFF c40.org 53 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n10000000000000000000000000000000000000001. \n-- 176' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 53 T
+DIFF c40.org 53 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n10000000000000000000000000000000000000001. [ ] \n-- 180' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 53 x
+DIFF c40.org 53 x 
+  org : '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- 53' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 54 M
+DIFF c40.org 54 M 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n10000000000000000000000000000000000000001. \n-- 176' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+OURERROR c40.org 54 T
+DIFF c40.org 54 T 
+  org : '9999999999999999999999999999999999999999. [@9999999999999999999999999999999999999999] a\n10000000000000000000000000000000000000000. b\n10000000000000000000000000000000000000001. [ ] \n-- 180' 
+  ours: '1. [@9999999999999999999999999999999999999999] a\n2. b\n-- error'
+577 of 684 differ, no answer 0, stale and differ 0, stale and equal 0, lost 0 (Org lost nothing 0, Homeros lost ink 0), Homeros error where Org none 574

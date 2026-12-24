@@ -1,0 +1,95 @@
+# requirements (design/FEATURES.md): F5.3, F3.9
+# Open a SQL file, edit it, format it, execute it and inspect the results
+# (Davy, 2026-12-06), against the PostgreSQL test server (src/sql/README.md):
+# the folder's connection (sql.h), Bombus formatting on :w (sqlfmt.h), F5
+# into the results split with its grid and SSMS's status line.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select n, n*n as square from generate_series(1,3) as g(n)\n' > q.sql
+start q.sql
+see n*n as square
+# the folder's connection on the status line, Bombus's findings as diagnostics
+see q.sql  pg 
+see no space before a (
+# edit, then write: Bombus formats every .sql on save
+keys A where n>1<Esc>:w<CR>
+see written
+$ grep -qx 'select n, n \* n as square from generate_series(1, 3) as g (n) where n > 1' q.sql
+# run it: the grid, the messages, the status line
+keys <F5>
+see Completion time
+see 2 │ 3 │ 9
+see (2 rows)
+see ✓ Query executed successfully · 2 rows
+see pg / postgres
+# the connections picker (the Connect design, Davy 2026-12-18): the server
+# just logged in to under Recent, with its version and the time since; Tab
+# lists its databases in place; :Use db moves the buffer to one of them
+keys :Connect<CR>
+see Recent
+see PostgreSQL 1
+see just now
+keys <Tab>
+see pg/postgres
+keys <Esc><Esc>:Use template1<CR>
+see q.sql  pg/template1 
+keys :Use postgres<CR>
+see q.sql  pg/postgres 
+# into the results, which cannot be changed; SPC r closes and opens them
+keys <C-w>jx
+see E21
+keys <C-w>k<Space>r
+not Completion time
+keys <Space>r
+see 2 │ 3 │ 9
+# SPC l: its plan (EXPLAIN in a transaction rolled back), nothing run
+keys <Space>l
+see Query 1: Total cost
+see Function Scan
+# K: the object under the cursor described (SSMS's Alt+F1, sp_help's sets)
+keys ccselect relname from pg_class<Esc>K
+see Column_name
+see relnamespace
+# gd: a view's definition from the server in a .sql buffer of its own
+keys cccreate or replace view hkfv as select 1 as one<Esc><F5>
+see (CREATE VIEW)
+keys ccselect one from hkfv<Esc>$gd
+see CREATE OR REPLACE VIEW public.hkfv AS
+see hkfv.sql
+keys :e q.sql<CR>
+# F8: the object explorer docked left (the explorer design, Davy
+# 2026-12-18): the servers, a database's schemas and a schema's folders
+# with their counts, read in the background; F8 again: back to the query
+keys <F8>
+see ▸  pg  127.0.0.1
+keys l
+see ▸ 󰉋 Databases
+keys jl
+see ▸ 󰆼 postgres
+keys /postgres<CR>l
+see ▸ 󰙅 public
+keys /public<CR>l
+see ▸ 󰉋 Views (
+keys /Views<CR>l
+see hkfv
+# Enter on a view: its first 1000 rows in a query buffer of its own, run
+# (SSMS's Select Top 1000 Rows); F8 to the tree, F8 again closes it
+see 󱂔 hkfv
+keys /hkfv<CR><CR>
+see SELECT * FROM public.hkfv LIMIT 1000;
+see (1 row)
+# s: its scripts in a menu (SSMS's Script As); SELECT's from its columns
+keys <F8>sSELECT<CR>
+see   FROM public.hkfv;
+keys <F8><F8>
+not ▾ 󰝰 Views (
+keys :e q.sql<CR>
+# a wrong query: the server's error in the messages
+keys ccselect nope<Esc><F5>
+see column "nope" does not exist
+# an open transaction: TRAN on the status line, :q refused, :q! goes
+keys ccbegin<Esc><F5>
+see TRAN
+keys <C-w>o:w<CR>:q<CR>
+see holds an open transaction
+keys :q!<CR>:q!<CR>
+end

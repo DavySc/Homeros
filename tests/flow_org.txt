@@ -1,0 +1,25 @@
+# requirements (design/FEATURES.md): F6.1
+# Edit an Org document, refile an entry and generate an export (Davy,
+# 2026-12-06).  Refile (SPC o r) and export (SPC o e) are not built yet, and
+# the structure commands (org.h's org_struct: <<, >>, SPC o J ...) are not
+# bound to keys yet: this flow covers what the editor does today, the
+# parser's colours and folds, TODO keys and saving, and grows with them.
+$ printf '* Inbox\n** Buy milk\nsome notes\n* Projects\n** Homeros\nbody\n' > notes.org
+start notes.org
+see * Inbox
+# cit: the next TODO state (Davy's keywords, kitty-org.el)
+keys jcit
+see ** TODO Buy milk
+# Tab on a heading: Org's cycling, the subtree under a fold line
+keys k<Tab>
+see 2 lines: ** TODO Buy milk
+# a new heading, written
+keys Go** Write flow tests<Esc>:w<CR>
+see 7L, 83B written
+$ grep -qx '\*\* TODO Buy milk' notes.org && grep -qx '\*\* Write flow tests' notes.org
+# ciT: back to no state, written
+keys gg<Tab>jciT:w<CR>
+see 7L, 78B written
+$ grep -qx '\*\* Buy milk' notes.org
+keys :q!<CR>
+end

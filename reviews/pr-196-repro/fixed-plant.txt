@@ -1,0 +1,1 @@
+keys: o undo plant updated~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);

@@ -1,0 +1,16 @@
+==== T:select count(*) from ho2 join hbig on hbig.a = ho2.a;
+==== L
+sql_plan(1) = 0, msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+==== f5
+F5 = 1
+msg "sql: F5 brings the actual plan, its changes rolled back (SPC L again: the rows)"
+Query 1: Total cost 490.62
+select count(*) from ho2 join hbig on hbig.a = ho2.a;
+Cost  Est rows  Act rows  Operator
+  0%         1            select
+  0%         1         1    Aggregate
+  0%        89     20001      ! Nested Loop (Inner)   estimate off by 225x
+ 18%        89     20001        ! Seq Scan  ho2   estimate off by 225x
+ 81%        89     20001        ! Index Only Scan  hbig.hbig_a   estimate off by 225x
+── Messages ────────
+Completion time: 57 ms

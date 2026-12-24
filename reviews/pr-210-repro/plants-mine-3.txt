@@ -1,0 +1,3 @@
+mine 2: a name of exactly 32 bytes refused~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (qn >= (int)sizeof q) {
+mine 2: each signal starts the second again~test TESTS=sql~~src/sql/net.c~(int)((end - loop_now()) / 1000000)~BROWSE_MS
+mine 2: the wait given up at the first signal after all~test TESTS=sql~~src/sql/net.c~< 0 && errno == EINTR && loop_now() < end);~< 0 && errno == EINTR && loop_now() > end);

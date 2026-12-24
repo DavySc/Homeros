@@ -1,0 +1,20 @@
+on 6e7c0265
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: the Browser's port not used for the connect (test_sql): tests/test_sql.c:302: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", 
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: the Browser asked on another port (test_sql): tests/test_sql.c:302: CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "maste
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: a failed browse leaves fd 0 to close (test_sql): tests/test_sql.c:313: CHECK(fcntl(0, F_GETFD) >= 0) failed
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: an instance name past 32 bytes sent (test_sql): ==13737==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fd2608048a2 a
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: a signal ends the Browser wait (test_sql): tests/test_sql.c:282: CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) == 
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: an instance name of 32 bytes refused (test_sql): tests/test_sql.c:269: CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAA
+  after it: 1434 free, 0 orphan test_sql
+caught        sql: a signal starts the Browser's second again (test_sql): tests/test_sql.c:291: CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t
+  after it: 1434 free, 0 orphan test_sql
+unplanted: 0 failures
+unplanted: 0 failures
+unplanted: 0 failures
+  after it: 1434 free, 0 orphan test_sql

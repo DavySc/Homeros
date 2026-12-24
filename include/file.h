@@ -52,8 +52,9 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
               int force, char *kept, size_t keptsz);
 
 /* Outside changes: inotify on the file's directory (FindFirstChangeNotificationW
-   on Windows), so a file replaced by rename is still seen.  Returns an fd for
-   loop_watch, -1 on error: the same fd for every file. */
+   on Windows), so a file replaced by rename is still seen; a path ending in
+   the separator is a directory, watched itself (the file manager's).
+   Returns an fd for loop_watch, -1 on error: the same fd for every file. */
 int  file_watch(const char *path);
 /* A buffer is done with file_watch's fd: 1 when that closed it (loop_unwatch
    it), else 0.  On Windows a directory's handle closes with its last

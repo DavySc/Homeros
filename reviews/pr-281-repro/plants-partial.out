@@ -1,0 +1,12 @@
+caught        keys: the cursor steps one byte, into a character (fuzz_keys_all)   (make fuzz FUZZERS=keys_all FUZZ_SECONDS=60): ==11504== ERROR: libFuzzer: deadly signal
+caught        keys: a block change whose text has a Del writes past the last line, which loses the final newline (fuzz_keys_all)   (make fuzz FUZZERS=keys_all FUZZ_SECONDS=60): FAIL fuzz_keys_all
+caught        keys: CTRL-V U keeps adding digits past U+10FFFF, a signed overflow (fuzz_keys_all)   (make fuzz FUZZERS=keys_all FUZZ_SECONDS=60): src/keys/edit.c:752:74: runtime error: signed integer overflow: 250539758 * 16 cannot be represented in type 'int'
+caught        keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)   (make test TESTS=): 2185 sequences: 66 differ from Neovim
+caught        keys: a drag after a double click does not go on by words (recorded traces)   (make test TESTS=): 2185 sequences: 11 differ from Neovim
+caught        keys: a drag moves the cursor without starting Visual mode (recorded traces)   (make test TESTS=): 2185 sequences: 130 differ from Neovim
+caught        keys: a drag keeps 'scrolloff', so the text scrolls before the mouse leaves the window (recorded traces)   (make test TESTS=): 2185 sequences: 66 differ from Neovim
+caught        keys: a click in Insert mode is ignored (recorded traces)   (make test TESTS=): 2185 sequences: 87 differ from Neovim
+caught        keys: an operator's click is a motion whose drag and release still move the cursor (recorded traces)   (make test TESTS=): 2185 sequences: 4 differ from Neovim
+caught        keys: a click's column is the cell's, not the cursor's after a multi-click: a triple click selects characters (recorded traces)   (make test TESTS=): 2185 sequences: 12 differ from Neovim
+caught        keys: Insert mode does not keep the window on the cursor while keys come, so a long CTRL-R scrolls it sideways only at the end (recorded traces)   (make test TESTS=): 2185 sequences: 7 differ from Neovim
+caught        keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)   (make test TESTS=): 2185 sequences: 2 differ from Neovim

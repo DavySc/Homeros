@@ -1,0 +1,10 @@
+--- gqq on line 1, no .clang-format above:
+        int x = 1;	/* a rather long comment that goes on and on and on and
+        on and on and on and on and on and on, further than the text width of
+        79 */
+	if (x) { x = 2; }
+--- msg: "S/nocf/g.c" 2L, 163B
+--- :Format, no .clang-format above:
+	int x = 1;	/* a rather long comment that goes on and on and on and on and on and on and on and on and on, further than the text width of 79 */
+	if (x) { x = 2; }
+--- msg: 

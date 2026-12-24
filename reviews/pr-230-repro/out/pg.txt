@@ -1,0 +1,17 @@
+setup: ── Messages ────────
+
+Completion time: 18 ms
+
+SPC l on PostgreSQL: 0, msg "sql: PostgreSQL's plans come next (SQL Server's first)"
+SPC L on PostgreSQL: 0, msg "sql: F5 brings the actual plan too (SPC L again: no more)"
+RESULT pg: F5 after SPC L:
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(SELECT 1)
+
+Completion time: 22 ms
+

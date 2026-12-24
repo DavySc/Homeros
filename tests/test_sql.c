@@ -1,15 +1,21 @@
 /* Package 22's clients against live servers (src/sql/README.md starts
    them; CI has them as services): cancel, transactions, refusals, then the
-   value oracles tests/test_sql_tds.py and tests/test_sql_pg.py, which check
+   value oracles tests/test_sql_tds.py, _pg.py and _ora.py, which check
    every type's text against the server's own, through this program's
    driver mode:
-     test_sql run [-p] [-t] [-q] [-c ROWS] < batch
+     test_sql run [-p|-d|-o] [-t] [-q] [-c ROWS] < batch
    runs the batch on SQL Server (sa on 127.0.0.1:1433, SQL_SA_PASSWORD) or
-   with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD),
+   with -p on PostgreSQL (postgres on 127.0.0.1:5432, SQL_PG_PASSWORD), or
+   with -d on Db2 for i (SQL_DB2_HOST, SQL_DB2_USER, SQL_DB2_PASSWORD, with
+   SQL_DB2_SCHEMA as the default schema: the only one the tests touch), or
+   with -o on Oracle (SQL_ORA_USER or system on 127.0.0.1, SQL_ORA_PORT or 1521,
+   service SQL_ORA_SERVICE or FREEPDB1, SQL_ORA_PASSWORD),
    prints the reply (rows and messages in order) on stdout and the times on
    stderr: login, first row, total (ms), rows.  -t trusts the server's own
    certificate; -q prints no rows; -c ROWS pauses 300 ms after ROWS rows,
-   cancels, and reports how long the cancel took. */
+   cancels, and reports how long the cancel took; -k MS cancels MS ms
+   after the query went, rows or not (a statement the server is still
+   working on), and reports the same. */
 #include <fcntl.h>
 #include <string.h>
 #include <time.h>
@@ -26,9 +32,15 @@
 #include <openssl/x509.h>
 #include <poll.h>
 #include <sys/socket.h>
+#include <sys/prctl.h>
+#include <sys/wait.h>
+#include <signal.h>
 #endif
 
+#define WARN "Warning: compiled with errors\n"   /* Oracle's flag in a reply */
 static const char *pass;
+static double kill_at;   /* -k: when run() cancels (0: never) */
+static double kill_took;
 
 static double now(void)
 {
@@ -37,20 +49,29 @@ static double now(void)
 	return (double)t.tv_sec * 1e3 + (double)t.tv_nsec / 1e6;
 }
 
-/* one poll loop until state is `until` or there are stop rows (0: no stop) */
+/* one poll loop until state is `until` or there are stop rows (0: no stop);
+   nothing from the server for 30 s is a hang */
 static int run(Db *d, int until, uint64_t stop)
 {
 	while (db_state(d) != until && db_state(d) != DB_DEAD && !(stop && db_rows(d) >= stop)) {
 		Net *k = db_kill(d);
+		double w = kill_at ? kill_at - now() : 0;   /* -k: the wait ends at the cancel's time */
+		if (w < 0) w = 0;
 #ifdef _WIN32   /* the sockets' events: every wake reads (net.h) */
 		HANDLE h[2] = {(HANDLE)(INT_PTR)db_net(d)->fd, k ? (HANDLE)(INT_PTR)k->fd : NULL};
-		if (WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, INFINITE) == WAIT_FAILED) return -1;
+		DWORD got = WaitForMultipleObjects(h[1] ? 2 : 1, h, FALSE, kill_at ? (DWORD)w : 30000);
+		if (got == WAIT_FAILED || (got == WAIT_TIMEOUT && !kill_at)) return -1;
 		int in = 1;
 #else
 		struct pollfd p[2] = {{db_net(d)->fd, (short)(POLLIN | (db_pending(d) ? POLLOUT : 0)), 0}, {k ? k->fd : -1, (short)(POLLIN | (k && k->snd.n ? POLLOUT : 0)), 0}};
-		if (poll(p, 2, -1) < 0) return -1;
+		int got = poll(p, 2, kill_at ? (int)w : 30000);
+		if (got < 0 || (!got && !kill_at)) return -1;
 		int in = p[0].revents & (POLLIN | POLLHUP | POLLERR);
 #endif
+		if (kill_at && now() >= kill_at) {   /* MS after the query went, rows come or not */
+			kill_at = 0, kill_took = now();
+			if (db_state(d) == DB_BUSY && db_cancel(d)) return -1;
+		}
 		if (db_io(d, in) < 0) return -1;
 	}
 	return db_state(d) == DB_DEAD ? -1 : 0;
@@ -58,7 +79,16 @@ static int run(Db *d, int until, uint64_t stop)
 
 static int login(Db *d, int pg, int trust)
 {
-	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
+	if (pg == DB_DB2) {   /* a shared IBM i: its host, user and the one schema the tests may touch */
+		const char *h = getenv("SQL_DB2_HOST"), *u = getenv("SQL_DB2_USER"), *s = getenv("SQL_DB2_SCHEMA");
+		if (!h || !u || !s || !*s) return fprintf(stderr, "test_sql: SQL_DB2_HOST, SQL_DB2_USER and SQL_DB2_SCHEMA are needed\n"), -1;
+		return db_open(d, DB_DB2, h, 9471, NULL, u, pass, s, trust) || run(d, DB_READY, 0);
+	}
+	if (pg == DB_ORA) {
+		const char *s = getenv("SQL_ORA_SERVICE"), *p = getenv("SQL_ORA_PORT"), *u = getenv("SQL_ORA_USER");
+		return db_open(d, DB_ORA, "127.0.0.1", p ? atoi(p) : 1521, NULL, u ? u : "system", pass, s ? s : "FREEPDB1", trust) || run(d, DB_READY, 0);
+	}
+	return db_open(d, pg, "127.0.0.1", pg ? 5432 : 1433, NULL, pg ? "postgres" : "sa", pass, pg ? "postgres" : "master", trust) || run(d, DB_READY, 0);
 }
 
 /* the batch's reply in db_out(d), cancelled after stop rows if not 0 */
@@ -82,12 +112,16 @@ static int driver(int argc, char **argv)
 {
 	int pg = 0, trust = 0, quiet = 0;
 	uint64_t stop = 0;
+	double after = 0;
 	for (int a = 2; a < argc; a++)
-		if (!strcmp(argv[a], "-p")) pg = 1;
+		if (!strcmp(argv[a], "-p")) pg = DB_PG;
+		else if (!strcmp(argv[a], "-d")) pg = DB_DB2;
+		else if (!strcmp(argv[a], "-o")) pg = DB_ORA;
 		else if (!strcmp(argv[a], "-t")) trust = 1;
 		else if (!strcmp(argv[a], "-q")) quiet = 1;
 		else if (!strcmp(argv[a], "-c") && a + 1 < argc) stop = strtoull(argv[++a], NULL, 10);
-	if (pg) pass = getenv("SQL_PG_PASSWORD");
+		else if (!strcmp(argv[a], "-k") && a + 1 < argc) after = strtod(argv[++a], NULL);
+	if (pg) pass = getenv(pg == DB_ORA ? "SQL_ORA_PASSWORD" : pg == DB_DB2 ? "SQL_DB2_PASSWORD" : "SQL_PG_PASSWORD");
 #ifdef _WIN32   /* the oracles read the bytes the server sent */
 	_setmode(0, _O_BINARY), _setmode(1, _O_BINARY);
 #endif
@@ -96,12 +130,12 @@ static int driver(int argc, char **argv)
 	Db d;
 	double t0 = now(), t1, first = 0;
 	int r = !pass || login(&d, pg, trust);
-	if (!r && !(t1 = now(), r = db_query(&d, sql)))
+	if (!r && !(t1 = now(), kill_at = after ? t1 + after : 0, r = db_query(&d, sql)))
 		while (!r && db_state(&d) != DB_READY) {
 			db_out(&d)->n = 0;
 			r = run(&d, DB_READY, db_rows(&d) + 1);
 			if (db_rows(&d) && !first) first = now();
-			if (!quiet) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
+			if (!quiet && db_out(&d)->n) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
 			if (!r && stop && db_rows(&d) >= stop && db_state(&d) == DB_BUSY) {
 				nanosleep(&(struct timespec){0, 300000000}, NULL);
 				uint64_t at = db_rows(&d);
@@ -112,6 +146,7 @@ static int driver(int argc, char **argv)
 				if (!quiet) fwrite(db_out(&d)->s, 1, net_plain(db_out(&d)->s, db_out(&d)->n), stdout);
 			}
 		}
+	if (kill_took) fprintf(stderr, "cancel %.2f\n", now() - kill_took);
 	if (r) fprintf(stderr, "test_sql: %s\n", pass ? db_net(&d)->err : "no password");
 	else fprintf(stderr, "login %.2f first_row %.2f total %.2f rows %llu\n", t1 - t0, first ? first - t1 : 0, now() - t1, (unsigned long long)db_rows(&d));
 	if (pass) db_close(&d);
@@ -121,10 +156,11 @@ static int driver(int argc, char **argv)
 /* a server's password and a login to it, or a clear line why not */
 static int up(Db *d, int pg)
 {
-	const char *env = pg ? "SQL_PG_PASSWORD" : "SQL_SA_PASSWORD";
+	static const char *const srv[] = { [DB_TDS] = "SQL Server", [DB_PG] = "PostgreSQL", [DB_ORA] = "Oracle" };
+	const char *env = pg == DB_ORA ? "SQL_ORA_PASSWORD" : pg ? "SQL_PG_PASSWORD" : "SQL_SA_PASSWORD";
 	if (!(pass = getenv(env))) { fprintf(stderr, "test_sql: %s is not set: start the test servers as src/sql/README.md says\n", env); return 0; }
 	if (!login(d, pg, 1)) return 1;
-	fprintf(stderr, "test_sql: no %s on 127.0.0.1:%d (%s): start it as src/sql/README.md says\n", pg ? "PostgreSQL" : "SQL Server", pg ? 5432 : 1433, db_net(d)->err);
+	fprintf(stderr, "test_sql: no %s on 127.0.0.1 (%s): start it as src/sql/README.md says\n", srv[pg], db_net(d)->err);
 	db_close(d);
 	return 0;
 }
@@ -151,17 +187,17 @@ static void refusals(int pg, const char *why)
 /* SCRAM-SHA-256 without a server: pg_parse fed the server's messages for a
    client nonce of RFC 7677's example ("n=," since Postgres ignores the
    name; the expected proofs computed with Python's hashlib) */
-static int scram(const char *server_first, const char *server_final)
+static int scram(const char *server_first, const char *server_final, const char *proof)
 {
 	Pg p = { .net.fd = -1, .kill.fd = -1, .state = PG_AUTH };
 	strcpy(p.nonce, "rOprNGfwEbeRWgbNEkqO"), strcpy(p.first, "n=,r=rOprNGfwEbeRWgbNEkqO"), strcpy(p.pass, "pencil");
 	const char *m[2] = {server_first, server_final};
 	for (int i = 0; i < 2 && p.state != PG_DEAD; i++) {
 		size_t n = strlen(m[i]);
-		char h[9] = {'R', 0, 0, (char)((n + 8) / 256), (char)(n + 8), 0, 0, 0, (char)(11 + i)};
+		char h[9] = {'R', 0, 0, (char)((n + 8) / 256), (char)(n + 8), 0, 0, 0, (char)(*m[i] == 'v' ? 12 : 11)};
 		CHECK(!str_add(&p.in, h, 9) && !str_add(&p.in, m[i], n));
 		pg_parse(&p);
-		if (i == 0 && p.state != PG_DEAD) CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k=") && !p.pass[0]);
+		if (i == 0 && p.state != PG_DEAD) CHECK(p.net.snd.n > 5 && strstr(p.net.snd.s + 5, proof) && !p.pass[0]);
 	}
 	int ok = p.state != PG_DEAD;
 	pg_close(&p);
@@ -201,6 +237,134 @@ static int no_tls(const char *answer, int trust)
 	pg_close(&p);
 	close(s[1]);
 	return ok;
+}
+
+/* no_tls through db_open, as sql.c opens a line: its trust reaches pg_io
+   (PR 201's review); a listener of ours answers 'N'; 1 if the startup
+   message came in plain text */
+static int opened(int trust)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	socklen_t al = sizeof a;
+	int l = socket(AF_INET, SOCK_STREAM, 0), c;
+	char got[256];
+	CHECK(l >= 0 && !bind(l, (struct sockaddr *)&a, al) && !getsockname(l, (struct sockaddr *)&a, &al) && !listen(l, 1));
+	Db d = { 0 };
+	CHECK(!db_open(&d, 1, "127.0.0.1", ntohs(a.sin_port), NULL, "postgres", "x", "postgres", trust) && (c = accept(l, NULL, NULL)) >= 0);
+	CHECK(write(c, "N", 1) == 1);
+	int ok = !run(&d, PG_AUTH, 0);
+	long n = ok ? read(c, got, sizeof got - 1) : 0;
+	CHECK(ok ? n >= 29 && !memcmp(got + 16, "user\0postgres", 13) : strstr(db_net(&d)->err, "trust on its line") != NULL);
+	db_close(&d);
+	close(c), close(l);
+	return ok;
+}
+
+/* A SQL Browser of our own on port (0: a free one, in bport), in a child, as
+   net_browse waits in place: it answers each CLNT_UCAST_INST for INST1,
+   after ms, with SVR_RESP's byte first, a length of text's minus cut (cut
+   < 0: the datagram ends early; > 0: bytes after the length) and text, or
+   stays silent with no text, as a firewall that drops it; its pid */
+static int bport;
+
+static pid_t browser_up(const char *text, int cut, int first, int ms, int port)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, from;
+	socklen_t al = sizeof a, fl = sizeof from;
+	int u = socket(AF_INET, SOCK_DGRAM, 0);
+	CHECK(u >= 0 && !bind(u, (struct sockaddr *)&a, al) && !getsockname(u, (struct sockaddr *)&a, &al));
+	bport = ntohs(a.sin_port);
+	pid_t parent = getpid(), pid = fork();
+	if (!pid) {   /* gone with the test, also when a CHECK ends it (PR 210's review: an orphan kept 1434) */
+		if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != parent) _exit(0);
+		char q[64], r[2048];
+		int n = text ? (int)strlen(text) : 0, len = n - (cut > 0 ? cut : 0);
+		r[0] = (char)first, r[1] = (char)(len & 255), r[2] = (char)(len >> 8);
+		if (text) memcpy(r + 3, text, (size_t)n);
+		for (long k; (k = recvfrom(u, q, sizeof q, 0, (struct sockaddr *)&from, &fl)) >= 0;)
+			if (text && k == 7 && !memcmp(q, "\4INST1", 7)) usleep((useconds_t)ms * 1000), sendto(u, r, (size_t)(3 + n + (cut < 0 ? cut : 0)), 0, (struct sockaddr *)&from, fl);
+		_exit(0);
+	}
+	CHECK(pid > 0 && !close(u));
+	return pid;
+}
+
+static void browser_down(pid_t pid) { CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid); }
+
+/* net_browse of INST1 at that Browser: the port, or -1 with err */
+static int browse(const char *text, int cut, int first, char *err)
+{
+	pid_t pid = browser_up(text, cut, first, 0, 0);
+	int port = net_browse("127.0.0.1", bport, "INST1", err, 256);
+	browser_down(pid);
+	return port;
+}
+
+static void quit(int sig) { (void)sig; }
+
+static void browser(void)
+{
+	char err[256], big[400];
+	const char *ok = "ServerName;DB1;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;tcp;49731;;";
+	CHECK(browse(ok, 0, 5, err) == 49731);
+	/* named pipes only (a number elsewhere is no port); a port too big, with
+	   letters after it, under a key that only starts with tcp; the port
+	   after the length (not ended there) */
+	CHECK(browse("ServerName;4242;InstanceName;INST1;IsClustered;No;Version;16.0.1000.6;np;\\\\DB1\\p;;", 0, 5, err) < 0 && strstr(err, "takes no TCP connections"));
+	CHECK(browse("ServerName;DB1;tcp;65536;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcp;1433x;;", 0, 5, err) < 0 && browse("ServerName;DB1;tcpx;1433;;", 0, 5, err) < 0);
+	CHECK(browse("ServerName;DB1;tcp;1433;;", 10, 5, err) < 0 && strstr(err, "takes no TCP connections"));
+	/* cut short; not SVR_RESP; a length past 255 (its high byte) */
+	CHECK(browse(ok, -1, 5, err) < 0 && strstr(err, "did not answer") && browse(ok, 0, 6, err) < 0 && strstr(err, "did not answer"));
+	snprintf(big, sizeof big, "ServerName;DB1;Version;%0300d;tcp;49731;;", 0);
+	CHECK(browse(big, 0, 5, err) == 49731);
+	/* a name past MC-SQLR's 32 bytes is refused before anything is sent */
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "at most 32 bytes"));
+	CHECK(net_browse("127.0.0.1", bport, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", err, sizeof err) < 0 && strstr(err, "did not answer"));   /* 32: asked */
+	/* silence: about a second (README.md), then given up */
+	struct timespec t0, t1;
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(browse(NULL, 0, 5, err) < 0 && strstr(err, "did not answer for INST1"));
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 >= 900);
+	/* a child that ends during the wait (the loop's SIGCHLD, no SA_RESTART)
+	   does not end it: the answer at 300 ms is read */
+	struct sigaction sa = { .sa_handler = quit }, old;
+	CHECK(!sigaction(SIGCHLD, &sa, &old));
+	pid_t late = browser_up(ok, 0, 5, 300, 0), brief = fork();
+	if (!brief) usleep(100000), _exit(0);
+	CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) == 49731);
+	browser_down(late);
+	CHECK(waitpid(brief, NULL, 0) == brief);
+	/* nor starts the second again: a silent Browser, a child ending at 500 ms */
+	late = browser_up(NULL, 0, 5, 0, 0), brief = fork();
+	if (!brief) usleep(500000), _exit(0);
+	clock_gettime(CLOCK_MONOTONIC, &t0);
+	CHECK(net_browse("127.0.0.1", bport, "INST1", err, sizeof err) < 0);
+	clock_gettime(CLOCK_MONOTONIC, &t1);
+	CHECK((t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 < 1400);
+	browser_down(late);
+	CHECK(waitpid(brief, NULL, 0) == brief && !sigaction(SIGCHLD, &old, NULL));
+}
+
+/* A login through the Browser's answer: its port, not the one given; a
+   port with nothing behind it refused; a failed browse closes nothing */
+static void named(const char *pw)
+{
+	Db d = { 0 };
+	pid_t b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1433;;", 0, 5, 0, 1434);
+	CHECK(!tds_open(&d.t, "127.0.0.1", 1, "INST1", "sa", pw, "master", 1) && !run(&d, TDS_READY, 0));
+	db_close(&d);
+	browser_down(b);
+	b = browser_up("ServerName;DB1;InstanceName;INST1;tcp;1;;", 0, 5, 0, 1434);
+	CHECK((tds_open(&d.t, "127.0.0.1", 1433, "INST1", "sa", pw, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
+	db_close(&d);
+	browser_down(b);
+	b = browser_up("ServerName;DB1;np;x;;", 0, 5, 0, 1434);
+	CHECK(tds_open(&d.t, "127.0.0.1", 1433, "INST1", "sa", pw, "master", 1) && strstr(d.t.net.err, "takes no TCP"));
+	db_close(&d);
+	browser_down(b);
+	CHECK(fcntl(0, F_GETFD) >= 0);   /* stdin still open */
 }
 #endif
 
@@ -278,6 +442,147 @@ static void oracle(const char *py, const char *argv0)
 	CHECK(!system(cmd));
 }
 
+#ifndef _WIN32
+/* a login to Oracle through a relay that changes the byte at `at` from the
+   first of AUTH_SVR_RESPONSE, the server's proof (0: its name; 22: its
+   value's third digit): why it was refused, in err */
+static void relayed(int at, char *err, size_t n)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) }, to = a;
+	socklen_t al = sizeof a;
+	int l = socket(AF_INET, SOCK_STREAM, 0);
+	CHECK(l >= 0 && !bind(l, (struct sockaddr *)&a, al) && !getsockname(l, (struct sockaddr *)&a, &al) && !listen(l, 1));
+	pid_t parent = getpid(), pid = fork();
+	if (!pid) {
+		static char b[65536];
+		to.sin_port = htons(1521);
+		int s = socket(AF_INET, SOCK_STREAM, 0), c = accept(l, NULL, NULL);
+		if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != parent || connect(s, (struct sockaddr *)&to, sizeof to)) _exit(1);
+		for (;;) {
+			struct pollfd p[2] = {{s, POLLIN, 0}, {c, POLLIN, 0}};
+			poll(p, 2, -1);
+			int i = !p[0].revents;
+			long k = read(p[i].fd, b, sizeof b - 1);
+			if (k <= 0) _exit(0);
+			for (long j = 0; !i && j + 22 < k; j++)
+				if (!memcmp(b + j, "AUTH_SVR_RESPONSE", 17)) b[j + at] = b[j + at] == '0' ? '1' : '0';
+			if (write(p[!i].fd, b, (size_t)k) != k) _exit(0);
+		}
+	}
+	Db d;
+	CHECK(pid > 0 && (db_open(&d, DB_ORA, "127.0.0.1", ntohs(a.sin_port), NULL, "system", pass, "FREEPDB1", 1) || run(&d, DB_READY, 0)));
+	snprintf(err, n, "%s", db_net(&d)->err);
+	db_close(&d), browser_down(pid), close(l);
+}
+#endif
+
+static int cursors(Db *d)   /* open in the session on the server */
+{
+	CHECK(!batch(d, "select a.value from v$mystat a join v$statname b using (statistic#) where b.name = 'opened cursors current'", 0));
+	return atoi(strstr(db_out(d)->s, NET_ROW) + strlen(NET_ROW));
+}
+
+/* Oracle: its replies' text, a run cut into statements, blocks and their
+   output, compile errors, places, cancels, transactions, refusals */
+static int oracle_db(const char *argv0)
+{
+	Db d;
+	if (!up(&d, DB_ORA)) return 1;
+	batch(&d, "drop table hora_t purge", 0);   /* a run that failed or was stopped leaves it */
+	CHECK(raw(&d, "select 1 a, null b, '\U0001F600é' c from dual; select 1/0 x from dual;\nselect 2 b from dual", NET_HEAD "A\tB\tC\n" NET_ROW "1\t" NET_NULL "\t\U0001F600é\n" NET_END
+		NET_HEAD "X\n" NET_ERR "ORA-01476: divisor is equal to zero (at character 47)" NET_ERR "\n" NET_END NET_HEAD "B\n" NET_ROW "2\n" NET_END));
+	CHECK(is(&d, "select 'a' || chr(9) || 'b' \"a\tb\" from dual", "a\\tb\na\\tb\n"));
+	/* the cut: a ; in a string, a quoted string, a name and comments; a
+	   block to its line of only /, none run again; WITH FUNCTION */
+	CHECK(is(&d, "select ';' a from dual; -- ; \n/* ; */ select q'[it's;]' b, nq'!;'!' c, 1 \";\" from dual;\n/\nselect 4/2 d from dual", "A\n;\nB\tC\t;\nit's;\t;'\t1\nD\n2\n"));
+	CHECK(is(&d, "begin null; end;\n/\nwith function f return number is begin return 7; end; select f from dual\n  /  \nselect 1 a from dual", "F\n7\nA\n1\n"));
+	/* DBMS_OUTPUT after the block that printed, a message's text as it is */
+	CHECK(raw(&d, "begin dbms_output.put_line('a' || chr(9) || 'é'); dbms_output.put_line(''); end;", NET_END "a\té\n\n"));
+	/* a CREATE's errors at their places in the run, a trigger's lines
+	   counted from its body; a block's own at its first line */
+	CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop procedure hora_p",
+		"A\né\n" WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+	CHECK(is(&d, "create table hora_t (a number, l long);\ncreate or replace trigger \"hora t\" before insert on hora_t\nfor each row begin\n  hnope; end;\n/\n",
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 121)\nPL/SQL: Statement ignored (at character 121)\n"));
+	CHECK(is(&d, "drop trigger \"hora t\"; begin\n  hnope; end;", "ORA-06550: line 2, column 3: (at character 32)\nPLS-00201: identifier 'HNOPE' must be declared\nORA-06550: line 2, column 3:\nPL/SQL: Statement ignored\n"));
+	/* a package's body, a schema, IF NOT EXISTS; one compiled again and a
+	   view, whose errors the reply only flags */
+	CHECK(is(&d, "create or replace package hora_k is procedure p; end;\n/\ncreate or replace package body hora_k is procedure p is begin hnope; end; end;\n/\ndrop package hora_k",
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 119)\nPL/SQL: Statement ignored (at character 119)\n"));
+	CHECK(is(&d, "alter session set current_schema = outln;\ncreate or replace procedure system.hora_p is begin hnope; end;\n/\nalter session set current_schema = system",
+		WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 94)\nPL/SQL: Statement ignored (at character 94)\n"));
+	CHECK(is(&d, "drop procedure hora_p;\ncreate procedure if not exists hora_p is begin hnope; end;\n/\n", WARN "PLS-00201: identifier 'HNOPE' must be declared (at character 71)\nPL/SQL: Statement ignored (at character 71)\n"));
+	CHECK(raw(&d, "alter procedure hora_p compile; drop procedure hora_p", NET_END NET_ERR "Warning: compiled with errors" NET_ERR "\n" NET_END));
+	CHECK(is(&d, "create or replace force view hora_v as select nope from nosuch; drop view hora_v", WARN));
+	/* CALL's output; no count after a failure; no place in a query asked again */
+	CHECK(is(&d, "call dbms_output.put_line('called')", "called\n") && !batch(&d, "insert into hora_t values ('x', 1)", 0) && strstr(db_out(&d)->s, "ORA-01722") && !strstr(db_out(&d)->s, "affected"));
+	CHECK(is(&d, "select json('{}') j, 1/0 x from dual", "J\tX\nORA-01476: divisor is equal to zero\n"));
+	/* rows changed, and a transaction as the server says */
+	CHECK(!db_txn(&d) && is(&d, "insert into hora_t values (1, 'long'); insert into hora_t select 2, null from dual connect by level < 3", "(1 row affected)\n(2 rows affected)\n") && db_txn(&d));
+	CHECK(is(&d, "select * from hora_t order by a; rollback", "A\tL\n1\tlong\n2\tNULL\n2\tNULL\n") && !db_txn(&d));
+	CHECK(!batch(&d, "drop table hora_t purge", 0));
+	/* equal cells the server leaves out; more rows than one fetch; a value past one packet */
+	CHECK(is(&d, "select count(*) n from (select level l from dual connect by level < 4)", "N\n3\n"));
+	CHECK(!batch(&d, "select 'same' s, mod(level, 2) m, rpad('y', 4000, 'y') y from dual connect by level < 2501", 0) && db_out(&d)->n > 2500 * 4007 && !memcmp(db_out(&d)->s + db_out(&d)->n - 4008 - strlen(NET_ROW NET_END), NET_ROW "same\t0\tyyy", 10));
+	/* what has no text of its own: the server's */
+	CHECK(is(&d, "select json('{\"a\":1}') j, xmltype('<a>1</a>') x, sys.odcinumberlist(3) o, 1 n from dual", "J\tX\tO\tN\n{\"a\":1}\t<a>1</a>\t<object><ODCINUMBERLIST><NUMBER>3</NUMBER></ODCINUMBERLIST></object>\t1\n"));
+	CHECK(is(&d, "select xmltype('<a>1</a>') x from dual; select sys.odcinumberlist(3) o from dual", "X\n<a>1</a>\nO\n<object><ODCINUMBERLIST><NUMBER>3</NUMBER></ODCINUMBERLIST></object>\n"));
+	/* a zone's offset over the years -1 and 1, and a region, shown in UTC */
+	CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at time zone '-05:00' b, timestamp '2026-07-01 12:00:00 Europe/Amsterdam' c from dual",
+		"A\tB\tC\n0001-01-01 00:00:00.000000000 +14:00\t-0001-12-31 23:00:00.000000000 -05:00\t2026-07-01 10:00:00.000000000 +00:00\n"));
+	/* a statement around the short form's 252 bytes, and past one packet;
+	   each cursor closed by the next call */
+	static char big[80000];
+	int open = cursors(&d);
+	for (int i = 0; i < 8; i++) {
+		int n = snprintf(big, sizeof big, "%*s", i < 7 ? 250 + i : 79000, "from dual");
+		memcpy(big, "select 1 a", 10);
+		CHECK(n > 249 && is(&d, big, "A\n1\n"));
+	}
+	CHECK(cursors(&d) < open + 4);
+	/* cancels: one while nothing runs sends nothing; amid the rows, a
+	   procedure and one whose reply is all here, unread (OraCancel.tla);
+	   none shows an error or ends the next run */
+	CHECK(!db_cancel(&d) && db_state(&d) == DB_READY && !db_pending(&d));
+	for (int i = 0; i < 20; i++) {
+		db_out(&d)->n = 0;
+		CHECK(!db_query(&d, i & 1 ? "select 1 a from dual" : "begin null; end;") && !db_io(&d, 0) && !nanosleep(&(struct timespec){0, i * 1000000L}, NULL));
+		CHECK(!db_cancel(&d) && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"));
+	}
+	CHECK(!batch(&d, "select level l from dual connect by level < 3000000; select 1 a from dual", 1000) && !strstr(db_out(&d)->s, "ORA-") && !strstr(db_out(&d)->s, "\xFE" "A") && d.o.rows < 100000);
+	db_out(&d)->n = 0, kill_at = now() + 100;
+	CHECK(!db_query(&d, "begin loop null; end loop; end;") && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"));
+	CHECK(!*d.o.pass);   /* the password is not kept past the login */
+	/* a user who has 11g's verifier only (of "hora 11", its salt the bytes 0 to 9) */
+	batch(&d, "drop user hora11", 0);
+	CHECK(is(&d, "create user hora11 identified by values 'S:F4ED4D2770B791DC4905A6569732ED5EF023719C00010203040506070809'; grant create session to hora11", ""));
+	db_close(&d);
+	CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "hora11", "hora 11", "FREEPDB1", 1) && !run(&d, DB_READY, 0) && is(&d, "select user u from dual", "U\nHORA11\n"));
+	db_close(&d);
+#ifndef _WIN32   /* a server that does not know the password: a wrong proof, none */
+	char err[256];
+	relayed(22, err, sizeof err);
+	CHECK(strstr(err, "the server's proof is wrong"));
+	relayed(0, err, sizeof err);
+	CHECK(strstr(err, "gave no proof"));
+#endif
+	/* refusals: once a password, as the server locks an account after ten */
+	const char *good = pass;
+	pass = "not the password";
+	CHECK(login(&d, DB_ORA, 1) && strstr(db_net(&d)->err, "ORA-01017"));
+	db_close(&d), pass = good;
+	CHECK(login(&d, DB_ORA, 0) && strstr(db_net(&d)->err, "trust on its line"));   /* TLS to a listener without */
+	db_close(&d);
+	CHECK((db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "system", pass, "nosuch", 1) || run(&d, DB_READY, 0)) && strstr(db_net(&d)->err, "ORA-12514") && strstr(db_net(&d)->err, "nosuch"));
+	db_close(&d);
+	CHECK(db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "system", pass, "a)(b", 1) && strstr(db_net(&d)->err, "no name"));
+	db_close(&d);
+	CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "sys", pass, "FREEPDB1", 1) && !run(&d, DB_READY, 0) && is(&d, "select sys_context('userenv', 'isdba') d from dual", "D\nTRUE\n"));
+	db_close(&d);
+	oracle("tests/test_sql_ora.py", argv0);
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
@@ -333,10 +638,10 @@ int main(int argc, char **argv)
 	db_close(&d);
 	refusals(0, "Login failed for user 'sa'");
 	/* nothing listens on port 1: the refusal is reported, not waited on */
-	CHECK((tds_open(&d.t, "127.0.0.1", 1, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
+	CHECK((tds_open(&d.t, "127.0.0.1", 1, NULL, "sa", pass, "master", 1) || run(&d, TDS_READY, 0)) && strstr(d.t.net.err, "refused"));
 	tds_close(&d.t);
 #ifndef _WIN32   /* the Windows login is Windows's */
-	CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Windows"));
+	CHECK(tds_open(&d.t, "127.0.0.1", 1433, NULL, NULL, NULL, "master", 1) && strstr(d.t.net.err, "needs Windows"));
 	tds_close(&d.t);
 #endif
 	oracle("tests/test_sql_tds.py", argv[0]);
@@ -383,11 +688,20 @@ int main(int argc, char **argv)
 	close_notify();
 	/* only trust takes 'N' (a relay could answer it: PR 201's review); no other answer */
 	CHECK(no_tls("N", 1) && !no_tls("N", 0) && !no_tls("E", 1));
+	CHECK(opened(1) && !opened(0));
+	browser();
+	named(getenv("SQL_SA_PASSWORD"));
 #endif
 	cancel_tokens();
-	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));
-	CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh="));
-	CHECK(!scram("r=xOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096", "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="));
+	const char *pf = "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k=";
+	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
+	CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh=", pf));
+	CHECK(!scram("r=xOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096", "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
+	CHECK(!scram(sf, sf, pf));   /* a second server-first: one PBKDF2 a login, not one a message (PR 229's review) */
+	/* at most 100000 rounds, pgjdbc's default (proofs from Python's hashlib) */
+	CHECK(scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100000", "v=/MpoEGUB6BxYH7to5fxCGe79oNmYEdklbFEMZTcTEDI=",
+		"c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=RkQfrr7InCFRmhEitjRlXg/zlxNBkUKUSG7CJ6X8WP4="));
+	CHECK(!scram("r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=100001", "v=/MpoEGUB6BxYH7to5fxCGe79oNmYEdklbFEMZTcTEDI=", pf));
 #ifndef _WIN32   /* Windows trusts its ROOT store, not SSL_CERT_FILE; the name check is the same code */
 	/* the host name: with the test server's own certificate trusted, a
 	   checked login to 127.0.0.1 still fails, on the name */
@@ -402,8 +716,9 @@ int main(int argc, char **argv)
 	unlink(ca);
 #endif
 	oracle("tests/test_sql_pg.py", argv[0]);
+	if (oracle_db(argv[0])) return 1;
 #ifdef _WIN32   /* winpass.sh's summary line */
-	fprintf(stderr, "test_sql: both servers: login, text, cancel, transactions, refusals\n");
+	fprintf(stderr, "test_sql: the servers: login, text, cancel, transactions, refusals\n");
 #endif
 	return 0;
 }

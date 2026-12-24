@@ -1,0 +1,9 @@
+org: checkbox [x] not folded to [X] (against Org)                           caught by parse: 132 of 2000 differ (no answer from Org on 0)
+org: colours: checkbox [x] (against Org)                                    caught by -f: 129 of 2000 differ (no answer from Org on 125)
+org: show: script braces stop at the line's end                             caught: tests/test_org.c:1287: CHECK(x && orgfx_conceal(x, 1, c5, 5) == 0) failed
+org: colours: a description search goes on past a paragraph boundary (frame caught: tests/test_org.c:1394: CHECK(a < gate[k].bound * b) failed
+org: colours: a link over a clock line cut at the link's end (against Org)  caught by -f: 77 of 2000 differ (no answer from Org on 125)
+org: colours: a link over a clock: line in lower case (directed)            caught: tests/test_org.c:1271: CHECK((f1[fx[i].at] == fx[i].face) == fx[i].is) failed
+org: open: a comment's link searched on its line only (against Org)         caught by -o: 132 of 2000 differ (no answer from Org on 7)
+org: open: the forward half of the global line count                        caught: tests/test_org.c:1215: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].
+org: open: paragraphs fold case (BEGIN_, CLOCK:, \begin{)                   caught: tests/test_org.c:1215: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].

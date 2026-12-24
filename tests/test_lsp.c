@@ -23,11 +23,12 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "file.h"
 #include "loop.h"
 #include "lsp.h"
 #include "syntax.h"
 #include "text.h"
-#include "../src/lsp/json.h"
+#include "json.h"
 
 static long long ms(void)
 {
@@ -90,6 +91,7 @@ static const char *tmp(void)
 #else
 #include <poll.h>
 #include <sys/ioctl.h>
+#include <sys/wait.h>
 static int waiting(void) { int n = 0; return ioctl(0, FIONREAD, &n) == 0 && n > 0; }
 static int ready(int t) { struct pollfd pf = { 0, POLLIN, 0 }; return poll(&pf, 1, t) > 0; }
 static void self(char *exe, size_t n) { ssize_t k = readlink("/proc/self/exe", exe, n - 1); CHECK(k > 0); exe[k] = 0; }
@@ -378,7 +380,7 @@ static int gmode;
    $/test/part: the next answer the first line's only (Lean's, before it
    has elaborated the rest), then a refresh.  Every answer ends with a
    token past the text's end. */
-static int tmode, ntok, terr, tpart, trefresh;
+static int tmode, ntok, terr, tpart, trefresh, tburst;
 static long long tdelay;
 static struct { long id, v; long long at; int cancelled; char u[1200]; } tok[16];
 /* the legend: these, then "function" up to 40 types (the editor keeps 32) */
@@ -393,9 +395,10 @@ static const struct { const char *type; unsigned char face; } tlegend[] = {
 	{ "struct", FACE_TYPE }, { "type", FACE_TYPE }, { "typeParameter", FACE_TYPE_DEFINITION },
 };
 #define TYPES 40
+static int tkept = 32;               /* the types the editor keeps: 2 after a restart with $TLEGEND */
 static unsigned char tface(int t)   /* the face of token type t */
 {
-	return t < 0 || t >= 32 ? 0 : t < (int)(sizeof tlegend / sizeof *tlegend) ? tlegend[t].face : FACE_FUNCTION;
+	return t < 0 || t >= tkept ? 0 : t < (int)(sizeof tlegend / sizeof *tlegend) ? tlegend[t].face : FACE_FUNCTION;
 }
 /* the token type of a word, -1 none: kw x sorry, then qa..qz za..zz
    from type 3 on (zz past the legend) */
@@ -404,8 +407,11 @@ static int tword(const char *s, size_t n)
 	return n == 2 && !memcmp(s, "kw", 2) ? 0 : n == 1 && *s == 'x' ? 1 : n == 5 && !memcmp(s, "sorry", 5) ? 2
 	     : n == 2 && *s == 'q' ? 3 + s[1] - 'a' : n == 2 && *s == 'z' ? 29 + s[1] - 'a' : -1;
 }
+static long tdone;                   /* the last request answered, and when */
+static long long tdone_at;
 static void ftokens(long id, long v)
 {
+	tdone = id, tdone_at = ms();
 	Str r = { 0 };
 	const char *sdoc = old[v % 16].text;
 	size_t sn = old[v % 16].n;
@@ -435,11 +441,13 @@ static void ftokens(long id, long v)
 	fsend(&r);
 	if (tpart) {
 		if (!trefresh) wrong("a refresh to a client without refreshSupport");
-		r.n = 0;
-		str_lit(&r, "{\"jsonrpc\":\"2.0\",\"id\":7777,\"method\":\"workspace/semanticTokens/refresh\"}");
-		fsend(&r);
-		sreq++;
-		tpart = 0;
+		for (int i = 0; i < 3; i++) {    /* a burst */
+			r.n = 0;
+			str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%d,\"method\":\"workspace/semanticTokens/refresh\"}", 7777 + i);
+			fsend(&r);
+			sreq++;
+		}
+		tpart = 0, tburst = 1;
 	}
 	free(r.s);
 }
@@ -577,6 +585,14 @@ static void fhandle(const char *m, size_t n)
 		char ru[1200] = "", cwd[1100];
 		int x = json_get(m, ft, p, "rootUri");
 		if (x >= 0 && ft[x].z - ft[x].a < sizeof ru) json_str(m, ft, x, ru);
+		/* the root as Neovim's one workspace folder (ZLS's build-on-save
+		   needs it), named by its path */
+		char wu[1200] = "", wn[1100] = "", wp[1100] = "";
+		int w = json_at(ft, json_get(m, ft, p, "workspaceFolders"), 0), wx = json_get(m, ft, w, "uri"), wy = json_get(m, ft, w, "name");
+		if (wx >= 0 && ft[wx].z - ft[wx].a < sizeof wu) json_str(m, ft, wx, wu);
+		if (wy >= 0 && ft[wy].z - ft[wy].a < sizeof wn) json_str(m, ft, wy, wn);
+		if (strcmp(wu, ru) || !here(wp, sizeof wp) || strcmp(wn, wp) || json_at(ft, json_get(m, ft, p, "workspaceFolders"), 1) >= 0)
+			wrong("workspace folder %s named %s, not the root %s named %s", wu, wn, ru, wp);
 		if (gmode && (strcmp(ru, guri) || !here(cwd, sizeof cwd) || strcmp(cwd, groot)) && strcmp(ru, gouri))
 			wrong("the project is %s, not %s", ru, guri);
 		if (rnd(2)) usleep(rnd(30000));               /* messages pile up behind it */
@@ -585,7 +601,7 @@ static void fhandle(const char *m, size_t n)
 		Str r = { 0 };
 		str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%ld,\"result\":{\"capabilities\":{\"textDocumentSync\":2%s", json_int(m, ft, id),
 		         tmode ? ",\"semanticTokensProvider\":{\"legend\":{\"tokenTypes\":[" : "");
-		for (int i = 0; tmode && i < TYPES; i++)
+		for (int i = 0; tmode && i < (getenv("TLEGEND") && *getenv("TLEGEND") ? 2 : TYPES); i++)
 			str_addf(&r, "%s\"%s\"", i ? "," : "", i < (int)(sizeof tlegend / sizeof *tlegend) ? tlegend[i].type : "function");
 		if (tmode) str_lit(&r, "],\"tokenModifiers\":[]},\"full\":true}");
 		str_lit(&r, "}}}");
@@ -599,6 +615,8 @@ static void fhandle(const char *m, size_t n)
 	/* the test saves to let the server die: the test then knows when */
 	if (!strcmp(meth, "textDocument/didSave") && rnd(2)) exit(0);
 	if (!strcmp(meth, "initialized") || !strcmp(meth, "$/cancelRequest") || !strcmp(meth, "textDocument/didSave")) {
+		if (tmode && meth[0] == '$' && json_int(m, ft, json_get(m, ft, p, "id")) == tdone && ms() - tdone_at > 500)
+			wrong("request %ld cancelled long after its answer", tdone);
 		if (meth[0] == '$') for (int k = 0; k < ntok; k++)
 			tok[k].cancelled |= tok[k].id == json_int(m, ft, json_get(m, ft, p, "id"));   /* still answered, late */
 		if (meth[0] == '$') for (int k = 0; k < npark; k++)
@@ -629,6 +647,7 @@ static void fhandle(const char *m, size_t n)
 		opened--;
 	} else if (!strcmp(meth, "textDocument/didChange")) {
 		if (!opened) wrong("didChange before didOpen");
+		tburst = 0;
 		long v = json_int(m, ft, json_get(m, ft, td, "version"));
 		if (v != sver + 1) wrong("version %ld after %ld", v, sver);
 		if (quiet == 2 && memchr(m, '!', n)) {
@@ -731,6 +750,7 @@ static void fhandle(const char *m, size_t n)
 	} else if (!strcmp(meth, "textDocument/semanticTokens/full")) {
 		if (!tmode) wrong("semantic tokens from a server without them");
 		if (ntok == 16) wrong("too many token requests");
+		if (tburst && tburst++ > 1) wrong("a token request for each refresh of a burst");
 		json_str(m, ft, json_get(m, ft, json_get(m, ft, p, "textDocument"), "uri"), tok[ntok].u);
 		for (int k = 0; k < ntok; k++)
 			if (!strcmp(tok[k].u, tok[ntok].u) && !tok[k].cancelled) wrong("semantic tokens asked again without cancelling %ld", tok[k].id);
@@ -1024,7 +1044,7 @@ static void scenario(int seed, const char *log)
 	for (int i = 0; i < nhist; i++) free(hist[i].gone);
 	for (long i = 0; i < 2048; i++) { free(snap[i].text); free(snap[i].id); snap[i].text = NULL; snap[i].id = NULL; }
 	nseen = nhist = 0;
-	cur = 0;
+	cur = 1;   /* lsp.c numbers versions from 1 */
 	snapshot();
 	/* A path past 512 bytes: its URI goes in every message (PR 27 review). */
 	char path[1700];
@@ -1550,6 +1570,15 @@ static void goals(const char *log)
 		CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == 19 && !memcmp(got, "Processing file...\n", 19));
 		gcheck(&e, &w, got);
 	}
+	/* quit with the goals of a file that is not the first buffer: its
+	   close shows them again after the first is freed (core_free) */
+	CHECK(!core_edit_file(&e, path, 1) && e.buf->nr != e.bufs->nr);
+	lsp_goals(&e);
+	/* its new server answered first: on Windows the fake takes a pipe
+	   closed before that for a message sent early (waiting()) */
+	size_t ni = 0;
+	for (long long t0 = ms(); !lsp_init(e.buf->lsp, &ni) && ms() - t0 < 5000; ) loop_once(10);
+	CHECK(ni);
 	free(w.s);
 	core_free(&e);
 	for (long long t1 = ms(); ms() - t1 < 300; ) loop_once(20);
@@ -1632,6 +1661,7 @@ static void semtok(const char *log)
 	CHECK(syn[0] != FACE_NONE && syn[17] == FACE_COMMENT);     /* "int", and "x" in the comment */
 	CHECK(c[0].face == syn[0] && c[4].face == FACE_KEYWORD && c[g.cols].face == FACE_COMMENT && c[g.cols + 8].face == FACE_COMMENT && c[g.cols + 10].face == FACE_KEYWORD);
 	const char *u = lsp_uri(e.buf->lsp);
+	for (long long t0 = ms(); ms() - t0 < 600; ) loop_once(10);   /* an answered request is not cancelled */
 	/* hushed: the tokens shown follow the edits (a line gone above, a
 	   2-byte character and a 4-byte one before them on their line) */
 	CHECK(!lsp_send(u, "$/test/hush", "{}", 2, NULL, NULL));
@@ -1675,12 +1705,21 @@ static void semtok(const char *log)
 	lsp_faces(e.buf, 0, n, got);
 	CHECK(!memcmp(got, want, n));
 	/* Lean's first answer covers what it has elaborated, then it asks for
-	   a refresh: the rest comes */
+	   a refresh, three times: one request, and the rest comes */
 	CHECK(!lsp_send(u, "$/test/part", "{}", 2, NULL, NULL));
 	CHECK(!core_edit(&e, 0, 1, "", 0));
 	lsp_flush(e.buf->lsp);
 	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);   /* the first answer in */
 	CHECK(tsettle(&e));
+	/* the server dead, a new one started, of a shorter legend: only its types */
+	CHECK(!lsp_send(lsp_uri(e.buf->lsp), "$/test/die", "{}", 2, NULL, NULL));
+	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
+	tkept = 2;
+	CHECK(!setenv("TLEGEND", "2", 1));
+	lsp_restart(e.buf->lsp);
+	CHECK(tsettle(&e));
+	tkept = 32;
+	CHECK(!setenv("TLEGEND", "", 1));
 	/* a server for files without a grammar, given two before it is ready
 	   and one after: each is asked, and drawn in its tokens' faces */
 	char p[3][1200];
@@ -1699,12 +1738,17 @@ static void semtok(const char *log)
 	core_draw(&e, NULL, &g);
 	for (c = g.c; c->ch[0] != 'k'; c++) ;
 	CHECK(c[0].face == FACE_KEYWORD && c[3].face == FACE_NONE && c[g.cols].face == FACE_TYPE);
-	/* a new server: nothing shown from the old one */
+	/* the file restarted: nothing shown from before */
 	lsp_restart(e.buf->lsp);
 	twant(&e, want, syn, &n);
 	lsp_faces(e.buf, 0, n, got);
 	CHECK(!memcmp(got, syn, n));
 	CHECK(tsettle(&e));
+	/* refreshes, then the buffer gone before the request they wait for */
+	CHECK(!lsp_send(lsp_uri(e.buf->lsp), "$/test/part", "{}", 2, NULL, NULL));
+	CHECK(!core_edit(&e, 0, 0, " ", 1));
+	lsp_flush(e.buf->lsp);
+	for (long long t0 = ms(); ms() - t0 < 100; ) loop_once(10);
 	grid_free(&g);
 	core_free(&e);
 	for (int i = 0; i < 3; i++) remove(p[i]);
@@ -1783,12 +1827,60 @@ static void units(void)
 	free(tk);
 }
 
+/* A server that cannot start: Neovim's message for it, shortened to fit 80
+   columns (vim/lsp/_transport.lua), after the file's; the journal's message
+   wins over it; none at the next file whose server starts or which has none */
+static const LspServer *real;   /* the editor's table, before tests replace it */
+static void missing(void)
+{
+	static const char *argv[] = { "homeros-no-such-server", "--flag", NULL };
+	static char *const roots[] = { NULL };
+	static LspServer table[2];
+	table[0] = (LspServer){ "c", "c", argv, (const char *const *)roots, 0 };
+	lsp_servers = table;
+	char path[1200];
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.c", tmp(), (int)getpid());
+	Editor e;
+	CHECK(!core_open(&e, path) && !e.buf->lsp && lsp_failed);
+	CHECK(!strcmp(e.msg, "Spawning `homeros-no-such-server` failed: not installed, not on PATH, or not executable"));
+	/* with every command of the real table it fits 80 columns */
+	for (const LspServer *d = real; d->ft; d++) CHECK(strlen(e.msg) - strlen(argv[0]) + strlen(d->argv[0]) <= 80);
+	core_free(&e);
+	Journal *j;
+	Text *t;
+	unsigned st;
+	FileId id;
+	CHECK(journal_open(path, &j, &t, &st, &id) == 0);
+	CHECK(!core_open(&e, path) && lsp_failed && !strncmp(e.msg, "E303: ", 6));
+	core_free(&e);
+	journal_close(j);
+	/* a second failure says it once */
+	CHECK(!core_open(&e, path) && !strncmp(e.msg, "Spawning", 8) && strlen(e.msg) == strlen(lsp_failed) && !strstr(e.msg + 1, "Spawning"));
+	core_free(&e);
+#ifndef _WIN32
+	/* an editor killed after an edit: the journal's "recovered" wins too */
+	pid_t p = fork();
+	if (!p) {
+		Text *base = text_new("\n", 1);
+		_exit(journal_open(path, &j, &t, &st, &id) || journal_base(j, base, 0, &id) || journal_edit(j, 0, 0, "x", 1, 0));
+	}
+	int status;
+	CHECK(p > 0 && waitpid(p, &status, 0) == p && WIFEXITED(status) && !WEXITSTATUS(status));
+	CHECK(!core_open(&e, path) && lsp_failed && strstr(e.msg, "recovered from the crash journal"));
+	core_free(&e);
+#endif
+	snprintf(path, sizeof path, "%s/homeros-missing-%d.txt", tmp(), (int)getpid());
+	CHECK(!core_open(&e, path) && !e.buf->lsp && !lsp_failed && !strstr(e.msg, "Spawning"));
+	core_free(&e);
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
 	CHECK(_setmode(0, _O_BINARY) >= 0 && _setmode(1, _O_BINARY) >= 0);   /* the fake's frames as sent */
 #endif
 	if (argc == 4 && !strcmp(argv[1], "--fake")) return fake(argv[2], argv[3]);
+	real = lsp_servers;
 	units();
 	char log[1100];
 	snprintf(log, sizeof log, "%s/homeros-lsp-%d", tmp(), (int)getpid());
@@ -1807,6 +1899,7 @@ int main(int argc, char **argv)
 	}
 	goals(log);
 	semtok(log);
+	missing();
 	FILE *f = fopen(log, "r");
 	char line[512];
 	if (f && fgets(line, sizeof line, f)) { fputs(line, stderr); CHECK(!"the fake server saw a protocol violation"); }

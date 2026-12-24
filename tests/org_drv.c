@@ -73,17 +73,29 @@ static int dump(FILE *o, const char *b, size_t n)
 }
 
 /* org_todo_step at pos (clamped to the text) for each of dirs ('r' right,
-   else left), at tools/org_todo.el's clock, printing each text and "--";
-   the new length, or -1 out of memory or room */
+   'l' left; the others org_struct's commands), at tools/org_todo.el's
+   clock, printing each text and "--" (and the cursor after a command);
+   the new length, or -1 out of memory or room, or on a cursor an error moved */
+static size_t start(const char *b, size_t n, size_t p)   /* the character holding byte p, as Emacs goes to it */
+{
+	for (p = p < n ? p : n; p > 0 && p < n && (b[p] & 0xc0) == 0x80; p--) ;
+	return p;
+}
 static long steps(FILE *o, char *b, size_t n, size_t cap, size_t pos, const char *dirs)
 {
-	for (size_t a, z, len; *dirs; dirs++) {
-		const char *r = org_todo_step(b, n, pos < n ? pos : n, *dirs == 'r' ? 1 : -1, 29918490, &a, &z, &len);   /* 2026-11-19 17:30 */
-		if (!r || n - (z - a) + len > cap) return -1;
-		memmove(b + a + len, b + z, n - z);
-		memcpy(b + a, r, len);
-		n = n - (z - a) + len;
-		fprintf(o, "%.*s--\n", (int)n, b);
+	for (; *dirs; dirs++) {
+		OrgEdit e;
+		int todo = *dirs == 'r' || *dirs == 'l', k = 0;
+		if (todo) e.r = org_todo_step(b, n, pos < n ? pos : n, *dirs == 'r' ? 1 : -1, 29918490, &e.a, &e.b, &e.len), e.err = NULL;   /* 2026-11-19 17:30 */
+		else if ((k = org_struct(b, n, pos = start(b, n, pos), *dirs, &e)) == 1) e.r = b, e.a = e.b = e.len = 0, e.cur = pos < n ? pos : n, e.err = NULL;
+		if (!e.r || k < 0 || n - (e.b - e.a) + e.len > cap) return -1;
+		memmove(b + e.a + e.len, b + e.b, n - e.b);
+		memcpy(b + e.a, e.r, e.len);
+		n = n - (e.b - e.a) + e.len;
+		if (todo) fprintf(o, "%.*s--\n", (int)n, b);
+		else if (e.err && e.cur != pos) return -1;   /* org.h: an error leaves the cursor */
+		else if (e.err) fprintf(o, "%.*s-- error\n", (int)n, b);
+		else fprintf(o, "%.*s-- %zu\n", (int)n, b, pos = e.cur);
 	}
 	return (long)n;
 }

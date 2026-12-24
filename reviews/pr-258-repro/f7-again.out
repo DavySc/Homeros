@@ -1,0 +1,22 @@
+=== empty
+1 │ S 258's rows
+ERROR 42601: zero-length delimited identifier at or near """" (at character 19)
+1 │ S 258's rows
+=== empty2
+1 │ S 258's rows
+ERROR 42601: syntax error at or near ";" (at character 19)
+1 │ S 258's rows
+=== atomic
+1 │ S 258's rows
+1 │ S 258's rows
+=== empty
+1 │ S 258's rows
+ERROR 42601: zero-length delimited identifier at or near """" (at character 19)
+1 │ S 258's rows
+=== empty2
+1 │ S 258's rows
+ERROR 42601: syntax error at or near ";" (at character 19)
+1 │ S 258's rows
+=== atomic
+1 │ S 258's rows
+1 │ S 258's rows

@@ -1,0 +1,26 @@
+base first frame 10.59 ms; 101 keys, 101 frames; frame ready p50 0.401 p99 0.834 max 4.345 ms; present p50 0.270 p99 0.560 ms
+pr first frame 10.21 ms; 101 keys, 101 frames; frame ready p50 0.379 p99 0.613 max 1.533 ms; present p50 0.239 p99 0.437 ms
+base FAIL rc=124
+pr FAIL rc=124
+base first frame 10.53 ms; 101 keys, 101 frames; frame ready p50 0.331 p99 0.513 max 4.617 ms; present p50 0.200 p99 0.351 ms
+pr FAIL rc=124
+base FAIL rc=124
+pr first frame 12.53 ms; 101 keys, 101 frames; frame ready p50 0.352 p99 0.525 max 0.655 ms; present p50 0.212 p99 0.386 ms
+base FAIL rc=124
+pr first frame 11.31 ms; 101 keys, 101 frames; frame ready p50 0.343 p99 0.755 max 1.508 ms; present p50 0.203 p99 0.600 ms
+base FAIL rc=124
+pr FAIL rc=124
+base first frame 16.07 ms; 101 keys, 101 frames; frame ready p50 0.435 p99 3.884 max 5.976 ms; present p50 0.249 p99 0.952 ms
+pr FAIL rc=124
+pr first frame 15.42 ms; 101 keys, 101 frames; frame ready p50 0.344 p99 0.556 max 0.652 ms; present p50 0.209 p99 0.394 ms 
+base first frame 10.99 ms; 101 keys, 101 frames; frame ready p50 0.383 p99 1.687 max 6.284 ms; present p50 0.237 p99 1.568 ms slow frame 0: 6.284 ms (present 6.121) slow frame 49: 1.687 ms (present 1.568) 
+pr first frame 13.76 ms; 101 keys, 101 frames; frame ready p50 0.350 p99 0.706 max 0.839 ms; present p50 0.210 p99 0.449 ms 
+base first frame 14.65 ms; 101 keys, 101 frames; frame ready p50 0.362 p99 0.603 max 6.688 ms; present p50 0.233 p99 0.420 ms slow frame 0: 6.688 ms (present 6.556) 
+base first frame 15.95 ms; 101 keys, 101 frames; frame ready p50 0.413 p99 1.355 max 7.965 ms; present p50 0.245 p99 0.864 ms slow frame 0: 7.965 ms (present 7.790) slow frame 61: 1.355 ms (present 0.864) 
+base first frame 16.66 ms; 101 keys, 101 frames; frame ready p50 0.387 p99 2.262 max 6.901 ms; present p50 0.236 p99 2.019 ms slow frame 0: 6.901 ms (present 6.718) slow frame 56: 2.262 ms (present 2.019) 
+pr first frame 16.08 ms; 101 keys, 101 frames; frame ready p50 0.422 p99 0.682 max 0.828 ms; present p50 0.249 p99 0.503 ms 
+base first frame 16.08 ms; 101 keys, 101 frames; frame ready p50 0.489 p99 0.573 max 4.401 ms; present p50 0.297 p99 0.388 ms slow frame 0: 4.401 ms (present 4.294) 
+base first frame 11.92 ms; 101 keys, 101 frames; frame ready p50 0.373 p99 0.670 max 4.425 ms; present p50 0.223 p99 0.439 ms slow frame 0: 4.425 ms (present 4.321) 
+base first frame 10.25 ms; 101 keys, 101 frames; frame ready p50 0.346 p99 0.703 max 4.550 ms; present p50 0.206 p99 0.439 ms slow frame 0: 4.550 ms (present 4.451) 
+pr first frame 10.86 ms; 101 keys, 101 frames; frame ready p50 0.392 p99 1.686 max 4.885 ms; present p50 0.247 p99 0.673 ms slow frame 17: 1.140 ms (present 0.842) slow frame 43: 1.686 ms (present 0.239) slow frame 96: 4.885 ms (present 0.250) 
+base first frame 10.44 ms; 101 keys, 101 frames; frame ready p50 0.411 p99 0.862 max 4.635 ms; present p50 0.272 p99 0.741 ms slow frame 0: 4.635 ms (present 4.494) 

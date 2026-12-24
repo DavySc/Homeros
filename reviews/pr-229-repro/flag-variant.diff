@@ -1,0 +1,29 @@
+--- a/src/sql/pg.c	2026-12-07 06:41:55.241965929 +0000
++++ b/src/sql/pg.c	2026-12-07 06:52:46.111727440 +0000
+@@ -87,7 +87,7 @@
+ 		char sf[256], *r, *sa, *it;
+ 		/* the password is wiped after its one PBKDF2: a second server-first
+ 		   message costs nothing (libpq's state has moved on; PR 229's review) */
+-		if (!*p->pass || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
++		if (p->asked || n >= sizeof sf) return dead(p, "SCRAM: asked again, or a long server message");
+ 		memcpy(sf, s, n), sf[n] = 0;
+ 		if (!(r = strstr(sf, "r=")) || !(sa = strstr(sf, ",s=")) || !(it = strstr(sf, ",i=")) || strncmp(r + 2, p->nonce, strlen(p->nonce))) return dead(p, "SCRAM: bad server message");
+ 		const char *ip = it + 3;
+@@ -102,6 +102,7 @@
+ 		sl -= (sn > 0 && sa[2 + sn] == '=') + (sn > 1 && sa[1 + sn] == '=');   /* EVP_DecodeBlock counts the padding */
+ 		if (!PKCS5_PBKDF2_HMAC(p->pass, (int)strlen(p->pass), salt, sl, (int)iter, EVP_sha256(), 32, p->salted)) return dead(p, "SCRAM: PBKDF2");
+ 		memset(p->pass, 0, sizeof p->pass);
++		p->asked = 1;
+ 		char fin[160], auth[640], pr[48];
+ 		snprintf(fin, sizeof fin, "c=biws,r=%.*s", (int)strcspn(r + 2, ","), r + 2);
+ 		int al = snprintf(auth, sizeof auth, "%s,%s,%s", p->first, sf, fin);
+--- a/src/sql/pg.h	2026-12-07 06:04:19.616675068 +0000
++++ b/src/sql/pg.h	2026-12-07 06:52:46.111836338 +0000
+@@ -19,6 +19,7 @@
+ 	char host[256], pass[128], nonce[32], first[256];   /* where a cancel goes; SCRAM: the password, our first message */
+ 	int port, trust;     /* trust: the line's word (net_open), which also lets a server without TLS in */
+ 	uint8_t salted[32];
++	char asked;
+ 	uint32_t pid, key;   /* BackendKeyData, for a cancel */
+ 	char txn;            /* ReadyForQuery: I idle, T in a transaction, E a failed transaction */
+ 	uint64_t rows, sets; /* rows rendered, result sets */

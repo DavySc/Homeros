@@ -1,0 +1,56 @@
+--- oza\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- Oza\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- A\rx\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- GA\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- i\r\x1b
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+rc=0
+--- i\t\x7f
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=0 col=6 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- A\r\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- cc\r\r\r
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- gI\r\t\x7f
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- yygI\x12"
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- gI\x16x
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=1 mod=0 msg=[]
+rc=0
+--- gIx\x0fdd
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0
+--- gI\x17\x15\x14\x04
+   line=1 col=0 lines=2 mode=0 mod=0 msg=[]
+   line=1 col=0 lines=2 mode=1 mod=0 msg=[E21: Cannot make changes, 'modifiable' is off]
+rc=0

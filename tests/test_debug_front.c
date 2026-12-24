@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.9 F4.15 */
 /* The editor's side of the debugger (src/debug/debug.c) against the protocol
    of its two queues, which is rule 4's own wall: this test plays the engine
    thread, so no program and no target are needed.  debug.c is compiled a
@@ -11,12 +12,31 @@
       over a breakpoint; "●" on a breakpoint over a git change.
    3. F10, F11 and Shift+F11 step that thread; keys while it runs send nothing.
    4. The program's end and a program that does not start say so and end the
-      session; Shift+F5 ends it.
+      session; Shift+F5 ends it, and a stop sent before the engine took it
+      does not count (design/specs/DebugLook.tla).
    5. The edges: a buffer without a file, the 65th breakpoint, a command line
       too long or none, a breakpoint's file outside the current directory, a
       second buffer's signs, a stop in Visual or insert mode, a frame with no
       line, no file on disk or no frame at all, a halt's thread, a frame's
       answer while it runs, the wake cleared and closed, a redraw for each.
+   6. Visual Studio's Call Stack, Locals and Watch 1 windows below the code: a
+      stop's frames and tables in columns; Enter opens and closes a row and
+      switches to a frame (the code at its line, its tables asked); :Watch adds
+      an expression, Delete takes it away; a table's answer after a key ran the
+      program on shows nothing; the end and a stop without a frame empty them.
+      Their edges: ASK_MOST frames and rows of a longer answer, 32 watches,
+      VIEW_OPEN open rows, a row that opens by the engine's count of its parts
+      (a char [8] does, a void * does not), Delete on a watch's part, a frame
+      without a name or a line, a module's directory, the 40 and 60 column
+      caps, the keys in Visual and insert mode, a read-only buffer.
+   8. (before 4) :Break if: a condition sent with its breakpoint's addresses.
+   9. (before 4) :Break hits and log; :Break alone lists the breakpoints as the quickfix list.
+  11. (in 6) :Memory: Memory 1 below the tables (Visual Studio's Memory window).
+  12. (in 6) :Disassembly: the code around the frame (Visual Studio's Disassembly window).
+  10. (before 4) K at a stop: the value under the cursor in a float (Visual Studio's DataTip).
+   7. Ctrl+F10 Run To Cursor and Ctrl+Shift+F10 Set Next Statement: what is
+      asked and run, and their answers taken only while the program still
+      stands still (design/specs/DebugLook.tla, Cursor).
       The whole test has 300 s (a lost wake hangs it). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +54,10 @@
 #define debug_key t_debug_key
 #define debug_sign t_debug_sign
 #define debug_signs t_debug_signs
+#define debug_watch t_debug_watch
+#define debug_memory t_debug_memory
+#define debug_disassembly t_debug_disassembly
+#define debug_break t_debug_break
 #define session_start play_start
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
@@ -76,24 +100,114 @@ static void places(const char *file, size_t l, uint64_t a)
 	CHECK(q->kind == ASK_PLACES && !strcmp((const char *)(q + 1), want));
 	event((SessionEvent){.asked = true, .tag = q->tag}, (uint64_t[]){a, a + 0x40}, 16);
 }
-/* the run that follows: of kind h, by thread 7 for a step, with the n addresses from a on */
+/* the run that follows: of kind h, by thread 7 for a step, with the n addresses from a on, each of a breakpoint (or the
+   cursor's line's), the breakpoints with no hits, no condition, no message */
 static void ran(uint32_t h, uint32_t n, uint64_t a)
 {
-	CHECK(command() == SESSION_RUN && got.c.how == h && got.c.count == n && got_n == sizeof got.c + 8 * n);
+	const unsigned char *b = (const unsigned char *)more() + 8 * n;
+	CHECK(command() == SESSION_RUN && got.c.how == h && got.c.count == n && got_n == sizeof got.c + 9 * n + (sizeof(SessionBreak) + 2) * (uint32_t)nbp);
+	for (uint32_t i = 0; i < n; i++) CHECK(b[i] < nbp || b[i] == SESSION_NONE);
+	for (uint32_t i = 0; i < (sizeof(SessionBreak) + 2) * (uint32_t)nbp; i++) CHECK(!b[n + i]);
 	CHECK(h == ENGINE_RUN || got.c.thread == 7);
 	for (uint32_t i = 0; i < n; i++) CHECK(((const uint64_t *)more())[i] == a + 0x40 * i);
 	CHECK(command() == (uint32_t)-1);
 }
-/* a stop: the editor asks for the frame; it is at line l (from 1) of path */
-static void frame(const char *path, uint32_t l)
+/* a stop: the editor asks for the stack, whose n frames are v */
+static void stack(const AskFrame *v, uint32_t n)
 {
 	CHECK(command() == SESSION_ASK);
 	const Ask *q = more();
-	CHECK(q->kind == ASK_STACK && q->thread == 7 && q->most == 1 && q->tag == FRAME);
+	CHECK(q->kind == ASK_STACK && q->thread == 7 && q->first == 0 && q->most == ASK_MOST && q->tag == STACK);
+	event((SessionEvent){.asked = true, .tag = STACK}, v, n * (uint32_t)sizeof *v);
+}
+/* then a table's rows at frame f (tag LOCALS or WATCH), with so many rows open (-1: any) and, for Watch 1, the first
+   expression watched (NULL: none); the answer: all of its rows, and the n rows r */
+static void rows(uint32_t f, uint32_t tag, uint32_t open, const char *watched, const AskRow *r, uint32_t n, uint64_t all)
+{
+	static union { uint64_t align[QUEUE_BYTES / 8]; char b[QUEUE_BYTES / 2]; } m;
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	const View *v = (const View *)(q + 1);
+	CHECK(q->kind == ASK_ROWS && q->thread == 7 && q->frame == f && q->tag == tag && q->roots == (tag == LOCALS ? ASK_LOCALS : ASK_TEXTS) && q->most == ASK_MOST);
+	CHECK(open == (uint32_t)-1 || v->count == open);
+	CHECK(watched ? got_n > sizeof got.c + sizeof *q + sizeof *v && !strcmp((const char *)(v + 1), watched) : got_n == sizeof got.c + sizeof *q + sizeof *v);
+	memcpy(m.b, &all, 8); if (n) memcpy(m.b + 8, r, n * sizeof *r);
+	event((SessionEvent){.asked = true, .tag = tag}, m.b, 8 + n * (uint32_t)sizeof *r);
+}
+/* then Memory 1's ask at frame f for x; the answer: the address a, then n bytes from 60 on (value 0: none at all) */
+static void memory(uint32_t f, const char *x, uint64_t a, uint32_t n, int value)
+{
+	static union { uint64_t align[1 + MEMORY_BYTES / 8]; unsigned char b[8 + MEMORY_BYTES]; } m;
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	CHECK(q->kind == ASK_MEMORY && q->thread == 7 && q->frame == f && q->most == MEMORY_BYTES && q->tag == MEMORY && q->first == 0);
+	CHECK(!strcmp((const char *)(q + 1), x) && got_n == sizeof got.c + sizeof *q + strlen(x) + 1);
+	memcpy(m.b, &a, 8);
+	for (uint32_t i = 0; i < n; i++) m.b[8 + i] = (unsigned char)(i + 60);
+	event((SessionEvent){.asked = true, .tag = MEMORY}, m.b, value ? 8 + n : 0);
+}
+/* then Disassembly's ask at frame f, whose address is pc; the answer: from CODE_BEFORE bytes before pc (moved by off), the
+   n bytes b */
+static void code_of(uint32_t f, uint64_t pc, uint64_t off, const unsigned char *b, uint32_t n)
+{
+	static union { uint64_t align[1 + MEMORY_BYTES / 8]; unsigned char b[8 + MEMORY_BYTES]; } m;
+	char x[32];
+	uint64_t a = pc - CODE_BEFORE + off;
+	snprintf(x, sizeof x, "0x%llx", (unsigned long long)pc);
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	CHECK(q->kind == ASK_MEMORY && q->thread == 7 && q->frame == f && q->most == MEMORY_BYTES && q->tag == CODE && q->first == -(uint64_t)CODE_BEFORE);
+	CHECK(!strcmp((const char *)(q + 1), x) && got_n == sizeof got.c + sizeof *q + strlen(x) + 1);
+	memcpy(m.b, &a, 8), memcpy(m.b + 8, b, n);
+	event((SessionEvent){.asked = true, .tag = CODE}, m.b, 8 + n);
+}
+/* a stop at line l (from 1) of path, in a function with no variables */
+static void frame(const char *path, uint32_t l)
+{
 	AskFrame f = {.addr = 0x1000, .line = l};
 	snprintf(f.file, sizeof f.file, "%s", path);
-	event((SessionEvent){.asked = true, .tag = FRAME}, &f, sizeof f);
+	stack(&f, 1);
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
 }
+/* K's ask: the expression x at the frame looked at, alone, no row open (part 10) */
+static void tip_asked(const char *x)
+{
+	CHECK(command() == SESSION_ASK);
+	const Ask *q = more();
+	const View *v = (const View *)(q + 1);
+	CHECK(q->kind == ASK_ROWS && q->thread == 7 && q->frame == cur && q->roots == ASK_TEXTS && q->most == 1 && q->tag == TIP && !v->count);
+	CHECK(!strcmp((const char *)(v + 1), x) && got_n == sizeof got.c + sizeof *q + sizeof *v + strlen(x) + 1);
+}
+/* its answer: one row of all one, x with the value */
+static void tip_answer(const char *x, const char *value)
+{
+	static union { uint64_t align[1 + sizeof(AskRow) / 8]; char b[8 + sizeof(AskRow)]; } m;
+	AskRow r = {.parts = 1};
+	snprintf(r.row.text, sizeof r.row.text, "%s", x), snprintf(r.value, sizeof r.value, "%s", value);
+	memcpy(m.b, &(uint64_t){1}, 8), memcpy(m.b + 8, &r, sizeof r);
+	event((SessionEvent){.asked = true, .tag = TIP}, m.b, sizeof m.b);
+}
+/* the float at the cursor holds want (NULL: there is none) */
+static int floats(const Editor *e, const char *want)
+{
+	char b[512];
+	if (!e->pop || !want) return !e->pop == !want;
+	b[text_read(e->pop->buf->text, 0, b, sizeof b - 1)] = 0;
+	if (strncmp(b, want, strlen(want))) printf("the float holds:\n%s\n", b);
+	return !strncmp(b, want, strlen(want));
+}
+/* buffer nr (the windows', Output) holds `want` whole (exact) or as a part */
+static int holds(Editor *e, int nr, const char *want, int exact)
+{
+	static char b[16384];
+	const Buf *p = nr ? core_buf_find(e, nr) : NULL;
+	size_t n = p ? text_read(p->text, 0, b, sizeof b - 1) : 0;
+	b[n] = 0;
+	int ok = p && (exact ? !strcmp(b, want) : strstr(b, want) != NULL);
+	if (!ok) printf("the buffer holds:\n%s", b);
+	return ok;
+}
+static int shows(Editor *e, const char *want, int exact) { return holds(e, pane, want, exact); }
 static void gone(void)
 {
 	CHECK(command() == SESSION_QUIT);
@@ -115,7 +229,8 @@ int main(void)
 	CHECK(mkdtemp(dir) && !chdir(dir));
 	CHECK(!system("git init -q && git config user.email t@t && git config user.name t && printf 'a\\nb\\nc\\nd\\ne\\n' > f.c && git add f.c && git commit -qm f"
 	              " && printf 'a\\nB\\nc\\nD\\ne\\n' > f.c && mkdir sub && seq 70 > sub/g.c"));
-	CHECK(!core_open(&e, "f.c") && !grid_resize(&g, 12, 40));
+	/* 30 rows: with the windows below it, the code's window still shows its first lines with scrolloff 6 */
+	CHECK(!core_open(&e, "f.c") && !grid_resize(&g, 30, 40));
 	git_attach(e.buf);
 	for (int i = 0; i < 400 && !git_signs(e.buf); i++) CHECK(loop_once(20) == 0);
 	snprintf(path, sizeof path, "%s/f.c", dir);
@@ -127,7 +242,7 @@ int main(void)
 	CHECK(t_debug_key(&e, KEY_F9));
 	core_goto(&e, 1, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && t_debug_sign(e.buf, 1) == 1 && t_debug_sign(e.buf, 3) == 1 && !t_debug_sign(e.buf, 2));
-	CHECK(!t_debug_key(&e, KEY_F5) && !t_debug_key(&e, KEY_F10));   /* no session: not the debugger's (F5 stays SQL's elsewhere) */
+	CHECK(!t_debug_key(&e, KEY_F5) && !t_debug_key(&e, KEY_F10) && !t_debug_key(&e, KEY_C_F10) && !t_debug_key(&e, KEY_CS_F10));   /* no session: not the debugger's (F5 stays SQL's elsewhere) */
 	CHECK(t_debug_start(&e, "") == -1 && !strcmp(e.msg, "E471: Argument required") && state == NONE);
 	char huge[1100];
 	memset(huge, 'x', sizeof huge - 1), huge[sizeof huge - 1] = 0;
@@ -169,6 +284,13 @@ int main(void)
 		CHECK(e.win->line == steps[i].line - 1 && t_debug_sign(e.buf, steps[i].line - 1) == 2);
 	}
 	CHECK(!e.msg[0]);   /* a step says nothing: the breakpoint's word is gone */
+	/* Step Out that stays where it stood (no frame above it: Linux has no unwinding yet) says so */
+	CHECK(t_debug_key(&e, KEY_S_F11));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OUT, 4, 0x1000);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7, .addr = 0x1000}}, "", 0);
+	frame(path, 2);
+	CHECK(strstr(e.msg, "no frame above this one to step out to"));
 	/* a halt names no thread: the next step is still thread 7's */
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
@@ -181,7 +303,7 @@ int main(void)
 	/* a frame's answer while it runs (a key ran it on before the answer came) moves nothing */
 	AskFrame late = {.addr = 0x1000, .line = 1};
 	memcpy(late.file, path, strlen(path) + 1);
-	event((SessionEvent){.asked = true, .tag = FRAME}, &late, sizeof late);
+	event((SessionEvent){.asked = true, .tag = STACK}, &late, sizeof late);
 	CHECK(e.win->line == 4 && t_debug_sign(e.buf, 4) == 0);
 	/* in insert mode, a stop in a file not on disk: back to Normal mode, no source, the buffer kept */
 	keys_feed(&e, 'i', 0);
@@ -199,8 +321,420 @@ int main(void)
 	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
 	stop(TARGET_STEP, 0);
 	CHECK(command() == SESSION_ASK);
-	event((SessionEvent){.asked = true, .tag = FRAME}, "", 0);   /* no frame */
-	CHECK(strstr(e.msg, "no frame"));
+	event((SessionEvent){.asked = true, .tag = STACK}, "", 0);   /* no frame: no tables asked, the windows empty */
+	CHECK(strstr(e.msg, "no frame") && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1));
+
+	/* 7: Ctrl+F10 Run To Cursor: the cursor's line's places first in that run, one ask out at a time; its stop says
+	   nothing, as a step; with no breakpoint the run carries the cursor's places alone */
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10) && t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 6, 0xF80);
+	event((SessionEvent){.stop = {.kind = TARGET_TRAP, .thread = 7, .addr = 0xFC0}}, "", 0);
+	frame(path, 3);
+	CHECK(!e.msg[0] && e.win->line == 2 && t_debug_sign(e.buf, 2) == 2);
+	core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 5, 0x5000);
+	ran(ENGINE_RUN, 2, 0x5000);
+	event((SessionEvent){.stop = {.kind = TARGET_TRAP, .thread = 7, .addr = 0x5000}}, "", 0);
+	frame(path, 5);
+	CHECK(!e.msg[0] && e.win->line == 4);
+	/* Ctrl+Shift+F10 Set Next Statement: all of the line's places go (a template's line is in each instance; the
+	   engine takes the one in the thread's function), then the stack again; refused, it says so and asks nothing */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 2, 0x2000);
+	CHECK(command() == SESSION_ASK);
+	const Ask *to = more();
+	CHECK(to->kind == ASK_GOTO && to->thread == 7 && got_n == sizeof got.c + sizeof *to + 16 && ((const uint64_t *)(to + 1))[0] == 0x2000 && ((const uint64_t *)(to + 1))[1] == 0x2040);
+	event((SessionEvent){.asked = true, .tag = to->tag}, "\1", 1);
+	frame(path, 2);
+	CHECK(!e.msg[0] && e.win->line == 1 && t_debug_sign(e.buf, 1) == 2);
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 4, 0x2000);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO);
+	event((SessionEvent){.asked = true, .tag = ((const Ask *)more())->tag}, "", 0);
+	CHECK(strstr(e.msg, "within the current function") && state == STOPPED && command() == (uint32_t)-1);
+	/* F10 before the move's answer: the answer then asks for nothing (the step's stop will) */
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	places("f.c", 4, 0x2000);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO && t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.asked = true, .tag = GOTO}, "\1", 1);
+	CHECK(state == BUSY && command() == (uint32_t)-1);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	frame(path, 4);
+	/* typed before a stop's frame is in, and before its tables are: both still count (DebugLook.tla, Cursor) */
+	AskFrame f3 = {.addr = 0x1000, .line = 3};
+	memcpy(f3.file, path, strlen(path) + 1);
+	CHECK(t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, KEY_CS_F10));
+	stack(&f3, 1);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(strstr(e.msg, "no code") && e.win->line == 2 && t_debug_sign(e.buf, 2) == 2 && state == STOPPED);
+	CHECK(t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	stack(&f3, 1);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	AskRow v = {.row = {.child = 21, .text = "v"}, .value = "5", .type = "int"};
+	rows(0, LOCALS, (uint32_t)-1, NULL, &v, 1, 1), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	CHECK(strstr(e.msg, "no code") && table[0].n == 1 && state == STOPPED);
+	/* F10 before the cursor's answer: the answer is dropped, and at the next stop the keys ask again (PR 234's review, S4) */
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR && t_debug_key(&e, KEY_F10));
+	ran(ENGINE_STEP_OVER_LINE, 0, 0);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, (uint64_t[]){0x5000}, 8);
+	CHECK(state == BUSY && command() == (uint32_t)-1);
+	event((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = 7}}, "", 0);
+	frame(path, 3);
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, "", 0);
+	CHECK(strstr(e.msg, "no code"));
+	/* a line in more places than an ask holds: the move takes the first PLACES of them */
+	static uint64_t places_many[PLACES + 900];
+	for (size_t i = 0; i < sizeof places_many / 8; i++) places_many[i] = 0x10000 + 8 * i;
+	CHECK(t_debug_key(&e, KEY_CS_F10) && command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, places_many, sizeof places_many);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->kind == ASK_GOTO && got_n == sizeof got.c + sizeof(Ask) + QUEUE_BYTES / 2);   /* ask()'s room */
+	CHECK(!memcmp((const Ask *)more() + 1, places_many, 8 * PLACES));
+	event((SessionEvent){.asked = true, .tag = GOTO}, "", 0);
+	CHECK(strstr(e.msg, "within the current function"));
+	/* a run to the cursor that ends without reaching it: the next session's runs do not carry its places */
+	core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 6, 0xF80);
+	stop(TARGET_EXIT, 0);
+	gone();
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	/* Shift+F5 before the cursor's answer: the answer sends nothing and "ended" stays */
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, (uint64_t[]){0x5000}, 8);
+	CHECK(state == ENDING && strstr(e.msg, "ended") && command() == (uint32_t)-1);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+
+	/* 8: :Break if: the breakpoint's addresses carry its condition, the others none; set on a line without one, it
+	   sets one (⊕); alone it takes the condition away; F9 takes the breakpoint with its condition */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_break(&e, "iffy") == -1 && strstr(e.msg, ":Break if") && !t_debug_sign(e.buf, 0));
+	char longer[VIEW_TEXT + 8];
+	memset(longer, 'x', sizeof longer - 1), longer[sizeof longer - 1] = 0, memcpy(longer, "if ", 3);
+	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
+	longer[3 + VIEW_TEXT] = 0;   /* VIEW_TEXT bytes: no room for its 0 (PR 243's review, R10) */
+	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "too long") && !t_debug_sign(e.buf, 0));
+	longer[3 + VIEW_TEXT - 1] = 0;
+	CHECK(t_debug_break(&e, longer) == 0 && t_debug_sign(e.buf, 0) == 3 && t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 0));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if  n == 2") == 0 && t_debug_sign(e.buf, 1) == 3);
+	t_core_draw(&e, NULL, &g);
+	CHECK(sign(&g, &e, 1)->len == 3 && !memcmp(grid_text(sign(&g, &e, 1)), "\xe2\x8a\x95", 3) && sign(&g, &e, 1)->face == FACE_DEBUG_BREAKPOINT);
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + 4 + 2 * sizeof(SessionBreak) + 2 + 7 + 1);
+	CHECK(!memcmp((const char *)more() + 32, "\0\0\1\1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0n == 2\0", 4 + 14 + 12 + 7));
+	stop(TARGET_TRAP, 0);
+	frame(path, 2);
+	CHECK(t_debug_sign(e.buf, 1) == 2);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_break(&e, "if\tv") == 0 && t_debug_sign(e.buf, 4) == 3 && t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 4));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)) && t_debug_break(&e, "if v") == -1 && strstr(e.msg, "needs a file"));
+	CHECK(!core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* while the answers come, F9 and :Break change the breakpoints: the run goes with them as F5 found them (review of
+	   PR 243, A and B). A: line 2's, with a condition, taken away before its answer */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if i == 1") == 0 && t_debug_key(&e, KEY_F5) && t_debug_key(&e, KEY_F9) && nbp == 1);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	static const char gone_cond[] = "\0\0\1\1" "\0\0\0\0\0\0\0\0\0\0\0\0" "\0\0" "\0\0\0\0\0\0\0\0\0\0\0\0" "i == 1\0";
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof gone_cond && !memcmp((const char *)more() + 32, gone_cond, sizeof gone_cond));
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
+	/* B: line 4 has the longest condition; its answer fills all but two places of the run, then it gets another as long
+	   and line 2 one, before line 2's answer: the run goes with the first, and as many of line 2's places as fit */
+	memset(longer, 'v', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, longer) == 0 && bp[0].cond);
+	static uint64_t filling[(sizeof run.m.at - 2 * (sizeof(SessionBreak) + 2) - (VIEW_TEXT - 1)) / 9 - 2];
+	for (size_t i = 0; i < sizeof filling / 8; i++) filling[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, filling, sizeof filling);
+	longer[3] = 'w';
+	CHECK(t_debug_break(&e, longer) == 0);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, longer) == 0 && command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0, 0x1100, 0x1140, 0x1180}, 40);   /* two of them fit */
+	const char *kept = (const char *)more() + 9 * (sizeof filling / 8 + 2) + sizeof(SessionBreak);   /* line 4's condition */
+	CHECK(command() == SESSION_RUN && got.c.count == sizeof filling / 8 + 2 && got_n == sizeof got.c + 9 * got.c.count + 2 * (sizeof(SessionBreak) + 2) + VIEW_TEXT - 1);
+	CHECK(strspn(kept, "v") == VIEW_TEXT - 1 && !kept[VIEW_TEXT - 1] && !kept[VIEW_TEXT] && !kept[VIEW_TEXT + 1 + sizeof(SessionBreak)]);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "if") == 0);
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* the run's room (review of PR 243, second pass, R4, R15): line 4 with a condition of 255 bytes, sent whole, and an
+	   answer with more places than fit: as many as fit go, and none of line 2's */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	memset(longer, 'c', sizeof longer - 1), memcpy(longer, "if ", 3), longer[VIEW_TEXT + 2] = 0;
+	CHECK(t_debug_break(&e, longer) == 0);
+	static uint64_t spots[7300];   /* more places than a run holds */
+	for (size_t i = 0; i < sizeof spots / 8; i++) spots[i] = 0x1000 + i;
+	CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, sizeof spots);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	size_t records = 2 * (sizeof(SessionBreak) + 2) + VIEW_TEXT - 1, fit = (sizeof run.m.at - records) / 9;
+	const char *texts = (const char *)more() + 9 * fit + sizeof(SessionBreak);
+	CHECK(command() == SESSION_RUN && got.c.count == fit && got_n == sizeof got.c + 9 * fit + records);
+	CHECK(strspn(texts, "c") == VIEW_TEXT - 1 && !texts[VIEW_TEXT - 1]);
+	/* R3, R1b: Run To Cursor's two places first, of no breakpoint, though line 4 has a condition, then line 4's answer
+	   fills the rest of the run, and none of line 2's fit */
+	stop(TARGET_TRAP, 0);
+	frame(path, 4);
+	CHECK(t_debug_break(&e, "if n == 4") == 0);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10));
+	places("f.c", 3, 0xF80);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == 0);
+	event((SessionEvent){.asked = true, .tag = 0}, spots, sizeof spots);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = 1}, (uint64_t[]){0x1080, 0x10C0}, 16);
+	records = 2 * (sizeof(SessionBreak) + 2) + 6, fit = (sizeof run.m.at - 2 * 9 - records) / 9;
+	const unsigned char *nums = (const unsigned char *)more() + 8 * (fit + 2);
+	CHECK(command() == SESSION_RUN && got.c.count == fit + 2 && got_n == sizeof got.c + 9 * (fit + 2) + records);
+	CHECK(nums[0] == SESSION_NONE && nums[1] == SESSION_NONE && !nums[2] && !nums[fit + 1] && !strcmp((const char *)nums + fit + 2 + sizeof(SessionBreak), "n == 4"));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if") == 0 && t_debug_key(&e, KEY_F5));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	/* R8: a condition set on a breakpoint there asks for a redraw (⊕ for ●) */
+	redrawn();
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_break(&e, "if x") == 0 && redrawn() && t_debug_break(&e, "if") == 0 && redrawn());
+
+	/* 9: :Break log and :Break hits. A message while it runs is a line of Output (shown below), and it runs on: nothing
+	   asked, the keys still wait */
+	event((SessionEvent){.said = true}, "n is 3", 6);
+	event((SessionEvent){.said = true}, "n is 4", 6);
+	CHECK(state == BUSY && command() == (uint32_t)-1 && out && core_buf_shown(&e, out) && holds(&e, out, "n is 3\nn is 4\n", 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	/* line 4's breakpoint taken away while it runs (line 2's moves into its place): the stop's hits still find theirs */
+	core_goto(&e, 3, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 3) && nbp == 1);
+	event((SessionEvent){.stop = {.kind = TARGET_TRAP, .thread = 7}}, (uint32_t[]){2, 5}, 8);
+	frame(path, 2);
+	core_goto(&e, 1, 0);
+	static const char *const wrong[] = {"hits x", "hits 0", "hits >=", "hits 5 6", "hits -1", "hits 99999999999", "hitsy 2", "logo"};
+	for (size_t i = 0; i < sizeof wrong / sizeof *wrong; i++) CHECK(t_debug_break(&e, wrong[i]) == -1 && strstr(e.msg, ":Break hits [= | >= | %] {count}") && bp[0].rule == 0);
+	CHECK(t_debug_break(&e, "hits 4 ") == 0 && bp[0].rule == SESSION_EQUAL && bp[0].every == 4 && t_debug_break(&e, "hits % 2") == 0 && bp[0].rule == SESSION_MULTIPLE && bp[0].every == 2);
+	CHECK(t_debug_break(&e, "hits = 7") == 0 && bp[0].rule == SESSION_EQUAL && bp[0].every == 7 && t_debug_break(&e, "hits") == 0 && bp[0].rule == 0);
+	CHECK(t_debug_break(&e, "hits >=3") == 0 && bp[0].rule == SESSION_AT_LEAST && bp[0].every == 3);
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_break(&e, "log v is {v}") == 0 && t_debug_sign(e.buf, 2) == 4);
+	t_core_draw(&e, NULL, &g);
+	CHECK(sign(&g, &e, 2)->len == 3 && !memcmp(grid_text(sign(&g, &e, 2)), "\xe2\x97\x86", 3) && sign(&g, &e, 2)->face == FACE_DEBUG_BREAKPOINT);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_break(&e, "hits % 2") == 0 && t_debug_sign(e.buf, 4) == 3 && t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 4));
+	memset(longer, 'x', sizeof longer - 1), memcpy(longer, "log ", 4);
+	CHECK(t_debug_break(&e, longer) == -1 && strstr(e.msg, "message is too long"));
+	/* the run carries line 2's hits (5, not line 4's 2) and rule, line 3's message */
+	CHECK(t_debug_key(&e, KEY_F5));
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	static const char carried[] = "\0\0\1\1" "\5\0\0\0\2\0\0\0\3\0\0\0" "\0\0" "\0\0\0\0\0\0\0\0\0\0\0\0" "\0v is {v}\0";
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	/* line 2's hit count changed while the answers come: the run goes with the one F5 found (review of PR 244, R13) */
+	CHECK(t_debug_key(&e, KEY_F5));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "hits 9") == 0);
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	CHECK(command() == SESSION_RUN && got.c.count == 4 && got_n == sizeof got.c + 32 + sizeof carried - 1 && !memcmp((const char *)more() + 32, carried, sizeof carried - 1));
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	/* :Break alone: the breakpoints as the quickfix list, in the order set, with what :Break gave them and their hits */
+	core_goto(&e, 0, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_break(&e, "if x");
+	core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_break(&e, "hits 9");   /* line 2's set anew: last, though not last in bp[] */
+	bp[nbp - 1].hits = 3;
+	CHECK(t_debug_break(&e, "") == 0 && holds(&e, e.buf->nr, "f.c:3:1: log v is {v}\nf.c:1:1: breakpoint\nf.c:4:1: if x\nf.c:2:1: hits = 9, hit 3 times\n", 1));
+	CHECK(!core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	core_goto(&e, 0, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9);
+	/* 64 breakpoints with the longest condition and message, and Run To Cursor's line in 4096 places: the breakpoints
+	   go whole, and as many of the places as fit after them (review of PR 244, 1) */
+	static char cond_long[VIEW_TEXT + 3], say_long[VIEW_TEXT + 4];
+	memset(cond_long, 'c', VIEW_TEXT + 2), memcpy(cond_long, "if ", 3), memset(say_long, 'm', VIEW_TEXT + 3), memcpy(say_long, "log ", 4);
+	CHECK(!core_edit_file(&e, "sub/g.c", 0));
+	for (size_t l = 0; l < BREAKPOINTS - 2; l++) {
+		core_goto(&e, l, 0);
+		CHECK(t_debug_break(&e, cond_long) == 0 && t_debug_break(&e, say_long) == 0);
+	}
+	CHECK(nbp == BREAKPOINTS && !core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_C_F10) && command() == SESSION_ASK && ((const Ask *)more())->tag == CURSOR);
+	event((SessionEvent){.asked = true, .tag = CURSOR}, spots, 8 * PLACES);
+	for (int i = 0; i < BREAKPOINTS; i++) {
+		CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == (uint32_t)i);
+		event((SessionEvent){.asked = true, .tag = (uint32_t)i}, "", 0);
+	}
+	records = 2 * sizeof(SessionBreak) + 4 + 8 + (BREAKPOINTS - 2) * (sizeof(SessionBreak) + 2 * VIEW_TEXT), fit = (sizeof run.m.at - records) / 9;
+	CHECK(command() == SESSION_RUN && got.c.count == fit && fit < PLACES && got_n == sizeof got.c + 9 * fit + records);
+	stop(TARGET_TRAP, 0);
+	frame(path, 3);
+	CHECK(!core_edit_file(&e, "sub/g.c", 0));
+	for (size_t l = 0; l < BREAKPOINTS - 2; l++) {
+		core_goto(&e, l, 0);
+		CHECK(t_debug_key(&e, KEY_F9));
+	}
+	CHECK(nbp == 2 && !core_edit_file(&e, "f.c", 0));
+	/* 10: K at a stop: the value under the cursor in a float there (Visual Studio's DataTip): the name with what it is a
+	   member of, or the Visual area; one ask out; its answer shown only where it was asked, while it stands still, at those
+	   frames, and a run, Shift+F5 and a stop's frames close it (DebugLook.tla, TipNow) */
+	static char a255[VIEW_TEXT];   /* line 3: a name of VIEW_TEXT - 1 bytes, then one of VIEW_TEXT */
+	memset(a255, 'a', VIEW_TEXT - 1);
+	FILE *hf = fopen("h.c", "w");
+	CHECK(hf && fprintf(hf, "p->q.r[i + 1].s = a.b;\nx[2][k]->y zz ]].w (u).v\n%s %sb\n", a255, a255) > 0 && !fclose(hf) && !core_edit_file(&e, "h.c", 0));
+	static const struct { size_t l, c; const char *x; } names[] = {{0, 14, "p->q.r[i + 1].s"}, {0, 5, "p->q.r"}, {0, 0, "p"}, {0, 1, NULL}, {0, 7, "i"},
+		{0, 20, "a.b"}, {0, 18, "a"}, {0, 15, NULL}, {1, 9, "x[2][k]->y"}, {1, 10, NULL}, {1, 11, "zz"}, {1, 17, "w"}, {1, 23, "v"}, {1, 21, NULL}};
+	for (size_t i = 0; i < sizeof names / sizeof *names; i++) {
+		core_goto(&e, names[i].l, names[i].c);
+		CHECK(t_debug_key(&e, 'K') == !!names[i].x);
+		if (!names[i].x) { CHECK(command() == (uint32_t)-1); continue; }
+		tip_asked(names[i].x), tip_answer(names[i].x, "5");
+		char want[64];
+		snprintf(want, sizeof want, "%s = 5", names[i].x);
+		CHECK(floats(&e, want));
+	}
+	core_goto(&e, 1, 0), keys_feed(&e, 'v', 0), keys_feed(&e, 'l', 0), keys_feed(&e, 'l', 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("x[2"), tip_answer("x[2", "?");
+	CHECK(floats(&e, "x[2 = ?"));
+	keys_feed(&e, KEY_ESC, 0);
+	/* in Insert mode K is a letter; an answer without its row shows nothing */
+	e.mode = MODE_INSERT;
+	CHECK(!t_debug_key(&e, 'K') && command() == (uint32_t)-1);
+	e.mode = MODE_NORMAL;
+	core_float(&e, NULL, 0, 0, NULL), core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p");
+	event((SessionEvent){.asked = true, .tag = TIP}, (uint64_t[]){0}, 8);
+	CHECK(floats(&e, NULL));
+	/* a name or a Visual area of VIEW_TEXT - 1 bytes is asked; of VIEW_TEXT, too long, as :Watch says (review of PR 264) */
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked(a255), tip_answer("a", "1");
+	core_goto(&e, 2, VIEW_TEXT);
+	CHECK(t_debug_key(&e, 'K') && strstr(e.msg, "too long") && command() == (uint32_t)-1);
+	core_goto(&e, 2, 0), keys_feed(&e, 'v', 0), keys_feed(&e, 'e', 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked(a255), tip_answer("a", "1");
+	keys_feed(&e, 'l', 0), *e.msg = 0;
+	CHECK(t_debug_key(&e, 'K') && strstr(e.msg, "too long") && command() == (uint32_t)-1);
+	keys_feed(&e, KEY_ESC, 0);
+	/* a K while one is out asks nothing; moved meanwhile, or a stop's frames in meanwhile, its answer shows nothing */
+	core_float(&e, NULL, 0, 0, NULL), core_goto(&e, 0, 14);
+	CHECK(t_debug_key(&e, 'K') && t_debug_key(&e, 'K'));
+	tip_asked("p->q.r[i + 1].s");
+	CHECK(command() == (uint32_t)-1);
+	tip_answer("p->q.r[i + 1].s", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));
+	core_goto(&e, 0, 5);
+	CHECK(t_debug_key(&e, 'K'));
+	core_goto(&e, 0, 14);
+	tip_asked("p->q.r"), tip_answer("p->q.r", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));   /* the float as it was (core_float closes it at the next redraw) */
+	core_goto(&e, 0, 7);
+	CHECK(t_debug_key(&e, 'K'));
+	core_goto(&e, 1, 7);
+	tip_asked("i"), tip_answer("i", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5"));
+	core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, 'K') && !core_edit_file(&e, "f.c", 0));
+	core_goto(&e, 0, 0);
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p->q.r[i + 1].s = 5") && !core_edit_file(&e, "h.c", 0));
+	core_float(&e, NULL, 0, 0, NULL), core_goto(&e, 0, 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p");
+	event((SessionEvent){.asked = true, .tag = STACK}, &(AskFrame){.addr = 0x1000, .line = 1, .file = "h.c"}, sizeof(AskFrame));
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(e.win->line == 0 && e.win->col == 0 && !strcmp(e.buf->path, "h.c"));
+	tip_answer("p", "5");
+	CHECK(floats(&e, NULL));
+	/* a stop's frames close it */
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p = 5"));
+	event((SessionEvent){.asked = true, .tag = STACK}, &(AskFrame){.addr = 0x1000, .line = 1, .file = "h.c"}, sizeof(AskFrame));
+	rows(0, LOCALS, (uint32_t)-1, NULL, NULL, 0, 0), rows(0, WATCH, (uint32_t)-1, NULL, NULL, 0, 0);
+	CHECK(floats(&e, NULL));
+	/* a run closes it, and an answer that comes while it runs shows nothing */
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, "p = 5") && t_debug_key(&e, 'K') && t_debug_key(&e, KEY_F10) && floats(&e, NULL));
+	tip_asked("p"), tip_answer("p", "5");
+	CHECK(floats(&e, NULL) && !t_debug_key(&e, 'K'));   /* K while it runs: the language server's */
+	places("f.c", 2, 0x1080), places("f.c", 3, 0x3000);
+	CHECK(command() == SESSION_RUN && command() == (uint32_t)-1);
+	stop(TARGET_STEP, 0);
+	frame(path, 3);
+	/* nor in a buffer without a file (the windows', Output) */
+	CHECK(!core_edit_file(&e, "h.c", 0));
+	char *file = e.buf->path;
+	e.buf->path = NULL;
+	CHECK(!t_debug_key(&e, 'K') && command() == (uint32_t)-1);
+	e.buf->path = file;
+	CHECK(!core_edit_file(&e, "f.c", 0));
+	/* a message's breakpoint taken away and its rule too; line 4's again first, so the order is as before */
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_break(&e, "log") == 0 && bp[1].id && !bp[1].say && t_debug_break(&e, "log again") == 0 && t_debug_key(&e, KEY_F9) && nbp == 1);   /* F9 takes its message too */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_break(&e, "hits") == 0 && t_debug_key(&e, KEY_F9) && nbp == 0);
+	CHECK(t_debug_break(&e, "") == 0 && strstr(e.msg, "no breakpoints"));
+	core_goto(&e, 3, 0), t_debug_key(&e, KEY_F9), core_goto(&e, 1, 0), t_debug_key(&e, KEY_F9);
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
@@ -213,19 +747,311 @@ int main(void)
 	gone();
 	CHECK(redrawn() && fcntl(fd, F_GETFD) == -1);   /* the wake closed */
 	CHECK(t_debug_sign(e.buf, 1) == 1 && !t_debug_sign(e.buf, 4) && !t_debug_key(&e, KEY_F10));
-	CHECK(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN);
+	bp[1].hits = 9;
+	CHECK(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN && !bp[1].hits && holds(&e, out, "\n", 1));   /* a session counts from 0, its Output empty */
 	stop(TARGET_EXIT, 0);
-	CHECK(strstr(e.msg, "Windows only"));
+	CHECK(strstr(e.msg, "does not start"));
+	int had = pane;   /* as before a session's first stop: no windows, and the end still redraws */
+	pane = 0, redrawn();
 	gone();
+	CHECK(redrawn());
+	pane = had;
 	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
 	stop(TARGET_MODULE, 0);
 	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
 	ran(ENGINE_RUN, 4, 0x1000);
-	CHECK(t_debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
+	core_float(&e, "hover", 5, 0, NULL);
+	CHECK(t_debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended") && floats(&e, NULL));   /* what K showed goes (part 10) */
 	CHECK(command() == SESSION_QUIT && t_debug_key(&e, KEY_F10) && command() == (uint32_t)-1);   /* ending: the keys send nothing */
+	stop(TARGET_TRAP, 0);   /* a stop sent before the quit was taken does not count: nothing asked, the keys still dead */
+	CHECK(state == ENDING && command() == (uint32_t)-1 && t_debug_key(&e, KEY_F10) && command() == (uint32_t)-1);
 	event((SessionEvent){.gone = true}, "", 0);
 	CHECK(state == NONE && wakefd == -1);
 	CHECK(t_debug_sign(e.buf, 1) == 1 && t_debug_sign(e.buf, 3) == 1);
+
+	/* 6: a stop in inner(), which main() called; Locals has p, a record (closed), and n */
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	stop(TARGET_TRAP, 0);
+	AskFrame two[2] = {{.addr = 0x1000, .line = 4, .name = "inner", .module = "prog.exe"}, {.addr = 0x2000, .line = 2, .name = "main", .module = "prog.exe"}};
+	memcpy(two[0].file, path, strlen(path) + 1), memcpy(two[1].file, path, strlen(path) + 1);
+	stack(two, 2);
+	AskRow p = {.row = {.child = 11, .text = "p"}, .parts = 2, .value = "{1, 2}", .type = "Pair"}, n = {.row = {.child = 12, .text = "n"}, .value = "3", .type = "int"},
+	       pa = {.row = {.parent = 99, .child = 0, .depth = 1, .label = 3, .text = "(p).a"}, .value = "1", .type = "int"},
+	       pb = {.row = {.child = 13, .text = "p.b"}, .value = "'b' (98)", .type = "char"};
+	rows(0, LOCALS, (uint32_t)-1, NULL, (AskRow[]){p, n}, 2, 2), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(e.buf->nr != pane && e.win->line == 3 && core_buf_shown(&e, pane) && redrawn());   /* below the code, the cursor staying */
+	CHECK(shows(&e, "Call Stack\n\xe2\x86\x92 prog.exe!inner() Line 4\n  prog.exe!main() Line 2\nLocals\n"
+	                "\xe2\x96\xb8 p  {1, 2}  Pair\n  n  3       int\nWatch 1\n", 1));
+	/* Enter on p opens it (its key sent), and again closes it; outside the windows Enter stays Vim's */
+	CHECK(!t_debug_key(&e, KEY_ENTER));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)) && e.buf->nr == pane);
+	CHECK(t_debug_key(&e, KEY_C_F10) && t_debug_key(&e, KEY_CS_F10) && command() == (uint32_t)-1);   /* a buffer without a file: nothing asked */
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && table[0].open.count == 1 && table[0].open.open[0].parent == 0 && table[0].open.open[0].child == 11);
+	rows(0, LOCALS, 1, NULL, (AskRow[]){p, pa, n}, 3, 3), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(shows(&e, "Locals\n\xe2\x96\xbe p    {1, 2}  Pair\n    a  1       int\n  n    3       int\nWatch 1\n", 0));
+	core_goto(&e, table[0].line + 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && command() == (uint32_t)-1);   /* a row with nothing below it opens into nothing: no ask */
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && table[0].open.count == 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(shows(&e, "  n  3       int\n  ... 68 more\nWatch 1\n", 0) && table[1].line == table[0].line + 4);
+	/* Enter twice before the answers: one look out at a time, the second after them, with p closed again */
+	CHECK(t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && looking == 2 && again && table[0].open.count == 0);
+	rows(0, LOCALS, 1, NULL, (AskRow[]){p, pa, n}, 3, 3), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(looking == 2 && !again);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 2), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(!looking && command() == (uint32_t)-1 && table[1].line == table[0].line + 3);
+	/* K on main's line at inner's frame, then Enter on main's frame before its answer: the cursor is back where K was,
+	   but the answer, inner's, shows nothing (review of PR 264, B4) */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && e.buf->nr != pane);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 2), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, 'K'));
+	tip_asked("B");
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && e.win->line == 1 && e.win->col == 0);
+	tip_answer("B", "2");
+	CHECK(floats(&e, NULL));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 2), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	/* Enter on main's frame: the code in the window it came from, at main's line, its arrow there; main's tables asked */
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && e.buf->nr != pane && core_buf_shown(&e, pane) && e.buf->path && !strcmp(e.buf->path, "f.c") && e.win->line == 1 && t_debug_sign(e.buf, 1) == 2 && t_debug_sign(e.buf, 3) == 1);
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(shows(&e, "  prog.exe!inner() Line 4\n\xe2\x86\x92 prog.exe!main() Line 2\n", 0));
+	CHECK(t_debug_key(&e, 'K'));   /* K at the frame looked at (part 10) */
+	tip_asked("B"), tip_answer("B", "2");
+	CHECK(floats(&e, "B = 2"));
+	core_float(&e, NULL, 0, 0, NULL);
+	/* :Watch: an expression too long, then p.b (at the frame looked at) */
+	char along[VIEW_TEXT + 1];
+	memset(along, 'x', VIEW_TEXT), along[VIEW_TEXT] = 0;
+	CHECK(t_debug_watch(&e, along) == -1 && strstr(e.msg, "too long") && command() == (uint32_t)-1);
+	CHECK(t_debug_watch(&e, "p.b") == 0 && nwatch == 1);
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, "p.b", &pb, 1, 1);
+	CHECK(shows(&e, "Watch 1\n  p.b  'b' (98)  char\n", 0));
+	/* Delete on Locals' row takes nothing away; on the watch it takes it away */
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_DEL) && nwatch == 1 && command() == (uint32_t)-1);
+	core_goto(&e, table[1].line, 0);
+	CHECK(t_debug_key(&e, KEY_DEL) && nwatch == 0);
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, NULL, NULL, 0, 0);
+	CHECK(table[1].n == 0 && shows(&e, "  n  3  int\nWatch 1\n", 0));   /* the columns as wide as their widest rows */
+	/* F10 from the windows: the step is the stopped thread's; a table's answer that comes after it shows nothing */
+	CHECK(t_debug_key(&e, KEY_F10));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
+	event((SessionEvent){.asked = true, .tag = LOCALS}, (uint64_t[]){0}, 8);
+	CHECK(table[0].n == 1 && t_debug_key(&e, KEY_ENTER) == 0);   /* while it runs, Enter is Vim's */
+	stop(TARGET_STEP, 0);
+	stack(two, 2);   /* a stop looks at the innermost frame again */
+	CHECK(e.buf->nr != pane && e.win->line == 3 && cur == 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	/* the windows' buffer is read-only and has no numbers; Enter in Visual or insert mode there is Vim's */
+	const Buf *wb = core_buf_find(&e, pane);
+	CHECK(wb->nonumber && wb->nomodifiable);
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, table[0].line, 0);
+	keys_feed(&e, 'V', 0);
+	CHECK(e.ks.visual && !t_debug_key(&e, KEY_ENTER));
+	keys_feed(&e, KEY_ESC, 0);
+	e.mode = MODE_INSERT;
+	CHECK(!t_debug_key(&e, KEY_ENTER));
+	e.mode = MODE_NORMAL;
+	CHECK(!e.ks.visual && t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && table[0].open.count == 0);   /* opened and closed again */
+	rows(0, LOCALS, 1, NULL, (AskRow[]){p, pa, n}, 3, 70), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 0, NULL, NULL, 0, 0);
+	/* VIEW_OPEN rows open: one more opens nothing and asks nothing */
+	for (uint32_t i = 0; i < VIEW_OPEN; i++) table[0].open.open[i].parent = 1000 + i, table[0].open.open[i].child = 0;
+	table[0].open.count = VIEW_OPEN;
+	CHECK(t_debug_key(&e, KEY_ENTER) && table[0].open.count == VIEW_OPEN && command() == (uint32_t)-1);
+	table[0].open.count = 0;
+	/* watches p and (p).a, p opened: Delete on its part (p).a is not Delete on the watch (p).a; on that watch's own row it is */
+	AskRow wp = {.row = {.child = 21, .text = "p"}, .parts = 2, .value = "{1, 2}", .type = "Pair"},
+	       wpa = {.row = {.parent = 98, .child = 0, .depth = 1, .label = 3, .text = "(p).a"}, .value = "1", .type = "int"},
+	       wa = {.row = {.child = 22, .text = "(p).a"}, .value = "1", .type = "int"};
+	CHECK(!t_debug_watch(&e, "p"));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 0, "p", &wp, 1, 1);
+	CHECK(!t_debug_watch(&e, "(p).a") && nwatch == 2);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 0, "p", (AskRow[]){wp, wa}, 2, 2);
+	core_goto(&e, table[1].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && table[1].open.count == 1);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, "p", (AskRow[]){wp, wpa, wa}, 3, 3);
+	CHECK(shows(&e, "Watch 1\n\xe2\x96\xbe p      {1, 2}  Pair\n    a    1       int\n  (p).a  1       int\n", 0));
+	core_goto(&e, table[1].line + 1, 0);
+	CHECK(t_debug_key(&e, KEY_DEL) && nwatch == 2 && command() == (uint32_t)-1);
+	core_goto(&e, table[1].line + 2, 0);
+	CHECK(t_debug_key(&e, KEY_DEL) && nwatch == 1 && !strcmp(watches[0], "p"));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, "p", (AskRow[]){wp, wpa}, 2, 2);
+	core_goto(&e, table[1].line, 0);
+	CHECK(t_debug_key(&e, KEY_DEL) && nwatch == 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0);
+	CHECK(shows(&e, "  ... 68 more\nWatch 1\n", 0));
+	/* 11: :Memory {expression}: Memory 1 below the tables, asked after them at each look, at the frame looked at: its 256
+	   bytes as Visual Studio's Memory window shows them, 16 a row with their address and as text (. for what is no
+	   printable ASCII), ?? where they cannot be read; no value; :Memory alone takes it away; an expression too long */
+	CHECK(t_debug_memory(&e, along) == -1 && strstr(e.msg, "too long") && command() == (uint32_t)-1);
+	CHECK(!t_debug_memory(&e, "&p"));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x401000, MEMORY_BYTES, 1);
+	CHECK(command() == (uint32_t)-1);
+	CHECK(shows(&e, "Watch 1\nMemory 1  &p\n0x0000000000401000  3c 3d 3e 3f 40 41 42 43 44 45 46 47 48 49 4a 4b  <=>?@ABCDEFGHIJK\n", 0));
+	CHECK(shows(&e, "\n0x0000000000401040  7c 7d 7e 7f 80 81 82 83 84 85 86 87 88 89 8a 8b  |}~.............\n", 0));
+	CHECK(shows(&e, "\n0x00000000004010e0  1c 1d 1e 1f 20 21 22 23 24 25 26 27 28 29 2a 2b  .... !\"#$%&'()*+\n", 0));
+	CHECK(shows(&e, "\n0x00000000004010f0  2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3a 3b  ,-./0123456789:;\n", 0) && !shows(&e, "0x0000000000401100", 0));
+	/* two keys: the look noted meanwhile waits for all three answers (DebugLook.tla, OneLook) */
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && again);
+	rows(0, LOCALS, (uint32_t)-1, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == MEMORY && command() == (uint32_t)-1);
+	event((SessionEvent){.asked = true, .tag = MEMORY}, "", 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x401000, MEMORY_BYTES, 1);
+	core_goto(&e, 2, 0);   /* Enter on main's frame: Memory 1 asked at it */
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0);
+	CHECK(shows(&e, "Watch 1\nMemory 1  &p\n  no value\n", 0) && !shows(&e, "0x0", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	CHECK(shows(&e, "Memory 1  &p\n0x0000000000402000  3c 3d 3e 3f 40 41 42 43 44 45 46 47 48 49 4a 4b  <=>?@ABCDEFGHIJK\n0x0000000000402010  4c 4d 4e 4f ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??  LMNO????????????\n", 0));
+	CHECK(shows(&e, "\n0x00000000004020f0  ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??  ????????????????\n", 0));
+	/* 12: :Disassembly: the code around the frame looked at, asked after Memory 1 at each look by the frame's address:
+	   the instructions before it start at the first byte whose instructions run into it exactly (here not the first
+	   of them: a 10-byte mov from byte 120 runs past it), the frame's with the arrow; a relative call by its target.
+	   At most 8 before and 16 from it; an answer without the bytes before, or for another place: no code. Again:
+	   it goes; :Disassembly x is no command */
+	static unsigned char c[MEMORY_BYTES];
+	memset(c, 0x90, sizeof c);
+	memcpy(c + 120, "\x48\xb8", 2);
+	memcpy(c + CODE_BEFORE, "\x55\x48\x89\xe5\xe8\x10\x00\x00\x00\xc3", 10);
+	CHECK(!t_debug_disassembly(&e));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, CODE_BEFORE + 10);
+	CHECK(command() == (uint32_t)-1);
+	CHECK(shows(&e, "\nDisassembly\n  0000000000000FF9  mov eax, 90909090h\n  0000000000000FFE  nop\n  0000000000000FFF  nop\n"
+	                "\xe2\x86\x92 0000000000001000  push rbp\n  0000000000001001  mov rbp, rsp\n  0000000000001004  call 0000000000001019h\n"
+	                "  0000000000001009  ret\n", 0) && !shows(&e, "000100A", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* :Disassembly left the cursor in the code */
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && !again);   /* the same frame again: all four asked anew; nops everywhere */
+	memset(c, 0x90, sizeof c);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, MEMORY_BYTES);
+	CHECK(shows(&e, "\nDisassembly\n  0000000000000FF8  nop\n", 0) && !shows(&e, "0FF7", 0) && shows(&e, "\xe2\x86\x92 0000000000001000  nop\n", 0));
+	CHECK(shows(&e, "  000000000000100F  nop\n", 0) && !shows(&e, "0001010", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* two keys: the look noted meanwhile waits for all four answers */
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && t_debug_key(&e, KEY_ENTER) && again);
+	rows(0, LOCALS, (uint32_t)-1, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	CHECK(command() == SESSION_ASK && ((const Ask *)more())->tag == CODE && command() == (uint32_t)-1);
+	event((SessionEvent){.asked = true, .tag = CODE}, "", 0);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c, MEMORY_BYTES);
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));   /* Enter went to the frame's code */
+	/* no start before it runs into it exactly (a call from byte 127 runs past it): none before it, 16 from it; a size
+	   is written (dword ptr) */
+	static unsigned char c2[MEMORY_BYTES];
+	memset(c2, 0x90, sizeof c2), c2[CODE_BEFORE - 1] = 0xe8, memcpy(c2 + CODE_BEFORE, "\x8b\x03", 2);
+	core_goto(&e, 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1), code_of(0, 0x1000, 0, c2, MEMORY_BYTES);
+	CHECK(shows(&e, "\nDisassembly\n\xe2\x86\x92 0000000000001000  mov eax, dword ptr [rbx]\n  0000000000001002  nop\n", 0));
+	CHECK(shows(&e, "  0000000000001010  nop\n", 0) && !shows(&e, "0001011", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 2, 0);   /* main's frame: asked at its address; fewer bytes than those before it */
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0), code_of(1, 0x2000, 0, c, CODE_BEFORE);
+	CHECK(shows(&e, "\nDisassembly\n  no code\n", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 2, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER));   /* an answer for another place */
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0), code_of(1, 0x2000, 1, c, MEMORY_BYTES);
+	CHECK(shows(&e, "\nDisassembly\n  no code\n", 0));
+	CHECK(!t_debug_disassembly(&e));
+	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 1, NULL, NULL, 0, 0), memory(1, "&p", 0, 0, 0);
+	CHECK(command() == (uint32_t)-1 && !shows(&e, "Disassembly", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, 1, 0);   /* back at the frame part 11 left */
+	CHECK(t_debug_key(&e, KEY_ENTER));
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	/* a stop with no frame empties both tables, the count of rows past them too */
+	CHECK(t_debug_key(&e, KEY_F10));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
+	/* while it runs: Memory 1's answer shows nothing, and :Memory anew shows no value, not the last bytes */
+	static union { uint64_t align[1 + MEMORY_BYTES / 8]; unsigned char b[8 + MEMORY_BYTES]; } running = {.align = {0x403000}};
+	event((SessionEvent){.asked = true, .tag = MEMORY}, running.b, sizeof running.b);
+	CHECK(!shows(&e, "0x0000000000403000", 0) && shows(&e, "0x0000000000402000", 0));
+	CHECK(!t_debug_memory(&e, "&q") && command() == (uint32_t)-1 && shows(&e, "Memory 1  &q\n  no value\n", 0));
+	CHECK(!t_debug_memory(&e, "&p") && command() == (uint32_t)-1);
+	stop(TARGET_STEP, 0);
+	stack(two, 2);
+	rows(0, LOCALS, 0, NULL, (AskRow[]){p, n}, 2, 70), rows(0, WATCH, 1, NULL, NULL, 0, 0), memory(0, "&p", 0x402000, 20, 1);
+	CHECK(shows(&e, "0x0000000000402000", 0));
+	CHECK(t_debug_key(&e, KEY_F10));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
+	stop(TARGET_STEP, 0);
+	CHECK(command() == SESSION_ASK);
+	event((SessionEvent){.asked = true, .tag = STACK}, "", 0);
+	CHECK(shows(&e, "Call Stack\nLocals\nWatch 1\nMemory 1  &p\n  no value\n", 1));   /* and Memory 1 (part 11) */
+	CHECK(!t_debug_disassembly(&e) && command() == (uint32_t)-1 && shows(&e, "Call Stack\nLocals\nWatch 1\nMemory 1  &p\n  no value\n", 1));   /* no frame, no Disassembly */
+	CHECK(!t_debug_disassembly(&e));
+	CHECK(!t_debug_memory(&e, "") && command() == (uint32_t)-1 && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1));   /* :Memory alone: it goes */
+	/* a stop with more frames and rows than an answer may have: ASK_MOST of each taken. A frame outside the program
+	   without a name or a line, one with a name and no line, each module without its directory; a row opens by what the
+	   engine counts below it, not by its value or type; the Name and Value columns at most 40 and 60 wide */
+	CHECK(t_debug_key(&e, KEY_F10));
+	places("f.c", 4, 0x1000), places("f.c", 2, 0x1080);
+	ran(ENGINE_STEP_OVER_LINE, 4, 0x1000);
+	stop(TARGET_STEP, 0);
+	static AskFrame many[ASK_MOST + 6];
+	for (int i = 0; i < ASK_MOST + 6; i++) many[i] = two[1];
+	many[0] = two[0];
+	many[1] = (AskFrame){.addr = 0x3000, .module = "C:\\Windows\\kernel32.dll"};
+	many[2] = (AskFrame){.addr = 0x4000, .name = "f", .module = "/lib/x.so"};
+	stack(many, ASK_MOST + 6);
+	CHECK(nframes == ASK_MOST);
+	static AskRow lots[ASK_MOST + 2];
+	for (int i = 0; i < ASK_MOST + 2; i++) lots[i] = n;
+	lots[0] = (AskRow){.row = {.child = 31, .text = "word"}, .parts = 8, .value = "0x7000 \"hi\"", .type = "char [8]"};
+	lots[1] = (AskRow){.row = {.child = 32, .text = "any"}, .value = "0x0", .type = "void *"};
+	lots[2] = (AskRow){.row = {.child = 33, .text = "none"}, .value = "{}", .type = "Empty"};
+	lots[3] = (AskRow){.row = {.child = 34}, .value = {0}, .type = "char"};
+	memset(lots[3].row.text, 'x', 50), memset(lots[3].value, 'y', 70);
+	rows(0, LOCALS, 0, NULL, lots, ASK_MOST + 2, 70), rows(0, WATCH, -1, NULL, NULL, 0, 0);
+	CHECK(table[0].n == ASK_MOST && shows(&e, "Call Stack\n\xe2\x86\x92 prog.exe!inner() Line 4\n  kernel32.dll!0x3000\n  x.so!f()\n  prog.exe!main() Line 2\n", 0));
+	char want[1024];
+	snprintf(want, sizeof want, "\xe2\x96\xb8 %-40s  %-60s  char [8]\n  %-40s  %-60s  void *\n  %-40s  %-60s  Empty\n  %s  %s  char\n  %-40s  %-60s  int\n",
+	         "word", lots[0].value, "any", "0x0", "none", "{}", lots[3].row.text, lots[3].value, "n", "3");
+	CHECK(shows(&e, want, 0) && shows(&e, "  ... 6 more\nWatch 1\n", 0));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)));
+	core_goto(&e, table[0].line + 1, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && command() == (uint32_t)-1);   /* nothing below void * */
+	core_goto(&e, table[0].line + 2, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && command() == (uint32_t)-1);
+	core_goto(&e, table[0].line, 0);
+	CHECK(t_debug_key(&e, KEY_ENTER) && table[0].open.count == 1);   /* a char [8] opens into its 8 */
+	rows(0, LOCALS, 1, NULL, lots, ASK_MOST, 78), rows(0, WATCH, -1, NULL, NULL, 0, 0);
+	/* the end empties them, the count of rows past them too; :Watch alone shows them again after :q */
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	CHECK(state == NONE && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1));
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, pane)) && !core_close(&e, 1) && !core_buf_shown(&e, pane));
+	CHECK(t_debug_watch(&e, "") == 0 && core_buf_shown(&e, pane) && e.buf->nr != pane && command() == (uint32_t)-1);
+	/* 32 watches are the most */
+	for (int i = 0; i < WATCHES; i++) CHECK(!t_debug_watch(&e, "w"));
+	CHECK(t_debug_watch(&e, "w") == -1 && strstr(e.msg, "32 watches") && nwatch == WATCHES);
+	while (nwatch) free(watches[--nwatch]);
+	table[0].open.count = table[1].open.count = 0;
 
 	/* 5: a second buffer has none of f.c's signs; its breakpoints go by its path from here, one outside by its whole path */
 	Buf *f = e.buf;
@@ -267,6 +1093,6 @@ int main(void)
 	grid_free(&g);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
 	CHECK(!system(cmd));
-	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change\n");
+	printf("test_debug_front: breakpoints, the start, the loader's breakpoint, stops, steps, the end; the arrow over a breakpoint, the dot over a git change; Run To Cursor and Set Next Statement; :Break if, hits, log, :Break alone; K at a stop; :Memory; :Disassembly\n");
 	return 0;
 }

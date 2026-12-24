@@ -1,0 +1,8 @@
+core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)
+keys: the save looks for sqldiff.toml only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
+keys: a relative path looks for sqldiff.toml from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
+keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (b == e->buf && fmt_on(1)) buf_format~if (b == e->buf && fmt_on(1) && fmt_kind() != 3) buf_format
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 3 || !k || (!save && k != 4)) return k;~if (k == 3 || !k || !save) return k;
+keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
+syntax: every .v is Verilog, Coq and V too (test_syntax, .v files)~test TESTS=syntax~~src/syntax/syntax.c~t && verilog(t) ? "verilog" : NULL~t && verilog(t) ? "verilog" : "verilog"

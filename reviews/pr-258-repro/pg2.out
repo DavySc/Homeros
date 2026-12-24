@@ -1,0 +1,163 @@
+setup: ok
+--- show
+msg: sql: hkf258 from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/hkf258.sql (full /tmp/probe258WIkKWU/pg/hkf258.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE FUNCTION public.hkf258(x integer)
+ RETURNS integer
+ LANGUAGE sql
+AS $function$select x + 1$function$
+<<<
+--- show
+msg: sql: no definition of hkover on pg
+wins: 2  mode: 0
+buffer: pg/x.sql (full /tmp/probe258WIkKWU/pg/x.sql) modified 0 line 1 col 9
+status: pg ✓
+text:
+select hkf258(1)
+select hkover(1)
+select "T ""q"()
+call hkproc258(1)
+select * from hkv258
+select * from hkmv258
+select * from hkt258
+select * from "S 258"."V x"
+select "S 258".sf()
+select * from public.hkv258
+select count(*) from nothere
+<<<
+--- show
+msg: sql: "T ""q" from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/T q.sql (full /tmp/probe258WIkKWU/pg/T q.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE FUNCTION public."T ""q"()
+ RETURNS integer
+ LANGUAGE sql
+AS $function$select 7$function$
+<<<
+--- show
+msg: sql: hkproc258 from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/hkproc258.sql (full /tmp/probe258WIkKWU/pg/hkproc258.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE PROCEDURE public.hkproc258(IN x integer)
+ LANGUAGE plpgsql
+AS $procedure$ begin raise notice 'hi %', x; end $procedure$
+<<<
+--- show
+msg: sql: hkv258 from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/hkv258.sql (full /tmp/probe258WIkKWU/pg/hkv258.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE VIEW public.hkv258 AS
+ SELECT 1 AS one,
+    'a''b'::text AS q;
+<<<
+--- show
+msg: sql: no definition of hkmv258 on pg
+wins: 2  mode: 0
+buffer: pg/x.sql (full /tmp/probe258WIkKWU/pg/x.sql) modified 0 line 5 col 16
+status: pg ✓
+text:
+select hkf258(1)
+select hkover(1)
+select "T ""q"()
+call hkproc258(1)
+select * from hkv258
+select * from hkmv258
+select * from hkt258
+select * from "S 258"."V x"
+select "S 258".sf()
+select * from public.hkv258
+select count(*) from nothere
+<<<
+--- show
+msg: sql: no definition of hkt258 on pg
+wins: 2  mode: 0
+buffer: pg/x.sql (full /tmp/probe258WIkKWU/pg/x.sql) modified 0 line 6 col 16
+status: pg ✓
+text:
+select hkf258(1)
+select hkover(1)
+select "T ""q"()
+call hkproc258(1)
+select * from hkv258
+select * from hkmv258
+select * from hkt258
+select * from "S 258"."V x"
+select "S 258".sf()
+select * from public.hkv258
+select count(*) from nothere
+<<<
+--- show
+msg: sql: "S 258"."V x" from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/S 258.V x.sql (full /tmp/probe258WIkKWU/pg/S 258.V x.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE VIEW "S 258"."V x" AS
+ SELECT 2 AS two;
+<<<
+--- show
+msg: sql: "S 258".sf from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/S 258.sf.sql (full /tmp/probe258WIkKWU/pg/S 258.sf.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE FUNCTION "S 258".sf()
+ RETURNS integer
+ LANGUAGE sql
+AS $function$select 9$function$
+<<<
+--- show
+msg: sql: public.hkv258 from pg (:w writes it, F5 runs it)
+wins: 2  mode: 0
+buffer: /tmp/probe258WIkKWU/pg/public.hkv258.sql (full /tmp/probe258WIkKWU/pg/public.hkv258.sql) modified 0 line 0 col 0
+status: pg
+text:
+CREATE OR REPLACE VIEW public.hkv258 AS
+ SELECT 1 AS one,
+    'a''b'::text AS q;
+<<<
+--- show
+msg: sql: no definition of count on pg
+wins: 2  mode: 0
+buffer: pg/x.sql (full /tmp/probe258WIkKWU/pg/x.sql) modified 0 line 10 col 7
+status: pg ✓
+text:
+select hkf258(1)
+select hkover(1)
+select "T ""q"()
+call hkproc258(1)
+select * from hkv258
+select * from hkmv258
+select * from hkt258
+select * from "S 258"."V x"
+select "S 258".sf()
+select * from public.hkv258
+select count(*) from nothere
+<<<
+--- end
+msg: sql: no definition of nothere on pg
+wins: 2  mode: 0
+buffer: pg/x.sql (full /tmp/probe258WIkKWU/pg/x.sql) modified 0 line 10 col 24
+status: pg ✓
+text:
+select hkf258(1)
+select hkover(1)
+select "T ""q"()
+call hkproc258(1)
+select * from hkv258
+select * from hkmv258
+select * from hkt258
+select * from "S 258"."V x"
+select "S 258".sf()
+select * from public.hkv258
+select count(*) from nothere
+<<<

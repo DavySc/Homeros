@@ -1,0 +1,18 @@
+caught: baseline, no change | results:
+NOT caught: baseline, no change
+caught: sql: a name no line has is no host (test_sql_editor) | tests/test_sql_editor.c:392: CHECK(!sql_disconnect(&e) && !sql_connect(&e, "sr") && strstr(e.msg, "sql: sr: unknown host sr")) failed
+caught: sql: a host's line not a Windows login (test_sql_editor) | tests/test_sql_editor.c:392: CHECK(!sql_disconnect(&e) && !sql_connect(&e, "sr") && strstr(e.msg, "sql: sr: unknown host sr")) failed
+caught: sql: a server read but named by no line left out of the picker (test_sql_editor) | tests/test_sql_editor.c:644: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked() + 3, " ms ") && strstr(picked(), " srv/hcs ") && strstr(picked(), 
+caught: sql: a server named by a line listed twice (test_sql_editor) | tests/test_sql_editor.c:644: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked() + 3, " ms ") && strstr(picked(), " srv/hcs ") && strstr(picked(), 
+caught: sql: no host without a connections file (test_keys_map) | tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught: mine 1: the stranded plant of line 250, re-aimed (the picker empty with no word why) | tests/test_sql_editor.c:153: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && tools_key(&e, KEY_ESC) && tools_key(&
+caught: mine 2: a host is not alone (database master) | tests/test_sql_editor.c:392: CHECK(!sql_disconnect(&e) && !sql_connect(&e, "sr") && strstr(e.msg, "sql: sr: unknown host sr")) failed
+NOT caught: mine 3: the picker hides a read server behind a line whose name starts with its name
+caught: mine 4: the picker takes name/db's catalog as a server of its own | tests/test_sql_editor.c:644: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked() + 3, " ms ") && strstr(picked(), " srv/hcs ") && strstr(picked(), 
+caught: mine 5: the picker lists servers not read (failed hosts too) | tests/test_sql_editor.c:636: CHECK(strstr(e.msg, "sql: 127.0.0.1:1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && !
+caught: mine 6: the host's line keeps the /db in the host | results:
+caught: mine 7: a host is a PostgreSQL server | tests/test_sql_editor.c:636: CHECK(strstr(e.msg, "sql: 127.0.0.1:1433: ") && strstr(e.msg, "Windows login") && !strstr(screen(), " Connections ") && !
+caught: mine 8: a host is tried before the file's lines (the line no longer wins) | tests/test_sql_editor.c:165: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed
+NOT caught: mine 9: a host's certificate is not checked (trust)
+caught: mine 10: a host only when there is no connections file | tests/test_sql_editor.c:392: CHECK(!sql_disconnect(&e) && !sql_connect(&e, "sr") && strstr(e.msg, "sql: sr: unknown host sr")) failed
+caught: mine 11: with no file, the folder's connection (F5, no name) says nothing | tests/test_sql_editor.c:152: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "no connections file")) failed

@@ -1,0 +1,19 @@
+lstruct_el: box counting on tab stops         rc 0 differs 1188; first: corpus/g0003.org 0 x | corpus/g0003.org 1 x | corpus/g0003.org 2 x | corpus/g0003.org 3 x | corpus/g0003.org 4 x | corpus/g0003.org 5 x
+lstruct down: flat indentation                rc 0 differs 497; first: corpus/g0061.org 20 T | corpus/g0061.org 20 M | corpus/g0061.org 21 T | corpus/g0061.org 21 M | corpus/g0061.org 22 T | corpus/g0061.org 22 M
+lstruct down: last item flat                  rc 0 differs 0; first: 
+indent_to: grow test flat                     rc 0 differs 685; first: corpus/g0061.org 54 T | corpus/g0061.org 54 M | corpus/g0061.org 55 T | corpus/g0061.org 55 M | corpus/g0061.org 56 T | corpus/g0061.org 56 M
+apply: drawer lines not skipped               rc 0 differs 0; first: 
+in_item: walk flat                            rc 0 differs 78; first: corpus/g0329.org 273 T | corpus/g0329.org 273 M | corpus/g0329.org 274 T | corpus/g0329.org 274 M | corpus/g0329.org 275 T | corpus/g0329.org 275 M
+box_count: cookie rescanned inside            rc 0 differs 0; first: 
+fill: piece size                              rc 0 differs 0; first: 
+lstruct up: flat indentation                  rc 0 differs 426; first: corpus/g0042.org 61 T | corpus/g0042.org 61 M | corpus/g0042.org 62 T | corpus/g0042.org 62 M | corpus/g0042.org 63 T | corpus/g0042.org 63 M
+lstruct down: cell flat                       rc 0 differs 83; first: t3/m3.org 0 x | t3/m3.org 1 x | t3/m3.org 2 x | t3/m3.org 3 x | t3/m3.org 4 x | t3/m3.org 5 x
+fix_bul: leading zeros kept                   rc 0 differs 0; first: 
+indent_to: grow amount flat                   rc -9 differs 1889052; first: corpus/g0061.org 52 }
+
+apply: least indentation flat                 rc 0 differs 180; first: t3/m2.org 18 T | t3/m2.org 18 M | t3/m2.org 18 x | t3/m2.org 19 T | t3/m2.org 19 M | t3/m2.org 19 x
+in_item: ref flat                             rc 0 differs 0; first: 
+insert_item: old bullet kept also before      rc 0 differs 134; first: corpus/g0132.org 0 M | corpus/g0132.org 1 M | corpus/g0132.org 2 M | corpus/g0132.org 3 M | corpus/g0132.org 4 M | corpus/g0132.org 5 M
+toggle_heading: comment first char            rc 0 differs 0; first: 
+col: of the given position not line           rc 0 differs 0; first: 
+insert_item: long bullet                      rc 0 differs 0; first: 

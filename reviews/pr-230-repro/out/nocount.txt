@@ -1,0 +1,43 @@
+setup: ── Messages ────────
+
+Completion time: 19 ms
+
+-- without SPC L:
+  │ a
+──┼──
+1 │ 1
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 10 ms
+
+-- with SPC L:
+  │ a
+──┼──
+1 │ 2
+(1 row)
+
+Query 1: Query cost (relative to the batch): 100%
+select a from ##n
+Cost  Est rows  Act rows  Operator
+  0%         1            SELECT
+100%         1         1    Table Scan  [##n]
+
+
+── Messages ────────
+(1 row affected)
+
+Query 1: Query cost (relative to the batch): 100%
+UPDATE [##n] set [a] = [a]+@1
+Cost  Est rows  Act rows  Operator
+  0%         1            UPDATE
+ 75%         1         1    Table Update (Update)  [##n]
+  0%         1                Compute Scalar
+ 25%         1         1        Table Scan  [##n]
+
+
+Completion time: 3 ms
+
+RESULT nocount: "(1 row affected)" without the plan: 1, with it: 1

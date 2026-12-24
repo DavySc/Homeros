@@ -12,10 +12,13 @@
 #else
 #include <netdb.h>
 #include <unistd.h>
+#include <poll.h>
 #include <sys/socket.h>
 #endif
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include "loop.h"
+#include "match.h"
 #include "uni.h"
 
 #ifdef _WIN32
@@ -126,6 +129,13 @@ int net_cp(Str *b, unsigned u, int raw)
 	return s[1] ? str_add(b, (char *)s, 2) : str_add(b, (char *)s, (size_t)uni_put(s, u));
 }
 
+int net_at(Str *b, const char *s, size_t i, size_t n)
+{
+	long c = 1;
+	for (size_t p = 0; p < i && p < n; p += uni_len((const unsigned char *)s, n, p)) c++;
+	return str_addf(b, " (at character %ld)", c);
+}
+
 int net_esc(Str *b, const char *s, size_t n)
 {
 	size_t a = 0;
@@ -135,6 +145,54 @@ int net_esc(Str *b, const char *s, size_t n)
 			a = i + 1;
 		}
 	return str_add(b, s + a, n - a);
+}
+
+int net_hex(Str *b, const unsigned char *s, size_t n)
+{
+	char h[512];   /* 256 bytes at a time: one str_addf a byte was 4 times text's cost (PR 133's review) */
+	int r = 0;
+	for (size_t i = 0; i < n && !r; i += 256) {
+		size_t k = n - i < 256 ? n - i : 256;
+		for (size_t j = 0; j < k; j++) h[2 * j] = "0123456789ABCDEF"[s[i + j] / 16], h[2 * j + 1] = "0123456789ABCDEF"[s[i + j] % 16];
+		r = str_add(b, h, 2 * k);
+	}
+	return r;
+}
+
+int net_dbl(Str *b, double v, int single)
+{
+	char s[40];
+	for (int p = single ? 6 : 15; p <= 17; p++) {
+		snprintf(s, sizeof s, "%.*g", p, v);
+		if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
+	}
+	return str_addz(b, s);
+}
+
+unsigned long long net_be(const unsigned char *s, int n)
+{
+	unsigned long long v = 0;
+	while (n-- > 0) v = v << 8 | *s++;
+	return v;
+}
+
+int net_put(Str *b, unsigned long long v, int n)
+{
+	char s[8];
+	for (int i = 0; i < n; i++) s[i] = (char)(v >> 8 * (n - 1 - i));
+	return str_add(b, s, (size_t)n);
+}
+
+int net_u16(Str *b, const unsigned char *s, size_t n, int be, int raw)
+{
+	for (size_t i = 0; i + 1 < n; i += 2) {
+		unsigned u = be ? s[i] << 8 | s[i + 1] : s[i + 1] << 8 | s[i];
+		unsigned v = i + 3 < n ? (be ? s[i + 2] << 8 | s[i + 3] : s[i + 3] << 8 | s[i + 2]) : 0;
+		if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
+		else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
+		if (net_cp(b, u, raw)) return -1;
+	}
+	return 0;
 }
 
 size_t net_plain(char *s, size_t n)
@@ -169,9 +227,9 @@ static int drain(Net *c, Str *out)   /* what TLS wants sent */
 }
 
 /* host's addresses, or -1 with err set */
-static int addrs(const char *host, int port, struct addrinfo **ai, char *err, size_t n)
+static int addrs(const char *host, int port, int type, struct addrinfo **ai, char *err, size_t n)
 {
-	struct addrinfo hint = { .ai_socktype = SOCK_STREAM, .ai_flags = AI_CANONNAME };
+	struct addrinfo hint = { .ai_socktype = type, .ai_flags = AI_CANONNAME };
 	char ps[16];
 	snprintf(ps, sizeof ps, "%d", port);
 #ifdef _WIN32
@@ -186,16 +244,56 @@ static int addrs(const char *host, int port, struct addrinfo **ai, char *err, si
 int net_known(const char *host, char *err, size_t n)
 {
 	struct addrinfo *ai;
-	if (addrs(host, 0, &ai, err, n)) return -1;
+	if (addrs(host, 0, SOCK_STREAM, &ai, err, n)) return -1;
 	freeaddrinfo(ai);
 	return 0;
+}
+
+/* MC-SQLR's CLNT_UCAST_INST, as SqlClient's SSRP: one datagram each way,
+   waited for in place as getaddrinfo's DNS round trip just before it is;
+   the reply is ";"-separated pairs, the TCP port after "tcp" */
+int net_browse(const char *host, int port, const char *inst, char *err, size_t n)
+{
+	struct addrinfo *ai;
+	char q[34], r[1100];
+	int qn = snprintf(q, sizeof q, "\x04%s", inst) + 1, k = -1;
+	if (qn > (int)sizeof q) { snprintf(err, n, "%s: an instance name has at most 32 bytes (MC-SQLR)", inst); return -1; }
+	if (addrs(host, port, SOCK_DGRAM, &ai, err, n)) return -1;
+#ifdef _WIN32
+	SOCKET s = socket(ai->ai_family, SOCK_DGRAM, 0);
+	WSAPOLLFD p = { .fd = s, .events = POLLIN };
+	if (s != INVALID_SOCKET && !connect(s, ai->ai_addr, (int)ai->ai_addrlen) && send(s, q, qn, 0) == qn && WSAPoll(&p, 1, BROWSE_MS) > 0) k = recv(s, r, sizeof r - 1, 0);
+	if (s != INVALID_SOCKET) closesocket(s);
+#else
+	int s = socket(ai->ai_family, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+	struct pollfd p = { .fd = s, .events = POLLIN };
+	/* the loop's SIGCHLD cuts poll short: wait on for the time left */
+	long long end = loop_now() + BROWSE_MS * 1000000LL;
+	int w = 0;
+	if (s >= 0 && !connect(s, ai->ai_addr, ai->ai_addrlen) && send(s, q, (size_t)qn, 0) == qn)   /* the clock read once a round: never a negative timeout (PR 210's review) */
+		for (long long left; (left = end - loop_now()) > 0 && (w = poll(&p, 1, (int)(left / 1000000))) < 0 && errno == EINTR;);
+	if (w > 0) k = (int)recv(s, r, sizeof r - 1, 0);
+	if (s >= 0) close(s);
+#endif
+	freeaddrinfo(ai);
+	/* 0x05, the length (2 bytes, little-endian), the text */
+	int len = k >= 3 && r[0] == 5 ? (unsigned char)r[1] | (unsigned char)r[2] << 8 : -1;
+	if (len < 0 || len > k - 3) { snprintf(err, n, "the SQL Browser on %s did not answer for %s", host, inst); return -1; }
+	r[3 + len] = 0;
+	for (char *a = r + 3, *v, *e; (v = strchr(a, ';')) && (e = strchr(v + 1, ';')); a = e + 1) {
+		const char *p = v + 1;
+		long tcp = v - a == 3 && !strncmp(a, "tcp", 3) ? match_num(&p, e) : 0;
+		if (tcp > 0 && tcp < 65536 && p == e) return (int)tcp;
+	}
+	snprintf(err, n, "%s\\%s takes no TCP connections (SQL Server Configuration Manager turns them on)", host, inst);
+	return -1;
 }
 
 int net_open(Net *c, const char *host, int port, int trust)
 {
 	*c = (Net){ .fd = -1 };
 	struct addrinfo *ai;
-	if (addrs(host, port, &ai, c->err, sizeof c->err)) return -1;
+	if (addrs(host, port, SOCK_STREAM, &ai, c->err, sizeof c->err)) return -1;
 	/* a dotless name grows its domain, as FreeTDS's tds_get_spn: Kerberos knows the server by it */
 	snprintf(c->name, sizeof c->name, "%s", !strchr(host, '.') && ai->ai_canonname && strchr(ai->ai_canonname, '.') ? ai->ai_canonname : host);
 #ifdef _WIN32

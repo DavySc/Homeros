@@ -1,0 +1,5 @@
+long 32: port 49731 err ''
+long 33: port -1 err 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)'
+long 39: port -1 err 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)'
+long 40: port -1 err 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)'
+long 63: port -1 err 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA: an instance name has at most 32 bytes (MC-SQLR)'

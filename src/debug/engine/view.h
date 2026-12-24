@@ -20,8 +20,26 @@ void view_type(EvalType type, char *text, uint32_t n);
 typedef struct { uint64_t parent, child; uint32_t depth, label; char text[VIEW_TEXT]; } ViewRow;
 typedef struct { struct { uint64_t parent, child; } open[VIEW_OPEN]; uint32_t count; } View;
 
-/* Opens the row, or closes it when it is open (what is open below it stays so for the next time). False: no room. */
-bool view_toggle(View *view, const ViewRow *row);
+/* Where the child `child` of the row with key `parent` is among the open rows; view->count when it is not open. */
+static inline uint32_t view_opened(const View *view, uint64_t parent, uint64_t child)
+{
+	uint32_t i = 0;
+	while (i < view->count && (view->open[i].parent != parent || view->open[i].child != child)) i += 1;
+	return i;
+}
+/* Opens the row, or closes it when it is open (what is open below it stays so for the next time). False: no room.
+   Inline: the editor keeps the open rows and toggles them itself, without a call into the engine's side (rule 4). */
+static inline bool view_toggle(View *view, const ViewRow *row)
+{
+	uint32_t i = view_opened(view, row->parent, row->child);
+	if (i < view->count) return view->open[i] = view->open[--view->count], true;
+	if (view->count == VIEW_OPEN) return false;
+	view->open[view->count].parent = row->parent, view->open[view->count++].child = row->child;
+	return true;
+}
+/* How many rows a value of this shape opens into: a record's members, an array's elements, what an address leads to (1, or
+   0 for void's and a function's). */
+uint64_t view_parts(EvalShape s);
 /* The rows from number `first` on, at most `most` of them, of the roots with all that is open below them; how many were
    written to *shown. Gives the number of all rows. Rows outside the window cost nothing unless they are open. */
 uint64_t view_rows(const View *view, const Engine *e, const EvalFrame *frame, const char *const *roots, uint32_t root_count,

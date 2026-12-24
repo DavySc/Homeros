@@ -1,0 +1,10 @@
+tests/test_sql_editor.c with editor.patch, build/san (ASan+UBSan), SQL Server 2022 in docker; on 3c3cc311
+P210=long:
+  ==17675==ERROR: AddressSanitizer: stack-buffer-overflow ... READ of size 52
+    #1 net_browse src/sql/net.c:213   #2 tds_open src/sql/tds.c:437   #4 dial src/sql/sql.c:521
+P210=freeze (a socket bound to 127.0.0.1:1434 that never answers), 5 runs:
+  sql_connect("127.0.0.1\\INST1") took 1001 ms (5 of 5); the F5 after it took 1000 to 1001 ms (5 of 5)
+P210=e2e P210PORT=1433 (a Browser answering tcp;1433; line "ni mssql 127.0.0.1\INST1 sa master trust pass=..."):
+  status 'ni ✓'; results: answer 42, s 0a0446675bb1, (1 row), Completion time: 14 ms
+P210=e2e P210PORT=1:
+  status 'ni'; results: "send: Connection refused"

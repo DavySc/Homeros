@@ -5,3 +5,5 @@ str: a text longer than the room is left cut~test TESTS=str~~src/str/str.c~	if (
 str: the text that just fills the room loses its NUL's place~test TESTS=str~~src/str/str.c~((size_t)n >= room && grow~((size_t)n > room && grow
 str: a long text formatted again at the room's length~test TESTS=str~~src/str/str.c~		vsnprintf(s->s + s->n, (size_t)n + 1, fmt, ap);~		vsnprintf(s->s + s->n, room, fmt, ap);
 str: a failed str_addf leaves its cut text after the NUL's place~test TESTS=str~~src/str/str.c~		if (s->cap) s->s[s->n] = 0;   /* the cut text the first pass left */~		(void)0;
+str_hash: another start value, so journals written before are refused (test_str)~test TESTS=str~~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
+str_hash: another prime (test_str)~test TESTS=str~~include/str.h~(uint32_t)(v)) * 16777619u)~(uint32_t)(v)) * 16777621u)

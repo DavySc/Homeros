@@ -1,0 +1,7 @@
+* a [/] [%]
+:PROPERTIES:
+:COOKIE_DATA: todo recursive-x
+:END:
+** TODO b
+*** DONE c
+- [ ] i

@@ -265,7 +265,7 @@ int file_watch(const char *path)
 	}
 	strcpy(dir, real);
 	if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
-	if (inotify_add_watch(fd, dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
+	if (inotify_add_watch(fd, *path && path[strlen(path) - 1] == '/' ? dir : dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
 	                      | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF) < 0) return -1;
 	return fd;
 }

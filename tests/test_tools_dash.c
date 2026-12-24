@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F7.2 */
 /* The dashboard against snacks.nvim's (src/tools/conform/dash.py records it
    from Neovim set up as Davy's): every row's text and colours and the
    cursor, at sizes from 30x10 to 200x60, either side of where the picture

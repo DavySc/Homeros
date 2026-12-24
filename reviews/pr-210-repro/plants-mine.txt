@@ -1,0 +1,13 @@
+mine: no change (must pass)~test TESTS=sql~~src/sql/net.c~/* 0x05, the length (2 bytes, little-endian), the text */~/* 0x05, the length (2 bytes, little-endian), the text  */
+mine: no change (must pass)~test TESTS=sql_editor~~src/sql/net.c~/* 0x05, the length (2 bytes, little-endian), the text */~/* 0x05, the length (2 bytes, little-endian), the text  */
+mine: the Browser's port not used for the connect~test TESTS="sql sql_editor"~~src/sql/tds.c~if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;~if (inst && net_browse(host, 1434, inst, t->net.err, sizeof t->net.err) < 0) return -1;
+mine: the Browser asked on another port~test TESTS="sql sql_editor"~~src/sql/tds.c~net_browse(host, 1434, inst~net_browse(host, 1435, inst
+mine: a failed browse leaves fd 0 to close~test TESTS="sql sql_editor"~~src/sql/tds.c~.state = TDS_PRELOGIN, .net.fd = -1 };~.state = TDS_PRELOGIN };
+mine: any first byte taken as SVR_RESP~test TESTS=sql~~src/sql/net.c~k >= 3 && r[0] == 5 ?~k >= 3 ?
+mine: the length's high byte dropped~test TESTS=sql~~src/sql/net.c~(unsigned char)r[1] | (unsigned char)r[2] << 8~(unsigned char)r[1]
+mine: a port above 65535 taken~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && p == e)
+mine: a port with letters after it taken~test TESTS=sql~~src/sql/net.c~if (tcp > 0 && tcp < 65536 && p == e)~if (tcp > 0 && tcp < 65536)
+mine: a key that only starts with tcp~test TESTS=sql~~src/sql/net.c~v - a == 3 && !strncmp(a, "tcp", 3)~!strncmp(a, "tcp", 3)
+mine: CLNT_UCAST_EX sent~test TESTS=sql~~src/sql/net.c~"\x04%s", inst) + 1~"\x03%s", inst) + 1
+mine: the instance cut at the port's colon forgotten~test TESTS=sql_editor~~src/sql/sql.c~size_t il = bs ? strcspn(bs + 1, ":") : 0;~size_t il = bs ? strlen(bs + 1) : 0;
+mine: the reply not ended before it is read~test TESTS=sql~~src/sql/net.c~r[3 + len] = 0;~(void)0;

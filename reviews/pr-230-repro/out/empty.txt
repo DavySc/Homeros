@@ -1,0 +1,32 @@
+setup: ── Messages ────────
+
+Completion time: 17 ms
+
+== empty against x: 3 windows, msg ""ms/y.sql" 1L, 80B"
+-- window 1 (current) buffer 3 status: 
+select 1 as k, case db_name() when 'master' then '' else 'x' end as v, 'z' as w
+
+-- window 2 buffer 4 status: ✓ Query executed successfully · 1 row · 00:00:00.013 · ms / master
+  │ k │ v │ w
+──┼───┼───┼──
+1 │ 1 │   │ z
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 13 ms
+
+-- window 3 buffer 5 status: ✓ Query executed successfully · 1 row · 00:00:00.014 · cs / hcs
+  │ k │ v │ w
+──┼───┼───┼──
+1 │ 1 │ x │ z
+(1 row)
+
+── Messages ────────
+(1 row affected)
+
+Completion time: 14 ms
+
+RESULT empty: window 2: 0 bytes of the row carry the changed-cell face
+RESULT empty: window 3: 1 bytes of the row carry the changed-cell face

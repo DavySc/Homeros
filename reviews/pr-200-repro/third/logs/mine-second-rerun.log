@@ -1,0 +1,26 @@
+caught lstruct_el: box counting on tab stops | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught lstruct up: flat indentation | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught lstruct down: flat indentation | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught lstruct down: cell flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 lstruct down: last item flat
+caught fix_bul: leading zeros kept | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught indent_to: grow test flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught indent_to: grow amount flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught modify_item: flat compare | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught apply: least indentation flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught apply: drawer lines not skipped | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught in_item: ref flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught in_item: walk flat | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught insert_item: old bullet kept also before | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught bul_same: old bullet ignored | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+SURVIVED shift: cursor in stars kept | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught stat_end: needs digits before percent | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+caught stat_end: slash form needs leading digits | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOAPPLY 0 box_count: cookie rescanned inside
+NOAPPLY 0 toggle_heading: comment first char
+caught priority: space after cookie | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed
+NOBUILD priority: down from none /home/claude/logs/mut/org.c: In function ‘priority’: /home/claude/logs/mut/org.c:3642:43: error: unused parameter ‘up’ [-Werror=unused-parameter]  3642 | static const char *priority(size_t h, int up)       |                                       ~~~~^~ cc1: all warnings being treated as errors 
+SURVIVED fill: piece size | test_org: 38 texts and 118 TODO and structure steps agree with Org
+NOAPPLY 0 col: of the given position not line
+SURVIVED box_count: grow fails silently | test_org: 38 texts and 118 TODO and structure steps agree with Org
+caught insert_item: long bullet | tests/test_org.c:2361: CHECK(!strcmp(got, todos[i].want)) failed

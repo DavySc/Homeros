@@ -1,0 +1,2 @@
+flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
+flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;

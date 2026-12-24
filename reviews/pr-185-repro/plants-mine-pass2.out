@@ -1,0 +1,6 @@
+CAUGHT  mine2: :Format runs clang-format with no .clang-format above, gq does not  [tests/test_keys_gq.c:186: CHECK(!strcmp(text(&e), C)) failed]
+CAUGHT  mine2: gq runs clang-format with no .clang-format above, :Format does not  [tests/test_keys_gq.c:190: CHECK(!strcmp(text(&e), "int  a; int  b;\nint  c;\n") && access(args, F_OK)) failed]
+CAUGHT  mine2: :w formats C with no .clang-format above  [tests/test_keys_gq.c:188: CHECK(!strcmp(disk(cf), C)) failed]
+BROKEN (clang: src/keys/keys.c:541:16: error: unused parameter 'save' [-Werror,-Wunused-parameter])  mine2: gq in SQL needs a sqldiff.toml above (the mark asked of every kind)
+CAUGHT  mine2: clang-format looked for under .slang  [tests/test_keys_gq.c:196: CHECK(!strcmp(text(&e), "int  a;\nint b;\nint  c;\n")) failed]
+NOT CAUGHT  mine2: fmt_kind runs the .v content check again (the text passed)

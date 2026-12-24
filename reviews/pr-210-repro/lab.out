@@ -1,0 +1,30 @@
+lab: sql.homeros.test\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+lab: sql.homeros.test\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+lab: sql.homeros.test\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+lab: sql.homeros.test\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+lab: sql.homeros.test\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+--- no instance:
+lab: sql.homeros.test: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)
+--- short name:
+lab: sql\INST1: open 0 
+lab: auth_scheme, local_tcp_port, suser_sname(): auth_scheme	local_tcp_port	
+KERBEROS	1433	HOMEROS\\davy
+(1 row affected)

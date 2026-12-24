@@ -1,0 +1,12 @@
+:Connect 127.0.0.1:1433               rc=0   66.1 ms  at once: sql: 127.0.0.1:1433 (127.0.0.1): its databases come in the picker
+                                         after: sql: 127.0.0.1:1433: TLS: certificate verify failed (certificate: self-signed certificate) | status: 127.0.0.1:1433
+picker: [ms] [notrust] [win] [127.0.0.1:1433] 
+:Connect 127.0.0.1:1433 trust         rc=0    1.0 ms  at once: sql: 127.0.0.1:1433 (127.0.0.1, trust): its databases come in the picker
+                                         after: sql: 127.0.0.1:1433 (127.0.0.1, trust): its databases come in the picker | status: 127.0.0.1:1433
+picker: [ms] [notrust] [win] [127.0.0.1:1433] [127.0.0.1:1433/hcs] [127.0.0.1:1433/master] [127.0.0.1:1433/model] [127.0.0.1:1433/msdb] [127.0.0.1:1433/my db] [127.0.0.1:1433/tempdb] 
+:Connect 127.0.0.1:1433/tempdb        rc=0    0.1 ms  at once: sql: 127.0.0.1:1433/tempdb (127.0.0.1, trust)
+                                         after: sql: 127.0.0.1:1433/tempdb (127.0.0.1, trust) | status: 127.0.0.1:1433/tempdb
+after F5: msg sql: 127.0.0.1:1433/tempdb (127.0.0.1, trust) | status 127.0.0.1:1433/tempdb ✓
+:Connect 127.0.0.1:1433               rc=0    2.4 ms  at once: sql: 127.0.0.1:1433 (127.0.0.1, trust): its databases come in the picker
+                                         after: sql: 127.0.0.1:1433 (127.0.0.1, trust): its databases come in the picker | status: 127.0.0.1:1433
+picker: [ms] [notrust] [win] [127.0.0.1:1433] [127.0.0.1:1433/hcs] [127.0.0.1:1433/master] [127.0.0.1:1433/model] [127.0.0.1:1433/msdb] [127.0.0.1:1433/my db] [127.0.0.1:1433/tempdb] 

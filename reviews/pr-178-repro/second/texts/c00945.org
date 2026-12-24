@@ -1,0 +1,30 @@
+* TODO Task
+* 
+:PROPERTIES:
+      xCLOSED:  <%%(diary-float t 4 2) x 10:00-11:00> DEADLINE:<%%()]>
+
+:CUSTOM_ID: other
+* [[a][[fn:1]]] [#A]
+:END:
+- [[A b]]
+#+A: [[ttps://x.org/a][one
+#+B: x
+   CLOSED:  <%%()> scheduled:	[2026-08-04 -2d  Sun]
+   CLOCK: [2026-11-13]--[2345-13-25 -2d .+1d Sun] =>  1:30
+* 
+  CLOSED:<0999-11-13 --3w-11:00> DEADLINE: [2345-00-02]
+#+C: two]] y
+http://x.org/a_(b) [[(nope)]]and _
+CLOCK: [2026-03-24 123:45 +1d -2d]--[0999-13-08 .+1d 9:00-10:30 9:00>
+* DONE [#A] x
+:PROPERTIES:
+  CLOCK:	[2345-10-26 9:00 x]y> x
+
+:custom_id: cid
+:END:
+#+begin_comment
+* TODO Task
+:PROPERTIES:
+:custom_id: cid
+:END:
+ 

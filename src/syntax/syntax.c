@@ -15,6 +15,7 @@
 #include "grid.h"
 #include "loop.h"
 #include "syntax.h"
+#include "uni.h"
 #include "lmatch.h"
 #include "org.h"
 #include "tsql.h"
@@ -104,11 +105,12 @@ static int zig_own;
 static const ZigRel *zig_release(void)
 {
 	static const ZigRel *r;
-	if (r) return r;
+	static int known;   /* an answer, or no zig: killed after 1 s, it is asked again */
+	if (known) return r;
 	char v[32] = "";
 	char *argv[] = { "zig", "version", NULL };
 	int id = proc_spawn(argv, NULL, on_zig, v);
-	if (id >= 0) proc_wait(id, 1000);
+	known = id < 0 || !proc_wait(id, 1000);
 	int m = !strncmp(v, "0.", 2) ? atoi(v + 2) : zig_rel[NZIG - 1].minor;
 	r = &zig_rel[0];
 	for (int i = 0; i < NZIG; i++)
@@ -137,6 +139,7 @@ const TSLanguage *tree_sitter_systemverilog(void);
 const TSLanguage *tree_sitter_cpp(void);
 const TSLanguage *tree_sitter_c_sharp(void);
 const TSLanguage *tree_sitter_racket(void);
+const TSLanguage *tree_sitter_odin(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -153,6 +156,7 @@ static const struct Lang {
 	{ "cpp", tree_sitter_cpp },
 	{ "c_sharp", tree_sitter_c_sharp },
 	{ "racket", tree_sitter_racket },
+	{ "odin", tree_sitter_odin },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
@@ -181,6 +185,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG }, { ".rkt", "racket", 11 }, { ".rktl", "racket", 11 }, { ".rktd", "racket", 11 },
+	{ ".odin", "odin", 12 },
 };
 
 /* fts[]'s entry for path's base name (after its last / or \, as Neovim),
@@ -265,10 +270,11 @@ typedef struct LTree {
 
 struct Syntax {
 	Tsql *sql;                 /* T-SQL by word lists, or JSON, instead (tsql.c) */
-	int oil;                   /* or the file manager's buffer (tools.h), oil's syntax/oil.vim */
+	int oil;                   /* or the file manager's buffer (tools.h), oil's syntax/oil.vim; 2 the SQL connections file (sql.h) */
 	OrgFx *org;                /* or Org's */
 	const ZigRel *zig;         /* or Zig's own parser of this release */
 	ZigH *zh, *zfh;            /* its last parse (folds, zig fmt), and zig fmt's own */
+	const ZigRel *zfr;         /* zfh's release: zig's, once it answers late */
 	char *zsrc;                /* the text zh parsed, 0 after it */
 	unsigned char *zf;         /* zh's faces, one per byte of zn, kept with the text */
 	size_t zn, zcap;
@@ -539,13 +545,13 @@ static int zig_grow(Syntax *s, size_t n)
    memory.  An edit and the update after it, over Zig 0.17's std (563
    files, 45,040 one-byte inserts, 5 runs, reviews/pr-136-repro/bench.c):
    median 0.11 ms, p99 3.8 ms, 8.4 ms in the largest file (829 KB) */
-static ZigH *zig_parse(Syntax *s, const Text *t, int face)
+static ZigH *zig_parse(Syntax *s, const ZigRel *r, const Text *t, int face)
 {
 	size_t n = text_len(t);
 	if (zig_grow(s, n)) return NULL;
 	text_read(t, 0, s->zsrc, n);
 	s->zsrc[n] = 0;
-	ZigH *h = s->zig->parse(s->zsrc, n, face ? s->zf : NULL);
+	ZigH *h = r->parse(s->zsrc, n, face ? s->zf : NULL);
 	if (h && face)
 		for (size_t i = 0; i < n; i++) s->zf[i] = zig_face[s->zf[i]];
 	return h;
@@ -553,9 +559,11 @@ static ZigH *zig_parse(Syntax *s, const Text *t, int face)
 
 Syntax *syntax_open(const char *path, const Text *t)
 {
-	if (path && !strncmp(path, "oil://", 6)) {
+	size_t pn = path ? strlen(path) : 0;
+	int conns = pn > 12 && strchr("/\\", path[pn - 12]) && !strncmp(path + pn - 11, "homeros", 7) && strchr("/\\", path[pn - 4]) && !strcmp(path + pn - 3, "sql");   /* either separator: Windows's file_stdpath mixes them */
+	if (path && (!strncmp(path, "oil://", 6) || conns)) {
 		Syntax *s = calloc(1, sizeof *s);
-		if (s) s->oil = 1, s->t = t;
+		if (s) s->oil = 1 + conns, s->t = t;
 		return s;
 	}
 	int i = ft_of(path), li = i < 0 ? BY_NONE : fts[i].lang;
@@ -597,7 +605,7 @@ void syntax_free(Syntax *s)
 	tsql_free(s->sql);
 	orgfx_free(s->org);
 	if (s->zh) s->zig->free(s->zh);
-	if (s->zfh) s->zig->free(s->zfh);
+	if (s->zfh) s->zfr->free(s->zfh);
 	free(s->zsrc);
 	free(s->zf);
 	if (started(s)) free_ltree(s, s->root);
@@ -1169,7 +1177,7 @@ int syntax_update(Syntax *s, const Text *t, int (*stop)(void), size_t *r1, size_
 		if (!s->dirty) return 0;
 		/* one parse cannot be cut: a waiting key goes first */
 		if (stop && stop()) return 2;
-		ZigH *h = zig_parse(s, t, 1);
+		ZigH *h = zig_parse(s, s->zig, t, 1);
 		if (!h) return 0;
 		if (s->zh) s->zig->free(s->zh);
 		s->zh = h, s->zn = text_len(t), s->t = t, s->dirty = 0;
@@ -1303,8 +1311,25 @@ static size_t oil_id(const Text *t, size_t l)
 	return k < n && b[k] == ' ' ? k + 1 : 0;
 }
 
+/* the SQL connections file's pass=, as sql.c reads it (the first after a
+   blank, to the line's end): a dot for each of its first two characters
+   and one for the rest, so a shoulder sees neither the password nor its
+   length past two */
+static size_t pass_conceal(const Text *t, size_t l, Conceal *out, size_t cap)
+{
+	char b[4096];
+	size_t a = text_line_start(t, l), z = text_line_start(t, l + 1) - 1 - a, n = text_read(t, a, b, z < sizeof b - 1 ? z : sizeof b - 1), k = 0;
+	b[n] = 0;
+	char *p = b;
+	while ((p = strstr(p + 1, "pass=")) && p[-1] != ' ' && p[-1] != '\t') {}
+	for (size_t i = p ? (size_t)(p - b) + 5 : z, j; i < z && k < cap; i = j)
+		j = k == 2 || i >= n ? z : i + uni_len((const unsigned char *)b, n, i), out[k++] = (Conceal){ i, j, "\xe2\x80\xa2" };
+	return k;
+}
+
 size_t syntax_conceal(Syntax *s, size_t line, Conceal *out, size_t cap)
 {
+	if (s->oil == 2) return line < text_lines(s->t) ? pass_conceal(s->t, line, out, cap) : 0;
 	if (s->oil) {
 		size_t k = line < text_lines(s->t) && cap ? oil_id(s->t, line) : 0;
 		if (k) out[0] = (Conceal){ 0, k, "" };
@@ -1322,7 +1347,7 @@ void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 	if (!s || a >= z) return;
 	if (s->oil) {
 		/* a directory's line in Directory's colour (OilDir, its icon too) */
-		for (size_t l = text_line_of(s->t, a); l < text_lines(s->t) && text_line_start(s->t, l) < z; l++) {
+		for (size_t l = text_line_of(s->t, a); s->oil == 1 && l < text_lines(s->t) && text_line_start(s->t, l) < z; l++) {
 			size_t ls = text_line_start(s->t, l), le = text_line_start(s->t, l + 1) - 1;
 			char c;
 			if (le > ls && text_read(s->t, le - 1, &c, 1) == 1 && c == '/')
@@ -1590,16 +1615,21 @@ int syntax_foldexpr(Syntax *s, size_t line, int *start)
 int syntax_zig_fmt(Syntax *s, const char **res, size_t *n)
 {
 	if (!s || !s->zig) return -2;
+	/* asked again while zig has not answered in time (a cold disk took
+	   4.7 s, reviews/pr-136.md); its release formats, the colours keep the
+	   parser the buffer opened with */
+	const ZigRel *r = zig_release();
 	if (!zig_own) return -3;
-	/* the colours' parse while it is current, else one of its own */
+	/* the colours' parse while it is current and of that release, else one
+	   of its own */
 	ZigH *h = s->zh;
-	if (s->dirty || !h) {
-		if (s->zfh) s->zig->free(s->zfh);
-		h = s->zfh = zig_parse(s, s->t, 0);
+	if (s->dirty || !h || r != s->zig) {
+		if (s->zfh) s->zfr->free(s->zfh);
+		h = s->zfh = zig_parse(s, s->zfr = r, s->t, 0);
 		if (!h) return -2;
 	}
-	*res = s->zig->fmt(h, n);
-	return *res ? 0 : s->zig->errors(h) ? -1 : -2;
+	*res = r->fmt(h, n);
+	return *res ? 0 : r->errors(h) ? -1 : -2;
 }
 
 /* render-markdown 8.14's facts for line l, from the Markdown block tree as

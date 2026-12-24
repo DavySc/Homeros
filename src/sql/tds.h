@@ -26,13 +26,15 @@ typedef struct {
 	TdsCol *col; size_t ncol;
 	uint64_t rows, sets; /* rows rendered, result sets */
 	int quiet;           /* parse rows but render nothing (while cancelling) */
+	char ver[16];        /* LOGINACK's ProgVersion, major.minor (the picker shows it) */
 } Tds;
 
 enum { TDS_PRELOGIN, TDS_TLS, TDS_LOGIN, TDS_READY, TDS_BUSY, TDS_CANCEL, TDS_DEAD };
 
 /* Starts a non-blocking connect; the login follows the server's prelogin
-   reply.  user NULL: the Windows login (net_sspi), pass unused. */
-int  tds_open(Tds *t, const char *host, int port, const char *user, const char *pass, const char *db, int trust);
+   reply.  user NULL: the Windows login (net_sspi), pass unused; inst: the
+   named instance whose port the SQL Browser gives (net_browse), else NULL. */
+int  tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust);
 int  tds_batch(Tds *t, const char *sql);   /* -1 unless TDS_READY */
 int  tds_cancel(Tds *t);                   /* an attention; the reply ends at the server's DONE_ATTN */
 int  tds_pending(const Tds *t);            /* bytes waiting to be sent */

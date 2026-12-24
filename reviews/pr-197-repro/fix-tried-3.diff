@@ -1,0 +1,15 @@
+diff --git a/src/keys/buf.c b/src/keys/buf.c
+index d22a836..99649ac 100644
+--- a/src/keys/buf.c
++++ b/src/keys/buf.c
+@@ -408,7 +408,9 @@ void buf_changed(void) { gen++; }
+ static int edited(int r)
+ {
+ 	gen++;
+-	if (VIsual_active && VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
++	if (!VIsual_active) return r;
++	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };
++	else if (VIsual.col > ml_len(VIsual.lnum)) VIsual.col = ml_len(VIsual.lnum), VIsual.coladd = 0;
+ 	return r;
+ }
+ 

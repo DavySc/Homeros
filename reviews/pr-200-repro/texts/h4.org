@@ -1,0 +1,9 @@
+*** deep
+* top
+** mid
+**** skip
+** mid2
+
+
+* 日本語 wide
+** ü x

@@ -1,0 +1,3 @@
+rv9: set() asks for the plan's end twice (the old test of s->on)~test TESTS=sql_editor~~src/sql/sql.c~if (!s->plan || (s->on > 0) == on ||~if (!s->plan || !s->on == !on ||
+rv10: Davy's transaction hidden while a plan's savepoint is released~test TESTS=sql_editor~~src/sql/sql.c~(s->on == 1 || s->on == -1)~(s->on == 1 || s->on < 0)
+rv11: :Connect guarded only for another name~test TESTS=sql_editor~~src/sql/sql.c~	if (held(s)) return -1;¶	char nm[NAME];~	if (strcmp(name, s ? s->spec.name : "") && held(s)) return -1;¶	char nm[NAME];

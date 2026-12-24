@@ -1,0 +1,2 @@
+rv1 O in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return (dir == BACKWARD || !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD))) && open_line(dir);
+rv2 u_save hides core_u_save's refusal~test TESTS=tools_make~~src/keys/buf.c~	if (core_u_save(E, a)) return -1;~	if (core_u_save(E, a)) return 0;

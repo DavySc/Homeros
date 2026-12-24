@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F5.4 */
 /* render-markdown (headings, bullets, checkboxes, fenced code) against
    Neovim: replays the cases that tests/test_core_markdown.py recorded from
    Neovim with render-markdown (tests/test_core_markdown.txt: 1000 random,
@@ -71,7 +72,7 @@ static void command(Editor *e, Grid *g, const char *t)
 	/* 'v': the area from the cursor */
 	else if (!strcmp(t, "visual")) e->ks.visual = 'v', e->ks.vline = e->win->line, e->ks.vcol = e->win->col;
 	else if (!strcmp(t, "redraw")) {}   /* CTRL-L: the core draws whole frames */
-	else if (!strcmp(t, "pop")) core_float(e, pop, npop, 1);
+	else if (!strcmp(t, "pop")) core_float(e, pop, npop, 1, NULL);
 	else CHECK(!"command");
 	do core_draw(e, NULL, g);
 	while (syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2));

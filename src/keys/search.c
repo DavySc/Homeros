@@ -237,6 +237,7 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
    from where the line before left off, not again from the top. */
 typedef struct { const Win *w; Buf *b; size_t top, line; unsigned long seq; long long end; Pos p; } Frame;
 static Frame fr;
+static int late;   /* keys_hl_late() */
 
 /* next_search_hl() from the window's top line on, as prepare_search_hl()
    goes (a match that starts above the window is not drawn) */
@@ -246,8 +247,9 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 	if (no_hlsearch || !spats[last_idx].set || re_compile(spats[last_idx].pat, ic_of(spats[last_idx].pat, spats[last_idx].noscs, -1), &msg)) return 0;
 	if (!col) {
 		buf_changed();   /* the text may have changed since the last key */
-		if (fr.w != W || fr.b != B || fr.top != W->top || line <= fr.line || fr.seq != undo_seq(B->undo))
-			fr = (Frame){ W, B, W->top, line, undo_seq(B->undo), loop_now() + 2000000000LL, { (long)W->top, 0, 0 } };
+		unsigned long seq = B->undo ? undo_seq(B->undo) : 0;   /* a float's text has no undo and never changes */
+		if (fr.w != W || fr.b != B || fr.top != W->top || line <= fr.line || fr.seq != seq)
+			fr = (Frame){ W, B, W->top, line, seq, loop_now() + 2000000000LL, { (long)W->top, 0, 0 } };
 		fr.line = line;
 	}
 	long l = (long)line;
@@ -255,7 +257,10 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 	re_deadline = fr.end;
 	for (int r;;) {
 		fr.p = p;
-		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) return re_deadline = 0;
+		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) {
+			late |= r < 0 && loop_now() > fr.end;
+			return re_deadline = 0;
+		}
 		if (!r) p.lnum++, p.col = 0;
 		/* one that \zs starts on a later line belongs to that line, which
 		   draws it unless it is empty: then it searches on from its end */
@@ -272,6 +277,13 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 		else if (me.col < ml_len(me.lnum)) p.col = me.col + clen_at(me);
 		else p.lnum = me.lnum + 1, p.col = 0;
 	}
+}
+
+int keys_hl_late(void)
+{
+	int r = late;
+	late = 0;
+	return r;
 }
 
 /* keys_hl(): the keys read the current window and buffer, so w is made

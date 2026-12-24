@@ -1,0 +1,16 @@
+setup: ── Messages ────────
+
+Completion time: 16 ms
+
+RESULT warn (SSMS's warning here is "Columns With No Statistics"):
+Query 1: Query cost (relative to the batch): 100%
+select a from nst where b = 3
+Cost  Est rows  Operator
+  0%       111  SELECT
+100%       111    Table Scan  [nst]
+
+
+── Messages ────────
+
+Completion time: 16 ms
+

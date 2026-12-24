@@ -1,0 +1,12 @@
+in 35 plans, 10 of them without LIMIT:
+  select * from hbig x join hbig y on y.a = x.b where x.a < 1000
+  select b, count(*) from hbig group by b
+  select * from ho where a in (select a from hbig where b = 1)
+  select * from hbig where a in (1, 2, 3) or b = 7
+  select * from ho join hbig on hbig.a = ho.a where ho.a > (select 5)
+  with recursive c as (select 1 n union all select n + 1 from c where n < 50) select * from c
+  select count(*) from information_schema.columns
+  select *, row_number() over () from pg_indexes
+  select count(*) from hbig
+  select count(*) from pg_indexes
+86 plans, 572 operators, 0 differ; 41 operators with a cost share over 100%

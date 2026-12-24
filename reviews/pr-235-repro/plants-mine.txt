@@ -1,0 +1,9 @@
+rv1: the lint reads every buffer as T-SQL~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_check(s, len, opts(t),~bm_check(s, len, NULL,
+rv2: the whole-text format reads every buffer as T-SQL~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_format(s, len, opts(t),~bm_format(s, len, NULL,
+rv3: a T-SQL buffer formats as PostgreSQL~test TESTS="sqlfmt sqlfmt_dialect"~~src/sqlfmt/sqlfmt.c~: BM_TSQL;~: BM_PG;
+rv4: the options carry no size~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~static BmOptions o = BM_OPTIONS_INIT;~static BmOptions o = { 0 };
+rv5: a depth finding alone does not count as kept, a format one does~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH)~f[i].rule == BM_DEPTH)
+rv6: the nesting limit is 5000 levels~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	int d = sql_dialect(t);¶	o.max_nesting = 5000;
+rv7: the dialect of the last buffer sticks~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~o.dialect = d == 'p'~if (o.dialect == BM_TSQL) o.dialect = d == 'p'
+rv8: tabs are 8 columns wide~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	int d = sql_dialect(t);¶	o.tab_width = 8;
+rv9: template mode~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	int d = sql_dialect(t);~	int d = sql_dialect(t);¶	o.flags = BM_TEMPLATE;

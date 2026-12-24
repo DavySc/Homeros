@@ -1,0 +1,12 @@
+compilers rc=0 397s
+test rc=2 935s
+dupes rc=0 2s
+org-conform rc=0 24s
+tsan rc=0 47s
+debug-dirs rc=0 1s
+fuzz FUZZ_SECONDS=30 rc=0 1002s
+conform rc=0 216s
+undo-diff rc=0 56s
+lean rc=0 1s
+frama rc=0 188s
+specs rc=0 470s

@@ -1,0 +1,2 @@
+caught        review 217: pg_open forgets the line's trust for a server without TLS (test_sql)   (make test TESTS=sql): tests/test_sql.c:517: CHECK(opened(1) && !opened(0)) failed
+caught        review 217: pg_open takes a server without TLS whatever the line says (test_sql)   (make test TESTS=sql): tests/test_sql.c:517: CHECK(opened(1) && !opened(0)) failed

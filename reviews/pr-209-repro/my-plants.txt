@@ -1,0 +1,15 @@
+R1 third line-filter condition dropped~src/keys/normal.c~ || (a.lnum != z.lnum && l == z.lnum && !z.col)) continue;~) continue;
+R2 later lines indented one more~src/keys/normal.c~m > m0 ? pre : 0~m > m0 ? pre + 1 : 0
+R3 numbers count every diagnostic~src/keys/normal.c~"\n%d. ", ++k);~"\n%d. ", (++k, i + 1));
+R4 leading newline does not advance faces~src/core/core.c~s++, n--, face += face != NULL;~s++, n--;
+R5 Markdown float newline keeps a face~src/core/core.c~			if (pf) pf[m] = 0;¶~
+R6 pop_face never freed~src/core/core.c~	free(pop_face);¶	pop_face = NULL;~	pop_face = NULL;
+R7 code never freed~src/lsp/lsp.c~free(g->msg); free(g->code);~free(g->msg);
+R8 negative number code dropped~src/lsp/lsp.c~strchr("-0123456789", m[tk[i].a])~strchr("0123456789", m[tk[i].a])
+R9 plain float faces not zeroed~src/core/core.c~	else memset(face, 0, z - a);¶~
+R10 C-w C-d not mapped~src/keys/normal.c~	case 'd': case 4: diag_float(); break;~	case 'd': diag_float(); break;
+R11 header-only float without diagnostics~src/keys/normal.c~if (k && !bad) core_float~if (!bad) core_float
+R12 raw line end used for multi-line end at col 0 only when cursor there~src/keys/normal.c~z.lnum--, z.col = ml_len(z.lnum);~z.lnum--, z.col = 1;
+R13 true/false/null accepted as code~src/lsp/lsp.c~(tk[i].type == 'p' && strchr("-0123456789", m[tk[i].a]))~(tk[i].type == 'p')
+R14 float faces dropped when Markdown off~src/core/core.c~	if (pf) memcpy(pf, face, n);¶~
+R15 code before message end on multi-line~src/keys/normal.c~			if (!m[e]) break;¶			bad |= str_add(&s, "\n", 1);~			if (!m[e]) break;¶			if (v[i].code && m == m0) bad |= str_addf(&s, " [%s]", v[i].code);¶			bad |= str_add(&s, "\n", 1);

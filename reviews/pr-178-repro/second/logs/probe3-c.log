@@ -1,0 +1,7 @@
+/tmp/claude-0/rr/fail/c61-t00006.org 
+  org:  b'309 goto 64'
+  ours: b'309 goto 155'
+/tmp/claude-0/rr/fail/c61-t00494.org 
+  org:  b'148 link https //x.org/a=c= =d[fn:1] y= z \\(x [fn:1]\\) +# b# c'
+  ours: b'148 error No link found'
+c seed 61: 2 of 600 differ (and 0 only when Org is asked in a row, 13 Org's stale tags match)

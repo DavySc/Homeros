@@ -1,0 +1,34 @@
+caught        flows: SPC l on PostgreSQL shows the plan's JSON, not its tree: tests/flow_sql.txt:33: FAIL see Query 1: Total cost
+caught        sql: EXPLAIN's prefix not told to the Postgres client (test_sql_editor): tests/test_sql_editor.c:255: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) failed
+caught        sql: F5's own EXPLAIN on Postgres read as a plan (test_sql_editor): tests/test_sql_editor.c:334: CHECK(strstr(f5("pg/p3.sql", "explain select 1\n"), "QUERY PLAN") && strstr(res, "Result") && !strstr(res, "Tot
+caught        sql: Postgres's costs per loop: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's costs times the Gather's divisor: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's error place counts EXPLAIN's prefix (test_sql_editor): tests/test_sql_editor.c:255: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) failed
+caught        sql: Postgres's estimated inner side run once: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's estimates times ANALYZE's loops: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's modify operation dropped: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's names not decoded: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's nested loop's inner grandchildren run once: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's nested loop's outer side an InitPlan before it: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's operators' parents not closed: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's plan cut short taken as out of memory: tests/test_sql_plan.c:171: CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\""), 1, "", 0, &o) && o.n == 16 && !memcmp(o.s, "sql: not a plan\n
+caught        sql: Postgres's plan of statements outside the selection (test_sql_editor): ==31856==ERROR: AddressSanitizer: negative-size-param: (size=-1)
+caught        sql: Postgres's plan sent whole besides its statements (test_sql_editor): tests/test_sql_editor.c:255: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "(at character 8)")) failed
+caught        sql: Postgres's plan shown as a grid of JSON (test_sql_editor): tests/test_sql_editor.c:324: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Tot
+caught        sql: Postgres's plan tag shown (test_sql_editor): tests/test_sql_editor.c:325: CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !s
+caught        sql: Postgres's rows per loop: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's rows under a Gather one worker's: src/sql/plan.c:217:82: error: unused variable 'l' [-Werror=unused-variable]
+caught        sql: Postgres's rows under a Gather without the leader's part: src/sql/plan.c:217:82: error: unused variable 'l' [-Werror=unused-variable]
+caught        sql: Postgres's shares over the statement's cost, a LIMIT's child over 100%: tests/test_sql_plan.c:166: CHECK(f && !fclose(f) && n < sizeof x && !(strncmp(T[i].file, "pg-", 3) ? plan_ms(x, n, &o) : plan_pg(x, n, 2, PG
+caught        sql: Postgres's statement line read as XML: tests/test_sql_plan.c:173: CHECK(!plan_pg(x, (size_t)sprintf(x, "[{\"Plan\": {\"Node Type\": \"Result\"}}]"), 1, "select '&amp;'", 14, &o) &
+caught        sql: SPC L before any run: SQL Server's message on Postgres (test_sql_editor): tests/test_sql_editor.c:333: CHECK(!core_edit_file(&e, "pg/p3.sql", 0) && !sql_plan(&e, 1) && strstr(e.msg, "rolled back") && !sql_plan(&e, 
+caught        sql: SPC L on PostgreSQL commits ANALYZE's changes (test_sql_editor): tests/test_sql_editor.c:330: CHECK(strstr(f5("pg/p1.sql", "select a from hpl\n"), "\n1 \xe2\x94\x82 1\n") && !sql_disconnect(&e)) failed
+caught        sql: SPC L's message on Postgres SQL Server's (test_sql_editor): tests/test_sql_editor.c:329: CHECK(!sql_plan(&e, 1) && strstr(e.msg, "rolled back") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion 
+caught        sql: SPC l on PostgreSQL runs the statements (test_sql_editor): tests/test_sql_editor.c:324: CHECK(!core_edit_file(&e, "pg/pl.sql", 0) && !sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: Tot
+caught        sql: SPC l with no statement says nothing (test_sql_editor): tests/test_sql_editor.c:337: CHECK(SET("create view hv as select 1\n") && !sql_plan(&e, 0) && strstr(e.msg, "no statement")) failed
+caught        sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor): tests/test_sql_editor.c:343: CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \
+caught        sql: a plan inside an open Postgres transaction ends it (test_sql_editor): tests/test_sql_editor.c:340: CHECK(SET("update hpl set a = 5;\n") && !sql_plan(&e, 1) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completio
+caught        sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor): tests/test_sql_editor.c:325: CHECK(strstr(res, "\nupdate hpl set a = a + 1;\nCost  Est rows  Operator\n") && strstr(res, "  update\n") && !s
+caught        sql: a selection's statement explained whole, not cut to it (test_sql_editor): tests/test_sql_editor.c:327: CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1: ") && strstr(res, "\nselect a from hpl\nCo
+caught        sql: an error in a plan's run leaves our BEGIN open (test_sql_editor): tests/test_sql_editor.c:336: CHECK(SET("select 2 as two\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x8
+caught        sql: the plan's savepoint never released (test_sql_editor): tests/test_sql_editor.c:343: CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \

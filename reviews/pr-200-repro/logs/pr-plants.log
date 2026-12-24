@@ -1,0 +1,55 @@
+caught(test_org) org: todo: indent uses spaces, as Davy's indent-tabs-mode nil [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: priority past C or A goes [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: moving up stops at the parent [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: recursive COOKIE_DATA [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: COOKIE_DATA checkbox stops the count [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: the new TODO heading takes the sibling's keyword [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: up-heading goes to the parent [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: next visible heading [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a moved subtree keeps the column [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a heading inserted before the first one [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a keyword at the line's end gets a space [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: an ordered bullet is one more than the one before [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a child sits under its parent's text [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: the text after a sublist follows its item [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: the cursor at a new bullet goes after it [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a tab across the column becomes spaces [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: at the bullet's end the new item goes before [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: blank lines after the list go [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a descriptive list's new item gets " :: " [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: an item in a src block is no item [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a checkbox cookie is written even when it stays [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a parent's box follows its children [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a checked box unchecks [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: open: bpara: no margin line [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos
+caught(test_org) org: open: global: backward lines to the line's start [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos
+caught(test_org) org: open: title: tags end not given [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos
+caught(test_org) org: open: emphasis: a closer after an em space closes nothing [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOT
+caught(conform only) org: todo: an hour repeater without a time goes on where Org stops (against Org) [org-conform] | 2 of 500 differ (no answer from Org on 0)
+caught(test_org) org: struct: promote stops at level 1 [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a new priority goes after the keyword [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a cookie in verbatim is not counted [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: org-todo counts keywords by case [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a blank line before the new heading (auto) [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: toggle heading removes the stars [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: blanks at the end after planning are before the first headline [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: moving down keeps the blank lines [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: recursion stops where COOKIE_DATA is set [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: same-level motion skips deeper headings [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: struct: a moved subtree keeps every byte (fuzz) [fuzz] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a counter numbers its item [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: an end inside an item is as indented as its text [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a shifted body stays right of its bullet [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: an item moves to its column [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: two blank lines end the list from inside them [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: blank lines as between the items [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: the cursor goes to the new item [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: M in a table stops [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a line made a heading puts the cursor at its start [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: items end only once their indentation is known [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: ORDERED blocks a box after an unchecked one [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: list: a T item gets a box [test] | tests/test_org.c:1959: CHECK(!strcmp(got, todos[i].want)) failed
+caught(test_org) org: open: lines: a last partial line not counted [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.pos
+caught(test_org) org: open: title: text glued to the keyword is a title [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.po
+caught(test_org) org: open: paragraphs: [FN: separates under case folding [test] | tests/test_org.c:1847: CHECK(!org_open(b, n, one[i].at, &r) && r.kind == one[i].kind && (r.kind == ORG_OPEN_GOTO ? r.
+caught(test_org) org: open: a cut message ends on a whole character [test] | tests/test_org.c:1805: CHECK(!org_open(l, strlen(l), 0, &r) && r.kind == ORG_OPEN_ERROR && strlen(r.s) == 510) failed

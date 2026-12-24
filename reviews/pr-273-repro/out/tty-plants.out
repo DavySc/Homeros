@@ -1,0 +1,13 @@
+caught        tty: an Esc alone is sent at once: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: a key cut by a read is not kept: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: bytes past U+10FFFF, surrogates and overlongs decoded: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: the read ignores the slot count: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: a tail as long as the buffer waits forever: tests/test_tty_input.c:111: CHECK(idle < 10000) failed
+caught        tty: Delete dropped as an unknown sequence: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: Insert (CSI 2 tilde) taken for Delete: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: Shift-Tab dropped as an unknown sequence: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: F5 dropped as an unknown sequence: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: Shift+F11 taken for F11: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: F10 dropped as an unknown sequence: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: Ctrl+Shift+F10 taken for Ctrl+F10: tests/test_tty_input.c:134: CHECK(0) failed
+caught        tty: F8 dropped as an unknown sequence: tests/test_tty_input.c:134: CHECK(0) failed

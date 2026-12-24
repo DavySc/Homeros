@@ -1,0 +1,5 @@
+rx1: below a Materialize the executions of the Materialize itself~test TESTS=sql_plan~~src/sql/plan.c~&& nd[cur].parent >= 0 ? lp[nd[cur].parent] : lp[cur];~&& nd[cur].parent >= 0 ? lp[cur] : lp[cur];
+rx2: the estimate under a Gather not times the divisor in ANALYZE's plans~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, i, "Actual Loops") : lp[nn]) * g,~(act ? jnum(j, t, i, "Actual Loops") : lp[nn] * g),
+rx3: only the nearest Gather's divisor~test TESTS=sql_plan~~src/sql/plan.c~for (int k = cur; k >= 0; k = nd[k].parent)~for (int k = cur; k >= 0; k = -1)
+rx4: the leader's part never under 0~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (w + l) /
+rx5: an operator's names read as XML~test TESTS=sql_plan~~src/sql/plan.c~ || text(o, d->op, x)~ || text(o, d->op, 0)

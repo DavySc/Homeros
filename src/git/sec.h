@@ -10,7 +10,7 @@
 enum {
 	T_STATUS, T_HEADERS, T_UNTRACKED, T_UNSTAGED, T_STAGED, T_STASHES,
 	T_UNPUSHED, T_UNPULLED, T_RECENT, T_FILE, T_HUNK, T_COMMIT, T_STASH,
-	T_INFO, T_LOG, T_DIFF, T_MERGING
+	T_INFO, T_LOG, T_DIFF, T_MERGING, T_CHANGES
 };
 
 typedef struct {
@@ -22,8 +22,11 @@ typedef struct {
 	int hidden;
 } Sec;
 
-/* One line: [off, off + len) of pool; sec is the innermost section */
-typedef struct { size_t off, len; int sec; } Line;
+/* One line: [off, off + len) of pool; sec is the innermost section.  In
+   the status's one list, a diff line's src is the line it shows (its line
+   in the view build_changes read, + 1; 0 none) and wl the work tree's line
+   (from 1) it is on or just before, for visiting it */
+typedef struct { size_t off, len; int sec; size_t src, wl; } Line;
 
 /* Remembered visibility (magit-section-visibility-cache): idents, each
    ending in "\x1e" plus '0' shown or '1' hidden. */
@@ -35,9 +38,10 @@ typedef struct {
 	Sec *sec; int nsec; size_t csec;
 	int open[8], nopen;        /* sections being built */
 	Cache *cache;
-	/* what is shown: visible lines and their text, rebuilt by sec_render */
+	/* what is shown: visible lines, their text and a FACE_* per byte of it
+	   (magit's faces), rebuilt by sec_render */
 	size_t *vis; size_t nvis, cvis;
-	Str text;
+	Str text, face;
 } View;
 
 
@@ -49,11 +53,15 @@ int  sec_open(View *v, int type, const char *value, size_t vlen, int hide);
 int  sec_line(View *v, const char *s, size_t n);
 void sec_close(View *v);
 const char *sec_value(const View *v, int i);
+/* a hunk heading "@@ -a,b +c,d @@" (b, d 1 when left out) */
+void sec_counts(const char *s, long *a, long *b, long *c, long *d);
 /* magit-section-ident as a string: "type value" pairs up to the root */
 int  sec_ident(const View *v, int i, Str *out);
 int  sec_cache_set(View *v, int i);
 /* Shown lines: text holds them joined by '\n' (each ends in '\n'), a hidden
-   section's heading followed by "…" when it has a body. */
+   section's heading followed by "…" when it has a body; face colours them:
+   a top-level heading as magit-section-heading, a hunk's heading as
+   magit-diff-hunk-heading, added and removed lines, the one list's marks. */
 int  sec_render(View *v);
 int  sec_at(const View *v, size_t line);  /* innermost section of a line */
 int  sec_has_body(const View *v, int i);
@@ -82,9 +90,24 @@ int  sec_child_count(View *v, int i);
 /* git diff and git diff --cached (--no-prefix), washed as
    magit-diff-wash-diffs: a section per file (hidden by default in the
    status buffer, as magit's), a hunk section per hunk.  Returns how many
-   files, -1 out of memory.  cached: the --cached diff, where magit leaves
-   out unmerged paths. */
-int  parse_diff(View *v, const char *s, size_t n, int file_hidden, int cached, const Branch *b);
+   files, -1 out of memory. */
+int  parse_diff(View *v, const char *s, size_t n, int file_hidden, const Branch *b);
+/* a diff line's sign ('+', '-', ' ', '\\'), past the one list's mark */
+char sec_sign(const View *v, size_t l);
+/* the top-level section of type (under the root), -1 none */
+int  sec_top(const View *v, int type);
+/* the file section for path under section t (-1: none), or -1 */
+int  sec_file(const View *v, int t, const char *path);
+/* The one list of changes (Davy, 2026-12-11: every change once, its
+   staged state on each line): a T_CHANGES section holding a file section
+   per path of src's T_UNSTAGED and T_STAGED sections (src as parse_diff
+   left them) and of b's untracked files, in path order.  A file's hunks are
+   the two diffs composed in the index's lines: one hunk per run of index
+   lines either diff shows, each changed line once, a staged one marked
+   "✓".  A line staged and then changed again shows both: its staged
+   version and its change.  0, -1 out of memory. */
+int  build_changes(View *v, const View *src, const Branch *b, const Str *status);
+int  sec_xy(const Str *status, const char *path, char *x, char *y, char *orig, size_t norig);
 /* git log --format=%m%x1f%h%x1f%D%x1f%s, one commit per line: commit
    sections whose mark is m (0 any); refs as magit-log-format-refs-labels
    shows them given the branch. */

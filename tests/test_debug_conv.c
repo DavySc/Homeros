@@ -10,8 +10,8 @@ int main(void)
 	alarm(300);   /* a planted loop that never ends fails (the Makefile's FAIL line) instead of holding its shard */
 	setvbuf(stdout, 0, _IONBF, 0);   /* a failure returns without freeing, and the leak report must not swallow its message */
 	Out o = {0};
-	pair(&o.s[RDI_SCOPE_VOFFS], 0, 16), pair(&o.s[RDI_SCOPE_VOFFS], 16, 16), pair(&o.s[RDI_SCOPE_VOFFS], 16, 32), pair(&o.s[RDI_SCOPE_VOFFS], 40, 48);
-	scope(&o, 1, 0, 0, 0);
+	rm_pair(&o.s[RDI_SCOPE_VOFFS], 0, 16), rm_pair(&o.s[RDI_SCOPE_VOFFS], 16, 16), rm_pair(&o.s[RDI_SCOPE_VOFFS], 16, 32), rm_pair(&o.s[RDI_SCOPE_VOFFS], 40, 48);
+	rm_scope(&o, 1, 0, 0, 0);
 	const RdiScope *made = (const RdiScope *)o.s[RDI_SCOPES].p;
 	const uint64_t *kept = (const uint64_t *)o.s[RDI_SCOPE_VOFFS].p;
 	if (o.scopes.n != 64 || o.s[RDI_SCOPE_VOFFS].n != 32 || made->voff_first != 0 || made->voff_opl != 4 || kept[0] != 16 || kept[1] != 32 || kept[2] != 40 || kept[3] != 48) { printf("scope: pairs without address or bytes are not dropped\n"); return 1; }
@@ -40,7 +40,7 @@ int main(void)
 	};
 	for (unsigned i = 0; i < sizeof sites / sizeof *sites; i += 1) {
 		Buf out = {0};
-		pair(&out, 1, 0x1008);                                                     /* what was there stays, though a piece may start at its end */
+		rm_pair(&out, 1, 0x1008);                                                     /* what was there stays, though a piece may start at its end */
 		uint8_t *a = memcpy(malloc(sites[i].n), sites[i].a, sites[i].n);           /* exactly as long, so that reading past it is seen */
 		Buf lines = {0};
 		inline_pieces(&out, &lines, (PdbSpan){a, sites[i].n}, sites[i].base, 0, 0);
@@ -78,18 +78,19 @@ int main(void)
 		a[0] = (uint8_t)(n - 2), a[1] = 0, a[2] = (uint8_t)records[i].kind, a[3] = (uint8_t)(records[i].kind >> 8);
 		memcpy(a + 4, records[i].d, records[i].n);
 		if (records[i].list) memcpy(a + n, reader, sizeof reader);
-		Out t = {.pointer_size = 8, .leaves = {a, (uint32_t)all}};
-		add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), add(&t.s[RDI_INDEX_RUNS], 4);   /* each table's first record stands for none */
-		add(&t.leaf_at, 4);
-		if (records[i].list) *(uint32_t *)add(&t.leaf_at, 4) = (uint32_t)n;
-		add(&t.made, 4 * (FIRST_RECORD + 2));
+		Types ty = {.leaves = {a, (uint32_t)all}};
+		Out t = {.pointer_size = 8, .reader = &ty};
+		rm_add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), rm_add(&t.s[RDI_INDEX_RUNS], 4);   /* each table's first record stands for none */
+		rm_add(&ty.leaf_at, 4);
+		if (records[i].list) *(uint32_t *)rm_add(&ty.leaf_at, 4) = (uint32_t)n;
+		rm_add(&t.made, 4 * (FIRST_RECORD + 2));
 		for (uint32_t id = FIRST_RECORD; id < FIRST_RECORD + 2; id += 1) record_type(&t, id);
 		uint32_t made = ((uint32_t *)t.made.p)[FIRST_RECORD + records[i].list];
 		const RdiType *y = (const RdiType *)t.s[RDI_TYPE_NODES].p + made;
 		if ((made != 0) != (records[i].want != 0) || y->kind != records[i].want) { printf("type record %u: made a type of kind %x\n", i, y->kind); return 1; }
 		if (records[i].list && (y->b != (records[i].n == 8) || (y->b && ((uint32_t *)t.s[RDI_INDEX_RUNS].p)[y->c] == 0))) { printf("type record %u: wrong parameters\n", i); return 1; }
 		if (records[i].kind == LF_POINTER && y->a != 0) { printf("type record %u: a type for an id past the last\n", i); return 1; }
-		Buf *used[] = {&t.s[RDI_TYPE_NODES], &t.s[RDI_INDEX_RUNS], &t.leaf_at, &t.made, &t.strings.keys, &t.strings.at, &t.strings.slots};
+		Buf *used[] = {&t.s[RDI_TYPE_NODES], &t.s[RDI_INDEX_RUNS], &ty.leaf_at, &t.made, &t.strings.keys, &t.strings.at, &t.strings.slots};
 		for (unsigned k = 0; k < sizeof used / sizeof *used; k += 1) free(used[k]->p);
 		free(a);
 	}
@@ -141,10 +142,11 @@ int main(void)
 		memcpy(a + first + 4, lists[i].d, lists[i].n);
 		memcpy(a + second, record[lists[i].values], all - second);
 		a[second + (lists[i].values ? 12 : 8)] = lists[i].list;
-		Out t = {.pointer_size = 8, .leaves = {a, all}};
-		add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), add(&t.s[RDI_UDTS], sizeof(RdiUdt)), add(&t.s[RDI_MEMBERS], sizeof(RdiMember)), add(&t.s[RDI_ENUM_MEMBERS], sizeof(RdiEnumMember));
-		*(uint32_t *)add(&t.leaf_at, 4) = 0, *(uint32_t *)add(&t.leaf_at, 4) = first, *(uint32_t *)add(&t.leaf_at, 4) = second;
-		add(&t.made, 4 * (FIRST_RECORD + 3));
+		Types ty = {.leaves = {a, all}};
+		Out t = {.pointer_size = 8, .reader = &ty};
+		rm_add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), rm_add(&t.s[RDI_UDTS], sizeof(RdiUdt)), rm_add(&t.s[RDI_MEMBERS], sizeof(RdiMember)), rm_add(&t.s[RDI_ENUM_MEMBERS], sizeof(RdiEnumMember));
+		*(uint32_t *)rm_add(&ty.leaf_at, 4) = 0, *(uint32_t *)rm_add(&ty.leaf_at, 4) = first, *(uint32_t *)rm_add(&ty.leaf_at, 4) = second;
+		rm_add(&t.made, 4 * (FIRST_RECORD + 3));
 		for (uint32_t id = FIRST_RECORD; id < FIRST_RECORD + 3; id += 1) record_type(&t, id);
 		for (uint32_t id = FIRST_RECORD; id < FIRST_RECORD + 3; id += 1) members(&t, id);
 		const RdiUdt *u = (const RdiUdt *)t.s[RDI_UDTS].p + 1;
@@ -154,7 +156,7 @@ int main(void)
 							&& ((const RdiType *)t.s[RDI_TYPE_NODES].p)[u->self_type].c == 1 && t.s[lists[i].values ? RDI_MEMBERS : RDI_ENUM_MEMBERS].n == 16;
 		if (ok && lists[i].count) ok = lists[i].values ? e->val == lists[i].off : m->kind == lists[i].kind && m->off == lists[i].off && m->type != 0;
 		if (!ok) { printf("field list %u: wrong members\n", i); return 1; }
-		Buf *used[] = {&t.s[RDI_TYPE_NODES], &t.s[RDI_UDTS], &t.s[RDI_MEMBERS], &t.s[RDI_ENUM_MEMBERS], &t.leaf_at, &t.made, &t.strings.keys, &t.strings.at, &t.strings.slots};
+		Buf *used[] = {&t.s[RDI_TYPE_NODES], &t.s[RDI_UDTS], &t.s[RDI_MEMBERS], &t.s[RDI_ENUM_MEMBERS], &ty.leaf_at, &t.made, &t.strings.keys, &t.strings.at, &t.strings.slots};
 		for (unsigned k = 0; k < sizeof used / sizeof *used; k += 1) free(used[k]->p);
 		free(a);
 	}
@@ -200,10 +202,10 @@ int main(void)
 		uint8_t *a = memcpy(malloc(symbols[i].n), symbols[i].d, symbols[i].n), *sec = memcpy(malloc(sizeof header), header, sizeof header);
 		Pdb pdb = {.sec = sec, .sections = 1};
 		Out t = {.pointer_size = 8};
-		for (unsigned k = 0; k < 3; k += 1) add(&t.s[tables[k]], sizeof(RdiSymbol));
-		add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), add(&t.s[RDI_LOCATION_CONSTANTS], 8), add(&t.made, 4 * (FIRST_RECORD + 1));
-		intern(&t.strings, "", 0);
-		if (symbols[i].of) ((uint32_t *)t.made.p)[FIRST_RECORD] = type_node(&t, (RdiType){.kind = 0x2003, .byte_size = 4, .a = intern(&t.strings, symbols[i].of, (uint32_t)strlen(symbols[i].of))});
+		for (unsigned k = 0; k < 3; k += 1) rm_add(&t.s[tables[k]], sizeof(RdiSymbol));
+		rm_add(&t.s[RDI_TYPE_NODES], sizeof(RdiType)), rm_add(&t.s[RDI_LOCATION_CONSTANTS], 8), rm_add(&t.made, 4 * (FIRST_RECORD + 1));
+		rm_intern(&t.strings, "", 0);
+		if (symbols[i].of) ((uint32_t *)t.made.p)[FIRST_RECORD] = rm_type(&t, (RdiType){.kind = 0x2003, .byte_size = 4, .a = rm_intern(&t.strings, symbols[i].of, (uint32_t)strlen(symbols[i].of))});
 		data_symbol(&t, &pdb, symbols[i].kind, (PdbSpan){a, symbols[i].n}, symbols[i].global);
 		bool ok = COUNT(t.s[RDI_TYPE_NODES], RdiType) == symbols[i].nodes && t.globals.n == (symbols[i].table == RDI_GLOBALS ? 32u : 0u) && t.s[RDI_LOCATION_CONSTANTS].n == (symbols[i].table == RDI_CONSTANTS ? 16u : 8u);
 		for (unsigned k = 0; k < 3; k += 1) ok = ok && COUNT(t.s[tables[k]], RdiSymbol) == 1u + (symbols[i].table == tables[k]);
@@ -300,21 +302,21 @@ int main(void)
 		Out t = {.pointer_size = 8};
 		static const int made[] = {RDI_TYPE_NODES, RDI_PROCEDURES, RDI_SCOPES, RDI_LOCALS, RDI_LOCATION_SETS};
 		static const uint8_t made_size[] = {sizeof(RdiType), sizeof(RdiSymbol), sizeof(RdiScope), sizeof(RdiSymbol), sizeof(RdiLocationCase)};
-		for (unsigned k = 0; k < 5; k += 1) add(&t.s[made[k]], made_size[k]);
-		add(&t.made, 4 * (FIRST_RECORD + 1));
-		intern(&t.strings, "", 0);
-		((uint32_t *)t.made.p)[FIRST_RECORD] = type_node(&t, (RdiType){.kind = 0x2000, .byte_size = locals[i].big});
-		uint32_t returned = type_node(&t, (RdiType){.kind = 0x2000, .byte_size = 24});
-		uint32_t type = locals[i].params == 255 ? 0 : type_node(&t, (RdiType){.kind = 0x1005, .byte_size = 8, .a = returned, .b = locals[i].params});
-		*(RdiSymbol *)add(&t.s[RDI_PROCEDURES], sizeof(RdiSymbol)) = (RdiSymbol){.type = type};
-		*(RdiScope *)add(&t.s[RDI_SCOPES], sizeof(RdiScope)) = (RdiScope){.proc = 1};
+		for (unsigned k = 0; k < 5; k += 1) rm_add(&t.s[made[k]], made_size[k]);
+		rm_add(&t.made, 4 * (FIRST_RECORD + 1));
+		rm_intern(&t.strings, "", 0);
+		((uint32_t *)t.made.p)[FIRST_RECORD] = rm_type(&t, (RdiType){.kind = 0x2000, .byte_size = locals[i].big});
+		uint32_t returned = rm_type(&t, (RdiType){.kind = 0x2000, .byte_size = 24});
+		uint32_t type = locals[i].params == 255 ? 0 : rm_type(&t, (RdiType){.kind = 0x1005, .byte_size = 8, .a = returned, .b = locals[i].params});
+		*(RdiSymbol *)rm_add(&t.s[RDI_PROCEDURES], sizeof(RdiSymbol)) = (RdiSymbol){.type = type};
+		*(RdiScope *)rm_add(&t.s[RDI_SCOPES], sizeof(RdiScope)) = (RdiScope){.proc = 1};
 		Frame f = {.frame_size = locals[i].frame_size, .frame_flags = locals[i].frame_flags, .framed = locals[i].framed, .optimised = locals[i].optimised};
 		for (unsigned k = 0; k < 3 && locals[i].r[k].kind; k += 1) {
 			uint8_t *a = memcpy(malloc(locals[i].r[k].n + 1), locals[i].r[k].d, locals[i].r[k].n);
 			local_symbol(&t, &pdb, &f, !locals[i].outside, locals[i].r[k].kind, (PdbSpan){a, locals[i].r[k].n});
 			free(a);
 		}
-		locals_by_scope(&t);
+		rm_locals(&t);
 		const RdiScope *in = (const RdiScope *)t.s[RDI_SCOPES].p + 1;
 		const RdiSymbol *y = (const RdiSymbol *)t.s[RDI_LOCALS].p + in->local_first + in->local_count - (in->local_count != 0);
 		const RdiLocationCase *c = (const RdiLocationCase *)t.s[RDI_LOCATION_SETS].p + (y->location & 0xffffffff);
@@ -344,9 +346,9 @@ int main(void)
 		for (int count = (seed = seed * 1103515245 + 12345) >> 16 & 7; n < count; n += 1) {
 			uint64_t first = (seed = seed * 1103515245 + 12345) >> 16 & 31, size = 1 + ((seed = seed * 1103515245 + 12345) >> 16 & 15);
 			r[n][0] = first, r[n][1] = ~(first + size), r[n][2] = (uint64_t)n + 1, r[n][3] = 0;
-			rec(&ranges, r[n][0], r[n][1], r[n][2], 0);
+			rm_rec(&ranges, r[n][0], r[n][1], r[n][2], 0);
 		}
-		vmap_build(&out, &ranges);
+		rm_vmap(&out, &ranges);
 		const RdiVMap *v = (const RdiVMap *)out.p;
 		uint64_t entries = out.n / sizeof *v;
 		for (uint64_t i = 1; i < entries; i += 1)
@@ -355,7 +357,7 @@ int main(void)
 			uint64_t want = 0, got = 0;
 			const uint64_t *best = 0;
 			for (int i = 0; i < n; i += 1)
-				if (r[i][0] <= voff && voff < ~r[i][1] && (!best || rec_cmp(r[i], best) > 0)) best = r[i], want = r[i][2];
+				if (r[i][0] <= voff && voff < ~r[i][1] && (!best || rm_cmp(r[i], best) > 0)) best = r[i], want = r[i][2];
 			for (uint64_t i = 0; i + 1 < entries; i += 1) if (v[i].voff <= voff) got = v[i].idx;   /* the last entry only ends the map */
 			if (entries && voff >= v[entries - 1].voff) got = 0;
 			if (got != want) { printf("round %d offset %llu: want %llu, got %llu\n", round, (unsigned long long)voff, (unsigned long long)want, (unsigned long long)got); return 1; }

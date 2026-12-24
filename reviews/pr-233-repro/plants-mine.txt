@@ -1,0 +1,13 @@
+rv1: the savepoint is never released (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ROLLBACK TO homeros; RELEASE homeros"~"ROLLBACK TO homeros"
+rv2: a selection's statement explained whole, not cut to the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z~.a = u[i][0], .z = u[i][1]
+rv3: SPC L's message before any run is SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->spec.name[0]) lookup("", core_buf_find(e, s->nr)->full, &s->spec, NULL);   /* the dialect: what F5 brings */¶~
+rv4: a plain F5's own EXPLAIN read as a plan (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(s->spec.pg && n == 11
+rv5: every Postgres plan is Query 1 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(int)s->i + 1, s->text.s~1, s->text.s
+rv6: the actual plan without BUFFERS (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) "~"EXPLAIN (ANALYZE, FORMAT JSON) "
+rv7 (does not compile: see rv7b): the outer side of a nested loop multiplied too~test TESTS=sql_plan~~src/sql/plan.c~ && rel >= 0 && is((Sv){ j + t[rel].a, t[rel].z - t[rel].a }, "Inner")~
+rv8: a nested loop's grandchildren run once~test TESTS=sql_plan~~src/sql/plan.c~nn > cur + 1 ? nd[cur + 1].est : lp[cur];~nn > cur + 1 ? nd[cur + 1].est : 1;
+rv9: an operator's depth always 1~test TESTS=sql_plan~~src/sql/plan.c~.depth = cur >= 0 ? nd[cur].depth + 1 : 1, .op = jstr~.depth = 1, .op = jstr
+rv10: the index name dropped~test TESTS=sql_plan~~src/sql/plan.c~.ix = jstr(j, t, i, "Index Name"), ~
+rv11: an estimated plan marked actual~test TESTS=sql_plan~~src/sql/plan.c~int act = json_get(j, t, i, "Actual Rows") >= 0, rel~int act = 1, rel
+rv12: the statement's type its whole text~test TESTS=sql_plan~~src/sql/plan.c~while (type.n < sn && sql[type.n] > ' ') type.n++;~type.n = sn;
+rv13: the failed transaction check also skips the ROLLBACK (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))~((on && s->i >= s->q.n) || (s->spec.pg && s->db.g.txn == 'E'))

@@ -5,6 +5,7 @@
 #include <string.h>
 #include "core_int.h"
 #include "fold.h"
+#include "sql.h"
 
 enum { WM = 1, STATUS = 1 };   /* winminheight, winminwidth */
 /* Neovim has a function for each direction (frame_setheight(),
@@ -596,7 +597,7 @@ static int quit_check(Editor *e, int force)
 				core_msg(e, "E162: No write since last change for buffer \"%s\"", b->path ? b->path : "[No Name]");
 				return -1;
 			}
-	return 0;
+	return sql_txn(e) ? -1 : 0;
 }
 
 /* win_close(): w goes; the window that gets its space becomes current if w
@@ -699,6 +700,19 @@ int core_win_goto(Editor *e, int how, long count)
 	if (!w) return -1;
 	win_enter(e, w);
 	return 0;
+}
+
+/* core.h; mouse_find_win_inner() */
+Win *core_mouse_win(Editor *e, int *row, int *col)
+{
+	*row -= e->layout->top;
+	if (*row < 0) return NULL;
+	Frame *f = e->layout;
+	while (f->layout != FR_LEAF) {
+		int a = f->layout == FR_ROW ? COLS : ROWS, *v = a == COLS ? col : row;
+		for (f = f->child; f->next && *v >= f->size[a]; f = f->next) *v -= f->size[a];
+	}
+	return f->win;
 }
 
 /* win_exchange() */

@@ -1,0 +1,13 @@
+NOT CAUGHT    mine: no change (must pass)
+NOT CAUGHT    mine: no change (must pass)
+NOT CAUGHT    mine: the Browser's port not used for the connect
+NOT CAUGHT    mine: the Browser asked on another port
+NOT CAUGHT    mine: a failed browse leaves fd 0 to close
+NOT CAUGHT    mine: any first byte taken as SVR_RESP
+NOT CAUGHT    mine: the length's high byte dropped
+NOT CAUGHT    mine: a port above 65535 taken
+NOT CAUGHT    mine: a port with letters after it taken
+NOT CAUGHT    mine: a key that only starts with tcp
+caught        mine: CLNT_UCAST_EX sent: tests/test_sql.c:234: CHECK(browse(ok, sizeof ok - 1, err) == 49731) failed
+caught        mine: the instance cut at the port's colon forgotten: tests/test_sql_editor.c:650: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login")) failed
+NOT CAUGHT    mine: the reply not ended before it is read

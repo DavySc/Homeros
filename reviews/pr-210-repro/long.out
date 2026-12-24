@@ -1,0 +1,9 @@
+==1726==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f85798000a8 at pc 0x7f857ca91073 bp 0x7ffeb4c5f560 sp 0x7ffeb4c5ed08
+READ of size 41 at 0x7f85798000a8 thread T0
+    #1 0x55abbc367323 in net_browse /home/claude/pr210/src/sql/net.c:213
+==1755==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f11bfc000a8 at pc 0x7f11c2e91073 bp 0x7fff4151c330 sp 0x7fff4151bad8
+READ of size 42 at 0x7f11bfc000a8 thread T0
+    #1 0x563b1421c323 in net_browse /home/claude/pr210/src/sql/net.c:213
+==1759==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fe46a8000a8 at pc 0x7fe46da91073 bp 0x7ffed6f78b00 sp 0x7ffed6f782a8
+READ of size 65 at 0x7fe46a8000a8 thread T0
+    #1 0x55f678f26323 in net_browse /home/claude/pr210/src/sql/net.c:213

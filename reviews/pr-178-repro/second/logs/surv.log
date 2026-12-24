@@ -1,0 +1,27 @@
+rr: bpara: no shortcut on a blank line before                NOT CAUGHT by -o
+rr: bpara: no margin line                                    NOT CAUGHT by -o
+rr: bpara: start reached is not checked for a separator      NOT CAUGHT by -o
+rr: bpara: separators before point not skipped               caught by test_org
+rr: lines: a last partial line not counted                   NOT CAUGHT by -o
+rr: global: forward half dropped                             NOT CAUGHT by -o
+rr: global: min of the halves                                caught by test_org
+rr: global: forward lines from the line's start              NOT CAUGHT by -o
+rr: global: backward lines to the line's start               NOT CAUGHT by -o
+rr: cookies: colours fold start:                             NOT CAUGHT by parse -f -o -s
+rr: cookies: parser folds no start:                          NOT CAUGHT by parse -f -o -s
+rr: cookies: colours take [x]                                caught by -f: 129 of 2000 differ (no answer from Org on 125)
+rr: cookies: parser takes no [x]                             caught by parse: 132 of 2000 differ (no answer from Org on 0)
+rr: cookies: checkbox glued to text                          caught by -f: 1 of 2000 differ (no answer from Org on 125)
+rr: cookies: counter's blanks not skipped                    caught by parse: 12 of 2000 differ (no answer from Org on 0)
+rr: tagend: :: glued to text after                           caught by parse: 5 of 2000 differ (no answer from Org on 0)
+rr: tagend: first :: not the last                            caught by parse: 1 of 2000 differ (no answer from Org on 0)
+rr: item: an ordered item's tag is a tag                     caught by test_org
+rr: title: text glued to the keyword is a title              NOT CAUGHT by -o
+rr: title: blanks before the tags kept                       caught by -o: 9 of 2000 differ (no answer from Org on 0)
+rr: title: tags end not given                                NOT CAUGHT by -o
+rr: none: blanks before pos only                             caught by test_org
+rr: none: any last element                                   NOT CAUGHT by -o
+rr: none: paragraph begin not asked                          caught by -o: 54 of 2000 differ (no answer from Org on 0)
+rr: itag: checkbox part of the tag                           NOT CAUGHT by -o
+rr: global: loop runs to pos only below N                    caught by -o: 37 of 2000 differ (no answer from Org on 2)
+END

@@ -1,3 +1,4 @@
+/* requirements (design/FEATURES.md): F4.8 */
 /* Package 17's file-buffer side, on ref/core.c's one buffer: gutter signs
    and SPC h against gitsigns' rule computed here from git diff -U0 (an
    oracle that shares no code with git_sign: it reads git's zero-context

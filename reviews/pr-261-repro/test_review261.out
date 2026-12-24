@@ -1,0 +1,66 @@
+--- layouts zig fmt keeps (zig fmt 0.17.1 leaves each as it is: zigfmt.sh) ---
+DIFF 1 a comment after the {
+     got  msg:zig: the cursor is in no test
+     want $T/p|[test][$T/p/a.zig][--test-filter][c]
+DIFF 2 an empty test, cursor on it
+     got  msg:zig: the cursor is in no test
+     want $T/p|[test][$T/p/a.zig][--test-filter][e]
+same 3 test after an empty test: the empty one is not taken
+     got  $T/p|[test][$T/p/a.zig][--test-filter][f]
+     want $T/p|[test][$T/p/a.zig][--test-filter][f]
+DIFF 4 \t in a name is a tab to zig
+     got  $T/p|[test][$T/p/a.zig][--test-filter][atb]
+     want $T/p|[test][$T/p/a.zig][--test-filter][a	b]
+DIFF 5 \x41 in a name is A to zig
+     got  $T/p|[test][$T/p/a.zig][--test-filter][x41b]
+     want $T/p|[test][$T/p/a.zig][--test-filter][Ab]
+same 6 a name with ' $ ` space and UTF-8 reaches zig whole
+     got  $T/p|[test][$T/p/a.zig][--test-filter][it's $HOME `id` é 日]
+     want $T/p|[test][$T/p/a.zig][--test-filter][it's $HOME `id` é 日]
+same 7 a line of a multiline string that reads as a }
+     got  $T/p|[test][$T/p/a.zig][--test-filter][m]
+     want $T/p|[test][$T/p/a.zig][--test-filter][m]
+same 8 a comment that reads as a test
+     got  $T/p|[test][$T/p/a.zig][--test-filter][m]
+     want $T/p|[test][$T/p/a.zig][--test-filter][m]
+same 9 a test in a struct in a struct, after a closed sibling
+     got  $T/p|[test][$T/p/a.zig][--test-filter][y]
+     want $T/p|[test][$T/p/a.zig][--test-filter][y]
+same 10 a function after it in B is in no test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 11 a struct declared in a test, the cursor after it
+     got  $T/p|[test][$T/p/a.zig][--test-filter][o]
+     want $T/p|[test][$T/p/a.zig][--test-filter][o]
+same 12 the last line, no newline at the end
+     got  $T/p|[test][$T/p/a.zig][--test-filter][l]
+     want $T/p|[test][$T/p/a.zig][--test-filter][l]
+same 13 an empty file
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+same 14 CRLF line ends
+     got  $T/p|[test][$T/p/a.zig][--test-filter][r]
+     want $T/p|[test][$T/p/a.zig][--test-filter][r]
+same 15 CRLF, after the test
+     got  msg:zig: the cursor is in no test
+     want msg:zig: the cursor is in no test
+DIFF 16 a name of 520 bytes (a line past the 511 read)
+     got  msg:zig: the cursor is in no test
+     want $T/p|[test][$T/p/a.zig][--test-filter][nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn]
+DIFF 17 a name of 300 bytes (past nm's 255)
+     got  $T/p|[test][$T/p/a.zig][--test-filter][nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn]
+     want $T/p|[test][$T/p/a.zig][--test-filter][nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn]
+--- before the first :w (zig fmt has not run yet) ---
+same 18 no blank before the {
+     got  $T/p|[test][$T/p/a.zig][--test-filter][u]
+     want $T/p|[test][$T/p/a.zig][--test-filter][u]
+DIFF 19 tabs for the indent, a test in a struct
+     got  msg:zig: the cursor is in no test
+     want $T/p|[test][$T/p/a.zig][--test-filter][t]
+--- a path with a blank, a quote and a $ ---
+same 20 the file's path quoted for the shell
+     got  $T/p|[test][$T/p/it's x/a $b.zig][--test-filter][q]
+     want $T/p|[test][$T/p/it's x/a $b.zig][--test-filter][q]
+--- work done for nothing ---
+DIFF 21 in a project (no file-alone binary is ever made) /tmp/review261BBRGaW/homeros/zig was made
+test_review261: 8 DIFF

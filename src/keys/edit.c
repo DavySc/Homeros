@@ -147,23 +147,20 @@ static int inindent(void)
 	return i >= (long)W->col;
 }
 
-/* stop_arrow(): before a change; after a cursor key a new insert starts */
-static void stop_arrow(void)
+/* stop_arrow(): before a change; after a cursor key a new insert starts;
+   -1 while u_save_cursor() refuses (E21), and the change is not made */
+static int stop_arrow(void)
 {
 	if (arrow_used) {
 		Insstart = cur();
 		if (Insstart.col > Insstart_orig.col && !ins_need_undo) update_Insstart_orig = 0;
-		u_save_cursor();
-		arrow_used = 0;
-		ins_need_undo = 0;
+		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;
 		ai_col = 0;
 		redo_reset();
 		redo_add_str("1i");      /* pretend an insert started */
 		new_insert_skip = 2;
-	} else if (ins_need_undo) {
-		u_save_cursor();
-		ins_need_undo = 0;
-	}
+	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;
+	return arrow_used || ins_need_undo ? -1 : 0;
 }
 
 static void stop_insert(Pos end, int esc, int nomove);
@@ -176,6 +173,23 @@ static void start_arrow(Pos end)
 		stop_insert(end, 0, 0);
 		arrow_used = 1;
 	}
+}
+
+/* ins_mouse(): a click that moved the cursor ends the insert as a cursor
+   key does, in the window the insert was in.  Neovim passes no end there
+   when the window changed; tpos is the same here, as that window's cursor
+   stays on its line, so no autoindent goes, and the marks it sets are set
+   again before they can be read (measured: 33 cases with `[ `] '] after,
+   also through CTRL-O) */
+static void ins_mouse(int c)
+{
+	Win *old = W, *w;
+	Pos tpos = cur();
+	if (!do_mouse(NULL, c)) return;
+	w = W;
+	E->win = old, E->buf = old->buf;
+	start_arrow(tpos);
+	E->win = w, E->buf = w->buf;
 }
 
 static void stop_insert(Pos end, int esc, int nomove)
@@ -333,16 +347,15 @@ static int open_line(int dir)
 	return 1;
 }
 
-/* o and O (n_opencmd()) */
+/* o and O (n_opencmd()): nothing when u_save() refuses (E21), as there */
 int open_cmd(int dir)
 {
-	u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD));   /* n_opencmd()'s u_save() */
-	return open_line(dir);
+	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);
 }
 
 static void ins_eol(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	if (replacing()) replace_push_nul();
 	/* on the NUL if coladd is past the last character (after CTRL-O) */
 	if (virtual_active() && cur().coladd > 0) coladvance(getviscol());
@@ -353,7 +366,7 @@ static void ins_eol(void)
 
 static int ins_tab(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return 0;
 	did_ai_flag = 0;
 	redo_append('\t');
 	/* smarttab in the indent uses 'shiftwidth', elsewhere 'softtabstop':
@@ -369,8 +382,7 @@ static int ins_tab(void)
 
 static int ins_bs(int c, int mode)
 {
-	if (is_empty_buf() || (W->line == 0 && W->col == 0)) return 0;
-	stop_arrow();
+	if (is_empty_buf() || (W->line == 0 && W->col == 0) || stop_arrow()) return 0;
 	int in_indent = inindent(), did = 0, fix = 0;
 	/* 'virtualedit': BS eats a virtual space, CTRL-W all of them, CTRL-U
 	   all of them and goes on */
@@ -483,7 +495,7 @@ static int ins_bs(int c, int mode)
    ('backspace' eol) joining without a space */
 static void ins_del(void)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	if (gchar_cursor() == 0) {
 		size_t col = W->col;
 		/* on the last line the join fails; stop_arrow() has made the undo
@@ -497,7 +509,7 @@ static void ins_del(void)
 /* CTRL-T and CTRL-D: change_indent() by one 'shiftwidth', rounded */
 static void ins_shift(int c)
 {
-	stop_arrow();
+	if (stop_arrow()) return;
 	redo_append(c);
 	long l = (long)W->line;
 	if (c == 4 && (lastc == '0' || lastc == '^') && W->col > 0) {
@@ -583,9 +595,16 @@ static int restart_save, restore_restart;
    "a<C-O>rx" go back to it once their insert ends */
 void invoke_edit(int cmdchar, long count, int repl)
 {
-	restart_save = repl || !stuff_empty() ? restart_edit : 0;
+	int r = repl || !stuff_empty() ? restart_edit : 0;
 	restart_edit = 0;
 	edit_start(cmdchar, count);
+	edit_restart(r);
+}
+
+/* the Insert mode just started ends back in Insert mode r (0: Normal) */
+void edit_restart(int r)
+{
+	restart_save = r;
 	restore_restart = 1;
 }
 
@@ -633,16 +652,21 @@ void edit_start(int cmdchar, long count)
 	batch_len = 0;
 	wait_for = 0;
 	lastc = 0;
-	insert_check();
+	insert_check(1);
 }
 
-/* insert_check(): before each key */
-void insert_check(void)
+/* insert_check(): before each key; more: keys follow at once (keys_feed()
+   updates the window after the last) */
+void insert_check(int more)
 {
 	if (arrow_used) count_s = 0;
 	if (update_Insstart_orig) Insstart_orig = Insstart;
 	if (!arrow_used) set_curswant = 1;
-	if (count_s <= 1) update_curswant();
+	if (count_s > 1) return;
+	/* update_topline() and validate_cursor() after each key, one CTRL-R
+	   stuffed too, so a long line scrolls the window sideways on the way */
+	if (more) core_update(E);
+	update_curswant();
 }
 
 extern void change_done(void);
@@ -702,14 +726,13 @@ static void insert_special(int c)
 		if (c > KEY_RIGHT && c != KEY_DEL) return;
 		const char *p = c == KEY_DEL ? "<Del>" : name[c - KEY_UP];
 		long n = (long)strlen(p) - 1;
-		stop_arrow();
+		if (stop_arrow()) return;
 		ins_bytes(p, n);
 		for (long i = 0; i < n; i++) redo_append(p[i]);
 		insertchar('>', 0, 0);
 		return;
 	}
-	stop_arrow();
-	insertchar(c, 0, 1);
+	if (!stop_arrow()) insertchar(c, 0, 1);
 }
 
 /* get_literal(), one key at a time: CTRL-V then a character, or a decimal
@@ -743,7 +766,7 @@ static int literal_key(int nc, int pending)
 	/* a code typed past U+10FFFF: Neovim writes bytes that are not UTF-8
 	   (README); a special key (lit.i 0) inserts its name */
 	if (cc != 0 && cc != '\n' && (lit.i == 0 || cc <= 0x10FFFF)) insert_special(cc);
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
 	return 1;
 }
@@ -779,14 +802,15 @@ void insert_key(int k, int pending)
 		check_owed = 1;
 		return;
 	}
-	if (check_owed) { check_owed = 0; insert_check(); }
+	if (check_owed) { check_owed = 0; insert_check(1); }
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;
-		ins_esc(0);
+		/* edit() returns to normal_cmd(), which may start it again */
+		if (ins_esc(0)) restart_insert();
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';
@@ -800,6 +824,7 @@ void insert_key(int k, int pending)
 		inserted_space = 0;
 		break;
 	case 18: case 7: wait_for = c; return;
+	case 19: if (!key_stuffed) lsp_go("textDocument/signatureHelp", NULL); return;   /* 0.11's default i_CTRL-S */
 	case 22: case 17:         /* CTRL-V and CTRL-Q: the next key literally */
 		redo_append(22);
 		memset(&lit, 0, sizeof lit);
@@ -839,15 +864,15 @@ void insert_key(int k, int pending)
 		   outside CTRL-X mode; the other control keys are commands here or
 		   not built (completion, digraphs) */
 		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
-		if (c >= KEY_UP) break;          /* the mouse and the wheel do nothing here */
+		if (c >= KEY_MOUSE) { ins_mouse(c); break; }
+		if (c >= KEY_UP) break;
 		if (c == ' ') inserted_space = 1;
-		stop_arrow();
-		insertchar(c, pending, 0);
+		if (!stop_arrow()) insertchar(c, pending, 0);
 	}
 post:
 	if (arrow_used) inserted_space = 0;
 	lastc = c;
-	if (E->mode == MODE_INSERT) insert_check();
+	if (E->mode == MODE_INSERT) insert_check(pending);
 }
 
 /* ---- the last insert: CTRL-A, ". and "." with a register ---- */

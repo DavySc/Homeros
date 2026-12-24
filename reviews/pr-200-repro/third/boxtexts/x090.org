@@ -1,0 +1,5 @@
+1) two words [-] [@5]
++ [X]    [x]
+   more [X] text
+a. [50%] tag ::
+  - [-]

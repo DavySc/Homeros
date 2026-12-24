@@ -1,0 +1,7 @@
+head: rc 0 4019600 calls 
+big: bullet limit one byte up                 rc 0 differs on 274 of 4019600 calls; first: b22x.org 0 T | b22x.org 0 M | b22x.org 0 x 
+big: bullet limit one byte down               rc 0 differs on 390 of 4019600 calls; first: lb.org 0 T | lb.org 0 M | lb.org 0 x 
+new_bul: no cut                               rc 1 differs on 17622 of 4019600 calls; first: z3.org 18 ] scope:   f8   Global redzone:          f9   Global init order:       f6   Poisoned by user:        f7   Container overflow:      fc   Array cookie:            ac   Intra object redzone:    bb   ASan i
+modify_item: box dropped only at the line's end rc 0 differs on 0 of 4019600 calls; first:  
+insert_item: kept-text test from the item's end rc 0 differs on 0 of 4019600 calls; first:  
+fix_bul: counter cut at 22                    rc 1 differs on 4797 of 4019600 calls; first: c40.org 45 * /home/claude/logs/sig/org.c:4082:51: runtime error: index 24 out of bounds for type 'char [24]' 
