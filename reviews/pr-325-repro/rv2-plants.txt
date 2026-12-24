@@ -1,0 +1,21 @@
+rv1: reread leaves a read alone whose query is already out~test TESTS=sql_editor~~src/sql/sql.c~		if (!c || c->st == 1) continue;~		if (!c || c->st == 1 || c->st == 3) continue;
+rv2: reread of a read that is out, no session in, waits for a login~test TESTS=sql_editor~~src/sql/sql.c~		int now = c->st == 3 || (s->fd >= 0~		int now = (s->fd >= 0
+rv5: :Connect keeps the names (the read begins again all the same)~test TESTS=sql_editor~~src/sql/sql.c~	if (k) uncat(k, 0), k->cols.n = 0;~	if (k) uncat(k, 0);
+rv6: the picker's databases only from a catalog at rest~test TESTS=sql_editor~~src/sql/sql.c~	while (k && (!k->cols.n || strncmp(k->name, n, sn)~	while (k && (k->st != 2 || strncmp(k->name, n, sn)
+rv7: the batches finished ignore the times left of GO n~test TESTS=sql_editor~~src/sql/sql.c~		long done = -1 - s->left, all = 0;~		long done = -1, all = 0;
+rv8: the batches finished leave out the one that is out~test TESTS=sql_editor~~src/sql/sql.c~done += i <= s->i ? s->q.b[i].count : 0;~done += i < s->i ? s->q.b[i].count : 0;
+rv9: Db2 for i speaks of batches~test TESTS=sql_editor~~src/sql/sql.c~		if (s->spec.ora || s->spec.db2) snprintf(t~		if (s->spec.ora) snprintf(t
+rvA: CREATE does not count~test TESTS=sql_editor~~src/sql/sql.c~{ "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };~{ "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };
+rvB: ALTER does not count~test TESTS=sql_editor~~src/sql/sql.c~{ "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };~{ "CREATE", "DROP", "RENAME", "SP_RENAME", NULL };
+rvC: DROP does not count~test TESTS=sql_editor~~src/sql/sql.c~{ "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };~{ "CREATE", "ALTER", "RENAME", "SP_RENAME", NULL };
+rvD: RENAME does not count~test TESTS=sql_editor~~src/sql/sql.c~{ "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };~{ "CREATE", "ALTER", "DROP", "SP_RENAME", NULL };
+rvE: sp_rename does not count~test TESTS=sql_editor~~src/sql/sql.c~{ "CREATE", "ALTER", "DROP", "RENAME", "SP_RENAME", NULL };~{ "CREATE", "ALTER", "DROP", "RENAME", NULL };
+rvF: the statements ended not counted~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) s->ended++, r = endset(s);~else if (m == 0xFB) r = endset(s);
+rvG: the names read again keep the old table index~test TESTS=sql_editor~~src/sql/sql.c~		c->cols.n = c->tabs.n = 0;   /* the names before~		c->cols.n = 0;   /* the names before
+rvH: K's refusal counts its line into the template~test TESTS=sql_editor~~src/sql/sql.c~s->base + (s->k || *s->defn ? 0 : i)~s->base + (*s->defn ? 0 : i)
+rvI: K's own run marks the names changed~test TESTS=sql_editor~~src/sql/sql.c~	if (!s->k && !*s->defn) s->names |= renames(&s->text);~	s->names |= renames(&s->text);
+rvJ: a reread with its session in a transaction of another buffer's~test TESTS=sql_editor~~src/sql/sql.c~if (s->names && (s->fd < 0 || !db_txn(&s->db)))~if (s->names && !db_txn(&s->db))
+rv3b: reread only on sessions of the very name, not the server's other databases~test TESTS=sql_editor~~src/sql/sql.c~ || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);~ || s->spec.name[n] != name[n] ? NULL : cat(s->spec.name, 0);
+n2: the first error of an answer runs on into what follows~test TESTS=sql_editor~~src/sql/sql.c~	if (z) *z = 0;¶	return e ? e + 1 : NULL;~	return e ? e + 1 : NULL;
+n3: a read answered with an error counts as read~test TESTS=sql_editor~~src/sql/sql.c~"%s", v), uncat(c, -1); return; }~"%s", v), uncat(c, 2); return; }
+n4: the names halved by running out of memory stay~test TESTS=sql_editor~~src/sql/sql.c~		if (r) c->cols.n = 0;   /* out of memory: half of them */¶~
