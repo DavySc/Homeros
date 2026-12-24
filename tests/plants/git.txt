@@ -119,3 +119,4 @@ forge: a text is sent to another item than it was written for~test TESTS=forge~~
 forge: q leaves the second window open~test TESTS=forge~~src/git/page.c~	if (a->type < T_PAGE || git_headless) return 0;¶	shut(e, a);~	if (a->type < T_PAGE || git_headless) return 0;
 forge: a site's answer writes a line of curl's config~test TESTS=forge~~src/git/forge.c~*s == '\n' ? "n" : s~s
 forge: a site's answer writes a line of curl's config (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~*s == '\n' ? "n" : s~s
+forge: Azure DevOps' login without the rights for work items and builds~test TESTS=forge~~src/git/page.c~git -c credential.azreposUseLegacyClientId=true credential fill~git credential fill
