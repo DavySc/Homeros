@@ -56,6 +56,7 @@ int main(int argc, char **argv)
 		for (int i = 0; i < 3; i += 1) if (known && !step && rnd(3) == 0) traps[trap_count++] = fn[i];
 		if (trap_count && rnd(8) == 0) traps[trap_count] = traps[0], trap_count += 1;
 		target_resume(t, traps, trap_count, step);
+		if (!round && argc > 4 && target_halt(t)) FAIL("a halt before the system's breakpoint for the debugger");
 		bool stopped = false;
 		for (DWORD start = GetTickCount(), halt_after = rnd(4); !stopped;) {
 			stopped = target_wait(t, rush ? 0 : rnd(3), &e);
@@ -75,7 +76,7 @@ int main(int argc, char **argv)
 				if (GetTickCount() - start > 20000) FAIL("no stop in 20 s (step of thread %u)", step);
 				continue;
 			}
-			target_halt(t);
+			if (!target_halt(t)) continue;   /* attached, before the system's breakpoint: that one stops it */
 			halts += 1, e.kind = TARGET_RUNNING;
 			break;
 		}

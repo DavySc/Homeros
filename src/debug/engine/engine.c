@@ -130,7 +130,7 @@ static TargetEvent run_on(Engine *e, uint32_t count, uint32_t step_thread)
 		target_resume(e->target, e->traps, count, step_thread);
 		while (!target_wait(e->target, WAIT_MS, &ev)) {
 			note(e, &ev);
-			if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};
+			if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};
 		}
 		bool stop = ev.kind != TARGET_EXCEPTION || ev.unhandled;
 		for (uint32_t i = 0; i < sizeof at_once / sizeof *at_once; i += 1) stop = stop || ev.code == at_once[i];
