@@ -304,7 +304,7 @@ static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
 /* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
    runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
    lists that folder's own; LuaLS finds a module at any depth).  Asked of
-   nvim while LuaLS starts: median 12 ms (10 to 28, 7 runs), but over a
+   nvim once, while the first LuaLS starts: median 12 ms (10 to 28, 7 runs), but over a
    second from a cold disk (measured in PR 329's review and after), so
    LuaLS's initialize waits for the answer and the editor does not.  None
    without nvim, or from one that says other things, which would leave
@@ -325,9 +325,8 @@ static void on_dirs(void *ctx, int stream, const char *b, size_t n)
 static int ask_nvim(void)
 {
 	char *argv[] = { "nvim", "--headless", "--clean", "+lua io.write(vim.json.encode({ vim.env.VIMRUNTIME, vim.fn.stdpath('data') .. '/site/pack/core/opt' }))", "+q", NULL };
-	if (asking) return 1;
-	nvim_dirs.n = 0;
-	return asking = proc_spawn(argv, NULL, on_dirs, NULL) >= 0;
+	if (!asking && !nvim_dirs.n) asking = proc_spawn(argv, NULL, on_dirs, NULL) >= 0;
+	return asking;
 }
 
 static void start(Srv *s)
