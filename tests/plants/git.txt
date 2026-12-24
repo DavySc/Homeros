@@ -133,3 +133,4 @@ page: a running build is read again only where the cursor is (Every.tla cursor)~
 page: a page in no window is read again (Every.tla hidden)~test TESTS=forge~~src/git/page.c~!a->page->every || !git_aux_shown(a)) continue;~!a->page->every) continue;
 page: a page is read while a change is out (Every.tla, Forge.tla beside)~test TESTS=forge~~src/git/page.c~	if (a->page->send.pid >= 0) { a->page->again = 1; return; }~
 page: the login goes to the host of GitHub's logs~flows FLOWS=tests/flow_build.txt~~src/git/page.c~str_addz(&in, "location\n")~str_addz(&in, "location-trusted\n")
+git: owners.txt: percent-encoding of its own outside src/str~dupes~~src/git/os.c~		int bad = str_addurl(&p, src);~		int bad = 0;¶		for (const char *s = src; *s; s++) bad |= str_addf(&p, "%%%02X", (unsigned char)*s);

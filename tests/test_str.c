@@ -65,9 +65,17 @@ int main(void)
 	   and the text stays as it was */
 	CHECK(!str_addz(&s, "keep") && str_addf(&s, "abcdef%ls", L"\xD800") == -1 && s.n == 4 && !strcmp(s.s, "keep"));
 	str_free(&s);
+	/* a URL's reserved characters but / and :, what is none of its own, and
+	   each byte of a longer character encoded; the unreserved ones kept */
+	CHECK(!str_addurl(&s, "") && s.s && !*s.s && !s.n);
+	CHECK(!str_addurl(&s, "azAZ09-._~/:") && !strcmp(s.s, "azAZ09-._~/:"));
+	s.n = 0;
+	CHECK(!str_addurl(&s, "?#[]@!$&'()*+,;= %\"\\\n\x7f\xc3\xa9")
+	      && !strcmp(s.s, "%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D%20%25%22%5C%0A%7F%C3%A9"));
+	str_free(&s);
 	/* FNV-1a's published values: a journal's sums written by an older
 	   build must still read */
 	CHECK(str_hash(STR_HASH0, "", 0) == 0x811c9dc5u && str_hash(STR_HASH0, "a", 1) == 0xe40c292cu && str_hash(STR_HASH0, "foobar", 6) == 0xbf9cf968u);
-	puts("test_str: str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_add keeps NULs");
+	puts("test_str: str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_addurl over a URL's characters; str_add keeps NULs");
 	return 0;
 }
