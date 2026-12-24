@@ -12,6 +12,8 @@ tests/test_core_screens.txt holds the cases recorded before tab pages (they
 catch their plants), then 100 of seed 2 appended (tab pages a fifth of the
 tokens), then cases 71 and 279 of 345 with seed 1 when tab pages were 1.06
 (:tabnew after :bd, a cursor inside a wide character: their plants).
+With F1.13 (fillchars=eob:\\ ) each recorded "~" at a window's left edge
+became a blank, as Neovim draws it with that setting.
 
 A token is one command.  The C side (test_core_screens.c) turns each into
 the core call keys will make for it; here each becomes Neovim's keys."""
@@ -19,7 +21,7 @@ import concurrent.futures, json, os, random, subprocess, sys, tempfile
 
 SETUP = ('set noswapfile nomore shortmess+=I expandtab shiftwidth=4 softtabstop=4 autoindent '
          'smarttab nostartofline backspace=indent,eol,start number relativenumber '
-         'scrolloff=6 splitright splitbelow nowrap')
+         'scrolloff=6 splitright splitbelow nowrap fillchars=eob:\\ ')   # F1.13
 # 'showtabline' 1: the terminal's tabline (Editor.tabline); an OS window
 # per tab page draws the same rows below none
 

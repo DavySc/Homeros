@@ -1013,7 +1013,8 @@ static void memo_keep(struct Memo *m, const Grid *g, const Win *w)
 }
 
 /* win_update(): the lines from the top, "@@@" where the last one does not
-   fit (display=lastline), "~" below the end of the buffer */
+   fit (display=lastline), blanks below the end of the buffer
+   (fillchars eob:' ', F1.13) */
 static void draw_win(Editor *e, Grid *g, Win *w)
 {
 	size_t n = buf_lines(w->buf), l = w->top;
@@ -1081,7 +1082,7 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 		else if (m) m->kn[1] = at;
 		r += rows;
 	}
-	for (; r < w->h; r++) wputs(g, w, r, 0, "~", FACE_END_OF_BUFFER);
+	for (; r < w->h; r++) wputs(g, w, r, 0, " ", FACE_END_OF_BUFFER);
 	if (m) memo_keep(m, g, w);
 }
 

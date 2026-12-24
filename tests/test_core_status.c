@@ -218,7 +218,8 @@ int main(void)
 
 	/* the window's cells: the cursor line's number in CursorLineNr, the
 	   others in LineNr; CursorLine under the cursor line's text to the
-	   window's edge, but not in Visual mode; '~' in EndOfBuffer; '@@@' in
+	   window's edge, but not in Visual mode; a blank in EndOfBuffer (F1.13, no
+	   '~'); '@@@' in
 	   NonText; the separator in WinSeparator */
 	CHECK(!core_edit_file(&e, "f0", 0) && !grid_resize(&g, 10, 40));
 	e.win->line = 1;
@@ -230,7 +231,7 @@ int main(void)
 			CHECK(g.c[r * g.cols + c].face == (r == 1 ? FACE_CURSOR_LINE_NR : FACE_LINE_NR) && !g.c[r * g.cols + c].bg);
 		for (int c = nw; c < g.cols; c++) CHECK(g.c[r * g.cols + c].bg == (r == 1 ? FACE_CURSOR_LINE : 0));
 	}
-	CHECK(g.c[3 * g.cols].ch[0] == '~' && g.c[3 * g.cols].face == FACE_END_OF_BUFFER);
+	CHECK(g.c[3 * g.cols].ch[0] == ' ' && g.c[3 * g.cols].face == FACE_END_OF_BUFFER);
 	e.ks.visual = 'V';
 	e.ks.vline = 1;
 	core_draw(&e, NULL, &g);
