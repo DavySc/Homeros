@@ -211,7 +211,7 @@ lean: | build
 # kernels with result contracts: every goal must prove.  mcdc exempts
 # PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_chunk,text_line_start,text_line_of
 frama: | build
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
@@ -237,12 +237,11 @@ win: wincc
 
 # every file of the Windows editor compiles for Windows under our warnings,
 # so a POSIX call in a shared module fails here, not first in a trial build.
-# Not the terminal (no Windows half yet) or the Wayland window (POSIX only):
-# the trial build stubs them.  It compiles only, so the distribution's
+# Not the Wayland window (POSIX only).  It compiles only, so the distribution's
 # FreeType and HarfBuzz headers in $(CPPFLAGS) serve (the Windows build links
 # src/font/windows.nix's), OpenSSL's are openssl.nix's (src/sql), and it
 # needs the sources, not $(OBJS)
-WIN_SRCS = $(foreach m,$(filter-out tty wl,$(MODULES)),$(call pick,$(m))) $(wildcard src/win/*.c) src/main.c
+WIN_SRCS = $(foreach m,$(filter-out wl,$(MODULES)),$(call pick,$(m))) $(wildcard src/win/*.c) src/main.c
 wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 	@for f in $(WIN_SRCS); do zig cc -target x86_64-windows-gnu $(WARN) -Ibuild/openssl-win/include $(CPPFLAGS) -c -o build/win/cc.o $$f || exit 1; done
 	zig rc /fo build/win/homeros.res assets/homeros.rc
@@ -281,8 +280,8 @@ trace:
 # gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
 # addresses: 400 unrelated functions linked in moved json.c's gaps, review
 # of PR 194, measured); tests run with SEED=1
-LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
-MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core uni uni_nvim lsp
 MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)

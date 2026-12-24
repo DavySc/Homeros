@@ -1,0 +1,18 @@
+DIFF 2G<j                   nvim 	one|two|three|	four|	five|	six 2,2  ours 	one|    two|    three|	four|	five|	six 2,6
+DIFF 2G<<                   nvim 	one|two|	three|	four|	five|	six 2,2  ours 	one|    two|	three|	four|	five|	six 2,6
+DIFF 2G<k                   nvim one|two|	three|	four|	five|	six 1,2  ours     one|    two|	three|	four|	five|	six 1,6
+DIFF 2G>j                   nvim 	one|		two|		three|	four|	five|	six 2,0  ours 	one|            two|            three|	four|	five|	six 2,7
+DIFF 2G>k                   nvim 		one|		two|	three|	four|	five|	six 1,0  ours             one|            two|	three|	four|	five|	six 1,7
+DIFF 2G3<WD>j               nvim 	one|	two|	three|	four|	five|	six 5,0  ours 	one|	two|	three|	four|	five|	six 3,0
+DIFF 2G3<WD><               nvim 	one|	two|	three|	four|	five|	six 4,0  ours 	one|	two|	three|	four|	five|	six 2,0
+DIFF 2G3<WD>dd              nvim 	one|	two|	three|	five|	six 4,0  ours 	one|	three|	four|	five|	six 2,0
+DIFF 2G3<WD>yyP             nvim 	one|	two|	three|	four|	four|	five|	six 4,1  ours 	one|	two|	two|	three|	four|	five|	six 2,1
+DIFF 2G3<WD>"ap             nvim 	one|	two|	three|	four|	five|	six 4,0  ours 	one|	two|	three|	four|	five|	six 2,0
+DIFF 2G3<WD>k               nvim 	one|	two|	three|	four|	five|	six 3,0  ours 	one|	two|	three|	four|	five|	six 1,0
+DIFF 2G"a<WD>j              nvim 	one|	two|	three|	four|	five|	six 5,0  ours 	one|	two|	three|	four|	five|	six 3,0
+DIFF 2G"a<WD><              nvim 	one|	two|	three|	four|	five|	six 4,0  ours 	one|	two|	three|	four|	five|	six 2,0
+DIFF 2G"a<WD>dd             nvim 	one|	two|	three|	five|	six 4,0  ours 	one|	three|	four|	five|	six 2,0
+DIFF 2G"a<WD>yyP            nvim 	one|	two|	three|	four|	four|	five|	six 4,1  ours 	one|	two|	two|	three|	four|	five|	six 2,1
+DIFF 2G"a<WD>"ap            nvim 	one|	two|	three|	four|	five|	six 4,0  ours 	one|	two|	three|	four|	five|	six 2,0
+DIFF 2G"a<WD>k              nvim 	one|	two|	three|	four|	five|	six 3,0  ours 	one|	two|	three|	four|	five|	six 1,0
+216 cases, 17 differ

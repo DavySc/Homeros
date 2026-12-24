@@ -8,6 +8,8 @@
 (* it, and a signal sent before the next query arrives is taken before     *)
 (* that query is read (the kernel runs a pending handler before recv      *)
 (* returns).  The client sends Q queries one after another.                *)
+(* src/sql/db2.c cancels Db2 for i by the same rule, its cancel's reply in *)
+(* place of the close (that the server acts before it: hypothesis).        *)
 (*                                                                         *)
 (* Properties, stated before the mechanism:                               *)
 (*  OwnCancel  only a query the client cancelled ends with 57014;          *)

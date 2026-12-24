@@ -1,3 +1,7 @@
 // The Windows build links this (zig cc takes .rc files): the first icon is
 // the one Explorer and the taskbar show, and backend.c's window class loads it
 1 ICON "homeros.ico"
+// homeros.exe is a console program (-t, the terminal mode); this manifest's
+// consoleAllocationPolicy keeps a console from opening when Explorer starts
+// it (Windows 11 24H2 on; main.c closes one on older Windows)
+1 24 "homeros.manifest"

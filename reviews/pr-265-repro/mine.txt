@@ -1,0 +1,7 @@
+mine: \i and \r swapped~test TESTS=snip_abbrev~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'r') lsp_goals_toggle(e);
+mine: \\ looks at the line's start, not the cursor~test TESTS=snip_abbrev~~src/snip/snip.c~	size_t at = cursor(e), best = 0;~	size_t at = core_line_start(e, e->win->line), best = 0;
+mine: \\ misses a symbol that ends the text read~test TESTS=snip_abbrev~~src/snip/snip.c~if (l <= n && l > best && !memcmp~if (l < n && l > best && !memcmp
+mine: \\ lists the abbreviations of a longer symbol too~test TESTS=snip_abbrev~~src/snip/snip.c~strlen(ab[i][0]) == len && strlen(ab[i][1]) == best && ~strlen(ab[i][0]) == len && 
+mine: \\ lists abbreviations of every length but 3~test TESTS=snip_abbrev~~src/snip/snip.c~strlen(ab[i][0]) == len && strlen~strlen(ab[i][0]) == len && len != 3 && strlen
+mine: \i in a Lean file is no map (flow)~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~{ "\\i", "Toggle the infoview" }~{ "\\I", "Toggle the infoview" }
+mine: \\ in a Lean file does nothing (flow)~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else snip_lookup(e);~			else (void)0;

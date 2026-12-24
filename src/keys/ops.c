@@ -723,11 +723,39 @@ int swapchar(int op_type, Pos *pos)
 	return 1;
 }
 
+/* The ASCII characters from byte col of line l on, at most max: each is a
+   cluster of one byte, the last one too (a mark may follow it). */
+static long ascii_run(long l, long col, long max)
+{
+	const char *s = ml_get(l);
+	long n = ml_len(l), k = 0;
+	while (k < max && col + k < n && (unsigned char)s[col + k] < 0x80) k++;
+	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);
+}
+
 static int swapchars(int op_type, Pos *pos, long length)
 {
 	int did = 0;
 	for (long todo = length; todo > 0; todo--) {
-		long n = ml_len(pos->lnum);
+		/* a run of ASCII, whose case keeps its bytes, in one edit: one a
+		   character took 12 s and 600 MB on 11 MB of text */
+		long n = ascii_run(pos->lnum, pos->col, todo), a = n, z = 0;
+		if (n > 1) {
+			char *b = malloc((size_t)n);
+			if (!b) return did;
+			memcpy(b, ml_get(pos->lnum) + pos->col, (size_t)n);
+			for (long i = 0; i < n; i++) {
+				int up = map_case(b[i], 1), c = up != b[i] ? up : map_case(b[i], 0);
+				if (c == b[i] || op_type == (c == up ? OP_LOWER : OP_UPPER)) continue;
+				b[i] = (char)c, z = i + 1;
+				if (a == n) a = i;
+			}
+			if (z) replace_bytes(pos->lnum, pos->col + a, z - a, b + a, z - a), did = 1;
+			free(b);
+			pos->col += n, todo -= n - 1;
+			continue;
+		}
+		n = ml_len(pos->lnum);
 		if (pos->col < n) todo -= clen(ml_get(pos->lnum), n, pos->col) - 1;
 		did |= swapchar(op_type, pos);
 		if (inc(pos) == -1) break;
@@ -820,12 +848,18 @@ int op_replace(Oparg *oap, int c)
 			Pos p = cur();
 			long len = ml_len(p.lnum);
 			if (p.col < len) {
-				long ol = clen(ml_get(p.lnum), len, p.col);
-				if (p.lnum == oap->end.lnum) oap->end.col += cn - ol;
-				if (c == '\r' || c == '\n') {
-					/* a line break replaces the character (only via CTRL-V) */
-					replace_bytes(p.lnum, p.col, ol, cb, cn);
-				} else replace_bytes(p.lnum, p.col, ol, cb, cn);
+				/* ASCII over ASCII: the run in one edit, as swapchars() */
+				long run = c < 0x80 && c != '\r' && c != '\n' ? ascii_run(p.lnum, p.col, p.lnum == oap->end.lnum ? oap->end.col - p.col + 1 : len) : 0;
+				char *b = run > 1 ? malloc((size_t)run) : NULL;
+				if (b) {
+					replace_bytes(p.lnum, p.col, run, memset(b, c, (size_t)run), run);
+					free(b);
+					W->col += (size_t)run - 1;
+				} else {
+					long ol = clen(ml_get(p.lnum), len, p.col);
+					if (p.lnum == oap->end.lnum) oap->end.col += cn - ol;
+					replace_bytes(p.lnum, p.col, ol, cb, cn);   /* a line break too (only via CTRL-V) */
+				}
 			}
 			if (inc_cursor() == -1) break;
 		}
@@ -1178,8 +1212,10 @@ void do_put(int regname, int dir, long count, int flags)
 			col++;
 		} else col = vcol_of((long)W->line, (long)W->col);
 		lnum = (long)W->line;
-		long totlen = 0, textcol = 0;
-		for (long i = 0; i < y_size; i++) {
+		long totlen = 0, textcol = 0, yl = 0;
+		for (const char *ys = reg->s, *ye = ys + reg->n, *nl; ys <= ye; ys += yl + 1) {
+			nl = memchr(ys, '\n', (size_t)(ye - ys));
+			yl = (nl ? nl : ye) - ys;
 			if ((long)W->line >= nlines()) append_lines(nlines() - 1, "", 0);
 			long l = (long)W->line;
 			const char *oldp = ml_get(l);
@@ -1199,8 +1235,6 @@ void do_put(int regname, int dir, long count, int flags)
 				delcount = 1;
 				if (oldp[textcol] != '\t') { delcount = 0; endspaces = 0; }
 			}
-			long yl;
-			const char *ys = reg_line(reg, i, &yl);
 			long spaces = y_width + 1;
 			/* win_charsize() at column 0: a Tab is 'tabstop' (8), ^X two */
 			for (long q = 0; q < yl; q += clen(ys, yl, q)) {
@@ -1219,7 +1253,7 @@ void do_put(int regname, int dir, long count, int flags)
 			replace_bytes(l, textcol, delcount, b.s ? b.s : "", b.n);
 			free(b.s);
 			W->line++;
-			if (i == 0) W->col += (size_t)startspaces;
+			if (ys == reg->s) W->col += (size_t)startspaces;
 		}
 		b_op_start = cur();
 		b_op_start.lnum = lnum;
@@ -1285,35 +1319,16 @@ void do_put(int regname, int dir, long count, int flags)
 		} else {
 			long new_lnum = new_cursor.lnum;
 			for (long cnt = 1; cnt <= count; cnt++) {
-				long i = 0;
 				if (y_type == MCHAR) {
 					/* split the line: the first register line ends it, the
 					   last one starts the rest */
 					lnum = new_cursor.lnum;
-					Sbuf b = { 0 };
-					bput(&b, y0, yl0);
-					for (long k = 1; k < y_size; k++) {
-						long yl;
-						const char *ys = reg_line(reg, k, &yl);
-						bput(&b, "\n", 1);
-						bput(&b, ys, yl);
-					}
-					replace_bytes(lnum, col, 0, b.s, b.n);
-					free(b.s);
+					replace_bytes(lnum, col, 0, reg->s, reg->n);
 					W->line = (size_t)lnum;
 					new_lnum += y_size - 1;
 					lnum += y_size - 1;
-					i = y_size;
 				} else {
-					Sbuf b = { 0 };
-					for (; i < y_size; i++) {
-						long yl;
-						const char *ys = reg_line(reg, i, &yl);
-						if (i) bput(&b, "\n", 1);
-						bput(&b, ys, yl);
-					}
-					append_lines(lnum, b.s ? b.s : "", b.n);
-					free(b.s);
+					append_lines(lnum, reg->s, reg->n);
 					lnum += y_size;
 					new_lnum += y_size;
 					if (flags & PUT_FIXINDENT) { /* ]p: later, with the indent package */ }
