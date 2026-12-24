@@ -96,6 +96,17 @@ void put_mark(Rich *o, int mark)
 	putz(o, FACE_NONE, " ");
 }
 
+/* a check's state; GitHub: status CheckStatusState and CheckConclusionState,
+   StatusState */
+int gh_mark(const char *s)
+{
+	static const struct { const char *s; int m; } t[] = { { "SUCCESS", M_OK }, { "NEUTRAL", M_OK }, { "SKIPPED", M_OK },
+		{ "FAILURE", M_BAD }, { "ERROR", M_BAD }, { "TIMED_OUT", M_BAD }, { "CANCELLED", M_BAD }, { "ACTION_REQUIRED", M_BAD },
+		{ "STARTUP_FAILURE", M_BAD } };
+	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(s, t[i].s)) return t[i].m;
+	return *s ? M_RUN : M_NONE;
+}
+
 void page_line(Page *p, View *v)
 {
 	if (sec_linef(v, p->r.t.s ? p->r.t.s : "", p->r.f.s, p->r.t.n)) p->r.bad = 1;
@@ -201,12 +212,7 @@ void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt
 
 /* Azure DevOps sends someone not signed in to a page (302, or that page
    as 203), no error */
-#define DENIED(code) ((code) == 401 || (code) == 302 || (code) == 203)
-int page_denied(const Page *p)
-{
-	for (int i = 0; i < p->ndoc; i++) if (DENIED(p->doc[i].code)) return 1;
-	return 0;
-}
+int page_no_login(int code) { return code == 401 || code == 302 || code == 203; }
 
 static void run_free(Ask *a) { str_free(&a->cfg); str_free(&a->out); str_free(&a->err); }
 
@@ -338,7 +344,7 @@ void page_failed(Page *p, View *v, const char *(*what)(int kind))
 		if (good(d) && e < 0) continue;
 		if (e < 0 && d->nt) e = doc_at(d, 0, "message");
 		char c[96];
-		if (DENIED(d->code))
+		if (page_no_login(d->code))
 			snprintf(c, sizeof c, "%s does not accept Git's login for this (%d)", p->site.az ? "Azure DevOps" : "GitHub", d->code);
 		else if (d->code) snprintf(c, sizeof c, "%s answered %d", p->site.az ? "Azure DevOps" : "GitHub", d->code);
 		else snprintf(c, sizeof c, "%s", d->s.n ? d->s.s : "no answer");

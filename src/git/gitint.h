@@ -42,6 +42,7 @@ typedef struct Aux {
 	int type;                  /* T_LOG, T_DIFF; forge.h's T_PREVIEW, T_PAGE + S_* */
 	int dtype;                 /* a diff's type: T_UNSTAGED, T_STAGED, else committed */
 	int split;                 /* opened in a new window (q closes it) */
+	int from;                  /* a screen: the buffer it was opened from, where q goes */
 	Cmd cmd;                   /* how to fill it again (g r) */
 	Str out;
 	int pid, busy;
@@ -137,7 +138,7 @@ void  cmd_sh(Cmd *c, const char *script, const char *a);
 void  page_read(Editor *e, Aux *a);
 int   page_key(Editor *e, Aux *a, size_t vis, int k);
 void  page_browse(Editor *e, Aux *a, size_t vis);
-void  page_close(Editor *e, Aux *a);
+int   page_close(Editor *e, Aux *a);
 void  page_gone(Aux *a);
 void  git_keys_free(void);
 int   git_visit_target(const View *v, size_t vis, char *rel, size_t nrel, size_t *line);

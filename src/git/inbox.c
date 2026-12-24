@@ -195,18 +195,7 @@ static void gh_ask(Page *p)
 	str_free(&b); str_free(&branch);
 }
 
-/* a check's state; GitHub: status CheckStatusState and CheckConclusionState,
-   StatusState */
-static int gh_state(const char *s)
-{
-	static const struct { const char *s; int m; } t[] = { { "SUCCESS", M_OK }, { "NEUTRAL", M_OK }, { "SKIPPED", M_OK },
-		{ "FAILURE", M_BAD }, { "ERROR", M_BAD }, { "TIMED_OUT", M_BAD }, { "CANCELLED", M_BAD }, { "ACTION_REQUIRED", M_BAD },
-		{ "STARTUP_FAILURE", M_BAD } };
-	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(s, t[i].s)) return t[i].m;
-	return *s ? M_RUN : M_NONE;
-}
-
-static int gh_build(Page *p, const Doc *d, int commit) { return gh_state(page_str(p, d, doc_at(d, commit, "statusCheckRollup.state"))); }
+static int gh_build(Page *p, const Doc *d, int commit) { return gh_mark(page_str(p, d, doc_at(d, commit, "statusCheckRollup.state"))); }
 
 /* the checks that are not done or failed, else how many passed */
 static void gh_checks(Page *p, Rich *o, const Doc *d, int commit)
@@ -215,7 +204,7 @@ static void gh_checks(Page *p, Rich *o, const Doc *d, int commit)
 	for (int c; (c = json_at(d->t, a, k)) >= 0; k++) {
 		int status = doc_at(d, c, "status"), run = status >= 0;
 		int m = run && strcmp(page_str(p, d, status), "COMPLETED") ? M_RUN
-			: gh_state(page_str(p, d, doc_at(d, c, run ? "conclusion" : "state")));
+			: gh_mark(page_str(p, d, doc_at(d, c, run ? "conclusion" : "state")));
 		if (m == M_OK) ok++;
 		else condition(o, m, page_str(p, d, doc_at(d, c, run ? "name" : "context")));
 	}
@@ -235,7 +224,7 @@ static void gh_branch(Page *p, const Doc *d, int ref)
 	int m = c < 0 ? M_NONE : gh_build(p, d, c), k = 0, r;
 	long long run = -1;
 	for (; (r = json_at(d->t, doc_at(d, c, "statusCheckRollup.contexts.nodes"), k)) >= 0; k++) {
-		int bad = gh_state(page_str(p, d, doc_at(d, r, "conclusion"))) == M_BAD;
+		int bad = gh_mark(page_str(p, d, doc_at(d, r, "conclusion"))) == M_BAD;
 		if (run < 0 || bad) run = page_id(p, d, doc_at(d, r, "checkSuite.workflowRun.databaseId"));
 		if (bad) break;
 	}
@@ -656,7 +645,7 @@ static void url(Page *p, const View *v, int i, Str *o)
 	if (str_addz(o, x ? in->r.t.s + x->url : p->site.web)) p->r.bad = 1;
 }
 
-static int key(Editor *e, Page *p, const View *v, int i, int k)
+static int key(Editor *e, Page *p, View *v, int i, int k)
 {
 	const Item *x = k == KEY_ENTER ? of(p, v, i) : NULL;
 	return x && forge_screens[x->scr] && !page_open(e, p->repo, x->scr, x->id);

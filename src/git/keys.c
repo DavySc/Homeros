@@ -1046,7 +1046,7 @@ static void show_open(Editor *e, Repo *r, const char *rev, int stash)
 /* magit-mode-bury-buffer */
 static void bury(Editor *e, const Foc *f)
 {
-	if (f->a) page_close(e, f->a);
+	if (f->a && page_close(e, f->a)) return;
 	if (git_headless) {
 		if (f->a) ha = NULL; else hr = NULL;
 		core_changed = 1;

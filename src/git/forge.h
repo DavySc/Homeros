@@ -47,14 +47,15 @@ typedef struct Screen {
 	/* Asks what round (from 0) needs with page_ask; asking nothing ends the
 	   reading and the page is shown.  The answers so far are in p->doc. */
 	void (*ask)(struct Page *p, int round);
-	/* the page's lines, w columns wide, in v's open root section */
+	/* the page's lines, w columns wide, in v's open root section; called
+	   again for another width and by page_redraw */
 	void (*view)(struct Page *p, View *v, int w);
 	/* the second window's lines for v's section i; NULL: no preview */
 	void (*preview)(struct Page *p, const View *v, int i, View *out, int w);
 	/* the page in the browser of section i, into o */
 	void (*url)(struct Page *p, const View *v, int i, Str *o);
 	/* a key page.c does not take itself (Enter included): 1 taken */
-	int  (*key)(struct Editor *e, struct Page *p, const View *v, int i, int k);
+	int  (*key)(struct Editor *e, struct Page *p, View *v, int i, int k);
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
 	void (*free)(struct Page *p);                                /* data */
 } Screen;
@@ -77,6 +78,7 @@ typedef struct Page {
 	Ask run[NRUN], send;
 	void (*then)(struct Editor *e, struct Page *p, const Doc *d);
 	int again;                 /* read again once the answer to send is in */
+	int renew;                 /* of send: 1 Git is asked for a new login, 2 sent again with it */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
 	int fresh;                 /* the login was asked for this reading */
@@ -88,7 +90,7 @@ void page_ask(Page *p, int kind, long long id, const char *body, const char *fmt
 int  page_quoted(Str *o, const char *s);   /* s inside the quotes of curl's config; 0 ok */
 /* one request as curl's config; method NULL: GET, or POST with a body */
 int  page_request(Str *o, const char *method, const char *type, const char *body, const char *fmt, va_list ap);
-int  page_denied(const Page *p);           /* the site did not take the login for an answer */
+int  page_no_login(int code);              /* a status that says the site did not take the login */
 /* curl's output (each answer, then "\x1e" and its status and "\n") into docs */
 int  page_answers(Page *p, const Ask *a);
 Doc *page_doc(const Page *p, int kind, long long id);   /* the answer if it came with status 2xx as JSON, else NULL */
@@ -115,6 +117,7 @@ void page_free(Page *p);
 /* the marks: a build or a condition passed, running, waiting, failed */
 enum { M_NONE, M_OK, M_RUN, M_WAIT, M_BAD };
 void put_mark(Rich *o, int mark);   /* the mark and a blank */
+int  gh_mark(const char *state);    /* of GitHub's check, conclusion or status; "" none */
 
 /* page.c: the screen s of item id in the current window */
 struct Repo;
@@ -127,5 +130,6 @@ int  page_open(struct Editor *e, struct Repo *r, int s, long long id);
    and none while the page is being read: -1, msg set. */
 int  page_send(struct Editor *e, Page *p, void (*then)(struct Editor *e, Page *p, const Doc *d), const char *method, const char *type,
                const char *body, const char *fmt, ...) __attribute__((format(printf, 7, 8)));
+void page_redraw(struct Editor *e, Page *p);       /* view again, nothing asked: the screen's own data changed */
 void page_again(struct Editor *e, Page *p);        /* g r: read the page again */
 #endif
