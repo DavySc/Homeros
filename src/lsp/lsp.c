@@ -142,25 +142,32 @@ static int ntk;
 typedef struct { Str t, f; } Out;
 
 /* What one part of the window shows: what Lean says at pos in d, asked
-   at d's version ver; want: owed a new answer.  The last answers: ng goals
-   (-1: none at all), drawn in goals, and the expected type in term; body
-   is all of it as drawn.  d NULL: its file was closed. */
+   at d's version ver; want: owed a new answer; again: its session was
+   renewed once for this question.  The last answers: ng goals (-1: none
+   at all), drawn in goals, and the expected type in term; body is all of
+   it as drawn.  d NULL: the cursor's file was closed. */
 typedef struct {
 	LspDoc *d;
 	size_t pos;
 	long ver;
-	int want, shown, ng;
+	int want, again, shown, ng;
 	Out goals, term, body;
 } View;
+
+static void vfree(View *v)
+{
+	Str *s[] = { &v->goals.t, &v->goals.f, &v->term.t, &v->term.f, &v->body.t, &v->body.f };
+	for (int k = 0; k < 6; k++) str_free(s[k]);
+}
 
 /* The window: v[0] follows the cursor of the last current window on a
    Lean document (but while paused, \p), v[1..nv) are the pins (\x), as
    VS Code's infoview shows them.  One question at a time goes to Lean,
-   about v[ask]; again: the session was renewed once for a question.  all
-   is what the window holds, next the text that may replace it. */
+   about v[ask].  all is what the window holds, next the text that may
+   replace it. */
 static struct {
 	Editor *e;
-	int nr, off, busy, again, paused, nv, ask;
+	int nr, off, busy, paused, nv, ask;
 	View *v;
 	Out all, next;
 } G;
@@ -497,7 +504,13 @@ void lsp_close(LspDoc *d)
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
 	forget(d);
-	for (int k = 0; k < G.nv; k++) if (G.v[k].d == d) G.v[k].d = NULL;   /* VS Code drops its pins too */
+	for (int k = G.nv; k-- > 1; )         /* VS Code drops its pins too */
+		if (G.v[k].d == d) {
+			vfree(&G.v[k]);
+			memmove(G.v + k, G.v + k + 1, (size_t)(--G.nv - k) * sizeof *G.v);
+			G.ask = G.ask == k ? -1 : G.ask - (G.ask > k);
+		}
+	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;   /* nothing left to pause */
 	free(d->sess.s); free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
 	if (s->docs) return;
 	/* the last file of the project: the server goes (it is freed once it
@@ -1792,8 +1805,6 @@ static void gfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = a; i < z; i++) f[i - a] = i < G.all.f.n ? (unsigned char)G.all.f.s[i] : FACE_NONE;
 }
 
-static void ofree(Out *o) { str_free(&o->t); str_free(&o->f); }
-
 static void cat(Out *o, const Out *p) { str_add(&o->t, p->t.s, p->t.n); str_add(&o->f, p->f.s, p->f.n); }
 
 /* Whether set s has a range over the line of v's position (lean.nvim's
@@ -1940,7 +1951,7 @@ static View *late(const void *ctx, const char *m, int term)
 	View *v = asking(ctx);
 	int e = m ? json_get(m, tk, 0, "error") : 0;   /* no answer at all: none */
 	G.busy = 0;
-	if (v && (!m || is(m, json_get(m, tk, e, "code"), "-32900"))) { v->d->sess.n = 0; v->want |= !G.again; G.again = 1; }
+	if (v && (!m || is(m, json_get(m, tk, e, "code"), "-32900"))) { v->d->sess.n = 0; v->want |= !v->again; v->again = 1; }
 	if (v && e >= 0) none(v, term);
 	if (!v || v->want || e >= 0) { gask(); return NULL; }
 	return v;
@@ -2047,7 +2058,7 @@ void lsp_goals(Editor *e)
 	View *c = G.v;
 	if (!G.paused && (d != c->d || pos != c->pos)) { c->shown &= d == c->d; c->d = d; c->pos = pos; c->ver = -1; }
 	for (View *v = G.v + G.paused; v < G.v + G.nv; v++)
-		if (v->d && v->ver != v->d->ver) { v->ver = v->d->ver; v->want = 1; G.again = 0; }
+		if (v->d && v->ver != v->d->ver) { v->ver = v->d->ver; v->want = 1; v->again = 0; }
 	if (fresh) { G.all.t.n = 0; commit(); }   /* the new buffer holds nothing yet */
 	gask();
 }
@@ -2073,7 +2084,7 @@ void lsp_pin(Editor *e, int c)
 	if (!G.nv) return;
 	if (c == 'p') G.paused = !G.paused;
 	else if (c == 'c') {
-		for (View *v = G.v + 1; v < G.v + G.nv; v++) ofree(&v->goals), ofree(&v->term), ofree(&v->body);
+		for (View *v = G.v + 1; v < G.v + G.nv; v++) vfree(v);
 		G.nv = 1;
 		G.ask = G.ask ? -1 : 0;         /* an answer on its way for a pin is no one's */
 	} else if (c == 'x' && G.v->d && (p = realloc(G.v, (size_t)(G.nv + 1) * sizeof *p))) {

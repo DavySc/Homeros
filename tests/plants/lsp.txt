@@ -42,7 +42,7 @@ lsp: a new server shows the old one's work~test TESTS=lsp~~src/lsp/lsp.c~	s->wor
 lsp: the status line names the server by its whole path~test TESTS=lsp~~src/lsp/lsp.c~	return b ? b + 1 : a;~	return b ? a : a;
 lsp: a formatted message cut at 512 bytes (a long path's URI lost)~test TESTS=lsp~~src/str/str.c~	if (n < 0 || ((size_t)n >= room && grow(s, (size_t)n))) {~	if (n < 0 || n >= 512 || ((size_t)n >= room && grow(s, (size_t)n))) {
 lsp: goals: a second question before the first is answered~test TESTS=lsp~~src/lsp/lsp.c~	if (G.busy || !gbuf()) return;~	if (!gbuf()) return;
-lsp: goals: an outdated RPC session asked again~test TESTS=lsp~~src/lsp/lsp.c~"-32900"))) { v->d->sess.n = 0; v->want |= !G.again;~"-32900"))) { v->want |= !G.again;
+lsp: goals: an outdated RPC session asked again~test TESTS=lsp~~src/lsp/lsp.c~"-32900"))) { v->d->sess.n = 0; v->want |= !v->again;~"-32900"))) { v->want |= !v->again;
 lsp: goals: an answer for where the cursor was is shown~test TESTS=lsp~~src/lsp/lsp.c~	if (!v || v->want || e >= 0) { gask(); return NULL; }~	if (!v || e >= 0) { gask(); return NULL; }
 lsp: goals: Lean's diff marks drawn plain~test TESTS=lsp~~src/lsp/lsp.c~		for (int k = 0; k < 6; k++) if (is(m, s, tag[k])) f = face[k];~		for (int k = 0; k < 6; k++) if (is(m, s, tag[k])) f = face[0] * 0 + f;
 lsp: goals: a hypothesis Lean marks inserted drawn plain~test TESTS=lsp~~src/lsp/lsp.c~	return json_true(m, tk, json_get(m, tk, g, "isInserted")) ? FACE_DIFF_PLUS~	return json_true(m, tk, json_get(m, tk, g, "isInserted")) ? f
@@ -69,7 +69,7 @@ lsp: the URI not percent-encoded~test TESTS=lsp~~src/lsp/lsp.c~		else str_addf(&
 lsp: the project root never searched for~test TESTS=lsp~~src/file/root.c~!file_id(p, &id) && id.exists) {~!file_id(p, &id) && id.exists && 0) {
 lsp: goals: a new server asked in the old one's RPC session~test TESTS=lsp~~src/lsp/lsp.c~	d->sess.n = 0;                      /* a new server~	(void)0;                            /* a new server
 lsp: goals: an error answer read as goals~test TESTS=lsp~~src/lsp/lsp.c~	if (!v || v->want || e >= 0) { gask(); return NULL; }~	if (!v || v->want) { gask(); return NULL; }
-lsp: goals: an outdated session renewed without end~test TESTS=lsp~~src/lsp/lsp.c~v->want |= !G.again;~v->want = 1;
+lsp: goals: an outdated session renewed without end~test TESTS=lsp~~src/lsp/lsp.c~v->want |= !v->again;~v->want = 1;
 lsp: goals: a refused connect asked again at once~test TESTS=lsp~~src/lsp/lsp.c~ v->want = 1; }¶	else if (v && m) none(v, 0);~ }¶	else if (v && m) none(v, 0);¶	if (v) v->want = 1;
 lsp: goals: the last line has no newline, so it is not drawn~test TESTS=lsp~~src/lsp/lsp.c~	put(o, "\n", 1, FACE_NONE);              /* core's~	(void)0;              /* core's
 lsp: goals: a cursor in the goals window left past their new end~test TESTS=lsp~~src/lsp/lsp.c~	core_buf_fill(G.e, b, G.all.t.s, G.all.t.n, SIZE_MAX);~	text_delete(b->text, 0, text_len(b->text));¶	text_insert(b->text, 0, G.all.t.s, G.all.t.n);
@@ -78,7 +78,7 @@ lsp: a severity above 4 read past the words~test TESTS=lsp~~src/lsp/lsp.c~		if (
 lsp: goals: fullRange does not follow edits~test TESTS=lsp~~src/lsp/lsp.c~fz = shift_end(g->fz, pos, ndel, nins);~fz = g->fz;
 lsp: goals: another file shows the last one's answers until Lean answers~test TESTS=lsp~~src/lsp/lsp.c~ c->shown &= d == c->d;~
 lsp: a range wholly deleted since is kept~test TESTS=lsp~~src/lsp/lsp.c~		if (!point && !before(a, z)) continue;~		if (0) continue;
-lsp: goals: a closed document stays the goals window's~test TESTS=lsp~~src/lsp/lsp.c~	for (int k = 0; k < G.nv; k++) if (G.v[k].d == d) G.v[k].d = NULL;~	(void)0;
+lsp: goals: a closed document stays the goals window's~test TESTS=lsp~~src/lsp/lsp.c~	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;~	if (G.nv && G.v->d == d) G.paused = 0;
 lsp: goals: asked while Lean elaborates the cursor's line~test TESTS=lsp~~src/lsp/lsp.c~if (over(v, &v->d->prog) || v->d->prog.ver < 0)~if (v->d->prog.ver < 0)
 lsp: goals: a removed hypothesis drawn plain~test TESTS=lsp~~src/lsp/lsp.c~? FACE_DIFF_MINUS : f;~? f : f;
 lsp: goals: willInsert drawn as deleted~test TESTS=lsp~~src/lsp/lsp.c~FACE_DIFF_DELTA, FACE_DIFF_MINUS, FACE_DIFF_PLUS, FACE_DIFF_PLUS,~FACE_DIFF_DELTA, FACE_DIFF_MINUS, FACE_DIFF_PLUS, FACE_DIFF_MINUS,
@@ -92,7 +92,7 @@ lsp: goals: a refused question leaves goals for another line shown~test TESTS=ls
 lsp: goals: a refused connect leaves goals for another line shown~test TESTS=lsp~~src/lsp/lsp.c~	else if (v && m) none(v, 0);~	(void)0;
 lsp: goals: a change of colours only not drawn~test TESTS=lsp~~src/lsp/lsp.c~ && !memcmp(o->f.s, G.all.f.s, o->f.n)) return;~) return;
 lsp: goals: another file's late session taken~test TESTS=lsp~~src/lsp/lsp.c~	View *v = asking(ctx);¶	int x~	View *v = asking(G.ask >= 0 && G.ask < G.nv ? G.v[G.ask].d : ctx);¶	int x
-lsp: goals: an outdated session renewed only once per file~test TESTS=lsp~~src/lsp/lsp.c~ v->want = 1; G.again = 0; }~ v->want = 1; }
+lsp: goals: an outdated session renewed only once per file~test TESTS=lsp~~src/lsp/lsp.c~ v->want = 1; v->again = 0; }~ v->want = 1; }
 lsp: goals: goals that are not a list read as one~test TESTS=lsp~~src/lsp/lsp.c~gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;~gs >= 0 ? tk[gs].n : -1;
 lsp: goals: a retry's window emptied while it waits~test TESTS=lsp~~src/lsp/lsp.c~	if (v->want) return;¶	v->term.t.n~	if (0) return;¶	v->term.t.n
 lsp: goals: a refused first question leaves Processing file...~test TESTS=lsp~~src/lsp/lsp.c~ v->ng = -1;¶	v->shown = 1;~ v->ng = -1;¶
@@ -222,3 +222,11 @@ lsp: goals: \c leaves the pins~test TESTS=lsp~~src/lsp/lsp.c~		G.nv = 1;¶~		(vo
 lsp: goals: a new pin leaves the cursor's part paused~test TESTS=lsp~~src/lsp/lsp.c~		G.paused = 0;¶~
 lsp: goals: the answer on its way when \x pins goes to the new part~test TESTS=lsp~~src/lsp/lsp.c~		if (G.ask == 0) G.ask = G.nv - 1;~
 lsp: goals: a key lsp_pin does not know pins~test TESTS=lsp~~src/lsp/lsp.c~	} else if (c == 'x' && G.v->d~	} else if (G.v->d
+lsp: goals: a pin keeps its closed file~test TESTS=lsp~~src/lsp/lsp.c~		if (G.v[k].d == d) {¶			vfree~		if (0) {¶			vfree
+lsp: goals: a closed file's paused part stays paused~test TESTS=lsp~~src/lsp/lsp.c~G.v->d = NULL, G.paused = 0;~G.v->d = NULL;
+lsp: goals: one renewal of an outdated session for all the parts~test TESTS=lsp~~src/lsp/lsp.c~v->want |= !v->again; v->again = 1;~v->want |= !G.v->again; G.v->again = 1;
+lsp: goals: a restart leaves the pins as they were~test TESTS=lsp~~src/lsp/lsp.c~	for (int k = 0; k < G.nv; k++) G.v[k].shown &=~	for (int k = 0; k < G.nv && k < 1; k++) G.v[k].shown &=
+lsp: goals: what a pin's server says changed not drawn~test TESTS=lsp~~src/lsp/lsp.c~	for (int k = 0; k < G.nv; k++)¶		if (G.v[k].d == d) { commit(); gask(); return; }~	for (int k = 0; k < G.nv && k < 1; k++)¶		if (G.v[k].d == d) { commit(); gask(); return; }
+lsp: goals: \c leaves an answer on its way to the pin made next~test TESTS=lsp~~src/lsp/lsp.c~		G.ask = G.ask ? -1 : 0;~
+lsp: goals: a pin in a file closed for the cap asked~test TESTS=lsp_park~~src/lsp/lsp.c~|| v->d->parked) continue;~) continue;
+lsp: goals: the pin asked only at the next command~test TESTS=lsp~~src/lsp/lsp.c~	gask();                                  /* the next part owed one */¶~

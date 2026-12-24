@@ -1536,6 +1536,35 @@ static void goals(const char *log)
 	e.win->line = 12;
 	lsp_pin(&e, 'x');                         /* the new part follows the cursor again */
 	gparts(&e, &w, got, (Part[]){ { 11, 4, " (pinned)" }, { 12, 4, "" } }, 2);
+	/* the pin asked next as soon as the cursor's part is answered, not at
+	   the next command: Lean quiet (no message to draw again on), no
+	   lsp_goals while it answers */
+	e.win->col = 0;
+	gparts(&e, &w, got, (Part[]){ { 11, 4, " (pinned)" }, { 12, 0, "" } }, 2);
+	CHECK(!lsp_send(u, "$/test/hush", "{}", 2, NULL, NULL));
+	core_line(&e, 11, &n11);
+	CHECK(!core_edit(&e, core_line_start(&e, 11) + n11, 0, "Q", 1));
+	lsp_flush(e.buf->lsp);
+	lsp_goals(&e);
+	for (long long t0 = ms(); ms() - t0 < 1000; ) loop_once(10);
+	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+	CHECK(memmem(got, ng, "\xF0\x9D\x93\x9D!Q", 6));
+	CHECK(!lsp_send(u, "$/test/talk", "{}", 2, NULL, NULL));
+	/* \\c with the pin's answer on its way, then \\x where the cursor's
+	   part was answered: the answer is no one's, not the new pin's */
+	size_t n12;
+	core_line(&e, 11, &n11);
+	CHECK(!core_edit(&e, core_line_start(&e, 11) + n11, 0, "R", 1));
+	core_line(&e, 12, &n12);
+	CHECK(!core_edit(&e, core_line_start(&e, 12) + n12, 0, "R", 1));
+	lsp_flush(e.buf->lsp);
+	lsp_goals(&e);
+	for (long long t0 = ms(); ms() - t0 < 3000 && !memmem(got, ng, "done itR", 8); loop_once(10))
+		ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+	CHECK(memmem(got, ng, "done itR", 8));
+	lsp_pin(&e, 'c');
+	lsp_pin(&e, 'x');
+	gparts(&e, &w, got, (Part[]){ { 12, 0, " (pinned)" }, { 12, 0, "" } }, 2);
 	lsp_pin(&e, 'c');
 	int paused = 0;
 	static const char *const ins[] = { "a", "\xCE\xBB", "!", "\n", "done ", "\xF0\x9D\x93\x9D", "?", "" };
@@ -1622,6 +1651,42 @@ static void goals(const char *log)
 	gcheck(&e, &w, got);
 	CHECK(!core_buf_goto(&e, nr2));
 	gcheck(&e, &w, got);
+	/* a pin in x.txt, the cursor in y.txt: x.txt restarted, its pin
+	   waits for the new server; then both sessions outdated (Lean drops
+	   one 30 s after its last use) and both parts owed an answer: each
+	   renewed once, the pin keeps its goals */
+	const char *uy = lsp_uri(e.buf->lsp);
+	CHECK(!core_buf_goto(&e, nr1));
+	gcheck(&e, &w, got);
+	lsp_pin(&e, 'x');
+	CHECK(!core_buf_goto(&e, nr2));
+	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
+	lsp_restart(core_buf_find(&e, nr1)->lsp);
+	ng = 0;
+	for (long long t0 = ms(); ms() - t0 < 2000 && !memmem(got, ng, " (pinned)\nProcessing file...\n", 29); loop_once(10))
+		ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+	CHECK(memmem(got, ng, " (pinned)\nProcessing file...\n", 29));
+	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
+	static char pin[1 << 15];
+	ng = text_read(gwin_buf(&e, &nwin)->text, 0, pin, sizeof pin);
+	char *cut = memmem(pin, ng, "\n\n\xE2\x96\xBC y.txt", 11);
+	CHECK(cut && !memmem(pin, (size_t)(cut - pin), "Processing", 10));
+	size_t npin = (size_t)(cut - pin);
+	CHECK(!lsp_send(lsp_uri(core_buf_find(&e, nr1)->lsp), "$/test/refuse", "{\"how\":0}", 9, NULL, NULL));
+	CHECK(!lsp_send(uy, "$/test/refuse", "{\"how\":0}", 9, NULL, NULL));
+	CHECK(!core_buf_goto(&e, nr1));
+	CHECK(!core_edit(&e, text_len(e.buf->text), 0, "\n", 1));   /* after the pin */
+	lsp_flush(e.buf->lsp);
+	lsp_goals(&e);
+	CHECK(!core_buf_goto(&e, nr2));
+	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
+	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+	CHECK(ng > npin && !memcmp(got, pin, npin));
+	lsp_pin(&e, 'c');
+	/* a pin in y.txt and the cursor's part paused there, y.txt closed:
+	   both go, the window follows the cursor again */
+	lsp_pin(&e, 'x');
+	lsp_pin(&e, 'p');
 	CHECK(!core_edit(&e, 0, 0, "a", 1));
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
