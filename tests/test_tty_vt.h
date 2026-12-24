@@ -2,7 +2,7 @@
    writes and keeps the screen a real one would show, so a test can compare
    that screen with the grid.  It understands only what the backend sends
    (cursor moves, SGR 0/2/7, erase all, synchronized update, cursor
-   visibility, the alternate screen, UTF-8 text) and calls anything else an error, so a new
+   visibility, the alternate screen, bracketed paste, UTF-8 text) and calls anything else an error, so a new
    sequence in the backend needs a model change here first.  Wide characters
    follow xterm: printing on either half of one blanks the other half, and
    printing in the last column leaves the cursor there with the wrap pending.
@@ -36,7 +36,7 @@ typedef struct { unsigned char ch[GRID_CLUSTER_MAX], len, attr; unsigned short f
 typedef struct {
 	int rows, cols;
 	VtCell c[64 * 256];
-	int r, col, pending, attr, style, sync, hidden;
+	int r, col, pending, attr, style, sync, hidden, paste;
 	VtCell *last;                /* the cell printed last, while the cursor stays after it */
 	int zwj;                     /* the last code point was U+200D */
 	int prints, frames, bad;     /* characters printed, frames ended, first error */
@@ -119,6 +119,7 @@ static void vt_csi(Vt *t)
 		for (int i = 0; i < t->rows * t->cols; i++)
 			t->c[i] = (VtCell){ " ", 1, (unsigned char)(s[5] == 'h' ? ATTR_NONE : VT_BADERASE), 0 };
 	}
+	else if (!strcmp(s, "?2004h") || !strcmp(s, "?2004l")) t->paste = s[5] == 'h';   /* bracketed paste */
 	else if (!strcmp(s, "?25l")) t->hidden = 1;
 	else if (!strcmp(s, "?25h")) t->hidden = 0;
 	else if (s[0] == '0' && s[strlen(s) - 1] == 'm') {    /* 0, then 7 or 2, then the face's */

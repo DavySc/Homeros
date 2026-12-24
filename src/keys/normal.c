@@ -92,6 +92,7 @@ void redo_reset(void)
 	if (redo_busy) return;
 	int *t = old_redobuf;
 	long tc = old_redo_cap;
+	if (tc > 1 << 16) free(t), t = NULL, tc = 0;   /* a big paste's, 4 bytes for each of its own */
 	old_redobuf = redobuf;
 	old_redo_cap = redo_cap;
 	old_redo_n = redo_n;
@@ -102,18 +103,17 @@ void redo_reset(void)
 
 long redo_get(const int **k) { *k = redobuf; return redo_n; }
 
-int redo_append(int k)
+void redo_append(int k)
 {
-	if (redo_busy) return 0;
+	if (redo_busy) return;
 	if (redo_n == redo_cap) {
 		long c = redo_cap ? 2 * redo_cap : 256;
 		int *b = realloc(redobuf, sizeof(int) * (size_t)c);
-		if (!b) return 0;   /* the command repeats cut short, as on any failed allocation */
+		if (!b) return;   /* the command repeats cut short, as on any failed allocation */
 		redobuf = b;
 		redo_cap = c;
 	}
 	redobuf[redo_n++] = k;
-	return 0;
 }
 
 void redo_add_keys(const int *k, long n) { while (n--) redo_append(*k++); }
@@ -956,6 +956,34 @@ static void nv_put(Cmdarg *cap, int fix_indent)
 	}
 }
 
+/* nv_paste() and vim.paste() in Normal and Visual mode: after the cursor, or
+   over the selection, the cursor on the text's last character; an operator
+   or a register half typed is dropped */
+static void nv_paste(Cmdarg *cap)
+{
+	clearop(cap->oap);
+	for (long n = cap->count1; n--; ) {
+		int dir = FORWARD, mode = VIsual_mode;
+		if (VIsual_active) {
+			cap->cmdchar = KEY_DEL;
+			nv_abbrev(cap);
+			do_pending_operator(cap, curswant());
+			check_cursor_col();
+			dir = (long)W->col < b_op_start.col ? FORWARD : BACKWARD;
+			if (mode == 'V') {
+				dir = BACKWARD;
+				/* the last lines went: a new one for the text */
+				if ((long)W->line < b_op_start.lnum) append_lines((long)W->line, "", 0), setcur((Pos){ (long)W->line + 1, 0, 0 });
+			}
+		}
+		put_pasted(dir, 0);
+		setcur(b_op_end);
+		set_curswant = 1;
+	}
+	redo_reset();
+	paste_each(redo_append);
+}
+
 static void nv_addsub(Cmdarg *cap)
 {
 	if (!VIsual_active && cap->oap->op_type == OP_NOP) {
@@ -1095,7 +1123,7 @@ static void nv_esc(Cmdarg *cap)
 		end_visual_mode();
 		check_cursor_col();
 		set_curswant = 1;
-	} else if (no_reason && !cap->arg) beep();
+	} else if (no_reason && !cap->arg) beeped = 1;   /* vim_beep(): a macro goes on */
 	clearop(cap->oap);
 }
 
@@ -1731,7 +1759,7 @@ static int cmd_flags(int c)
 	case 'a': case 'i': case 'q': return NCH;
 	case 'C': case 'D': case 'S': case 'X': case 'Y': case 's': case 'x': case '.': return KEEPREG;
 	}
-	return 0;
+	return c >= KEY_PASTE ? KEEPREG : 0;
 }
 
 static int known(int c)
@@ -1819,6 +1847,7 @@ static void execute(Cmdarg *cap)
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
 	default:
 		if (c < KEY_MOUSE) break;
+		if (c >= KEY_PASTE) { nv_paste(cap); break; }
 		/* nv_mousescroll(): the scroll is not built, but its
 		   nv_scroll_line() ends a pending operator, so "<" then the wheel
 		   shifts nothing (measured in nvim 0.12.7) */
@@ -1963,6 +1992,7 @@ void normal_reset(void) { op_buf = NULL; search_reset(); sub_reset(); mouse_rese
 
 void normal_key(int k)
 {
+	if (k >= KEY_PASTE && cnt_from < 0) npend = 0;   /* no key's argument: the command half typed goes */
 	if (npend < (int)(sizeof pend / sizeof *pend)) pend[npend++] = k;
 	cnt_from = -1;
 	if (run()) npend = 0;

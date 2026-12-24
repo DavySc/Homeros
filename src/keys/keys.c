@@ -107,10 +107,40 @@ static int next(int *k)
 	return 1;
 }
 
+/* ---- a paste (keys.h KEY_PASTE; Neovim's nvim_paste()) ---- */
+
+Sbuf pasted;
+
+/* 1 once k ends a paste whose text is all there; asking again changes
+   nothing, so each way in (typed, stuffed, a prompt) may */
+static int pasting(int k)
+{
+	char c = (char)(k - KEY_PASTE);
+	if (k == KEY_PASTE_START) free(pasted.s), pasted = (Sbuf){ 0 }, bput(&pasted, "", 0);
+	else if (k < KEY_PASTE_START) bput(&pasted, &c, 1);
+	return k >= KEY_PASTE_END && pasted.s && k - KEY_PASTE_END == pasted.n;
+}
+
+void paste_each(void (*add)(int))
+{
+	add(KEY_PASTE_START);
+	for (long i = 0; i < pasted.n; i++) add(KEY_PASTE + (unsigned char)pasted.s[i]);
+	add(KEY_PASTE_END + (int)pasted.n);
+}
+
+size_t keys_pasted(char *b, size_t n, size_t max)
+{
+	size_t l = strcspn(pasted.s, "\n");
+	if (l > max - n) for (l = max - n; l && ((unsigned char)pasted.s[l] & 0xC0) == 0x80; l--) {}
+	memcpy(b + n, pasted.s, l);
+	return n + l;
+}
+
 static void cmdline_key(int k);
 
 static void key(int k, int pending)
 {
+	if (k >= KEY_PASTE && !pasting(k)) return;
 	if (sub_asking) { sub_key(k); return; }
 	switch (E->mode) {
 	case MODE_INSERT: insert_key(k, pending); break;
@@ -708,7 +738,8 @@ static int secret(Editor *e, int k)
 		memset(sec.t, 0, sizeof sec.t);   /* the password gone from memory */
 		return 1;
 	}
-	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
+	if (k >= KEY_PASTE) sec.n = keys_pasted(sec.t, sec.n, sizeof sec.t - 1), memset(pasted.s, 0, (size_t)pasted.n);
+	else if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
 	else if (k >= ' ' && k != 127 && k < 0x110000 && sec.n + 4 < sizeof sec.t) sec.n += (size_t)uni_put((unsigned char *)sec.t + sec.n, (unsigned)k);
 	secret_show(e);
 	return 1;
@@ -716,6 +747,11 @@ static int secret(Editor *e, int k)
 
 void keys_input(Editor *e, int k, int pending)
 {
+	/* a terminal's program gets the bytes as they come (term.c) */
+	if (k >= KEY_PASTE && (!tools_term() || sec.fn) && !pasting(k)) {
+		if (k >= KEY_PASTE_END) core_msg(e, "E: the paste lost text on the way: not put in");
+		return;
+	}
 	if (secret(e, k)) return;
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
@@ -748,6 +784,7 @@ void keys_visual(Editor *e, int mode, size_t line)
 
 void keys_feed(Editor *e, int k, int pending)
 {
+	if (k >= KEY_PASTE && !pasting(k)) return;
 	/* the window's close button: :qa, as Neovim's GUIs do (E37 if
 	   modified) */
 	if (k == KEY_CLOSE) {
@@ -760,7 +797,7 @@ void keys_feed(Editor *e, int k, int pending)
 	if (B != op_buf) opmarks(1);
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
-	if (reg_recording) record_key(k);
+	if (reg_recording) { if (k >= KEY_PASTE) paste_each(record_key); else record_key(k); }
 	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	/* around each key, typed or stuffed (a repeat, a macro): Lean's
@@ -968,6 +1005,8 @@ static void cmdline_key(int k)
 	   text goes in as it is (CTRL-R CTRL-P, the path under the cursor, is
 	   not built: nothing goes in); Esc cancels and stays */
 	static int reg;
+	/* vim.paste(): the first line only, so no command runs */
+	if (k >= KEY_PASTE) { reg = 0, E->cmdlen = E->cmdpos = keys_pasted(E->cmd, E->cmdlen, sizeof E->cmd - 1); return; }
 	if (reg) {
 		const char *s;
 		long n;

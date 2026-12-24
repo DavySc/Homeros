@@ -19,7 +19,7 @@ int main(int argc, char **argv)
 	int mouse = 0, k, row, col;
 	while (n < (int)(sizeof keys / sizeof *keys) && scanf("%d", &k) == 1) {
 		if (k < 0 && scanf("%d %d", &row, &col) == 2) k = key_mouse((int[]){ KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE }[-k - 1], row, col);
-		mouse |= k >= KEY_MOUSE;
+		mouse |= k >= KEY_MOUSE && k < KEY_PASTE;
 		keys[n++] = k;
 	}
 	/* nvim gets all keys at once through feedkeys(), so all are typeahead;

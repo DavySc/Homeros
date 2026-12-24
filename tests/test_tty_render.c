@@ -231,7 +231,8 @@ int main(void)
 	from = outn;
 	CHECK(!pump(m, (const unsigned char *)"\x1a", 1, 300));
 	CHECK(frames(&t, from, outn, 0, &nf) == resized_want);
-	CHECK(has(from, outn, "\x1b[?1049l"));   /* it did leave the screen */
+	/* it did leave the screen and came back, bracketed paste with it */
+	CHECK(has(from, outn, "\x1b[?2004l\x1b[?1049l") && has(from, outn, "\x1b[?1049h\x1b[?2004h"));
 
 	/* Ctrl-Z, resized while stopped, fg: the last frame is the new size,
 	   drawn whole (frames before it may still be the old size, which this

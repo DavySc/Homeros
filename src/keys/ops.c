@@ -1282,35 +1282,16 @@ void do_put(int regname, int dir, long count, int flags)
 		} else {
 			long new_lnum = new_cursor.lnum;
 			for (long cnt = 1; cnt <= count; cnt++) {
-				long i = 0;
 				if (y_type == MCHAR) {
 					/* split the line: the first register line ends it, the
 					   last one starts the rest */
 					lnum = new_cursor.lnum;
-					Sbuf b = { 0 };
-					bput(&b, y0, yl0);
-					for (long k = 1; k < y_size; k++) {
-						long yl;
-						const char *ys = reg_line(reg, k, &yl);
-						bput(&b, "\n", 1);
-						bput(&b, ys, yl);
-					}
-					replace_bytes(lnum, col, 0, b.s, b.n);
-					free(b.s);
+					replace_bytes(lnum, col, 0, reg->s, reg->n);
 					W->line = (size_t)lnum;
 					new_lnum += y_size - 1;
 					lnum += y_size - 1;
-					i = y_size;
 				} else {
-					Sbuf b = { 0 };
-					for (; i < y_size; i++) {
-						long yl;
-						const char *ys = reg_line(reg, i, &yl);
-						if (i) bput(&b, "\n", 1);
-						bput(&b, ys, yl);
-					}
-					append_lines(lnum, b.s ? b.s : "", b.n);
-					free(b.s);
+					append_lines(lnum, reg->s, reg->n);
 					lnum += y_size;
 					new_lnum += y_size;
 					if (flags & PUT_FIXINDENT) { /* ]p: later, with the indent package */ }
@@ -1348,6 +1329,14 @@ end:
 	VIsual_active = 0;
 	adjust_cursor_eol();
 	free(alloc);
+}
+
+void put_pasted(int dir, int flags)
+{
+	Reg r = { pasted.s, pasted.n, MCHAR, 0 };
+	put_override = &r;
+	do_put(0, dir, 1, flags);
+	put_override = NULL;
 }
 
 /* ---- CTRL-A and CTRL-X ---- */
@@ -1551,12 +1540,16 @@ static int execreg_lastc;
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
 static const struct { int key; char a, b; } special[] = {
 	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' },
+	/* a paste's 0x80 as K_SPECIAL, KS_SPECIAL, KE_FILLER */
+	{ KEY_PASTE_START, 'P', 'S' }, { KEY_PASTE + 0x80, (char)0xFE, 'X' }, { KEY_PASTE_END, 'P', 'E' },
 };
 
 long key_to_bytes(int k, char *b)
 {
+	if (k >= KEY_PASTE_END) k = KEY_PASTE_END;   /* without the length */
 	for (unsigned i = 0; i < sizeof special / sizeof *special; i++)
 		if (special[i].key == k) { b[0] = (char)0x80; b[1] = special[i].a; b[2] = special[i].b; return 3; }
+	if (k >= KEY_PASTE) { *b = (char)(k - KEY_PASTE); return 1; }
 	if (k >= 0x110000) return 0;
 	return uni_put((unsigned char *)b, (unsigned)k);
 }
@@ -1570,7 +1563,7 @@ static void stuff_bytes(const char *s, long n, int typeahead, int literally)
 {
 	int *k = malloc(sizeof(int) * (size_t)(2 * n + 1));
 	if (!k) return;
-	long m = 0;
+	long m = 0, paste = 0;   /* in a recorded paste: where its text starts in k */
 	for (long i = 0; i < n;) {
 		/* stuffescaped(): literally, a recorded key's K_SPECIAL bytes go in
 		   as text (0x80 escaped by stuffcharReadbuff()), not as the key, so
@@ -1580,8 +1573,14 @@ static void stuff_bytes(const char *s, long n, int typeahead, int literally)
 			int found = 0;
 			for (unsigned j = 0; j < sizeof special / sizeof *special; j++)
 				if (special[j].a == s[i + 1] && special[j].b == s[i + 2]) { k[m++] = special[j].key; found = 1; }
-			if (found) { i += 3; continue; }
+			if (found) {
+				if (k[m - 1] == KEY_PASTE_START) paste = m;
+				if (k[m - 1] == KEY_PASTE_END) k[m - 1] += (int)(m - 1 - paste), paste = 0;
+				i += 3;
+				continue;
+			}
 		}
+		if (paste) { k[m++] = KEY_PASTE + (unsigned char)s[i++]; continue; }
 		/* vgetorpeek() reads typeahead a character at a time (utf_ptr2len),
 		   so a combining mark is a key of its own */
 		int l = (int)uni_len((const unsigned char *)s, (size_t)n, (size_t)i);

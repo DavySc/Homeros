@@ -104,3 +104,4 @@ git: a staged line's last line without its newline keeps its marker with lines a
 git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
 git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :
 git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
+git: a question takes no paste~test TESTS=git~~src/git/keys.c~if (k >= KEY_PASTE) P.n = keys_pasted(P.in, P.n, sizeof P.in - 1);~if (k >= KEY_PASTE) return;

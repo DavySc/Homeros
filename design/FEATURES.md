@@ -33,6 +33,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
 | [F2.4](#F2.4) % | built | tools/conform.py |  |
 | [F2.5](#F2.5) Mouse | partial | tests/test_keys_clip.c | click, drag, double, triple and fourth click select in text windows, copied on release; not yet in the terminal, floats, command line or messages |
+| [F2.6](#F2.6) Bracketed paste | built | tests/test_keys_paste.c | measured under a pseudo-terminal, not yet in Rex or a Windows console |
 | [F3.1](#F3.1) Surround | planned |  |  |
 | [F3.2](#F3.2) Align | planned |  |  |
 | [F3.3](#F3.3) Comment | planned |  |  |
@@ -102,6 +103,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 <a id="F2.5"></a>The mouse (Davy, 2026-12-01: "I also want to be able to select and copy any text in homeros using the mouse"): Neovim 0.12's defaults (`mouse=nvi`): a left click moves the cursor and enters the window under it, a drag selects in Visual mode (past a window's top or bottom it scrolls), a double click selects a word or a bracketed block, a triple click a line, a fourth a block. Letting go of the button copies the selection to the clipboard and Visual mode stays (Davy, 2026-12-01: "As soon as I let go of the button"), as Vim's autoselect does; with one clipboard (`unnamedplus`) it replaces what `y` copied before, so `p` over a mouse selection puts the selection itself. The text windows first (files, SQL results, quickfix, git); then the terminal, hover floats, the command line and messages.
 
 <a id="F2.4"></a>`%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
+
+<a id="F2.6"></a>A paste in the terminal (Davy, 2026-12-24: pasting into Homeros inside Rex "can destroy text"): the terminal's bracketed paste (`CSI ? 2004 h`), as Neovim's `vim.paste()`. The text goes in as it is, in one undo step, no key of it run and no indent added, after the cursor in Normal mode, over a Visual selection, where the cursor is in Insert and Replace mode; `.` and a macro repeat it. On the command line, in a picker's prompt, a Git question and a password only its first line goes in. The terminal pane passes it on to its program. Differs from Neovim: a key typed after a paste never overtakes it, and a paste that lost bytes on the way is refused with a message.
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)
 

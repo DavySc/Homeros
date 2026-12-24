@@ -522,7 +522,7 @@ static struct { Buf *b; int nr, ok; size_t line, col; } W;   /* the word cands a
 #define CAND(v, i) (((Cand *)(v).s)[i])
 #define NCAND(v) ((int)((v).n / sizeof(Cand)))
 
-static int word(int c) { return alpha((char)c) || digit((char)c) || c == '-' || c == '@' || c == '#'; }
+static int word(int c) { return c < 128 && (alpha((char)c) || digit((char)c) || c == '-' || c == '@' || c == '#'); }
 
 /* the start of the word before the cursor, *l its line: T-SQL's (word(),
    from a letter, @ or #), else cmp's keyword (\h\w*) */
@@ -1077,7 +1077,7 @@ static int key(Editor *e, int k, int pending)
 		   mode (Vim's visual.txt, Select mode); <S-Tab> and CTRL-W do nothing
 		   there in Neovim (measured: CTRL-W then x, v, a, CTRL-W, Del, Tab) */
 		if (k == KEY_S_TAB || k == 23) return 1;
-		int del = k == KEY_BS || k == KEY_DEL, typed = k == KEY_ENTER || (k >= ' ' && k != 127 && k < 0x110000);
+		int del = k == KEY_BS || k == KEY_DEL, typed = k == KEY_ENTER || k >= KEY_PASTE || (k >= ' ' && k != 127 && k < 0x110000);
 		if (k == KEY_ESC || del || typed) {
 			sel = 0;
 			keys_feed(e, k == KEY_ESC ? k : del ? 'd' : 'c', 0);

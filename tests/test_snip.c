@@ -14,6 +14,7 @@
 #include "loop.h"
 #include "snip.h"
 #include "tools.h"
+#include "paste.h"
 
 enum { MAXC = 4096 };
 static char *body[MAXC], *pre[MAXC], *keys[MAXC], *want[MAXC];
@@ -314,6 +315,13 @@ static void complete(void)
 	CHECK(!e->pum);
 	feed(e, 'x');
 	is(e, "se = x\n");
+	/* a paste over a placeholder, selected as it is jumped to, replaces it
+	   and typing goes on after it */
+	e = typed("p.sql", "two");
+	feed(e, 25);
+	paste(e, "p,\nq");
+	feed(e, 'x');
+	is(e, "p,\nqx = b\n");
 	/* none in a comment or a string */
 	e = typed("p.sql", "-- sel");
 	CHECK(!e->pum);

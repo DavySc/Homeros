@@ -15,6 +15,7 @@
 #include "loop.h"
 #include "shada.h"
 #include "tools.h"
+#include "paste.h"
 static Editor e;
 static Grid g;
 
@@ -253,6 +254,15 @@ static void projects(void)
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!chdir("..") && !setenv("PATH", path, 1));
 	free(path);
+	/* a paste in the prompt: its first line, at the cursor */
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("sc");
+	tools_key(&e, KEY_LEFT);
+	paste(&e, "ub/b.\nggdG");
+	settle();
+	until_rows(got, sizeof got, "proj/sub/b.c|plain/sub/b.c|", 0);
+	CHECK(!strcmp(got, "proj/sub/b.c|plain/sub/b.c|"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* SPC p p opens the projects */
 	keys_input(&e, ' ', 1); keys_input(&e, 'p', 1); keys_input(&e, 'p', 0);
 	CHECK(drawn(" Projects "));

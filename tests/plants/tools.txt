@@ -279,3 +279,7 @@ zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_c
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+picker: a paste in the prompt goes nowhere~test TESTS=tools_pick~~src/tools/pick.c~(k >= 0x110000 && k < KEY_PASTE)~k >= 0x110000
+terminal: a paste is not marked for a program that asked~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 0 ? snprintf
+terminal: a paste is marked for a program that did not ask~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 1 ? snprintf
+terminal: a paste's line break is sent as LF~test TESTS=tools_term~~src/tools/term.c~k == KEY_PASTE + '\n' ? '\r' : ~

@@ -36,6 +36,7 @@
 #include "keyname.h"
 #include "keys.h"
 #include "loop.h"
+#include "paste.h"
 #include "../src/git/gitint.h"
 
 static char tmp[PATH_MAX], repo[PATH_MAX + 8], gitlog[PATH_MAX + 8], realgit[PATH_MAX];
@@ -529,6 +530,10 @@ static void prompt_check(int hunk)
 	git_free();
 	CHECK(git_status(&e, repo) == 0);
 	settle();
+	git_key(&e, 'z'); git_key(&e, 'z');        /* a question for a text takes a paste's first line */
+	paste(&e, "wip\nggdG");
+	if (git_prompt() != P_TEXT || !strstr(e.msg, "): wip") || strstr(e.msg, "gg")) fail(name, "paste", "echo \"%s\"", e.msg);
+	git_key(&e, KEY_ESC);
 	git_key(&e, 10); git_key(&e, 10);          /* on "modified   a.txt" */
 	if (hunk) { git_key(&e, KEY_TAB); git_key(&e, 10); }
 	git_key(&e, 'x');

@@ -35,12 +35,12 @@ static void put(size_t *n, const char *s) { memcpy(in + *n, s, strlen(s)); *n +=
 /* appends one random key's bytes to in and its keys (or none) to want */
 static void token(size_t *n, int *nw, int last)
 {
-	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[200~", "\x1b[?1u", "\x1b[H", "\x1b[15;5~", "\x1b[24~" };
+	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[201~", "\x1b[?1u", "\x1b[H", "\x1b[15;5~", "\x1b[24~" };
 	/* not UTF-8: overlong, surrogate, past U+10FFFF (0x110000 would be
 	   KEY_UP), a lead cut by another lead; each byte is U+FFFD */
 	static const char *const bad[] = { "\xf4\x90\x80\x80", "\xf4\x90\x80\x84", "\xed\xa0\x80", "\xc0\x80",
 	                                   "\xc1\xa1", "\xf7\xbf\xbf\xbf", "\xe0\x80\xaf", "\xc3", "\xff" };
-	unsigned t = rnd(11);
+	unsigned t = rnd(12);
 	if (t < 4) {                       /* ASCII, not Esc */
 		unsigned char c = (unsigned char)(rnd(4) ? 'a' + rnd(26) : rnd(27));
 		in[(*n)++] = c; want[(*nw)++] = c;
@@ -57,6 +57,21 @@ static void token(size_t *n, int *nw, int last)
 		                         KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 }[i];
 	} else if (t < 9) {                /* a sequence that is no key: dropped */
 		put(n, csi[rnd(8)]);
+	} else if (t == 11) {              /* a paste: each byte is text, but CR and CR LF are a line break */
+		static const char *const p[] = { "a", "dd", "\r", "\n", "\r\n", "\n\r", "\r\r\n", "\t", "\x1b", "\x1b[201", "\x1b[200~",
+		                                 "\x1b\x1b[A", "\x03", "\xc3\xa9", "\xc3", "\xff" };
+		static const char *const text[] = { "a", "dd", "\n", "\n", "\n", "\n\n", "\n\n", "\t", "\x1b", "\x1b[201", "\x1b[200~",
+		                                    "\x1b\x1b[A", "\x03", "\xc3\xa9", "\xc3", "\xff" };
+		int from = ++*nw;
+		put(n, "\x1b[200~"); want[from - 1] = KEY_PASTE_START;
+		for (unsigned i = rnd(8), was = 0; i; i--) {
+			unsigned x = rnd(16);
+			/* "\r" then "\n" would be one break, "\x1b[201" then "~..." the end: neither here */
+			if ((x == 3 || x == 5) && (was == 2 || was == 5)) x = 0;
+			put(n, p[was = x]);
+			for (const char *c = text[x]; *c; c++) want[(*nw)++] = KEY_PASTE + (unsigned char)*c;
+		}
+		put(n, "\x1b[201~"); want[*nw] = KEY_PASTE_END + *nw - from; ++*nw;
 	} else if (t < 10) {
 		const char *s = bad[rnd(9)];
 		put(n, s);
@@ -175,7 +190,23 @@ int main(void)
 		same(feed(2, 0, few, 0, got), 2, -1);
 		CHECK(first - t < 40);
 	}
+	/* a paste cut inside what may be its end, with a pause longer than
+	   'ttimeoutlen': still the end, or an Esc that is text */
+	for (int end = 0; end < 2; end++) {
+		int p[2], saved = dup(0), n;
+		CHECK(!pipe(p) && write(p[1], "\x1b[200~a\x1b", 8) == 8);
+		fcntl(p[0], F_SETFL, O_NONBLOCK);
+		dup2(p[0], 0);
+		n = backend_tty.input(got, wid, 256);
+		CHECK(n == 2 && got[0] == KEY_PASTE_START && got[1] == KEY_PASTE + 'a' && !backend_tty.input(got, wid, 256));
+		CHECK(write(p[1], end ? "[201~" : "x\x1b[201~", end ? 5 : 7) == (end ? 5 : 7));
+		n = backend_tty.input(got, wid, 256);
+		if (end) CHECK(n == 1 && got[0] == KEY_PASTE_END + 1);
+		else CHECK(n == 3 && got[0] == KEY_PASTE + 27 && got[1] == KEY_PASTE + 'x' && got[2] == KEY_PASTE_END + 3);
+		dup2(saved, 0);
+		close(saved), close(p[0]), close(p[1]);
+	}
 	puts("test_tty_input: 400 random key streams cut anywhere give the same keys, bytes that are not UTF-8 give U+FFFD, "
-	     "150 byte soups do not depend on slot counts, a 302-byte sequence does not stall; Esc alone waits 50 ms, Esc then a key does not");
+	     "150 byte soups do not depend on slot counts, a 302-byte sequence does not stall; Esc alone waits 50 ms, Esc then a key does not; a paste cut in its end marker for longer is whole");
 	return 0;
 }

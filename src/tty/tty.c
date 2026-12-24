@@ -224,7 +224,7 @@ static int raw(void)
 {
 	if (mode(1)) return -1;
 	raw_on = 1;
-	outs("\x1b[?1049h\x1b[H\x1b[2J");
+	outs("\x1b[?1049h\x1b[?2004h\x1b[H\x1b[2J");   /* 2004: bracketed paste */
 	flush();
 	return 0;
 }
@@ -232,7 +232,7 @@ static int raw(void)
 static void cooked(void)
 {
 	if (!raw_on) return;
-	outs("\x1b[0m\x1b[?25h\x1b[?1049l");
+	outs("\x1b[0m\x1b[?25h\x1b[?2004l\x1b[?1049l");
 	flush();
 	mode(0);
 	raw_on = 0;
@@ -253,7 +253,21 @@ static int tty_ready(int id) { (void)id; return 1; }   /* a terminal has no fram
    text must never decode to a KEY_* code. */
 static int key(const unsigned char *s, int n, int force, int *k)
 {
+	static int paste, cr;                        /* in a paste: its length so far, from 1; its last byte was a CR */
 	*k = s[0] < 0x80 ? s[0] : 0xFFFD;
+	if (paste) {
+		/* every byte up to CSI 201 ~ is text, an Esc too, so a tail that
+		   may be the end waits for the rest however long it takes; CR
+		   and CR LF, which terminals send for a line break, are one */
+		int j = 0;
+		while (j < n && j < 6 && s[j] == "\x1b[201~"[j]) j++;
+		if (j == 6) { *k = KEY_PASTE_END + paste - 1; paste = 0; return 6; }
+		if (j == n) return 0;
+		*k = s[0] == '\n' && cr ? -1 : KEY_PASTE + (s[0] == '\r' ? '\n' : s[0]);
+		cr = s[0] == '\r';
+		paste += *k >= 0;
+		return 1;
+	}
 	if (s[0] == 27) {
 		if (n == 1) return force;                    /* Esc, or the start of a sequence */
 		if (s[1] != '[') return 1;
@@ -264,11 +278,12 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		   : s[2] == '3' && s[3] == '~' ? KEY_DEL      /* Delete: termkey's CSI 3 ~ */
 		   : s[2] == 'Z' ? KEY_S_TAB : -1;             /* Shift-Tab: termkey's CSI Z */
 		/* xterm's F5, F8, F9, F10, F11, Shift (;2) with F5 and F11, Control
-		   (;5) and Control+Shift (;6) with F10 */
-		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~" };
-		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
-		for (int i = 0; i < 9; i++)
+		   (;5) and Control+Shift (;6) with F10; a paste's start */
+		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "200~" };
+		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_PASTE_START };
+		for (int i = 0; i < 10; i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
+		if (*k == KEY_PASTE_START) paste = 1, cr = 0;
 		return j + 1;
 	}
 	if (s[0] < 0xC2 || s[0] > 0xF4) return 1;      /* ASCII, or no UTF-8 lead */

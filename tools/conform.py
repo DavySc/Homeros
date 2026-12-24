@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# requirements (design/FEATURES.md): F1.4 F1.9 F1.11 F2.1 F2.3 F2.4 F2.5
+# requirements (design/FEATURES.md): F1.4 F1.9 F1.11 F2.1 F2.3 F2.4 F2.5 F2.6
 """Differential test of the Vim keys against Neovim (DESIGN.md, Sources of truth).
 usage: conform.py DRIVER N [seed] [--record FILE | --replay FILE]
 Generates N random key sequences from the supported set on random text, runs
@@ -12,7 +12,8 @@ it, so a <Cmd> that sets them (nvim_input_mouse's move) goes in right after
 the mouse key before (where no operator is pending, which a <Cmd> would
 end), and the multi-clicks are written as check_multiclick() counts them
 with no time limit (<2-LeftMouse>); the driver's clicks all come within
-'mousetime'.  --record also
+'mousetime'.  Another
+N/5 paste text (gen_paste()).  --record also
 saves the cases with Neovim's results, so `make test` can replay them without
 Neovim (--replay).  Exit 1 on any difference.
 
@@ -216,6 +217,50 @@ def gen_mouse(r):
     # go is Davy's gg (FEATURES.md), which Neovim gets as gg
     return {'text': '\n'.join(lines) + '\n', 'keys': ['gg' if k == 'go' else k for k in keys]}
 
+# Pastes (keys.h KEY_PASTE, one entry <PasteStart>text<PasteEnd>), literal
+# text with what a typed key would act on: Esc, line breaks, Tab, CR, NUL's
+# neighbours.  In Normal, Visual, Insert and Replace mode Neovim gets the
+# same keys (paste_repeat()); its command line reads no such key, so there
+# it gets what vim.paste() types: the first line, control characters after
+# CTRL-V.
+PASTE = ['a', 'foo', 'x y', 'dd', 'ggdG', ' ', '    ', '(', '0', '\n', '\n', '\n', '\n    ', '\t', '\x1b', '\r', '\r\n', 'é', 'À', 'ÀPE', '∀', '𝓝', 'e\u0301', '\x01', '\x16']
+def paste(r): return '<PasteStart>' + ''.join(r.choice(PASTE) for _ in range(r.randint(0, 6))) + '<PasteEnd>'
+
+def gen_paste(r):
+    keys = []
+    for _ in range(r.randint(1, 6)):
+        x = r.random()
+        if x < .3: keys.append(paste(r))
+        elif x < .5:
+            count(r, keys)
+            keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'R', 'cw', 'cc']))
+            for _ in range(r.randint(1, 4)): keys.append(paste(r) if r.random() < .5 else r.choice(INS))
+            keys.append('<Esc>')
+        elif x < .65:
+            keys.append(r.choice(['v', 'V', '<C-v>']))
+            for _ in range(r.randint(0, 3)): motion(r, keys)
+            keys.append(paste(r))
+        elif x < .75:   # the first line only; / and ? find it or say they do not
+            keys += r.choice([[':', '<PasteStart>%d\nggdG<PasteEnd>' % r.randint(1, 6), '<CR>'],
+                              ['/', '<PasteStart>%s\nx<PasteEnd>' % r.choice(['0x1f', 'x', 'é', '\t', 'Foo.', '(']), '<CR>']])
+        elif x < .85:   # recorded, then run
+            keys += ['q', 'q'] + r.choice([[], ['i'], ['A']]) + [paste(r), '<Esc>', 'q']
+            count(r, keys)
+            keys += ['@', 'q']
+        elif x < .95:
+            count(r, keys)
+            keys.append(r.choice(['.', '.', 'u', '<C-r>', 'p', 'gp']))
+        else: command(r, keys, 1)
+    return {'text': gen_text(r), 'keys': ['gg' if k == 'go' else k for k in keys]}
+
+def nvim_keys(keys):
+    out = []
+    for i, k in enumerate(keys):
+        if k.startswith('<Paste') and keys[i - 1] in (':', '/'):
+            k = re.sub('([\0-\x1f])', '\x16\\1', k[12:-10].split('\n')[0])
+        out.append(k.replace('\x16', '<C-v>').replace('<PasteStart>', '<t_PS>').replace('<PasteEnd>', '<t_PE>'))
+    return out
+
 def gen_case(r):
     global RKT
     RKT = r.random() < .25
@@ -319,7 +364,7 @@ def nvim1(cases):
 # redo buffer, the last insert and the last f/t are global in Neovim.
 def nvim(cases):
     with ThreadPoolExecutor(os.cpu_count()) as x:
-        return [w for r in x.map(lambda c: nvim1([dict(c, feed=mouse_feed(c['keys']))]), cases) for w in r]
+        return [w for r in x.map(lambda c: nvim1([dict(c, keys=nvim_keys(c['keys']), feed=mouse_feed(c['keys']))]), cases) for w in r]
 
 def code(t):
     m = MOUSE_KEY.match(t)
@@ -327,10 +372,16 @@ def code(t):
         return '%d %s %s' % (-1 - ['Mouse', 'Drag', 'Release'].index(m[1]), m[2], m[3])
     return str(CODES[t]) if t in CODES else str(ord(t))
 
+def codes(k):
+    if k.startswith('<Paste'):   # KEY_PASTE_START, KEY_PASTE + each byte, KEY_PASTE_END + the length
+        b = k[12:-10].encode()
+        return ' '.join(str((1 << 30) + x) for x in [256, *b, 257 + len(b)])
+    return ' '.join(code(t) for t in re.findall('<[^<>]+>|.', k))
+
 def ours(drv, c):
     with tempfile.NamedTemporaryFile('w', suffix=c.get('ext', '.txt'), delete=False) as f:
         f.write(c['text'])
-    keys = ' '.join(code(t) for k in c['keys'] for t in re.findall('<[^<>]+>|.', k))
+    keys = ' '.join(codes(k) for k in c['keys'])
     try: p = subprocess.run([drv, f.name], input=keys.encode(), capture_output=True, timeout=20)
     except subprocess.TimeoutExpired: return {'error': 'timeout after 20 s'}   # a hang differs too
     finally: os.unlink(f.name)
@@ -365,6 +416,8 @@ def main():
         cases = [gen_case(r) for _ in range(n)]
         rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
         cases += [gen_mouse(rm) for _ in range(n // 5)]
+        rp = random.Random(seed * 7919 + 5)   # +2 to +4 are other generators' (thread 0)
+        cases += [gen_paste(rp) for _ in range(n // 5)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]

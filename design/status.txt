@@ -66,6 +66,7 @@ F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra
 F2.3 | built | go is gg | |
 F2.4 | built | % | |
 F2.5 | partial | Mouse | | click, drag, double, triple and fourth click select in text windows, copied on release; not yet in the terminal, floats, command line or messages
+F2.6 | built | Bracketed paste | | measured under a pseudo-terminal, not yet in Rex or a Windows console
 F3.1 | planned | Surround | |
 F3.2 | planned | Align | |
 F3.3 | planned | Comment | |

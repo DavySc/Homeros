@@ -32,7 +32,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		'\'', '`', 'm', 'q', 'z', 'H', 'M', 'L', 'n', 'p', '1', '2', '3', '_', '-', ' ', '(', '"', '\'', '<',
 		KEY_ESC, KEY_ESC, KEY_ENTER, KEY_BS, KEY_TAB, KEY_CTRL_R, 22, 1, 24, 15, 23, 20, 4, 21, 5, 25,
 		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_DEL, KEY_MOUSE_LEFT, KEY_MOUSE_LEFT, KEY_MOUSE_DRAG,
-		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
+		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, KEY_PASTE_START, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
 	};
 	static char before[1 << 16], after[1 << 16], now[1 << 16];
 	static Editor e;
@@ -55,6 +55,13 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	for (size_t i = 0; i < n && text_len(e.buf->text) < 30000; i++) {
 		int k = keys[d[i] % (sizeof keys / sizeof *keys)];
 		if (k >= '0' && k <= '9' && prev >= '0' && prev <= '9') continue;
+		if (k == KEY_PASTE_START) {   /* the next byte picks the text */
+			static const char *const text[] = { "", "x", "\xce\xbb\n", "\n\t(y\n\x1bu" };
+			const char *t = text[i + 1 < n ? d[++i] % 4 : 0];
+			keys_feed(&e, k, 1);
+			for (const char *p = t; *p; p++) keys_feed(&e, KEY_PASTE + (unsigned char)*p, 1);
+			k = KEY_PASTE_END + (int)strlen(t);
+		}
 		/* a mouse key takes its cell from the next two bytes, past the
 		   screen too (a drag goes on outside the window) */
 		if (k == KEY_MOUSE_LEFT || k == KEY_MOUSE_DRAG || k == KEY_MOUSE_RELEASE || k == KEY_WHEEL_UP) {
