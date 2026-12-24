@@ -99,3 +99,5 @@ flows: x on an open comment opens it again~flows FLOWS=tests/flow_review.txt~~sr
 flows: b checks out without fetching~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~	wgit("fetch", "origin", spec, NULL);¶	wgit("checkout", name~	wgit("checkout", name
 flows: an answer to a comment is sent as a new comment~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~s[h->key] ? PULL "/threads/%s/comments?api-version=7.1" :~0 ? PULL "/threads/%s/comments?api-version=7.1" :
 flows: a branch the site named -f throws your changes away on b~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~	wgit("check-ref-format", "--branch", name, NULL);~
+flows: s on one read file takes every file's mark away~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strncmp(f, name, strlen(name))~!strncmp(f, name, 0)
+flows: a thread the site cut looks whole~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		less |= cut(d, t, "comments");¶~
