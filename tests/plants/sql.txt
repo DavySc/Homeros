@@ -769,3 +769,11 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
+sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
+sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
+sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0)~d->left - (d->left > 0)
+sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left = 0, (err &&~return (err &&
+sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
+sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
+sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
