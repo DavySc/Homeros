@@ -1,4 +1,5 @@
 #include "run.h"
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -153,4 +154,24 @@ int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls)
 	if (!bad) out->n = m;
 	free(decl.s);
 	return bad ? -1 : 0;
+}
+
+int sql_word(const char *s, size_t n, size_t i, const char *w)
+{
+	size_t k = strlen(w);
+	return i + k <= n && !strncasecmp(s + i, w, k) && (i + k == n || !(isalnum((unsigned char)s[i + k]) || strchr("_$#@", s[i + k])));
+}
+
+size_t sql_skip(const char *s, size_t n, size_t i)
+{
+	for (;;) {
+		while (i < n && isspace((unsigned char)s[i])) i++;
+		if (i + 1 < n && s[i] == '-' && s[i + 1] == '-') { while (i < n && s[i] != '\n') i++; continue; }
+		if (i + 1 < n && s[i] == '/' && s[i + 1] == '*') {
+			const char *e = i + 2 < n ? strstr(s + i + 2, "*/") : NULL;
+			i = e && (size_t)(e - s) < n ? (size_t)(e - s) + 2 : n;
+			continue;
+		}
+		return i;
+	}
 }

@@ -28,7 +28,7 @@
 /* A connection as the connections file names it; name/db holds a
    database's name of 128 characters (SQL Server's sysname) at 4 bytes */
 enum { NAME = 256 + 4 * 128 + 1 };
-typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, port, trust, alone, bare, color; } Spec;   /* alone: the server, database -; bare: a host no line names; db2: the dialect only (sql_dialect); color: COLOR's */
+typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, ora, port, trust, alone, bare, color; } Spec;   /* alone: the server, database - (Db2 for i's is the user's schema); bare: a host no line names; db2: Db2 for i (db its default schema); ora: Oracle (db the service); color: COLOR's */
 
 typedef struct {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
@@ -346,7 +346,7 @@ static const char *fix(const char *name, const char *m)
 	if (k >= 0) memset(&keep[k], 0, sizeof keep[k]);
 	return strstr(m, "certificate verify failed") ? "Its certificate is not trusted: add trust to its line (:Connect, Edit connections)."
 		: strstr(m, "unknown host") ? "Check the host on its line (:Connect, Edit connections) and the network."
-		: strstr(m, "Login failed") || strstr(m, "password authentication failed") ? "Check the user and pass= on its line (:Connect, Edit connections)." : "";
+		: strstr(m, "Login failed") || strstr(m, "password authentication failed") || strstr(m, "ORA-01017") ? "Check the user and pass= on its line (:Connect, Edit connections)." : "";
 }
 
 /* s's connection lost with its error; one that never logged in also
@@ -604,7 +604,7 @@ static long after(const char *t, size_t n, const char *w)
 }
 
 /* Enter on an error's "Msg .., Line n" or the line under it, or on
-   Postgres's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
+   Postgres's or Oracle's "(at character n)" (an error's face, the connection's kind): the query's line or character the server
    names, counted from the batch the message came in (SSMS's double-click
    on an error); the query's window, else the previous one (else this one)
    shows it.  1 taken, 0 not such a line. */
@@ -615,7 +615,7 @@ static int at(Sess *s)
 	if (lo >= s->nsp || s->sp[lo].a > ls || s->sp[lo].f != FACE_DIAG_ERROR) return 0;   /* an error's line, not a PRINT's */
 	char *t = text(E->buf, l, &n);   /* a row's cell is whole's */
 	if (!t) return 0;
-	int pg = s->spec.pg;
+	int pg = s->spec.pg || s->spec.ora;
 	long c = pg ? after(t, n, "(at character ") : -1, ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	if (!pg && ln < 0 && l && (t = text(E->buf, l - 1, &n))) ln = n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;
 	size_t commas = 0;
@@ -677,9 +677,10 @@ static int whole(Sess *s)
 
 /* The connections file's line for name, or with name "" the connection of
    the longest "dir" line holding path.  A line is
-     name mssql|pg|db2 host[\INSTANCE][:port] user database [trust] [pass=...]
-   (db2: the dialect of its files, sql_dialect, Db2 for i running no
-   queries yet; user - : the Windows login, SQL Server's from Windows; database - :
+     name mssql|pg|db2|oracle host[\INSTANCE][:port] user database [trust] [pass=...]
+   (db2: Db2 for i's host server, port 9471 unless given, database the
+   default schema (- the user's own), a password always; oracle: port 1521
+   unless given, database the service, trust: no TLS but on 2484; user - : the Windows login, SQL Server's from Windows; database - :
    the server alone, its default database), and name/db is name's with
    database db.  With all, every connection's name goes there, each ended by
    a 0 (the picker's list), and o is not set
@@ -767,13 +768,13 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				if (file_full(t, d)) snprintf(d, sizeof d, "%s", t);   /* the buffer's name's form (C:\ on Windows) */
 				size_t n = strlen(d);
 				if (path && n > best && !strncmp(path, d, n) && (sep(path[n]) || sep(d[n - 1]))) best = n, snprintf(want, sizeof want, "%s", a[2]);
-			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2"))) {
+			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2") || !strcmp(a[1], "oracle"))) {
 				if (all) {   /* its colour, its name; its kind, a password it lacks, its host */
 					if (str_addf(all, "%c%s", '0' + (co > 0 ? co : 0), a[0]) || str_add(all, "", 1)
-					    || str_addf(all, "%c%c%s", a[1][0], !*pass && a[1][0] == 'm' && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
+					    || str_addf(all, "%c%c%s", a[1][0], !*pass && strchr("mod", a[1][0]) && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
 					continue;
 				}
-				*o = (Spec){ .pg = a[1][0] == 'p', .db2 = a[1][0] == 'd', .alone = !db && !strcmp(a[4], "-"), .bare = host };
+				*o = (Spec){ .pg = a[1][0] == 'p', .db2 = a[1][0] == 'd', .ora = a[1][0] == 'o', .alone = !db && a[1][0] != 'd' && !strcmp(a[4], "-"), .bare = host };
 				memcpy(o->name, want, sizeof want);
 				/* host, host:port, [IPv6] or [IPv6]:port; SSMS's host,port too */
 				char *cm = strrchr(a[2], ',');
@@ -785,10 +786,10 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				char *h = a[2] + (a[2][0] == '['), *c = strrchr(h, a[2][0] == '[' ? ']' : ':');
 				if (a[2][0] == '[' && c) *c++ = 0, c = *c == ':' ? c : NULL;
 				const char *p = c ? c + 1 : NULL;
-				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : 1433;
+				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : o->db2 ? 9471 : o->ora ? 1521 : 1433;
 				if (fp) fclose(fp);
 				if (port <= 0 || port > 65535 || (p && *p)) { core_msg(E, "sql: %s: the port in %s is not a number from 1 to 65535", a[0], a[2]); return -1; }
-				if (bs && (o->pg || !il)) { core_msg(E, o->pg ? "sql: %s: PostgreSQL has no named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
+				if (bs && (o->pg || o->ora || !il)) { core_msg(E, il ? "sql: %s: only SQL Server has named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
 				if (p) *o->inst = 0;   /* a port given is used as it is, the Browser not asked (SqlClient's) */
 				if (c && a[2][0] != '[') *c = 0;
 				o->port = (int)port;
@@ -821,8 +822,9 @@ static void wake(void *ctx, int fd);
    error set (the caller closes d once it has read it: db_close clears it) */
 static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 {
-	if (c->db2) { d->pg = 0, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i runs no queries yet", c->name); return -1; }
-	int r = db_open(d, c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
+	/* Db2 for i: a user and a password always (its line's dialect is read without them) */
+	if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) { *d = (Db){ .t.net.fd = -1 }, snprintf(d->t.net.err, sizeof d->t.net.err, "sql: %.200s: Db2 for i needs a user and pass=", c->name); return -1; }
+	int r = db_open(d, c->ora ? DB_ORA : c->db2 ? DB_DB2 : c->pg, c->host, c->port, *c->inst ? c->inst : NULL, c->pg || strcmp(c->user, "-") ? c->user : NULL, c->pass, c->db, c->trust);
 	Net *n = db_net(d);
 	if (r || loop_watch(n->fd, fn, ctx)) {
 		if (!*n->err) snprintf(n->err, sizeof n->err, "sql: too many watches");
@@ -839,7 +841,8 @@ typedef struct Cat {
 	struct Cat *next;
 	char name[NAME];
 	Db db;
-	int fd, st, pg;         /* its connection while it reads (-1 none); 0 not read, 1 logging in, 3 reading, 2 read, -1 failed */
+	int fd, st, pg, ora;    /* its connection while it reads (-1 none); 0 not read, 1 logging in, 3 reading, 2 read, -1 failed */
+	char db2[2 * NAME + 3]; /* Db2 for i: its schema as a literal, '' none */
 	Str cols, tabs;         /* the rows as schema\0table\0column\0 (the server sorted them); each table's first row's offset, as size_t */
 } Cat;
 
@@ -908,7 +911,12 @@ static void catwake(void *ctx, int fd)
 	   for a case-sensitive SQL Server database (Postgres folds them) */
 	/* the server's databases come first, as rows with schema '' (none has
 	   that name), for the connections picker (SSMS's Object Explorer) */
-	if (!r && was != DB_READY && now == DB_READY && c->st == 1) c->st = 3, r = db_query(&c->db, c->pg
+	char q[sizeof c->db2 + 128];
+	/* Db2 for i: the line's schema only (QSYS2 holds every library's) */
+	if (*c->db2) snprintf(q, sizeof q, "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME FROM QSYS2.SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);
+	if (!r && was != DB_READY && now == DB_READY && c->st == 1) c->st = 3, r = db_query(&c->db, *c->db2 ? q : c->ora
+		? "SELECT owner, table_name, column_name FROM all_tab_columns WHERE owner = USER OR owner NOT IN (SELECT username FROM all_users WHERE oracle_maintained = 'Y') ORDER BY 1, 2, column_id"
+		: c->pg
 		? "SELECT s, t, c FROM (SELECT TABLE_SCHEMA::text s, TABLE_NAME::text t, COLUMN_NAME::text c, ORDINAL_POSITION::int o FROM INFORMATION_SCHEMA.COLUMNS"
 		  " UNION ALL SELECT '', datname, '', 0 FROM pg_database WHERE datallowconn AND NOT datistemplate) x"
 		  " WHERE s NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2, o"
@@ -935,7 +943,16 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
 {
 	Cat *c = cat(p->name, 1);
 	if (!c || c->st > 0) return;
-	c->st = 1, c->pg = p->pg;
+	c->st = 1, c->pg = p->pg, c->ora = p->ora, *c->db2 = 0;
+	if (p->db2) {   /* the default schema db2_open sets: the line's, else the user's, in capitals, quoted */
+		char *o = c->db2;
+		*o++ = '\'';
+		for (const char *n = *p->db ? p->db : p->user; *n; n++) {
+			if (*n == '\'') *o++ = '\'';
+			*o++ = (char)toupper((unsigned char)*n);
+		}
+		*o++ = '\'', *o = 0;
+	}
 	if ((c->fd = dial(&c->db, p, catwake, c)) < 0) uncat(c, -1);
 }
 
@@ -1163,7 +1180,7 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 }
 
 /* the dialect of connection c (sql_dialect) */
-static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : 0; }
+static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : c->ora ? 'o' : 0; }
 
 /* s may start a run: none running, its connection known.  0 yes, -1 msg set */
 static int idle(Sess *s, const Buf *b)
@@ -1190,7 +1207,8 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	if (idle(s, b)) return -1;
 	long bad = 0;
 	s->q.n = 0;
-	if (s->spec.pg) {   /* one batch; a plan's statements one by one, as EXPLAIN takes one */
+	if (plan && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
+	if (kind(&s->spec)) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
 		size_t (*u)[2], nu = plan ? sqlfmt_units(b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
@@ -1206,7 +1224,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		return bad ? -1 : 0;
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
-	int p = s->spec.pg ? 0 : params(s, b, a, z);   /* Postgres has no @variables */
+	int p = kind(&s->spec) ? 0 : params(s, b, a, z);   /* only SQL Server has @variables */
 	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
 	char t[4096];
 	int oom = 0;
@@ -1235,25 +1253,43 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 	}
 }
 
-/* s's run of template ms (SQL Server's) or pg with \1 the text [a, z) of
-   b, its quotes doubled: one batch, at a; the dialect known once idle has
-   looked the connection up.  K's (gd 0): its errors' places are in the
-   template, not Davy's text, and Enter on one says so (at); gd's: the
-   name into defn, the results left as they are */
-static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const char *pg, int gd)
+/* s's run of template ms (SQL Server's), pg, ora or db2 with \1 the text
+   [a, z) of b, its quotes doubled: one batch, at a; the dialect known once
+   idle has looked the connection up.  Db2 for i has no resolver to ask:
+   \2 and \3 the name's schema and object as literals, \4 the kind of it
+   the explorer knows (askof), read as its SQL
+   does (capitals unless in "..", the schema's default CURRENT SCHEMA).
+   K's (gd 0): its errors' places are in the template, not Davy's text, and
+   Enter on one says so (at); gd's: the name into defn, the results left as
+   they are */
+static char askof;   /* the folder (T V P F) of the object the next ask is for: a table and a routine may share a name; 0 not known */
+static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const char *pg, const char *ora, const char *db2, int gd)
 {
+	char of[2] = { askof };
+	askof = 0;
 	if (idle(s, b)) return -1;
-	int oom = 0;
-	char c;
-	const char *x = s->spec.pg ? pg : ms;
+	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;
+	int oom = 0, in = 0;   /* in: inside ".." */
+	Str v[3] = { 0 };
+	char c, was = 0;
 	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
 	else s->k = 1;
 	s->text.n = 0, s->base = a, s->plan = 0;
-	for (const char *p = x; *p && !oom; p++)
-		for (size_t i = a; *p == '\1' ? i < z : i == a; i++) {
-			if (*p == '\1') text_read(b->text, i, &c, 1);
-			oom = oom || str_add(&s->text, *p == '\1' ? &c : p, 1) || (*p == '\1' && c == '\'' && str_add(&s->text, &c, 1));
-		}
+	for (size_t i = a; i < z && !oom; i++, was = c) {
+		text_read(b->text, i, &c, 1);
+		size_t n = 1 + (c == '\'');
+		oom = str_add(&v[0], (char[]){ c, c }, n);
+		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }; continue; }
+		if (c == '"' && (!(in = !in) || was != '"')) continue;   /* "" in ".." is a " */
+		char u = in ? c : (char)toupper((unsigned char)c);
+		oom = oom || str_add(&v[2], (char[]){ u, u }, n);
+	}
+	for (const char *p = x; *p && !oom; p++) {
+		const Str *w = *p >= '\1' && *p <= '\3' ? &v[*p - '\1'] : NULL;
+		oom = *p == '\4' ? str_addz(&s->text, of) : !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, "CURRENT SCHEMA")
+			: str_addf(&s->text, *p == '\1' ? "%.*s" : "'%.*s'", (int)w->n, w->n ? w->s : "");
+	}
+	for (int i = 0; i < 3; i++) str_free(&v[i]);
 	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
 	if (!q) return core_msg(E, "sql: out of memory"), -1;
 	s->q.b = q, s->q.cap = s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
@@ -1268,6 +1304,31 @@ static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
 	return core_msg(e, "sql: %s the name under the cursor", what), -1;
 }
 
+/* Oracle's object of a name as its SQL reads it (schema, synonyms, case):
+   DBMS_UTILITY's resolver, asked for each kind (tables, PL/SQL, sequences,
+   triggers, types, indexes) */
+#define ORA_ID "FUNCTION id RETURN NUMBER IS s VARCHAR2(128); a VARCHAR2(128); b VARCHAR2(128); l VARCHAR2(128); t NUMBER; o NUMBER; " \
+	"BEGIN FOR c IN 0 .. 9 LOOP BEGIN DBMS_UTILITY.NAME_RESOLVE('\1', c, s, a, b, l, t, o); RETURN o; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; RETURN NULL; END; "
+/* K leaves it as the session's ACTION, so that the text of its queries is
+   the same for every object and the server parses them once: 0.2 s, not 1.7
+   to 3.9 (measured, 5 objects) */
+#define ORA_IT "SYS_CONTEXT('USERENV', 'ACTION')"
+#define ORA_REL "(SELECT owner, object_name FROM all_objects WHERE object_id = " ORA_IT " AND object_type IN ('TABLE', 'VIEW'))"
+
+/* Db2 for i's catalog (QSYS2, IBM's SQL reference): a table's or view's
+   rows by its name, long or the system's; one routine's by its specific
+   name (the explorer's), else its name; the object's kind, as DROP and
+   GENERATE_SQL name it, and its own name, a table before a routine of the
+   same name when the kind is not known */
+#define D2T "TABLE_SCHEMA = \2 AND \3 IN (TABLE_NAME, SYSTEM_TABLE_NAME) AND '\4' IN ('', 'T', 'V')"
+#define D2R "SPECIFIC_SCHEMA = \2 AND SPECIFIC_NAME = (SELECT SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE ROUTINE_SCHEMA = \2 AND \3 IN (SPECIFIC_NAME, ROUTINE_NAME) AND '\4' IN ('', LEFT(ROUTINE_TYPE, 1)) " \
+	"ORDER BY CASE SPECIFIC_NAME WHEN \3 THEN 0 ELSE 1 END FETCH FIRST 1 ROW ONLY)"
+#define D2KIND "CASE TABLE_TYPE WHEN 'V' THEN 'VIEW' WHEN 'L' THEN 'VIEW' WHEN 'A' THEN 'ALIAS' ELSE 'TABLE' END AS KIND"
+#define D2O "(SELECT " D2KIND ", TABLE_NAME AS NAME FROM QSYS2.SYSTABLES WHERE " D2T " UNION ALL SELECT ROUTINE_TYPE, SPECIFIC_NAME FROM QSYS2.SYSROUTINES WHERE " D2R ") AS X ORDER BY CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 1 ELSE 0 END FETCH FIRST 1 ROW ONLY"
+#define D2TYPE "DATA_TYPE || CASE WHEN DATA_TYPE IN ('DECIMAL', 'NUMERIC') THEN '(' || VARCHAR(NUMERIC_PRECISION) || ',' || VARCHAR(NUMERIC_SCALE) || ')' WHEN CHARACTER_MAXIMUM_LENGTH > 0 THEN '(' || VARCHAR(CHARACTER_MAXIMUM_LENGTH) || ')' ELSE '' END"
+/* x of each row in one text (a VARCHAR long enough: LISTAGG's own is 4000) */
+#define D2LIST(x) "LISTAGG(CAST(" x " AS VARCHAR(16000)), ', ') WITHIN GROUP (ORDER BY ORDINAL_POSITION)"
+
 /* K: the object the cursor is on (or the selection) described in the
    results, SSMS's Alt+F1 (sp_help); Postgres's psql's \d in sp_help's
    sets: the relation, its columns, indexes and constraints */
@@ -1280,6 +1341,28 @@ static int help(Editor *e, Sess *s)
 		"from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum where a.attrelid = '\1'::regclass and a.attnum > 0 and not a.attisdropped order by a.attnum;\n"
 		"select indexrelid::regclass as \"index_name\", pg_get_indexdef(indexrelid) as \"index_description\" from pg_index where indrelid = '\1'::regclass;\n"
 		"select conname as \"constraint_name\", pg_get_constraintdef(oid) as \"constraint_keys\" from pg_constraint where conrelid = '\1'::regclass\n";
+	static const char *const ora = "DECLARE " ORA_ID "BEGIN DBMS_APPLICATION_INFO.SET_ACTION(id); END;\n/\n"
+		"SELECT owner, object_name, object_type, status, created, last_ddl_time FROM all_objects WHERE object_id = " ORA_IT ";\n"
+		"SELECT column_name, data_type || CASE WHEN char_length > 0 THEN '(' || char_length || ')' WHEN data_type = 'NUMBER' AND data_precision > 0 THEN '(' || data_precision || ',' || data_scale || ')' END AS type, nullable, data_default "
+		"FROM all_tab_columns WHERE (owner, table_name) = " ORA_REL " ORDER BY column_id;\n"
+		"SELECT index_name, uniqueness, (SELECT LISTAGG(k.column_name, ', ') WITHIN GROUP (ORDER BY k.column_position) FROM all_ind_columns k WHERE k.index_owner = i.owner AND k.index_name = i.index_name) AS index_keys "
+		"FROM all_indexes i WHERE (table_owner, table_name) = " ORA_REL " ORDER BY 1;\n"
+		"SELECT constraint_name, DECODE(constraint_type, 'P', 'primary key', 'U', 'unique', 'R', 'foreign key', 'C', 'check', constraint_type) AS type, "
+		"(SELECT LISTAGG(k.column_name, ', ') WITHIN GROUP (ORDER BY k.position) FROM all_cons_columns k WHERE k.owner = c.owner AND k.constraint_name = c.constraint_name) AS constraint_keys, "
+		"(SELECT r.owner || '.' || r.table_name FROM all_constraints r WHERE r.owner = c.r_owner AND r.constraint_name = c.r_constraint_name) AS referenced, search_condition "
+		"FROM all_constraints c WHERE (owner, table_name) = " ORA_REL " ORDER BY 2, 1;\n"
+		"SELECT object_name, argument_name, in_out, data_type, defaulted FROM all_arguments WHERE object_id = " ORA_IT " ORDER BY subprogram_id, overload, sequence\n";
+	static const char *const db2 = "SELECT TABLE_SCHEMA AS OBJECT_SCHEMA, TABLE_NAME AS OBJECT_NAME, " D2KIND ", TABLE_OWNER AS OWNER, LAST_ALTERED_TIMESTAMP AS ALTERED FROM QSYS2.SYSTABLES WHERE " D2T
+		" UNION ALL SELECT ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE, ROUTINE_DEFINER, ROUTINE_CREATED FROM QSYS2.SYSROUTINES WHERE " D2R ";\n"
+		"SELECT COLUMN_NAME, " D2TYPE " AS TYPE, IS_NULLABLE, COLUMN_DEFAULT, COLUMN_TEXT FROM QSYS2.SYSCOLUMNS WHERE " D2T " ORDER BY ORDINAL_POSITION;\n"
+		"SELECT INDEX_SCHEMA, INDEX_NAME, IS_UNIQUE, (SELECT " D2LIST("K.COLUMN_NAME || CASE K.ORDERING WHEN 'D' THEN ' DESC' ELSE '' END") " FROM QSYS2.SYSKEYS K WHERE K.INDEX_SCHEMA = I.INDEX_SCHEMA AND K.INDEX_NAME = I.INDEX_NAME) AS INDEX_KEYS "
+		"FROM QSYS2.SYSINDEXES I WHERE " D2T " ORDER BY 1, 2;\n"
+		"SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE, (SELECT " D2LIST("K.COLUMN_NAME") " FROM QSYS2.SYSKEYCST K WHERE K.CONSTRAINT_SCHEMA = C.CONSTRAINT_SCHEMA AND K.CONSTRAINT_NAME = C.CONSTRAINT_NAME) AS CONSTRAINT_KEYS, "
+		"(SELECT U.TABLE_SCHEMA || '.' || U.TABLE_NAME FROM QSYS2.SYSREFCST R JOIN QSYS2.SYSCST U ON U.CONSTRAINT_SCHEMA = R.UNIQUE_CONSTRAINT_SCHEMA AND U.CONSTRAINT_NAME = R.UNIQUE_CONSTRAINT_NAME "
+		"WHERE R.CONSTRAINT_SCHEMA = C.CONSTRAINT_SCHEMA AND R.CONSTRAINT_NAME = C.CONSTRAINT_NAME) AS REFERENCED, "
+		"(SELECT CAST(H.CHECK_CLAUSE AS VARCHAR(2000)) FROM QSYS2.SYSCHKCST H WHERE H.CONSTRAINT_SCHEMA = C.CONSTRAINT_SCHEMA AND H.CONSTRAINT_NAME = C.CONSTRAINT_NAME) AS CHECK_CLAUSE "
+		"FROM QSYS2.SYSCST C WHERE " D2T " ORDER BY 2, 1;\n"
+		"SELECT PARAMETER_NAME, PARAMETER_MODE, " D2TYPE " AS TYPE FROM QSYS2.SYSPARMS WHERE " D2R " ORDER BY ORDINAL_POSITION\n";
 	Buf *b = e->buf;
 	size_t a, z;
 	char c;
@@ -1288,7 +1371,7 @@ static int help(Editor *e, Sess *s)
 		while (a < z && text_read(b->text, a, &c, 1) && isspace((unsigned char)c)) a++;
 		while (z > a && text_read(b->text, z - 1, &c, 1) && isspace((unsigned char)c)) z--;
 	} else if (named_at(e, "K describes", &a, &z)) return -1;
-	return ask(s, b, a, z, ms, pg, 0);
+	return ask(s, b, a, z, ms, pg, ora, db2, 0);
 }
 
 /* each script's first column, the object's database or search path */
@@ -1306,29 +1389,68 @@ static int help(Editor *e, Sess *s)
 #define PGFN "(case when right('\1', 1) = ')' then to_regprocedure('\1') else to_regproc('\1') end)"
 #define PGREL "(case when right('\1', 1) <> ')' then to_regclass('\1') end)"
 
+#define ORAB "SELECT '\"' || SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') || '\"' AS b, "
+/* a table's columns: named, those INSERT and UPDATE set, their places, both */
+#define ORACOLS "WITH " ORA_ID "FUNCTION cols(p NUMBER) RETURN CLOB IS x CLOB; i NUMBER := id; BEGIN FOR r IN (SELECT column_name AS n, '<' || column_name || ', ' || data_type || ',>' AS v FROM all_tab_cols " \
+	"WHERE (owner, table_name) = (SELECT owner, object_name FROM all_objects WHERE object_id = i) AND hidden_column = 'NO' AND (p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO')) ORDER BY column_id) " \
+	"LOOP x := x || CASE WHEN x IS NOT NULL THEN ', ' END || CASE WHEN p <> 2 THEN '\"' || r.n || '\"' END || CASE p WHEN 3 THEN ' = ' END || CASE WHEN p > 1 THEN r.v END; END LOOP; RETURN x; END; " ORAB
+
+#define D2Q(x) "'\"' || REPLACE(" x ", '\"', '\"\"') || '\"'"
+#define D2COL D2Q("COLUMN_NAME")
+#define D2B "SELECT " D2Q("CURRENT SCHEMA") " AS B, "
+#define D2VAL "'<' || COLUMN_NAME || ', ' || DATA_TYPE || ',>'"
+/* the columns INSERT and UPDATE set: with a default or none, not generated */
+#define D2IN " FROM QSYS2.SYSCOLUMNS WHERE " D2T " AND HAS_DEFAULT IN ('N', 'Y')"
+
 /* gd's query and the explorer's scripts (SSMS's Script As, its s menu),
-   each its name, then SQL Server's and PostgreSQL's (ask): the object's
+   each its name, then SQL Server's, PostgreSQL's, Oracle's and Db2 for i's (ask): the object's
    database or search path, then its text (opendef), \1 its name */
-static const char *const scr[][3] = {
+static const char *const scr[][5] = {
 	{ "CREATE OR ALTER", MSB "object_definition(object_id(N'\1')) as d",
 		PGB "coalesce(pg_get_functiondef(" PGFN "), (select 'CREATE OR REPLACE VIEW ' || c.relnamespace::regnamespace || '.' || quote_ident(c.relname) || E' AS\\n' || pg_get_viewdef(c.oid, true) "
-		"from pg_class c where c.oid = " PGREL " and c.relkind = 'v')) as d" },
+		"from pg_class c where c.oid = " PGREL " and c.relkind = 'v')) as d",
+		"WITH " ORA_ID "FUNCTION ddl RETURN CLOB IS s VARCHAR2(128); a VARCHAR2(128); t VARCHAR2(128); i NUMBER := id; "
+		"BEGIN SELECT owner, object_name, REPLACE(REPLACE(object_type, ' BODY'), ' ', '_') INTO s, a, t FROM all_objects WHERE object_id = i; "
+		"DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SQLTERMINATOR', TRUE); RETURN DBMS_METADATA.GET_DDL(t, a, s); EXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL; END; "
+		ORAB "ddl AS d FROM dual",
+		/* the text in the job's own file, a line a row (opendef) */
+		"BEGIN DECLARE T VARCHAR(10); DECLARE N VARCHAR(128); SELECT KIND, NAME INTO T, N FROM " D2O "; "
+		"IF T IS NULL THEN SIGNAL SQLSTATE '42704' SET MESSAGE_TEXT = 'no definition of \1'; END IF; "
+		"CALL QSYS2.GENERATE_SQL(DATABASE_OBJECT_NAME => N, DATABASE_OBJECT_LIBRARY_NAME => \2, DATABASE_OBJECT_TYPE => T, CREATE_OR_REPLACE_OPTION => '1', HEADER_OPTION => '0'); END;\n"
+		D2B "RTRIM(SRCDTA) AS D FROM QTEMP.Q_GENSQL ORDER BY SRCSEQ" },
 	{ "SELECT", MSB "'SELECT ' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + char(10) + '  FROM \1;' as d from sys.columns where object_id = object_id(N'\1')",
-		PGB "'SELECT ' || string_agg(quote_ident(attname), ', ' order by attnum) || chr(10) || '  FROM \1;' as d from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped" },
+		PGB "'SELECT ' || string_agg(quote_ident(attname), ', ' order by attnum) || chr(10) || '  FROM \1;' as d from pg_attribute where attrelid = to_regclass('\1') and attnum > 0 and not attisdropped",
+		ORACOLS "'SELECT ' || cols(0) || CHR(10) || '  FROM \1;' AS d FROM dual",
+		D2B "'SELECT ' || " D2LIST(D2COL) " || '\n  FROM \1;' AS D FROM QSYS2.SYSCOLUMNS WHERE " D2T },
 	{ "INSERT", MSB "'INSERT INTO \1 (' + string_agg(cast(quotename(name) as nvarchar(max)), ', ') within group (order by column_id) + ')' + char(10) + 'VALUES (' + string_agg(cast('<' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + ');' as d "
 		MSIN,
 		PGB "'INSERT INTO \1 (' || string_agg(quote_ident(attname), ', ' order by attnum) || ')' || chr(10) || 'VALUES (' || string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');' as d "
-		PGIN },
+		PGIN,
+		ORACOLS "'INSERT INTO \1 (' || cols(1) || ')' || CHR(10) || 'VALUES (' || cols(2) || ');' AS d FROM dual",
+		D2B "'INSERT INTO \1 (' || " D2LIST(D2COL) " || ')\nVALUES (' || " D2LIST(D2VAL) " || ');' AS D" D2IN },
 	{ "UPDATE", MSB "'UPDATE \1' + char(10) + '   SET ' + string_agg(cast(quotename(name) + ' = <' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + char(10) + ' WHERE <Search Conditions,,>;' as d "
 		MSIN,
 		PGB "'UPDATE \1' || chr(10) || '   SET ' || string_agg(quote_ident(attname) || ' = <' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || chr(10) || ' WHERE <Search Conditions,,>;' as d "
-		PGIN },
-	{ "DELETE", MSB "'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d", PGB "'DELETE FROM \1' || chr(10) || '      WHERE <Search Conditions,,>;' as d" },
+		PGIN,
+		ORACOLS "'UPDATE \1' || CHR(10) || '   SET ' || cols(3) || CHR(10) || ' WHERE <Search Conditions,,>;' AS d FROM dual",
+		D2B "'UPDATE \1\n   SET ' || " D2LIST(D2COL " || ' = ' || " D2VAL) " || '\n WHERE <Search Conditions,,>;' AS D" D2IN },
+	{ "DELETE", MSB "'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d", PGB "'DELETE FROM \1' || chr(10) || '      WHERE <Search Conditions,,>;' as d",
+		ORAB "'DELETE FROM \1' || CHR(10) || '      WHERE <Search Conditions,,>;' AS d FROM dual",
+		D2B "'DELETE FROM \1\n      WHERE <Search Conditions,,>;' AS D FROM SYSIBM.SYSDUMMY1" },
 	{ "EXECUTE", MSB "'EXECUTE \1' + isnull(' ' + string_agg(cast(name + ' = NULL' as nvarchar(max)), ', ') within group (order by parameter_id), '') + ';' as d from sys.parameters where object_id = object_id(N'\1')",
 		PGB "format('CALL %I.%I(%s);', nspname, proname, (select string_agg('NULL', ', ') from generate_series(1, coalesce(array_length(proallargtypes, 1), pronargs)))) as d "
-		"from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = " PGFN },
+		"from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = " PGFN,
+		"WITH " ORA_ID "FUNCTION args RETURN CLOB IS x CLOB; i NUMBER := id; BEGIN FOR r IN (SELECT '\"' || argument_name || '\" => ' || CASE in_out WHEN 'IN' THEN 'NULL' ELSE '<' || argument_name || ', ' || data_type || ',>' END AS v FROM all_arguments "
+		"WHERE object_id = i AND data_level = 0 AND argument_name IS NOT NULL ORDER BY position) LOOP x := x || CASE WHEN x IS NOT NULL THEN ', ' END || r.v; END LOOP; RETURN x; END; "
+		ORAB "CASE object_type WHEN 'FUNCTION' THEN 'SELECT \1(' || args || ') FROM dual;' ELSE 'BEGIN' || CHR(10) || '  \1(' || args || ');' || CHR(10) || 'END;' || CHR(10) || '/' END AS d FROM all_objects WHERE object_id = (SELECT id FROM dual)",
+		D2B "CASE WHEN ROUTINE_TYPE = 'PROCEDURE' THEN 'CALL ' WHEN FUNCTION_TYPE = 'T' THEN 'SELECT * FROM TABLE(' ELSE 'VALUES ' END || " D2Q("ROUTINE_SCHEMA") " || '.' || " D2Q("ROUTINE_NAME") " || '(' || COALESCE((SELECT "
+		D2LIST("COALESCE(" D2Q("PARAMETER_NAME") " || ' => ', '') || CASE PARAMETER_MODE WHEN 'IN' THEN 'NULL' ELSE '<' || COALESCE(PARAMETER_NAME, '') || ', ' || DATA_TYPE || ',>' END")
+		" FROM QSYS2.SYSPARMS P WHERE P.SPECIFIC_SCHEMA = R.SPECIFIC_SCHEMA AND P.SPECIFIC_NAME = R.SPECIFIC_NAME AND COALESCE(ROW_TYPE, 'P') = 'P'), '') || CASE FUNCTION_TYPE WHEN 'T' THEN ')) AS T;' ELSE ');' END AS D FROM QSYS2.SYSROUTINES R WHERE " D2R },
 	{ "DROP", MSB "'DROP ' + case type when 'U' then 'TABLE' when 'V' then 'VIEW' when 'P' then 'PROCEDURE' else 'FUNCTION' end + ' \1;' as d from sys.objects where object_id = object_id(N'\1')",
-		PGB "'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = " PGFN "), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = " PGREL ")) || ' \1;' as d" },
+		PGB "'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = " PGFN "), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = " PGREL ")) || ' \1;' as d",
+		"WITH " ORA_ID ORAB "'DROP ' || MIN(object_type) || ' \1;' AS d FROM all_objects WHERE (owner, object_name) = (SELECT owner, object_name FROM all_objects WHERE object_id = (SELECT id FROM dual)) "
+		"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE')",
+		D2B "'DROP ' || CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 'SPECIFIC ' ELSE '' END || KIND || ' \1;' AS D FROM " D2O },
 };
 
 int sql_def(Editor *e)
@@ -1340,7 +1462,7 @@ int sql_def(Editor *e)
 	Sess *s = sess(b->nr, 1);
 	size_t a, z;
 	if (!s) return core_msg(e, "sql: out of memory"), 1;
-	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, scr[0][1], scr[0][2], 1);
+	if (!named_at(e, "gd opens the definition of", &a, &z)) ask(s, b, a, z, scr[0][1], scr[0][2], scr[0][3], scr[0][4], 1);
 	return 1;
 }
 
@@ -1385,11 +1507,15 @@ static void nodef(Sess *s)
 static void opendef(Sess *s)
 {
 	Str *o = &s->raw, w = { 0 };
-	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL;
+	char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL, *z, *h = NULL, *d = NULL, *x = NULL;
 	if (v) { z = memchr(v + 1, NET_ERR[0], o->n - (size_t)(v + 1 - o->s)); core_msg(E, "sql: %.*s", z ? (int)(z - v - 1) : 0, v + 1); nodef(s); return; }
 	o->n = net_plain(o->s, o->n);
-	for (char *p = o->s, *n; !v && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)
-		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) d = p, v = z + 1, *z = *n = 0;
+	for (char *p = o->s, *n; (!v || s->spec.db2) && (n = memchr(p, '\n', o->n - (size_t)(p - o->s))); p = n + 1)   /* Db2 for i's a row a line: joined */
+		if ((z = memchr(p, '\t', (size_t)(n - p))) && (h || !(h = p))) {
+			if (v) *x++ = '\n';
+			else d = p, x = v = z + 1, *z = 0;
+			memmove(x, z + 1, (size_t)(n - z - 1)), *(x += n - z - 1) = 0;
+		}
 	if (!v || !strcmp(v, "NULL")) { core_msg(E, "sql: no definition of %s on %s", s->defn, s->spec.name); nodef(s); return; }
 	size_t n = net_unesc(v, strlen(v)), k = 0;
 	d[net_unesc(d, strlen(d))] = 0;
@@ -1408,14 +1534,14 @@ static void opendef(Sess *s)
 	}
 	Text *t = text_new(v, k);
 	TsqlRd r = { .t = t };
-	size_t e = 0, g = 0, p = 0, f = 0;
-	int k1 = 0, k2 = 0;
-	if (t) p = token(&r, 0, &e, &k1), f = token(&r, e, &g, &k2);
-	int alter = k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6) && !(k2 == TQ_WORD && g - f == 2 && !strncasecmp(v + f, "or", 2));
+	size_t e = 0, p = 0;
+	int k1 = 0;
+	if (t) p = token(&r, 0, &e, &k1);
+	int alter = !kind(&s->spec) && k1 == TQ_WORD && e - p == 6 && !strncasecmp(v + p, "create", 6);   /* SQL Server keeps OR ALTER as blanks */
 	/* where it came from: SQL Server's database, PostgreSQL's search path (a
 	   view's or BEGIN ATOMIC body names its tables as the query's session saw
 	   them); set_config takes any path back, SET none that is empty */
-	int oom = !t || str_addf(&w, s->spec.pg ? "SELECT set_config('search_path', %s, false);\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
+	int oom = !t || str_addf(&w, s->spec.pg ? "SELECT set_config('search_path', %s, false);\n" : s->spec.ora ? "ALTER SESSION SET CURRENT_SCHEMA = %s;\n" : s->spec.db2 ? "SET CURRENT SCHEMA = %s;\n" : "USE %s\nGO\n", d) || str_add(&w, v, e) || (alter && str_add(&w, " OR ALTER", 9)) || str_add(&w, v + e, k - e);
 	if (!oom) core_buf_fill(E, into, w.s, w.n, 0);
 	text_free(t), str_free(&w);
 	if (oom) { core_msg(E, "sql: out of memory"); return; }
@@ -1712,15 +1838,24 @@ static int folder(const char *path, Spec *c)
 	return r;
 }
 
+/* buffer nr checked as T-SQL when it opened: again in its dialect, not
+   while the status line, drawn after the text, asks for its connection */
+static void recheck(void *nr)
+{
+	Buf *b = core_buf_find(E, (int)(intptr_t)nr);
+	if (b) lsp_restart(b->lsp);
+}
+
 /* b's session with its connection, or NULL; the folder's looked up once */
 static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
-	Spec c;
+	Spec c = { 0 };
 	if (s && !s->spec.name[0] && !s->looked) {
 		if (!folder(b->full, &c)) s->spec = c;
+		else s->spec.ora = c.ora;   /* no password yet: its dialect all the same, or :w formats it as T-SQL */
 		s->looked = 1;
-		if (kind(&s->spec)) lsp_restart(b->lsp);   /* checked as T-SQL when it opened: again in its dialect */
+		if (kind(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
 	}
 	return s && s->spec.name[0] ? s : NULL;
 }
@@ -1767,7 +1902,7 @@ static int item(int f, const char *name, const char *detail)
 static const char *about(const char *rec, const char *name, char *d, size_t n, int pad)   /* pad: the host's width */
 {
 	const char *v = version(name);
-	snprintf(d, n, "%-*s %s%s%s", pad, rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
+	snprintf(d, n, "%-*s %s%s%s", pad, rec + 2, rec[0] == 'p' ? "PostgreSQL" : rec[0] == 'd' ? "Db2 for i" : rec[0] == 'o' ? "Oracle" : "SQL Server", *v ? " " : "", rec[1] == '1' && kept(name, strcspn(name, "/")) < 0 ? "  password needed" : v);
 	return d;
 }
 
@@ -1981,8 +2116,9 @@ int sql_dialect(const Text *t)
    a failed read shows under its node with its fix.  Kinds: g a group, s
    a server, D its databases, Y the system ones, d a database, c a schema
    (Postgres's), T V P F the tables, views, procedures and functions, o an
-   object. */
-typedef struct { int id, depth, st, n, open; char kind, pg, color; size_t name, err; } Node;   /* st: 0 not read, 1 asked, 3 reading, 2 read, -1 failed (err its words); a server's line (kind, password, host) follows its name in xs */
+   object.  Oracle's databases are its schemas, its P packages, its F
+   procedures and functions; Db2 for i's its schemas too. */
+typedef struct { int id, depth, st, n, open; char kind, pg, ora, db2, color; size_t name, err; } Node;   /* st: 0 not read, 1 asked, 3 reading, 2 read, -1 failed (err its words); a server's line (kind, password, host) follows its name in xs */
 static Node *X;
 static size_t nX, capX;
 static Str xs;            /* the nodes' names and errors, each with its 0 */
@@ -2067,13 +2203,15 @@ static void xfail(size_t i, const char *m)
 /* the query that reads node i's children into one result set */
 static int xquery(size_t i, Str *q)
 {
-	static const char *const ms[] = { "'U'", "'V'", "'P'", "'FN', 'IF', 'TF'" }, *const pg[] = { "relkind IN ('r', 'p')", "relkind IN ('v', 'm')", "prokind = 'p'", "prokind = 'f'" };
+	static const char *const ms[] = { "'U'", "'V'", "'P'", "'FN', 'IF', 'TF'" }, *const pg[] = { "relkind IN ('r', 'p')", "relkind IN ('v', 'm')", "prokind = 'p'", "prokind = 'f'" },
+		*const ora[] = { "'TABLE'", "'VIEW', 'MATERIALIZED VIEW'", "'PACKAGE'", "'PROCEDURE', 'FUNCTION'" },
+		*const db2[] = { "TABLES WHERE TABLE_TYPE IN ('T', 'P', 'M')", "TABLES WHERE TABLE_TYPE IN ('V', 'L')", "ROUTINES WHERE ROUTINE_TYPE = 'PROCEDURE'", "ROUTINES WHERE ROUTINE_TYPE = 'FUNCTION'" };
 	long d = xup(i, 'd'), c = xup(i, 'c');
-	const char *f = strchr("TVPF", X[i].kind), *dn = d >= 0 ? xname((size_t)d) : "", *cn = c >= 0 ? xname((size_t)c) : "";
+	const char *f = strchr("TVPF", X[i].kind), *dn = d >= 0 ? xname((size_t)d) : "", *cn = c >= 0 ? xname((size_t)c) : X[i].ora || X[i].db2 ? dn : "";
 	int k = f ? (int)(f - "TVPF") : 0, r = 0;
-	if (X[i].kind == 'D') return str_addf(q, X[i].pg ? "SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate ORDER BY 1" : "SELECT name, CASE WHEN database_id <= 4 THEN 1 ELSE 0 END FROM sys.databases ORDER BY name");
+	if (X[i].kind == 'D') return str_addf(q, X[i].ora ? "SELECT username, DECODE(oracle_maintained, 'Y', 1, 0) FROM all_users ORDER BY 1" : X[i].db2 ? "SELECT SCHEMA_NAME, CASE WHEN SCHEMA_NAME LIKE 'Q%%' OR SCHEMA_NAME LIKE 'SYS%%' THEN 1 ELSE 0 END FROM QSYS2.SYSSCHEMAS ORDER BY 1" : X[i].pg ? "SELECT datname, 0 FROM pg_database WHERE datallowconn AND NOT datistemplate ORDER BY 1" : "SELECT name, CASE WHEN database_id <= 4 THEN 1 ELSE 0 END FROM sys.databases ORDER BY name");
 	if (X[i].pg && X[i].kind == 'd') return str_addf(q, "SELECT nspname FROM pg_namespace WHERE nspname NOT LIKE 'pg\\_%%' AND nspname <> 'information_schema' ORDER BY 1");
-	if (!X[i].pg) {   /* a database's name in brackets, ] doubled; every object of its own */
+	if (!X[i].pg && !X[i].ora && !X[i].db2) {   /* a database's name in brackets, ] doubled; every object of its own */
 		Str b = { 0 };
 		for (const char *p = dn; !r && *p; p++) r = str_add(&b, p, *p == ']' ? 2 : 1) || (*p == ']' && (b.s[b.n - 1] = ']', 0));
 		int n = (int)b.n;
@@ -2086,6 +2224,20 @@ static int xquery(size_t i, Str *q)
 	}
 	Str l = { 0 };   /* the schema as a literal, ' doubled */
 	for (const char *p = cn; !r && *p; p++) r = str_add(&l, *p == '\'' ? "''" : p, *p == '\'' ? 2 : 1);
+	for (int j = 0; !r && X[i].ora && X[i].kind == 'd' && j < 4; j++) r = str_addf(q, "%s COUNT(CASE WHEN object_type IN (%s) THEN 1 END)", j ? "," : "SELECT", ora[j]);
+	if (X[i].ora) {   /* what it generated and its recycle bin are not listed */
+		r = r || (X[i].kind != 'd' && str_addz(q, "SELECT object_name, '\"' || owner || '\".\"' || object_name || '\"'")) || str_addf(q, " FROM all_objects WHERE owner = '%.*s' AND generated = 'N' AND object_name NOT LIKE 'BIN$%%'", (int)l.n, l.n ? l.s : "")
+			|| (X[i].kind != 'd' && str_addf(q, " AND object_type IN (%s) ORDER BY 1", ora[k]));
+		str_free(&l);
+		return r;
+	}
+	if (X[i].db2) {   /* a routine by its specific name: overloads share the other */
+		for (int j = 0; !r && X[i].kind == 'd' && j < 4; j++) r = str_addf(q, "%s(SELECT COUNT(*) FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s')", j ? ", " : "SELECT ", db2[j], j < 2 ? "TABLE" : "ROUTINE", (int)l.n, l.n ? l.s : "");
+		const char *t = k < 2 ? "TABLE" : "ROUTINE";
+		r = r || (X[i].kind == 'd' ? str_addz(q, " FROM SYSIBM.SYSDUMMY1") : str_addf(q, "SELECT %s_NAME, " D2Q("%s_SCHEMA") " || '.' || " D2Q("%s_NAME") " FROM QSYS2.SYS%s AND %s_SCHEMA = '%.*s' ORDER BY 1, 2", t, t, k < 2 ? t : "SPECIFIC", db2[k], t, (int)l.n, l.n ? l.s : ""));
+		str_free(&l);
+		return r;
+	}
 	for (int j = 0; !r && X[i].kind == 'c' && j < 4; j++)
 		r = str_addf(q, "%s(SELECT count(*) FROM %s = n.oid AND %s)%s", j ? ", " : "SELECT ", j < 2 ? "pg_class WHERE relnamespace" : "pg_proc WHERE pronamespace", pg[j], j < 3 ? "" : " FROM pg_namespace n WHERE nspname = '");
 	if (!r && X[i].kind == 'c') r = str_addf(q, "%.*s'", (int)l.n, l.n ? l.s : "");
@@ -2209,8 +2361,8 @@ static void xread(int id, Str *o)
 			memcpy(f, g, sizeof f);
 			int sys = kind == 'D' && f[1] && atoi(f[1]);
 			if (sys == pass) continue;
-			if (sys && !y && !(r = xadd(at, d + 1, 'Y', "System databases", 0, 2))) y = at++;
-			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions" })[j], atoi(f[j]), 0);
+			if (sys && !y && !(r = xadd(at, d + 1, 'Y', X[i].ora || X[i].db2 ? "System schemas" : "System databases", 0, 2))) y = at++;
+			for (int j = 0; four && !r && j < 4; j++) r = xadd(at++, d + 1, "TVPF"[j], ((const char *const[]){ "Tables", "Views", "Procedures", "Functions", "Tables", "Views", "Packages", "Procedures and functions" })[j + 4 * X[i].ora], atoi(f[j]), 0);
 			if (!four && !r) r = xadd(at++, d + 1 + sys, child, f[0], 0, 0) || (child == 'o' && str_add(&xs, f[f[1] != NULL], strlen(f[f[1] != NULL]) + 1));   /* an object's name as its server quotes it, after it (xact) */
 			if (sys) X[y].n++;
 			else n++;
@@ -2221,7 +2373,7 @@ static void xread(int id, Str *o)
 	   system ones), not walked up: a long folder stays linear */
 	size_t pn = (xkeep.n || xhere.n) && !xpath((size_t)i) ? xp.n - 1 : 0, py = pn;
 	for (size_t j = (size_t)i + 1; j < at; j++) {
-		X[j].pg = X[i].pg, X[j].color = X[i].color;
+		X[j].pg = X[i].pg, X[j].ora = X[i].ora, X[j].db2 = X[i].db2, X[j].color = X[i].color;
 		int keep = 0;
 		if (pn && (xp.n = X[j].depth > d + 1 ? py : pn, str_addf(&xp, "%c%s\x1f", X[j].kind, xname(j)) || str_add(&xp, "", 1))) pn = 0;
 		for (char *p = xkeep.s, *pz = p + xkeep.n; pn && !keep && p < pz; p += strlen(p) + 1) if ((keep = !strcmp(p, xp.s))) *p = 0x1f;   /* used, its length kept (no path starts so): a node made there later is not opened */
@@ -2354,12 +2506,11 @@ static int xroots(void)
 		const char *nm = a + 1, *rec = nm + strlen(nm) + 1;
 		size_t j = 0, e;
 		if (*a == 'g') { r = xadd(nX, 0, 'g', nm, 0, 2); continue; }
-		if (*rec == 'd') continue;   /* Db2 for i: no catalog read yet */
 		while (j < no && (old[j].kind != 's' || old[j].color != *a - '0' || strcmp(xs.s + old[j].name, nm) || strcmp(xs.s + old[j].name + strlen(nm) + 1, rec))) j++;
 		for (e = j + 1; e < no && old[e].depth > 1; e++) ;
 		if (j < no) { if (!(r = xgrow(e - j))) memcpy(X + nX, old + j, (e - j) * sizeof *X), nX += e - j; continue; }
-		r = xadd(nX, 1, 's', nm, 1, 2) || str_add(&xs, rec, strlen(rec) + 1) || xadd(nX, 2, 'D', "Databases", 0, 0);
-		for (size_t k = nX - 2; !r && k < nX; k++) X[k].pg = *rec == 'p', X[k].color = (char)(*a - '0');
+		r = xadd(nX, 1, 's', nm, 1, 2) || str_add(&xs, rec, strlen(rec) + 1) || xadd(nX, 2, 'D', strchr("od", *rec) ? "Schemas" : "Databases", 0, 0);
+		for (size_t k = nX - 2; !r && k < nX; k++) X[k].pg = *rec == 'p', X[k].ora = *rec == 'o', X[k].db2 = *rec == 'd', X[k].color = (char)(*a - '0');
 	}
 	free(old), str_free(&names);
 	for (Xc *c = XC, *nc; c; c = nc) {   /* a connection whose server was not kept */
@@ -2443,7 +2594,7 @@ static int xkeyed(Editor *e, int key)
    database or below one, that database; its length, -1 none (a group) */
 static int xwhere(long i, char nm[NAME])
 {
-	long s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 ? xup((size_t)i, 'd') : -1;
+	long s = i >= 0 ? xup((size_t)i, 's') : -1, d = s >= 0 && !X[i].ora && !X[i].db2 ? xup((size_t)i, 'd') : -1;   /* Oracle's and Db2 for i's are schemas of one database */
 	int n = s < 0 ? -1 : snprintf(nm, NAME, "%s%s%s", xname((size_t)s), d >= 0 ? "/" : "", d >= 0 ? xname((size_t)d) : "");
 	return n < NAME ? n : NAME - 1;   /* cut as written */
 }
@@ -2494,7 +2645,9 @@ static int xopen(Editor *e, long i, const char *path, const char *text)
 }
 
 static int xsel;   /* the object s's menu is for */
-static const char *const xmenu[] = { "12346", "016", "056", "06" };   /* a table's, view's, procedure's and function's scripts, by scr's index */
+/* a table's, view's, procedure's and function's scripts, by scr's index; Oracle's table's, view's, package's and routine's; Db2 for i's */
+static const char *const xmenu[] = { "12346", "016", "056", "06", "012346", "016", "06", "056", "012346", "016", "056", "056" };
+static const char *xitems(size_t f) { return xmenu[strchr("TVPF", X[f].kind) - "TVPF" + 4 * (X[f].ora + 2 * X[f].db2)]; }   /* folder f's */
 
 /* script c of scr for object i in a query buffer of its own whose text
    becomes it, in place of the object's name: CREATE OR ALTER's named for
@@ -2506,14 +2659,14 @@ static void xscript(Editor *e, long i, int c)
 	Sess *s;
 	if (!c) defpath(path, NULL, q);
 	snprintf(t, sizeof t, "%s\n", q);   /* a line, as a file's (core_buf_fill) */
-	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], 1)) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
+	if (!xopen(e, i, c ? NULL : path, t) && (s = sess(e->buf->nr, 0)) && (askof = X[xup((size_t)i, 0)].kind, !ask(s, e->buf, 0, strlen(q), scr[c][1], scr[c][2], scr[c][3], scr[c][4], 1))) s->into = 1 + xsplit;   /* the whole name (a function's arguments too) */
 }
 
 static void xpicked(Editor *e, int k)   /* item k of s's menu */
 {
 	long i = xat(xsel);
 	E = e;
-	if (i >= 0) xscript(e, i, xmenu[strchr("TVPF", X[xup((size_t)i, 0)].kind) - "TVPF"][k] - '0');
+	if (i >= 0) xscript(e, i, xitems((size_t)xup((size_t)i, 0))[k] - '0');
 }
 
 /* a key on an object in the explorer, an SSMS menu item each (the SQL
@@ -2526,17 +2679,17 @@ static void xpicked(Editor *e, int k)   /* item k of s's menu */
 static int xact(Editor *e, int key)
 {
 	long i = xat(xon()), f = i >= 0 && X[i].kind == 'o' ? xup((size_t)i, 0) : -1;
-	const char *q = f >= 0 ? xname((size_t)i) + strlen(xname((size_t)i)) + 1 : "", *m = f >= 0 ? xmenu[strchr("TVPF", X[f].kind) - "TVPF"] : "", *v[8];
-	char t[NAME + 40];
+	const char *q = f >= 0 ? xname((size_t)i) + strlen(xname((size_t)i)) + 1 : "", *m = f >= 0 ? xitems((size_t)f) : "", *v[8];
+	char t[NAME + 48];
 	int n = 0;
 	if (key == KEY_ENTER && (f < 0 || !strchr("TV", X[f].kind))) return xkeyed(e, key);
-	snprintf(t, sizeof t, key != KEY_ENTER ? "%s\n" : X[i].pg ? "SELECT * FROM %s LIMIT 1000;\n" : "SELECT TOP (1000) * FROM %s;\n", q);
+	snprintf(t, sizeof t, key != KEY_ENTER ? "%s\n" : X[i].pg ? "SELECT * FROM %s LIMIT 1000;\n" : X[i].ora || X[i].db2 ? "SELECT * FROM %s FETCH FIRST 1000 ROWS ONLY;\n" : "SELECT TOP (1000) * FROM %s;\n", q);
 	if (key == 'K' && f >= 0 && X[i].pg && strchr("PF", X[f].kind)) return core_msg(e, "sql: K describes PostgreSQL's tables and views (as psql's \\d); gd opens a function's or procedure's definition"), 1;
-	if (f < 0 || (key == 'g' && X[f].kind == 'T'))
+	if (f < 0 || (key == 'g' && *m != '0'))   /* a table's on Oracle too, as in a query */
 		return core_msg(e, key == 'K' ? "sql: K describes a table, view, procedure or function: the cursor on one" : key == 's' ? "sql: s scripts a table, view, procedure or function: the cursor on one"
 			: "sql: gd opens a view's, procedure's or function's definition: the cursor on one"), 1;
 	if (key == 'g') return xscript(e, i, 0), 1;
-	if (key != 's') return xopen(e, i, NULL, t) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
+	if (key != 's') return xopen(e, i, NULL, t) || (askof = key == 'K' ? X[f].kind : 0, 0) || sql_key(e, key == 'K' ? 'K' : KEY_F5);
 	while (m[n]) v[n] = scr[m[n] - '0'][0], n++;
 	snprintf(t, sizeof t, "Script %s as", xname((size_t)i));
 	xsel = X[i].id;

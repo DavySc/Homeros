@@ -5,6 +5,7 @@
    only` parses in PostgreSQL and Db2 for i, not in T-SQL; `||` is newer
    T-SQL (a version finding) only in T-SQL; `::` and `limit` parse in
    PostgreSQL alone. */
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,6 +13,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
+#include "loop.h"
 #include "lsp.h"
 #include "sql.h"
 #include "sqlfmt.h"
@@ -58,9 +60,9 @@ static int shown(const char *s)
 int main(void)
 {
 	char dir[] = "/tmp/sqlfmt_dialectXXXXXX", conf[4096];
-	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("p", 0700) && !mkdir("d", 0700) && !mkdir("m", 0700));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("p", 0700) && !mkdir("d", 0700) && !mkdir("m", 0700) && !mkdir("o", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(conf, sizeof conf, "p pg 127.0.0.1 u db\nd db2 127.0.0.1 u db\nm mssql 127.0.0.1 - db\ndir %s/p p\ndir %s/d d\n", dir, dir);
+	snprintf(conf, sizeof conf, "p pg 127.0.0.1 u db\nd db2 127.0.0.1 u db\nm mssql 127.0.0.1 - db\no oracle 127.0.0.1 u s\ndir %s/p p\ndir %s/d d\ndir %s/o o\n", dir, dir, dir);
 	put("homeros/sql", conf);
 	put("p/a.sql", Q), put("d/a.sql", Q), put("m/a.sql", Q), put("a.sql", Q);
 	const char *file[] = { "p/a.sql", "d/a.sql", "a.sql" };
@@ -73,7 +75,9 @@ int main(void)
 		sql_status(&e, e.buf);
 		CHECK(sql_dialect(e.buf->text) == want[i]);
 	}
-	/* each in its own, at once (the open's check was T-SQL's) */
+	/* each in its own on the loop's next pass, not in the draw that asked
+	   (the open's check was T-SQL's) */
+	loop_once(0);
 	found(nr[0], 0, 0), found(nr[1], 0, 0), found(nr[2], 1, 1);
 	CHECK(kept(nr[0]) == 0 && kept(nr[1]) == 0 && kept(nr[2]) == 1);
 	for (int i = 0; i < 2; i++) CHECK(!core_buf_goto(&e, nr[i]) && !core_edit(&e, 0, text_len(e.buf->text), P, sizeof P - 1));
@@ -112,10 +116,17 @@ int main(void)
 	CHECK(!sql_connect(&e, "p") && sql_dialect(e.buf->text) == 'p');
 	found(nr[2], 0, 0);
 	CHECK(kept(nr[2]) == 0);
-	/* a Db2 for i connection runs nothing yet */
+	/* a Db2 for i connection is dialed with a user and a password only */
 	CHECK(!core_buf_goto(&e, nr[1]));
 	CHECK(sql_key(&e, KEY_F5) == 1);
-	CHECK(shown("Db2 for i runs no queries yet"));
+	CHECK(shown("Db2 for i needs a user and pass="));
+	CHECK(fcntl(0, F_GETFD) != -1);   /* its close is of no descriptor: 0, the terminal's, stays open */
+	/* Oracle's: Bombus has no dialect for it, so its text is not judged or changed */
+	put("o/a.sql", Q);
+	CHECK(!core_edit_file(&e, "o/a.sql", 0) && (sql_status(&e, e.buf), sql_dialect(e.buf->text) == 'o') && kept(e.buf->nr) == 0);
+	loop_once(0);
+	found(e.buf->nr, 0, 0);
+	CHECK((a = 0, z = text_len(e.buf->text), sqlfmt(e.buf->text, &a, &z, &r, &n)) == 0 && a == z && !n);
 	/* :e! makes a new text: the dialect stays, with no status line between */
 	CHECK(!core_buf_goto(&e, nr[0]) && !core_edit_file(&e, NULL, 1) && sql_dialect(e.buf->text) == 'p');
 	/* a deleted buffer's dialect is no new buffer's, whatever its text's
@@ -127,8 +138,8 @@ int main(void)
 	}
 	core_free(&e);
 	for (int i = 0; i < 3; i++) unlink(file[i]);
-	unlink("m/a.sql"), unlink("homeros/sql");
-	rmdir("p"), rmdir("d"), rmdir("m"), rmdir("homeros");
+	unlink("m/a.sql"), unlink("o/a.sql"), unlink("homeros/sql");
+	rmdir("o"), rmdir("p"), rmdir("d"), rmdir("m"), rmdir("homeros");
 	CHECK(!chdir("/") && !rmdir(dir));
 	puts("test_sqlfmt_dialect: ok");
 	return 0;
