@@ -259,6 +259,24 @@ static void every(const char *seed)
 	run(1500);
 	CHECK(strstr(scr()->v.text.s, "Running on fix/a&b") && curls() > n + 2);
 	CHECK(!core_close(&e, 0));
+	/* the site gone for a while: the page says so and comes back by itself */
+	sh("mv again was; printf '{\"message\":\"Gone\"}\\036404\\n%%.0s' 1 2 > again");
+	for (int i = 0; i < 100 && !strstr(scr()->v.text.s, "not read: Gone"); i++) run(20);
+	CHECK(strstr(scr()->v.text.s, "not read: Gone"));
+	sh("mv was again");
+	for (int i = 0; i < 100 && !strstr(scr()->v.text.s, "Running on"); i++) run(20);
+	CHECK(strstr(scr()->v.text.s, "Running on"));
+	/* a login turned down: Git, which may ask you, is asked no more */
+	sh("mv again was; printf '{}\\036401\\n%%.0s' 1 2 > again");
+	for (int i = 0; i < 100 && !strstr(scr()->v.text.s, "not read:"); i++) run(20);
+	Str l = kept("logins");
+	run(500);
+	Str l2 = kept("logins");
+	CHECK(strstr(scr()->v.text.s, "not read:") && !strcmp(l.s, l2.s));
+	str_free(&l); str_free(&l2);
+	sh("mv was again");
+	page_again(&e, scr()->page);
+	idle();
 	while (scr()->reading) run(10);
 	sh("touch slow");
 	CHECK(!page_send(&e, scr()->page, then, "POST", NULL, "{}", "https://api.github.com/x/9"));
@@ -271,6 +289,16 @@ static void every(const char *seed)
 	n = curls();
 	run(500);
 	CHECK(curls() == n);
+
+	/* Azure DevOps runs the stages that failed again; none known, nothing is said to run */
+	sh("git -C repo remote set-url origin https://dev.azure.com/acme/web/_git/ledger");
+	answer(n + 1, "{\"status\":\"completed\",\"result\":\"failed\"}\\0362" "00\\n{\"records\":[]}", 200);
+	answer(n + 2, "{\"value\":[]}\\0362" "00\\n{\"value\":[]}", 200);
+	CHECK(!page_open(&e, git_repos, S_BUILD, 90, 0));
+	idle();
+	CHECK(strstr(scr()->v.text.s, "Failed on") && curls() == n + 2);
+	type("ry");
+	CHECK(strstr(e.msg, "No stage of this build") && scr()->page->send.pid < 0 && !scr()->reading);
 }
 
 static void on_loop(void)
@@ -378,7 +406,7 @@ int main(void)
 	/* a build: the commits, each error once with its code, the steps when they ran */
 	screen("tests/fuzz_forge/build-github", 0, (const char *const[]){ "\xe2\x9c\x97 3 errors on fix/a&b ", "took 10 minutes",
 		"Broke with  2 ", "last passed 4 weeks ago", "  0123456 Close the month faster ", "Anna, ", "  89abcde  ", "Piet, ", "Errors  3\n",
-		"  \xe2\x9c\x97 error: 'totl' undeclared ", " src/git/forge.h:4\n", "        3  three;\n        4  four;\n", "  \xe2\x9c\x97 CHECK(total == 3) failed ", " src/git/build.c:12\n", " Makefile:1\n",
+		"  \xe2\x9c\x97 error: 'totl' undeclared ", " src/git/forge.h:4\n", "        3  three;\n        4  four;\n", "  \xe2\x9c\x97 CHECK(total == 3) failed ", " src/git/build.c:12\n  \xe2\x9c\x97 error ", " Makefile:1\n        1  all: here\n",
 		"Steps\n", "  \xe2\x9c\x93 docs ", "5:30", "  \xe2\x9c\x97 tests ", "    \xe2\x9c\x93 Check out ", " \xe2\x94\x81 ", "0:05\n",
 		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL }, "Build the manual");
 	screen("tests/fuzz_forge/build-github-plain", 0, (const char *const[]){ "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
@@ -386,6 +414,7 @@ int main(void)
 	screen("tests/fuzz_forge/build-azure", 1, (const char *const[]){ "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
 		"  \xe2\x9c\x97 Totals round up ", " src/git/forge.h:4\n", "        4  four;  ", "Expected 3, got 2\n", "  \xe2\x9c\x97 No place\n    Timed out\n",
 		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL }, "totl");
+	screen("tests/fuzz_forge/build-azure-many", 1, (const char *const[]){ "\xe2\x9c\x97 40+ tests failed on !405 ", "T39", "The others are in the browser", NULL }, NULL);
 	screen("tests/fuzz_forge/build-running", 0, (const char *const[]){ "\xe2\x97\x90 Running on fix/a&b ", "Steps\n", "  \xe2\x97\x90 Run make test ", "  \xe2\x97\x8b Upload\n", NULL }, "took");
 	screen("tests/fuzz_forge/log-github", 0, (const char *const[]){ "Run make test\nmake    test\n/home/runner/", "\nProcess completed with exit code 2.\n", NULL }, "2026-12-24T");
 	on_loop();

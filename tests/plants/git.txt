@@ -134,3 +134,8 @@ page: a page in no window is read again (Every.tla hidden)~test TESTS=forge~~src
 page: a page is read while a change is out (Every.tla, Forge.tla beside)~test TESTS=forge~~src/git/page.c~	if (a->page->send.pid >= 0) { a->page->again = 1; return; }~
 page: the login goes to the host of GitHub's logs~flows FLOWS=tests/flow_build.txt~~src/git/page.c~str_addz(&in, "location\n")~str_addz(&in, "location-trusted\n")
 git: owners.txt: percent-encoding of its own outside src/str~dupes~~src/git/os.c~		int bad = str_addurl(&p, src);~		int bad = 0;¶		for (const char *s = src; *s; s++) bad |= str_addf(&p, "%%%02X", (unsigned char)*s);
+page: a reading without an answer is the last (Every.tla lost)~test TESTS=forge~~src/git/page.c~	p->every = a->page->every;         /* until an answer says otherwise */~
+page: Git is asked for a login again and again by itself~test TESTS=forge~~src/git/page.c~	if (denied(p)) p->every = 0;~
+build: no stage to run again, said to run~test TESTS=forge~~src/git/build.c~	} else if (!d) core_msg(e, "No stage~	} else if (0) core_msg(e, "No stage
+build: a directory in the built commit moves the later errors' code~test TESTS=forge~~src/git/build.c~		if (!is) continue; ~		if (!is || strcmp(type, "blob")) continue; 
+build: 40 failed tests and more shown as 40~test TESTS=forge~~src/git/build.c~		b->cut |= k + 1 == MAXERR;~

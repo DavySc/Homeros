@@ -69,7 +69,7 @@ typedef struct Page {
 	const Screen *s;
 	Site site;
 	long long id, sub;         /* the pull request, story or build; the inbox 0.  sub: a part of it, a build's log */
-	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
+	int every;                 /* the view sets it when the answers say: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
 	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */

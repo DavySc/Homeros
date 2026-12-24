@@ -36,7 +36,7 @@ typedef struct { size_t name, msg, path, code[2]; long line, col; long long log;
 typedef struct { size_t id, up, name; char type; int mark, k; long from, to; long long log; } Step;  /* type: J a job, T a step in one, S a stage */
 typedef struct {
 	Str s;
-	Err *e; int ne, more, tests;
+	Err *e; int ne, more, tests, cut;   /* cut: more tests failed than were asked for */
 	Step *st; int nst;
 	Rich r;                    /* the right end of a line */
 	int mark, looked, stage;
@@ -124,7 +124,8 @@ static int has(const char *s, const char *w) { for (; *s; s++) if (!strncasecmp(
 /* the first place in s, NUL-ended, that is a file here */
 static int place(Page *p, const char *s, Place *at, size_t *path)
 {
-	for (size_t i = 0; tools_place(s, strlen(s), &i, at); )
+	size_t n = strlen(s);              /* once: a line can be megabytes */
+	for (size_t i = 0; tools_place(s, n, &i, at); )
 		if ((*path = locate(p, s + at->a, at->z - at->a))) return 1;
 	return 0;
 }
@@ -194,6 +195,7 @@ static void tests(Page *p, const Doc *d)
 	int n;
 	for (int k = 0; (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++) {
 		b->tests++;
+		b->cut |= k + 1 == MAXERR;
 		Err *x = err_new(p);
 		if (!x) continue;
 		size_t name = keepz(p, page_str(p, d, doc_at(d, n, "testCaseTitle"))), path;
@@ -228,11 +230,12 @@ static void code(Page *p, const Doc *d)
 		if (!b->e[i].path) continue;
 		if (!(l = memchr(s, '\n', (size_t)(z - s)))) break;
 		long size = 0;
-		int blob = sscanf(s, "%*64s blob %ld", &size) == 1 && size >= 0 && size < z - l;
+		char type[8];                      /* a file, or a directory there: "tree" */
+		int is = sscanf(s, "%*s %7s %ld", type, &size) == 2 && size >= 0 && size < z - l;
 		s = l + 1;
-		if (!blob) continue;               /* "... missing" */
+		if (!is) continue;                 /* "... missing" */
 		const char *e = s + size;
-		for (long n = 1; s < e && n <= b->e[i].line; n++) {
+		for (long n = 1; !strcmp(type, "blob") && s < e && n <= b->e[i].line; n++) {
 			s = line(p, s, e, &t);
 			if (n < b->e[i].line - 1) continue;
 			b->e[i].code[n == b->e[i].line] = keep(p, t.s, t.n);
@@ -293,10 +296,13 @@ static void az_steps(Page *p, const Doc *d)
 		const char *t = page_str(p, d, doc_at(d, r, "type"));
 		char type = !strcmp(t, "Task") ? 'T' : !strcmp(t, "Job") ? 'J' : !strcmp(t, "Phase") ? 'P' : !strcmp(t, "Stage") ? 'S' : 0;
 		if (!type) continue;
-		char id[64];
+		/* page_str's text lasts until the next call, and C does not say
+		   which argument of a call is made first */
+		char id[64], up[64];
 		snprintf(id, sizeof id, "%s", page_str(p, d, doc_at(d, r, "id")));
+		snprintf(up, sizeof up, "%s", page_str(p, d, doc_at(d, r, "parentId")));
 		long from = page_time(p, d, doc_at(d, r, "startTime")), to = page_time(p, d, doc_at(d, r, "finishTime"));
-		Step *x = step(p, type, id, page_str(p, d, doc_at(d, r, "parentId")), state(p, d, r, "state", "result"), from, to, page_id(p, d, doc_at(d, r, "log.id")));
+		Step *x = step(p, type, id, up, state(p, d, r, "state", "result"), from, to, page_id(p, d, doc_at(d, r, "log.id")));
 		/* a stage by the name the request to run it again wants */
 		if (x) x->name = keepz(p, page_str(p, d, doc_at(d, r, type == 'S' ? "identifier" : "name")));
 	}
@@ -468,7 +474,7 @@ static void head(Page *p, View *v, int w)
 	char t[64];
 	int n = b->tests ? b->tests : b->ne + b->more, located = b->ne && b->e[0].path;
 	snprintf(t, sizeof t, "%s", say[b->mark]);
-	if (b->tests || located) snprintf(t, sizeof t, "%d %s%s%s", n, b->tests ? "test" : "error", n > 1 ? "s" : "", b->tests ? " failed" : "");
+	if (b->tests || located) snprintf(t, sizeof t, "%d%s %s%s%s", n, b->cut ? "+" : "", b->tests ? "test" : "error", n > 1 ? "s" : "", b->tests ? " failed" : "");
 	put_mark(&p->r, b->mark);
 	putz(&p->r, FACE_MARKUP_HEADING, t);
 	putz(&p->r, FACE_NONE, " on ");
@@ -572,7 +578,7 @@ static void errs(Page *p, View *v, int w)
 		}
 		sec_close(v);
 	}
-	if (b->ne < (b->tests ? b->tests : b->ne + b->more)) { putz(&p->r, FACE_COMMENT, "  The others are in the browser: SPC g B"); page_line(p, v); }
+	if (b->more || b->cut) { putz(&p->r, FACE_COMMENT, "  The others are in the browser: SPC g B"); page_line(p, v); }
 	page_line(p, v);
 	sec_close(v);
 }
@@ -708,7 +714,8 @@ static void rerun(Editor *e, Page *p, const Doc *d)
 			page_send(e, p, rerun, "PATCH", NULL, "{\"state\":\"retry\",\"forceRetryAllJobs\":false}", AZ "build/builds/%lld/stages/%s?api-version=7.1",
 			          s->org, s->proj, p->id, n.s);
 		str_free(&n);
-	} else { core_msg(e, "The failed jobs run again"); page_again(e, p); }
+	} else if (!d) core_msg(e, "No stage of this build is known to have failed: SPC g B opens it in the browser");
+	else { core_msg(e, "The failed jobs run again"); page_again(e, p); }
 }
 
 static void rerun_yes(Editor *e, Repo *r, const char *a)

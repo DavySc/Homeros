@@ -20,34 +20,39 @@
 (*  "beside"  it reads while a change is out                               *)
 (*  "hidden"  it reads a page that no window shows                         *)
 (*  "cursor"  it is set only where the cursor is                           *)
+(*  "lost"    a reading without an answer is the last                      *)
 (*  "many"    each start sets another one                                  *)
 (***************************************************************************)
 EXTENDS Naturals
 CONSTANT Variant
 VARIABLES runs,     \* the build runs, at the site
-          every,    \* the page on screen says that it does
+          every,    \* the page on screen is to be read again
+          said,     \* the last answer that came said that it runs
           shown,    \* a window shows the page
           cursor,   \* the cursor is in it
           timers, reading, sending,
           bad       \* the timer read a page beside something, or a hidden one
-vars == <<runs, every, shown, cursor, timers, reading, sending, bad>>
+vars == <<runs, every, said, shown, cursor, timers, reading, sending, bad>>
 
-Init == /\ runs = TRUE /\ every = FALSE /\ shown = TRUE /\ cursor = TRUE /\ timers = 0
+Init == /\ runs = TRUE /\ every = FALSE /\ said = FALSE /\ shown = TRUE /\ cursor = TRUE /\ timers = 0
         /\ reading = TRUE /\ sending = FALSE /\ bad = "no"
 
 Start(on, t) == IF on /\ (t = 0 \/ Variant = "many") THEN t + 1 ELSE t
 
 \* the build ends, or its failed jobs run again
-Site == runs' = ~runs /\ UNCHANGED <<every, shown, cursor, timers, reading, sending, bad>>
-Hide == shown /\ shown' = FALSE /\ cursor' = FALSE /\ UNCHANGED <<runs, every, timers, reading, sending, bad>>
-Leave == cursor /\ cursor' = FALSE /\ UNCHANGED <<runs, every, shown, timers, reading, sending, bad>>
+Site == runs' = ~runs /\ UNCHANGED <<every, said, shown, cursor, timers, reading, sending, bad>>
+Hide == shown /\ shown' = FALSE /\ cursor' = FALSE /\ UNCHANGED <<runs, every, said, timers, reading, sending, bad>>
+Leave == cursor /\ cursor' = FALSE /\ UNCHANGED <<runs, every, said, shown, timers, reading, sending, bad>>
 Come == /\ ~cursor /\ cursor' = TRUE /\ shown' = TRUE /\ timers' = Start(every, timers)
-        /\ UNCHANGED <<runs, every, reading, sending, bad>>
-Again == cursor /\ ~reading /\ ~sending /\ reading' = TRUE /\ UNCHANGED <<runs, every, shown, cursor, timers, sending, bad>>
-Send == cursor /\ ~reading /\ ~sending /\ sending' = TRUE /\ UNCHANGED <<runs, every, shown, cursor, timers, reading, bad>>
-Sent == sending /\ sending' = FALSE /\ UNCHANGED <<runs, every, shown, cursor, timers, reading, bad>>
-Read == /\ reading /\ reading' = FALSE /\ every' = runs
-        /\ timers' = Start(runs /\ (cursor \/ Variant # "cursor"), timers)
+        /\ UNCHANGED <<runs, every, said, reading, sending, bad>>
+Again == cursor /\ ~reading /\ ~sending /\ reading' = TRUE /\ UNCHANGED <<runs, every, said, shown, cursor, timers, sending, bad>>
+Send == cursor /\ ~reading /\ ~sending /\ sending' = TRUE /\ UNCHANGED <<runs, every, said, shown, cursor, timers, reading, bad>>
+Sent == sending /\ sending' = FALSE /\ UNCHANGED <<runs, every, said, shown, cursor, timers, reading, bad>>
+\* the site answers, or it does not and the page says so
+Read == /\ reading /\ reading' = FALSE
+        /\ \/ every' = runs /\ said' = runs
+           \/ every' = (every /\ Variant # "lost") /\ said' = said
+        /\ timers' = Start(every' /\ (cursor \/ Variant # "cursor"), timers)
         /\ UNCHANGED <<runs, shown, cursor, sending, bad>>
 Tick == /\ timers > 0
         /\ LET on == every /\ (shown \/ Variant = "hidden")
@@ -55,7 +60,7 @@ Tick == /\ timers > 0
            IN /\ timers' = IF on THEN timers ELSE timers - 1
               /\ reading' = (reading \/ go)
               /\ bad' = IF go /\ sending THEN "beside" ELSE IF go /\ ~shown THEN "hidden" ELSE bad
-        /\ UNCHANGED <<runs, every, shown, cursor, sending>>
+        /\ UNCHANGED <<runs, every, said, shown, cursor, sending>>
 
 Next == Site \/ Hide \/ Leave \/ Come \/ Again \/ Send \/ Sent \/ Read \/ Tick
 Spec == Init /\ [][Next]_vars /\ WF_vars(Tick) /\ WF_vars(Read) /\ WF_vars(Sent)
@@ -63,6 +68,6 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Tick) /\ WF_vars(Read) /\ WF_vars(Sent)
 One == timers <= 1
 Alone == bad # "beside"
 Quiet == bad # "hidden"
-Fresh == <>[](shown /\ every /\ ~sending) => []<>reading
+Fresh == <>[](shown /\ said /\ ~sending) => []<>reading
 Ends == <>[](~shown) => <>[](timers = 0)
 =============================================================================

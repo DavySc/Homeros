@@ -24,5 +24,10 @@ one
 
 end
 
-0123456789abcdef0123456789abcdef01234567:src/git/build.c missing
+0123abcd tree 7
+one
+xx
+
+0123abcd blob 9
+all: here
 200
