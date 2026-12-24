@@ -111,8 +111,14 @@ see Your text: Z Z
 $ echo Export per region > ~/forgehost.other
 keys A and month<Esc><C-w>kgr
 see Export per region  #1799
-$ echo Export per country > ~/forgehost.other
 keys <C-w>jZZ
+see Not changed, your text is kept: VS403208
+keys jk
+see Up to date
+keys i
+see Your text from before
+$ echo Export per country > ~/forgehost.other
+keys ZZ
 see Export per country  #1799
 see Not changed, your text is kept: VS403208
 keys jk
