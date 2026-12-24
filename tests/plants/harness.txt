@@ -85,5 +85,6 @@ status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~desi
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
 dupes: a thread outside the debugger's engine~dupes~~src/loop/timer.c~long long timer_run(void)~int pthread_create(unsigned long *, const void *, void *(*)(void *), void *);¶int timer_thread(unsigned long *id, void *(*f)(void *)) { return pthread_create(id, NULL, f, NULL); }¶¶long long timer_run(void)
+dupes: a thread in a deeper directory~dupes~~src/font/win/modules.h~FT_USE_MODULE( FT_Module_Class, autofit_module_class )~FT_USE_MODULE( FT_Module_Class, autofit_module_class )¶static inline void warm(void *(*f)(void *)) { unsigned long t; pthread_create(&t, 0, f, 0); }
 trace: a requirement named only in a test no plant shows can fail~trace~echo '/* F1.3 */' > tests/test_empty.c~tests/trace-known.txt~F1.3¶~
 commands: CTRL-W K stops working~commands~~src/keys/normal.c~	case 'H': case 'J': case 'K': case 'L': r = one~	case 'H': case 'J': case 'L': r = one

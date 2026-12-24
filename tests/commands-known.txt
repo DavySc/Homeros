@@ -2,7 +2,8 @@
 # the index of Neovim's help.  lacks: the result differs from Neovim's, because
 # the command is not built, or because Homeros does it another way on purpose
 # (gd asks the language server).  unseen: it changes nothing in Neovim where the
-# check tries it, so nothing is known of ours.  This list only shrinks: a pull
+# check tries it, so nothing is known of ours.  An Ex command not listed is only
+# known to be there (no E492), not to do the same.  This list only shrinks: a pull
 # request that builds one takes it off (python3 tools/commands.py
 # build/san/conform_drv --write), and one that adds a line says why, or a
 # command that broke would slip in here.

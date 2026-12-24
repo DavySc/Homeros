@@ -12,13 +12,13 @@ utf8-encode | 0x80 *(\+|\|(?!\|))|(?<!\|)\| *0x80\b | src/uni/*
 line-split | if \(\w+\[\w+\] *!= *'\\n'\) | src/str/*
 # putting the cursor at a line and column (core_goto); keys' motions set
 # curswant themselves, as Neovim's normal.c does
-cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/*
+cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/* include/core.h
 # a run of digits to a number (match_num); keys counts a typed count key by key
 number-parse | \* *10 *\+ *\(?\*?\w+(\[[^]]*\])? *- *'0' | src/tools/match.c src/keys/normal.c
 # starting a process (proc_spawn).  wl.c: the clipboard's double fork, so a
 # stalled reader never blocks the editor; git/os.c: git's blocking mv, as
-# Emacs waits too
-process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c
+# Emacs waits too; the debugger's engine starts the program it traces
+process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c src/debug/engine/*
 # a timer (loop_timer).  Key repeat (wl.c) and frame pacing (win/backend.c)
 # are latency paths: moving them needs measurements first
 timer | \b(timerfd_create|CreateWaitableTimer\w*|SetTimer|timer_create)\s*\( | src/loop/* src/wl/wl.c src/win/backend.c
