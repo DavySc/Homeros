@@ -142,10 +142,10 @@ void git_moved(Editor *e)
 
 /* --- reading ----------------------------------------------------------------- */
 
-/* the first line that is an item; 0 none */
+/* past the first line that is an item; 0 none */
 static size_t first(const View *v)
 {
-	for (int i = 0; i < v->nsec; i++) if (v->sec[i].type == T_ITEM) return sec_vis_of(v, v->sec[i].start);
+	for (int i = 0; i < v->nsec; i++) if (v->sec[i].type == T_ITEM) return sec_vis_of(v, v->sec[i].start) + 1;
 	return 0;
 }
 
@@ -153,10 +153,10 @@ static void show(Aux *a)
 {
 	Editor *e = git_ed();
 	Page *old = a->page, *p = a->page = a->reading;
-	int had = first(&a->v) != 0;
+	size_t had = first(&a->v), now;
 	a->reading = NULL;
 	build(a, p, p->s->view, width(e, a));
-	if (!had) git_fill(a->bufnr, &a->v, a->cur = first(&a->v));
+	if (!had && (now = first(&a->v))) git_fill(a->bufnr, &a->v, a->cur = now - 1);
 	drop(&old);
 	git_moved(e);
 }

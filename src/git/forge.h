@@ -72,6 +72,7 @@ typedef struct Page {
 	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
+	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */
 	Doc *doc; int ndoc;
 	Rich r;                    /* the line being made */
 	Str tmp;                   /* page_str's */
@@ -130,6 +131,14 @@ void page_free(Page *p);
 enum { M_NONE, M_OK, M_RUN, M_WAIT, M_BAD };
 void put_mark(Rich *o, int mark);   /* the mark and a blank */
 int  gh_mark(const char *state);    /* of GitHub's check, conclusion or status; "" none */
+int  page_worse(int a, int b);      /* the mark of two builds together */
+int  az_build(Page *p, const Doc *d, int b);   /* the mark of Azure DevOps' build b */
+int  az_me(Page *p, const Doc *d, int who);   /* the person who is you */
+int  az_field(const Doc *d, int item, const char *name);   /* a field ("System.Title") of a work item */
+/* What a work item's state means to its project, by the answer types to
+   wit/workitemtypes (NULL: M_RUN): M_WAIT not started, M_RUN, M_OK done,
+   M_NONE removed */
+int  az_state(Page *p, const Doc *types, const Doc *d, int item);
 
 /* page.c: the screen s of item id (and its part sub, or 0) in the current window */
 struct Repo;

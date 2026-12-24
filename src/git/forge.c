@@ -378,6 +378,36 @@ long page_time(Page *p, const Doc *d, int i)
 	return ((date_days(y, m, day) * 24 + h) * 60 + mi) * 60 + s;
 }
 
+/* --- what the two sites call their states ------------------------------------------ */
+
+int page_worse(int a, int b) { static const int rank[] = { 0, 1, 3, 2, 4 }; return rank[a] > rank[b] ? a : b; }
+
+int az_build(Page *p, const Doc *d, int b)
+{
+	if (strcmp(page_str(p, d, doc_at(d, b, "status")), "completed")) return M_RUN;
+	return !strcmp(page_str(p, d, doc_at(d, b, "result")), "succeeded") ? M_OK : M_BAD;
+}
+
+int az_me(Page *p, const Doc *d, int who) { return *p->me && !strcmp(page_str(p, d, doc_at(d, who, "id")), p->me); }
+int az_field(const Doc *d, int item, const char *name) { return json_get(d->s.s, d->t, doc_at(d, item, "fields"), name); }
+
+int az_state(Page *p, const Doc *y, const Doc *d, int item)
+{
+	char type[128], state[128];
+	int t, s;
+	snprintf(type, sizeof type, "%s", page_str(p, d, az_field(d, item, "System.WorkItemType")));
+	snprintf(state, sizeof state, "%s", page_str(p, d, az_field(d, item, "System.State")));
+	for (int k = 0; y && (t = json_at(y->t, doc_at(y, 0, "value"), k)) >= 0; k++) {
+		if (strcmp(page_str(p, y, doc_at(y, t, "name")), type)) continue;
+		for (int i = 0; (s = json_at(y->t, doc_at(y, t, "states"), i)) >= 0; i++) {
+			if (strcmp(page_str(p, y, doc_at(y, s, "name")), state)) continue;
+			const char *c = page_str(p, y, doc_at(y, s, "category"));
+			return !strcmp(c, "Proposed") ? M_WAIT : !strcmp(c, "Completed") ? M_OK : !strcmp(c, "Removed") ? M_NONE : M_RUN;
+		}
+	}
+	return M_RUN;
+}
+
 /* An answer that is none, in the site's words where it gave some: GitHub's
    and Azure DevOps' "message", GraphQL's errors */
 void page_failed(Page *p, View *v, const char *(*what)(int kind))
