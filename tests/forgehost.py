@@ -77,7 +77,7 @@ def az_change(path, ops):
     number, fields = 1820 + len(tasks) if "/$Task?" in path else int(path.split("workitems/")[1].split("?")[0]), {}
     for o in ops:
         kind, name = o["path"][1:].split("/", 1) if o["path"].count("/") > 1 else (o["path"][1:], "")
-        if o["op"] == "test" and o["value"] != revs.get(number, 1):
+        if o["path"] == "/rev" and o["value"] != revs.get(number, 1):
             return 412, {"message": "VS403208: This work item was changed by someone else"}
         if kind == "fields":
             who = [w for w in (ME, ANNA, PIET) if o["value"] in (w["uniqueName"], f"{w['displayName']}<{w['uniqueName']}>")]

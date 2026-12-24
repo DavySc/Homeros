@@ -99,6 +99,7 @@ $ touch ~/forgehost.other
 keys A and month<Esc>ZZ
 see Not changed, your text is kept: VS403208
 see Export per region  #1799
+see Not changed, your text is kept: VS403208
 keys i
 see Export per customer and month
 keys ZZ
