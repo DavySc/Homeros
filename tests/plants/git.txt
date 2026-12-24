@@ -126,3 +126,4 @@ forge: a group's vote counts beside its members' (test_forge)~test TESTS=forge~~
 forge: the author's own approval counts (test_forge)~test TESTS=forge~~src/git/pr.c~got += strcmp(page_str(p, d, doc_at(d, v, "id")), me) != 0;~got++;
 forge: a pull request's comments are lost when the site has no iteration for them (test_forge)~test TESTS=forge~~src/git/pr.c~&& !(d = page_doc(p, Q_PLAIN, 0))~&& (d = NULL, 1)
 forge: what blocks the merge is cut at the window's edge (test_forge)~test TESTS=forge~~src/git/pr.c~	if (o->t.n && grid_width(o->t.s, o->t.n) + 4 + n > w) page_line(p, v);¶	else if (o->t.n)~	(void)v, (void)w, (void)n;¶	if (o->t.n)
+forge: Azure DevOps' login without the rights for work items and builds~test TESTS=forge~~src/git/page.c~git -c credential.azreposUseLegacyClientId=true credential fill~git credential fill
