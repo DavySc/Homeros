@@ -58,7 +58,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 			/* each line of the config is one this side writes, whole */
 			for (char *l = a->cfg.s, *e; *l && !a->git; l = e + 1) {
 				CHECK((e = strchr(l, '\n')) && e[-1] == '"');
-				CHECK(!strncmp(l, "url = \"https://", 15) || !strncmp(l, "header = \"", 10) || !strncmp(l, "data = \"", 8));
+				CHECK(!strncmp(l, "url = \"https://", 15) || !strncmp(l, "header = \"", 10) || !strncmp(l, "data-raw = \"", 12));
 			}
 			feed(a);
 			CHECK(!page_answers(p, a));

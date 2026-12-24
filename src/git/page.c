@@ -27,15 +27,14 @@ static void tick(void *ctx);
 int page_second = 1000;            /* the tests shorten it */
 static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * page_second); }
 
-/* by address among the live ones, as git_live: a killed curl's end comes
-   after its page is gone */
-static Aux *aux_of(const void *run)
+/* the screen of page no, NULL: gone.  A process is told the number, not the
+   address (as git_live): a killed curl's end comes after its page is gone,
+   when the next page can stand at that address (design/specs/PageEnd.tla) */
+static Aux *aux_of(uintptr_t no)
 {
 	for (Repo *r = git_repos; r; r = r->next)
-		for (Aux *a = r->aux; a; a = a->next) {
-			if (a->page && run == &a->page->send) return a;
-			for (int i = 0; a->reading && i < NRUN; i++) if (run == &a->reading->run[i]) return a;
-		}
+		for (Aux *a = r->aux; a; a = a->next)
+			if ((a->page && a->page->no == no) || (a->reading && a->reading->no == no)) return a;
 	return NULL;
 }
 
@@ -43,9 +42,12 @@ static int npage;                  /* the pages there are: git_moved's first tes
 
 static Page *page_new(Repo *r, const Screen *s, const Site *site, long long id, long long sub)
 {
+	static uintptr_t no;
 	Page *p = calloc(1, sizeof *p);
-	if (!p) return NULL;
-	*p = (Page){ .s = s, .site = *site, .id = id, .sub = sub, .repo = r, .now = (long)time(NULL), .send.pid = -1 };
+	unsigned salt[2];
+	if (!p || git_random(salt)) { free(p); return NULL; }
+	*p = (Page){ .no = ++no, .s = s, .site = *site, .id = id, .sub = sub, .repo = r, .now = (long)time(NULL), .send.pid = -1 };
+	snprintf(p->mark, sizeof p->mark, "%08x%08x", salt[0], salt[1]);
 	for (int i = 0; i < NRUN; i++) p->run[i].pid = -1;
 	npage++;
 	return p;
@@ -173,8 +175,9 @@ static void show(Aux *a)
 /* --- a page that changes by itself -------------------------------------------- */
 
 /* The pages in a window with every, read again (design/specs/Every.tla;
-   page_read keeps it from going beside a reading or a change).  With none in a window the timer ends; git_moved starts it again
-   when the cursor is back on one. */
+   page_read keeps it from going beside a reading or a change).  With none in
+   a window the timer ends; git_moved starts it again when the cursor is back
+   on one. */
 static void tick(void *ctx)
 {
 	(void)ctx;
@@ -207,14 +210,17 @@ static int login(Page *p, const Str *out)
 		|| (!bearer && str_addz(l, ":")) || page_quoted(l, pass) || str_addz(l, "\"\n");
 	memset(pass, 0, sizeof pass);
 	if (r) l->n = 0;
+	snprintf(p->repo->login_web, sizeof p->repo->login_web, "%s", p->site.web);
 	return r;
 }
 
+/* the login kept is this page's site's: origin can have moved to the other one */
+static int known(const Page *p) { return p->repo->login.n && !strcmp(p->repo->login_web, p->site.web); }
+
 static int start(Page *p, Ask *k, char *const argv[], const Str *in)
 {
-	k->p = p;
 	k->out.n = k->err.n = 0;
-	k->pid = proc_spawn(argv, p->repo->top, on_run, k);
+	k->pid = proc_spawn(argv, p->repo->top, on_run, (void *)(p->no * (NRUN + 1) + (k == &p->send ? NRUN : (uintptr_t)(k - p->run))));
 	if (k->pid < 0) return -1;
 	proc_write(k->pid, in->s, in->n);
 	proc_close(k->pid);
@@ -227,9 +233,9 @@ static int curl(Page *p, Ask *k)
 	static char *const argv[] = { "curl", "-K", "-", NULL };
 	const Str *l = &p->repo->login;
 	Str in = { 0 };
-	int r = str_addz(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%{http_code}\\n\"\n") || str_add(&in, l->s, l->n)
+	int r = str_addf(&in, "silent\nshow-error\ngloboff\nmax-time = 30\nwrite-out = \"\x1e%s%%{http_code}\\n\"\n", p->mark) || (known(p) && str_add(&in, l->s, l->n))
 		/* GitHub keeps a job's log elsewhere; curl takes the login to no other host */
-		|| (k == &p->run[0] && !p->site.az && str_addz(&in, "location\n"))
+		|| (k == &p->run[0] && !p->site.az && str_addz(&in, "location\nproto-redir = \"=https\"\n"))
 		|| str_add(&in, k->cfg.s, k->cfg.n) || start(p, k, argv, &in);
 	str_free(&in);
 	if (r) core_msg(git_ed(), "Cannot run curl");
@@ -300,15 +306,16 @@ static void sent(Aux *a)
 
 static void on_run(void *ctx, int stream, const char *b, size_t n)
 {
-	Aux *a = aux_of(ctx);
+	uintptr_t no = (uintptr_t)ctx / (NRUN + 1), i = (uintptr_t)ctx % (NRUN + 1);
+	Aux *a = aux_of(no);
 	if (!a) return;
-	Ask *k = ctx;
-	Page *p = k->p;
+	Page *p = a->page && a->page->no == no ? a->page : a->reading;
+	Ask *k = i == NRUN ? &p->send : &p->run[i];
 	if (stream && n && str_add(stream == 1 ? &k->out : &k->err, b, n)) p->r.bad = 1;
 	if (stream) return;
 	k->pid = -1;
-	if (k->git && str_addz(&k->out, n ? "\x1e" "000\n" : "\x1e" "200\n")) p->r.bad = 1;
-	if (k == &a->page->send) { sent(a); return; }
+	if (k->git && str_addf(&k->out, "\x1e%s%s\n", p->mark, n ? "000" : "200")) p->r.bad = 1;
+	if (i == NRUN) { sent(a); return; }
 	if (--p->left) return;
 	if (p->round < 0) {
 		if (login(p, &p->run[0].out)) {
@@ -319,14 +326,14 @@ static void on_run(void *ctx, int stream, const char *b, size_t n)
 			return;
 		}
 		p->round = 0;
-	} else for (int i = 0; i < NRUN; i++) if (p->run[i].n && page_answers(p, &p->run[i])) p->r.bad = 1;
+	} else for (i = 0; i < NRUN; i++) if (p->run[i].n && page_answers(p, &p->run[i])) p->r.bad = 1;
 	ask(p);
 }
 
 /* the round's questions, or the page when there are none left */
 static void ask(Page *p)
 {
-	Aux *a = aux_of(&p->run[0]);
+	Aux *a = aux_of(p->no);
 	for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0;
 	p->s->ask(p, p->round++);
 	for (int i = 0; i < NRUN; i++) {
@@ -354,7 +361,7 @@ void page_read(Editor *e, Aux *a)
 	p->every = a->page->every;         /* until an answer says otherwise */
 	snprintf(p->branch, sizeof p->branch, "%s", a->r->br.head ? a->r->br.head : "");
 	a->reading = p;
-	if (a->r->login.n) { ask(p); git_moved(e); return; }
+	if (known(p)) { ask(p); git_moved(e); return; }
 	p->round = -1;
 	p->fresh = 1;
 	if (ask_login(p, &p->run[0])) drop(&a->reading);
@@ -365,7 +372,7 @@ void page_read(Editor *e, Aux *a)
 int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), const char *method, const char *type, const char *body,
               const char *fmt, ...)
 {
-	Aux *a = aux_of(&p->send);
+	Aux *a = aux_of(p->no);
 	Ask *k = &p->send;
 	if (!a || a->reading || k->pid >= 0) { core_msg(e, a && a->reading ? "Still reading" : "Still sending"); return -1; }
 	va_list ap;
@@ -384,7 +391,7 @@ int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), c
 
 void page_redraw(Editor *e, Page *p)
 {
-	Aux *a = aux_of(&p->send);
+	Aux *a = aux_of(p->no);
 	if (!a) return;
 	build(a, p, p->s->view, p->w);
 	p->at = 0;
@@ -393,7 +400,7 @@ void page_redraw(Editor *e, Page *p)
 
 void page_again(Editor *e, Page *p)
 {
-	Aux *a = aux_of(&p->send);
+	Aux *a = aux_of(p->no);
 	if (a) page_read(e, a);
 }
 
@@ -442,7 +449,6 @@ int page_open(Editor *e, Repo *r, int s, long long id, long long sub)
 	/* an empty page to start from, which says what to read */
 	if (!a->page || a->page->id != id || a->page->sub != sub || strcmp(a->page->site.web, site.web)) {
 		if (a->page && a->page->send.pid >= 0) { core_msg(e, "Still sending"); return -1; }
-		if (a->page && strcmp(a->page->site.web, site.web)) r->login.n = 0;
 		page_gone(a);
 		if (!(a->page = page_new(r, forge_screens[s], &site, id, sub))) return -1;
 	}
@@ -514,7 +520,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (git_buf(T.nr)) { core_below(e, &T.nr, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
 	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
 	draft(p, name, T.path);
-	FileId id;
+	FileId id = { 0 };
 	Text *t = !file_id(T.path, &id) && !id.exists && *start ? text_new(start, strlen(start)) : NULL;
 	char kept[PATH_MAX];
 	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
@@ -523,7 +529,8 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	if (core_below(e, &T.nr, 1)) return -1;
 	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
 	T.nr = e->buf->nr;
-	core_msg(e, "Type Z Z to send, Z Q to drop");
+	/* a newer text of the site can stand behind it */
+	core_msg(e, "%s: Z Z to send, Z Q to drop", id.exists ? "Your text from before, not sent yet" : "Your text");
 	return 0;
 }
 
