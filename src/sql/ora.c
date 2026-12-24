@@ -401,23 +401,14 @@ static int date(Str *b, const uint8_t *s, size_t n, int scale)
    table: a * and base64 */
 static int rowid(Str *b, const uint8_t *s, size_t n)
 {
-	static const char digits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	if (s[0] == 1 && n >= 13) {
 		static const uint8_t part[4][3] = { {1, 4, 6}, {5, 2, 3}, {7, 4, 6}, {11, 2, 3} };   /* object, file, block, row: at, bytes, digits */
 		int bad = 0;
 		for (int i = 0; i < 4; i++)
-			for (int k = part[i][2]; k-- > 0 && !bad;) bad = str_add(b, digits + (net_be(s + part[i][0], part[i][1]) >> 6 * k & 63), 1);
+			for (int k = part[i][2]; k-- > 0 && !bad;) bad = str_add(b, str_digits64 + (net_be(s + part[i][0], part[i][1]) >> 6 * k & 63), 1);
 		return bad;
 	}
-	if (str_add(b, "*", 1)) return -1;
-	unsigned v = 0, bits = 0;
-	for (size_t i = 1; i < n || bits; i++) {
-		if (i < n) v = v << 8 | s[i], bits += 8;
-		else v <<= 6 - bits, bits = 6;
-		for (; bits >= 6; bits -= 6)
-			if (str_add(b, digits + (v >> (bits - 6) & 63), 1)) return -1;
-	}
-	return 0;
+	return str_add(b, "*", 1) || str_base64(b, s + 1, n - 1) ? -1 : 0;
 }
 
 /* a column's value s[0, n) as text */

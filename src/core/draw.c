@@ -1055,6 +1055,57 @@ static int stl_connected(const Win *w)
    background comes from (Cell.bg) */
 typedef struct { char o[4400]; unsigned char f[4400], l[4400]; size_t n; } Stl;
 
+/* expand('%:t') */
+static const char *name_of(const Buf *b)
+{
+	const char *name = b->status ? b->status : "[No Name]";
+	if (b->path)
+		for (const char *p = name = b->path; *p; p++)
+#ifdef _WIN32
+			if (*p == '/' || *p == '\\') name = p + 1;
+#else
+			if (*p == '/') name = p + 1;
+#endif
+	return name;
+}
+
+/* home_replace(): the bytes of $HOME that p starts with, 0 when p is not in it */
+static size_t home_len(const char *p)
+{
+	const char *home = getenv("HOME");
+	size_t n = home ? strlen(home) : 0;
+	return n && !strncmp(p, home, n) && (p[n] == '/' || !p[n]) ? n : 0;
+}
+
+/* s[0, k) after b[0, n) while there is room: a control character, which
+   would end a terminal's sequence, as ?; a byte that is no UTF-8 as
+   uni_cp() reads it */
+static size_t title_add(char *b, size_t n, size_t max, const char *s, size_t k)
+{
+	const unsigned char *u = (const unsigned char *)s;
+	for (size_t i = 0; i < k && n + 4 < max; i += uni_len(u, k, i)) {
+		unsigned c = uni_cp(u, k, i);
+		n += (size_t)uni_put((unsigned char *)b + n, c < ' ' || (c >= 127 && c < 160) ? '?' : c);
+	}
+	return n;
+}
+
+void core_title(const Editor *e, const Tab *t, char *b, size_t max)
+{
+	const Buf *f = (t == e->tab ? e->win : t->win)->buf;
+	const char *name = name_of(f), *p = f->full;
+	size_t room = max - 24, k = strlen(name), n = title_add(b, 0, room, name, k);
+	if (core_modified(f)) n = title_add(b, n, room, " +", 2);
+	if (f->path && p && strlen(p) > k) {   /* expand('%:~:h'); a file in / keeps it */
+		size_t d = strlen(p) - k - 1, h = home_len(p);
+		n = title_add(b, n, room, " (~", h ? 3 : 2);
+		n = title_add(b, n, room, p + h, d ? d - h : 1);
+		n = title_add(b, n, room + 4, ")", 1);
+	}
+	n += (size_t)snprintf(b + n, max - n, " - homeros");
+	if (t->key) snprintf(b + n, max - n, " [%c]", t->key);
+}
+
 static void stl_add(Stl *t, const char *s, unsigned char face, unsigned char layer)
 {
 	size_t k = strlen(s);
@@ -1109,17 +1160,8 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		stl_add(&t, br, c, 0);
 		stl_add(&t, " ", c, 0);
 	}
-	/* filename: expand('%:t') */
-	const char *name = b->status ? b->status : "[No Name]";
-	if (b->path)
-		for (const char *p = name = b->path; *p; p++)
-#ifdef _WIN32
-			if (*p == '/' || *p == '\\') name = p + 1;
-#else
-			if (*p == '/') name = p + 1;
-#endif
 	stl_add(&t, " ", c, 0);
-	stl_add(&t, name, c, 0);
+	stl_add(&t, name_of(b), c, 0);
 	stl_add(&t, core_modified(b) ? " \xe2\x97\x8f " : " ", c, 0);
 	/* a SQL buffer's connection, marked while logged in (package 22's,
 	   agreed by thread 0): SSMS's status bar names it */
@@ -1444,9 +1486,9 @@ static void draw_tabline(Editor *e, Grid *g)
 			/* get_trans_bufname() with home_replace(), then shorten_dir():
 			   each directory to its first character, a leading ~ or . kept */
 			const Buf *b = (t == e->tab ? e->win : t->win)->buf;
-			const char *p = b->path ? b->path : "[No Name]", *home = getenv("HOME");
-			size_t hn = home && *home ? strlen(home) : 0, d = 0;
-			if (b->path && hn && !strncmp(p, home, hn) && (p[hn] == '/' || !p[hn])) s[d++] = '~', p += hn;
+			const char *p = b->path ? b->path : "[No Name]";
+			size_t hn = b->path ? home_len(p) : 0, d = 0;
+			if (hn) s[d++] = '~', p += hn;
 			const char *tail = strrchr(p, '/');
 			for (int keep = 1, last = 0; *p && d < sizeof s - 1; p++) {
 				int cont = (*p & 0xC0) == 0x80;   /* the rest of a character */

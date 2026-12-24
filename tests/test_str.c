@@ -68,6 +68,14 @@ int main(void)
 	/* FNV-1a's published values: a journal's sums written by an older
 	   build must still read */
 	CHECK(str_hash(STR_HASH0, "", 0) == 0x811c9dc5u && str_hash(STR_HASH0, "a", 1) == 0xe40c292cu && str_hash(STR_HASH0, "foobar", 6) == 0xbf9cf968u);
-	puts("test_str: str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_add keeps NULs");
+	/* RFC 4648's own examples, without the padding; bytes past ASCII */
+	static const char *const b64[] = { "", "Zg", "Zm8", "Zm9v", "Zm9vYg", "Zm9vYmE", "Zm9vYmFy" };
+	for (size_t i = 0; i <= 6; i++) {
+		CHECK(!str_add(&s, "", 0) && !str_base64(&s, (const uint8_t *)"foobar", i) && !strcmp(s.s, b64[i]));
+		str_free(&s);
+	}
+	CHECK(!str_base64(&s, (const uint8_t *)"\xfb\xff\xbf\x00", 4) && !strcmp(s.s, "+/+/AA"));
+	str_free(&s);
+	puts("test_str: str_base64 as RFC 4648; str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_add keeps NULs");
 	return 0;
 }

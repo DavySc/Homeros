@@ -19,6 +19,11 @@ uint32_t str_hash(uint32_t h, const void *p, size_t n);
 /* one step of it: the value v (a byte, or a whole field where bytes would
    cost a multiply each, as the rows a scroll compares) mixed into h */
 #define STR_HASH_STEP(h, v) (((h) ^ (uint32_t)(v)) * 16777619u)
+/* RFC 4648's 64 digits, Oracle's ROWID's too */
+extern const char str_digits64[65];
+/* p[0, n) in base64, without the = that pad its end.  0, or -1 when out of
+   memory */
+int  str_base64(Str *s, const uint8_t *p, size_t n);
 /* A child's output comes in pieces cut anywhere (loop.h): appends b[0, n)
    to part and calls fn with each line it completes, without its '\n' and
    NUL-terminated in part's memory; what follows the last '\n' stays in part

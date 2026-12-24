@@ -1,0 +1,32 @@
+# requirements (design/FEATURES.md): F2.6 F2.7 F2.8
+# Homeros in a pane of a terminal multiplexer (Davy, 2026-12-24: Rex): text
+# copied elsewhere pasted into a file, a yank and a delete that other
+# programs see, and a tab whose title says which file is shown and whether
+# it is written.
+$ printf 'one\n' > home/a.txt && printf 'two\n' > home/b.txt
+cd home
+start a.txt
+title a.txt (~) - homeros [a]
+# keys in the text are text: nothing is deleted, no indent grows, u takes
+# it back at once
+keys A<PasteStart>:<CR>	x<Esc>ggdG<CR>	last<PasteEnd>!<Esc>
+see last!
+title a.txt + (~) - homeros [a]
+keys u
+title a.txt (~) - homeros [a]
+keys <C-r>:w<CR>
+see saved a.txt
+title a.txt (~) - homeros [a]
+$ printf 'one:\n\tx\033ggdG\n\tlast!\n' | cmp - a.txt
+# the yank and the delete, then the delete put into another file
+keys ggyy
+clip one:\n
+keys jjdd
+clip 	last!\n
+keys :w<CR>:e b.txt<CR>
+title b.txt (~) - homeros [a]
+keys p
+title b.txt + (~) - homeros [a]
+keys :wq<CR>
+end
+$ printf 'two\n\tlast!\n' | cmp - b.txt

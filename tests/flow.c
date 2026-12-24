@@ -15,9 +15,13 @@
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
-                   <F8> <F9> <F10> <F11> <Up> <Down>)
+                   <F8> <F9> <F10> <F11> <Up> <Down>; <PasteStart> and
+                   <PasteEnd> as a terminal marks a paste)
      see TEXT      the screen shows TEXT within a row, within 60 s
      not TEXT      the screen, once still for 200 ms, does not show TEXT
+     title TEXT    the terminal's title is TEXT within 60 s
+     clip TEXT     the system clipboard holds TEXT (\n for a line break) within
+                   60 s
      end           the editor has exited 0 (under ASan: no leak) within 60 s
    The folder is new, and HOME and the XDG folders are in it, so nothing of
    the person's leaks in and nothing of a run is left for the next; it is
@@ -118,6 +122,7 @@ static void type(const char *s)
 		{ "<F5>", "\x1b[15~" }, { "<S-F5>", "\x1b[15;2~" }, { "<F8>", "\x1b[19~" }, { "<F9>", "\x1b[20~" }, { "<F10>", "\x1b[21~" },
 		{ "<F11>", "\x1b[23~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
+		{ "<PasteStart>", "\x1b[200~" }, { "<PasteEnd>", "\x1b[201~" },
 	};
 	while (*s) {
 		const char *b = NULL;
@@ -185,6 +190,11 @@ int main(int argc, char **argv)
 		else if (!strncmp(line, "not ", 4)) {
 			while (pump(200) > 0 && !t.bad) continue;
 			if (t.bad || strstr(screen(), a)) fail("not", a);
+		}
+		else if (!strncmp(line, "title ", 6) || !strncmp(line, "clip ", 5)) {
+			const char *is = *line == 't' ? t.title : t.clip;
+			for (char *p; (p = strstr(a, "\\n")); ) *p = '\n', memmove(p + 1, p + 2, strlen(p + 1));
+			for (long long z = now_ms() + WAIT_MS; strcmp(is, a); ) if (now_ms() > z || t.bad || pump(50) < 0) fail(line, is);
 		}
 		else if (!strcmp(line, "end")) {
 			for (long long z = now_ms() + WAIT_MS; status < 0 && now_ms() < z; ) {

@@ -367,3 +367,8 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: a control character in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~c < ' ' || (c >= 127 && c < 160) ? '?' : c~c
+core: a changed file's title has no mark~test TESTS=core_status~~src/core/draw.c~	if (core_modified(f)) n = title_add(b, n, room, " +", 2);¶~
+core: a long folder pushes the letter off the title~test TESTS=core_status~~src/core/draw.c~size_t room = max - 24~size_t room = max
+core: the title's folder keeps $HOME~test TESTS=core_status~~src/core/draw.c~h = home_len(p);¶		n = title_add~h = 0;¶		n = title_add
+core: the title of a file in / has no folder~test TESTS=core_status~~src/core/draw.c~d ? d - h : 1~d - h

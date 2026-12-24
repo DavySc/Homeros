@@ -501,12 +501,11 @@ static void win_cell(int id, int *w, int *h)   /* thread 0's, agreed */
 	*h = x ? x->ch : 0;
 }
 
-/* a title longer than 63 UTF-16 units is not set (none is: "homeros [a]") */
 static void win_title(int id, const char *s)
 {
 	struct win *w = win_of(id);
-	wchar_t u[64];
-	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 64)) SetWindowTextW(w->h, u);
+	wchar_t u[1024];
+	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 1024)) SetWindowTextW(w->h, u);
 }
 
 const Backend backend_win = {
