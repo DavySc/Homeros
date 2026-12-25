@@ -288,7 +288,12 @@ Choices:
   matched, replayed by make test (measured 2026-12-18; 36 differ, 1 a
   known crash of Neovim), and 27 of a paste or a put at cursors and marks.
   A paste goes in at each cursor in Insert mode, else at the primary only
-  (measured).  The review of PR 257 reduced the 252
+  (measured; 62 of 66 cases by hand equal nvim_paste()'s, review of PR 330).
+  Of the 4 others 2 differ with the text typed too; the paste's own are Q j
+  Q, cw, "ab " and Esc on two empty lines (Neovim keeps the space at both
+  cursors, ours only at the primary) and Q j Q j, o, "XY\n", then "Z" (Neovim
+  puts Z at the start of the other cursors' old lines, ours after XY).
+  The review of PR 257 reduced the 252
   differences of seeds 2, 3 and 101 to 105 against live nvim 0.13
   (reviews/pr-257-repro/reduced-252.json): 194 need an Insert command with
   cursors, where Neovim 0.13 runs the command that starts an insert at
