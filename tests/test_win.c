@@ -27,6 +27,7 @@
 #include "image.h"
 #include "keys.h"
 #include "loop.h"
+#include "paint.h"
 
 static const Backend *b = &backend_win;
 static HWND win;
@@ -41,10 +42,15 @@ static int input(int *k, int max)
 	return got;
 }
 
+/* the margin, PAINT_PAD at the window's DPI: where the grid starts */
+static int dpi;   /* the window's, as its last WM_DPICHANGED said */
+static int pad(void) { return MulDiv(PAINT_PAD, dpi, 96); }
+
+/* the pixel at x, y of the grid */
 static COLORREF px(int x, int y)
 {
 	HDC dc = GetDC(win);
-	COLORREF p = GetPixel(dc, x, y);
+	COLORREF p = GetPixel(dc, pad() + x, pad() + y);
 	ReleaseDC(win, dc);
 	return p;
 }
@@ -57,7 +63,7 @@ static int count(int r, int c, COLORREF p)
 	HDC dc = GetDC(win);
 	int n = 0;
 	for (int y = r * ch; y < (r + 1) * ch; y++)
-		for (int x = c * cw; x < (c + 1) * cw; x++) n += GetPixel(dc, x, y) == p;
+		for (int x = c * cw; x < (c + 1) * cw; x++) n += GetPixel(dc, pad() + x, pad() + y) == p;
 	ReleaseDC(win, dc);
 	return n;
 }
@@ -75,7 +81,7 @@ static COLORREF ink(int r, int c)
 	int most = -1;
 	for (int y = r * ch; y < (r + 1) * ch; y++)
 		for (int x = c * cw; x < (c + 1) * cw; x++) {
-			COLORREF p = GetPixel(dc, x, y);
+			COLORREF p = GetPixel(dc, pad() + x, pad() + y);
 			int d = abs(GetRValue(p) - GetRValue(BG)) + abs(GetGValue(p) - GetGValue(BG)) + abs(GetBValue(p) - GetBValue(BG));
 			if (d > most) { most = d; best = p; }
 		}
@@ -83,7 +89,7 @@ static COLORREF ink(int r, int c)
 	return best;
 }
 
-static void paint(COLORREF p)
+static void fill(COLORREF p)
 {
 	RECT rc;
 	HDC dc = GetDC(win);
@@ -133,6 +139,7 @@ int main(void)
 	SetUnhandledExceptionFilter(crashed);
 	CHECK(!b->open() && !b->win_open(0));
 	win = FindWindowW(L"homeros", NULL);
+	dpi = (int)GetDpiForWindow(win);
 	CHECK(win && IsZoomed(win));   /* opens maximised */
 	wchar_t title[16];
 	b->title(0, "homeros [q]");    /* main.c's: the frame's letter */
@@ -233,6 +240,7 @@ int main(void)
 	while (px(cw, 0) == REV) cw++;
 	while (px(0, ch) == REV) ch++;
 	CHECK(cw > 3 && ch > 3 && px(cw, 0) == BG && px(0, ch) == BG);
+	CHECK(px(-1, 0) == BG && px(0, -1) == BG && px(-pad(), -pad()) == BG);   /* the margin */
 	CHECK(at(2, 2) == REV && at(1, 1) == BG);   /* the cursor */
 	{   /* the cell is font.h's, at 12 points for the window's DPI (the
 	       face itself: test_win_font) */
@@ -261,12 +269,12 @@ int main(void)
 	/* the mouse and the wheel, at their cells: a move within the cell is
 	   no drag, one past the window's left edge (the capture's) is at
 	   column 0, and no drag follows the release */
-	PostMessageW(win, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(3 * cw + 1, 2 * ch + 1));
-	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(3 * cw + 2, 2 * ch + 2));
-	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(5 * cw, 4 * ch));
-	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(-3 * cw, 4 * ch));
-	PostMessageW(win, WM_LBUTTONUP, 0, MAKELPARAM(-3 * cw, 4 * ch));
-	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(6 * cw, 4 * ch));
+	PostMessageW(win, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(pad() + 3 * cw + 1, pad() + 2 * ch + 1));
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(pad() + 3 * cw + 2, pad() + 2 * ch + 2));
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(pad() + 5 * cw, pad() + 4 * ch));
+	PostMessageW(win, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(-3 * cw, pad() + 4 * ch));
+	PostMessageW(win, WM_LBUTTONUP, 0, MAKELPARAM(-3 * cw, pad() + 4 * ch));
+	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(pad() + 6 * cw, pad() + 4 * ch));
 	CHECK(input(k, 8) == 4 && k[0] == key_mouse(KEY_MOUSE_LEFT, 2, 3) && k[1] == key_mouse(KEY_MOUSE_DRAG, 4, 5)
 	      && k[2] == key_mouse(KEY_MOUSE_DRAG, 4, 0) && k[3] == key_mouse(KEY_MOUSE_RELEASE, 4, 0));
 	/* the pointer over a line between windows: the resize arrows */
@@ -275,13 +283,13 @@ int main(void)
 	for (int i = 0; i < 3; i++) {
 		put(&g, 3, 6, " ", 1, sh[i].attr);
 		present(&g, &shown);
-		POINT at = { 6 * cw + 1, 3 * ch + 1 };
+		POINT at = { pad() + 6 * cw + 1, pad() + 3 * ch + 1 };
 		ClientToScreen(win, &at);
 		SetCursorPos(at.x, at.y);
 		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
 		CHECK(GetCursor() == LoadCursorW(NULL, sh[i].id));
 	}
-	POINT pt = { 4 * cw + 1, 1 * ch + 1 };
+	POINT pt = { pad() + 4 * cw + 1, pad() + 1 * ch + 1 };
 	ClientToScreen(win, &pt);
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
@@ -305,7 +313,7 @@ int main(void)
 	CHECK(b->clip_get(buf, 3) == (long)sizeof clip - 1 && !memcmp(buf, clip, 3) && !buf[3]);
 
 	/* the same frame again draws nothing */
-	paint(RED);
+	fill(RED);
 	present(&g, &shown);
 	CHECK(at(0, 0) == RED && at(2, 2) == RED && at(rows - 1, cols - 1) == RED);
 
@@ -318,7 +326,7 @@ int main(void)
 	CHECK(at(0, 0) == RED && at(4, 5) == RED && at(rows - 1, cols - 1) == RED);
 
 	/* text: a letter, a dim one, a string-face one, a wide reversed one */
-	paint(BG);
+	fill(BG);
 	put(&g, 4, 1, "M", 1, ATTR_NONE);
 	put(&g, 5, 1, "M", 1, ATTR_DIM);
 	put(&g, 6, 1, "M", 1, ATTR_NONE);
@@ -359,7 +367,7 @@ int main(void)
 	CHECK(count(8, 4, REV) == cw && px(4 * cw, 9 * ch - 1) == REV);   /* REV: the text colour */
 
 	/* covered and uncovered: WM_PAINT draws from the DIB */
-	paint(RED);
+	fill(RED);
 	InvalidateRect(win, NULL, FALSE);
 	UpdateWindow(win);
 	CHECK(at(5, 5) == BG && at(3, 5) == REV && count(4, 1, RED) == 0);
@@ -397,13 +405,13 @@ int main(void)
 	input(k, 1024);
 	grid_free(&shown);
 	g.crow = 0; g.ccol = 3;
-	paint(RED);
+	fill(RED);
 	present(&g, &shown);
 	CHECK(at(0, 3) == REV && at(0, 4) == BG);
 	g.crow = 0; g.ccol = 0;
 	grid_clear(&g);
 	grid_free(&shown);
-	paint(RED);
+	fill(RED);
 	present(&g, &shown);
 	CHECK(at(0, 0) == REV && at(0, 1) == BG);
 
@@ -416,15 +424,22 @@ int main(void)
 	CHECK(resized);
 	b->size(0, &r2, &c2);
 	CHECK(r2 >= rows + 2 && c2 >= cols + 4);
+	{   /* as many cells as fit inside the margin, no more */
+		RECT cr;
+		GetClientRect(win, &cr);
+		CHECK(c2 * cw + 2 * pad() <= cr.right && (c2 + 1) * cw + 2 * pad() > cr.right
+		      && r2 * ch + 2 * pad() <= cr.bottom && (r2 + 1) * ch + 2 * pad() > cr.bottom);
+	}
 	CHECK(!grid_resize(&g, r2, c2));   /* puts the cursor at (0, 0) */
-	paint(RED);
+	fill(RED);
 	present(&g, &shown);
 	CHECK(at(0, 0) == REV && at(0, 1) == BG && at(r2 - 1, c2 - 1) == BG && shown.rows == r2 && shown.cols == c2);
 
 	/* a new DPI, twice the old, in a window of the same size: the cells
 	   double, so about half the rows and columns, and all is redrawn */
 	GetWindowRect(win, &wr);
-	SendMessageW(win, WM_DPICHANGED, MAKEWPARAM(2 * GetDpiForWindow(win), 2 * GetDpiForWindow(win)), (LPARAM)&wr);
+	dpi *= 2;
+	SendMessageW(win, WM_DPICHANGED, MAKEWPARAM(dpi, dpi), (LPARAM)&wr);
 	n = input(k, 1024);
 	resized = 0;
 	for (int i = 0; i < n; i++) resized |= k[i] == KEY_RESIZE;
@@ -434,7 +449,7 @@ int main(void)
 	CHECK(!grid_resize(&g, rows, cols));
 	put(&g, 0, 0, " ", 1, ATTR_REV);
 	g.crow = rows - 1;
-	paint(RED);
+	fill(RED);
 	present(&g, &shown);
 	int w2 = 0;
 	while (px(w2, 0) == REV) w2++;
@@ -474,9 +489,9 @@ int main(void)
 		int y = (rows - 1) * ch + ch / 2;
 		COLORREF red = RGB(75, 24, 37), blue = RGB(24, 24, 88);
 		CHECK(at(0, 0) == REV);
-		CHECK(t == 1 ? px(cr.right / 2, ch + 1) == blue && cr.right / 2 == cr.bottom
+		CHECK(t == 1 ? px(cr.right / 2 - pad(), ch + 1) == blue && cr.right / 2 == cr.bottom
 		      : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue   /* half as wide as high: all of it */
-		             : px(1, y) == (t ? BG : red) && px(cr.right - 2, y) == (t ? BG : blue));
+		             : px(1, y) == (t ? BG : red) && px(cr.right - 2 - 2 * pad(), y) == (t ? BG : blue));
 		CHECK(px(cw, 0) == px(1, ch + 1) && count(0, 1, px(cw, 0)) < cw * ch);   /* the x, over the wallpaper */
 		put(&g, 0, 1, " ", 1, ATTR_NONE);
 		present(&g, &shown);

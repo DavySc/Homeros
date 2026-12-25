@@ -57,3 +57,6 @@ wl: F9 with Shift alone deletes all (PR 307's review R10)~test TESTS=wl~~src/wl/
 wl: Ctrl+- does nothing~test TESTS=wl~~src/wl/wl.c~case XKB_KEY_minus: case XKB_KEY_KP_Subtract: zoom_by(-1); return 0;~case XKB_KEY_minus: case XKB_KEY_KP_Subtract: return 0;
 wl: the text grows past 300%~test TESTS=wl~~src/wl/wl.c~if (z < -5 || z > 20) return;~if (z < -5) return;
 wl: the text shrinks below 50%~test TESTS=wl~~src/wl/wl.c~if (z < -5 || z > 20) return;~if (z > 20) return;
+wl: the grid drawn in the corner, no margin (test_wl's ink)~test TESTS=wl~~src/wl/wl.c~	paint(b->px + w->pad * w->bw + w->pad, w->bw,~	paint(b->px, w->bw,
+wl: the margin left out of the window's size in cells (test_wl's size_is)~test TESTS=wl~~src/wl/wl.c~	*rows = !u && (w->bh - 2 * w->pad) / cell_h > 0 ? (w->bh - 2 * w->pad) / cell_h : 1;~	*rows = !u && w->bh / cell_h > 0 ? w->bh / cell_h : 1;
+wl: the pointer's cell counted from the window's corner, not the grid's (test_wl's mouse keys)~test TESTS=wl~~src/wl/wl.c~	my = wl_fixed_to_int(y) * pwin->scale / 120 - pwin->pad;~	my = wl_fixed_to_int(y) * pwin->scale / 120;

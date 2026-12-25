@@ -298,7 +298,7 @@ tools: Tab relists (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if 
 tools: relist keeps the cursor's item (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) (void)k;
 tools: an open :Connect picker relisted, not reopened (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }~if (what == PICK_SQL && P.open && P.what == what && 0) { relist(); return 0; }
 tools: the :Connect list the whole box (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL) { *list = *pv = *outer; return; }~if (0) { *list = *pv = *outer; return; }
-tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);~(void)d;
+tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), ATTR_DIM, FACE_NONE);~(void)d;
 zig: a test closed by its } still holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (l[in] == '}' && i < cur && in < closed) closed = in;~		if (l[in] == '}' && i < cur && in < closed && 0) closed = in;
 zig: a } deeper than the test's closes it~test TESTS=tools_cmake~~src/tools/cmake.c~|| in >= closed) continue;~|| closed != SIZE_MAX) continue;
 zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_cmake~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
@@ -345,3 +345,9 @@ oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/
 oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
 tools: the preview parsed from its first shown line (a comment opened above it not coloured)~test TESTS=tools_pick~~src/tools/pick.c~enum { CTX = 200 };~enum { CTX = 0 };
+tools: a picker's border lines in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_FLOAT_BORDER);~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_NONE);
+tools: a picker's side borders in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x, "│", FACE_NONE);
+tools: a picker's title not in FloatTitle (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~title, strlen(title), ATTR_NONE, FACE_FLOAT_TITLE);~title, strlen(title), ATTR_NONE, FACE_NONE);
+tools: the picker's prompt not in SnacksPickerPrompt (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"> ", 2, ATTR_NONE, FACE_PICK_PROMPT);~"> ", 2, ATTR_NONE, FACE_NONE);
+tools: the picker's selected row not on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_NORMAL_FLOAT : FACE_NORMAL_FLOAT;
+tools: the picker not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_CURSOR_LINE : 0;

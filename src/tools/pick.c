@@ -816,22 +816,24 @@ static int list_height(Editor *e)
 	return h > 1 ? h : 1;
 }
 
+/* a border line in FloatBorder, as catppuccin's snacks theme draws it
+   (SnacksPickerBorder links to it) */
 static void hline(Grid *g, int r, int x, int w, const char *l, const char *m, const char *rt)
 {
-	grid_put(g, r, x, (const unsigned char *)l, strlen(l), 1, ATTR_NONE);
-	for (int c = x + 1; c < x + w - 1; c++) grid_put(g, r, c, (const unsigned char *)m, strlen(m), 1, ATTR_NONE);
-	grid_put(g, r, x + w - 1, (const unsigned char *)rt, strlen(rt), 1, ATTR_NONE);
+	grid_str(g, r, x, l, FACE_FLOAT_BORDER);
+	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_FLOAT_BORDER);
+	grid_str(g, r, x + w - 1, rt, FACE_FLOAT_BORDER);
 }
 
 void box_border(Grid *g, Box b, const char *title)
 {
 	hline(g, b.y, b.x, b.w, "╭", "─", "╮");
 	for (int r = b.y + 1; r < b.y + b.h - 1; r++) {
-		grid_put(g, r, b.x, (const unsigned char *)"│", 3, 1, ATTR_NONE);
-		grid_put(g, r, b.x + b.w - 1, (const unsigned char *)"│", 3, 1, ATTR_NONE);
+		grid_str(g, r, b.x, "│", FACE_FLOAT_BORDER);
+		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);
 	}
 	hline(g, b.y + b.h - 1, b.x, b.w, "╰", "─", "╯");
-	if (title) grid_puts(g, b.y, b.x + (b.w - (int)strlen(title)) / 2, g->cols, title, strlen(title), ATTR_NONE, FACE_NONE);
+	if (title) grid_puts(g, b.y, b.x + (b.w - (int)strlen(title)) / 2, g->cols, title, strlen(title), ATTR_NONE, FACE_FLOAT_TITLE);
 }
 
 /* Reads the preview of the selected item (preview.lua's file previewer):
@@ -920,7 +922,7 @@ static void pick_draw(Editor *e, Grid *g)
 	box_border(g, l, title[P.what]);
 	if (P.what != PICK_SQL) box_border(g, p, NULL);
 	/* the prompt, its line, and the count at its right (input.lua) */
-	int x = grid_puts(g, l.y + 1, l.x + 2, g->cols, "> ", 2, ATTR_NONE, FACE_NONE);
+	int x = grid_puts(g, l.y + 1, l.x + 2, g->cols, "> ", 2, ATTR_NONE, FACE_PICK_PROMPT);
 	int px = grid_puts(g, l.y + 1, x, l.x + l.w - 1, P.prompt, P.pcur, ATTR_NONE, FACE_NONE);
 	grid_puts(g, l.y + 1, px, l.x + l.w - 1, P.prompt + P.pcur, P.plen - P.pcur, ATTR_NONE, FACE_NONE);
 	char cnt[48];
@@ -933,26 +935,25 @@ static void pick_draw(Editor *e, Grid *g)
 	for (int r = 0; r < h && P.top + (size_t)r < P.nshown; r++) {
 		size_t k = P.top + (size_t)r;
 		Item *it = &P.it[P.shown[k]];
-		int row = l.y + 3 + r, a = k == P.sel ? ATTR_REV : ATTR_NONE, end = l.x + l.w - 1, c = l.x + 1;
-		if (a) for (int i = c; i < end; i++) grid_put(g, row, i, (const unsigned char *)" ", 1, 1, a);
+		int row = l.y + 3 + r, end = l.x + l.w - 1, c = l.x + 1;
 		if (P.what == PICK_BUFFERS) {
 			char nr[16];
 			snprintf(nr, sizeof nr, "%d ", it->buf);
-			c = grid_puts(g, row, c + 1, end, nr, strlen(nr), a ? a : ATTR_DIM, FACE_NONE);
+			c = grid_puts(g, row, c + 1, end, nr, strlen(nr), ATTR_DIM, FACE_NONE);
 		}
 		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol: the symbol, then its file dimmed */
 			size_t fn = it->flen;
 			const char *f = path_rel(P.cwd, P.cwdlen, P.a + it->file, &fn);
-			c = grid_puts(g, row, c + 1, end, P.a + it->text, it->tlen, a, FACE_NONE);
-			grid_puts(g, row, c + 1, end, f, fn, a ? a : ATTR_DIM, FACE_NONE);
+			c = grid_puts(g, row, c + 1, end, P.a + it->text, it->tlen, ATTR_NONE, FACE_NONE);
+			grid_puts(g, row, c + 1, end, f, fn, ATTR_DIM, FACE_NONE);
 			continue;
 		}
 		if (P.what == PICK_SQL) {   /* a heading dimmed; else a dot of the line's colour, the name (a database's indented), its detail dimmed in a column */
 			const char *t = P.a + it->text, *d = t + it->tlen + 1;
-			if (it->buf == -1) { grid_puts(g, row, c + 1, end, t, it->tlen, a ? a : ATTR_DIM, FACE_NONE); continue; }
-			if (it->buf > 0) grid_puts(g, row, c + 2, end, "\xe2\x97\x8f", 3, a, it->buf);
-			c = grid_puts(g, row, c + 4 + 2 * !!memchr(t, '/', it->tlen), end, t, it->tlen, a, FACE_NONE);
-			grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);
+			if (it->buf == -1) { grid_puts(g, row, c + 1, end, t, it->tlen, ATTR_DIM, FACE_NONE); continue; }
+			if (it->buf > 0) grid_puts(g, row, c + 2, end, "\xe2\x97\x8f", 3, ATTR_NONE, it->buf);
+			c = grid_puts(g, row, c + 4 + 2 * !!memchr(t, '/', it->tlen), end, t, it->tlen, ATTR_NONE, FACE_NONE);
+			grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), ATTR_DIM, FACE_NONE);
 			continue;
 		}
 		/* format "file": the directory dimmed, then the name */
@@ -960,19 +961,19 @@ static void pick_draw(Editor *e, Grid *g)
 		const char *f = path_rel(P.cwd, P.cwdlen, P.a + (it->flen ? it->file : it->text), &fn);
 		size_t d = fn;
 		while (d && f[d - 1] != '/') d--;
-		c = grid_puts(g, row, c + 1, end, f, d, a ? a : ATTR_DIM, FACE_NONE);
-		c = grid_puts(g, row, c, end, f + d, fn - d, a, FACE_NONE);
+		c = grid_puts(g, row, c + 1, end, f, d, ATTR_DIM, FACE_NONE);
+		c = grid_puts(g, row, c, end, f + d, fn - d, ATTR_NONE, FACE_NONE);
 		if (P.what == PICK_SNIPPETS) {
 			/* and its description, dimmed */
 			const char *d = P.a + it->text + it->tlen + 1;
-			grid_puts(g, row, c + 1, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);
+			grid_puts(g, row, c + 1, end, d, strlen(d), ATTR_DIM, FACE_NONE);
 		}
 		if (it->line) {
 			/* grep: :line:col: and the line */
 			const char *t = P.a + it->text + it->flen + 1;
 			size_t tn = it->tlen - it->flen - 1;
-			c = grid_puts(g, row, c, end, ":", 1, a, FACE_NONE);
-			grid_puts(g, row, c, end, t, tn, a, FACE_NONE);
+			c = grid_puts(g, row, c, end, ":", 1, ATTR_NONE, FACE_NONE);
+			grid_puts(g, row, c, end, t, tn, ATTR_NONE, FACE_NONE);
 		}
 	}
 	/* typed, nothing found, the search done: say so (an empty box reads
@@ -992,6 +993,14 @@ static void pick_draw(Editor *e, Grid *g)
 			c = grid_puts(g, y, c, end, P.pv[r] + i, j - i, ATTR_NONE, P.pvf[r][i]);
 		}
 	}
+	/* the selected row on CursorLine (snacks' list cursor line) and the
+	   rest on NormalFloat's mantle, catppuccin's float, set last: grid_put
+	   clears a cell's bg */
+	Box bs[2] = { l, p };
+	for (int i = 0; i < 1 + (P.what != PICK_SQL); i++)
+		for (int r = bs[i].y; r < bs[i].y + bs[i].h; r++)
+			for (int c = bs[i].x; c < bs[i].x + bs[i].w; c++)
+				g->c[r * g->cols + c].bg = !i && P.nshown && r == l.y + 3 + (int)(P.sel - P.top) && c > l.x && c < l.x + l.w - 1 ? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;
 	g->crow = l.y + 1;
 	g->ccol = px;
 }

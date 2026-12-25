@@ -24,6 +24,7 @@
 #include "keys.h"
 #include "font.h"
 #include "image.h"
+#include "paint.h"
 enum { BTN_LEFT = 0x110 };   /* linux/input-event-codes.h clashes with keys.h */
 /* the backend's cell, from its font */
 static int cellw(void) { int w, h, b; font_cell(&w, &h, &b); return w; }
@@ -205,7 +206,8 @@ static void stop(void)
 
 static void size_is(int lw, int lh, int scale120)
 {
-	int r, c, bw = (lw * scale120 + 60) / 120, bh = (lh * scale120 + 60) / 120;
+	int r, c, pad = (PAINT_PAD * scale120 + 60) / 120,   /* the margin each side */
+	    bw = (lw * scale120 + 60) / 120 - 2 * pad, bh = (lh * scale120 + 60) / 120 - 2 * pad;
 	backend_wl.size(0, &r, &c);
 	if (r != bh / cellh() || c != bw / cellw())
 		fprintf(stderr, "size %dx%d cells, want %dx%d (%dx%d px at %d/120)\n", r, c, bh / cellh(), bw / cellw(), lw, lh, scale120);
@@ -240,14 +242,14 @@ static FILE *grab(int x, int y, int w, int h, int *pw, int *ph)
 	return f;
 }
 
-/* How many pixels of the screen at (x, y), w by h, are not the window's
+/* How many pixels of the grid at (x, y) (past the margin, at scale 1), w by h, are not the window's
    background; with warm 1, only those far redder than blue (an emoji's
    skin, which no face's colour is); with 2, those not its corner's colour
    (a cell's ink on any background) */
 static int ink(int x, int y, int w, int h, int warm)
 {
 	int pw, ph, n = 0;
-	FILE *f = grab(x, y, w, h, &pw, &ph);
+	FILE *f = grab(PAINT_PAD + x, PAINT_PAD + y, w, h, &pw, &ph);
 	for (int i = 0, c, k = 0; i < pw * ph; i++) {
 		unsigned char p[3];
 		CHECK(fread(p, 1, 3, f) == 3);
@@ -399,11 +401,11 @@ static void test_sway(void)
 	char b[512];
 	grid_put(&g, 0, 1, (const unsigned char *)"a", 1, 1, ATTR_NONE);
 	show();
-	snprintf(b, sizeof b, "grim -g '%d,0 %dx%d' -t ppm %s/x.ppm", cellw(), cellw(), cellh(), dir);
+	snprintf(b, sizeof b, "grim -g '%d,%d %dx%d' -t ppm %s/x.ppm", PAINT_PAD + cellw(), PAINT_PAD, cellw(), cellh(), dir);
 	run(b);
 	grid_put(&g, 0, 0, (const unsigned char *)" ", 1, 1, ATTR_NONE);
 	show();
-	snprintf(b, sizeof b, "grim -g '%d,0 %dx%d' -t ppm %s/y.ppm && cmp -s %s/x.ppm %s/y.ppm", cellw(), cellw(), cellh(), dir, dir, dir);
+	snprintf(b, sizeof b, "grim -g '%d,%d %dx%d' -t ppm %s/y.ppm && cmp -s %s/x.ppm %s/y.ppm", PAINT_PAD + cellw(), PAINT_PAD, cellw(), cellh(), dir, dir, dir);
 	run(b);
 
 	/* the background layer (the cursor line) under a cell with no background of its own */
@@ -577,7 +579,7 @@ static void test_sway(void)
 	CHECK(above(16));
 	/* over a line between windows the resize arrows, sideways or up and
 	   down; held, the pointer stays as it is until the button is let go */
-	Cell *lc = &g.c[310 / cellh() * g.cols + 310 / cellw()];
+	Cell *lc = &g.c[(310 - PAINT_PAD) / cellh() * g.cols + (310 - PAINT_PAD) / cellw()];
 	static const struct { int attr, held; char to; } sh[] = {   /* the shape each differs from is in the other file */
 		{ ATTR_COL_LINE, 0, 'a' }, { ATTR_ROW_LINE, 0, 'b' }, { ATTR_NONE, 1, 'a' }, { ATTR_NONE, 0, 'a' } };
 	for (int i = 0; i < 4; i++) {
@@ -594,7 +596,7 @@ static void test_sway(void)
 	   a wheel notch each way and a touchpad's 3 rows or 6 columns are keys at the
 	   pointer's cell; a move within the cell and one after the release are
 	   none */
-	int mr = 300 / cellh(), mc = 500 / cellw();
+	int mr = (300 - PAINT_PAD) / cellh(), mc = (500 - PAINT_PAD) / cellw();
 	zwlr_virtual_pointer_v1_motion_absolute(vp, 0, 500, 300, 1280, 800);
 	k0 = nkeys;
 	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);
@@ -717,7 +719,7 @@ static void test_sway(void)
 			g.crow = 1;
 			g.ccol = 4;
 			show();
-			snprintf(f, sizeof f, "grim -g '0,%d %dx%d' -t ppm %s/r%d.ppm", cellh(), 5 * cellw(), cellh(), dir, t);
+			snprintf(f, sizeof f, "grim -g '%d,%d %dx%d' -t ppm %s/r%d.ppm", PAINT_PAD, PAINT_PAD + cellh(), 5 * cellw(), cellh(), dir, t);
 			run(f);
 			if (!t) ow = pixel(620, 300);
 		}

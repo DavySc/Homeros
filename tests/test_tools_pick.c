@@ -196,6 +196,15 @@ static void projects(void)
 	CHECK(cell_of("filler 99") && cell_of("filler 99")->face == FACE_COMMENT);
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!tools_pick(&e, PICK_SMART) && drawn(" Files ") && !drawn("No matches"));
+	/* catppuccin's snacks colours: the border FloatBorder, the title
+	   FloatTitle, the prompt SnacksPickerPrompt, the selected row on
+	   CursorLine (not reversed), the rest on NormalFloat */
+	const Cell *ti = cell_of("Files"), *pr = cell_of("> ");
+	CHECK(ti && ti->face == FACE_FLOAT_TITLE && ti[-2].face == FACE_FLOAT_BORDER && !memcmp(ti[-2].ch, "\xe2\x94\x80", 3));
+	CHECK(pr && pr->face == FACE_PICK_PROMPT && pr->bg == FACE_NORMAL_FLOAT && pr[-2].face == FACE_FLOAT_BORDER);
+	int sel = (int)(pr - g.c) / g.cols + 2, x0 = (int)(pr - g.c) % g.cols;
+	for (int r = sel; r < sel + 2; r++)
+		CHECK(g.c[r * g.cols + x0].bg == (r == sel ? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT) && !(g.c[r * g.cols + x0].attr & ATTR_REV));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* Enter opens the project's a.c, not the cwd's */
 	choose(PICK_FILES, "a.c", KEY_ENTER);
