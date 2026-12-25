@@ -51,6 +51,9 @@ Not built (FEATURES.md section 2), part two of package 5:
 - after a t or f that fails, Neovim drops a following & (Neovim's map to
   :&&) typed ahead, where : or g& still run (measured, nvim --headless
   feedkeys, 1 run each; not understood yet); ours runs it.
+- a typed Ctrl-C stops a counted p (of lines, a block or in a line) and a
+  counted Ctrl-V; Neovim's go on to the end (2000000000p still busy 8 s
+  after it, measured, 1 run each).
 - ex commands beyond :w :w! :q :q! :wq :x, :Format, :KittenPaw, ranges, :<line> and :s: :g,
   :norm, :d, :y, :e, :sp, :vs, :b; "|" between commands; the ":" motion
   (d:5, which beeps). Visual @ needs :norm.
@@ -180,6 +183,8 @@ Neovim's own oddities, not copied:
   stale column for motions (gq gg gql gg) but not for Insert mode.
   The same after a Visual block gq on a blank line ("  ", C-v _ gq r Tab):
   the block's coladvance() to its first column leaves w_virtcol 0.
+- CTRL-R - after "- took a piece of more than one line ("ab", "cd", v j "- d
+  i C-r -): insert_reg() puts the whole register once for each of its lines.
 - CTRL-V U with a code past U+10FFFF ("ab", i C-v U110000 Esc): Neovim
   writes bytes that are not UTF-8 (from 0x80000000 a special-key code); ours
   inserts nothing, and stops adding digits there so the code cannot overflow.

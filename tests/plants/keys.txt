@@ -15,7 +15,7 @@ keys: check_cursor_col moves a cursor inside a cluster to its head, so Enter bef
 keys: aw at the end of the buffer does not leave the cursor on the NUL it reached (recorded traces)~test TESTS=~~src/keys/motion.c~			int r = incl(&p);¶			setcur(p);~			int r = incl(&p);¶			if (r != -1) setcur(p);
 keys: an exclusive motion moved to the line before ends on its last character's head, so y } yanks one byte of it (recorded traces)~test TESTS=~~src/keys/normal.c~				oap->end.col--;~				oap->end.col = head(ml_get(oap->end.lnum), oap->end.col - 1);
 keys: block I ignores a cursor moved before typing, so C-v j I Right x puts the wrong text below (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && !bd.is_MAX && !did_indent) {~	if (0) {
-keys: r BS puts a DEL character in instead of beeping (recorded traces)~test TESTS=~~src/keys/normal.c~	if (cap->nchar >= KEY_UP || cap->nchar == 127) {~	if (cap->nchar >= KEY_UP) {
+keys: r BS puts a DEL character in instead of beeping (recorded traces)~test TESTS=~~src/keys/normal.c~	if (cap->nchar >= KEY_UP || cap->nchar == 127 ||~	if (cap->nchar >= KEY_UP ||
 keys: a linewise change deletes its lines with the cursor on the first, so undo after 3S puts the cursor a line too high (recorded traces)~test TESTS=~~src/keys/ops.c~				W->line++;¶				del_lines(~				del_lines(
 keys: a linewise put ends '] on the last byte, so gv after V p of a 4-byte character lands inside it (recorded traces)~test TESTS=~~src/keys/ops.c~end > yll ? end - 1 : (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)end);~end - 1 + 0 * (long)(yle - yle);
 keys: a block change whose text has a Del writes past the last line, which loses the final newline (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/ops.c~ln <= oap->end.lnum && ln < nlines(); ln++~ln <= oap->end.lnum; ln++
@@ -548,8 +548,8 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces)~test TESTS=~~src/keys/keys.c~if (core_error || ~if (
 keys: grn without a server says so~test TESTS=keys_map~~src/keys/keys.c~	core_msg(E, "vim.lsp: method \"%s\" is not supported by any server activated for this buffer", method);~	(void)method;
-keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces)~test TESTS=~~src/keys/keys.c~	if (core_error) flush();~	if (0) flush();
 keys: Shift-Tab left out of a macro (recorded traces)~test TESTS=~~src/keys/ops.c~ { KEY_S_TAB, 'k', 'B' },~
 keys: g- and g+ take one step of a move through the undo tree only (recorded traces)~test TESTS=~~src/keys/normal.c~(n || redo > 1) && core_undo~n && core_undo
 keys: g- sets curswant as u does (recorded traces)~test TESTS=~~src/keys/normal.c~	if (redo < 2) core_set_want(E);~	core_set_want(E);
@@ -570,8 +570,22 @@ keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its key
 keys: g- that runs out of its count ends a macro (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n && redo < 2) beep();~	if (n) beep();
 keys: g+ takes the marks of the step before its own (recorded traces)~test TESTS=~~src/core/core.c~	if (undo_seq(b->undo) > seq) seq~	if (redo == 1) seq
 keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && lt(~	if (lt(
-keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error) flush();~	if (core_error) tb.n = 0;
+keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error || ~	if (core_error) tb.n = 0; else if (
 keys: keys stuffed after a beep go in where the dropped ones ended~test TESTS=keys_clip~~src/keys/keys.c~rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0;~rb1.n = rb2.n = tb.n = 0;
+keys: Ctrl-C does not stop a macro or a counted insert (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~loop_breakcheck()~0
+keys: Ctrl-C does not stop 2000000000p of lines (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~if (loop_breakcheck()) break;~
+keys: Ctrl-C does not stop 2000000000p in a line (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~r < count && !loop_breakcheck(); r++) bput~r < (count < 1 << 24 ? count : 1 << 24); r++) bput
+keys: Ctrl-C does not stop > (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--) {~for (long i = oap->line_count - 1; i >= 0; i--) {
+keys: Ctrl-C does not stop = (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~i >= 0 && !loop_breakcheck(); i--, W->line++~i >= 0; i--, W->line++
+keys: Ctrl-C does not stop gU (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~inc(&pos) == -1 || loop_breakcheck()~inc(&pos) == -1
+keys: Ctrl-C does not stop gU of a block (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~pos.lnum <= oap->end.lnum && !loop_breakcheck()~pos.lnum <= oap->end.lnum
+keys: Ctrl-C does not stop gq (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~count != 0 && (count == line_count || !loop_breakcheck())~count != 0
+keys: Ctrl-C does not stop J (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~t < count && (t < 2 || !loop_breakcheck())~t < count
+keys: Ctrl-C does not stop Visual r (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~inc_cursor() == -1 || loop_breakcheck()~inc_cursor() == -1
+keys: Ctrl-C in Insert mode keeps the count and the block (test_keys_ex)~test TESTS=keys_ex~~src/keys/edit.c~c == KEY_CTRL_C && key_typed~0
+keys: a macro's Ctrl-C drops the insert's count (test_keys_ex)~test TESTS=keys_ex~~src/keys/edit.c~c == KEY_CTRL_C && key_typed~c == KEY_CTRL_C
+keys: Ctrl-C keeps the block of c (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~ins_block.active = change_block.active = 0~ins_block.active = 0
+keys: Ctrl-C keeps the block of I (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~ins_block.active = change_block.active = 0~change_block.active = 0
 keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim~	bad |= 0 && match_trim
 keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
 keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
@@ -635,4 +649,14 @@ keys: Home and End in Insert mode keep the wanted column (recorded traces)~test 
 keys: End in Insert mode stops on the last character (recorded traces)~test TESTS=~~src/keys/edit.c~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		W->want~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		if (c == KEY_END) dec_cursor();¶		W->want
 keys: Enter after typed text is two places for g; (recorded traces)~test TESTS=~~src/keys/edit.c~if (rest == len && !(insert && len)) {~if (rest == len) {
 keys: a count of J on the last line is no place for g; (recorded traces)~test TESTS=~~src/keys/ops.c~	if (count == 1) changed(l0, len);~	if (0) changed(l0, len);
+keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i)~
+keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i)~c == KEY_BS
+keys: a counted p of a block does not stop on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~r < count && !loop_breakcheck(); r++) {~r < count; r++) {
+keys: a counted Ctrl-V does not stop on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~n > 0 && !loop_breakcheck(); n--~n > 0; n--
+keys: r Ctrl-C writes a control character (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~ || cap->nchar == KEY_CTRL_C) { clearopbeep~) { clearopbeep
+keys: a p stopped in a line leaves the cursor where the whole count ends (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~				totlen = b.n;¶				do {~				do {
+keys: J looks for Ctrl-C before its second line (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~t < count && (t < 2 || !loop_breakcheck())~t < count && !loop_breakcheck()
+keys: gq looks for Ctrl-C before its first line (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~count != 0 && (count == line_count || !loop_breakcheck())~count != 0 && !loop_breakcheck()
+keys: @a copies its register for the whole count on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	while (cap->count1-- && !loop_breakcheck())¶		if (!do_execreg(cap->nchar))~	while (cap->count1--)¶		if (!do_execreg(cap->nchar))
 keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	core_error = 0;   /* one at another~	if (!mc_replay) core_error = 0;   /* one at another
+keys: multiple cursors: Ctrl-C does not stop the rest (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~done = 0; !loop_breakcheck();) {~done = 0;;) {

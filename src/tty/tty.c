@@ -152,7 +152,7 @@ static void on_winch(int sig)
 
 static int tty_open(void)
 {
-	if (!isatty(0) || !isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
+	if (!isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
 	fcntl(sigpipe[0], F_SETFL, O_NONBLOCK);
 	fcntl(sigpipe[1], F_SETFL, O_NONBLOCK);
 	struct sigaction sa = { .sa_handler = on_winch };

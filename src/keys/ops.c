@@ -680,7 +680,7 @@ void op_shift(Oparg *oap, long amount)
 	u_save_cursor();
 	if (oap->motion_type == MBLOCK) block_col = (long)W->col;
 	core_changing = 1;
-	for (long i = oap->line_count - 1; i >= 0; i--) {
+	for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--) {
 		long l = (long)W->line;
 		if (ml_len(l) == 0) W->col = 0;
 		else if (oap->motion_type == MBLOCK) shift_block(oap, amount);
@@ -716,7 +716,7 @@ void op_reindent(Oparg *oap)
 	long start = (long)W->line, first = -1;
 	core_changing = 1;
 	u_save((size_t)start, (size_t)(start + oap->line_count));
-	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
+	for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--, W->line++, W->col = 0)
 		if (i != oap->line_count - 1 || oap->line_count == 1) {
 			long l = (long)W->line;
 			if (set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l)) > 0 && first < 0) first = l;
@@ -817,7 +817,7 @@ void op_tilde(Oparg *oap)
 	int did = 0;
 	core_changing = 1;
 	if (oap->motion_type == MBLOCK) {
-		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
+		for (; pos.lnum <= oap->end.lnum && !loop_breakcheck(); pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
@@ -834,7 +834,7 @@ void op_tilde(Oparg *oap)
 		else
 			for (;;) {
 				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
-				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
+				if (!lt(pos, oap->end) || inc(&pos) == -1 || loop_breakcheck()) break;
 			}
 	}
 	core_changing = 0;
@@ -911,7 +911,7 @@ int op_replace(Oparg *oap, int c)
 					replace_bytes(p.lnum, p.col, ol, cb, cn);   /* a line break too (only via CTRL-V) */
 				}
 			}
-			if (inc_cursor() == -1) break;
+			if (inc_cursor() == -1 || loop_breakcheck()) break;
 		}
 	}
 	setcur(oap->start);
@@ -1029,6 +1029,8 @@ static void block_insert(Oparg *oap, const char *s, long slen, int b_insert, Blo
 	if (oap->start.lnum < oap->end.lnum && oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);
 }
 
+void insert_block_drop(void) { ins_block.active = change_block.active = 0; }
+
 /* the rest of op_insert() once Insert mode ends */
 void insert_block_done(Pos insstart)
 {
@@ -1123,7 +1125,8 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	long col = 0, currsize = 0;
 	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
 	bput(&b, "", 0);
-	for (long t = 0; t < count; t++) {
+	long t = 0;
+	for (; t < count && (t < 2 || !loop_breakcheck()); t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
 		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
@@ -1166,6 +1169,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 			}
 		}
 	}
+	count = t;
 	/* one edit over the joined lines; core_mark_join() marks the step a
 	   join, so lines that join to nothing undo and redo as do_join()'s */
 	size_t z = core_line_start(E, (size_t)(l0 + count)) - 1;
@@ -1325,7 +1329,7 @@ void do_put(int regname, int dir, long count, int flags)
 			if (spaces < 0) spaces = 0;
 			Sbuf b = { 0 };
 			bspaces(&b, startspaces);
-			for (long r = 0; r < count; r++) {
+			for (long r = 0; r < count && !loop_breakcheck(); r++) {
 				bput(&b, ys, yl);
 				if ((r < count - 1 || !shortline) && spaces > 0) bspaces(&b, spaces);
 			}
@@ -1376,7 +1380,8 @@ void do_put(int regname, int dir, long count, int flags)
 				if (VIsual_active) lnum = end_lnum;
 			} else {
 				Sbuf b = { 0 };
-				for (long r = 0; r < count; r++) bput(&b, y0, yl0);
+				for (long r = 0; r < count && !loop_breakcheck(); r++) bput(&b, y0, yl0);
+				totlen = b.n;
 				do {
 					long oldlen = ml_len(lnum);
 					if (lnum > start_lnum) {
@@ -1418,6 +1423,7 @@ void do_put(int regname, int dir, long count, int flags)
 				/* ]p; a charwise put's first line only got its end */
 				if (flags & PUT_FIXINDENT) lost = put_indent(lnum + 1 - y_size + (y_type == MCHAR), lnum + 1, orig, &diff);
 				if (cnt == 1) new_lnum = lnum;
+				if (loop_breakcheck()) break;   /* Neovim's goes on (measured) */
 			}
 			if (y_type == MLINE) {
 				b_op_start.col = 0;
@@ -2107,7 +2113,7 @@ static void format_lines(long line_count)
 	long tw = W->w - 1 < 79 ? W->w - 1 : 79, max_len = tw * 3, l = (long)W->line;
 	int next_is_not_par = fmt_check_par(l), is_not_par = 0, advance = 1, need_set_indent = 1, force_format = 0;
 	l--;
-	for (long count = line_count; count != 0; count--) {
+	for (long count = line_count; count != 0 && (count == line_count || !loop_breakcheck()); count--) {
 		if (advance) { l++; is_not_par = next_is_not_par; }
 		next_is_not_par = count == 1 || l == nlines() - 1 || fmt_check_par(l + 1);
 		advance = 1;

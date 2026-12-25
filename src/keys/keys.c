@@ -103,7 +103,9 @@ void beep(void)
 
 static int next(int *k)
 {
-	if (core_error) flush();   /* emsg(): the rest of a macro is not run */
+	/* emsg() or got_int, as vgetorpeek() looks for: the rest of a macro is
+	   not run; a Ctrl-C itself comes as the next typed key */
+	if (core_error || loop_breakcheck()) flush();
 	/* check_end_reg_executing(): a read with none of the register's keys
 	   left in the typeahead ends its execution */
 	if (!tb.n) E->ks.executing = 0;

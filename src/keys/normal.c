@@ -7,6 +7,7 @@
 #include <limits.h>
 #include "fold.h"
 #include "k.h"
+#include "loop.h"
 #include "lsp.h"
 #include "str.h"
 #include "tools.h"
@@ -386,7 +387,7 @@ static void nv_right(Cmdarg *cap)
 	/* with 'virtualedit' lines are endless: no "past_line" */
 	int past_line = VIsual_active && !virtual_active();
 	long n;
-	for (n = cap->count1; n > 0; n--) {
+	for (n = cap->count1; n > 0 && !loop_breakcheck(); n--) {
 		if ((!past_line && !oneright()) || (past_line && gchar_cursor() == 0)) {
 			/* whichwrap=b,s (Neovim's default): space wraps, l does not */
 			if (cap->cmdchar == ' ' && (long)W->line + 1 < nlines()) {
@@ -824,8 +825,8 @@ static void nv_Replace(Cmdarg *cap)
 static void nv_replace(Cmdarg *cap)
 {
 	if (checkclearop(cap->oap)) return;
-	/* a special key aborts; <BS> (127) is Neovim's K_BS */
-	if (cap->nchar >= KEY_UP || cap->nchar == 127) { clearopbeep(cap->oap); return; }
+	/* a special key aborts; <BS> (127) is Neovim's K_BS; a typed CTRL-C its got_int */
+	if (cap->nchar >= KEY_UP || cap->nchar == 127 || cap->nchar == KEY_CTRL_C) { clearopbeep(cap->oap); return; }
 	if (VIsual_active) { nv_operator(cap); return; }
 	const char *s = ml_get((long)W->line);
 	long len = ml_len((long)W->line), c = (long)W->col, chars = 0;
@@ -1096,7 +1097,7 @@ static void nv_record(Cmdarg *cap)
 static void nv_at(Cmdarg *cap)
 {
 	if (checkclearop(cap->oap)) return;
-	while (cap->count1--)
+	while (cap->count1-- && !loop_breakcheck())
 		if (!do_execreg(cap->nchar)) { clearopbeep(cap->oap); break; }
 }
 
