@@ -127,6 +127,7 @@ static void key(int k, int pending);
    text between keys */
 static void run(int k, int pending)
 {
+	core_error = 0;   /* one at another cursor does not end this one's macro */
 	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);
 	while (next(&k));
 }
@@ -807,7 +808,6 @@ void keys_feed(Editor *e, int k, int pending)
 	if (e->ks.recording) record_key(k);
 	mc_typed(k, E->mode == MODE_NORMAL && !E->ks.pending && !VIsual_active && !sub_asking);
 	key_stuffed = 0, key_typed = 1;
-	core_error = 0;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	run(k, pending);
 	/* the command again at every cursor, once it is over (mc.c) */

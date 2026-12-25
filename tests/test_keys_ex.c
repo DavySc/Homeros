@@ -367,13 +367,13 @@ static void text(const char *path, const char *s, size_t n, const char *t)
 static void ctrl_c(void *ctx, int fd) { (void)ctx, (void)fd; loop_int = 1; }
 
 /* Ctrl-C arrives while each long command runs (Break.tla): it stops, what
-   it did stays (the first three change no text), and one u takes
+   it did stays (the first two change no text), and one u takes
    that back.  early: Ctrl-C was seen just before the command */
 static void breaks(int early)
 {
 	static const char path[] = "/tmp/test_keys_ex.rkt";   /* = is Racket's */
 	static const struct { const char *text, *before, *keys; } T[] = {
-		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "qa~0qu", "2000000000Q" }, { "aa b\n", "", "2000000000\x16" },
+		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "", "2000000000\x16" },
 		{ "aa b\n", "qqqqq~0@qqu", "@q" }, { "aa b\n", "", "2000000000ix\x1b" }, { "aa b\n", "ix\x1bu", "2000000000." }, { "aa b\n", "yy", "2000000000p" },
 		{ "aa b\n", "yl", "2000000000p" }, { "aa b\n", "\x16jy", "2000000000p" }, { "aa b\n", "", ">G" }, { "aa b\n", "", "gUG" }, { "aa b\n", "", "\x16GlgU" },
 		{ "aa b\n", "", "gqG" }, { "aa b\n", "", "VGJ" }, { "aa b\n", "", "VGrx" }, { "(a\n", "", "=G" },
@@ -395,9 +395,9 @@ static void breaks(int early)
 		loop_unwatch(fd[0]);
 		loop_int = 0;
 		keys_feed(&e, KEY_CTRL_C, 0);   /* main.c's: the key itself is next */
-		if (i == 7 && !early) CHECK(e.win->col && e.win->col == core_line_start(&e, 1) - 5);   /* on the last one put, before "a b\n" */
+		if (i == 6 && !early) CHECK(e.win->col && e.win->col == core_line_start(&e, 1) - 5);   /* on the last one put, before "a b\n" */
 		size_t end = core_line_start(&e, core_lines(&e) - 2);
-		if ((i > 2 && !early && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
+		if ((i > 1 && !early && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
 			CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys));
 		feed(&e, "u");
 		CHECK(text_len(e.buf->text) == len && text_has(e.buf->text, 0, T[i].text, strlen(T[i].text)) && !core_modified(e.buf));

@@ -1,0 +1,15 @@
+# :wa writes a changed file and the file manager's pending rename
+$ mkdir d && echo one > d/a.txt && echo two > d/t.txt
+cd d
+start t.txt
+see two
+keys ccTTT<Esc>
+keys <Space>e
+see a.txt
+keys /a.txt<CR>Cb.txt<Esc>
+keys :wa<CR>
+see b.txt
+keys y
+$ sleep 0.7; test ! -e a.txt && test "$(cat b.txt)" = one && test "$(cat t.txt)" = TTT
+keys :q<CR>
+end

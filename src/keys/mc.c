@@ -9,6 +9,7 @@
    (mc_sandbox_enter() and _leave()).  Undo takes them all in one step: the
    primary's undo group is still open. */
 #include <stdio.h>
+#include "loop.h"
 #include "k.h"
 
 int mc_replay;              /* a cascade runs (v:cascading) */
@@ -287,7 +288,7 @@ void mc_clock_edge(void)
 	ow = W;
 	enter(&s);
 	/* in the order they were placed (mc_cursors), the ids' */
-	for (size_t done = 0;;) {
+	for (size_t done = 0; !loop_breakcheck();) {
 		long j = -1;
 		for (long i = 0; home() && i < mc_n(); i++) if (at()[i].id > done && (j < 0 || at()[i].id < at()[j].id)) j = i;
 		if (j < 0) break;
