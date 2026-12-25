@@ -242,6 +242,7 @@ static void loop(int typed)
 {
 	if (typed >= 0) goto answer;
 	for (lnum = first; lnum <= line2 && !timed_out && !got_quit; lnum++) {
+		if ((lnum = re_line(lnum, line2 + 1)) > line2) break;
 		nmatch = exec(lnum, 0);
 		if (!nmatch) continue;
 		copycol = 0, matchcol = 0, prev_matchcol = MAXCOL, nmatch_tl = 0, sub_firstlnum = lnum;

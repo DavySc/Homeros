@@ -513,6 +513,15 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: a search passes by a line whose only k is a Kelvin sign (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~		odd |= ic && (c == 'i' || c == 'k');~		odd = 0;
+keys: a search passes by a match that lies across two pieces of the text (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~k == (size_t)nneed || i + k == n ||~k == (size_t)nneed ||
+keys: a search passes by an ASCII character written too long (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	return (c == 0xc0) | (c == 0xc1) | (c == 0xe0) | (c == 0xf0) | (odd~	return (odd
+keys: a group's end passed by for the byte every match starts with (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~past_empty(start, 0);~past_empty(start, 1);
+keys: a search tries every line (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	if (!nneed || l >= z) return l;~	return l;
+keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~		if (n > 1) {¶			char *b~		if (0) {¶			char *b
+keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
+keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
+keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);
 keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);~mouse_what(c) == KEY_WHEEL_DOWN) {}
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
