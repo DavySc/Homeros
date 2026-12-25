@@ -90,13 +90,13 @@ static int reserved(const char *w, int d)
 	return d == 'p' ? !!bsearch(w, pg_too, sizeof pg_too / sizeof *pg_too, sizeof *pg_too, by_word) : d == 'o' && bsearch(w, ora_too, sizeof ora_too / sizeof *ora_too, sizeof *ora_too, by_word);
 }
 
-/* [x] or "x" as x, its doubled closing marks single; w itself without them */
-static const char *bare(char o[128], const char *w)
+/* [x] or "x" (shorter than o) as x, its doubled closing marks single; w itself without them */
+static const char *bare(char o[SCOPE_NAME], const char *w)
 {
 	size_t n = strlen(w), k = 0;
 	char z = *w == '[' ? ']' : '"';
 	if (n < 2 || (*w != '[' && *w != '"') || w[n - 1] != z) return w;
-	for (size_t i = 1; i + 1 < n && k < 127; i++) o[k++] = w[i], i += w[i] == z && w[i + 1] == z;
+	for (size_t i = 1; i + 1 < n; i++) o[k++] = w[i], i += w[i] == z && w[i + 1] == z;
 	o[k] = 0;
 	return o;
 }
@@ -104,16 +104,16 @@ static const char *bare(char o[128], const char *w)
 /* reserved, or a character no bare name has (or none starts with), or
    letters the server would fold (Postgres to small ones, Oracle and Db2 to
    capitals); "" when it does not fit: no name is better than half of one */
-const char *scope_quote(char o[128], const char *w, int d)
+const char *scope_quote(char o[SCOPE_NAME], const char *w, int d)
 {
 	size_t k = 0;
 	const char *more = d == 'p' ? "$" : d == 'o' ? "$#" : "#@$";   /* in names beside letters, digits and _ */
 	int ok = ((*w == '_' ? !d || d == 'p' : alpha(*w)) || (*w && strchr(d == 'd' ? more : d ? "" : "#", *w))) && !reserved(w, d);
 	for (const char *p = w; *p; p++)
 		ok &= (alpha(*p) || digit(*p) || strchr(more, *p)) && !(d == 'p' ? *p >= 'A' && *p <= 'Z' : d && *p >= 'a' && *p <= 'z');
-	if (ok) return w;
+	if (ok || !*w) return w;
 	o[k++] = d ? '"' : '[';
-	for (char z = d ? '"' : ']'; *w && k < 125; w++) if ((o[k++] = *w) == z) o[k++] = z;
+	for (char z = d ? '"' : ']'; *w && k < SCOPE_NAME - 3; w++) if ((o[k++] = *w) == z) o[k++] = z;
 	o[k++] = d ? '"' : ']', o[*w ? 0 : k] = 0;
 	return o;
 }
@@ -158,6 +158,7 @@ static int push(Str *to, const void *x, size_t n) { return str_add(to, x, n) ? -
 
 static int is(const Q *q, int i, char c) { return i >= 0 && i < q->n && TK(q, i)->k == TQ_PUNCT && *NM(q, TK(q, i)->w) == c; }
 static int op(const Q *q, int i, char c) { return i >= 0 && i < q->n && TK(q, i)->k == TQ_OP && !strcmp(NM(q, TK(q, i)->w), (char[]){ c, 0 }); }
+static int cast(const Q *q, int i) { return dia == 'p' && i >= 0 && i < q->n && !strcmp(NM(q, TK(q, i)->w), "::"); }   /* x::type */
 static int kw(const Q *q, int i) { return i >= 0 && i < q->n ? TK(q, i)->kw : K_NO; }
 static int isname(const Q *q, int i)
 {
@@ -176,8 +177,8 @@ static int lex(Q *q, const Text *t, size_t p, size_t z, size_t a, size_t e)
 	for (size_t end; p < z && (end = tsql_token(&rd, p, &k)) > p; p = end) {
 		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < end) return 0;
 		if (k == TQ_SPACE || k == TQ_COMMENT || (end > a && p < e)) continue;
-		char b[128], x[128];
-		size_t d = end - p < 128 ? end - p : k == TQ_WORD || k == TQ_IDENT ? 0 : 127;
+		char b[SCOPE_NAME], x[SCOPE_NAME];
+		size_t d = end - p < SCOPE_NAME ? end - p : k == TQ_WORD || k == TQ_IDENT ? 0 : SCOPE_NAME - 1;
 		b[text_read(t, p, b, d)] = 0;
 		const struct Kw *kw = k == TQ_WORD ? bsearch(b, kws, sizeof kws / sizeof *kws, sizeof *kws, by_word) : NULL;
 		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in "" */
@@ -225,7 +226,7 @@ static void give(Q *q, char kind, size_t w, size_t of, size_t sc, const char *ty
 /* the type after a name: its words up to a comma, with (...) */
 static const char *type_at(const Q *q, int i)
 {
-	static char o[128];
+	static char o[SCOPE_NAME];
 	size_t n = *o = 0;
 	if (kw(q, i) == K_AS) i++;
 	if (i >= q->n || (TK(q, i)->k != TQ_WORD && TK(q, i)->k != TQ_IDENT) || (TK(q, i)->kw && TK(q, i)->kw < K_SOFT)) return NULL;
@@ -375,9 +376,9 @@ static void use(Q *q, Fr *f, int i)
 	Use u = { TK(q, i)->w, NONE, 0, 0, 0 };
 	size_t id = 0;
 	int p = kw(q, i - 1);
-	if (is(q, i + 1, '.') || is(q, i + 1, '(') || TK(q, i)->k == TQ_VAR) return;
+	if (is(q, i + 1, '.') || is(q, i + 1, '(') || TK(q, i)->k == TQ_VAR || cast(q, i - 1)) return;
 	if (is(q, i - 1, '.')) {
-		if (!isname(q, i - 2) || is(q, i - 3, '.')) return;
+		if (!isname(q, i - 2) || is(q, i - 3, '.') || TK(q, i)->res) return;   /* res: SELECT c. FROM t */
 		u.of = TK(q, i - 2)->w;
 	} else {
 		if (p == K_AS || isname(q, i - 1) || is(q, i - 1, ')')) return;
@@ -682,7 +683,7 @@ typedef void (*ColFn)(void *ctx, const char *name, const char *type);
 static Editor *E;
 static int wait;            /* a server's names are on their way */
 static int left;            /* tables columns() may still read: a * of a * of three doubles them at each step */
-static char home[8][128];   /* the schemas a bare name is looked up in, theirs first */
+static char home[8][SCOPE_NAME];   /* the schemas a bare name is looked up in, theirs first */
 static int nhome;
 
 static int at_home(const char *schema)
@@ -701,7 +702,7 @@ static int catalog(const char *db, const char *name, void (*fn)(void *, const Sq
 
 /* the object a query means by a name: in the schema it says, else the
    first of a bare name's; its parts of kind part to fn */
-typedef struct { const char *schema, *kinds; char part, in[128], to[384]; int best, pass, on, n; ColFn fn; void *ctx; } Look;
+typedef struct { const char *schema, *kinds; char part, in[SCOPE_NAME], to[SCOPE_NAME]; int best, pass, on, n; ColFn fn; void *ctx; } Look;
 static void look1(void *ctx, const SqlName *o)
 {
 	Look *l = ctx;
@@ -717,10 +718,10 @@ static void look1(void *ctx, const SqlName *o)
 static int look(const char *db, const char *schema, const char *name, const char *kinds, char part, ColFn fn, void *ctx, int depth)
 {
 	Look l = { .schema = schema, .kinds = kinds, .part = part, .best = 9, .fn = fn, .ctx = ctx };
-	char b[128];
+	char b[SCOPE_NAME];
 	if (!catalog(db, name, look1, &l) || l.best == 9) return 0;
 	if (*l.to && depth < 4) {   /* a synonym: what it stands for */
-		char *v[3] = { "", "", "" }, x[3][128];
+		char *v[3] = { "", "", "" }, x[3][SCOPE_NAME];
 		int n = 0;
 		for (char *p = l.to; *p && n < 3; n++) {
 			char z = *p == '[' ? ']' : *p == '"' ? '"' : '.', *q = p + (z != '.');
@@ -771,7 +772,7 @@ static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 		if (e > z) e = z;
 		int l = e - 1;
 		if (l < a) continue;
-		if (dia == 'p') while (l - 2 > a && op(q, l - 1, ':') && op(q, l - 2, ':')) l -= 3;   /* x::int */
+		for (int t; t = is(q, l, ')') ? TK(q, l)->m - 1 : l, t - 1 > a && cast(q, t - 1); ) l = t - 2;   /* x::varchar(9): x */
 		if (op(q, l, '*') && (l == a || is(q, l - 1, '.'))) {
 			size_t part[3] = { NONE, NONE, NONE };
 			if (l > a) chain(q, l - 2 - is(q, l - 2, ')'), part);   /* (t).* is Postgres's t.* */
@@ -787,9 +788,9 @@ static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 			if (TK(q, a)->k != TQ_VAR) fn(ctx, NM(q, TK(q, a)->w), NULL);
 		} else if (isname(q, l) && TK(q, l)->k != TQ_VAR && (l == a || TK(q, l - 1)->k != TQ_OP)) fn(ctx, NM(q, TK(q, l)->w), NULL);
 		else if (!dia && TK(q, l)->k == TQ_STRING && kw(q, l - 1) == K_AS) {   /* AS 'x' */
-			char o[128];
+			char o[SCOPE_NAME];
 			size_t n = strcspn(NM(q, TK(q, l)->w) + 1, "'");
-			snprintf(o, sizeof o, "%.*s", (int)(n < 127 ? n : 127), NM(q, TK(q, l)->w) + 1), fn(ctx, o, NULL);
+			snprintf(o, sizeof o, "%.*s", (int)(n < SCOPE_NAME ? n : SCOPE_NAME - 1), NM(q, TK(q, l)->w) + 1), fn(ctx, o, NULL);
 		} else if (dia == 'p' && is(q, l, ')') && isname(q, TK(q, l)->m - 1) && chain(q, TK(q, l)->m - 1, (size_t[3]){ 0 }) < a) fn(ctx, NM(q, TK(q, TK(q, l)->m - 1)->w), NULL);   /* f(x): f */
 	}
 }
@@ -915,7 +916,7 @@ static Str names, nn;   /* what is given, as Names; their texts */
 
 static void name(const char *w, const char *kind, const char *menu, int pri)
 {
-	char s[260];
+	char s[2 * SCOPE_NAME];
 	if (low && *kind != 'K') {   /* an unquoted name of Oracle's or Db2's, as the statement writes its own */
 		int q = 0;
 		snprintf(s, sizeof s, "%s", w), w = s;
@@ -926,13 +927,13 @@ static void name(const char *w, const char *kind, const char *menu, int pri)
 }
 static void quoted(const char *w, const char *kind, const char *menu, int pri)
 {
-	char o[128];
+	char o[SCOPE_NAME];
 	name(scope_quote(o, w, dia), kind, menu, pri);
 }
 static void column(void *ctx, const char *w, const char *type) { quoted(w, "Column", type, *(int *)ctx); }
 static void parameter(void *ctx, const char *w, const char *type)
 {
-	char o[128], b[140];
+	char o[SCOPE_NAME], b[SCOPE_NAME + 4];
 	(void)ctx;
 	snprintf(b, sizeof b, dia ? "%s => " : "%s", *w == '@' ? w : scope_quote(o, w, dia)), name(b, "Parameter", type, -1);
 }
@@ -956,11 +957,11 @@ static const char *kind_name(char k)
 
 /* the objects of kinds: those of schema, bare; or all as a bare place
    writes them, and the schemas.  schemas: those alone (after a database) */
-typedef struct { const char *kinds, *schema; int schemas, bare, n; char last[128]; } Objs;
+typedef struct { const char *kinds, *schema; int schemas, bare, n; char last[SCOPE_NAME]; } Objs;
 static void obj(void *ctx, const SqlName *o)
 {
 	Objs *x = ctx;
-	char s[128], w[128], b[260];
+	char s[SCOPE_NAME], w[SCOPE_NAME], b[2 * SCOPE_NAME];
 	x->n++;
 	if (*o->schema && !x->schema && o->kind != 'B' && strcmp(x->last, o->schema) && !(dia == 'o' && !x->bare)) {
 		snprintf(x->last, sizeof x->last, "%s", o->schema);
@@ -1000,7 +1001,7 @@ static void objects(Q *q, const char *kinds, const char *db, const char *schema)
 		for (int i = 0; i < COUNT(Fact, *f); i++) {
 			const Fact *y = &AT(Fact, *f, i);
 			const char *b = p ? q->nm.s : I.nm.s, *sc = y->sc == NONE ? NULL : b + y->sc, *w = b + y->w;
-			char s[128], o[128], full[260];
+			char s[SCOPE_NAME], o[SCOPE_NAME], full[2 * SCOPE_NAME];
 			if (!(y->kind == 'T' || (y->kind == 'I' && *w == '#') || (y->kind == 'N' && !known)) || (schema && (!sc || strcasecmp(sc, schema)))) continue;
 			if (*w == '@') name(w, "Table", NULL, 0);
 			else if (schema || !sc || at_home(sc)) quoted(w, "Table", NULL, 0);
@@ -1057,7 +1058,7 @@ static void bare_columns(Q *q, Lvl l, int clause, int own, int pri)
 	}
 	if (k) qsort(c, (size_t)k, sizeof *c, by_i);
 	for (int i = 0; i < k; i++) {
-		char a[128], b[128], w[260];
+		char a[SCOPE_NAME], b[SCOPE_NAME], w[2 * SCOPE_NAME];
 		const char *ty = c[i].ty == NONE ? NULL : cn.s + c[i].ty;
 		if (!c[i].lv) { quoted(cn.s + c[i].w, "Column", ty, pri); continue; }
 		const Src *x = src(q, c[i].s);
@@ -1099,7 +1100,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 {
 	const Text *t = e->buf->text;
 	Q *q = &qs[lv = 0];
-	char w[3][128], c0 = 0;
+	char w[3][SCOPE_NAME], c0 = 0;
 	const char *p[3] = { NULL, NULL, NULL };   /* the names before the word's dots, nearest first */
 	int np = 0, j = 0, r = SCOPE_NAMES;
 	E = e, wait = nhome = 0, left = 20000, names.n = nn.n = 0;
@@ -1149,7 +1150,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 	else if (f->clause == C_DDL && k == K_ON) kinds = "TVPSF";
 	else if ((f->clause == C_FROM && !f->st)) kinds = dia ? "TVFYf" : "TVFYD";
 	else if ((f->clause == C_TARGET || f->clause == C_INTO) && !f->st) kinds = dia ? "TVY" : "TVYD";
-	int type = (k == K_AS && f->open > 0 && kw(q, f->open - 1) == K_CAST) || (f->clause == C_DECL && h && TK(q, h - 1)->k == TQ_VAR) || (dia == 'p' && op(q, h - 1, ':') && op(q, h - 2, ':'))
+	int type = (k == K_AS && f->open > 0 && kw(q, f->open - 1) == K_CAST) || (f->clause == C_DECL && h && TK(q, h - 1)->k == TQ_VAR) || cast(q, h - 1)
 	        || (f->clause == C_DDL && f->st == 1 && f->open >= 0 && isname(q, h - 1) && (is(q, h - 2, '(') || is(q, h - 2, ',')));
 	if (c0 == '@') {   /* the variables, and a procedure's parameters */
 		if (f->clause == C_EXEC && f->open >= 0) {

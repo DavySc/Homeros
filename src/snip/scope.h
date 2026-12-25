@@ -28,6 +28,9 @@ int  scope_names(struct Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx);
 int  scope_indexed(const struct Buf *b);
 void scope_index(const struct Buf *b);
 int  scope_edit(const struct Buf *b, size_t pos, size_t ndel, size_t nins);
+/* a name's bytes and its end: SQL Server's and Oracle's 128 characters, of
+   up to three bytes, in quotes */
+enum { SCOPE_NAME = 400 };
 /* w as a query of t's dialect must write it: in [] or "" when it needs them */
-const char *scope_quote(char o[128], const char *w, int dialect);
+const char *scope_quote(char o[SCOPE_NAME], const char *w, int dialect);
 #endif

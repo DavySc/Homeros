@@ -109,7 +109,7 @@ int main(void)
 		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
 		int dia = sql_dialect(e.buf->text);
 		for (int i = 1; i < base * base * base * base; i++) {
-			char w[5], o[128], q[200];
+			char w[5], o[SCOPE_NAME], q[200];
 			int m = 0;
 			for (int x = i; x; x /= base) w[m++] = ab[x % base];
 			w[m] = 0;
@@ -123,16 +123,19 @@ int main(void)
 		}
 	}
 	/* a name too long for o is no name, one that fits is whole */
-	for (size_t i = 100; i < 140; i++) {
-		char n[141], o[128];
+	for (size_t i = 1; i < SCOPE_NAME + 9; i++) {
+		char n[SCOPE_NAME + 9], o[SCOPE_NAME];
 		memset(n, 'a', i), n[i - 1] = ']', n[i] = 0;
 		const char *q = scope_quote(o, n, 0);
-		CHECK(i > 124 ? !*q : strlen(q) == i + 3);
+		CHECK(i > SCOPE_NAME - 4 ? !*q : strlen(q) == i + 3);
+		memset(n, ']', i);
+		CHECK(2 * i > SCOPE_NAME - 3 ? !*scope_quote(o, n, 0) : strlen(scope_quote(o, n, 0)) == 2 * i + 2);
 	}
+	CHECK(!*scope_quote((char[SCOPE_NAME]){ 0 }, "", 0));   /* the text of one longer than that */
 	/* the words each server refused as a bare column are quoted
 	   (reviews/pr-331-repro/kw.py tries every one) */
 	for (int k = 0; k < 3; k++) {
-		char b[32], o[128];
+		char b[32], o[SCOPE_NAME];
 		int nw = 0;
 		CHECK(w && fscanf(w, "%31s", b) == 1 && !strcmp(b, dirs[k]));
 		while (fscanf(w, "%31s", b) == 1) {

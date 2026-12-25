@@ -15,7 +15,7 @@
 
 static const char *const words[] = {
 	"select", "from", "where", "join", "on", "group by", "order by", "union all", "with", "as", "insert into", "values", "update", "set", "delete", "merge into", "using", "when matched then",
-	"output", "returning", "(t).*", "into", "exec", "call", "create table", "create view", "create trigger", "create type", "alter table", "drop table", "declare", "begin", "end", "case", "else", "cross apply",
+	"output", "returning", "(t).*", "::int", "into", "exec", "call", "create table", "create view", "create trigger", "create type", "alter table", "drop table", "declare", "begin", "end", "case", "else", "cross apply",
 	"lateral", "pivot", "unpivot", "for", "in", "top", "distinct", "recursive", "references", "use", "go", "\n", ";", ";", ",", ",", ".", ".", "(", "(", "(", ")", ")", ")", "*", "*", "=", "::", "+", "[", "]", "\"", "'",
 	"a", "b", "c", "t", "t", "u", "x", "inserted", "excluded", "@v", "@t table", "#t", "[a b]", "\"Q\"", "'s'", "1", "int", "--", "/*", "*/", "on conflict", "do", "table", "\xc3\xa9", "select * from t"
 };

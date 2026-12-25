@@ -81,7 +81,7 @@ snip: the index's statements stay where an edit moved the text~test TESTS=snip~~
 snip: the file read again at a key that edits nothing~test TESTS=snip~~src/snip/snip.c~&& !scope_indexed(e->buf)) loop_timer~&& scope_indexed(e->buf) < 2) loop_timer
 snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~if (E && ext(b, ".sql")) loop_timer(idle~if (0) loop_timer(idle
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/scope.c~	if (f->st == 1 && is(q, i - 1, '.')) {~	if (0) {
-snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok) return w;~	if (1) return w;
+snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok || !*w) return w;~	if (1) return w;
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/scope.c~			if (is(q, i + 1, '(')) ddl_cols(q, i + 2, TK(q, i - 1)->w, NONE);¶~
 snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/scope.c~if (!m || strcasecmp(~if (1 || strcasecmp(
 snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/scope.c~NULL, at || !((c & (TQ_RECASE~NULL, !((c & (TQ_RECASE
@@ -96,7 +96,7 @@ snip: no bare name a column~test TESTS=snip~~src/snip/scope.c~		if (n != 1) cont
 snip: a bare name a column of any statement's first table~test TESTS=snip~~src/snip/scope.c~		if (n != 1) continue;~		if (!n) continue;
 snip: f( a bare name~test TESTS=snip~~src/snip/scope.c~if (is(q, i + 1, '.') || is(q, i + 1, '(') ||~if (is(q, i + 1, '.') ||
 snip: an alias without AS a bare name~test TESTS=snip~~src/snip/scope.c~if (p == K_AS || isname(q, i - 1) || is(q, i - 1, ')')) return;~if (p == K_AS) return;
-snip: a variable a bare name~test TESTS=snip~~src/snip/scope.c~ || TK(q, i)->k == TQ_VAR) return;¶	if (is(q, i - 1, '.')) {~) return;¶	if (is(q, i - 1, '.')) {
+snip: a variable a bare name~test TESTS=snip~~src/snip/scope.c~ || TK(q, i)->k == TQ_VAR || cast(q, i - 1)) return;¶	if (is(q, i - 1, '.')) {~ || cast(q, i - 1)) return;¶	if (is(q, i - 1, '.')) {
 snip: Q of Q.x a bare name~test TESTS=snip~~src/snip/scope.c~if (is(q, i + 1, '.') || is(q, i + 1, '(') ||~if (is(q, i + 1, '(') ||
 snip: every T-SQL word at one rank (sel: self before select)~test TESTS=snip~~src/snip/scope.c~at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));~at);
 snip: the file's group's snippets among T-SQL's other words~test TESTS=snip~~src/snip/snip.c~snippets(e, 3);~snippets(e, 2);
@@ -218,8 +218,25 @@ scope: a plain table is every schema's~test TESTS=snip~~src/snip/scope.c~how || 
 scope: a schema's table by its case~test TESTS=snip~~src/snip/scope.c~? !strcasecmp(sc, schema) : how~? !strcmp(sc, schema) : how
 scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/scope.c~if (!fits(e->buf) || I.dia != sql_dialect(t))~if (!fits(e->buf))
 scope: a server's schema without its quotes~test TESTS=snip_sql~~src/snip/scope.c~scope_quote(s, o->schema, dia), scope_quote(w, o->name, dia)~(*s = 0, o->schema), scope_quote(w, o->name, dia)
-scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < 125; w++~*w && k < 126; w++
+scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < SCOPE_NAME - 3; w++~*w && k < SCOPE_NAME - 2; w++
 snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~schema && sc ? !strcasecmp(sc, schema)~schema && sc ? 1
 scope: a PIVOT begun gives its nothing a name~test TESTS=snip~~src/snip/scope.c~if (in >= z) return;~if (0) return;
 scope: a table in parentheses before .* read as none~test TESTS=sql_names~~src/snip/scope.c~chain(q, l - 2 - is(q, l - 2, ')'), part);~chain(q, l - 2, part);
 scope: USE with schemas~test TESTS=sql_names~~src/snip/scope.c~.schemas = !schema && *kinds != 'D'~.schemas = !schema
+scope: a name written past its buffer~test TESTS=snip_scope~~src/snip/scope.c~k < SCOPE_NAME - 3;~k < SCOPE_NAME - 1;
+scope: a keyword after Q. a column of Q~test TESTS=sql_names~~src/snip/scope.c~ || TK(q, i)->res) return;   /* res~) return;   /* res
+scope: an empty name as []~test TESTS=snip_scope~~src/snip/scope.c~if (ok || !*w) return w;~if (ok) return w;
+scope: a cast's column by its type~test TESTS=sql_names~~src/snip/scope.c~t - 1 > a && cast(q, t - 1); )~0; )
+scope: a cast's type a column~test TESTS=sql_names~~src/snip/scope.c~ || cast(q, i - 1)) return;~) return;
+scope: no types after ::~test TESTS=sql_names~~src/snip/scope.c~ || cast(q, h - 1)¶~¶
+scope: a common table expression seen past its parenthesis~test TESTS=sql_names~~src/snip/scope.c~if (y->end < x->at && x->at < y->z && ~if (y->end < x->at && 
+scope: schema.table finds the table by an alias~test TESTS=sql_names~~src/snip/scope.c~(!schema || (x->as == NONE && x->part[1] != NONE~(!schema || (x->part[1] != NONE
+scope: a bare name's own schema not first~test TESTS=sql_names~~src/snip/scope.c~at_home(o->schema) ? 1 : system_schema(o->schema) ? 3 : 2;~at_home(o->schema) ? 2 : system_schema(o->schema) ? 3 : 1;
+scope: a synonym of a synonym not followed~test TESTS=sql_names~~src/snip/scope.c~if (*l.to && depth < 4) {~if (*l.to && depth < 1) {
+scope: TOP's number a column~test TESTS=sql_names~~src/snip/scope.c~	if (kw(q, i) == K_TOP) {~	if (0) {
+scope: GROUP BY offers the list's names on every server~test TESTS=sql_names~~src/snip/scope.c~if (clause == C_GROUP && dia == 'p' && own >= 0)~if (clause == C_GROUP && own >= 0)
+scope: USING takes a table after its parenthesis~test TESTS=sql_names~~src/snip/scope.c~if (src(q, i)->b == l.b && src(q, i)->at < h) first = i;~if (src(q, i)->b == l.b) first = i;
+scope: deleted is no table of a trigger~test TESTS=sql_names~~src/snip/scope.c~(strcasecmp(name, "inserted") && strcasecmp(name, "deleted"))~strcasecmp(name, "inserted")
+scope: another database's table looked up in the buffer's own~test TESTS=sql_names~~src/snip/scope.c~		const char *db = part(q, &x, 2);~		const char *db = NULL;
+snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/snip.c~	if (W.b != e->buf || e->mode != MODE_INSERT) return;~	if (e->mode != MODE_INSERT) return;
+sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
