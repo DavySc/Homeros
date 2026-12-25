@@ -90,10 +90,9 @@ TESTS = $(patsubst tests/test_%.c,%,$(wildcard tests/test_*.c))
 tests = @for t in $(1); do \
 	  gcc $(WARN) $(CPPFLAGS) $(2) -o build/$(3)/test_$$t tests/test_$$t.c $(call o,$(3),$(SRCS)) $(OBJS) $(LIBS) || exit 1; \
 	  ./build/$(3)/test_$$t || { echo "FAIL test_$$t"; exit 1; }; done
-test: build/san/homeros
+test: build/san/homeros build/san/conform_drv
 	@rm -rf build/state
 	$(call tests,$(TESTS),$(SAN),san)
-	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
@@ -105,6 +104,10 @@ test: build/san/homeros
 # the editor under ASan and UBSan, for the tests that drive the binary
 build/san/homeros: $(OBJS) san-objs | build/san
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o $@ $(call o,san,$(SRCS)) src/main.c $(OBJS) $(LIBS)
+
+# the conformance driver, for test, conform and commands
+build/san/conform_drv: $(OBJS) san-objs | build/san
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -o $@ tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 
 # end-to-end flows (tests/flow.c): the editor in a terminal, used as Davy
 # uses it, across every module a task touches; a big feature adds its flow
@@ -136,10 +139,14 @@ fuzz: $(OBJS) fuzz-objs | build/fuzz
 # request's check is the same each run; CI's nightly run (nightly.yml) takes a
 # fresh SEED, and what it finds is reduced, then fixed or listed
 # (tests/conform-known.json)
-conform: $(OBJS) san-objs | build/san
+conform: build/san/conform_drv
 	@rm -rf build/state
-	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv $(CONFORM_N) $${SEED:-1}
+
+# which commands of Neovim's own index Homeros lacks (tools/commands.py)
+commands: build/san/conform_drv
+	@rm -rf build/state
+	@python3 tools/commands.py $<
 
 # Org's parser and colours against Org itself (package 16): fresh random org
 # texts fed to src/org and to emacs -Q --batch (org-element in
@@ -250,7 +257,7 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes unused stack mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs dupes unused stack cost mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
@@ -305,6 +312,13 @@ stack: $(OBJS)
 	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS) src/main.c)
 	@python3 tools/stack.py $(patsubst %.c,build/stack/o/%.ci,$(SRCS) src/main.c)
 
+# instructions a key costs and allocations while drawing (tools/cost.py), on
+# stack's objects, which are the editor's own -O2
+cost: $(OBJS)
+	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS))
+	gcc $(WARN) $(CPPFLAGS) -O2 -o build/stack/cost tests/cost.c $(call o,stack,$(SRCS)) $(OBJS) $(LIBS)
+	@python3 tools/cost.py build/stack/cost
+
 # every function defined, file:line and signature: grep it before writing one
 index:
 	@grep -rnE '^(static )?[a-zA-Z_][a-zA-Z0-9_ *]*[ *][a-zA-Z_][a-zA-Z0-9_]*\([^;{]*(\{.*)?$$' --include=*.c src ref
@@ -325,4 +339,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs lean frama win wincc check planted install clean
