@@ -162,7 +162,7 @@ sql: Postgres's statement end without its mark~test TESTS=sql~~src/sql/pg.c~str_
 sql: the marks' plain text keeps a statement end's line~test TESTS=sql~~src/sql/net.c~i += i + 1 < n && s[i + 1] == '\n';~;
 sql: the names' bar shorter than the rule~test TESTS=sql_editor~~src/sql/sql.c~(last < 2 && pad(s, (c < (size_t)w ? (size_t)w - c : 0) + !last))~(!last && pad(s, (c < (size_t)w ? (size_t)w - c : 0) + 1))
 sql: Enter shows a cut value as cut~test TESTS=sql_editor~~src/sql/sql.c~if (lo < s->ncut && s->cut[lo].at < ls + e)~if (0)
-sql: Enter's value not unescaped~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s ? v.s : "", v.n);~
+sql: Enter's value not unescaped~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.s[v.n - 1] = '\n';
 sql: Enter on a row number opens a cell~test TESTS=sql_editor~~src/sql/sql.c~if (k > n || E->win->col + 4 < k) return 0;~if (k > n) return 0;
 sql: Enter on the names opens a cell~test TESTS=sql_editor~~src/sql/sql.c~g && l - g->line >= 2 ? text(~g ? text(
 sql: Enter taken in insert mode~test TESTS=sql_editor~~src/sql/sql.c~s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending~s->res == e->buf->nr && !e->ks.pending
@@ -197,7 +197,7 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int p = kind(&s->spec) ? 0 : params(s, b, a, z);~int p = params(s, b, a, z);
+sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
 sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f ? f : ""
 sql: a default the command line cannot hold typed cut (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~> (int)sizeof k - 4) snprintf~> 99999) snprintf
@@ -370,7 +370,7 @@ sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TE
 sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
 sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
-sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->pz < len ? s->pz : len, s->plan);~s->pz < len ? s->pz : len, 0);
+sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + s->text.n, s->plan);~s->base + s->text.n, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
@@ -748,6 +748,21 @@ sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_expl
 sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
 sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN 'SELECT~CASE object_type WHEN 'NONE' THEN 'SELECT
 sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'
+sql: F5 sends a batch a NUL cuts~test TESTS=sql_editor~~src/sql/sql.c~for (size_t k; i < n && u[i]; i += k) {~for (size_t k; i < n; i += k) {
+sql: F5 sends bytes that are not UTF-8~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) < k) break;
+sql: F5 sends overlong UTF-8, a quote among it~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) > k) break;
+sql: F5 sends a surrogate~test TESTS=sql_editor~~src/sql/sql.c~(c >= 0xD800 && c < 0xE000) ||~
+sql: F5 sends a character past U+10FFFF~test TESTS=sql_editor~~src/sql/sql.c~if (c >= 0x110000 || (c >= 0xD800~if ((c >= 0xD800
+sql: F5 on a Ctrl-V block runs its whole lines~test TESTS=sql_editor~~src/sql/sql.c~e->ks.visual == 22 && qb~e->ks.visual == 23 && qb
+sql: a :Declare answer runs what a reload put there~test TESTS=sql_editor~~src/sql/sql.c~if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))~if (0)
+sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z > text_len(b->text)) z = text_len(b->text);
+sql: the F5 before a :Declare reads past the text Esc cut~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z < text_len(b->text)) z = text_len(b->text);
+sql: the Cell value window draws nothing~test TESTS=sql_editor~~src/sql/sql.c~v.s[v.n++] = '\n';~v.s[v.n] = '\n';
+sql: a character past U+FFFF sent as its first half~test TESTS=sql_editor~~src/sql/tds.c~put_le(b, w[x], 2)~put_le(b, w[0], 2)
+sql: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
+sql: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
+sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;~text_line_of(b->text, i) + 1, u[i]), s->q.n = 0, -1;
+sql: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
@@ -769,3 +784,11 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
+sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
+sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
+sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0)~d->left - (d->left > 0)
+sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left = 0, (err &&~return (err &&
+sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
+sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
+sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p

@@ -144,11 +144,12 @@ int main(void)
 	/* keys */
 	static const WPARAM chars[] = { 'a', 0xD835, 0xDCDD, 8, 27, 0xDCDD, 0xE9, 13 };
 	for (unsigned i = 0; i < sizeof chars / sizeof *chars; i++) PostMessageW(win, WM_CHAR, chars[i], 0);
-	static const WPARAM vks[] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_DELETE };
-	for (unsigned i = 0; i < 5; i++) PostMessageW(win, WM_KEYDOWN, vks[i], 0);
-	CHECK(input(k, 1) == 11);   /* one slot per call: nothing lost; the lone 0xDCDD gives none */
+	static const WPARAM vks[] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_DELETE, VK_HOME, VK_END, VK_PRIOR, VK_NEXT };
+	for (unsigned i = 0; i < 9; i++) PostMessageW(win, WM_KEYDOWN, vks[i], 0);
+	CHECK(input(k, 1) == 15);   /* one slot per call: nothing lost; the lone 0xDCDD gives none */
 	CHECK(k[0] == 'a' && k[1] == 0x1D4DD && k[2] == KEY_BS && k[3] == KEY_ESC && k[4] == 0xE9
-	      && k[5] == KEY_ENTER && k[6] == KEY_LEFT && k[7] == KEY_RIGHT && k[8] == KEY_UP && k[9] == KEY_DOWN && k[10] == KEY_DEL);
+	      && k[5] == KEY_ENTER && k[6] == KEY_LEFT && k[7] == KEY_RIGHT && k[8] == KEY_UP && k[9] == KEY_DOWN && k[10] == KEY_DEL
+	      && k[11] == KEY_HOME && k[12] == KEY_END && k[13] == KEY_PGUP && k[14] == KEY_PGDN);
 	BYTE ks[256] = { 0 };
 	ks[VK_CONTROL] = 0x80;
 	SetKeyboardState(ks);
@@ -180,15 +181,18 @@ int main(void)
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_KEYDOWN, VK_F5, 0);
 	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
-	CHECK(input(k, 4) == 2 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);      /* Shift alone, and below Control alone: F9 still */
+	CHECK(input(k, 4) == 3 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11 && k[2] == KEY_F9);
 	ks[VK_CONTROL] = 0x80;                        /* F10 with Control comes as a system key too */
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
-	CHECK(input(k, 4) == 1 && k[0] == KEY_CS_F10);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_CS_F10 && k[1] == KEY_CS_F9);
 	ks[VK_SHIFT] = 0;
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
-	CHECK(input(k, 4) == 1 && k[0] == KEY_C_F10);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_C_F10 && k[1] == KEY_F9);
 	ks[VK_CONTROL] = 0;
 	SetKeyboardState(ks);
 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);

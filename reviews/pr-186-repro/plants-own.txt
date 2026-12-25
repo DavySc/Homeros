@@ -1,0 +1,8 @@
+own: the copy written with LF whatever the buffer's line ends~test TESTS=keys_gq~~src/keys/ops.c~B->text, len, 0, &fid~B->text, len, B->dos, &fid
+own: --include given the bare name~test TESTS=keys_gq~~src/keys/ops.c~"--folder", "--include", name, NULL~"--folder", "--include", (char *)b, NULL
+own: a failed dotnet's copy is read back, no message~test TESTS=keys_gq~~src/keys/ops.c~		if (id >= 0 && !bad) {¶			bad = file_load~		if (id >= 0) {¶			bad = file_load
+own: the copy removed only after a good run~test TESTS=keys_gq~~src/keys/ops.c~			if (!bad) file_eol(out, &on), vout.n = 0, bad = str_add(&vout, out, on), free(out);¶		}¶		file_remove(name);~			if (!bad) file_eol(out, &on), vout.n = 0, bad = str_add(&vout, out, on), free(out);¶		file_remove(name);¶		}
+own: the copy's CR LF kept on reading back~test TESTS=keys_gq~~src/keys/ops.c~if (!bad) file_eol(out, &on), vout.n = 0~if (!bad) vout.n = 0
+own: a copy that cannot be written is not noticed~test TESTS=keys_gq~~src/keys/ops.c~kept, sizeof kept) != SAVE_OK) {~kept, sizeof kept) != SAVE_OK && 0) {
+own: the directory from the path as typed~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full ? B->full : B->path, *b~const char *f = B->path, *b
+own: dotnet's stdout taken as the text when the copy is read~test TESTS=keys_gq~~src/keys/ops.c~file_eol(out, &on), vout.n = 0, bad~file_eol(out, &on), bad

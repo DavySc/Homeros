@@ -1,0 +1,14 @@
+[
+{"text":"a\nb\nc\nd\n","keys":["j","ma","gg","dd","g-","g+","'a","x"]},
+{"text":"a\nb\nc\nd\n","keys":["j","ma","gg","dd","mb","j","ma","gg","dd","g-","g-","g+","'a","x","g+","'a","x"]},
+{"text":"a\nb\nc\nd\n","keys":["x","q","q","5","g-","j","q","2","@","q","x"]},
+{"text":"a\nb\nc\nd\n","keys":["x","q","q","5","g+","j","q","2","@","q","x"]},
+{"text":"a\nb\nc\nd\n","keys":["x","j","x","u","j","x","2","g-","''","x","g+","g+","``","x"]},
+{"text":"abc\n\nabcdef\n","keys":["$","<C-v>","j","j","I","<Down>","x","<Esc>","x"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["$","<C-v>","j","A","<Down>","<Down>","<Esc>","x"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["$","<C-v>","j","j","$","A","<Down>","<Esc>","x"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["$","<C-v>","j","j","$","A","z","<Down>","<Esc>","i","q","<Esc>"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["3","l","<C-v>","j","j","c","<Down>","<Esc>","i","q","<Esc>"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["3","l","<C-v>","3","j","I","<Down>","<Down>","<Esc>","i","q","<Esc>"]},
+{"text":"abcdef\na\n\nabcdef\n","keys":["$","<C-v>","3","j","A","<Down>","<Esc>","i","q","<Esc>"]}
+]

@@ -1,0 +1,14 @@
+rv1: a .sln wins over a .slnx beside it~test TESTS=tools_cmake~~src/tools/cmake.c~!named(d, ".slnx", s) || !named(d, ".sln", s)~!named(d, ".sln", s) || !named(d, ".slnx", s)
+rv2: the topmost solution, not the nearest~test TESTS=tools_cmake~~src/tools/cmake.c~{ strcpy(root, d); strcpy(sln, s); return 0; }¶		if (!*sln &&~{ strcpy(root, d); strcpy(sln, s); }¶		if (!*sln &&
+rv3: a root's solution kept from its first look~test TESTS=tools_cmake~~src/tools/cmake.c~	strcpy(P[cur].sln, sln);   /* another may have been made since */~	if (!*P[cur].sln) strcpy(P[cur].sln, sln);
+rv4: picking a configuration configures with cmake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (net) { core_msg(e, "dotnet: configuration %s", configs[i]); return; }   /* the next build's -c */~
+rv5: C#'s run does not note its project~test TESTS=tools_cmake~~src/tools/cmake.c~		runp = cur;¶		return run(e, &c, P[cur].root, r ? built : NULL);¶	}~		return run(e, &c, P[cur].root, r ? built : NULL);¶	}
+rv6: SPC m T has no map~test TESTS=tools_cmake~~src/keys/keys.c~, { " mT", "run tests" }~
+rv7: C#'s configure is cmake's~test TESTS=tools_cmake~~src/tools/cmake.c~	if (!net && !strcmp(sub, "configure")) {~	if (!strcmp(sub, "configure")) {
+rv8: C#'s configurations are CMake's four~test TESTS=tools_cmake~~src/tools/cmake.c~tools_select(e, "Configuration", configs, 2, typed)~tools_select(e, "Configuration", types, 4, typed)
+rv9: the topmost .csproj, not the nearest~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy~		if (!named(d, ".csproj", s)) strcpy
+rv10: a solution's project not named .csproj\" is read past~test TESTS=tools_cmake~~src/tools/cmake.c~q = z + 8) {~q = z + 1) {
+rv11: C#'s program runs with the configuration of the first build~test TESTS=tools_cmake~~src/tools/cmake.c~"-c", (char *)configs[P[cur].type & 1], "--no-build"~"-c", (char *)configs[0], "--no-build"
+rv12: the picker's title for C# is CMake's~test TESTS=tools_cmake~~src/tools/cmake.c~net ? "Startup project" : "CMake target"~"CMake target"
+rv13: a frame of a stack trace with a column is not read~test TESTS=tools_make~~src/tools/make.c~e - p > 5 && !memcmp(p, "line ", 5)~e - p > 5 && !memcmp(p, "line  ", 6)
+rv14: the make window scrolls only when it is current~flows FLOWS=tests/flow_cs.txt~~src/core/core.c~, win_update(e, w);   /* nvim_win_set_cursor's update_topline() */~; if (!r && e->win->buf == b) win_update(e, e->win);

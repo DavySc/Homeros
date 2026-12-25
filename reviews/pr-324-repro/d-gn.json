@@ -1,0 +1,41 @@
+[
+{
+"drv": "./drv-pr",
+"case": {
+"text": "foo bar foo\n\tfoo(bar) baz\n\n    x foo \u65e5\u672c\u8a9e foo\nfoofoo  foo\n  \u00e9\u00e9 foo.\nlast foo",
+"keys": [
+"/\u65e5<CR>4G$gnAx<Esc>"
+]
+},
+"nvim": {
+"cursor": [
+4,
+12
+],
+"lines": [
+"foo bar foo",
+"\tfoo(bar) baz",
+"",
+"    x foo \udce6\udc97x\udca5\u672c\u8a9e foo",
+"foofoo  foo",
+"  \u00e9\u00e9 foo.",
+"last foo"
+]
+},
+"ours": {
+"lines": [
+"foo bar foo",
+"\tfoo(bar) baz",
+"",
+"    x foo x\u65e5\u672c\u8a9e foo",
+"foofoo  foo",
+"  \u00e9\u00e9 foo.",
+"last foo"
+],
+"cursor": [
+4,
+10
+]
+}
+}
+]

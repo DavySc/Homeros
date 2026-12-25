@@ -158,6 +158,13 @@ static void outside(void)
 	settle();
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed);
+	/* and what was typed is not gone: g- goes to it, g+ back to the file's */
+	keys_feed(&e, 'g', 0), keys_feed(&e, '-', 0);
+	l = core_line(&e, 0, &n);
+	CHECK(memcmp(l, "outside 2", 9) && core_modified(e.buf));
+	keys_feed(&e, 'g', 0), keys_feed(&e, '+', 0);
+	l = core_line(&e, 0, &n);
+	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf));
 	/* a file cut short under the cursor: the cursor on its last line */
 	outside_put(&e, "1\n2\n3\n4\n5\n");
 	keys_feed(&e, 'G', 0);

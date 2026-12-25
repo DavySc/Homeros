@@ -51,14 +51,11 @@ src/org/org.c org_tags
 # the same: undo kept across restarts, :earlier and g- (design/status.txt P2)
 src/undo/undo.c undo_read
 src/undo/undo.c undo_saved
-src/undo/undo.c undo_step
-src/undo/undo.c undo_time
 src/undo/undo.c undo_write
 # the same: an open buffer follows its file's rename in the file manager;
 # Lean's progress; wrap's switch (F1.3)
 src/core/core.c core_set_wrap
 src/lsp/lsp.c lsp_progress
-src/tools/oil.c oil_follow
 # called by tests, benches, fuzzers or the sanitizer build's own checks only
 src/core/move.c win_botline
 src/core/move.c win_update
