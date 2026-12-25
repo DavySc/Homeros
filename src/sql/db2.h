@@ -41,7 +41,8 @@ typedef struct {
 	uint64_t rows, sets;  /* rows rendered, result sets */
 	int quiet;            /* parse rows but render nothing (while cancelling) */
 	int ready;            /* the query ended while the cancel's connection was still open */
-	int dml;              /* the statement running says how many rows it changed */
+	int dml, call;        /* the statement running says how many rows it changed; is a CALL */
+	long left;            /* the CALL's result sets not read to their end yet */
 	int ncol;             /* the open cursor's columns */
 	Db2Col *col;          /* their formats */
 	uint32_t block;       /* rows a fetch asks for */

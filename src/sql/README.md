@@ -169,8 +169,13 @@ of `tests/db2split.sql`, which Db2 for Linux 11.5 takes one by one, and
 columns and aliases named BEGIN, IF, DO). A net under it: no statement
 starts with END, ELSE, ELSEIF, UNTIL or WHEN, so when a piece does (a block
 cut in two, or a stray END) nothing of the script runs. The statements after an error run too (Davy, 2026-12-23); an error
-ends in its statement's `(at character n)`, where Enter goes. The result
-sets of a CALL are not shown yet. Completion reads the columns of
+ends in its statement's `(at character n)`, where Enter goes. A CALL
+shows every result set the procedure returns, in the order it gives them, as
+SSMS does: SQLERRD(2) of its answer counts them (IBM's SQLCA description),
+each is opened (0x1804), fetched and closed with 0xF2, which keeps the
+others, as IBM's JTOpen 20.0.7 does (**hypothesis**: right on a Db2 for i;
+**measured** against `tests/db2host.py` only). OUT parameters are not
+shown. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). K shows the object, its columns, indexes, constraints and
 parameters from QSYS2, by its long or its system name, a name without a
