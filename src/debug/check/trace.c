@@ -46,7 +46,7 @@ static uint64_t depth(const Engine *e, uint32_t thread)
 {
 	TargetRegs r;
 	const EngineModule *m;
-	return target_regs(e->target, thread, &r) && (m = engine_module(e, r.rip)) && unwind_step(target_read, e->target, &m->image, &r) ? r.gp[4] : 0;
+	return target_regs(e->target, thread, &r) && (m = engine_module(e, r.rip)) && unwind_step(target_read, e->target, &m->image, &r, false) ? r.gp[4] : 0;
 }
 
 int main(int argc, char **argv)
