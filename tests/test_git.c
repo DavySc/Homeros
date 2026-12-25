@@ -1014,6 +1014,14 @@ static void hold_check(void)
 	free(run("cd '%s' && echo more >> a.txt", repo));
 	burst("s\n\n\ns", 0);
 	staged_is("hold-outside", "s s", "b.txt\n");
+	/* chosen while the list is read again (g r), then an outside change: it
+	   is dropped, and the keys after it do not wait to act on a list not seen */
+	git_key(&e, 'g'), git_key(&e, 'r'), git_key(&e, 's');
+	CHECK(R()->busy && R()->qn == 1);
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	for (int i = 0; i < 400 && R()->qn; i++) CHECK(loop_once(20) == 0);
+	CHECK(R()->busy && !git_hold(&e, 10));
+	settle();
 	/* Ctrl-C ends a diff's git that hangs (the shim), or settle() waits a minute */
 	free(run("touch '%s'.hang", gitlog));
 	git_key(&e, 'd'); git_key(&e, 'u');
