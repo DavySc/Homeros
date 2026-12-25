@@ -59,8 +59,9 @@ void tools_dash(struct Editor *e, long long start_ns);
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
 /* SPC m and its key (m build, g configure, b build type, r run, d debug,
-   t target, T test, n the test at the cursor (C#); F5 with no debugging session is SPC m d, Visual
-   Studio's F5) in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
+   t target, T test, n the test at the cursor (C#); F5 with no debugging
+   session is SPC m d, Visual Studio's F5) in a C or C++ buffer, or :CMake
+   cmd (key 0): Davy's my-nvim,
    lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
    (or none; configuring first without build/CMakeCache.txt), configure
    (cmake -S . -B build with the build type and compile_commands.json, -G
