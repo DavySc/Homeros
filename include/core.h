@@ -17,6 +17,7 @@
 #include "file.h"
 #include "grid.h"
 #include "keys.h"
+#include "str.h"
 
 enum { SCROLLOFF = 6 };   /* FEATURES.md 1; keys' :s c flag scrolls by it too */
 
@@ -50,6 +51,12 @@ typedef struct { size_t line, col; int set; } Mark;
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
 enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */
+
+/* An extra cursor: its byte offset, and an id that no other cursor had,
+   by which an undo group's entry finds it again, as Neovim's extmark undo
+   (kExtmarkSavePos) finds a mark: undo gives every cursor it finds the
+   place it had when the group began, redo the place it had at the undo */
+typedef struct { size_t at, id; } MCursor;
 
 typedef struct Buf {
 	Text *text;
@@ -97,6 +104,15 @@ typedef struct Buf {
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
 	int nchange;
+	unsigned long tick;        /* b:changedtick: one more at every edit */
+	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
+	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
+	   last cleared with the cursor's first, for gQ.  Every edit moves them
+	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   those it finds back where they were before it (MCursor); a reload or
+	   a buffer's unload drops them; the core draws them in CurSearch
+	   (hl-MCursor) */
+	Str mc, mclast;
 	struct Buf *next;          /* by number */
 } Buf;
 
@@ -298,6 +314,10 @@ int  core_fold(Editor *e, int op, size_t line, long count);
    core_update: the one way a picker, git, the infoview or :make jump to a
    position. */
 void core_goto(Editor *e, size_t line, size_t col);
+/* set_topline(): w's view starts at line top (the first line of a closed
+   fold there); the next core_update checks it as Neovim's update_topline()
+   does, scrolling only if the cursor is out of view. */
+void core_set_top(Win *w, size_t top);
 
 /* Buffers.  :e path, with force (:e!) dropping changes; path NULL is :e
    (load the file again) and "" is :enew.  The window's cursor goes back
@@ -340,6 +360,11 @@ void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 long core_buf_shown(const Editor *e, int nr);
 /* The windows on b in every tab page (b_nwindows). */
 int  core_buf_nwindows(const Editor *e, const Buf *b);
+
+/* The extra cursors of b (Buf.mc, mclast) follow an edit of bytes
+   [pos, pos + ndel) to nins bytes as extmarks do (extmark_splice()); every
+   edit calls it, and an edit that moves them itself, as do_join() does. */
+void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins);
 /* Whether a window of another tab page shows buffer nr where it is seen:
    each tab page is a frame (an OS window of its own) unless the
    terminal's tabline shows one at a time, when none is */
