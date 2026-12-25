@@ -65,5 +65,10 @@ see undefined: lib.Twice
 see exited abnormally
 keys gg]qiQQ<Esc>
 see lib.QQTwice(21)
+# another module is no library for a VERSION file beside it or a @v in its
+# path: a gopls of its own (PR 332's review)
+$ mkdir -p b/svc@v2 && echo go2 > b/VERSION && printf 'module svc\n\ngo 1.26\n' > b/svc@v2/go.mod && printf 'package main\n\nfunc main() {\n\tzz()\n}\n' > b/svc@v2/main.go
+keys :e! b/svc@v2/main.go<CR>/zz<CR>
+see undefined: zz
 keys :q!<CR>:q!<CR>:q!<CR>
 end

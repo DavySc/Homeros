@@ -307,15 +307,21 @@ static void open_doc(LspDoc *d)
 static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
 static int is_go(const Srv *s) { return s->def->argv == gopls_argv; }
 
-/* abs, of root root, is Go's own library (its go.mod is in GOROOT/src, with
-   a VERSION beside src) or a dependency in the module cache
-   (path@version/) */
+/* abs, of root root, is Go's own library (its go.mod is in GOROOT/src and
+   src/cmd, with a VERSION saying "go1..." beside src) or a dependency in the
+   module cache, GOPATH/pkg/mod/path@version/ (one moved by GOMODCACHE gets
+   a gopls of its own) */
 static int go_library(const char *abs, const char *root)
 {
-	char f[PATH_MAX + 16];
-	struct stat st;
-	snprintf(f, sizeof f, "%s/../VERSION", root);
-	return strstr(abs, "@v") || !stat(f, &st);
+	char f[PATH_MAX + 32], v[4] = "";
+	for (int i = 0; i < 2 && strcmp(v, "go1"); i++) {
+		snprintf(f, sizeof f, "%s%s/../VERSION", root, i ? "/.." : "");
+		FILE *h = fopen(f, "r");
+		if (h) { if (!fgets(v, sizeof v, h)) *v = 0; fclose(h); }
+	}
+	const char *m = strstr(abs, "pkg/mod/");
+	if (!m) m = strstr(abs, "pkg\\mod\\");
+	return !strcmp(v, "go1") || (m && strchr(m, '@'));
 }
 
 /* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
@@ -807,13 +813,26 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 	core_changed = 1;
 }
 
-static LspDoc *doc(Srv *s, const char *m, int uri)
+/* the open document of URI u, or NULL.  A server's own spelling of it is
+   ours again once decoded: gopls leaves an @ as it is (the module cache's
+   path@version), where uri() writes %40 */
+static LspDoc *doc_of(const char *u)
 {
-	for (LspDoc *d = s->docs; d; d = d->link) {
-		size_t l = strlen(d->uri);
-		if (uri >= 0 && tk[uri].type == 's' && tk[uri].z - tk[uri].a == l && !memcmp(m + tk[uri].a, d->uri, l)) return d;
-	}
-	return NULL;
+	LspDoc *d = NULL;
+	char *f = lsp_fname(u), *own = f ? uri(f) : NULL;
+	for (Srv *s = srvs; own && s && !d; s = s->link)
+		for (d = s->docs; d && strcmp(d->uri, own); d = d->link) ;
+	free(f); free(own);
+	return d;
+}
+
+/* the one of server s that token tok of m names */
+static LspDoc *doc(const Srv *s, const char *m, int tok)
+{
+	char *u = str(m, tok);
+	LspDoc *d = u ? doc_of(u) : NULL;
+	free(u);
+	return d && d->s == s ? d : NULL;
 }
 
 /* The face of each token type the server named in its legend, as Neovim
@@ -1042,15 +1061,6 @@ const char *lsp_name(const LspDoc *d, int *work)
 
 const char *lsp_uri(const LspDoc *d) { return d ? d->uri : NULL; }
 const char *lsp_init(const LspDoc *d, size_t *n) { *n = d ? d->s->init.n : 0; return *n ? d->s->init.s : NULL; }
-
-/* the open document of uri u, or NULL */
-static LspDoc *doc_of(const char *u)
-{
-	LspDoc *d = NULL;
-	for (Srv *s = srvs; s && !d; s = s->link)
-		for (d = s->docs; d && strcmp(d->uri, u); d = d->link) ;
-	return d;
-}
 
 int lsp_send(const char *u, const char *method, const char *params, size_t n, LspRawFn fn, void *ctx)
 {
@@ -1498,7 +1508,7 @@ static const char *edits_of(const char *m, int u, int arr, long named, const cha
 {
 	char *s = str(m, u), *f = s ? lsp_fname(s) : NULL;
 	LspDoc *d = s ? doc_of(s) : NULL;
-	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;
+	long b = named > 0 ? named : uri && d && !strcmp(d->uri, uri) ? ver : -1;
 	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;
 	for (int k = 0, e; !r && f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
 	free(s); free(f);

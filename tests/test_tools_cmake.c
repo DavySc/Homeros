@@ -245,7 +245,7 @@ static void zig_keys(void)
 static const struct { const char *line, *want; } gotests[] = {
 	{ "package a", NULL },
 	{ "", NULL },
-	{ "// TestDoc says", NULL },
+	{ "// TestDoc's ` key", NULL },
 	{ "func TestOne(t *testing.T) {", "^TestOne$" },
 	{ "\tif err := exec.Command(\"x\").Run(); err != nil {", "^TestOne$" },
 	{ "\t\tt.Fatal(err)", "^TestOne$" },
@@ -277,7 +277,7 @@ static const struct { const char *line, *want; } gotests[] = {
 	{ "\t\t\t},", "^TestTable$/^many$" },
 	{ "\t\t\tname: \"many\",", "^TestTable$/^many$" },
 	{ "\t\t},", "^TestTable$/^many$" },
-	{ "\t\t{\"first\", nil},", "^TestTable$/^first$" },
+	{ "\t\t{nil, \"first\"},", "^TestTable$/^first$" },
 	{ "\t\t{in: nil},", "^TestTable$" },
 	{ "\t}", "^TestTable$" },
 	{ "\tfor _, tt := range tests {", "^TestTable$" },
@@ -301,6 +301,42 @@ static const struct { const char *line, *want; } gotests[] = {
 	{ "\t\t})", "^TestMap$" },
 	{ "\t}", "^TestMap$" },
 	{ "}", "^TestMap$" },
+	/* what no name ties to a subtest runs the whole test */
+	{ "func TestTies(t *testing.T) {", "^TestTies$" },
+	{ "\targs := []string{", "^TestTies$" },
+	{ "\t\t\"--port\",", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tt.Run(\"get\", func(t *testing.T) {})", "^TestTies$/^get$" },
+	{ "\tfor _, tt := range []struct{ a, name, b string }{", "^TestTies$" },
+	{ "\t\t{\"2*2\", \"product\", \"\"},", "^TestTies$/^product$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(tt.name, f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor i, tt := range []struct{ in string }{", "^TestTies$" },
+	{ "\t\t{\"1+1\"},", "^TestTies$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(fmt.Sprint(tt.in, i), f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tcalls := []T{", "^TestTies$" },
+	{ "\t\t{\"a\", func() {", "^TestTies$" },
+	{ "\t\t\tt.Run(\"in\", f)", "^TestTies$" },
+	{ "\t\t}},", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tvar names = []string{", "^TestTies$" },
+	{ "\t\t\"x\",", "^TestTies$/^x$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor _, n := range names {", "^TestTies$" },
+	{ "\t\tt.Run(n, f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor _, tt := range []T{", "^TestTies$" },
+	{ "\t\t{\"a\", \"b\"},", "^TestTies$" },
+	{ "\t\tT{name: \"typed\", f: func(t *testing.T) {", "^TestTies$/^typed$" },
+	{ "\t\t\tt.Run(\"in\", f)", "^TestTies$/^typed$/^in$" },
+	{ "\t\t}},", "^TestTies$/^typed$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(tt.name, tt.f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "}", "^TestTies$" },
 	{ "func BenchmarkB(b *testing.B) {", "B^BenchmarkB$" },
 	{ "}", "B^BenchmarkB$" },
 	{ "func FuzzF(f *testing.F) {", "^FuzzF$" },
@@ -344,6 +380,10 @@ static void go_keys(void)
 	put("it's/c.go", "package main\n");
 	zkey("it's/c.go", " mm", 1, "$T/it's|build NUL $T/it's/c.go");
 	zkey("it's/c.go", " mr", 2, "$T/it's|build OUT $T/it's/c.go / $T/it's|ran");
+	zkey("it's/c.go", " mt", 1, "$T/it's|test -fullpath $T/it's/c.go");
+	put("it's/c_test.go", "package main\n\nfunc TestC(t *testing.T) {}\n");   /* a test with what it tests */
+	zkey("it's/c.go", " mt", 1, "$T/it's|test -fullpath $T/it's/c.go $T/it's/c_test.go");
+	zkey("it's/c_test.go", "3G mn", 1, "$T/it's|test -v -run ^TestC$ $T/it's/c_test.go $T/it's/c.go");
 	/* a file and its test, the test new */
 	CHECK(!core_edit_file(&e, "gm/lib/a_test.go", 0));
 	feed(" ma");

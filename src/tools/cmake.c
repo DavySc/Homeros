@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <tree_sitter/api.h>
 #include <unistd.h>
 #include "tools.h"
 #include "core.h"
@@ -549,91 +550,129 @@ static int go_level(Str *re, const char *s)
 	return 0;
 }
 
-/* line_at() of a Go file read line after line, down or up; SIZE_MAX for a
-   line that starts inside a `raw string`, whose braces are text (raw: a
-   line of the pass so far ends in one, by the backquotes seen) */
-static size_t go_line(const Text *t, size_t i, char *l, int up, int *raw)
+const TSLanguage *tree_sitter_go(void);
+
+/* n's named child i, and its child of that field; null of a null n, as a
+   file with errors has nodes missing */
+static TSNode go_nth(TSNode n, uint32_t i) { return ts_node_is_null(n) ? n : ts_node_named_child(n, i); }
+static TSNode go_kid(TSNode n, const char *field) { return ts_node_is_null(n) ? n : ts_node_child_by_field_name(n, field, (uint32_t)strlen(field)); }
+static int go_is(TSNode n, const char *type) { return !ts_node_is_null(n) && !strcmp(ts_node_type(n), type); }
+
+/* a and b are the same text of s, b a name */
+static int go_same(const char *s, TSNode a, TSNode b)
 {
-	size_t in = line_at(t, i, l);
-	int was = *raw;
-	for (const char *p = l; *p; p++) *raw ^= *p == '`';
-	return (up ? *raw : was) ? SIZE_MAX : in;
+	if (ts_node_is_null(a) || ts_node_is_null(b)) return 0;
+	uint32_t i = ts_node_start_byte(a), j = ts_node_start_byte(b), n = ts_node_end_byte(b) - j;
+	return ts_node_end_byte(a) - i == n && !memcmp(s + i, s + j, n);
 }
 
-/* the name argument of l's t.Run(name, ...), not of an exec.Cmd's Run() */
-static const char *go_run(const char *l)
+/* the name argument when n is a call t.Run(name, func), else a null node
+   (an exec.Cmd's Run() takes none) */
+static TSNode go_run(const char *s, TSNode n)
 {
-	const char *p = strstr(l, ".Run(");
-	return p && p[5] != ')' ? p + 5 : NULL;
-}
-
-/* The table row that starts at line i of t (gofmt's layout), k its indent:
-   its name into re, as the t.Run(tc.name, ...) below it names the subtest:
-   that field's string, the first one of a row without field names, or a
-   map's key.  -1 when no such t.Run follows in the function. */
-static int go_row(const Text *t, size_t i, size_t k, Str *re)
-{
-	char l[512], r[512], f[64] = "";
-	const char *p = NULL;
-	size_t nl = text_lines(t), in;
-	line_at(t, i, r);
-	int raw = 0;
-	for (size_t j = i; j < nl && !p; j++) {
-		if ((in = go_line(t, j, l, 0, &raw)) == SIZE_MAX) continue;
-		if (*l == '}') return -1;
-		p = go_run(l);
+	if (go_is(n, "call_expression")) {
+		TSNode f = go_kid(go_kid(n, "function"), "field"), a = go_kid(n, "arguments");
+		if (!ts_node_is_null(f) && ts_node_end_byte(f) - ts_node_start_byte(f) == 3 && !strncmp(s + ts_node_start_byte(f), "Run", 3)
+		    && !ts_node_is_null(go_nth(a, 1))) return go_nth(a, 0);
 	}
-	if (!p) return -1;
-	size_t n = strcspn(p, ",)");
-	const char *dot = memchr(p, '.', n);
-	if (!dot) return go_level(re, r + k);
-	snprintf(f, sizeof f, "%.*s:", (int)(p + n - dot - 1), dot + 1);
-	for (size_t j = i, m = strlen(f); j < nl; j++) {
-		in = line_at(t, j, l);
-		if ((p = strstr(l, f)) && (p == l + in || p[-1] == '{' || p[-1] == ' ')) return go_level(re, p + m + strspn(p + m, " \t"));
-		if (j == i ? strchr(l, '}') != NULL : in <= k) break;
-	}
-	return r[k] == '{' ? go_level(re, r + k + 1) : -1;
+	return (TSNode){ 0 };
 }
 
-/* go test's arguments for the test, benchmark, fuzz test or example the
-   cursor is in, as gofmt lays them out, into c: its function, and inside
-   it the t.Run("name", ...) blocks around the cursor, or the row of the
-   table that a t.Run(tc.name, ...) runs through, as GoLand runs them.  A
-   block whose name is computed runs whole.  -1 when the cursor is in none. */
-static int go_at(const Text *t, size_t cur, Str *c)
+/* The table row el of the composite literal lit: the node that names its
+   subtest, when a loop over lit (in its range clause, or by the variable it
+   is assigned to, further down the same block) runs t.Run by the row's
+   field, the row itself or a map's key.  Null when anything else names the
+   subtests, so that none is run for another. */
+static TSNode go_row(const char *s, TSNode lit, TSNode el)
 {
-	char l[512];
+	TSNode none = { 0 }, at = ts_node_parent(lit), loop = none, a = none, v, n;
+	if (go_is(at, "range_clause")) loop = ts_node_parent(at);
+	else if (go_is(at, "expression_list")) {
+		at = ts_node_parent(at);
+		n = go_is(at, "var_spec") ? go_kid(at, "name") : go_nth(go_kid(at, "left"), 0);
+		while (!ts_node_is_null(at) && !go_is(ts_node_parent(at), "statement_list")) at = ts_node_parent(at);
+		while (!ts_node_is_null(at) && ts_node_is_null(loop)) {
+			at = ts_node_next_named_sibling(at);
+			v = go_is(at, "for_statement") ? go_nth(at, 0) : none;
+			if (go_is(v, "range_clause") && go_same(s, go_kid(v, "right"), n)) loop = at;
+		}
+	}
+	if (ts_node_is_null(loop)) return none;
+	TSNode vars = go_kid(go_nth(loop, 0), "left"), b = go_nth(go_kid(loop, "body"), 0), type = go_kid(lit, "type");
+	for (uint32_t i = 0; !ts_node_is_null(b) && i < ts_node_named_child_count(b) && ts_node_is_null(a); i++)
+		a = go_run(s, go_nth(go_nth(b, i), 0));
+	int map = go_is(type, "map_type");
+	if (map && go_same(s, a, go_nth(vars, 0))) return go_nth(go_kid(el, "key"), 0);
+	v = go_nth(vars, 1);
+	n = go_nth(go_is(el, "keyed_element") ? go_kid(el, "value") : el, 0);
+	if (go_same(s, a, v)) return n;
+	if (!go_is(a, "selector_expression") || !go_same(s, go_kid(a, "operand"), v)) return none;
+	a = go_kid(a, "field");
+	if (go_is(n, "composite_literal")) n = go_kid(n, "body");
+	/* the field by its name, or by its place in the table's own struct */
+	TSNode k = go_kid(type, map ? "value" : "element"), fields = go_is(k, "struct_type") ? go_nth(k, 0) : none;
+	uint32_t at_field = 0, found = UINT32_MAX;
+	for (uint32_t i = 0; !ts_node_is_null(fields) && i < ts_node_named_child_count(fields); i++) {
+		TSNode f = go_nth(fields, i);
+		for (uint32_t j = 0; j < ts_node_child_count(f); j++) {
+			const char *name = ts_node_field_name_for_child(f, j);
+			if (!name || strcmp(name, "name")) continue;
+			if (go_same(s, ts_node_child(f, j), a)) found = at_field;
+			at_field++;
+		}
+	}
+	for (uint32_t i = 0, w = 0; !ts_node_is_null(n) && i < ts_node_named_child_count(n); i++) {
+		TSNode f = go_nth(n, i);
+		if (go_is(f, "keyed_element") ? go_same(s, go_kid(f, "key"), a) : go_is(f, "literal_element") && w++ == found)
+			return go_nth(go_is(f, "keyed_element") ? go_kid(f, "value") : f, 0);
+	}
+	return none;
+}
+
+/* go test's arguments for the test, benchmark, fuzz test or example at the
+   cursor into c: its function, and inside it the t.Run("name", ...) blocks
+   around the cursor, or the row of the table that a loop runs through
+   (go_row()), as GoLand runs them.  A block whose name is computed runs
+   whole.  -1 when the cursor is in none. */
+static int go_at(const Editor *e, Str *c)
+{
+	const Text *t = e->buf->text;
+	size_t n = text_len(t), at = text_line_start(t, e->win->line);
+	char *s = malloc(n + 1);
+	if (!s) return -1;
+	s[text_read(t, 0, s, n)] = 0;
+	at += strspn(s + at, " \t") > e->win->col ? strspn(s + at, " \t") : e->win->col;
 	Str re = { 0 };
-	size_t closed = SIZE_MAX;   /* the least indent of the blocks around the cursor so far */
-	int raw = 0;
-	for (size_t i = 0; i <= cur; i++) go_line(t, i, l, 0, &raw);
-	for (size_t i = cur + 1; i-- > 0; ) {
-		size_t in = go_line(t, i, l, 1, &raw), n = strcspn(l, "\r\n");
-		if (in >= closed || in >= n) continue;
-		if (!in && !strncmp(l, "func ", 5)) {
-			int w = (int)strcspn(l + 5, "("), b = !strncmp(l + 5, "Benchmark", 9);
-			if (!b && strncmp(l + 5, "Test", 4) && strncmp(l + 5, "Fuzz", 4) && strncmp(l + 5, "Example", 7)) break;
-			Str a = { 0 };
-			str_addf(&a, "^%.*s$%s", w, l + 5, re.s ? re.s : "");
-			str_addz(c, b ? "go test -run '^$' -benchmem -bench" : "go test -v -run");
-			if (a.s) quote(c, a.s);
-			str_addz(c, " .");
-			str_free(&a), str_free(&re);
-			return 0;
-		}
-		if (i < cur && l[n - 1] != '{') {
-			if (l[in] == '}') closed = in;
-			continue;
-		}
-		const char *run = go_run(l);
-		Str row = { 0 };
-		if (run) { if (go_level(&re, run)) str_free(&re); }
-		else if ((l[in] == '{' || l[in] == '"') && !go_row(t, i, in, &row)) str_free(&re), re = row;
-		if (i < cur) closed = in;
+	int found = -1, loose = 0;   /* loose: the levels in re are of a function in a literal, its caller not known yet */
+	TSParser *p = ts_parser_new();
+	ts_parser_set_language(p, tree_sitter_go());
+	TSTree *tree = ts_parser_parse_string(p, NULL, s, (uint32_t)n);
+	TSNode x = ts_node_descendant_for_byte_range(ts_tree_root_node(tree), (uint32_t)at, (uint32_t)at), from = x;
+	for (; !ts_node_is_null(x) && found; from = x, x = ts_node_parent(x)) {
+		TSNode name = go_run(s, x), up = ts_node_parent(x);
+		int row = go_is(x, "literal_value") && go_is(up, "composite_literal") && (go_is(from, "literal_element") || go_is(from, "keyed_element"));
+		if (row) name = go_row(s, up, from);
+		if (!ts_node_is_null(name)) {
+			if (loose && !row) str_free(&re);
+			loose = 0;
+			if (go_level(&re, s + ts_node_start_byte(name))) str_free(&re);
+		} else loose |= row;
+		name = go_kid(x, "name");
+		if (!go_is(x, "function_declaration") || ts_node_is_null(name)) continue;
+		const char *f = s + ts_node_start_byte(name);
+		int w = (int)(ts_node_end_byte(name) - ts_node_start_byte(name)), b = !strncmp(f, "Benchmark", 9);
+		if (!b && strncmp(f, "Test", 4) && strncmp(f, "Fuzz", 4) && strncmp(f, "Example", 7)) break;
+		Str a = { 0 };
+		str_addf(&a, "^%.*s$%s", w, f, re.s && !loose ? re.s : "");
+		str_addz(c, b ? "go test -run '^$' -benchmem -bench" : "go test -v -run");
+		if (a.s) quote(c, a.s);
+		str_free(&a);
+		found = 0;
 	}
 	str_free(&re);
-	return -1;
+	ts_tree_delete(tree), ts_parser_delete(p);
+	free(s);
+	return found;
 }
 
 /* Go's SPC m m, r, t, T, n and a (FEATURES.md F5.12), the file written
@@ -645,7 +684,7 @@ static int go_at(const Text *t, size_t cur, Str *c)
    the package's tests, T: the module's (failures by full path, as they
    come from many folders), n: the test the cursor is in; a: foo.go and
    its foo_test.go, as VS Code's Go: Toggle Test File.  A file outside a
-   module alone: go build FILE, go test FILE. */
+   module alone: go build FILE, go test FILE and its pair (a's). */
 static int go(Editor *e, int key)
 {
 	static const char *const marks[] = { "go.mod", NULL };
@@ -653,13 +692,12 @@ static int go(Editor *e, int key)
 	const char *f = e->buf->full;
 	size_t n = strlen(f);
 	int test = n > 8 && !strcmp(f + n - 8, "_test.go");
-	char o[PATH_MAX + 8], root[PATH_MAX];
-	if (key == 'a') {
-		snprintf(o, sizeof o, "%.*s%s", (int)(n - (test ? 8 : 3)), f, test ? ".go" : "_test.go");
-		return core_edit_file(e, o, 0);
-	}
+	char o[PATH_MAX + 8], pair[PATH_MAX + 8], root[PATH_MAX];
+	struct stat st;
+	snprintf(pair, sizeof pair, "%.*s%s", (int)(n - (test ? 8 : 3)), f, test ? ".go" : "_test.go");
+	if (key == 'a') return core_edit_file(e, pair, 0);
 	Str c = { 0 };
-	if (key == 'n' && go_at(e->buf->text, e->win->line, &c)) { core_msg(e, "go: the cursor is in no test"); return -1; }
+	if (key == 'n' && go_at(e, &c)) { core_msg(e, "go: the cursor is in no test"); return -1; }
 	if (core_modified(e->buf) && core_write(e, e->buf, 0)) { str_free(&c); return -1; }
 	if (key == 'r') {
 		int in_main = 0;
@@ -675,8 +713,11 @@ static int go(Editor *e, int key)
 	if (key == 'm') str_addz(&c, "go build -o " NUL);
 	else if (key == 'r') str_addz(&c, "go build -o"), quote(&c, out);
 	else if (key != 'n') str_addz(&c, "go test -fullpath");
-	if (key != 'n' && !mod) quote(&c, f);
-	else if (key != 'n') str_addz(&c, key == 'm' || key == 'T' ? " ./..." : " .");
+	if (mod) str_addz(&c, key == 'm' || key == 'T' ? " ./..." : " .");
+	else {
+		quote(&c, f);
+		if (key != 'm' && key != 'r' && !stat(pair, &st)) quote(&c, pair);   /* a test needs what it tests */
+	}
 	return run(e, &c, mod && (key == 'm' || key == 'T') ? root : singledir, key == 'r' ? ran : NULL);
 }
 
