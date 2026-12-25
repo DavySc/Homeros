@@ -34,6 +34,13 @@ keys <Esc><Esc>:Use template1<CR>
 see q.sql  pg/template1 
 keys :Use postgres<CR>
 see q.sql  pg/postgres 
+# Enter on a cell: its whole value, drawn, in a split of its own
+keys ccselect repeat('x', 60) || 'END' as long<Esc><F5>
+see (1 row)
+keys <C-w>jgg/xxx<CR><CR>
+see xEND
+keys <C-w>c<C-w>ku<F5>
+see 2 │ 3 │ 9
 # into the results, which cannot be changed; SPC r closes and opens them
 keys <C-w>jx
 see E21
