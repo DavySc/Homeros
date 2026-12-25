@@ -1182,8 +1182,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	if (count == 1) changed(l0, len);   /* 3J on the last line joins nothing, yet g; goes there */
 	b_op_end.lnum = l0;
 	b_op_end.col = len;
-	W->line = (size_t)l0;
-	W->col = (size_t)col;
+	setcur((Pos){ l0, col, 0 });
 	check_cursor_col();
 	set_curswant = 1;
 	return 1;

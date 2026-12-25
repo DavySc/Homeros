@@ -241,9 +241,9 @@ static void n_start_visual_mode(int c)
 	VIsual_mode = c;
 	VIsual_active = 1;
 	VIsual_reselect = 1;
-	/* on a Tab a Visual block starts at the cell Normal mode showed, the
-	   Tab's last (coladvance(w_virtcol) with the cached virtcol) */
-	if (c == 22 && gchar_cursor() == '\t') coladvance(vcol_end((long)W->line, (long)W->col));
+	/* on a Tab a Visual block starts at the cached w_virtcol: the cell Normal
+	   mode showed, the Tab's last, or its first when none is known (8|) */
+	if (c == 22 && gchar_cursor() == '\t') { validate_virtcol(); coladvance((long)W->vc.v); }
 	/* Neovim's foldAdjustVisual() here is for stuffed keys, which skip
 	   normal_check(); fold_adjust_visual() runs after every command */
 	VIsual = cur();

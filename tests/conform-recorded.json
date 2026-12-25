@@ -129595,5 +129595,216 @@
 0
 ]
 }
+},
+{
+"text": "\té( (λ\n",
+"keys": [
+"4",
+"|",
+"V",
+"3",
+"}",
+"<"
+],
+"nvim": {
+"lines": [
+"    é( (λ"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tab\n",
+"keys": [
+"8",
+"|",
+"<C-v>",
+"I",
+"x",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"x\tab"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t\n\tfoo\n",
+"keys": [
+"g",
+"g",
+"<C-v>",
+"<"
+],
+"nvim": {
+"lines": [
+"    ",
+"\tfoo"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"G",
+"v",
+"[",
+"]",
+"<"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"    "
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"$",
+"<C-v>",
+"<Esc>",
+">",
+">"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"            "
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"S",
+"0",
+"<BS>",
+"y",
+"<Esc>",
+"C",
+"<CR>",
+"<Esc>",
+"<C-v>",
+"-",
+"y",
+"<C-v>",
+"r",
+","
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+",       ",
+""
+]
+}
+},
+{
+"text": "  \tab\n\tcd\n",
+"keys": [
+"V",
+"l",
+"o",
+"<Esc>",
+"<C-v>",
+"I",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"x  \tab",
+"\tcd"
+]
+}
+},
+{
+"text": "ab cd\nefg\n",
+"keys": [
+"$",
+"h",
+"<C-v>",
+"l",
+"c",
+"<Right>",
+"<Del>"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"ab efg"
+]
+}
+},
+{
+"text": "ab cd\nefg\n",
+"keys": [
+"$",
+"<C-v>",
+"c",
+"<Right>",
+"<Del>"
+],
+"nvim": {
+"lines": [
+"ab cefg"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "ab cd\nefg",
+"keys": [
+"$",
+"h",
+"<C-v>",
+"l",
+"c",
+"<Right>",
+"<Del>",
+"x"
+],
+"nvim": {
+"lines": [
+"ab xefg"
+],
+"cursor": [
+1,
+3
+]
+}
 }
 ]

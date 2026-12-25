@@ -211,8 +211,8 @@ void coladvance(long want)
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
 	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
 	   as it was (coladvance()) */
-	if (want >= MAXCOL || v != want) W->vc.ok = 0;
-	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
+	if (want >= MAXCOL || v != want) W->vc.ok &= 2;
+	else if (W->vc.ok & 1 && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
@@ -259,7 +259,7 @@ void validate_virtcol(void)
 	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
 	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
 	moved |= !same;
-	if (W->vc.ok && same && W->vc.mode == E->mode) return;
+	if (W->vc.ok & 1 && same && W->vc.mode == E->mode) return;
 	coladd = cur().coladd;
 	long v;
 	if (virtual_active()) v = getviscol();
@@ -273,15 +273,17 @@ void validate_virtcol(void)
 		return;
 	}
 	W->vc.line = W->line; W->vc.col = W->col; W->vc.v = (size_t)v;
-	W->vc.mode = E->mode; W->vc.ok = 1;
+	W->vc.mode = E->mode; W->vc.ok = 3;
 }
 
 /* curs_columns() after each command: w_virtcol is recomputed when the
    cursor was seen to move, and otherwise may stay what coladvance() made it
-   (measured: a second gqq on 80 spaces and "I", then gg, goes to column 79) */
+   (measured: a second gqq on 80 spaces and "I", then gg, goes to column 79),
+   or not known (4| inside a Tab: V then finds the Tab's first cell) */
 void curs_columns(void)
 {
 	if (moved) W->vc.ok = 0;
+	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;
 	validate_virtcol();
 	moved = 0;
 }

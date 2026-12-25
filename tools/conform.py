@@ -267,7 +267,7 @@ def gen_code(r):
 # cursors are compared too.  Not built yet, so not sent: Visual edits,
 # yanks and puts (each cursor's own registers), : and macros at the cursors.
 MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>']
-MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', '.')]
+MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
 def mc_command(r, keys):
     x = r.random()
     if x < .3:
@@ -548,8 +548,8 @@ def main():
         else:
             bad += 1
             if bad <= int(os.environ.get('SHOW', 5)):
-                print('DIFF text=%s keys=%s\n  nvim  %r %r%s\n  ours  %r %r%s' % (
-                    json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), w['lines'], w['cursor'],
+                print('DIFF text=%s keys=%s%s\n  nvim  %r %r%s\n  ours  %r %r%s' % (
+                    json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), ' ' + c['ext'] if 'ext' in c else '', w['lines'], w['cursor'],
                     ' %r' % w['mc'] if 'mc' in w else '', g.get('lines'), g.get('cursor') or g, ' %r' % g.get('mc') if 'mc' in w else ''))
     split = sum(1 for w in want if any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l))
     print('%d sequences%s: %d differ from Neovim%s%s%s' % (len(cases), '' if seed is None else ' (seed %d)' % seed, bad,
