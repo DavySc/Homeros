@@ -1253,6 +1253,16 @@ debug front: a move's frames leak the last place (test_debug_front under ASan)~t
 debug editor: Set Next Statement takes the line's first place only (check/editor.c part 5, PR 234's review 2)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~i + 8 <= n - sizeof ask;~i + 8 <= 8 && i + 8 <= n - sizeof ask;
 debug editor: Set Next Statement on the line it stands on refused (check/editor.c, PR 234's review R6)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~(to != regs.rip && !target_goto(~(!target_goto(
 specs: DebugLook with the editor busy while the cursor's ask is out (PR 234 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "busy"
+ppdb: a negative compressed integer read as positive~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~*v = u % 2 ? u / 2 - span : u / 2;~*v = u % 2 ? u / 2 + 0 * span : u / 2;
+ppdb: a point with no line change is hidden~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!dl && !dc) { *q~if (!dl) { *q
+ppdb: the first record's zero offset read as a document~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && !d) {   /* a document record */~if ((first || !first) && !d) {   /* a document record */
+ppdb: a blob's length not checked against the heap~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (n < 0 || n > end - b) return -1;~if (n < 0) return -1;
+ppdb: a name's first part after the separator~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && sep) out[n++] = (char)sep;~if (sep) out[n++] = (char)sep;
+ppdb: Document indexes always 4 bytes~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigdoc = p->ndoc > 0xFFFF;~p->bigdoc = 1;
+ppdb: a stream header past the end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~		if (n - at < 8) return -1;¶~
+ppdb: an assembly's tables read as a PDB's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (lo || hi & 0xFF00FFFFu) return -1;~if ((lo && 0) || hi & 0xFF00FFFFu) return -1;
+ppdb: a later column taken as absolute~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~line = line < 0 ? sl : line + sl, col = col + sc;~line = line < 0 ? sl : line + sl, col = sc;
+ppdb: the row's document ignored for the blob's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (x < 0 || (!doc && (x = cu(&a, e)) < 0)) return -1;~if (x < 0 || (x = cu(&a, e)) < 0) return -1;
 debug front: a breakpoint's condition not sent (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~sizeof took[i].b, took[i].cond), took[i].say);~sizeof took[i].b, ""), took[i].say);
 debug front: an address's condition another breakpoint's (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~memset(of + run.m.c.count, (int)ev->tag, k);~memset(of + run.m.c.count, 0, k);
 debug front: :Break if alone keeps a condition, empty (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~*(w ? &bp[i].say : &bp[i].cond) = *x ? strdup(x) : NULL;~*(w ? &bp[i].say : &bp[i].cond) = strdup(x);
@@ -1307,6 +1317,8 @@ debug front: Run To Cursor's places not bounded by the room the breakpoints leav
 debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~strtoull(x, &end, 10) : 0;~(unsigned long long)(uint32_t)strtoull(x, &end, 10) : 0;
 debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
+ppdb: a negative compressed integer one off (Frama-C)~frama~~src/debug/engine/ppdb.c~	*v = u % 2 ? u / 2 - span : u / 2;~	*v = u % 2 ? u / 2 - span + 1 : u / 2;
+ppdb: a two-byte compressed integer read with one byte left (Frama-C)~frama~~src/debug/engine/ppdb.c~if (p[0] < 0xC0) return e - p < 2 ? -1~if (p[0] < 0xC0) return e - p < 1 ? -1
 debug front: K's value shown while it runs (test_debug_front part 10, DebugLook tipnostate)~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r~if (ev->answer < 8 + sizeof r
 debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
 debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
