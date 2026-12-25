@@ -21,6 +21,7 @@
 #include "lsp.h"
 #include "remote.h"
 #include "shada.h"
+#include "sql.h"
 #include "syntax.h"
 #include "tools.h"
 
@@ -178,6 +179,7 @@ int main(int argc, char **argv)
 {
 	struct timespec t0;
 	timespec_get(&t0, TIME_UTC);   /* for the dashboard's "loaded in" */
+	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return sql_host(argv[2], argv[3]);   /* the editor's own child */
 	int fds[2], tty = argc > 1 && !strcmp(argv[1], "-t");
 	if (argc > 2 + tty) { fprintf(stderr, "usage: homeros [-t] [FILE]\n"); return 2; }
 #if defined _WIN32

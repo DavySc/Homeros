@@ -306,8 +306,9 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(strstr(f5("ora/z.sql", "drop user hed cascade;\ndrop user hk cascade;\ndrop table system.hview;\ndrop package system.hed;\ndrop synonym hed_s;\n"), "Completion time") && !strstr(res, "ORA-"));
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	if (argc == 4) return sql_host(argv[2], argv[3]);   /* the names' child is this program */
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
 	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_editor: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], conf[4096], f[4096];

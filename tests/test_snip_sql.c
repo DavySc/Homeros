@@ -40,8 +40,9 @@ static const char *after(const char *path, const char *k)
 	return b;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	if (argc == 4) return sql_host(argv[2], argv[3]);   /* the names' child is this program */
 	const char *pg = getenv("SQL_PG_PASSWORD");
 	if (!pg) { fprintf(stderr, "test_snip_sql: SQL_PG_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];

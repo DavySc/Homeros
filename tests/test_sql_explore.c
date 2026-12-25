@@ -273,8 +273,9 @@ static double now(void)
 	return (double)t.tv_sec + t.tv_nsec / 1e9;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	if (argc == 4) return sql_host(argv[2], argv[3]);   /* the names' child is this program */
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
 	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], f[4096];
@@ -368,19 +369,19 @@ int main(void)
 	CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)"));
 	/* R reads completion's names again too (Davy, 2026-12-23): a table
 	   another program made is not seen until then */
-	aside("drop table if exists master.dbo.zcomp");
+	aside(0, "drop table if exists master.dbo.zcomp");
 	put("ms5.sql", "select 1 as one\n");
 	CHECK(!core_edit_file(&e, "ms5.sql", 0) && !sql_connect(&e, "red") && sql_key(&e, KEY_F5) == 1);
 	const Buf *q = e.buf;
 	int new[2] = { 0 };
 	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
-	aside("create table master.dbo.zcomp (a int)");
+	aside(0, "create table master.dbo.zcomp (a int)");
 	for (int k = 0; k < 2; k++) {
 		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "zcomp", counted, &new[k]);
 		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("dbo.t1") && key('R') == 1)));
 	}
 	CHECK(!new[0] && new[1] == 1 && !sql_disconnect(&e));
-	aside("drop table master.dbo.zcomp");
+	aside(0, "drop table master.dbo.zcomp");
 	/* R on an object reads its folder; R on a database keeps open what was */
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
 	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n") && strstr(cursor(), "dbo.t3"));
