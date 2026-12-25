@@ -58,7 +58,6 @@ src/undo/undo.c undo_write
 # Lean's progress; wrap's switch (F1.3)
 src/core/core.c core_set_wrap
 src/lsp/lsp.c lsp_progress
-src/tools/oil.c oil_follow
 # called by tests, benches, fuzzers or the sanitizer build's own checks only
 src/core/move.c win_botline
 src/core/move.c win_update
