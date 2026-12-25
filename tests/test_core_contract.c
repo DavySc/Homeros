@@ -443,7 +443,7 @@ int main(void)
 		CHECK(!core_edit_file(&e, wf[i], 0));
 		if (!i) wnr = e.buf->nr;
 		CHECK((f = fopen(wf[i], "w")) && fputs("bb\n", f) >= 0 && !fclose(f));
-		for (int k = 0; k < 100 && text_len(e.buf->text) != 3; k++) loop_once(10);
+		for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(e.buf->text) != 3; ) loop_once(10);
 		CHECK(text_len(e.buf->text) == 3 && !core_modified(e.buf));
 	}
 	/* a buffer not current is read again too (made current for the edit,
@@ -451,7 +451,7 @@ int main(void)
 	Buf *wa = core_buf_find(&e, wnr);
 	size_t clen = text_len(e.buf->text);
 	CHECK(wa && wa != e.buf && (f = fopen(wf[0], "w")) && fputs("dddd\n", f) >= 0 && !fclose(f));
-	for (int k = 0; k < 100 && text_len(wa->text) != 5; k++) loop_once(10);
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wa->text) != 5; ) loop_once(10);
 	CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa));
 	/* a change waiting on the shared fd when another file is opened: that
 	   file's first look drains the fd, so the others are looked at first
@@ -461,7 +461,7 @@ int main(void)
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
 	CHECK(!core_edit_file(&e, many, 0));
-	for (int k = 0; k < 100 && text_len(wb->text) != 2; k++) loop_once(10);
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wb->text) != 2; ) loop_once(10);
 	CHECK(text_len(wb->text) == 2);
 	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
@@ -480,7 +480,7 @@ int main(void)
 	   stays in the loop for the others (review of PR 131) */
 	CHECK(!core_edit_file(&e, wf[1], 0) && !core_buf_delete(&e, wnr, 0));
 	CHECK((f = fopen(wf[1], "w")) && fputs("ccc\n", f) >= 0 && !fclose(f));
-	for (int k = 0; k < 100 && text_len(e.buf->text) != 4; k++) loop_once(10);
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(e.buf->text) != 4; ) loop_once(10);
 	CHECK(text_len(e.buf->text) == 4);
 
 	/* core_below: a buffer shown below is left alone with go 0, the

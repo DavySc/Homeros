@@ -605,6 +605,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		}
 	Lbr lb = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
+	if (!syn && !w->lbr) i = v = lit_plain(&it, skip);
 	while ((k = lit_next(&it, &s))) {
 		int hd, cw = lbr_cellw(w, &lb, &it, s, k, v, &hd);
 		if (faced && (f0 == (size_t)-1 || i + k > f0 + sizeof fc)) {
@@ -1149,11 +1150,12 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	if (cur && b->id.exists) stl_add(&t, ft ? "\xc2\xb7 utf-8 " : " utf-8 ", c, 0);
 	if (cur) stl_add(&t, L, FACE_STATUS_INFO, c);
 	/* location: line('.') and charcol('.'), '%3d:%-2d' */
-	size_t l = w->line + 1, ch = 1, lines = buf_lines(b);
+	size_t l = w->line + 1, lines = buf_lines(b);
 	LineIt it;
 	const unsigned char *u;
 	lit_init(&it, b, w->line);
-	for (size_t k, at = 0; at < w->col && (k = lit_next(&it, &u)); at += k) ch++;
+	size_t at = lit_plain(&it, w->col), ch = at + 1;
+	for (size_t k; at < w->col && (k = lit_next(&it, &u)); at += k) ch++;
 	snprintf(s, sizeof s, " %3zu:%-2zu ", l, ch);
 	stl_add(&t, s, cur ? mb[m] : c, cur ? FACE_STATUS_INFO : 0);
 	if (cur) {

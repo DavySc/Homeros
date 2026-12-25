@@ -49,3 +49,6 @@ wl: the wheel sideways sent as down~test TESTS=wl~~src/wl/wl.c~mouse_key(a ? KEY
 wl: a sideways touchpad scroll dropped~test TESTS=wl~~src/wl/wl.c~if (finger && !use(pwin)) scroll(~if (finger && !a && !use(pwin)) scroll(
 wl: the pointer over a separator is the text cursor~test TESTS=wl~~src/wl/wl.c~a == ATTR_COL_LINE ? WP~0 ? WP
 wl: a held button's pointer changes with the cell under it~test TESTS=wl~~src/wl/wl.c~ && !(down && shown_as)~
+wl: Ctrl+Shift+F9 sends F9~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9 : KEY_F9~0 ? KEY_CS_F9 : KEY_F9
+wl: F9 with Control or Shift deletes all (PR 307's review R9)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_CTRL) || held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
+wl: F9 with Shift alone deletes all (PR 307's review R10)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9

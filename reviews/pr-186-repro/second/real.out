@@ -1,0 +1,52 @@
+--- $S/proj/src/a.cs keys :Format\n:w\n: 2.28 s, dos 0 noeol 0, msg ["$S/proj/src/a.cs" 5L, 45B written]
+class A\n
+{\n
+\x09int a;\n
+\x09void F() { int b = 1; }\n
+}\n
+
+0000000   c   l   a   s   s       A  \n   {  \n  \t   i   n   t       a
+0000020   ;  \n  \t   v   o   i   d       F   (   )       {       i   n
+0000040   t       b       =       1   ;       }  \n   }  \n
+0000055
+--- $S/proj/src/crlf.cs keys :Format\n:w\n: 2.00 s, dos 1 noeol 0, msg ["$S/proj/src/crlf.cs" [dos] 5L, 50B written]
+class A\n
+{\n
+\x09int a;\n
+\x09void F() { int b = 1; }\n
+}\n
+
+0000000   c   l   a   s   s       A  \r  \n   {  \r  \n  \t   i   n   t
+0000020       a   ;  \r  \n  \t   v   o   i   d       F   (   )       {
+0000040       i   n   t       b       =       1   ;       }  \r  \n   }
+0000060  \r  \n
+0000062
+--- $S/proj/src/bom.cs keys :Format\n:w\n: 1.94 s, dos 1 noeol 0, msg ["$S/proj/src/bom.cs" [dos] 4L, 27B written]
+\xef\xbb\xbfclass A\n
+{\n
+\x09int a;\n
+}\n
+
+0000000 357 273 277   c   l   a   s   s       A  \r  \n   {  \r  \n  \t
+0000020   i   n   t       a   ;  \r  \n   }  \r  \n
+0000033
+--- $S/proj/src/noeol.cs keys :Format\n:w\n: 1.90 s, dos 0 noeol 1, msg ["$S/proj/src/noeol.cs" 4L, 19B written]
+class A\n
+{\n
+\x09int a;\n
+}\n
+
+0000000   c   l   a   s   s       A  \n   {  \n  \t   i   n   t       a
+0000020   ;  \n   }
+0000023
+--- $S/proj/src/lonecr.cs keys :Format\n:w\n: 1.88 s, dos 1 noeol 0, msg ["$S/proj/src/lonecr.cs" [dos] 5L, 45B written]
+class A\n
+{\n
+\x09string s = "a\x0db";\n
+  int a;\n
+}\n
+
+0000000   c   l   a   s   s       A  \r  \n   {  \r  \n  \t   s   t   r
+0000020   i   n   g       s       =       "   a  \r   b   "   ;  \r  \n
+0000040           i   n   t       a   ;  \r  \n   }  \r  \n
+0000055

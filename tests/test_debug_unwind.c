@@ -164,7 +164,7 @@ int main(void)
 		memset(image + 0x3000, 0, 0x400), memcpy(image + 0x3000 + c->in, c->code, 8);
 		for (int with = 1; with >= (c->info[0] || c->in >= 0x100 ? 1 : 0); with -= 1) {   /* what has no entry unwinds the same without the module */
 			TargetRegs r = {.rip = BASE + 0x3000 + c->in, .gp = {[0] = SP(50), [RBX] = 0xb, [4] = SP(c->sp), [RBP] = SP(c->rbp) + 0x20, [R12] = 0xc, [13] = SP(c->rbp) + 0x20}};
-			bool ok = unwind_step(fake_read, 0, with ? &m : 0, &r);
+			bool ok = unwind_step(fake_read, 0, with ? &m : 0, &r, false);
 			if (ok == c->fail || (ok && (r.rip != SLOT(c->ret) || r.gp[4] != (c->mach ? SLOT(c->ret + 3) : SP(c->ret + 1))
 																	 || r.gp[RBX] != (c->rbx ? SLOT(c->rbx - 1) : 0xb) || r.gp[R12] != (c->r12 ? SLOT(c->r12 - 1) : 0xc))))
 				failed += 1, printf("test_unwind: %s: ok %d, return from slot %lld, rsp %llx, rbx %llx, r12 %llx\n", c->name, ok, (long long)(r.rip - SLOT(0)),
