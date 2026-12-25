@@ -110,10 +110,12 @@ int  sql_compare(struct Editor *e, const char *names);
    after R in the explorer (Davy, 2026-12-23), the names before it served
    until then, also when that read fails.  Returns how many fn got. */
 int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void (*fn)(void *ctx, const char *schema, const char *table, const char *column), void *ctx);
-/* "homeros --sql-host HOST INSTANCE", the child sql_catalog's login waits
-   for: 0 when the server's name, and the named instance's port ("" none),
-   are found, else 1.  It waits in place, as the editor must not. */
-int  sql_host(const char *host, const char *inst);
+/* main's first call.  "PROGRAM --sql-host HOST INSTANCE", the child
+   sql_catalog's login waits for: 0 when the server's name, and the named
+   instance's port ("" none), are found, else 1; it waits in place, as the
+   editor must not.  Any other command line: -1, and only a program that got
+   it here starts that child (another would start itself without end). */
+int  sql_host(int argc, char **argv);
 /* :Declare @name type = value: the current SQL buffer's value for @name,
    put as "DECLARE @name type = value;" before every run that uses @name
    without declaring it (DataGrip's parameter prompt; Davy, 2026-11-27: a
