@@ -258,8 +258,9 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *out)
 void target_swallow(Target *t) { t->held_status = DBG_CONTINUE; }
 
 /* SuspendThread only asks: GetThreadContext returns once the thread has stopped (DebugRun.tla, Run_nowait). Under
-   Wine it does not return for the system's thread that breaks in for an attaching debugger until that breakpoint's
-   event is taken, which no halt lets happen (Run_attachhalt), so before it there is no halt */
+   Wine it does not return for a thread announced at the attach before it has started until the thread that made it
+   runs on, which a halt does not let happen; the system's breakpoint for the debugger comes once it has started (a
+   hypothesis), so before that there is no halt (Run_attachhalt, Run_latestart) */
 bool target_halt(Target *t)
 {
 	if (t->early) return false;
