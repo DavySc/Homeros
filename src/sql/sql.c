@@ -976,17 +976,18 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
    that creates, alters or drops something and after R in the explorer), on
    each connection a session is on: now if it is logged in, else at its
    next login.  A read still logging in finds them; one further is begun
-   again; the names before are served until then, also when it fails
-   (SqlCat.tla). */
+   again; the names before are served until then, also when it fails.  One
+   that failed stays failed: at 0 the next drawing would log in again, with
+   nobody asking (SqlCat.tla). */
 static void reread(const char *name)
 {
 	size_t n = strcspn(name, "/");
 	for (size_t i = 0; i < nS; i++) {
 		const Sess *s = S[i];
 		Cat *c = strncmp(s->spec.name, name, n) || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);
-		if (!c || c->st == 1 || c->st == 4) continue;
+		if (!c || c->st == 1) continue;
 		int now = c->st == 3 || (s->fd >= 0 && db_state(&s->db) >= DB_READY);   /* 3: the picker may wait for it */
-		uncat(c, 0);
+		if (now || c->st == 2) uncat(c, 0);
 		if (now) catread(&s->spec);
 	}
 }
@@ -1003,17 +1004,21 @@ int sql_host(int argc, char **argv)
 	if (argc != 4 || strcmp(argv[1], "--sql-host")) return childs = 1, -1;
 	const char *host = argv[2], *inst = argv[3];
 	char err[300];
-	return *inst ? net_browse(host, 1434, inst, err, sizeof err) < 0 : net_known(host, err, sizeof err) != 0;
+	int r = *inst ? net_browse(host, 1434, inst, err, sizeof err) < 0 : net_known(host, err, sizeof err) != 0;
+	if (r) fputs(err, stdout);
+	return r;
 }
 static void looked(void *ctx, int stream, const char *b, size_t n)
 {
 	struct Look *l = ctx;
-	(void)b;
-	if (stream) return;
-	if (l->c->st == 4 && l->c->look == l) {
-		uncat(l->c, n ? -1 : 0);
-		if (!n) catread(&l->p);
+	int mine = l->c->st == 4 && l->c->look == l;
+	if (stream) {   /* why not, for uncat's message */
+		Net *t = db_net(&l->c->db);
+		if (mine && n) snprintf(t->err, sizeof t->err, "%.*s", (int)n, b);
+		return;
 	}
+	if (mine) uncat(l->c, n ? -1 : 0);
+	if (mine && !n) catread(&l->p);
 	free(l);
 }
 static void look(const Spec *p)   /* a buffer on p is shown: its names read, once */

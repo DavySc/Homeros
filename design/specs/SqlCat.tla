@@ -39,7 +39,9 @@
 \* "dropfirst" drops the rows as the reread begins (fn NULL before PR 325),
 \* "faildrops" when a read fails (PR 325 before its review); "eager" reads
 \* a failed one again when a buffer is shown, "inplace" looks the server up
-\* itself, "oldlook" takes a lookup's end for the one begun after it.
+\* itself, "oldlook" takes a lookup's end for the one begun after it,
+\* "forgets" has a run that changed names make a failed read one never
+\* begun, which the next drawing begins (the review of PR 336).
 \* Residual: keys the terminal took and that it gave back before the read
 \* ended are not seen (the terminal is shut by then).
 EXTENDS Naturals
@@ -58,14 +60,15 @@ VARIABLES sess,   \* the session: "out", "in"
           term,   \* the terminal is open
           picks,  \* :Connects on the server alone so far
           known,  \* the server answered the lookup of the spec as it is now
-          olds    \* lookups still out whose connection was replaced
-vars == <<sess, st, conn, rows, old, logins, changes, bad, pick, keyed, term, picks, known, olds>>
+          olds,   \* lookups still out whose connection was replaced
+          refused \* a read failed, and since then no login passed, no session logged in and no :Connect came
+vars == <<sess, st, conn, rows, old, logins, changes, bad, pick, keyed, term, picks, known, olds, refused>>
 pv == <<pick, keyed, term, picks>>
-lv == <<known, olds>>
+lv == <<known, olds, refused>>
 
 Init == sess = "out" /\ st = "none" /\ conn = "closed" /\ rows = "none" /\ old = FALSE /\ logins = 0 /\ changes = 0 /\ bad = ""
         /\ pick = "none" /\ keyed = FALSE /\ term = FALSE /\ picks = 0
-        /\ known = FALSE /\ olds = 0
+        /\ known = FALSE /\ olds = 0 /\ refused = FALSE
 
 Read == st' = "login" /\ conn' = "auth" /\ UNCHANGED old   \* catread: dial
 
@@ -83,33 +86,36 @@ Leave == olds' = olds + (IF conn = "look" THEN 1 ELSE 0)
 \* a buffer on the connection is drawn (conn): nothing read, failed or begun
 Show == (st = "none" \/ (st = "failed" /\ Variant = "eager"))
         /\ (IF Variant = "inplace" THEN Read ELSE st' = "look" /\ conn' = "look" /\ UNCHANGED old)
-        /\ bad' = (IF st = "failed" THEN "Asked" ELSE IF conn' = "auth" /\ ~known THEN "Quick" ELSE bad)
+        /\ bad' = (IF refused THEN "Asked" ELSE IF conn' = "auth" /\ ~known THEN "Quick" ELSE bad)
         /\ UNCHANGED <<sess, rows, logins, changes, pv, lv>>
 \* the child ends (looked): the server answered or not
-Looked == conn = "look" /\ (\/ known' = TRUE /\ Read /\ UNCHANGED <<rows, pick, bad>>
-                            \/ st' = "failed" /\ conn' = "closed" /\ Ended(FALSE) /\ UNCHANGED <<rows, old, known>>)
+Looked == conn = "look" /\ (\/ known' = TRUE /\ Read /\ UNCHANGED <<rows, pick, bad, refused>>
+                            \/ st' = "failed" /\ conn' = "closed" /\ Ended(FALSE) /\ refused' = TRUE /\ UNCHANGED <<rows, old, known>>)
           /\ UNCHANGED <<sess, logins, changes, keyed, term, picks, olds>>
 \* one whose connection was replaced ends: its answer is about the old one
 OldLooked == olds > 0 /\ olds' = olds - 1
              /\ (IF Variant = "oldlook" /\ conn = "look" THEN Read /\ bad' = "Quick" ELSE UNCHANGED <<st, conn, old, bad>>)
-             /\ UNCHANGED <<sess, rows, logins, changes, pv, known>>
+             /\ UNCHANGED <<sess, rows, logins, changes, pv, known, refused>>
 
 \* the session logs in (wake): catread unless read or reading
 Login == sess = "out" /\ logins < Logins /\ sess' = "in" /\ logins' = logins + 1
          /\ (IF st = "none" \/ (st = "failed" /\ Variant # "noretry") THEN Read ELSE UNCHANGED <<st, conn, old>>) /\ UNCHANGED rows
          /\ bad' = (IF st = "failed" /\ st' # "login" THEN "Retry" ELSE bad)
-         /\ UNCHANGED <<changes, pv, lv>>
+         /\ refused' = FALSE /\ UNCHANGED <<changes, pv, known, olds>>
 
 Logout == sess = "in" /\ sess' = "out" /\ UNCHANGED <<st, conn, rows, old, logins, changes, bad, pv, lv>>
 
-\* a run that changed names ends (reread): a read still logging in will see
-\* them; else uncat, then read now if the session is in or a read was out
+\* a run that changed names ends, or R in the explorer (reread): a read still
+\* logging in will see them; else read now if the session is in or a read was
+\* out, and one that ended read is begun by the next drawing
 Change == changes < Changes /\ changes' = changes + 1
-          /\ (IF st \in {"none", "look", "login"} \/ (st = "reading" /\ Variant = "skipreading")
-              THEN old' = TRUE /\ UNCHANGED <<st, conn, rows>>
-              ELSE /\ (IF st = "reading" \/ sess = "in" THEN Read ELSE st' = "none" /\ conn' = "closed" /\ UNCHANGED old)
+          /\ (IF st = "login" \/ (st = "reading" /\ Variant = "skipreading")
+              THEN old' = TRUE /\ UNCHANGED <<st, conn, rows, olds>>
+              ELSE /\ (IF st = "reading" \/ sess = "in" THEN Read /\ Leave
+                      ELSE IF st = "read" \/ (st = "failed" /\ Variant = "forgets") THEN st' = "none" /\ conn' = "closed" /\ UNCHANGED <<old, olds>>
+                      ELSE UNCHANGED <<st, conn, old, olds>>)
                    /\ rows' = (IF Variant = "dropfirst" THEN "none" ELSE rows))
-          /\ UNCHANGED <<sess, logins, bad, pv, lv>>
+          /\ UNCHANGED <<sess, logins, bad, pv, known, refused>>
 
 \* catwake on the connection going idle from state from
 Idle(from) == IF st = "login" /\ (Variant # "loginbatch" \/ from = "auth")
@@ -117,21 +123,21 @@ Idle(from) == IF st = "login" /\ (Variant # "loginbatch" \/ from = "auth")
               ELSE st' = "read" /\ conn' = "closed" /\ rows' = (IF from # "busy" THEN "other" ELSE IF old THEN "old" ELSE "answer")
                    /\ UNCHANGED old /\ Ended(TRUE)
 
-Auth == conn = "auth" /\ ((conn' = "own" /\ UNCHANGED <<st, rows, old, pick, bad>>) \/ Idle("auth")) /\ UNCHANGED <<sess, logins, changes, keyed, term, picks, lv>>
+Auth == conn = "auth" /\ ((conn' = "own" /\ UNCHANGED <<st, rows, old, pick, bad>>) \/ Idle("auth")) /\ refused' = FALSE /\ UNCHANGED <<sess, logins, changes, keyed, term, picks, known, olds>>
 Own == conn = "own" /\ Idle("own") /\ UNCHANGED <<sess, logins, changes, keyed, term, picks, lv>>
 Answer == conn = "busy" /\ Idle("busy") /\ UNCHANGED <<sess, logins, changes, keyed, term, picks, lv>>
-Fail == conn \notin {"closed", "look"} /\ st' = "failed" /\ conn' = "closed" /\ rows' = (IF Variant = "faildrops" THEN "none" ELSE rows) /\ Ended(FALSE) /\ UNCHANGED <<sess, old, logins, changes, keyed, term, picks, lv>>
+Fail == conn \notin {"closed", "look"} /\ st' = "failed" /\ conn' = "closed" /\ rows' = (IF Variant = "faildrops" THEN "none" ELSE rows) /\ Ended(FALSE) /\ refused' = TRUE /\ UNCHANGED <<sess, old, logins, changes, keyed, term, picks, known, olds>>
 
 \* :Connect on the server alone (sql_connect): its catalog read again
 \* (uncat, then catread), the pick waiting; a pick before closes the read
 Pick == picks < Picks /\ picks' = picks + 1 /\ Read /\ rows' = "none" /\ pick' = "wait" /\ keyed' = FALSE
-        /\ known' = FALSE /\ Leave /\ UNCHANGED <<sess, logins, changes, bad, term>>
+        /\ known' = FALSE /\ refused' = FALSE /\ Leave /\ UNCHANGED <<sess, logins, changes, bad, term>>
 \* a key while the terminal is shut reaches sql_key, which clears the pick
 Key == ~term /\ keyed' = TRUE /\ pick' = (IF pick = "wait" /\ Variant # "keykeeps" THEN "none" ELSE pick)
        /\ UNCHANGED <<sess, st, conn, rows, old, logins, changes, bad, term, picks, lv>>
 \* :Connect to this connection again (sql_connect): the file may name
 \* another server now; the next drawing reads it
-Reconnect == picks < Picks /\ picks' = picks + 1 /\ st' = "none" /\ conn' = "closed" /\ rows' = "none" /\ known' = FALSE /\ Leave
+Reconnect == picks < Picks /\ picks' = picks + 1 /\ st' = "none" /\ conn' = "closed" /\ rows' = "none" /\ known' = FALSE /\ refused' = FALSE /\ Leave
              /\ pick' = "none" /\ keyed' = TRUE /\ UNCHANGED <<sess, old, logins, changes, bad, term>>
 \* Ctrl+. (tools_key): the terminal opens or shuts; its keys never reach sql_key
 Term == term' = ~term /\ UNCHANGED <<sess, st, conn, rows, old, logins, changes, bad, pick, keyed, picks, lv>>

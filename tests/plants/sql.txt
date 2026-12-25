@@ -827,7 +827,12 @@ sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)~test TES
 sql: a file shown reads no names until F5 (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (s && s->spec.name[0]) look(~	if (s && s->spec.name[0] && s->fd >= 0) look(
 sql: a failed login tried again at every file shown (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = childs && c && c->st <= 0 ?
 sql: the server looked up in place when a file shows (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	struct Look *l = childs && c && !c->st ?~	if (c && !c->st) { catread(p); return; }¶	struct Look *l = c && !c->st ?
-sql: a lookup's end taken for the connection that replaced it (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~l->c->st == 4 && l->c->look == l~l->c->st == 4
-sql: a server that is not found logged in to all the same (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~		uncat(l->c, n ? -1 : 0);~		n = 0, uncat(l->c, n ? -1 : 0);
+sql: a lookup's end taken for the connection that replaced it (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~l->c->st == 4 && l->c->look == l;~l->c->st == 4;
+sql: a server that is not found logged in to all the same (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (mine) uncat(l->c, n ? -1 : 0);~	n = 0;¶	if (mine) uncat(l->c, 0);
 specs: SqlCat trying a failed login again unasked~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "eager"
 sql: a program without the child's answer starts itself (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = c && !c->st ?
+sql: R in the explorer after a failed login has the next drawing log in again (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~if (now || c->st == 2) uncat(c, 0);~uncat(c, 0);
+sql: a lookup that failed is asked again at every drawing (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (mine) uncat(l->c, n ? -1 : 0);~	if (mine) uncat(l->c, 0);
+sql: a named instance's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~net_browse(host, 1434, inst, err, sizeof err) < 0 :~net_browse(host, 1434, inst, err, sizeof err) > 0 :
+sql: a host's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~: net_known(host, err, sizeof err) != 0;~: net_known(host, err, sizeof err) == 7;
+sql: a list that waited for a server not found does not say why (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (r) fputs(err, stdout);¶~
