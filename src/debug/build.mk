@@ -19,6 +19,11 @@ build/clang/homeros-clr: $(CLR) | build/clang
 test flows: build/san/homeros-clr
 build/san/homeros-clr: $(CLR) | build/san
 	gcc $(WARN) $(CLR_FLAGS) $(SAN) -o $@ $^ $(CLR_LIBS)
+# its link for make unused: main, and waitpid, which the runtime's debugging code calls
+UNUSED_PROGS += homeros-clr
+UNUSED_homeros-clr = $(CLR)
+UNUSED_LIBS_homeros-clr = $(CLR_LIBS) -Wl,-u,waitpid
+build/unused/o/src/debug/clr/clr.o: UNUSED += -D_GNU_SOURCE
 
 # The Disassembly window's decoder and formatter: Zydis at the release
 # src/debug/zydis.nix pins, fetched once per release, built as a library
