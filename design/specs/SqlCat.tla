@@ -44,7 +44,9 @@
 \* "forgets" has a run that changed names make a failed read one never
 \* begun, which the next drawing begins (the review of PR 336).
 \* Residual: keys the terminal took and that it gave back before the read
-\* ended are not seen (the terminal is shut by then).
+\* ended are not seen (the terminal is shut by then).  Quick takes an answer
+\* once had for quick from then on; for a named instance dial asks the server's
+\* Browser again, in place, for up to BROWSE_MS if that answer is lost.
 EXTENDS Naturals
 CONSTANTS Logins, Changes, Picks, Variant
 

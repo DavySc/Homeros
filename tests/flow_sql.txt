@@ -110,11 +110,11 @@ keys <C-w>o:w<CR>:q<CR>
 see holds an open transaction
 keys :q!<CR>:q!<CR>
 end
-# opened again: the server's names come with no F5 (Davy, 2026-12-25), which
-# takes the editor started as its own child to look the server up
+# opened again: the server's names come with no F5 (Davy, 2026-12-25), into
+# the list that waits for them, which takes the editor started as its own
+# child to look the server up
 start q.sql
 see q.sql  pg 
-$ sleep 2
 keys ccselect * from hkf
 see hkfv
 keys <Esc>:q!<CR>
