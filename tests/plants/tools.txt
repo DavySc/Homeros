@@ -312,19 +312,19 @@ zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools
 zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
-go: a Run of one argument, as a server's, taken for a subtest~test TESTS=tools_cmake~~src/tools/cmake.c~&& !ts_node_is_null(go_nth(a, 1))) return~) return
-go: a row whose name is its second field runs by the first~test TESTS=tools_cmake~~src/tools/cmake.c~w++ == found)~w++ == found * 0)
-go: a subtest whose name is computed is not run whole~test TESTS=tools_cmake~~src/tools/cmake.c~if (go_level(&re, s + ts_node_start_byte(name))) str_free(&re);~go_level(&re, s + ts_node_start_byte(name));
-go: a name's parentheses are a regular expression's~test TESTS=tools_cmake~~src/tools/cmake.c~if (strchr("\\.+*?()|[]{}^$", *s))~if (0)
+go: a Run of one argument, as a server's, taken for a subtest~test TESTS=tools_cmake~~src/syntax/go.c~&& !ts_node_is_null(go_nth(a, 1))) return~) return
+go: a row whose name is its second field runs by the first~test TESTS=tools_cmake~~src/syntax/go.c~w++ == found)~w++ == found * 0)
+go: a subtest whose name is computed is not run whole~test TESTS=tools_cmake~~src/syntax/go.c~if (go_level(re, s + ts_node_start_byte(name))) str_free(re);~go_level(re, s + ts_node_start_byte(name));
+go: a name's parentheses are a regular expression's~test TESTS=tools_cmake~~src/syntax/go.c~if (strchr("\\.+*?()|[]{}^$", *s))~if (0)
 go: SPC m r in a library builds the library~test TESTS=tools_cmake~~src/tools/cmake.c~		f = last;¶~
 go: SPC m r takes package mainly for main~test TESTS=tools_cmake~~src/tools/cmake.c~strchr(" \t\r\n/", o[12])~1
 go: SPC m m builds the buffer's package alone~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'm' || key == 'T' ? " ./..." : " ."~key == 'T' ? " ./..." : " ."
 go: a file outside a module is built as a package~test TESTS=tools_cmake~~src/tools/cmake.c~	if (mod) str_addz(&c, key == 'm'~	if (mod || 1) str_addz(&c, key == 'm'
 go: a test's file goes to its own test's test~test TESTS=tools_cmake~~src/tools/cmake.c~test ? ".go" : "_test.go"~"_test.go"
-go: a string of any list above a t.Run is run as a subtest~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts_node_is_null(loop)) return none;~	if (ts_node_is_null(loop)) return go_nth(el, 0);
-go: a subtest in an untied row's function is run without the row~test TESTS=tools_cmake~~src/tools/cmake.c~re.s && !loose ? re.s~re.s ? re.s
+go: a string of any list above a t.Run is run as a subtest~test TESTS=tools_cmake~~src/syntax/go.c~	if (ts_node_is_null(loop)) return none;~	if (ts_node_is_null(loop)) return go_nth(el, 0);
+go: a subtest in an untied row's function is run without the row~test TESTS=tools_cmake~~src/syntax/go.c~re->s && !loose ? re->s~re->s ? re->s
 go: a subtest outside a module lacks the file it tests~test TESTS=tools_cmake~~src/tools/cmake.c~if (key != 'm' && key != 'r' && !stat(pair, &st)) quote(&c, pair);~(void)st;
-go: a row's name is taken from a loop over another list~test TESTS=tools_cmake~~src/tools/cmake.c~go_same(s, go_kid(v, "right"), n)) loop = at;~n.id) loop = at;
+go: a row's name is taken from a loop over another list~test TESTS=tools_cmake~~src/syntax/go.c~go_same(s, go_kid(v, "right"), n)) loop = at;~n.id) loop = at;
 oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
 oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);
 oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0
@@ -333,3 +333,4 @@ oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while 
 oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
 oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
+go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;

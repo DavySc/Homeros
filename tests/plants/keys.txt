@@ -550,3 +550,5 @@ keys: [[ in Go does not stop at the start of the func the cursor is on the line 
 keys: >> in Go counts its tabs from the wrong column (recorded traces)~test TESTS=~~src/keys/ops.c~put_white(sp, v, v + total)~put_white(sp, v + 1, v + 1 + total)
 keys: a failed ]] in Go moves a block off the column it is in (recorded traces)~test TESTS=~~src/keys/normal.c~start = cap->nchar == cap->cmdchar;~start = cap->nchar == cap->cmdchar; coladd_reset();
 keys: a Go line indented below zero keeps its own mix of spaces and tabs (recorded traces)~test TESTS=~~src/keys/motion.c~return ind < 0 ? get_indent(l) : ind;~return ind;
+keys: ]] in Go stops at a line that starts with funcs or typed (recorded traces)~test TESTS=~~src/keys/normal.c~ || cls_of((unsigned char)s[4]) == 2 : *s~ : *s
+keys: a ] typed first in a Go line does not indent it (recorded traces)~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)

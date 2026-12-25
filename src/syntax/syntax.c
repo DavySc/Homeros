@@ -20,6 +20,7 @@
 #include "org.h"
 #include "tsql.h"
 #include "lean.h"
+#include "go.h"
 
 /* Neovim's standard capture names (:h treesitter-highlight-groups), in
    grid.h's order: name i is face i + 1.  A capture takes the longest of these
@@ -1609,6 +1610,21 @@ int syntax_foldexpr(Syntax *s, size_t line, int *start)
 	if (line >= s->nlv) return 0;
 	*start = s->lv[line] % 2 != 0;
 	return (s->lv[line] - *start) / 2;   /* a level below 0 starts too: ">-1" is -1 */
+}
+
+int syntax_go_test(Syntax *s, const Text *t, size_t pos, char *re, size_t cap)
+{
+	if (!s || s->sql || s->oil || s->org || s->zig || !started(s) || strcmp(langs[s->root->lang].name, "go") || !s->root->reg->tree) return -1;
+	size_t n = text_len(t);
+	char *b = malloc(n + 1);
+	Str r = { 0 };
+	if (!b) return -1;
+	b[text_read(t, 0, b, n)] = 0;
+	int k = go_test(ts_tree_root_node(s->root->reg->tree), b, pos, &r) || r.n >= cap ? -1 : 0;
+	if (!k) memcpy(re, r.s, r.n + 1);
+	str_free(&r);
+	free(b);
+	return k;
 }
 
 int syntax_zig_fmt(Syntax *s, const char **res, size_t *n)

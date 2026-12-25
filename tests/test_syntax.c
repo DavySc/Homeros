@@ -852,6 +852,32 @@ static size_t window(const char *src, size_t sn, size_t a)
 	return z;
 }
 
+/* syntax_go_test: the pattern of the test around a byte, of the tree the
+   last parse left; none outside a test, in a buffer too small for it, or in
+   Lua, whose tree looks alike.  tests/test_tools_cmake.c has
+   the tables and t.Run blocks. */
+static void go_test_pattern(void)
+{
+	static const char src[] = "package a\n\nfunc TestA(t *testing.T) {\n\tt.Run(\"b c\", f)\n}\n\nfunc g() {}\n";
+	static const char lua[] = "function TestA() end\n";
+	char re[32];
+	size_t at = (size_t)(strstr(src, "b c") - src);
+	Text *t = text_new(src, sizeof src - 1);
+	Syntax *s = syntax_open("a_test.go", t);
+	CHECK(s && syntax_go_test(s, t, at, re, sizeof re));   /* no parse yet */
+	syntax_update(s, t, NULL, &r1, &r2);
+	CHECK(!syntax_go_test(s, t, at, re, sizeof re) && !strcmp(re, "^TestA$/^b c$"));
+	CHECK(syntax_go_test(s, t, at, re, 13) && syntax_go_test(s, t, 0, re, sizeof re) && syntax_go_test(s, t, sizeof src - 5, re, sizeof re));
+	syntax_free(s);
+	text_free(t);
+	t = text_new(lua, sizeof lua - 1);
+	s = syntax_open("a.lua", t);
+	syntax_update(s, t, NULL, &r1, &r2);
+	CHECK(syntax_go_test(s, t, 10, re, sizeof re) && syntax_go_test(NULL, t, 5, re, sizeof re));
+	syntax_free(s);
+	text_free(t);
+}
+
 int main(void)
 {
 	if (getenv("SEED")) rng = 2 * strtoull(getenv("SEED"), NULL, 10) + 1;   /* distinct seeds stay distinct */
@@ -867,6 +893,7 @@ int main(void)
 	self_injection(dir);
 	folds_follow_edits(dir);
 	filetypes();
+	go_test_pattern();
 	static char wide[3 * MAXT / 2];   /* lines of MAXT / 2: two are past the bound */
 	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % (MAXT / 2) == MAXT / 2 - 1 ? '\n' : 'x';
 	CHECK(window(wide, sizeof wide, 0) == MAXT / 2);

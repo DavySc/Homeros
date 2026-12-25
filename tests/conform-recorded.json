@@ -134666,5 +134666,45 @@
 0
 ]
 }
+},
+{
+"text": "x\nfuncs\ntyped\ntype T int\n",
+"keys": [
+"]]",
+"x"
+],
+"ext": ".go",
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"x",
+"funcs",
+"typed",
+"ype T int"
+]
+}
+},
+{
+"text": "func f() {\n\t\t\tx\n",
+"keys": [
+"j",
+"I",
+"]",
+"<Esc>"
+],
+"ext": ".go",
+"nvim": {
+"cursor": [
+2,
+1
+],
+"lines": [
+"func f() {",
+"\t]x"
+]
+}
 }
 ]

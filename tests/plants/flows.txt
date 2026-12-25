@@ -96,7 +96,7 @@ flows: gofmt for goimports, so no import comes or goes~flows FLOWS=tests/flow_go
 flows: gopls is not told to watch the files, so another program's change is missed~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~,\"fileWatcher\":\"fsnotify\"~
 flows: gd into Go's library starts a second gopls~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~(!lib && strcmp(s->root, root))~(lib < 2 && strcmp(s->root, root))
 flows: a failing test in another folder is not in the quickfix list~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~"go test -fullpath"~"go test"
-flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~		if (row) name = go_row(s, up, from);~		if (row > 1) name = go_row(s, up, from);
+flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/syntax/go.c~		if (row) name = go_row(s, up, from);~		if (row > 1) name = go_row(s, up, from);
 flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
 flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~return !strcmp(v, "go1") || (m && strchr(m, '@'));~return *v || strstr(abs, "@v");
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);

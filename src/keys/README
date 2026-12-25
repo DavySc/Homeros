@@ -187,6 +187,8 @@ Neovim's own oddities, not copied:
 - CTRL-V U with a code past U+10FFFF ("ab", i C-v U110000 Esc): Neovim
   writes bytes that are not UTF-8 (from 0x80000000 a special-key code); ours
   inserts nothing, and stops adding digits there so the code cannot overflow.
+- CTRL-V 0 (00, 000) in Insert mode ("ab", i C-v 0 x Esc): Neovim inserts a
+  NUL; ours inserts nothing, as its lines hold none.
 
 Counts (measured, 2026-11-17): a count folds at 999999999 as Neovim's
 does, and the work grows with it.  Large counts are checked by recorded

@@ -70,7 +70,7 @@ RKT_WORDS = ['(define', '(let', '((x', '(λ', '(for/list', '(if', '(cond', '[(='
 # its 'indentkeys', and the leader // that J and gJ drop.  No gq either
 # ('formatprg' gofmt).
 GO_WORDS = ['func f() {', 'if x {', '} else {', 'else', '}', '{', ')', '(', 'f(', '})', 'case 1:', 'case', 'default:', 'default', 'switch x {',
-            'x', 'y := 1', '// c', '//', '//x {', '"a//b"', 'l:', ':', '\t', 'a\tb', 'é(', '日本', '#', '[', ']', '`', ',', '"a b"', 'caseé:', '42']
+            'x', 'y := 1', '// c', '//', '//x {', '"a//b"', 'l:', ':', '\t', 'a\tb', 'é(', '日本', '#', '[', ']', '`', ',', '"a b"', 'caseé:', '42', 'type T', 'typed', 'funcs']
 LANG = {   # a language's words, and what is typed and what operates more often in it
     '.rkt': (RKT_WORDS, ['(', ')', '[', ']', '"', ' ; c', ';', ';; ', '<CR>', '<CR>', '<CR>', '<C-u>', '<Tab>']),
     '.go': (GO_WORDS, GO_WORDS + ['<CR>', '<CR>', '<CR>', '<CR>', '<Tab>', '<Tab>', '<BS>', '<C-u>'])}

@@ -177,3 +177,4 @@ syntax: a .odin file has no colours (test_syntax, filetypes)~test TESTS=syntax~~
 syntax: Odin's queries left out, so its captures are none (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket odin go; do for f~cpp c_sharp racket go; do for f
 syntax: a .go file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".go", "go", 13 }~{ ".go", "go", BY_NONE }
 syntax: Go's queries left out, so its captures are none (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket odin go; do for f~cpp c_sharp racket odin; do for f
+syntax: the Go test of a buffer in another language~test TESTS=syntax~~src/syntax/syntax.c~ || strcmp(langs[s->root->lang].name, "go")~
