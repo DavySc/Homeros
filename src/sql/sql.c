@@ -43,7 +43,6 @@ typedef struct {
 	size_t base;
 	long long t0;
 	Str vars, decl;         /* :Declare's "@name\0type = value\0" pairs; the run's DECLAREs (SqlBatch's pre) */
-	size_t pa, pz;          /* the F5 that asked :Declare */
 	/* the results' layout (put): a line the read cut, the rows held until
 	   the widths are known, the messages that came inside the open set,
 	   the bytes for the buffer and where they go, the cut values whole; the
@@ -665,11 +664,11 @@ static int whole(Sess *s)
 		while (e > k && (t[e - 1] == ' ' || t[e - 1] == '\n')) e--;
 		i = str_add(&v, t + k, e - k);
 	}
-	if (i) core_msg(E, "sql: out of memory");
+	if ((i = i || str_add(&v, "", 1))) core_msg(E, "sql: out of memory");
 	if (i || core_below(E, &nr, 1)) return str_free(&v), 1;
 	E->buf->nomodifiable = 1;
-	v.n = net_unesc(v.s ? v.s : "", v.n);
-	core_buf_fill(E, E->buf, v.s ? v.s : "", v.n, 0);
+	v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';   /* a line, as a file's */
+	core_buf_fill(E, E->buf, v.s, v.n, 0);
 	E->buf->status = name;
 	str_free(&v);
 	return 1;
@@ -1161,7 +1160,7 @@ static int defaults(const Buf *b, Str *out, Str *d)
    first without one is asked for as Davy would type it (DataGrip's
    parameter prompt), with the file's own DECLARE of it as the default.
    0 ready, 1 asked, -1 out of memory. */
-static int params(Sess *s, const Buf *b, size_t a, size_t z)
+static int params(Sess *s, const Buf *b)
 {
 	Str need = {0}, file = {0}, d = {0};
 	int r = 0;
@@ -1181,7 +1180,7 @@ static int params(Sess *s, const Buf *b, size_t a, size_t z)
 			keys_feed(E, KEY_ESC, 1), keys_feed(E, ':', 1);
 			for (size_t i = 0, m = strlen(k), l; i < m; i += l)   /* code points, as typed */
 				l = uni_len((const unsigned char *)k, m, i), keys_feed(E, (int)uni_cp((const unsigned char *)k, m, i), i + l < m);
-			s->pa = a, s->pz = z, W = s, r = 1;
+			W = s, r = 1;
 		}
 		q->npre = s->decl.n - q->pre;
 	}
@@ -1237,14 +1236,27 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		return bad ? -1 : 0;
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
-	int p = kind(&s->spec) ? 0 : params(s, b, a, z);   /* only SQL Server has @variables */
-	if (p) { if (p < 0) core_msg(E, "sql: out of memory"); s->q.n = 0; return p < 0 ? -1 : 0; }
+	int all = z == text_len(b->text), p = kind(&s->spec) ? 0 : params(s, b);   /* only SQL Server has @variables */
 	char t[4096];
-	int oom = 0;
+	int oom = p < 0;
+	if (all) z = text_len(b->text);   /* the prompt's Esc took an indent away, or typed a count's text again */
 	s->text.n = 0, s->base = a;   /* the run's own copy (SqlSess.tla's Snapshot) */
 	for (size_t p = a, k; !oom && p < z; p += k)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
+	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
+	/* never another batch than the one shown: a NUL would end it early, and
+	   what is not UTF-8 would reach SQL Server as another character (uni_len
+	   takes Neovim's: C0 A7 is a quote, surrogates and past U+10FFFF too) */
+	const unsigned char *u = (const unsigned char *)s->text.s;
+	unsigned char enc[4];
+	size_t i = 0, n = s->text.n;
+	for (size_t k; i < n && u[i]; i += k) {
+		unsigned c = uni_cp(u, n, i);
+		k = uni_len(u, n, i);
+		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
+	}
+	if (i < n) return core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent", text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;
 	return go(s);
 }
 
@@ -1576,6 +1588,7 @@ static int f5(Editor *e, Sess *s, int plan)
 	if (!qb || !is_sql(qb)) return 0;
 	if (!s && !(s = sess(e->buf->nr, 1))) return core_msg(e, "sql: out of memory"), 1;
 	size_t a = 0, z = text_len(qb->text);
+	if (e->ks.visual == 22 && qb == e->buf) return core_msg(e, "sql: select with v or V, not a Ctrl-V block"), 1;
 	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
 	run(s, a, z, plan < 0 ? 2 * s->act : plan);
 	return 1;
@@ -2110,8 +2123,9 @@ int sql_declare(Editor *e, const char *arg)
 	if (str_add(&s->vars, name, n + 1) || str_add(&s->vars, rest, strlen(rest) + 1)) return core_msg(e, "sql: out of memory"), -1;
 	if (W != s) return 0;
 	W = NULL;
-	size_t len = text_len(core_buf_find(e, s->nr)->text);   /* no key came between, but a reload from disk may have */
-	return run(s, s->pa < len ? s->pa : len, s->pz < len ? s->pz : len, s->plan);   /* the F5 whose prompt this answers */
+	if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))   /* no key came between, but a reload from disk */
+		return core_msg(e, "sql: the file changed while F5 asked: nothing sent"), -1;
+	return run(s, s->base, s->base + s->text.n, s->plan);   /* the F5 whose prompt this answers */
 }
 
 int sql_dialect(const Text *t)

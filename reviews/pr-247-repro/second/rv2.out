@@ -1,0 +1,10 @@
+caught  rv11b: C#'s program runs with the configuration of the first build :: tests/test_tools_cmake.c:535: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  rv15: after build output the list's window stays the current one :: tests/test_tools_make.c:70: CHECK(e.buf->path && !strcmp(e.buf->path, "other.txt")) failed
+caught  rv16: after build output the list's buffer stays the current one :: tests/test_tools_make.c:70: CHECK(e.buf->path && !strcmp(e.buf->path, "other.txt")) failed
+caught  rv17: a C# project and a CMake project in one root are one :: tests/test_tools_cmake.c:533: CHECK(logged(got, 24) > j) failed
+caught  rv18: a file alone's end keeps the kind looked at last :: tests/test_tools_cmake.c:146: CHECK(!remove("a/ran1")) failed
+caught  rv19: the build's end takes the kind looked at last :: tests/test_tools_cmake.c:533: CHECK(logged(got, 24) > j) failed
+caught  rv20: a project with a test mark is a program :: tests/test_tools_cmake.c:531: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  rv21: a Web SDK library is a program :: tests/test_tools_cmake.c:521: CHECK(picking()) failed
+caught  rv22: no sort of the targets :: src/tools/cmake.c:280:12: error: 'byname' defined but not used [-Werror=unused-function]
+DONE

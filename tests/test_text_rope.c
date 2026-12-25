@@ -11,6 +11,7 @@
 #define text_insert r_insert
 #define text_delete r_delete
 #define text_read r_read
+#define text_chunk r_chunk
 #define text_has r_has
 #define text_lines r_lines
 #define text_line_start r_line_start
@@ -64,6 +65,8 @@ static void same(const Text *t)
 		for (; i < p[j] && i < mn; i++) l += model[i] == '\n';
 		size_t n = rnd(3000), want = p[j] < mn ? (n < mn - p[j] ? n : mn - p[j]) : 0;
 		CHECK(r_read(t, p[j], buf, n) == want && !memcmp(buf, model + p[j], want));
+		const char *c = r_chunk(t, p[j], &n);
+		CHECK(p[j] < mn ? n && n <= mn - p[j] && !memcmp(c, model + p[j], n) : !n);
 		CHECK(r_line_of(t, p[j]) == l);
 		size_t s = r_line_start(t, l);
 		CHECK(l ? s > 0 && s <= p[j] && model[s - 1] == '\n' && r_line_of(t, s) == l : s == 0);
