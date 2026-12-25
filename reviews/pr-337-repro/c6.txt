@@ -1,0 +1,6 @@
+select c.| from c
+select 1;¶select c.| from c
+select 1;¶select o.| from orders o
+select 1 from c;¶select c.| from c
+select 1 from orders o;¶select o.| from orders o
+select 1 from orders o;¶select orders.| from orders

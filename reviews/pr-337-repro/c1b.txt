@@ -1,0 +1,14 @@
+create table t (a int, b int);¶select | from t pivot (
+create table t (a int, b int);¶select | from t pivot
+create table t (a int, b int);¶select | from t unpivot (x for
+create table t (a int, b int);¶update t set a = 1 output ).* into |
+create table t (a int, b int);¶with c as (delete from t returning 1.*) select | from c
+create table t (a int, b int);¶select x.| from (select t.*, 1 as z from t) x
+create table t (a int, b int);¶select | from t as x join t as y on x.a = y.a
+create table t (a int, b int);¶select * from t where a in (select | from t t2)
+create table t (a int, b int);¶select a, (select max(b) from t i where i.a = o.|) from t o
+create table t (a int, b int);¶select * from t order by |
+create table t (a int, b int);¶select a as q from t order by |
+create table t (a int, b int);¶select a as q from t group by |
+create table t (a int, b int);¶select a as q from t where |
+create table t (a int, b int);¶select a as q from t having |

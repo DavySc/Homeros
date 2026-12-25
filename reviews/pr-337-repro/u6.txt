@@ -1,0 +1,4 @@
+select * from rv.t1 a join rv."Mixed T" b using (|) join rv.zlast c on true
+select * from rv.zlast c join rv.t1 a using (|
+select 1::|
+select * from |

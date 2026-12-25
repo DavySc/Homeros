@@ -1,0 +1,28 @@
+27 plants
+NOT CAUGHT | rv1 a CTE seen past its statement | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv2 an ON sees another comma item's tables | FAIL test_snip_scope
+NOT CAUGHT | rv3 schema.table found through its alias | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv4 a bare name's home schema not first | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv5 a synonym of a synonym not followed | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv6 scope_quote writes past its buffer | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv7 bare writes past its buffer | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv8 TOP n taken for a column | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv9 Oracle's blank fields kept | FAIL test_sql_names
+caught | rv10 an object's type from any first part | FAIL test_sql_names
+caught | rv11 a reread fills the names being served | FAIL test_sql_editor
+caught | rv13 no wait while the first read is out | FAIL test_sql_names
+caught | rv14 an INSERT's values see its table | FAIL test_snip_scope
+caught | rv15 ORDER BY after a UNION sees the tables | FAIL test_snip_scope
+NOT CAUGHT | rv16 GROUP BY takes the list's names on every server | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv17 the waiting list opens again anywhere | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv19 a star of stars reads without end | FAIL test_snip
+caught | rv20 a package's routines bare | FAIL test_sql_names
+NOT CAUGHT | rv21 a later query's failure fails the read |  the names come when the file shows, one login each test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv25 no types after :: | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv26 the popup at a comment's start | FAIL test_snip
+caught | rv27 Ctrl-Space opens nothing in SQL | FAIL test_snip
+NOT CAUGHT | rv28 a table after USING's parenthesis not the join's | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv29 inserted and deleted outside a trigger's table | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+NOT CAUGHT | rv30 another database's names from the buffer's own | es: each kind of name with its parts, three servers test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv31 a column two tables have offered bare | FAIL test_snip
+caught | rv32 the first read's names wait for the last query | FAIL test_sql_editor
