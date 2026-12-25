@@ -64,7 +64,6 @@ src/core/move.c win_update
 src/debug/engine/engine.c engine_entry
 src/fold/fold.c fold_level
 src/font/font.c font_stats
-src/font/font.c font_style
 src/git/keys.c git_prompt
 src/git/sec.c build_untracked
 src/keys/edit.c edit_reset
