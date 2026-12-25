@@ -9,10 +9,11 @@
 #include <stdint.h>
 
 typedef struct { const uint8_t *p; uint64_t n; } DwSpan;
-enum { DW_INFO, DW_ABBREV, DW_LINE, DW_LINE_STR, DW_STR, DW_STR_OFFSETS, DW_ADDR, DW_RNGLISTS, DW_RANGES, DW_SECTIONS };
+enum { DW_INFO, DW_ABBREV, DW_LINE, DW_LINE_STR, DW_STR, DW_STR_OFFSETS, DW_ADDR, DW_RNGLISTS, DW_RANGES, DW_EH_FRAME, DW_SECTIONS };
 typedef struct {
 	DwSpan s[DW_SECTIONS];
 	uint64_t base;              /* the lowest address loaded (its first PT_LOAD): addresses less this are image offsets */
+	uint64_t eh_frame;          /* .eh_frame's address (the unwinder reads it from the target) */
 	uint16_t machine;           /* e_machine: 62 x86-64 */
 } Dwarf;
 

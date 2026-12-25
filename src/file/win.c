@@ -76,27 +76,16 @@ int file_id(const char *path, FileId *id)
 	return wide(path, w) ? -1 : stat_id(w, id);
 }
 
-int file_load(const char *path, char **data, size_t *n, FileId *id)
+int file_open(const char *path, FileId *id)
 {
 	wchar_t w[PATH_MAX];
-	*data = NULL; *n = 0;
 	memset(id, 0, sizeof *id);
 	if (wide(path, w)) return -1;
 	HANDLE h = CreateFileW(w, GENERIC_READ, SHARE_ALL, NULL, OPEN_EXISTING, 0, NULL);
-	if (h == INVALID_HANDLE_VALUE) return fail() && errno == ENOENT ? 0 : -1;
-	/* the identity before the first read, as file.c */
-	if (ident(h, id)) { CloseHandle(h); return -1; }
-	size_t cap = (size_t)id->size + 1, len = 0;
-	char *b = malloc(cap);
-	for (DWORD r = 1; b && r > 0;) {   /* to EOF: the size may have changed */
-		if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
-		if (!ReadFile(h, b + len, cap - len > 1u << 30 ? 1u << 30 : (DWORD)(cap - len), &r, NULL)) { fail(); free(b); b = NULL; }
-		else len += r;
-	}
-	CloseHandle(h);
-	if (!b) { memset(id, 0, sizeof *id); return -1; }
-	*data = b; *n = len;
-	return 0;
+	if (h == INVALID_HANDLE_VALUE) return fail();
+	int fd = ident(h, id) ? -1 : _open_osfhandle((intptr_t)h, _O_RDONLY);
+	if (fd < 0) CloseHandle(h), memset(id, 0, sizeof *id);
+	return fd;
 }
 
 static int write_text(HANDLE h, const Text *t, size_t n, int dos)

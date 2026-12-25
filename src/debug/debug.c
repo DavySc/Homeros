@@ -538,12 +538,15 @@ static int find(const Editor *e)
 	return i;
 }
 
+/* bp[i] gone with its strings, the last in its place */
+static void drop(int i) { free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp]; }
+
 static void toggle(Editor *e)
 {
 	const char *path = e->buf->path;
 	int i = find(e);
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
-	if (i < nbp) free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp];
+	if (i < nbp) drop(i);
 	else if (nbp == BREAKPOINTS) core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS);
 	else bp[nbp].path = strdup(path), bp[nbp].line = e->win->line, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1;
 	core_changed = 1;
@@ -553,6 +556,11 @@ int debug_key(Editor *e, int key)
 {
 	static const struct { int key; uint32_t how; } runs[] = {{KEY_F5, ENGINE_RUN}, {KEY_F10, ENGINE_STEP_OVER_LINE}, {KEY_F11, ENGINE_STEP_INTO_LINE}, {KEY_S_F11, ENGINE_STEP_OUT}};
 	if (key == KEY_F9) return toggle(e), 1;
+	if (key == KEY_CS_F9) {   /* all of them (Visual Studio's Delete All Breakpoints, without its question) */
+		core_msg(e, nbp ? "debug: all breakpoints deleted" : "debug: no breakpoints");
+		while (nbp) drop(0);
+		return core_changed = 1, 1;
+	}
 	/* K at a stop, in a file: the value of what is under the cursor, in a float there (Visual Studio's DataTip), at the frame
 	   looked at; one ask out (a K meanwhile does nothing).  Elsewhere K is the language server's (hover) */
 	static char x[sizeof(View) + VIEW_TEXT];

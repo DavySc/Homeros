@@ -93,12 +93,12 @@ static const char SV[] = "module m;\n  wire a;\n  wire b;\nendmodule\n";
 static char fake[200], args[200];
 
 /* MODE ok: indents the wires in lines a-b (all without --lines) by 4 and
-   writes to stderr, as Verible does with exit 0; fail: exits 1; hang:
-   sleeps */
+   writes to stderr, as Verible does with exit 0; fail and hang: the text
+   as it is, then exit 1, or sleep */
 static void fake_as(const char *mode)
 {
 	FILE *f = fopen(fake, "w");
-	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ncase %s in fail) exit 1;; hang) exec sleep 10;; esac\n"
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ncase %s in fail) cat; exit 1;; hang) cat; exec sleep 10;; esac\n"
 	                     "echo \"verible's notes\" >&2\nr=${2#--lines=}; [ \"$r\" = - ] && r=1-999999\n"
 	                     "awk -v a=${r%%-*} -v b=${r#*-} 'NR>=a&&NR<=b{sub(/^  wire/,\"    wire\")}1'\n", args, mode) > 0 && !fclose(f));
 	CHECK(!chmod(fake, 0700));
@@ -231,6 +231,24 @@ static void clang(void)
 		core_free(&e);
 		unlink(name);
 	}
+	/* one that prints nothing, only a line end, or stops in a line, and says all went well:
+	   :w keeps the text, and the message names it */
+	const char *broken[] = { "cat >/dev/null", "cat >/dev/null; echo", "head -c 12" };
+	for (int i = 0; i < 3; i++) {
+		CHECK((f = fopen(fake, "w")) && fprintf(f, "#!/bin/sh\n%s\n", broken[i]) > 0 && !fclose(f));
+		CHECK((f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
+		keys(&e, ":Format\n");
+		CHECK(strstr(e.msg, "clang-format failed"));
+		keys(&e, "ix\033x:w\n");
+		CHECK(!strcmp(disk(cf), C));
+		core_free(&e);
+	}
+	/* a file of blanks may come out empty */
+	CHECK((f = fopen(fake, "w")) && fputs("#!/bin/sh\ncat >/dev/null\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen(cf, "w")) && fputs(" \n\n", f) >= 0 && !fclose(f) && !core_open(&e, cf));
+	keys(&e, ":Format\n");
+	CHECK(!strstr(e.msg, "failed") && !*text(&e));
+	core_free(&e);
 	/* none on PATH: nothing changes, and the message names it */
 	unlink(fake);
 	CHECK(!setenv("PATH", bin, 1) && (f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));

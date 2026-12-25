@@ -1086,6 +1086,13 @@ int main(void)
 	CHECK(nbp == BREAKPOINTS);
 	core_goto(&e, 0, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && strstr(e.msg, "64 breakpoints") && nbp == BREAKPOINTS && !t_debug_sign(e.buf, 0));
+	/* Ctrl+Shift+F9: none left, a condition's and a message's strings with them; again: there are none */
+	core_goto(&e, 10, 0);
+	CHECK(!t_debug_break(&e, "if x") && !t_debug_break(&e, "log y") && t_debug_sign(e.buf, 10) == 4);
+	redrawn();
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && strstr(e.msg, "all breakpoints deleted") && redrawn() && !t_debug_sign(e.buf, 10) && !t_debug_sign(e.buf, 69));
+	CHECK(t_debug_key(&e, KEY_CS_F9) && strstr(e.msg, "no breakpoints"));
+	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_sign(e.buf, 10) == 1);   /* over the first place: what was left there would leak */
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
 	CHECK(!system(cmd));
 

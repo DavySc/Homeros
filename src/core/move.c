@@ -126,8 +126,9 @@ static int plines_col(Editor *e, Win *w, lnr l, size_t col)
 	if (!w->wrap || w->w == 0) return 1;
 	LineIt it;
 	const unsigned char *s = NULL;
-	size_t v = 0, i = 0, k;
+	size_t v, i, k;
 	lit_init(&it, w->buf, (size_t)l);
+	i = v = lit_plain(&it, col);
 	while ((k = lit_next(&it, &s))) {
 		if (i >= col) break;
 		v += (size_t)core_cellw(w, s, k, 0, v);
@@ -211,8 +212,9 @@ void win_check_cursor(Win *w)
 	   the last; a reload or an undo can leave the column anywhere */
 	LineIt it;
 	const unsigned char *c;
-	size_t p = 0, last = 0, k;
+	size_t p, last = 0, k;
 	lit_init(&it, w->buf, w->line);
+	p = lit_plain(&it, w->col);
 	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p; p += k; }
 	w->col = k ? p : last;
 }

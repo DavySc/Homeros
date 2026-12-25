@@ -1,0 +1,9 @@
+caught  flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs) :: tests/flow_cs.txt:15: FAIL see Compilation exited abnormally with code 1
+BROKEN  flows: C#'s SPC m r does not run the program
+caught  keys: :CMake not a command :: tests/test_tools_cmake.c:178: CHECK(logged(got, 24) > j) failed
+caught  keys: SPC m's keys all build :: tests/test_tools_cmake.c:146: CHECK(!remove("a/ran1")) failed
+caught  keys: F5 in a C or C++ file with no session does nothing :: tests/test_tools_cmake.c:373: CHECK(0) failed
+caught  keys: F5 builds and debugs in any file :: tests/test_tools_cmake.c:366: CHECK(0) failed
+caught  keys: SPC m not mapped in a C# file :: tests/test_tools_cmake.c:154: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  make: a .NET stack frame's path:line n is no error :: tests/test_tools_make.c:198: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)")) failed
+DONE

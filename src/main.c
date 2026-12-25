@@ -30,7 +30,7 @@ static const Backend *b = &backend_tty;
 static Editor e;
 static int q[QMAX], qw[QMAX], qh, qn;   /* keys read but not yet run, and their windows */
 static int running;            /* inside a command */
-static int lost;               /* the backend's input is gone for good */
+static int lost;               /* the editor cannot go on (its input gone for good, poll or memory failed): it exits with the journals kept */
 /* an OS window per tab page (the terminal: one, id 0, showing the current) */
 static struct { int id, dirty, resized; char key; Grid g, shown; } fr[FMAX];
 static int nfr;
@@ -57,14 +57,28 @@ static Tab *tab_of(int id)
 	return NULL;
 }
 
-/* fr[i] takes its window's size; 0 ok, -1 out of memory */
+/* Every buffer's journal due is made durable, all pending ones if now; the
+   ms until the next is due, -1 if nothing is pending. */
+static int journals(int now)
+{
+	int r = -1;
+	for (Buf *f = e.bufs; f; f = f->next) {
+		int d = f->journal ? journal_due(f->journal) : -1;
+		if (!d || (now && d > 0)) journal_sync(f->journal);
+		else if (d > 0 && (r < 0 || d < r)) r = d;
+	}
+	return r;
+}
+
+/* fr[i] takes its window's size; 0 ok, else out of memory,
+   now or before (lost) */
 static int size(int i)
 {
 	int rows, cols;
 	b->size(fr[i].id, &rows, &cols);
 	fr[i].resized = 0;
 	fr[i].dirty = 1;
-	return grid_resize(&fr[i].g, rows, cols);
+	return lost |= grid_resize(&fr[i].g, rows, cols) != 0;
 }
 
 /* Opens a window for each new tab page and closes the window of each gone
@@ -189,7 +203,7 @@ int main(int argc, char **argv)
 #endif
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
-	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); core_free(&e); return 1; }
+	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* no core_free: it removes the journal core_open recovered */
 	e.clip_set = b->clip_set;
 	e.clip_get = b->clip_get;
 	e.tabline = b == &backend_tty;
@@ -263,9 +277,8 @@ int main(int argc, char **argv)
 		for (int i = 0; i < nfr; i++) draw |= (fr[i].dirty || dirty) && b->ready(fr[i].id);
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
-		int due = e.buf->journal ? journal_due(e.buf->journal) : -1;
-		if (loop_once(qn || syn || draw ? 0 : due)) break;
-		if (e.buf->journal && journal_due(e.buf->journal) == 0) journal_sync(e.buf->journal);
+		int due = journals(0);
+		if (loop_once(qn || syn || draw ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:
@@ -275,7 +288,7 @@ out:
 	b->close();
 	for (int i = 0; i < nfr; i++) grid_free(&fr[i].g), grid_free(&fr[i].shown);
 	/* core_free would remove the journals as after a clean exit */
-	if (lost) { if (e.buf->journal) journal_sync(e.buf->journal); return 1; }
+	if (lost) { journals(1); return 1; }
 	shada_write(&e);   /* Neovim writes its ShaDa file at exit (getout()) */
 	core_free(&e);
 	return 0;

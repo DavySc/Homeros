@@ -598,6 +598,45 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(strstr(until("Completion time"), "Unclosed quotation mark after the character string 'caf\xc3\xa9'"));
+	/* only what the buffer shows is sent: not a Ctrl-V block's whole lines,
+	   not a batch cut at a NUL or with a byte that is not UTF-8 (U+FFFD is) */
+	put("ms/kb.sql", "select 1 as a\n -- \xef\xbf\xbd\n, 2 as b\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/kb.sql", 0));
+	keys_visual(&e, 22, 0);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "not a Ctrl-V block"));
+	keys_feed(&e, KEY_ESC, 0);
+	static const struct { size_t n; const char *s, *line; } bad[] = {   /* and what Neovim's UTF-8 takes: overlong, a surrogate, past U+10FFFF */
+		{ 1, "\0", "byte 00" }, { 1, "\xe9", "byte E9" }, { 2, "\xc0\xa7", "byte C0" }, { 2, "\xc0\x80", "byte C0" }, { 3, "\xe0\x80\xaf", "byte E0" },
+		{ 3, "\xed\xa0\x80", "byte ED" }, { 3, "\xed\xbf\xbf", "byte ED" }, { 4, "\xf0\x8f\xbf\xbf", "byte F0" }, { 4, "\xf4\x90\x80\x80", "byte F4" },
+	};
+	for (size_t i = 0; i < 2 * sizeof bad / sizeof *bad; i++) {   /* the whole buffer, then line 2 selected */
+		size_t k = i / 2;
+		CHECK(!text_insert(e.buf->text, 14, bad[k].s, bad[k].n));
+		core_goto(&e, 1, 0);
+		if (i % 2) keys_visual(&e, 'V', 1);
+		CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "line 2 has the ") && strstr(e.msg, bad[k].line));
+		keys_feed(&e, KEY_ESC, 0);
+		CHECK(!text_delete(e.buf->text, 14, bad[k].n));
+	}
+	CHECK(!text_insert(e.buf->text, 14, "\xe9", 1) && !sql_connect(&e, "pg") && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "byte E9"));
+	CHECK(!text_delete(e.buf->text, 14, 1) && !sql_connect(&e, "ms"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\xe2\x94\x82 a \xe2\x94\x82 b\n"));
+	/* from the results, whatever is selected there, the whole query again */
+	CHECK(!core_win_goto(&e, 'j', 1) && e.buf->nonumber);
+	keys_visual(&e, 22, 0);
+	CHECK(sql_key(&e, KEY_F5) == 1 && !strstr(e.msg, "Ctrl-V") && strstr(until("Completion time"), "\xe2\x94\x82 a \xe2\x94\x82 b\n"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!core_win_goto(&e, 'k', 1) && !sql_disconnect(&e));
+	/* the server's own copy of the batch is the buffer, byte for byte */
+	static const char *const sent[][2] = {
+		{ "ms/sent.sql", "select text from sys.dm_exec_requests cross apply sys.dm_exec_sql_text(sql_handle) where session_id = @@spid\n/*\t\\t \xc3\xa9 e\xcc\x81 \xf0\x9f\x90\xb8 \xef\xbf\xbd \xed\x9f\xbf \xee\x80\x80 \xf4\x8f\xbf\xbf \xe0\xa0\x80 \x7f\x01 */  \n" },
+		{ "pg/sent.sql", "select current_query()\n/*\t\\t \xc3\xa9 e\xcc\x81 \xf0\x9f\x90\xb8 \xef\xbf\xbd \xed\x9f\xbf \xee\x80\x80 \xf4\x8f\xbf\xbf \xe0\xa0\x80 \x7f\x01 */  \n" },
+	};
+	for (int i = 0; i < 2; i++) {
+		CHECK(strstr(f5(sent[i][0], sent[i][1]), "Completion") && enter_at("\n1 \xe2\x94\x82 select", 1) == 0);
+		core_goto(&e, e.win->line, 5);
+		CHECK(sql_key(&e, KEY_ENTER) == 1 && !strncmp(text_of(e.buf), sent[i][1], strlen(sent[i][1])) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1) && !sql_disconnect(&e));
+	}
 	/* the folders: the longest dir line, ~, a folder with spaces, /ms not holding /msx */
 	put("ms/deep/l.sql", "select version() v\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/deep/l.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "PostgreSQL"));
@@ -992,11 +1031,35 @@ int main(void)
 	typed("\x1b:Declare @a int = 9\r");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @a int = 9;"));
+	/* the file reloaded while F5 asks: never what now stands at its place */
+	CHECK(!sql_declare(&e, "@a"));
+	core_goto(&e, 1, 0);
+	keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE);
+	put("ms/pa.sql", "declare @a int = 3\nselect @a * 4 as d, '@b' as [@c] -- @e\nselect 1/0\ngo\nselect 7 + @a as h\n", 0600);
+	for (int i = 0; i < 300 && !text_has(e.buf->text, 31, "4", 1); i++) loop_once(10);
+	CHECK(text_has(e.buf->text, 31, "4", 1));
+	typed("\x15" "Declare @a int = 9\r");
+	CHECK(e.mode == MODE_NORMAL && strstr(e.msg, "the file changed while F5 asked"));
 	CHECK(sql_declare(&e, "a int") && strstr(e.msg, ":Declare @name"));
 	char longname[160] = "@";
 	memset(longname + 1, 'x', 129);
 	CHECK(sql_declare(&e, longname) && strstr(e.msg, ":Declare @name"));   /* 128 bytes at most, as the server's names */
 	CHECK(!sql_disconnect(&e));   /* the loop's watches are few: each test's session ends */
+	/* F5 on a new line in Insert: the prompt's Esc takes its indent away */
+	put("ms/pi.sql", "\tselect @a as a\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pi.sql", 0) && !sql_connect(&e, "ms"));
+	typed("o");
+	CHECK(text_len(e.buf->text) == 25 && sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && text_len(e.buf->text) == 17 && !strstr(e.msg, "memory"));
+	typed("int = 8\r");
+	CHECK(strstr(until("Completion time"), one("a", "8")) && !sql_disconnect(&e));
+	/* or types a count's text again: all of it is sent */
+	put("ms/pj.sql", "select @a as a\nselect 105 as b\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pj.sql", 0) && !sql_connect(&e, "ms"));
+	typed("3I ");
+	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && text_len(e.buf->text) == 34);
+	typed("int = 8\r");
+	CHECK(strstr(until("Completion time"), one("b", "105")) && !sql_disconnect(&e));
 	/* a DECLARE across lines, with a comment and a ;: typed as one line;
 	   a non-ASCII default as its characters; none when the command line
 	   cannot hold it or it holds a line break */
@@ -1092,20 +1155,24 @@ int main(void)
 	size_t cx = (size_t)(strstr(g, "xxx") - strstr(g, "\n1 ")) - 1;
 	CHECK(!core_win_goto(&e, 'j', 1) && e.buf == rb);
 	core_goto(&e, 2, cx);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 51 && strstr(screen(), "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"));   /* all 50 drawn */
 	int cv = e.buf->nr, nw = nwins();   /* one Cell value buffer and window */
 	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, rb->nr)) && e.buf == rb);
 	core_goto(&e, 2, 12);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len(e.buf->text) == 4 && !core_close(&e, 1) && e.buf == rb);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len(e.buf->text) == 5 && !core_close(&e, 1) && e.buf == rb);
 	core_goto(&e, 2, 0);
 	CHECK(sql_key(&e, KEY_ENTER) == 0);
 	core_goto(&e, 0, 5);
 	CHECK(sql_key(&e, KEY_ENTER) == 0 && !core_win_goto(&e, 'k', 1));
+	g = f5("ms/z.sql", "select '' as v, 1 as w\n");   /* an empty value: one empty line */
+	CHECK(strstr(g, "\n1 \xe2\x94\x82") && !core_win_goto(&e, 'j', 1));
+	core_goto(&e, 2, 6);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 1 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	/* the same session's next run: no cut value of the last run */
 	g = f5("ms/z.sql", "select N'NULL' s, null n, replicate(N'x', 40) l, N'\xe6\x97\xa5\xe6\x9c\xac' w, N'\xc3\xa9' e\n");
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 2, cx);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 40 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 41 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	CHECK(!sql_disconnect(&e));
 	/* two sets in one reply after a message: the second's names in their
 	   face (the lines before the first counted once) */
@@ -1121,7 +1188,7 @@ int main(void)
 	CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n"));
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 2, 24);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 3 && !memcmp(cat, "a\tb", 3) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 4 && !memcmp(cat, "a\tb\n", 4) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	core_goto(&e, 2, 24);
 	CHECK(sql_key(&e, KEY_ENTER) == 0);   /* the query's own, on a line that is a row's in the results */
 	CHECK(!sql_disconnect(&e));
@@ -1169,7 +1236,7 @@ int main(void)
 	CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 longer \xe2\x94\x82 7\n") && strstr(g, "\n    600 \xe2\x94\x82 longer \xe2\x94\x82 7\n(600 rows)\n"));
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 502, 22);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 1 && *cat == '7' && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 2 && *cat == '7' && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	/* a name no line has: a SQL Server host on the Windows login (off
 	   Windows its error; under Wine SSPI's), alone or with a database;
 	   SSMS's host,port; "trust" after it as a line's; the picker lists

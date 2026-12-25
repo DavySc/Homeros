@@ -65,6 +65,10 @@ void lit_init(LineIt *it, const Buf *b, size_t l);
 /* The next grapheme cluster, the unit Neovim 0.12 draws and moves by: its bytes in *s (valid until the next call), their
    count returned; 0 at the end of the line. */
 size_t lit_next(LineIt *it, const unsigned char **s);
+/* Passes the printable ASCII ahead, at most max bytes, each a cluster of one
+   cell: how many.  0 near the line's end, where lit_next does as well: a
+   line of megabytes is measured in blocks, not by the character. */
+size_t lit_plain(LineIt *it, size_t max);
 
 /* core_cellw() of the cluster s[0, k) at screen column v of the line it
    reads (just past s), with w->lbr's 'linebreak' and 'breakindent'
