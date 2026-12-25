@@ -1,0 +1,456 @@
+[
+ {
+  "orig": {
+   "text": "    , : caseé:\n  l: (\n: l:\nfunc f() {\n\tf( // //x { //x { })\n  a\tb default: \t é(\n",
+   "keys": [
+    "q",
+    "w",
+    "1",
+    "$",
+    "gk",
+    "q",
+    "F",
+    "'",
+    "g~",
+    "f",
+    "]",
+    "q",
+    "W",
+    "k",
+    "q",
+    "\"",
+    "A",
+    "J",
+    "C",
+    "ა",
+    "0",
+    "type T",
+    "x",
+    "<Esc>",
+    "+",
+    "3",
+    "A",
+    "<Esc>",
+    "y",
+    "3",
+    "as",
+    "\"",
+    "-",
+    "J",
+    "i",
+    ":",
+    "0",
+    "<CR>",
+    "<Tab>",
+    "<Esc>",
+    "V",
+    "1",
+    "8",
+    "l",
+    "\"",
+    "2",
+    "o",
+    "<Esc>",
+    "<C-v>",
+    "gE",
+    "h",
+    "1",
+    "<CR>",
+    "I",
+    " ",
+    "<Down>",
+    "<Esc>"
+   ],
+   "ext": ".go"
+  },
+  "small": {
+   "text": "    , : caseé:\n  l: (\n: l:\nfunc f() {\n\tf( // //x { //x { })\n  a\tb default: \t é(\n",
+   "keys": [
+    "i",
+    "<Tab>",
+    "<Esc>",
+    "V",
+    "l",
+    "o",
+    "<Esc>",
+    "<C-v>",
+    "I"
+   ],
+   "ext": ".go"
+  },
+  ".go": [
+   true,
+   {
+    "lines": [
+     "\t    , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     0
+    ]
+   },
+   {
+    "lines": [
+     "            , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     6
+    ],
+    "mode": 0
+   }
+  ],
+  ".txt": [
+   false,
+   {
+    "lines": [
+     "        , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     2
+    ]
+   },
+   {
+    "lines": [
+     "        , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     2
+    ],
+    "mode": 0
+   }
+  ],
+  ".rkt": [
+   false,
+   {
+    "lines": [
+     "      , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     0
+    ]
+   },
+   {
+    "lines": [
+     "      , : caseé:",
+     "  l: (",
+     ": l:",
+     "func f() {",
+     "\tf( // //x { //x { })",
+     "  a\tb default: \t é("
+    ],
+    "cursor": [
+     1,
+     0
+    ],
+    "mode": 0
+   }
+  ],
+  "rule": ""
+ },
+ {
+  "orig": {
+   "text": "else\n    type T\n\t\n",
+   "keys": [
+    "3",
+    "a",
+    "typed",
+    "<CR>",
+    "case",
+    "<Esc>",
+    "<Del>",
+    "<",
+    "V",
+    "B",
+    "\"",
+    "b",
+    "3",
+    "y$",
+    "2",
+    "i",
+    ")",
+    "<Tab>",
+    "a\tb",
+    "funcs",
+    "<Esc>",
+    "q",
+    "q",
+    "\"",
+    "1",
+    "gU",
+    " ",
+    "[]",
+    "q",
+    "p",
+    "y",
+    "3",
+    "gk",
+    "v",
+    "$",
+    "1",
+    "8",
+    "s",
+    "é",
+    "<Esc>",
+    ".",
+    "3",
+    "][",
+    "h"
+   ],
+   "ext": ".go"
+  },
+  "small": {
+   "text": "else\n    type T\n\t\n",
+   "keys": [
+    "<",
+    "<Tab>",
+    "a\tb",
+    "<Esc>",
+    "v",
+    "$",
+    "s",
+    "<Esc>",
+    "."
+   ],
+   "ext": ".go"
+  },
+  ".go": [
+   true,
+   {
+    "lines": [
+     "    type T",
+     "\t"
+    ],
+    "cursor": [
+     1,
+     0
+    ]
+   },
+   {
+    "lines": [
+     "e\t"
+    ],
+    "cursor": [
+     1,
+     0
+    ],
+    "mode": 0
+   }
+  ],
+  ".txt": [
+   true,
+   {
+    "cursor": [
+     1,
+     0
+    ],
+    "lines": [
+     "    type T",
+     "\t"
+    ]
+   },
+   {
+    "lines": [
+     "e  \t"
+    ],
+    "cursor": [
+     1,
+     2
+    ],
+    "mode": 0
+   }
+  ],
+  ".rkt": [
+   false,
+   {
+    "cursor": [
+     1,
+     0
+    ],
+    "lines": [
+     "e\t"
+    ]
+   },
+   {
+    "lines": [
+     "e\t"
+    ],
+    "cursor": [
+     1,
+     0
+    ],
+    "mode": 0
+   }
+  ],
+  "rule": ""
+ },
+ {
+  "orig": {
+   "text": "\n} else { \"a//b\" ( func f() {\n",
+   "keys": [
+    "r",
+    "]",
+    "v",
+    "2",
+    "}",
+    "I",
+    "<Esc>",
+    ";",
+    "gu",
+    "4",
+    "ge",
+    ">",
+    "[[",
+    "3",
+    "s",
+    "42",
+    "(",
+    "∀",
+    "<C-r>",
+    "0",
+    "<Esc>",
+    "$",
+    "V",
+    "2",
+    "t",
+    "\"",
+    "R",
+    "<C-w>",
+    "case 1:",
+    "𐐀",
+    "\t",
+    "<Esc>",
+    "<C-v>",
+    "a\"",
+    "|",
+    "}",
+    ">",
+    "a",
+    "42",
+    "f(",
+    "<C-w>",
+    "`",
+    "<C-o>",
+    "$",
+    "<Esc>",
+    "=",
+    "gj"
+   ],
+   "ext": ".go"
+  },
+  "small": {
+   "text": "\n} else { \"a//b\" ( func f() {\n",
+   "keys": [
+    "case 1:",
+    "\t",
+    "<Esc>",
+    "<C-v>",
+    ">",
+    "a",
+    "<C-w>"
+   ],
+   "ext": ".go"
+  },
+  ".go": [
+   true,
+   {
+    "lines": [
+     "e 1\t",
+     "} else { \"a//b\" ( func f() {"
+    ],
+    "cursor": [
+     1,
+     2
+    ]
+   },
+   {
+    "lines": [
+     "e 1:\t\t",
+     "} else { \"a//b\" ( func f() {"
+    ],
+    "cursor": [
+     1,
+     4
+    ],
+    "mode": 0
+   }
+  ],
+  ".txt": [
+   false,
+   {
+    "cursor": [
+     1,
+     2
+    ],
+    "lines": [
+     "e 1    ",
+     "} else { \"a//b\" ( func f() {"
+    ]
+   },
+   {
+    "lines": [
+     "e 1    ",
+     "} else { \"a//b\" ( func f() {"
+    ],
+    "cursor": [
+     1,
+     2
+    ],
+    "mode": 0
+   }
+  ],
+  ".rkt": [
+   false,
+   {
+    "lines": [
+     "e   ",
+     "} else { \"a//b\" ( func f() {"
+    ],
+    "cursor": [
+     1,
+     1
+    ]
+   },
+   {
+    "lines": [
+     "e   ",
+     "} else { \"a//b\" ( func f() {"
+    ],
+    "cursor": [
+     1,
+     1
+    ],
+    "mode": 0
+   }
+  ],
+  "rule": ""
+ }
+]

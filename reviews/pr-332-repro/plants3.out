@@ -1,0 +1,17 @@
+caught        flows: SPC m n in a table runs every row   (16 s): tests/flow_go.txt:52: FAIL not three_is_seven
+caught        keys: ]] in Go stops at a line that starts with funcs or typed (recorded traces)   (24 s): 2592 sequences: 1 differ from Neovim
+caught        keys: a ] typed first in a Go line does not indent it (recorded traces)   (25 s): 2592 sequences: 1 differ from Neovim
+caught        syntax: the Go test of a buffer in another language   (8 s): tests/test_syntax.c:876: CHECK(syntax_go_test(s, t, 10, re, sizeof re) && syntax_go_test(NULL, t, 5, re, sizeof re)) failed
+caught        go: a Run of one argument, as a server's, taken for a subtest   (43 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a row whose name is its second field runs by the first   (34 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a subtest whose name is computed is not run whole   (33 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a name's parentheses are a regular expression's   (28 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a string of any list above a t.Run is run as a subtest   (38 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a subtest in an untied row's function is run without the row   (41 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a row's name is taken from a loop over another list   (41 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: SPC m n reads the tree from before the last edit   (31 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    mine3: the Go test asked of a tree not yet parsed   (make test TESTS=syntax passed)
+caught        mine3: a pattern as long as the buffer is cut   (7 s): tests/test_syntax.c:870: CHECK(syntax_go_test(s, t, at, re, 13) && syntax_go_test(s, t, 0, re, sizeof re) && syntax_go_test(s, t, sizeof src - 5, re, sizeof re)
+NOT CAUGHT    mine3: SPC m n takes the line's start for the cursor   (make test TESTS=tools_cmake passed)
+caught        mine3: a benchmark runs as a test   (46 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+plants done

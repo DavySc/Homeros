@@ -1,0 +1,16 @@
+flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/syntax/go.c~		if (row) name = go_row(s, up, from);~		if (row > 1) name = go_row(s, up, from);
+keys: ]] in Go stops at a line that starts with funcs or typed (recorded traces)~test TESTS=~~src/keys/normal.c~ || cls_of((unsigned char)s[4]) == 2 : *s~ : *s
+keys: a ] typed first in a Go line does not indent it (recorded traces)~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)
+syntax: the Go test of a buffer in another language~test TESTS=syntax~~src/syntax/syntax.c~ || strcmp(langs[s->root->lang].name, "go")~
+go: a Run of one argument, as a server's, taken for a subtest~test TESTS=tools_cmake~~src/syntax/go.c~&& !ts_node_is_null(go_nth(a, 1))) return~) return
+go: a row whose name is its second field runs by the first~test TESTS=tools_cmake~~src/syntax/go.c~w++ == found)~w++ == found * 0)
+go: a subtest whose name is computed is not run whole~test TESTS=tools_cmake~~src/syntax/go.c~if (go_level(re, s + ts_node_start_byte(name))) str_free(re);~go_level(re, s + ts_node_start_byte(name));
+go: a name's parentheses are a regular expression's~test TESTS=tools_cmake~~src/syntax/go.c~if (strchr("\\.+*?()|[]{}^$", *s))~if (0)
+go: a string of any list above a t.Run is run as a subtest~test TESTS=tools_cmake~~src/syntax/go.c~	if (ts_node_is_null(loop)) return none;~	if (ts_node_is_null(loop)) return go_nth(el, 0);
+go: a subtest in an untied row's function is run without the row~test TESTS=tools_cmake~~src/syntax/go.c~re->s && !loose ? re->s~re->s ? re->s
+go: a row's name is taken from a loop over another list~test TESTS=tools_cmake~~src/syntax/go.c~go_same(s, go_kid(v, "right"), n)) loop = at;~n.id) loop = at;
+go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
+mine3: the Go test asked of a tree not yet parsed~test TESTS=syntax~~src/syntax/syntax.c~ || !s->root->reg->tree) return -1;~) return -1;
+mine3: a pattern as long as the buffer is cut~test TESTS=syntax~~src/syntax/syntax.c~|| r.n >= cap ? -1 : 0;~|| r.n > cap ? -1 : 0;
+mine3: SPC m n takes the line's start for the cursor~test TESTS=tools_cmake~~src/tools/cmake.c~at + (in > e->win->col ? in : e->win->col), re~at + in, re
+mine3: a benchmark runs as a test~test TESTS=tools_cmake~~src/tools/cmake.c~strncmp(re, "^Benchmark", 10) ? "go test -v -run"~1 ? "go test -v -run"
