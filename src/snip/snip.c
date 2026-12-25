@@ -655,7 +655,7 @@ static void idle(void *ctx)
 	Editor *e = E;
 	(void)ctx;
 	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* not under an open popup */
-	else if (ext(e->buf, ".sql") && !scope_indexed(e->buf)) scope_index(e->buf), W.b = NULL;
+	else if (ext(e->buf, ".sql") && scope_indexed(e->buf) < 2) scope_index(e->buf), W.b = NULL;
 }
 
 static void again(void *ctx);

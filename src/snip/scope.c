@@ -375,10 +375,8 @@ static void use(Q *q, Fr *f, int i)
 		if (TK(q, i)->k == TQ_WORD) tsql_word(NM(q, u.w), strlen(NM(q, u.w)), &id);
 		/* a T-SQL word only where a column goes (after a comma, an operator,
 		   SELECT, WHERE, BY...): not NOLOCK in WITH (NOLOCK), int in
-		   CONVERT(int, NEXT in FETCH NEXT, OFFSET after DESC or MATCHED in
-		   MERGE's WHEN MATCHED */
-		if (id && !is(q, i - 1, ',') && TK(q, i - 1 < 0 ? 0 : i - 1)->k != TQ_OP && p != K_SELECT && p != K_WHERE && p != K_ON && p != K_BY && p != K_SET && p != K_THEN && p != K_ELSE
-		    && (p != K_LOGIC || !strcasecmp(NM(q, TK(q, i - 1)->w), "when"))) return;
+		   CONVERT(int, NEXT in FETCH NEXT, OFFSET after DESC */
+		if (id && !is(q, i - 1, ',') && TK(q, i - 1 < 0 ? 0 : i - 1)->k != TQ_OP && p != K_SELECT && p != K_WHERE && p != K_ON && p != K_BY && p != K_SET && p != K_THEN && p != K_ELSE && p != K_LOGIC) return;
 	}
 	Lvl l = place(q, f, i, 1);
 	u.b = l.b, u.pos = l.pos, u.item = l.item;
@@ -654,7 +652,7 @@ static void index_all(const Buf *b, size_t a, size_t z)
 void scope_index(const Buf *b) { index_all(b, NONE, NONE); }
 
 static int fits(const Buf *b) { return I.b == b && I.nr == b->nr && I.len == text_len(b->text); }
-int scope_indexed(const Buf *b) { return fits(b) && !I.stale; }
+int scope_indexed(const Buf *b) { return fits(b) ? 2 - I.stale : 0; }
 
 int scope_edit(const Buf *b, size_t pos, size_t ndel, size_t nins)
 {

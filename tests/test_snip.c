@@ -404,8 +404,10 @@ static void complete(void)
 	line = core_line(e, e->win->line, &n);
 	CHECK(n == 35 && !memcmp(line, "select * from item where [Qty Left]", 35));
 	feed(e, KEY_ESC), core_free(e);
+	e = at("select * from item where [|]", "q");
+	for (int i = 0; i < e->npum; i++) CHECK(strcmp(e->pum[i].word, "q"));   /* what is typed so far is no name */
+	feed(e, KEY_ESC), core_free(e);
 	e = at("create table item ([Qty Left] int)\nselect * from item where [|]", "q");
-	CHECK(strcmp(e->pum[0].word, "q"));   /* what is typed so far is no name */
 	feed(e, 't');
 	CHECK(!strcmp(e->pum[0].word, "[Qty Left]"));
 	feed(e, 25);
@@ -458,6 +460,7 @@ static void complete(void)
 	typing_pause();   /* the timer armed before the first word */
 	CHECK(!core_edit(e, 0, 27, "", 0));
 	feed(e, 'g'), feed(e, 'g'), feed(e, 'A');
+	loop_once(0);   /* a key that edits nothing does not end the pause */
 	for (const char *k = " join g"; *k; k++) feed(e, *k);
 	CHECK(strstr(shown(e), "gone"));
 	feed(e, KEY_ESC);
@@ -525,6 +528,13 @@ static void complete(void)
 	for (const char *k = " x."; *k; k++) feed(e, *k);
 	offers(e, "id");   /* not z: what CREATE TABLE says goes before what a query uses */
 	feed(e, KEY_ESC), core_free(e);
+	e = at("create table gone (id int)\nwith r as (select 1 one) select * from r where |\n", "z");
+	feed(e, KEY_ESC);
+	CHECK(!core_edit(e, 0, 20, "", 0));
+	feed(e, 'j'), feed(e, 'A');
+	for (const char *k = " r."; *k; k++) feed(e, *k);
+	offers(e, "one");
+	feed(e, KEY_ESC), core_free(e);
 	/* a bare name is a column of its statement's one table (Davy: d. after
 	   join dom d showed nothing); not an alias, a variable, a function, Q
 	   of Q.x, or a name in a statement of two tables */
@@ -571,6 +581,19 @@ static void complete(void)
 	snprintf(big + m, sizeof big - (size_t)m, "1 from some_table t where t|");
 	e = at(big, ".c");
 	CHECK(e->npum == 8000);
+	feed(e, KEY_ESC), core_free(e);
+	/* a word's first key reads its own statement, not the file after it */
+	m = snprintf(big, sizeof big, "create table s (id int)\nselect t| from s t\nselect ");
+	for (int i = 0; i < 8000; i++) m += snprintf(big + m, sizeof big - (size_t)m, "t.column_number_%d, ", i);
+	snprintf(big + m, sizeof big - (size_t)m, "1 from some_table t");
+	e = at(big, ".");
+	long long best = 1000000000;   /* 4 ms, 51 ms with the file after it (ASan); of 5, for a busy machine */
+	for (int i = 0; i < 5; i++) {
+		feed(e, KEY_BS), t0 = loop_now(), feed(e, '.');
+		offers(e, "id");
+		if (loop_now() - t0 < best) best = loop_now() - t0;
+	}
+	CHECK(best < 25000000);
 	feed(e, KEY_ESC), core_free(e);
 	puts("test_snip: the popup offers by the statement: columns, tables, variables, words, snippets");
 }

@@ -21,9 +21,10 @@ enum { SCOPE_NAMES = 1, SCOPE_WORDS = 2, SCOPE_WAIT = 4 };
    dialect's words fit too (given like the names), and SCOPE_WAIT while the
    server's names are on their way. */
 int  scope_names(struct Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx);
-/* The file's index (its statements and the names they give) is that of b's
-   text now; made by scope_index, moved by scope_edit (as snip_edit, before
-   each change; whether it is b's) until it is made again */
+/* The file's index (its statements and the names they give): 2 of
+   b's text now, 1 of its text before some edits, 0 not b's; made by
+   scope_index, moved by scope_edit (as snip_edit, before each change;
+   whether it is b's) until it is made again */
 int  scope_indexed(const struct Buf *b);
 void scope_index(const struct Buf *b);
 int  scope_edit(const struct Buf *b, size_t pos, size_t ndel, size_t nins);

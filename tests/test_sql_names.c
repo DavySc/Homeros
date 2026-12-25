@@ -120,6 +120,7 @@ int main(int argc, char **argv)
 		"create type nm.nmtype as enum ('a'); create sequence nm.nmseq; create materialized view nm.nmview as select 1 as one; create table nm.nmlast (i int);\n", "nmlast");
 	is("nmt", "|T nm.nmt: c z:integer not null c A b:character varying(9)");
 	is("nmval", "|S nm.nmval:numeric p x:integer p y:text");
+	CHECK(offers("select z + 1 as total from nm.nmt group by ", "total "));   /* Postgres's own */
 	is("nmtab", "|F nm.nmtab: p x:integer c m:integer c n:text");
 	is("nmset", "|F nm.nmset: c z:integer c A b:character varying(9)");
 	is("nmproc", "|P nm.nmproc: p k:integer p r:integer");

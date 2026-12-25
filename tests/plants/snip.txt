@@ -72,12 +72,13 @@ snip: the word typed is a name of the file~test TESTS=snip~~src/snip/scope.c~|| 
 snip: the popup in a comment~test TESTS=snip~~src/snip/scope.c~		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < end) return 0;¶~
 snip: a keyword typed in capitals comes in small letters~test TESTS=snip~~src/snip/snip.c~	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))~	if (0)
 snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (tab) close_pum(e);¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;¶	if (e->pum && e->pum == items && pum_key(e, k)) return 1;~	if (e->pum && e->pum == items && pum_key(e, k)) return 1;¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;
-snip: a statement's aliases leak into the next~test TESTS=snip~~src/snip/scope.c~seg(j, t), a, z)) return 0;~text_len(t), a, z)) return 0;
+snip: a word's first key reads the file to its end~test TESTS=snip~~src/snip/scope.c~seg(j, t), a, z)) return 0;~text_len(t), a, z)) return 0;
 snip: an exact match not first~test TESTS=snip~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (0 && ea != eb) return eb - ea;
 snip: the list kept for an empty word~test TESTS=snip~~src/snip/snip.c~	} else W.b = NULL;~	}
 snip: the file walked at every word start~test TESTS=snip~~src/snip/scope.c~	if (!fits(e->buf) || I.dia != sql_dialect(t)) index_all(~	index_all(
 snip: no popup yet taken for an open one: the timer wakes every second~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);~	if (e->pum == items) loop_timer(idle, NULL, HOLD);
 snip: the index's statements stay where an edit moved the text~test TESTS=snip~~src/snip/scope.c~if (*k > pos + ndel) *k = *k - ndel + nins;~if (*k > pos + ndel) *k = *k - ndel + ndel;
+snip: the file read again at a key that edits nothing~test TESTS=snip~~src/snip/snip.c~&& !scope_indexed(e->buf)) loop_timer~&& scope_indexed(e->buf) < 2) loop_timer
 snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~if (E && ext(b, ".sql")) loop_timer(idle~if (0) loop_timer(idle
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/scope.c~	if (f->st == 1 && is(q, i - 1, '.')) {~	if (0) {
 snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok) return w;~	if (1) return w;
@@ -106,7 +107,6 @@ snip: SELECT y = x: y a bare name~test TESTS=snip~~src/snip/scope.c~		if (f->cla
 snip: SET a = 1, b = 2: b taken for an alias~test TESTS=snip~~src/snip/scope.c~if (f->clause == C_LIST && op(q, i + 1, '=')) return;~if ((f->clause == C_LIST || is(q, i - 1, ',')) && op(q, i + 1, '=')) return;
 snip: a T-SQL word after an operator no column~test TESTS=snip~~src/snip/scope.c~ && TK(q, i - 1 < 0 ? 0 : i - 1)->k != TQ_OP && p != K_SELECT~ && p != K_SELECT
 snip: a T-SQL word after a comma no column~test TESTS=snip~~src/snip/scope.c~		if (id && !is(q, i - 1, ',')~		if (id
-snip: MATCHED after WHEN a column~test TESTS=snip~~src/snip/scope.c~    && (p != K_LOGIC || !strcasecmp(NM(q, TK(q, i - 1)->w), "when"))) return;~    && p != K_LOGIC) return;
 snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip/scope.c~	if (s >= 0) columns(q, s, column, &no, 0);~	if (s >= 0 && 0) columns(q, s, column, &no, 0);
 snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/snip/scope.c~	} else catalog(db, NULL, obj, &x);~	}
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/scope.c~			columns(q, cs, col, NULL, 0);¶~
@@ -188,7 +188,7 @@ scope: a common table expression seen before it is made~test TESTS=snip_scope~~s
 scope: a common table expression's list of columns not read~test TESTS=snip_scope~~src/snip/scope.c~		if (y.cola) listed(~		if (0) listed(
 scope: ORDER BY after a UNION sees the tables~test TESTS=snip_scope~~src/snip/scope.c~blk(q, f->own)->first != f->own) l.b = -1;~blk(q, f->own)->first != f->own && 0) l.b = -1;
 scope: ORDER BY without the list's names~test TESTS=snip_scope~~src/snip/scope.c~	if (clause == C_ORDER && own >= 0) cs = -1, outputs(~	if (0) cs = -1, outputs(
-scope: GROUP BY of Postgres's without the list's names~test TESTS=snip~~src/snip/scope.c~	if (clause == C_GROUP && dia == 'p' && own >= 0)~	if (0)
+scope: GROUP BY of Postgres's without the list's names~test TESTS=sql_names~~src/snip/scope.c~	if (clause == C_GROUP && dia == 'p' && own >= 0)~	if (0)
 scope: a name two tables have offered bare~test TESTS=snip_scope~~src/snip/scope.c~two |= c[j].lv == c[i].lv && c[j].s != c[i].s;~two |= 0;
 scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) == c[i].s)~find(q, from, NULL, NM(q, n0)) >= -1)
 scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
@@ -201,7 +201,7 @@ scope: T-SQL's words in the other dialects~test TESTS=snip_sql~~src/snip/scope.c
 scope: Db2's words in Oracle's files~test TESTS=snip_sql~~src/snip/scope.c~dia == 'o' ? ora_words : db2_words~dia == 'o' && 0 ? ora_words : db2_words
 scope: Oracle's functions no catalog lists not offered~test TESTS=snip_sql~~src/snip/scope.c~	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);~	else if (dia == 'd') list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
 scope: Postgres's common words among the rest~test TESTS=snip_sql~~src/snip/scope.c~list(pg_more, "Keyword", 1);~list(pg_more, "Keyword", -1);
-snip: Ctrl-Space in SQL only where a word is typed~test TESTS=snip~~src/snip/snip.c~	if (a < col || all || (a~	if (a < col || (a
+snip: Ctrl-Space in SQL only where a word is typed~test TESTS=snip~~src/snip/snip.c~	if (a < col || all || (a~	if (a < col || (all && 0) || (a
 scope: ON CONFLICT DO UPDATE taken for a new UPDATE~test TESTS=snip_sql~~src/snip/scope.c~			if (f->clause == C_BACK && dia == 'p') continue;   /* ON CONFLICT DO UPDATE */¶~
 scope: JOIN ... USING ( without the joined table's columns~test TESTS=snip_sql~~src/snip/scope.c~if (f->open > 0 && kw(q, f->open - 1) == K_USING) {~if (0) {
 scope: PL/SQL's procedures offered in a query~test TESTS=sql_names~~src/snip/scope.c~dia == 'o' && f->own < 0 ? "SPQ" :~dia == 'o' ? "SPQ" :
