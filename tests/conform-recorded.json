@@ -154205,5 +154205,35 @@
 "x̀́ x̀́"
 ]
 }
+},
+{
+"text": "[y] 𐐀x ( x𝓝 🇳🇱 é 0x1f é 'c' \"a b\" µ×÷ \"a b\" 7 ∀ ́ ∀ ა x̀́ , 'c' 'c' ). { ( x𝓝 Foo. bar_1 Foo. { é <z> ). -- Foo. x 0x1f Foo. [y] <z> foo 🇳🇱\n'c' é -3 ).\n",
+"keys": [
+"<LeftMouse:1,14>",
+"<LeftRelease:21,15>",
+"d",
+"<ScrollWheelDown:21,0>",
+"<LeftMouse:0,20>",
+"<LeftRelease:21,8>",
+"d"
+],
+"nvim": {
+"cursor": [
+2,
+3
+],
+"view": [
+[
+2,
+0,
+2,
+3
+]
+],
+"lines": [
+"[y] 𐐀x ( x𝓝 🇳🇱 é 0x1f é 'c' \"a b\" µ×÷ \"a b\" 7 ∀ ́ ∀ ა x̀́ , 'c' 'c' ). { ( x𝓝 Foo. bar_1 Foo. { é <z> ). -- Foo. x 0x1f Foo. [y] <z> foo 🇳🇱",
+"'c' "
+]
+}
 }
 ]
