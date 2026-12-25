@@ -85,8 +85,4 @@ src/git/forge.c page_git
 src/git/forge.c page_raw
 src/git/forge.c page_text_ask
 src/git/keys.c page_diff
-src/git/page.c page_again
-src/git/page.c page_draft_done
 src/git/page.c page_redraw
-src/git/page.c page_send
-src/git/page.c page_write
