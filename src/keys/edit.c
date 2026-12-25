@@ -774,6 +774,9 @@ void ins_state(int save)
 #undef X
 }
 
+/* CTRL-R, CTRL-G or CTRL-V waits for the key after it */
+int ins_waiting(void) { return wait_for || lit.on; }
+
 static int literal_key(int nc, int pending)
 {
 	int brk = 0;

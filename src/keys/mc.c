@@ -29,8 +29,10 @@ static unsigned long tick0;  /* b:changedtick then */
    first of the typed keys not run yet; k: the temps past the end of
    B->mclast, where each preview begins (left gravity: an id past
    SIZE_MAX / 2, core_mc_follow()) and ends, then the primary's own text
-   (the last two); tick, at: the text and the cursor before the last key */
-static struct { int on, first, joined, dead; long from; size_t k, at; unsigned long tick; } sp;
+   (the last two); tick, at: the text and the cursor before the last key;
+   ctrl_o: 1 after i_CTRL-O, whose insert may begin another when its
+   command is done; 2 when that insert does not run at the cursors */
+static struct { int on, first, joined, dead, ctrl_o; long from; size_t k, at; unsigned long tick; } sp;
 
 static MCursor *at(void) { return (MCursor *)B->mc.s; }
 long mc_n(void) { return (long)(B->mc.n / sizeof(MCursor)); }
@@ -211,12 +213,23 @@ void mc_typed(int k, int start)
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
-	if (nck == cck) {
-		int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
-		if (!t) return;
-		ck = t, cck = cck * 2 + 16;
+	/* CTRL-A and CTRL-@ as the keys they insert, as the redo buffer holds
+	   them: a replay after the insert's end would take its own text */
+	const int *q = &k;
+	long n = 1, esc = 0;
+	if (E->mode == MODE_INSERT && !ins_waiting() && (k == 1 || k == 0)) {
+		n = last_insert_keys(&q);
+		if (n < 0) n = 0;
+		esc = !k;   /* CTRL-@ ends the insert */
 	}
-	ck[nck++] = k;
+	for (long i = 0; i < n + esc; i++) {
+		if (nck == cck) {
+			int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
+			if (!t) return;
+			ck = t, cck = cck * 2 + 16;
+		}
+		ck[nck++] = i < n ? q[i] : KEY_ESC;
+	}
 }
 
 /* mc_sandbox_enter() and _leave(): what the primary cursor keeps.  Its
@@ -401,6 +414,15 @@ static int nonliteral(int k)
 static void ins_step(void)
 {
 	if (!sp.on) {
+		/* after CTRL-O the insert that resumes runs at the cursors, from
+		   where its commit left them, only if the command edited (the
+		   command itself does not: Neovim's clock edge waits for the
+		   insert) */
+		if (sp.ctrl_o == 1) {
+			sp.ctrl_o = B->tick == tick0 ? 2 : 0;
+			if (sp.ctrl_o) sp.dead = 1;
+			else ck[0] = 'i', nck = 1;
+		}
 		if (sp.dead || B != ob || !mc_n() || mc_ran_reg || vis || !ins_plain()) { sp.dead = 1; return; }
 		sp.on = sp.first = 1, sp.joined = 0, sp.k = 0;
 		/* one undo step over the lines of every cursor (u_save(lo - 1,
@@ -425,6 +447,17 @@ static void ins_step(void)
 		rebase();
 		return;
 	}
+	/* not while CTRL-R, CTRL-G or CTRL-V waits for its next key: the
+	   span would end inside it */
+	if (ins_waiting()) return;
+	/* a click takes the insert where no replay follows it (stop_arrow(),
+	   mc_ins_cascade_restart()): what was typed before it runs at the
+	   cursors, which stay, and the next span starts there */
+	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE) {
+		if (--nck > sp.from) flush(1);
+		rebase();
+		return;
+	}
 	for (long i = sp.from; i < nck; i++)
 		if (nonliteral(ck[i])) { flush(1); rebase(); return; }
 	static Str t;
@@ -432,10 +465,19 @@ static void ins_step(void)
 	preview(t.s, t.n);
 }
 
+/* mc_drop() (a reload, a buffer filled anew) took the temps with the
+   cursors: the session ends (Neovim's previews go with the namespace) */
+static int live(void)
+{
+	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor)) sp.on = 0, sp.k = 0, sp.dead = 1;
+	return sp.on;
+}
+
 /* a BS or an arrow key that did nothing never reached the redo buffer the
    spans come from (ins_bs() and ins_left() beep first) */
 static void ins_cascade(void)
 {
+	live();
 	int c = nck ? ck[nck - 1] : 0;
 	if (sp.on && B->tick == sp.tick && pos_byte(cur()) == sp.at
 	    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;
@@ -449,8 +491,8 @@ static void ins_cascade(void)
    all along) is the command's to cascade whole.  0: that, 1: done */
 static int commit(void)
 {
-	int esc = nck > sp.from && (ck[nck - 1] == KEY_ESC || ck[nck - 1] == KEY_CTRL_C), first = sp.first;
-	sp.on = 0;   /* the commit's replays are not a session's spans */
+	int c = nck > sp.from ? ck[nck - 1] : 0, esc = c == KEY_ESC || c == KEY_CTRL_C || c == 15, first = sp.first;
+	sp.on = 0;   /* the commit's replays are not a session's spans (i_CTRL-O ends one as Esc does) */
 	if (!first && esc) {
 		ck[nck - 1] = KEY_ESC;
 		flush(0);
@@ -475,7 +517,14 @@ void mc_clock_edge(void)
 	   registers: no command here writes one without an edit) */
 	int edit = mc_edit && B == ob && B->tick != tick0;
 	mc_edit = 0;
-	if (sp.on && commit()) return;
+	if (live() && commit() && !restart_edit) return;
+	/* an insert i_CTRL-O ends or resumes never runs whole at the cursors
+	   (atom_ins_end(): busy, an incomplete session) */
+	if (restart_edit) { sp.ctrl_o = 1; return; }
+	if (sp.ctrl_o) {
+		sp.ctrl_o = 0;
+		if (ins) return;
+	}
 	/* an insert that changed nothing: the overlap still follows the
 	   primary, which Esc moved (mc_ins_cascade_end()) */
 	if (!edit && ins && B == ob) sync(pos_byte(cur()));

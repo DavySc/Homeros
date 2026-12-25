@@ -10,6 +10,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "../src/keys/k.h"
 
 static Editor e;
 
@@ -268,6 +269,15 @@ int main(void)
 	feed("/foo/e\r\x0cgg\x0e");
 	CHECK(e.win->line == 1 && e.win->col == 0);
 
+	/* a replay's keys that leave Insert or Visual mode or an operator
+	   open are ended there, as feedkeys(…, "x") ends them, before the
+	   next cursor's replay */
+	fresh("ab");
+	static const int kv[][2] = { { 'i', 'x' }, { 'v', 'l' }, { 'd', '2' } };
+	for (int i = 0; i < 3; i++) {
+		keys_run(kv[i], 2, i == 1);
+		CHECK(e.mode == MODE_NORMAL && !VIsual_active && !normal_pending());
+	}
 	/* a replay that the register's own beep leaves in Insert mode is
 	   ended there, as feedkeys() ends it (measured) */
 	fresh("i\nab\ncd");
@@ -348,6 +358,44 @@ int main(void)
 	fresh("abcd");
 	feed("$Q0i\r");
 	CHECK(is("\nabc\nd\n", 0, 1) && cursor(0) == 5);
+	/* CTRL-O ends the insert at the cursors as Esc does; its command does
+	   not run there, and the insert it returns to does only after a
+	   command that edited (measured, Neovim 0.13) */
+	feed("\x1b");
+	fresh("abc d\nabc d");
+	feed("QjAx\x0f" "dby\x1b");
+	CHECK(is("abc dyx\nabc xy\n", 5, 1) && cursor(0) == 5);
+	fresh("abc d\nabc d");
+	feed("QjIx\x0f" "ly\x0f" "xz\x1b");
+	CHECK(is("zxabc d\nxayzc d\n", 3, 1) && cursor(0) == 0);
+	fresh("ab\nab\nab");
+	feed("QjQjAx\x0fQy\x1b");
+	CHECK(is("abx\nabx\nabxy\n", 3, 3));
+	/* the cursors dropped while the insert runs end it there */
+	fresh("ab\nab");
+	feed("QjAx");
+	core_buf_fill(&e, e.buf, "x\n", 2, 0);
+	feed("y\x1b");
+	CHECK(!e.buf->mc.n && !e.buf->mclast.n && e.mode == MODE_NORMAL);
+	/* CTRL-R and CTRL-G run at the cursors with the key after them */
+	fresh("ab\nab");
+	feed("yiwQjAx\x12" "0y\x1b");
+	CHECK(is("abxaby\nabxaby\n", 5, 1) && cursor(0) == 5);
+	fresh("ab\nab");
+	feed("QjAx\x07uy\x7f\x1b");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	/* CTRL-A inserts at the cursors what it inserted at the primary */
+	fresh("ab\nab");
+	feed("iz\x1bQjAx\x01\x01y\x1b");
+	CHECK(is("zabxy\nabxy\n", 3, 1) && cursor(0) == 4);
+	/* a click: what was typed before it stays at the cursors, and what
+	   follows goes there and at the click (mc_ins_cascade_restart()) */
+	fresh("ab\nab\nab");
+	feed("QjQjAx");
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 0, 4), 0);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
+	feed("y\x1b");
+	CHECK(is("yabxy\nabxy\nabx\n", 0, 2));
 
 	return 0;
 }

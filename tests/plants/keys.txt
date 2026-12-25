@@ -536,7 +536,7 @@ keys: multiple cursors: the column j keeps is the last replay's (test_keys_mc)~t
 keys: multiple cursors: a command that edits another buffer than it began in cascades there (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	int edit = mc_edit && B == ob && B->tick != tick0;~	int edit = mc_edit && B->tick != tick0;
 keys: multiple cursors: <C-n> searches the string unescaped (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(unsigned char)s[k])) *p++ = '\\';~(unsigned char)s[k])) {}
 keys: multiple cursors: <C-n>'s pattern keeps the last search's offset (test_keys_mc)~test TESTS=keys_mc~~src/keys/search.c~	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);¶	off_reset();~	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);
-keys: multiple cursors: a replay its register's beep leaves in Insert mode stays there (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);~
+keys: multiple cursors: a replay left in Insert or Visual mode or with an operator open stays so (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);~
 keys: multiple cursors: what is typed in Insert mode shows at the cursors only at Esc (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (was.n == n && !memcmp(was.s, s, n)) return;~	if (n) return;
 keys: multiple cursors: a BS in Insert mode is previewed, not run, at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		if (nonliteral(ck[i])) { flush(1); rebase(); return; }~		if (nonliteral(ck[i]) && 0) { flush(1); rebase(); return; }
 keys: multiple cursors: the command that begins an insert runs at the cursors before an autoindent is used (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		if (did_ai_flag) return;¶~¶
@@ -550,7 +550,7 @@ keys: multiple cursors: a replayed BS joins lines the primary's did not (test_ke
 keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~did_ai_flag && !mc_ins_replaying() && (esc~did_ai_flag && (esc
 keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/edit.c~return count_s <= 1 && change_count <= 1 && !replacing();~return count_s <= 1 && !replacing();
 keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(c >= KEY_UP && c <= KEY_RIGHT))) nck--;~(c >= KEY_UP && c <= KEY_RIGHT))) (void)0;
-keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));~		if (splice) mc_hold(0);
+keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));~		if (splice) mc_hold(0), core_mc_follow(B, a, 0, 0);
 keys: multiple cursors: a replay runs in the primary's Insert mode state (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	ins_state(1);¶	E->mode = MODE_NORMAL;~	ins_state(1);
 keys: multiple cursors: an insert at the cursors is more than one undo step (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		core_u_save(E, lo);~		(void)lo;
 keys: multiple cursors: the cursor the primary stood on gets a preview too (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (at()[i].id != over) push(at()[i].at);~push(at()[i].at);
@@ -584,3 +584,11 @@ keys: the wheel runs a pending operator with the last Visual block's motion, so 
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
 keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
+keys: multiple cursors: the insert CTRL-O returns to runs at the cursors after a command that changed nothing (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~			sp.ctrl_o = B->tick == tick0 ? 2 : 0;~			sp.ctrl_o = 0;
+keys: multiple cursors: CTRL-O leaves the insert's tail unrun at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~ || c == KEY_CTRL_C || c == 15,~ || c == KEY_CTRL_C,
+keys: multiple cursors: the command CTRL-O runs cascades with the insert (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (restart_edit) { sp.ctrl_o = 1; return; }¶~¶
+keys: multiple cursors: an insert CTRL-O resumed without the cursors runs whole at them at Esc (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		sp.ctrl_o = 0;¶		if (ins) return;~		sp.ctrl_o = 0;¶		if (0) return;
+keys: multiple cursors: an insert goes on after its cursors were dropped (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor))~	if (0 && sp.on && B->mclast.n < sp.k * sizeof(MCursor))
+keys: multiple cursors: CTRL-R and CTRL-G run at the cursors without the key after them (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (ins_waiting()) return;¶~¶
+keys: multiple cursors: CTRL-A runs at the cursors as a key, not as what it inserted (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~!ins_waiting() && (k == 1 || k == 0)~!ins_waiting() && 0
+keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE) {~	if (0) {

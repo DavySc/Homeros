@@ -257,6 +257,7 @@ void mc_typed(int k, int start);
 void mc_hold(int on);
 void mc_clock_edge(void);
 int  ins_plain(void);
+int  ins_waiting(void);
 extern long change_count;
 void ins_state(int save);
 int mc_join(void);
