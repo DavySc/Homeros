@@ -265,7 +265,8 @@ def gen_code(r):
 # $NVIM (0.13): cursors placed, cleared, restored and jumped among, with
 # commands that change the text, which then run at every cursor; the
 # cursors are compared too.  Not built yet, so not sent: Visual edits,
-# yanks and puts (each cursor's own registers), : and macros at the cursors.
+# yanks and puts (each cursor's own registers), : and macros at the cursors,
+# g- and g+ (they take the cursors back too: Q j Q j g- leaves none).
 MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>']
 MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
 def mc_command(r, keys):
