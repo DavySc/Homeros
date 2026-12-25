@@ -67,11 +67,12 @@ static const char *open_now(void)
 {
 	static char out[128];
 	long was = -1;
-	for (int quiet = 0; quiet < 30; loop_once(10)) {
+	for (int quiet = 0, n = 0; quiet < 30 && n < 1000; n++, loop_once(10)) {   /* 10 s at most */
 		long len = 0;
-		for (int j = 0; j < 2; j++) {
+		for (int j = 0; j < 2; j++) {   /* a server yet to start is not quiet */
 			FILE *f = fopen(logs[j], "r");
 			if (f) fseek(f, 0, SEEK_END), len += ftell(f), fclose(f);
+			else len = -2 - n;
 		}
 		quiet = len == was ? quiet + 1 : 0;
 		was = len;

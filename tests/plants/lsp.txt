@@ -230,3 +230,4 @@ lsp: goals: what a pin's server says changed not drawn~test TESTS=lsp~~src/lsp/l
 lsp: goals: \c leaves an answer on its way to the pin made next~test TESTS=lsp~~src/lsp/lsp.c~		G.ask = G.ask ? -1 : 0;~
 lsp: goals: a pin in a file closed for the cap asked~test TESTS=lsp_park~~src/lsp/lsp.c~|| v->d->parked) continue;~) continue;
 lsp: goals: the pin asked only at the next command~test TESTS=lsp~~src/lsp/lsp.c~	gask();                                  /* the next part owed one */¶~
+lsp: goals: a pin of a file closed from another file stays drawn~test TESTS=lsp~~src/lsp/lsp.c~	if (G.nv < was) commit();~	if (G.nv < was) (void)0;
