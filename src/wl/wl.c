@@ -164,6 +164,10 @@ static int key_of(uint32_t key)
 	case XKB_KEY_Down: return KEY_DOWN;
 	case XKB_KEY_Left: return KEY_LEFT;
 	case XKB_KEY_Right: return KEY_RIGHT;
+	case XKB_KEY_Home: return KEY_HOME;
+	case XKB_KEY_End: return KEY_END;
+	case XKB_KEY_Prior: return KEY_PGUP;
+	case XKB_KEY_Next: return KEY_PGDN;
 	case XKB_KEY_BackSpace: return KEY_BS;     /* what a terminal sends */
 	case XKB_KEY_ISO_Left_Tab: return KEY_S_TAB;   /* Shift-Tab in most layouts */
 	case XKB_KEY_F5: return held(XKB_MOD_NAME_SHIFT) ? KEY_S_F5 : KEY_F5;

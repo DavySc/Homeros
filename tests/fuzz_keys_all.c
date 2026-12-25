@@ -33,6 +33,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		KEY_ESC, KEY_ESC, KEY_ENTER, KEY_BS, KEY_TAB, KEY_CTRL_R, 22, 1, 24, 15, 23, 20, 4, 21, 5, 25,
 		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_DEL, KEY_MOUSE_LEFT, KEY_MOUSE_LEFT, KEY_MOUSE_DRAG,
 		KEY_MOUSE_RELEASE, KEY_WHEEL_UP, 0xE9, 0x3BB, 0x10D0, 0x10400, 0x2200, 0x1D4DD, 0x1E9E,
+		KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN,   /* last: found[] below counts from the start */
 	};
 	static char before[1 << 16], after[1 << 16], now[1 << 16];
 	static Editor e;
@@ -82,8 +83,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	}
 	/* end whatever is open: an insert, Visual mode, an operator, a recording */
 	for (int i = 0; i < 4; i++) keys_feed(&e, KEY_ESC, 0);
-	if (reg_recording) keys_feed(&e, 'q', 0);
-	if (e.mode != MODE_NORMAL || VIsual_active || reg_recording || e.ks.pending) abort();
+	if (e.ks.recording) keys_feed(&e, 'q', 0);
+	if (e.mode != MODE_NORMAL || VIsual_active || e.ks.recording || e.ks.pending) abort();
 	/* CTRL-W n and CTRL-O may have left another buffer current: check undo
 	   on the file's (buffers stay loaded: 'hidden') */
 	if (e.buf->nr != nr && core_buf_goto(&e, nr)) abort();
@@ -114,7 +115,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 		{ "\x31\x57\x2d\x0c\x0c\x0c\x0c\x0c\x0c\x0c\x0c", 11 },
 		/* CTRL-V < click < wheel: the wheel ran "<" with the block's stale
 		   motion, its cursor past the shortened line */
-		{ "\x57\x3a\xd8\xf0\x57\x3a\x6a", 7 },
+		{ "\x57\x3a\x66\xf0\x57\x3a\x6a", 7 },
 	};
 	(void)argc; (void)argv;
 	for (size_t i = 0; i < sizeof found / sizeof *found; i++)

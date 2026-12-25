@@ -1,0 +1,5 @@
+DIFF text="'c'\n∀ ა\n    Foo.\n" keys=["q", "W", "P", "r", "<CR>", "0", "q", "<", "k", "1", "8", "w", "^", "@", "w", "J", "\"", "A", ">", "b"]
+  nvim  ['', "c'", '    ∀ ა', '        Foo.'] [3, 4]
+  ours  ['', "c'", '    ∀ ა', '        ', '    oo.'] [3, 0]
+2400 sequences (seed 9243): 1 differ from Neovim (4 where Neovim wrote a split character), 5 more are known differences (tests/conform-known.json)
+EXIT 1

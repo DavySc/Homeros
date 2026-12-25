@@ -202,14 +202,17 @@ void coladvance(long want)
 	W->col = (size_t)col_of_vcol(l, want, one_more());
 	coladd = 0;
 	long v = vcol_of(l, (long)W->col);
-	if (virtual_active() && want < MAXCOL && want > v) coladd = want - v, v = want;
+	if (virtual_active() && want < MAXCOL && want > v) {
+		coladd = want - v == 1 && cells(l, (long)W->col) > 1 ? 0 : want - v;   /* mark_mb_adjustpos(): not a wide character's right half */
+		v = want;
+	}
 	/* set_valid_virtcol() when coladvance2() reached want (OK), unseen as a
 	   move until the cursor leaves where it was last validated; not after
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
 	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
 	   as it was (coladvance()) */
 	if (want >= MAXCOL || v != want) W->vc.ok = 0;
-	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;
+	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
@@ -353,9 +356,6 @@ int oneleft(void)
 		long v = getviscol();
 		if (v == 0) return 0;
 		coladvance(v - 1);
-		if (coladd == 1 && (long)W->col < ml_len((long)W->line)
-		    && (unsigned char)ml_get((long)W->line)[W->col] != '\t' && cells((long)W->line, (long)W->col) > 1)
-			coladd = 0;
 		set_curswant = 1;
 		return 1;
 	}
@@ -475,7 +475,7 @@ int del_lines(long l, long n)
 int is_empty_buf(void) { return (B->flags & CORE_EMPTY) != 0; }
 
 /* set_indent() with 'expandtab': the indent becomes spaces; no change when
-   it is already exactly that */
+   it is already exactly that; 1 when it changed */
 int set_indent(long l, long cols)
 {
 	const char *s = ml_get(l);
@@ -491,7 +491,7 @@ int set_indent(long l, long cols)
 	memset(b, ' ', (size_t)cols);
 	int r = replace_bytes(l, 0, i, b, cols);
 	free(b);
-	return r;
+	return r ? r : 1;
 }
 
 /* u_save(a - 1, z): an undo step starts at line a even if nothing
@@ -515,3 +515,5 @@ int u_save(size_t a, size_t z)
 
 /* u_save_cursor() */
 int u_save_cursor(void) { return u_save(W->line, W->line); }
+
+void changed(long l, long c) { core_changed_lines(E, (size_t)l, (size_t)c, 0); }

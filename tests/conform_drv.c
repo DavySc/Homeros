@@ -2,6 +2,7 @@
    through the editor, prints the buffer's lines and the cursor as JSON for
    tools/conform.py to compare with nvim --headless. */
 #include <stdio.h>
+#include <string.h>
 #include "core.h"
 
 int main(int argc, char **argv)
@@ -30,7 +31,6 @@ int main(int argc, char **argv)
 		if (mouse && !grid_resize(&g, e.rows, e.cols)) core_draw(&e, NULL, &g);
 		keys_feed(&e, keys[i], i + 1 < n);
 	}
-	grid_free(&g);
 	/* feedkeys(…, 'x') ends an insert left open, or a command half typed:
 	   vgetorpeek() returns ESC when asked for a key with the typeahead empty
 	   ("Must return something to avoid getting stuck"); a pending CTRL-V or
@@ -47,9 +47,16 @@ int main(int argc, char **argv)
 			else putchar(s[i]);
 		putchar('"');
 	}
+	/* the view, as tools/commands.py compares it */
+	int nw = 0, at = 0, nt = 0;
+	for (Win *w = e.wins; w; w = w->next) if (nw++, w == e.win) at = nw;
+	for (Tab *t = e.tabs; t; t = t->next) nt++;
+	if (!grid_resize(&g, e.rows, e.cols)) core_draw(&e, NULL, &g);
+	grid_free(&g);
+	printf("], \"cursor\": [%zu, %zu], \"mode\": %d, \"quit\": %d, \"unknown\": %d, \"view\": [%zu, %zu, %d, %d, %d], \"mc\": [",
+	       e.win->line + 1, e.win->col, e.mode, e.quit, !strncmp(e.msg, "E492", 4), e.win->top + 1, e.win->left, nw, at, nt);
 	/* the extra cursors (Buf.mc), in the order placed (conform.py sorts
 	   them as nvim_buf_get_extmarks() gives them) */
-	printf("], \"cursor\": [%zu, %zu], \"mode\": %d, \"mc\": [", e.win->line + 1, e.win->col, e.mode);
 	const MCursor *mc = (const MCursor *)e.buf->mc.s;
 	for (size_t i = 0; i < e.buf->mc.n / sizeof *mc; i++) {
 		size_t l = text_line_of(e.buf->text, mc[i].at);

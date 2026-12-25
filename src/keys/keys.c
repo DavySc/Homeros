@@ -27,7 +27,9 @@
 Editor *E;
 int key_stuffed, key_typed;
 
-typedef struct { int *k; long head, n, cap; } Queue;
+/* at: how many keys after head the next ones go in: one key's come before
+   those still to be read (start_stuff()) */
+typedef struct { int *k; long head, n, cap, at; } Queue;
 static Queue rb1, rb2, tb;
 
 static void q_room(Queue *q, long n)
@@ -49,8 +51,11 @@ static void q_add(Queue *q, const int *k, long n)
 	if (n <= 0) return;
 	q_room(q, n);
 	if (q->head + q->n + n > q->cap) return;
-	memcpy(q->k + q->head + q->n, k, sizeof(int) * (size_t)n);
+	int *p = q->k + q->head + q->at;
+	memmove(p + n, p, sizeof(int) * (size_t)(q->n - q->at));
+	memcpy(p, k, sizeof(int) * (size_t)n);
 	q->n += n;
+	q->at += n;
 }
 
 void stuff(const int *k, long n) { q_add(&rb1, k, n); }
@@ -87,18 +92,23 @@ void typebuf_ins(const int *k, long n)
 
 int stuff_empty(void) { return !rb1.n && !rb2.n; }
 
+/* flush_buffers(FLUSH_MINIMAL) */
+static void flush(void) { rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0; }
+
 void beep(void)
 {
-	rb1.n = rb2.n = tb.n = 0;
+	flush();
 	beeped = 1;
 }
 
 static int next(int *k)
 {
+	if (core_error) flush();   /* emsg(): the rest of a macro is not run */
 	/* check_end_reg_executing(): a read with none of the register's keys
 	   left in the typeahead ends its execution */
 	if (!tb.n) E->ks.executing = 0;
 	Queue *q = rb1.n ? &rb1 : rb2.n ? &rb2 : tb.n ? &tb : NULL;
+	rb1.at = rb2.at = 0;
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
@@ -787,9 +797,10 @@ void keys_feed(Editor *e, int k, int pending)
 	if (B != op_buf) opmarks(1);
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
-	if (reg_recording) record_key(k);
+	if (e->ks.recording) record_key(k);
 	mc_typed(k, E->mode == MODE_NORMAL && !E->ks.pending && !VIsual_active && !sub_asking);
 	key_stuffed = 0, key_typed = 1;
+	core_error = 0;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	run(k, pending);
 	/* the command again at every cursor, once it is over (mc.c) */
@@ -872,6 +883,11 @@ static long address(char **pp, long cur)
 	}
 	*pp = p;
 	return l;
+}
+
+void write_close(void)
+{
+	if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0);
 }
 
 static void ex(void)
@@ -957,7 +973,7 @@ static void ex(void)
 	case 1: case 2: core_write(E, B, i == 2); break;
 	case 3: case 4: core_close(E, i == 4); break;
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
-	case 7: if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0); break;
+	case 7: write_close(); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
 	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
 	case 9: kitten_paw(E); break;
