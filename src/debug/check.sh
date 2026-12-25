@@ -71,7 +71,7 @@ if on x64; then
 fi
 if on win || on windows; then
 	$CC $C/spin.c -o "$b/spin.exe" && $CC $E/target.c $C/stress_target.c -o "$b/stress_target.exe" -ldbghelp &&
-	  $CC $E/target.c $E/unwind.c $C/stress_unwind.c -o "$b/stress_unwind.exe" -ldbghelp || exit 2
+	  $CC $E/target.c $E/unwind.c $E/dwarf.c $C/stress_unwind.c -o "$b/stress_unwind.exe" -ldbghelp || exit 2
 	for mode in "" attach; do
 		run 600 ./stress_target.exe spin.exe "${STRESS_ROUNDS:-2000}" "${SEED:-1}" $mode | grep "^stress_target" | tee "$b/stress.out"
 		grep -q "rounds:" "$b/stress.out" || fail "process control under stress${mode:+, attached}"
