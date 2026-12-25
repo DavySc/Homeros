@@ -1,0 +1,36 @@
+DIFF 'ab\nab\nab\n' QjQjAx<C-o>Qy<Esc>
+  nvim {'cursor': [3, 3], 'mc': [[1, 2], [2, 2], [3, 2]], 'lines': ['abx', 'abx', 'abxy']}
+  ours {'lines': None, 'cursor': None, 'mc': None, 'error': 1}
+DIFF 'ab\nab\nab\n' QjQjix<C-o>0y<Esc>
+  nvim {'mc': [[1, 0], [2, 0]], 'cursor': [3, 0], 'lines': ['xab', 'xab', 'yxab']}
+  ours {'lines': ['xab', 'xab', 'yxab'], 'cursor': [3, 0], 'mc': []}
+DIFF 'ab\nab\n' QjAx<C-o>dby<Esc>
+  nvim {'cursor': [2, 1], 'mc': [[1, 2]], 'lines': ['abyx', 'xy']}
+  ours {'lines': ['', 'xyy'], 'cursor': [2, 1], 'mc': [[2, 2]]}
+DIFF 'ab\nab\n' QjAx<C-o>y<Esc>
+  nvim {'mc': [[1, 2]], 'cursor': [2, 2], 'lines': ['abx', 'abx']}
+  ours {'lines': ['abx', 'abx'], 'cursor': [2, 2], 'mc': []}
+DIFF 'ab\nab\n' yiwQjAx<C-r>0y<Esc>
+  nvim {'mc': [[1, 5]], 'cursor': [2, 5], 'lines': ['abxaby', 'abxaby']}
+  ours {'lines': ['abx0y', 'abxaby'], 'cursor': [2, 5], 'mc': [[1, 4]]}
+DIFF 'ab\nab\n' yiwQjA<C-r><C-r>0<Esc>
+  nvim {'lines': ['abab', 'abab'], 'mc': [[1, 3]], 'cursor': [2, 3]}
+  ours {'lines': ['ab0', 'abab'], 'cursor': [2, 3], 'mc': [[1, 2]]}
+DIFF 'ab\nab\n' QjAx<C-r><Esc>y<Esc>
+  nvim {'lines': ['abxy', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 3]]}
+  ours {'lines': ['abx', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 2]]}
+DIFF 'ab\nab\n' QjAx<C-g>jy<Esc>
+  nvim {'lines': ['abxy', 'abxy'], 'mc': [[1, 3]], 'cursor': [2, 3]}
+  ours {'lines': ['abxjy', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 4]]}
+DIFF 'ab\nab\n' QjAx<C-g><Esc>y<Esc>
+  nvim {'mc': [[1, 3]], 'cursor': [2, 3], 'lines': ['abxy', 'abxy']}
+  ours {'lines': ['abx', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 2]]}
+DIFF 'ab\nab\n' QjAx<C-a><Esc>
+  nvim {'cursor': [2, 2], 'mc': [[1, 2]], 'lines': ['abx', 'abx']}
+  ours {'lines': ['abxx', 'abx'], 'cursor': [2, 2], 'mc': [[1, 3]]}
+DIFF 'ab\nab\n' Afoo<Esc>QjAx<C-a>y<Esc>
+  nvim {'lines': ['abfooxy', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 6]]}
+  ours {'lines': ['abfooxxyy', 'abxy'], 'cursor': [2, 3], 'mc': [[1, 8]]}
+DIFF 'abcdef\n' llllQ0lQ]CC<Esc>
+  nvim {'cursor': [1, 0], 'lines': ['a'], 'mc': []}
+  ours {'lines': ['a'], 'cursor': [1, 0], 'mc': [[1, 0]]}

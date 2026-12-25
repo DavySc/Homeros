@@ -269,30 +269,67 @@ Choices:
   window or buffer the cascade began in ends the cascade there.  The
   cursors run in the order they were placed and are kept in the
   marktree's, which decides which of two an edit puts on one place stays.
+  Insert mode with cursors (part 2, mc_ins_cascade()): unless the insert
+  has a count (3i, 3S, c2w), is Replace mode or began in Visual mode or a
+  register, the command that began it runs at every cursor at once (two
+  cursors it puts on one place merge before any text is typed; while an
+  autoindent waits, only once text is typed, so its Esc keeps the indent),
+  each cursor gets a preview of what is typed, made as real edits that
+  keep the same text as the primary's (a region per cursor, its start
+  with left gravity: MCursor ids past SIZE_MAX / 2), a key a preview
+  cannot show (BS, CTRL-W, CTRL-U, CTRL-T, CTRL-D, CTRL-R, Del, an
+  arrow) runs at every cursor as "i" and the keys typed since, and at
+  Esc the rest runs there in place of the previews, the cursors stepping
+  back a character as the primary did.  CTRL-O ends the session as Esc
+  does; its command does not run at the cursors, and the insert it
+  returns to does, from "i", only if the command edited.  CTRL-G and its
+  key never reach them, CTRL-A and CTRL-@ reach them as what they
+  inserted, and a click runs what was typed before it there, the cursors
+  staying put (mc_ins_cascade_restart(); measured against 0.13 by hand,
+  2026-12-25).  The spans come from the typed keys
+  (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
+  0.12's): a BS or an arrow that did nothing is dropped, as it never
+  reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
+  the primary's span did.  It is one undo step.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json holds 963 of 1,000 cases of seed 2 that
-  matched, replayed by make test (measured 2026-12-18; 36 differ, 1 a
-  known crash of Neovim).  The review of PR 257 reduced the 252
-  differences of seeds 2, 3 and 101 to 105 against live nvim 0.13
-  (reviews/pr-257-repro/reduced-252.json): 194 need an Insert command with
-  cursors, where Neovim 0.13 runs the command that starts an insert at
-  every cursor at once (two cursors meeting there merge before the text is
-  typed) and shows the text at each as it is typed, and here the whole
-  insert runs again at Esc (part 2; so CTRL-O fz in that insert, which
-  beeps at a cursor with no z, drops the rest of the insert there in
-  Neovim and not here); 51 have no cursor (Neovim 0.12 to
-  0.13 changes, the harness); 7 are places: gQ after the text went, JQu,
-  two cursors meeting under g~[[, Qddt]y( (one column), and two where
-  Neovim keeps a cursor on a line that is gone (QjQjdd), which is not
-  copied.  Also known: :s moves the cursors of the lines it changes to
+  tests/conform-mc-recorded.json, replayed by make test, holds 1,732
+  cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
+  177 of the review's reduced Insert cases (part 2, measured 2026-12-21).
+  Seeds 1 to 5, 300 cases each: 15 differ (part 1: 31, 33, 25 of seeds 1
+  to 3 alone).  Reduced, 13 have no cursor left: Neovim 0.13's own
+  changes to plain keys (the cursor after u: S é Esc X u, w d( u, a BS
+  Esc u, 4ib Esc gI0 Esc u; tools/conform.py without --mc, against 0.12,
+  is the reference for those), a mark joined onto the line before
+  (3A<Del> over a line that starts with a combining mark, 0.12 too) and
+  the harness, which sends go and CTRL-L as Normal mode's even in Insert
+  mode (I go, gI CTRL-L).  Two have cursors: a yank alone (y^, see
+  below) and u of a gqq that changed nothing (QQ then u: the core's undo
+  rewrites the line and moves a cursor in it to its end; Neovim's
+  extmark undo leaves it).  Of the review's 194 reduced Insert cases 17
+  still differ, the same kinds and: the cursor the primary stood on when
+  a . repeats an I on its line (Neovim takes the insert's place for it,
+  QIxy Esc ^ .), Neovim's cursors left on a line that is gone, CTRL-T
+  after . at a cursor.  So tests/conform-mc-known.json lists only
+  Neovim's own crashes, and a live --mc run does not pass: the nightly
+  does not run it.  The CTRL-L cases of the review (QjQjv CTRL-L d, qqx
+  CTRL-L q then @q) are the harness too: real Neovim 0.13 keeps the
+  cursors on a Visual CTRL-L (its CTRL-L map is Normal mode's) and a
+  register's CTRL-L clears them before the cascade, as here (measured
+  with feedkeys, 2026-12-21).
+  Also known: an insert at the cursors that changes nothing (QA Esc)
+  leaves an undo step that changes nothing, which Neovim's commit drops
+  (u_forget_unchanged(): needs a function of src/undo/'s).
+  :s moves the cursors of the lines it changes to
   the line's end, where Neovim's splice per match keeps them (:s does not
   run at the cursors in either); a register written alone (a yank) does
-  not cascade until each cursor has its own registers; one x takes time
+  not cascade until each cursor has its own registers; a register run
+  at the cursors runs whole there, where Neovim's runs the commands the
+  primary's ran (a beep that ends the primary's ends theirs: qqxjq then
+  @q on the last line); one x takes time
   in the square of the cursors (5 ms at 1,000, 0.8 s at 16,000, measured
-  by the review), fine by hand, to change before SPC M.  So
-  tests/conform-mc-known.json lists only Neovim's own crashes (two cases
-  of seeds 1 and 2): a live --mc run fails until part 2, and joins the
-  nightly then.  Not built: SPC M (zq*), zq, Visual Q, q=, Visual mode at
-  the cursors as Neovim does it (spans), each cursor's own registers and
-  marks, g CTRL-A, CTRL-click; the random cases send no yank, put,
-  register read or arrow key in Insert mode for that reason.
+  by the review), fine by hand, to change before SPC M.  Not built: SPC M
+  (zq*), zq, Visual Q, q=, Visual mode at the cursors as Neovim does it
+  (spans; so gv runs again at each cursor where Neovim drops the cursors
+  that have no Visual area of their own, vlyQjQjgvd), each cursor's own
+  registers and marks, g CTRL-A, CTRL-click; the random cases send no
+  yank, put, register read or arrow key in Insert mode for that reason.

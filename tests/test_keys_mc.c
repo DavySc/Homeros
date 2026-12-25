@@ -10,6 +10,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "../src/keys/k.h"
 
 static Editor e;
 
@@ -91,6 +92,29 @@ int main(void)
 	for (int x = 0; x < g.cols; x++)
 		if (g.c[x].bg == FACE_CUR_SEARCH) cs++, at = x;
 	CHECK(cs == 1 && at > 0 && *grid_text(&g.c[at - 1]) == 'o');
+	/* nor in a cell another character's cursor takes: one on the first
+	   character past the window's right edge, which a line drawn no
+	   further than that edge (nowrap) does not show */
+	feed("\x0c");
+	static char lng[301];
+	static int cell[300];
+	memset(lng, 'a', 300);
+	fresh(lng);
+	for (m.at = 0; m.at < 300; m.at++) {
+		e.buf->mc.n = 0;
+		CHECK(!str_add(&e.buf->mc, (const char *)&m, sizeof m));
+		grid_clear(&g);
+		core_draw(&e, NULL, &g);
+		cell[m.at] = -1;
+		for (int x = 0; x < g.rows * g.cols; x++)
+			if (g.c[x].bg == FACE_CUR_SEARCH) {
+				CHECK(cell[m.at] < 0);
+				cell[m.at] = x;
+			}
+		for (size_t j = 0; j < m.at; j++) CHECK(cell[m.at] < 0 || cell[j] != cell[m.at]);
+	}
+	CHECK(cell[0] >= 0 && cell[299] < 0);
+	e.buf->mc.n = 0;
 	grid_free(&g);
 
 	/* what Neovim 0.13 does, measured with tools/conform.py's harness (one
@@ -245,6 +269,15 @@ int main(void)
 	feed("/foo/e\r\x0cgg\x0e");
 	CHECK(e.win->line == 1 && e.win->col == 0);
 
+	/* a replay's keys that leave Insert or Visual mode or an operator
+	   open are ended there, as feedkeys(…, "x") ends them, before the
+	   next cursor's replay */
+	fresh("ab");
+	static const int kv[][2] = { { 'i', 'x' }, { 'v', 'l' }, { 'd', '2' } };
+	for (int i = 0; i < 3; i++) {
+		keys_run(kv[i], 2, i == 1);
+		CHECK(e.mode == MODE_NORMAL && !VIsual_active && !normal_pending());
+	}
 	/* a replay that the register's own beep leaves in Insert mode is
 	   ended there, as feedkeys() ends it (measured) */
 	fresh("i\nab\ncd");
@@ -275,5 +308,153 @@ int main(void)
 
 	unlink(other);
 	unlink(path);
+	/* the column j keeps is the primary's after a cascade: its dj put
+	   it on a shorter line, to be taken as it is (set_curswant), where
+	   the replay's dj beeped on the last line and kept its own column
+	   (review of PR 257, rv20) */
+	fresh("abcdef\nabcdef\nxy\nabcdefgh");
+	feed("GQgg6|djj");
+	CHECK(e.win->line == 1 && e.win->col == 1);
+	/* <C-n> on a place that has a cursor adds none there (rv28) */
+	fresh("foo bar foo");
+	feed("Q\x0e");
+	CHECK(is("foo bar foo\n", 8, 1));
+
+	/* Insert mode (mc_ins_cascade()): the command that began it runs at
+	   every cursor at once, what is typed shows there as it is typed, a
+	   BS runs there as it is typed, the rest at Esc; one undo step */
+	fresh("ab\nab");
+	feed("QjAxy");
+	CHECK(is("abxy\nabxy\n", 4, 1) && e.mode == MODE_INSERT);
+	feed("\x7f");
+	CHECK(is("abx\nabx\n", 3, 1) && e.mode == MODE_INSERT);
+	feed("\x1b");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	feed("u");
+	CHECK(is("ab\nab\n", 1, 1));
+	/* C stuffs c$, which runs before the replay's Esc */
+	fresh("ab\nab");
+	feed("QjlCx\x1b");
+	CHECK(is("x\nax\n", 1, 1));
+	/* two cursors the command meets on one place merge before the text */
+	fresh("ab");
+	feed("QlIx\x1b");
+	CHECK(is("xab\n", 0, 0));
+	/* an autoindent the replay's Esc would take: the command runs once
+	   text is typed, and its Esc keeps the indent there */
+	fresh("  a\nb");   /* autoindent types the second one's */
+	feed("QjoX\x1b");
+	CHECK(is("  a\n  X\n  b\n  X\n", 2, 1) && e.win->line == 3);
+	/* a replayed BS joins lines only if the primary's did */
+	fresh("xa\nb");
+	feed("jQkli\x7f\x1b");
+	CHECK(is("a\nb\n", 0, 1));
+	/* a counted change runs whole at Esc: 3S on the one line left beeps
+	   at the cursor, which stays (atom_ins_start()'s count) */
+	fresh("  ab\n");
+	feed("Qg_3S0\x1b");
+	CHECK(is("  0\n", 2, 1) && cursor(0) == 0);
+	/* a cursor the Enter splits its line at goes with the text after it */
+	fresh("abcd");
+	feed("$Q0i\r");
+	CHECK(is("\nabc\nd\n", 0, 1) && cursor(0) == 5);
+	/* CTRL-O ends the insert at the cursors as Esc does; its command does
+	   not run there, and the insert it returns to does only after a
+	   command that edited (measured, Neovim 0.13) */
+	feed("\x1b");
+	fresh("abc d\nabc d");
+	feed("QjAx\x0f" "dby\x1b");
+	CHECK(is("abc dyx\nabc xy\n", 5, 1) && cursor(0) == 5);
+	fresh("abc d\nabc d");
+	feed("QjIx\x0f" "ly\x0f" "xz\x1b");
+	CHECK(is("zxabc d\nxayzc d\n", 3, 1) && cursor(0) == 0);
+	fresh("ab\nab\nab");
+	feed("QjQjAx\x0fQy\x1b");
+	CHECK(is("abx\nabx\nabxy\n", 3, 3));
+	/* the cursors dropped while the insert runs end it there */
+	fresh("ab\nab");
+	feed("QjAx");
+	core_buf_fill(&e, e.buf, "x\n", 2, 0);
+	feed("y\x1b");
+	CHECK(!e.buf->mc.n && !e.buf->mclast.n && e.mode == MODE_NORMAL);
+	/* CTRL-R and CTRL-G run at the cursors with the key after them */
+	fresh("ab\nab");
+	feed("yiwQjAx\x12" "0y\x1b");
+	CHECK(is("abxaby\nabxaby\n", 5, 1) && cursor(0) == 5);
+	fresh("ab\nab");
+	feed("QjAx\x07uy\x7f\x1b");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	/* CTRL-A inserts at the cursors what it inserted at the primary */
+	fresh("ab\nab");
+	feed("iz\x1bQjAx\x01\x01y\x1b");
+	CHECK(is("zabxy\nabxy\n", 3, 1) && cursor(0) == 4);
+	/* a click: what was typed before it stays at the cursors, and what
+	   follows goes there and at the click (mc_ins_cascade_restart()) */
+	fresh("ab\nab\nab");
+	feed("QjQjAx");
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 0, 4), 0);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
+	feed("y\x1b");
+	CHECK(is("yabxy\nabxy\nabx\n", 0, 2));
+	/* CTRL-G u never reaches the cursors: their text before it is in the
+	   undo step before it */
+	fresh("ab\nab");
+	feed("QjAx\x07uy\x1bu");
+	CHECK(is("abx\nabx\n", 2, 1));
+	feed("u");
+	CHECK(is("ab\nab\n", e.win->col, 1));
+	/* an arrow key moves the insertion point at the cursors too */
+	fresh("ab\nab");
+	feed("QjAx");
+	keys_feed(&e, KEY_LEFT, 0);
+	feed("y");
+	CHECK(is("abyx\nabyx\n", 3, 1) && cursor(0) == 3);
+	feed("\x1b");
+	/* one that did nothing at the primary runs at no cursor */
+	static const int noop[] = { KEY_LEFT, KEY_UP, KEY_BS, 23, 21 };
+	for (int i = 0; i < 5; i++) {
+		fresh("ab\nab");
+		feed("jlQk0i");
+		keys_feed(&e, noop[i], 0);
+		feed("x\x1b");
+		CHECK(is("xab\naxb\n", 0, 1));
+	}
+	/* a cursor the cascade brings to the primary's place goes, the
+	   overlap too once another one is there (mc_cleanup()'s order) */
+	fresh("abcdef");
+	feed("llllQ0lQ]CCC\x1b");
+	CHECK(is("aC\n", 1, 0));
+	/* an insert a register began, or one from Visual mode, runs whole at
+	   the cursors at its end, as typed */
+	fresh("ix\nab\nab");
+	feed("\"qyiwjQj@qy\x1b");
+	CHECK(is("ix\nxyab\nxyab\n", 1, 1) && cursor(0) == 4);
+	fresh("ab\nab");
+	feed("QjvlcX\x1b");
+	CHECK(is("X\nX\n", 0, 1) && cursor(0) == 0);
+	/* a block insert runs whole at each cursor, as one from a register
+	   does: a CTRL-W in it deletes what the register inserted */
+	fresh("ab\nab\nab\nab");
+	feed("Qjj\x16jIx\x1b");
+	CHECK(is("xab\nxab\nxab\nxab\n", 0, 1));
+	fresh("Ax\nabc\nabc");
+	feed("\"qyiwjQjl@qy\x17");
+	CHECK(is("Ax\nabc\nabc\n", e.win->col, 1));
+	feed("\x1b");
+	/* CTRL-C ends it at the cursors as Esc does */
+	fresh("ab\nab");
+	feed("QjAx\x03");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	/* a cursor whose arrow key beeps after the entry stays */
+	fresh("abc\nabc");
+	feed("Qjlli");
+	keys_feed(&e, KEY_LEFT, 0);
+	feed("y\x1b");
+	CHECK(is("yabc\naybc\n", 1, 1) && cursor(0) == 0);
+	/* undo puts the primary where it was, whichever line a cursor is on */
+	fresh("ab\nab");
+	feed("jQkAx\x1bu");
+	CHECK(is("ab\nab\n", e.win->col, 1) && e.win->line == 0);
+
 	return 0;
 }

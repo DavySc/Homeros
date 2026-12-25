@@ -1882,6 +1882,7 @@ static int run(void)
 	   command, even <Ignore>, finds column 6; nvim_win_get_cursor() right
 	   after the D says 7) */
 	check_cursor_col();
+	mc_anchor = 0;   /* normal_cmd()'s State = MODE_NORMAL_BUSY: an insert span's anchor holds for its first command only */
 	update_curswant();
 	long old_col = curswant();
 	GET(c);
@@ -2247,6 +2248,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		   (a drag, CTRL-O v) does not go back to it (typed keys keep no
 		   restart_edit_save) */
 		restart_edit = 0;
+		change_count = cap->count0;
 		if (op_change(oap)) cap->retval |= CA_COMMAND_BUSY;
 		break;
 	case OP_TILDE: case OP_UPPER: case OP_LOWER:

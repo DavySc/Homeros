@@ -224,8 +224,10 @@ void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
 {
 	Str *m[2] = { &b->mc, &b->mclast };
 	for (int k = 0; k < 2; k++)
-		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */
-			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);
+		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++) {   /* s is NULL with none */
+			MCursor *c = (MCursor *)m[k]->s + i;
+			c->at = text_follow(c->at, c->id <= SIZE_MAX / 2, pos, ndel, nins);
+		}
 }
 
 /* the cursors now, for an undo group (one buffer that only grows) */
