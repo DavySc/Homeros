@@ -212,6 +212,10 @@ int main(void)
 	e.win->conceal = 3;
 	CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3);
 	CHECK(!core_close(&e, 0));
+	/* :q! in a split keeps a buffer without changes */
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, fn[0], 0));
+	Buf *kept = e.buf;
+	CHECK(!core_close(&e, 1) && kept->text);
 	CHECK(!core_buf_delete(&e, 0, 0) && !strcmp(e.buf->path, fn[2]));
 	core_free(&e);
 	/* :bd closes the buffer's language server document once: core_free

@@ -250,7 +250,7 @@ int main(void)
 	}
 	type(":e\r");
 	CHECK(strstr(e.msg, "E37") && core_modified(e.buf));
-	type(":w\r");
+	type(":wa\r");
 	s = screen();
 	CHECK(strstr(s, "CREATE f00") && !strstr(s, "CREATE f29") && strstr(s, "of 30, j k"));
 	for (int i = 0; i < 30; i++) type("j");

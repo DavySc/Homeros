@@ -53,8 +53,16 @@ int main(int argc, char **argv)
 	for (Tab *t = e.tabs; t; t = t->next) nt++;
 	if (!grid_resize(&g, e.rows, e.cols)) core_draw(&e, NULL, &g);
 	grid_free(&g);
-	printf("], \"cursor\": [%zu, %zu], \"mode\": %d, \"quit\": %d, \"unknown\": %d, \"view\": [%zu, %zu, %d, %d, %d]}\n",
+	printf("], \"cursor\": [%zu, %zu], \"mode\": %d, \"quit\": %d, \"unknown\": %d, \"view\": [%zu, %zu, %d, %d, %d], \"mc\": [",
 	       e.win->line + 1, e.win->col, e.mode, e.quit, !strncmp(e.msg, "E492", 4), e.win->top + 1, e.win->left, nw, at, nt);
+	/* the extra cursors (Buf.mc), in the order placed (conform.py sorts
+	   them as nvim_buf_get_extmarks() gives them) */
+	const MCursor *mc = (const MCursor *)e.buf->mc.s;
+	for (size_t i = 0; i < e.buf->mc.n / sizeof *mc; i++) {
+		size_t l = text_line_of(e.buf->text, mc[i].at);
+		printf("%s[%zu, %zu]", i ? ", " : "", l + 1, mc[i].at - text_line_start(e.buf->text, l));
+	}
+	printf("]}\n");
 	core_free(&e);
 	return 0;
 }

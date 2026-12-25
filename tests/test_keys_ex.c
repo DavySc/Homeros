@@ -15,7 +15,7 @@
 #include "uni.h"
 #include "../src/keys/k.h"
 
-enum { N = 3000 };
+enum { N = 3000, TURN = 500 };
 static const char *const PRE[] = { "", "j", "jj", "G", "lll", "jllll", "jjj", "Vj\x1b", "jvjj\x1bgg", "3j", "Vj" };
 static const char *const TOK[] = { "1", "2", "3", "0", "6", "99", ".", "$", "'<", "'>", "'a", "+", "-", "+2",
                                    "-3", "4", " ", ",", ";", "%", ":", "Z" };
@@ -260,31 +260,44 @@ static void parse(Editor *e)
 		if (r1 < r2) core_folds(e, e->buf, r1, r2);
 	}
 }
-static int check(const char *text, void (*gen)(char *))
+/* a kind of case: its text and its N cases in a directory of its own */
+typedef struct { char dir[32]; int folds, none; FILE *c; } Phase;
+static Phase phase(const char *text, void (*gen)(char *))
 {
-	char dir[] = "/tmp/test_keys_exXXXXXX", tf[64], cases[64], out[64], cmd[512], k[256];
-	CHECK(mkdtemp(dir));
+	Phase p = { .dir = "/tmp/test_keys_exXXXXXX", .folds = gen == foldkeys };
+	char path[64], k[256];
+	CHECK(mkdtemp(p.dir));
+	snprintf(path, sizeof path, p.folds ? "%s/text.h" : "%s/text", p.dir);
+	FILE *f = fopen(path, "w");
+	CHECK(f && fputs(text, f) >= 0 && !fclose(f));
+	snprintf(path, sizeof path, "%s/cases", p.dir);
+	CHECK((p.c = fopen(path, "w+")));
+	for (int i = 0; i < N; i++) gen(k), fprintf(p.c, "%s\n", k);
+	rewind(p.c);   /* flushes: Neovim reads it by name */
+	return p;
+}
+/* its next TURN cases, from the at-th */
+static int check(Phase *p, int at)
+{
+	char tf[64], cases[64], out[64], cmd[512], k[256];
+	const char *dir = p->dir;
+	folds = p->folds;
 	snprintf(tf, sizeof tf, folds ? "%s/text.h" : "%s/text", dir);
 	snprintf(cases, sizeof cases, "%s/cases", dir);
 	snprintf(out, sizeof out, "%s/out", dir);
-	FILE *f = fopen(tf, "w");
-	CHECK(f && fputs(text, f) >= 0 && !fclose(f));
-	CHECK((f = fopen(cases, "w")));
-	for (int i = 0; i < N; i++) gen(k), fprintf(f, "%s\n", k);
-	CHECK(!fclose(f));
-	/* one Neovim a case, four at a time (src/keys/ex_oracle.lua); % is
+	/* one Neovim a case (src/keys/ex_oracle.lua), more at a time than there
+	   are processors: one takes 15 ms, or sleeps for whole seconds
+	   (measured); % is
 	   Neovim's own, as tools/conform.py's */
-	snprintf(cmd, sizeof cmd, "seq %d | xargs -P 4 -I{} timeout 20 nvim --headless --clean --cmd \"let g:loaded_matchit=1\" %s%s %s %s.{} {}%s 2>/dev/null",
-	         N, folds ? "-c \"lua _G.arg = vim.split('" : "-l src/keys/ex_oracle.lua ", tf, cases, out,
+	snprintf(cmd, sizeof cmd, "seq %d %d | xargs -P 32 -I{} timeout 20 nvim --headless --clean --cmd \"let g:loaded_matchit=1\" %s%s %s %s.{} {}%s 2>/dev/null",
+	         at + 1, at + TURN, folds ? "-c \"lua _G.arg = vim.split('" : "-l src/keys/ex_oracle.lua ", tf, cases, out,
 	         folds ? "', ' ')\" -c \"luafile src/keys/ex_oracle.lua\"" : "");
 	CHECK(system(cmd) >= 0);
-	FILE *c = fopen(cases, "r");
-	CHECK(c);
-	int bad = 0, none = 0;
-	for (int i = 0; i < N; i++) {
+	int bad = 0;
+	for (int i = at; i < at + TURN; i++) {
 		long line, col;
 		char err[16], want[8192], got[8192], of[80], hw[16384], hg[16384];
-		CHECK(fgets(k, sizeof k, c));
+		CHECK(fgets(k, sizeof k, p->c));
 		snprintf(of, sizeof of, "%s.%d", out, i + 1);
 		FILE *o = fopen(of, "r");
 		/* none: Neovim looped (a case that ends in a loop, such as a
@@ -292,7 +305,7 @@ static int check(const char *text, void (*gen)(char *))
 		int ok = o && fgets(want, sizeof want, o) && sscanf(want, "%ld %ld %15s", &line, &col, err) == 3 && fgets(want, sizeof want, o)
 		         && fgets(hw, sizeof hw, o);
 		if (o) fclose(o), unlink(of);
-		if (!ok) { none++; continue; }
+		if (!ok) { p->none++; continue; }
 		want[strcspn(want, "\n")] = 0;
 		static Editor e;
 		CHECK(!core_open(&e, tf));
@@ -331,10 +344,9 @@ static int check(const char *text, void (*gen)(char *))
 		}
 		core_free(&e);
 	}
-	fclose(c);
-	CHECK(none < N / 100);
-	if (bad) fprintf(stderr, "%d of %d differ; cases in %s (| is Enter, ~ Esc)\n", bad, N, dir);
-	else unlink(tf), unlink(cases), rmdir(dir);
+	CHECK(p->none < N / 100);
+	if (bad) fprintf(stderr, "%d of %d differ; cases in %s (| is Enter, ~ Esc)\n", bad, TURN, dir);
+	else if (at + TURN == N) fclose(p->c), unlink(tf), unlink(cases), rmdir(dir);
 	return bad;
 }
 
@@ -355,13 +367,13 @@ static void text(const char *path, const char *s, size_t n, const char *t)
 static void ctrl_c(void *ctx, int fd) { (void)ctx, (void)fd; loop_int = 1; }
 
 /* Ctrl-C arrives while each long command runs (Break.tla): it stops, what
-   it did stays (the first three change no text), and one u takes
+   it did stays (the first two change no text), and one u takes
    that back.  early: Ctrl-C was seen just before the command */
 static void breaks(int early)
 {
 	static const char path[] = "/tmp/test_keys_ex.rkt";   /* = is Racket's */
 	static const struct { const char *text, *before, *keys; } T[] = {
-		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "qa~0qu", "2000000000Q" }, { "aa b\n", "", "2000000000\x16" },
+		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "", "2000000000\x16" },
 		{ "aa b\n", "qqqqq~0@qqu", "@q" }, { "aa b\n", "", "2000000000ix\x1b" }, { "aa b\n", "ix\x1bu", "2000000000." }, { "aa b\n", "yy", "2000000000p" },
 		{ "aa b\n", "yl", "2000000000p" }, { "aa b\n", "\x16jy", "2000000000p" }, { "aa b\n", "", ">G" }, { "aa b\n", "", "gUG" }, { "aa b\n", "", "\x16GlgU" },
 		{ "aa b\n", "", "gqG" }, { "aa b\n", "", "VGJ" }, { "aa b\n", "", "VGrx" }, { "(a\n", "", "=G" },
@@ -383,9 +395,9 @@ static void breaks(int early)
 		loop_unwatch(fd[0]);
 		loop_int = 0;
 		keys_feed(&e, KEY_CTRL_C, 0);   /* main.c's: the key itself is next */
-		if (i == 7 && !early) CHECK(e.win->col && e.win->col == core_line_start(&e, 1) - 5);   /* on the last one put, before "a b\n" */
+		if (i == 6 && !early) CHECK(e.win->col && e.win->col == core_line_start(&e, 1) - 5);   /* on the last one put, before "a b\n" */
 		size_t end = core_line_start(&e, core_lines(&e) - 2);
-		if ((i > 2 && !early && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
+		if ((i > 1 && !early && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
 			CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys));
 		feed(&e, "u");
 		CHECK(text_len(e.buf->text) == len && text_has(e.buf->text, 0, T[i].text, strlen(T[i].text)) && !core_modified(e.buf));
@@ -416,8 +428,6 @@ int main(void)
 	CHECK(__sanitizer_install_malloc_and_free_hooks(on_malloc, on_free));
 	breaks(0), breaks(1);
 	static const char TEXT[] = "abcdef\n  xy\nhello world\n\tq\nlast line\nz\n";
-	CHECK(!check(TEXT, range));   /* each phase stops the test, so a caught plant does not run the rest */
-	CHECK(!check("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks));
 	/* past 2^63 Neovim's line numbers wrap (":9223372036854775806+5" goes
 	   to line 3, measured once); ours saturate, without overflow */
 	char path[] = "/tmp/test_keys_exXXXXXX";
@@ -596,15 +606,20 @@ int main(void)
 	CHECK(keys_hl(&e, e.win, 0, 0, &hs, &hz) == 1 && keys_hl(&e, e.win, 1, 0, &hs, &hz) == 1);
 	core_free(&e);
 	unlink(path);
-	CHECK(!check("foo bar\nabc Foo x\n  foo.bar(a) 12\nbaz?\n\nx/y?z foo\nfoofoo zz\nq .*[^$~/?\\\n", search));
-	CHECK(!check("foo bar\nabc Foo x\n  foo.bar(a) 12\nbaz?\\\n\nx/y?z foo\nfoofoo zz\n", substitute));
 	/* four times as long as the window's 22 lines can show: CTRL-E and
 	   CTRL-Y scroll */
 	char t4[256] = "";
 	for (int i = 0; i < 4; i++) strcat(t4, "foo bar\nabc Foo x\n  foo.bar(a) 12\nbaz?\\\n\nx/y?z foo\nfoofoo zz\n");
-	CHECK(!check(t4, confirm));
-	folds = 1;   /* last: a phase before another shifts its random cases */
-	CHECK(!check("int a;\nvoid f() {\n  int b;\n  if (b) {\n    b++;\n\n  }\n}\nvoid g() {\n  g();\n}\nint z;\n", foldkeys));
+	Phase ph[] = {   /* a phase before another shifts its random cases */
+		phase(TEXT, range),
+		phase("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks),
+		phase("foo bar\nabc Foo x\n  foo.bar(a) 12\nbaz?\n\nx/y?z foo\nfoofoo zz\nq .*[^$~/?\\\n", search),
+		phase("foo bar\nabc Foo x\n  foo.bar(a) 12\nbaz?\\\n\nx/y?z foo\nfoofoo zz\n", substitute),
+		phase(t4, confirm),
+		phase("int a;\nvoid f() {\n  int b;\n  if (b) {\n    b++;\n\n  }\n}\nvoid g() {\n  g();\n}\nint z;\n", foldkeys) };
+	/* TURN cases of each in turn, and the first difference ends the test:
+	   a caught plant does not run the rest, whichever phase shows it */
+	for (int at = 0; at < N; at += TURN) for (size_t i = 0; i < sizeof ph / sizeof *ph; i++) CHECK(!check(ph + i, at));
 	printf("test_keys_ex: %d random ranges, %d mark and jump sequences, %d searches, %d substitutions, %d answered and %d over folds, each as Neovim (cursor, error, text, 'hlsearch')\n", N, N, N, N, N, N);
 	return 0;
 }

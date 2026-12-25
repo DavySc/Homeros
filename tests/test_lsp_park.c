@@ -17,9 +17,11 @@ static char dir[] = "/tmp/homeros-parkXXXXXX", logs[2][96];
 
 /* the server: keeps each file's text and logs a line for each initialize
    ("i"), didOpen ("p name"), didChange ("h name"), didClose ("l name"),
-   didSave ("a name") and semantic tokens request ("n name"), with the
-   text's first line as the server holds it; a rename to NAME edits the
-   file NAME, every other request is answered with null */
+   didSave ("a name"), semantic tokens request ("n name") and Lean's RPC
+   ("r name"), with the text's first line as the server holds it; a rename
+   to NAME edits the file NAME, every other request is answered with null,
+   and each version said elaborated (Lean's $/lean/fileProgress), so the
+   goals window asks */
 static const char fake[] =
 	"import sys, json\n"
 	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
@@ -43,6 +45,12 @@ static const char fake[] =
 	"            s = texts[u]\n"
 	"            texts[u] = s[:at(s, c['range']['start'])] + c['text'] + s[at(s, c['range']['end']):] if 'range' in c else c['text']\n"
 	"        log.write('%s %s %s\\n' % (k[17], u, texts.get(u, '').split('\\n')[0]))\n"
+	"        if 'version' in d:\n"
+	"            b = json.dumps({'jsonrpc': '2.0', 'method': '$/lean/fileProgress', 'params': {'textDocument': {'uri': d['uri'], 'version': d['version']}, 'processing': []}}).encode()\n"
+	"            w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n"
+	"    if k.startswith('$/lean/rpc/'):\n"
+	"        u = (p.get('uri') or p['textDocument']['uri']).rsplit('/', 1)[1]\n"
+	"        log.write('r %s %s\\n' % (u, texts.get(u, '').split('\\n')[0]))\n"
 	"    log.flush()\n"
 	"    if 'id' in m and k:\n"
 	"        x = {'capabilities': {'semanticTokensProvider': {'legend': {'tokenTypes': ['keyword'], 'tokenModifiers': []}, 'full': True}}} if k == 'initialize' else {'data': []} if k.endswith('/full') else None\n"
@@ -149,6 +157,18 @@ int main(void)
 	for (int i = NL + 1; i < N; i++) show(i);
 	/* Lean's: the five shown last */
 	for (int i = 0; i < NL; i++) show(i);
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
+	/* a pin in a file then closed for the cap, owed an answer: not
+	   asked while closed (the fake logs Lean's RPC as a message to it) */
+	show(2);
+	lsp_pin(&e, 'x');
+	CHECK(!core_edit(&e, 0, 0, "z", 1));
+	after();
+	for (int i = 3; i < 7; i++) show(i);
+	show(1);
+	CHECK(!strcmp(open_now(), "f1 f3 f4 f5 f6" C));
+	lsp_pin(&e, 'c');
+	for (int i = 2; i < 7; i++) show(i);
 	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	/* f0, typed into while closed, opens again with its text; f2 goes */
 	CHECK(!core_edit_file(&e, path(0), 1));
