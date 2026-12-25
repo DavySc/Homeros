@@ -1,0 +1,21 @@
+# :q! drops only this file; the other's unsaved text and journal stay
+$ echo one > a.txt && echo two > b.txt
+start a.txt
+see one
+keys ccAAA<Esc>
+keys :e b.txt<CR>
+see two
+keys ccBBB<Esc>
+$ sleep 1.5; find $FLOW_DIR -path '*journal*' -type f | sort > /tmp/rv/out/j1
+keys :q!<CR>
+see E162
+see AAA
+$ sleep 1.5; find $FLOW_DIR -path '*journal*' -type f | sort > /tmp/rv/out/j2
+$ test "$(cat b.txt)" = two && test "$(cat a.txt)" = one
+keys :e b.txt<CR>
+see two
+not BBB
+keys :e a.txt<CR>
+see AAA
+keys :q!<CR>
+end
