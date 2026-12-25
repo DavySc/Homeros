@@ -774,9 +774,9 @@ static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 		if (dia == 'p') while (l - 2 > a && op(q, l - 1, ':') && op(q, l - 2, ':')) l -= 3;   /* x::int */
 		if (op(q, l, '*') && (l == a || is(q, l - 1, '.'))) {
 			size_t part[3] = { NONE, NONE, NONE };
-			if (l > a) chain(q, l - 2, part);
+			if (l > a) chain(q, l - 2 - is(q, l - 2, ')'), part);   /* (t).* is Postgres's t.* */
 			int g = blk(q, b)->tgt;
-			if (l > a && g >= 0 && (!strcasecmp(NM(q, part[0]), "inserted") || !strcasecmp(NM(q, part[0]), "deleted"))) columns(q, g, fn, ctx, depth + 1);
+			if (part[0] != NONE && g >= 0 && (!strcasecmp(NM(q, part[0]), "inserted") || !strcasecmp(NM(q, part[0]), "deleted"))) columns(q, g, fn, ctx, depth + 1);
 			else for (int s = 0; s < COUNT(Src, q->s); s++) {
 				Lvl lv0 = { b, 1 << 30, -1 };
 				const Src *x = src(q, s);
@@ -872,6 +872,7 @@ static void pivot(Q *q, int s, ColFn fn, void *ctx, int depth)
 	while (in < z && !(kw(q, in - 1) == K_LOGIC && is(q, in, '('))) in += in > a && is(q, in, '(') ? TK(q, in)->m - in + 1 : 1;
 	Piv p = { q, a, z, fn, ctx };
 	columns(q, src(q, s)->q, not_in, &p, depth + 1);
+	if (in >= z) return;   /* not written yet */
 	if (!is(q, a + 1, '(')) fn(ctx, NM(q, TK(q, a)->w), NULL), fn(ctx, NM(q, TK(q, in - 2)->w), NULL);
 	else for (int i = in + 1; i < z; i++) if (isname(q, i) && (is(q, i + 1, ',') || is(q, i + 1, ')'))) fn(ctx, NM(q, TK(q, i)->w), NULL);
 }
@@ -985,7 +986,7 @@ static void homes(void *ctx, const SqlName *o)
 /* the names of kinds at a place that says schema and database or not */
 static void objects(Q *q, const char *kinds, const char *db, const char *schema)
 {
-	Objs x = { .kinds = kinds, .schema = schema, .schemas = !schema };
+	Objs x = { .kinds = kinds, .schema = schema, .schemas = !schema && *kinds != 'D' };
 	int known;
 	if (schema && !*db) {
 		catalog("", NULL, obj, &x);

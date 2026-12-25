@@ -220,3 +220,6 @@ scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/sco
 scope: a server's schema without its quotes~test TESTS=snip_sql~~src/snip/scope.c~scope_quote(s, o->schema, dia), scope_quote(w, o->name, dia)~(*s = 0, o->schema), scope_quote(w, o->name, dia)
 scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < 125; w++~*w && k < 126; w++
 snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~schema && sc ? !strcasecmp(sc, schema)~schema && sc ? 1
+scope: a PIVOT begun gives its nothing a name~test TESTS=snip~~src/snip/scope.c~if (in >= z) return;~if (0) return;
+scope: a table in parentheses before .* read as none~test TESTS=sql_names~~src/snip/scope.c~chain(q, l - 2 - is(q, l - 2, ')'), part);~chain(q, l - 2, part);
+scope: USE with schemas~test TESTS=sql_names~~src/snip/scope.c~.schemas = !schema && *kinds != 'D'~.schemas = !schema

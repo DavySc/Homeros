@@ -51,6 +51,7 @@ static void script(const char *path, const char *s, const char *last)
 }
 static void is(const char *name, const char *want)
 {
+	for (int i = 0; i < 500 && strcmp(names("", name), want); i++) loop_once(10);   /* a run before this one left last: a read amid the script */
 	if (strcmp(names("", name), want)) fprintf(stderr, "%s: \"%s\"\n   not \"%s\"\n", name, got, want);
 	CHECK(!strcmp(got, want));
 }
@@ -106,6 +107,19 @@ int main(int argc, char **argv)
 	/* each object once with no name asked, no parts */
 	*got = 0, memset(nk, 0, sizeof nk);
 	CHECK(sql_catalog(&e, e.buf, "", NULL, add, &e) > 1000 && !nk[0] && nk['Y'] && strstr(got, "|V nm.nmview:"));
+	/* a second run that changes names while the first's read is half way: each still once */
+	for (int ms = 0; ms < 200; ms += 20) {
+		char q[200], last[20];
+		snprintf(last, sizeof last, "nmd%d", ms), snprintf(q, sizeof q, "drop table if exists nm.%s\ncreate table nm.%s (i int)\n", last, last);
+		script("ms/a.sql", q, last);
+		CHECK(sql_key(&e, KEY_F5) == 1);
+		for (long long t = loop_now(); loop_now() - t < ms * 1000000LL;) loop_once(5);
+		script("ms/a.sql", q, last);
+		for (int i = 0; i < 200; i++) loop_once(5);
+		is(last, (snprintf(q, sizeof q, "|T nm.%s: c i:int", last), q));
+	}
+	CHECK(offers("use ", "master ") && !strstr(got, "nm "));
+	CHECK(*names("TEMPDB", "nmt"));   /* its own, by its name: no other login */
 	/* another database, in any case, read when asked for; none of that name */
 	put("ms/b.sql", "select 1\n");
 	CHECK(sql_catalog(&e, e.buf, "MSDB", "sysjobs", add, NULL) == -1);
@@ -121,6 +135,7 @@ int main(int argc, char **argv)
 		"create type nm.nmtype as enum ('a'); create sequence nm.nmseq; create materialized view nm.nmview as select 1 as one; create table nm.nmlast (i int);\n", "nmlast");
 	is("nmt", "|T nm.nmt: c z:integer not null c A b:character varying(9)");
 	is("nmval", "|S nm.nmval:numeric p x:integer p y:text");
+	CHECK(offers("with c as (update nm.nmt t set z = 1 returning (t).*) select c.", "z \"A b\" "));
 	CHECK(offers("select z + 1 as total from nm.nmt group by ", "total "));   /* Postgres's own */
 	is("nmtab", "|F nm.nmtab: p x:integer c m:integer c n:text");
 	is("nmset", "|F nm.nmset: c z:integer c A b:character varying(9)");

@@ -322,6 +322,11 @@ static void complete(void)
 	lp = core_line(e, e->win->line, &ln);
 	CHECK(ln == 22 && !memcmp(lp, "select * from t [where", 22));
 	feed(e, KEY_ESC), core_free(e);
+	/* a PIVOT begun: no column of nothing's name */
+	e = at("create table pv (id int)\nselect | from pv pivot (", "");
+	feed(e, 0);
+	for (int i = 0; i < e->npum; i++) CHECK(strcmp(e->pum[i].word, "[]") && strcasecmp(e->pum[i].word, "[pivot]"));
+	feed(e, KEY_ESC), core_free(e);
 	/* a table with its schema by its own name, though the schema starts it */
 	e = at("create table ab.abc (id int)\nselect * from |", "abc");
 	offers(e, "ab.abc");
@@ -613,14 +618,18 @@ static void complete(void)
 	for (int i = 0; i < 8000; i++) m += snprintf(big + m, sizeof big - (size_t)m, "t.column_number_%d, ", i);
 	snprintf(big + m, sizeof big - (size_t)m, "1 from some_table t");
 	e = at(big, ".");
-	long long best = 1000000000;   /* 4 ms, 51 ms with the file after it (ASan); of 5, for a busy machine */
-	for (int i = 0; i < 5; i++) {
-		feed(e, KEY_BS), t0 = loop_now(), feed(e, '.');
-		offers(e, "id");
-		if (loop_now() - t0 < best) best = loop_now() - t0;
+	long long best[2] = { 1000000000, 1000000000 };   /* of 5, for a busy machine */
+	for (int f = 0; f < 2; f++) {   /* then in the file without it */
+		for (int i = 0; i < 5; i++) {
+			feed(e, KEY_BS), t0 = loop_now(), feed(e, '.');
+			long long took = loop_now() - t0;
+			offers(e, "id");
+			if (took < best[f]) best[f] = took;
+		}
+		feed(e, KEY_ESC), core_free(e);
+		if (!f) e = at("create table s (id int)\nselect t| from s t\n", ".");
 	}
-	CHECK(best < 25000000);
-	feed(e, KEY_ESC), core_free(e);
+	CHECK(best[0] < 50 * best[1]);   /* 2 times it; 500 when read on to the end */
 	puts("test_snip: the popup offers by the statement: columns, tables, variables, words, snippets");
 }
 

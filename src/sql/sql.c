@@ -883,6 +883,7 @@ static void uncat(Cat *c, int st)   /* its connection closed, its state st */
 	if (c->fd >= 0) loop_unwatch(c->fd);
 	if (c->st == 1 || c->st == 3) db_close(&c->db);
 	c->fd = -1, c->st = st;
+	names_free(&c->in);   /* half a read's: the next would add to them */
 	if (mine) *pickfor = 0;
 	if (mine && !pickuse && !tools_term()) tools_pick(E, PICK_SQL), core_changed = 1;
 	if (*m) core_msg(E, "%s", m);
@@ -929,7 +930,6 @@ static void catwake(void *ctx, int fd)
 		if (!r && (q = names_query(c->ora ? DB_ORA : *c->db2 ? DB_DB2 : c->pg ? DB_PG : DB_TDS, c->q, c->db2))) r = db_query(&c->db, q);
 		else {   /* the names before a reread served until now */
 			if (!r && c->to == &c->in) names_free(&c->n), c->n = c->in, c->in = (Names){ 0 };
-			names_free(&c->in);
 			uncat(c, r ? -1 : 2);
 			return;
 		}
@@ -2166,7 +2166,7 @@ int sql_catalog(Editor *e, const Buf *b, const char *db, const char *name, void 
 	Spec c = s->spec;
 	size_t n = strcspn(c.name, "/");
 	const char *d = NULL;
-	if (*db) {   /* another database: a connection of its own, as :Connect name/db */
+	if (*db && strcasecmp(db, c.db)) {   /* another database: a connection of its own, as :Connect name/db */
 		const Cat *k = dbs(c.name, n);
 		for (size_t j = 0; !c.pg && !c.db2 && !c.ora && (d = dbat(k, j)) && strcasecmp(d, db); j++);
 		if (!d || (size_t)snprintf(c.name + n, sizeof c.name - n, "/%s", d) >= sizeof c.name - n || strlen(d) >= sizeof c.db) return 0;

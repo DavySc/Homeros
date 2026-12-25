@@ -843,3 +843,6 @@ sql: Oracle's package routines without their package (test_sql_names)~test TESTS
 sql: Oracle's functions taken for procedures (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~WHEN MIN(a.position) OVER (PARTITION BY p.object_id, p.subprogram_id) = 0 THEN 'S'~WHEN 1 = 0 THEN 'S'
 sql: Oracle's blank for empty kept (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (!strcmp(f[i], " ")) *f[i] = 0;~if (0) *f[i] = 0;
 sql: a program without the child's answer starts itself (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = c && !c->st ?
+sql: half a read's names kept under the next read's (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~	names_free(&c->in);   /* half~	/* half
+sql: a connection's own database by its name logged in to again (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~if (*db && strcasecmp(db, c.db)) {~if (*db) {
+specs: SqlCat adding to a cut-off read's names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "halfkept"
