@@ -78,3 +78,8 @@ win: every mouse move with the button down is a drag~win WIN=win~~src/win/backen
 win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
 win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
 win: F8 sends nothing~win WIN=win~~src/win/backend.c~case VK_F8: put(KEY_F8, x->id); return 0;~case VK_F8: break;
+win: Page Down sends nothing~win WIN=win~~src/win/backend.c~		case VK_NEXT: put(KEY_PGDN, x->id); return 0;¶~
+win: End sends Home~win WIN=win~~src/win/backend.c~case VK_END: put(KEY_END,~case VK_END: put(KEY_HOME,
+win: Ctrl+Shift+F9 sends F9~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~0 ? KEY_CS_F9
+win: F9 with Control or Shift deletes all (PR 307's review R11)~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9
+win: F9 with Shift alone deletes all (PR 307's review R12)~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9

@@ -32,3 +32,4 @@ make: grr's list names files by their whole path, not from the current directory
 make: one place past the file's end goes to its last line (nvim_win_set_cursor())~test TESTS=lsp_locs~~src/tools/make.c~		if (v->line < core_lines(e)) core_goto~		if (1) core_goto
 make: one place past the end of a new buffer leaves it on its first non-blank (:e), not 1,0 (:b)~test TESTS=lsp_locs~~src/tools/make.c~			if (!b) core_goto(e, 0, 0);~
 make: a place in the modified buffer's own file is :e'd (E37)~test TESTS=lsp_locs~~src/tools/make.c~		if (b == e->buf) core_setpcmark(e);~		if (0) core_setpcmark(e);
+make: a .NET stack frame's path:line n is no error~test TESTS=tools_make~~src/tools/make.c~			if (e - p > 5 && !memcmp(p, "line ", 5)) p += 5;~

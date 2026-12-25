@@ -51,6 +51,16 @@ int file_open(const char *path, FileId *id)
 	return fd;
 }
 
+int file_move(const char *from, const char *to)
+{
+	struct stat st;
+	if (!renameat2(AT_FDCWD, from, AT_FDCWD, to, RENAME_NOREPLACE)) return 0;
+	if (errno != EINVAL && errno != ENOSYS) return -1;
+	/* a file system without the flag (NFS): Save.tla's check-then-rename */
+	if (!lstat(to, &st)) { errno = EEXIST; return -1; }
+	return rename(from, to);
+}
+
 int file_write_all(int fd, const char *b, size_t n)
 {
 	for (size_t i = 0; i < n;) {
@@ -223,7 +233,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 			if (file_same(&out, &now)) file_remove(tmp);
 			else { r = SAVE_KEPT; snprintf(kept, keptsz, "%s", tmp); }
 		}
-	} else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
+	} else if (force ? rename(tmp, real) : file_move(tmp, real)) {
 		int e = errno;
 		file_remove(tmp);
 		errno = e;

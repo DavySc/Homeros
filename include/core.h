@@ -36,7 +36,7 @@ struct Frame;                      /* the layout tree, the core's own */
 typedef struct WinInfo {
 	struct Win *win;
 	size_t line, col;
-	int wrap;
+	int wrap, changeidx;       /* wi_changelistidx */
 	struct Fold *fold;         /* the window's folds as it left (wi_folds), or NULL */
 	struct WinInfo *next;      /* most recent first */
 } WinInfo;
@@ -91,6 +91,7 @@ typedef struct Buf {
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
 	int nchange;
+	int change_new;            /* an undo step began since the newest entry (b_new_change) */
 	struct Buf *next;          /* by number */
 } Buf;
 
@@ -199,6 +200,9 @@ extern int core_changed;
 /* an error message (E486: ...) came: keys.c ends a macro at it, as emsg()
    does, and clears it before each key */
 extern int core_error;
+/* an operator of several edits runs: `. and the change list wait for its
+   core_changed_lines(), which clears this */
+extern int core_changing;
 
 /* The first buffer, on path, in the first window.  0 ok, -1 error (msg set). */
 int  core_open(Editor *e, const char *path);
@@ -306,6 +310,10 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
+/* b's file is at path now (the file manager moved it): its name, journal,
+   watch, language server and grammar, the text and its undo kept.  0, or -1
+   b as it was: out of memory, or another buffer has that name. */
+int  core_buf_rename(Editor *e, Buf *b, const char *path);
 Buf *core_buf_path(Editor *e, const char *path);   /* buflist_findname(): the buffer of file path (by full name, unlisted too), NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer
@@ -359,7 +367,8 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
    it for its own bytes; an operator whose first changed byte may come
-   later (~, g?, gu, gU) calls it for where it starts. */
+   later (~, g?, gu, gU) calls it for where it starts.  `. and the change
+   list's newest entry go there. */
 void core_changed_lines(Editor *e, size_t line, size_t col, long xtra);
 
 /* Windows.  :sp and CTRL-W s (vertical 0), :vs and CTRL-W v (1); size 0
