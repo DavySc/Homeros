@@ -26,9 +26,9 @@ keys gg/Twice(x<CR>K
 see Twice is x and x.
 # a file changed on disk by another program: gopls sees it
 $ printf 'package lib\n\nfunc Thrice(x int) int { return x * 3 }\n' > m/lib/thrice.go
-keys <Esc>:e m/main.go<CR>/Sleep<CR>Olib.Thrice(1)<Esc>
-$ sleep 3
-not undefined: lib.Thrice
+keys <Esc>:e m/main.go<CR>/Sleep<CR>Olib.Thrice("1")<Esc>
+see cannot use "1"
+keys hxhhx
 # :w: gofmt's layout, the import missing added, the one unused dropped
 keys o  os.Exit( 0 )<Esc>jdd:w<CR>
 see "os"
