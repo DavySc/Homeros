@@ -130675,5 +130675,120 @@
 4
 ]
 }
+},
+{
+"text": "abc\n",
+"keys": [
+"i",
+"<C-v>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"<BS>abc"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "abc\n",
+"keys": [
+"i",
+"<C-v>",
+"1",
+"2",
+"7",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"abc"
+]
+}
+},
+{
+"text": "abc\n",
+"keys": [
+"i",
+"<C-v>",
+"<S-Tab>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+"<S-Tab>abc"
+]
+}
+},
+{
+"text": "abc\n",
+"keys": [
+"a",
+"<C-v>",
+"<BS>",
+"x",
+"<Esc>",
+"."
+],
+"nvim": {
+"cursor": [
+1,
+10
+],
+"lines": [
+"a<BS>x<BS>xbc"
+]
+}
+},
+{
+"text": "abc\n",
+"keys": [
+"R",
+"<C-v>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"<BS>bc"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "abc\nabc\n",
+"keys": [
+"<C-v>",
+"j",
+"I",
+"<C-v>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"<BS>abc",
+"<BS>abc"
+],
+"cursor": [
+1,
+0
+]
+}
 }
 ]

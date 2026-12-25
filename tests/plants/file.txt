@@ -128,7 +128,7 @@ save: a move refused by the kernel is tried again without the check~test TESTS=f
 save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) { errno = EEXIST; return -1; }~	if (0 && !lstat(to, &st)) { errno = EEXIST; return -1; }
 save: a file cannot be saved where rename knows no exchange~test TESTS=file_save~~src/file/file.c~			if (errno != EINVAL && errno != ENOSYS) {~			if (errno) {
 core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
-core wiring: a deleted file keeps its old identity, so :w is refused~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
+core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
 main: a start with no terminal removes the journal it recovered~test TESTS=exit_main~~src/main.c~window\n"); return 1; }~window\n"); core_free(&e); return 1; }
 core wiring: recovery compares only the length with the file's text~test TESTS=file_core~~src/core/core.c~		same = text_has(b->text, p, s, k);~		same = !!s;
 load: a CR at a block's end not kept for the LF after it~test TESTS=file_eol~~src/file/load.c~		held = *dos && !end && b[k - 1] == '\r';~		held = 0;
