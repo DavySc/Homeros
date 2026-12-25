@@ -449,6 +449,11 @@ def mouse_feed(keys):
         m = MOUSE_KEY.match(k)
         if not m:
             out.append('<lt>' if k == '<' else k)
+            # . and a macro run their mouse keys again at mouse_row and
+            # mouse_col (nv_dot(), do_execreg()), where the last click was,
+            # since no terminal tells Neovim where an idle pointer is
+            # ('mousemoveevent' off): so the move goes after them
+            if k == '.' or out[-2:-1] == ['@']: at = len(out)
             continue
         p = (int(m[2]), int(m[3]))
         out.insert(at, '<Cmd>lua vim.api.nvim_input_mouse("move", "", "", 0, %d, %d)<CR>' % p)
