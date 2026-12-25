@@ -1,0 +1,13 @@
+# a C file alone being compiled for SPC m r, a C# buffer looked at meanwhile
+$ mkdir a s && printf '#include <stdio.h>\nint main(void) { puts("hello alone"); getchar(); return 0; }\n' > a/x.c
+$ printf '<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > s/S.csproj && printf 'class P {}\n' > s/P.cs
+start a/x.c
+see hello alone
+keys <Space>mr
+$ sleep 1
+keys :e s/P.cs<CR>:CMake info<CR>
+see solution:
+see Compilation finished
+$ sleep 2
+keys :q!<CR>:qa!<CR>
+end

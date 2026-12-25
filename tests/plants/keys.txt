@@ -309,7 +309,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC\0O"[fmt_kind()])~"\0\0\0Z\0\0O"[fmt_kind()])
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0Z\0.O"[fmt_kind()])
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -358,7 +358,7 @@ keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~tes
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : k == 6~k == 4 ? "." : k == 6
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
-keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])~d[*d == '+'] != 'Z')
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])~d[*d == '+'] != 'Z')
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
@@ -504,6 +504,8 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0ZC\0O"[fmt_kind()])
+keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's~test TESTS=keys_map~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0ZCCO"[fmt_kind()]
 keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
 keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
@@ -513,6 +515,19 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim~	bad |= 0 && match_trim
+keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
+keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
+keys: a file of blanks that a formatter empties is refused~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim(&was, len) &&~	bad |= match_trim(&was, len) + 1 &&
+keys: a search passes by a line whose only k is a Kelvin sign (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~		odd |= ic && (c == 'i' || c == 'k');~		odd = 0;
+keys: a search passes by a match that lies across two pieces of the text (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~k == (size_t)nneed || i + k == n ||~k == (size_t)nneed ||
+keys: a search passes by an ASCII character written too long (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	return (c == 0xc0) | (c == 0xc1) | (c == 0xe0) | (c == 0xf0) | (odd~	return (odd
+keys: a group's end passed by for the byte every match starts with (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~past_empty(start, 0);~past_empty(start, 1);
+keys: a search tries every line (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	if (!nneed || l >= z) return l;~	return l;
+keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~		if (n > 1) {¶			char *b~		if (0) {¶			char *b
+keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
+keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
+keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);
 keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);~mouse_what(c) == KEY_WHEEL_DOWN) {}
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
