@@ -211,6 +211,26 @@ static void rows(Editor *e, Str *have)
 	}
 }
 
+static char first[PATH_MAX + 64];   /* where the case's Enter went */
+/* the files' picker (SPC f f) as drawn, after its list is in, down to the line under its title, prompt and count: which
+   files its list shows first is in the finder's order, which differs from run to run (review of PR 264) */
+static void files_shown(Editor *e, Str *have)
+{
+	Str last = { 0 };
+	type(e, " ff", 0);
+	/* drawn once the count stops changing for 300 ms (the finder runs as a child: under load it takes longer) */
+	for (int same = 0, t = 0; same < 3 && t < 100; t++) {
+		loop_once(100);
+		have->n = 0;
+		tools_draw(e, &wg);
+		for (int i = 0; i < wg.rows * wg.cols && !(i % wg.cols == 0 && have->n && strstr(have->s, "\xe2\x94\x9c")); i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+		same = last.n == have->n && !memcmp(last.s, have->s, have->n) ? same + 1 : 0;
+		last.n = 0, str_add(&last, have->s, have->n);
+	}
+	str_add(have, "", 1);
+	str_free(&last);
+	tools_key(e, 0x1b), tools_key(e, 0x1b);
+}
 static int wsym_case(Editor *e, const char *m)
 {
 	char *q = str(m, json_get(m, tk, 0, "query"));
@@ -263,6 +283,7 @@ static int wsym_case(Editor *e, const char *m)
 		if (fl >= nl) fl = nl ? nl - 1 : 0, fc = atol(sp + 1);
 		free(t);
 		if (strcmp(ff + strlen(ff) - 4, "/m.c")) fc = atol(sp + 1);
+		snprintf(first, sizeof first, "%.*s", (int)(got.n - g0), got.s + g0);
 		str_addf(&want, "%s %ld %ld\n", ff, fl, fc), str_add(&have, got.s + g0, got.n - g0), got.n = g0;
 	}
 	/* once: asked in m.c, closed, asked in z.c before the first answer
@@ -287,6 +308,38 @@ static int wsym_case(Editor *e, const char *m)
 		if (strcmp(again.s, list.s)) bad = 1, fprintf(stderr, "SPC s s asked again in another file:\n%s", again.s);
 		str_free(&again);
 		tools_key(e, 0x1b), tools_key(e, 0x1b);
+	}
+	/* once, on a case of two items or more, the picker's guards (review of PR 222: M10, M27, M9) */
+	static int guards;
+	if (!guards && fl >= 0 && *q && strchr(list.s, '\n') != strrchr(list.s, '\n')) {
+		guards = 1;
+		char cf[PATH_MAX + 40], mc[PATH_MAX];
+		snprintf(mc, sizeof mc, "%s/%ld/m.c", dir, json_int(m, tk, json_get(m, tk, 0, "k")));
+		CHECK(!core_edit_file(e, mc, 0) && e->buf->lsp);   /* Enter went to the symbol's file, which may have no server */
+		struct stat c0, c1;
+		snprintf(cf, sizeof cf, "%s.cancel", logf);
+		c0.st_size = stat(cf, &c0) ? 0 : c0.st_size;
+		/* a selection moved down, then the query typed anew: Enter goes to the new answer's first */
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		CHECK(tools_key(e, KEY_DOWN) && tools_key(e, KEY_BS) && tools_key(e, (unsigned char)q[strlen(q) - 1]));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		size_t g1 = got.n;
+		tools_key(e, '\r'), here(e);
+		if (strcmp(got.s + g1, first)) bad = 1, fprintf(stderr, "SPC s s: Enter after Down and the query anew went to %s, not %s", got.s + g1, first);
+		got.n = g1;
+		/* the query before the last cancelled when the last is asked ($/cancelRequest, as Neovim's client) */
+		if (stat(cf, &c1) || c1.st_size <= c0.st_size) bad = 1, fprintf(stderr, "SPC s s: no earlier query cancelled\n");
+		/* asked, closed and the files' picker opened before the answer: the files' picker as it is without */
+		Str files = { 0 }, after = { 0 };
+		files_shown(e, &files);
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+		files_shown(e, &after);
+		if (strcmp(files.s, after.s)) bad = 1, fprintf(stderr, "SPC s s: its answer in the files' picker\n");
+		str_free(&files), str_free(&after);
 	}
 	bad |= strcmp(have.s, want.s) != 0;
 	if (bad) fprintf(stderr, "case %ld (SPC s s %s):\nnvim:\n%score:\n%s", json_int(m, tk, json_get(m, tk, 0, "k")), q, want.s, have.s);
@@ -352,6 +405,21 @@ static void keyed_case(Editor *e)
 	tools_locs(e, &(LspLoc){ e->buf->path, NULL, 0, 2, 0, 0 }, 1, 0);
 	CHECK(core_modified(e->buf) && e->win->line == 0 && e->win->col == 2 && !e->msg[0]);
 	keyed = 1;
+}
+
+/* the texts of the files object tx names, as they are now: "" for one not open */
+static void texts(Editor *e, Str *was, const char *line, int tx)
+{
+	for (int i = 0, key = tx + 1; tx >= 0 && i < tk[tx].n; i++, key = tk[tk[key].end].end) {
+		char *name = str(line, key), path[2 * PATH_MAX];
+		CHECK(i < 4);
+		snprintf(path, sizeof path, "%s%s", sub, name);
+		Buf *b = core_buf_path(e, path);
+		was[i].n = 0;
+		if (b) text_of(&was[i], b);
+		str_add(&was[i], "", 0);
+		free(name);
+	}
 }
 
 int main(int argc, char **argv)
@@ -522,6 +590,12 @@ int main(int argc, char **argv)
 			}
 			free(log_read(&n0));
 			e.msg[0] = 0;
+			/* a file that changed since is left out in Neovim and the others
+			   edited; here none is (Davy, 2026-12-23): their texts stay as now */
+			char *ms = str(line, json_get(line, tk, 0, "msg"));
+			int none = strstr(ms, "newer than edits.") != NULL, tx = json_get(line, tk, 0, "texts");
+			Str was[4] = { 0 };
+			texts(&e, was, line, tx);
 			int nreq = tk[json_get(line, tk, 0, "req")].n;
 			if (nm >= 0) {   /* grn: ":Rename {cword}", the word then nn */
 				char *w = str(line, json_get(line, tk, 0, "cword"));
@@ -540,7 +614,7 @@ int main(int argc, char **argv)
 				if (ts >= 0 && tk[ts].n) {   /* the picker is up */
 					for (long i = json_int(line, tk, json_get(line, tk, 0, "pick")); i > 0; i--) keys_input(&e, 14, 0);
 					keys_input(&e, '\r', 0);
-					if (late == 2) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
+					if (late == 2) { texts(&e, was, line, tx); CHECK(!core_edit(&e, 0, 0, "late\n", 5)); }   /* the action's own edit is in */
 				}
 			}
 			/* what is said is drawn */
@@ -559,24 +633,24 @@ int main(int argc, char **argv)
 			}
 			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
 			log_since(&got, n0);
-			char *ms = str(line, json_get(line, tk, 0, "msg"));
-			str_addf(&want, "%s\n", ms);
-			free(ms);
+			str_addf(&want, "%s\n", none ? "Nothing changed: m.c was edited meanwhile, ask again" : ms);
 			said(&got, &e);
 			str_addz(&got, strcmp(e.msg, said0) && !core_changed ? " (not drawn)\n" : "\n");
-			int tx = json_get(line, tk, 0, "texts"), atw = json_get(line, tk, 0, "at");
+			int atw = json_get(line, tk, 0, "at");
 			for (int i = 1; tx >= 0 && i < 2 * tk[tx].n; i += 2) {
 				int key = tx + 1;
 				for (int j = 1; j < i; j++) key = tk[key].end;
 				char *name = str(line, key), *body = str(line, tk[key].end);
 				snprintf(file, sizeof file, "%s%s", sub, name);
 				Buf *b = core_buf_path(&e, file);
-				str_addf(&want, "%s: %s\n", name, body);
+				str_addf(&want, "%s: %s\n", name, none && !strstr(ms, name) ? was[i / 2].s : body);
 				str_addf(&got, "%s: ", name);
 				if (b) text_of(&got, b);
 				str_addz(&got, "\n");
 				free(name); free(body);
 			}
+			for (int i = 0; i < 4; i++) free(was[i].s);
+			free(ms);
 			if (!late) {
 				char *f = str(line, json_at(tk, atw, 0)), *un = str(line, json_get(line, tk, 0, "undone"));
 				str_addf(&want, "%s %ld %ld\n%s", f, json_int(line, tk, json_at(tk, atw, 1)), json_int(line, tk, json_at(tk, atw, 2)), un);
@@ -588,6 +662,24 @@ int main(int argc, char **argv)
 				free(f); free(un);
 			}
 			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (edit):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
+			nedit++;
+		} else if (!strcmp(kind, "whole")) {   /* a rename in all its files or none */
+			Buf *home = e.buf, *o = NULL;
+			char *w = str(line, json_get(line, tk, 0, "want"));
+			snprintf(file, sizeof file, "%so.c", sub);
+			CHECK(!core_edit_file(&e, file, 0) && (o = e.buf) != home && !core_buf_enter(&e, home));
+			o->nomodifiable = json_get(line, tk, 0, "fixed") >= 0;
+			int ty = json_get(line, tk, 0, "typed"), typed = ty < 0 ? 0 : (int)json_int(line, tk, ty);
+			type(&e, ":Rename nn\r", 0);
+			if (typed) CHECK(!core_buf_edit(&e, o, 2, 0, " ", 1));
+			if (typed == 2) lsp_flush(o->lsp);
+			*e.msg = 0;
+			for (int t = 0; t < 300 && !core_modified(home) && !*e.msg; t++) loop_once(10);
+			got.n = 0;
+			text_of(&got, home);
+			if (strcmp(got.s, w) || !text_has(o->text, 0, w, strlen(w)) || e.buf != home || (typed && !strstr(e.msg, "o.c was edited meanwhile")) || (o->nomodifiable && !strstr(e.msg, "E21")))
+				bad++, fprintf(stderr, "case %ld (whole): want %s, core %s, %s\n", k, w, got.s, e.msg);
+			free(w);
 			nedit++;
 		} else if (!strcmp(kind, "comp")) {
 			/* cmp's completion: the text after the keys, how many

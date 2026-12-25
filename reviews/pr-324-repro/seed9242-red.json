@@ -1,0 +1,427 @@
+[
+{
+"text": "\t\n\t( 'c' e\u0301a\n\n\u0301 \ud83d\udc69\u200d\ud83d\udcbb \u1e9e\u00df \u1e9e\u00df }\nx\ud835\udcdd , \u2200 \"a b\" 0x1f\n",
+"keys": [
+"}",
+"4",
+"a",
+"<Del>",
+"O"
+],
+"nvim": {
+"cursor": [
+3,
+2
+],
+"lines": [
+"\t",
+"\t( 'c' e\u0301a",
+"OOO \u1e9e\u00df \u1e9e\u00df }",
+"x\ud835\udcdd , \u2200 \"a b\" 0x1f"
+]
+},
+"ours": {
+"lines": [
+"\t",
+"\t( 'c' e\u0301a",
+"OOOO \u1e9e\u00df \u1e9e\u00df }",
+"x\ud835\udcdd , \u2200 \"a b\" 0x1f"
+],
+"cursor": [
+3,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"view": [
+1,
+0,
+1,
+1,
+1
+]
+}
+},
+{
+"text": "  \u00b5\u00d7\u00f7 \ud801\udc00x 'c' bar_1 'c'\n\t\n  \nbar_1 \ud801\udc00x 0x1f\n  ",
+"keys": [
+"/",
+"x",
+"<CR>",
+"gn",
+"<PageDown>"
+],
+"nvim": {
+"cursor": [
+5,
+2
+],
+"lines": [
+"  \u00b5\u00d7\u00f7 \ud801\udc00x 'c' bar_1 'c'",
+"\t",
+"  ",
+"bar_1 \ud801\udc00x 0x1f",
+"  "
+]
+},
+"ours": {
+"lines": [
+"  \u00b5\u00d7\u00f7 \ud801\udc00x 'c' bar_1 'c'",
+"\t",
+"  ",
+"bar_1 \ud801\udc00x 0x1f",
+"  "
+],
+"cursor": [
+5,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"view": [
+5,
+0,
+1,
+1,
+1
+]
+}
+},
+{
+"text": "",
+"keys": [
+"i",
+"\ud801\udc00",
+"<Esc>",
+"v",
+"A",
+"<C-t>"
+],
+"nvim": {
+"cursor": [
+1,
+4
+],
+"lines": [
+"    \ud801\udc00"
+]
+},
+"ours": {
+"lines": [
+"    \ud801\udc00"
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"view": [
+1,
+0,
+1,
+1,
+1
+]
+}
+},
+{
+"text": "\tx \u00b5\u00d7\u00f7\n\t\u10d0 x\u0300\u0301  \u0301 \"a b\"\nfoo\n\t(\n    e\u0301a \ud83c\uddf3\ud83c\uddf1  \ud801\udc00x \n\t-3 } [y] <z> foo [y] e\u0301a\n\t\u00b5\u00d7\u00f7 x\ne\u0301a  [y] foo \u2200 -- x\ud835\udcdd\n    \n\ud801\udc00x \u10d0 x\ud835\udcdd { --\nfoo\n\t\u2200 \u00b5\u00d7\u00f7 Foo. x\u0300\u0301 \ud83c\uddf3\ud83c\uddf1 \u03bbx \ud801\udc00x \u00e9\n    x\ud835\udcdd Foo. 'c' -3\n\t\ud83c\uddf3\ud83c\uddf1\n    <z> \u03bbx 'c' \u00b5\u00d7\u00f7\n\t\u1e9e\u00df \u1e9e\u00df 7 \"a b\" \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd\n\t[y]\n    \u00e9\n\t). -3 { \ud83c\uddf3\ud83c\uddf1 \u10d0\n    \n\u03bbx \u0301  Foo.\n-- x ). \ud83d\udc69\u200d\ud83d\udcbb } x\u0300\u0301 -3 \u10d0\n\t\ud83d\udc69\u200d\ud83d\udcbb 0x1f \u00e9 x\u0300\u0301 'c' \u2200 7 \u2200\n\t\u2200 \ud801\udc00x x\u0300\u0301 } \u0301 \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd\n    \n-3\n    x\u0300\u0301 } x\n\t\u2200\n\n    --\n    'c' x\ud835\udcdd \u00b5\u00d7\u00f7 x\u0300\u0301 \"a b\" bar_1\n\t). foo \u0301 Foo.\n\t\u2200 \"a b\" \u03bbx 0x1f \ud83d\udc69\u200d\ud83d\udcbb \ud83c\uddf3\ud83c\uddf1 \u1e9e\u00df --\n    x\ud835\udcdd\n\n\t, \u00e9 x\ud835\udcdd , \u0301 7 e\u0301a ).\nFoo. \u0301 \u00b5\u00d7\u00f7 foo {\n    \ud83c\uddf3\ud83c\uddf1 x\u0300\u0301 Foo. , \u00b5\u00d7\u00f7 \u2200 x\u0300\u0301\n\t'c' \u10d0 bar_1 e\u0301a e\u0301a (\n    x , \u2200\n\t} Foo.\n\t\ud83d\udc69\u200d\ud83d\udcbb } e\u0301a 0x1f\n    x\n\t<z> e\u0301a ( ( x\u0300\u0301 , Foo.\n    x\ud835\udcdd x\ud835\udcdd } \u00b5\u00d7\u00f7 \u00b5\u00d7\u00f7 ( x\ud835\udcdd [y]\n\t<z> Foo.\n\t\nx\ud835\udcdd ,  \ud801\udc00x \ud801\udc00x {\n    \u1e9e\u00df <z> ). \u00b5\u00d7\u00f7 <z> x\ud835\udcdd\n    0x1f ( 7 -- 0x1f x\ud835\udcdd\n    Foo. 'c' -- x\ud835\udcdd 7 'c' 0x1f \u0301\n\t\ud83c\uddf3\ud83c\uddf1 bar_1 \ud83c\uddf3\ud83c\uddf1 {\nbar_1 x\ud835\udcdd \u0301\n\u00b5\u00d7\u00f7 7\n\ud83c\uddf3\ud83c\uddf1 } -- [y] 7\n",
+"keys": [
+"<C-w>v",
+"<LeftMouse:0,20>",
+"<LeftMouse:0,20>",
+"<LeftRelease:0,0>",
+"<LeftMouse:0,0>",
+"<LeftMouse:0,0>",
+"<LeftDrag:22,79>",
+"<LeftRelease:1,0>"
+],
+"nvim": {
+"lines": [
+"\tx \u00b5\u00d7\u00f7",
+"\t\u10d0 x\u0300\u0301  \u0301 \"a b\"",
+"foo",
+"\t(",
+"    e\u0301a \ud83c\uddf3\ud83c\uddf1  \ud801\udc00x ",
+"\t-3 } [y] <z> foo [y] e\u0301a",
+"\t\u00b5\u00d7\u00f7 x",
+"e\u0301a  [y] foo \u2200 -- x\ud835\udcdd",
+"    ",
+"\ud801\udc00x \u10d0 x\ud835\udcdd { --",
+"foo",
+"\t\u2200 \u00b5\u00d7\u00f7 Foo. x\u0300\u0301 \ud83c\uddf3\ud83c\uddf1 \u03bbx \ud801\udc00x \u00e9",
+"    x\ud835\udcdd Foo. 'c' -3",
+"\t\ud83c\uddf3\ud83c\uddf1",
+"    <z> \u03bbx 'c' \u00b5\u00d7\u00f7",
+"\t\u1e9e\u00df \u1e9e\u00df 7 \"a b\" \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd",
+"\t[y]",
+"    \u00e9",
+"\t). -3 { \ud83c\uddf3\ud83c\uddf1 \u10d0",
+"    ",
+"\u03bbx \u0301  Foo.",
+"-- x ). \ud83d\udc69\u200d\ud83d\udcbb } x\u0300\u0301 -3 \u10d0",
+"\t\ud83d\udc69\u200d\ud83d\udcbb 0x1f \u00e9 x\u0300\u0301 'c' \u2200 7 \u2200",
+"\t\u2200 \ud801\udc00x x\u0300\u0301 } \u0301 \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd",
+"    ",
+"-3",
+"    x\u0300\u0301 } x",
+"\t\u2200",
+"",
+"    --",
+"    'c' x\ud835\udcdd \u00b5\u00d7\u00f7 x\u0300\u0301 \"a b\" bar_1",
+"\t). foo \u0301 Foo.",
+"\t\u2200 \"a b\" \u03bbx 0x1f \ud83d\udc69\u200d\ud83d\udcbb \ud83c\uddf3\ud83c\uddf1 \u1e9e\u00df --",
+"    x\ud835\udcdd",
+"",
+"\t, \u00e9 x\ud835\udcdd , \u0301 7 e\u0301a ).",
+"Foo. \u0301 \u00b5\u00d7\u00f7 foo {",
+"    \ud83c\uddf3\ud83c\uddf1 x\u0300\u0301 Foo. , \u00b5\u00d7\u00f7 \u2200 x\u0300\u0301",
+"\t'c' \u10d0 bar_1 e\u0301a e\u0301a (",
+"    x , \u2200",
+"\t} Foo.",
+"\t\ud83d\udc69\u200d\ud83d\udcbb } e\u0301a 0x1f",
+"    x",
+"\t<z> e\u0301a ( ( x\u0300\u0301 , Foo.",
+"    x\ud835\udcdd x\ud835\udcdd } \u00b5\u00d7\u00f7 \u00b5\u00d7\u00f7 ( x\ud835\udcdd [y]",
+"\t<z> Foo.",
+"\t",
+"x\ud835\udcdd ,  \ud801\udc00x \ud801\udc00x {",
+"    \u1e9e\u00df <z> ). \u00b5\u00d7\u00f7 <z> x\ud835\udcdd",
+"    0x1f ( 7 -- 0x1f x\ud835\udcdd",
+"    Foo. 'c' -- x\ud835\udcdd 7 'c' 0x1f \u0301",
+"\t\ud83c\uddf3\ud83c\uddf1 bar_1 \ud83c\uddf3\ud83c\uddf1 {",
+"bar_1 x\ud835\udcdd \u0301",
+"\u00b5\u00d7\u00f7 7",
+"\ud83c\uddf3\ud83c\uddf1 } -- [y] 7"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"\tx \u00b5\u00d7\u00f7",
+"\t\u10d0 x\u0300\u0301  \u0301 \"a b\"",
+"foo",
+"\t(",
+"    e\u0301a \ud83c\uddf3\ud83c\uddf1  \ud801\udc00x ",
+"\t-3 } [y] <z> foo [y] e\u0301a",
+"\t\u00b5\u00d7\u00f7 x",
+"e\u0301a  [y] foo \u2200 -- x\ud835\udcdd",
+"    ",
+"\ud801\udc00x \u10d0 x\ud835\udcdd { --",
+"foo",
+"\t\u2200 \u00b5\u00d7\u00f7 Foo. x\u0300\u0301 \ud83c\uddf3\ud83c\uddf1 \u03bbx \ud801\udc00x \u00e9",
+"    x\ud835\udcdd Foo. 'c' -3",
+"\t\ud83c\uddf3\ud83c\uddf1",
+"    <z> \u03bbx 'c' \u00b5\u00d7\u00f7",
+"\t\u1e9e\u00df \u1e9e\u00df 7 \"a b\" \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd",
+"\t[y]",
+"    \u00e9",
+"\t). -3 { \ud83c\uddf3\ud83c\uddf1 \u10d0",
+"    ",
+"\u03bbx \u0301  Foo.",
+"-- x ). \ud83d\udc69\u200d\ud83d\udcbb } x\u0300\u0301 -3 \u10d0",
+"\t\ud83d\udc69\u200d\ud83d\udcbb 0x1f \u00e9 x\u0300\u0301 'c' \u2200 7 \u2200",
+"\t\u2200 \ud801\udc00x x\u0300\u0301 } \u0301 \ud83d\udc69\u200d\ud83d\udcbb x\ud835\udcdd",
+"    ",
+"-3",
+"    x\u0300\u0301 } x",
+"\t\u2200",
+"",
+"    --",
+"    'c' x\ud835\udcdd \u00b5\u00d7\u00f7 x\u0300\u0301 \"a b\" bar_1",
+"\t). foo \u0301 Foo.",
+"\t\u2200 \"a b\" \u03bbx 0x1f \ud83d\udc69\u200d\ud83d\udcbb \ud83c\uddf3\ud83c\uddf1 \u1e9e\u00df --",
+"    x\ud835\udcdd",
+"",
+"\t, \u00e9 x\ud835\udcdd , \u0301 7 e\u0301a ).",
+"Foo. \u0301 \u00b5\u00d7\u00f7 foo {",
+"    \ud83c\uddf3\ud83c\uddf1 x\u0300\u0301 Foo. , \u00b5\u00d7\u00f7 \u2200 x\u0300\u0301",
+"\t'c' \u10d0 bar_1 e\u0301a e\u0301a (",
+"    x , \u2200",
+"\t} Foo.",
+"\t\ud83d\udc69\u200d\ud83d\udcbb } e\u0301a 0x1f",
+"    x",
+"\t<z> e\u0301a ( ( x\u0300\u0301 , Foo.",
+"    x\ud835\udcdd x\ud835\udcdd } \u00b5\u00d7\u00f7 \u00b5\u00d7\u00f7 ( x\ud835\udcdd [y]",
+"\t<z> Foo.",
+"\t",
+"x\ud835\udcdd ,  \ud801\udc00x \ud801\udc00x {",
+"    \u1e9e\u00df <z> ). \u00b5\u00d7\u00f7 <z> x\ud835\udcdd",
+"    0x1f ( 7 -- 0x1f x\ud835\udcdd",
+"    Foo. 'c' -- x\ud835\udcdd 7 'c' 0x1f \u0301",
+"\t\ud83c\uddf3\ud83c\uddf1 bar_1 \ud83c\uddf3\ud83c\uddf1 {",
+"bar_1 x\ud835\udcdd \u0301",
+"\u00b5\u00d7\u00f7 7",
+"\ud83c\uddf3\ud83c\uddf1 } -- [y] 7"
+],
+"cursor": [
+3,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"view": [
+2,
+0,
+2,
+1,
+1
+]
+}
+},
+{
+"text": "\t-- \u2200 bar_1\n    \u0301 e\u0301a 0x1f e\u0301a x \u0301\n    Foo. \ud83c\uddf3\ud83c\uddf1 \u10d0 bar_1 bar_1\nx  -- [y] \u1e9e\u00df \ud83c\uddf3\ud83c\uddf1\n\n7 'c' 'c' \u0301 \u10d0 -3\n    x\u0300\u0301 x\u0300\u0301 } (\n    0x1f \u00e9 \"a b\" <z>\n\nFoo. -3 , \u10d0\nx\u0300\u0301 <z> \u10d0 x\ud835\udcdd Foo.\n    \u03bbx\n\ud83c\uddf3\ud83c\uddf1 7 [y] 7 -- \u00b5\u00d7\u00f7\n    , \u00e9\n    -- 'c' } x\ud835\udcdd , ,\n    bar_1 \u10d0 'c' ). ). \u00b5\u00d7\u00f7 -3\n\t\u10d0\n\tbar_1 \u2200 \u10d0 x Foo. x\ud835\udcdd <z>\n \u00b5\u00d7\u00f7 \u1e9e\u00df\n    \n\t\n    \n\t\n\t}\n\t[y]\n} \u1e9e\u00df foo 7 \ud83d\udc69\u200d\ud83d\udcbb x\u0300\u0301 \u2200 'c'\n\te\u0301a 7  \ud801\udc00x\n\ud83d\udc69\u200d\ud83d\udcbb \"a b\" 0x1f \ud83d\udc69\u200d\ud83d\udcbb\n-3 (\n\u00b5\u00d7\u00f7 -- }\n\u1e9e\u00df\n    \"a b\" \u10d0 \u03bbx foo\n    \n    <z> \u0301 \ud83c\uddf3\ud83c\uddf1\n\t\u2200 , 'c'\n    \n\t\n    \ud801\udc00x } Foo. foo foo ,\nx\u0300\u0301 e\u0301a ( <z> \ud83d\udc69\u200d\ud83d\udcbb  \u0301\n\t\"a b\" x \ud83d\udc69\u200d\ud83d\udcbb ( \u1e9e\u00df x\ud835\udcdd \u0301 Foo.\n \ud83d\udc69\u200d\ud83d\udcbb { x } \ud801\udc00x -3 \u1e9e\u00df\n    \n\t[y] } \ud83d\udc69\u200d\ud83d\udcbb  ,\n\tx\u0300\u0301\n    ( <z> -- e\u0301a x\n    x Foo. \ud83c\uddf3\ud83c\uddf1 -3 \ud83d\udc69\u200d\ud83d\udcbb \u10d0 \u03bbx }\n\u00e9 0x1f <z> bar_1 -3 \u00e9\n    \u0301 0x1f ( 'c'\n    \u00e9 e\u0301a } , 'c'\n\u00b5\u00d7\u00f7 x\ud835\udcdd \u2200 e\u0301a\n    \u00e9 Foo. 'c' 0x1f { \u2200 { \ud801\udc00x\n    \n    \u1e9e\u00df \u0301\n\u1e9e\u00df { , \ud83c\uddf3\ud83c\uddf1 ,\n\t\u0301\n\tx\ud835\udcdd Foo.  \ud801\udc00x 0x1f\n",
+"keys": [
+"<LeftMouse:21,79>",
+"<LeftDrag:21,0>",
+"<LeftRelease:21,79>",
+"<C-u>"
+],
+"nvim": {
+"cursor": [
+17,
+4
+],
+"lines": [
+"\t-- \u2200 bar_1",
+"    \u0301 e\u0301a 0x1f e\u0301a x \u0301",
+"    Foo. \ud83c\uddf3\ud83c\uddf1 \u10d0 bar_1 bar_1",
+"x  -- [y] \u1e9e\u00df \ud83c\uddf3\ud83c\uddf1",
+"",
+"7 'c' 'c' \u0301 \u10d0 -3",
+"    x\u0300\u0301 x\u0300\u0301 } (",
+"    0x1f \u00e9 \"a b\" <z>",
+"",
+"Foo. -3 , \u10d0",
+"x\u0300\u0301 <z> \u10d0 x\ud835\udcdd Foo.",
+"    \u03bbx",
+"\ud83c\uddf3\ud83c\uddf1 7 [y] 7 -- \u00b5\u00d7\u00f7",
+"    , \u00e9",
+"    -- 'c' } x\ud835\udcdd , ,",
+"    bar_1 \u10d0 'c' ). ). \u00b5\u00d7\u00f7 -3",
+"\t\u10d0",
+"\tbar_1 \u2200 \u10d0 x Foo. x\ud835\udcdd <z>",
+" \u00b5\u00d7\u00f7 \u1e9e\u00df",
+"    ",
+"\t",
+"    ",
+"\t",
+"\t}",
+"\t[y]",
+"} \u1e9e\u00df foo 7 \ud83d\udc69\u200d\ud83d\udcbb x\u0300\u0301 \u2200 'c'",
+"\te\u0301a 7  \ud801\udc00x",
+"\ud83d\udc69\u200d\ud83d\udcbb \"a b\" 0x1f \ud83d\udc69\u200d\ud83d\udcbb",
+"-3 (",
+"\u00b5\u00d7\u00f7 -- }",
+"\u1e9e\u00df",
+"    \"a b\" \u10d0 \u03bbx foo",
+"    ",
+"    <z> \u0301 \ud83c\uddf3\ud83c\uddf1",
+"\t\u2200 , 'c'",
+"    ",
+"\t",
+"    \ud801\udc00x } Foo. foo foo ,",
+"x\u0300\u0301 e\u0301a ( <z> \ud83d\udc69\u200d\ud83d\udcbb  \u0301",
+"\t\"a b\" x \ud83d\udc69\u200d\ud83d\udcbb ( \u1e9e\u00df x\ud835\udcdd \u0301 Foo.",
+" \ud83d\udc69\u200d\ud83d\udcbb { x } \ud801\udc00x -3 \u1e9e\u00df",
+"    ",
+"\t[y] } \ud83d\udc69\u200d\ud83d\udcbb  ,",
+"\tx\u0300\u0301",
+"    ( <z> -- e\u0301a x",
+"    x Foo. \ud83c\uddf3\ud83c\uddf1 -3 \ud83d\udc69\u200d\ud83d\udcbb \u10d0 \u03bbx }",
+"\u00e9 0x1f <z> bar_1 -3 \u00e9",
+"    \u0301 0x1f ( 'c'",
+"    \u00e9 e\u0301a } , 'c'",
+"\u00b5\u00d7\u00f7 x\ud835\udcdd \u2200 e\u0301a",
+"    \u00e9 Foo. 'c' 0x1f { \u2200 { \ud801\udc00x",
+"    ",
+"    \u1e9e\u00df \u0301",
+"\u1e9e\u00df { , \ud83c\uddf3\ud83c\uddf1 ,",
+"\t\u0301",
+"\tx\ud835\udcdd Foo.  \ud801\udc00x 0x1f"
+]
+},
+"ours": {
+"lines": [
+"\t-- \u2200 bar_1",
+"    \u0301 e\u0301a 0x1f e\u0301a x \u0301",
+"    Foo. \ud83c\uddf3\ud83c\uddf1 \u10d0 bar_1 bar_1",
+"x  -- [y] \u1e9e\u00df \ud83c\uddf3\ud83c\uddf1",
+"",
+"7 'c' 'c' \u0301 \u10d0 -3",
+"    x\u0300\u0301 x\u0300\u0301 } (",
+"    0x1f \u00e9 \"a b\" <z>",
+"",
+"Foo. -3 , \u10d0",
+"x\u0300\u0301 <z> \u10d0 x\ud835\udcdd Foo.",
+"    \u03bbx",
+"\ud83c\uddf3\ud83c\uddf1 7 [y] 7 -- \u00b5\u00d7\u00f7",
+"    , \u00e9",
+"    -- 'c' } x\ud835\udcdd , ,",
+"    bar_1 \u10d0 'c' ). ). \u00b5\u00d7\u00f7 -3",
+"\t\u10d0",
+"\tbar_1 \u2200 \u10d0 x Foo. x\ud835\udcdd <z>",
+" \u00b5\u00d7\u00f7 \u1e9e\u00df",
+"    ",
+"\t",
+"    ",
+"\t",
+"\t}",
+"\t[y]",
+"} \u1e9e\u00df foo 7 \ud83d\udc69\u200d\ud83d\udcbb x\u0300\u0301 \u2200 'c'",
+"\te\u0301a 7  \ud801\udc00x",
+"\ud83d\udc69\u200d\ud83d\udcbb \"a b\" 0x1f \ud83d\udc69\u200d\ud83d\udcbb",
+"-3 (",
+"\u00b5\u00d7\u00f7 -- }",
+"\u1e9e\u00df",
+"    \"a b\" \u10d0 \u03bbx foo",
+"    ",
+"    <z> \u0301 \ud83c\uddf3\ud83c\uddf1",
+"\t\u2200 , 'c'",
+"    ",
+"\t",
+"    \ud801\udc00x } Foo. foo foo ,",
+"x\u0300\u0301 e\u0301a ( <z> \ud83d\udc69\u200d\ud83d\udcbb  \u0301",
+"\t\"a b\" x \ud83d\udc69\u200d\ud83d\udcbb ( \u1e9e\u00df x\ud835\udcdd \u0301 Foo.",
+" \ud83d\udc69\u200d\ud83d\udcbb { x } \ud801\udc00x -3 \u1e9e\u00df",
+"    ",
+"\t[y] } \ud83d\udc69\u200d\ud83d\udcbb  ,",
+"\tx\u0300\u0301",
+"    ( <z> -- e\u0301a x",
+"    x Foo. \ud83c\uddf3\ud83c\uddf1 -3 \ud83d\udc69\u200d\ud83d\udcbb \u10d0 \u03bbx }",
+"\u00e9 0x1f <z> bar_1 -3 \u00e9",
+"    \u0301 0x1f ( 'c'",
+"    \u00e9 e\u0301a } , 'c'",
+"\u00b5\u00d7\u00f7 x\ud835\udcdd \u2200 e\u0301a",
+"    \u00e9 Foo. 'c' 0x1f { \u2200 { \ud801\udc00x",
+"    ",
+"    \u1e9e\u00df \u0301",
+"\u1e9e\u00df { , \ud83c\uddf3\ud83c\uddf1 ,",
+"\t\u0301",
+"\tx\ud835\udcdd Foo.  \ud801\udc00x 0x1f"
+],
+"cursor": [
+17,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"view": [
+1,
+0,
+1,
+1,
+1
+]
+}
+}
+]

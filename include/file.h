@@ -23,6 +23,11 @@ typedef struct {
 /* Reads the whole file into *data (malloc'd; free it).  A missing file gives
    0 bytes and id->exists = 0.  0 ok, -1 error (errno set). */
 int file_load(const char *path, char **data, size_t *n, FileId *id);
+/* The file as a text, its line ends as file_eol() leaves them (*dos), read a
+   block at a time, so the bytes are in memory once; *n is the file's size on
+   disk in bytes (before any CR is dropped).  A missing file gives an empty
+   text and id->exists = 0.  NULL on error. */
+Text *file_text(const char *path, int *dos, size_t *n, FileId *id);
 /* path's FileId without reading it (the image cache looks on every
    lookup; on Windows only this module turns UTF-8 paths into wide ones).
    A missing file gives id->exists = 0.  0 ok, -1 error (errno set). */
@@ -40,7 +45,8 @@ size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
-	SAVE_CHANGED,  /* changed on disk since it was loaded or saved: nothing written */
+	SAVE_CHANGED,  /* changed on disk since it was loaded or saved (a file deleted
+	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
 	SAVE_ERR       /* nothing replaced; errno set */
@@ -85,6 +91,11 @@ void file_mkdirs(char *f);
    misses a non-ASCII name.  src/file removes files only through it, but for
    win.c's save, whose temp name is UTF-16 already. */
 int file_remove(const char *path);
+/* a rename, never onto a file that is there: -1, EEXIST.  On a file system
+   without the flag (NFS) it looks, then renames, so a file made between the
+   two is lost (Save.tla's check-then-rename window).  POSIX only: on
+   Windows MoveFileExW without MOVEFILE_REPLACE_EXISTING refuses by itself */
+int file_move(const char *from, const char *to);
 /* Neovim's full name of a buffer (fix_fname()) into out, PATH_MAX bytes: the
    directory resolved (symlinks too), the last part as typed, so a symlink or
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The

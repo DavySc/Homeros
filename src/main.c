@@ -146,6 +146,9 @@ static void follow(int was)
 	}
 }
 
+/* a key to run now; one the git window holds stays first in the queue */
+static int ready(void) { return qn && !git_hold(&e, q[qh]); }
+
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
    KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a
    mouse key's cell is in its window's layout, so one from a tab page not
@@ -179,13 +182,6 @@ int main(int argc, char **argv)
 	struct timespec t0;
 	timespec_get(&t0, TIME_UTC);   /* for the dashboard's "loaded in" */
 	int fds[2], tty = argc > 1 && !strcmp(argv[1], "-t");
-#if defined _WIN32
-	/* a GUI-subsystem program has no console: borrow the one it was started
-	   from, if any, so usage and error messages still reach the terminal
-	   (only a stream not already redirected: "2> file" and pipes keep theirs) */
-	int out = !GetStdHandle(STD_OUTPUT_HANDLE), err = !GetStdHandle(STD_ERROR_HANDLE);
-	if (AttachConsole(ATTACH_PARENT_PROCESS)) { if (out) freopen("CONOUT$", "w", stdout); if (err) freopen("CONOUT$", "w", stderr); }
-#endif
 	if (argc > 2 + tty) { fprintf(stderr, "usage: homeros [-t] [FILE]\n"); return 2; }
 #if defined _WIN32
 	if (!tty) b = &backend_win;
@@ -195,6 +191,19 @@ int main(int argc, char **argv)
 	/* no file: an empty buffer without a name, under the dashboard */
 	const char *file = argc > 1 + tty ? argv[1 + tty] : NULL;
 	if (!tty && remote_open(file)) return 0;   /* the editor already open took it */
+#if defined _WIN32
+	/* homeros.exe is a console program, so a shell waits for -t, and its
+	   manifest's consoleAllocationPolicy "detached" (Windows 11 24H2) gives
+	   it no console from Explorer.  A window started from a shell runs again
+	   without the console and gives the shell back at once, as the window
+	   program it was before -t (loop.h's child gets a hidden console of its
+	   own, and its job does not end it when this one exits; no function
+	   is called back, as no loop runs here); an older Windows' console
+	   from Explorer, ours alone, closes. */
+	DWORD pid;
+	if (!tty && GetConsoleProcessList(&pid, 1) > 1 && proc_spawn(argv, NULL, NULL, NULL) >= 0) return 0;
+	if (!tty) FreeConsole();
+#endif
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
 	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* no core_free: it removes the journal core_open recovered */
@@ -211,7 +220,7 @@ int main(int argc, char **argv)
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
-		for (int i = 0; i < BATCH && qn && !e.quit && !lost; i++, dirty = 1) {
+		for (int i = 0; i < BATCH && ready() && !e.quit && !lost; i++, dirty = 1) {
 			int k = q[qh], w = qw[qh];
 			qh = (qh + 1) % QMAX;
 			qn--;
@@ -271,7 +280,7 @@ int main(int argc, char **argv)
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
 		int due = journals(0);
-		if (loop_once(qn || syn || draw ? 0 : due)) { lost = 1; break; }
+		if (loop_once(ready() || syn || draw ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:

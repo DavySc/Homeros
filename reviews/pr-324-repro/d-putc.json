@@ -1,0 +1,14638 @@
+[
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGggV]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2jV]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+6,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4jV]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8jV]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"            y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"            y();",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"            y();",
+"    #if A",
+"            y();"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"            y();",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"    #if A"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    y();",
+"#endif",
+"}"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        y();",
+"#endif",
+"    }"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    y();",
+"#endif",
+"}",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        y();",
+"#endif",
+"    }",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    y();",
+"#endif",
+"}",
+"    y();",
+"#endif",
+"}"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        y();",
+"#endif",
+"    }",
+"        y();",
+"#endif",
+"    }"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    y();",
+"#endif",
+"}",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        y();",
+"#endif",
+"    }",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    # z",
+"    # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        # z",
+"        # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z{",
+"    if (x) {",
+"#if A",
+""
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j[p"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+3
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# {",
+"    if (x) {",
+"#if A",
+"z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j2]p"
+],
+"ext": ".py"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z{",
+"    if (x) {",
+"#if A",
+"{",
+"    if (x) {",
+"#if A",
+""
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]P"
+],
+"ext": ".py"
+},
+"nvim": {
+"cursor": [
+9,
+3
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# {",
+"    if (x) {",
+"#if A",
+"z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+6,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+10,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+10,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"#include <a>",
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#if A",
+"y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"#include <a>",
+"#if A",
+"y();",
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjggV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#if A",
+"y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"    y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"            y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"            y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"    y();",
+"#if A",
+"    y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"            y();",
+"    #if A",
+"            y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"            y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"                y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"                y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"                y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"        y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"        y();",
+"#if A",
+"        y();"
+],
+"cursor": [
+10,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"y();"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();",
+"\t# z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"    #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"#if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"        #if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"\t# z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"#if A"
+],
+"cursor": [
+10,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+4,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+6,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg2j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+" #if A",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+" #if A",
+" #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+" #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+" #if A",
+" #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"# z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"#if A",
+"# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjyggV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#if A",
+"",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#if A",
+" ",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg2jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+" ",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg4jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+" ",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8jV]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+""
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+" "
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+9
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"#if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"    #if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+9
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"#if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"    #if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+9
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"#if A",
+"    {",
+"        if (x) {",
+"#if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+9
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"#if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"    #if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"#if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j[p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"#if A",
+"# z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j2]p"
+],
+"ext": ".zig"
+},
+"nvim": {
+"cursor": [
+9,
+2
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"#if A",
+"    {",
+"        if (x) {",
+"#if A",
+"     z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]P"
+],
+"ext": ".zig"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"#if A",
+"# z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGggV]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+4,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2jV]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+6,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4jV]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"            # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8jV]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"            y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"            y();",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"            y();",
+"    #if A",
+"            y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"            y();",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    #if A",
+"    #if A"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    #if A",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    y();",
+"#endif",
+"}"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        y();",
+"#endif",
+"    }"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    y();",
+"#endif",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        y();",
+"#endif",
+"    }",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    y();",
+"#endif",
+"}",
+"    y();",
+"#endif",
+"}"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        y();",
+"#endif",
+"    }",
+"        y();",
+"#endif",
+"    }"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"4jy2jgg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    y();",
+"#endif",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        y();",
+"#endif",
+"    }",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+10,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    # z",
+"    # z"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        # z",
+"        # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"8jyygg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    # z",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    #if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"    # z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        # z"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z{",
+"    if (x) {",
+"#if A",
+""
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j[p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# {",
+"    if (x) {",
+"#if A",
+"z"
+],
+"cursor": [
+9,
+3
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j2]p"
+],
+"ext": ".md"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z{",
+"    if (x) {",
+"#if A",
+"{",
+"    if (x) {",
+"#if A",
+""
+],
+"cursor": [
+9,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]P"
+],
+"ext": ".md"
+},
+"nvim": {
+"cursor": [
+9,
+3
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# {",
+"    if (x) {",
+"#if A",
+"z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg2j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"#include <a>",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #include <a>",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        }",
+"    }",
+"            # z",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"yGgg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#include <a>",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #include <a>",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"            }",
+"        }",
+"                # z",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"2jy3jgg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#if A",
+"y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"#include <a>",
+"#if A",
+"y();",
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjggV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#if A",
+"y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#if A",
+"y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+},
+"ours": {
+"lines": [
+"#if A",
+"        y();",
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"    y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"            y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"            y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"    y();",
+"#if A",
+"    y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"            y();",
+"    #if A",
+"            y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg2j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"            y();",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"                y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"                y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"                y();",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"        y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"        y();",
+"#if A",
+"        y();"
+],
+"cursor": [
+10,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"                y();",
+"        #if A",
+"                y();"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"y();"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyjgg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"        y();",
+"\t# z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"                y();",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    #if A",
+"    #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg2j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#if A",
+"#if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        #if A",
+"        #if A",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"\t# z"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"#if A",
+"#if A"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        #if A",
+"        #if A"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jyygg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        #if A",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg2j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"#if A",
+"            y();",
+"#endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    int f() {",
+"        if (x) {",
+"    #if A",
+"            y();",
+"    #endif",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+6,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif"
+],
+"cursor": [
+10,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif"
+],
+"cursor": [
+10,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"jy4jgg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"#if A",
+"                y();",
+"#endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"        int f() {",
+"            if (x) {",
+"        #if A",
+"                y();",
+"        #endif",
+"\t# z"
+],
+"cursor": [
+9,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg2j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+" #if A",
+"#if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+" #if A",
+" #if A",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+" #if A",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+" #if A",
+" #if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"# z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jv$ygg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"#if A",
+"# z"
+],
+"cursor": [
+9,
+1
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#if A",
+"        #if A",
+"        # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjyggV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#if A",
+"",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#if A",
+" ",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg2jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+"",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"#if A",
+" ",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg4jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+"",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"#if A",
+" ",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"3jvjygg8jV]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+""
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"#if A",
+" "
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"#if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+9
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"    #if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+9
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+8
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"#if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"    #if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+5,
+9
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"#if A",
+"    {",
+"        if (x) {",
+"#if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"    ();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+9
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg4j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"#if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        {",
+"        if (x) {",
+"    #if A",
+"    y();",
+"#endif",
+"    }",
+"}",
+"\t# z"
+],
+"cursor": [
+5,
+8
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"#if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j[p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"#if A",
+"# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j2]p"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"#if A",
+"    {",
+"        if (x) {",
+"#if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t#{",
+"        if (x) {",
+"    #if A",
+"    {",
+"        if (x) {",
+"    #if A",
+"     z"
+],
+"cursor": [
+9,
+2
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "#include <a>\nint f() {\n    if (x) {\n#if A\n        y();\n#endif\n    }\n}\n\t# z\n",
+"keys": [
+"j$v2j$ygg8j]P"
+],
+"ext": ".glsl"
+},
+"nvim": {
+"cursor": [
+9,
+1
+],
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"#if A",
+"# z"
+]
+},
+"ours": {
+"lines": [
+"#include <a>",
+"int f() {",
+"    if (x) {",
+"#if A",
+"        y();",
+"#endif",
+"    }",
+"}",
+"\t{",
+"        if (x) {",
+"    #if A",
+"    # z"
+],
+"cursor": [
+9,
+1
+]
+}
+}
+]

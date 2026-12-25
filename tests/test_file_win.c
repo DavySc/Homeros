@@ -89,9 +89,12 @@ static void line_ends(void)
 	size_t m;
 	FileId id;
 	CHECK(!file_load(path, &data, &m, &id) && file_eol(data, &m) == 1 && m == sizeof big - 1);
-	Text *t = text_new(data, m);
+	int dos;
+	size_t whole;
+	Text *t = file_text(path, &dos, &whole, &id);
 	char kept[4];
-	CHECK(t && file_save(path, t, m, 1, &id, 0, kept, sizeof kept) == SAVE_OK && id.size == n);
+	CHECK(t && dos == 1 && whole == n && text_len(t) == m && text_has(t, 0, data, m));
+	CHECK(file_save(path, t, m, 1, &id, 0, kept, sizeof kept) == SAVE_OK && id.size == n);
 	CHECK(file_save(path, t, m, 1, &id, 0, kept, sizeof kept) == SAVE_OK);
 	static char back[sizeof d];
 	CHECK(slurp(path, back, sizeof back) == n && !memcmp(back, d, n));
@@ -149,10 +152,10 @@ static void saves(void)
 	is("outside\n");
 	CHECK(!file_load(path, &d, &n, &id));
 	free(d);
-	/* removed */
+	/* removed: made again, as Neovim does (Davy, 2026-12-23) */
 	CHECK(DeleteFileA(path));
-	CHECK(saved("mine\n", &id, 0) == SAVE_CHANGED);
-	CHECK(GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES);
+	CHECK(saved("mine\n", &id, 0) == SAVE_OK);
+	is("mine\n");
 	/* created where we loaded none */
 	memset(&id, 0, sizeof id);
 	put(path, "theirs\n");

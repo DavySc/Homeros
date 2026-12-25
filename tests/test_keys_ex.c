@@ -540,8 +540,10 @@ int main(void)
 	loop_int = 0;
 	feed(&e, "/b\r");
 	CHECK(e.win->line == 400);
-	/* the oracle's set_lines() fills the change list; a file just read has
-	   none (nvim --headless on a file: E664, measured once) */
+	core_free(&e);
+	/* a file just read has no change list, though the oracle's set_lines()
+	   fills it (nvim --headless on a file: E664, measured once) */
+	CHECK(!core_open(&e, NULL));
 	feed(&e, "g;");
 	CHECK(!strcmp(e.msg, "E664: Changelist is empty"));
 	core_free(&e);

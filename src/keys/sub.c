@@ -126,7 +126,7 @@ static char *flags(char *p, int *which)
 /* do_sub()'s state, kept while the c flag waits for a key */
 int sub_asking;
 static Buf *asked;   /* the buffer the question is in */
-static long first, lnum, line2, nsubs, nlns, nmatch, copycol, matchcol, prev_matchcol, nmatch_tl, sub_firstlnum;
+static long first, lnum, line2, nsubs, nlns, nmatch, copycol, matchcol, prev_matchcol, nmatch_tl, sub_firstlnum, changed1;
 static long change, l2, c2;   /* the question's: the line's change in length, the match's end */
 static int endcolumn, hasnl, save_all, save_ask, got_match, got_quit, did_save, did_sub, skip_match, do_again, has_new, lastone;
 static Sbuf line, nb, orig;   /* sub_firstline, new_start, the line shown changed while asking */
@@ -213,8 +213,9 @@ static void finish(void)
 	if (timed_out) re_error();
 	else if (nsubs) {
 		b_op_start = (Pos){ first, 0, 0 }, b_op_end = (Pos){ line2, 0, 0 };
-		/* asked: the cursor stays on the last match */
+		/* asked: the cursor stays on the last match, `. on its line */
 		if (!ask) {
+			if (!fl.count) changed(changed1, 0);
 			if (endcolumn) coladvance(MAXCOL);
 			else beginline(BL_WHITE | BL_FIX);
 		}
@@ -243,6 +244,7 @@ static void loop(int typed)
 {
 	if (typed >= 0) goto answer;
 	for (lnum = first; lnum <= line2 && !timed_out && !got_quit; lnum++) {
+		if ((lnum = re_line(lnum, line2 + 1)) > line2) break;
 		nmatch = exec(lnum, 0);
 		if (!nmatch) continue;
 		copycol = 0, matchcol = 0, prev_matchcol = MAXCOL, nmatch_tl = 0, sub_firstlnum = lnum;
@@ -321,7 +323,8 @@ answer:
 			bput(&nb, line.s + copycol, gs[0].col - copycol);
 			long p = nb.n;
 			regsub(&nb, sub, base);
-			nsubs++, did_sub = 1;
+			if (!nsubs++) changed1 = lnum;
+			did_sub = 1;
 			W->col = 0;
 			copycol = ge[0].col;
 			if (nmatch > 1) {

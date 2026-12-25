@@ -1,0 +1,7 @@
+$ printf 'a\n' > f.txt
+start f.txt
+see NORMAL
+keys :make seq 1 300<CR>
+see Compilation finished
+see zzz
+end

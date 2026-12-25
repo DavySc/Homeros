@@ -26,6 +26,7 @@ typedef struct {
 	int n;
 	unsigned long ver;
 	int commit;                /* runs git's editor (git commit) */
+	int slow;                  /* may take long (a hook, the network): only the next command waits */
 	int trash;                 /* files to move to the trash first: in step[n] */
 	int cancel;                /* the commit message was cancelled */
 	char ok[96];               /* said when every step succeeded ("Git finished" for magit's async commands) */
@@ -69,6 +70,7 @@ typedef struct Repo {
 	char merging[48];          /* MERGE_HEAD's commit while a merge runs, else "" */
 	unsigned long ver, shown, pend;
 	int dirty;
+	int own;                   /* our command is chosen, its result not shown yet (git_hold) */
 	int failed;                /* a read of this refresh could not be started */
 	Str out[NSLOT], err;
 	int rc[NSLOT], pid[NSLOT];   /* pid: the loop's id while the slot's git runs, else -1 */

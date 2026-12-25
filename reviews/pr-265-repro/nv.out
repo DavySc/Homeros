@@ -1,0 +1,42 @@
+\\	\	a\b\c ∧ d|second	1:0
+3\\	\	a\b\c ∧ d|second	1:0
+d\\		a\b\c ∧ d|second	1:0
+2d\\		a\b\c ∧ d|second	1:0
+f\\\	\	a\b\c ∧ d|second	1:1
+f\;\\	\	a\b\c ∧ d|second	1:3
+t\\\	\	a\b\c ∧ d|second	1:0
+r\		\\b\c ∧ d|second	1:0
+r\\\	\	\\b\c ∧ d|second	1:0
+\x		\b\c ∧ d|second	1:0
+\<Esc>x		\b\c ∧ d|second	1:0
+v\\<Esc>		a\b\c ∧ d|second	1:0
+vl\\d		b\c ∧ d|second	1:0
+qa\\q@a	\\	a\b\c ∧ d|second	1:0
+"a\\	\	a\b\c ∧ d|second	1:0
+\\.	\	b\c ∧ d|second	1:0
+x\\.	\	b\c ∧ d|second	1:0
+y\\		a\b\c ∧ d|second	1:0
+c\\		a\b\c ∧ d|second	1:0
+g\\		a\b\c ∧ d|second	1:0
+z\\		a\b\c ∧ d|second	1:0
+m\\\	\	a\b\c ∧ d|second	1:0
+`\\\	\	a\b\c ∧ d|second	1:0
+'\\\	\	a\b\c ∧ d|second	1:0
+@\\\	\	a\b\c ∧ d|second	1:0
+<C-w>\\\	\	a\b\c ∧ d|second	1:0
+\ix	i	\b\c ∧ d|second	1:0
+\rx	r	\b\c ∧ d|second	1:0
+3\rx	r	\b\c ∧ d|second	1:0
+d\rx		x\b\c ∧ d|second	1:0
+\\x	\	\b\c ∧ d|second	1:0
+\\\x	\	\b\c ∧ d|second	1:0
+\\\\	\\	a\b\c ∧ d|second	1:0
+\\\\\x	\\	\b\c ∧ d|second	1:0
+$\\	\	a\b\c ∧ d|second	1:10
+A\\<Esc>		a\b\c ∧ d\\|second	1:12
+i\\<Esc>\\	\	\\a\b\c ∧ d|second	1:1
+R\\<Esc>		\\b\c ∧ d|second	1:1
+/\\<CR>\\	\	a\b\c ∧ d|second	1:1
+:\\<CR>		a\b\c ∧ d|second	1:0
+>\\		a\b\c ∧ d|second	1:0
+gU\\		a\b\c ∧ d|second	1:0
