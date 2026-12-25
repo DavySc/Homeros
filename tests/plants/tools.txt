@@ -18,7 +18,7 @@ oil: a broken link forgets its target was a directory~test TESTS=tools_oil~~src/
 oil: a move keeps the entry's link target~test TESTS=tools_oil~~src/tools/oil.c~	E[i].dir = dir; E[i].name = name; E[i].link = NULL; E[i].linkdir = 0;~	E[i].dir = dir; E[i].name = name; E[i].link = NULL;
 oil: an open directory's buffer does not follow its move~test TESTS=tools_oil~~src/tools/oil.c~	if (a->type != OIL_MOVE || strncmp(path, a->src, n)~	if (1 || strncmp(path, a->src, n)
 oil: errors in strerror's words~test TESTS=tools_oil~~src/tools/oil.c~	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (t[i].e == e) return t[i].s;~	(void)t;
-oil: a move that cannot rename fails instead of copying~test TESTS=tools_oil~~src/tools/oil.c~	case OIL_MOVE: return rename(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;~	case OIL_MOVE: return rename(a->src, a->dst) ? fail(a->src, a->dst) : 0;
+oil: a move that cannot rename fails instead of copying~test TESTS=tools_oil~~src/tools/oil.c~	case OIL_MOVE: return move(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;~	case OIL_MOVE: return rename(a->src, a->dst) ? fail(a->src, a->dst) : 0;
 matcher: a long line number overflows (fuzz_tools_match)~fuzz FUZZERS=tools_match FUZZ_SECONDS=60~~src/tools/match.c~v = v > (LONG_MAX - 9) / 10 ? LONG_MAX : v * 10 + (*s - '0');~v = v * 10 + (*s - '0');
 oil: a long id overflows (fuzz_tools_oil)~fuzz FUZZERS=tools_oil FUZZ_SECONDS=60~~src/tools/match.c~v = v > (LONG_MAX - 9) / 10 ? LONG_MAX : v * 10 + (*s - '0');~v = v * 10 + (*s - '0');
 oil: "/" alone is a name~test TESTS=tools_oil~~src/tools/oil.c~			isdir = parsedir(name);¶			int noname = !name[0];~			int noname = !name[0];¶			isdir = parsedir(name);
@@ -266,7 +266,7 @@ dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~s
 dotnet: the build's end runs the program as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ cur = runp; net = P[cur].cs;~{ cur = runp;
 dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
 dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
-dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" : "~"~FullyQualifiedName%s%s%s", "~"
+dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" :~FullyQualifiedName%s%s%s", 0 ? "=" :
 dotnet: a nested class after '.', not '+'~test TESTS=tools_cmake~~src/tools/cmake.c~!f.n ? "" : cl && k ? "+" : "."~!f.n ? "" : "."
 dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].a || nline > v[i].z
 dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].line || nline >= v[i].z
@@ -327,3 +327,18 @@ keys: F5 in a C# file does nothing (C and C++ only)~flows FLOWS=tests/flow_cs_de
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~		debugged(&c, exe);~		quote(&c, exe), str_addf(&c, " %s", args);
 
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
+dotnet: SPC m n says the server's error as a format~test TESTS=tools_cmake~~src/tools/cmake.c~	} else core_msg(e, "%s", n < 0 && v ? v->text~	} else core_msg(e, n < 0 && v ? v->text
+dotnet: a name outside ASCII ends at its first letter's first byte~test TESTS=tools_cmake~~src/tools/cmake.c~ || (unsigned char)w[j] >= 0x80)) j++;~)) j++;
+dotnet: a generic class's filter without its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		if (g) str_addf(&f, "`%zu", g);¶~¶
+dotnet: a generic class's arity counts one too few~test TESTS=tools_cmake~~src/tools/cmake.c~g += w[q] == '<' || w[q] == ',';~g += w[q] == ',';
+dotnet: a class in an interface is no level~test TESTS=tools_cmake~~src/tools/cmake.c~ || !strncmp(t, "[Interface] ", 12);~;
+dotnet: SPC m n's filter not quoted, so a generic class's ` reaches the shell~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, "test --filter"), quote(&c, q.s);~str_addf(&c, "test --filter %s", q.s);
+dotnet: SPC m n asks about the cursor's line when the answer comes~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~e->win->line < v[i].a || e->win->line >= v[i].z
+oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
+oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);
+oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0
+oil: a renamed file keeps its old grammar~test TESTS=tools_oilbuf~~src/core/core.c~	if (!was != !ft || (ft && strcmp(was, ft))) {~	if (ft && !was) {
+oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while (r < n && match_space((unsigned char)l[r])) r++;~	while (r < n && match_space((unsigned char)l[r])) r--;
+oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
+oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
+oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)

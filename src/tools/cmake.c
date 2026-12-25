@@ -554,20 +554,23 @@ static void nearest(void *ctx, const LspLoc *v, int n)
 	for (int i = 0; i < n && !meth; i++) {
 		const char *t = v[i].text;
 		if (!t) continue;
-		int ns = !strncmp(t, "[Namespace] ", 12), cl = !strncmp(t, "[Class] ", 8) || !strncmp(t, "[Struct] ", 9);
+		int ns = !strncmp(t, "[Namespace] ", 12), cl = !strncmp(t, "[Class] ", 8) || !strncmp(t, "[Interface] ", 12);
 		meth = !strncmp(t, "[Method] ", 9);
 		if (!(ns || cl || meth) || nline < v[i].a || nline >= v[i].z || strcmp(v[i].path, e->buf->full)) { meth = 0; continue; }
 		char w[256];
-		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0;
-		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]))) j++;
+		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0, g = 0;
+		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]) || (unsigned char)w[j] >= 0x80)) j++;   /* a letter outside ASCII is UTF-8's bytes from 0x80 */
+		for (size_t q = j; cl && q < m && w[j] == '<' && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1 */
 		str_addf(&f, "%s%.*s", !f.n ? "" : cl && k ? "+" : ".", (int)j, w), k += cl;
+		if (g) str_addf(&f, "`%zu", g);
 	}
 	if (k) {
-		Str c = { 0 };
-		str_addf(&c, "test --filter FullyQualifiedName%s%s%s", meth ? "=" : "~", f.s, meth ? "" : ".");
+		Str c = { 0 }, q = { 0 };
+		str_addf(&q, "FullyQualifiedName%s%s%s", meth ? "=" : "~", f.s, meth ? "" : ".");
+		str_addz(&c, "test --filter"), quote(&c, q.s);   /* a generic class's ` is the shell's */
 		tools_cmake(e, 0, c.s);
-		str_free(&c);
-	} else core_msg(e, n < 0 && v ? v->text : "dotnet: no test class or method at the cursor");
+		str_free(&c), str_free(&q);
+	} else core_msg(e, "%s", n < 0 && v ? v->text : "dotnet: no test class or method at the cursor");   /* the server's text is no format */
 	str_free(&f);
 }
 
