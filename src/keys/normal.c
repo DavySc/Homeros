@@ -672,6 +672,21 @@ static void nv_brackets(Cmdarg *cap)
 	oap->motion_type = MCHAR;
 	oap->inclusive = 0;
 	Pos old = cur();
+	if ((cap->nchar == '[' || cap->nchar == ']') && go_buf()) {
+		/* ftplugin/go.vim's GoFindSection(): the count-th line that starts
+		   with func or type, or with } ("][", "[]") */
+		int d = cap->cmdchar == ']' ? 1 : -1, start = cap->nchar == cap->cmdchar;
+		setpcmark();
+		for (long n = cap->count1, l = (long)W->line + (d > 0 ? 1 : W->col ? 0 : -1); n && l >= 0 && l < nlines(); l += d) {
+			const char *s = ml_get(l);
+			if (start ? (strncmp(s, "func", 4) && strncmp(s, "type", 4)) || cls_of((unsigned char)s[4]) == 2 : *s != '}') continue;
+			setcur((Pos){ l, 0, 0 });
+			set_curswant = 1;
+			n--;
+		}
+		foldopen(cap);
+		return;
+	}
 	coladd_reset();   /* nv_brackets() does it even for an error */
 	if ((cap->cmdchar == '[' && (cap->nchar == '{' || cap->nchar == '('))
 	    || (cap->cmdchar == ']' && (cap->nchar == '}' || cap->nchar == ')'))) {
@@ -694,21 +709,6 @@ static void nv_brackets(Cmdarg *cap)
 		setpcmark();
 		setcur(p);
 		set_curswant = 1;
-		foldopen(cap);
-		return;
-	}
-	if ((cap->nchar == '[' || cap->nchar == ']') && go_buf()) {
-		/* ftplugin/go.vim's GoFindSection(): the count-th line that starts
-		   with func or type, or with } ("][", "[]") */
-		int d = cap->cmdchar == ']' ? 1 : -1, start = cap->nchar == cap->cmdchar;
-		setpcmark();
-		for (long n = cap->count1, l = (long)W->line + (d > 0 ? 1 : W->col ? 0 : -1); n && l >= 0 && l < nlines(); l += d) {
-			const char *s = ml_get(l);
-			if (start ? (strncmp(s, "func", 4) && strncmp(s, "type", 4)) || cls_of((unsigned char)s[4]) == 2 : *s != '}') continue;
-			setcur((Pos){ l, 0, 0 });
-			set_curswant = 1;
-			n--;
-		}
 		foldopen(cap);
 		return;
 	}

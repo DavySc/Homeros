@@ -737,7 +737,7 @@ long go_indent(long l)
 			if (n && (s[n - 1] == '(' || s[n - 1] == '{')) ind += sw();
 		}
 	}
-	return ind;
+	return ind < 0 ? get_indent(l) : ind;   /* get_expr_indent(): the line's own */
 }
 
 /* get_lisp_indent() (indent.c): the indent 'lisp' gives line l, from the

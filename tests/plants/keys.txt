@@ -544,3 +544,5 @@ keys: J in Go keeps the // of a joined comment line (recorded traces)~test TESTS
 keys: ]] in Go finds braces, not func and type (recorded traces)~test TESTS=~~src/keys/normal.c~(cap->nchar == '[' || cap->nchar == ']') && go_buf()) {~(cap->nchar == '[' || cap->nchar == ']') && 0) {
 keys: [[ in Go does not stop at the start of the func the cursor is on the line of (recorded traces)~test TESTS=~~src/keys/normal.c~d > 0 ? 1 : W->col ? 0 : -1~d > 0 ? 1 : -1
 keys: >> in Go counts its tabs from the wrong column (recorded traces)~test TESTS=~~src/keys/ops.c~put_white(sp, v, v + total)~put_white(sp, v + 1, v + 1 + total)
+keys: a failed ]] in Go moves a block off the column it is in (recorded traces)~test TESTS=~~src/keys/normal.c~start = cap->nchar == cap->cmdchar;~start = cap->nchar == cap->cmdchar; coladd_reset();
+keys: a Go line indented below zero keeps its own mix of spaces and tabs (recorded traces)~test TESTS=~~src/keys/motion.c~return ind < 0 ? get_indent(l) : ind;~return ind;

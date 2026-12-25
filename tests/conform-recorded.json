@@ -134626,5 +134626,45 @@
 3
 ]
 }
+},
+{
+"text": "caseé: default\n\t(\n",
+"keys": [
+"l",
+"<C-v>",
+"gj",
+"]]",
+"d"
+],
+"ext": ".go",
+"nvim": {
+"lines": [
+"cseé: default",
+"       ("
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "x\n    \t) 42\n",
+"keys": [
+"j",
+"=",
+"="
+],
+"ext": ".go",
+"nvim": {
+"lines": [
+"x",
+"\t) 42"
+],
+"cursor": [
+2,
+0
+]
+}
 }
 ]
