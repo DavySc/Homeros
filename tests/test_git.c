@@ -1408,6 +1408,12 @@ int main(void)
 	free(name); free(setup);
 	for (int k = 0; k < 7; k++) free(cur[k]);
 	CHECK(done > 0);
+	/* the checks' repositories have no a.txt: a buffer a scenario left on it
+	   would say so (E211) over the echo a check reads */
+	for (Buf *b = e.bufs, *nx; b; b = nx) {
+		nx = b->next;
+		if (strcmp(b->path, scratch)) CHECK(!core_buf_delete(&e, b->nr, 1));
+	}
 	if (!only) {
 #ifndef _WIN32
 		/* the tags trace needs describe: 5 is reached, never passed */

@@ -9,6 +9,7 @@
 #include <time.h>
 #include "k.h"
 #include "loop.h"
+#include "match.h"
 #include "org.h"
 #include "sqlfmt.h"
 #include "str.h"
@@ -1913,6 +1914,10 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		}
 		file_remove(name);
 	}
+	/* only blanks for a text with more is a broken formatter, as conform.nvim
+	   refuses it; so is an output that stops in a line */
+	const char *was = in, *now = vout.s;
+	bad |= match_trim(&was, len) && (!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');
 	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
 	*res = vout.s ? vout.s : "", *n = vout.n;
 	return 0;
