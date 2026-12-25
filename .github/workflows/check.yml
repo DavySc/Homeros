@@ -43,9 +43,14 @@ jobs:
       # C libraries come from the distribution, not nix: nix's need a newer
       # glibc than the system compiler links against (package 12, measured).
       # gcc 14 for mcdc's condition coverage; clang then links gcc 14's
-      # C++ library (libFuzzer), so that comes too
+      # C++ library (libFuzzer), so that comes too.  The 710 MB of packages are
+      # kept, as one runner once got them at 141 kB/s, 85 of its 240 minutes
+      # (run 51773982677): apt uses a kept file whose name, version
+      # and size are its index's, and fetches what Ubuntu has updated since
+      - uses: actions/cache@v4
+        with: { path: ~/apt/*.deb, key: "apt-${{ hashFiles('.github/workflows/check.yml') }}", restore-keys: apt- }
       - run: >
-          sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
+          mkdir -p ~/apt/partial && sudo apt-get update && sudo apt-get install -o Dir::Cache::archives=$HOME/apt -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
           libfreetype-dev libharfbuzz-dev libstb-dev libnanosvg-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme racket
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core
