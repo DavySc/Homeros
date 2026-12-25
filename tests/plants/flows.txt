@@ -31,6 +31,7 @@ flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/f
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
 flows: the terminal's wheel scrolls the current window, not the one under the pointer~flows FLOWS=tests/flow_browse.txt~~src/keys/mouse.c~core_wheel(E, w, 0, what == KEY_WHEEL_DOWN~core_wheel(E, W, 0, what == KEY_WHEEL_DOWN
+flows: the keys no longer run a typed edit at the other cursors~flows FLOWS=tests/flow_multicursor.txt~~src/keys/keys.c~	mc_clock_edge();¶~
 flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
 flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
@@ -50,7 +51,7 @@ flows: a Db2 for i schema taken for a database to connect to (flow_sql_db2)~flow
 flows: a Db2 for i function's scripts are SQL Server's, no EXECUTE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(X[f].ora + 2 * X[f].db2)~X[f].ora
 flows: Enter on a Db2 for i table asks TOP (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[i].ora || X[i].db2 ? "SELECT * FROM %s FETCH~X[i].ora ? "SELECT * FROM %s FETCH
 flows: a Db2 for i name's plain part not in capitals (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~char u = in ? c : (char)toupper((unsigned char)c);~char u = c;
-flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!w->n ? str_addz(&s->text, "CURRENT SCHEMA")~!w->n ? 0
+flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~: "CURRENT SCHEMA")~: "")
 flows: a . in a Db2 for i delimited name splits it (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~c == '.' && !in)~c == '.')
 flows: Db2 for i's definition is its first line (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(!v || s->spec.db2) &&~!v &&
 flows: Db2 for i's definition gets OR ALTER (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int alter = !kind(&s->spec) &&~int alter = !s->spec.ora &&
@@ -78,6 +79,7 @@ flows: a Db2 for i error's place is the script's start, not its statement's (flo
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
+flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_pin(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
