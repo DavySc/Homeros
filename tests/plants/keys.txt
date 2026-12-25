@@ -309,7 +309,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC\0O"[fmt_kind()])~"\0\0\0Z\0\0O"[fmt_kind()])
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0Z\0.O"[fmt_kind()])
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -358,7 +358,7 @@ keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~tes
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : k == 6~k == 4 ? "." : k == 6
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
-keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])~d[*d == '+'] != 'Z')
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])~d[*d == '+'] != 'Z')
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
@@ -504,6 +504,8 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0ZC\0O"[fmt_kind()])
+keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's~test TESTS=keys_map~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0ZCCO"[fmt_kind()]
 keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
 keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
