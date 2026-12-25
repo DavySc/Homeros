@@ -1,0 +1,28 @@
+keys: undo in a CTRL-O command takes a Tab's last cell as the wanted column, so the insert restarts past the Tab (recorded traces)~test TESTS=~~src/keys/normal.c~	if (redo < 2) core_set_want(E);   /* undo_time() leaves curswant as it was */¶	E->mode = mode;¶	set_curswant = 0;~	E->mode = mode;¶	core_set_want(E);¶	set_curswant = 0;
+keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces)~test TESTS=~~src/keys/normal.c~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶	if (n && redo < 2) beep();¶~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶
+keys: multiple cursors: gQ in a recording restores (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (E->ks.recording || E->ks.executing) { beep(); return; }¶	if (mc_n())~	if (mc_n())
+keys: multiple cursors: Q in a recording toggles (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	if (E->ks.recording || E->ks.executing || (!VIsual_active~	if ((!VIsual_active
+keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces)~test TESTS=~~src/keys/keys.c~	if (core_error) flush();~	if (0) flush();
+keys: Shift-Tab left out of a macro (recorded traces)~test TESTS=~~src/keys/ops.c~ { KEY_S_TAB, 'k', 'B' },~
+keys: g- and g+ take one step of a move through the undo tree only (recorded traces)~test TESTS=~~src/keys/normal.c~(n || redo > 1) && core_undo~n && core_undo
+keys: g- sets curswant as u does (recorded traces)~test TESTS=~~src/keys/normal.c~	if (redo < 2) core_set_want(E);~	core_set_want(E);
+core wiring: g- undoes, without undo_time()'s move~test TESTS=file_core~~src/core/core.c~	int r = (redo > 1 ? undo_step :~	int r = (redo > 2 ? undo_step :
+keys: keys stuffed by a key read from the stuff buffer go after the rest of it, not before (recorded traces)~test TESTS=~~src/keys/keys.c~	int *p = q->k + q->head + q->at;~	q->at = q->n; int *p = q->k + q->head + q->at;
+keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces)~test TESTS=~~src/keys/ops.c~ && lt(b_op_start_orig, oap->start)) oap->start = b_op_start_orig;~ && lt(b_op_start_orig, oap->start)) {}
+keys: :s in a buffer that cannot be changed moves the cursor past its end~test TESTS=core_contract~~src/keys/sub.c~	if (!fl.count && !core_modifiable(E)) return;~	if (0) return;
+keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces)~test TESTS=~~src/keys/ops.c~	long todel = length;~	long todel = length - 1;
+keys: CTRL-V o takes an 8 as an octal digit (recorded traces)~test TESTS=~~src/keys/edit.c~if (d < 0 || d > 7) brk = 1;~if (d < 0) brk = 1;
+keys: CTRL-V x takes three digits (recorded traces)~test TESTS=~~src/keys/edit.c~lit.hex ? lit.i < 2~lit.hex ? lit.i < 3
+keys: CTRL-E in Visual mode stops before the end of a shorter line (recorded traces)~test TESTS=~~src/core/move.c~e->mode == MODE_INSERT || e->ks.visual);~e->mode == MODE_INSERT);
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
+keys: c on a selection up to the line end scrolls the view (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l)~if (oap->op_type == OP_DELETE && !virtual_op && c > 0 && c + n >= ml_len(l)
+keys: the view is not looked at before the last repeat of a counted insert (recorded traces)~test TESTS=~~src/keys/edit.c~		else insert_check(1);   /* edit()~		/* edit()
+keys: Del on a combining mark leaves its blank (recorded traces)~test TESTS=~~src/keys/edit.c~c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));~c = (long)W->col;
+keys: "9 names no register (recorded traces)~test TESTS=~~src/keys/ops.c~((r >= '0' && r <= '9') || (r >= 'a'~((r >= '0' && r < '9') || (r >= 'a'
+keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys)~test TESTS=tools_make~~src/keys/normal.c~	if (u_save_cursor()) return;~	u_save_cursor();
+keys: g- that runs out of its count ends a macro (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n && redo < 2) beep();~	if (n) beep();
+keys: g+ takes the marks of the step before its own (recorded traces)~test TESTS=~~src/core/core.c~	if (undo_seq(b->undo) > seq) seq~	if (redo == 1) seq
+keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && lt(~	if (lt(
+keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error) flush();~	if (core_error) tb.n = 0;
+keys: keys stuffed after a beep go in where the dropped ones ended~test TESTS=keys_clip~~src/keys/keys.c~rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0;~rb1.n = rb2.n = tb.n = 0;
+snip: the popup opens while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || ~ || 
