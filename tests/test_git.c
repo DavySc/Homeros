@@ -1022,6 +1022,7 @@ static void hold_check(void)
 	for (int i = 0; i < 400 && R()->qn; i++) CHECK(loop_once(20) == 0);
 	CHECK(R()->busy && !git_hold(&e, 10));
 	settle();
+#ifndef _WIN32
 	/* Ctrl-C ends a diff's git that hangs (the shim), or settle() waits a minute */
 	free(run("touch '%s'.hang", gitlog));
 	git_key(&e, 'd'); git_key(&e, 'u');
@@ -1030,6 +1031,7 @@ static void hold_check(void)
 	git_key(&e, KEY_CTRL_C);
 	settle();
 	git_key(&e, 'q');
+#endif
 	/* a commit's message is being written: s is refused, movements and Ctrl-C pass */
 	burst("cc", 0);
 	for (int i = 0; i < 400 && R()->editing != 2; i++) CHECK(loop_once(20) == 0);

@@ -19,7 +19,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier |
 | 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
 | 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
-| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3 |
+| 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and section 3 but multiple cursors (F3.7) |
 | 6. Grid and terminal backend | `src/grid` `src/tty` | built | changed cells in a synchronized update |
 | 7. Fonts and shaping | `src/font` | built | FreeType, HarfBuzz, fontconfig and DirectWrite fallback, ligatures |
 | 8. Wayland backend | `src/wl` | built | xdg-shell window, frame callbacks, clipboard, pointer, IME, tested under weston; Hyprland gates not yet measured on Davy's machine |
@@ -49,7 +49,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9) |
 | C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
-| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α), local leader keys `\\` `\i` `\r`; not yet `\Tab`, `\S`, pins, `\v`, `\w`, `\f`, `\l`, `\u` |
+| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α), local leader keys `\\` `\i` `\r`, pins in the goals window (`\x` `\c` `\p`, shown as VS Code's infoview shows them); not yet `\Tab`, `\S`, diff pins, `\v`, `\w`, `\f`, `\l`, `\u` |
 | Racket | paused | P24 |
 | Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
 | Odin | partial | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10) |

@@ -164,10 +164,10 @@ static void run(const char *path, const char *c, const char *s)
 
 /* s run on a connection of the test's own, to its end, without the
    loop: an answer the explorer has not read waits in its socket */
-static void aside(const char *s)
+static void aside(int ora, const char *s)
 {
 	Db d = { 0 };
-	CHECK(!db_open(&d, 0, "127.0.0.1", 1433, NULL, "sa", getenv("SQL_SA_PASSWORD"), "master", 1));
+	CHECK(!db_open(&d, ora ? DB_ORA : 0, "127.0.0.1", ora ? 1521 : 1433, NULL, ora ? "system" : "sa", getenv(ora ? "SQL_ORA_PASSWORD" : "SQL_SA_PASSWORD"), ora ? "FREEPDB1" : "master", 1));
 	for (int q = 0; q < 2; q++) {
 		CHECK(!q || !db_query(&d, s));
 		for (int i = 0; i < 10000 && (db_state(&d) != DB_READY || !i) && db_state(&d) != DB_DEAD; i++) { CHECK(db_io(&d, 1) >= 0); nap(1); }
@@ -193,7 +193,7 @@ static int changed(const Win *w)
 static int gather(const char *until, int all, char *t, size_t cap)
 {
 	int n = 0, done = 0;
-	for (int i = 0; i < 3000 && !done; i++) {
+	for (int i = 0; i < 12000 && !done; i++) {   /* 30 s for a materialized view's text the first time on a server (measured) */
 		loop_once(10), *t = 0, n = 0, done = all;
 		for (Win *w = e.wins; w; w = w->next) {
 			if (!changed(w)) continue;
@@ -243,6 +243,22 @@ static int acted(int k, const char *until, int all, int back, char *t, size_t ca
 
 /* F5 on a selection in the explorer: the windows it opened, each with
    its run ended, and their texts in t */
+static int said(const char *s)   /* the message line comes to say s */
+{
+	for (int i = 0; i < 3000 && !strstr(e.msg, s); i++) loop_once(10);
+	return strstr(e.msg, s) != NULL;
+}
+
+static int lacks(const char *item)   /* the cursor's s menu does not offer item: Enter on it opens nothing */
+{
+	int n = 0;
+	for (Win *w = e.wins; w; w = w->next) n++;
+	if (key('s') != 1) return 0;
+	for (const char *p = item; *p; p++) tools_key(&e, (unsigned char)*p);
+	tools_key(&e, KEY_ENTER), tools_key(&e, KEY_ESC), tools_key(&e, KEY_ESC);
+	for (Win *w = e.wins; w; w = w->next) n--;
+	return !n && e.buf == xb;
+}
 static int compare(char *t, size_t cap) { return acted(KEY_F5, "Completion time", 1, 0, t, cap); }
 
 static Grid g;
@@ -346,7 +362,7 @@ int main(void)
 	/* R while an answer is on its way: dropped, its connection dialled
 	   again (SqlExplore.tla's Fresh): the answer was from before t5 */
 	CHECK(key('R') == 1 && (loop_once(0), nap(300), 1));
-	aside("create table zexp.dbo.t5 (a int)");
+	aside(0, "create table zexp.dbo.t5 (a int)");
 	CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)"));
 	/* R on an object reads its folder; R on a database keeps open what was */
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
@@ -453,12 +469,11 @@ int main(void)
 	CHECK(to(query) && to(e.wins) && onin("red ", "dbo.v1") && sql_def(&e) == 1 && strstr(e.msg, "sql: ./dbo.v1.sql is there already") && e.win == query && strstr(e.buf->path, "dbo.v1.sql") && (vb = e.buf->nr) && !core_buf_goto(&e, qb->nr) && !core_buf_delete(&e, vb, 1) && !unlink("dbo.v1.sql"));   /* deleted first: Windows keeps a watched file open */
 	/* no answer (the procedure gone meanwhile): the buffer that waited
 	   goes with it, so the next gd opens one anew */
-	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
+	aside(0, "exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
 	Buf *pb = NULL;
 	CHECK(to(e.wins) && onin("red ", "dbo.p1") && sql_def(&e) == 1 && (pb = e.buf) != xb);
-	for (int i = 0; i < 3000 && !strstr(e.msg, "no definition"); i++) loop_once(10);
-	CHECK(strstr(e.msg, "no definition of [dbo].[p1] on red/zexp") && !core_buf_find(&e, pb->nr) && query->buf == qb && e.win == query);   /* the query window shows its query again */
-	aside("exec zexp.sys.sp_executesql N'create procedure dbo.p1 as select 1'");
+	CHECK(said("no definition of [dbo].[p1] on red/zexp") && !core_buf_find(&e, pb->nr) && query->buf == qb && e.win == query);   /* the query window shows its query again */
+	aside(0, "exec zexp.sys.sp_executesql N'create procedure dbo.p1 as select 1'");
 	CHECK(to(e.wins) && onin("red ", "dbo.p1") && acted('g', "GO\n", 0, 0, f, sizeof f) == 1 && strstr(f, "GO\ncreate OR ALTER procedure dbo.p1 as select 1\n"));
 	/* Postgres's: the name quoted as it quotes it, a function by its arguments */
 	CHECK(to(e.wins) && onin("h'x", "t1") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".t1 LIMIT 1000;\n@pg/postgres \xe2\x9c\x93\n") && !strstr(f, "ERROR"));
@@ -469,13 +484,7 @@ int main(void)
 	CHECK(to(e.wins) && onin("pg ", " zexp2") && key('l') == 1 && seen("hx2\n") && onin("zexp2", "hx2") && key('l') == 1 && seen("Functions (2)") && onin("hx2", "Functions (2)") && key('l') == 1 && seen("Functions (2)\n            g\n            g\n"));
 	CHECK(onin("hx2", "  g\n") && acted('G', "CREATE OR REPLACE FUNCTION", 0, 0, f, sizeof f) == 1 && strstr(f, "CREATE OR REPLACE FUNCTION hx2.g(") && strstr(f, "@pg/zexp2 \xe2\x9c\x93\n"));
 	CHECK(to(e.wins) && onin("h'x", "f1") && key('K') == 1 && e.buf == xb && strstr(e.msg, "K describes PostgreSQL's tables and views"));
-	int nw = 0, nw2 = 0;
-	for (Win *w = e.wins; w; w = w->next) nw++;
-	CHECK(key('s') == 1 && (pick = "EXECUTE", 1));
-	for (const char *p = pick; *p; p++) tools_key(&e, (unsigned char)*p);
-	tools_key(&e, KEY_ENTER), tools_key(&e, KEY_ESC), tools_key(&e, KEY_ESC);
-	for (Win *w = e.wins; w; w = w->next) nw2++;
-	CHECK(nw2 == nw && e.buf == xb && strstr(cursor(), "f1"));   /* a function's menu: no EXECUTE */
+	CHECK(lacks("EXECUTE") && strstr(cursor(), "f1"));
 	pick = "SELECT";
 	CHECK(to(e.wins) && onin("h'x", "t1") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f, "false);\nSELECT id, a, g\n  FROM \"h'x\".t1;\n@pg/postgres") && strstr(f, "(0 rows)") && !strstr(f, "ERROR"));
 	pick = "INSERT";
@@ -587,10 +596,9 @@ int main(void)
 	/* gd with no answer, the explorer alone: the window opened for it
 	   closes (it does not show the explorer twice) */
 	CHECK(onin("    \xe2\x96\xbe zexp", "Procedures (") && key('l') == 1 && seen("dbo.p1") && onin("zexp", "dbo.p1"));
-	aside("exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
+	aside(0, "exec zexp.sys.sp_executesql N'drop procedure dbo.p1'");
 	CHECK(sql_def(&e) == 1 && e.wins->next && e.buf != xb);
-	for (int i = 0; i < 3000 && !strstr(e.msg, "no definition"); i++) loop_once(10);
-	CHECK(strstr(e.msg, "no definition of [dbo].[p1]") && !e.wins->next && e.buf == xb);
+	CHECK(said("no definition of [dbo].[p1]") && !e.wins->next && e.buf == xb);
 	/* the explorer in two windows: the keys take the current one's line */
 	CHECK(!core_split(&e, 1, 0) && !core_win_goto(&e, 'w', 2) && (e.wins->next && e.wins->buf == xb && e.buf == xb && e.win != e.wins) && onin("zexp", "dbo.t1\n") && e.wins->line != e.win->line);
 	CHECK(acted('K', "Completion time", 0, 0, f, sizeof f) >= 1 && strstr(f, "[dbo].[t1]\n@red/zexp"));
@@ -606,12 +614,13 @@ int main(void)
 	   procedures and functions in one; a name that needs quotes */
 	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\n", ora);
 	put("homeros/sql", f);
-	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication;\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date);\ncreate table \"h'x\".\"t 2\" (a number);\n"
-		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
+	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication quota unlimited on users;\ngrant create table to \"h'x\";\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date, z number invisible);\ncreate table \"h'x\".\"t 2\" (id number generated always as identity);\ncreate index \"h'x\".t1 on \"h'x\".t1(\"d e\");\n"
+		"create materialized view \"h'x\".m1 as select a from \"h'x\".t1;\ncreate function \"h'x\".f2(\"o p\" out number) return number is begin return 1; end;\n/\ncreate or replace package system.\"h'x\" is x number; end;\n/\n"   /* a package of the login's named as the schema: not what "h'x"."T1" is in */
+		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate package body \"h'x\".k1 is y number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
 	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
-	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (1)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (2)\n"));
-	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(2)\n          F1\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
+	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (3)\n      \xe2\x96\xb8 Views (2)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (3)\n"));
+	CHECK(on("Tables (3)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (3)\n          M1\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(3)\n          F1\n          F2\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
 	/* its objects: Enter, K, gd and s, the statements run as they come */
 	CHECK(onin("h'x\n", "Views") && key('l') == 1 && seen("V1"));
 	CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".\"T1\" FETCH FIRST 1000 ROWS ONLY;\n@ora \xe2\x9c\x93\n") && !strstr(f, "ORA-"));
@@ -636,9 +645,22 @@ int main(void)
 	CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nDROP PACKAGE \"h'x\".\"K1\";\n") && !strstr(f, "ORA-"));
 	pick = "EXECUTE";
 	CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nBEGIN\n  \"h'x\".\"P1\"(\"A\" => NULL, \"B\" => <B, VARCHAR2,>);\nEND;\n/\n") && !strstr(f, "ORA-"));
+	CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('g', "PACKAGE", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "PACKAGE \"h'x\".\"K1\"") && !strstr(f, "ORA-"));
+	pick = "EXECUTE";
+	CHECK(to(e.wins) && onin("h'x\n", "F2\n") && acted('s', "END", 0, 0, f, sizeof f) == 1 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nBEGIN\n  <Result,,> := \"h'x\".\"F2\"(\"o p\" => <o p, NUMBER,>);\nEND;\n/\n"));   /* SQL calls none with an OUT parameter */
+	CHECK(to(e.wins) && onin("Views", "M1\n") && acted('g', "VIEW", 0, 0, f, sizeof f) == 1 && strstr(f, "CREATE MATERIALIZED VIEW \"h'x\".\"M1\""));
+	CHECK(to(e.wins) && onin("Views", "M1\n") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "MATERIALIZED VIEW") && strstr(f, "NUMBER") && !strstr(f, "ORA-"));
+	pick = "DROP";
+	CHECK(to(e.wins) && onin("Views", "M1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr(f, "DROP MATERIALIZED VIEW \"h'x\".\"M1\";\n"));
+	CHECK(to(e.wins) && onin("Views", "V1\n") && lacks("INSERT") && onin("h'x\n", "K1\n") && lacks("EXECUTE"));
+	for (int i = 0; i < 2; i++) {
+		CHECK(to(e.wins) && onin("h'x\n", "t 2\n") && key('s') == 1);
+		for (const char *q = i ? "INSERT" : "UPDATE"; *q; q++) tools_key(&e, (unsigned char)*q);
+		CHECK(tools_key(&e, KEY_ENTER) && said("no definition of \"h'x\".\"t 2\" on ora"));   /* Oracle fills its one column */
+	}
+	aside(1, "drop package system.\"h'x\"");   /* PL/SQL reads "h'x"."F1" in it first */
 	pick = "EXECUTE";
 	CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nSELECT \"h'x\".\"F1\"(\"X\" => NULL) FROM dual;\n") && strstr(f, "(1 row)") && !strstr(f, "ORA-"));
-	CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('g', "PACKAGE", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && strstr(f, "PACKAGE \"h'x\".\"K1\"") && !strstr(f, "ORA-"));
 	run("oraend.sql", "ora", "drop user \"h'x\" cascade;\n");
 	grid_free(&g);
 	core_free(&e);
