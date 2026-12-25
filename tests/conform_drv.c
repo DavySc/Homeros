@@ -51,7 +51,15 @@ int main(int argc, char **argv)
 			else putchar(s[i]);
 		putchar('"');
 	}
-	printf("], \"cursor\": [%zu, %zu], \"mode\": %d", e.win->line + 1, e.win->col, e.mode);
+	/* the extra cursors (Buf.mc), in the order placed (conform.py sorts
+	   them as nvim_buf_get_extmarks() gives them) */
+	printf("], \"cursor\": [%zu, %zu], \"mode\": %d, \"mc\": [", e.win->line + 1, e.win->col, e.mode);
+	const MCursor *mc = (const MCursor *)e.buf->mc.s;
+	for (size_t i = 0; i < e.buf->mc.n / sizeof *mc; i++) {
+		size_t l = text_line_of(e.buf->text, mc[i].at);
+		printf("%s[%zu, %zu]", i ? ", " : "", l + 1, mc[i].at - text_line_start(e.buf->text, l));
+	}
+	printf("]");
 	for (Win *w = e.wins; wheel && w; w = w->next)
 		printf("%s[%zu, %zu, %zu, %zu]%s", w == e.wins ? ", \"view\": [" : ", ", w->top + 1, w->left, w->line + 1, w->col, w->next ? "" : "]");
 	printf("}\n");

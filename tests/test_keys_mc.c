@@ -1,0 +1,279 @@
+/* requirements (design/FEATURES.md): F3.7 */
+/* Multiple cursors (src/keys/mc.c).  tools/conform.py --mc compares them
+   with Neovim 0.13's on random keys (tests/conform-mc-recorded.json, which
+   make test replays); this tests what it cannot: Davy's own <C-n>, which
+   is my-nvim's (lua/config/core/multicursor.lua: a cursor at the word,
+   the word the search, n), with that config's own expectations on "foo
+   bar foo baz foo", one undo step for a cascade, and the drawing. */
+#include <string.h>
+#include <unistd.h>
+#include "check.h"
+#include "core.h"
+#include "keys.h"
+
+static Editor e;
+
+static void feed(const char *s)
+{
+	for (; *s; s++) keys_input(&e, *s == 27 ? KEY_ESC : (unsigned char)*s, s[1] != 0);
+}
+
+static int is(const char *text, size_t col, long cursors)
+{
+	char b[64];
+	size_t n = text_read(e.buf->text, 0, b, sizeof b - 1);
+	b[n] = 0;
+	long k = (long)(e.buf->mc.n / sizeof(MCursor));
+	if (strcmp(b, text) || e.win->col != col || k != cursors)
+		fprintf(stderr, "[%s] col %zu, %ld cursors; want [%s] col %zu, %ld\n", b, e.win->col, k, text, col, cursors);
+	return !strcmp(b, text) && e.win->col == col && k == cursors;
+}
+
+/* the buffer holds text alone, no cursors, the cursor on its start */
+static void fresh(const char *text)
+{
+	feed("\x0cggdGi");
+	feed(text);
+	feed("\x1bgg0");
+}
+
+static int clips;
+static int clip(const char *t, size_t n) { (void)t, (void)n; clips++; return 0; }
+
+static size_t cursor(long i) { return ((const MCursor *)e.buf->mc.s)[i].at; }
+
+int main(void)
+{
+	char path[] = "/tmp/keys_mcXXXXXX";
+	int fd = mkstemp(path);
+	CHECK(fd >= 0 && write(fd, "foo bar foo baz foo\n", 20) == 20 && !close(fd));
+	CHECK(!core_open(&e, path));
+
+	/* <C-n><C-n>ciwX<Esc>: "X bar X baz X" (my-nvim's test) */
+	feed("\x0e\x0e");
+	CHECK(is("foo bar foo baz foo\n", 16, 2));
+	feed("ciwX\x1b");
+	CHECK(is("X bar X baz X\n", 12, 2));
+	/* one undo step takes all three back, and the cursors where they were */
+	feed("u");
+	CHECK(is("foo bar foo baz foo\n", 16, 2));
+	const MCursor *c = (const MCursor *)e.buf->mc.s;
+	CHECK(c[0].at == 0 && c[1].at == 8);
+	/* redo: the cursors where the cascade left them */
+	feed("\x12");
+	c = (const MCursor *)e.buf->mc.s;
+	CHECK(is("X bar X baz X\n", 12, 2) && c[0].at == 0 && c[1].at == 6);
+	feed("u\x0c");
+	CHECK(is("foo bar foo baz foo\n", 16, 0));
+
+	/* <C-n>ciwX<Esc> from the first: "X bar X baz foo" */
+	feed("0\x0e");
+	CHECK(is("foo bar foo baz foo\n", 8, 1));
+	feed("ciwX\x1b");
+	CHECK(is("X bar X baz foo\n", 6, 1));
+
+	/* a cursor draws in CurSearch (hl-MCursor), the primary does not */
+	static Grid g;
+	CHECK(!grid_resize(&g, e.rows, e.cols));
+	core_draw(&e, NULL, &g);
+	int cs = 0, at = -1;
+	for (int x = 0; x < g.cols; x++)
+		if (g.c[x].bg == FACE_CUR_SEARCH) cs++, at = x;
+	CHECK(cs == 1 && *grid_text(&g.c[at]) == 'X' && at < 6);
+	/* one past a line's end (an extmark there: Q cannot place it) in the
+	   cell after it (mcursor.lua's display_win()) */
+	feed("\x0c");
+	MCursor m = { 15, 1 };
+	CHECK(!str_add(&e.buf->mc, (const char *)&m, sizeof m));
+	grid_clear(&g);
+	core_draw(&e, NULL, &g);
+	cs = 0;
+	for (int x = 0; x < g.cols; x++)
+		if (g.c[x].bg == FACE_CUR_SEARCH) cs++, at = x;
+	CHECK(cs == 1 && at > 0 && *grid_text(&g.c[at - 1]) == 'o');
+	grid_free(&g);
+
+	/* what Neovim 0.13 does, measured with tools/conform.py's harness (one
+	   run each; the random cases seldom meet them) */
+	/* two cursors an edit puts on one place: the one that was first on the
+	   lines stays (mc_cleanup(): the marktree's order), here the overlap,
+	   whose command is not replayed: one line goes */
+	fresh("ab\nab\ncd\nef");
+	feed("jQkQdd");
+	CHECK(is("ab\ncd\nef\n", 0, 1) && cursor(0) == 0);
+	/* and here the other: it runs dk at the top, which fails, and goes
+	   as it is on the primary's place */
+	fresh("ab\nab\ncd\nef");
+	feed("jQkQjdk");
+	CHECK(is("cd\nef\n", 0, 0));
+	/* the cursor the primary stood on goes where its edit left the
+	   primary before the others run: dd keeps the column, the extmark
+	   goes to the line's start, where the other cursor's dd ends */
+	fresh("ab\ncd }\nefghij");
+	feed("Q]}Qdd");
+	CHECK(is("efghij\n", 3, 2) && cursor(0) == 0 && cursor(1) == 3);
+	/* and the one a replay moved there goes before those there: the
+	   first placed one's dd (on the second line) runs first, the other's
+	   keeps its column, ending where the first went; it stays, as undo
+	   shows */
+	fresh("ab\ncd\nef\ngh\nij\nkl");
+	feed("jlQkQ4jdd");
+	CHECK(is("ef\ngh\nkl\n", 1, 1) && cursor(0) == 1);
+	feed("u");
+	CHECK(is("ab\ncd\nef\ngh\nij\nkl\n", 1, 1) && cursor(0) == 1);
+	/* an insert that typed nothing: the cursor the primary stood on
+	   follows it, as Esc moved it */
+	fresh("foo bar");
+	feed("wQi\x1b");
+	CHECK(is("foo bar\n", 3, 1) && cursor(0) == 3);
+	/* every replay starts from the registers the primary's command left
+	   (Neovim: each cursor's own, the same here), not those the replay
+	   before it left: "Plyl" pastes "a" at each */
+	fresh("Plyl\na b c");
+	feed("\"qy$ddylwQwQ0@q");
+	CHECK(is("aa ab ac\n", 1, 2) && cursor(0) == 4 && cursor(1) == 7);
+	/* undo puts a cursor back before one placed after the edit: the
+	   cursors stay in place order (Neovim: cursors at 1:0 and 1:2) */
+	fresh("ab cd\nef");
+	feed("QjAx\x1bkQu");
+	CHECK(is("ab cd\nef\n", 1, 2) && cursor(0) == 0 && cursor(1) == 2);
+	/* a Visual command runs again as typed, its text object at each
+	   cursor (Neovim: "foo " three times; the redo buffer would delete
+	   one character at the others) */
+	fresh("foo bar\nfoo bar\nfoo bar");
+	feed("wQjQjviwd");
+	CHECK(is("foo \nfoo \nfoo \n", 3, 2));
+	fresh("foo foo foo");
+	feed("QwQwviwU");
+	CHECK(is("FOO FOO FOO\n", 8, 2));
+
+	/* a replay that closes its window ends the cascade, in the window
+	   and buffer it went to (it read the other buffer's cursors) */
+	char other[] = "/tmp/keys_mc_oXXXXXX";
+	int fo = mkstemp(other);
+	CHECK(fo >= 0 && write(fo, "other\n", 6) == 6 && !close(fo));
+	fresh("foo bar\nfoo bar\nfoo bar");
+	char k[128];
+	snprintf(k, sizeof k, "\x17s\x17s:e %s\r\x17wqqx\x17" "cqu\x17sQjQ@q", other);
+	feed(k);
+	CHECK(!strcmp(e.buf->path, other) && e.buf->mc.n == 0);
+
+	/* the sandbox gives the primary back its own: the Visual marks (the
+	   last replay's are on line 2), the Insert mark, the view's top line,
+	   the column j keeps; the clipboard is written once */
+	fresh("foo bar\nfoo bar\nfoo bar");
+	feed("wQjQjviwdgg`<");
+	CHECK(e.win->line == 2);
+	fresh("foo bar\nfoo bar\nfoo bar");
+	feed("wQjQjciwX\x1bgg`^");
+	CHECK(e.win->line == 2 && e.win->col == 4);
+	/* "q xj: the replay's j on the last line fails, the primary's j keeps
+	   column 4 from line 1 over "ab" (Neovim: 3:4) */
+	fresh("xj\nabcdefgh\nab\nabcdefgh\nabcdefgh");
+	feed("\"qy$dd3jQgg5|@qj");
+	CHECK(is("abcdfgh\nab\nabcdefgh\nbcdefgh\n", 4, 1) && e.win->line == 2);
+	/* "q xzt: each replay scrolls its own line to the top; the primary
+	   keeps its own zt (Neovim: line('w0') 94 in a 24-row window) */
+	fresh("xzt");
+	feed("\"qy$");
+	for (int i = 0; i < 99; i++) feed("ox\x1b");
+	feed("ggQG");
+	size_t top = e.win->top;
+	CHECK(top > 50);
+	feed("@q");
+	CHECK(e.win->top == 93 && e.win->line == 99);
+	/* a replay whose register beeps (CTRL-O fz finds no z) leaves Insert
+	   mode open: Esc ends it, as feedkeys(…, "x") does (Neovim: the
+	   primary stays at col 2, the x after it deletes at both) */
+	fresh("xa\x16\x0f" "fzX\x16\x1b\nabzz\ncd");
+	feed("\"qy$jjQk@q");
+	CHECK(is("xa\x0f" "fzX\x1b\nbzXz\nd\n", 2, 1));
+	feed("x");
+	CHECK(is("xa\x0f" "fzX\x1b\nbzz\n\n", 2, 1));
+	fresh("ab\ncd");
+	clips = 0, e.clip_set = clip;
+	feed("Qjx");
+	CHECK(clips == 1);
+	e.clip_set = NULL;
+
+	/* a command that went to another buffer, edited there: its cursors
+	   are not the other buffer's (one x there) */
+	char third[] = "/tmp/keys_mc_tXXXXXX";
+	int ft = mkstemp(third);
+	CHECK(ft >= 0 && write(ft, "other\n", 6) == 6 && !close(ft));
+	snprintf(k, sizeof k, ":e %s\x16\rx", third);   /* "q: that, in one command */
+	fresh(k);
+	feed("0\"qy$");
+	fresh("ab");
+	snprintf(k, sizeof k, ":w\r:e %s\rlQ:e %s\rlQ0@q", third, path);
+	feed(k);
+	CHECK(!strcmp(e.buf->path, third) && text_len(e.buf->text) == 5 && e.buf->mc.n == sizeof(MCursor) && !e.buf->mclast.n);
+	unlink(third);
+	snprintf(k, sizeof k, ":e! %s\r", path);
+	feed(k);
+
+	/* Q, gQ and ]C [C as Neovim 0.13 has them: 3Q, Q and gQ in a
+	   recording refused; gQ only on lines that are still there; ]C sets
+	   the jump mark; d[C refused while cursors are (all measured) */
+	fresh("a\nb\nc");
+	feed("3Q");
+	CHECK(is("a\nb\nc\n", 0, 0));
+	feed("qaQq");
+	CHECK(is("a\nb\nc\n", 0, 0));
+	feed("Q\x0cqagQq");
+	CHECK(is("a\nb\nc\n", 0, 0));
+	fresh("a\nb\nc");
+	feed("GQ\x0ckdjgQ");
+	CHECK(is("a\n", 0, 0));
+	fresh("a\nb\nc");
+	feed("QG]C``");
+	CHECK(e.win->line == 2);
+	feed("d[C");
+	CHECK(is("a\nb\nc\n", 0, 1) && e.win->line == 2);
+	/* ]C from a line's end puts the cursor back on its last character */
+	fresh("ab");
+	feed("$Q\x0cx[C");
+	CHECK(is("a\n", 0, 0) && e.win->col == 0);
+
+	/* <C-n>: with no word on the line the string, escaped as * escapes it
+	   (no \< \>: "." is no word), and a new pattern searches with no
+	   offset */
+	fresh(".. ,, ..");
+	feed("\x0e");
+	CHECK(is(".. ,, ..\n", 6, 1));
+	fresh("foo x\nfoo y\nfoo z");
+	feed("/foo/e\r\x0cgg\x0e");
+	CHECK(e.win->line == 1 && e.win->col == 0);
+
+	/* a replay that the register's own beep leaves in Insert mode is
+	   ended there, as feedkeys() ends it (measured) */
+	fresh("i\nab\ncd");
+	feed("\"qylddQjl@q\x7f\x1b");
+	CHECK(is("ab\nd\n", 0, 1) && e.mode == MODE_NORMAL);
+
+	/* the register "" uses is the primary's: its d} took a line (1), the
+	   replay's a word ("-); Neovim's CTRL-L would join each cursor's own
+	   registers into the primary's (mc_reg_gather(), not built) */
+	fresh("a\n\nb c");
+	feed("jjwQggd}\x0cp");
+	CHECK(is("\na\nb \n", 0, 0) && e.win->line == 1);
+
+	/* a Visual command at a cursor runs as typed: its j fails on the last
+	   line and d still deletes the one character (Neovim: both lines
+	   empty) */
+	fresh("a\nb\nc");
+	feed("jjQggvjd");
+	CHECK(is("\n\n", 0, 1) && e.mode == MODE_NORMAL);
+
+	/* a reload and a buffer filled anew drop the cursors */
+	fresh("ab");
+	feed("Q:e!\r");
+	CHECK(e.buf->mc.n == 0);
+	feed("Q");
+	core_buf_fill(&e, e.buf, "x\n", 2, 0);
+	CHECK(e.buf->mc.n == 0);
+
+	unlink(other);
+	unlink(path);
+	return 0;
+}
