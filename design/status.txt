@@ -44,7 +44,7 @@ zig | partial | Zig | | colours, folds, zig fmt on every :w, in-process; ZLS wit
 odin | partial | Odin | | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10)
 org | paused | Org | | P16
 md | partial | Markdown | | colours, folds, rendered view; no list continuation or section keys (F3.8)
-cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format
+cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.9)
 rust | built | Rust | | colours, folds, rust-analyzer
 other | partial | Nix, Lua, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
@@ -83,7 +83,7 @@ F4.5 | partial | SPC c code | | ca, cc, cC; no cs cl cf cR co
 F4.6 | partial | SPC r refactor | | grn renames; SPC r is the SQL results toggle
 F4.7 | partial | SPC g git | | gg gs gl gL gd gb gB; no gh gH
 F4.8 | built | SPC h hunks | |
-F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys
+F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin
@@ -94,11 +94,12 @@ F4.16 | planned | Claude integration | |
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
 F5.1 | partial | Lean | | see the Lean row of the languages
-F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
+F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
 F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages
+F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix); no debugger, test at the cursor or framework code on gd
 F5.10 | partial | Odin | | see the Odin row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16

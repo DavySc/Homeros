@@ -1173,7 +1173,7 @@ debug front: a breakpoint drawn over the stopped line (test_debug_front)~test TE
 debug front: a step without its thread (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~.how = how, .thread = thread, .count = ahead};~.how = how, .thread = 0, .count = ahead};
 debug front: Shift+F5 halts, not ends (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (key == KEY_S_F5 && state != NONE) {¶		push(&(SessionCommand){.kind = SESSION_QUIT}~if (key == KEY_S_F5 && state != NONE) {¶		push(&(SessionCommand){.kind = SESSION_HALT}
 debug front: the program's end leaves the session open (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));¶		return;¶	}¶	if (t->thread)~		return;¶	}¶	if (t->thread)
-debug front: F9 never takes a breakpoint away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (i < nbp) free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp];~if (0) free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp];
+debug front: F9 never takes a breakpoint away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (i < nbp) drop(i);~if (0) drop(i);
 debug front: debug_signs sees no breakpoint (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~for (int i = 0; i < nbp && !any; i += 1)~for (int i = 0; 0; i += 1)
 debug front: a program that does not start said to have ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? NO_START~loader > 2 ? NO_START
 debug front: a second :Debug while one runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (state != NONE) { core_msg(e, "debug: a program is being debugged~if (0) { core_msg(e, "debug: a program is being debugged
@@ -1509,3 +1509,8 @@ debug view linux 27: a record's UDT names another node (review B6)~test TESTS=de
 debug view linux 28: a C++ static member taken for a member (review D1)~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~			           && !dw_attr(&u, &e, DW_AT_external).u && !dw_attr(&u, &e, DW_AT_declaration).u) {~			           && 1) {
 debug dwarf 30: unnamed members flattened with only their depth bounded (review B8)~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~kind <= 0x2002 && depth < 8 && t->flat) {~kind <= 0x2002 && depth < 8) {
 debug dwarf 31: unnamed members' budget never spent (review B8)~test TESTS=debug_dwarf~~src/debug/engine/dwconv.c~		if (depth) t->flat -= t->flat > 0;¶~
+debug front: Ctrl+Shift+F9 deletes none (test_debug_front part 5)~test TESTS=debug_front~~src/debug/debug.c~		while (nbp) drop(0);¶~
+debug front: Ctrl+Shift+F9 says nothing of none (test_debug_front part 5)~test TESTS=debug_front~~src/debug/debug.c~nbp ? "debug: all breakpoints deleted" : "debug: no breakpoints"~"debug: all breakpoints deleted"
+debug front: a breakpoint deleted keeps its condition's string (test_debug_front, LeakSanitizer)~test TESTS=debug_front~~src/debug/debug.c~free(bp[i].path), free(bp[i].cond), free(bp[i].say)~free(bp[i].path), free(bp[i].say)
+debug front: Ctrl+Shift+F9 not redrawn (test_debug_front part 5)~test TESTS=debug_front~~src/debug/debug.c~		return core_changed = 1, 1;¶	}~		return 1;¶	}
+debug front: Ctrl+Shift+F9 forgets the count, the strings kept (test_debug_front part 5, LeakSanitizer; PR 307's review R1)~test TESTS=debug_front~~src/debug/debug.c~		while (nbp) drop(0);¶~		nbp = 0;¶
