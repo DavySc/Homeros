@@ -259,11 +259,11 @@ int main(void)
 
 	/* Ctrl-C stops the command at the cursors it has not reached */
 	fresh("ab\nab");
-	feed("Qjr");
+	feed("Qjv");
 	loop_int = 1;
-	feed("x");
+	feed("~");
 	loop_int = 0;
-	CHECK(is("ab\nxb\n", 0, 1));
+	CHECK(is("ab\nAb\n", 0, 1));
 
 	/* the register "" uses is the primary's: its d} took a line (1), the
 	   replay's a word ("-); Neovim's CTRL-L would join each cursor's own
