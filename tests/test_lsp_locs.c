@@ -438,7 +438,7 @@ int main(int argc, char **argv)
 	CHECK(o && !fclose(o) && (o = fopen(logf, "w")) && !fclose(o));
 	FILE *f = fopen(path, "r");
 	CHECK(f && !chdir(dir));   /* Neovim's: names in lists relative to it */
-	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0, ndlist = 0, ncalls = 0, nwsym = 0, nlate = 0;
+	int nloc = 0, ndiag = 0, bad = 0, nlist = 0, nhover = 0, again = 0, nsig = 0, nedit = 0, ncomp = 0, ndlist = 0, ncalls = 0, nwsym = 0;
 	Str want = { 0 };
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
@@ -606,8 +606,6 @@ int main(int argc, char **argv)
 				type(&e, "nn\r", 0);
 				free(w);
 				if (late) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
-				/* a file opened again has no unsent edit left to tell of (LspDoc.at) */
-				if (late && nlate++ % 2) lsp_restart(e.buf->lsp);
 			} else {
 				/* late 1: a line typed before the answer, 2: after the pick */
 				type(&e, k % 2 ? "gra" : " ca", late != 1);   /* SPC ca the same */

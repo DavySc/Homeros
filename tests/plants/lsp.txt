@@ -215,4 +215,4 @@ lsp: a .odin file has no ols (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "o
 lsp: a rename does not see a change in its other file, sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->chg.n
 lsp: a rename does not see a change in its other file, not sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->at > at
 keys: a rename stops half done at a file that cannot change (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (!r && B->nomodifiable)~if (0)
-lsp: a rename does not see that a file was changed and opened again (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	d->floor~	d->ver++;¶	d->floor
+lsp: a rename does not see that a file was changed and opened again~test TESTS=lsp_park~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	d->floor~	d->ver++;¶	d->floor
