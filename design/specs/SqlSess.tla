@@ -122,6 +122,13 @@ Connect == \E c \in Conns \ {cur} :
 Next == Edit \/ F5 \/ Answer \/ Send \/ Run \/ Done \/ Break \/ Ack \/ Lost \/ Connect
 Spec == Init /\ [][Next]_vars /\ WF_vars(Answer) /\ WF_vars(Send) /\ WF_vars(Run) /\ WF_vars(Done) /\ WF_vars(Ack)
 
-Safe == bad = ""
+Snapshot    == bad # "Snapshot"
+RightServer == bad # "RightServer"
+ReadySend   == bad # "ReadySend"
+CancelStops == bad # "CancelStops"
+Once        == bad # "Once"
+Complete    == bad # "Complete"
+Told        == bad # "Told"
+Safe        == bad = ""   \* all of them
 Ends == st # "idle" ~> st = "idle"
 =============================================================================

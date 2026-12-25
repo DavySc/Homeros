@@ -12,15 +12,13 @@
 (*           the last edit that touched it (a hidden frame never holds up *)
 (*           the others)                                                   *)
 (*  NoWaste  no frame is drawn while its previous one is not yet shown    *)
-(*  NoIdle   a frame is drawn only after a command ran since its last     *)
-(*           draw (an idle editor draws nothing; Kitten.tla's kind)       *)
+(*  NoIdle   a frame is drawn only after an edit touched it since its     *)
+(*           last draw (an idle editor draws nothing; Kitten.tla's kind)  *)
 (*  Own      a dirty frame whose callback came may draw, whatever the     *)
 (*           others do (a 144 Hz frame is never held to a 60 Hz one's     *)
 (*           pace; the model has no time, so this says it without one)   *)
 (*                                                                         *)
 (* Mechanism (Variant = "ok"): a dirty flag and a callback per frame;     *)
-(* a command marks every frame, whether it changed what the frame shows   *)
-(* or not (main.c; a cursor move may show in any of them);                *)
 (* draw a frame when it is dirty and its own callback has come; drawing   *)
 (* clears its flag.                                                        *)
 (* Broken variants, each must fail TLC:                                    *)
@@ -31,6 +29,8 @@
 (*            (fails NoWaste)                                              *)
 (*  "keep"    drawing does not clear the flag (fails NoIdle; it passes    *)
 (*            Fresh and NoWaste, found in PR 132's review)                 *)
+(*  "every"   a command marks every frame, also those it did not change   *)
+(*            (main.c today; fails NoIdle)                                 *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 CONSTANTS Keys, Frames, Visible0, Flips, Variant
@@ -45,12 +45,12 @@ Init == /\ typed = 0
         /\ vis = Visible0 /\ flips = 0
         /\ touched = [f \in Frames |-> FALSE] /\ idle = FALSE
 
-\* A command: it changes what the frames in S show, perhaps none.
+\* An edit changes what the frames in S show.
 Key == /\ typed < Keys
-       /\ \E S \in SUBSET Frames :
+       /\ \E S \in (SUBSET Frames) \ {{}} :
             /\ need' = [f \in Frames |-> IF f \in S THEN typed + 1 ELSE need[f]]
-            /\ dirty' = [f \in Frames |-> TRUE]
-            /\ touched' = [f \in Frames |-> TRUE]
+            /\ dirty' = [f \in Frames |-> dirty[f] \/ f \in S \/ Variant = "every"]
+            /\ touched' = [f \in Frames |-> touched[f] \/ f \in S]
        /\ typed' = typed + 1
        /\ UNCHANGED <<drawn, shown, cb, wasted, vis, flips, idle>>
 
@@ -62,7 +62,7 @@ Draw(f) == /\ dirty[f] /\ Ready(f)
            /\ drawn' = [drawn EXCEPT ![f] = need[f]]
            /\ cb' = [cb EXCEPT ![f] = TRUE]
            /\ wasted' = (wasted \/ cb[f])   \* the frame it replaces was never shown
-           /\ idle' = (idle \/ ~touched[f]) \* no command ran since f's last draw
+           /\ idle' = (idle \/ ~touched[f]) \* no edit touched f since its last draw
            /\ touched' = [touched EXCEPT ![f] = FALSE]
            /\ dirty' = CASE Variant = "shared" -> [g \in Frames |-> FALSE]
                          [] Variant = "keep" -> dirty

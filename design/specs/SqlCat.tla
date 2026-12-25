@@ -128,7 +128,7 @@ Fail == conn # "closed" /\ st' = "failed" /\ conn' = "closed" /\ rows' = "none" 
 
 \* :Connect on the server alone (sql_connect): its catalog read again
 \* (uncat, then catread), the pick waiting; a pick before closes the read
-Pick == picks < Picks /\ picks' = picks + 1 /\ st' = "login" /\ conn' = "auth" /\ rows' = "none" /\ pick' = "wait" /\ keyed' = FALSE
+OnServer == picks < Picks /\ picks' = picks + 1 /\ st' = "login" /\ conn' = "auth" /\ rows' = "none" /\ pick' = "wait" /\ keyed' = FALSE
         /\ UNCHANGED <<sess, logins, drops, bad, term, nv>>
 \* a key while the terminal is shut reaches sql_key, which clears the pick
 Key == ~term /\ keyed' = TRUE /\ pick' = (IF pick = "wait" /\ Variant # "keykeeps" THEN "none" ELSE pick)
@@ -136,11 +136,15 @@ Key == ~term /\ keyed' = TRUE /\ pick' = (IF pick = "wait" /\ Variant # "keykeep
 \* Ctrl+. (tools_key): the terminal opens or shuts; its keys never reach sql_key
 Term == term' = ~term /\ UNCHANGED <<sess, st, conn, rows, logins, drops, bad, pick, keyed, picks, nv>>
 
-Next == F5 \/ Alter \/ EndTxn \/ RunEnd \/ Login \/ Logout \/ Drop \/ Auth \/ Own \/ Answer \/ Fail \/ Pick \/ Key \/ Term
+Next == F5 \/ Alter \/ EndTxn \/ RunEnd \/ Login \/ Logout \/ Drop \/ Auth \/ Own \/ Answer \/ Fail \/ OnServer \/ Key \/ Term
 Spec == Init /\ [][Next]_vars /\ WF_vars(Auth) /\ WF_vars(Own) /\ WF_vars(Answer)
         /\ WF_vars(Alter) /\ WF_vars(RunEnd)
 
-Safe == bad = "" /\ (st = "read" => rows = "answer") /\ rows # "other"
+Rows   == (st = "read" => rows = "answer") /\ rows # "other"
+Retry  == bad # "Retry"
+Served == bad # "Served"
+Pick   == bad # "Pick"
+Safe   == bad = "" /\ Rows   \* all of them, and Shown
 Fresh == (st = "read" /\ run = "no" /\ txn = "none") => seen = ver
 Ends == conn # "closed" ~> conn = "closed"
 Again == run # "no" ~> run = "no"
