@@ -1,0 +1,18 @@
+author: curs_columns() looks for a column coladvance() left unknown~test TESTS=~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;¶~
+author: C-v on a Tab starts at the Tab's last cell~test TESTS=~~src/keys/normal.c~{ validate_virtcol(); coladvance((long)W->vc.v); }~coladvance(vcol_end((long)W->line, (long)W->col));
+author: a join keeps the column past the line's end~test TESTS=~~src/keys/ops.c~setcur((Pos){ l0, col, 0 });~setcur((Pos){ l0, col, cur().coladd });
+author re-aimed: coladvance() does not leave w_virtcol~test TESTS=~~src/keys/buf.c~	if (want >= MAXCOL || v != want) W->vc.ok &= 2;¶	else if (W->vc.ok & 1 && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;~	W->vc.ok = 0;
+author re-aimed: a move onto a Tab sets w_virtcol~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok & 1 && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;~	else if (W->vc.ok & 1) W->vc.v = (size_t)want;
+older: curs_columns() keeps w_virtcol after the cursor was seen to move~test TESTS=~~src/keys/buf.c~	if (moved) W->vc.ok = 0;~	(void)moved;
+older: gq on a long line it cannot break recomputes w_virtcol~test TESTS=~~src/keys/ops.c~			if (vcol_of(l, wantcol) == tw) W->vc.v = (size_t)tw;¶			else W->vc.ok = 0;~			W->vc.ok = 0;
+mine 1: core_set_want sets only VALID_VIRTCOL~test TESTS=keys_map~~src/core/core.c~	w->vc.mode = e->mode; w->vc.ok = 3;~	w->vc.mode = e->mode; w->vc.ok = 1;
+mine 2: a closed fold's column sets only VALID_VIRTCOL~test TESTS=keys_map~~src/core/move.c~		w->vc.mode = e->mode, w->vc.ok = 3;~		w->vc.mode = e->mode, w->vc.ok = 1;
+mine 3: validate_virtcol sets only VALID_VIRTCOL~test TESTS=keys_map~~src/keys/buf.c~	W->vc.mode = E->mode; W->vc.ok = 3;~	W->vc.mode = E->mode; W->vc.ok = 1;
+mine 4: curs_columns returns with both flags set~test TESTS=keys_map~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line~	if (W->vc.ok & 2 && W->vc.line
+mine 5: curs_columns keeps the unknown column wherever the cursor is~test TESTS=keys_map~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;~	if (W->vc.ok == 2) return;
+mine 6: core_set_want takes VALID_WCOL alone as a known column~test TESTS=keys_map~~src/core/core.c~	if (w->vc.ok & 1 && w->vc.line~	if (w->vc.ok && w->vc.line
+mine 7: validate_virtcol takes VALID_WCOL alone as a known column~test TESTS=keys_map~~src/keys/buf.c~	if (W->vc.ok & 1 && same && W->vc.mode == E->mode) return;~	if (W->vc.ok && same && W->vc.mode == E->mode) return;
+mine 8: C-v on a Tab reads w_virtcol without validating it~test TESTS=keys_map~~src/keys/normal.c~{ validate_virtcol(); coladvance((long)W->vc.v); }~{ coladvance((long)W->vc.v); }
+mine 9: coladvance takes VALID_WCOL alone as a known column~test TESTS=keys_map~~src/keys/buf.c~	else if (W->vc.ok & 1 && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;~	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
+mine 10: coladvance clears both flags when the column is not reached~test TESTS=keys_map~~src/keys/buf.c~	if (want >= MAXCOL || v != want) W->vc.ok &= 2;~	if (want >= MAXCOL || v != want) W->vc.ok = 0;
+mine 11: a join sets the column but not through setcur~test TESTS=~~src/keys/ops.c~	setcur((Pos){ l0, col, 0 });~	W->line = (size_t)l0; W->col = (size_t)col;

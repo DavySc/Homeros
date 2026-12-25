@@ -1,0 +1,143 @@
+{
+ "new difference (same as Neovim on the base)": [
+  {
+   "text": "\t\t",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "p"
+   ]
+  },
+  {
+   "text": "\t\t",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "I",
+    "x"
+   ]
+  },
+  {
+   "text": "\t\t",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "A",
+    "x"
+   ]
+  },
+  {
+   "text": "\t\t",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "r",
+    "x"
+   ]
+  }
+ ],
+ "the older difference behind it (differs on the base too)": [
+  {
+   "text": "\tab\tcd\nxxxxxxxxxxxxxxxxxxxx",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "j",
+    "r",
+    "y"
+   ]
+  },
+  {
+   "text": "\tab\tcd\nxxxxxxxxxxxxxxxxxxxx",
+   "keys": [
+    "<C-v>",
+    "12",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "j",
+    "I",
+    "x"
+   ]
+  },
+  {
+   "text": "\tab\tcd\nxxxxxxxxxxxxxxxxxxxx",
+   "keys": [
+    "<C-v>",
+    "3",
+    "|",
+    "<Esc>",
+    "<C-v>",
+    "j",
+    "I",
+    "x"
+   ]
+  }
+ ],
+ "cases that catch my plants 5 and 6 (PR equals Neovim)": [
+  {
+   "text": "\t\t",
+   "keys": [
+    "18",
+    "|",
+    "<C-v>",
+    "<"
+   ]
+  },
+  {
+   "text": "\t",
+   "keys": [
+    "g_",
+    "<C-v>",
+    "<"
+   ]
+  },
+  {
+   "text": "\t",
+   "keys": [
+    "4",
+    "|",
+    "V",
+    "gJ",
+    "<C-v>",
+    "r",
+    "i"
+   ]
+  }
+ ],
+ "[ Tab outside the new entry (differs on the base too)": [
+  {
+   "text": "",
+   "keys": [
+    "O",
+    "a",
+    "b",
+    "<Esc>",
+    "[",
+    "<Tab>"
+   ]
+  },
+  {
+   "text": "ab\nab\n",
+   "keys": [
+    "j",
+    "[",
+    "<Tab>"
+   ]
+  }
+ ]
+}
