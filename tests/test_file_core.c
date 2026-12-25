@@ -254,10 +254,16 @@ static void outside(void)
 	core_watch(&e, e.buf->watch);
 	settle();
 	CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e, e.buf, 0) && !access(path, F_OK));
-	/* deleted, then made again by its writer: read */
+	/* deleted, then made again by its writer: read; meanwhile a change
+	   beside it says nothing again */
 	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
 	core_watch(&e, e.buf->watch);
 	settle();
+	*e.msg = 0;
+	CHECK(!mkdir(path, 0700) && !rmdir(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(!*e.msg);
 	/* a file that grew from what is shown: its end appended, its noeol
 	   too; one that only starts the same but for a byte: read with an undo
 	   step (review of PR 275) */
