@@ -23,5 +23,7 @@ WAIT | ...
 UPDATE GONE | !42704 -204 GONE in ME not found.
 IF 1 = 0 | !42601 -104 Token IF was not valid.
 PAY SET A = 2 | 2
+CALL MONTHS | == | MONTH ~ TOTAL | jan ~ 10 | feb ~ 20 | == | NOTHING | == | LAST | the third set
+CALL SLOW | == | FIRST | shown | == | ...
 AFTER | WHAT | after the cancel
 UPDATE PAY | 3
