@@ -128,6 +128,7 @@ unseen @@ @@  # repeat the previous @{a-z} N times
 unseen K K  # lookup Keyword under the cursor with 'keywordprg'
 unseen T T{char}  # cursor till after Nth occurrence of {char} to the left
 unseen U U  # undo all latest changes on one line
+lacks ZZ ZZ  # write if buffer changed and close window
 lacks ZQ ZQ  # close window without writing
 unseen [ [{char}  # square bracket command (see |[| below)
 unseen ] ]{char}  # square bracket command (see |]| below)
@@ -136,6 +137,7 @@ unseen dp dp  # same as ":diffput"
 unseen g g{char}  # extended commands, see |g| below
 unseen m m{A-Za-z}  # set mark {A-Za-z} at cursor position
 unseen q q{0-9a-zA-Z"}  # record typed characters into named register {0-9a-zA-Z"} (uppercase to append)
+lacks Q Q  # replay last recorded register
 lacks q: q:  # edit : command-line in command-line window
 lacks q/ q/  # edit / command-line in command-line window
 lacks q? q?  # edit ? command-line in command-line window
