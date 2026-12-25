@@ -180,6 +180,8 @@ Neovim's own oddities, not copied:
   stale column for motions (gq gg gql gg) but not for Insert mode.
   The same after a Visual block gq on a blank line ("  ", C-v _ gq r Tab):
   the block's coladvance() to its first column leaves w_virtcol 0.
+- CTRL-R - after "- took a piece of more than one line ("ab", "cd", v j "- d
+  i C-r -): insert_reg() puts the whole register once for each of its lines.
 - CTRL-V U with a code past U+10FFFF ("ab", i C-v U110000 Esc): Neovim
   writes bytes that are not UTF-8 (from 0x80000000 a special-key code); ours
   inserts nothing, and stops adding digits there so the code cannot overflow.

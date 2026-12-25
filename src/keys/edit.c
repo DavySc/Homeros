@@ -720,13 +720,17 @@ static void ctrl_g_u(void)
 }
 
 
+static struct { int on, cc, i, hex, octal, unicode; } lit;   /* literal_key()'s */
+static int reg_literally;   /* CTRL-R CTRL-R, CTRL-O or CTRL-P */
+
 /* insert_special(): a character after CTRL-V goes in as it is; a special
    key as its name */
 static void insert_special(int c)
 {
 	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
-		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" } };
-	if (c >= KEY_UP) {
+		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" },
+		{ KEY_S_TAB, "<S-Tab>" }, { KEY_BS, "<BS>" } };
+	if (c >= KEY_UP || (c == KEY_BS && !lit.i)) {   /* Backspace, not CTRL-V 127 */
 		size_t k = 0;
 		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
 		if (k == sizeof name / sizeof *name) return;
@@ -744,8 +748,6 @@ static void insert_special(int c)
 /* get_literal(), one key at a time: CTRL-V then a character, or a decimal
    (3 digits), octal (o, 3), hex (x, 2) or Unicode (u 4, U 8) code; the key
    that ends a short code is handled after it (vungetc()) */
-static struct { int on, cc, i, hex, octal, unicode; } lit;
-static int reg_literally;   /* CTRL-R CTRL-R, CTRL-O or CTRL-P */
 
 static int literal_key(int nc, int pending)
 {
