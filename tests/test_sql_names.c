@@ -12,6 +12,7 @@
 #include "keys.h"
 #include "loop.h"
 #include "sql.h"
+#include "../src/snip/scope.h"
 
 static Editor e;
 static char got[8192];
@@ -52,6 +53,21 @@ static void is(const char *name, const char *want)
 {
 	if (strcmp(names("", name), want)) fprintf(stderr, "%s: \"%s\"\n   not \"%s\"\n", name, got, want);
 	CHECK(!strcmp(got, want));
+}
+
+/* the names a query offers at its end (scope.h), without the words */
+static void offer(void *ctx, const char *w, const char *kind, const char *menu, int pri)
+{
+	(void)ctx, (void)menu, (void)pri;
+	if (strcmp(kind, "Function") && (*kind != 'K' || strstr(w, "val") == w + 4) && strlen(got) + strlen(w) + 2 < sizeof got) strcat(strcat(got, w), " ");
+}
+static int offers(const char *q, const char *want)
+{
+	size_t n = strlen(q);
+	core_edit(&e, 0, text_len(e.buf->text), q, n), *got = 0;
+	scope_names(&e, n, n, offer, NULL);
+	if (!strstr(got, want)) fprintf(stderr, "%s: \"%s\"\n   without \"%s\"\n", q, got, want);
+	return strstr(got, want) != NULL;
 }
 
 int main(int argc, char **argv)
@@ -127,6 +143,10 @@ int main(int argc, char **argv)
 	is("upper", "|B .UPPER:"), is("user_tables", "|V SYS.USER_TABLES:");
 	is("dbms_output", "|G SYS.DBMS_OUTPUT:"), is("put_line", "|P DBMS_OUTPUT.PUT_LINE: p A:VARCHAR2|P UTL_FILE.PUT_LINE: p FILE:PL/SQL RECORD p BUFFER:VARCHAR2 p AUTOFLUSH:BOOLEAN");
 	is("obj$", "");   /* a table of the server's own */
+	/* PL/SQL: a package and its routines, a procedure by its name, a sequence */
+	CHECK(offers("begin nmpk.", "nmfun nmone nmtwo ") && offers("begin ", "nmpk ") && offers("begin ", "dbms_output ") && offers("begin dbms_output.", "put_line "));
+	CHECK(offers("select nmpk.", "nmfun ") && !strstr(got, "nmtwo") && offers("begin nmpk.nmtwo(", "z =>  b =>  "));
+	CHECK(offers("select ", "nmseq ") && offers("select nmseq.", "nextval currval ") && offers("select 1 from nmsyn s where s.", "z a b "));
 	printf("test_sql_names: each kind of name with its parts, three servers\n");
 	core_free(&e);
 	return 0;

@@ -78,8 +78,8 @@ static const char *const ora[] = {
 	" UNION ALL SELECT owner, type_name, 'U', ' ', ' ', ' ', 0, 0 FROM all_types WHERE owner IS NOT NULL AND " ORA_OWN("owner")
 	" UNION ALL SELECT sequence_owner, sequence_name, 'Q', ' ', ' ', ' ', 0, 0 FROM all_sequences WHERE " ORA_OWN("sequence_owner") ") ORDER BY s, t, k, v, n",
 	/* what STANDARD declares, and the dictionary's views */
-	"SELECT DISTINCT ' ', procedure_name, 'B', ' ', ' ', ' ' FROM all_procedures WHERE owner = 'SYS' AND object_name = 'STANDARD' AND REGEXP_LIKE(procedure_name, '^[A-Z][A-Z0-9_]*$') AND procedure_name NOT LIKE 'SYS$%'"
-	" UNION ALL SELECT 'SYS', table_name, 'V', ' ', ' ', ' ' FROM dictionary WHERE table_name NOT LIKE 'GV$%' AND table_name NOT LIKE 'CDB@_%' ESCAPE '@' ORDER BY 1, 2",
+	("SELECT DISTINCT ' ', procedure_name, 'B', ' ', ' ', ' ' FROM all_procedures WHERE owner = 'SYS' AND object_name = 'STANDARD' AND REGEXP_LIKE(procedure_name, '^[A-Z][A-Z0-9_]*$') AND procedure_name NOT LIKE 'SYS$%'"
+	" UNION ALL SELECT 'SYS', table_name, 'V', ' ', ' ', ' ' FROM dictionary WHERE table_name NOT LIKE 'GV$%' AND table_name NOT LIKE 'CDB@_%' ESCAPE '@' ORDER BY 1, 2"),
 };
 
 /* Db2 for i (QSYS2, IBM's SQL reference): the default schema's only, as

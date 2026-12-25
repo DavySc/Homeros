@@ -85,6 +85,9 @@ int main(int argc, char **argv)
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
+	/* ON CONFLICT's row, a join's USING */
+	CHECK(!strcmp(after("q.sql", ";\ninsert into public.twin (mine) values (1) on conflict (mine) do update set mine = excluded."), "mine "));
+	CHECK(!strncmp(after(NULL, ";\nselect * from scat_only join public.twin using (m"), "mine ", 5));
 	/* a [ is no quote in Postgres, a " is */
 	put("arr.sql", "create table arr (idx int);\nselect * from arr where tags[");
 	CHECK(!core_edit_file(&e, "arr.sql", 0) && sql_status(&e, e.buf));

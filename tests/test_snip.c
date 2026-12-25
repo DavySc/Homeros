@@ -286,6 +286,20 @@ static void complete(void)
 	feed(e, 0);
 	CHECK(!strncmp(shown(e), "o cust ", 7) || (fprintf(stderr, "%s\n", shown(e)), 0));
 	feed(e, KEY_ESC), core_free(e);
+	/* a * of a * of three, 15 deep: 14 million tables, not all read */
+	char u[2048];
+	int k = snprintf(u, sizeof u, "with c0 as (select 1 as one)");
+	for (int i = 1; i < 16; i++) k += snprintf(u + k, sizeof u - (size_t)k, ", c%d as (select * from c%d a, c%d b, c%d d)", i, i - 1, i - 1, i - 1);
+	snprintf(u + k, sizeof u - (size_t)k, " select x| from c15 x");
+	long long t0 = loop_now();
+	e = at(u, ".");
+	CHECK(loop_now() - t0 < 2000000000LL);
+	offers(e, "one");
+	feed(e, KEY_ESC), core_free(e);
+	/* a table with its schema by its own name, though the schema starts it */
+	e = at("create table ab.abc (id int)\nselect * from |", "abc");
+	offers(e, "ab.abc");
+	feed(e, KEY_ESC), core_free(e);
 	/* @: the variables */
 	snprintf(t, sizeof t, "%sset |", file);
 	e = at(t, "@c");

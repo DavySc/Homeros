@@ -93,7 +93,7 @@ static const char *bare(char o[128], const char *w)
 
 /* reserved, or a character no bare name has (or none starts with), or
    letters the server would fold (Postgres to small ones, Oracle and Db2 to
-   capitals) */
+   capitals); "" when it does not fit: no name is better than half of one */
 const char *scope_quote(char o[128], const char *w, int d)
 {
 	size_t k = 0;
@@ -104,7 +104,7 @@ const char *scope_quote(char o[128], const char *w, int d)
 	if (ok) return w;
 	o[k++] = d ? '"' : '[';
 	for (char z = d ? '"' : ']'; *w && k < 125; w++) if ((o[k++] = *w) == z) o[k++] = z;
-	o[k++] = d ? '"' : ']', o[k] = 0;
+	o[k++] = d ? '"' : ']', o[*w ? 0 : k] = 0;
 	return o;
 }
 
@@ -167,7 +167,7 @@ static int lex(Q *q, const Text *t, size_t p, size_t z, size_t a, size_t e)
 		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < end) return 0;
 		if (k == TQ_SPACE || k == TQ_COMMENT || (end > a && p < e)) continue;
 		char b[128], x[128];
-		size_t d = end - p < 127 ? end - p : 127;
+		size_t d = end - p < 128 ? end - p : k == TQ_WORD || k == TQ_IDENT ? 0 : 127;
 		b[text_read(t, p, b, d)] = 0;
 		const struct Kw *kw = k == TQ_WORD ? bsearch(b, kws, sizeof kws / sizeof *kws, sizeof *kws, by_word) : NULL;
 		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in "" */
@@ -435,6 +435,7 @@ static void parse(Q *q, int cur)
 			if (p == K_THEN) { f->clause = C_INTO, f->st = 3; continue; }
 			/* fall through */
 		case K_UPDATE: case K_DELETE: case K_MERGE:
+			if (f->clause == C_BACK && dia == 'p') continue;   /* ON CONFLICT DO UPDATE */
 			if (dml) select_end(q, f, i), start(q, f, (char)(*NM(q, t->w) & ~32), i);
 			continue;
 		case K_TOP: case K_DISTINCT: case K_ALL: case K_BY: continue;
@@ -672,6 +673,7 @@ int scope_edit(const Buf *b, size_t pos, size_t ndel, size_t nins)
 typedef void (*ColFn)(void *ctx, const char *name, const char *type);
 static Editor *E;
 static int wait;            /* a server's names are on their way */
+static int left;            /* tables columns() may still read: a * of a * of three doubles them at each step */
 static char home[8][128];   /* the schemas a bare name is looked up in, theirs first */
 static int nhome;
 
@@ -746,7 +748,7 @@ static void listed(Q *q, int j, ColFn fn, void *ctx)   /* (a, b int) */
 /* the names the query of block b gives, its * and t.* too */
 static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 {
-	if (b < 0 || b >= COUNT(Blk, q->b) || depth > 16) return;
+	if (b < 0 || b >= COUNT(Blk, q->b) || depth > 40) return;
 	b = blk(q, b)->first >= 0 ? blk(q, b)->first : b;
 	int i = blk(q, b)->sel, z = blk(q, b)->selz < 0 ? q->n : blk(q, b)->selz;
 	if (kw(q, i) == K_ALL) i++;
@@ -808,7 +810,7 @@ static int facts(Q *q, char k, const char *schema, const char *name, int how, On
 			n++;
 			if (k == 'I') { last = *x; continue; }
 			int had = 0;
-			for (const char *g = o->got.s, *z = g + (k == 'D' ? o->got.n : 0); g < z && !had; g += strlen(g) + 1) had = !strcasecmp(g, p + x->w);
+			for (size_t g = 0; k == 'D' && g < o->got.n && !had; g += strlen(o->got.s + g) + 1) had = !strcasecmp(o->got.s + g, p + x->w);
 			if (!had) o->n++, o->fn(o->ctx, p + x->w, x->ty == NONE ? NULL : p + x->ty);
 		}
 	}
@@ -827,7 +829,7 @@ static int facts(Q *q, char k, const char *schema, const char *name, int how, On
 static void table_columns(Q *q, const char *db, const char *schema, const char *name, ColFn fn, void *ctx, int depth)
 {
 	Once o = { .fn = fn, .ctx = ctx };
-	if (depth > 16) return;
+	if (depth > 40) return;
 	if (*name != '#' && *name != '@') look(db, schema, name, "TVF", 'c', once, &o, 0);
 	if (!*db)
 		for (int how = 0; how < 2; how++) {
@@ -874,7 +876,8 @@ static void columns(Q *q, int s, ColFn fn, void *ctx, int depth)
 {
 	const Src x = *src(q, s);
 	int c = cte_of(q, &x);
-	if (depth > 16) return;
+	if (depth > 40 || !left) return;
+	left--;
 	if (x.piv) pivot(q, s, fn, ctx, depth);
 	else if (x.cola) listed(q, x.cola, fn, ctx);
 	else if (x.q >= 0) outputs(q, x.q, fn, ctx, depth);
@@ -909,7 +912,7 @@ static void name(const char *w, const char *kind, const char *menu, int pri)
 		for (char *c = s; *c; c++) q ^= *c == '"', *c = (char)(q ? *c : tolower((unsigned char)*c));
 	}
 	Name n = { COUNT(Name, names), pri, intern(&nn, w, strlen(w)), menu && *menu ? intern(&nn, menu, strlen(menu)) : NONE, kind };
-	if (n.w != NONE) push(&names, &n, sizeof n);
+	if (n.w != NONE && *w && *w != '.' && w[strlen(w) - 1] != '.') push(&names, &n, sizeof n);
 }
 static void quoted(const char *w, const char *kind, const char *menu, int pri)
 {
@@ -955,7 +958,7 @@ static void obj(void *ctx, const SqlName *o)
 	}
 	if (!strchr(x->kinds, o->kind)) return;
 	if (x->schema) { if (!strcasecmp(o->schema, x->schema)) quoted(o->name, kind_name(o->kind), o->type, 0); return; }
-	if (x->schemas > 1) return;
+	if (x->schemas > 1 || (dia == 'o' && strchr("SP", o->kind) && !at_home(o->schema))) return;   /* a package's, after its name and a dot */
 	int sys = system_schema(o->schema), free = !*o->schema || (o->kind == 'S' && !dia ? 0 : at_home(o->schema));
 	if (sys && !free) {   /* the server's own: bare where a query may, after the others */
 		if (!strcasecmp(o->schema, "information_schema") || (!dia && (o->kind != 'P' || strncasecmp(o->name, "sp_", 3)))) return;
@@ -1089,7 +1092,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 	char w[3][128], c0 = 0;
 	const char *p[3] = { NULL, NULL, NULL };   /* the names before the word's dots, nearest first */
 	int np = 0, j = 0, r = SCOPE_NAMES;
-	E = e, wait = nhome = 0, names.n = nn.n = 0;
+	E = e, wait = nhome = 0, left = 20000, names.n = nn.n = 0;
 	if (!fits(e->buf) || I.dia != sql_dialect(t)) index_all(e->buf, a, z);
 	dia = I.dia;
 	while (j < NSEG && seg(j, t) <= a) j++;
@@ -1121,7 +1124,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 	int k = kw(q, h - 1), k2 = kw(q, h - 2), g = f->own >= 0 ? blk(q, f->own)->tgt : -1, first = -1;
 	const char *kinds = NULL;
 	if (k == K_EXISTS && f->clause == C_DDL) k = kw(q, h - 3 - (k2 == K_LOGIC));   /* DROP TABLE IF EXISTS */
-	if (k == K_EXEC || (op(q, h - 1, '=') && TK(q, h - 2)->k == TQ_VAR && kw(q, h - 3) == K_EXEC)) kinds = "P";
+	if (k == K_EXEC || (op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC && TK(q, h - 2)->k == TQ_VAR)) kinds = "P";
 	else if (k == K_FOR && k2 == K_VALUE) kinds = "Q";
 	else if (k == K_USE) kinds = "D";
 	else if (k == K_REFERENCES || k == K_TABLE) kinds = "T";
@@ -1175,6 +1178,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 		if (np == 1 && f->clause == C_BACK && g >= 0 && (!strcasecmp(p[0], "inserted") || !strcasecmp(p[0], "deleted") || !strcasecmp(p[0], "excluded"))) s = g;
 		if (np == 1 && f->clause == C_SET && dia == 'p' && !strcasecmp(p[0], "excluded")) s = g;
 		if (s >= 0) columns(q, s, column, &no, 0);
+		else if (np == 1 && dia == 'o' && look("", NULL, p[0], "Q", 'c', column, &no, 0)) name("nextval", "Keyword", NULL, 0), name("currval", "Keyword", NULL, 0);
 		else if (np < 3) objects(q, dia == 'o' && f->own < 0 ? "SPQ" : dia == 'o' || dia == 'd' ? "SQ" : "S", np > 1 ? p[1] : "", p[0]);
 		int from = f->own >= 0 && l.b != f->own;   /* an ORDER BY no table is seen from */
 		for (int i = 0; i < COUNT(Src, q->s); i++) from |= src(q, i)->b == l.b;
@@ -1187,7 +1191,10 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 		/* a column goes after an operator or a word that takes one; after
 		   a name or a value the words come first */
 		int here = h && (TK(q, h - 1)->k == TQ_OP || is(q, h - 1, ',') || is(q, h - 1, '(') || k == K_SELECT || k == K_DISTINCT || k == K_WHERE || k == K_LOGIC || k == K_ON || k == K_BY || k == K_THEN || k == K_ELSE || k == K_CASE || k == K_SET || k == K_RETURNING || k == K_OUTPUT);
-		if (f->clause == C_SET && (k == K_SET || is(q, h - 1, ',')) && g >= 0) columns(q, g, column, &(int){ -1 }, 0);
+		if (f->open > 0 && kw(q, f->open - 1) == K_USING) {   /* JOIN t USING (: t's */
+			for (int i = 0; i < COUNT(Src, q->s); i++) if (src(q, i)->b == l.b && src(q, i)->at < h) first = i;
+			if (first >= 0) columns(q, first, column, &(int){ -1 }, 0);
+		} else if (f->clause == C_SET && (k == K_SET || is(q, h - 1, ',')) && g >= 0) columns(q, g, column, &(int){ -1 }, 0);
 		else if (f->clause != C_DDL || (f->open < 0 && (q->ddl[0] == NONE || isname(q, h - 1)))) bare_columns(q, l, f->clause, f->own, here ? -1 : 1);
 		else {   /* a CREATE TABLE's list, or CREATE INDEX i ON t (, REFERENCES t ( */
 			size_t part[3] = { q->ddl[0], q->ddl[1], NONE };
@@ -1200,7 +1207,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 			chain(q, f->open - 1, part);
 			look("", part[1] == NONE ? NULL : NM(q, part[1]), NM(q, part[0]), "PSF", 'p', parameter, NULL, 0);
 		}
-		if (f->own >= 0 || f->clause == C_EXPR || dia == 'o') objects(q, dia == 'o' ? f->own < 0 ? "SBGP" : "SBG" : dia ? "SBf" : "S", "", NULL);   /* PL/SQL calls a procedure by its name */
+		if (f->own >= 0 || f->clause == C_EXPR || dia == 'o') objects(q, dia == 'o' ? f->own < 0 ? "SBQGP" : "SBQG" : dia ? "SBf" : "S", "", NULL);   /* PL/SQL calls a procedure by its name */
 		words(0), r |= SCOPE_WORDS;
 	}
 	/* each name once, the first of it (a function that is a keyword too, once) */

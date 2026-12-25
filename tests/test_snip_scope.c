@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "check.h"
@@ -36,7 +37,7 @@ static void ask(Editor *e, const char *head, const char *q, const char *pre)
 	char t[8192];
 	snprintf(t, sizeof t, "%s%.*s%s%s\n", head, (int)(strchr(q, '|') - q), q, pre, strchr(q, '|') + 1);
 	core_edit(e, 0, text_len(e->buf->text), t, strlen(t));
-	*got = *aliases = 0, scope_names(e, at + n, at + n, names, NULL);
+	*got = *aliases = 0, scope_index(e->buf), scope_names(e, at + n, at + n, names, NULL);
 }
 
 int main(void)
@@ -94,6 +95,34 @@ int main(void)
 		n++;
 		if (*bad) nbad++, fprintf(stderr, "%s: %s\n  %s\n", d, q, bad);
 	}
+	/* any name of up to four of these characters as scope_quote writes it is
+	   one token, and is that name again when read back (the rest:
+	   design/proofs/Quote.lean) */
+	static const char ab[] = "aB1_]\"[ .$#'";
+	static const char *const dirs[] = { "ms", "pg", "ora" };
+	int nq = 0, base = sizeof ab - 1;
+	*bad = 0;
+	for (int k = 0; k < 3; k++) {
+		char path[32];
+		snprintf(path, sizeof path, "%s/q.sql", dirs[k]);
+		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
+		int dia = sql_dialect(e.buf->text);
+		for (int i = 1; i < base * base * base * base; i++) {
+			char w[5], o[128], q[200];
+			int m = 0;
+			for (int x = i; x; x /= base) w[m++] = ab[x % base];
+			w[m] = 0;
+			const char *is = scope_quote(o, w, dia);
+			size_t l = strlen(is);
+			snprintf(q, sizeof q, "create table t (%s int);\nselect 1 from t x where |", is);
+			ask(&e, "", q, "x.");
+			/* (an unquoted name of Oracle's comes in the statement's small letters) */
+			if (strncasecmp(got, is, l) || strcmp(got + l, " ")) if (strlen(bad) < 2000) wrong("\nquoted ", is), wrong("read ", got);
+			nq++;
+		}
+	}
+	CHECK(!*bad || (fprintf(stderr, "%s\n", bad), 0));
+	fprintf(stderr, "test_snip_scope: %d names in quotes read back\n", nq);
 	free(line), fclose(f), core_free(&e);
 	fprintf(stderr, "test_snip_scope: %d of %d queries differ from their server\n", nbad, n);
 	CHECK(n > 0);

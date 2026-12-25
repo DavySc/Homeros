@@ -605,7 +605,8 @@ static int rank(const char *q, size_t nq, int cmp)
 	npick = 0;
 	for (int i = 0; i < n; i++) {
 		const char *w = inner(pool.s + CAND(cands, i).w);
-		score[i] = nq ? !cmp || parts(q, nq, w) ? match_score(&m, w, strlen(w), NULL, 0) : 0 : 1;
+		const char *d = cmp && ext(E->buf, ".sql") ? strrchr(w, '.') : NULL;   /* schema.name by its name too: nmt is not nm.nmt's parts nm, t */
+		score[i] = nq ? !cmp || parts(q, nq, w) || (d && parts(q, nq, d + 1)) ? match_score(&m, w, strlen(w), NULL, 0) : 0 : 1;
 		if (score[i] > 0) pick[npick++] = i;
 	}
 	qs = q, nqs = cmp ? nq : 0, given = cmp && !nq;   /* the picker keeps snip_get's order */

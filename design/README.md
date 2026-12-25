@@ -17,7 +17,7 @@ This folder is everything a new project needs to build Davy's native editor. It 
 | Folder | What |
 |---|---|
 | `specs/` | 8 TLA+ models, 35 configurations; each .cfg's first line says whether TLC must pass or fail it |
-| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump, Lean 4.37 |
+| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump; `Quote.lean`: a quoted SQL name reads back as itself and ends where it should. Lean 4.37 |
 | `proto/` | the C and Rust piece tables, benchmark, CBMC and Kani harnesses, UTF-8 kernel with ACSL contract |
 | `gui/` | SDL3 and raw Wayland prototypes, their measurements and how to run them |
 | `org/` | the org parser comparison: scripts, outputs, measurements, corpus recipe |

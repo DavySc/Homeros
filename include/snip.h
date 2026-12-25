@@ -6,11 +6,11 @@
    Markdown: each ```sql block whose first line is "-- name : description"
    is a snippet in VS Code's syntax.  Completion: one popup while typing in
    a .sql buffer, offering what fits where the cursor is in its statement
-   (sqlfmt_units): after Q. the columns of Q's table, after FROM, JOIN,
-   INTO, UPDATE, DELETE, MERGE or TABLE the file's tables, after @ the
-   variables, elsewhere T-SQL's words, the statement's tables, aliases and
-   their columns, then the snippets; matched by word parts and ranked as
-   nvim-cmp does.  In a buffer with a language server the popup offers its
+   (sqlfmt_units): after Q. the columns of Q's table, after FROM and
+   the like the tables, elsewhere the server's words, the columns and
+   aliases the cursor's query sees (scope.h), then the snippets; matched by
+   word parts and ranked as nvim-cmp does; Ctrl-Space opens it with no word
+   typed.  In a buffer with a language server the popup offers its
    completion items as cmp-nvim-lsp does (lsp_complete).  In a .lean buffer
    Lean's abbreviations (\alpha to α) as VS Code's Lean extension types
    them, the one being typed underlined (Editor.under). */

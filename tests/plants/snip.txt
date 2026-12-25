@@ -90,7 +90,7 @@ snip: FROM a, b: b no table~test TESTS=snip~~src/snip/scope.c~			if (is(q, i, ',
 snip: columns of a #temp matched by case~test TESTS=snip~~src/snip/scope.c~of == NONE || strcasecmp(p + of, name) ||~of == NONE || strcmp(p + of, name) ||
 snip: a word after a pause outside its statement~test TESTS=snip~~src/snip/scope.c~while (j < NSEG && seg(j, t) <= a) j++;~while (j < NSEG && seg(j, t) + 1 < a) j++;
 snip: the list kept after the popup closes~test TESTS=snip~~src/snip/snip.c~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);¶	W.b = NULL;~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);
-snip: T-SQL's words after @ too~test TESTS=snip~~src/snip/scope.c~if (c && (*w == '@') == at &&~if (c && (*w == '@' || !at) == 1 && !(at && 0) && (*w == '@' || at || 1) &&
+snip: T-SQL's words after @ too~test TESTS=snip~~src/snip/scope.c~		if (c && (*w == '@') == at) name(~		if (c) name(
 snip: no bare name a column~test TESTS=snip~~src/snip/scope.c~		if (n != 1) continue;~		if (n != 1 || u.of == NONE) continue;
 snip: a bare name a column of any statement's first table~test TESTS=snip~~src/snip/scope.c~		if (n != 1) continue;~		if (!n) continue;
 snip: f( a bare name~test TESTS=snip~~src/snip/scope.c~if (is(q, i + 1, '.') || is(q, i + 1, '(') ||~if (is(q, i + 1, '.') ||
@@ -202,3 +202,11 @@ scope: Db2's words in Oracle's files~test TESTS=snip_sql~~src/snip/scope.c~dia =
 scope: Oracle's functions no catalog lists not offered~test TESTS=snip_sql~~src/snip/scope.c~	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);~	else if (dia == 'd') list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
 scope: Postgres's common words among the rest~test TESTS=snip_sql~~src/snip/scope.c~list(pg_more, "Keyword", 1);~list(pg_more, "Keyword", -1);
 snip: Ctrl-Space in SQL only where a word is typed~test TESTS=snip~~src/snip/snip.c~	if (a < col || all || (a~	if (a < col || (a
+scope: ON CONFLICT DO UPDATE taken for a new UPDATE~test TESTS=snip_sql~~src/snip/scope.c~			if (f->clause == C_BACK && dia == 'p') continue;   /* ON CONFLICT DO UPDATE */¶~
+scope: JOIN ... USING ( without the joined table's columns~test TESTS=snip_sql~~src/snip/scope.c~if (f->open > 0 && kw(q, f->open - 1) == K_USING) {~if (0) {
+scope: PL/SQL's procedures offered in a query~test TESTS=sql_names~~src/snip/scope.c~dia == 'o' && f->own < 0 ? "SPQ" :~dia == 'o' ? "SPQ" :
+scope: Oracle's packages not offered~test TESTS=sql_names~~src/snip/scope.c~f->own < 0 ? "SBQGP" : "SBQG"~f->own < 0 ? "SBQP" : "SBQ"
+scope: a sequence of Oracle's without NEXTVAL~test TESTS=sql_names~~src/snip/scope.c~else if (np == 1 && dia == 'o' && look(~else if (np == 1 && dia == 'x' && look(
+snip: a table with its schema not found by its own name~test TESTS=snip~~src/snip/snip.c~ || (d && parts(q, nq, d + 1)) ?~ || (d && 0) ?
+scope: a star of stars read without end~test TESTS=snip~~src/snip/scope.c~if (depth > 40 || !left) return;~if (depth > 40) return;
+scope: the tokens before the first read (fuzz)~fuzz FUZZERS=snip_scope FUZZ_SECONDS=30~~src/snip/scope.c~(op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC && TK(q, h - 2)->k == TQ_VAR)~(TK(q, h - 2)->k == TQ_VAR && op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC)
