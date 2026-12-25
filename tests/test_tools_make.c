@@ -229,6 +229,11 @@ int main(void)
 	CHECK(e.mode == MODE_CMDLINE && e.cmdlen == strlen(last) && !memcmp(e.cmd, last, e.cmdlen));
 	keys_input(&e, KEY_ESC, 0);
 
+	/* a .NET stack frame (dotnet test's failed test): " in path:line n" */
+	CHECK(!tools_make(&e, "printf '   at A.T() in B.cs:line 3\\n'"));
+	until("Compilation finished");
+	CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)"));
+
 	/* c in an empty read-only buffer: op_change()'s u_save_cursor() E21 */
 	CHECK(!core_edit_file(&e, "empty", 0) && lines_of(e.buf) == 1);
 	e.buf->nomodifiable = 1;

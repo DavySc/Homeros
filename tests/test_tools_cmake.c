@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.2 F5.8 */
+/* requirements (design/FEATURES.md): F5.2 F5.8 F5.9 */
 /* SPC m m, m g, m b and :CMake (tools.h): each step of
    tests/test_tools_cmake.txt runs what Davy's my-nvim runs there (recorded
    by tests/test_tools_cmake.lua), in the same directory, through stand-ins
@@ -61,16 +61,23 @@ static int logged(char l[][512], int max)
 	return n;
 }
 
-/* the picker is open: it draws over the windows */
+/* the picker is open: it draws over the windows; what it draws, one
+   byte a cell ('?' past ASCII), into shown */
+static char shown[24 * 80 + 1];
 static int picking(void)
 {
 	static Grid g;
 	Cell blank;
-	CHECK(!grid_resize(&g, e.rows, e.cols));
+	int k = 0;
+	CHECK(!grid_resize(&g, e.rows, e.cols) && e.rows * e.cols < (int)sizeof shown);
 	blank = g.c[0];
 	tools_draw(&e, &g);
-	for (int i = 0; i < e.rows * e.cols; i++) if (!grid_cell_eq(&g.c[i], &blank)) return 1;
-	return 0;
+	for (int i = 0; i < e.rows * e.cols; i++) {
+		shown[i] = g.c[i].len == 1 ? (char)g.c[i].ch[0] : '?';
+		k |= !grid_cell_eq(&g.c[i], &blank);
+	}
+	shown[e.rows * e.cols] = 0;
+	return k;
 }
 
 /* runs the loop until the make buffer's last line is s */
@@ -133,7 +140,7 @@ static void zkey(const char *f, const char *key, int n, const char *want)
 	CHECK(!core_edit_file(&e, f, 0));
 	feed(key);
 	const char *got = zlogged(n);
-	if (strcmp(got, want)) printf("%s %s: %s\n   not %s (%s)\n", f, key, got, want, e.msg);
+	if (strcmp(got, want)) fprintf(stderr, "%s %s: %s\n   not %s (%s)\n", f, key, got, want, e.msg);
 	CHECK(!strcmp(got, want));
 }
 
@@ -179,6 +186,7 @@ static void zig_keys(void)
 	CHECK(!chmod("zbin/zig", 0755));
 	snprintf(p, sizeof p, "%s/zbin:/bin:/usr/bin", T);
 	setenv("PATH", p, 1);
+	zlogged(0);   /* the C# part's log gone; its last key left dotnet's runs on (net), so zig's run must turn them off */
 
 	/* a project: its root, the nearest build.zig; SPC m r runs zig build run on its terminal */
 	put("zp/build.zig", "");
@@ -186,10 +194,12 @@ static void zig_keys(void)
 	zkey("zp/src/a.zig", " mm", 1, "$T/zp|build");
 	zkey("zp/src/a.zig", " mt", 1, "$T/zp|build test");
 	zkey("zp/src/a.zig", " mr", 2, "$T/zp|build / $T/zp|build run");
-	/* a file alone, after a run with arguments and F5's debugging (above): built into its
+	/* a file alone, after a run with arguments and a debugging one: built into its
 	   scratch binary, then run alone, in its directory, its path quoted */
 	put("it's/b.zig", "pub fn main() void {}\n");
 	zkey("it's/b.zig", " mm", 1, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT");
+	feed(":CMake debug a b\r");   /* :CMake's, not zig's: it finds no CMake project, but leaves the next run debugged, with arguments */
+	CHECK(!strcmp(zlogged(0), ""));
 	zkey("it's/b.zig", " mr", 2, "$T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran");
 	zkey("it's/b.zig", " mt", 1, "$T/it's|test $T/it's/b.zig");
 	/* the file is written first, as zig reads it from disk */
@@ -244,6 +254,30 @@ int main(void)
 	int nw = 0, pick = 0, steps = 0;
 	e.rows = 24, e.cols = 80;   /* the terminal's float */
 	CHECK(!core_open(&e, NULL));
+
+	/* first of all, no project seen yet: SPC m r on a file alone runs its
+	   binary; then a C# buffer looked at while it builds leaves its end
+	   the file's (MakeRun.tla) */
+	struct stat st;
+	setenv("PATH", path0, 1);
+	put("a/one.cpp", "#include <stdio.h>\nint main(void) { FILE *f = fopen(\"ran1\", \"a\"); return !f || fclose(f); }\n");
+	put("a2/S.sln", "");
+	put("a2/P.cs", "");
+	for (const char *const *k = (const char *const[]){ " mr", " mr:e a2/P.cs\r:CMake info\r", NULL }; *k; k++) {
+		CHECK(!core_edit_file(&e, "a/one.cpp", 0));
+		feed(*k);
+		for (int i = 0; i < 1000 && stat("a/ran1", &st); i++) loop_once(10);
+		if (stat("a/ran1", &st)) printf("file alone (%s): never ran; said %s; finished %d failed %d\n", *k, e.msg, has("finished"), has("exited"));
+		CHECK(!remove("a/ran1"));
+		for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+	}
+	setenv("PATH", "/nonexistent", 1);
+	/* and the first startup projects listed: none */
+	put("w/W.sln", "Project(\"{FAE04EC0}\") = \"Lib\", \"Lib.csproj\", \"{1}\"\n"), put("w/Lib.csproj", "<Project></Project>\n"), put("w/a.cs", "");
+	CHECK(!core_edit_file(&e, "w/a.cs", 0));
+	feed(" mt");
+	CHECK(!strcmp(e.msg, "dotnet: no project here builds a program"));
+
 	for (int more = 1; more; ) {
 		more = fgets(s, sizeof s, f) != NULL;
 		if (more && *s == '#') continue;
@@ -368,7 +402,6 @@ int main(void)
 	CHECK(!core_edit_file(&e, "e/src/a.h", 0));
 	feed(" mm");
 	until("Compilation finished");
-	struct stat st;
 	CHECK(!stat("e/build/compile_commands.json", &st) && !stat("e/build/build.ninja", &st) && !stat("e/build/src/hi", &st));
 	put("e/src/main.cpp", "int main() { return x; }\n");
 	feed(":CMake build\r");
@@ -521,6 +554,141 @@ int main(void)
 	if (strncmp(e.msg, path, strlen(path)) || strlen(e.msg) != strlen(path) + 10) { fprintf(stderr, "F5 alone: %s\n", e.msg); CHECK(0); }
 	for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
 	CHECK(!strcmp(e.msg, "debug: the program ended with code 0") && !core_modified(e.buf));
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+
+	/* C#: the same keys drive the dotnet CLI on Visual Studio's solution,
+	   the nearest .slnx or .sln above the file, else the nearest .csproj;
+	   first through a stand-in that logs how it was called */
+	snprintf(path, sizeof path, "%s/log", T);
+	remove(path);
+	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\n");
+	CHECK(!chmod("bin/dotnet", 0755));
+	snprintf(path, sizeof path, "%s/bin", T);
+	setenv("PATH", path, 1);
+	put("s/S.sln", "Project(\"{FAE04EC0}\") = \"App\", \"app\\App.csproj\", \"{1}\"\nProject(\"{FAE04EC0}\") = \"Lib\", \"lib\\Lib.csproj\", \"{2}\"\n"
+	    "Project(\"{FAE04EC0}\") = \"T\", \"tests\\T.csproj\", \"{3}\"\n");
+	put("s/app/App.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("s/lib/Lib.csproj", "<Project></Project>\n");
+	put("s/tests/T.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType><IsTestProject>true</IsTestProject></PropertyGroup></Project>\n");
+	put("s/app/Program.cs", "");
+	put("x/X.slnx", "<Solution>\n  <Project Path=\"b/B.csproj\" />\n  <Project Path=\"a/A.csproj\" />\n</Solution>\n");
+	put("x/a/A.csproj", "<Project><PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup></Project>\n");
+	put("x/b/B.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("s/Z.sln", "");   /* of two solutions the first by name */
+	put("x/a/A.cs", "");
+	put("c/C.csproj", "<Project></Project>\n");
+	put("c/sub/F.cs", "");
+	put("n/z.cs", "");
+	put("y/Y.sln", ""), put("y/Y.slnx", ""), put("y/q.cs", "");
+	put("s/inner/I.sln", ""), put("s/inner/q.cs", "");
+	put("c/sub2/S2.csproj", ""), put("c/sub2/k/G.cs", "");
+	/* one root with a CMake project and a solution: each its own */
+	put("m/CMakeLists.txt", ""), put("m/x.cpp", ""), put("m/P.cs", "");
+	put("m/M.sln", "Project(\"{FAE04EC0}\") = \"App\", \"app\\App.csproj\", \"{1}\"\n");
+	put("m/app/App.csproj", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	/* programs by OutputType in any case, or with none by their SDK */
+	put("v/V.slnx", "<Solution><Project Path=\"L.csproj\" /><Project Path=\"Lib.csproj\" /><Project Path=\"Web.csproj\" />"
+	    "<Project Path=\"Wk.csproj\" /><Project Path=\"Tst.csproj\" /></Solution>\n");
+	put("v/L.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>exe</OutputType></PropertyGroup></Project>\n");
+	put("v/Lib.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup></Project>\n");
+	put("v/Web.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>\n");
+	put("v/Wk.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Worker\"></Project>\n");
+	put("v/Tst.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><IsTestProject>True</IsTestProject></PropertyGroup></Project>\n");
+	put("v/a.cs", "");
+	/* pick: a picker opens, showing shows and not hides, and its
+	   pick'th is taken; make: a file made first */
+	static const struct { const char *file, *keys, *want; int pick; const char *shows, *hides, *make; } cs[] = {
+		{ "s/app/Program.cs", " mm", "$T/s|dotnet build $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake clean\r", "$T/s|dotnet clean $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mg", "$T/s|dotnet restore $T/s/S.sln", 0, NULL, NULL, NULL },
+		{ NULL, " mT", "$T/s|dotnet test $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake test --filter Name~A\r", "$T/s|dotnet test $T/s/S.sln -c Debug --filter Name~A", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Release", 2, "Configuration", "RelWithDebInfo", NULL },
+		{ NULL, " mm", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project App", 0, NULL, NULL, NULL },   /* neither a library nor a test project */
+		{ NULL, " mr", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --", 0, NULL, NULL, NULL },
+		/* a C++ file looked at while the build runs: its end still runs
+		   the C# program (MakeRun.tla) */
+		{ NULL, " mr:e p/src/deep/x.cpp\r:CMake info\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ "s/app/Program.cs", "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build --", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
+		{ NULL, ":CMake debug\r", "! dotnet: no C# debugger yet", 0, NULL, NULL, NULL },   /* SPC m d is not mapped in a C# buffer */
+		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'", 0, NULL, NULL, NULL },
+		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project B", 2, "Startup project", NULL, NULL },   /* by name */
+		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.csproj -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, " mt", "! dotnet: startup project C", 0, NULL, NULL, NULL },   /* a project alone is its own */
+		{ "c/sub2/k/G.cs", " mm", "$T/c/sub2|dotnet build $T/c/sub2/S2.csproj -c Debug", 0, NULL, NULL, NULL },   /* the nearest */
+		{ "c/sub/F.cs", " mm", "$T/c|dotnet build $T/c/C.sln -c Debug", 0, NULL, NULL, "c/C.sln" },   /* a solution made since */
+		{ "y/q.cs", " mm", "$T/y|dotnet build $T/y/Y.slnx -c Debug", 0, NULL, NULL, NULL },   /* a .slnx before a .sln */
+		{ "s/inner/q.cs", " mm", "$T/s/inner|dotnet build $T/s/inner/I.sln -c Debug", 0, NULL, NULL, NULL },   /* the nearest */
+		{ "m/P.cs", " mt", "! dotnet: startup project App", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Release", 2, NULL, NULL, NULL },
+		{ "m/x.cpp", ":CMake info\r", "! root: $T/m  build: $T/m/build  type: Debug  target: (unset)", 0, NULL, NULL, NULL },
+		{ "m/P.cs", ":CMake info\r", "! solution: $T/m/M.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
+		{ "v/a.cs", " mt", "! dotnet: startup project L", 1, "Startup project", "Lib", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project Web", 2, NULL, "Tst", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project Wk", 3, NULL, NULL, NULL },
+		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
+		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
+	};
+	int j = 0;
+	for (size_t i = 0; i < sizeof cs / sizeof *cs; i++) {
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);   /* the run before ended: its pane closed */
+		e.msg[0] = 0;
+		if (cs[i].make) put(cs[i].make, "");
+		if (cs[i].file) CHECK(!core_edit_file(&e, cs[i].file, 0));
+		feed(cs[i].keys);
+		if (cs[i].pick) {
+			for (int k = 0; k < 500 && !picking(); k++) loop_once(10);
+			CHECK(picking());
+			if ((cs[i].shows && !strstr(shown, cs[i].shows)) || (cs[i].hides && strstr(shown, cs[i].hides))) printf("C# %zu: picker\n%s\n", i, shown);
+			CHECK(!cs[i].shows || strstr(shown, cs[i].shows));
+			CHECK(!cs[i].hides || !strstr(shown, cs[i].hides));
+			for (int k = 1; k < cs[i].pick; k++) keys_input(&e, 14, 0);   /* C-n */
+			keys_input(&e, '\r', 0);
+		}
+		char m[600];
+		for (int k = 0; k < 500; k++, loop_once(10))
+			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 24) > j) break;
+		if (*cs[i].want == '!') { if (strcmp(m, cs[i].want + 2)) printf("C# %zu: said %s\n", i, m); CHECK(!strcmp(m, cs[i].want + 2)); continue; }
+		if (logged(got, 24) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
+		CHECK(logged(got, 24) > j);
+		if (strcmp(got[j], cs[i].want)) printf("C# %zu: %s\n   not %s\n", i, got[j], cs[i].want);
+		CHECK(!strcmp(got[j++], cs[i].want));
+	}
+	for (int i = 0; i < 10; i++) loop_once(10);
+	CHECK(logged(got, 24) == j);   /* nothing more ran: no file compiled alone */
+	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
+
+	/* the real dotnet, when it is on $PATH (CI's runner has it): an
+	   error in the quickfix list, then the program run after a good build */
+	setenv("PATH", path0, 1);
+	if (system("dotnet --version >/dev/null 2>&1")) printf("test_tools_cmake: no dotnet on $PATH, the real .NET part not run\n");
+	else {
+		put("d/D.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>"
+		    "<RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n");   /* no apphost: nix's dotnet on another distribution cannot load it */
+		put("d/Directory.Build.rsp", "-nodeReuse:false -p:UseSharedCompilation=false\n");   /* no build servers left running after the test (measured: without it VBCSCompiler stays) */
+		put("d/Program.cs", "int x = \"s\";\n");
+		CHECK(!core_edit_file(&e, "d/Program.cs", 0));
+		feed(" mm");
+		until("Compilation exited abnormally with code 1");
+		CHECK(!tools_qf(&e, 1) && strstr(e.buf->full, "/d/Program.cs") && e.win->line == 0 && e.win->col == 8);
+		put("d/Program.cs", "System.IO.File.WriteAllText(\"ran\", string.Join(\",\", args));\n");
+		feed(":CMake run a b\r");
+		until("Compilation finished");
+		for (int i = 0; i < 3000 && (stat("d/ran", &st) || st.st_size < 3); i++) loop_once(10);
+		FILE *rf = fopen("d/ran", "r");
+		char ran[16] = "";
+		CHECK(rf && fgets(ran, sizeof ran, rf) && !fclose(rf) && !strcmp(ran, "a,b"));
+		/* its pane closes once dotnet run ends: till then the pane's terminal takes every key (term_key), so
+		   Zig's keys below would reach the program, not the editor (CI's runner ends it late) */
+		for (int i = 0; i < 3000 && tools_term(); i++) loop_once(10);
+		CHECK(!tools_term());
+	}
 
 	zig_keys();
 	free(path0);

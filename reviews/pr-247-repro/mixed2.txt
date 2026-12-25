@@ -1,0 +1,14 @@
+$ mkdir -p r/app r/src && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > r/S.slnx
+$ printf '<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > r/app/App.csproj && printf 'class P {}\n' > r/app/P.cs
+$ printf 'cmake_minimum_required(VERSION 3.20)\nproject(e C)\nadd_executable(eng src/e.c)\n' > r/CMakeLists.txt && printf 'int main(void) { return 0; }\n' > r/src/e.c
+start r/src/e.c
+see int main
+keys :CMake type<CR>
+see Release
+keys <C-n><C-n><CR>
+$ sleep 3
+keys :CMake info<CR>
+see type: Release
+keys :e r/app/P.cs<CR>:CMake info<CR>
+see configuration: Release
+end

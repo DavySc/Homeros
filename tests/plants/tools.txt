@@ -18,7 +18,7 @@ oil: a broken link forgets its target was a directory~test TESTS=tools_oil~~src/
 oil: a move keeps the entry's link target~test TESTS=tools_oil~~src/tools/oil.c~	E[i].dir = dir; E[i].name = name; E[i].link = NULL; E[i].linkdir = 0;~	E[i].dir = dir; E[i].name = name; E[i].link = NULL;
 oil: an open directory's buffer does not follow its move~test TESTS=tools_oil~~src/tools/oil.c~	if (a->type != OIL_MOVE || strncmp(path, a->src, n)~	if (1 || strncmp(path, a->src, n)
 oil: errors in strerror's words~test TESTS=tools_oil~~src/tools/oil.c~	for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (t[i].e == e) return t[i].s;~	(void)t;
-oil: a move that cannot rename fails instead of copying~test TESTS=tools_oil~~src/tools/oil.c~	case OIL_MOVE: return rename(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;~	case OIL_MOVE: return rename(a->src, a->dst) ? fail(a->src, a->dst) : 0;
+oil: a move that cannot rename fails instead of copying~test TESTS=tools_oil~~src/tools/oil.c~	case OIL_MOVE: return move(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;~	case OIL_MOVE: return rename(a->src, a->dst) ? fail(a->src, a->dst) : 0;
 matcher: a long line number overflows (fuzz_tools_match)~fuzz FUZZERS=tools_match FUZZ_SECONDS=60~~src/tools/match.c~v = v > (LONG_MAX - 9) / 10 ? LONG_MAX : v * 10 + (*s - '0');~v = v * 10 + (*s - '0');
 oil: a long id overflows (fuzz_tools_oil)~fuzz FUZZERS=tools_oil FUZZ_SECONDS=60~~src/tools/match.c~v = v > (LONG_MAX - 9) / 10 ? LONG_MAX : v * 10 + (*s - '0');~v = v * 10 + (*s - '0');
 oil: "/" alone is a name~test TESTS=tools_oil~~src/tools/oil.c~			isdir = parsedir(name);¶			int noname = !name[0];~			int noname = !name[0];¶			isdir = parsedir(name);
@@ -180,9 +180,9 @@ oil: the watch takes the cursor's entry from the current window for another buff
 picker: the walk follows links into folders (review of PR 206, R10)~test TESTS=tools_pick~~src/tools/oil.c~		if (t == DT_UNKNOWN && !lstat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK~		if (!stat(w->p, &st)) t = S_ISDIR(st.st_mode) ? DT_DIR : S_ISLNK(st.st_mode) ? DT_LNK
 oil: a buffer shown only in another frame gives its watch back (review of PR 206, A)~test TESTS=tools_oilbuf~~src/tools/oil.c~(core_buf_nwindows(e, b) > 0)~(core_buf_shown(e, b->nr) > 0)
 tools: the picked code action not the one run (test_lsp_locs)~test TESTS=lsp_locs~~src/tools/pick.c~		selfn(e, (int)it.idx - 1);~		selfn(e, 0);
-cmake: the nearest CMakeLists.txt is the root, not the chain's top~test TESTS=tools_cmake~~src/tools/cmake.c~	while (!file_root(r, marks, up) &&~	while (0 && !file_root(r, marks, up) &&
+cmake: the nearest CMakeLists.txt is the root, not the chain's top~test TESTS=tools_cmake~~src/tools/cmake.c~	while (!net && !file_root(r, marks, up) &&~	while (0 && !net && !file_root(r, marks, up) &&
 cmake: the chain followed past a directory without CMakeLists.txt~test TESTS=tools_cmake~~src/tools/cmake.c~(file_root(r, none, dir), !strcmp(up, dir))~(file_root(r, none, dir), 1)
-cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.c~	for (cur = 0; cur < np && strcmp(P[cur].root, r); cur++) {}~	for (cur = 0; cur + 1 < np; cur++) {}
+cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.c~	for (cur = 0; cur < np && (strcmp(P[cur].root, r) || P[cur].cs != net); cur++) {}~	for (cur = 0; cur + 1 < np; cur++) {}
 cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
 cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
 cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
@@ -190,39 +190,39 @@ cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~
 cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
 cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
 cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
-cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && !r && !ts) {~	if (0) {
+cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && strcmp(sub, net ? "configure" : "build") && !r && !ts) {~	if (0) {
 make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~		int rel = M.dir && !path_abs(s + p.a);~		int rel = 0;
 make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);
 cmake: the oldest index-*.json read, not the newest~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, idx) > 0~(!*idx || strcmp(de->d_name, idx) < 0)
 cmake: every configuration's targets, not the build type's~test TESTS=tools_cmake~~src/tools/cmake.c~		if (b.t[cs].n > 1 && strcmp(~		if (0 && strcmp(
 cmake: a library offered as a target~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(get(&c, 0, "type", v, sizeof v), "EXECUTABLE")~!*get(&c, 0, "type", v, sizeof v)
-cmake: targets in the reply's order, not by name~test TESTS=tools_cmake~~src/tools/cmake.c~	qsort(X, nx, sizeof *X, byname);¶~	(void)byname;¶
+cmake: targets in the reply's order, not by name~test TESTS=tools_cmake~~src/tools/cmake.c~	if (nx) qsort(X, nx, sizeof *X, byname);~	(void)byname;
 cmake: the target kept across a configure~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].target[0] = 0;   /* the target list may have changed */¶~
 cmake: one target picked from a list of one~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (nx == 1) picked(e, 0);¶~
 cmake: a missing executable run anyway~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (stat(P[cur].exe, &st))~	else if (0 && stat(P[cur].exe, &st))
-cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, P[cur].root, r ? built : NULL);~	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
+cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);¶	runp = cur;¶	return run(e, &c, P[cur].root, r ? built : NULL);~	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);¶	runp = cur;¶	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
 cmake: the program run in the editor's directory, not the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	else exec(e, P[cur].root, P[cur].exe);~	else exec(e, ".", P[cur].exe);
-cmake: a file alone run in the editor's directory, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, ".", single); }
+cmake: a file alone run in the editor's directory, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ net = 0; exec(e, ".", single); }
 cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].target[0] = 0; running = 0; with_target(e);~P[cur].target[0] = 0; running = 1; with_target(e);
 make: a rerun calls the first run's callback~test TESTS=tools_cmake~~src/tools/make.c~!show(e, 0)) M.done = NULL, run();~!show(e, 0)) run();
 make: the callback called after a failed command~test TESTS=tools_cmake~~src/tools/make.c~	if (!n && M.done) M.done(M.e);~	if (M.done) M.done(M.e);
 term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
-cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "target" : "configure");
-cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" : "type");~key == 't' ? "run" : "type");
+cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'T' ? "test" : "type");~key == 'T' ? "test" : "configure");
+cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" :~key == 't' ? "run" :
 make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;¶~
 make: a plain :make keeps the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
 cmake: SPC m r on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶~
 cmake: SPC m t keeps the old target without asking~test TESTS=tools_cmake~~src/tools/cmake.c~{ P[cur].target[0] = 0; running = 0; with_target(e); return 0; }~{ running = 0; with_target(e); return 0; }
 cmake: a reply string longer than its buffer copied anyway~test TESTS=tools_cmake~~src/tools/cmake.c~ && j->t[i].z - j->t[i].a < n) json_str~ && n) json_str
 cmake: a target named twice offered twice~test TESTS=tools_cmake~~src/tools/cmake.c~			if (x < nx) continue;¶~
-cmake: an unnamed buffer has no project (not the current directory's)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;~	if (!e->buf->path || file_root(e->buf->full, marks, r)) return -1;
+cmake: an unnamed buffer has no project (not the current directory's)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (net ? solution(e->buf->path ? e->buf->full : f, r, sln) : file_root(e->buf->path ? e->buf->full : f, marks, r)) return -1;~	if (!e->buf->path || (net ? solution(e->buf->full, r, sln) : file_root(e->buf->full, marks, r))) return -1;
 cmake: clean without a cache configures first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (fresh())
 cmake: on_path reads only the first directory of $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~		p += n;¶	}¶	return 0;~		break;¶	}¶	return 0;
 cmake: on_path takes a directory of that name~test TESTS=tools_cmake~~src/tools/cmake.c~ && S_ISREG(st.st_mode)) return 1;~) return 1;
-cmake: the build's end runs the project looked at last, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; running = 1;~static void built(Editor *e) { running = 1;
+cmake: the build's end runs the project looked at last, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~static void built(Editor *e) { cur = runp; net~static void built(Editor *e) { net
 cmake: an absolute artifact path joined to build/~test TESTS=tools_cmake~~src/tools/cmake.c~			if (path_abs(v)) snprintf~			if (0) snprintf
 cmake: :CMake run's arguments not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *t = strtok(a, " \t"); t && n < 63;~	for (char *t = NULL; t && n < 63;
-cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || r) && e->buf->path) {
+cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || r) && e->buf->path) {
 cmake: a file alone's binary named without its path's hash~test TESTS=tools_cmake~~src/tools/cmake.c~	unsigned h = str_hash(STR_HASH0, f, n);~	unsigned h = STR_HASH0;
 cmake: :CMake reads its whole argument as the subcommand~test TESTS=tools_cmake~~src/tools/cmake.c~		size_t n = strcspn(cmd, " \t");~		size_t n = strlen(cmd);
 term: a failed program's terminal closes at once~test TESTS=tools_cmake~~src/tools/term.c~		if (p == T.p || !n || T.open != 1) drop(p);~		if (1) drop(p);
@@ -233,10 +233,10 @@ make: SPC c c with words added runs in the editor's directory~test TESTS=tools_c
 cmake: any :CMake during a run's build takes its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;~	snprintf(args, sizeof args, "%s", rest), debugs = d;
 term: Ctrl+. never brings the program's pane back~test TESTS=tools_cmake~~src/tools/term.c~		int to = T.open < 0 && T.p[1].t ? 1 : T.open == 0 ? -1 : 0;~		int to = T.open < 0 ? 0 : -1;
 term: a second run leaves the first program running~test TESTS=tools_cmake~~src/tools/term.c~	if (T.p[1].id >= 0) proc_kill(T.p[1].id);¶~
-cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~static void ran(Editor *e) { exec(e, singledir, single); }~static void ran(Editor *e) { exec(e, NULL, single); }
+cmake: a file alone run on Windows where the editor is, not where it is~win WIN=tools~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ net = 0; exec(e, NULL, single); }
 cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs = 0;
 cmake: :CMake debug's arguments not passed to the debugger~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addf(&c, " %s", args);¶~
-cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (key && (key == 'm' || r) && e->buf->path) {~		if ((key == 'm' || key == 'r') && e->buf->path) {
+cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || key == 'r') && e->buf->path) {
 tools: :CMake test builds only, no CTest~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest~	if (0) str_addf(&c, " && ctest
 tools: :CMake test drops its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~--output-on-failure %s", t, rest);~--output-on-failure %s", t, "");
 tools: SPC s s keeps every kind of symbol (snacks' filter)~test TESTS=lsp_locs~~src/tools/pick.c~		if (strstr(" Class Constructor~		if (1 || strstr(" Class Constructor
@@ -249,6 +249,38 @@ cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake
 cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 oil: a fill runs the watch loop, so a first look renders inside another (stack)~stack~~src/tools/oil.c~	if (e->buf == b) constrain(e);~	if (e->buf == b) tools_moved(e);
+dotnet: a .sln is not a solution, only a .slnx~test TESTS=tools_cmake~~src/tools/cmake.c~!named(d, ".slnx", s) || !named(d, ".sln", s)~!named(d, ".slnx", s)
+dotnet: the nearest .csproj wins over the solution above it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy(root, d), strcpy(sln, s);~		if (!*sln && !named(d, ".csproj", s)) { strcpy(root, d); strcpy(sln, s); return 0; }
+dotnet: of two solutions the last by name~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, best) < 0~strcmp(de->d_name, best) > 0
+dotnet: the configuration picked is not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	const char *t = net ? configs[P[cur].type & 1] : types[P[cur].type];~	const char *t = net ? configs[0] : types[P[cur].type];
+dotnet: a test project is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<istestproject>true<")) return 0;¶~
+dotnet: a library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~return strstr(p, "<outputtype>exe<") ||~return 1 ||
+dotnet: a WinExe project is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "<outputtype>winexe<");~ || 0;
+dotnet: a .sln's backslashes kept~test TESTS=tools_cmake~~src/tools/cmake.c~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '\\';
+dotnet: run builds again (no --no-build)~test TESTS=tools_cmake~~src/tools/cmake.c~(char *)configs[P[cur].type & 1] : NULL, "--no-build", "--" };~(char *)configs[P[cur].type & 1] : NULL, "--", "--" };
+dotnet: run's arguments go to dotnet, not the program~test TESTS=tools_cmake~~src/tools/cmake.c~	int n = net ? 8 : 1;~	int n = net ? 7 : 1;
+dotnet: the program runs in the solution's directory~test TESTS=tools_cmake~~src/tools/cmake.c~		dir = pd;~		(void)pd;
+dotnet: SPC m d builds and runs~test TESTS=tools_cmake~~src/tools/cmake.c~		if (d) { core_msg(e, "dotnet: no C# debugger yet"); return -1; }~
+dotnet: restore is given a configuration~test TESTS=tools_cmake~~src/tools/cmake.c~		if (strcmp(sub, "configure")) str_addf(&c,~		str_addf(&c,
+dotnet: :CMake test's arguments dropped~test TESTS=tools_cmake~~src/tools/cmake.c~ts ? " " : "", ts ? rest : "");~"", "");
+dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (key && (key == 'm' || r) && e->buf->path) {
+dotnet: the build's end runs the program as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ cur = runp; net = P[cur].cs;~{ cur = runp;
+dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
+dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
+dotnet: OutputType compared with its case~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);¶~
+dotnet: a web project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~strstr(p, "sdk=\"microsoft.net.sdk.web\"") || ~0 || 
+dotnet: a worker project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");~ || 0;
+dotnet: a web SDK's Library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<outputtype>")) return~	if (0) return
+cmake: a file alone's run reads the project list (NULL before the first)~test TESTS=tools_cmake~~src/tools/cmake.c~net ? (char *)configs[P[cur].type & 1] : NULL~(char *)configs[P[cur].type & 1]
+cmake: a file alone's build end runs as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ exec(e, singledir, single); }
+cmake: a CMake project and a solution in one root share one project~test TESTS=tools_cmake~~src/tools/cmake.c~(strcmp(P[cur].root, r) || P[cur].cs != net)~strcmp(P[cur].root, r)
+dotnet: no startup project sorts a NULL list~test TESTS=tools_cmake~~src/tools/cmake.c~	if (nx) qsort(X, nx~	qsort(X, nx
+dotnet: a .sln wins over a .slnx beside it (review rv1)~test TESTS=tools_cmake~~src/tools/cmake.c~!named(d, ".slnx", s) || !named(d, ".sln", s)~!named(d, ".sln", s) || !named(d, ".slnx", s)
+dotnet: the topmost solution, not the nearest (review rv2)~test TESTS=tools_cmake~~src/tools/cmake.c~{ strcpy(root, d); strcpy(sln, s); return 0; }¶		if (!*sln &&~{ strcpy(root, d); strcpy(sln, s); }¶		if (!*sln &&
+dotnet: a root's solution kept from its first look (review rv3)~test TESTS=tools_cmake~~src/tools/cmake.c~	strcpy(P[cur].sln, sln);   /* another may have been made since */~	if (!*P[cur].sln) strcpy(P[cur].sln, sln);
+dotnet: the configurations are CMake's four (review rv8)~test TESTS=tools_cmake~~src/tools/cmake.c~tools_select(e, "Configuration", configs, 2, typed)~tools_select(e, "Configuration", types, 4, typed)
+dotnet: the topmost .csproj, not the nearest (review rv9)~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy~		if (!named(d, ".csproj", s)) strcpy
+dotnet: the startup picker's title is CMake's (review rv12)~test TESTS=tools_cmake~~src/tools/cmake.c~net ? "Startup project" : "CMake target"~"CMake target"
 tools: a :Connect heading hidden by a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;~if (P.what == PICK_SQL && i->buf == -1) return i->score = 1;
 tools: a database Tab did not list shown only to a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;~if (P.what == PICK_SQL && i->buf == -3 && !P.plen) return i->score = 0;
 tools: the cursor steps over a :Connect heading (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~P.it[P.shown[P.sel]].buf == -1;) P.sel~P.it[P.shown[P.sel]].buf == -9;) P.sel
@@ -269,13 +301,22 @@ zig: a file alone builds where the editor is~test TESTS=tools_cmake~~src/tools/c
 zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "zig build test" : "zig build"~key == 't' ? "zig build" : "zig build"
 zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
 zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
-zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);~	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zag")) return zig(e, key);
-keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC\0O"[fmt_kind()]~"\0\0\0CC\0O"[fmt_kind()]
+zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0CC.O"[fmt_kind()]
 zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
 zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
 zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
 zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
+zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
+oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);
+oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0
+oil: a renamed file keeps its old grammar~test TESTS=tools_oilbuf~~src/core/core.c~	if (!was != !ft || (ft && strcmp(was, ft))) {~	if (ft && !was) {
+oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while (r < n && match_space((unsigned char)l[r])) r++;~	while (r < n && match_space((unsigned char)l[r])) r--;
+oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
+oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
+oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
