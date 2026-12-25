@@ -18,7 +18,7 @@ enum {
 	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
 	KEY_F8,              /* opens and closes the SQL object explorer (sql_key; SSMS) */
-	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10,   /* the debugger's (debug_key; Visual Studio) */
+	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,   /* the debugger's (debug_key; Visual Studio) */
 	KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN,
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is

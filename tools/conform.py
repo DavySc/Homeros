@@ -70,7 +70,7 @@ RKT = False   # the case being generated is a Racket one
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
          '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009,
-         '<Home>': 0x110015, '<End>': 0x110016, '<PageUp>': 0x110017, '<PageDown>': 0x110018}
+         '<Home>': 0x110016, '<End>': 0x110017, '<PageUp>': 0x110018, '<PageDown>': 0x110019}
 
 def gen_text(r):
     lines = []

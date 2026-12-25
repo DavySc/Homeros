@@ -125,5 +125,23 @@ see cuted successfully · 0 rows
 keys ggdGiUPDATE PAY SET A = 4; END;<Esc><F5>
 see Nothing was run: no BEGIN, IF, CASE or loop is
 $ ! grep "A = 4" sql
+# a CALL's result sets, each its own grid in the procedure's order, an
+# empty one too, then the next statement; a cancel while one is awaited
+keys ggdGiCALL MONTHS(); SELECT 'AFTER' FROM T<Esc><F5>
+see MONTH │ TOTAL
+see feb   │ 20
+see (2 rows)
+see NOTHING
+see (0 rows)
+see the third set
+keys <C-w>jG
+see after the cancel
+keys <C-w>kggdGiCALL SLOW(); SELECT 'NEVER' FROM T<Esc><F5>
+see shown
+keys <C-c>
+see Query was cancelled by user.
+keys ggdGiSELECT 'AFTER' FROM T<Esc><F5>
+see after the cancel
+$ ! grep NEVER sql
 keys <F8><F8>:q!<CR>:q!<CR>
 end

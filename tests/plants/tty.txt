@@ -52,5 +52,6 @@ tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetCon
 tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
 tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, -1, KEY_F9,
 tty: Home and End swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN };~KEY_END, KEY_HOME, KEY_PGUP, KEY_PGDN };
-tty: tmux's Home and End dropped~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10,¶			KEY_HOME, KEY_END, KEY_HOME, KEY_END,~KEY_CS_F10,¶			KEY_HOME, KEY_END, -1, -1,
+tty: tmux's Home and End dropped~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F9,¶			KEY_HOME, KEY_END, KEY_HOME, KEY_END,~KEY_CS_F9,¶			KEY_HOME, KEY_END, -1, -1,
 tty: Page Up and Page Down swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_PGUP, KEY_PGDN };~KEY_PGDN, KEY_PGUP };
+tty: Ctrl+Shift+F9 taken for F9~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10, KEY_CS_F9,~KEY_CS_F10, KEY_F9,
