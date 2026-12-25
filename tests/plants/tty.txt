@@ -43,7 +43,7 @@ tty: F5 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ "15
 tty: Shift+F11 taken for F11~test TESTS=tty_input~~src/tty/tty.c~KEY_S_F5, KEY_S_F11, KEY_C~KEY_S_F5, KEY_F11, KEY_C
 tty: F10 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~KEY_F9, KEY_F10, KEY_F11, KEY_S_F5~KEY_F9, -1, KEY_F11, KEY_S_F5
 tty: DapStopped red, not maroon, in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped~{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped
-tty: Ctrl+Shift+F10 taken for Ctrl+F10~test TESTS=tty_input~~src/tty/tty.c~KEY_C_F10, KEY_CS_F10,~KEY_C_F10, KEY_C_F10,
+tty: Ctrl+Shift+F10 taken for Ctrl+F10~test TESTS=tty_input~~src/tty/tty.c~KEY_C_F10, KEY_CS_F10, KEY_CS_F9,~KEY_C_F10, KEY_C_F10, KEY_CS_F9,
 tty win: the console's output code page not UTF-8~win WIN=tty~~src/tty/tty.c~ && SetConsoleOutputCP(CP_UTF8) ? 0~ ? 0
 tty win: a surrogate pair not joined~win WIN=tty~~src/tty/tty.c~c = hi ? 0x10000 + (hi - 0xD800) * 0x400 + (c - 0xDC00) : 0xFFFD;~c = hi ? 0xFFFD : 0xFFFD;
 tty win: key-up records taken as keys~win WIN=tty~~src/tty/tty.c~(!e->bKeyDown && e->wVirtualKeyCode != VK_MENU)~(0)
@@ -57,3 +57,4 @@ tty: a paste cut inside its end marker takes the marker as text after a pause~te
 tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~s[0] == '\n' && cr ? -1~s[0] == '\n' && cr && 0 ? -1
 tty: a paste's CR stays a CR~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE + (s[0] == '\r' ? '\n' : s[0])~KEY_PASTE + s[0]
 tty: a paste ends without its length~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE_END + paste - 1~KEY_PASTE_END
+tty: Ctrl+Shift+F9 taken for F9~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10, KEY_CS_F9,~KEY_CS_F10, KEY_F9,

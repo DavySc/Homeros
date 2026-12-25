@@ -72,6 +72,7 @@ void update_curswant(void);
 void validate_virtcol(void);
 void curs_columns(void);
 extern int set_curswant;
+long re_line(long l, long z);   /* the first line of [l, z) where a match can start, else z */
 int  replace_bytes(long l, long col, long ndel, const char *ins, long nins);
 void replace_text(long l, long col, long ndel, const char *s, long n);   /* s of any lines; line l's marks stay on it */
 int  append_lines(long after, const char *s, long n);   /* lines s (joined by '\n') below line after (-1: at the top) */
