@@ -1,0 +1,42 @@
+== 0 nothing kept
+Need to get 26.0 kB of archives.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Setting up hello (2.10-3build1) ...
+exit 0
+hello_2.10-3build1_amd64.deb 26006 bytes
+== 1 the right file
+Need to get 0 B/26.0 kB of archives.
+Setting up hello (2.10-3build1) ...
+exit 0
+== 2 cut short
+Need to get 26.0 kB of archives.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Setting up hello (2.10-3build1) ...
+exit 0
+kept file is the right one again
+== 3 another version's name
+Need to get 26.0 kB of archives.
+Get:1 http://archive.ubuntu.com/ubuntu noble/main amd64 hello amd64 2.10-3build1 [26.0 kB]
+Setting up hello (2.10-3build1) ...
+exit 0
+hello_2.10-2_amd64.deb
+hello_2.10-3build1_amd64.deb
+lock
+partial
+== 4 same size, 64 bytes at 20000 zeroed
+Need to get 0 B/26.0 kB of archives.
+dpkg-deb (subprocess): decompressing archive '/tmp/r341/apt/hello_2.10-3build1_amd64.deb' (size=26006) member 'data.tar': zstd error: Restored data doesn't match checksum
+dpkg-deb: error: <decompress> subprocess returned error exit status 2
+dpkg: error processing archive /tmp/r341/apt/hello_2.10-3build1_amd64.deb (--unpack):
+ dpkg-deb --fsys-tarfile subprocess returned error exit status 2
+Errors were encountered while processing:
+E: Sub-process /usr/bin/dpkg returned an error code (1)
+exit 100
+kept file still damaged
+== 5 same size, another program inside (a valid package)
+rebuilt 18140 bytes, pad 7806
+now 26006 bytes
+Need to get 0 B/26.0 kB of archives.
+Setting up hello (2.10-3build1) ...
+exit 0
+not the hello Ubuntu ships

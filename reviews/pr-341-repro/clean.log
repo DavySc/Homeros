@@ -1,0 +1,22 @@
+libssl-dev | 3.0.13-0ubuntu3.18 | http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+libssl-dev | 3.0.13-0ubuntu3.18 | http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+libssl-dev | 3.0.13-0ubuntu3 | http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+-- before
+hello_2.10-3build1_amd64.deb
+libssl-dev_0.0.1-gone_amd64.deb
+libssl-dev_3.0.13-0ubuntu3.18_amd64.deb
+libssl-dev_3.0.13-0ubuntu3_amd64.deb
+notes.txt
+partial
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Del libssl-dev 0.0.1-gone [2410 kB]
+exit 0
+-- after
+hello_2.10-3build1_amd64.deb
+libssl-dev_3.0.13-0ubuntu3.18_amd64.deb
+libssl-dev_3.0.13-0ubuntu3_amd64.deb
+lock
+notes.txt
+partial
