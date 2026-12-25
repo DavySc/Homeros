@@ -1,0 +1,8 @@
+specs: Session restoring only what the layout names~specs~find design/specs -name '*.cfg' ! -name Session_ok_text.cfg -delete~design/specs/Session_ok_text.cfg~Variant = "ok"~Variant = "hint"
+specs: Session with the unmarked layouts gone unseen~specs~find design/specs -name '*.cfg' ! -name Session_ok.cfg -delete~design/specs/Session_ok.cfg~Variant = "ok"~Variant = "all"
+specs: UndoKeep taking a tree without its stamp~specs~find design/specs -name '*.cfg' ! -name UndoKeep_ok.cfg -delete~design/specs/UndoKeep_ok.cfg~Variant = "ok"~Variant = "nostamp"
+lean: Layout's reader skips a word~lean~~design/proofs/Layout.lean~  get | n :: r => some (n, r) | [] => none~  get | _ :: n :: r => some (n, r) | _ => none
+specs: Session with a clean quit that leaves the mark~specs~find design/specs -name '*.cfg' ! -name Session_ok.cfg -delete~design/specs/Session_ok.cfg~Variant = "ok"~Variant = "quitmark"
+specs: Session's start locking only its own slot~specs~find design/specs -name '*.cfg' ! -name Session_ok_two.cfg -delete~design/specs/Session_ok_two.cfg~Variant = "ok"~Variant = "nolockclaim"
+specs: UndoKeep with a :w that keeps no undo~specs~find design/specs -name '*.cfg' ! -name UndoKeep_ok.cfg -delete~design/specs/UndoKeep_ok.cfg~Variant = "ok"~Variant = "nowrite"
+lean: Layout's middle cut one word short~lean~~design/proofs/Layout.lean~old.take e.1 ++ e.2.2~old.take (e.1 - 1) ++ e.2.2

@@ -745,6 +745,7 @@ sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)~test T
 sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO'))~p >= 0
 sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE p WHEN 3 THEN ' = ' END~CASE p WHEN 4 THEN ' = ' END
 sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
+sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE WHEN object_type = 'FUNCTION' AND~CASE WHEN object_type = 'NONE' AND
 sql: F5 sends a batch a NUL cuts~test TESTS=sql_editor~~src/sql/sql.c~for (size_t k; i < n && u[i]; i += k) {~for (size_t k; i < n; i += k) {
 sql: F5 sends bytes that are not UTF-8~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) < k) break;
 sql: F5 sends overlong UTF-8, a quote among it~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) > k) break;
@@ -772,7 +773,6 @@ sql: the names read again inside a transaction, unseen by others, not at its end
 sql: INSERT INTO reads the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !sql_word(t->s, t->n, i, "INSERT");~;
 sql: SELECT INTO does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~sql_word(t->s, t->n, i, "INTO"))) return 1;~0)) return 1;
 sql: a word's end counts as CREATE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (i && sql_part(t->s[i - 1])) continue;¶~
-sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE WHEN object_type = 'FUNCTION' AND~CASE WHEN object_type = 'NONE' AND
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
