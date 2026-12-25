@@ -1,0 +1,16 @@
+caught  git: a write acts on a repository it did not show (Git.tla ActsOnSeen)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: keys no longer wait for the git window's own command (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: a movement does not wait for our own command (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: the keys after a dropped command act on what was not seen (hold_check)  : tests/test_git.c:1023: CHECK(R()->busy && !git_hold(&e, 10)) failed
+caught  git: a second command during a commit's message waits behind it (hold_check)  : tests/test_git.c:1040: CHECK(R()->editing == 3 && git_hold(&e, 's') && !git_hold(&e, 10) && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: s is held while a commit's message is written (hold_check)  : tests/test_git.c:1036: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed
+caught  git: Ctrl-C waits like any key (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)  : tests/test_git.c:1000: CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's')) failed
+caught  git: a commit's end holds every key (hold_check)  : tests/test_git.c:1036: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed
+caught  git: a third key after an outside change waits and acts on a list not seen (hold_check)  : 2 differences from magit
+caught  git: a : line's or a map's keys wait for a fetch (hold_check)  : tests/test_git.c:997: CHECK(!git_hold(&e, 's')) failed
+caught  git: a map's second key waits for a fetch (hold_check)  : tests/test_git.c:998: CHECK(!git_hold(&e, 's')) failed
+caught  git: gs waits for a commit's end (hold_check)  : tests/test_git.c:1041: CHECK(!git_hold(&e, 's')) failed
+caught  git: movements wait for a refresh our command did not start (hold_check)  : tests/test_git.c:985: CHECK(R()->busy && !git_hold(&e, 10)) failed
+caught  git: Ctrl-C leaves a diff's git that hangs running (hold_check)  : tests/test_git.c:144: CHECK(!"the repository never settled") failed
+end
