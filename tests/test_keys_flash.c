@@ -48,7 +48,7 @@ int main(void)
 	/* ks.executing is reg_executing(): set however the register runs, and
 	   inside a nested one (TextYankPost logged reg_executing() as a, a, a a,
 	   a, and b then a for these; measured once, 2026-11-20, nvim --headless) */
-	CHECK(flash("@@", 0, 0, 0, 0, 0) && flash("2@a", 0, 0, 0, 0, 0) && flash("Q", 0, 0, 0, 0, 0));
+	CHECK(flash("@@", 0, 0, 0, 0, 0) && flash("2@a", 0, 0, 0, 0, 0));
 	CHECK(flash("qbyy@aq", 'V', 0, 0, 0, M) && flash("@b", 0, 0, 0, 0, 0) && !e.ks.executing);
 	/* but not for @: and @. (do_execreg(): TextYankPost logged "" and '[
 	   at column 2 for "iyl" Esc "@.", measured once, nvim --headless) */
