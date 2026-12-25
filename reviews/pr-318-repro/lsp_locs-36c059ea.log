@@ -1,0 +1,16 @@
+built rc=0
+no plant:
+rc=0 96 s: 
+line 8 spoiled:
+rc=1 52 s: test_lsp_locs: 1 of 328 cases differ from Neovim
+a part exits 124 at line 8:
+rc=1 0 s: 
+a part exits 127 at line 8:
+rc=1 0 s: 
+a part exits 66 at line 8:
+rc=0 95 s: 
+a part exits 72 at line 8:
+rc=1 0 s: 
+a part exits 0 at line 8:
+rc=1 1 s: 
+no case is keyed:

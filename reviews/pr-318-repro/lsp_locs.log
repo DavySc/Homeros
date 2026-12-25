@@ -1,0 +1,64 @@
+built rc=0
+new, no plant, run 1:
+rc=0 101 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+new, no plant, run 2:
+rc=0 97 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+new, no plant, run 3:
+rc=0 98 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+new, no plant, run 4:
+rc=0 96 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+new, no plant, run 5:
+rc=0 98 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+new, line 0 spoiled:
+rc=1 75 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 1 of 330 cases differ from Neovim
+new, line 8 spoiled:
+rc=1 56 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 1 of 328 cases differ from Neovim
+new, line 16 spoiled:
+rc=1 104 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 1 of 328 cases differ from Neovim
+new, line 616 spoiled:
+rc=1 58 s: test_lsp_locs: 1 of 300 cases differ from Neovim
+new, line 915 spoiled:
+rc=1 57 s: test_lsp_locs: 1 of 300 cases differ from Neovim
+new, line 1285 spoiled:
+rc=1 80 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 1 of 330 cases differ from Neovim
+new, line 1283 spoiled:
+rc=1 103 s: test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 1 of 328 cases differ from Neovim
+new, line 8 aborts:
+rc=1 0 s: 
+new, line 915 aborts:
+rc=1 54 s: 
+new, line 8 exits 0 early:
+rc=1 1 s: 
+new, no case is keyed:
+rc=1 100 s: test_lsp_locs: 54 answers, 50 diagnostic jumps, 50 hovers, 54 signature helps, 0 renames and code actions and 56 diagnostics lists, 54 call hierarchies and 10 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 0 answers, 0 diagnostic jumps, 0 hovers, 0 signature helps, 300 renames and code actions and 0 diagnostics lists, 0 call hierarchies and 0 workspace symbol lists as Neovim's, 0 completions as cmp's
+test_lsp_locs: 52 answers, 52 diagnostic jumps, 56 hovers, 48 signature helps, 0 renames and code actions and 64 diagnostics lists, 48 call hierarchies and 8 workspace symbol lists as Neovim's, 2 completions as cmp's
+test_lsp_locs: 52 answers, 48 diagnostic jumps, 52 hovers, 48 signature helps, 0 renames and code actions and 60 diagnostics lists, 48 call hierarchies and 12 workspace symbol lists as Neovim's, 8 completions as cmp's
+tests/test_lsp_locs_pl.c:430: CHECK(seen == (PASSED | KEYED | LIST | INDENTED)) failed
+left running: 1

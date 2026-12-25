@@ -1,0 +1,6 @@
+16:58:52
+17:30:40 HANGS         MINE a test that never ends (expect HANGS after 30 minutes)   (make test TESTS=str ran 30 minutes)
+17:30:58 caught        str_hash: another start value, so journals written before are refused (test_str)   (make test TESTS=str): tests/test_str.c:70: CHECK(str_hash(STR_HASH0, "", 0) == 0x811c9dc5u && str_hash(STR_HASH0, "a", 1) == 0xe40c292cu && str_hash(STR_HASH0, "foobar", 6) == 0xbf9cf968u) failed
+exit 1
+17:30:58
+left running: 0
