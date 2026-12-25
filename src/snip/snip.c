@@ -135,14 +135,7 @@ static void stop(void)
 	memset(&S, 0, sizeof S);
 }
 
-/* marktree_splice(): bytes [pos, pos + ndel) became nins bytes.  A mark in
-   that range, or at either edge of it, ends at its start, or after the new
-   text with right gravity. */
-static void splice(Mark_ *k, size_t pos, size_t ndel, size_t nins)
-{
-	if (k->at > pos + ndel) k->at = k->at - ndel + nins;
-	else if (k->at >= pos) k->at = k->right ? pos + nins : pos;
-}
+static void splice(Mark_ *k, size_t pos, size_t ndel, size_t nins) { k->at = text_follow(k->at, k->right, pos, ndel, nins); }
 
 /* The file's index: its names (the facts up to I.nf, in the pool up to
    I.np) and its statements (I.u, sqlfmt_units as start and end marks),

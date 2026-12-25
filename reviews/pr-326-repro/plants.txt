@@ -1,0 +1,7 @@
+R1 \c leaves G.ask on the cleared pin~test TESTS=lsp~~src/lsp/lsp.c~		G.ask = G.ask ? -1 : 0;         /* an answer~		/* an answer
+R2 a parked file's pin is asked~test TESTS=lsp~~src/lsp/lsp.c~if (!v->d || !v->want || v->d->parked) continue;~if (!v->d || !v->want) continue;
+R6 news of a pin's file alone is not drawn~test TESTS=lsp~~src/lsp/lsp.c~		if (G.v[k].d == d) { commit(); gask(); return; }~		if (G.v[k].d == d && !k) { commit(); gask(); return; }
+R7 the pinned part's strings stay the cursor's too~test TESTS=lsp~~src/lsp/lsp.c~		p[0] = (View){ 0 };~		p[0].d = NULL;
+R8 the next part owed an answer is not asked after one~test TESTS=lsp~~src/lsp/lsp.c~	gask();                                  /* the next part owed one */~
+R3b a closed file's pin keeps its document~test TESTS=lsp~~src/lsp/lsp.c~	for (int k = 0; k < G.nv; k++) if (G.v[k].d == d) G.v[k].d = NULL;~	for (int k = 0; k < G.nv && k < 1; k++) if (G.v[k].d == d) G.v[k].d = NULL;
+R4b a restarted file's pin shows the old elaboration~test TESTS=lsp~~src/lsp/lsp.c~	for (int k = 0; k < G.nv; k++) G.v[k].shown &= G.v[k].d != d;~	for (int k = 0; k < G.nv && k < 1; k++) G.v[k].shown &= G.v[k].d != d;
