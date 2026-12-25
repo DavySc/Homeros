@@ -1,0 +1,17 @@
+caught        keys: a hanging verible is never killed (test_keys_gq): tests/test_keys_gq.c:162: CHECK(!strcmp(text(&e), SV) && strstr(e.msg, "verible-verilog-format")) failed FAIL test_keys_gq 
+caught        keys: :w leaves a Zig file as typed (test_keys_gq, zig): tests/test_keys_gq.c:334: CHECK(!strcmp(disk(zf), F) && !strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        keys: a .cs buffer has no formatter (test_keys_gq): tests/test_keys_gq.c:261: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's copy left beside the file (test_keys_gq): tests/test_keys_gq.c:264: CHECK(access(tmp, F_OK)) failed FAIL test_keys_gq 
+caught        keys: dotnet format given the others' 1 s (test_keys_gq): tests/test_keys_gq.c:261: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        keys: :w formats C# under a .slang (test_keys_gq): tests/test_keys_gq.c:276: CHECK(!strcmp(disk(cs), C)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's CRs reach the buffer (test_keys_gq): tests/test_keys_gq.c:261: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        keys: dotnet format given a CR LF copy (test_keys_gq): tests/test_keys_gq.c:284: CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !strcmp(disk(cs), FD)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's copy named by the path as typed (test_keys_gq): tests/test_keys_gq.c:290: CHECK(!strcmp(text(&e), F) && !strcmp(disk(args), want) && !chdir(cwd)) failed FAIL test_keys_gq 
+caught        keys: dotnet format runs on an unwritten copy (test_keys_gq): tests/test_keys_gq.c:296: CHECK(!strcmp(text(&e), C) && strstr(e.msg, "Cannot write") && access(args, F_OK) && !rmdir(tmp)) failed FAIL test_keys_gq 
+caught        keys: dotnet format's stdout kept before the file (test_keys_gq): tests/test_keys_gq.c:261: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        file: in place without the recheck after the copy: tests/test_file_save.c:446: CHECK(lost[k] - 1 > check2 && lost[k] - 1 <= fin) failed FAIL test_file_save 
+caught        win: journal left after a clean close: tests/test_file_win.c:334: CHECK(GetFileAttributesA(jname) == INVALID_FILE_ATTRIBUTES) failed FAIL test_file_win 
+caught        eol: every CR dropped in a dos file, not only the one before a LF: tests/test_file_eol.c:118: CHECK(na == nb && !memcmp(a, b, na)) failed FAIL test_file_eol 
+caught        win: file_remove through the narrow remove() (a non-ASCII name stays): tests/test_file_win.c:426: CHECK(!file_remove(p) && GetFileAttributesW(w) == INVALID_FILE_ATTRIBUTES) failed FAIL test_file_win 
+caught        file: file_remove does not remove: tests/test_file.c:118: CHECK(!core_open(&e, path) && !core_edit(&e, 0, 0, "m", 1) && !core_write(&e, e.buf, 0)) failed FAIL test_file 
+caught        eol: file_crlf drops every CR, not only the one before a LF: tests/test_file.c:131: CHECK(file_crlf(m, sizeof m - 1) == 9 && !memcmp(m, "a\nb\nc\rd\n\r", 9)) failed FAIL test_file 
