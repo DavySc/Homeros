@@ -16,11 +16,15 @@ file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno =
 file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
 file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
 journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
-journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)end)) {}~
+journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~!ftruncate(j->fd, (off_t)j->len) && *t;~*t != NULL;
 journal: no lock~test TESTS=file_journal~~src/file/state.c~	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;~
-journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, 0)) {}¶	j->based = 0;¶}~	if (ftruncate(j->fd, 0)) {}¶}
+journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	j->len = j->durable = 0;¶	j->based = 0;¶}~	j->len = 0;¶}
 journal: due counted from the last record~test TESTS=file_journal~~src/file/journal.c~	if (!j->dirty) { j->dirty = 1; j->first_ms = loop_now() / 1000000; }~	j->dirty = 1; j->first_ms = loop_now() / 1000000;
-journal: sync without fdatasync~test TESTS=file_journal~~src/file/journal.c~	fdatasync(j->fd);~
+journal: sync without fdatasync~test TESTS=file_journal~~src/file/journal.c~	int r = fdatasync(j->fd);~	int r = 0;
+journal: a sync the disk refuses counts as done (Journal.tla deaf)~test TESTS=file_journal~~src/file/journal.c~	if (r) j->len = j->durable, j->based = 0;~	if (0) j->len = j->durable, j->based = 0;
+journal: a new base behind what a refused sync may have lost~test TESTS=file_journal~~src/file/journal.c~j->len = j->durable, j->based = 0;~j->based = 0;
+journal: a save leaves the old durable length~test TESTS=file_journal~~src/file/journal.c~	j->len = j->durable = 0;~	j->len = 0;
+journal: a sync that works counts a base that failed~test TESTS=file_journal~~src/file/journal.c~	else j->durable = j->len;~	else j->durable = j->len, j->based = 1;
 journal: directory never fsynced~test TESTS=file_journal~~src/file/journal.c~	if (!j->dir_synced) j->dir_synced = !state_sync_dir(j->name);~	if (0) j->dir_synced = !state_sync_dir(j->name);
 journal: readable by others~test TESTS=file_journal~~src/file/state.c~mkdir(f, 0700)~mkdir(f, 0755)
 journal: record length not bounded (fuzzer)~fuzz FUZZERS=file_journal FUZZ_SECONDS=60~~src/file/journal.c~		if (!r.ok || e[2] > r.n) return 0;~		if (!r.ok) return 0;
@@ -131,7 +135,18 @@ load: a CR at a block's end not kept for the LF after it~test TESTS=file_eol~~sr
 load: a CR at the file's end lost~test TESTS=file_eol~~src/file/load.c~*dos && !end && b[k - 1]~*dos && b[k - 1]
 load: the CR held not put before the next block~test TESTS=file_eol~~src/file/load.c~		b[0] = '\r';   /* the one held */~
 load: a unix LF in a later block leaves the CRs dropped before it~test TESTS=file_eol~~src/file/load.c~			else if (*dos == 1) return 1;~
+journal: a new base cuts the old one off first, so a full disk or a kill leaves neither~test TESTS=file_journal~~src/file/journal.c~	size_t len = j->len;¶	/* after~	size_t len = j->len = 0;¶	/* after
+journal: only the first base is read back~test TESTS=file_journal~~src/file/journal.c~if (!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))) {~if (!*t) {
+journal: one read for the whole journal, which gives 2 GiB at most~test TESTS=file_journal~~src/file/journal.c~	while (buf && k && (k~	if (buf && k && (k
+journal: a new base after a torn piece that could not be cut off~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, (off_t)len)) {}
+main: a journal the disk refuses is not said~test TESTS=file_eol~~src/main.c~			if (journal_sync(f->journal)) core_msg(&e, "E297: Write error in journal"), core_changed = 1;~			journal_sync(f->journal);
+main: the journal's E297 waits for a key~test TESTS=file_eol~~src/main.c~draw || core_changed ? 0 : due~draw ? 0 : due
+main: the loop spins while the disk refuses the journal~test TESTS=file_eol~~src/file/journal.c~	j->dirty = 0;~	if (!r) j->dirty = 0;
 load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~			lseek(fd, 0, SEEK_SET);~			
 load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
 load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
 load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
+journal: a torn second base takes the text before it along~test TESTS=file_journal~~src/file/journal.c~			if (k <= 0) return k;~			if (!k) text_free(*t), *t = NULL;¶			if (k <= 0) return k;
+journal: a refused sync cuts off what a crash left~test TESTS=file_journal~~src/file/journal.c~	if (*t && !fdatasync(j->fd)) j->durable = j->len;¶~
+journal: records go behind a torn tail that could not be cut off~test TESTS=file_journal~~src/file/journal.c~j->based = !ftruncate(j->fd, (off_t)j->len) && *t;~j->based = *t != NULL;¶	if (ftruncate(j->fd, (off_t)j->len)) {}
+journal: a journal the disk refuses when recovered counts as on it~test TESTS=file_journal~~src/file/journal.c~*t && !fdatasync(j->fd)~*t && fdatasync(j->fd) + 2

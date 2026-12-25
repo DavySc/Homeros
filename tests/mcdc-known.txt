@@ -92,29 +92,22 @@ src/file/journal.c append: condition 1 never true alone: if (w < 0 && errno == E
 src/file/journal.c file_same: condition 2 never false alone: return a->exists == b->exists && (!a->exists || (a->dev == b->dev && a->ino == b->ino
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (append(j, head, 7)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (ftruncate(j->fd, 0)) return -1;
-src/file/journal.c journal_base: not run: fail:
-src/file/journal.c journal_base: not run: if (ftruncate(j->fd, 0)) {}
-src/file/journal.c journal_base: not run: return -1;
 src/file/journal.c journal_due: condition 0 never false alone: return d < 0 ? 0 : (int)d;
 src/file/journal.c journal_open: condition 0 never false alone: if (l < 0) goto fail_fd;
-src/file/journal.c journal_open: condition 0 never false alone: if (r) { errno = r > 0 ? EEXIST : ENOMEM; goto fail_fd; }
-src/file/journal.c journal_open: condition 0 never false alone: ssize_t got = buf ? read(j->fd, buf, (size_t)size) : -1;
 src/file/journal.c journal_open: condition 0 never true alone: if (!j || state_abs(path, j->file)) goto fail;
-src/file/journal.c journal_open: condition 0 never true alone: if (got < 0) { free(buf); goto fail_fd; }
 src/file/journal.c journal_open: condition 0 never true alone: if (j->fd < 0) goto fail;
 src/file/journal.c journal_open: condition 1 never true alone: if (!j || state_abs(path, j->file)) goto fail;
 src/file/journal.c journal_open: not run: close(j->fd);
-src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
-src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
-src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
-src/file/journal.c replay: not run: *t = NULL;
-src/file/journal.c replay: not run: return -1;
-src/file/journal.c replay: not run: text_free(*t);
+src/file/journal.c journal_open: condition 0 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c journal_open: condition 0 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 1 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 2 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return -1;
 src/file/load.c blocks: condition 0 never true alone: if (text_insert(t, text_len(t), b, k)) return -1;
 src/file/load.c file_load: condition 0 never false alone: if (b && k) { free(b); b = NULL; }
 src/file/load.c file_load: condition 0 never false alone: while (b && (k = file_read(fd, b + len, cap - len)) && k != (size_t)-1) /* to EOF: the size may have changed */
