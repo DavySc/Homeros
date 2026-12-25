@@ -209,14 +209,18 @@ lean: | build
 	! grep -q "sorry" build/lean.log
 
 # kernels with result contracts: every goal must prove, and the number of goals
-# and the contracts' text (tests/contracts.sha256) stay as they are until a
-# change says otherwise.  mcdc exempts PROVED_TEXT (DO-333), not uni, whose
-# contract admits prop's result
+# and the contracts' text stay as they are until a change says otherwise.  A
+# meant change (or a merge of two): `make contracts` writes the new sum, and the
+# three counts below are the ones `make frama` prints.  The counts hold for the
+# Frama-C and provers nixpkgs.nix pins; a bump of the pin counts them again.
+# mcdc exempts PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
 PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_chunk,text_line_start,text_line_of
+CONTRACTS = cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum
+contracts:
+	$(CONTRACTS) > tests/contracts.sha256
 frama: | build
-	cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum \
-	  | cmp - tests/contracts.sha256 || { echo "WRONG: a contract's text changed; if meant, put the new sum in tests/contracts.sha256"; exit 1; }
+	$(CONTRACTS) | cmp - tests/contracts.sha256 || { echo "WRONG: a contract's text changed; if meant, run make contracts"; exit 1; }
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
 	  -cpp-extra-args="-Iinclude" $(FRAMA_FILES) | tee build/frama.log
@@ -328,4 +332,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean contracts frama win wincc check planted install clean

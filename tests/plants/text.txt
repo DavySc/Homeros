@@ -23,3 +23,4 @@ text: a chunk is a byte longer than its leaf (frama-c)~frama~~src/text/text.c~	*
 text: line_of without the leaves before (frama-c)~frama~~src/text/text.c~	return nl + nls(x->b, pos);~	return nls(x->b, pos);
 text: read from the leaf's start (frama-c)~frama~~src/text/text.c~	return x->b + o;~	return x->b;
 text: a contract that says less (the contracts' checksum)~frama~~src/text/text.c~    ensures l > t->r.nl ==> \result == t->r.len;¶~
+text: a contract that says less and its new checksum (the count of goals)~frama~make -s contracts~src/text/text.c~    ensures l > t->r.nl ==> \result == t->r.len;¶~
