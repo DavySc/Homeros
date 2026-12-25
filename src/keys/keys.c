@@ -178,7 +178,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ "-", "Open parent directory (oil)" },
 	/* lean.nvim's <LocalLeader> maps (\), buffer-local to .lean */
 	{ "\\\\", "Show abbreviations for symbol under cursor" }, { "\\i", "Toggle the infoview" },
-	{ "\\r", "Restart Lean in this file" },
+	{ "\\r", "Restart Lean in this file" }, { "\\x", "Place an infoview pin" }, { "\\c", "Clear all current infoview pins" },
+	{ "\\p", "Pause the current infoview" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
@@ -632,6 +633,7 @@ static int map(Editor *e, int k)
 		if (*m == '\\') {
 			if (m[1] == 'i') lsp_goals_toggle(e);
 			else if (m[1] == 'r') lsp_restart(e->buf->lsp);
+			else if (m[1] != '\\') lsp_pin(e, m[1]);
 			else snip_lookup(e);
 			return 1;
 		}
