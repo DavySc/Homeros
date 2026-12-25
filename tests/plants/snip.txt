@@ -62,10 +62,10 @@ snip: the popup matches inside word parts (snacks' fuzzy)~test TESTS=snip~~src/s
 snip: snippets ranked with the words~test TESTS=snip~~src/snip/snip.c~		if (!at && !tabs) snippets(e, 3);~		if (!at && !tabs) snippets(e, 0);
 snip: no shorter word first~test TESTS=snip~~src/snip/snip.c~	return la != lb ? la < lb ? -1 : 1 : i - j;~	return la != lb && 0 ? la < lb ? -1 : 1 : i - j;
 snip: the popup matches case as snacks' smartcase~test TESTS=snip~~src/snip/snip.c~	if (cmp && nq < sizeof low) {~	if (0) {
-snip: an alias not taken to its table~test TESTS=snip~~src/snip/snip.c~ctx[1].b)) snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of);~ctx[1].b)) (void)0;
+snip: an alias not taken to its table~test TESTS=snip~~src/snip/snip.c~ctx[1].b)) snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of), sc~ctx[1].b)) sc
 snip: a column list not read~test TESTS=snip~~src/snip/snip.c~			list = 1;~			list = 0;
 snip: an alias after AS not read~test TESTS=snip~~src/snip/snip.c~ || ((h1->f & AS) && !strcasecmp(h2->b, pool.s + tab)))) {~)) {
-snip: a CTE not a table~test TESTS=snip~~src/snip/snip.c~			fact(h2->b, "", "Table");   /* a CTE */~
+snip: a CTE not a table~test TESTS=snip~~src/snip/snip.c~			fact(h2->b, "", (size_t)-1, "Table");   /* a CTE */~
 snip: after FROM the words too~test TESTS=snip~~src/snip/snip.c~	int words = !dot && (!tabs || (ctx[0].f & OR_WORD));~	int words = !dot;
 snip: a column of every table in the statement's words~test TESTS=snip~~src/snip/snip.c~ : at ? c->kind[0] == 'V' : scope))~ : at ? c->kind[0] == 'V' : 1))
 snip: the word typed is a name of the file~test TESTS=snip~~src/snip/snip.c~ || (p >= a && p < z)) continue;~ || (p >= a && p < z && 0)) continue;
@@ -76,21 +76,21 @@ snip: a statement's aliases leak into the next~test TESTS=snip~~src/snip/snip.c~
 snip: an exact match not first~test TESTS=snip~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (0 && ea != eb) return eb - ea;
 snip: fact() keeps pointers into the pool it grows~test TESTS=snip~~src/snip/snip.c~	char w[128], of[128];   /* w0 and of0 may be in the pool, which intern moves */¶	strncpy(w, w0, sizeof w - 1)[sizeof w - 1] = 0, strncpy(of, of0, sizeof of - 1)[sizeof of - 1] = 0;~	const char *w = w0, *of = of0;
 snip: the list kept for an empty word~test TESTS=snip~~src/snip/snip.c~	} else W.b = NULL;~	}
-snip: the file walked at every word start~test TESTS=snip~~src/snip/snip.c~	if (I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(t)) scan(e, a, z);~	scan(e, a, z);
+snip: the file walked at every word start~test TESTS=snip~~src/snip/snip.c~	if (I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(t) || d != dia) scan(e, a, z);~	(void)d, scan(e, a, z);
 snip: the index made again under an open popup~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* the popup's words are in the pool */¶	else if~	if
 snip: no popup yet taken for an open one: the timer wakes every second~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);~	if (e->pum == items) loop_timer(idle, NULL, HOLD);
 snip: the index's statements stay where an edit moved the text~test TESTS=snip~~src/snip/snip.c~		for (size_t i = 0; i < NU; i++) splice(&u[i][0], pos, ndel, nins), splice(&u[i][1], pos, ndel, nins);~		(void)u;
 snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~	if (E && ext(b, ".sql")) loop_timer(idle, NULL, b == I.b ? HOLD : 0);~	if (0) loop_timer(idle, NULL, b == I.b ? HOLD : 0);
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/snip.c~		if (isname && attab && sym(h1, '.') && !strcasecmp(h2->b, pool.s + tab)) {~		if (0) {
-snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/snip.c~plain = alpha(b[j]) || digit(b[j]) || b[j] == '_';~plain = 1;
+snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/snip.c~"%s", name(y, in));~"%s", ((void)y, in));
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/snip.c~attab && ((h1->f & TABLE) || !strcasecmp~attab && ((0) || !strcasecmp
-snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/snip.c~		if (last && !strcmp(last->kind~		if (0 && last && !strcmp(last->kind
+snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/snip.c~		if (!*w && last && !strcmp(last->kind~		if (0 && last && !strcmp(last->kind
 snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/snip.c~"Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));~"Keyword", NULL, !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
 snip: DELETE offers no words~test TESTS=snip~~src/snip/snip.c~j < 8 ? TABLES | OR_WORD : j == 8~j < 8 ? TABLES : j == 8
 snip: @@rowcount is a variable of the file~test TESTS=snip~~src/snip/snip.c~		if (k == TQ_VAR && b[1] != '@') fact~		if (k == TQ_VAR) fact
 snip: FROM a, b: b no table~test TESTS=snip~~src/snip/snip.c~ || (from && sym(h1, ','))))~ || (0 && from && sym(h1, ','))))
 snip: a table's name kept past a keyword~test TESTS=snip~~src/snip/snip.c~		if (!isname && !sym(h0, '.') && !(h0->f & (AS | TABLE)) && !sym(h0, '(')) tab = (size_t)-1;¶~
-snip: columns of a #temp matched by case~test TESTS=snip~~src/snip/snip.c~ && !strcasecmp(pool.s + c->of, w); }~ && !strcmp(pool.s + c->of, w); }
+snip: columns of a #temp matched by case~test TESTS=snip~~src/snip/snip.c~ && !strcasecmp(pool.s + c->of, w) && (sc~ && !strcmp(pool.s + c->of, w) && (sc
 snip: a word after a pause outside its statement~test TESTS=snip~~src/snip/snip.c~	if (j) s[0][0] = u[j - 1][0];~	if (j) s[0][0] = u[j - 1][1];
 snip: the list kept after the popup closes~test TESTS=snip~~src/snip/snip.c~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);¶	W.b = NULL;~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);
 snip: T-SQL's words after @ too~test TESTS=snip~~src/snip/snip.c~			if (c && (*kwd == '@') == at) cand~			if (c && (*kwd == '@' || !at)) cand
@@ -103,7 +103,7 @@ snip: Q of Q.x a bare name~test TESTS=snip~~src/snip/snip.c~(sym(h0, '.') || sym
 snip: every T-SQL word at one rank (sel: self before select)~test TESTS=snip~~src/snip/snip.c~NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));~NULL, at);
 snip: the file's group's snippets among T-SQL's other words~test TESTS=snip~~src/snip/snip.c~		if (!at && !tabs) snippets(e, 3);~		if (!at && !tabs) snippets(e, 2);
 snip: a buffer without an index waits a second for it~test TESTS=snip~~src/snip/snip.c~loop_timer(idle, NULL, b == I.b ? HOLD : 0);~loop_timer(idle, NULL, HOLD);
-snip: flush keeps a pointer to its one table's name, which fact() moves~test TESTS=snip~~src/snip/snip.c~	size_t one = 0;   /* an offset: fact() moves the pool */¶	int ntab = 0;¶	for (int j = 0; j < NCAND(*refs); j++)¶		if (*CAND(*refs, j).kind == 'T') ntab++, one = CAND(*refs, j).of;~	const char *onep = NULL;¶#define one ((size_t)(onep - pool.s))¶	int ntab = 0;¶	for (int j = 0; j < NCAND(*refs); j++)¶		if (*CAND(*refs, j).kind == 'T') ntab++, onep = pool.s + CAND(*refs, j).of;
+snip: flush keeps a pointer to its one table's name, which fact() moves~test TESTS=snip~~src/snip/snip.c~	size_t one = 0, sone = 0;   /* offsets: fact() moves the pool */¶	int ntab = 0;¶	for (int j = 0; j < NCAND(*refs); j++)¶		if (*CAND(*refs, j).kind == 'T') ntab++, one = CAND(*refs, j).of, sone = CAND(*refs, j).sc;~	const char *onep = NULL;¶	size_t sone = 0;¶#define one ((size_t)(onep - pool.s))¶	int ntab = 0;¶	for (int j = 0; j < NCAND(*refs); j++)¶		if (*CAND(*refs, j).kind == 'T') ntab++, onep = pool.s + CAND(*refs, j).of, sone = CAND(*refs, j).sc;
 snip: the file's own T-SQL words ranked with the rest~test TESTS=snip~~src/snip/snip.c~ || (i < sizeof I.seen && I.seen[i])));~));
 snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT)~test TESTS=snip~~src/snip/snip.c~ && (!wid || sym(h1, ',') || h1->k == TQ_OP || (h1->f & COLUMN))) {~) {
 snip: SELECT y = x: y a bare name~test TESTS=snip~~src/snip/snip.c~ || (h0->k == TQ_OP && !strcmp(b, "=") && (h2->f & SELECT))) && NCAND(pairs)~) && NCAND(pairs)
@@ -112,10 +112,10 @@ snip: a T-SQL word after an operator no column~test TESTS=snip~~src/snip/snip.c~
 snip: a T-SQL word after a comma no column~test TESTS=snip~~src/snip/snip.c~(!wid || sym(h1, ',') || h1->k == TQ_OP || (h1->f & COLUMN))~(!wid || h1->k == TQ_OP || (h1->f & COLUMN))
 snip: a formatter-only word (OFFSET) a column anywhere~test TESTS=snip~~src/snip/snip.c~(!wid || sym(h1, ',')~(!c || sym(h1, ',')
 snip: MATCHED after WHEN a column~test TESTS=snip~~src/snip/snip.c~"set", "having", "then", "else" };~"set", "having", "when", "then", "else" };
-snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, q, column, NULL) : tabs)~	if (dot ? 1 : tabs)
+snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(x, q), column, NULL) : tabs)~	if (dot ? 1 : tabs)
 snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/snip/snip.c~ column, NULL) : tabs) sql_catalog(~ column, NULL) : 0) sql_catalog(
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/snip.c~		if (*CAND(here, i).kind == 'T') snprintf(q~		if (*CAND(here, i).kind == 'X') snprintf(q
-snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, "Table");~	else fact(table, schema + strlen(schema), "Table");
+snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, (size_t)-1, "Table");~	else fact(table, "", (size_t)-1, "Table");
 snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
 # Lean's abbreviations (test_snip_abbrev replays abbrev.py's cases; the flow types two)
 snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~starting(w, n, &x) == 2 && strlen(ab[x][0]) == n)
@@ -167,3 +167,14 @@ snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " :
 snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
 snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
 snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
+snip: a reserved word loses its brackets~test TESTS=snip~~src/snip/snip.c~ && !(r && (dia == 'p'~ && !(r && !r && (dia == 'p'
+snip: Postgres's capitals without quotes~test TESTS=snip_sql~~src/snip/snip.c~!(dia == 'p' ? *p >= 'A' && *p <= 'Z' : ~!(dia == 'p' ? 0 : 
+snip: a table after FROM without its schema~test TESTS=snip~~src/snip/snip.c~snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w);~(void)0;
+snip: dbo's tables with their schema~test TESTS=snip~~src/snip/snip.c~dia == 'p' ? "public" : "dbo"~dia == 'p' ? "public" : "none"
+snip: public's tables with their schema~test TESTS=snip_sql~~src/snip/snip.c~dia == 'p' ? "public" : "dbo"~"dbo"
+snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/snip.c~&& is_of(c, q, sc) : tabs~&& is_of(c, q, sc | (size_t)-1) : tabs
+snip: two tables of one name share a statement's columns~test TESTS=snip~~src/snip/snip.c~pool.s + CAND(here, i).of, CAND(here, i).sc);~pool.s + CAND(here, i).of, (size_t)-1);
+snip: the connection's columns without their schema~test TESTS=snip_sql~~src/snip/snip.c~intern(schema, strlen(schema)), "Column")~(size_t)-1, "Column")
+snip: the connection asked for a name in its quotes~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(x, q),~	if (dot ? !sql_catalog(e, e->buf, q,
+snip: a name in brackets ranks by its bracket~test TESTS=snip~~src/snip/snip.c~{ return w + (*w == '[' || *w == '"'); }~{ return w; }
+snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~ && (q == '[' || q == '"')) a--;~ && (q == '[' || q == '"')) (void)0;

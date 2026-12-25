@@ -49,7 +49,8 @@ int main(void)
 	setenv("XDG_CONFIG_HOME", dir, 1);
 	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n", pg, pg, pg, dir);
 	put("homeros/sql", f);
-	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); commit; begin\n");
+	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
+	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); commit; begin\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
 	CHECK(!core_open(&e, "q.sql"));
@@ -73,6 +74,14 @@ int main(void)
 	CHECK(strstr(after("r.sql", " qty"), "qty_left "));
 	CHECK(!strcmp(after(NULL, "\nfrom scat_o"), "scat_only "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.scat_o"), "scat_only "));
+	/* names as a query must write them: "" where Postgres needs them, the
+	   schema public's tables do without; one name in two schemas, two tables */
+	CHECK(!strcmp(after("r.sql", "\nfrom ord"), "sc2.\"Order\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.ord"), "\"Order\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "plain \"Group\" \"MiXed\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom twi"), "twin sc2.twin "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
+	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
 	/* :Connect to a connection with no login yet: none of pg's columns */
 	CHECK(!sql_connect(&e, "pg2"));
