@@ -123,6 +123,12 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 		else lnum = pos->lnum;
 		for (int loop = 0; loop <= 1 && !found; loop++) {
 			for (; lnum >= 0 && lnum < n; lnum += dir, at_first = 0) {
+				if (dir == FORWARD) {
+					/* once wrapped, up to the line it started in */
+					long z = loop && start.lnum >= 0 && start.lnum < n ? start.lnum + 1 : n, l = re_line(lnum, z);
+					if (l >= z) break;
+					if (l > lnum) lnum = l, at_first = 0;
+				}
 				if ((r = re_exec(lnum, 0, &s, &e, NULL, NULL)) < 0) goto timeout;
 				if (r) {
 					ms = s, me = e;
