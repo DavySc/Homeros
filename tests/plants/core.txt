@@ -81,8 +81,6 @@ core: an empty code row's background from the window's start (test_core_markdown
 core: a wrapped line's background below its window (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~k < rows && r + k < w->h; k++~k < rows; k++
 core: an overlay's cell past a grid smaller than its window is written (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (z) { z->face = face; z->bg = bg; z->ul = ul; }~	{ z->face = face; z->bg = bg; z->ul = ul; }
 core: a heading's background drawn past a grid smaller than its window (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~>= b0 && z && !(k == 0~>= b0 && !(k == 0
-core: a group the keys open saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~"", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);~"", 0, "", 0, c, b->flags)) umarks_new(b, seq ? undo_seq(b->undo) : undo_seq(b->undo), snap);
-core: a group an edit opens saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~				umarks_new(b, seq, snap);~				(void)seq;
 core: a group's marks are saved again at each of its edits (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (undo_seq(b->undo) == seq) return;~	if (seq == (unsigned long)-1) return;
 core: the view is looked at again only when drawn (test_core_contract)~test TESTS=core_contract~~src/core/move.c~MODE_CMDLINE) drawn(e, e->win);~MODE_CMDLINE) (void)0;
 core: a block ends at the cursor's column, not the wider end's (test_core_visual)~test TESTS=core_visual~~src/core/draw.c~(b > d ? b : d) + 1;~b + 1;
@@ -364,6 +362,14 @@ core: a server's start failure hides the journal's E303 (test_lsp missing; revie
 core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
 core: a write without a file name reports success~test TESTS=core_contract~~src/core/core.c~	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }¶	/* oil~	if (!b->path) { core_msg(e, "E32: No file name"); return 0; }¶	/* oil
+core: a group the keys open saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~"", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap, &b->mc);~"", 0, "", 0, c, b->flags)) umarks_new(b, seq ? undo_seq(b->undo) : undo_seq(b->undo), snap, &b->mc);
+core: a group an edit opens saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~				umarks_new(b, seq, snap, mcs);~				(void)seq, (void)mcs;
+core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~if (s[k].id == a[i].id) a[i].at = s[k].at;~if (s[k].id == a[i].id) (void)0;
+core: multiple cursors: an edit does not move the cursors (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~	core_mc_follow(b, pos, ndel, nins);¶	if (b->syn)~	if (b->syn)
+core: multiple cursors: a cursor draws as text (test_keys_mc)~test TESTS=keys_mc~~src/core/draw.c~			if (mn && mc_on(mv, mn, ls + i)) vis = FACE_CUR_SEARCH;~
+core: multiple cursors: a cursor past a line's end draws nothing (test_keys_mc)~test TESTS=keys_mc~~src/core/draw.c~		if (z) z->bg = FACE_CUR_SEARCH;¶	}¶	/* a code block's~		(void)z;¶	}¶	/* a code block's
+core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~a[j - 1].at > a[j].at; j--)~a[j - 1].at > a[j].at && 0; j--)
+core: multiple cursors: an edit with none walks from a null pointer (fuzz_core)~fuzz FUZZERS=core FUZZ_SECONDS=60~~src/core/core.c~		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */¶			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);~		for (MCursor *a = (MCursor *)m[k]->s, *z = a + m[k]->n / sizeof *a; a < z; a++)¶			a->at = text_follow(a->at, 1, pos, ndel, nins);
 core: a moved buffer takes another buffer's name~test TESTS=core_rename~~src/core/core.c~*name = core_buf_path(e, path) ? NULL : buf_name(path, &full);~*name = buf_name(path, &full);
 core: a moved buffer keeps the old file's identity, so :w refuses a copy~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	if (0) file_id(path, &b->id);
 core: a moved buffer's journal keeps another file's unsaved text~test TESTS=core_rename~~src/core/core.c~&id) == 1) journal_saved(b->journal);~&id) == 1) {}
@@ -381,6 +387,7 @@ core: the line memo keys a line without where its underlines are (test_core_memo
 core: the line memo copies the virtual text's line (the cursor line: its cursor cell on a concealed line; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~int keep = m && got && !in.vt && ~int keep = m && got && 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
+core: the line memo keys a line without its extra cursors (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (memo_putz(m, in->nmc)) return -1;¶	for (size_t i = 0; i < in->nmc; i++)¶		if (memo_putz(m, in->mv[i] - ls)) return -1;¶~
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
 core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
 core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
