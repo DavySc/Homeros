@@ -4,37 +4,20 @@ src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EIN
 src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never false alone: for (ssize_t r = 1; b && r > 0;) { /* read to EOF: the size may have changed */
-src/file/file.c file_load: condition 0 never false alone: if (fd < 0) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never true alone: else if (r < 0) { free(b); b = NULL; }
-src/file/file.c file_load: condition 0 never true alone: if (!b) { memset(id, 0, sizeof *id); return -1; }
-src/file/file.c file_load: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
-src/file/file.c file_load: condition 0 never true alone: if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
-src/file/file.c file_load: condition 0 never true alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
-src/file/file.c file_load: condition 1 never false alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 1 never true alone: if (r < 0 && errno == EINTR) r = 1;
+src/file/file.c file_open: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+src/file/file.c file_open: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
-src/file/file.c file_save: condition 0 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 0 never false alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: condition 0 never false alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: else if (errno != ENOENT) return SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
-src/file/file.c file_save: condition 0 never true alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 0 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 0 never true alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: condition 0 never true alone: if (renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_EXCHANGE)) {
 src/file/file.c file_save: condition 0 never true alone: if (target(path, real)) return SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 0 never true alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
-src/file/file.c file_save: condition 0 never true alone: } else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
-src/file/file.c file_save: condition 0 never true alone: } else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
-src/file/file.c file_save: condition 1 never false alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 1 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 1 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
-src/file/file.c file_save: condition 1 never true alone: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 1 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 2 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 2 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
@@ -43,13 +26,7 @@ src/file/file.c file_save: condition 2 never true alone: if (now.exists && (errn
 src/file/file.c file_save: condition 2 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 3 never false alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 3 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: not run: errno = e;
-src/file/file.c file_save: not run: file_remove(tmp);
-src/file/file.c file_save: not run: if (errno != EINVAL && errno != ENOSYS) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: not run: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: not run: int e = errno;
 src/file/file.c file_save: not run: return SAVE_ERR;
-src/file/file.c file_save: not run: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 src/file/file.c file_watch: condition 0 never true alone: if (errno != ENOENT || strlen(path) >= sizeof real) return -1;
 src/file/file.c file_watch: condition 0 never true alone: if (fd < 0 && (fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) return -1;
 src/file/file.c file_watch: condition 0 never true alone: if (inotify_add_watch(fd, *path && path[strlen(path) - 1] == '/' ? dir : dirname(dir), IN_MODIFY | IN_ATTRIB | IN_CLOSE_WRITE | IN_CREATE
@@ -142,6 +119,11 @@ src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (si
 src/file/journal.c replay: not run: *t = NULL;
 src/file/journal.c replay: not run: return -1;
 src/file/journal.c replay: not run: text_free(*t);
+src/file/load.c blocks: condition 0 never true alone: if (text_insert(t, text_len(t), b, k)) return -1;
+src/file/load.c file_load: condition 0 never false alone: if (b && k) { free(b); b = NULL; }
+src/file/load.c file_load: condition 0 never false alone: while (b && (k = file_read(fd, b + len, cap - len)) && k != (size_t)-1) /* to EOF: the size may have changed */
+src/file/load.c file_load: condition 0 never true alone: if ((len += k) == cap) { char *nb = realloc(b, cap *= 2); if (!nb) free(b); b = nb; }
+src/file/load.c file_text: condition 0 never false alone: r = t ? blocks(fd, t, again, dos, n) : -1;
 src/lsp/json.c hex: condition 0 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }

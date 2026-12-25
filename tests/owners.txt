@@ -17,8 +17,8 @@ cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/* include/core.h
 number-parse | \* *10 *\+ *\(?\*?\w+(\[[^]]*\])? *- *'0' | src/tools/match.c src/keys/normal.c
 # starting a process (proc_spawn).  wl.c: the clipboard's double fork, so a
 # stalled reader never blocks the editor; git/os.c: git's blocking mv, as
-# Emacs waits too; the debugger's engine starts the program it traces
-process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c src/debug/engine/*
+# Emacs waits too; target.c: the debugged program, traced from its start
+process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c src/debug/engine/target.c
 # a timer (loop_timer).  Key repeat (wl.c) and frame pacing (win/backend.c)
 # are latency paths: moving them needs measurements first
 timer | \b(timerfd_create|CreateWaitableTimer\w*|SetTimer|timer_create)\s*\( | src/loop/* src/wl/wl.c src/win/backend.c
