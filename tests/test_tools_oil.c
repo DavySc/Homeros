@@ -202,6 +202,8 @@ static void fixed(void)
 	OilAction *act;
 	OilError *err;
 	int nerr;
+	size_t q;
+	CHECK(oil_head("/001 x  sub", 11, &q) == 1 && q == 8 && oil_head("/001  x  sub", 12, &q) == 1 && q == 9);   /* a blank typed before the icon */
 	oil_reset();
 	oil_entry("/tmp/op/", "sub", OIL_DIR, NULL, 0);
 	oil_entry("/tmp/op/sub/", "deep", OIL_DIR, NULL, 0);
@@ -229,6 +231,16 @@ static void fixed(void)
 		snprintf(p, sizeof p, "rm -rf %s", d);
 		CHECK(!system(p));
 	}
+	/* a file made after the listing where a rename or a copy goes: it stays,
+	   and so does the source */
+	CHECK(!system("rm -rf /tmp/onew && mkdir /tmp/onew && cd /tmp/onew && echo a >a && echo b >b"));
+	static const char kinds[] = { OIL_MOVE, OIL_COPY };
+	for (int i = 0, done; i < 2; i++) {
+		OilAction a = { .type = kinds[i], .etype = OIL_FILE, .src = "/tmp/onew/a", .dst = "/tmp/onew/b" };
+		CHECK(oil_apply(&a, 1, &done) && !done);
+		CHECK(!system("cd /tmp/onew && [ $(cat a b | tr -d '\\n') = ab ]"));
+	}
+	CHECK(!system("rm -rf /tmp/onew"));
 	oil_reset();
 }
 
